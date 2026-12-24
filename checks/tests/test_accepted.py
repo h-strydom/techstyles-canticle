@@ -42,6 +42,13 @@ def test_game_scripts_may_be_long(repo: Repo, name: str) -> None:
     assert _problems(repo, "size", "languages") == []
 
 
+def test_a_list_of_literature_is_read_as_text(repo: Repo) -> None:
+    repo.write("research/literature/works.bib", "@book{one,\n  title = {One},\n}\n")
+    assert _problems(repo) == []
+    repo.write("research/literature/works.bib", "@book{one,\n  note = {ann@" + "letters.org},\n}\n")
+    assert len(_problems(repo, "private")) == 1
+
+
 def test_blank_lines_and_comments_do_not_count(repo: Repo) -> None:
     repo.write(READER, '"""Numbers."""\n' + "# one\n\nONE = 1  # one\n" * 499)
     assert _problems(repo, "size") == []

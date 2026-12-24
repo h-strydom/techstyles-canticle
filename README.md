@@ -20,7 +20,7 @@ It covers two games, Age of Empires II: Definitive Edition and its Return of Rom
 
 ## The research question
 
-Can a computer player, limited to what a human can see and do, stay competent in situations it was never prepared for?
+Can a computer player that sees only what a player can see stay competent in situations it was never prepared for? How much of its strength does it lose, on what, and why? The [literature](research/literature/README.md) shows what is known, and [the sharper question](research/literature/question.md) how we test it.
 
 ## How work flows
 
