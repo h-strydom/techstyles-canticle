@@ -1,0 +1,54 @@
+"""The list of all checks. The rules in standards/ name them, and the check `rules` compares both."""
+
+from checks import (
+    agents_file,
+    borrowed,
+    commits,
+    copies,
+    decisions,
+    dependencies,
+    exceptions,
+    imports,
+    languages,
+    layout,
+    links,
+    private,
+    python_style,
+    python_types,
+    rules,
+    secrets,
+    size,
+    tested,
+)
+from checks.context import Check
+
+# Each option of the command, with its help text.
+OPTIONS = {
+    "--staged": "only the quick checks, on what is staged. The hook before a commit uses this",
+    "--message": "only the message in this file. The hook for the message uses this",
+    "--setup": "set up the commit hooks in this copy, once",
+}
+
+# No file of these languages is accepted yet, so nothing can break these rules.
+LOCKED_RULES = frozenset({"RS-1", "RS-2", "RS-3", "UI-1", "UI-2", "UI-3", "UI-4", "UI-5"})
+
+CHECKS = (
+    Check("layout", frozenset({"LAY-6", "CHK-1"}), layout.check),
+    Check("languages", LOCKED_RULES | {"PY-1", "CHK-1"}, languages.check),
+    Check("size", frozenset({"SIZ-1", "SIZ-4", "CHK-3"}), size.check),
+    Check("copies", frozenset({"SHA-1"}), copies.check),
+    Check("commits", frozenset({"COM-1", "COM-2", "TST-1"}), commits.check),
+    Check("private", frozenset({"COM-7"}), private.check),
+    Check("secrets", frozenset({"COM-7"}), secrets.check),
+    Check("borrowed", frozenset({"BOR-1", "BOR-2", "BOR-3"}), borrowed.check),
+    Check("decisions", frozenset({"DEC-2", "DEC-3"}), decisions.check),
+    Check("rules", frozenset({"WRI-2", "WRI-3"}), rules.check),
+    Check("links", frozenset({"WRI-2"}), links.check),
+    Check("agents-file", frozenset({"WRI-4"}), agents_file.make_check(frozenset(OPTIONS))),
+    Check("exceptions", frozenset({"CHK-4"}), exceptions.check),
+    Check("python-style", frozenset({"PY-1", "PY-3", "PY-4", "SIZ-2", "SIZ-3", "CHK-4"}), python_style.check),
+    Check("python-types", frozenset({"PY-2", "CHK-4"}), python_types.check, quick=False),
+    Check("imports", frozenset({"LAY-1", "LAY-2", "LAY-3"}), imports.check),
+    Check("dependencies", frozenset({"LAY-7"}), dependencies.check, quick=False),
+    Check("tests", frozenset({"TST-3", "CHK-2", "CHK-5"}), tested.check, quick=False),
+)

@@ -1,0 +1,29 @@
+"""CHK-5: each rule that a check guards has an example, and the example is refused."""
+
+import pytest
+
+from breaking import files, python_code, records
+from breaking.example import EXAMPLES, Example
+from checks.command import run_checks
+from checks.registry import CHECKS
+from repo import Repo, everything
+
+CHECK_BY_NAME = {check.name: check for check in CHECKS}
+MODULES = (files, python_code, records)
+
+
+@pytest.mark.parametrize("example", EXAMPLES, ids=[example.name for example in EXAMPLES])
+def test_example_is_refused(example: Example, repo: Repo) -> None:
+    example.break_it(repo)
+    problems = run_checks(everything(repo), [CHECK_BY_NAME[example.check]], print)
+    refusals = [problem for problem in problems if problem.rule == example.reports and example.says in problem.message]
+    assert refusals, problems
+    for refusal in refusals:
+        print(refusal)
+        assert refusal.path
+
+
+def test_every_check_has_an_example() -> None:
+    guarded = {(rule, check.name) for check in CHECKS for rule in check.rules}
+    assert {(example.rule, example.check) for example in EXAMPLES} == guarded
+    assert {example.break_it.__module__ for example in EXAMPLES} == {module.__name__ for module in MODULES}

@@ -15,7 +15,7 @@ The first line is `type(scope): summary`, written as an instruction. The scope i
 
 - Source: [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). The type `research` is ours.
 - Mark: common practice
-- Check: planned (#4062)
+- Check: in place (`commits`) for the form. A reviewer judges the scope and the wording.
 
 ### COM-2
 
@@ -23,7 +23,7 @@ The body says why the change is needed. It names the ticket as `Ticket: 4061`, n
 
 - Source: [Git, submitting patches](https://git-scm.com/docs/SubmittingPatches) for the body. The ticket line is ours.
 - Mark: common practice
-- Check: planned (#4062)
+- Check: in place (`commits`) for a body, the ticket and the `#`. A reviewer judges whether the body says why.
 
 ### COM-3
 
@@ -55,7 +55,7 @@ Agents commit at sensible points. Only the owner pushes to GitHub.
 
 - Source: none. See [decision 0002](decisions/0002-agents-commit-owner-pushes.md).
 - Mark: our own judgement
-- Check: in place. The agents' copy has no working push address.
+- Check: reviewer. The agents' copy also has no working push address.
 
 ### COM-7
 
@@ -63,4 +63,4 @@ This repository is public. Keep out personal names, email addresses, home networ
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062) for addresses, paths and secrets. A reviewer looks for names.
+- Check: in place (`private`) for addresses, home folders and local links, and in place (`secrets`) for keys and passwords. Both read all commits too. A reviewer looks for names, and for private details inside binary files.

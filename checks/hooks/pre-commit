@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git starts this before each commit. Set it up once with: uv run check --setup
+exec uv run --locked check --staged

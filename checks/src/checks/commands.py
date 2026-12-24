@@ -1,0 +1,44 @@
+"""Starting other programs in the same way on Windows and Linux."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+class ToolFailedError(Exception):
+    """A program that a check needs did not do its work, so the check cannot say yes."""
+
+
+def tool(name: str) -> str:
+    """Find a program that is installed beside this Python."""
+    found = shutil.which(name, path=str(Path(sys.executable).parent))
+    if found is None:
+        raise ToolFailedError(f"{name} is not installed here. Start the checks with: uv run check")
+    return found
+
+
+def attempt(command: list[str], folder: Path, *, text: str | None = None, **more_env: str) -> tuple[int, str, str]:
+    """Run a program and return its exit code, what it printed, and its error output."""
+    # A Python program on Windows writes UTF-8 to a pipe only when it is told to.
+    env = os.environ | {"PYTHONUTF8": "1"} | more_env
+    done = subprocess.run(
+        command, cwd=folder, env=env, input=text, capture_output=True, encoding="utf-8", errors="replace", check=False
+    )
+    return done.returncode, done.stdout, done.stderr
+
+
+def run(
+    command: list[str], folder: Path, *, fine: tuple[int, ...] = (0,), text: str | None = None, **more_env: str
+) -> str:
+    """Run a program and return what it printed. An exit code that is not in `fine` is an error."""
+    code, printed, errors = attempt(command, folder, text=text, **more_env)
+    if code not in fine:
+        raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code}:\n{printed}{errors}")
+    return printed
+
+
+def git(folder: Path, *arguments: str, fine: tuple[int, ...] = (0,), text: str | None = None) -> str:
+    """Run git and return what it printed."""
+    return run(["git", "-c", "core.quotepath=off", *arguments], folder, fine=fine, text=text)

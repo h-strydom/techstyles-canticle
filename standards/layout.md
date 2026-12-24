@@ -4,11 +4,11 @@ What belongs in each top folder is in that folder's README.
 
 ### LAY-1
 
-`ai/` and `projects/` may use `tools/`. `tools/` never uses them. No code imports from `research/`.
+`ai/` and `projects/` may use `tools/`. `tools/` never uses them. No code imports from `research/` or `checks/`.
 
 - Source: [import-linter, layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) for the method. The split is ours: [decision 0001](decisions/0001-projects-pull-tools-follow.md).
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`imports`) for Python: every file with an `import`, also tests. It cannot see a package that is loaded by a name in a string.
 
 ### LAY-2
 
@@ -16,7 +16,7 @@ Projects never use each other. What two projects need moves to `tools/`.
 
 - Source: [import-linter, independence](https://import-linter.readthedocs.io/en/stable/contract_types/independence/) for the method
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`imports`) for Python, as in [LAY-1](#lay-1)
 
 ### LAY-3
 
@@ -24,7 +24,7 @@ Projects never use each other. What two projects need moves to `tools/`.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`imports`) for Python, as in [LAY-1](#lay-1)
 
 ### LAY-4
 
@@ -44,11 +44,11 @@ One project leads at a time. A tool grows only when that project needs it today.
 
 ### LAY-6
 
-Name a package after its subject, such as `scenarios`. Names such as `utils`, `helpers` and `common` are refused.
+Name a package after its subject, such as `scenarios`. Names such as `utils`, `helpers` and `common` are refused. A new top folder needs a decision record.
 
 - Source: [Fowler, layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`layout`) for the top folders and for folders with a refused name. A reviewer judges other names.
 
 ### LAY-7
 
@@ -56,7 +56,7 @@ A package declares every dependency it imports, and none it does not use.
 
 - Source: [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) do not catch this for Python. [deptry](https://deptry.com/) does.
 - Mark: common practice
-- Check: planned (#4062)
+- Check: in place (`dependencies`) for Python, with deptry. It does not look at what only the tests import.
 
 ### LAY-8
 

@@ -8,7 +8,7 @@ Other people's files live only in `borrowed/`, one folder for each origin. The f
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`borrowed`). A reviewer looks for other people's files elsewhere.
 
 ### BOR-2
 
@@ -16,7 +16,7 @@ Nothing enters without a licence that allows it in a public repository. No game 
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062) for a missing licence. A reviewer reads what it allows.
+- Check: in place (`borrowed`) for a missing licence. A reviewer reads what it allows.
 
 ### BOR-3
 
@@ -24,7 +24,7 @@ Borrowed files are never edited. Our changes live in our own code.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`borrowed`). A newer version is accepted when its `ORIGIN.md` changes in the same commit.
 
 ### BOR-4
 
