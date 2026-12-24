@@ -1,6 +1,6 @@
 # 0011: What uses AoE2ScenarioParser is one package under the GPL-3.0
 
-Status: accepted
+Status: superseded by 0012
 Date: 2026-12-25
 
 ## Context
