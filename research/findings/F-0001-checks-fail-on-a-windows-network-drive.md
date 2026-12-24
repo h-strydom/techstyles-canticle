@@ -1,7 +1,7 @@
 # F-0001: Two programs of the checks, basedpyright and deptry, do not run when they are installed on a Windows network drive
 
-- Status: proposed
-- Confidence: low
+- Status: current
+- Confidence: very-low
 - Game: none
 
 ## Evidence

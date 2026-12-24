@@ -2,7 +2,9 @@
 
 What we know, one claim in each file. The rules are in [findings](../../standards/findings.md).
 
-Current build: unknown
+Current build: 26272505
+
+That is the Steam build of Age of Empires II: Definitive Edition, installed on 2026-12-24. Return of Rome is part of the same program.
 
 ## Search
 
