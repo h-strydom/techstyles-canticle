@@ -7,9 +7,9 @@ The owner's older projects for the game held experiments and notes on how the ga
 | Group | Meaning | Experiments | Engine facts |
 |---|---|---|---|
 | engine | How the game behaves, measured | 1 | 176 |
-| own | What the owner's AIs tried | 49 | 0 |
-| influenced | The question, the idea or the numbers came from another AI. Do not use | 13 | 1 |
-| unclear | Mixed. Ask the question again before using it | 5 | 0 |
+| own | What the owner's AIs tried | 47 | 0 |
+| influenced | The question, the idea or the numbers came from another AI. Do not use | 14 | 1 |
+| unclear | Mixed. Ask the question again before using it | 6 | 0 |
 
 Playing against another AI is no influence by itself. A win against the game's own AI says only that.
 
@@ -23,17 +23,14 @@ What the experiments share, and why none is more than `low` ([FND-4](../standard
 
 Solved problems came back. The causes can be seen in the history:
 
-1. **A solution stayed in one file.** On 17 December at 11:26 a fix gave the archers the right stance. The library names two stances the wrong way round ([F-0024](findings/F-0024-aoe2control-swaps-two-stances.md)). At 18:58 a new file for riders used the wrong name again. At 22:53 it was found. Six openings had been judged with it.
+1. **A solution stayed in one file.** The library names two stances the wrong way round ([F-0024](findings/F-0024-aoe2control-swaps-two-stances.md)). On 17 December at 11:26 new code for the army used the wrong name. At 11:32 a fix in that file used the numbers. At 18:58 a new file for riders used the wrong name again, and that was found at 22:53. Six openings had been judged with it.
 2. **A solved problem had no test that ran again.** Losing soldiers near a town centre was nearly solved in experiment 1 (0.4 for each match). It came back in 33 (47 of 76 losses), 48 (21 of 33), 52 (12 of 23) and 55 (25 of 52). The drill that measured it last ran at 03:21, before all of these. The drill for defending against scouts last ran on the first evening.
 3. **An old rule broke a new plan.** Experiment 29 let the army come first under pressure. That rule then spoiled one match in 61 and four in 63, and each time it got another exception.
 4. **One map decided.** Of 73 matches against the game's own AI that the logs show as ended, from 10:25 on the last day, 31 were on map 2013. The scout opening won there and then won none of two on new maps.
 5. **The next change came before the answer.** 14 of the 67 pages that we read have no answer. Ten of them have an empty result. Several settings were then switched on together, so nobody knows which one helped.
 6. **The comparison with another AI set the direction.** The plan of the first evening said that nothing is taken over from other AIs. Pages then began to ask why the other AI had more villagers, shorter ways or fewer steps back. The last evening ended with a copy of the game's own AI as the new start.
 
-Rules that we have answer most of this: [RES-4](../standards/research.md#res-4), [RES-5](../standards/research.md#res-5), [RUN-2](../standards/experiments.md#run-2), [RUN-5](../standards/experiments.md#run-5) and [OPP-3](../standards/opponents.md#opp-3). Two things are missing, and are only proposed here:
-
-- **Solved behaviour keeps its drill.** A new version of the AI is kept only when the drills of all earlier accepted findings still pass.
-- **Another AI is no measure.** A question, a target or a pass mark never comes from the numbers of another AI. Winning against it may be a mark.
+These rules answer them: [RES-4](../standards/research.md#res-4), [RES-5](../standards/research.md#res-5), [RUN-2](../standards/experiments.md#run-2), [RUN-5](../standards/experiments.md#run-5), [TST-5](../standards/tests.md#tst-5) for a solved problem that keeps its test, and [OPP-5](../standards/opponents.md#opp-5) for another AI as the measure.
 
 ## Where page and data disagree
 
@@ -55,8 +52,9 @@ The pages do not name the build. These records do:
 | 2026-11-03 | 101.103.57257 | the unit tables of the old mission editor |
 | 2026-12-16 | 101.103.57257 | the notes of the old match tool |
 | 2026-12-22 | 101.103.57257 | the notes of the script labs |
+| 2026-12-25 | 101.103.57257 | the installed game, which is Steam build 26272505 |
 
-So a test from 2026-11-03 to 2026-12-23 ran on 101.103.57257, unless the game went back a version in between. For 2026-10-31 to 2026-11-02, and before 2026-10-30, the build is unknown. No finding was made from those days, because its form has no word for an unknown build. The number is the version of the program. The current build in the [findings](findings/README.md) is the number that Steam gives. Nobody has compared the two yet.
+So a test from 2026-11-03 to 2026-12-25 ran on 101.103.57257, unless the game went back a version in between. For 2026-10-31 to 2026-11-02, and before 2026-10-30, the build is unknown. No finding was made from those days, because a finding names its build ([FND-3](../standards/findings.md#fnd-3)). The number is the version of the program.
 
 ## Sources
 
@@ -103,7 +101,7 @@ The pages of the old AI project, numbers 1 to 68. "Mark first" means that git sh
 | 023 | Not leaving with the smaller army | own | 2 maps | Undecided: she never left |  |  |
 | 024 | The guess is "as much for each villager as they do" | influenced | 2 maps | Undecided |  |  |
 | 025 | Villagers near a tower | own | none | Never answered |  |  |
-| 026 | Skirmishers last | own | 2 x 10 maps, mark first | Failed: no difference | yes |  |
+| 026 | Skirmishers last. The page explains its result beside the archers of the game's own AI | unclear | 2 x 10 maps, mark first | Failed: no difference | yes |  |
 | 027 | Tests 23 to 25 together, and 24 is influenced | unclear | 10 maps and 6 maps, mark first | Never written up. See below | yes |  |
 | 028 | The question came from how the archers of the game's own AI behave | influenced | none | Never answered |  |  |
 | 029 | The number of ranges came from matches that the game's own AI won | influenced | 2 maps | Undecided |  |  |
@@ -128,7 +126,7 @@ The pages of the old AI project, numbers 1 to 68. "Mark first" means that git sh
 | 048 | Stuck between two buildings that shoot | own | 1 match | Passed, one match |  |  |
 | 049 | Drop sites and rams | own | 1 match | Lost before the test began |  |  |
 | 050 | Hills and retreats | own | 1 match | Undecided |  |  |
-| 051 | Six on the berries | own | none | Never answered |  |  |
+| 051 | Six on the berries. Follows from 021, and a mark is the opponent's number of villagers | influenced | none | Never answered |  |  |
 | 052 | Chasing, and wild animals | own | 1 match | Passed, one match |  |  |
 | 053 | Where the army stands | own | 1 match | Failed |  |  |
 | 054 | Which fights to take | own | 1 match | Won, one match |  |  |
@@ -144,7 +142,7 @@ The pages of the old AI project, numbers 1 to 68. "Mark first" means that git sh
 | 064 | An early raid with militia | own | 4 matches, 1 map | 2 wins, neither through the raid | yes |  |
 | 065 | Scouts into archers | own | 2 matches, 1 map | No win | yes |  |
 | 066 | A castle and its unit | own | 2 matches, 1 map | 2 wins of 2 | yes |  |
-| 067 | Units with a move order do not hit back | engine | recordings of 1 map, not planned | Seen | yes | [F-0025](findings/F-0025-moving-units-do-not-hit-back.md) |
+| 067 | Which units have no target while an enemy is close | engine | recordings of 1 map, not planned | Seen | yes | [F-0025](findings/F-0025-walking-shooters-have-no-target.md) |
 | 068 | By its title and the list. Not opened | influenced | not opened | not opened |  |  |
 
 ## Other sources
@@ -263,7 +261,7 @@ From `engine-facts.md`, numbered in its order. **Sure** says how it was seen: `t
 |---|---|---|---|---|---|
 | 55 | HP transform (158) and the Mule Cart (153) work on Return of Rome units | engine | test | 2026-11-09 |  |
 | 56 | Technology effects 7, 25 and 11 work | engine | test | 2026-11-09 |  |
-| 57 | Technology effects on food cost, population room, armour, attack and farm food work. Buildings change id each age | engine | test | 2026-11-10 |  |
+| 57 | Technology effects on food cost, population room, armour, attack and farm food work. A building has another id in each age, so an effect on one id stops at the next age | engine | test | 2026-11-10 |  |
 | 58 | The bonuses of a civilization sit in its technology tree effect and its team effect | engine | test | 2026-11-10 |  |
 | 59 | Auras (155) and loot (154) do not work in Return of Rome | engine | test | 2026-11-09 |  |
 
@@ -416,14 +414,14 @@ From `engine-facts.md`, numbered in its order. **Sure** says how it was seen: `t
 | 151 | Create Decision gives two choices and Decision Triggered fires | engine | test | by 2026-10-30 |  |
 | 152 | Modify Attribute cuts fractions, except on attributes stored as fractions | engine | test | by 2026-10-30 |  |
 | 153 | Modify Attribute on hit points works | engine | test | by 2026-10-30 |  |
-| 154 | A trigger cannot set half a population | engine | tests | 2026-11-07 | [F-0012](findings/F-0012-triggers-cannot-halve-population.md) |
+| 154 | A trigger cannot set half a population. The parser had already changed the value, see fact 166 | engine | test | 2026-11-07 | [F-0012](findings/F-0012-triggers-cannot-halve-population.md) |
 | 155 | A Return of Rome scenario needs the header bytes and the data set of the editor | engine | tests | 2026-11-08 | [F-0002](findings/F-0002-header-byte-ends-a-ror-mission.md), [F-0003](findings/F-0003-ror-saves-need-data-set-11.md) |
 | 156 | Remove Object by type over an area removed no Gaia bushes. By chosen objects it works | engine | test | 2026-11-07 |  |
 | 157 | Task Object with queued points drives carts, but the player can stop them | engine | test | by 2026-10-30 |  |
 | 158 | Units that arrive can be counted one by one with a looping trigger | engine | test | by 2026-10-30 |  |
 | 159 | A stored choice carries into the next mission | engine | test | by 2026-10-30 |  |
 | 160 | Several Create Object effects on one tile place one unit | engine | test | 2026-10-30 | [F-0005](findings/F-0005-one-unit-for-each-tile.md) |
-| 161 | Create Object does not place a building over an object | engine | test | 2026-11-19 | [F-0006](findings/F-0006-create-object-needs-free-ground.md) |
+| 161 | Create Object does not place a building over a berry bush | engine | test | 2026-11-19 | [F-0006](findings/F-0006-create-object-needs-free-ground.md) |
 | 162 | Change Object Caption shows fixed text over buildings | engine | test | 2026-11-19 |  |
 | 163 | Research Technology fires every second for as long as the technology is researched | engine | test | 2026-11-19 | [F-0008](findings/F-0008-research-condition-stays-true.md) |
 | 164 | Switching a technology on skips what it requires | engine | test | 2026-11-19 | [F-0007](findings/F-0007-enabling-a-technology-skips-requirements.md) |
@@ -433,7 +431,7 @@ From `engine-facts.md`, numbered in its order. **Sure** says how it was seen: `t
 
 | Fact | What it says | Group | Sure | Date | Finding |
 |---|---|---|---|---|---|
-| 166 | The parser and the game both cut a population of -0.5 in a trigger. XS works | engine | tests | 2026-11-09 | [F-0012](findings/F-0012-triggers-cannot-halve-population.md) |
+| 166 | The parser and the game both cut a population of -0.5 in a trigger. XS works | engine | test | 2026-11-09 | [F-0012](findings/F-0012-triggers-cannot-halve-population.md) |
 | 167 | Attack and armour need the two fields for class and amount in the parser | engine | tool | 2026-11-09 |  |
 | 168 | The parser reads a stored 0 as -1 | engine | tool | 2026-11-09 | [F-0026](findings/F-0026-parser-reads-zero-as-minus-one.md) |
 

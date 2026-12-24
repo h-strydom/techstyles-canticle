@@ -6,7 +6,7 @@
 
 ## Evidence
 
-Seen on 2026-11-19: purchases were counted twice when the technology was reset one second later. Switching it off and on in the same trigger counted each purchase once.
+Seen on 2026-11-19: purchases were counted twice when the technology was reset one second later. The old project then switched it on and off again, in this order, in the same trigger. Whether that counts each purchase once was not written down.
 
 Source: fact 163 in `engine-facts.md` of the old mission editor (SHA-256 `5f8a524fd022c3215fe83b4a8c82bf9b915e0da3d432f81db9d6348817eeea20`), [sorted here](../old-findings.md#triggers).
 

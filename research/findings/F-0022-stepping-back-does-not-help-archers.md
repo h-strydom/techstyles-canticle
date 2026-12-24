@@ -6,7 +6,7 @@
 
 ## Evidence
 
-Experiment 17 of 2026-12-17, 8 archers, ten maps for each line:
+Experiment 17 of 2026-12-17, 8 archers, ten maps for each line, 2 minutes for each match:
 
 | Against | Killed, standing | Killed, stepping back | Difference, 95% range | Archers saved |
 |---|---|---|---|---|
@@ -20,6 +20,6 @@ Against scouts, killed minus lost was 0.6 lower, with a range from -1.9 to +0.4.
 
 ## Limits
 
-One kind of map. At speed 8 a script gets only a turn or two for each second of the game, so this says nothing about slower play, or about a program that acts faster. The archers win the drill with spearmen anyway. The build follows from the date: [builds](../old-findings.md#builds).
+One kind of map. At speed 8 a script may get only a turn or two for each second of the game, so this says nothing about slower play, or about a program that acts faster. The archers win the drill with spearmen anyway. The build follows from the date: [builds](../old-findings.md#builds).
 
 ## Rechecks

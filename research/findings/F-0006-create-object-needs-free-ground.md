@@ -1,4 +1,4 @@
-# F-0006: Create Object does not place a building when any object stands on its ground
+# F-0006: Create Object does not place a Granary where a Gaia berry bush stands on its ground
 
 - Status: proposed
 - Confidence: very-low
@@ -12,6 +12,6 @@ Source: fact 161 in `engine-facts.md` of the old mission editor (SHA-256 `5f8a52
 
 ## Limits
 
-One building and one bush. The build follows from the date: [builds](../old-findings.md#builds).
+One building and one bush. Which other objects block it is not known. When a player builds, flags and similar objects do not (fact 69). The build follows from the date: [builds](../old-findings.md#builds).
 
 ## Rechecks
