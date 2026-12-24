@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+target/
+dist/
+build/
+
+# Secrets never enter the repository
+.env
+.env.*
+
+# Files the operating system adds
+.DS_Store
+Thumbs.db
+desktop.ini
