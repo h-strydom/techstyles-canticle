@@ -4,6 +4,8 @@ For the owner and an agent, side by side, with the editor of AoE2 DE open. The e
 
 "Python" is AoE2ScenarioParser 0.9.9, which writes scenario version 1.59. "The makers" are 227 scenarios from 42 campaign files that come with the game, counted on 2026-12-25. Nine more could not be read, and 17 campaign files are locked. The makers may have used an older editor, or tools of their own. So they show what is usual, not what the editor of today writes.
 
+What Python offers and what the makers use stands in [records.json](../tools/scenarios/records.json), one record for each condition, effect and setting. Write what we learn about one of them there too, in its places `editor`, `game` and `findings`. `uv run scenarios compare` compares two files.
+
 The names of the tabs come from the game's text file. Correct the order when the editor is open.
 
 ## 1. Technologies

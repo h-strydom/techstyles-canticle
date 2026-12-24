@@ -18,7 +18,7 @@ Town Watch needs the Feudal Age. Loom needs only the Dark Age, so it shows that 
 2. In the editor, add two triggers and save it as `editor`:
    - "Off", without a condition: Enable/Disable Technology for player 1, Town Watch and then Loom, disabled.
    - "On", with the condition Timer 30: the same two, enabled.
-3. A Python script adds the same two triggers to `base` and saves it as `python`. Compare the two files field by field, and keep the list.
+3. [tools/scenarios](../../../tools/scenarios/README.md) adds the same two triggers to `base` and saves it as `python`: `uv run scenarios switch BASE PYTHON --technology 8 --technology 22 --seconds 30`. Compare the two files with `uv run scenarios compare EDITOR PYTHON`, and keep the list.
 4. Play each scenario three times from the editor's test button, at normal speed, on the current build. Take turns: `editor`, `python`, `editor`, and so on.
 5. In each run, note whether each of the three buttons is there, grey or missing, at 10 seconds and at 40 seconds. After 40 seconds click Loom, Town Watch and Wheelbarrow, and wait for two minutes. Note what was completed. Do not advance to the Feudal Age.
 
