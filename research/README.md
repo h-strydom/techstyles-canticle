@@ -9,6 +9,7 @@ What we ask, what we tried and what we know: questions, experiments, findings, p
 | Folder | What is in it |
 |---|---|
 | [findings/](findings/README.md) | What we know, how to search it, and the current build |
+| [old-findings.md](old-findings.md) | The findings of the owner's older projects, sorted. Not checked unless a finding says so |
 | `experiments/` | A folder for each experiment, from the first one on |
 | `playtests/` | Notes of what a person saw, from the first one on |
 

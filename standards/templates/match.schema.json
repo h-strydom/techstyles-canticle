@@ -8,7 +8,7 @@
   "properties": {
     "plan": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The whole hash of the commit with the plan" },
     "game": { "enum": ["aoe2-de", "return-of-rome"] },
-    "build": { "type": "string", "pattern": "^\\d+(\\.\\d+)*$", "description": "The Steam build of the game" },
+    "build": { "type": "string", "pattern": "^\\d+(\\.\\d+)*$", "description": "The version of the game program, such as 101.103.57257" },
     "players": {
       "type": "array",
       "minItems": 2,
