@@ -1,0 +1,107 @@
+"""TST-3 and CHK-5: the tests pass, and they run the lines that changed."""
+
+import json
+import re
+import sys
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+from typing import TypedDict, cast
+
+from checks.commands import ToolFailedError, attempt, git, run, tool
+from checks.context import Context
+from checks.dependencies import package_folders
+from checks.problem import Problem
+from checks.settings import MIN_CHANGED_LINES_TESTED
+
+RULE = "TST-3"
+FAILED = re.compile(r"^(?:FAILED|ERROR) (?P<path>.+?\.py)(?:::(?P<name>.+?))?(?: - .*)?$", re.MULTILINE)
+NO_TESTS_FOUND = 5
+SHOWN_LINES = 10
+
+
+class _File(TypedDict):
+    violation_lines: list[int]
+
+
+class _Report(TypedDict):
+    src_stats: dict[str, _File]
+    total_num_lines: int
+    total_num_violations: int
+
+
+def _exists(repository: Path, name: str) -> bool:
+    return bool(git(repository, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}", fine=(0, 1)).strip())
+
+
+def base_of_the_change(repository: Path) -> str:
+    """Return the commit to compare with: where the branch left main, or on main the commit before the last merge."""
+    main = next((name for name in ("refs/heads/main", "refs/remotes/origin/main") if _exists(repository, name)), None)
+    if main is None:
+        raise ToolFailedError("There is no branch main here to compare the changes with. Run: git fetch origin main")
+    base = git(repository, "merge-base", main, "HEAD").strip()
+    if base != git(repository, "rev-parse", "HEAD").strip():
+        return base
+    return "HEAD^1" if _exists(repository, "HEAD^1") else "HEAD"
+
+
+def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterator[Problem]:
+    report_file = coverage_file.with_name("changed.json")
+    command = [
+        *(
+            tool("diff-cover"),
+            str(coverage_file),
+            f"--compare-branch={base}",
+            "--include-untracked",
+            "--quiet",
+        ),
+        *("--format", f"json:{report_file}"),
+    ]
+    _ = run(command, context.repository)
+    report = cast("_Report", json.loads(report_file.read_text(encoding="utf-8")))
+    lines, missed = report["total_num_lines"], report["total_num_violations"]
+    if (lines - missed) * 100 >= lines * MIN_CHANGED_LINES_TESTED:
+        return
+    percent = (lines - missed) * 100 // lines
+    for path, file in report["src_stats"].items():
+        if file["violation_lines"]:
+            numbers = ", ".join(map(str, file["violation_lines"][:SHOWN_LINES]))
+            more = " and more" if len(file["violation_lines"]) > SHOWN_LINES else ""
+            text = (
+                f"The tests run {percent}% of the changed lines, and {MIN_CHANGED_LINES_TESTED}% is needed."
+                f" Here they miss line {numbers}{more}."
+            )
+            yield Problem(Path(path).as_posix(), file["violation_lines"][0], RULE, text)
+
+
+def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> Iterator[Problem]:
+    """Run the tests of one package. Each has its own run, so that two packages may use the same file names."""
+    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", package]
+    command = [sys.executable, "-m", "coverage", "run", "--append", *coverage, "-m", *pytest]
+    code, printed, errors = attempt(command, context.repository, COVERAGE_FILE=str(data), PYTEST_ADDOPTS="")
+    if code in {0, NO_TESTS_FOUND}:
+        return
+    failed = list(FAILED.finditer(printed))
+    if not failed:
+        raise ToolFailedError(f"pytest stopped with code {code}:\n{printed}{errors}")
+    for match in failed:
+        text = f"This test fails: {match['name'] or 'the file does not load'}. Run: uv run pytest {match['path']}"
+        yield Problem(match["path"], 1, RULE, text)
+
+
+def check(context: Context) -> Iterator[Problem]:
+    """Run all tests once, and look at the changed lines when they pass."""
+    packages = sorted(folder for folder in package_folders(context) if context.tree.has(f"{folder}/src"))
+    if not packages:
+        return
+    # A file that no test imports counts too, because every code folder is named here.
+    settings = "--rcfile=pyproject.toml"
+    coverage = [settings, f"--source={','.join(f'{package}/src' for package in packages)}"]
+    with tempfile.TemporaryDirectory() as folder:
+        data, report = Path(folder) / "data", Path(folder) / "coverage.xml"
+        failures = [failure for package in packages for failure in _run_tests(context, package, coverage, data)]
+        yield from failures
+        if not failures:
+            command = [sys.executable, "-m", "coverage", "xml", settings, "-o", str(report)]
+            _ = run(command, context.repository, COVERAGE_FILE=str(data))
+            yield from _untested_lines(context, base_of_the_change(context.repository), report)

@@ -16,7 +16,7 @@ A record is `standards/decisions/NNNN-title.md`, at most two pages, with context
 
 - Source: [Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
 - Mark: common practice
-- Check: planned (#4062)
+- Check: in place (`decisions`). Two pages are counted as 1000 words.
 
 ### DEC-3
 
@@ -24,4 +24,4 @@ An accepted record is never rewritten. A new record supersedes it, and only the 
 
 - Source: [Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
 - Mark: common practice
-- Check: planned (#4062)
+- Check: in place (`decisions`)

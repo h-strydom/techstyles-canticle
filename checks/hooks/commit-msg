@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git starts this with the file that holds the commit message.
+exec uv run --locked check --message "$1"

@@ -8,7 +8,7 @@ A second copy is fine. A third is shared, or carries a comment that says why not
 
 - Source: [Metz, the wrong abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction): a bad shared part costs more than a copy
 - Mark: our own judgement
-- Check: planned (#4062), with [jscpd](https://github.com/kucherenko/jscpd). It finds copied text, not the same idea written again. That part is [REV-2](review.md#rev-2).
+- Check: in place (`copies`) for Python and Lua, from 50 tokens and 5 lines, with [jscpd](https://github.com/kucherenko/jscpd). It finds copied text, not the same idea written again. That part is [REV-2](review.md#rev-2).
 
 ### SHA-2
 
@@ -32,4 +32,4 @@ When a shared part replaces a raw call, the raw call is banned. The error messag
 
 - Source: [clippy configuration](https://doc.rust-lang.org/clippy/lint_configuration.html), [ESLint no-restricted-imports](https://eslint.org/docs/latest/rules/no-restricted-imports)
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: reviewer. The first shared part that replaces a raw call adds the ban to the linter of its language.

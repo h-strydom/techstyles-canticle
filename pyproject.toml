@@ -1,0 +1,59 @@
+# The settings of every check on Python. One place, at the root (standards/checks.md, standards/python.md).
+# A package keeps only its own dependencies in its pyproject.toml.
+
+[tool.uv.workspace]
+members = ["checks"]
+
+[tool.ruff]
+exclude = [".git", ".venv", "borrowed/*/**"]
+line-length = 120
+target-version = "py313"
+src = ["*/src", "*/*/src", "checks/tests"]
+
+[tool.ruff.lint]
+# PY-1: groups are listed by name, never ALL.
+select = [
+  "E", "W", "F", # errors that Python programs often have
+  "I", "TID", # imports
+  "UP", "B", "SIM", "C4", "PT", "PTH", "RUF", # clearer and safer forms
+  "PL", "C90", # size and complexity (SIZ-2, SIZ-3)
+  "D", # docstrings (PY-3)
+  "BLE", "TRY", # errors (PY-4)
+  "PGH", # exceptions without a rule name (CHK-4)
+]
+ignore = [
+  "D100", "D104", "D105", "D107", # PY-3 asks for functions and classes, not for modules, packages and special methods
+  "TRY003", # a message may stand where the error is raised
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 50
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"!tools/**" = ["D"] # PY-3 asks for docstrings in tools/ only
+"**/tests/**" = ["D", "PLR2004"] # a plain number in a test is easier to read
+
+[tool.basedpyright]
+typeCheckingMode = "recommended"
+pythonVersion = "3.13"
+pythonPlatform = "All" # the same answer on Windows and Linux
+exclude = [".venv", "borrowed/*"]
+enableTypeIgnoreComments = false # only "pyright: ignore[rule]", which names its rule
+extraPaths = ["checks/tests"]
+
+[tool.coverage.report]
+# This replaces the list of coverage itself, so a "no cover" comment does nothing.
+exclude_lines = ["if TYPE_CHECKING:"]
+
+[tool.pytest.ini_options]
+# The check runs each package apart. These folders are for `uv run pytest` by hand.
+testpaths = ["ai", "checks", "projects", "research", "tools"]
+norecursedirs = [".*"]
+addopts = ["--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+xfail_strict = true

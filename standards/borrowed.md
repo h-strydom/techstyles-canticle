@@ -8,23 +8,23 @@ Other people's files live only in `borrowed/`, one folder for each origin. The f
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`borrowed`). A reviewer looks for other people's files elsewhere.
 
 ### BOR-2
 
-Nothing enters without a licence that allows it in a public repository. No game art.
+Nothing enters `borrowed/` without a licence that allows it in a public repository. The games' own art enters under Microsoft's rules ([BOR-5](#bor-5)).
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062) for a missing licence. A reviewer reads what it allows.
+- Check: in place (`borrowed`) for a missing licence. A reviewer reads what it allows.
 
 ### BOR-3
 
-Borrowed files are never edited. Our changes live in our own code.
+Borrowed files are never edited. Our changes live in our own code. The script that brings the games' art may resize and convert it.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4062)
+- Check: in place (`borrowed`), over all commits. One version of a file never gets other content, also not by way of a new name. A newer version changes `Version` in its `ORIGIN.md`.
 
 ### BOR-4
 
@@ -33,3 +33,23 @@ A piece of one of the owner's older repositories enters when a project needs it.
 - Source: none
 - Mark: our own judgement
 - Check: reviewer
+
+### BOR-5
+
+The games' own art lives in `borrowed/game-art/` and nowhere else, so that it can be taken out in one step. The folder holds:
+
+- Microsoft's notice, as its licence file.
+- An `ORIGIN.md` with the game as `Source`, the build as `Version`, and the date.
+- Only pictures that a project shows, made by a script from an installed game. No sound, game data, scenarios or AI files.
+
+- Source: [Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules). They allow free apps by fans, and the permission can be withdrawn. They do not mention publishing the loose files. That is the owner's choice: [decision 0007](decisions/0007-game-art-is-in-the-repository.md).
+- Mark: our own judgement
+- Check: in place (`borrowed`) for other files in that folder, and in place (`languages`) for pictures beside our own code. A reviewer looks for game art in the folders of other origins, and whether a project shows each picture.
+
+### BOR-6
+
+An app that shows game art carries Microsoft's notice with a link to those rules. It is free, and it does not use a logo of Microsoft or the games as its own.
+
+- Source: [Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules)
+- Mark: common practice
+- Check: reviewer, until the first app shows game art

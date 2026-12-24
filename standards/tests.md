@@ -6,7 +6,7 @@ Every fix carries a test that failed before it.
 
 - Source: none that we opened
 - Mark: our own judgement
-- Check: planned (#4062): a `fix` commit without a test is refused. The reviewer runs the test on the old code and sees it fail.
+- Check: in place (`commits`): a `fix` commit without a test is refused. The reviewer runs the test on the old code and sees it fail.
 
 ### TST-2
 
@@ -18,11 +18,11 @@ In `tools/`, every public function and everything that reads or writes a file fo
 
 ### TST-3
 
-Test coverage is measured on changed lines only. There is no target for the whole repository.
+Test coverage is measured on changed lines only. At least 90% of them must run in the tests. There is no target for the whole repository.
 
-- Source: [Inozemtseva and Holmes](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf): coverage is a weak sign of how many faults the tests find, and a poor target
+- Source: [Inozemtseva and Holmes](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf): coverage is a weak sign of how many faults the tests find, and a poor target. [Google](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) calls 90% for each change a reasonable lower limit. That number is a judgement.
 - Mark: proven
-- Check: planned (#4062). That ticket sets the pass mark.
+- Check: in place (`tests`) for Python
 
 ### TST-4
 

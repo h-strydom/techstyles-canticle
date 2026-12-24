@@ -4,7 +4,7 @@ One home for our Age of Empires work: shared tools, projects, and research on a 
 
 It covers two games, Age of Empires II: Definitive Edition and its Return of Rome expansion.
 
-**Status:** the rules are written. There is no code yet, and the checks come next.
+**Status:** the rules are written, and one command checks them. There are no tools or projects yet.
 
 ## Layout
 
@@ -15,6 +15,7 @@ It covers two games, Age of Empires II: Definitive Edition and its Return of Rom
 | [projects/](projects/) | Missions, Crucible and other things to play |
 | [research/](research/) | Questions, experiments, findings and the thesis |
 | [standards/](standards/) | The rules, the forms to copy and the decisions |
+| [checks/](checks/) | The command that checks the rules, and the commit hooks |
 | [borrowed/](borrowed/) | Files from other people, with their licence |
 
 ## The research question
@@ -29,6 +30,15 @@ Can a computer player, limited to what a human can see and do, stay competent in
 4. Finished work goes to the owner's copy when the owner takes it.
 5. The owner plays or runs it, and pushes to GitHub.
 
+## Check your work
+
+You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv, or it does not find it. Run this once in each copy, and then the second line whenever you want to know whether everything is in order:
+
+```
+uv run check --setup
+uv run check
+```
+
 ## Where to start
 
 - The rules: [standards/README.md](standards/README.md)
@@ -37,6 +47,6 @@ Can a computer player, limited to what a human can see and do, stay competent in
 
 ## Licence
 
-Our own work is under the [MIT licence](LICENSE). Files in `borrowed/` keep their own licences.
+Our own work is under the [MIT licence](LICENSE). It does not cover art of the games or other files in `borrowed/`, which keep their own terms.
 
 This is a private hobby and research project. It has no connection with Microsoft or the makers of the games.
