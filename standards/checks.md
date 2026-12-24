@@ -10,11 +10,11 @@ One command runs every check: `uv run check`. It gives the same answer on Window
 
 ### CHK-2
 
-The quick checks run before each commit, in about 10 seconds. All checks run before work reaches the owner's copy, in about 10 minutes. Slow checks run at night.
+The quick checks run before each commit, in about 10 seconds. All checks run before each push, in about 10 minutes. Slow checks run at night.
 
 - Source: [Fowler](https://martinfowler.com/articles/continuousIntegration.html) for the 10 minutes and the later stage. The 10 seconds are ours.
 - Mark: common practice
-- Check: in place (`tests`) for the hooks and their options. A reviewer looks at the times, which the command prints. There are no slow checks yet. [Git lets anyone skip a commit hook](https://git-scm.com/docs/githooks), so the full run decides.
+- Check: in place (`tests`) for the hooks and their options. A reviewer looks at the times, which the command prints. There are no slow checks yet. The hook before a push looks at the files as they are, so commit first. [Git lets anyone skip a hook](https://git-scm.com/docs/githooks), so the full run on GitHub decides.
 
 ### CHK-3
 

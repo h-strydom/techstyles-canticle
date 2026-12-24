@@ -189,6 +189,11 @@ def test_a_checker_that_broke_says_why(tmp_path: Path, printed: str) -> None:
         _ = run_to_file([*command[:-1], str(tmp_path / "elsewhere")], tmp_path, report, fine=(0, 1))
 
 
+def test_everything_is_checked_before_a_push() -> None:
+    lines = (ROOT / HOOKS / "pre-push").read_text(encoding="utf-8").splitlines()
+    assert lines[-1] == "exec uv run --locked check"
+
+
 def test_a_program_that_cannot_start_says_so(tmp_path: Path) -> None:
     damaged = tmp_path / "damaged.exe"
     _ = damaged.write_bytes(b"\0")
