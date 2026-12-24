@@ -1,0 +1,527 @@
+@article{kirk2023,
+  title = {{A Survey of Zero-shot Generalisation in Deep Reinforcement Learning}},
+  author = {Kirk, Robert and Zhang, Amy and Grefenstette, Edward and Rocktäschel, Tim},
+  journal = {Journal of Artificial Intelligence Research}, year = {2023},
+  doi = {10.1613/jair.1.14174}, url = {https://doi.org/10.1613/jair.1.14174},
+  annote = {Read: parts. Generalising: how to split tests by factor, and why random levels alone are too weak a test.}
+}
+
+@misc{cobbe2019,
+  title = {{Leveraging Procedural Generation to Benchmark Reinforcement Learning}},
+  author = {Karl Cobbe and Christopher Hesse and Jacob Hilton and John Schulman},
+  howpublished = {arXiv preprint}, year = {2019},
+  eprint = {1912.01588}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/1912.01588},
+  annote = {Read: abstract. Generalising: the common benchmark with generated levels.}
+}
+
+@misc{justesen2018,
+  title = {{Illuminating Generalization in Deep Reinforcement Learning through Procedural Level Generation}},
+  author = {Niels Justesen and Ruben Rodriguez Torrado and Philip Bontrager and Ahmed Khalifa and Julian Togelius and Sebastian Risi},
+  howpublished = {arXiv preprint}, year = {2018},
+  eprint = {1806.10729}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/1806.10729},
+  annote = {Read: abstract. Generalising: training on one set of levels overfits to it.}
+}
+
+@misc{benjamins2022,
+  title = {{Contextualize Me -- The Case for Context in Reinforcement Learning}},
+  author = {Carolin Benjamins and Theresa Eimer and Frederik Schubert and Aditya Mohan and Sebastian Döhler and André Biedenkapp and Bodo Rosenhahn and Frank Hutter and Marius Lindauer},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2202.04500}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2202.04500},
+  annote = {Read: abstract. Generalising: a player needs to be told what changed to act best.}
+}
+
+@misc{xland2021,
+  title = {{Open-Ended Learning Leads to Generally Capable Agents}},
+  author = {{Open Ended Learning Team} and Adam Stooke and Anuj Mahajan and Catarina Barros and Charlie Deck and Jakob Bauer and Jakub Sygnowski and Maja Trebacz and Max Jaderberg and Michael Mathieu and others},
+  howpublished = {arXiv preprint}, year = {2021},
+  eprint = {2107.12808}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2107.12808},
+  annote = {Read: abstract. Generalising: one agent over a very large family of games and worlds.}
+}
+
+@misc{mahajan2022,
+  title = {{Generalization in Cooperative Multi-Agent Systems}},
+  author = {Anuj Mahajan and Mikayel Samvelyan and Tarun Gupta and Benjamin Ellis and Mingfei Sun and Tim Rocktäschel and Shimon Whiteson},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2202.00104}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2202.00104},
+  annote = {Read: parts. Generalising: unit abilities given as data, tested on unseen teams in StarCraft II fights.}
+}
+
+@misc{wang2020scc,
+  title = {{SCC: an efficient deep reinforcement learning agent mastering the game of StarCraft II}},
+  author = {Xiangjun Wang and Junxiao Song and Penghui Qi and Peng Peng and Zhenkun Tang and Wei Zhang and Weimin Li and Xiongjun Pi and Jujie He and Chao Gao and others},
+  howpublished = {arXiv preprint}, year = {2020},
+  eprint = {2012.13169}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2012.13169},
+  annote = {Read: parts. Generalising: full StarCraft II on a map and races it was not trained on.}
+}
+
+@mastersthesis{li2024pcg,
+  title = {{Deep Reinforcement Learning with Procedural Content Generation in RTS Games}},
+  author = {Li, Yifu},
+  school = {Drexel University}, year = {2024},
+  doi = {10.17918/00010834}, url = {https://doi.org/10.17918/00010834},
+  annote = {Read: abstract. Generalising: master's thesis on exactly this for microRTS maps.}
+}
+
+@inproceedings{yang2018map,
+  title = {{Learning Map-Independent Evaluation Functions for Real-Time Strategy Games}},
+  author = {Yang, Zuozhi and Ontanon, Santiago},
+  booktitle = {2018 IEEE Conference on Computational Intelligence and Games (CIG)}, year = {2018},
+  doi = {10.1109/cig.2018.8490369}, url = {https://doi.org/10.1109/cig.2018.8490369},
+  annote = {Read: summary. Generalising: judging a microRTS position on larger, unseen maps.}
+}
+
+@misc{goodfriend2024,
+  title = {{A Competition Winning Deep Reinforcement Learning Agent in microRTS}},
+  author = {Scott Goodfriend},
+  howpublished = {arXiv preprint}, year = {2024},
+  eprint = {2402.08112}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2402.08112},
+  annote = {Read: parts. Generalising: microRTS competition with hidden maps, won by map-specific training.}
+}
+
+@misc{huang2021gym,
+  title = {{Gym-μRTS: Toward Affordable Full Game Real-time Strategy Games Research with Deep Reinforcement Learning}},
+  author = {Shengyi Huang and Santiago Ontañón and Chris Bamford and Lukasz Grela},
+  howpublished = {arXiv preprint}, year = {2021},
+  eprint = {2105.13807}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2105.13807},
+  annote = {Read: parts. RTS: the standard research environment, trained on one map.}
+}
+
+@article{churchill2015,
+  title = {{Hierarchical Portfolio Search: Prismata's Robust AI Architecture for Games with Large Search Spaces}},
+  author = {Churchill, David and Buro, Michael},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment}, year = {2015},
+  doi = {10.1609/aiide.v11i1.12787}, url = {https://doi.org/10.1609/aiide.v11i1.12787},
+  annote = {Read: parts. Build on: random units each game, robust to balance changes, difficulty levels, survey of players.}
+}
+
+@misc{textcraft2026,
+  title = {{TextCraft: A Text-Native Strategy Benchmark and Training Ground for Language Models}},
+  author = {Alejandro H. Artiles and Amit Sinha and Martin Weiss and Anirudh Goyal and Nasim Rahaman},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2611.41328}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2611.41328},
+  annote = {Read: parts. Generalising: small RTS for language models, a taught agent on four unseen maps.}
+}
+
+@misc{mirrorcraft2026,
+  title = {{MirrorCraft: Paired Evaluation under Hidden Rule Changes in Minecraft}},
+  author = {Jianxin Gao and Beini Hu and Runze Li and Hongjian Fang and Wanli Peng},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2607.29218}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2607.29218},
+  annote = {Read: parts. Generalising: paired worlds with changed rules, told and not told.}
+}
+
+@misc{civrealm2024,
+  title = {{CivRealm: A Learning and Reasoning Odyssey in Civilization for Decision-Making Agents}},
+  author = {Siyuan Qi and Shuo Chen and Yexin Li and Xiangyu Kong and Junqi Wang and Bangcheng Yang and Pring Wong and Yifan Zhong and Xiaoyuan Zhang and Zhaowei Zhang and others},
+  howpublished = {arXiv preprint}, year = {2024},
+  eprint = {2401.10568}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2401.10568},
+  annote = {Read: parts. Generalising: Freeciv with changeable maps, player numbers and rules.}
+}
+
+@misc{steel2026,
+  title = {{A Steel Torrent in the Renaissance: Learning Empire Development in Balanced Civilization VI}},
+  author = {Duowen Chen and Ruimin Li},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2612.30046}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2612.30046},
+  annote = {Read: parts. Generalising: Civilization VI development on 100 held-back maps, no opponent that acts.}
+}
+
+@misc{dockhorn2021,
+  title = {{Portfolio Search and Optimization for General Strategy Game-Playing}},
+  author = {Alexander Dockhorn and Jorge Hurtado-Grueso and Dominik Jeurissen and Linjie Xu and Diego Perez-Liebana},
+  howpublished = {arXiv preprint}, year = {2021},
+  eprint = {2104.10429}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2104.10429},
+  annote = {Read: abstract. Planning: search over scripts, tried on three kinds of strategy game.}
+}
+
+@misc{peng2021novelty,
+  title = {{Detecting and Adapting to Novelty in Games}},
+  author = {Xiangyu Peng and Jonathan C. Balloch and Mark O. Riedl},
+  howpublished = {arXiv preprint}, year = {2021},
+  eprint = {2106.02204}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2106.02204},
+  annote = {Read: abstract. Generalising: noticing changed rules and adapting, Monopoly.}
+}
+
+@misc{thai2023novelty,
+  title = {{Methods and Mechanisms for Interactive Novelty Handling in Adversarial Environments}},
+  author = {Tung Thai and Ming Shen and Mayank Garg and Ayush Kalani and Nakul Vaidya and Utkarsh Soni and Mudit Verma and Sriram Gopalakrishnan and Neeraj Varshney and Chitta Baral and others},
+  howpublished = {arXiv preprint}, year = {2023},
+  eprint = {2302.14208}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2302.14208},
+  annote = {Read: abstract. Generalising: changed rules and actions, judged by a third party.}
+}
+
+@misc{rajabpour2025,
+  title = {{Common Benchmarks Undervalue the Generalization Power of Programmatic Policies}},
+  author = {Amirhossein Rajabpour and Kiarash Aghakasiri and Sandra Zilles and Levi H. S. Lelis},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2506.14162}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2506.14162},
+  annote = {Read: parts. Generalising: programs are not better than networks when both are treated fairly.}
+}
+
+@misc{discovery2026,
+  title = {{Modular Discovery of General Game-Playing Algorithms with Large Language Models}},
+  author = {Zun Li and John Schultz and Marc Lanctot and Daniel Hennes},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2609.33115}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2609.33115},
+  annote = {Read: parts. Generalising: search code written by a language model, tried on unseen board and card games.}
+}
+
+@misc{nethack2022,
+  title = {{Insights From the NeurIPS 2021 NetHack Challenge}},
+  author = {Eric Hambro and Sharada Mohanty and Dmitrii Babaev and Minwoo Byeon and Dipam Chakraborty and Edward Grefenstette and Minqi Jiang and Daejin Jo and Anssi Kanervisto and Jongmin Kim and others},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2203.11889}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2203.11889},
+  annote = {Read: parts. Generalising: hand-written programs beat learned ones in a generated world.}
+}
+
+@misc{sestini2020,
+  title = {{Deep Policy Networks for NPC Behaviors that Adapt to Changing Design Parameters in Roguelike Games}},
+  author = {Alessandro Sestini and Alexander Kuhnle and Andrew D. Bagdanov},
+  howpublished = {arXiv preprint}, year = {2020},
+  eprint = {2012.03532}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2012.03532},
+  annote = {Read: abstract. Generalising: characters that cope with changed item values.}
+}
+
+@misc{ellis2022,
+  title = {{SMACv2: An Improved Benchmark for Cooperative Multi-Agent Reinforcement Learning}},
+  author = {Benjamin Ellis and Jonathan Cook and Skander Moalla and Mikayel Samvelyan and Mingfei Sun and Anuj Mahajan and Jakob N. Foerster and Shimon Whiteson},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2212.07489}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2212.07489},
+  annote = {Read: abstract. Generalising: StarCraft II fights with generated teams.}
+}
+
+@misc{smachard2024,
+  title = {{SMAC-Hard: Enabling Mixed Opponent Strategy Script and Self-play on SMAC}},
+  author = {Yue Deng and Yan Yu and Weiyu Ma and Zirui Wang and Wenhui Zhu and Jian Zhao and Yin Zhang},
+  howpublished = {arXiv preprint}, year = {2024},
+  eprint = {2412.17707}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2412.17707},
+  annote = {Read: abstract. Exploiting: agents overfit to one scripted opponent.}
+}
+
+@misc{compiled2026,
+  title = {{Compiled Agency: Coding Agents as Game AI Researchers -- from a Roguelike to StarCraft II and Civilization}},
+  author = {Haonan Huang and Joey Xiao},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2609.18996}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2609.18996},
+  annote = {Read: parts. Build on: the closest work, coding agents write full StarCraft II and Civilization players.}
+}
+
+@misc{battle2026,
+  title = {{battle.training Bench: A Held-Out, Verifiable Benchmark of the Programs AI Coding Agents Build, with a Controlled Protocol for Model-Harness Systems (technical report, edition v1.1)}},
+  author = {Lopin, Lennart},
+  howpublished = {Zenodo}, year = {2026},
+  doi = {10.5281/zenodo.23955305}, url = {https://doi.org/10.5281/zenodo.23955305},
+  annote = {Read: parts. Generalising: programs by coding agents, real time, fog, 32 held-back maps.}
+}
+
+@misc{codeclash2025,
+  title = {{CodeClash: Benchmarking Goal-Oriented Software Engineering}},
+  author = {John Yang and Kilian Lieret and Joyce Yang and Carlos E. Jimenez and Muhtasham Oblokulov and Aryan Siddiqui and Ofir Press and Ludwig Schmidt and Diyi Yang},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2511.00839}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2511.00839},
+  annote = {Read: parts. Programs by language models: tournaments over rounds, lost to an expert's bot.}
+}
+
+@misc{agonevolve2026,
+  title = {{AgonEvolve: Co-Evolutionary LLM Code Evolution for Adversarial Game Strategy Synthesis}},
+  author = {Haoran Li and Zengle Ge and Xiaomin Yuan and Yui Lo and Qianhui Liu and Bocheng An and Dongke Rong and Jiaqun Liu and Guibin Zhang and Annan Li and others},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2606.10389}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2606.10389},
+  annote = {Read: abstract. Programs by language models: evolving against a growing pool of opponents.}
+}
+
+@misc{catarena2025,
+  title = {{CATArena: Evaluating Evolutionary Capabilities of Code Agents via Iterative Tournaments}},
+  author = {Lingyue Fu and Xin Ding and Linyue Pan and Yaoming Zhu and Shao Zhang and Lin Qiu and Weiwen Liu and Weinan Zhang and Xuezhi Cao and Xunliang Cai and others},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2510.26852}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2510.26852},
+  annote = {Read: parts. Programs by language models: known games with changed rules.}
+}
+
+@misc{csro2026,
+  title = {{Code-Space Response Oracles: Generating Interpretable Multi-Agent Policies with Large Language Models}},
+  author = {Daniel Hennes and Zun Li and John Schultz and Marc Lanctot},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2603.10098}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2603.10098},
+  annote = {Read: parts. Exploiting: a language model writes the best counter-program.}
+}
+
+@misc{covolve2026,
+  title = {{COvolve: Adversarial Co-Evolution of Large-Language-Model-Generated Policies and Environments via Two-Player Zero-Sum Game}},
+  author = {Alkis Sygkounas and Rishi Hazra and Andreas Persson and Pedro Zuidberg Dos Martires and Amy Loutfi},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2603.28386}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2603.28386},
+  annote = {Read: abstract. Programs by language models: tests and players evolve against each other.}
+}
+
+@misc{redqueen2026,
+  title = {{Digital Red Queen: Adversarial Program Evolution in Core War with LLMs}},
+  author = {Akarsh Kumar and Ryan Bahlous-Boldi and Prafull Sharma and Phillip Isola and Sebastian Risi and Yujin Tang and David Ha},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2601.03335}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2601.03335},
+  annote = {Read: abstract. Programs by language models: warriors become more general against held-back human ones.}
+}
+
+@misc{tavern2026,
+  title = {{Build, Don't Play: Self-Improving LLM Research Agents Develop a Hearthstone Battlegrounds AI That Rivals Top Players}},
+  author = {Changlian Ma and Limin Wang},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2610.33845}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2610.33845},
+  annote = {Read: parts. Programs by language models: agents run the research, held-back seeds, ladder play.}
+}
+
+@misc{evopolicy2026,
+  title = {{EvoPolicyGym: Evaluating Autonomous Policy Evolution in Interactive Environments}},
+  author = {Zhilin Wang and Han Song and Runzhe Zhan and Jusen Du and Jiacheng Chen and Tianle Li and Qingyu Yin and Yulun Wu and Zhennan Shen and Tong Zhu and others},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2607.02440}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2607.02440},
+  annote = {Read: abstract. Programs by language models: improving a policy under a fixed budget.}
+}
+
+@misc{thinkcode2026,
+  title = {{Think in Language, Act in Code: Searching Programmatic Policies via Natural Language}},
+  author = {Hamid Reza Dehbashi and Kiarash Aghakasiri and Elia Piccoli and Michael Johanson and Levi H. S. Lelis},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2612.35844}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2612.35844},
+  annote = {Read: abstract. Programs by language models: strategies searched in words, tried in microRTS.}
+}
+
+@misc{rtsgamebench2026,
+  title = {{RTSGameBench: Evaluating VLMs for Strategic Reasoning in Game Environments}},
+  author = {San Kim and Daechul Ahn and Reokyoung Kim and Hyeonbeom Choi and Seungyeon Jwa and Jonghyun Choi},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2606.18950}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2606.18950},
+  annote = {Read: parts. RTS: Beyond All Reason as a test for models that see pictures.}
+}
+
+@misc{strata2026,
+  title = {{STRATA: Self-Learning Through Role-Aligned Tiered Agents for Real-Time Strategy Games}},
+  author = {Xinhe Tian and Xiaoyue Zhang and Ziyou Zhang and Jiacheng Li and Xiaoqiang Jin and Qianchuan Zhao and Gaochen Cui},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2609.38881}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2609.38881},
+  annote = {Read: abstract. RTS: language models play Red Alert and keep lessons between games.}
+}
+
+@article{ontanon2013,
+  title = {{A Survey of Real-Time Strategy Game AI Research and Competition in StarCraft}},
+  author = {Ontanon, Santiago and Synnaeve, Gabriel and Uriarte, Alberto and Richoux, Florian and Churchill, David and Preuss, Mike},
+  journal = {IEEE Transactions on Computational Intelligence and AI in Games}, year = {2013},
+  doi = {10.1109/tciaig.2013.2286295}, url = {https://doi.org/10.1109/tciaig.2013.2286295},
+  annote = {Read: abstract. RTS: the survey that names the open problems.}
+}
+
+@article{weber2010,
+  title = {{Applying Goal-Driven Autonomy to StarCraft}},
+  author = {Weber, Ben and Mateas, Michael and Jhala, Arnav},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment}, year = {2010},
+  doi = {10.1609/aiide.v6i1.12401}, url = {https://doi.org/10.1609/aiide.v6i1.12401},
+  annote = {Read: abstract. Build on: notice what was not expected and choose a new goal.}
+}
+
+@inproceedings{ontanon2015,
+  title = {{Adversarial Hierarchical-Task Network Planning for Complex Real-Time Games}},
+  author = {Ontañón, Santiago and Buro, Michael},
+  booktitle = {International Joint Conference on Artificial Intelligence}, year = {2015},
+  url = {https://www.ijcai.org/Abstract/15/237},
+  annote = {Read: abstract. Planning: task networks with an opponent.}
+}
+
+@article{barriga2015,
+  title = {{Puppet Search: Enhancing Scripted Behavior by Look-Ahead Search with Applications to Real-Time Strategy Games}},
+  author = {Barriga, Nicolas and Stanescu, Marius and Buro, Michael},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment}, year = {2015},
+  doi = {10.1609/aiide.v11i1.12779}, url = {https://doi.org/10.1609/aiide.v11i1.12779},
+  annote = {Read: abstract. Planning: look ahead over the choice points of a script.}
+}
+
+@mastersthesis{elogeel2015,
+  title = {{Selecting Robust Strategies in RTS Games via Concurrent Plan Augmentation}},
+  author = {Elogeel, Abdelrahman},
+  school = {University of Washington}, year = {2015},
+  url = {https://digital.lib.washington.edu/server/api/core/bitstreams/a98b1f3d-5db5-4968-a00f-db7d5bab94ef/content},
+  annote = {Read: parts. Planning: choose the plan that can still be repaired, StarCraft and Wargus.}
+}
+
+@article{tavares2019,
+  title = {{Algorithm Selection in Adversarial Settings: From Experiments to Tournaments in StarCraft}},
+  author = {Tavares, Anderson Rocha and Vieira, Daniel Kneipp S. and Negrisoli, Tiago and Chaimowicz, Luiz},
+  journal = {IEEE Transactions on Games}, year = {2019},
+  doi = {10.1109/tg.2018.2880147}, url = {https://doi.org/10.1109/tg.2018.2880147},
+  annote = {Read: abstract. Exploiting: choose among whole players when the opponent learns.}
+}
+
+@misc{vinyals2019,
+  title = {{AlphaStar: Grandmaster Level in StarCraft II Using Multi-Agent Reinforcement Learning}},
+  author = {{The AlphaStar team}},
+  howpublished = {DeepMind blog}, year = {2019},
+  url = {https://deepmind.google/blog/article/AlphaStar-Grandmaster-level-in-StarCraft-II-using-multi-agent-reinforcement-learning},
+  annote = {Read: summary. RTS: AlphaStar, with a camera and at most 22 actions in 5 seconds. This is the page of its makers, because the paper in Nature could not be opened.}
+}
+
+@inproceedings{timbers2022,
+  title = {{Approximate Exploitability: Learning a Best Response}},
+  author = {Timbers, Finbarr and Bard, Nolan and Lockhart, Edward and Lanctot, Marc and Schmid, Martin and Burch, Neil and Schrittwieser, Julian and Hubert, Thomas and Bowling, Michael},
+  booktitle = {Proceedings of the Thirty-First International Joint Conference on Artificial Intelligence}, year = {2022},
+  doi = {10.24963/ijcai.2022/484}, url = {https://doi.org/10.24963/ijcai.2022/484},
+  annote = {Read: parts. Build on: a trained attacker gives a lower bound on how exploitable a player is.}
+}
+
+@misc{wang2022go,
+  title = {{Adversarial Policies Beat Superhuman Go AIs}},
+  author = {Tony T. Wang and Adam Gleave and Tom Tseng and Kellin Pelrine and Nora Belrose and Joseph Miller and Michael D. Dennis and Yawen Duan and Viktor Pogrebniak and Sergey Levine and others},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2211.00241}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2211.00241},
+  annote = {Read: parts. Build on: a superhuman player loses to an attack that amateurs can copy.}
+}
+
+@article{tseng2025,
+  title = {{Can Go AIs Be Adversarially Robust?}},
+  author = {Tseng, Tom and McLean, Euan and Pelrine, Kellin and Wang, Tony Tong and Gleave, Adam},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence}, year = {2025},
+  doi = {10.1609/aaai.v39i26.34980}, url = {https://doi.org/10.1609/aaai.v39i26.34980},
+  annote = {Read: parts. Build on: three repairs, none held against a new attacker.}
+}
+
+@misc{gleave2019,
+  title = {{Adversarial Policies: Attacking Deep Reinforcement Learning}},
+  author = {Adam Gleave and Michael Dennis and Cody Wild and Neel Kant and Sergey Levine and Stuart Russell},
+  howpublished = {arXiv preprint}, year = {2019},
+  eprint = {1905.10615}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/1905.10615},
+  annote = {Read: abstract. Exploiting: opponents that win by confusing, not by playing well.}
+}
+
+@misc{czempin2022,
+  title = {{Reducing Exploitability with Population Based Training}},
+  author = {Pavel Czempin and Adam Gleave},
+  howpublished = {arXiv preprint}, year = {2022},
+  eprint = {2208.05083}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2208.05083},
+  annote = {Read: abstract. Exploiting: robustness as the training an attacker needs.}
+}
+
+@inproceedings{roastar2023,
+  title = {{A Robust and Opponent-Aware League Training Method for StarCraft II}},
+  author = {Huang, Ruozi and Wu, Xipeng and Yu, Hongsheng and Fan, Zhong and Fu, Haobo and Fu, Qiang and Yang, Wei},
+  booktitle = {Advances in Neural Information Processing Systems 36}, year = {2023},
+  doi = {10.52202/075280-2060}, url = {https://doi.org/10.52202/075280-2060},
+  annote = {Read: parts. Exploiting: exploiters with a goal find more, StarCraft II.}
+}
+
+@misc{openaifive2019,
+  title = {{Dota 2 with Large Scale Deep Reinforcement Learning}},
+  author = {{OpenAI} and Christopher Berner and Greg Brockman and Brooke Chan and Vicki Cheung and Przemysław Dębiak and Christy Dennison and David Farhi and Quirin Fischer and Shariq Hashme and others},
+  howpublished = {arXiv preprint}, year = {2019},
+  eprint = {1912.06680}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/1912.06680},
+  annote = {Read: parts. Exploiting: a player opened to the public for four days.}
+}
+
+@article{blackadar2011,
+  title = {{Behavior Learning-Based Testing of Starcraft Competition Entries}},
+  author = {Blackadar, Michael and Denzinger, Jörg},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment}, year = {2011},
+  doi = {10.1609/aiide.v7i1.12440}, url = {https://doi.org/10.1609/aiide.v7i1.12440},
+  annote = {Read: abstract. Exploiting: automatic tests found weaknesses in all StarCraft entries tried.}
+}
+
+@phdthesis{gomme2023,
+  title = {{Player Expectations of Strategy Game AI}},
+  author = {Gomme, Daniel},
+  school = {University of Essex}, year = {2023},
+  url = {https://repository.essex.ac.uk/38291/},
+  annote = {Read: parts. Build on: what players of strategy games expect from an opponent.}
+}
+
+@misc{notfun2026,
+  title = {{Game AI Not Fun? A Scoping Review and Meta-Analysis on the Differences in Enjoyment between Human and Computer Opponents}},
+  author = {Ray Ito},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2607.24749}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2607.24749},
+  annote = {Read: parts. Fun: people enjoy computer opponents less than human ones.}
+}
+
+@article{kim2018,
+  title = {{Performance Evaluation Gaps in a Real-Time Strategy Game Between Human and Artificial Intelligence Players}},
+  author = {Kim, Man-Je and Kim, Kyung-Joong and Kim, Seungjun and Dey, Anind K.},
+  journal = {IEEE Access}, year = {2018},
+  doi = {10.1109/access.2018.2800016}, url = {https://doi.org/10.1109/access.2018.2800016},
+  annote = {Read: abstract. Fun: 45 people rank StarCraft players differently from tournaments.}
+}
+
+@inproceedings{kim2016,
+  title = {{Evaluation of StarCraft Artificial Intelligence Competition Bots by Experienced Human Players}},
+  author = {Kim, Man-Je and Kim, Kyung-Joong and Kim, SeungJun and Dey, Anind K.},
+  booktitle = {Proceedings of the 2016 CHI Conference Extended Abstracts on Human Factors in Computing Systems}, year = {2016},
+  doi = {10.1145/2851581.2892305}, url = {https://doi.org/10.1145/2851581.2892305},
+  annote = {Read: abstract. Fun: 20 experienced people judge skill and likeness to humans.}
+}
+
+@inproceedings{lemaitre2015,
+  title = {{Towards a Resource-based Model of Strategy to Help Designing Opponent AI in RTS Games}},
+  author = {Lemaitre, Juliette and Lourdeaux, Domitile and Chopinaud, Caroline},
+  booktitle = {Proceedings of the International Conference on Agents and Artificial Intelligence}, year = {2015},
+  doi = {10.5220/0005254402100215}, url = {https://doi.org/10.5220/0005254402100215},
+  annote = {Read: parts. Roles: a model of strategy that a designer can control.}
+}
+
+@misc{perez2021,
+  title = {{Generating Diverse and Competitive Play-Styles for Strategy Games}},
+  author = {Diego Perez-Liebana and Cristina Guerrero-Romero and Alexander Dockhorn and Linjie Xu and Jorge Hurtado and Dominik Jeurissen},
+  howpublished = {arXiv preprint}, year = {2021},
+  eprint = {2104.08641}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2104.08641},
+  annote = {Read: abstract. Roles: different styles at a steady strength, also on unseen levels.}
+}
+
+@misc{tacticcraft2025,
+  title = {{TacticCraft: Natural Language-Driven Tactical Adaptation for StarCraft II}},
+  author = {Weiyu Ma and Jiwen Jiang and Haobo Fu and Haifeng Zhang},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2507.15618}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2507.15618},
+  annote = {Read: parts. Roles: a trained StarCraft II player steered towards aggression or growth.}
+}
+
+@misc{command2026,
+  title = {{Constrained Command-Conditioned Reinforcement Learning with Bandit Strategy Selection in Real-Time Strategy Games}},
+  author = {Nick Leenders and Roy Lindelauf and Joost van Oijen and Boris Cule},
+  howpublished = {arXiv preprint}, year = {2026},
+  eprint = {2610.11663}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2610.11663},
+  annote = {Read: parts. Roles: orders to a microRTS player, and a test whether it follows them.}
+}
+
+@misc{voxdeorum2025,
+  title = {{Vox Deorum: A Hybrid LLM Architecture for 4X / Grand Strategy Game AI -- Lessons from Civilization V}},
+  author = {John Chen and Sihan Cheng and Can Gurkan and Ryan Lay and Moez Salahuddin},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2512.18564}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2512.18564},
+  annote = {Read: parts. Roles: a language model sets the strategy, ordinary code plays Civilization V.}
+}
+
+@incollection{baylor2017,
+  title = {{What You See Is Not What You Get: Player Perception of AI Opponents}},
+  author = {Wetzel, Baylor and Anderson, Kyle},
+  booktitle = {Game AI Pro 3}, year = {2017},
+  url = {http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter04_Player_Perception_of_AI_Opponents.pdf},
+  annote = {Read: parts. Difficulty: players judge strategy, randomness and cheating badly.}
+}
+
+@mastersthesis{khan2026,
+  title = {{Do Suboptimal AI Opponents Improve Player Experience? An Experimental Study in Game AI}},
+  author = {Khan, Unaisah Zafar},
+  school = {Youngstown State University}, year = {2026},
+  url = {https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=ysu1786448341566405&disposition=inline},
+  annote = {Read: parts. Difficulty: a guard that sees less and reacts later, in a small stealth game with 10 people.}
+}
+
+@misc{firoiu2018,
+  title = {{At Human Speed: Deep Reinforcement Learning with Action Delay}},
+  author = {Vlad Firoiu and Tina Ju and Josh Tenenbaum},
+  howpublished = {arXiv preprint}, year = {2018},
+  eprint = {1810.07286}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/1810.07286},
+  annote = {Read: abstract. Difficulty: a human reaction time makes learned players much weaker.}
+}
+
+@misc{chen2025strength,
+  title = {{Strength Estimation and Human-Like Strength Adjustment in Games}},
+  author = {Chun Jung Chen and Chung-Chin Shih and Ti-Rong Wu},
+  howpublished = {arXiv preprint}, year = {2025},
+  eprint = {2502.17109}, archiveprefix = {arXiv}, url = {https://arxiv.org/abs/2502.17109},
+  annote = {Read: abstract. Difficulty: strength set to a wanted rank with human style, in Go.}
+}
