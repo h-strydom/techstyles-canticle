@@ -288,5 +288,9 @@
   {"topic": "gap", "where": "WebSearch", "words": "RTS opponent AI follows designer mission brief role defend raid hold back \"strategy game\" agent evaluated players enjoyment paper command-conditioned", "date": "2026-12-25"},
   {"topic": "gap", "where": "WebSearch", "words": "difficulty adjustment by limiting search time or information AI opponent strategy game player experience study \"difficulty\" \"playing strength\" human-like mistakes thesis", "date": "2026-12-25"},
   {"topic": "gap", "where": "WebSearch", "words": "RTS game agent robustness different starting resources, technology level, factions, rule modifiers zero-shot evaluation real-time strategy benchmark generalization gap", "date": "2026-12-25"},
-  {"topic": "gap", "where": "WebSearch", "words": "Age of Empires II bot academic thesis own AI agent machine learning \"Age of Empires\" build order OR economy OR combat simulation university", "date": "2026-12-25"}
+  {"topic": "gap", "where": "WebSearch", "words": "Age of Empires II bot academic thesis own AI agent machine learning \"Age of Empires\" build order OR economy OR combat simulation university", "date": "2026-12-25"},
+  {"topic": "gap", "where": "WebSearch", "words": "Huang Ontañón 2021 \"Measuring Generalization of Deep Reinforcement Learning Agents Applied to Real-time Strategy Games\" microRTS", "date": "2026-12-25"},
+  {"topic": "gap", "where": "WebSearch", "words": "Shengyi Huang Santiago Ontañón \"Measuring Generalization of Deep Reinforcement Learning\" \"real-time strategy games\" AAAI 2021 workshop reinforcement learning in games pdf", "date": "2026-12-25"},
+  {"topic": "planning", "where": "WebSearch", "words": "Bakkes Spronck van den Herik \"Rapid and Reliable Adaptation of Video Game AI\" pdf open sander.landofsand.com publications", "date": "2026-12-25"},
+  {"topic": "planning", "where": "WebSearch", "words": "Weber Mateas Jhala \"Applying Goal-Driven Autonomy to StarCraft\" pdf cdn.aaai.org", "date": "2026-12-25"}
 ]

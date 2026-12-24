@@ -1,6 +1,8 @@
 # research
 
-What we ask, what we tried and what we know: questions, experiments, findings, playtest notes, literature and the thesis.
+**What we ask:** how much strength does a computer player that sees only what a player can see lose in situations it was never prepared for, on what, and why? The [sharper question](literature/question.md) says how we test it.
+
+This folder holds what we ask, what we tried and what we know: questions, experiments, findings, playtest notes, literature and the thesis.
 
 - **Belongs here:** written records and the analysis behind them.
 - **Does not belong here:** recordings and raw logs ([RUN-8](../standards/experiments.md#run-8)), and code that a tool, project or the AI needs.
@@ -9,7 +11,7 @@ What we ask, what we tried and what we know: questions, experiments, findings, p
 | Folder | What is in it |
 |---|---|
 | [findings/](findings/README.md) | What we know, how to search it, and the current build |
-| [literature/](literature/README.md) | What others know, the gap, and a proposal for the research question |
+| [literature/](literature/README.md) | What others know, the gap, and the sharper research question |
 | [old-findings.md](old-findings.md) | The findings of the owner's older projects, sorted. Not checked unless a finding says so |
 | [scenario-editor.md](scenario-editor.md) | What to look at in the scenario editor of AoE2 DE, to compare it with Python |
 | `experiments/` | A folder for each experiment, from the first one on |
