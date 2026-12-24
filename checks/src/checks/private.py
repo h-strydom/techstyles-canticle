@@ -50,7 +50,8 @@ def _is_public(email: re.Match[str]) -> bool:
 
 def private_details(line: str) -> Iterator[str]:
     """Name each kind of private detail in a line, without repeating the detail."""
-    if any(not _is_public(email) for email in EMAIL.finditer(line)):
+    # The search for an address is slow on long lines, such as those of matches.
+    if "@" in line and any(not _is_public(email) for email in EMAIL.finditer(line)):
         yield "an email address"
     for kind, form in FORMS:
         if form.search(line):
