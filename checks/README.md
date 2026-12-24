@@ -27,6 +27,10 @@ Each problem is one line: the place, the rule, and what to do. The exit code is 
 2. Change the check. Numbers and lists are in [settings.py](src/checks/settings.py), and the settings for Python in the [pyproject.toml](../pyproject.toml) at the root.
 3. Name the check in the rule, and the rule in [registry.py](src/checks/registry.py). The check `rules` fails when they differ.
 
+## Add a Python package
+
+Add its folder to `members` in the root [pyproject.toml](../pyproject.toml), so that uv installs it. Put an empty `py.typed` beside its code, so that other packages can use its types. The checks find the package without further settings.
+
 ## Open a language
 
 Rust, TypeScript and interface files are refused until their checks exist. The first package adds the checks that the file with the rules names, puts them in the registry, and removes the language from the list in `settings.py`. It also changes `locked` to `in place` in those rules.

@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from checks.commands import git
+from checks.commands import ToolFailedError, git
 from checks.context import Context
 from checks.history import Change, read_changes
 from checks.problem import Problem
@@ -56,7 +56,7 @@ def changes_of(repository: Path, commit: str) -> tuple[Change, ...]:
 def check(context: Context) -> Iterator[Problem]:
     """Check every commit of this branch."""
     if git(context.repository, "rev-parse", "--is-shallow-repository").strip() == "true":
-        yield Problem("history", 0, "COM-1", "This copy has only a part of the commits. Run: git fetch --unshallow")
+        raise ToolFailedError("This copy has only a part of the commits. Run: git fetch --unshallow")
     for commit in context.commits:
         merge = len(commit.parents) > 1
         yield from check_message(commit.message, commit.name, merge=merge)

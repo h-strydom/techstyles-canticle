@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from checks.command import HOOKS, check_message, check_staged, main
+from checks.command import HOOKS, check_everything, check_message, check_staged, main
 from checks.commands import ToolFailedError, run
 from checks.registry import CHECKS, OPTIONS
 from checks.tested import base_of_the_change
@@ -135,3 +135,10 @@ def test_changed_lines_need_a_main_branch(repo: Repo) -> None:
     _ = repo.git("branch", "--move", "main", "other")
     with pytest.raises(ToolFailedError, match="no branch main"):
         _ = base_of_the_change(repo.root)
+
+
+def test_a_copy_with_a_part_of_the_commits_says_so(repo: Repo, tmp_path: Path) -> None:
+    repo.commit()
+    _ = repo.git("clone", "--quiet", "--depth=1", repo.root.as_uri(), str(tmp_path / "part"))
+    with pytest.raises(ToolFailedError, match="git fetch --unshallow"):
+        _ = check_everything(tmp_path / "part", print)
