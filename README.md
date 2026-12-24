@@ -32,7 +32,7 @@ Can a computer player, limited to what a human can see and do, stay competent in
 
 ## Check your work
 
-You need git and [uv](https://docs.astral.sh/uv/). Run this once in each copy, and then the second line whenever you want to know whether everything is in order:
+You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv, or it does not find it. Run this once in each copy, and then the second line whenever you want to know whether everything is in order:
 
 ```
 uv run check --setup
@@ -47,6 +47,6 @@ uv run check
 
 ## Licence
 
-Our own work is under the [MIT licence](LICENSE). Files in `borrowed/` keep their own licences.
+Our own work is under the [MIT licence](LICENSE). It does not cover art of the games or other files in `borrowed/`, which keep their own terms.
 
 This is a private hobby and research project. It has no connection with Microsoft or the makers of the games.

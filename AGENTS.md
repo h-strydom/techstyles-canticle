@@ -7,7 +7,7 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 - Run `uv run check --setup` once in a new copy. It sets up the commit hooks.
 - The checks cover Python, commits, folders and these documents. There are no tools or projects yet. #4065 adds the checks on research records.
 - Each rule says in its Check line what guards it. Where that is a reviewer or a ticket, check the rule yourself, and do not report it as checked.
-- Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
+- Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
 - Do not create packages, folders or settings for later use ([LAY-5](standards/layout.md#lay-5)).
 
 ## Ticket numbers
@@ -20,6 +20,7 @@ A number such as #4062 is a ticket in the owner's private tracker. It is not a G
 - Rebase or force ([COM-5](standards/commits.md#com-5)).
 - Write private details. The repository is public ([COM-7](standards/commits.md#com-7)). Say "the owner".
 - Open the files of another AI for the game, or ask how one works ([OPP-2](standards/opponents.md#opp-2)). This includes the game's own AI, in the game folder and on the web.
+- Put art of the games anywhere but in `borrowed/game-art/` ([BOR-5](standards/borrowed.md#bor-5)).
 - Edit a file in `borrowed/` ([BOR-3](standards/borrowed.md#bor-3)).
 - Rewrite a finding, an accepted decision or a plan that has started ([FND-2](standards/findings.md#fnd-2), [DEC-3](standards/decisions.md#dec-3), [RUN-3](standards/experiments.md#run-3)).
 
@@ -45,4 +46,4 @@ Search for an existing part before you write a new one, and search the findings 
 
 ## When a rule is wrong
 
-Do not work around it. Tell the owner what it blocks and what you suggest. If you must break it once, follow [CHK-4](standards/checks.md#chk-4).
+Do not work around it. Tell the owner what it blocks and what you suggest. A few rules allow an exception, in the form of [CHK-4](standards/checks.md#chk-4).
