@@ -33,3 +33,11 @@ We call our AI "an independent implementation with restricted inputs", never "cl
 - Source: [Carlini et al.](https://arxiv.org/abs/2202.07646): language models can repeat their training data
 - Mark: our own judgement
 - Check: reviewer
+
+### OPP-5
+
+The numbers of another AI are never a question, a target or a pass mark. Winning against it may be one.
+
+- Source: the [lessons](../research/old-findings.md#lessons-on-method) of the owner's older projects
+- Mark: our own judgement
+- Check: reviewer

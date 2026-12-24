@@ -36,6 +36,6 @@ A test that sometimes fails is a bug. Fix the cause. Tests are never repeated au
 
 Every problem solved in the AI stays as a saved situation that later versions must pass. Only the owner may remove one.
 
-- Source: [SAGE](https://arxiv.org/abs/2609.36043), a preprint from another field: accepting changes on average score lets old problems return
+- Source: [SAGE](https://arxiv.org/abs/2609.36043), a preprint from another field: accepting changes on average score lets old problems return. It also happened in the owner's [older projects](../research/old-findings.md#lessons-on-method).
 - Mark: our own judgement
 - Check: reviewer, until the first saved situations exist
