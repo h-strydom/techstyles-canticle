@@ -12,6 +12,8 @@ from checks.settings import (
     KNOWN_FILES,
     KNOWN_NAMES,
     LOCKED_LANGUAGES,
+    MATCHES,
+    OUTSIDE_GIT,
     PICTURES,
 )
 
@@ -30,6 +32,8 @@ def _locked(name: str) -> tuple[str, str] | None:
             " files in checks/src/checks/settings.py."
         )
         return "BOR-5", text
+    if name.endswith(OUTSIDE_GIT):
+        return "RUN-8", "Recordings and raw logs stay outside git. The line of the match holds their SHA-256."
     return None
 
 
@@ -44,7 +48,7 @@ def check(context: Context) -> Iterator[Problem]:
     for path in context.tree.files:
         if BORROWED_FILE.match(path):
             continue
-        if path in KNOWN_FILES:
+        if path in KNOWN_FILES or MATCHES.fullmatch(path):
             continue
         locked = _locked(PurePosixPath(path).name.lower())
         if locked:

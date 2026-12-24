@@ -8,6 +8,8 @@ from checks import (
     decisions,
     dependencies,
     exceptions,
+    experiments,
+    findings,
     imports,
     languages,
     layout,
@@ -26,6 +28,7 @@ from checks.context import Check
 OPTIONS = {
     "--staged": "only the quick checks, on what is staged. The hook before a commit uses this",
     "--message": "only the message in this file. The hook for the message uses this",
+    "--recheck": "list the findings that were not tested on the current build of the game",
     "--setup": "set up the commit hooks in this copy, once",
 }
 
@@ -34,7 +37,7 @@ LOCKED_RULES = frozenset({"RS-1", "RS-2", "RS-3", "UI-1", "UI-2", "UI-3", "UI-4"
 
 CHECKS = (
     Check("layout", frozenset({"LAY-6", "CHK-1"}), layout.check),
-    Check("languages", LOCKED_RULES | {"PY-1", "CHK-1", "CHK-4", "BOR-5"}, languages.check),
+    Check("languages", LOCKED_RULES | {"PY-1", "CHK-1", "CHK-4", "BOR-5", "RUN-8"}, languages.check),
     Check("size", frozenset({"SIZ-1", "SIZ-4", "CHK-3"}), size.check),
     Check("copies", frozenset({"SHA-1"}), copies.check),
     Check("commits", frozenset({"COM-1", "COM-2", "TST-1"}), commits.check),
@@ -42,6 +45,12 @@ CHECKS = (
     Check("secrets", frozenset({"COM-7"}), secrets.check),
     Check("borrowed", frozenset({"BOR-1", "BOR-2", "BOR-3", "BOR-5"}), borrowed.check),
     Check("decisions", frozenset({"DEC-2", "DEC-3"}), decisions.check),
+    Check("findings", frozenset({"FND-1", "FND-2", "FND-3", "FND-4"}), findings.check),
+    Check(
+        "experiments",
+        frozenset({"RES-1", "RES-2", "RES-3", "RES-4", "RUN-1", "RUN-2", "RUN-3", "RUN-4", "RUN-8", "FND-5"}),
+        experiments.check,
+    ),
     Check("rules", frozenset({"WRI-2", "WRI-3"}), rules.check),
     Check("links", frozenset({"WRI-2"}), links.check),
     Check("agents-file", frozenset({"WRI-4"}), agents_file.check),

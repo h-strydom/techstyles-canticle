@@ -21,10 +21,9 @@ The rules of this repository. Each rule has an id, one place, and four parts:
 |---|---|
 | in place | A check does it today. Its name follows |
 | locked | No file of this language is accepted. The first package brings this check and opens the language |
-| planned (#4065) | It comes with the findings register and the experiment records |
 | reviewer | No tool can check it, or none is planned. A reviewer asks |
 
-The checks are in [checks/](../checks/). Until #4065 is done, a reviewer checks its planned rules too.
+The checks are in [checks/](../checks/).
 
 ## Files
 

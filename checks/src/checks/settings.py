@@ -11,7 +11,7 @@ MAX_LINES = 500
 MAX_TEST_LINES = 800
 
 # SIZ-4. The one list of paths without a size limit. Files in borrowed/ are left out of every check of our own style.
-NO_SIZE_LIMIT = ("uv.lock", "*.per", "*.xs", "*.rms", "*.lua")
+NO_SIZE_LIMIT = ("uv.lock", "*.per", "*.xs", "*.rms", "*.lua", "research/experiments/*.jsonl")
 
 # SHA-1. A copy is at least this long. A copy in this many places is refused.
 COPY_MIN_TOKENS = 50
@@ -69,6 +69,10 @@ LOCKED_LANGUAGES = {
     "a Python notebook": ((".ipynb",), "PY-1", "standards/python.md"),
     "a file with settings for the type checker": (("pyrightconfig.json",), "CHK-4", "standards/checks.md"),
 }
+
+# RUN-4 and RUN-8. The only files with one record on each line, and what stays outside git.
+MATCHES = re.compile(r"(?P<folder>research/experiments/[^/]+/)matches-\d{8}\.jsonl")
+OUTSIDE_GIT = (".aoe2record", ".mgz", ".log")
 
 # LAY-7. Programs that a package starts as a command, so that no import shows that they are used.
 STARTED_AS_COMMANDS = {

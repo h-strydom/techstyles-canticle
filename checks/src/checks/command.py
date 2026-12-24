@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from checks import accepted_commits, commits, exceptions, private, secrets
+from checks import accepted_commits, commits, exceptions, findings, private, secrets
 from checks.commands import ToolFailedError, git
 from checks.context import Check, Context
 from checks.history import has_commits, read_pending
@@ -87,6 +87,7 @@ class _Options(argparse.Namespace):
     staged: bool = False
     message: str = ""
     setup: bool = False
+    recheck: bool = False
 
 
 def _options(given: Sequence[str] | None) -> _Options:
@@ -111,6 +112,9 @@ def main(given: Sequence[str] | None = None) -> int:
         if options.setup:
             set_up(repository)
             print("The commit hooks are set up in this copy.")
+            return 0
+        if options.recheck:
+            print("\n".join(findings.to_recheck(working_tree(repository))) or "No finding needs a recheck.")
             return 0
         if options.message:
             problems = check_message(repository, Path(options.message))

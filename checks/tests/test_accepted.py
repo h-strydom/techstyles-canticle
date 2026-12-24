@@ -9,6 +9,7 @@ from checks.copies import check as check_copies
 from checks.private import private_details
 from checks.registry import CHECKS
 from checks.tested import base_of_the_change
+from invented import add_records
 from repo import CLEAN, DECISION, TRAILER, Repo, clean_repo, everything
 
 READER = "tools/scenarios/src/scenarios/reader.py"
@@ -23,6 +24,7 @@ def _problems(repo: Repo, *names: str) -> list[str]:
 @pytest.mark.parametrize("line_ending", ["\n", "\r\n"], ids=["LF", "CRLF"])
 def test_clean_repository_passes_every_check(tmp_path: Path, line_ending: str) -> None:
     repo = clean_repo(tmp_path / "with a space", line_ending)
+    add_records(repo)
     assert (b"\r\n" in (repo.root / READER).read_bytes()) == (line_ending == "\r\n")
     assert _problems(repo) == []
 

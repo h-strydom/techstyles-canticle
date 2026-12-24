@@ -1,38 +1,38 @@
 # Experiments and matches
 
-Forms: [plan](templates/experiment-plan.md), [results](templates/experiment-results.md), [playtest note](templates/playtest-note.md).
+Forms: [plan](templates/experiment-plan.md), [results](templates/experiment-results.md), [playtest note](templates/playtest-note.md), [line of a match](templates/match.schema.json). Why they look like this: [decision 0009](decisions/0009-research-records.md).
 
 ### RUN-1
 
-Each experiment has one folder: `research/experiments/EXP-YYYYMMDD-NN-slug/`, with `plan.md` and later `results.md`. Failed and abandoned experiments stay.
+Each experiment has one folder: `research/experiments/EXP-YYYYMMDD-NN-slug/`, with `plan.md` and later `results.md`. Failed and abandoned experiments stay. Results may be corrected while they are `proposed`, and not after they are `accepted`.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4065)
+- Check: in place (`experiments`), over all commits
 
 ### RUN-2
 
-A match that will count as evidence does not start without a committed plan. The owner may always play. That gives a playtest note ([RUN-9](#run-9)).
+A match that will count as evidence does not start without a committed plan. The owner may always play. That gives a playtest note ([RUN-9](#run-9)). A date in git can be invented, so the plan goes to the exchange repository before the first match.
 
 - Source: [Center for Open Science](https://www.cos.io/initiatives/prereg)
 - Mark: common practice
-- Check: planned (#4065)
+- Check: in place (`experiments`): each stored match, and the results, name a commit in which the plan was complete. A reviewer looks at the exchange. The first match runner must refuse to start without such a commit.
 
 ### RUN-3
 
-A plan names one main measure, and says what counts as pass, fail and undecided. Once matches start, only its Deviations section may grow.
+A plan names one main measure, and says what counts as pass, fail and undecided, and when it stops. Once matches start, only its Deviations section may grow.
 
 - Source: [Center for Open Science](https://www.cos.io/initiatives/prereg)
 - Mark: common practice
-- Check: planned (#4065)
+- Check: in place (`experiments`): the plan is still the one in the commit that the matches name. A reviewer judges the rules in it.
 
 ### RUN-4
 
-Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length.
+Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length. A machine writes one line for each match in `matches-YYYYMMDD.jsonl`, beside the plan. A stored line is never changed or removed.
 
 - Source: [NeurIPS checklist](https://neurips.cc/public/guides/PaperChecklist), [AAAI checklist](https://aaai.org/conference/aaai/aaai-23/reproducibility-checklist/)
 - Mark: common practice
-- Check: planned (#4065)
+- Check: in place (`experiments`)
 
 ### RUN-5
 
@@ -68,15 +68,15 @@ Compare two versions under equal conditions: same maps, seeds and opponents, eac
 
 ### RUN-8
 
-Recordings and raw logs stay outside git and are never overwritten. A list of their SHA-256 hashes is in the experiment folder.
+Recordings and raw logs stay outside git and are never overwritten. The line of each match lists their names and SHA-256 hashes. That is what shows a changed file.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4065)
+- Check: in place (`experiments`) for the hashes, and in place (`languages`) for recordings and logs in git. A reviewer looks at the files outside.
 
 ### RUN-9
 
-A playtest note records what one person saw. It judges how the game feels to the owner, and it can start a question or a test. It never proves strength.
+A playtest note, `research/playtests/PT-YYYYMMDD-NN.md`, records what one person saw. It judges how the game feels to the owner, and it can start a question or a test. It never proves strength.
 
 - Source: [ACM SIGSOFT, engineering research](https://www2.sigsoft.org/EmpiricalStandards/docs/standards?standard=EngineeringResearch) warns against relying only on opinions
 - Mark: common practice

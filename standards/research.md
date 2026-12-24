@@ -14,31 +14,31 @@ Every question follows the same steps:
 
 - Source: [Peffers et al.](https://arxiv.org/pdf/2006.02763) for the frame, [Center for Open Science](https://www.cos.io/initiatives/prereg) for the plan before the data
 - Mark: common practice
-- Check: planned (#4065) for steps 2, 3 and 7. A reviewer checks the rest.
+- Check: in place (`experiments`) for steps 2, 3 and 7: the lines in the plan, and the finding in the results. A reviewer checks the rest.
 
 ### RES-2
 
-Before a new experiment, search the findings. The plan lists the search words, what was found, and why that does not answer the question.
+Before a new experiment, [search the findings](../research/findings/README.md#search). The plan lists the search words, what was found, and why that does not answer the question.
 
 - Source: none
 - Mark: our own judgement
-- Check: planned (#4065)
+- Check: in place (`experiments`) for the three lines. A reviewer repeats the search with other words.
 
 ### RES-3
 
-Before the first match, a reviewer who did not write the plan tries to break it. The plan records who, and what changed.
+Before the first match, a reviewer who did not write the plan tries to break it. The plan records who, and what changed. Until then it says `Review: not yet`.
 
 - Source: [Registered Reports](https://www.cos.io/initiatives/registered-reports): method reviewed before data
 - Mark: common practice
-- Check: planned (#4065)
+- Check: in place (`experiments`): the plan that the matches name has a review. A reviewer looks at who did it.
 
 ### RES-4
 
-After five tries at one idea, stop and write a finding. With enough tries, luck passes any test.
+After five tries at one idea, stop and write a finding. With enough tries, luck passes any test. A later try names the first one, such as `Attempt: 2 of EXP-YYYYMMDD-NN`.
 
 - Source: [Fishtest FAQ](https://official-stockfish.github.io/docs/fishtest-wiki/Fishtest-FAQ.html): about 4 or 5 tries for one idea
 - Mark: common practice
-- Check: planned (#4065)
+- Check: in place (`experiments`) for the number, and that no two tries share one. A reviewer looks for an old idea that calls itself new.
 
 ### RES-5
 
