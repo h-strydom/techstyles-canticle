@@ -1,0 +1,33 @@
+# Writing
+
+### WRI-1
+
+Write plain, direct English for a reader who is not a native speaker. Use short sentences. No em-dashes and no slogans.
+
+- Source: none
+- Mark: our own judgement
+- Check: reviewer
+
+### WRI-2
+
+A rule stands in one place. Other files link to its id. An id is never reused, and every link works.
+
+- Source: none
+- Mark: our own judgement
+- Check: planned (#4062)
+
+### WRI-3
+
+A rule names its source, its mark and its check. A rule that no check and no reviewer can judge is deleted.
+
+- Source: none
+- Mark: our own judgement
+- Check: planned (#4062)
+
+### WRI-4
+
+`AGENTS.md` stays under 200 lines and holds only what an agent cannot find out by itself.
+
+- Source: [Claude Code, memory](https://code.claude.com/docs/en/memory) for the length. [Gloaguen et al.](https://arxiv.org/abs/2602.11988) found that repository overviews do not help agents.
+- Mark: common practice
+- Check: planned (#4062) for the length
