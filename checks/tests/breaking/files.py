@@ -233,7 +233,7 @@ def private_branch_name(repo: Repo) -> None:
 @refused("COM-7", "private", "This commit adds a private path")
 def private_path_in_an_old_utf16_file(repo: Repo) -> None:
     file = repo.root / "research/notes.md"
-    file.parent.mkdir()
+    file.parent.mkdir(exist_ok=True)
     _ = file.write_text("It is in /home" + "/someone/games.\n", encoding="utf-16")
     repo.commit()
     repo.remove("research/notes.md")

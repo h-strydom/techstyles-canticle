@@ -1,23 +1,12 @@
----
-id: PT-20261224-01
-game: aoe2-de # aoe2-de | return-of-rome
-build: "0" # game build number
-version: commit of the AI or mission played
-version_known: true # did the player know which version it was?
-map: name of the map or mission
-recording: file name and SHA-256, or none
-result: win # win | loss | stopped
-minutes: 0
-challenge: 3 # 1 too easy, 5 too hard
-fun: 3 # 1 dull, 5 great
----
+# PT-YYYYMMDD-NN: ... what I played
 
-## Moments
+- Version: ... commit of the mission or AI
+- Game: ... aoe2-de or return-of-rome and the build
 
-- 12:40: what happened, and what I expected
+## What I saw
 
-## One thing to change
+- 12:40: ... what happened, and what I expected
 
-## Next
+## What I would change
 
-A question, a saved situation, or nothing.
+... one thing.

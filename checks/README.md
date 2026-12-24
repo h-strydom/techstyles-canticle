@@ -17,6 +17,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 | `uv run check --setup` | Sets up the commit hooks in this copy. Once for each copy |
 | `uv run check` | Runs everything. This decides |
 | `uv run check --staged` | Runs the quick checks on what is staged, as the hook before a commit does |
+| `uv run check --recheck` | Lists the findings that were not tested on the current build of the game |
 | `uv run ruff format` | Puts Python in our format |
 
 Each problem is one line: the place, the rule, and what to do. The exit code is 0 when nothing is wrong, 1 for problems, and 2 when a check could not run.

@@ -7,7 +7,7 @@ from pathlib import Path
 from checks.commands import git, git_bytes
 
 RECORD, FIELD = "\x1e", "\x1f"
-FORMAT = f"--format={RECORD}{FIELD.join(('%H', '%P', '%ae', '%ce', '%B'))}{FIELD}"
+FORMAT = f"--format={RECORD}{FIELD.join(('%H', '%P', '%cs', '%ae', '%ce', '%B'))}{FIELD}"
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class Commit:
 
     hash: str
     parents: tuple[str, ...]
+    date: str
     emails: tuple[str, ...]
     message: str
     changes: tuple[Change, ...]
@@ -65,9 +66,9 @@ def read_history(repository: Path) -> tuple[Commit, ...]:
     )
     commits: list[Commit] = []
     for record in log.split(RECORD)[1:]:
-        commit, parents, author, committer, message, changes = record.split(FIELD)
+        commit, parents, date, author, committer, message, changes = record.split(FIELD)
         commits.append(
-            Commit(commit, tuple(parents.split()), (author, committer), message.strip(), read_changes(changes))
+            Commit(commit, tuple(parents.split()), date, (author, committer), message.strip(), read_changes(changes))
         )
     return tuple(commits)
 
@@ -78,6 +79,26 @@ def read_pending(repository: Path, *, staged: bool) -> tuple[Change, ...]:
         return ()
     what = ["--cached"] if staged else []
     return read_changes(git(repository, "diff", *what, "--no-renames", "--raw", "--no-abbrev", "HEAD"))
+
+
+def read_edits(repository: Path, folder: str) -> tuple[tuple[str, str, str, str], ...]:
+    """Read which files of a folder were changed or removed: commit, path, and the names of both contents.
+
+    A merge is compared with each of its parents, so that it cannot drop or change what only one of them has.
+    """
+    if not has_commits(repository):
+        return ()
+    options = ("--reverse", "--topo-order", "--no-renames", "--raw", "--no-abbrev", "--diff-merges=separate")
+    log = git(repository, "log", *options, "--diff-filter=MDT", f"--format={RECORD}%H")
+    found: dict[tuple[str, str, str, str], None] = {}
+    for record in log.split(RECORD)[1:]:
+        commit, _, changes = record.partition("\n")
+        for line in changes.splitlines():
+            details, _, path = line.partition("\t")
+            if path.startswith(folder):
+                _, _, old, new, _ = details.split()
+                found[commit, path, old, new] = None
+    return tuple(found)
 
 
 def read_blobs(repository: Path, blobs: Iterable[str]) -> dict[str, bytes]:

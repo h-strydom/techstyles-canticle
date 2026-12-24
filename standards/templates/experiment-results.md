@@ -1,19 +1,10 @@
----
-id: EXP-20261224-01
-plan_commit: commit hash
-outcome: undecided # pass | fail | undecided | void
-games: 0
-void_games: 0
-estimate: The main measure with its interval
-findings: [F-0001]
----
+# EXP-YYYYMMDD-NN: ... the answer in a few words
+
+- Status: ... proposed, and accepted after the review
+- Outcome: ... pass, fail, undecided or abandoned
+- Plan: ... the whole hash of the commit with the plan
+- Findings: ... a link to each finding
 
 ## Result
 
-Exactly the analysis that the plan names.
-
-## Other observations
-
-Ideas for later. They prove nothing here.
-
-## What this does not show
+... exactly the analysis that the plan names: how many games, and the main measure with its interval.

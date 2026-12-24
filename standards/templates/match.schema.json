@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "One line of matches-YYYYMMDD.jsonl: what is needed to run one match again (RUN-4)",
+  "description": "A new field is optional, because older lines are never changed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan", "game", "build", "players", "map", "settings", "seed", "result", "seconds", "files"],
+  "properties": {
+    "plan": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The whole hash of the commit with the plan" },
+    "game": { "enum": ["aoe2-de", "return-of-rome"] },
+    "build": { "type": "string", "pattern": "^\\d+(\\.\\d+)*$", "description": "The Steam build of the game" },
+    "players": {
+      "type": "array",
+      "minItems": 2,
+      "description": "In the order of their places in the game",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1, "description": "For our AI the whole hash of its commit" }
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Null for a map that comes with the game"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Everything else that was chosen before the start, such as civilizations, speed and resources",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "seed": { "type": ["integer", "null"], "description": "Null when the game does not allow one" },
+    "result": {
+      "enum": [1, 2, 3, 4, 5, 6, 7, 8, "draw", "void"],
+      "description": "The place of the player who won. Void is a match that does not count, as the plan says"
+    },
+    "seconds": { "type": "integer", "minimum": 0, "description": "Length in game time" },
+    "files": {
+      "type": "object",
+      "description": "The recording and the raw logs, which stay outside git: name and SHA-256 (RUN-8)",
+      "propertyNames": { "pattern": "^[^/\\\\]+$" },
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    }
+  },
+  "if": { "properties": { "result": { "const": "void" } } },
+  "else": { "properties": { "files": { "minProperties": 1 } } }
+}

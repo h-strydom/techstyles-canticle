@@ -5,8 +5,8 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 ## State of the repository
 
 - Run `uv run check --setup` once in a new copy. It sets up the hooks for commits and pushes.
-- The checks cover Python, commits, folders and these documents. There are no tools or projects yet. #4065 adds the checks on research records.
-- Each rule says in its Check line what guards it. Where that is a reviewer or a ticket, check the rule yourself, and do not report it as checked.
+- The checks cover Python, commits, folders, these documents and the research records. There are no tools or projects yet.
+- Each rule says in its Check line what guards it. Where that is a reviewer, check the rule yourself, and do not report it as checked.
 - Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
 - Do not create packages, folders or settings for later use ([LAY-5](standards/layout.md#lay-5)).
 
@@ -35,7 +35,7 @@ A number such as #4062 is a ticket in the owner's private tracker. It is not a G
 | A file from elsewhere | [borrowed](standards/borrowed.md) |
 | A review | [review](standards/review.md) |
 
-Search for an existing part before you write a new one, and search the findings before you investigate.
+Search for an existing part before you write a new one, and [search the findings](research/findings/README.md#search) before you investigate. Answer from the finding when there is one.
 
 ## Before you commit
 

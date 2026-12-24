@@ -6,7 +6,7 @@ One command runs every check: `uv run check`. It gives the same answer on Window
 
 - Source: [Fowler, continuous integration](https://martinfowler.com/articles/continuousIntegration.html)
 - Mark: common practice
-- Check: reviewer, until the [workflow](../.github/workflows/check.yml) has passed on both systems. In place (`layout`, `languages`) for what differs per system or what no check reads: links, ignored files and unknown kinds of files.
+- Check: reviewer, who looks at the [workflow](../.github/workflows/check.yml): it runs the command on both systems after each push to GitHub. In place (`layout`, `languages`) for what differs per system or what no check reads: links, ignored files and unknown kinds of files.
 
 ### CHK-2
 

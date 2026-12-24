@@ -50,7 +50,8 @@ def _is_public(email: re.Match[str]) -> bool:
 
 def private_details(line: str) -> Iterator[str]:
     """Name each kind of private detail in a line, without repeating the detail."""
-    if any(not _is_public(email) for email in EMAIL.finditer(line)):
+    # The search for an address is slow on long lines, such as those of matches.
+    if "@" in line and any(not _is_public(email) for email in EMAIL.finditer(line)):
         yield "an email address"
     for kind, form in FORMS:
         if form.search(line):
@@ -107,6 +108,8 @@ def check(context: Context) -> Iterator[Problem]:
         for kind in private_details(path):
             yield Problem(path, 0, RULE, f"The name of this file holds {kind}. Rename it.")
     for path, text in context.tree.ours():
+        if path in context.settled:
+            continue
         for number, line in enumerate(text.splitlines(), start=1):
             for kind in private_details(line):
                 wrong = f"This is {kind}. The repository is public: take it out."
