@@ -1,12 +1,11 @@
 """COM-7: passwords, keys and tokens. The program betterleaks finds them, and never sends them anywhere."""
 
-import json
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import run, tool
+from checks.commands import run_to_file, tool
 from checks.context import Context
 from checks.history import Commit
 from checks.private import RULE
@@ -40,8 +39,10 @@ def _scan(folder: Path, *what: str, text: str | None = None) -> list[_Finding]:
             *(tool("betterleaks"), *what, "--silent", "--redact", "--exit-code=0", "--no-allow-signatures"),
             *("--validate=false", "--analyze=false", "--output", str(report_file)),
         ]
-        _ = run(command, folder, text=text, BETTERLEAKS_CONFIG="", BETTERLEAKS_CONFIG_TOML="")
-        report = cast("_Report", json.loads(report_file.read_text(encoding="utf-8")))
+        report = cast(
+            "_Report",
+            run_to_file(command, folder, report_file, text=text, BETTERLEAKS_CONFIG="", BETTERLEAKS_CONFIG_TOML=""),
+        )
     return report["findings"] or []
 
 

@@ -10,7 +10,7 @@ import pytest
 
 from checks import accepted_commits
 from checks.command import HOOKS, check_everything, check_message, check_staged, main
-from checks.commands import ToolFailedError, run, run_for_report, tool
+from checks.commands import ToolFailedError, run, run_for_report, run_to_file, tool
 from checks.registry import CHECKS, OPTIONS
 from checks.tested import base_of_the_change
 from repo import MESSAGE, ROOT, TRAILER, Repo
@@ -175,3 +175,9 @@ def test_a_program_that_prints_no_report_says_what_went_wrong(tmp_path: Path) ->
     broken = "import sys; print('EISDIR: lstat N:', file=sys.stderr); sys.exit(1)"
     with pytest.raises(ToolFailedError, match="EISDIR: lstat N:"):
         _ = run_for_report([sys.executable, "-c", broken], tmp_path)
+
+
+def test_a_program_that_writes_no_report_says_what_went_wrong(tmp_path: Path) -> None:
+    broken = "import sys; print('ImportError: DLL load failed', file=sys.stderr); sys.exit(1)"
+    with pytest.raises(ToolFailedError, match="DLL load failed"):
+        _ = run_to_file([sys.executable, "-c", broken], tmp_path, tmp_path / "report.json", fine=(0, 1))

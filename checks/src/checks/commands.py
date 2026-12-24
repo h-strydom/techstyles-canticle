@@ -52,6 +52,22 @@ def run_for_report(command: list[str], folder: Path) -> object:
     raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{printed}{errors}")
 
 
+def run_to_file(
+    command: list[str],
+    folder: Path,
+    report: Path,
+    *,
+    fine: tuple[int, ...] = (0,),
+    text: str | None = None,
+    **more_env: str,
+) -> object:
+    """Run a checker that writes JSON to a file, and return what it wrote."""
+    code, printed, errors = attempt(command, folder, text=text, **more_env)
+    if code not in fine or not report.is_file():
+        raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{printed}{errors}")
+    return cast("object", json.loads(report.read_text(encoding="utf-8")))
+
+
 def git_bytes(folder: Path, *arguments: str, given: str) -> bytes:
     """Run git and return exactly the bytes that it printed."""
     done = subprocess.run(["git", *arguments], cwd=folder, input=given.encode(), capture_output=True, check=False)
