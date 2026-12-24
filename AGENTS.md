@@ -52,7 +52,7 @@ Remotes: `exchange` is the only place you push to. `origin` is GitHub, for readi
 2. `uv run check` gives 0 problems, and the review that [REV-1](standards/review.md#rev-1) asks for is done.
 3. Merge into `main` with `--no-ff`, then `git push exchange main`. If the push is refused, start again at step 1.
 
-The owner takes it with `git take`, which only moves forward.
+The owner takes it with `git take`, which only moves forward. It refuses when the owner has commits that you have not merged. Then the owner pushes first, you start again at step 1, and the owner takes it.
 
 ## When a rule is wrong
 

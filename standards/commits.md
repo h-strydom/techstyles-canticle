@@ -53,7 +53,7 @@ Commits that someone else may have are never rewritten: no rebase and no forced 
 
 Agents commit at sensible points. Only the owner pushes to GitHub.
 
-- Source: none. See [decision 0002](decisions/0002-agents-commit-owner-pushes.md).
+- Source: none. See decisions [0002](decisions/0002-agents-commit-owner-pushes.md) and [0008](decisions/0008-owners-copy-is-on-the-pc.md).
 - Mark: our own judgement
 - Check: reviewer. The agents' copy also has no working push address.
 

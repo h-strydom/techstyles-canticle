@@ -25,9 +25,19 @@ def attempt(command: list[str], folder: Path, *, text: str | None = None, **more
     """Run a program and return its exit code, what it printed, and its error output."""
     # A Python program on Windows writes UTF-8 to a pipe only when it is told to.
     env = os.environ | {"PYTHONUTF8": "1"} | more_env
-    done = subprocess.run(
-        command, cwd=folder, env=env, input=text, capture_output=True, encoding="utf-8", errors="replace", check=False
-    )
+    try:
+        done = subprocess.run(
+            command,
+            cwd=folder,
+            env=env,
+            input=text,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except OSError as error:
+        raise ToolFailedError(f"{Path(command[0]).stem} could not start: {error}") from error
     return done.returncode, done.stdout, done.stderr
 
 
@@ -41,15 +51,22 @@ def run(
     return printed
 
 
+def _read_report(command: list[str], code: int, text: str, said: str) -> object:
+    """Read the JSON of a checker. Exit code 1 means that it found problems, so an empty report then means it broke."""
+    try:
+        report = cast("object", json.loads(text))
+    except json.JSONDecodeError:
+        report = None
+    found = cast("dict[str, object]", report).get("generalDiagnostics") if isinstance(report, dict) else report
+    if report is None or (code == 1 and found == []):
+        raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{said}")
+    return report
+
+
 def run_for_report(command: list[str], folder: Path) -> object:
-    """Run a checker that prints JSON, where exit code 1 means that it found problems or that it broke."""
+    """Run a checker that prints JSON, and return what it printed."""
     code, printed, errors = attempt(command, folder)
-    if code in {0, 1}:
-        try:
-            return cast("object", json.loads(printed))
-        except json.JSONDecodeError:
-            pass
-    raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{printed}{errors}")
+    return _read_report(command, code, printed if code in {0, 1} else "", printed + errors)
 
 
 def run_to_file(
@@ -63,9 +80,8 @@ def run_to_file(
 ) -> object:
     """Run a checker that writes JSON to a file, and return what it wrote."""
     code, printed, errors = attempt(command, folder, text=text, **more_env)
-    if code not in fine or not report.is_file():
-        raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{printed}{errors}")
-    return cast("object", json.loads(report.read_text(encoding="utf-8")))
+    written = report.read_text(encoding="utf-8") if code in fine and report.is_file() else ""
+    return _read_report(command, code, written, printed + errors)
 
 
 def git_bytes(folder: Path, *arguments: str, given: str) -> bytes:
