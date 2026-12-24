@@ -5,6 +5,10 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 LINE = re.compile(r"^- (?P<name>[A-Z][\w ]*): *(?P<value>.*)$", re.MULTILINE)
+# A title or a part that still has the text of the form.
+OPEN = re.compile(r"^(?:# [^:\n]*:|## .*\n)\s*(?:\.\.\.|\u2026)", re.MULTILINE)
+# The target of a link inside the repository. It may follow a file that moved.
+TARGET = re.compile(r"\]\((?![a-z]+:)[^)]*\)")
 LINK = r".*\]\(\S+\).*"
 
 
@@ -34,13 +38,22 @@ def wrong_lines(text: str, fields: Sequence[Field]) -> Iterator[tuple[str, str]]
     found = values(text)
     for field in fields:
         value = found.get(field.name, "")
-        if names.count(field.name) != 1 or value.startswith("...") or not re.fullmatch(field.pattern, value):
+        if (
+            names.count(field.name) != 1
+            or value.startswith(("...", "\u2026"))
+            or not re.fullmatch(field.pattern, value)
+        ):
             yield field.rule, f"Write one line `- {field.name}: ...` with {field.words}."
 
 
+def is_open(text: str) -> bool:
+    """Say whether something is not filled in."""
+    return bool(OPEN.search(text))
+
+
 def without(text: str, *names: str) -> str:
-    """Return a record without the values of some lines, to compare the rest."""
-    head, heading, parts = text.partition("\n## ")
+    """Return a record without some lines and without the targets of its links, to compare the rest."""
+    head, heading, parts = TARGET.sub("]", text).partition("\n## ")
     return LINE.sub(lambda line: "" if line["name"] in names else line[0], head) + heading + parts
 
 

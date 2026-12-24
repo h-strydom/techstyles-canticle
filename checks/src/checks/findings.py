@@ -2,17 +2,18 @@
 
 import re
 from collections.abc import Iterator
+from functools import partial
 
 from checks.context import Context, Edit
 from checks.problem import Problem
-from checks.records import LINK, Field, has_part, part, split_list, values, without, wrong_lines
+from checks.records import LINK, Field, has_part, is_open, part, split_list, values, without, wrong_lines
 from checks.tree import Tree
 
 FOLDER = "research/findings/"
 README = f"{FOLDER}README.md"
 NAME = re.compile(rf"{FOLDER}(?P<id>F-\d{{4}})-[a-z0-9-]+\.md")
 BUILD = r"\d+(?:\.\d+)*"
-CURRENT_BUILD = re.compile(rf"^Current build: (?P<build>unknown|{BUILD})$", re.MULTILINE)
+CURRENT_BUILD = re.compile(rf"^Current build: (?P<build>{BUILD})$", re.MULTILINE)
 RECHECK = re.compile(rf"- (?P<build>{BUILD}): {LINK}")
 FIELDS = (
     Field(
@@ -35,7 +36,10 @@ def _check_form(finding: str, text: str, ids: list[str]) -> Iterator[tuple[str, 
     if not re.match(rf"# {finding}: \w", text):
         yield "FND-1", f"The first line must be `# {finding}: ` and the claim."
     if ids.count(finding) > 1:
-        yield "FND-1", f"The number {finding} is used twice. Take the next free one."
+        wrong = f"The number {finding} is used twice. Give the newer one the next free number, in its file name and its"
+        yield "FND-1", f"{wrong} first line, and correct the links to it. Change nothing else in that commit."
+    if is_open(text):
+        yield "FND-1", "A title or part still starts with ... Fill it in."
     yield from wrong_lines(text, FIELDS)
     if not re.search(LINK, part(text, "Evidence")):
         yield "FND-1", "Under `## Evidence`, say what was seen, with a link to the experiment, note or source."
@@ -48,7 +52,7 @@ def _check_form(finding: str, text: str, ids: list[str]) -> Iterator[tuple[str, 
         yield "FND-3", "End with `## Rechecks`. Each line there is `- build: ` and a link to what was tested."
 
 
-def _wrong_edit(edit: Edit) -> str | None:
+def _wrong_change(edit: Edit) -> str | None:
     old, new = values(edit.old), values(edit.new)
     if old.get("Status") == "proposed":
         return None
@@ -64,7 +68,17 @@ def _wrong_edit(edit: Edit) -> str | None:
     return None
 
 
-def _findings(tree: Tree) -> dict[str, str]:
+def _wrong_edit(context: Context, edit: Edit) -> tuple[str, str] | None:
+    name = NAME.fullmatch(edit.path)
+    wrong = _wrong_change(edit) if name else None
+    if name is None or wrong is None:
+        return None
+    # Only a number that stood twice may move, so that the old number is not free again.
+    is_double = any(path.startswith(f"{FOLDER}{name['id']}-") for path in context.tree.files)
+    return None if not edit.new and is_double and context.was_moved(edit, FOLDER) else ("FND-2", wrong)
+
+
+def read_findings(tree: Tree) -> dict[str, str]:
     """Return the text of each finding by its path."""
     return {path: tree.text(path) or "" for path in tree.files if NAME.fullmatch(path)}
 
@@ -78,7 +92,7 @@ def to_recheck(tree: Tree) -> list[str]:
     """Name each current finding about a game that was not tested on the current build."""
     build = _current_build(tree)
     found: list[str] = []
-    for path, text in _findings(tree).items():
+    for path, text in read_findings(tree).items():
         lines = values(text)
         tested = lines.get("Game", "none").partition(" ")[2]
         rechecks = map(RECHECK.fullmatch, split_list(text, "Rechecks")[1])
@@ -93,15 +107,12 @@ def check(context: Context) -> Iterator[Problem]:
     for path in tree.files:
         if path.startswith(FOLDER) and path != README and not NAME.fullmatch(path):
             yield Problem(path, 1, "FND-1", "Name a finding F-NNNN-claim.md, with small letters and hyphens.")
-    texts = _findings(tree)
+    texts = read_findings(tree)
     ids = [match["id"] for match in map(NAME.fullmatch, texts) if match]
     for finding, (path, text) in zip(ids, texts.items(), strict=True):
         for rule, wrong in _check_form(finding, text, ids):
             yield Problem(path, 1, rule, wrong)
     has_game = any(values(text).get("Game", "none") != "none" for text in texts.values())
-    if has_game and _current_build(tree) in {None, "unknown"}:
+    if has_game and _current_build(tree) is None:
         yield Problem(README, 1, "FND-3", "Write the line `Current build: ` with the build of the installed game.")
-    for edit in context.edits(FOLDER):
-        wrong = _wrong_edit(edit) if NAME.fullmatch(edit.path) else None
-        if wrong:
-            yield edit.problem("FND-2", wrong)
+    yield from context.wrong_edits(FOLDER, partial(_wrong_edit, context))

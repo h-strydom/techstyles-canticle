@@ -108,6 +108,8 @@ def check(context: Context) -> Iterator[Problem]:
         for kind in private_details(path):
             yield Problem(path, 0, RULE, f"The name of this file holds {kind}. Rename it.")
     for path, text in context.tree.ours():
+        if path in context.settled:
+            continue
         for number, line in enumerate(text.splitlines(), start=1):
             for kind in private_details(line):
                 wrong = f"This is {kind}. The repository is public: take it out."

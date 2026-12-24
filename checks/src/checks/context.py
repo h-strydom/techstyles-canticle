@@ -8,6 +8,7 @@ from pathlib import Path
 from checks.commands import git
 from checks.history import Change, Commit, read_blobs, read_edits, read_history, read_pending
 from checks.problem import Problem
+from checks.settings import EXPERIMENTS, MATCHES
 from checks.tree import Tree, decode
 
 
@@ -80,6 +81,42 @@ class Context:
         for change in work.changes:
             if change.path.startswith(folder) and change.status != "A":
                 yield Edit(change.path, self.at("HEAD", change.path), self.after(work, change.path))
+
+    def wrong_edits(self, folder: str, judge: Callable[[Edit], tuple[str, str] | None]) -> Iterator[Problem]:
+        """Give a problem for each edit in which the judge finds a broken rule and a correction."""
+        for edit in self.edits(folder):
+            wrong = judge(edit)
+            if wrong and not self._was_judged_before(edit):
+                yield edit.problem(*wrong)
+
+    def _was_judged_before(self, edit: Edit) -> bool:
+        """Say whether a merge only took over the edit from one side, where it has its own commit."""
+        parents = next((commit.parents for commit in self.commits if commit.hash == edit.commit), ())
+        if not edit.commit:
+            merged = git(self.repository, "rev-parse", "--verify", "--quiet", "MERGE_HEAD", fine=(0, 1)).strip()
+            parents = ("HEAD", merged) if merged else ()
+        if len(parents) < 2:  # noqa: PLR2004 a merge has two parents
+            return False
+        base = git(self.repository, "merge-base", *parents, fine=(0, 1)).strip()
+        same = bool(base) and self.at(base, edit.path) == edit.old
+        return same and any(self.at(parent, edit.path) == edit.new for parent in parents)
+
+    def was_moved(self, edit: Edit, folder: str) -> bool:
+        """Say whether a removed record is still here under another name, with nothing changed but its number."""
+        places = [(path, self.tree.text(path) or "") for path in self.tree.files if path.startswith(folder)]
+        if edit.commit:
+            places += [(path, decode(data) or "") for _, path, data in self.versions if path.startswith(folder)]
+        body = edit.old.partition(": ")[2]
+        return any(
+            path != edit.path and self.tree.has(path) and text.partition(": ")[2] == body for path, text in places
+        )
+
+    @cached_property
+    def settled(self) -> frozenset[str]:
+        """The match files that did not change since their commit. The full run reads that commit anyway."""
+        changed = {change.path for change in self.pending}
+        names = git(self.repository, "ls-tree", "-r", "-z", "--name-only", "HEAD", EXPERIMENTS, fine=(0, 128))
+        return frozenset(path for path in names.split("\0") if MATCHES.fullmatch(path) and path not in changed)
 
     def at(self, version: str, path: str) -> str:
         """Return a text file as it was in a commit, or nothing if it was not there."""

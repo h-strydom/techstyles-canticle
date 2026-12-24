@@ -71,7 +71,8 @@ LOCKED_LANGUAGES = {
 }
 
 # RUN-4 and RUN-8. The only files with one record on each line, and what stays outside git.
-MATCHES = re.compile(r"(?P<folder>research/experiments/[^/]+/)matches-\d{8}\.jsonl")
+EXPERIMENTS = "research/experiments/"
+MATCHES = re.compile(rf"(?P<folder>{EXPERIMENTS}[^/]+/)matches-(?P<date>\d{{8}})\.jsonl")
 OUTSIDE_GIT = (".aoe2record", ".mgz", ".log")
 
 # LAY-7. Programs that a package starts as a command, so that no import shows that they are used.

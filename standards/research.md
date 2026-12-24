@@ -22,7 +22,7 @@ Before a new experiment, [search the findings](../research/findings/README.md#se
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`experiments`) for the three lines. A reviewer repeats the search with other words.
+- Check: in place (`experiments`) for the lines `Searched` and `Found`. A reviewer repeats the search with other words.
 
 ### RES-3
 
@@ -30,7 +30,7 @@ Before the first match, a reviewer who did not write the plan tries to break it.
 
 - Source: [Registered Reports](https://www.cos.io/initiatives/registered-reports): method reviewed before data
 - Mark: common practice
-- Check: in place (`experiments`): the plan that the matches name has a review. A reviewer looks at who did it.
+- Check: in place (`experiments`): the plan that the matches name has a review, and not `not yet` or `no`. A reviewer looks at who did it.
 
 ### RES-4
 
@@ -38,7 +38,7 @@ After five tries at one idea, stop and write a finding. With enough tries, luck 
 
 - Source: [Fishtest FAQ](https://official-stockfish.github.io/docs/fishtest-wiki/Fishtest-FAQ.html): about 4 or 5 tries for one idea
 - Mark: common practice
-- Check: in place (`experiments`) for the number, and that no two tries share one. A reviewer looks for an old idea that calls itself new.
+- Check: reviewer. Only a person can see that two plans try the same idea.
 
 ### RES-5
 

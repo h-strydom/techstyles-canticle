@@ -63,6 +63,8 @@ def _scan_copies(context: Context, copies: Path) -> Iterator[tuple[str, str, _Fi
     """Give the commit, the path and the finding. The files themselves come first, with an empty commit."""
     names: dict[str, Commit] = {}
     for path in context.tree.files:  # Not the ignored files, such as a local .env.
+        if context.staged and path in context.settled:
+            continue
         _write(copies / "files" / path, (context.tree.root / path).read_bytes())
     for commit, path, data in () if context.staged else context.versions:
         names[commit.hash[:12]] = commit

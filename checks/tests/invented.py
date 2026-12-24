@@ -10,6 +10,7 @@ FINDING = "research/findings/F-0001-walls.md"
 README = "research/findings/README.md"
 PLAN, RESULTS, MATCHES = (f"{EXPERIMENT}/{name}" for name in ("plan.md", "results.md", "matches-20260103.jsonl"))
 SCHEMA = "standards/templates/match.schema.json"
+SECOND = "research/experiments/EXP-20260102-02-gates"
 MESSAGE = f"research(walls): record it\n\nWe want to know.\n\n{TRAILER}\n"
 
 
@@ -25,10 +26,10 @@ def fill(form: str, title: str, **lines: str) -> str:
     return re.sub(r"\.\.\. ", "Here is ", text)
 
 
-def plan(number: str = "01", attempt: str = "1") -> str:
+def plan(number: str = "01", review: str = "Someone. The stop is clearer.") -> str:
     """Return a complete plan."""
     title = f"EXP-20260102-{number}: Do walls stop an army?"
-    return fill("experiment-plan", title, Found="nothing", Attempt=attempt, Stop="after 40 games", Review="Someone")
+    return fill("experiment-plan", title, Found="nothing", Attempt="1", Stop="after 40 games", Review=review)
 
 
 def finding(number: str = "0001") -> str:

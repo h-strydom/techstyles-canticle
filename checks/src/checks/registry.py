@@ -48,7 +48,7 @@ CHECKS = (
     Check("findings", frozenset({"FND-1", "FND-2", "FND-3", "FND-4"}), findings.check),
     Check(
         "experiments",
-        frozenset({"RES-1", "RES-2", "RES-3", "RES-4", "RUN-1", "RUN-2", "RUN-3", "RUN-4", "RUN-8", "FND-5"}),
+        frozenset({"RES-1", "RES-2", "RES-3", "RUN-1", "RUN-2", "RUN-3", "RUN-4", "RUN-8", "FND-5"}),
         experiments.check,
     ),
     Check("rules", frozenset({"WRI-2", "WRI-3"}), rules.check),

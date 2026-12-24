@@ -6,6 +6,8 @@ Forms: [plan](templates/experiment-plan.md), [results](templates/experiment-resu
 
 Each experiment has one folder: `research/experiments/EXP-YYYYMMDD-NN-slug/`, with `plan.md` and later `results.md`. Failed and abandoned experiments stay. Results may be corrected while they are `proposed`, and not after they are `accepted`.
 
+Two branches can take the same number. The plan without matches then moves to the next free one. When both have matches, both stay, and one says so under Deviations: `- Same number as EXP-YYYYMMDD-NN-slug`.
+
 - Source: none
 - Mark: our own judgement
 - Check: in place (`experiments`), over all commits
@@ -16,11 +18,11 @@ A match that will count as evidence does not start without a committed plan. The
 
 - Source: [Center for Open Science](https://www.cos.io/initiatives/prereg)
 - Mark: common practice
-- Check: in place (`experiments`): each stored match, and the results, name a commit in which the plan was complete. A reviewer looks at the exchange. The first match runner must refuse to start without such a commit.
+- Check: in place (`experiments`): each stored match, and the results, name a commit in which the plan was complete, and that commit is at most one day later than the date of the matches. A reviewer looks at the exchange. The first match runner must refuse to start without such a commit.
 
 ### RUN-3
 
-A plan names one main measure, and says what counts as pass, fail and undecided, and when it stops. Once matches start, only its Deviations section may grow.
+A plan names one main measure, and says what counts as pass, fail and undecided, and when it stops. Once matches start, only its Deviations section, the last one, may grow.
 
 - Source: [Center for Open Science](https://www.cos.io/initiatives/prereg)
 - Mark: common practice
@@ -28,7 +30,7 @@ A plan names one main measure, and says what counts as pass, fail and undecided,
 
 ### RUN-4
 
-Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length. A machine writes one line for each match in `matches-YYYYMMDD.jsonl`, beside the plan. A stored line is never changed or removed.
+Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length. A machine writes one line for each match in `matches-YYYYMMDD.jsonl`, beside the plan. A recording belongs to one match only. A stored line is never changed or removed.
 
 - Source: [NeurIPS checklist](https://neurips.cc/public/guides/PaperChecklist), [AAAI checklist](https://aaai.org/conference/aaai/aaai-23/reproducibility-checklist/)
 - Mark: common practice

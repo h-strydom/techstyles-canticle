@@ -3,7 +3,7 @@
 import re
 from collections.abc import Iterator
 
-from checks.context import Context
+from checks.context import Context, Edit
 from checks.problem import Problem
 from checks.settings import MAX_DECISION_WORDS
 
@@ -40,15 +40,14 @@ def _without_status(text: str) -> str:
     return STATUS.sub("Status:", text, count=1).strip()
 
 
-def _check_history(context: Context) -> Iterator[Problem]:
-    for edit in context.edits(FOLDER):
-        status = STATUS.search(edit.old)
-        if not NAME.fullmatch(edit.path) or status is None or status["word"] == "proposed":
-            continue
-        still = STATUS.search(edit.new)
-        if _without_status(edit.old) != _without_status(edit.new) or still is None or still["word"] == "proposed":
-            text = "An accepted record is never rewritten or removed. Write a new one that supersedes it."
-            yield edit.problem("DEC-3", text)
+def _wrong_edit(edit: Edit) -> tuple[str, str] | None:
+    status = STATUS.search(edit.old)
+    if not NAME.fullmatch(edit.path) or status is None or status["word"] == "proposed":
+        return None
+    still = STATUS.search(edit.new)
+    if _without_status(edit.old) != _without_status(edit.new) or still is None or still["word"] == "proposed":
+        return "DEC-3", "An accepted record is never rewritten or removed. Write a new one that supersedes it."
+    return None
 
 
 def check(context: Context) -> Iterator[Problem]:
@@ -62,4 +61,4 @@ def check(context: Context) -> Iterator[Problem]:
             continue
         for wrong in _check_form(path, match["number"], context.tree.text(path) or "", numbers):
             yield Problem(path, 1, "DEC-2", wrong)
-    yield from _check_history(context)
+    yield from context.wrong_edits(FOLDER, _wrong_edit)

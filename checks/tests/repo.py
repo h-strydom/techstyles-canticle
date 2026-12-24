@@ -134,6 +134,7 @@ class Repo:
         env = os.environ | {
             **{f"GIT_{who}_NAME": "Someone" for who in ("AUTHOR", "COMMITTER")},
             **{f"GIT_{who}_EMAIL": self.author for who in ("AUTHOR", "COMMITTER")},
+            **{f"GIT_{who}_DATE": "2026-01-02T12:00:00+0000" for who in ("AUTHOR", "COMMITTER")},
         }
         done = subprocess.run(["git", *arguments], cwd=self.root, env=env, capture_output=True, text=True, check=True)
         return done.stdout.strip()

@@ -7,7 +7,7 @@ from pathlib import Path
 from checks.commands import git, git_bytes
 
 RECORD, FIELD = "\x1e", "\x1f"
-FORMAT = f"--format={RECORD}{FIELD.join(('%H', '%P', '%ae', '%ce', '%B'))}{FIELD}"
+FORMAT = f"--format={RECORD}{FIELD.join(('%H', '%P', '%cs', '%ae', '%ce', '%B'))}{FIELD}"
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class Commit:
 
     hash: str
     parents: tuple[str, ...]
+    date: str
     emails: tuple[str, ...]
     message: str
     changes: tuple[Change, ...]
@@ -65,9 +66,9 @@ def read_history(repository: Path) -> tuple[Commit, ...]:
     )
     commits: list[Commit] = []
     for record in log.split(RECORD)[1:]:
-        commit, parents, author, committer, message, changes = record.split(FIELD)
+        commit, parents, date, author, committer, message, changes = record.split(FIELD)
         commits.append(
-            Commit(commit, tuple(parents.split()), (author, committer), message.strip(), read_changes(changes))
+            Commit(commit, tuple(parents.split()), date, (author, committer), message.strip(), read_changes(changes))
         )
     return tuple(commits)
 

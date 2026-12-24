@@ -4,15 +4,15 @@ Form: [finding](templates/finding.md). How to search, and the current build: [re
 
 ### FND-1
 
-One file holds one claim: `research/findings/F-NNNN-slug.md`. It gives the evidence, confidence, game, build, status and limits. Numbers are never reused.
+One file holds one claim: `research/findings/F-NNNN-slug.md`. It gives the evidence, confidence, game, build, status and limits. Numbers are never reused. When two branches took the same one, the newer finding moves to the next free number, with nothing else changed.
 
 - Source: [Zettelkasten](https://zettelkasten.de/introduction/) for one idea in one note
 - Mark: our own judgement
-- Check: in place (`findings`) for the form and a number that stands twice. A reviewer judges the claim and the evidence.
+- Check: in place (`findings`) for the form and a number that stands twice. It does not see the number of a removed `proposed` finding that is used again. A reviewer judges the claim and the evidence.
 
 ### FND-2
 
-A claim is never rewritten. A finding may be corrected while it is `proposed`. After the review it is `current`, and only its status, its rechecks and its confidence change. A new finding replaces a wrong or old one, and the old one stays with its new status:
+A claim is never rewritten. A finding may be corrected while it is `proposed`. After the review it is `current`, and only its status, its rechecks, its confidence and the targets of links inside the repository change. A new finding replaces a wrong or old one, and the old one stays with its new status:
 
 - **superseded by F-NNNN**: it was right, and something newer or more exact replaces it. A game update that changed the behaviour belongs here.
 - **refuted by F-NNNN**: it was wrong.
@@ -48,8 +48,8 @@ Confidence is one of four words:
 
 ### FND-5
 
-What did not work is a finding too. The results of an experiment link to their finding. Only an abandoned experiment may say `none`.
+What did not work is a finding too. The results of an experiment link to their finding, and are `accepted` before or together with it. Only an abandoned experiment may say `none`.
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`experiments`) for the link
+- Check: in place (`experiments`) for the link and the status
