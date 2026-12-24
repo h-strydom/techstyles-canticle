@@ -53,3 +53,11 @@ What did not work is a finding too. The results of an experiment link to their f
 - Source: none
 - Mark: our own judgement
 - Check: in place (`experiments`) for the link and the status
+
+### FND-6
+
+A finding counts only for the game that it names. What Age of Empires II can and cannot do is measured in AoE2 DE itself. Return of Rome is tested only for what a Return of Rome project needs, and "not possible" there says nothing about AoE2 DE.
+
+- Source: none. The two differ, and the makers hardly work on Return of Rome any more. Most of [our old findings](../research/old-findings.md) came from it.
+- Mark: our own judgement
+- Check: reviewer
