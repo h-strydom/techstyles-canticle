@@ -1,12 +1,11 @@
 """LAY-7 and PY-5: a package declares what it imports, and nothing else. The program deptry compares them."""
 
-import json
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, cast
 
-from checks.commands import run, tool
+from checks.commands import run_to_file, tool
 from checks.context import Context
 from checks.problem import Problem
 from checks.settings import STARTED_AS_COMMANDS
@@ -44,8 +43,7 @@ def _check_package(context: Context, folder: str) -> Iterator[Problem]:
             *(tool("deptry"), "src", "--exclude", "^$", "--no-ansi", "--json-output", str(report)),
             *(("--per-rule-ignores", f"DEP002={programs}") if programs else ()),
         ]
-        _ = run(command, context.tree.root / folder, fine=(0, 1))
-        findings = cast("list[_Finding]", json.loads(report.read_text(encoding="utf-8")))
+        findings = cast("list[_Finding]", run_to_file(command, context.tree.root / folder, report, fine=(0, 1)))
     for finding in findings:
         path = PurePosixPath(folder) / Path(finding["location"]["file"]).as_posix()
         message = f"{finding['error']['message']} (deptry {finding['error']['code']}). Correct {folder}/{PACKAGE_FILE}."

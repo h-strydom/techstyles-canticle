@@ -1,6 +1,5 @@
 """TST-3 and CHK-5: the tests pass, and they run the lines that changed."""
 
-import json
 import re
 import sys
 import tempfile
@@ -8,7 +7,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import ToolFailedError, attempt, git, run, tool
+from checks.commands import ToolFailedError, attempt, git, run, run_to_file, tool
 from checks.context import Context
 from checks.dependencies import package_folders
 from checks.problem import Problem
@@ -57,8 +56,7 @@ def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterato
         ),
         *("--format", f"json:{report_file}"),
     ]
-    _ = run(command, context.repository)
-    report = cast("_Report", json.loads(report_file.read_text(encoding="utf-8")))
+    report = cast("_Report", run_to_file(command, context.repository, report_file))
     lines, missed = report["total_num_lines"], report["total_num_violations"]
     if (lines - missed) * 100 >= lines * MIN_CHANGED_LINES_TESTED:
         return

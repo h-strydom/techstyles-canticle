@@ -3,13 +3,14 @@
 import os
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from checks import accepted_commits
 from checks.command import HOOKS, check_everything, check_message, check_staged, main
-from checks.commands import ToolFailedError, run, tool
+from checks.commands import ToolFailedError, run, run_for_report, run_to_file, tool
 from checks.registry import CHECKS, OPTIONS
 from checks.tested import base_of_the_change
 from repo import MESSAGE, ROOT, TRAILER, Repo
@@ -168,3 +169,36 @@ def test_a_published_commit_can_be_accepted(repo: Repo, monkeypatch: pytest.Monk
     assert check_everything(repo.root, print) == []
     monkeypatch.setattr(accepted_commits, "ACCEPTED", {"0" * 40: "published before the check"})
     assert "CHK-4" in {problem.rule for problem in check_everything(repo.root, print)}
+
+
+@pytest.mark.parametrize("printed", ["", "[", "[]", '{"version": "1", "generalDiagnostics": []}'])
+def test_a_checker_that_broke_says_why(tmp_path: Path, printed: str) -> None:
+    """Exit code 1 means problems. Without any in its report, the checker broke."""
+    report = tmp_path / "report.json"
+    broken = (
+        "import sys; from pathlib import Path; print(sys.argv[1]); Path(sys.argv[2]).write_text(sys.argv[1]);"
+        "print('EISDIR: lstat N:', file=sys.stderr); sys.exit(1)"
+    )
+    command = [sys.executable, "-c", broken, printed, str(report)]
+    with pytest.raises(ToolFailedError, match="EISDIR: lstat N:"):
+        _ = run_for_report(command, tmp_path)
+    with pytest.raises(ToolFailedError, match="EISDIR: lstat N:"):
+        _ = run_to_file(command, tmp_path, report, fine=(0, 1))
+    report.unlink()
+    with pytest.raises(ToolFailedError, match="EISDIR: lstat N:"):
+        _ = run_to_file([*command[:-1], str(tmp_path / "elsewhere")], tmp_path, report, fine=(0, 1))
+
+
+def test_a_program_that_cannot_start_says_so(tmp_path: Path) -> None:
+    damaged = tmp_path / "damaged.exe"
+    _ = damaged.write_bytes(b"\0")
+    damaged.chmod(0o755)
+    with pytest.raises(ToolFailedError, match="damaged could not start"):
+        _ = run([str(damaged)], tmp_path)
+
+
+def test_types_are_not_right_when_no_file_was_read(repo: Repo) -> None:
+    settings = (repo.root / "pyproject.toml").read_text(encoding="utf-8")
+    repo.write("pyproject.toml", settings.replace("[tool.basedpyright]", '[tool.basedpyright]\ninclude = ["nowhere"]'))
+    with pytest.raises(ToolFailedError, match="read no files"):
+        _ = check_everything(repo.root, print)

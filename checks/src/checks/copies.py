@@ -1,13 +1,12 @@
 """SHA-1: a third copy of the same code is refused. The program jscpd finds the pairs."""
 
-import json
 import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import run, tool
+from checks.commands import run_to_file, tool
 from checks.context import Context
 from checks.problem import Problem
 from checks.settings import BORROWED_FILE, COPY_LANGUAGES, COPY_MIN_LINES, COPY_MIN_TOKENS, COPY_REFUSED_PLACES
@@ -59,8 +58,7 @@ def _pairs(context: Context) -> Iterator[tuple[Place, Place]]:
                 "100mb",
             ),
         ]
-        _ = run(command, context.tree.root)
-        report = cast("_Report", json.loads((Path(folder) / "jscpd-report.json").read_text(encoding="utf-8")))
+        report = cast("_Report", run_to_file(command, context.tree.root, Path(folder) / "jscpd-report.json"))
     for pair in report["duplicates"]:
         parts = (pair["firstFile"], pair["secondFile"])
         first, second = (Place(Path(part["name"]).as_posix(), part["start"], part["end"]) for part in parts)

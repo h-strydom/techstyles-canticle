@@ -1,12 +1,11 @@
 """PY-1, PY-3, PY-4, SIZ-2, SIZ-3 and CHK-4, all found by ruff."""
 
-import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import run, tool
+from checks.commands import run_for_report, tool
 from checks.context import Context
 from checks.problem import Problem
 
@@ -35,7 +34,7 @@ class _Finding(TypedDict):
 
 def _ruff(context: Context, *what: str) -> list[_Finding]:
     command = [tool("ruff"), *what, "--output-format", "json", "--no-cache", "--config", SETTINGS, "."]
-    return cast("list[_Finding]", json.loads(run(command, context.tree.root, fine=(0, 1))))
+    return cast("list[_Finding]", run_for_report(command, context.tree.root))
 
 
 def _rule(code: str) -> str:

@@ -16,7 +16,7 @@ A number such as #4062 is a ticket in the owner's private tracker. It is not a G
 
 ## Never
 
-- Push to GitHub or to the owner's copy, or change a remote ([COM-6](standards/commits.md#com-6)).
+- Push to GitHub, or change a remote ([COM-6](standards/commits.md#com-6)).
 - Rebase or force ([COM-5](standards/commits.md#com-5)).
 - Write private details. The repository is public ([COM-7](standards/commits.md#com-7)). Say "the owner".
 - Open the files of another AI for the game, or ask how one works ([OPP-2](standards/opponents.md#opp-2)). This includes the game's own AI, in the game folder and on the web.
@@ -46,13 +46,13 @@ Search for an existing part before you write a new one, and search the findings 
 
 ## Handing over work
 
-Remotes: `exchange` is the only place you push to. `owner` is the owner's copy, for reading only.
+Remotes: `exchange` is the only place you push to. `origin` is GitHub, for reading only. It holds the owner's own commits.
 
-1. `git fetch exchange` and `git fetch owner`. Merge `exchange/main` and `owner/main` into your branch.
+1. `git fetch exchange` and `git fetch origin`. Merge `exchange/main`, and `origin/main` when it exists, into your branch.
 2. `uv run check` gives 0 problems, and the review that [REV-1](standards/review.md#rev-1) asks for is done.
 3. Merge into `main` with `--no-ff`, then `git push exchange main`. If the push is refused, start again at step 1.
 
-The owner takes it with `git take`, which only moves forward.
+The owner takes it with `git take`, which only moves forward. It refuses when the owner has commits that you have not merged. Then the owner pushes first, you start again at step 1, and the owner takes it.
 
 ## When a rule is wrong
 
