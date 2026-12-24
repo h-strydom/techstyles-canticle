@@ -4,7 +4,7 @@ One home for our Age of Empires work: shared tools, projects, and research on a 
 
 It covers two games, Age of Empires II: Definitive Edition and its Return of Rome expansion.
 
-**Status:** the rules are written, and one command checks them. There are no tools or projects yet.
+**Status:** the rules are written, and one command checks them. The first tool reads and compares scenario files. There are no projects yet.
 
 ## Layout
 
@@ -48,5 +48,7 @@ uv run check
 ## Licence
 
 Our own work is under the [MIT licence](LICENSE). It does not cover art of the games or other files in `borrowed/`, which keep their own terms.
+
+**One folder is different:** everything in [tools/scenarios/](tools/scenarios/) is under the [GPL-3.0](tools/scenarios/LICENSE), because it uses AoE2ScenarioParser. [Decision 0011](standards/decisions/0011-the-scenario-parser-is-gpl.md) says what that means for the rest.
 
 This is a private hobby and research project. It has no connection with Microsoft or the makers of the games.

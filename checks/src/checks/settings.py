@@ -11,7 +11,16 @@ MAX_LINES = 500
 MAX_TEST_LINES = 800
 
 # SIZ-4. The one list of paths without a size limit. Files in borrowed/ are left out of every check of our own style.
-NO_SIZE_LIMIT = ("uv.lock", "*.per", "*.xs", "*.rms", "*.lua", "research/experiments/*.jsonl")
+NO_SIZE_LIMIT = (
+    "uv.lock",
+    "*.per",
+    "*.xs",
+    "*.rms",
+    "*.lua",
+    "research/experiments/*.jsonl",
+    "tools/scenarios/LICENSE",  # the text of the GPL
+    "tools/scenarios/records.json",
+)
 
 # SHA-1. A copy is at least this long. A copy in this many places is refused.
 COPY_MIN_TOKENS = 50
@@ -49,6 +58,8 @@ KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
 KNOWN_FILES = frozenset(
     {
         *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
+        # The one folder under another licence: decision 0011.
+        "tools/scenarios/LICENSE",
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
     }

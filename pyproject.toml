@@ -2,7 +2,7 @@
 # A package keeps only its own dependencies in its pyproject.toml.
 
 [tool.uv.workspace]
-members = ["checks"]
+members = ["checks", "tools/scenarios"]
 
 [tool.ruff]
 exclude = [".git", ".venv", "borrowed/*/**"]
