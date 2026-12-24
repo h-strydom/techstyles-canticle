@@ -50,7 +50,7 @@ KNOWN_FILES = frozenset(
     {
         *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
-        *("checks/hooks/pre-commit", "checks/hooks/commit-msg"),
+        *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
     }
 )
 

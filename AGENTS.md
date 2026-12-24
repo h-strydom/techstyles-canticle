@@ -4,7 +4,7 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 
 ## State of the repository
 
-- Run `uv run check --setup` once in a new copy. It sets up the commit hooks.
+- Run `uv run check --setup` once in a new copy. It sets up the hooks for commits and pushes.
 - The checks cover Python, commits, folders and these documents. There are no tools or projects yet. #4065 adds the checks on research records.
 - Each rule says in its Check line what guards it. Where that is a reviewer or a ticket, check the rule yourself, and do not report it as checked.
 - Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
@@ -40,7 +40,7 @@ Search for an existing part before you write a new one, and search the findings 
 ## Before you commit
 
 - Read [commits](standards/commits.md). Stage files by name.
-- Run `uv run check`. The hooks run only the quick part, and the full run decides.
+- Run `uv run check`. The hook before a commit runs only the quick part. The hook before a push runs everything, and a red result stops it.
 - A fix has a test that you saw fail first ([TST-1](standards/tests.md#tst-1)).
 - A decision that needs a record has one ([DEC-1](standards/decisions.md#dec-1)).
 

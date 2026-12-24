@@ -54,10 +54,10 @@ def run(
 def _read_report(command: list[str], code: int, text: str, said: str) -> object:
     """Read the JSON of a checker. Exit code 1 means that it found problems, so an empty report then means it broke."""
     try:
-        report = cast("object", json.loads(text))
+        report = cast("dict[str, object] | list[object] | None", json.loads(text))
     except json.JSONDecodeError:
         report = None
-    found = cast("dict[str, object]", report).get("generalDiagnostics") if isinstance(report, dict) else report
+    found = report.get("generalDiagnostics") if isinstance(report, dict) else report
     if report is None or (code == 1 and found == []):
         raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{said}")
     return report
