@@ -6,7 +6,7 @@ Ruff formats and checks all Python. We list the rule groups we use, and never se
 
 - Source: [ruff linter](https://docs.astral.sh/ruff/linter/): `ALL` turns on new rules with each upgrade
 - Mark: common practice
-- Check: in place (`python-style`). In place (`languages`) for notebooks, which are refused.
+- Check: in place (`python-style`). Locked (`languages`) for notebooks.
 
 ### PY-2
 
@@ -34,8 +34,8 @@ Catch only the errors you expect, and let the rest through. When you turn one er
 
 ### PY-5
 
-All Python packages share one uv workspace. Package code sits under `src/`.
+All Python packages share one uv workspace. Package code sits under `src/`, and its tests under `tests/`.
 
 - Source: [src layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/), [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/)
 - Mark: common practice
-- Check: reviewer
+- Check: in place (`dependencies`): Python stands in a package, in `src/` or `tests/`. A reviewer looks at the workspace.

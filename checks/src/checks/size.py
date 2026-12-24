@@ -33,4 +33,4 @@ def check(context: Context) -> Iterator[Problem]:
         size = _counted_lines(path, text)
         if size > limit:
             message = f"This file has {size} lines and the limit is {limit}. Split it by subject."
-            yield Problem(path, 1, "SIZ-1", message, last=EXCEPTION_NEAR_THE_TOP)
+            yield Problem(path, 1, "SIZ-1", message, last=EXCEPTION_NEAR_THE_TOP, exception="SIZ-1")

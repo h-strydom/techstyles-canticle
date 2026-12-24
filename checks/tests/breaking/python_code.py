@@ -1,7 +1,7 @@
 """Examples for the checks on Python."""
 
 from breaking.example import refused
-from repo import Repo
+from repo import PACKAGE, Repo
 
 READER = "tools/scenarios/src/scenarios/reader.py"
 END = 'return line.partition(" ")[0]\n'
@@ -138,7 +138,7 @@ def exception_for_every_type_rule(repo: Repo) -> None:
     _add(repo, "ONE: str = 1  # pyright: ignore\n")
 
 
-@refused("CHK-4", "exceptions", "turns a check off")
+@refused("CHK-4", "exceptions", "switches a tool")
 def exception_for_a_whole_file(repo: Repo) -> None:
     _add(repo, "# ruff: noqa: F401 it is needed\n")
 
@@ -153,7 +153,8 @@ def own_exception_that_covers_nothing(repo: Repo) -> None:
     _add(repo, "# check: allow SIZ-1: it was long once\n")
 
 
-@refused("TST-3", "tests", "This test fails")
+# The tests of the checks hold the hooks (CHK-2) and an example for each rule (CHK-5). A failing test is refused.
+@refused("TST-3", "tests", "This test fails", also=("CHK-2", "CHK-5"))
 def failing_test(repo: Repo) -> None:
     repo.change("tools/scenarios/tests/test_reader.py", '== "two"', '== "three"')
 
@@ -163,8 +164,35 @@ def changed_lines_without_test(repo: Repo) -> None:
     _add(repo, _function("count", ["number += 1"] * 9))
 
 
-@refused("CHK-2", "tests", "This test fails", reports="TST-3")
-@refused("CHK-5", "tests", "This test fails", reports="TST-3")
-def broken_hook_or_check_without_example(repo: Repo) -> None:
-    # In the real repository, test_command.py and test_every_check_has_an_example fail in the same way.
-    failing_test(repo)
+@refused("TST-3", "tests", "This test fails")
+def failing_test_with_an_exception(repo: Repo) -> None:
+    path = "tools/scenarios/tests/test_reader.py"
+    repo.change(path, "from scenarios", "# check: allow TST-3: it fails today\nfrom scenarios")
+    repo.change(path, '== "two"', '== "three"')
+
+
+@refused("TST-3", "tests", "90% is needed")
+def changed_lines_that_coverage_skips(repo: Repo) -> None:
+    code = _function("count", ["number += 1"] * 9)
+    _add(repo, code.replace("-> int:", "-> int:  # PRAGMA no cover", 1))
+
+
+@refused("TST-3", "tests", "90% is needed")
+def package_without_tests(repo: Repo) -> None:
+    repo.package("tools/maps", "ONE = 1\nTWO = 2\n")
+
+
+@refused("PY-2", "python-types", "basedpyright")
+def wrong_type_with_our_exception(repo: Repo) -> None:
+    repo.change(READER, "-> str:", "-> int:")
+    repo.change(READER, END, END.rstrip() + "  # check: allow PY-2: it is needed\n")
+
+
+@refused("CHK-4", "exceptions", "Only these have an exception")
+def exception_for_a_rule_without_exceptions(repo: Repo) -> None:
+    _add(repo, "# check: allow LAY-1: it is needed\n")
+
+
+@refused("CHK-4", "exceptions", "[tool.ruff]")
+def settings_in_a_package(repo: Repo) -> None:
+    repo.write("tools/scenarios/pyproject.toml", PACKAGE.format(name="scenarios") + "[tool.ruff.lint]\nselect = []\n")

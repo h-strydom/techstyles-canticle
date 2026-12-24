@@ -3,8 +3,7 @@
 import re
 from collections.abc import Iterator
 
-from checks.context import ChangeSet, Context
-from checks.history import Change
+from checks.context import Context
 from checks.problem import Problem
 from checks.settings import MAX_DECISION_WORDS
 
@@ -41,13 +40,6 @@ def _without_status(text: str) -> str:
     return STATUS.sub("Status:", text, count=1).strip()
 
 
-def _text_after(context: Context, work: ChangeSet, path: str) -> str:
-    if work.commit:
-        gone = Change("D", path) in work.changes
-        return "" if gone else context.at(work.commit.hash, path)
-    return (context.tree.text(path) or "") if context.tree.has(path) else ""
-
-
 def _check_history(context: Context) -> Iterator[Problem]:
     for work in context.change_sets():
         for change in work.changes:
@@ -57,7 +49,7 @@ def _check_history(context: Context) -> Iterator[Problem]:
             status = STATUS.search(old)
             if status is None or status["word"] == "proposed":
                 continue
-            new = _text_after(context, work, change.path)
+            new = context.after(work, change.path)
             still = STATUS.search(new)
             if _without_status(old) != _without_status(new) or still is None or still["word"] == "proposed":
                 text = "An accepted record is never rewritten or removed. Write a new one that supersedes it."

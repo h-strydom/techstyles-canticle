@@ -12,6 +12,8 @@ from checks.settings import COMMIT_TYPES
 from checks.size import is_test
 
 FIRST_LINE = re.compile(rf"(?P<type>{'|'.join(COMMIT_TYPES)})\([\w./-]+\): \S.*")
+# GitHub writes this one itself, and here the number is right.
+GITHUB_MERGE = re.compile(r"Merge pull request #\d+ from \S+")
 TICKET = re.compile(r"^Ticket: \d+$", re.MULTILINE)
 TRAILER = re.compile(r"^(Ticket|[A-Z][a-z]+(-[A-Z]?[a-z]+)+): ")
 
@@ -19,6 +21,8 @@ TRAILER = re.compile(r"^(Ticket|[A-Z][a-z]+(-[A-Z]?[a-z]+)+): ")
 def check_message(message: str, place: str, *, merge: bool) -> Iterator[Problem]:
     """Check the text of one commit."""
     first, *rest = message.strip().splitlines() or [""]
+    if merge and GITHUB_MERGE.fullmatch(first):
+        message = "\n".join(rest)
     if re.search(r"#\d", message):
         yield Problem(
             place,
@@ -50,14 +54,14 @@ def check_fix(message: str, changes: Iterable[Change], place: str) -> Iterator[P
 
 def changes_of(repository: Path, commit: str) -> tuple[Change, ...]:
     """Return what one commit changed."""
-    return read_changes(git(repository, "show", "--no-renames", "--name-status", "--format=", commit))
+    return read_changes(git(repository, "show", "--no-renames", "--raw", "--no-abbrev", "--format=", commit))
 
 
 def check(context: Context) -> Iterator[Problem]:
     """Check every commit of this branch."""
     if git(context.repository, "rev-parse", "--is-shallow-repository").strip() == "true":
         raise ToolFailedError("This copy has only a part of the commits. Run: git fetch --unshallow")
-    for commit in context.commits:
+    for commit in () if context.staged else context.commits:
         merge = len(commit.parents) > 1
         yield from check_message(commit.message, commit.name, merge=merge)
         if not merge:

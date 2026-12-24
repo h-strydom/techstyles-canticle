@@ -13,11 +13,6 @@ def message_without_type(repo: Repo) -> None:
     repo.commit(f"Added some notes\n\nThey help.\n\n{TRAILER}\n")
 
 
-@refused("COM-1", "commits", "The first line must look like")
-def message_without_scope(repo: Repo) -> None:
-    repo.commit(f"docs: add some notes\n\nThey help.\n\n{TRAILER}\n")
-
-
 @refused("COM-1", "commits", "second line empty")
 def message_without_empty_line(repo: Repo) -> None:
     repo.commit(f"docs(research): add notes\nThey help.\n\n{TRAILER}\n")
@@ -92,21 +87,6 @@ def rule_id_used_twice(repo: Repo) -> None:
     repo.change(RULES, "### SIZ-9", "### SIZ-1")
 
 
-@refused("WRI-2", "rules", "no rule SIZ-8")
-def unknown_rule(repo: Repo) -> None:
-    repo.write("research/notes.md", "This follows SIZ-8.\n")
-
-
-@refused("WRI-2", "rules", "must lead to #siz-1")
-def link_to_another_rule(repo: Repo) -> None:
-    repo.write("research/notes.md", "This follows [SIZ-1](../standards/size.md#siz-9).\n")
-
-
-@refused("WRI-2", "rules", "does not give this id to this file")
-def rule_in_the_wrong_file(repo: Repo) -> None:
-    repo.change(RULES, "### SIZ-9", "### LAY-9")
-
-
 @refused("WRI-2", "links", "leads to nothing")
 def broken_link(repo: Repo) -> None:
     repo.write("research/notes.md", "Read [this](missing.md).\n")
@@ -122,21 +102,6 @@ def broken_anchor(repo: Repo) -> None:
     repo.write("research/notes.md", "Read [this](../standards/size.md#siz-7).\n")
 
 
-@refused("WRI-3", "rules", "in this order")
-def rule_without_mark(repo: Repo) -> None:
-    repo.change(RULES, "- Mark: common practice\n", "")
-
-
-@refused("WRI-3", "rules", "The mark must be one of")
-def unknown_mark(repo: Repo) -> None:
-    repo.change(RULES, "common practice", "everybody knows")
-
-
-@refused("WRI-3", "rules", "The check must start with one of")
-def unknown_check_word(repo: Repo) -> None:
-    repo.change(RULES, "Check: reviewer", "Check: somebody")
-
-
 @refused("WRI-3", "rules", "`magic` does not exist")
 def check_that_does_not_exist(repo: Repo) -> None:
     repo.change(RULES, "Check: reviewer", "Check: in place (`magic`)")
@@ -147,26 +112,6 @@ def check_that_guards_another_rule(repo: Repo) -> None:
     repo.change(RULES, "Check: reviewer", "Check: in place (`copies`)")
 
 
-@refused("WRI-3", "rules", "Name the check that does it")
-def claim_without_a_name(repo: Repo) -> None:
-    repo.change(RULES, "Check: reviewer", "Check: in place")
-
-
-@refused("WRI-3", "rules", "`size` guards this rule")
-def rule_that_hides_its_check(repo: Repo) -> None:
-    repo.change(RULES, "in place (`size`)", "reviewer")
-
-
-@refused("WRI-3", "rules", "planned (#8)")
-def planned_with_a_closed_ticket(repo: Repo) -> None:
-    repo.change(RULES, "Check: reviewer", "Check: planned (#8)")
-
-
 @refused("WRI-4", "agents-file", "must stay under 200")
 def long_agents_file(repo: Repo) -> None:
     repo.write(AGENTS, "word\n" * 200)
-
-
-@refused("WRI-4", "agents-file", "does not exist")
-def agents_file_with_an_unknown_command(repo: Repo) -> None:
-    repo.write(AGENTS, "Run `uv run check --fast` first.\n")

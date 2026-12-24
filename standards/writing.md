@@ -14,7 +14,7 @@ A rule stands in one place. Other files link to its id. An id is never reused, a
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`rules`, `links`). Links to websites are not opened. A reviewer looks for an old id that is used again.
+- Check: in place (`rules`, `links`) for an id that stands twice, and for links inside the repository. Links to websites are not opened. A reviewer looks for an old id that is used again.
 
 ### WRI-3
 
@@ -22,7 +22,7 @@ A rule names its source, its mark and its check. A rule that no check and no rev
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`rules`). It also refuses a check that does not exist or that guards another rule.
+- Check: in place (`rules`) for the name of the check: it exists and guards the rule. A reviewer looks at the other parts.
 
 ### WRI-4
 
@@ -30,4 +30,4 @@ A rule names its source, its mark and its check. A rule that no check and no rev
 
 - Source: [Claude Code, memory](https://code.claude.com/docs/en/memory) for the length. [Gloaguen et al.](https://arxiv.org/abs/2602.11988) found that repository overviews do not help agents.
 - Mark: common practice
-- Check: in place (`agents-file`) for the length and for commands that do not exist
+- Check: in place (`agents-file`) for the length. A reviewer looks at the rest.

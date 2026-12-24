@@ -9,7 +9,7 @@ from checks.copies import check as check_copies
 from checks.private import private_details
 from checks.registry import CHECKS
 from checks.tested import base_of_the_change
-from repo import DECISION, TRAILER, Repo, clean_repo, everything
+from repo import CLEAN, DECISION, TRAILER, Repo, clean_repo, everything
 
 READER = "tools/scenarios/src/scenarios/reader.py"
 LETTERS = "borrowed/letters"
@@ -51,10 +51,10 @@ def test_an_exception_with_a_reason_is_accepted(repo: Repo) -> None:
 
 
 def test_an_exception_far_from_its_line_does_not_count(repo: Repo) -> None:
-    address = "http://" + "tracker.lan"
-    repo.write("research/notes.md", f"<!-- check: allow COM-7: an invented address -->\n\n{address}\n")
+    address = "192.168" + ".0.5"
+    repo.write("research/notes.md", f"<!-- check: allow COM-7/details: an invented address -->\n\n{address}\n")
     assert len(_problems(repo, "private")) == 2
-    repo.write("research/notes.md", f"{address} <!-- check: allow COM-7: an invented address -->\n")
+    repo.write("research/notes.md", f"{address} <!-- check: allow COM-7/details: an invented address -->\n")
     assert _problems(repo, "private") == []
     repo.commit(f"docs(research): add notes\n\nThey help.\n\n{TRAILER}\n")
     assert _problems(repo, "private") == []
@@ -86,6 +86,32 @@ def test_a_borrowed_file_keeps_its_own_style(repo: Repo) -> None:
     assert _problems(repo) == []
 
 
+def test_one_more_file_of_the_same_version(repo: Repo) -> None:
+    repo.write(f"{LETTERS}/more.txt", "e f\n")
+    repo.change(f"{LETTERS}/ORIGIN.md", "2026-01-02", "2026-01-03")
+    repo.commit()
+    assert _problems(repo, "borrowed") == []
+
+
+def test_two_packages_with_the_same_test_names(repo: Repo) -> None:
+    for path, text in CLEAN.items():
+        if path.startswith("tools/scenarios/"):
+            repo.write(path.replace("scenarios", "maps"), text.replace("scenarios", "maps"))
+    repo.change("pyproject.toml", "extraPaths = [", 'extraPaths = ["tools/maps/src", ')
+    repo.write(
+        "tools/maps/src/maps/reader.py", CLEAN["tools/scenarios/src/scenarios/reader.py"].replace("scenario", "map")
+    )
+    assert _problems(repo) == []
+    repo.change("tools/maps/tests/test_reader.py", '== "two"', '== "three"')
+    (failure,) = _problems(repo, "tests")
+    assert failure.startswith("tools/maps/tests/test_reader.py:1: TST-3")
+
+
+def test_borrowed_tests_are_not_run(repo: Repo) -> None:
+    repo.write(f"{LETTERS}/tests/test_letters.py", "def test_letters():\n    assert False\n")
+    assert _problems(repo, "tests") == []
+
+
 def test_a_newer_record_supersedes_an_old_one(repo: Repo) -> None:
     repo.write("standards/decisions/0002-two.md", DECISION.replace("0001", "0002").replace("accepted", "proposed"))
     repo.commit()
@@ -100,6 +126,15 @@ def test_a_merge_commit_needs_no_body(repo: Repo) -> None:
     repo.commit()
     _ = repo.git("switch", "--quiet", "main")
     _ = repo.git("merge", "--quiet", "--no-ff", "--message", "Merge branch 'work'", "work")
+    assert _problems(repo, "commits") == []
+
+
+def test_the_merge_message_of_github(repo: Repo) -> None:
+    _ = repo.git("switch", "--quiet", "--create", "work")
+    repo.commit()
+    _ = repo.git("switch", "--quiet", "main")
+    message = "Merge pull request #12 from someone/work\n\nRead a scenario"
+    _ = repo.git("merge", "--quiet", "--no-ff", "--message", message, "work")
     assert _problems(repo, "commits") == []
 
 
@@ -133,7 +168,25 @@ def test_changed_lines_are_compared_with_main(repo: Repo) -> None:
         "at 12:40:55 and a::b",
         r"re.compile(r'\\w\\n')",
         "/home/<name>/games",
+        "C:/Windows/System32 and D:/SteamLibrary/game",
+        "https://example.org/a/personal/page",
     ],
 )
 def test_public_text_is_not_private(text: str) -> None:
     assert list(private_details(text)) == []
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        ("/c/Us", "ers/Someone"),
+        ("/run/me", "dia/someone"),
+        ("/var/ho", "me/someone"),
+        ("N:/pers", "onal/notes"),
+        ("n:\\stuff\\Docu", "ments"),
+        ("D:\\Priv", "ate\\games"),
+    ],
+    ids="".join,
+)
+def test_private_paths(parts: tuple[str, str]) -> None:
+    assert list(private_details(f"It is in {''.join(parts)}/x today.")) == ["a private path"]

@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from pathlib import PurePosixPath
 
+from checks.commands import git
 from checks.context import Context
 from checks.problem import Problem
 from checks.settings import BORROWED_FILE, REFUSED_FOLDER_NAMES, TOP_FOLDERS
@@ -27,6 +28,10 @@ def check(context: Context) -> Iterator[Problem]:
             if name.lower() in REFUSED_FOLDER_NAMES and folder not in reported:
                 reported.add(folder)
                 yield Problem(path, 1, "LAY-6", f"The folder name {name} says nothing. Name it after its subject.")
+    ignored = git(context.repository, "ls-files", "--cached", "--ignored", "--exclude-per-directory=.gitignore", "-z")
+    for path in filter(None, ignored.split("\0")):
+        text = "This file is in the repository, but git ignores its name, so a check may skip it. Give it another name."
+        yield Problem(path, 0, "CHK-1", text)
     for path in context.tree.links:
         text = "This is a symbolic link or a submodule, and Windows gets something else than Linux. Use a real file."
         yield Problem(path, 0, "CHK-1", text)

@@ -154,9 +154,9 @@ class Repo:
         """Delete a file."""
         (self.root / path).unlink()
 
-    def package(self, folder: str, code: str) -> None:
+    def package(self, folder: str, code: str, name: str = "") -> None:
         """Write a package with one module."""
-        name = folder.rpartition("/")[2]
+        name = name or folder.rpartition("/")[2]
         self.write(f"{folder}/pyproject.toml", PACKAGE.format(name=name))
         self.write(f"{folder}/src/{name}/__init__.py", code)
 

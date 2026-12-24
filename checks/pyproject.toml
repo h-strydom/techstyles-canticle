@@ -20,7 +20,3 @@ check = "checks.command:main"
 [build-system]
 requires = ["uv_build>=0.12,<0.13"]
 build-backend = "uv_build"
-
-[tool.deptry.per_rule_ignores]
-# These are started as commands, so no import shows that they are used.
-DEP002 = ["basedpyright", "betterleaks-cli", "coverage", "deptry", "diff-cover", "jscpd", "pytest", "ruff"]

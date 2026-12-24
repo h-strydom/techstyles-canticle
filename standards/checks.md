@@ -6,7 +6,7 @@ One command runs every check: `uv run check`. It gives the same answer on Window
 
 - Source: [Fowler, continuous integration](https://martinfowler.com/articles/continuousIntegration.html)
 - Mark: common practice
-- Check: reviewer, until the [workflow](../.github/workflows/check.yml) has passed on both systems. In place (`layout`) for symbolic links and submodules, and in place (`languages`) for programs without rules, because both differ per system.
+- Check: reviewer, until the [workflow](../.github/workflows/check.yml) has passed on both systems. In place (`layout`, `languages`) for what differs per system or what no check reads: links, ignored files and unknown kinds of files.
 
 ### CHK-2
 
@@ -22,7 +22,7 @@ Prototypes follow the same rules as finished code.
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`size`). No check has an exception for prototypes, and the test for that uses this one.
+- Check: in place (`size`). No check has an exception for prototypes.
 
 ### CHK-4
 
@@ -30,15 +30,18 @@ An exception stands next to the code it covers, names one rule and gives a reaso
 
 | For | Form |
 |---|---|
-| Our own checks | `# check: allow SIZ-1: the reason` |
+| A long file, or a third copy | `# check: allow SIZ-1: the reason` |
+| An invented address or path in an example | `# check: allow COM-7/details: the reason` |
 | Ruff | `# noqa: C901 the reason` |
 | Basedpyright | `# pyright: ignore[reportAny] the reason` |
 
-It stands on the line itself. For a long file it stands in the first ten lines, and for a copy anywhere in it.
+Nothing else has an exception. A failing test, a secret or a private link is always repaired. The list is in [settings.py](../checks/src/checks/settings.py).
+
+An exception stands on the line itself. For a long file it stands in the first ten lines, and for a copy anywhere in it.
 
 - Source: [ruff](https://docs.astral.sh/ruff/linter/) can report unused exceptions
 - Mark: our own judgement
-- Check: in place (`exceptions`), and in place (`python-style`, `python-types`) for exceptions that are no longer needed
+- Check: in place (`exceptions`, `languages`) for the forms and for settings beside the ones at the root, and in place (`python-style`, `python-types`) for exceptions that are no longer needed
 
 ### CHK-5
 
@@ -46,7 +49,7 @@ Every check has an example that breaks its rule, and a test that shows the examp
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`tests`)
+- Check: in place (`tests`). An example may cover several rules that one check refuses in the same way, and then it names them.
 
 ### CHK-6
 

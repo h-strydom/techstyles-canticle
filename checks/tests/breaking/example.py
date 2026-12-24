@@ -15,7 +15,7 @@ class Example:
     rule: str
     check: str
     says: str
-    reports: str
+    also: tuple[str, ...]
     break_it: Break
 
     @property
@@ -27,14 +27,14 @@ class Example:
 EXAMPLES: list[Example] = []
 
 
-def refused(rule: str, check: str, says: str, reports: str = "") -> Callable[[Break], Break]:
+def refused(rule: str, check: str, says: str, also: tuple[str, ...] = ()) -> Callable[[Break], Break]:
     """Add a function to the list. It gets the clean repository and breaks one rule in it.
 
-    The message names `reports` when the rule is guarded through another one.
+    `also` names other rules that the same check refuses in the same way, so that they need no example.
     """
 
     def add(break_it: Break) -> Break:
-        EXAMPLES.append(Example(rule, check, says, reports or rule, break_it))
+        EXAMPLES.append(Example(rule, check, says, also, break_it))
         return break_it
 
     return add

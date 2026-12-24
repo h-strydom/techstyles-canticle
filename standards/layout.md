@@ -56,7 +56,7 @@ A package declares every dependency it imports, and none it does not use.
 
 - Source: [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) do not catch this for Python. [deptry](https://deptry.com/) does.
 - Mark: common practice
-- Check: in place (`dependencies`) for Python, with deptry. It does not look at what only the tests import.
+- Check: in place (`dependencies`) for Python, with deptry. It looks at `src/`, not at what only the tests import.
 
 ### LAY-8
 

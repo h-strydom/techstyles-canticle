@@ -5,7 +5,7 @@
 members = ["checks"]
 
 [tool.ruff]
-extend-exclude = ["borrowed/*/**"]
+exclude = [".git", ".venv", "borrowed/*/**"]
 line-length = 120
 target-version = "py313"
 src = ["*/src", "*/*/src", "checks/tests"]
@@ -43,10 +43,17 @@ convention = "google"
 typeCheckingMode = "recommended"
 pythonVersion = "3.13"
 pythonPlatform = "All" # the same answer on Windows and Linux
-exclude = ["borrowed/*", "**/.*", "**/__pycache__"]
+exclude = [".venv", "borrowed/*"]
 enableTypeIgnoreComments = false # only "pyright: ignore[rule]", which names its rule
 extraPaths = ["checks/tests"]
 
+[tool.coverage.report]
+# This replaces the list of coverage itself, so a "no cover" comment does nothing.
+exclude_lines = ["if TYPE_CHECKING:"]
+
 [tool.pytest.ini_options]
+# The check runs each package apart. These folders are for `uv run pytest` by hand.
+testpaths = ["ai", "checks", "projects", "research", "tools"]
+norecursedirs = [".*"]
 addopts = ["--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 xfail_strict = true

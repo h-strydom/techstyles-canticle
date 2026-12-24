@@ -39,6 +39,14 @@ def run(
     return printed
 
 
+def git_bytes(folder: Path, *arguments: str, given: str) -> bytes:
+    """Run git and return exactly the bytes that it printed."""
+    done = subprocess.run(["git", *arguments], cwd=folder, input=given.encode(), capture_output=True, check=False)
+    if done.returncode != 0:
+        raise ToolFailedError(f"git {arguments[0]} stopped with code {done.returncode}")
+    return done.stdout
+
+
 def git(folder: Path, *arguments: str, fine: tuple[int, ...] = (0,), text: str | None = None) -> str:
     """Run git and return what it printed."""
     return run(["git", "-c", "core.quotepath=off", *arguments], folder, fine=fine, text=text)

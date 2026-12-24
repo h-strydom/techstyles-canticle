@@ -2,7 +2,7 @@
 
 ### REV-1
 
-An independent agent reviews every change to `tools/`. It gets the change and the task, not the author's reasoning. It comes after the checks and never replaces them.
+An independent agent reviews every change to `tools/`, `checks/`, `.github/` and the `pyproject.toml` at the root. It gets the change and the task, not the author's reasoning. It comes after the checks and never replaces them.
 
 - Source: [SWE-PRBench](https://arxiv.org/abs/2603.26130): eight models found 15 to 31% of what human reviewers flagged
 - Mark: our own judgement

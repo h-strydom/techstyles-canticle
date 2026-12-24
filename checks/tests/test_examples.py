@@ -16,7 +16,7 @@ MODULES = (files, python_code, records)
 def test_example_is_refused(example: Example, repo: Repo) -> None:
     example.break_it(repo)
     problems = run_checks(everything(repo), [CHECK_BY_NAME[example.check]], print)
-    refusals = [problem for problem in problems if problem.rule == example.reports and example.says in problem.message]
+    refusals = [problem for problem in problems if problem.rule == example.rule and example.says in problem.message]
     assert refusals, problems
     for refusal in refusals:
         print(refusal)
@@ -25,5 +25,6 @@ def test_example_is_refused(example: Example, repo: Repo) -> None:
 
 def test_every_check_has_an_example() -> None:
     guarded = {(rule, check.name) for check in CHECKS for rule in check.rules}
-    assert {(example.rule, example.check) for example in EXAMPLES} == guarded
+    covered = {(rule, example.check) for example in EXAMPLES for rule in (example.rule, *example.also)}
+    assert covered == guarded
     assert {example.break_it.__module__ for example in EXAMPLES} == {module.__name__ for module in MODULES}

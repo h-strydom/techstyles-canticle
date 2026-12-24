@@ -11,9 +11,8 @@ from checks.settings import BORROWED_FILE
 LINK_MODES = ("120000", "160000")
 
 
-def read_text(path: Path) -> str | None:
-    """Read a text file with either kind of line ending. A binary file gives None."""
-    data = path.read_bytes()
+def decode(data: bytes) -> str | None:
+    """Read text with either kind of line ending. Binary data gives None."""
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
         text = data.decode("utf-16", errors="replace")
     elif b"\0" in data:
@@ -42,7 +41,7 @@ class Tree:
 
     def text(self, path: str) -> str | None:
         """Return the text of a file, or None if it is binary."""
-        return read_text(self.root / path)
+        return decode((self.root / path).read_bytes())
 
     def ours(self, *endings: str) -> Iterator[tuple[str, str]]:
         """Give path and text of each of our own text files, without borrowed files."""

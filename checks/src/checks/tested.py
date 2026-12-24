@@ -10,6 +10,7 @@ from typing import TypedDict, cast
 
 from checks.commands import ToolFailedError, attempt, git, run, tool
 from checks.context import Context
+from checks.dependencies import package_folders
 from checks.problem import Problem
 from checks.settings import MIN_CHANGED_LINES_TESTED
 
@@ -44,11 +45,6 @@ def base_of_the_change(repository: Path) -> str:
     return "HEAD^1" if _exists(repository, "HEAD^1") else "HEAD"
 
 
-def _sources(context: Context) -> list[str]:
-    """Return the code folders, so that a file that no test imports counts too."""
-    return sorted({match.group(1) for path in context.tree.files if (match := re.match(r"(.+?/src)/.+\.py$", path))})
-
-
 def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterator[Problem]:
     report_file = coverage_file.with_name("changed.json")
     command = [
@@ -78,10 +74,11 @@ def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterato
             yield Problem(Path(path).as_posix(), file["violation_lines"][0], RULE, text)
 
 
-def _run_tests(context: Context, settings: str, data: Path) -> Iterator[Problem]:
-    tests = [sys.executable, "-m", "coverage", "run", settings, f"--source={','.join(_sources(context))}", "-m"]
-    command = [*tests, "pytest", "-q", "-rfE"]
-    code, printed, errors = attempt(command, context.repository, COVERAGE_FILE=str(data))
+def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> Iterator[Problem]:
+    """Run the tests of one package. Each has its own run, so that two packages may use the same file names."""
+    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", package]
+    command = [sys.executable, "-m", "coverage", "run", "--append", *coverage, "-m", *pytest]
+    code, printed, errors = attempt(command, context.repository, COVERAGE_FILE=str(data), PYTEST_ADDOPTS="")
     if code in {0, NO_TESTS_FOUND}:
         return
     failed = list(FAILED.finditer(printed))
@@ -94,12 +91,15 @@ def _run_tests(context: Context, settings: str, data: Path) -> Iterator[Problem]
 
 def check(context: Context) -> Iterator[Problem]:
     """Run all tests once, and look at the changed lines when they pass."""
-    if not _sources(context):
+    packages = sorted(folder for folder in package_folders(context) if context.tree.has(f"{folder}/src"))
+    if not packages:
         return
-    settings = f"--rcfile={context.repository / 'pyproject.toml'}"
+    # A file that no test imports counts too, because every code folder is named here.
+    settings = "--rcfile=pyproject.toml"
+    coverage = [settings, f"--source={','.join(f'{package}/src' for package in packages)}"]
     with tempfile.TemporaryDirectory() as folder:
         data, report = Path(folder) / "data", Path(folder) / "coverage.xml"
-        failures = list(_run_tests(context, settings, data))
+        failures = [failure for package in packages for failure in _run_tests(context, package, coverage, data)]
         yield from failures
         if not failures:
             command = [sys.executable, "-m", "coverage", "xml", settings, "-o", str(report)]

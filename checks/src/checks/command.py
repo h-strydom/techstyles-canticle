@@ -2,19 +2,20 @@
 
 import argparse
 import io
+import os
 import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from checks import commits, exceptions, private, secrets
+from checks import accepted_commits, commits, exceptions, private, secrets
 from checks.commands import ToolFailedError, git
 from checks.context import Check, Context
 from checks.history import has_commits, read_pending
 from checks.problem import Problem
 from checks.registry import CHECKS, OPTIONS
-from checks.tree import read_text, staged_tree, working_tree
+from checks.tree import decode, staged_tree, working_tree
 
 HOOKS = "checks/hooks"
 
@@ -36,7 +37,8 @@ def _claims() -> dict[str, frozenset[str]]:
 
 def check_everything(repository: Path, say: Callable[[str], None]) -> list[Problem]:
     """Run every check on the working folder and the commits."""
-    return run_checks(Context(repository, working_tree(repository), claims=_claims()), CHECKS, say)
+    context = Context(repository, working_tree(repository), claims=_claims())
+    return sorted(accepted_commits.apply(run_checks(context, CHECKS, say), context.commits))
 
 
 def check_staged(repository: Path, say: Callable[[str], None]) -> list[Problem]:
@@ -49,8 +51,12 @@ def check_staged(repository: Path, say: Callable[[str], None]) -> list[Problem]:
 
 def check_message(repository: Path, file: Path) -> list[Problem]:
     """Check a message before git makes the commit."""
-    written = (read_text(file) or "").partition("# ------------------------ >8")[0]
-    message = git(repository, "stripspace", "--strip-comments", text=written).strip()
+    message = (decode(file.read_bytes()) or "").strip()
+    if os.environ.get("GIT_EDITOR") != ":":
+        # With an editor, git takes the lines with # out after this hook. Without one (-m) it keeps them, and says
+        # so to the hook with this value.
+        message = message.partition("# ------------------------ >8")[0]
+        message = git(repository, "stripspace", "--strip-comments", text=message).strip()
     place = "commit message"
     merge = Path(git(repository, "rev-parse", "--git-path", "MERGE_HEAD").strip())
     is_merge = (repository / merge).exists()

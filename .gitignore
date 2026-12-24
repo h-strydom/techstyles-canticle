@@ -10,7 +10,12 @@ build/
 .env
 .env.*
 
-# Files the operating system adds
+# Editors. To share a file with settings, add a line such as !.vscode/settings.json
+.vscode/*
+.idea/
+
+# Files the operating system and the NAS add
 .DS_Store
 Thumbs.db
 desktop.ini
+@eaDir/

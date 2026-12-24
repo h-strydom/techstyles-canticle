@@ -10,7 +10,7 @@ from typing import TypedDict, cast
 from checks.commands import run, tool
 from checks.context import Context
 from checks.problem import Problem
-from checks.settings import COPY_LANGUAGES, COPY_MIN_LINES, COPY_MIN_TOKENS, COPY_REFUSED_PLACES
+from checks.settings import BORROWED_FILE, COPY_LANGUAGES, COPY_MIN_LINES, COPY_MIN_TOKENS, COPY_REFUSED_PLACES
 
 
 class _Part(TypedDict):
@@ -46,9 +46,18 @@ class Place:
 def _pairs(context: Context) -> Iterator[tuple[Place, Place]]:
     with tempfile.TemporaryDirectory() as folder:
         command = [
-            *(tool("jscpd"), ".", "--silent", "--no-tips", "--reporters", "json", "--output", folder),
-            *("--format", ",".join(COPY_LANGUAGES), "--ignore", "**/.venv/**,borrowed/*/**"),
-            *("--min-tokens", str(COPY_MIN_TOKENS), "--min-lines", str(COPY_MIN_LINES)),
+            *(tool("jscpd"), ".", "--silent", "--no-tips", "--no-gitignore", "--reporters", "json", "--output", folder),
+            *("--format", ",".join(COPY_LANGUAGES), "--ignore", ".venv/**,.git/**,borrowed/*/**"),
+            *(
+                "--min-tokens",
+                str(COPY_MIN_TOKENS),
+                "--min-lines",
+                str(COPY_MIN_LINES),
+                "--max-lines",
+                "1000000",
+                "--max-size",
+                "100mb",
+            ),
         ]
         _ = run(command, context.tree.root)
         report = cast("_Report", json.loads((Path(folder) / "jscpd-report.json").read_text(encoding="utf-8")))
@@ -73,8 +82,8 @@ def check(context: Context) -> Iterator[Problem]:
     """Report the third copy and each one after it."""
     known = set(context.tree.files)
     for group in _groups(_pairs(context)):
-        places = sorted(place for place in group if place.path in known)
+        places = sorted(place for place in group if place.path in known and not BORROWED_FILE.match(place.path))
         for place in places[COPY_REFUSED_PLACES - 1 :]:
             others = " and ".join(f"{other.path}:{other.start}" for other in places if other != place)
             message = f"These lines are also at {others}. Share them, or say in an exception why not."
-            yield Problem(place.path, place.start, "SHA-1", message, last=place.end)
+            yield Problem(place.path, place.start, "SHA-1", message, last=place.end, exception="SHA-1")

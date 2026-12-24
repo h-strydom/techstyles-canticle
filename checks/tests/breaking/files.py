@@ -25,24 +25,14 @@ def symbolic_link(repo: Repo) -> None:
     _ = repo.git("update-index", "--add", "--cacheinfo", f"120000,{target},CLAUDE.md")
 
 
-@refused("RS-1", "languages", "standards/rust.md")
-@refused("RS-2", "languages", "standards/rust.md", reports="RS-1")
-@refused("RS-3", "languages", "standards/rust.md", reports="RS-1")
+@refused("RS-1", "languages", "standards/rust.md", also=("RS-2", "RS-3"))
 def rust_without_checks(repo: Repo) -> None:
     repo.write("tools/scenarios/src/lib.rs", "fn main() {}\n")
 
 
-@refused("UI-1", "languages", "standards/react.md")
-@refused("UI-2", "languages", "standards/react.md", reports="UI-1")
-@refused("UI-3", "languages", "standards/react.md", reports="UI-1")
-@refused("UI-4", "languages", "standards/react.md", reports="UI-1")
+@refused("UI-1", "languages", "standards/react.md", also=("UI-2", "UI-3", "UI-4", "UI-5"))
 def interface_without_checks(repo: Repo) -> None:
     repo.write("projects/crucible/src/App.tsx", "export const App = () => <button>Go</button>;\n")
-
-
-@refused("UI-5", "languages", "standards/react.md")
-def typescript_without_checks(repo: Repo) -> None:
-    repo.write("tools/scenarios/src/index.ts", "export const one = 1;\n")
 
 
 @refused("PY-1", "languages", "a Python notebook")
@@ -50,12 +40,13 @@ def notebook(repo: Repo) -> None:
     repo.write("research/analysis.ipynb", "{}\n")
 
 
-@refused("CHK-1", "languages", "no file ending")
+@refused("CHK-1", "languages", "not in the list")
 def program_without_ending(repo: Repo) -> None:
     repo.write("tools/scenarios/start", "#!/bin/sh\necho hello\n")
 
 
-@refused("SIZ-1", "size", "501 lines and the limit is 500")
+# No check has an exception for prototypes, so the plain example covers CHK-3 too.
+@refused("SIZ-1", "size", "501 lines and the limit is 500", also=("CHK-3",))
 def long_file(repo: Repo) -> None:
     repo.write("research/notes.md", LONG)
 
@@ -65,14 +56,9 @@ def long_test(repo: Repo) -> None:
     repo.write("tools/scenarios/tests/test_long.py", "assert True\n" * 801)
 
 
-@refused("SIZ-4", "size", "limit is 500", reports="SIZ-1")
+@refused("SIZ-1", "size", "limit is 500", also=("SIZ-4",))
 def generated_file_that_is_not_in_the_list(repo: Repo) -> None:
     repo.write("tools/scenarios/names.json", "[\n" + "1,\n" * 500 + "1\n]\n")
-
-
-@refused("CHK-3", "size", "limit is 500", reports="SIZ-1")
-def long_prototype(repo: Repo) -> None:
-    repo.write("projects/crucible/prototype/plan.md", LONG)
 
 
 @refused("BOR-1", "borrowed", "a folder for its origin")
@@ -190,6 +176,137 @@ def unused_dependency(repo: Repo) -> None:
     repo.write("tools/scenarios/pyproject.toml", text)
 
 
-@refused("LAY-7", "dependencies", "in no package")
+@refused("PY-5", "dependencies", "in no package")
 def python_outside_a_package(repo: Repo) -> None:
     repo.write("research/analysis.py", "print(1)\n")
+
+
+@refused("CHK-1", "languages", "not in the list")
+def unknown_kind_of_file(repo: Repo) -> None:
+    repo.write("tools/scenarios/start.sh", "echo hello\n")
+
+
+@refused("CHK-1", "layout", "git ignores")
+def ignored_file_that_is_committed(repo: Repo) -> None:
+    repo.write(".gitignore", "build/\n")
+    repo.write("tools/scenarios/build/notes.md", "# Notes\n")
+    _ = repo.git("add", "--force", "tools/scenarios/build/notes.md")
+
+
+@refused("BOR-3", "borrowed", "never edited")
+def borrowed_file_renamed_with_an_edit(repo: Repo) -> None:
+    repo.remove("borrowed/letters/letters.txt")
+    repo.write("borrowed/letters/signs.txt", "a b c d\n")
+    repo.commit()
+
+
+@refused("BOR-3", "borrowed", "never edited")
+def borrowed_file_deleted_and_added_again(repo: Repo) -> None:
+    repo.remove("borrowed/letters/letters.txt")
+    repo.commit()
+    repo.write("borrowed/letters/letters.txt", "a b c d\n")
+    repo.commit()
+
+
+@refused("BOR-3", "borrowed", "never edited")
+def borrowed_folder_deleted_and_added_again(repo: Repo) -> None:
+    folder = repo.root / "borrowed/letters"
+    kept = {file.name: file.read_text(encoding="utf-8") for file in folder.iterdir()}
+    for name in kept:
+        repo.remove(f"borrowed/letters/{name}")
+    repo.commit()
+    for name, text in (kept | {"letters.txt": "a b c d\n"}).items():
+        repo.write(f"borrowed/letters/{name}", text)
+    repo.commit()
+
+
+@refused("COM-7", "private", "The name of this file holds a home network address")
+def private_file_name(repo: Repo) -> None:
+    repo.write("research/log-192.168" + ".0.5.md", "# Log\n")
+
+
+@refused("COM-7", "private", "The branch name holds an email address")
+def private_branch_name(repo: Repo) -> None:
+    _ = repo.git("switch", "--quiet", "--create", "for-someone" + "@mail.test")
+
+
+@refused("COM-7", "private", "This commit adds a private path")
+def private_path_in_an_old_utf16_file(repo: Repo) -> None:
+    file = repo.root / "research/notes.md"
+    file.parent.mkdir()
+    _ = file.write_text("It is in /home" + "/someone/games.\n", encoding="utf-16")
+    repo.commit()
+    repo.remove("research/notes.md")
+    repo.commit()
+
+
+@refused("COM-7", "private", "This commit adds a private path")
+def private_path_in_an_old_line_with_plus_signs(repo: Repo) -> None:
+    repo.write("research/notes.md", "++ /home" + "/someone/games\n")
+    repo.commit()
+    repo.remove("research/notes.md")
+    repo.commit()
+
+
+def _only_in_a_merge(repo: Repo, text: str) -> None:
+    """Add a file in the merge commit itself, and remove it in the next commit."""
+    _ = repo.git("switch", "--quiet", "--create", "work")
+    repo.commit()
+    _ = repo.git("switch", "--quiet", "main")
+    _ = repo.git("merge", "--quiet", "--no-ff", "--no-commit", "work")
+    repo.write("research/notes.md", text)
+    repo.commit("Merge branch 'work'")
+    repo.remove("research/notes.md")
+    repo.commit()
+
+
+@refused("COM-7", "private", "This commit adds a private path")
+def private_path_in_a_merge(repo: Repo) -> None:
+    _only_in_a_merge(repo, "It is in /home" + "/someone/games.\n")
+
+
+@refused("COM-7", "secrets", "This commit adds a secret")
+def token_in_a_merge(repo: Repo) -> None:
+    _only_in_a_merge(repo, f"token: {_invented_token()}\n")
+
+
+@refused("COM-7", "secrets", "This is a secret")
+def token_with_an_exception(repo: Repo) -> None:
+    repo.write("research/notes.md", f"token: {_invented_token()} <!-- check: allow COM-7: only an example -->\n")
+
+
+@refused("COM-7", "secrets", "This commit adds a secret")
+def committed_token_with_an_exception(repo: Repo) -> None:
+    token_with_an_exception(repo)
+    repo.commit()
+    repo.remove("research/notes.md")
+    repo.commit()
+
+
+@refused("COM-7", "private", "a private link")
+def private_link_with_an_exception(repo: Repo) -> None:
+    link = "http://" + "tracker.lan/7"
+    repo.write("research/notes.md", f"See {link} <!-- check: allow COM-7/details: only an example -->\n")
+
+
+@refused("PY-5", "dependencies", "src/ or tests/")
+def python_outside_src(repo: Repo) -> None:
+    repo.write("tools/scenarios/run.py", '"""Start."""\n')
+
+
+@refused("BOR-5", "languages", "borrowed/game-art/")
+def picture_beside_our_code(repo: Repo) -> None:
+    repo.write("projects/crucible/knight.png", "\0")
+
+
+@refused("BOR-5", "borrowed", "Only pictures")
+def sound_in_the_game_art(repo: Repo) -> None:
+    repo.write("borrowed/game-art/LICENSE", "The notice.\n")
+    repo.write("borrowed/game-art/ORIGIN.md", "Source: the game\nVersion: 1\nDate: 2026-01-02\n")
+    repo.write("borrowed/game-art/knight.png", "\0")
+    repo.write("borrowed/game-art/horn.wav", "\0")
+
+
+@refused("CHK-4", "languages", "settings for the type checker")
+def settings_file_for_the_type_checker(repo: Repo) -> None:
+    repo.write("pyrightconfig.json", "{}\n")

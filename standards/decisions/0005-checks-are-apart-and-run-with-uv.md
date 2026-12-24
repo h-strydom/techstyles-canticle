@@ -19,12 +19,14 @@ For the command there were two options: [just](https://just.systems/), which sta
 - The quick run writes the staged files to a temporary folder and checks those. So it judges what will be committed, not what is open in the editor.
 - The full run looks at the files as they are, and at every commit. A secret that a later commit removed would still be published.
 - Changed lines are compared with the place where the branch left `main`. On `main` itself, they are compared with the commit before the last merge.
-- A language without checks is refused. So Rust and TypeScript have no settings now, and no gap later.
+- Only known kinds of files are accepted. So Rust and TypeScript have no settings now, and no gap later. A file with settings for a tool is an unknown kind, so nothing can override the settings at the root.
+- Three problems can have an exception: a long file, a third copy, and an invented private detail in an example.
+- Each package runs its tests apart, so that two packages may use the same file names.
 - Game scripts (PER, XS, RMS and Lua) are accepted. The checks for folders, private details, secrets and commits apply to them. They have no size limit. Only Lua is searched for copies, because the others have no functions to share or are written as long lists of rules.
 
 ## Consequences
 
 - A copy needs only git and uv. The first run downloads about 150 MB.
-- Reading every commit gets slower as the history grows. It takes less than a second now.
-- A rule that is broken in a published commit cannot be repaired, because [COM-5](../commits.md#com-5) forbids it. The gate then stays red until a new decision says how to accept that commit.
+- Reading every version of every file gets slower as the history grows. It takes about a second now.
+- A published commit that breaks a rule is not made again, because [COM-5](../commits.md#com-5) forbids it. It goes in a short list with a reason, so that the gate has a way back. That list is part of every review of `checks/`.
 - Windows has not run this yet. The GitHub workflow does that at the owner's first push.

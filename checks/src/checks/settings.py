@@ -40,32 +40,43 @@ COMMIT_TYPES = (
     "research",
 )
 
-# Files whose checks are not set up yet: the file ending, the rule that speaks first, and the file with the rules.
-# The package that brings the language adds its checks and removes its line here.
+# CHK-4. The only problems that an exception of ours can cover. The rest is repaired, or has the form of its tool.
+MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
+
+# The kinds of files that we have. A new kind needs a check that reads it, or a reason why none has to.
+KNOWN_ENDINGS = frozenset({".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
+KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
+KNOWN_FILES = frozenset(
+    {
+        *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
+        # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
+        *("checks/hooks/pre-commit", "checks/hooks/commit-msg"),
+    }
+)
+
+# Languages with rules but without checks: the file ending, the rule that speaks first, and the file with the rules.
+# The package that brings the language adds its checks, and moves the ending to the list above.
 LOCKED_LANGUAGES = {
     "Rust": ((".rs", "cargo.toml", "cargo.lock"), "RS-1", "standards/rust.md"),
-    "an interface": (
-        (".tsx", ".jsx", ".html", ".css", ".scss", ".vue", ".svelte"),
+    "an interface or TypeScript": (
+        (
+            *(".tsx", ".jsx", ".html", ".css", ".scss", ".vue", ".svelte"),
+            *(".ts", ".mts", ".cts", ".js", ".mjs", ".cjs", "package.json"),
+        ),
         "UI-1",
         "standards/react.md",
     ),
-    "TypeScript or JavaScript": (
-        (".ts", ".mts", ".cts", ".js", ".mjs", ".cjs", "package.json"),
-        "UI-5",
-        "standards/react.md",
-    ),
     "a Python notebook": ((".ipynb",), "PY-1", "standards/python.md"),
-    "a language without rules": (
-        (
-            *(".sh", ".bash", ".ps1", ".psm1", ".bat", ".cmd", ".c", ".h", ".cc", ".cpp", ".hpp", ".cs"),
-            *(".go", ".java", ".kt", ".swift", ".rb", ".php", ".pl", ".r", ".jl", ".gd", ".zig"),
-        ),
-        "CHK-1",
-        "standards/checks.md",
+    "a file with settings for the type checker": (("pyrightconfig.json",), "CHK-4", "standards/checks.md"),
+}
+
+# LAY-7. Programs that a package starts as a command, so that no import shows that they are used.
+STARTED_AS_COMMANDS = {
+    "checks": (
+        *("basedpyright", "betterleaks-cli", "coverage", "deptry"),
+        *("diff-cover", "jscpd", "pytest", "ruff"),
     ),
 }
-# Git starts its hooks with its own small shell, also on Windows. They only start the check command.
-SHELL_FILES = frozenset({"checks/hooks/pre-commit", "checks/hooks/commit-msg"})
 
 # LAY-1, LAY-2 and LAY-3: what the code in each top folder may import from the others.
 MAY_USE = {
@@ -75,5 +86,9 @@ MAY_USE = {
     "research": frozenset({"research", "ai", "tools"}),
     "checks": frozenset({"checks"}),
 }
+
+# BOR-5. The one folder for the games' own art.
+GAME_ART = "borrowed/game-art/"
+PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ico", ".svg", ".tga", ".dds")
 
 BORROWED_FILE = re.compile(r"^borrowed/[^/]+/")

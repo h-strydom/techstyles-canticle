@@ -2,12 +2,14 @@
 
 import os
 import stat
+import subprocess
 from pathlib import Path
 
 import pytest
 
+from checks import accepted_commits
 from checks.command import HOOKS, check_everything, check_message, check_staged, main
-from checks.commands import ToolFailedError, run
+from checks.commands import ToolFailedError, run, tool
 from checks.registry import CHECKS, OPTIONS
 from checks.tested import base_of_the_change
 from repo import MESSAGE, ROOT, TRAILER, Repo
@@ -143,3 +145,26 @@ def test_a_copy_with_a_part_of_the_commits_says_so(repo: Repo, tmp_path: Path) -
     _ = repo.git("clone", "--quiet", "--depth=1", repo.root.as_uri(), str(tmp_path / "part"))
     with pytest.raises(ToolFailedError, match="git fetch --unshallow"):
         _ = check_everything(tmp_path / "part", print)
+
+
+def test_message_with_a_comment_line_is_read_as_git_keeps_it(repo: Repo) -> None:
+    """With -m, git keeps lines that start with #. This runs the real hook."""
+    hook = repo.root.parent / "hooks" / "commit-msg"
+    hook.parent.mkdir()
+    _ = hook.write_bytes(f'#!/bin/sh\nexec "{Path(tool("check")).as_posix()}" --message "$1"\n'.encode())
+    hook.chmod(0o755)
+    _ = repo.git("config", "core.hooksPath", hook.parent.as_posix())
+    kept = MESSAGE + "\n# Seen on 192.168" + ".0.5\n"
+    with pytest.raises(subprocess.CalledProcessError):
+        _ = repo.git("commit", "--allow-empty", "--message", kept)
+    _ = repo.git("commit", "--allow-empty", "--message", MESSAGE)
+
+
+def test_a_published_commit_can_be_accepted(repo: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo.commit("notes")
+    monkeypatch.setattr("checks.command.CHECKS", [check for check in CHECKS if check.name == "commits"])
+    assert {problem.rule for problem in check_everything(repo.root, print)} == {"COM-1", "COM-2"}
+    monkeypatch.setattr(accepted_commits, "ACCEPTED", {repo.git("rev-parse", "HEAD"): "published before the check"})
+    assert check_everything(repo.root, print) == []
+    monkeypatch.setattr(accepted_commits, "ACCEPTED", {"0" * 40: "published before the check"})
+    assert "CHK-4" in {problem.rule for problem in check_everything(repo.root, print)}
