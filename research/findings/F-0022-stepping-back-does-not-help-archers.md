@@ -1,6 +1,6 @@
 # F-0022: Stepping back between shots, done by an AI script at speed 8, is not shown to help archers against units on foot, and against scouts it costs them almost half their kills
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

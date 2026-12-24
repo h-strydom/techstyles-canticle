@@ -1,6 +1,6 @@
 # F-0006: Create Object does not place a Granary where a Gaia berry bush stands on its ground
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

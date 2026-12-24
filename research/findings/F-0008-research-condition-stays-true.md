@@ -1,6 +1,6 @@
 # F-0008: In a looping trigger, the condition Research Technology stays true every second for as long as the technology is researched
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

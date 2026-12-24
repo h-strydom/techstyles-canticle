@@ -1,6 +1,6 @@
 # F-0015: The script function `xsGetRandomNumberLH(low, high)` gives numbers below `low` when `low` is above 0
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

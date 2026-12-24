@@ -1,6 +1,6 @@
 # F-0004: The instructions of a scenario do not show before a campaign mission
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

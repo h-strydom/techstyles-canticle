@@ -1,6 +1,6 @@
 # F-0010: After an upgrade by technology, units keep the id they had before, so a trigger or script that changes only the new id misses them
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

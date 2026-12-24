@@ -1,6 +1,6 @@
 # F-0009: A unit that a trigger switched off stays hidden when an upgrade or a technology brings it
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

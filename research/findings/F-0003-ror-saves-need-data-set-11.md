@@ -1,6 +1,6 @@
 # F-0003: Saved games of a Return of Rome campaign do not load when its scenarios carry the data sets of AoE2 instead of the list [11]
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

@@ -1,6 +1,6 @@
 # F-0023: Matches with the same AI version on the same maps do not repeat: the click for the Feudal Age moves by about 30 seconds
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

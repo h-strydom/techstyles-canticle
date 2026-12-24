@@ -1,6 +1,6 @@
 # F-0021: Twenty Feudal Age archers of the old scripts that go within reach of a defended town centre lose about ten more, with no gain shown in villagers killed
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

@@ -1,6 +1,6 @@
 # F-0014: Melee units on an attack-move do not attack a closed wall in their way
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

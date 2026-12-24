@@ -1,6 +1,6 @@
 # F-0026: AoE2ScenarioParser reads a stored effect quantity of 0 on a fractional attribute as -1, and writes -1 when the scenario is saved again
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: none
 

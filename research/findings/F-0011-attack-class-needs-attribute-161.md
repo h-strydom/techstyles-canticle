@@ -1,6 +1,6 @@
 # F-0011: A trigger can give a unit an attack class that it lacks only after Modify Object Attribute has set Add Attack Type (161) to that class
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

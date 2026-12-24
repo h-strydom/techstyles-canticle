@@ -1,6 +1,6 @@
 # F-0020: An AI script in Return of Rome must build a building by the id of its first age: with a later id it does not build it. The Town Center is an exception
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

@@ -1,6 +1,6 @@
 # F-0012: A trigger cannot make a unit count for half a population: the game cuts -0.5 to a whole number
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

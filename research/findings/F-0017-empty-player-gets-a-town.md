@@ -1,6 +1,6 @@
 # F-0017: An active player without any object gets a starting town from the game and plays it
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

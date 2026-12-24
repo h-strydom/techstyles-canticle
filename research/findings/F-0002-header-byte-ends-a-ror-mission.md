@@ -1,6 +1,6 @@
 # F-0002: A Return of Rome scenario ends in victory when the last enemy is defeated, whatever its victory settings, if the first of the nine unnamed bytes in its data header is 1
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

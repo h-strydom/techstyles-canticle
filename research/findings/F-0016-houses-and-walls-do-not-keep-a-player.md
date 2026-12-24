@@ -1,6 +1,6 @@
 # F-0016: A player whose only objects are houses, or walls and towers, is defeated, even without conquest as victory condition
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

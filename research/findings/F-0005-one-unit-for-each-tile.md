@@ -1,6 +1,6 @@
 # F-0005: Several Create Object effects on the same tile place only one unit
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: aoe2-de 101.103.54800
 

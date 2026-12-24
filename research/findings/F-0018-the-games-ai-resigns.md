@@ -1,6 +1,6 @@
 # F-0018: The game's own computer player resigns while it still has villagers and buildings
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

@@ -1,6 +1,6 @@
 # F-0024: AoE2Control 1.1.5 names two stances the wrong way round: units on stance 2 stand and shoot, and on stance 3 they do not attack
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

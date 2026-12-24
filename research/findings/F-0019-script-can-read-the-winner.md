@@ -1,6 +1,6 @@
 # F-0019: The script function `xsGetVictoryPlayer()` names the winner in the one tick that runs when a match ends
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 

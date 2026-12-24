@@ -1,6 +1,6 @@
 # F-0007: Enable/Disable Technology switches a technology on although what it requires is not researched
 
-- Status: proposed
+- Status: current
 - Confidence: very-low
 - Game: return-of-rome 101.103.57257
 

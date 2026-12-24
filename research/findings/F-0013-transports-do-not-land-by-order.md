@@ -1,6 +1,6 @@
 # F-0013: No trigger or script that was tried makes a transport ship put its passengers ashore
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: return-of-rome 101.103.57257
 

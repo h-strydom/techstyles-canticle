@@ -1,6 +1,6 @@
 # F-0025: Away from their base, the walking archers and skirmishers of the old AI had no target in 57 to 95% of the seconds in which an enemy soldier was within 5 tiles
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 
