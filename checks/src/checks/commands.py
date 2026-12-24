@@ -1,10 +1,12 @@
 """Starting other programs in the same way on Windows and Linux."""
 
+import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 
 class ToolFailedError(Exception):
@@ -37,6 +39,17 @@ def run(
     if code not in fine:
         raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code}:\n{printed}{errors}")
     return printed
+
+
+def run_for_report(command: list[str], folder: Path) -> object:
+    """Run a checker that prints JSON, where exit code 1 means that it found problems or that it broke."""
+    code, printed, errors = attempt(command, folder)
+    if code in {0, 1}:
+        try:
+            return cast("object", json.loads(printed))
+        except json.JSONDecodeError:
+            pass
+    raise ToolFailedError(f"{Path(command[0]).stem} stopped with code {code} and no report:\n{printed}{errors}")
 
 
 def git_bytes(folder: Path, *arguments: str, given: str) -> bytes:

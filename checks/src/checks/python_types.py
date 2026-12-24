@@ -1,12 +1,11 @@
 """PY-2: all Python has types. The program basedpyright checks them."""
 
-import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from checks.commands import run, tool
+from checks.commands import run_for_report, tool
 from checks.context import Context
 from checks.problem import Problem
 
@@ -42,7 +41,7 @@ def check(context: Context) -> Iterator[Problem]:
         "--pythonpath",
         sys.executable,
     ]
-    report = cast("_Report", json.loads(run(command, context.tree.root, fine=(0, 1))))
+    report = cast("_Report", run_for_report(command, context.tree.root))
     root = context.tree.root.resolve()
     for finding in report["generalDiagnostics"]:
         path = Path(finding["file"]).resolve().relative_to(root).as_posix()

@@ -3,13 +3,14 @@
 import os
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from checks import accepted_commits
 from checks.command import HOOKS, check_everything, check_message, check_staged, main
-from checks.commands import ToolFailedError, run, tool
+from checks.commands import ToolFailedError, run, run_for_report, tool
 from checks.registry import CHECKS, OPTIONS
 from checks.tested import base_of_the_change
 from repo import MESSAGE, ROOT, TRAILER, Repo
@@ -168,3 +169,9 @@ def test_a_published_commit_can_be_accepted(repo: Repo, monkeypatch: pytest.Monk
     assert check_everything(repo.root, print) == []
     monkeypatch.setattr(accepted_commits, "ACCEPTED", {"0" * 40: "published before the check"})
     assert "CHK-4" in {problem.rule for problem in check_everything(repo.root, print)}
+
+
+def test_a_program_that_prints_no_report_says_what_went_wrong(tmp_path: Path) -> None:
+    broken = "import sys; print('EISDIR: lstat N:', file=sys.stderr); sys.exit(1)"
+    with pytest.raises(ToolFailedError, match="EISDIR: lstat N:"):
+        _ = run_for_report([sys.executable, "-c", broken], tmp_path)
