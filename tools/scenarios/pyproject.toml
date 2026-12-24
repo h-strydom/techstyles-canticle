@@ -3,7 +3,6 @@ name = "scenarios"
 version = "0.1.0"
 description = "Compares scenario files of AoE2 DE, and lists what Python can set in them"
 license = "GPL-3.0-only"
-license-files = ["LICENSE"]
 requires-python = ">=3.13,<3.14"
 dependencies = ["AoE2ScenarioParser==0.9.9"]
 

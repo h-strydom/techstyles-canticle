@@ -47,8 +47,8 @@ uv run check
 
 ## Licence
 
-Our own work is under the [MIT licence](LICENSE). It does not cover art of the games or other files in `borrowed/`, which keep their own terms.
+Copyright (C) 2026 the Canticle authors. Our own work is under the [GPL-3.0](LICENSE): you may use, change and share it, and a version that you share stays open under the same licence. It comes without any warranty.
 
-**One folder is different:** everything in [tools/scenarios/](tools/scenarios/) is under the [GPL-3.0](tools/scenarios/LICENSE), because it uses AoE2ScenarioParser. [Decision 0011](standards/decisions/0011-the-scenario-parser-is-gpl.md) says what that means for the rest.
+The licence does not cover art of the games or other files in `borrowed/`, which keep their own terms. Why we chose it: [decision 0012](standards/decisions/0012-canticle-is-gpl.md).
 
 This is a private hobby and research project. It has no connection with Microsoft or the makers of the games.

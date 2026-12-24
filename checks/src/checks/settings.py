@@ -18,7 +18,7 @@ NO_SIZE_LIMIT = (
     "*.rms",
     "*.lua",
     "research/experiments/*.jsonl",
-    "tools/scenarios/LICENSE",  # the text of the GPL
+    "LICENSE",  # the text of the GPL
     "tools/scenarios/records.json",
 )
 
@@ -59,8 +59,6 @@ KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
 KNOWN_FILES = frozenset(
     {
         *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
-        # The one folder under another licence: decision 0011.
-        "tools/scenarios/LICENSE",
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
     }

@@ -3,6 +3,7 @@ name = "checks"
 version = "0.1.0"
 description = "The check command of this repository, and its commit hooks"
 requires-python = ">=3.13,<3.14"
+license = "GPL-3.0-only"
 dependencies = [
   "basedpyright==1.40.3",
   "betterleaks-cli==2.0.3",

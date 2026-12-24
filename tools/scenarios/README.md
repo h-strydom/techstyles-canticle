@@ -3,9 +3,8 @@
 Reads scenario files with [AoE2ScenarioParser](https://github.com/KSneijders/AoE2ScenarioParser), compares them, and lists what Python can set in them.
 
 - **Supports:** AoE2 DE. Files of Return of Rome open too, but nothing here was tested on them.
-- **Belongs here:** all code that uses AoE2ScenarioParser, and only that.
+- **Belongs here:** what more than one part needs to read, compare or change scenario files.
 - **Does not belong here:** scenarios of the game, and anything about one mission.
-- **Licence:** [GPL-3.0](LICENSE), not MIT. Nothing else in the repository imports this package: [decision 0011](../../standards/decisions/0011-the-scenario-parser-is-gpl.md).
 
 ## Use
 

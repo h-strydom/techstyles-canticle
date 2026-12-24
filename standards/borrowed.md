@@ -12,7 +12,7 @@ Other people's files live only in `borrowed/`, one folder for each origin. The f
 
 ### BOR-2
 
-Nothing enters `borrowed/` without a licence that allows it in a public repository. The games' own art enters under Microsoft's rules ([BOR-5](#bor-5)).
+Nothing enters `borrowed/` without a licence that allows it in a public repository. Code also needs one that fits the GPL-3.0, such as MIT, BSD or Apache-2.0 ([decision 0012](decisions/0012-canticle-is-gpl.md)). The games' own art enters under Microsoft's rules ([BOR-5](#bor-5)).
 
 - Source: none
 - Mark: our own judgement

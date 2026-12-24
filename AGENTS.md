@@ -21,7 +21,6 @@ A number such as #4062 is a ticket in the owner's private tracker. It is not a G
 - Write private details. The repository is public ([COM-7](standards/commits.md#com-7)). Say "the owner".
 - Open the files of another AI for the game, or ask how one works ([OPP-2](standards/opponents.md#opp-2)). This includes the game's own AI, in the game folder and on the web.
 - Put art of the games anywhere but in `borrowed/game-art/` ([BOR-5](standards/borrowed.md#bor-5)).
-- Import `scenarios` or AoE2ScenarioParser outside `tools/scenarios/`, or copy code from there. That folder is under the GPL ([decision 0011](standards/decisions/0011-the-scenario-parser-is-gpl.md)).
 - Edit a file in `borrowed/` ([BOR-3](standards/borrowed.md#bor-3)).
 - Rewrite a finding, an accepted decision or a plan that has started ([FND-2](standards/findings.md#fnd-2), [DEC-3](standards/decisions.md#dec-3), [RUN-3](standards/experiments.md#run-3)).
 
