@@ -1,6 +1,6 @@
 # 0007: Art of the games is in the repository
 
-Status: proposed
+Status: accepted
 Date: 2026-12-24
 
 ## Context

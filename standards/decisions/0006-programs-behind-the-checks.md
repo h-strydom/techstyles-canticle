@@ -1,6 +1,6 @@
 # 0006: The programs behind the checks
 
-Status: proposed
+Status: accepted
 Date: 2026-12-24
 
 ## Context

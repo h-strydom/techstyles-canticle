@@ -1,6 +1,6 @@
 # 0005: The checks are apart, and run with uv
 
-Status: proposed
+Status: accepted
 Date: 2026-12-24
 
 ## Context
