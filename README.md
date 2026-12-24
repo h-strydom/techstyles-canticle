@@ -1,0 +1,42 @@
+# Canticle
+
+One home for our Age of Empires work: shared tools, projects, and research on a computer player.
+
+It covers two games, Age of Empires II: Definitive Edition and its Return of Rome expansion.
+
+**Status:** the rules are written. There is no code yet, and the checks come next.
+
+## Layout
+
+| Folder | What is in it |
+|---|---|
+| [tools/](tools/) | Parts that more than one project can use |
+| [ai/](ai/) | The computer player |
+| [projects/](projects/) | Missions, Crucible and other things to play |
+| [research/](research/) | Questions, experiments, findings and the thesis |
+| [standards/](standards/) | The rules, the forms to copy and the decisions |
+| [borrowed/](borrowed/) | Files from other people, with their licence |
+
+## The research question
+
+Can a computer player, limited to what a human can see and do, stay competent in situations it was never prepared for?
+
+## How work flows
+
+1. A project needs something, or a question comes up.
+2. An agent does the work on its own branch and commits it with tests. For research, it first writes a plan.
+3. The checks run. Another agent reviews changes to the tools.
+4. Finished work goes to the owner's copy when the owner takes it.
+5. The owner plays or runs it, and pushes to GitHub.
+
+## Where to start
+
+- The rules: [standards/README.md](standards/README.md)
+- Why it is built this way: [standards/decisions/](standards/decisions/)
+- For agents: [AGENTS.md](AGENTS.md)
+
+## Licence
+
+Our own work is under the [MIT licence](LICENSE). Files in `borrowed/` keep their own licences.
+
+This is a private hobby and research project. It has no connection with Microsoft or the makers of the games.
