@@ -53,7 +53,8 @@ COMMIT_TYPES = (
 MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
 
 # The kinds of files that we have. A new kind needs a check that reads it, or a reason why none has to.
-KNOWN_ENDINGS = frozenset({".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
+# A .bib file lists literature. It is plain text, so `private`, `secrets` and `size` read it. A reviewer opens links.
+KNOWN_ENDINGS = frozenset({".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
 KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
 KNOWN_FILES = frozenset(
     {
