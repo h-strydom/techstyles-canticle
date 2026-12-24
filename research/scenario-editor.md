@@ -4,6 +4,8 @@ For the owner and an agent, side by side, with the editor of AoE2 DE open. The e
 
 "Python" is AoE2ScenarioParser 0.9.9, which writes scenario version 1.59. "The makers" are 227 scenarios from 42 campaign files that come with the game, counted on 2026-12-25. Nine more could not be read, and 17 campaign files are locked. The makers may have used an older editor, or tools of their own. So they show what is usual, not what the editor of today writes.
 
+What Python offers and what the makers use stands in [records.json](../tools/scenarios/records.json), one record for each condition, effect and setting. Write what we learn about one of them there too, in its places `editor`, `game` and `findings`. `uv run scenarios compare` compares two files, also their bytes.
+
 The names of the tabs come from the game's text file. Correct the order when the editor is open.
 
 ## 1. Technologies
@@ -15,7 +17,7 @@ The files say: Python writes this effect as the makers do. All 262 of theirs hav
 | Triggers, Enable/Disable Technology. Which fields are there, and what do they say in a new effect? Python fills in player 1, technology 16 (Anarchy) and enabled. | |
 | Can a technology of another civilization, or no technology at all, be chosen? Python accepts any number, also player 99. | |
 | Make the scenarios of [EXP-20261225-01](experiments/EXP-20261225-01-switching-a-technology-on/plan.md) and compare the files. Which fields differ? | |
-| Play them after the review of the plan. Can Town Watch be researched in the Dark Age? | |
+| Play them as the plan says. Can Town Watch and Wheelbarrow be researched in the Dark Age? | |
 | Options, Disable Technology: switch Loom off there, and on by trigger. Does it come back? The makers do this 6 times, and 36 times they switch off and on by trigger. | |
 | Research Technology: is there a box to force it, and is it on in a new effect? The makers have it on in 661 of 4408. | |
 | Condition Research Technology in a looping trigger that adds 1 to a variable. Does it count every second ([F-0008](findings/F-0008-research-condition-stays-true.md))? The makers have 46 such triggers, none of which also switches the technology. | |
@@ -25,6 +27,7 @@ The files say: Python writes this effect as the makers do. All 262 of theirs hav
 | Look at | Answer |
 |---|---|
 | Save a new, empty scenario before you change anything. Compare it with the empty one from Python. Which fields differ, and is the version still 1.59? | |
+| Press the test button, and compare the file before and after. Does it save the file again, and what changes? | |
 | Is the list of data sets in its header the same? Python lists 17 of them, the makers only 2 to 7 ([F-0003](findings/F-0003-ror-saves-need-data-set-11.md)). | |
 
 ## 3. Players
