@@ -139,6 +139,17 @@ def private_message(repo: Repo) -> None:
     repo.commit("docs(research): add notes\n\nThey are on 10.0" + f".0.5 now.\n\n{TRAILER}\n")
 
 
+@refused("COM-7", "private", "The message holds a private link")
+def session_link_in_a_message(repo: Repo) -> None:
+    link = "https://claude" + ".ai/code/session_invented"
+    repo.commit(f"docs(research): add notes\n\nThey help.\n\n{TRAILER}\nSee: {link}\n")
+
+
+@refused("COM-7", "private", "The message holds a private link")
+def session_line_in_a_message(repo: Repo) -> None:
+    repo.commit(f"docs(research): add notes\n\nThey help.\n\n{TRAILER}\nClaude-Session" + ": invented\n")
+
+
 @refused("COM-7", "private", "The author line")
 def private_author(repo: Repo) -> None:
     repo.author = "someone" + "@mail.test"

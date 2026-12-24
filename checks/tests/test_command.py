@@ -64,6 +64,7 @@ def test_message_hook(repo: Repo, message: Path) -> None:
     assert _refused(repo, message, MESSAGE) == set()
     assert _refused(repo, message, MESSAGE + "# On branch main\n# ------------------------ >8 ---\ndiff #1\n") == set()
     assert _refused(repo, message, "notes\n") == {"COM-1", "COM-2"}
+    assert _refused(repo, message, MESSAGE + "See https://claude" + ".ai/code/session_invented\n") == {"COM-7"}
     assert _refused(repo, message, MESSAGE + "Seen on 192.168" + ".0.5\n") == {"COM-7"}
 
 

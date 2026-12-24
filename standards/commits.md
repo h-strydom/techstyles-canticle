@@ -59,8 +59,8 @@ Agents commit at sensible points. Only the owner pushes to GitHub.
 
 ### COM-7
 
-This repository is public. Keep out personal names, email addresses, home network addresses, private paths, private links and secrets. This covers commit messages and the author line too.
+This repository is public. Keep out personal names, email addresses, home network addresses, private paths, private links and secrets. A link to an agent session is a private link. This covers commit messages and the author line too.
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`private`) for addresses, home folders and local links, and in place (`secrets`) for keys and passwords. Both read all commits too. A reviewer looks for names, and for private details inside binary files.
+- Check: in place (`private`) for addresses, home folders, local links and session links, and in place (`secrets`) for keys and passwords. Both read all commits too. A reviewer looks for names, and for private details inside binary files.

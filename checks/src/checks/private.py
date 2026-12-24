@@ -29,6 +29,8 @@ PATTERNS = {
         r"(?<![\\\w])\\\\[a-z][\w.-]{2,}\\[a-z]",
     ),
     "a private link": (
+        r"\bclaude\.ai/code\b",
+        r"^\s*Claude-Session\s*:",
         r"\b[a-z][a-z+]*://[^\s/@]*@[^\s/]",
         r"\b[a-z][a-z+]*://[^\s/:]+\.(?:local|lan|home|internal|home\.arpa)\b",
     ),
