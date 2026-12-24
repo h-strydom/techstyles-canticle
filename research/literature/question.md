@@ -16,6 +16,7 @@ The older form asked whether such a player can "stay competent in situations it 
 ## What the owner decided
 
 - **No limit on actions.** 1,200 a minute is fine. The player sees only what a player can see: no map hack. No absurd control either, such as jittering each of 200 units. So we never write "what a human can do". The thesis reports the actions per minute, because a win may come from speed and not from a plan.
+- **Hard to exploit means that you have to work for a win**, not that no trick exists. What counts as an exploit is in [the goal of the AI](../../ai/goal.md).
 - **Fun is for the missions only.** An opponent there may be programmed for its mission and may be easy to exploit. It is not part of the thesis.
 - **Normal maps come first, and nothing is held back by hand yet.** Everything that was not used in development stays unseen.
 
