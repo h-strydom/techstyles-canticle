@@ -6,17 +6,16 @@ from functools import cached_property
 from pathlib import Path
 
 from checks.commands import git
-from checks.history import Change, Commit, read_blobs, read_history, read_pending
+from checks.history import Change, Commit, read_blobs, read_edits, read_history, read_pending
 from checks.problem import Problem
-from checks.tree import Tree
+from checks.tree import Tree, decode
 
 
 @dataclass(frozen=True)
 class ChangeSet:
-    """The changes of one commit, or the pending ones, with the versions before and after them."""
+    """The changes of one commit, or the pending ones."""
 
     changes: tuple[Change, ...]
-    before: str
     commit: Commit | None = None
 
     def problem(self, path: str, rule: str, message: str) -> Problem:
@@ -24,6 +23,22 @@ class ChangeSet:
         if self.commit:
             return Problem(self.commit.name, 0, rule, f"{path}: {message}")
         return Problem(path, 0, rule, message)
+
+
+@dataclass(frozen=True)
+class Edit:
+    """A text file before and after one commit, or before and after the pending work. `new` is empty when it is gone."""
+
+    path: str
+    old: str
+    new: str
+    commit: str = ""
+
+    def problem(self, rule: str, message: str) -> Problem:
+        """Report a problem at the commit, or at the file when it is not committed yet."""
+        if self.commit:
+            return Problem(f"commit {self.commit[:10]}", 0, rule, f"{self.path}: {message}")
+        return Problem(self.path, 0, rule, message)
 
 
 @dataclass(frozen=True)
@@ -54,12 +69,17 @@ class Context:
         """The changes that are not committed yet."""
         return read_pending(self.repository, staged=self.staged)
 
-    def change_sets(self) -> Iterator[ChangeSet]:
-        """Give the changes of each commit after the first, and then the pending ones. The quick run gets only those."""
-        for commit in () if self.staged else self.commits:
-            if commit.parents:
-                yield ChangeSet(commit.changes, commit.parents[0], commit)
-        yield ChangeSet(self.pending, "HEAD")
+    def edits(self, folder: str) -> Iterator[Edit]:
+        """Give each change and removal of a file in a folder. The quick run gets only what is staged."""
+        committed = () if self.staged else read_edits(self.repository, folder)
+        contents = read_blobs(self.repository, (blob for _, _, *both in committed for blob in both if blob.strip("0")))
+        for commit, path, *both in committed:
+            old, new = ((decode(contents.get(blob, b"")) or "") for blob in both)
+            yield Edit(path, old, new, commit)
+        work = ChangeSet(self.pending)
+        for change in work.changes:
+            if change.path.startswith(folder) and change.status != "A":
+                yield Edit(change.path, self.at("HEAD", change.path), self.after(work, change.path))
 
     def at(self, version: str, path: str) -> str:
         """Return a text file as it was in a commit, or nothing if it was not there."""

@@ -43,8 +43,8 @@ def _check_history(context: Context) -> Iterator[Problem]:
     """Within one version, a file never gets other content, not even under a new name or after it was removed."""
     seen: dict[tuple[str, str], str] = {}
     known: set[tuple[str, str]] = set()
-    commits = [ChangeSet(commit.changes, "", commit) for commit in context.commits]
-    for work in (*commits, ChangeSet(context.pending, "HEAD")):
+    commits = [ChangeSet(commit.changes, commit) for commit in context.commits]
+    for work in (*commits, ChangeSet(context.pending)):
         paths = {change.path for change in work.changes}
         versions: set[tuple[str, str]] = set()
         for change, folder in _new_files(work.changes):

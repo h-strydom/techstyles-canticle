@@ -41,19 +41,14 @@ def _without_status(text: str) -> str:
 
 
 def _check_history(context: Context) -> Iterator[Problem]:
-    for work in context.change_sets():
-        for change in work.changes:
-            if not NAME.fullmatch(change.path) or change.status == "A":
-                continue
-            old = context.at(work.before, change.path)
-            status = STATUS.search(old)
-            if status is None or status["word"] == "proposed":
-                continue
-            new = context.after(work, change.path)
-            still = STATUS.search(new)
-            if _without_status(old) != _without_status(new) or still is None or still["word"] == "proposed":
-                text = "An accepted record is never rewritten or removed. Write a new one that supersedes it."
-                yield work.problem(change.path, "DEC-3", text)
+    for edit in context.edits(FOLDER):
+        status = STATUS.search(edit.old)
+        if not NAME.fullmatch(edit.path) or status is None or status["word"] == "proposed":
+            continue
+        still = STATUS.search(edit.new)
+        if _without_status(edit.old) != _without_status(edit.new) or still is None or still["word"] == "proposed":
+            text = "An accepted record is never rewritten or removed. Write a new one that supersedes it."
+            yield edit.problem("DEC-3", text)
 
 
 def check(context: Context) -> Iterator[Problem]:

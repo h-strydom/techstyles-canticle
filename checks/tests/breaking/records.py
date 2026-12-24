@@ -82,6 +82,19 @@ def removed_record(repo: Repo) -> None:
     repo.commit()
 
 
+@refused("DEC-3", "decisions", "never rewritten")
+def record_rewritten_in_a_merge(repo: Repo) -> None:
+    """The merge changes a record that only the other branch has, so its first parent shows a new file."""
+    path = "standards/decisions/0002-two.md"
+    _ = repo.git("switch", "--quiet", "--create", "work")
+    repo.write(path, DECISION.replace("0001", "0002"))
+    repo.commit()
+    _ = repo.git("switch", "--quiet", "main")
+    _ = repo.git("merge", "--quiet", "--no-ff", "--no-commit", "work")
+    repo.change(path, "We use one.", "We use two.")
+    repo.commit("Merge branch 'work'")
+
+
 @refused("WRI-2", "rules", "used twice")
 def rule_id_used_twice(repo: Repo) -> None:
     repo.change(RULES, "### SIZ-9", "### SIZ-1")
