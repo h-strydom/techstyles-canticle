@@ -10,7 +10,11 @@ type Json = int | float | str | list[Json] | dict[str, Json] | None
 
 
 class NotesWouldBeLostError(Exception):
-    """The file has notes on a record that the library does not offer any more."""
+    """The library does not offer a record with notes any more, or its number now belongs to something else."""
+
+
+class BrokenRecordsError(Exception):
+    """The file with the records cannot be read, perhaps after a slip by hand."""
 
 
 class Record(TypedDict):
@@ -41,34 +45,32 @@ class Document(TypedDict):
 
 
 def _with_notes(record: Record, old: Record | None) -> Record:
-    """Return the new measurement together with the places that a person filled."""
-    notes = old or record
-    return {
-        "id": record["id"],
-        "kind": record["kind"],
-        "name": record["name"],
-        "python": record["python"],
-        "makers": notes.get("makers"),
-        "editor": notes.get("editor"),
-        "game": notes.get("game"),
-        "findings": notes.get("findings") or [],
-    }
+    """Return the new measurement together with everything that a person wrote, also in places of their own."""
+    empty: dict[str, Json] = {"makers": None, "editor": None, "game": None, "findings": []}
+    measured = {place: record[place] for place in ("id", "kind", "name", "python")}
+    # The first line fixes the order of the places in the file.
+    return cast("Record", cast("object", {**measured, **empty, **(old or {}), **measured}))
+
+
+def _filled(place: Json) -> bool:
+    """Say whether a place has something in it. `false` and 0 are answers too."""
+    return isinstance(place, int | float) or bool(place)
 
 
 def _places(record: Record) -> dict[str, bool]:
     """Say which places of a record have something in them."""
-    makers = record.get("makers")
     return {
         "python": not record["python"].get("problem"),
-        "makers": bool(makers.get("used") if isinstance(makers, dict) else makers),
-        "editor": bool(record.get("editor")),
-        "game": bool(record.get("game")),
-        "findings": bool(record.get("findings")),
+        "makers": _filled(record.get("makers")),
+        "editor": _filled(record.get("editor")),
+        "game": _filled(record.get("game")),
+        "findings": _filled(record.get("findings")),
     }
 
 
 def _has_notes(record: Record) -> bool:
-    return any(filled for place, filled in _places(record).items() if place != "python")
+    measured = ("id", "kind", "name", "python")
+    return any(_filled(cast("Json", place)) for name, place in record.items() if name not in measured)
 
 
 def _known(records: Iterable[Record]) -> dict[str, dict[str, int]]:
@@ -79,20 +81,37 @@ def _known(records: Iterable[Record]) -> dict[str, dict[str, int]]:
     return {kind: dict(count) for kind, count in counts.items()}
 
 
+def _read(path: Path) -> Document | None:
+    if not path.exists():
+        return None
+    try:
+        return cast("Document", json.loads(path.read_text("utf-8")))
+    except ValueError as problem:
+        raise BrokenRecordsError(f"{path} is no JSON file: {problem}") from problem
+
+
+def _refuse_to_lose_notes(old: dict[str, Record], measured: list[Record]) -> None:
+    names = {record["id"]: record["name"] for record in measured}
+    lost: list[str] = []
+    for number, record in old.items():
+        if _has_notes(record) and names.get(number) != record["name"]:
+            lost.append(f"{number} is now called {names[number]}" if number in names else f"{number} is gone")
+    if lost:
+        raise NotesWouldBeLostError(f"Nothing was written, because these have notes: {', '.join(lost)}.")
+
+
 def remake(path: Path, library: str, scenario_version: str, measured: list[Record]) -> Document:
-    """Write the records to the file, and keep what stands there in every place but `python`.
+    """Write the records to the file, and keep everything there that is not measured.
 
     Raises:
-        NotesWouldBeLostError: a record with notes is not among the measured ones. The file stays as it was.
+        NotesWouldBeLostError: a record with notes is gone, or has another name. The file stays as it was.
+        BrokenRecordsError: the file is no JSON. It stays as it was.
     """
-    before = cast("Document", json.loads(path.read_text("utf-8"))) if path.exists() else None
+    before = _read(path)
     old = {record["id"]: record for record in before["records"]} if before else {}
-    gone = old.keys() - {record["id"] for record in measured}
-    lost = sorted(name for name in gone if _has_notes(old[name]))
-    if lost:
-        raise NotesWouldBeLostError(f"The library has these no more, but they have notes: {', '.join(lost)}")
+    _refuse_to_lose_notes(old, measured)
     records = [_with_notes(record, old.get(record["id"])) for record in measured]
-    document: Document = {
+    new: Document = {
         "game": "aoe2-de",
         "library": library,
         "scenario_version": scenario_version,
@@ -100,6 +119,8 @@ def remake(path: Path, library: str, scenario_version: str, measured: list[Recor
         "known": _known(records),
         "records": records,
     }
-    text = json.dumps(document, indent=1, ensure_ascii=False)
-    _ = path.write_text(f"{text}\n", "utf-8", newline="\n")
+    notes = {name: value for name, value in (before or {}).items() if name not in new}
+    document = cast("Document", cast("object", {**notes, **new}))
+    content = f"{json.dumps(document, indent=1, ensure_ascii=False)}\n".encode()
+    _ = path.write_bytes(content)
     return document

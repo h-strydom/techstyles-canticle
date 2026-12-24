@@ -4,7 +4,7 @@ import pytest
 
 from scenarios.command import main
 from scenarios.differences import MISSING, Difference, between, between_files
-from scenarios.library import new_trigger, opened, saved
+from scenarios.library import Leaf, Node, new_trigger, opened, saved
 
 EFFECT = "Triggers.trigger_data[0].effect_data[0]"
 # These follow from saving a file, not from what was changed in it.
@@ -49,15 +49,24 @@ def test_the_text_of_an_ai_is_never_shown(base: Path, tmp_path: Path, capsys: py
 
 
 def test_shows_fields_and_items_that_only_one_file_has() -> None:
-    long = "x" * 100
-    found = list(between({"a": 1, "b": [1]}, {"b": [1, {"c": 2}], "d": long}, "S"))
-    assert found == [
+    one, two = Leaf(1, b"1"), Leaf(2, b"2")
+    long, longer = Leaf("x" * 100, b"x" * 100), Leaf("x" * 101, b"x" * 101)
+    first: dict[str, Node] = {"a": one, "b": one, "e": long}
+    second: dict[str, Node] = {"b": [one, {"c": two}], "e": longer}
+    start = f"'{'x' * 56}..."
+    assert list(between(first, second, "S")) == [
         Difference("S.a", "1", "(not there)"),
         Difference("S.b (length)", "1", "2"),
-        Difference("S.b[1]", "(not there)", "(a whole structure)"),
-        Difference("S.d", "(not there)", f"{repr(long)[:57]}..."),
+        Difference("S.b[1].c", "(not there)", "2"),
+        Difference("S.e", f"{start} (a long value from 100: nothing)", f"{start} (a long value from 100: 78)"),
     ]
     assert list(between(MISSING, MISSING, "S")) == []
+
+
+def test_a_new_trigger_is_shown_with_its_values(base: Path, tmp_path: Path) -> None:
+    _, found = between_files(base, _with_loom(base, tmp_path / "on.aoe2scenario", 1))
+    shown = {each.place: (each.first, each.second) for each in found}
+    assert shown[f"{EFFECT}.technology"] == ("(not there)", "22")
 
 
 def test_says_that_versions_differ_and_cuts_long_lists(

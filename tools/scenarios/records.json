@@ -11,7 +11,7 @@
   "condition": {
    "records": 41,
    "python": 39,
-   "makers": 33,
+   "makers": 41,
    "editor": 0,
    "game": 0,
    "findings": 1
@@ -19,7 +19,7 @@
   "effect": {
    "records": 103,
    "python": 101,
-   "makers": 71,
+   "makers": 103,
    "editor": 0,
    "game": 0,
    "findings": 8
@@ -12149,7 +12149,8 @@
    "name": "i",
    "python": {
     "type": "int",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12188,7 +12189,8 @@
    "name": "x",
    "python": {
     "type": "int",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12201,7 +12203,8 @@
    "name": "xy",
    "python": {
     "type": "Tile",
-    "default": null
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12214,7 +12217,8 @@
    "name": "y",
    "python": {
     "type": "int",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12305,7 +12309,8 @@
    "name": "color",
    "python": {
     "type": "ColorId",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12474,7 +12479,8 @@
    "name": "player_id",
    "python": {
     "type": "PlayerId",
-    "default": 1
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12630,7 +12636,8 @@
    "name": "name",
    "python": {
     "type": "str",
-    "default": "Archer"
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12643,7 +12650,8 @@
    "name": "player",
    "python": {
     "type": "PlayerId",
-    "default": 1
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12656,7 +12664,8 @@
    "name": "reference_id",
    "python": {
     "type": "int",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12695,7 +12704,8 @@
    "name": "tile",
    "python": {
     "type": "Tile",
-    "default": null
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12708,7 +12718,8 @@
    "name": "unit_const",
    "python": {
     "type": "int",
-    "default": 4
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12721,7 +12732,8 @@
    "name": "x",
    "python": {
     "type": "float",
-    "default": 1.5
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -12734,7 +12746,8 @@
    "name": "y",
    "python": {
     "type": "float",
-    "default": 1.5
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -13258,7 +13271,8 @@
    "name": "name",
    "python": {
     "type": "str",
-    "default": "One"
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,
@@ -13297,7 +13311,8 @@
    "name": "trigger_id",
    "python": {
     "type": "int",
-    "default": 0
+    "default": null,
+    "given": "when it is made"
    },
    "makers": null,
    "editor": null,

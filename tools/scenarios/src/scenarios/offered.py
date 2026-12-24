@@ -12,12 +12,21 @@ from types import ModuleType
 from typing import Protocol, cast
 
 from AoE2ScenarioParser.datasets import conditions, effects  # pyright: ignore[reportMissingTypeStubs] it has none
-from AoE2ScenarioParser.exceptions.asp_exceptions import EndOfFileError  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.condition import Condition  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.effect import Effect  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.trigger import Trigger  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from scenarios.library import Fields, blank, fields_of, new_trigger, only_structure, parts, saved, stored_in
+from scenarios.library import (
+    Fields,
+    UnreadableError,
+    blank,
+    fields_of,
+    new_trigger,
+    only_structure,
+    parts,
+    saved,
+    stored_in,
+)
 from scenarios.records import Json, Record
 
 LIBRARY = f"AoE2ScenarioParser {version('AoE2ScenarioParser')}"
@@ -33,6 +42,13 @@ INTERNAL = frozenset(
         *("initial_player_view_x", "initial_player_view_y", "ai_script"),
     }
 )
+# These belong to the tile, player, unit or trigger that `settings` takes as an example. They are no defaults.
+OF_THE_EXAMPLE = {
+    "tile": frozenset({"i", "x", "y", "xy"}),
+    "player": frozenset({"player_id", "color"}),
+    "unit": frozenset({"player", "unit_const", "name", "x", "y", "tile", "reference_id"}),
+    "trigger": frozenset({"name", "trigger_id"}),
+}
 
 
 class _Support(Protocol):
@@ -130,7 +146,7 @@ def written_alone(kind: str, name: str) -> Written | None:
         saved(scenario, path)
         try:
             read = stored_in(path)
-        except EndOfFileError:
+        except UnreadableError:
             return None
     struct = only_structure(only_structure(read.sections["Triggers"], "trigger_data"), f"{kind}_data")
     types = {field: str(part.datatype.var) for field, part in parts(struct).items()}
@@ -207,10 +223,14 @@ def settings() -> Iterator[Record]:
             value = cast("object", getattr(owner, name))
             if callable(value):
                 continue
-            simple = value is None or isinstance(value, int | float | str)
+            python: dict[str, Json] = {"type": type(value).__name__, "default": None}
+            if name in OF_THE_EXAMPLE.get(kind, ()):
+                python["given"] = "when it is made"
+            elif isinstance(value, int | float | str):
+                python["default"] = _json(value)
             yield {
                 "id": f"{kind}-{name.replace('_', '-')}",
                 "kind": kind,
                 "name": name,
-                "python": {"type": type(value).__name__, "default": _json(value) if simple else None},
+                "python": python,
             }

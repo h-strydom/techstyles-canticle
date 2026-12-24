@@ -1,13 +1,16 @@
 """The command `scenarios`."""
 
 import argparse
+import sys
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
 from scenarios import differences, offered, technologies
-from scenarios.library import blank
-from scenarios.records import remake
+from scenarios.library import UnreadableError, blank
+from scenarios.records import BrokenRecordsError, NotesWouldBeLostError, remake
+
+REFUSED = (UnreadableError, technologies.TargetExistsError, BrokenRecordsError, NotesWouldBeLostError)
 
 
 class _Options(argparse.Namespace):
@@ -64,12 +67,23 @@ def _records(options: _Options) -> int:
     return 0
 
 
-def main(arguments: Sequence[str] | None = None) -> int:
-    """Run the command. The exit code of `compare` is 1 when the files differ, and else it is 0."""
-    options = _options(arguments)
+def _run(options: _Options) -> int:
     if options.what == "compare":
         return _compare(options)
     if options.what == "records":
         return _records(options)
     technologies.switch_off_and_on(options.first, options.second, options.technology, options.seconds)
     return 0
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the command.
+
+    Returns:
+        0 when all went well. 1 when `compare` finds a difference. 2 when a file cannot be read, or would be lost.
+    """
+    try:
+        return _run(_options(arguments))
+    except REFUSED as problem:
+        print(problem, file=sys.stderr)  # This output replaces the letters that it does not know.
+        return 2

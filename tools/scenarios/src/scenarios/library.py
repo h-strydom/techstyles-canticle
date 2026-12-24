@@ -2,11 +2,15 @@
 
 import contextlib
 import io
+import struct
+import zlib
+from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast, override
 
 from AoE2ScenarioParser import settings  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.exceptions.asp_exceptions import AoE2ScenarioParserError  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.helper.incremental_generator import IncrementalGenerator  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.trigger import Trigger  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.scenarios.aoe2_de_scenario import AoE2DEScenario  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -19,8 +23,29 @@ settings.SHOW_VARIANT_WARNINGS = False
 settings.SHOW_SCENARIO_VERSION_WARNINGS = False
 settings.ENABLE_XS_CHECK_INTEGRATION = False
 
+# The places of what no field covers.
+AFTER_THE_FIELDS = "(after the last field)"
+AFTER_THE_PACKED_PART = "(after the packed part)"
+
 type Value = int | float | str | bytes | list[Value] | dict[str, Value] | None
 type Fields = dict[str, Value]
+
+# What the library raises for a file that is damaged, or that is no scenario.
+_WRONG_FILE = (AoE2ScenarioParserError, OSError, ValueError, zlib.error, struct.error)
+
+
+class UnreadableError(Exception):
+    """The library cannot read this file. The message holds nothing from inside the file."""
+
+
+@contextlib.contextmanager
+def _reading(path: Path) -> Generator[None]:
+    """Keep the library quiet, and turn its errors about the file into one of ours."""
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            yield
+    except _WRONG_FILE as problem:
+        raise UnreadableError(f"The library cannot read {path} ({type(problem).__name__}).") from problem
 
 
 class Scenario(AoE2DEScenario):
@@ -38,8 +63,12 @@ def blank() -> Scenario:
 
 
 def opened(path: Path) -> Scenario:
-    """Open a scenario file."""
-    with contextlib.redirect_stdout(io.StringIO()):
+    """Open a scenario file.
+
+    Raises:
+        UnreadableError: the library cannot read it.
+    """
+    with _reading(path):
         return Scenario.from_file(str(path))
 
 
@@ -49,40 +78,97 @@ def saved(scenario: Scenario, path: Path) -> None:
         scenario.write_to_file(str(path))
 
 
-class _LoadedError(Exception):
-    """Carries a scenario out of the library, before the library builds its own objects from it."""
+@dataclass(frozen=True)
+class Leaf:
+    """One stored value, with its bytes in the file. Two files can hold the same value with other bytes."""
 
-    def __init__(self, scenario: AoE2DEScenario) -> None:
+    value: Value
+    raw: bytes
+
+
+type Node = Leaf | list[Node] | dict[str, Node]
+
+
+@dataclass(frozen=True)
+class Stored:
+    """What a file holds, without the objects that the library makes of it.
+
+    `tree` has every field, and what stands after the last one. `content` is all of it, unpacked.
+    """
+
+    version: str
+    sections: dict[str, AoE2FileSection]
+    tree: dict[str, Node]
+    content: bytes
+
+
+class _LoadedError(Exception):
+    """Carries what was read out of the library, before the library builds its own objects from it."""
+
+    def __init__(self, scenario: AoE2DEScenario, header: bytes, packed: bytes) -> None:
         super().__init__()
         self.scenario: AoE2DEScenario = scenario
+        self.header: bytes = header
+        self.packed: bytes = packed
 
 
 class _OnlyRead(Scenario):
     @override
     def _load_content_sections(self, raw_file_igenerator: IncrementalGenerator) -> None:
+        whole, start = raw_file_igenerator.file_content, raw_file_igenerator.progress
         super()._load_content_sections(raw_file_igenerator)
-        raise _LoadedError(self)
-
-
-@dataclass(frozen=True)
-class Stored:
-    """What a file holds, without the objects that the library makes of it."""
-
-    version: str
-    sections: dict[str, AoE2FileSection]
+        raise _LoadedError(self, whole[:start], whole[start:])
 
 
 def stored_in(path: Path) -> Stored:
     """Read a file without building the objects of the library.
 
     Building them for an older version changes the library: after it, no other file opens in the same run.
+
+    Raises:
+        UnreadableError: the library cannot read it.
     """
     try:
-        with contextlib.redirect_stdout(io.StringIO()):
+        with _reading(path):
             _ = _OnlyRead.from_file(str(path))
     except _LoadedError as loaded:
-        return Stored(loaded.scenario.scenario_version, loaded.scenario.sections)
+        return _stored(loaded)
     raise AssertionError("The library read a file without its sections. Its version is not the one that we know.")
+
+
+def _stored(loaded: _LoadedError) -> Stored:
+    unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
+    content = loaded.header + unpacker.decompress(loaded.packed)
+    source = io.BytesIO(content)
+    sections = loaded.scenario.sections
+    tree: dict[str, Node] = {}
+    for name, section in sections.items():
+        tree[name] = _tree(section, source)
+    tree[AFTER_THE_FIELDS] = Leaf(None, source.read())
+    tree[AFTER_THE_PACKED_PART] = Leaf(None, unpacker.unused_data)
+    return Stored(loaded.scenario.scenario_version, sections, tree, content)
+
+
+def _tree(section: AoE2FileSection, source: io.BytesIO) -> dict[str, Node]:
+    """Return the fields of a section, each with its bytes. The fields stand in the file in the same order."""
+    found: dict[str, Node] = {}
+    for name, part in parts(section).items():
+        stored = cast("object", part.data)
+        items = cast("list[object]", stored) if isinstance(stored, list) else [stored]
+        nodes: list[Node] = [
+            _tree(item, source) if isinstance(item, AoE2FileSection) else Leaf(plain(item), _bytes(part, source))
+            for item in items
+        ]
+        bare = not isinstance(stored, list | AoE2FileSection)
+        found[name] = nodes[0] if bare else nodes
+    return found
+
+
+def _bytes(part: Retriever, source: io.BytesIO) -> bytes:
+    """Take the bytes of one value. A text has its length in front."""
+    kind, length = cast("tuple[str, int]", part.datatype.type_and_length)
+    first = source.read(length)
+    return first + source.read(max(0, int.from_bytes(first, "little", signed=True))) if kind == "str" else first
 
 
 def new_trigger(scenario: Scenario, name: str) -> Trigger:
@@ -115,8 +201,3 @@ def plain(stored: object) -> Value:
 def fields_of(section: AoE2FileSection) -> Fields:
     """Return every field of a section or a structure, also those that the library has no use for."""
     return {name: plain(cast("object", part.data)) for name, part in parts(section).items()}
-
-
-def contents(stored: Stored) -> dict[str, Fields]:
-    """Return everything that a file holds: the fields of each section."""
-    return {name: fields_of(section) for name, section in stored.sections.items()}
