@@ -141,6 +141,14 @@ def test_two_matches_may_share_only_a_picture(records: Repo, name: str, refused:
     assert [problem.rule for problem in found] == (["RUN-4"] if refused else [])
 
 
+@pytest.mark.parametrize(("result", "refused"), [(1, True), ("draw", True), ("void", False)])
+def test_a_match_that_counts_has_more_than_pictures(records: Repo, result: object, refused: bool) -> None:
+    line = match(records.git("rev-parse", "HEAD^"), result=result, files={"end.png": "a" * 64})
+    records.write(MATCHES, line)
+    found = [item for item in matches.read_matches(everything(records)) if not isinstance(item, tuple)]
+    assert [problem.rule for problem in found] == (["RUN-8"] if refused else [])
+
+
 def test_match_files_are_read_once(records: Repo) -> None:
     """A private detail in a committed match file is a problem of its commit. The hook looks at it when it is staged."""
     private = [check for check in CHECKS if check.name == "private"]
