@@ -81,3 +81,10 @@ After that nothing changes.
 **Time on the game host:** about 11 minutes for a match at speed 2, and 3.5 at speed 8. Together 2 hours, and up to 1.5 hours for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- Trial 1 was one match at speed 2, after one at speed 8 to see that the script runs. At speed 2 the standing archers won 8 of 13 fights against 5 men-at-arms, and none against 6 or more. At speed 8 they won 13 of 13 against 5. So the number is 5, and at speed 8 it may be too easy.
+- Trial 2 chose setting 2: walk 600 ms after the start of a shot, shoot again after 1850 ms. **It reaches the mark for kept shots only just**, with 90.03%. The standing side of that number is only 13 fights with one reload each. When we draw the fights again by chance, the 95% range is 85 to 95%, and half of the draws miss the mark. So "stepped back well" may fail in the matches that count. That matters only when the gain is below 2, and the result is then undecided and not a fail.
+- One short match at speed 8 with the script of the matches that count was played after the trials, to see that it runs. It showed 10 fights, of both ways. Nothing was changed after it.
+- The plan does not say from when "the first hit comes later" counts. The reader counts from the first damage on a man-at-arms.

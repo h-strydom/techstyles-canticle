@@ -59,3 +59,7 @@ Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides,
 **Time on the game host:** about 6.5 minutes for a match at speed 2, 4 at speed 4, and 2.5 at speed 8. Together 26 minutes, and up to 30 for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- Three of the five trials were played: two at speed 8, of which the first is void because the runner could not read its records, and one at speed 2 over the full length. Speed 4 was not tried.

@@ -51,3 +51,8 @@ In a match, the script looks at every piece before the order. A room with a miss
 **Time on the game host:** about 2 minutes for a match at speed 8, and 4.5 at speed 2. Together 13 minutes, and up to 20 for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- The attacking player changes from round to round, and not from room to room. In a trial with both players mixed, soldiers died in 4 of the 12 rooms, though no room had enemy soldiers. In the two trials after the change, none died in 36 rooms. We think that soldiers left to defend the palisades of their own side, but we did not check it. Each way still meets each direction from both sides.
+- Four of the five trials were played: three at speed 8, of which the first broke off with a mistake in the script, and one at speed 2. The 5 seconds stayed as they were.

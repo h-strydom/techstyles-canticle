@@ -54,7 +54,7 @@ vector paDirectionOf(int direction = 0) {
 
 // Rooms 0 to 9 take the five directions, each with and without the rule. 10 and 11 have a gap. The second round swaps
 // the players, so each way meets each direction from both sides. In one round all soldiers belong to one player: when
-// both had some, they left their rooms to defend the palisades of their own side, and fought each other.
+// both had some, soldiers died in rooms without an enemy soldier. They probably left to defend their own palisades.
 void paPlan(int r = 0, int turn = 0) {
     int way = r % 2;
     int direction = (r / 2) % 5;
