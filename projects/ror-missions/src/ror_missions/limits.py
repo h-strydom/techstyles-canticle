@@ -74,6 +74,23 @@ def _forms() -> dict[int, int]:
     return {kind: first(kind) for kind in after}
 
 
+def later_forms(kind: int) -> set[int]:
+    """Give every form that a thing can still grow into, such as the Barracks of a later age."""
+    found: set[int] = set()
+    todo = [kind]
+    while todo:
+        form = todo.pop()
+        new = {
+            new
+            for each in _tree().technologies.values()
+            for old, new in each.get("upgrades", ())
+            if old == form and new not in found
+        }
+        found |= new
+        todo += new
+    return found
+
+
 def _first(kind: int) -> int:
     return _forms().get(kind, kind)
 

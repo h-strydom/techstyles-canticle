@@ -1,0 +1,64 @@
+"""What differs from the original in the rules of a mission, because Return of Rome or the owner's rules need it.
+
+The document of each mission says why under "Differences from the original". changes.json holds the stances.
+"""
+
+import json
+from dataclasses import replace
+from functools import cache
+from importlib.resources import files
+from typing import TypedDict, cast
+
+from ror_missions.allowed import WONDER, wonder_builders
+from ror_missions.originals import Original
+
+ENEMY = 3
+Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
+_Changes = TypedDict(
+    "_Changes",
+    {
+        "war from the start": dict[str, list[list[int]]],
+        "war when attacked": dict[str, list[int]],
+        "ends otherwise": dict[str, Ends],
+    },
+)
+
+
+@cache
+def _changes() -> _Changes:
+    return cast("_Changes", json.loads(files("ror_missions").joinpath("changes.json").read_text(encoding="utf-8")))
+
+
+def missions_with_changes() -> set[str]:
+    return {mission for part in _changes().values() for mission in cast("dict[str, object]", part)}
+
+
+def wakes(mission: str) -> list[int]:
+    """Give the players who go to war with the person when he attacks them."""
+    return _changes()["war when attacked"].get(mission, [])
+
+
+def ends(mission: str) -> Ends:
+    """Say how a mission is won and lost otherwise than its file says. The rules tell who saw it."""
+    return _changes()["ends otherwise"].get(mission, Ends())
+
+
+def on_top_of(original: Original, mission: str) -> Original:
+    """Switch the Wonder off for everybody to whom it is of no use, and let those fight who fight in the original."""
+    pairs = _changes()["war from the start"].get(mission, [])
+    at_war = {(one, other) for one, other in pairs} | {(other, one) for one, other in pairs}
+    builders = {player.number for player in wonder_builders(original)}
+    players = [
+        replace(
+            player,
+            stances=tuple(
+                ENEMY if (player.number, other) in at_war else stance
+                for other, stance in enumerate(player.stances, start=1)
+            ),
+            switched_off=player.switched_off
+            if player.number in builders or WONDER in player.switched_off
+            else (*player.switched_off, WONDER),
+        )
+        for player in original.players
+    ]
+    return replace(original, players=tuple(players))

@@ -125,5 +125,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. These count for every player, so an opponent also wins by a Wonder. The owner has seen that they try, one after the other.
+- The Wonder of Lydia (2) stands from the start, and its 2000 years run from the first second. The owner confirmed it on 2026-12-25. So Lydia wins at 16:40 on the timer of the game, unless the Wonder has fallen. A trigger of ours counts, and not the game.
 - Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.
-- The countdown of the first Wonder must run from the first moment, as the owner saw. Whether Return of Rome starts it for a Wonder that stands on the map, and whether it is as long as in the original, must be tried. If not, a trigger has to count.
