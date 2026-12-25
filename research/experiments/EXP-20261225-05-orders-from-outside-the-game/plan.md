@@ -63,3 +63,8 @@ Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides,
 Before the matches that count:
 
 - Three of the five trials were played: two at speed 8, of which the first is void because the runner could not read its records, and one at speed 2 over the full length. Speed 4 was not tried.
+
+During the matches that count:
+
+- The computer was shared. Tests of other work ran beside the matches, with 10 to 38 processes on average that wanted to run on 12 cores (load average over one minute, from 17:29 on). For the matches before that, we have only averages over 15 minutes, from 14 to 19. The matches at speed 4 were played at the highest load. No match was repeated for it.
+- The program outside prints its counts for each match since 9960a31, and the reader leaves out what the review asked for. Both were changed before the first match that counts.
