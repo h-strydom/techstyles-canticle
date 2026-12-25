@@ -6,7 +6,7 @@
 
 ## Evidence
 
-`uv run techtree compare` walked the data file (`empires2_x2_p1.dat`, SHA-256 `d0aefd92428e2215d6f4d9b1d544901e6f171e19183f9e0b88218de5153a337f`) for all 62 civilizations on 2026-12-25, and compared the result with the 10742 entries of the tree pages (`CivTechTrees`). All others agree, when two things with the same name count as one.
+`uv run techtree compare` walked the data file (`empires2_x2_p1.dat`, SHA-256 `d0aefd92428e2215d6f4d9b1d544901e6f171e19183f9e0b88218de5153a337f`) for all 62 civilizations on 2026-12-25, and compared the result with the 10742 entries of the tree pages (`CivTechTrees`). It found no other difference. It only looks at whether a civilization can have something, and not at ages, places or costs. Two things with the same name count as one, and what a page does not name at all is not counted.
 
 | Technology | The page has it, the data not | The data has it, the page not |
 |---|---|---|
@@ -14,7 +14,7 @@
 | Sappers (321) | Franks, Saracens, Bulgarians, Shu | Gurjaras |
 | Fervor (252) | | Mapuche |
 | Herbal Medicine (441) | | Shu |
-| Clinker Construction (910) | Jurchens | |
+| Incendiaries (910) | Jurchens | |
 
 The public data of the project [aoe2techtree](https://github.com/SiegeEngineers/aoe2techtree), as of 2026-10-27, says the same as the pages in all of them. It has no Maya and Inca under these names, and no civilizations of the antiquity.
 
