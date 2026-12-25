@@ -30,7 +30,7 @@ B gets its order to shoot at the same moment of each reload as C, and no order t
 
 **B must not lose shots:** an order at each shot could stop the bow. Then B would be weaker than archers that simply stand, and the steps would look better than they are. The damage in whole reloads, calculated as in EXP-20261225-07, must be at least 95% of that of A. In the 320 standing fights there it was 18.9 with a standard deviation of 2.0. So with 120 fights for each way, a B that loses nothing falls below 95% in far less than 1 of 100 tries.
 
-- In the trials: when B is below 95%, its timing is changed and tried again. When no trial match is left and it is still below, the experiment ends here as undecided, and no match that counts is played.
+- In the trials: when B is below 95%, its timing (`cChooseAgain`, and nothing else) is changed in both files and tried again. When no trial match is left and it is still below, the experiment ends here as undecided, and no match that counts is played.
 - In the 8 matches at speed 2: when B is below 95%, the result is undecided, whatever the gain is.
 
 **Why killed minus lost:** against 8, the standing archers of our trials killed 0 or 1 in 26 of 28 fights and 2 in the other two, and all died in each. The number of archers saved cannot fall below that, and it would give 0 to a squad that kills six and then dies. Killed minus lost sees that squad.
@@ -51,13 +51,15 @@ A pass needs both numbers of enemies, so it is less likely than each line says. 
 
 **Why speed 2 decides:** it is the closest to how a person plays. Speed 8 gets the same 8 matches and the same numbers, and shows whether tests of this skill can be played faster.
 
-**Also written down, without a mark**, with their ranges, at both speeds: the men killed and the archers left for each kind, B minus A against 5 (what the choice of target gives), fights won, fights stopped after 60 seconds with both sides alive, squads at the end of their lane, the kept shots of C, and the time between two runs of the rule. These are many comparisons, so one range that leaves out 0 is only a hint.
+**Also written down, without a mark**, with their ranges, at both speeds: the men killed and the archers left for each kind, B minus A against 5 (what the choice of target gives), fights won, fights stopped after 60 seconds with both sides alive, squads at the end of their lane, the kept shots of C, the units outside of their lane, and the time between two runs of the rule. These are many comparisons, so one range that leaves out 0 is only a hint.
 
 **What this says about F-0022:** nothing, and it does not try to. We read its page and its table again, and the hash of the table is the one in the finding. There a whole AI played another whole AI, with villagers, town centres and new soldiers. In one match up to 13 men-at-arms and up to 11 archers fell, though the drill began with 8 of each. Over ten maps the archers saved were 0.0, with a range from -1.4 to +1.4, and killed minus lost was 0.6 higher with stepping back, from -3.1 to +4.3 (our calculation from the table). So a gain of 1 in a lane does not contradict it.
 
-**Must be built first, and be reviewed with its tests:** the script of EXP-20261225-07 as a copy with the way B and the five kinds. The reader has to split fights by number of enemies and way, and gets invented records that fail each mark and the 95%.
+**Units that leave their lane:** in EXP-20261225-07 orders of the computer players sent units into other lanes. Here the script looks five times a second whether a unit is outside of its own lane, 17 tiles wide and 110 long. For each unit that was, it writes down the fight, when it first left, for how long it was outside, and how far. The reader counts them for each kind of fight. This has no mark, and a fight with such a unit counts. If it happens in more fights of one way than of another, the results say so.
 
-**Trials before it:** at most 3 matches at speed 2 with only A and B against 5, 40 fights for each way in a match, for the 95%. Then one short match with the script that counts, to see that it runs. They are kept and do not count. After them nothing changes.
+**Built, and to be reviewed with its tests:** the script [steps.xs](steps.xs), a copy of the one of EXP-20261225-07 with the way B, the five kinds of fight and the notes about lanes. [count.xs](count.xs) or [trial-choosing.xs](trial-choosing.xs) stands before it. The reader is `uv run first-tests steps`. It splits the fights by number of enemies and way, refuses a match without the kinds above, and says undecided when a match has no count of the orders of the computer players. Its tests hold invented records that fail each mark and the 95%. The script has not run in the game yet. The batches are written when EXP-20261225-14 has found the players.
+
+**Trials before it:** at most 3 matches at speed 2 with only A and B against 5, 40 fights for each way in a match, for the 95%. Then one short match with the script that counts, to see that it runs. That one also shows whether the notes about lanes slow the rule down: the middle of the time between two runs was 34 ms in EXP-20261225-07. They are kept and do not count. After them nothing changes.
 
 **Does not count and is played again:** a hang, a match for which the runner noted another speed, or one in which more than 1 of 20 fights ended at the end of a lane. The third one at a speed ends the experiment as undecided.
 
