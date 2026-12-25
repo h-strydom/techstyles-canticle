@@ -87,7 +87,7 @@ Status: proposed
 - **Goal** (shown): Destroy all freed slaves. When they are defeated, he has won.
 - **Does** (shown): Two large camps with 59 of the best soldiers and twelve heavy siege weapons, every technology, and no villager. Small groups already stand near the farms.
 - **Does** (assumed): Marches from farm to farm. Begins with small groups, and sends the large camps one after the other.
-- **Does** (described, Wiki): Moves slowly, and keeps most of his army at home.
+- **Does** (described, Wiki excerpt): Moves slowly, and keeps most of his army at home.
 - **Does** (described, Full guide): Leaves you alone as long as slaves live. When you attack one of his men, nearly the whole army comes for you.
 - **You** (shown): Research Writing early, so that you see what your ally sees. Protect one part of the land and not all.
 - **Settings** (assumed): first attack minute 4; size 3 to 12; target the nearest farms of the slaves, or you with all when you attack him; never turns back before a farm is destroyed.

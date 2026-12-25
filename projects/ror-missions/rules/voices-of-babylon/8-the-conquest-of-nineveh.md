@@ -81,6 +81,12 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You win when all your enemies are defeated: Nineveh (2), Nimrud (3) and the Assyrian Defenders (4). To destroy the Wonder does not win.
+- You lose when the Wonder of Nineveh stands until the ordinary countdown for a Wonder has run out. The countdown starts when it is finished.
+- Both come from the owner. The file asks only for the destruction of one Wonder of Nineveh.
+
 ### Differences from the original
 
 None known.
@@ -91,7 +97,7 @@ Status: proposed
 
 ### Nineveh (2), red, Assyrian
 
-- **Goal** (shown): Build a Wonder and keep it. You win by destroying it.
+- **Goal** (seen): Build a Wonder and keep it until its countdown has run out. That is its victory.
 - **Does** (shown): The strongest city of the campaign: 41 Guard Towers, a wall of 143 pieces, and about 90 soldiers, Priests and siege weapons. It has one villager on the map, and no food.
 - **Does** (seen): Always builds its Wonder, and always at the same place. That is the main pressure of time in this mission.
 - **Does** (seen): Never lets more than two villagers work at the Wonder. It replaces those who are killed.
@@ -113,13 +119,13 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size 2; target who comes near; never leaves its posts.
 
-**Watch in the original:** in which minute the Wonder is begun and when it stands, and what happens then: do you lose when it stands long enough?
+**Watch in the original:** in which minute the Wonder is begun, and when it stands.
 
 ## 5. Open doubts and known faults
 
 - A Wonder costs 1000 wood, stone and gold in the original, and Nineveh has 2500 of each. The price in Return of Rome must be compared.
-- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must do both: count only a Wonder that stood, and make Nineveh build it.
-- Does the foundation count, or only a Wonder that stands? As Nineveh never starts a second one, a foundation that you destroy must win as well, or nobody could win any more.
-- **Pressure of time, but which?** In the file nobody wins by a Wonder here, so you would not lose when it stands. The owner calls it the main pressure of time. Ask him what happens when you are too slow.
 - Nineveh has one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
-- The wiki says that you win by converting the only villager before the Wonder is finished. That does not fit the villagers who are replaced. What the owner saw decides.
+- **The sources disagree on the victory.** The objectives, the wiki and two guides say that the mission is won by destroying the Wonder. The owner was asked just this and says that everybody must be defeated. We follow his answer, although a guide comes before him elsewhere.
+- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds. When the victory asks for the defeat of all, neither can happen.
+- The countdown must be tried: whether Return of Rome gives it to one player only, or whether a trigger has to count.
+- The wiki also knows a victory by converting the only villager. It falls away with the victory by the Wonder.

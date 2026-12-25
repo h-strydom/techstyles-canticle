@@ -80,7 +80,7 @@ Status: proposed
 - **Goal** (shown): Destroy the Government Center of Asuka. That is his victory.
 - **Does** (shown): Two groups of riders with a Stone Thrower each stand beside Asuka at the start. A second town far from his capital gathers resources.
 - **Does** (shown): Attacks Asuka from the start.
-- **Does** (described, Wiki and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
+- **Does** (described, Wiki excerpt and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
 - **You** (shown): Raid his second town, and help Asuka.
 - **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka's Government Center, and your town once it is found; never both with full strength.
 
@@ -89,10 +89,10 @@ Status: proposed
 - **Goal** (shown): Hold out until it can fight for itself. It is your ally.
 - **Does** (shown): A walled town with eight Broad Swordsmen and three villagers, under attack.
 - **Does** (shown): When its villagers and buildings live, it trains troops of its own later.
-- **Does** (described, Wiki and Full guide): Beats off the first attack alone, and needs no help. After that it does not attack by itself. It trains Priests, and its soldiers walk about the map.
+- **Does** (described, Wiki excerpt and Full guide): Beats off the first attack alone, and needs no help. After that it does not attack by itself. It trains Priests, and its soldiers walk about the map.
 - **Settings** (assumed): first attack none; size 2 to 5; target enemies whom it meets; never attacks you.
 
-**Watch in the original:** whether Asuka survives the first attack without you, and when red Horse Archers first come to your town.
+**Watch in the original:** when red Horse Archers first come to your town.
 
 ## 5. Open doubts and known faults
 

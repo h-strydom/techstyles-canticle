@@ -137,7 +137,7 @@ Status: proposed
 - **Goal** (shown): Take the tribute. They guard the Artifact at (27, 32) and wait on the road to the city.
 - **Does** (shown): Five groups of 3 to 7 soldiers, and a little stock that nothing can use, because they have no building.
 - **Does** (assumed): Guard.
-- **Does** (described, Wiki and Full guide): Takes the first Artifact from your men at the start, and tries to win back an Artifact that you carry.
+- **Does** (described, Wiki excerpt and Full guide): Takes the first Artifact from your men at the start, and tries to win back an Artifact that you carry.
 - **Settings** (assumed): first attack none; size one group; target who carries an Artifact past them; never two groups together.
 
 ### Sasanian Empire (5), orange, Persian
@@ -147,7 +147,7 @@ Status: proposed
 - **Does** (assumed): Stands still. An Artifact simply changes hands to who is near.
 - **Settings** (assumed): first attack none; size none; target none; never attacks you.
 
-**Watch in the original:** when the great attack comes, and from where. Whether anybody carries an Artifact away.
+**Watch in the original:** when the great attack comes, and from where.
 
 ## 5. Open doubts and known faults
 

@@ -121,7 +121,7 @@ Status: proposed
 - **Goal** (shown): Keep its Wonder at (184, 101).
 - **Does** (shown): Has every technology, a wall of 339 pieces, three forts in front of its city, and War Galleys.
 - **Does** (assumed): General opponent that defends its forts, and uses its riders.
-- **Does** (described, Wiki): Its ships come out against your fleet. A ship that shoots at a tower and leaves draws them after it.
+- **Does** (described, Wiki excerpt): Its ships come out against your fleet. A ship that shoots at a tower and leaves draws them after it.
 - **You** (shown): Break its defences from the sea first, then land. Do not try to conquer everything.
 - **Settings** (assumed): first attack minute 14; size 5 to 14; target your base; never leaves the Wonder without a guard.
 
@@ -135,11 +135,10 @@ Status: proposed
 ### Romans (5), orange, Minoan
 
 - **Goal** (shown): Lie before the coast of Pontus with seven Catapult Triremes. They are your ally.
-- **Does** (described, Wiki): Attacks the buildings of Pontus at the coast.
+- **Does** (described, Wiki excerpt): Attacks the buildings of Pontus at the coast.
 - **Settings** (assumed): first attack at the start; size 7 ships; target towers at the coast; never comes to your base.
-
-**Watch in the original:** whether you can command the Roman fleet.
 
 ## 5. Open doubts and known faults
 
 - Pontus wins nothing by its Wonder in the file, because the mission is set to conquest.
+- The Roman fleet is an ally that fights by itself, says the wiki. No guide commands it, and in the file it belongs to player 5. So it is not yours.

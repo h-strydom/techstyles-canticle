@@ -125,7 +125,7 @@ Status: proposed
 - **Goal** (shown): Keep the golden statue, the Artifact in the corner behind its walls.
 - **Does** (shown): 29 soldiers and siege weapons, four towers and five Triremes around the city.
 - **Does** (assumed): Guard. The ships attack what crosses the water.
-- **Does** (described, Wiki): Between the shore and the Artifact stand Ballistas, Heavy Cavalry, Catapults and Guard Towers.
+- **Does** (described, Wiki excerpt): Between the shore and the Artifact stand Ballistas, Heavy Cavalry, Catapults and Guard Towers.
 - **You** (shown): Gather allies on the way. From the shallows, Priests and Catapults can reach the defences.
 - **Settings** (assumed): first attack none; size one post, 1 to 2 ships; target who comes near; never leaves the city.
 

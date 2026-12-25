@@ -25,7 +25,7 @@ from ror_missions.rules import facts_for_rules
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 SETTINGS = r"first attack [^;]+; size [^;]+; target [^;]+; never [^;]+\."
-GUIDES = "Wiki|Full guide|Campaign guide|Hints guide|Forum|FAQ"
+GUIDES = "Wiki excerpt|Full guide|Campaign guide|Hints guide|Forum|FAQ"
 MARK = rf"\((shown|seen|assumed|described, ({GUIDES})(( and|,) ({GUIDES}))*)\)"
 LINE = re.compile(rf"- \*\*((Goal|Does|Never|You|Difficulty)\*\* {MARK}: .+|Settings\*\* {MARK}: {SETTINGS})$")
 GRANARY, MARKET, TEMPLE, BRONZE, IRON, CENTER, WONDER = 0, 4, 7, 12, 13, 14, 15
@@ -332,6 +332,15 @@ def test_our_documents_have_the_form(document: Path) -> None:
 def test_the_rules_say_where_to_find_each_guide() -> None:
     table = (OURS / "README.md").read_text(encoding="utf-8").partition("| Name in a line |")[2].partition("\n\n")[0]
     assert re.findall(r"^\| ([A-Z][\w ]+) \|", table, re.MULTILINE) == GUIDES.split("|")
+
+
+def test_the_rules_list_each_mission_where_the_file_does_not_decide() -> None:
+    otherwise = "\n### Won and lost otherwise than the file says\n"
+    asked = {_short(path) for path in _documents() if otherwise in path.read_text(encoding="utf-8")}
+    table = (
+        (OURS / "README.md").read_text(encoding="utf-8").partition("| What counts instead |")[2].partition("\n\n")[0]
+    )
+    assert set(re.findall(r"\]\((.+?)\.md\)", table)) == asked
 
 
 def _players(facts: str) -> list[str]:

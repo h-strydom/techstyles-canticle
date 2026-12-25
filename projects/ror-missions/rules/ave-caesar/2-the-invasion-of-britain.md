@@ -132,7 +132,7 @@ Status: proposed
 - **Goal** (shown): Hold the Ruins at (25, 29), and throw you back into the sea.
 - **Does** (shown): The strongest tribe, with chariots and Catapults at the coast, and 16 Broad Swordsmen in a walled town.
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
-- **Does** (described, Full guide and Wiki): Has many Chariots and Priests. The Priests can convert Caesar.
+- **Does** (described, Full guide and Wiki excerpt): Has many Chariots and Priests. The Priests can convert Caesar.
 - **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
 ### Brigantes (4), brown (here purple), Phoenician

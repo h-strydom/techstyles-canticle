@@ -101,7 +101,7 @@ Status: approved
 - **Goal** (shown): Keep the War Chest behind the walls of the city.
 - **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center, so it cannot grow.
 - **Does** (assumed): Goes after the War Chest when it is taken.
-- **Does** (described, Forum and Wiki): Stays in the city unless it is provoked. At the release in 2018 it still marched out, with hero Priests, and an update ended that.
+- **Does** (described, Forum and Wiki excerpt): Stays in the city unless it is provoked. At the release in 2018 it still marched out, with hero Priests, and an update ended that.
 - **Does** (described, Full guide): Trains nobody new, so each raid leaves the city weaker for good.
 - **You** (shown): Break the wall at one place and fetch the chest. You do not have to destroy the city.
 - **Settings** (assumed): first attack none; size all who are left, once the chest moves; target the War Chest; never leaves the city before that.
@@ -113,8 +113,8 @@ Status: approved
 - **Does** (shown): Farms at two places. It starts with one villager, one Scout, two Barracks, a Stable, an Archery Range and a Market, in the Bronze Age.
 - **Does** (shown): Cavalry needs nothing more than the Stable. Stone Throwers need a Siege Workshop, which it does not have. It may build one at once, because the Archery Range that this hangs on stands already.
 - **Does** (assumed): Trains villagers first and sends them to wood and gold. Then come the Siege Workshop, a first pair of Cavalry and a Stone Thrower. The Cavalry walks with the Stone Thrower and guards it.
-- **Does** (described, Wiki): Builds towers around its base, and attacks with Slingers, Stone Throwers and swordsmen. Early on its town is poorly guarded.
-- **Settings** (assumed): first attack minute 15; size 2 Cavalry and 1 Stone Thrower, later 4 to 6 with 1 or 2 Stone Throwers; target your towers and houses, and the Cavalry your villagers; never sends a Stone Thrower alone, and never leaves its farms without a guard.
+- **Does** (described, Wiki excerpt): Builds towers around its base, and attacks with Slingers, Stone Throwers and swordsmen. Early on its town is poorly guarded.
+- **Settings** (assumed): first attack minute 15; size 2 Cavalry and 1 Stone Thrower, later 4 to 6 with 1 or 2 Stone Throwers, and with Slingers and swordsmen among them; target your towers and houses, and the Cavalry your villagers; never sends a Stone Thrower alone, and never leaves its farms without a guard.
 - **Difficulty** (assumed): On Hard it first comes in minute 10, together with the larger groups of Yamhad, and later with 6 to 8 and 2 Stone Throwers. On Standard it comes in minute 22, with Cavalry only at first.
 
 ### Yamhad (4), brown (here purple), Assyrian
@@ -122,11 +122,11 @@ Status: approved
 - **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
 - **Does** (seen): On Hard it is the pest of the mission. From early on it sends Chariot Archers that shoot, step back and shoot again.
 - **Does** (shown): Chariot Archers reach 7 tiles, and no soldier that you have at the start shoots at all. Only your two Watch Towers do.
-- **Does** (assumed): General opponent apart from that. It defends the road, and keeps its other soldiers at home.
+- **Does** (assumed): General opponent apart from that. It defends the road, and sends its other soldiers later than the Chariot Archers.
 - **Does** (described, Forum): The largest danger early in the game. It also holds the small coast with berries south-west of your start.
-- **Does** (described, Wiki and Full guide): Its army also has Bowmen, Camel Riders, Priests and Catapults.
+- **Does** (described, Wiki excerpt and Full guide): Its army also has Bowmen, Camel Riders, Priests and Catapults.
 - **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
-- **Settings** (assumed): first attack minute 9; size 1 Chariot Archer, later 2 to 3; target villagers and soldiers away from your towers; never stands still beside your swordsmen, and never follows you into Gutian land.
+- **Settings** (assumed): first attack minute 9; size 1 Chariot Archer, later 2 to 3, and from minute 20 also 3 to 6 Bowmen, Camel Riders and Priests with a Catapult; target villagers and soldiers away from your towers; never stands still beside your swordsmen, and never follows you into Gutian land.
 - **Difficulty** (seen): On Hard 1 or 2 Chariot Archers come first, and 4 or 5 at a time soon after, before you are well settled.
 - **Difficulty** (assumed): On Hard the first come in minute 5, and the larger groups from minute 10. Standard sends single ones, from minute 14.
 
@@ -135,11 +135,11 @@ Status: approved
 - **Goal** (shown): Keep the captive villagers at (113, 28).
 - **Does** (shown): Holds three small towns. Five Axemen stand at the first, close to the captives.
 - **Does** (assumed): General opponent of the Tool Age, weaker than the others.
-- **Does** (described, Wiki and Full guide): Falls most easily, and fights with Clubmen. Some of its soldiers can stand on your way home with the chest, where nobody stood before.
+- **Does** (described, Wiki excerpt and Full guide): Falls most easily, and fights with Clubmen. Some of its soldiers can stand on your way home with the chest, where nobody stood before.
 - **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
 - **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
 
-**Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then. Who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
+**Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then.
 
 ## 5. Open doubts and known faults
 
@@ -148,5 +148,4 @@ Status: approved
 - Does a garrison without villagers fight on our orders ([try 2](../../tries.md))? The owner expects that it works only when we switch the AI off for such a player, so that it gets no AI script. This needs a test.
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.
-- The wiki names Slingers and swordsmen for Babylon (3), and the owner saw Cavalry and Stone Throwers on Hard. What he saw decides. The others may come beside them.
-- The guides describe Yamhad with more kinds of soldiers than its *Settings*. The *Settings* are approved and stay.
+- The owner saw Cavalry and Stone Throwers of yellow, and Chariot Archers of Yamhad. The guides name more kinds of soldiers for both, and these came into the *Settings* after he had approved them. Nothing that he saw is gone.

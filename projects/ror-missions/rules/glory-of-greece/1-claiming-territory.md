@@ -100,8 +100,6 @@ Status: proposed
 - **You** (shown): The same as the Danaans: a rival for a good place, not a goal.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target the nearest enemy, also a computer player; never by ship.
 
-**Watch in the original:** whether the Achaeans live long, and who attacks you first.
-
 ## 5. Open doubts and known faults
 
 - When the Pelasgians build a Farm again after you burned all, the goal is open again until it is gone.

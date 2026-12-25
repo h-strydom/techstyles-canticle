@@ -73,7 +73,7 @@ Status: approved
 - **Goal** (assumed): Hold its open camp, where its War Chest stands without a wall.
 - **Does** (shown): Starts with 9 Chariots, 10 villagers, and no House, Granary or Storage Pit, so it is strong at once and must build before it grows.
 - **Does** (assumed): General opponent that begins early with the Chariots it has.
-- **Does** (described, Full guide and Wiki): Weakly defended. A rush with your first soldiers takes its War Chest.
+- **Does** (described, Full guide and Wiki excerpt): Weakly defended. A rush with your first soldiers takes its War Chest.
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.
 - **Settings** (assumed): first attack minute 6; size 4 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
 
