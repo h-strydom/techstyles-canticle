@@ -1,13 +1,12 @@
-; Villagers who cut wood. The second ability of every opponent: they leave when somebody shoots at them.
-; For 20 seconds after a hit, all villagers near the attacker walk home, over and over.
+; A village that cuts wood. The second ability of every opponent: its villagers leave when somebody hits them.
+; The game tells when a villager was hit, but not by whom. So the place of the one with the least hit points is the
+; danger. For 3 minutes, whoever is within 14 tiles of it goes to the wood that is farther away.
 (defconst gl-time 41)
 (defconst gl-player 42)
 (defconst gl-source 43)
 (defconst gl-target 44)
 (defconst gl-danger-x 45)
 (defconst gl-danger-y 46)
-(defconst gl-home-x 47)
-(defconst gl-home-y 48)
 
 (defrule
     (true)
@@ -19,6 +18,7 @@
     (set-strategic-number sn-cap-civilian-explorers 0)
     (set-strategic-number sn-total-number-explorers 0)
     (set-strategic-number sn-allow-civilian-defense 0)
+    (enable-timer 2 1)
     (disable-self)
 )
 
@@ -28,18 +28,40 @@
     (up-get-threat-data gl-time gl-player gl-source gl-target)
 )
 
+; A villager was hit in the last two seconds (904 is the class of villagers).
 (defrule
     (up-compare-goal gl-player > 0)
+    (up-compare-goal gl-target == 904)
     (up-compare-goal gl-time >= 0)
-    (up-compare-goal gl-time < 20000)
+    (up-compare-goal gl-time < 2000)
 =>
     (up-full-reset-search)
-    (up-set-target-by-id g: gl-source)
-    (up-get-object-data object-data-point-x gl-danger-x)
-    (up-get-object-data object-data-point-y gl-danger-y)
-    (up-set-target-point gl-danger-x)
-    (up-filter-distance c: -1 c: 12)
     (up-find-local c: villager-class c: 40)
-    (up-get-point position-self gl-home-x)
-    (up-target-point gl-home-x action-move -1 -1)
+    (up-clean-search search-local object-data-hitpoints search-order-asc)
+    (up-set-target-object search-local c: 0)
+    (up-get-point position-object gl-danger-x)
+    (disable-timer 1)
+    (enable-timer 1 180)
+)
+
+; Every 3 seconds as long as the danger lasts.
+(defrule
+    (timer-triggered 2)
+    (up-timer-status 1 == timer-running)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-danger-x)
+    (up-filter-distance c: -1 c: 14)
+    (up-find-local c: villager-class c: 40)
+    (up-filter-distance c: 14 c: -1)
+    (up-filter-status c: status-ready c: list-active)
+    (up-find-resource c: wood c: 5)
+    (up-target-objects 0 action-default -1 -1)
+)
+
+(defrule
+    (timer-triggered 2)
+=>
+    (disable-timer 2)
+    (enable-timer 2 3)
 )

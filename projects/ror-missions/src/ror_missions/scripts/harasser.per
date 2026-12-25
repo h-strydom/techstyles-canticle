@@ -1,5 +1,6 @@
 ; Chariot Archers (5) that shoot at the soldiers of player 1, the person, and keep their distance.
-; Whoever of them has a Clubman (281) within 4 tiles walks 5 tiles away from him. The others shoot.
+; They look at the nearest Clubman (281). Whoever of them has him within 4 tiles walks 5 tiles away from him. The
+; others shoot at him.
 (defconst chariot-archer 5)
 (defconst clubman 281)
 (defconst gl-foe-x 41)
@@ -24,13 +25,23 @@
 )
 
 (defrule
-    (up-find-remote c: clubman c: 1)
+    (up-find-local c: chariot-archer c: 1)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-set-target-point gl-own-x)
+    (up-find-remote c: clubman c: 40)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-reset-search 1 1 0 0)
+)
+
+(defrule
     (up-set-target-object search-remote c: 0)
 =>
     (up-get-point position-object gl-foe-x)
     (up-set-target-point gl-foe-x)
     (up-find-local c: chariot-archer c: 20)
-    (up-target-objects 0 action-default -1 -1)
+    (up-target-objects 1 action-default -1 -1)
     (up-reset-search 1 1 0 0)
     (up-filter-distance c: -1 c: 4)
 )

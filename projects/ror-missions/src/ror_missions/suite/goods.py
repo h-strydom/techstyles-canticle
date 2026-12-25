@@ -1,9 +1,11 @@
 """Tests about goods: trade, the War Chest, ships, and sources that last longer."""
 
+from ror_missions.our_scripts import script
 from ror_missions.suite.cell import Cell, Window
-from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, ours
+from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import has, there
 from scenarios.library import Trigger
+from scenarios.rome import Seat
 
 MARKET, DOCK, TRADE_CART, TRADE_BOAT, WAR_GALLEY = 84, 45, 128, 17, 21
 WAR_CHEST, AXEMAN, CLUBMAN, FLAG = 44, 531, 281, 600
@@ -16,6 +18,9 @@ CUTTERS = (123, 218)  # A villager has another id while he cuts wood.
 SET, MULTIPLY, DIVIDE = 1, 4, 5
 LARGER, LARGER_OR_EQUAL = 2, 4
 
+PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
+
+PAYER = Part(Seat("Payer", "ASSYRIAN-CIV", gold=1000, script=script("payer")))
 PLAIN, LASTING = ours("Plain", "cutters"), ours("Lasting", "cutters")
 WOODS = 60
 END_OF_WORK = 600
@@ -70,6 +75,17 @@ def war_chest(cell: Cell) -> None:
     cell.send(140, FOE, second, (7, 16), fight=False)
     cell.note("the foe takes the chest back", Window(140, 220), there(foe, WAR_CHEST, cell.whole)(1))
     cell.note("the chest stays the person's", Window(218, 222), there(person, WAR_CHEST, cell.whole)(1))
+
+
+def tribute(cell: Cell) -> None:
+    """Somebody pays 200 gold when he is asked, as in Coup. A computer player pays here, because nobody plays."""
+    payer = cell.number(PAYER)
+    _ = cell.put(PAYER, MARKET, (5, 5))
+    cell.needs("he has his gold at first", Window(5, 25), has(payer, GOLD, 1000))
+    cell.must("a trigger sees that he paid 200", Window(30, 60), has(payer, PAID_TO_FIRST, 200))
+    cell.note("the person also counts it", Window(30, 60), has(cell.number(PERSON), PAID_BY_FIRST + payer - 1, 200))
+    for left in (801, 751):
+        cell.note(f"{left} gold or more is left", Window(58, 60), has(payer, GOLD, left))
 
 
 def _last_longer(cell: Cell, player: int) -> None:
@@ -146,6 +162,7 @@ GOODS = (
     ),
     Entry("ship over a beach", "A ship sails over a beach", (26, 12), (FOE,), ship_over_a_beach),
     Entry("War Chest", "A War Chest changes sides, walks and is seen at the goal", (40, 22), (PERSON, FOE), war_chest),
+    Entry("tribute", "A trigger sees that somebody paid what he was asked for", (12, 12), (PERSON, PAYER), tribute),
     Entry(
         "sources that last",
         "A trigger can make sources last longer at a slightly lower income",

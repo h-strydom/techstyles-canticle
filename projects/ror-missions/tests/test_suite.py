@@ -20,18 +20,8 @@ from ror_missions.suite.seen import destroyed, owns
 from scenarios.library import Scenario, Trigger, opened
 
 SCRIPTS = (
-    "breaker",
-    "cutters",
-    "empty",
-    "finder",
-    "founder",
-    "harasser",
-    "level",
-    "limited",
-    "quitter",
-    "still",
-    "town",
-    "workers",
+    *("breaker", "cutters", "empty", "finder", "founder", "harasser", "lander"),
+    *("level", "limited", "payer", "quitter", "still", "town", "workers"),
 )
 MAPS = planned(ENTRIES)
 SOLDIER = 281
@@ -115,8 +105,11 @@ def test_every_test_can_be_built_alone() -> None:
         assert alone.names == (entry.name,)
 
 
-def test_the_suite_has_a_test_that_must_fail() -> None:
-    assert [entry.name for entry in ENTRIES if entry.broken] == ["wall, no order (must FAIL)"]
+def test_the_suite_has_tests_that_must_fail() -> None:
+    assert [entry.name for entry in ENTRIES if entry.broken] == [
+        "wall, no order (must FAIL)",
+        "soldier who stands (must FAIL)",
+    ]
 
 
 # What a test shows
@@ -152,6 +145,7 @@ def _demanding(cell: Cell) -> None:
     cell.needs("he is there", Window(5, 10), owns(1, SOLDIER))
     cell.must("he falls", Window(20, 40), destroyed(soldier))
     cell.never("a second one comes", Window(20, 60), owns(1, SOLDIER, 2))
+    cell.spoils("the ground shakes", Window(45, 50), owns(1, SOLDIER, 4))
     cell.note("it is late", Window(30, 50), owns(1, SOLDIER, 3))
 
 
@@ -162,9 +156,13 @@ def _demanding(cell: Cell) -> None:
         ({"see he is there": 6}, ["FAILED, he falls"]),
         ({"see he is there": 6, "see he falls": 41}, ["FAILED, he falls"]),
         ({"see he falls": 30}, ["not measured, he is there"]),
-        ({"see he is there": 6, "see he falls": 30, "a second one comes": 45}, ["FAILED, a second one comes"]),
+        ({"see he is there": 6, "see he falls": 30, "a second one comes": 44}, ["FAILED, a second one comes"]),
         ({"see he is there": 6, "see he falls": 30, "a second one comes": 61}, ["good"]),
         ({"see he is there": 6, "see he falls": 30, "note it is late": 35}, ["good", "it is late"]),
+        # An end came first, and what is forbidden comes true later.
+        ({"a second one comes": 45}, ["not measured, he is there"]),
+        ({"see he is there": 6, "the ground shakes": 46, "a second one comes": 55}, ["FAILED, he falls"]),
+        ({"see he is there": 6, "see he falls": 30, "the ground shakes": 46}, ["not measured, the ground shakes"]),
     ],
 )
 def test_shows_one_result(moments: dict[str, int], line: list[str]) -> None:

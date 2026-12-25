@@ -8,9 +8,9 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16) and nobody has a transport. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 12, 7 and 2 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 18, 6 and 4 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
-- **One test has to fail:** `wall, no order` demands that a wall falls that nobody attacks. When it says anything but FAILED, the suite is worth nothing.
+- **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
 ### How to read the screen
 
@@ -40,14 +40,25 @@ Some tests add a line that only tells something, such as the level of difficulty
 | 7 | Can our script open a wall? | wall, by our script | Triggers name a piece of the wall |
 | 8 | Do villagers leave the fire of a tower and of archers, and work elsewhere? | villagers under a tower, villagers under archers | Triggers send them away |
 | 9 | Which level of difficulty do a trigger and a script see? The map runs once for each level | level of difficulty | The settings come from what the game shows here |
-| 10 | Who gets what belongs to nobody? | the 18 tests of [nobody's things](#what-belongs-to-nobody), one who resigns | A trigger gives it to the person |
+| 10 | Who gets what belongs to nobody? | the tests of [nobody's things](#what-belongs-to-nobody), one who resigns | A trigger gives it to the person |
 | 11 | Can sources last longer at a slightly lower income? | [sources that last](#sources-that-last-longer) | We leave the sources as they are |
 | 12 | Can Chariot Archers of our script shoot and keep their distance? | [harasser](#a-harasser) | Triggers send small groups that come and go |
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
-**Not in the suite:** whether a mission goes on after its last enemy falls ([F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md)), because that would end the map for all others. Whether `sn-do-not-scale-for-difficulty-level` keeps the size of a wave. What a transport does with a War Chest.
+| 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (3) | The substitute, if it is good |
+| 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
+
+**Not in the suite:** what the game shows when the person is defeated, and whether a mission goes on after its last enemy falls ([F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md)), because that would end the map for all others. Whether `sn-do-not-scale-for-difficulty-level` keeps the size of a wave. What a transport does with a War Chest. A Wonder that two villagers build on a fixed place, with others in their place when they die, as in [The Conquest of Nineveh](rules/voices-of-babylon/8-the-conquest-of-nineveh.md): that cell comes with the mission AI.
+
+### Landing
+
+In the original, computer players do land soldiers, as the owner knows from Naval Warfare and A Wonder of the World. In Return of Rome no order from a trigger or a script put anybody ashore in an earlier test ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). There are three roads, from best to last:
+
+1. **The game does it.** Our script only orders an attack ([lander.per](src/ror_missions/scripts/lander.per)), and the game has to load, sail and unload by itself. Nobody tried this yet. The enemy stands on the far shore of the cell.
+2. **Triggers do it:** aboard, across, and then the two orders to unload. This repeats F-0013 on the current build.
+3. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points.
 
 ### What belongs to nobody
 
@@ -55,12 +66,12 @@ The missions want this: soldiers, villagers and towns of nobody go to the person
 
 | Setting | Where it stands | Test |
 |---|---|---|
-| `sn-allow-capturing-gaia-units`: [0 stops a computer player from getting units of nobody](https://airef.github.io/strategic-numbers/sn-details.html#sn-allow-capturing-gaia-units) | our AI script | guard script, finder, and an empty script and no AI for comparison |
+| `sn-allow-capturing-gaia-units`: [0 stops a computer player from getting units of nobody](https://airef.github.io/strategic-numbers/sn-details.html#sn-allow-capturing-gaia-units) | our AI script | guard script (2), finder (2), and an empty script and no AI for comparison |
 | A unit that a trigger gave to nobody [cannot be taken any more](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/) | trigger Change Ownership | once owned |
 | [Hero status with the flag 2](https://ugc.aoe2.rocks/general/attributes/attributes/), "cannot be converted" | trigger Modify Attribute, for all units of a kind | not converted |
 | A trigger that sees the person and changes the owner | triggers Objects in Area and Change Ownership | by trigger |
 | The kind of thing: soldier, villager, hero, War Chest, building, animal | the game's data | one test each |
-| How near, who is first, and whether it changes hands again | the game | 4 tiles, 8 tiles, two at once, again |
+| How near, who is first, and whether it changes hands again | the game | 4 tiles, 8 tiles, two at once, other sides, again |
 
 In the game's data only War Chests, artifacts, ruins and farm animals have the task of being captured (107). Soldiers and buildings do not have it, so what they do comes from the game itself. The editor offers no field for it, as far as the library of [tools/scenarios](../../tools/scenarios/README.md) shows.
 
@@ -96,7 +107,7 @@ What our script can do for it by the [public description of the language](https:
 
 Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" is gone: it needed a game script (XS), and this project uses none. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
 
-Not in this list: transports. This campaign needs none. The first campaign with an island opponent must try whether a computer player with our own script lands by itself, because orders from triggers and scripts did not work ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)).
+Not in this list: transports, because this campaign needs none. Missions with an opponent on an island wait for [try 14](#landing).
 
 ## What a try needs beyond the match runner
 

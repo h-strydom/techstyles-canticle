@@ -4,5 +4,6 @@ from ror_missions.suite.fights import FIGHTS
 from ror_missions.suite.gaia import GAIA
 from ror_missions.suite.goods import GOODS
 from ror_missions.suite.players import PLAYERS
+from ror_missions.suite.sea import SEA
 
-ENTRIES = (*FIGHTS, *GAIA, *GOODS, *PLAYERS)
+ENTRIES = (*FIGHTS, *GAIA, *GOODS, *SEA, *PLAYERS)

@@ -8,11 +8,11 @@
 - Fail: each of the three lines says FAILED in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: not yet for this form. An earlier form with a map of its own passed on 2026-12-25, before any match
+- Review: a first look at this form on 2026-12-25 passed it, when one test can no longer show two results. That is repaired, and the line that shows that a defeat can be seen was added. The second look is still to come
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`57e908eb6ddd782d3692503fe66d552b6ccf0db1d2595aef3f499565fbcde516`) and map 3 (`ef3a973bf5d362d7956ceac2a024519e9aab4c0e00af16d5369177721f15c652`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`c2b5c8c174bb28b19e068dad41178734b70b3ec3f7cc6c6da3d4a3eb9f997c44`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
 
 Three garrisons that differ only in who plays them: nobody (AI "None"), [a script with one rule that does nothing](../../../projects/ror-missions/src/ror_missions/scripts/empty.per), and [our guard script](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which switches off exploring, attacking and wandering. The owner expects that a garrison only works when the AI is off.
 
@@ -27,15 +27,15 @@ Each has two posts with 2 Clubmen each, about 13 tiles apart, a Barracks and a S
 | post 2 goes where a trigger sends it | 2 are within 3 tiles of the goal before 9:30 |
 | the player is defeated | never before 10:00 |
 
-Map 3 adds one Priest alone with our guard script (line `one Priest`): he must not be defeated within 10 minutes. It is written down beside the main measure, and decides nothing here.
+Map 3 adds one Priest alone with our guard script (line `one Priest`): he must not be defeated within 10 minutes. It is written down beside the main measure, and decides nothing here. **The control for "never defeated"** is the line `one who resigns` on the same map: it must not say "not measured, he is out". Otherwise a trigger does not see a defeat, and the run is void.
 
 The results name the words of every line that failed, because each has its own way out in [tries.md](../../../projects/ror-missions/tries.md).
 
-**A run is valid** when the line of `wall, no order (must FAIL)` says FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
+**A run is valid** when the two lines that must fail, `wall, no order` and `soldier who stands`, say FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only, and so do two results of one test on the same picture. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
 
 All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". A picture is taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the test that must fail does. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
 
 A test that fails is built alone once more (`--test NAME`). When it is good there, a neighbour spoils it. Then the suite is repaired, and the runs start again under a new plan.
 

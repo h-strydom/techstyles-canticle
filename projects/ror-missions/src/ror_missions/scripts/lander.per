@@ -1,0 +1,25 @@
+; An opponent on an island with a transport. Every minute it orders an attack on player 1, the person, and the game
+; itself has to load the soldiers, sail and put them ashore. No order here names a ship.
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-do-not-scale-for-difficulty-level 1)
+    (set-strategic-number sn-focus-player-number 1)
+    (set-strategic-number sn-target-player-number 1)
+    (set-strategic-number sn-number-explore-groups 0)
+    (set-strategic-number sn-percent-attack-soldiers 100)
+    (set-strategic-number sn-percent-attack-boats 100)
+    (set-strategic-number sn-minimum-attack-group-size 2)
+    (set-strategic-number sn-maximum-attack-group-size 10)
+    (set-strategic-number sn-allow-capturing-gaia-units 0)
+    (enable-timer 1 30)
+    (disable-self)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (attack-now)
+    (disable-timer 1)
+    (enable-timer 1 60)
+)

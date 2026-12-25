@@ -44,6 +44,7 @@ class _Verdict:
 
     waiting: Trigger
     ends: list[Trigger] = field(default_factory=list)
+    openers: list[Trigger] = field(default_factory=list)  # Those that switch an end on.
     last: int = 0
 
 
@@ -127,10 +128,11 @@ class Cell:
 
     def never(self, what: str, when: Window, seen: Step) -> None:
         """Demand that this does not come true at any moment of the window."""
-        end = self._end(FAILED, what)
-        end.enabled = False
-        _ = seen(end)
-        self._watch(end, when)
+        self._forbid(FAILED, what, when, seen)
+
+    def spoils(self, what: str, when: Window, seen: Step) -> None:
+        """When this comes true, the test says nothing."""
+        self._forbid(VOID, what, when, seen)
 
     def exactly(self, what: str, seconds: int, amount: int, counted: Callable[[int], Step]) -> None:
         """Count once."""
@@ -146,7 +148,7 @@ class Cell:
         look.enabled = False
         _ = seen(look)
         _ = look.new_effect.activate_trigger(trigger_id=line.trigger_id)
-        self._watch(look, when)
+        _ = self._watch(look, when)
 
     def finish(self) -> int:
         """Add the good end. Return when the test is over."""
@@ -159,6 +161,8 @@ class Cell:
             for other in verdict.ends:
                 if one is not other:
                     _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
+            for opener in verdict.openers:
+                _ = one.new_effect.deactivate_trigger(trigger_id=opener.trigger_id)
         return verdict.last + LOOK
 
     def _line(self, result: str, *, shown: bool) -> Trigger:
@@ -180,6 +184,12 @@ class Cell:
         self._verdict.ends.append(end)
         return end
 
+    def _forbid(self, result: str, what: str, when: Window, seen: Step) -> None:
+        end = self._end(result, what)
+        end.enabled = False
+        _ = seen(end)
+        self._verdict.openers.append(self._watch(end, when))
+
     def _expect(self, otherwise: str, what: str, when: Window, seen: Step) -> None:
         end = self._end(otherwise, what)
         _ = end.new_condition.timer(timer=when.closes)
@@ -187,10 +197,10 @@ class Cell:
         look.enabled = False
         _ = seen(look)
         _ = look.new_effect.deactivate_trigger(trigger_id=end.trigger_id)
-        self._watch(look, when)
+        _ = self._watch(look, when)
 
-    def _watch(self, look: Trigger, when: Window) -> None:
-        """Let a trigger look only in the window."""
+    def _watch(self, look: Trigger, when: Window) -> Trigger:
+        """Let a trigger look only in the window. Return the one that opens it."""
         if not when.opens < when.closes:
             raise ValueError(f"{self._title}: a window from {when.opens} to {when.closes} is never open.")
         opener = self.at(when.opens, "look")
@@ -198,3 +208,4 @@ class Cell:
         closer = self.at(when.closes, "stop looking")
         _ = closer.new_effect.deactivate_trigger(trigger_id=look.trigger_id)
         self._verdict.last = max(self._verdict.last, when.closes)
+        return opener

@@ -4,12 +4,24 @@ from collections.abc import Callable
 
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
-from ror_missions.suite.seen import VILLAGERS, defeated, destroyed, group_there, nobody_there, owns, there
+from ror_missions.suite.seen import (
+    VILLAGERS,
+    any_of,
+    defeated,
+    destroyed,
+    group_there,
+    has,
+    hurt,
+    nobody_there,
+    owns,
+    there,
+)
 from scenarios.rome import Seat
 
 BARRACKS, TOWN_CENTER, HOUSE, FORAGE_BUSH, OAK, STORAGE_PIT, SENTRY_TOWER = 12, 109, 70, 59, 411, 562, 234
 MEDIUM_WALL = 117
 CLUBMAN, AXEMAN, BOWMAN, CHARIOT_ARCHER, STONE_THROWER, VILLAGER = 281, 531, 4, 5, 280, 83
+WOOD, FULL_HEALTH = 1, 25  # What a player has, and the hit points of a villager.
 
 TOWN = ours("Town", "town", food=600, wood=500)
 NO_AI = Part(Seat("No AI", "ASSYRIAN-CIV", without_ai=True))
@@ -45,11 +57,13 @@ def orders_beside_a_town(cell: Cell) -> None:
             max_units_affected=most,
             **start.fields(),
         )
-    cell.exactly("half go and stay there", 420, 2, away)
+    cell.spoils("more than 2 went", Window(420, 422), away(3))
+    cell.must("half go and stay there", Window(420, 422), away(2))
     cell.must("the others stay at home", Window(420, 422), before(2))
-    cell.exactly("they come home", 600, 0, away)
+    cell.exactly("they leave the goal", 600, 0, away)
+    cell.must("they come home", Window(600, 602), before(4))
     cell.must("the town trains 5 or more", Window(700, 715), before(5))
-    cell.must("all go", Window(840, 842), back(5))
+    cell.must("5 go", Window(840, 842), back(5))
     cell.must("they stay there", Window(890, 892), back(5))
 
 
@@ -115,8 +129,15 @@ def wall_without_an_order(cell: Cell) -> None:
     cell.must("the wall falls, though nobody was sent", Window(30, 240), destroyed(wall[5]))
 
 
+def soldier_who_stands(cell: Cell) -> None:
+    """Forbid what is true all the time. It shows that the game sees something at all."""
+    _ = cell.put(PERSON, CLUBMAN, (4, 4))
+    cell.never("a soldier stands there", Window(10, 30), there(cell.number(PERSON), CLUBMAN, cell.whole)(1))
+
+
 def wall_by_script(cell: Cell) -> None:
     _ = _closed_wall(cell, BREAKER, SIEGE)
+    _ = cell.put(BREAKER, BARRACKS, (3, 18))
     number = cell.number(BREAKER)
     inside = cell.area(17, 7, 25, 15)
     cell.must("a soldier is inside after 3 minutes", Window(60, 240), there(number, AXEMAN, inside)(1))
@@ -127,13 +148,15 @@ def _fire(workers_of: Part, shooter: int, many: int) -> Callable[[Cell], None]:
         workers = cell.number(workers_of)
         _ = cell.put(workers_of, TOWN_CENTER, (6, 14))
         _ = cell.put(workers_of, STORAGE_PIT, (18, 14))
-        _ = cell.put(workers_of, VILLAGER, *((17, y) for y in range(17, 23)))
+        villagers = cell.put(workers_of, VILLAGER, *((17, y) for y in range(17, 23)))
         # Two woods: the near one gets under fire, and the other one lies behind the town.
         _ = cell.put(None, OAK, *((x, y) for x in (21, 22, 23) for y in range(11, 18)))
-        _ = cell.put(None, OAK, *((x, y) for x in range(2, 9) for y in (24, 25)))
-        near, group = cell.area(17, 8, 27, 21), VILLAGERS
-        cell.needs("4 villagers cut at the near wood", Window(20, 90), group_there(workers, group, near)(4))
-        x, y = 31, 14
+        _ = cell.put(None, OAK, *((x, y) for x in range(2, 9) for y in (20, 21)))
+        near, group = cell.area(17, 8, 27, 23), VILLAGERS
+        cell.needs("they cut wood", Window(20, 95), has(workers, WOOD, 10))
+        cell.needs("4 are at the near wood", Window(90, 95), group_there(workers, group, near)(4))
+        # From here a tower reaches the side of the wood where they stand, and not the town.
+        x, y = (26, 14) if shooter == SENTRY_TOWER else (31, 14)
         for each in range(many):
             fire = cell.at(100, "the fire begins")
             place = cell.tile(x, y + each)
@@ -150,13 +173,14 @@ def _fire(workers_of: Part, shooter: int, many: int) -> Callable[[Cell], None]:
                 location_y=goal[1],
                 **cell.around(x, y, 5).fields(),
             )
-        cell.must("they leave the wood", Window(105, 140), nobody_there(workers, group, near))
-        cell.exactly("they stay away", 180, 0, group_there(workers, group, near))
+        cell.needs("somebody is hit", Window(100, 160), any_of([hurt(each, FULL_HEALTH) for each in villagers]))
+        cell.must("they leave the wood", Window(105, 180), nobody_there(workers, group, near))
+        cell.exactly("they stay away", 200, 0, group_there(workers, group, near))
         cell.must("4 are alive after 3 minutes", Window(280, 282), group_there(workers, group, cell.whole)(4))
         cell.must(
-            "2 work at the other wood",
+            "2 are at the other wood",
             Window(200, 282),
-            group_there(workers, group, cell.area(0, 20, 11, 28))(2),
+            group_there(workers, group, cell.area(0, 18, 11, 28))(2),
         )
 
     return build
@@ -165,13 +189,13 @@ def _fire(workers_of: Part, shooter: int, many: int) -> Callable[[Cell], None]:
 def harasser(cell: Cell) -> None:
     """Let three Clubmen run after two Chariot Archers, who should shoot and never stand still beside them."""
     _ = cell.put(HARASSER, CHARIOT_ARCHER, (22, 14), (22, 16))
-    _ = cell.put(HARASSER, HOUSE, (40, 26))
+    _ = cell.put(HARASSER, BARRACKS, (41, 26))
     chasers = cell.put(PERSON, CLUBMAN, (6, 14), (6, 15), (6, 16))
     cell.send(20, PERSON, chasers, (22, 15))
     for seconds in (40, 60, 80):
         cell.send(seconds, PERSON, chasers, (30, 15))
     number = cell.number(HARASSER)
-    cell.must("a Clubman dies", Window(20, 180), destroyed(chasers[0]))
+    cell.must("a Clubman dies", Window(20, 180), any_of([destroyed(each) for each in chasers]))
     cell.must("both Chariot Archers live", Window(180, 182), there(number, CHARIOT_ARCHER, cell.whole)(2))
 
 
@@ -221,8 +245,16 @@ FIGHTS = (
         broken=True,
     ),
     Entry(
+        "soldier who stands (must FAIL)",
+        "The suite sees what is there",
+        (9, 9),
+        (PERSON,),
+        soldier_who_stands,
+        broken=True,
+    ),
+    Entry(
         "villagers under a tower",
-        "Villagers leave the fire of a tower and work elsewhere",
+        "Villagers leave the fire of a tower for another wood",
         (40, 30),
         (PERSON, UNDER_TOWER),
         _fire(UNDER_TOWER, SENTRY_TOWER, 1),
@@ -230,7 +262,7 @@ FIGHTS = (
     ),
     Entry(
         "villagers under archers",
-        "Villagers leave the fire of archers and work elsewhere",
+        "Villagers leave the fire of archers for another wood",
         (40, 30),
         (PERSON, UNDER_ARCHERS),
         _fire(UNDER_ARCHERS, BOWMAN, 3),

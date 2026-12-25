@@ -5,6 +5,7 @@ from collections.abc import Callable
 from ror_missions.suite.cell import Area, Step
 from scenarios.library import Trigger
 
+LESS = 1
 VILLAGERS = 4  # The class of all villagers. Their id changes with their work.
 
 
@@ -47,8 +48,23 @@ def any_of(steps: list[Step]) -> Step:
     return look
 
 
+def both(first: Step, second: Step) -> Step:
+    """Both are true at once."""
+
+    def look(trigger: Trigger) -> None:
+        _ = first(trigger)
+        _ = second(trigger)
+
+    return look
+
+
 def destroyed(thing: int) -> Step:
     return lambda trigger: trigger.new_condition.destroy_object(unit_object=thing)
+
+
+def hurt(thing: int, less_than: int) -> Step:
+    """A thing has fewer hit points than this."""
+    return lambda trigger: trigger.new_condition.object_hp(quantity=less_than, unit_object=thing, comparison=LESS)
 
 
 def defeated(player: int) -> Step:

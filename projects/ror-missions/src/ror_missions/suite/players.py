@@ -129,8 +129,10 @@ def range_stands(cell: Cell) -> None:
     _ = cell.put(RANGE_STANDS, RANGES[0], RANGE_STANDS_AT)
     _ages(cell, number, TOOL_AGE, BRONZE_AGE, IRON_AGE)
     cell.must("it trains 6 Bowmen", Window(60, END), owns(number, BOWMAN, 6))
-    for kind in RANGES:
-        cell.never("he builds a second one", Window(5, END), there(number, kind, cell.whole)(2))
+    # Everywhere but on its place. A building keeps its first id (F-0010), so to count one id would miss another.
+    around = (cell.area(0, 0, 25, 13), cell.area(0, 14, 13, 18), cell.area(19, 14, 25, 18), cell.area(0, 19, 25, 37))
+    second = any_of([there(number, kind, area)(1) for kind in RANGES for area in around])
+    cell.never("he builds a second one", Window(5, END), second)
 
 
 def first_form_is_off(cell: Cell) -> None:
