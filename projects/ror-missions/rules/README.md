@@ -137,10 +137,14 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 
 ### Players who are neutral
 
-In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. Which of the two holds in a mission is not settled. The closest substitute depends on the mission, and its document says which one:
+In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. The owner decided on 2026-12-25 that whoever should live in peace is an ally until war begins. The closest substitute depends on the mission, and its document says which one:
 
 - When the mission is a fight from the start, both sides are enemies from the start.
-- When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
+- When the player can choose peace, both sides are allies until war begins, and are then at war both ways. War begins when you hit one of them, or when you end the alliance in the window for diplomacy.
+- Where you must be able to convert them, as in Holy Man, they see you as an ally and you see them as neutral. Then none of their soldiers begins a fight, but soldiers of yours who stand near them may.
+- Computer players who are neutral to each other are allies.
+
+Nobody wins by an alliance: our maps count only the goals of the mission. Not known before a test: whether you can order an attack on an ally at all, and what an ally shows you of his land.
 
 ### Landings
 

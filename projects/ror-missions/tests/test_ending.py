@@ -13,8 +13,10 @@ from made_up import Invented, Person, Wish, mission_file
 from ror_missions import changes
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.cursor import UnreadableError
+from ror_missions.documents import campaign_slug
 from ror_missions.ending import HELD_SECONDS, end
 from ror_missions.goals import described
+from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, triggers_of
 from ror_missions.originals import CONDITIONS, read
 from scenarios.library import Scenario, Trigger
@@ -298,6 +300,39 @@ def test_neutral_sides_of_a_fight_begin_at_war() -> None:
     you, foe = changes.on_top_of(read(mission_file(mission)), "ascent-of-egypt-5").players
     assert (you.stances[1], foe.stances[0]) == (3, 3)
     assert you.stances[0] != 3
+
+
+def test_nobody_is_neutral_who_should_live_in_peace() -> None:
+    """Soldiers of neutral players fight on sight. Whoever is still neutral here has a reason."""
+    left = {
+        (campaign_slug(mission.campaign), mission.number, player.number, other)
+        for mission in all_missions(KEPT)
+        for players in [changes.on_top_of(load(mission), f"{campaign_slug(mission.campaign)}-{mission.number}").players]
+        for player in players
+        for other in range(1, len(players) + 1)
+        if other != player.number and player.stances[other - 1] == changes.NEUTRAL
+    }
+    assert left == {
+        ("voices-of-babylon", 1, 1, 2),  # Your Priests cannot convert an ally.
+        ("voices-of-babylon", 1, 1, 3),
+        ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
+        ("the-rise-of-rome", 5, 3, 4),
+        ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
+    }
+
+
+def test_the_end_of_an_alliance_is_war() -> None:
+    """In The Great Hunt you and the first Elamites are allies until one of the two ends it."""
+    you = Person("You", human=True, neutral=(2,), enemies=(3, 4), objects=[(1, CLUBMAN, 1.5, 1.5)])
+    others = [Person("Elam", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3, 4)]
+    mission = Invented([you, *others], mode=CUSTOM, settings=(0,) * 7)
+    first, second = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-5").players[:2]
+    assert (first.stances[1], second.stances[0]) == (0, 0)
+    declared = [each for each in _ended(mission, "voices-of-babylon-5") if "you declare war" in each.name]
+    assert sorted(each.conditions[0].quantity for each in declared) == [1, 3]
+    assert {effect.trigger_id for each in declared for effect in each.effects} == {
+        each.trigger_id for each in _ended(mission, "voices-of-babylon-5") if each.name.endswith("goes to war with you")
+    }
 
 
 def _documents() -> set[str]:

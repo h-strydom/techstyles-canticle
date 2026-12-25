@@ -75,7 +75,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 ### Differences from the original
 
-- The Canaanites and the Libyans are neutral to everybody. Neutral units do not fight in Return of Rome. So the Libyans are enemies from the start here. The Canaanites become enemies with their own first attack, or with yours.
+- The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you attack them or end the alliance. That they turn against you themselves comes with their script, which is not written yet. It must begin the war before their soldiers leave, because an ally does not fight. The three others are allies of each other.
 
 ## 4. Intended behaviour
 

@@ -5,7 +5,7 @@ The book is a picture of the installed game, with blank pages. The maps are thos
 
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 BOOK = Path("widgetui", "textures", "campaign", "campaign_selection", "cam_overview_bg.dds")
 MARGIN = 640  # The screen shows 3840 of the 5120 pixels of the book, from here on.
@@ -14,6 +14,8 @@ INK, PAPER, TONE = (70, 45, 25), (255, 246, 228), (190, 158, 118)
 FADE = 60  # So far from its edge the map begins, in pixels of the map.
 SHEET = (1920, 1080)
 MAP_ON_SHEET = (820, 190, 1840, 764)
+FONT = Path("resources", "_common", "fonts", "georgiab.ttf")  # A font of the installed game.
+BAR, LETTERS, GOLD = (960, 70), 40, (240, 222, 180)  # The middle of the bar at the top of the sheet, and its title.
 
 type Point = tuple[float, float]
 
@@ -73,8 +75,11 @@ def _sized(picture: Image.Image, width: int, height: int) -> Image.Image:
     return picture.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)  # pyright: ignore[reportUnknownMemberType] Pillow leaves a part of it without a type
 
 
-def sheet(chart: Image.Image, screen: Path) -> Image.Image:
-    """Lay the map of a mission in its frame on the paper of AoE1 DE. The left side stays free for the text."""
+def sheet(chart: Image.Image, title: str, screen: Path, game: Path) -> Image.Image:
+    """Lay the map of a mission in its frame on the paper of AoE1 DE, with the title in the bar at the top.
+
+    The left side stays free for the text. The game has no place for a title on such a page, so it is in the picture.
+    """
     with Image.open(screen / "paper.webp") as paper, Image.open(screen / "frame.webp") as opened:
         made = _sized(paper, *SHEET)
         frame = opened.convert("RGB")
@@ -87,4 +92,6 @@ def sheet(chart: Image.Image, screen: Path) -> Image.Image:
     made.paste(_sized(frame, end - left, low - top), (left, top))
     inner = _sized(chart, round(chart.width * across), round(chart.height * down))
     made.paste(inner, (left + (end - left - inner.width) // 2, top + (low - top - inner.height) // 2))
+    letters = ImageFont.truetype(game / FONT, LETTERS)
+    ImageDraw.Draw(made).text(BAR, title, GOLD, letters, anchor="mm")
     return made

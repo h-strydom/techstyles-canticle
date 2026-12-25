@@ -1,10 +1,123 @@
 {
+  "ascent-of-egypt": {
+    "map": 7,
+    "colour": "grey",
+    "missions": [
+      {"at": [770, 300], "icon": "CampaignIconVillagerHunter"},
+      {"at": [850, 290], "icon": "CampaignIconVillagerForagerGather"},
+      {"at": [690, 265], "icon": "CampaignIconScout"},
+      {"at": [800, 360], "icon": "CampaignIconVillagerFisher"},
+      {"at": [720, 400], "icon": "CampaignIconBowmanAttack"},
+      {"at": [800, 460], "icon": "CampaignIconVillagerFarmerGather"},
+      {"at": [900, 215], "icon": "CampaignIconTradeBoat", "label": "above"},
+      {"at": [880, 340], "icon": "CampaignIconPriestConverting"},
+      {"at": [820, 700], "icon": "CampaignIconTransportShipSmall"},
+      {"at": [560, 230], "icon": "CampaignIconScoutShip", "label": "above"},
+      {"at": [860, 570], "icon": "CampaignIconVillagerBuilder"},
+      {"at": [990, 270], "icon": "CampaignIconChariot"}
+    ]
+  },
+  "glory-of-greece": {
+    "map": 1,
+    "colour": "red",
+    "missions": [
+      {"at": [186, 435], "icon": "CampaignIconClubmanAttack"},
+      {"at": [243, 352], "icon": "CampaignIconBowmanIdle"},
+      {"at": [496, 663], "icon": "CampaignIconCavalryIdle"},
+      {"at": [590, 155], "icon": "CampaignIconHopliteAttack", "label": "above"},
+      {"at": [621, 310], "icon": "CampaignIconLightTransportIdle"},
+      {"at": [372, 300], "icon": "CampaignIconPhalanxWalk", "label": "above"},
+      {"at": [1397, 342], "icon": "CampaignIconCenturionAttack"},
+      {"at": [849, 290], "icon": "CampaignIconAlexanderAttack"}
+    ]
+  },
+  "voices-of-babylon": {
+    "map": 4,
+    "colour": "yellow",
+    "missions": [
+      {"at": [880, 530], "icon": "CampaignIconPriestConvertingBigger"},
+      {"at": [870, 390], "icon": "CampaignIconWarGalleyIdle"},
+      {"at": [740, 440], "icon": "CampaignIconCompositeBowmanIdle"},
+      {"at": [930, 600], "icon": "CampaignIconHeavyTransportIdle"},
+      {"at": [1060, 650], "icon": "CampaignIconArtifact"},
+      {"at": [620, 470], "icon": "CampaignIconScytheChariotIdle"},
+      {"at": [1080, 520], "icon": "CampaignIconChariotArcherAttack"},
+      {"at": [800, 270], "icon": "CampaignIconHeavyCatapult", "label": "above"}
+    ]
+  },
+  "yamato": {
+    "map": 1,
+    "colour": "red",
+    "missions": [
+      {"at": [905, 450], "icon": "CampaignIconCompositeBowmanIdle"},
+      {"at": [620, 405], "icon": "CampaignIconLightTransportIdle"},
+      {"at": [770, 250], "icon": "CampaignIconArtifact", "label": "above"},
+      {"at": [1010, 225], "icon": "CampaignIconPriestIdle", "size": 200, "label": "above"},
+      {"at": [470, 335], "sprite": "u_all_horse_archer_idleA_x4.slp", "frame": 90},
+      {"at": [845, 345], "icon": "CampaignIconBowmanAttack"},
+      {"at": [1110, 330], "icon": "CampaignIconCavalryIdle"},
+      {"at": [374, 606], "sprite": "u_all_stone_thrower_idleA_x4.slp", "frame": 4}
+    ]
+  },
   "reign-of-the-hittites": {
     "map": 2,
+    "colour": "green",
     "missions": [
       {"at": [400, 140], "icon": "CampaignIconChariot"},
       {"at": [830, 470], "icon": "CampaignIconChariotArcherAttack"},
       {"at": [480, 330], "icon": "CampaignIconScytheChariotIdle"}
+    ]
+  },
+  "the-rise-of-rome": {
+    "map": 1,
+    "colour": "purple",
+    "missions": [
+      {"at": [455, 320], "icon": "CampaignIconVillagerBuilder"},
+      {"at": [790, 480], "icon": "CampaignIconWarElephantAttack"},
+      {"at": [600, 690], "icon": "CampaignIconHeavyCatapult"},
+      {"at": [520, 230], "icon": "CampaignIconCenturionAttack"},
+      {"at": [300, 770], "icon": "CampaignIconWarElephantBigger"},
+      {"at": [1420, 420], "icon": "CampaignIconPhalanxWalk"}
+    ]
+  },
+  "ave-caesar": {
+    "map": 4,
+    "colour": "purple",
+    "missions": [
+      {"at": [990, 480], "sprite": "u_all_trireme_x4.slp", "frame": 4},
+      {"at": [335, 85], "icon": "CampaignIconHeavyTransportIdle"},
+      {"at": [500, 225], "icon": "CampaignIconCenturionAttack"},
+      {"at": [940, 420], "icon": "CampaignIconCavalryIdle"}
+    ]
+  },
+  "imperium-romanum": {
+    "map": 2,
+    "colour": "blue",
+    "missions": [
+      {"at": [690, 480], "icon": "CampaignIconWarGalleyIdle"},
+      {"at": [600, 430], "sprite": "b_rom_wonder_x4.slp", "frame": 0, "scale": 0.75},
+      {"at": [1130, 640], "icon": "CampaignIconArtifact"},
+      {"at": [1040, 600], "icon": "CampaignIconScytheChariotIdle"},
+      {"at": [470, 250], "icon": "CampaignIconScout"}
+    ]
+  },
+  "enemies-of-rome": {
+    "map": 4,
+    "colour": "cyan",
+    "missions": [
+      {"at": [470, 330], "icon": "CampaignIconWarElephant"},
+      {"at": [760, 430], "icon": "CampaignIconPhalanxWalk", "label": "above"},
+      {"at": [650, 470], "sprite": "u_all_shortsword_idleA_x4.SLP", "frame": 60},
+      {"at": [1060, 590], "icon": "CampaignIconCompositeBowmanIdle"}
+    ]
+  },
+  "the-first-punic-war": {
+    "map": 1,
+    "colour": "orange",
+    "missions": [
+      {"at": [505, 670], "icon": "CampaignIconHopliteAttack"},
+      {"at": [585, 600], "icon": "CampaignIconWarGalley", "label": "above"},
+      {"at": [330, 760], "icon": "CampaignIconWarElephantAttack"}
     ]
   }
 }
