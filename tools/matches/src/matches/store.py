@@ -69,8 +69,10 @@ class Store:
             StoreError: Another runner has it.
         """
         self.folder.mkdir(parents=True, exist_ok=True)
-        with contextlib.closing(sqlite3.connect(self.folder / "lock.db", timeout=0, isolation_level=None)) as lock:
+        with contextlib.ExitStack() as at_the_end:
             try:
+                lock = sqlite3.connect(self.folder / "lock.db", timeout=0, isolation_level=None)
+                _ = at_the_end.enter_context(contextlib.closing(lock))
                 _ = lock.execute("BEGIN EXCLUSIVE")
             except sqlite3.OperationalError as error:
                 raise StoreError(f"Another runner already runs, or its lock cannot be used: {error}.") from error

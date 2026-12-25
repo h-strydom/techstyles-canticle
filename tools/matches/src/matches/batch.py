@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 from matches.game import GameGoneError, Status
 from matches.match import Match, MatchLeftError, WrongMatchError
+from matches.recording import RecordingError
+from matches.state import StateError
 from matches.store import Running, add_line, lines_of
 
 RESTARTS = 2
@@ -30,11 +32,11 @@ class Runner:
         Raises:
             BatchStoppedError: The game hung too often, or too many matches do not count.
             WrongMatchError: The match that runs is not the one of the plan.
+            StateError: The file of the script has a form that we do not know.
+            RecordingError: The recording has one.
         """
         match = self.match
-        if match.game.status() is Status.OFF:
-            self.say("The game is off, starting it.")
-            match.game.start()
+        self._start_the_game()
         while (left := self._left()) > 0:
             running = match.store.running(match.batch)
             try:
@@ -50,13 +52,20 @@ class Runner:
             except MatchLeftError as reason:
                 if running:
                     self._store(match.void(running, "left", str(reason)))
-            except WrongMatchError as reason:
+            except (WrongMatchError, StateError, RecordingError) as reason:
+                # The next match would end like this too, such as after an update of the game. A person has to look.
                 if running:
-                    self._store(match.void(running, "wrong settings", str(reason)))
+                    ended = "wrong settings" if isinstance(reason, WrongMatchError) else "unreadable"
+                    self._store(match.void(running, ended, str(reason)))
                 raise
             except GameGoneError as reason:
                 self._after_hang(match.store.running(match.batch), str(reason))
         return True
+
+    def _start_the_game(self) -> None:
+        if self.match.game.status() is Status.OFF:
+            self.say("The game is off, starting it.")
+            self.match.game.start()
 
     def _left(self) -> int:
         lines = lines_of(self.match.batch)

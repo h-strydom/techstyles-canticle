@@ -8,7 +8,7 @@ import itertools
 import json
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
@@ -45,6 +45,9 @@ class Screens(TypedDict):
 
 
 LAYOUT = cast("Screens", json.loads((files("matches") / "screens.json").read_text(encoding="utf-8")))
+
+
+SCREENS = tuple(name for name, about in LAYOUT["screens"].items() if "part_of" not in about)
 
 
 class MissingReferenceError(Exception):
@@ -134,16 +137,21 @@ class References:
     """The folder with the references."""
 
     folder: Path
+    _loaded: dict[Path, Image.Image] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def _path(self, name: str) -> Path:
         return self.folder / f"{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}.png"
 
     def _load(self, name: str) -> Image.Image:
+        """Read a reference once. A new one is noticed only when `learn` of this object makes it."""
         path = self._path(name)
+        if path in self._loaded:
+            return self._loaded[path]
         if not path.is_file():
             raise MissingReferenceError(f'There is no reference for "{name}". Bring it on the screen: matches learn')
         with Image.open(path) as picture:
-            return picture.convert("RGB")
+            self._loaded[path] = picture.convert("RGB")
+        return self._loaded[path]
 
     def learn(self, name: str, picture: Image.Image) -> Path:
         """Store the part of the picture that belongs to a screen, or to a field and its text (`slot-1=AI`)."""
@@ -154,14 +162,12 @@ class References:
         path = self._path(f"{_kind(field)} {text}" if text else name)
         path.parent.mkdir(parents=True, exist_ok=True)
         picture.crop(_box(box)).save(path)
+        _ = self._loaded.pop(path, None)
         return path
 
     def screen(self, picture: Image.Image) -> str | None:
         """Name the screen, or None when it is not one that we know."""
-        for name, about in LAYOUT["screens"].items():
-            if "part_of" not in about and self.shows(picture, name):
-                return name
-        return None
+        return next((name for name in SCREENS if self.shows(picture, name)), None)
 
     def shows(self, picture: Image.Image, name: str) -> bool:
         """Say whether the picture has the part with this name."""

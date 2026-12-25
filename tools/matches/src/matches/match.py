@@ -1,5 +1,6 @@
 """Plays one match: starts it, follows the file of our script, and compares who won."""
 
+import contextlib
 import io
 import math
 from collections.abc import Callable
@@ -10,7 +11,7 @@ from PIL import Image
 from matches import recording, state
 from matches.game import Game, GameGoneError
 from matches.lobby import MAP_NAME, Eyes, Lobby
-from matches.pictures import is_black, winner_on_page
+from matches.pictures import SCREENS, is_black, winner_on_page
 from matches.plan import CIVILIZATIONS, DIFFICULTIES, SPEEDS, Batch
 from matches.script import STATE_FILE, install, install_players
 from matches.store import Running, Store, now
@@ -131,7 +132,8 @@ class Match:
         if running.speed_checked:
             return
         if not running.keys_sent:
-            _ = self.eyes.wait_for("match", seconds=60)
+            if self.eyes.wait_for(*SCREENS, seconds=60) != "match":
+                return  # The match ended or was left while no runner looked. What waits for the end finds out.
             running.keys_sent = True
             self.store.remember(running)
             self._press("j", SPEEDS[self.batch.speed])
@@ -146,7 +148,7 @@ class Match:
                 steps = round(math.log2(self.batch.speed / speed)) if speed > 0 else 0
                 self._press("j" if steps > 0 else "k", abs(steps))
         else:
-            running.notes.append(f"The match ran at speed {speed:.1f} after the start.")
+            self._note(running, f"The match ran at speed {speed:.1f} after the start.")
         running.speed_checked = True
         self.store.remember(running)
 
@@ -198,9 +200,20 @@ class Match:
             return MatchLeftError(f"The game shows the screen {screen}, and the match did not end.")
         return self.eyes.unknown("The match stands still behind a screen without a name.", picture)
 
+    def _note(self, running: Running, text: str) -> None:
+        """Add a note for the line, and store it, so that a stop in between does not lose it."""
+        if text not in running.notes:
+            running.notes.append(text)
+            self.store.remember(running)
+
     def finish(self, running: Running) -> dict[str, object]:
         """Leave the map, store the raw files, compare who won, and return the line of the match."""
-        page = self._read_page(running)
+        try:
+            page = self._read_page(running)
+        except GameGoneError as reason:
+            # The match is over. Its two files can still agree on who won.
+            self._note(running, f"The last page was not seen. {reason}")
+            page = None
         content = self.store.kept(running, "state.xsdat")
         if content is None:
             content = self.store.keep(running, "state.xsdat", self.game.get(STATE_FILE) or b"")
@@ -208,12 +221,12 @@ class Match:
         recorded = self._keep_recording(running)
         sources = {"script": found.winner, "recording": recorded.winner if recorded else None, "page": page}
         if found.missing or found.cut:
-            running.notes.append(f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
+            self._note(running, f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
         if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds)) > _LATE_SECONDS:
-            running.notes.append(f"The recording ends at {recorded.milliseconds} ms.")
+            self._note(running, f"The recording ends at {recorded.milliseconds} ms.")
         if not found.ended:
             full = " It is full." if len(content) > state.FULL else ""
-            running.notes.append(f"The file of the script does not reach the end of the match.{full}")
+            self._note(running, f"The file of the script does not reach the end of the match.{full}")
             return self._line(running, found, ended="incomplete", result="void", sources=sources)
         if found.limit_reached:
             # The script had to name a winner to end the match. That is not a win.
@@ -221,7 +234,7 @@ class Match:
         others = {winner for winner in (sources["recording"], page) if winner}
         if others == {found.winner}:
             return self._line(running, found, ended="win", result=found.winner, sources=sources)
-        running.notes.append("The sources name different winners." if others else "Only the script names a winner.")
+        self._note(running, "The sources name different winners." if others else "Only the script names a winner.")
         return self._line(running, found, ended="sources disagree", result="void", sources=sources)
 
     def _read_page(self, running: Running) -> int | None:
@@ -233,7 +246,7 @@ class Match:
                 self.eyes.press("leave-map", "ended")
                 screen = self.eyes.wait_for("statistics", seconds=60)
             if screen != "statistics":
-                running.notes.append("The page with the statistics was gone.")
+                self._note(running, "The page with the statistics was gone.")
                 return None
             self._keep_picture(running, _LAST_PAGE)
         with Image.open(io.BytesIO(self.store.kept(running, _LAST_PAGE) or b"")) as picture:
@@ -254,28 +267,34 @@ class Match:
             files = self.game.names(_RECORDINGS)
             new = [name for name in files if name.endswith(".aoe2record") and name not in running.recordings_before]
             content = self.game.get(f"{_RECORDINGS}/{new[0]}") if len(new) == 1 else None
-            found = recording.read(content) if content else None
+            try:
+                found = recording.read(content) if content else None
+            except recording.RecordingError:
+                _ = self.store.keep(running, "match.aoe2record", content or b"")
+                raise
             late = self.game.seconds() > until
             if content and found and (found.complete or late):
                 _ = self.store.keep(running, "match.aoe2record", content)
                 if not found.complete:
-                    running.notes.append("The recording has no end.")
+                    self._note(running, "The recording has no end.")
                 return found
             if late:
-                running.notes.append(f"There are {len(new)} new recordings, and none was stored.")
+                self._note(running, f"There are {len(new)} new recordings, and none was stored.")
                 return None
             self.game.wait(1)
 
     def void(self, running: Running, ended: str, note: str) -> dict[str, object]:
         """Return the line of a match that does not count, with what is left of it."""
-        running.notes.append(note)
+        self._note(running, note)
         found = state.read(b"")
         try:
             content = self.game.get(STATE_FILE)
         except GameGoneError:
             content = None
         if content:
-            found = state.read(self.store.keep(running, "state.xsdat", content))
+            content = self.store.keep(running, "state.xsdat", content)
+            with contextlib.suppress(state.StateError):  # That may be the reason why the match does not count.
+                found = state.read(content)
         return self._line(running, found, ended=ended, result="void", sources={})
 
     def _line(

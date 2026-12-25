@@ -63,6 +63,7 @@ The script writes resources, age, population and kills of both players in each g
 | `left` | `void` | The game went back to its menus without an end |
 | `incomplete` | `void` | The match ended, and the file of our script does not show it |
 | `wrong settings` | `void` | Other civilisations, another difficulty or another limit played. The batch stops at once |
+| `unreadable` | `void` | A file has a form that we do not know, such as after an update of the game. The batch stops at once |
 
 A void match is played again. The batch stops at the third one. After a hang the runner restarts the game, at most twice for a batch. The game also hangs sometimes when it starts, behind a black window, and that counts too. When the computer of the game is frozen, it waits, and notes it.
 

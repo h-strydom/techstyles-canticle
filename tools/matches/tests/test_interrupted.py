@@ -9,8 +9,12 @@ import pytest
 from game_table import Table
 from invented_game import SEED, Course
 
+from matches import batch
+from matches.game import NoWindowError
 from matches.lobby import UnknownScreenError
-from matches.store import StoreError
+from matches.recording import RecordingError
+from matches.state import StateError
+from matches.store import Store, StoreError, add_line
 
 type MakeTable = Callable[..., Table]
 CLICKS_BEFORE_THE_MATCH = 21
@@ -116,3 +120,89 @@ def test_another_broken_line_is_not_thrown_away(table: MakeTable):
     _ = file.write_text('{"half": \n{}\n', encoding="utf-8")
     with pytest.raises(StoreError, match="Line 1"):
         _ = one.run()
+
+
+@pytest.mark.parametrize("screen", ["menu", "ended"])
+def test_a_runner_stopped_before_the_speed_keys_goes_on_when_the_match_is_over(table: MakeTable, screen: str):
+    one = table(Course(ends=100, winner=2), Course(winner=1))
+    stop_once(one, "get", lambda *_: one.game.screen == "match")
+    with pytest.raises(KeyboardInterrupt):
+        _ = one.run()
+    if screen == "menu":
+        one.game.start()  # Somebody closed the match.
+    else:
+        one.game.wait(100)  # The match ends while nobody looks.
+    assert one.run()
+    assert [line["ended"] for line in one.lines] == (["left", "win"] if screen == "menu" else ["win"])
+
+
+@pytest.mark.parametrize("what", ["profile/canticle-match.xsdat", "recording"])
+def test_a_file_in_a_new_form_ends_the_match_and_is_kept(table: MakeTable, what: str):
+    """An update of the game can change both files. The next call must not stumble over the same match again."""
+    one = table(Course(), Course())
+    get = one.game.get
+
+    def changed(path: str) -> bytes | None:
+        content = get(path)
+        if content and (path == what or (what == "recording" and path.endswith(".aoe2record"))):
+            return content[:4] + b"\x01" * 60 + content[64:] if what == "recording" else b"\x07" + content[1:]
+        return content
+
+    one.game.get = changed
+    with pytest.raises((StateError, RecordingError)):
+        _ = one.run()
+    (line,) = one.lines
+    assert (line["result"], line["ended"]) == ("void", "unreadable")
+    assert any(name.endswith(("state.xsdat", "match.aoe2record")) for name in cast("dict[str, str]", line["files"]))
+    one.game.get = get
+    one.game.start()
+    assert one.run()
+    assert [line["result"] for line in one.lines] == ["void", 1]
+
+
+def test_a_win_that_two_files_confirm_stays_one_when_the_window_dies(table: MakeTable):
+    one = table(Course(winner=2))
+    click = one.game.click
+
+    def die(x: int, y: int) -> None:
+        if one.game.screen == "ended":
+            one.game.screen = "no window"
+            raise NoWindowError("no window")
+        click(x, y)
+
+    one.game.click = die
+    assert one.run()
+    (line,) = one.lines
+    assert (line["result"], line["ended"]) == (2, "win")
+    assert line["sources"] == {"script": 2, "recording": 2, "page": None}
+    assert "no window" in str(line["notes"])
+
+
+def test_notes_made_while_storing_survive_a_stop(table: MakeTable, monkeypatch: pytest.MonkeyPatch):
+    one = table(Course())
+    get = one.game.get
+
+    def without_its_end(path: str) -> bytes | None:
+        content = get(path)
+        return content[:-11] if content and path.endswith(".aoe2record") else content
+
+    one.game.get = without_its_end
+    stopped = list[bool]()
+
+    def stop(*arguments: object) -> object:
+        if not stopped:
+            stopped.append(True)
+            raise KeyboardInterrupt
+        return cast("Callable[..., object]", add_line)(*arguments)
+
+    monkeypatch.setattr(batch, "add_line", stop)
+    with pytest.raises(KeyboardInterrupt):
+        _ = one.run()
+    assert one.run()
+    assert cast("list[str]", one.lines[0]["notes"]).count("The recording has no end.") == 1
+
+
+def test_a_lock_that_cannot_be_opened_says_so(tmp_path: Path):
+    (tmp_path / "lock.db").mkdir()
+    with pytest.raises(StoreError, match="lock"), Store(tmp_path).alone():
+        pass
