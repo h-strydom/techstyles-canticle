@@ -38,7 +38,6 @@ class Place(TypedDict):
 class Screens(TypedDict):
     """The layout of screens.json, for a window of 1920 by 1080."""
 
-    size: list[int]
     screens: dict[str, Place]
     fields: dict[str, list[int]]
     winners: list[list[int]]

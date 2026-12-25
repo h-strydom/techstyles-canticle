@@ -1,5 +1,4 @@
 {
-  "size": [1920, 1080],
   "screens": {
     "menu": { "box": [255, 318, 480, 356], "differs": 0.1 },
     "single-player": { "box": [780, 280, 1120, 325], "differs": 0.1 },

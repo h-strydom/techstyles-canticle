@@ -8,19 +8,21 @@ from pathlib import Path
 
 from matches.batch import BatchStoppedError, Runner
 from matches.desktop import Desktop, SettingsError, read_settings
-from matches.game import Game, GameGoneError
+from matches.game import Game, GameGoneError, OtherWindowError, UnreachableError
 from matches.lobby import Eyes, UnknownScreenError
 from matches.match import Match, PauseError, WrongMatchError
 from matches.pictures import MissingReferenceError, References
-from matches.plan import PlanError, last_commit, read
+from matches.plan import LONGEST, PlanError, last_commit, read
 from matches.recording import RecordingError
+from matches.script import install
 from matches.state import StateError
 from matches.store import Store, StoreError
 
 SETTINGS = Path("~/.config/canticle/matches.json")
 STOPPED = (
     *(BatchStoppedError, GameGoneError, MissingReferenceError, PlanError, RecordingError, SettingsError),
-    *(StateError, StoreError, UnknownScreenError, WrongMatchError),
+    *(OtherWindowError, StateError, StoreError, UnknownScreenError, UnreachableError, WrongMatchError),
+    OSError,  # such as a full disk
 )
 _REFUSED, _PAUSED, _INTERRUPTED = 2, 3, 130
 
@@ -40,6 +42,7 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     run = commands.add_parser("run", help="play the matches of a committed batch, or go on with it")
     _ = run.add_argument("batch", type=Path)
     _ = run.add_argument("--minutes", type=float, help="stop after this time. The same command goes on")
+    _ = commands.add_parser("install", help="put our map into the game, so that it can be chosen by hand")
     learn = commands.add_parser("learn", help="store parts of the screen that the game shows now as references")
     _ = learn.add_argument("names", nargs="+", metavar="name", help="a screen, or a field and its text: ai-1=AI")
     return parser.parse_args(arguments, _Options())
@@ -88,11 +91,16 @@ def main(arguments: Sequence[str] | None = None) -> int:
         settings = read_settings(options.settings.expanduser())
         game, folder = Desktop(settings), Path(settings["store"])
         references = References(folder / "references")
-        if options.what == "run":
-            return _run(options, game, Store(folder), references)
-        picture = game.picture()
-        for name in options.names:
-            print(references.learn(name, picture))
+        store = Store(folder)
+        with store.alone():
+            if options.what == "run":
+                return _run(options, game, store, references)
+            if options.what == "install":
+                _ = install(game, "Arabia", LONGEST)
+                return 0
+            picture = game.picture()
+            for name in options.names:
+                print(references.learn(name, picture))
     except STOPPED as problem:
         print(f"Stopped: {problem}", file=sys.stderr)
         return _REFUSED

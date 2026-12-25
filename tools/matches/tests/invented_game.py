@@ -88,6 +88,8 @@ class InventedGame:
     our_map: bool = False
     other_settings: bool = False
     on_wait: Callable[[], None] = lambda: None
+    offer_after: int | None = None  # after so many clicks something unknown comes up, just before the next one
+    pictures: int = 0
     _open: str | None = None
     _typed: str = ""
     _place: str = "1"
@@ -114,6 +116,11 @@ class InventedGame:
         self._clock += seconds
         self._play(seconds)
         self.on_wait()
+        self._offer()
+
+    def _offer(self) -> None:
+        if self.offer_after is not None and len(self.clicks) >= self.offer_after:
+            self.screen = "an offer"
 
     # The match
 
@@ -194,12 +201,15 @@ class InventedGame:
     def picture(self) -> Image.Image:
         if self.off or self.screen == "no window":
             raise NoWindowError("no window")
+        self.pictures += 1
         picture = Image.new("RGB", (1920, 1080), "black" if self.screen == BLACK else PAPER)
         if self.screen == "lobby":
             self._draw_lobby(picture)
         if self.screen in LAYOUT["screens"]:
             left, top, right, bottom = LAYOUT["screens"][self.screen]["box"]
             picture.paste(_drawing(self.screen, (right - left, bottom - top)), (left, top))
+            # Something always moves in the game, so no two pictures are equal.
+            picture.putpixel((self.pictures % 1920, 1070), (255, 90, 0))
         if self.screen == "statistics":
             pen = ImageDraw.Draw(picture)
             left = self.crown_at
@@ -216,6 +226,7 @@ class InventedGame:
                 self.refuses_presses -= 1
             else:
                 self.choices[self._open] = self._lines()[number]
+            self.clicks.append(f"{self._open} in the list")
             self._open = None
             return
         allowed = {
@@ -253,19 +264,23 @@ class InventedGame:
             self.begin()
 
     def key(self, name: str) -> None:
-        assert (name, self.screen) == ("j", "match")
+        assert self.screen == "match"
         if self.refuses_presses:
             self.refuses_presses -= 1
         else:
-            self._speed = min(self._speed * 2, 8)
+            self._speed = min(self._speed * 2, 8) if name == "j" else self._speed // 2
 
     def write(self, text: str) -> None:
+        assert self.screen in ("civilization", "location")
         self._typed = text
+        self._offer()
 
     # Files
 
     def names(self, folder: str) -> list[str]:
-        return [path.partition("/")[2] for path in self.files if path.startswith(f"{folder}/")]
+        self._offer()
+        inside = [path.removeprefix(f"{folder}/") for path in self.files if path.startswith(f"{folder}/")]
+        return [path for path in inside if "/" not in path]
 
     def get(self, path: str) -> bytes | None:
         if self.off:

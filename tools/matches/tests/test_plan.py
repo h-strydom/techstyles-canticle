@@ -22,6 +22,16 @@ def test_a_complete_plan(make_batch: MakeBatch):
     ("old", "new", "message"),
     [
         ("- Pass: b\n", "", "Pass"),
+        ("- Pass: b\n", "- Pass: b\n- Pass: c\n", "Pass"),
+        ("- Pass: b", "- Pass: \u2026", "Pass"),
+        ("- Found: nothing", "- Found: something", "Found"),
+        ("- Stop: 2", "- Stop: when it is enough", "Stop"),
+        ("# EXP-20260101-01", "# EXP-20260101-02", "title"),
+        ("a question?", "... the question?", "title"),
+        ("Play.", "", "Method"),
+        ("Play.", "... how", "Method"),
+        ("## Deviations\n", "", "Deviations"),
+        ("## Deviations\n", "## Deviations\n\n## More\n", "Deviations"),
         ("- Pass: b", "- Pass: ... the exact rule", "Pass"),
         ("- Review: somebody else", "- Review: not yet", "RES-3"),
     ],
@@ -73,6 +83,17 @@ def test_the_plan_is_read_from_its_own_repository(make_batch: MakeBatch, monkeyp
     path = make_batch()
     monkeypatch.setenv("GIT_DIR", str(path.parent / "another repository"))
     assert read(path).matches == 1
+
+
+def test_a_batch_outside_an_experiment_is_refused(make_batch: MakeBatch):
+    path = make_batch()
+    folder = path.parents[3] / "tools"
+    folder.mkdir()
+    for file in (path, path.with_name("plan.md")):
+        _ = (folder / file.name).write_bytes(file.read_bytes())
+    commit(folder)
+    with pytest.raises(PlanError, match="folder of an experiment"):
+        _ = read(folder / path.name)
 
 
 def test_only_the_deviations_may_change_later(make_batch: MakeBatch):

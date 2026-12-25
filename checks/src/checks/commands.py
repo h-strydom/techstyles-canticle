@@ -24,7 +24,13 @@ def tool(name: str) -> str:
 def attempt(command: list[str], folder: Path, *, text: str | None = None, **more_env: str) -> tuple[int, str, str]:
     """Run a program and return its exit code, what it printed, and its error output."""
     # A Python program on Windows writes UTF-8 to a pipe only when it is told to.
-    env = os.environ | {"PYTHONUTF8": "1"} | more_env
+    return attempt_in(os.environ | {"PYTHONUTF8": "1"} | more_env, command, folder, text=text)
+
+
+def attempt_in(
+    env: dict[str, str], command: list[str], folder: Path, *, text: str | None = None
+) -> tuple[int, str, str]:
+    """Run a program in exactly this environment."""
     try:
         done = subprocess.run(
             command,

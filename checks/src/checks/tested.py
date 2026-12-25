@@ -1,5 +1,6 @@
 """TST-3 and CHK-5: the tests pass, and they run the lines that changed."""
 
+import os
 import re
 import sys
 import tempfile
@@ -7,7 +8,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import ToolFailedError, attempt, git, run, run_to_file, tool
+from checks.commands import ToolFailedError, attempt_in, git, run, run_to_file, tool
 from checks.context import Context
 from checks.dependencies import package_folders
 from checks.problem import Problem
@@ -72,11 +73,23 @@ def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterato
             yield Problem(Path(path).as_posix(), file["violation_lines"][0], RULE, text)
 
 
+def _environment(data: Path) -> dict[str, str]:
+    """Keep git out of the tests: the repository that it names to its hooks, and the settings of this person.
+
+    With them, a test that makes a repository of its own writes into the one that is checked.
+    """
+    settings = data.with_name("gitconfig")
+    settings.touch()
+    clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    own = {"PYTHONUTF8": "1", "COVERAGE_FILE": str(data), "PYTEST_ADDOPTS": ""}
+    return clean | own | {"GIT_CONFIG_GLOBAL": str(settings), "GIT_CONFIG_NOSYSTEM": "1"}
+
+
 def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> Iterator[Problem]:
     """Run the tests of one package. Each has its own run, so that two packages may use the same file names."""
     pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", package]
     command = [sys.executable, "-m", "coverage", "run", "--append", *coverage, "-m", *pytest]
-    code, printed, errors = attempt(command, context.repository, COVERAGE_FILE=str(data), PYTEST_ADDOPTS="")
+    code, printed, errors = attempt_in(_environment(data), command, context.repository)
     if code in {0, NO_TESTS_FOUND}:
         return
     failed = list(FAILED.finditer(printed))

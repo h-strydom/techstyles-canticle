@@ -14,13 +14,14 @@ from typing import TypedDict, cast
 
 from PIL import Image, UnidentifiedImageError
 
-from matches.game import GameGoneError, NoWindowError, Status
+from matches.game import GameGoneError, NoWindowError, OtherWindowError, Status, UnreachableError
 
 _LOOK_SECONDS = 2
 _ANSWER_SECONDS = 2  # after this the desktop may be frozen, so look
 _COMMAND_SECONDS = 30
 _START_SECONDS = 600
 _NO_WINDOW = 3
+_OTHER_WINDOW = 4
 _VERSION_MARK = bytes.fromhex("bd04effe")  # where a Windows program holds its version as numbers
 
 
@@ -72,11 +73,17 @@ class Desktop:
 
     def status(self) -> Status:
         """Ask the command `status`."""
-        answer = subprocess.run(
-            self._settings["status"], capture_output=True, text=True, check=False, timeout=_COMMAND_SECONDS
-        )
-        word = answer.stdout.strip()
+        word = self._answer(self._settings["status"], _COMMAND_SECONDS).stdout.strip()
         return {"running": Status.RUNNING, "paused": Status.FROZEN}.get(word, Status.OFF)
+
+    def _answer(self, command: Sequence[str], seconds: float) -> subprocess.CompletedProcess[str]:
+        """Run a command of the local file, which has nothing to do with the game."""
+        try:
+            return subprocess.run(command, capture_output=True, text=True, check=False, timeout=seconds)
+        except OSError as error:
+            raise UnreachableError(f'The command "{command[0]}" does not start: {error}') from error
+        except subprocess.TimeoutExpired as slow:
+            raise UnreachableError(f'The command "{command[0]}" gave no answer in {seconds:.0f} s.') from slow
 
     def seconds(self) -> float:
         """Read the clock without the frozen time."""
@@ -101,9 +108,13 @@ class Desktop:
         while True:
             self._wait_while_frozen()
             command = [*self._settings["run"], script]
-            with subprocess.Popen(
-                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-            ) as process:
+            try:
+                process = subprocess.Popen(
+                    command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                )
+            except OSError as error:
+                raise UnreachableError(f'The command "{command[0]}" does not start: {error}') from error
+            with process:
                 out, errors = self._talk(process, content)
             if process.returncode == 0 or self.status() is not Status.FROZEN:
                 return subprocess.CompletedProcess(command, process.returncode, out, errors)
@@ -125,13 +136,24 @@ class Desktop:
             raise GameGoneError(f"The desktop refused a command: {done.stderr.decode(errors='replace').strip()[:200]}")
         return done.stdout
 
+    def _window(self) -> str:
+        """Return the begin of a script that needs the window, as `$w`."""
+        title = shlex.quote(f"^{self._settings['window']}")
+        return f'w=$(xdotool search --onlyvisible --name {title} | tail -1); [ -n "$w" ] || exit {_NO_WINDOW};'
+
+    def _send(self, script: str) -> None:
+        """Send clicks or keys, when the window of the game is the active one."""
+        done = self._run(f'{self._window()} [ "$(xdotool getactivewindow)" = "$w" ] || exit {_OTHER_WINDOW}; {script}')
+        if done.returncode == _NO_WINDOW:
+            raise NoWindowError("The game has no window.")
+        if done.returncode == _OTHER_WINDOW:
+            raise OtherWindowError("Another window is active, so nothing was clicked or typed. Look at the desktop.")
+        if done.returncode != 0:
+            raise GameGoneError(f"The desktop refused a command: {done.stderr.decode(errors='replace').strip()[:200]}")
+
     def picture(self) -> Image.Image:
         """Take a picture of the window."""
-        title = shlex.quote(f"^{self._settings['window']}")
-        done = self._run(
-            f"w=$(xdotool search --onlyvisible --name {title} | tail -1); "
-            + f'[ -n "$w" ] || exit {_NO_WINDOW}; import -window "$w" -depth 8 ppm:-'
-        )
+        done = self._run(f'{self._window()} import -window "$w" -depth 8 ppm:-')
         if done.returncode != 0:
             raise NoWindowError("The game has no window.")
         try:
@@ -142,25 +164,26 @@ class Desktop:
 
     def click(self, x: int, y: int) -> None:
         """Click, and put the pointer on an empty place. The game needs to see the pointer arrive."""
-        _ = self._must(
+        self._send(
             f"xdotool mousemove {x - 5} {y}; sleep 0.15; xdotool mousemove {x} {y}; sleep 0.25; "
             + "xdotool mousedown 1; sleep 0.1; xdotool mouseup 1; sleep 0.1; xdotool mousemove 960 150"
         )
 
     def key(self, name: str) -> None:
         """Press one key."""
-        _ = self._must(f"xdotool key {shlex.quote(name)}")
+        self._send(f"xdotool key {shlex.quote(name)}")
 
     def write(self, text: str) -> None:
         """Type a text."""
-        _ = self._must(f"xdotool type --delay 60 {shlex.quote(text)}")
+        self._send(f"xdotool type --delay 60 {shlex.quote(text)}")
 
     def _path(self, path: str) -> str:
         return shlex.quote(f"{self._settings['user_folder']}/{path}")
 
     def names(self, folder: str) -> list[str]:
         """List the files in a folder."""
-        return self._must(f"ls -1 {self._path(folder)}").decode().splitlines()
+        place = self._path(folder)
+        return self._must(f"[ -d {place} ] || exit 0; ls -1 {place}").decode().splitlines()
 
     def get(self, path: str) -> bytes | None:
         """Read a file."""
@@ -194,7 +217,7 @@ class Desktop:
         return ".".join(str(part) for part in (parts if parts[3] else parts[:3]))
 
     def _control(self, command: Sequence[str]) -> None:
-        done = subprocess.run(command, capture_output=True, text=True, check=False, timeout=_START_SECONDS)
+        done = self._answer(command, _START_SECONDS)
         if done.returncode != 0:
             raise GameGoneError(f"The command {command[-1]} failed: {(done.stderr or done.stdout).strip()[-300:]}")
 

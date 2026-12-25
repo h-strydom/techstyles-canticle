@@ -9,7 +9,7 @@ from PIL import Image
 
 from matches import desktop
 from matches.desktop import Desktop, Settings, SettingsError, read_settings
-from matches.game import GameGoneError, Status
+from matches.game import GameGoneError, OtherWindowError, Status, UnreachableError
 
 BOX = Path(__file__).with_name("invented_box.py")
 
@@ -136,3 +136,26 @@ def test_the_local_file(settings: Settings, tmp_path: Path):
     _ = path.write_text(json.dumps({**settings, "run": "a text"}))
     with pytest.raises(SettingsError, match='"run"'):
         _ = read_settings(path)
+
+
+@pytest.mark.parametrize("what", ["click", "key", "write"])
+def test_nothing_goes_to_another_window(settings: Settings, tmp_path: Path, what: str):
+    (tmp_path / "another window").touch()
+    box = Desktop(settings)
+    send = {"click": lambda: box.click(1, 2), "key": lambda: box.key("j"), "write": lambda: box.write("text")}[what]
+    with pytest.raises(OtherWindowError):
+        send()
+
+
+def test_commands_of_this_computer_that_do_not_work(settings: Settings, monkeypatch: pytest.MonkeyPatch):
+    box = Desktop(settings)
+    settings["run"] = ["no such command"]
+    with pytest.raises(UnreachableError, match="does not start"):
+        box.key("j")
+    settings["status"] = ["no such command"]
+    with pytest.raises(UnreachableError, match="does not start"):
+        _ = box.status()
+    monkeypatch.setattr(desktop, "_COMMAND_SECONDS", 0.5)
+    settings["status"] = [sys.executable, "-c", "import time; time.sleep(20)"]
+    with pytest.raises(UnreachableError, match="no answer"):
+        _ = box.status()

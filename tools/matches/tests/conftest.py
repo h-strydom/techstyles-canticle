@@ -12,10 +12,15 @@ from matches.pictures import References
 
 
 @pytest.fixture(autouse=True)
-def _no_git_settings_from_outside(monkeypatch: pytest.MonkeyPatch) -> None:
+def _no_git_settings_from_outside(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Git tells its hooks which repository they work for. Without this, the tests would write into that one."""
     for name in [name for name in os.environ if name.startswith("GIT_")]:
         monkeypatch.delenv(name)
+    # The settings of the person who runs the tests stay out too.
+    empty = tmp_path / "gitconfig"
+    empty.touch()
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
 
 
 @pytest.fixture(scope="session")

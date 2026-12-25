@@ -25,6 +25,14 @@ class NoWindowError(GameGoneError):
     """The computer answers, and the game has no window. It may still be starting."""
 
 
+class OtherWindowError(Exception):
+    """Another window has the keyboard and the mouse, so nothing was sent. A person has to look."""
+
+
+class UnreachableError(Exception):
+    """The commands that reach the computer do not work. That says nothing about the game or its match."""
+
+
 class Game(Protocol):
     """A computer with one game on it. Every call waits while that computer is frozen."""
 
@@ -50,19 +58,19 @@ class Game(Protocol):
         ...
 
     def click(self, x: int, y: int) -> None:
-        """Click at a place in the window, and move the pointer out of the way."""
+        """Click at a place in the window, and move the pointer out of the way. Only when the window is active."""
         ...
 
     def key(self, name: str) -> None:
-        """Press one key."""
+        """Press one key, only when the window is active."""
         ...
 
     def write(self, text: str) -> None:
-        """Type a text."""
+        """Type a text, only when the window is active."""
         ...
 
     def names(self, folder: str) -> list[str]:
-        """List the files in a folder of the game's user folder."""
+        """List the files in a folder of the game's user folder. Nothing when there is no such folder."""
         ...
 
     def get(self, path: str) -> bytes | None:

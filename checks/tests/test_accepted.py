@@ -116,6 +116,22 @@ def test_two_packages_with_the_same_test_names(repo: Repo) -> None:
     assert failure.startswith("tools/maps/tests/test_reader.py:1: TST-3")
 
 
+def test_a_test_sees_no_repository_and_no_settings_of_git(
+    repo: Repo, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In the hook before a push, git names its repository. A test once wrote into that one."""
+    settings = tmp_path / "gitconfig"
+    _ = settings.write_text("[user]\n\tname = Someone\n", encoding="utf-8")
+    monkeypatch.setenv("GIT_DIR", str(repo.root / ".git"))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(settings))
+    path = "tools/scenarios/tests/test_reader.py"
+    repo.change(path, "from scenarios", "import os\nfrom pathlib import Path\n\nfrom scenarios")
+    end = '    assert first_word("two words") == "two"\n'
+    seen = ['"GIT_DIR" not in os.environ', 'not Path(os.environ["GIT_CONFIG_GLOBAL"]).read_text(encoding="utf-8")']
+    repo.change(path, end, end + "".join(f"    assert {each}\n" for each in seen))
+    assert _problems(repo, "tests") == []
+
+
 def test_borrowed_tests_are_not_run(repo: Repo) -> None:
     repo.write(f"{LETTERS}/tests/test_letters.py", "def test_letters():\n    assert False\n")
     assert _problems(repo, "tests") == []

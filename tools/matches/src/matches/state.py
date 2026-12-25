@@ -32,7 +32,6 @@ class Start:
     difficulty: int
     limit: int
     civilizations: tuple[int, ...]
-    names: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -69,16 +68,14 @@ def _start(content: bytes, at: int) -> tuple[Start, int]:
         raise StateError(f"The script writes version {version} of its file, and we read version {FILE_FORMAT}.")
     at += _START.size
     civilizations: list[int] = []
-    names: list[str] = []
     for _ in PLAYERS:
         civilization, _type, length = struct.unpack_from("<3i", content, at)
         at += 12
         if at + length > len(content):
             raise struct.error
         civilizations.append(civilization)
-        names.append(content[at : at + length].decode(errors="replace"))
         at += length
-    return Start(seed, difficulty, limit, tuple(civilizations), tuple(names)), at
+    return Start(seed, difficulty, limit, tuple(civilizations)), at
 
 
 def _after_units(content: bytes, at: int) -> int:

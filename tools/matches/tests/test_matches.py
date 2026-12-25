@@ -2,11 +2,14 @@
 
 import contextlib
 import hashlib
+import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import cast
 
+import fastjsonschema
 import pytest
-from game_table import Table, commit
+from game_table import PLAN, Table, commit
 from invented_game import BLACK, SEED, Course
 
 from matches.batch import BatchStoppedError
@@ -212,6 +215,43 @@ def test_a_match_of_another_batch_is_not_touched(table: MakeTable):
         _ = one.run()
 
 
+def test_a_match_of_another_experiment_is_not_touched(table: MakeTable):
+    one = table(Course())
+    one.stop_at = 40
+    with pytest.raises(PauseError):
+        _ = one.run()
+    folder = one.path.parent.with_name("EXP-20260101-02-other")
+    folder.mkdir()
+    _ = (folder / "plan.md").write_text(PLAN.replace("0101-01", "0101-02"), encoding="utf-8")
+    _ = (folder / one.path.name).write_bytes(one.path.read_bytes())
+    commit(folder)
+    one.path = folder / one.path.name
+    with pytest.raises(StoreError, match="EXP-20260101-01-test"):
+        _ = one.run()
+
+
+SCHEMA = Path(__file__).parents[3] / "standards/templates/match.schema.json"
+
+
+@pytest.mark.parametrize(
+    "course",
+    [
+        Course(),
+        Course(ends=2000),
+        Course(page_winner=2),
+        Course(stands_still=50),
+        Course(stands_still=50, shows="menu"),
+        Course(file_ends=100),
+    ],
+)
+def test_every_kind_of_line_follows_the_schema(table: MakeTable, course: Course):
+    one = table(course, Course())
+    assert one.run()
+    check = fastjsonschema.compile(cast("dict[str, object]", json.loads(SCHEMA.read_text(encoding="utf-8"))))
+    for line in one.lines:
+        _ = cast("object", check(line))
+
+
 def test_a_batch_that_changed_after_its_first_match_is_refused(table: MakeTable):
     one = table(Course(), Course())
     assert one.run()
@@ -269,6 +309,44 @@ def test_a_lost_press_of_the_speed_key_is_repeated(table: MakeTable):
     assert one.lines[0]["notes"] == []
 
 
+def test_a_runner_stopped_between_the_speed_keys_does_not_press_them_all_again(table: MakeTable):
+    one = table(Course(ends=800), speed=4)
+    press = one.game.key
+
+    def press_and_stop(name: str) -> None:
+        one.game.key = press
+        press(name)
+        raise KeyboardInterrupt
+
+    one.game.key = press_and_stop
+    with pytest.raises(KeyboardInterrupt):
+        _ = one.run()
+    assert one.run()
+    assert [text for text in one.said if "speed" in text] == ["  speed 4.0"]
+    assert one.lines[0]["notes"] == []
+
+
+def test_a_match_that_runs_too_fast_is_slowed_down(table: MakeTable):
+    one = table(Course(ends=800), speed=4)
+    begin = one.game.begin
+
+    def start_faster() -> None:
+        begin()
+        one.game.key("j")
+
+    one.game.begin = start_faster
+    assert one.run()
+    assert [text for text in one.said if "speed" in text] == ["  speed 8.0", "  speed 4.0"]
+    assert one.lines[0]["notes"] == []
+
+
+def test_another_speed_than_planned_is_noted(table: MakeTable):
+    one = table(Course(ends=800))
+    one.game.refuses_presses = 9
+    assert one.run()
+    assert "ran at speed 2.0" in notes(one)
+
+
 def test_other_settings_stop_before_the_start(table: MakeTable):
     one = table(Course())
     one.game.other_settings = True
@@ -292,6 +370,54 @@ def test_other_civilizations_than_planned_stop_the_batch(table: MakeTable):
     with pytest.raises(WrongMatchError, match="Civilisations"):
         _ = one.run()
     assert [(line["result"], line["ended"]) for line in one.lines] == [("void", "wrong settings")]
+
+
+PLAYERS = [
+    {"ai": "Canticle", "folder": "ai/player", "civilization": "Franks"},
+    {"ai": "AI", "civilization": "Franks"},
+]
+AI_FOLDER = "resources/_common/ai/"
+
+
+def our_ai(table: MakeTable, *files: str) -> Table:
+    one = table(Course(), Course(), players=PLAYERS)
+    folder = one.path.parents[3] / "ai/player"
+    folder.mkdir(parents=True)
+    for file in files:
+        _ = (folder / file).write_text(f"; {file}")
+    commit(folder)
+    return one
+
+
+def test_a_file_that_left_our_ai_leaves_the_game_too(table: MakeTable):
+    one = our_ai(table, "Canticle.ai", "Canticle.per", "old.per")
+    one.game.files[f"{AI_FOLDER}Another.per"] = b"not ours"
+    assert one.run()
+    assert f"{AI_FOLDER}old.per" in one.game.files
+    (one.path.parents[3] / "ai/player/old.per").unlink()
+    commit(one.path.parent)
+    other = one.path.with_name("second.json")
+    _ = other.write_bytes(one.path.read_bytes())
+    commit(one.path.parent)
+    one.path = other
+    assert one.run()
+    assert f"{AI_FOLDER}old.per" not in one.game.files
+    assert one.game.files[f"{AI_FOLDER}Another.per"] == b"not ours"
+
+
+def test_the_ai_of_somebody_else_is_not_overwritten_or_read(table: MakeTable):
+    one = our_ai(table, "Canticle.ai", "Canticle.per")
+    one.game.files[f"{AI_FOLDER}canticle.PER"] = b"not ours"
+    get = one.game.get
+
+    def read_no_ai(path: str) -> bytes | None:
+        assert not path.lower().endswith((".per", ".ai"))
+        return get(path)
+
+    one.game.get = read_no_ai
+    with pytest.raises(PlanError, match="somebody else"):
+        _ = one.run()
+    assert f"{AI_FOLDER}Canticle.ai" not in one.game.files
 
 
 def test_our_own_ai_is_copied_as_it_is_committed(table: MakeTable):

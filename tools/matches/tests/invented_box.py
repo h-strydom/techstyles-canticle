@@ -16,7 +16,7 @@ def files(folder: Path, script: str) -> int:
         _ = path.write_bytes(sys.stdin.buffer.read())
     elif script.startswith("rm"):
         path.unlink()
-    elif script.startswith("ls"):
+    elif "ls -1" in script:
         _ = sys.stdout.buffer.write(b"one.aoe2record\ntwo words.aoe2record\n")
     elif path.exists():
         _ = sys.stdout.buffer.write(path.read_bytes())
@@ -31,6 +31,8 @@ def answer(folder: Path, script: str) -> int:
         _ = file.write(script + "\n")
     if "user/" in script:
         return files(folder, script)
+    if "getactivewindow" in script and (folder / "another window").exists():
+        return 4
     if "import" in script:
         if (folder / "no window").exists():
             return 3

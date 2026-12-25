@@ -1,7 +1,7 @@
 """Goes from any screen that we know to a match with the settings of the plan.
 
-It clicks only on a screen that it recognises. Multiplayer, mods and the shop have no place in screens.json, so it
-cannot open them.
+It looks before each click, and clicks only on the screen that it expects. Multiplayer, mods and the shop have no place
+in screens.json, so it cannot open them.
 """
 
 from dataclasses import dataclass
@@ -105,10 +105,31 @@ class Eyes:
                     raise
             self.game.wait(3)
 
-    def press(self, button: str) -> None:
-        """Click on a button from screens.json."""
+    def look(self, screen: str) -> Image.Image:
+        """Take a picture, and see that this screen is there. Nothing is clicked or typed without it.
+
+        Raises:
+            GameGoneError: The window is black, or there is none.
+            UnknownScreenError: Another screen is there.
+        """
+        picture = self.game.picture()
+        now = self.references.screen(picture)
+        if now == screen:
+            return picture
+        if is_black(picture):
+            raise GameGoneError("The window of the game is black.")
+        raise self.unknown(f"Expected {screen}, and found {now or 'a screen without a name'}.", picture)
+
+    def press(self, button: str, screen: str) -> None:
+        """Click on a button from screens.json, when its screen is there."""
         x, y = LAYOUT["buttons"][button]
+        _ = self.look(screen)
         self.game.click(x, y)
+
+    def write(self, text: str, screen: str) -> None:
+        """Type a text, when the screen for it is there."""
+        _ = self.look(screen)
+        self.game.write(text)
 
 
 @dataclass
@@ -123,50 +144,50 @@ class Lobby:
             screen = self.eyes.wait_for("lobby", *_WAY)
             if screen == "lobby":
                 return
-            self.eyes.press(_WAY[screen])
+            self.eyes.press(_WAY[screen], screen)
             self.eyes.game.wait(1.5)
         raise self.eyes.unknown("The way to the settings does not end.", self.eyes.game.picture())
 
     def _choose(self, field: str, text: str) -> None:
         game, references = self.eyes.game, self.eyes.references
-        if references.says(game.picture(), field, text):
+        if references.says(self.eyes.look("lobby"), field, text):
             return
-        self.eyes.press(field)
+        self.eyes.press(field, "lobby")
         game.wait(1)
-        picture = game.picture()
+        picture = self.eyes.look("lobby")
         place = references.line_in_list(picture, field, text)
         if place is None:
             raise self.eyes.unknown(f'The list {field} has no line "{text}".', picture)
         game.click(*place)
         game.wait(1)
-        picture = game.picture()
+        picture = self.eyes.look("lobby")
         if not references.says(picture, field, text):
             raise self.eyes.unknown(f'{field} does not show "{text}" after the click.', picture)
 
     def _choose_map(self) -> None:
         game = self.eyes.game
-        if self.eyes.references.shows(game.picture(), "our-map"):
+        if self.eyes.references.shows(self.eyes.look("lobby"), "our-map"):
             return
-        self.eyes.press("location")
+        self.eyes.press("location", "lobby")
         _ = self.eyes.wait_for("location")
-        self.eyes.press("location-search")
-        game.write(MAP_NAME)
+        self.eyes.press("location-search", "location")
+        self.eyes.write(MAP_NAME, "location")
         game.wait(1)
-        self.eyes.press("location-first")
+        self.eyes.press("location-first", "location")
         game.wait(0.5)
-        self.eyes.press("location-apply")
+        self.eyes.press("location-apply", "location")
         _ = self.eyes.wait_for("lobby")
 
     def _choose_civilization(self, place: int, name: str) -> None:
         """Choose without looking at the result. The file of the script names the civilisation, and that is checked."""
-        self.eyes.press(f"civilization-{place}")
+        self.eyes.press(f"civilization-{place}", "lobby")
         _ = self.eyes.wait_for("civilization")
-        self.eyes.press("civilization-search")
-        self.eyes.game.write(name)
+        self.eyes.press("civilization-search", "civilization")
+        self.eyes.write(name, "civilization")
         self.eyes.game.wait(1)
-        self.eyes.press("civilization-first")
+        self.eyes.press("civilization-first", "civilization")
         self.eyes.game.wait(0.5)
-        self.eyes.press("civilization-confirm")
+        self.eyes.press("civilization-confirm", "civilization")
         _ = self.eyes.wait_for("lobby")
 
     def set(self, batch: Batch) -> None:
@@ -180,11 +201,11 @@ class Lobby:
         for place, player in enumerate(batch.players, start=1):
             self._choose(f"ai-{place}", player.ai)
             self._choose_civilization(place, player.civilization)
-        picture = self.eyes.game.picture()
+        picture = self.eyes.look("lobby")
         for name, about in LAYOUT["screens"].items():
             if about.get("part_of") == "lobby" and not self.eyes.references.shows(picture, name):
                 raise self.eyes.unknown(f"The settings are not the standard ones, see {name}.", picture)
 
     def start(self) -> None:
         """Start the match."""
-        self.eyes.press("start")
+        self.eyes.press("start", "lobby")

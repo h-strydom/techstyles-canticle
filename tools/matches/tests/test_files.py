@@ -13,7 +13,7 @@ START = start_record((1, 13), -1, 900)
 def test_the_leader_is_not_the_winner():
     found = state.read(START + state_record(0, 2) + units_record(0, 1) + state_record(1, 2))
     assert (found.ended, found.winner, found.victor) == (False, None, 2)
-    assert found.start == state.Start(4242, -1, 900, (1, 13), ("First", "Second"))
+    assert found.start == state.Start(4242, -1, 900, (1, 13))
 
 
 def test_the_last_record_names_the_winner():

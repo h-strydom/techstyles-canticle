@@ -1,7 +1,11 @@
 """Keeps the raw files outside git, one line for each match in git, and a note about the match that runs."""
 
+import contextlib
 import hashlib
 import json
+import os
+import sqlite3
+from collections.abc import Generator
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -28,7 +32,8 @@ class Running:
     script_sha256: str
     runner: str
     recordings_before: list[str]
-    speed_set: bool = False
+    keys_sent: bool = False  # those for the speed
+    speed_checked: bool = False
     second: int = -1  # the last game second that was seen
     still: float = 0.0  # for how long no other one came, so that a new call goes on counting
     notes: list[str] = field(default_factory=list)
@@ -54,6 +59,23 @@ class Store:
     def _note(self) -> Path:
         return self.folder / "running.json"
 
+    @contextlib.contextmanager
+    def alone(self) -> Generator[None]:
+        """Keep every other runner out. The lock ends with the program, however that ends.
+
+        A database holds it, because its locks work in the same way on Windows and Linux.
+
+        Raises:
+            StoreError: Another runner has it.
+        """
+        self.folder.mkdir(parents=True, exist_ok=True)
+        with contextlib.closing(sqlite3.connect(self.folder / "lock.db", timeout=0, isolation_level=None)) as lock:
+            try:
+                _ = lock.execute("BEGIN EXCLUSIVE")
+            except sqlite3.OperationalError as error:
+                raise StoreError(f"Another runner already runs, or its lock cannot be used: {error}.") from error
+            yield
+
     def new_folder(self, batch: Batch) -> str:
         """Make the folder for one more match. A folder is never used twice."""
         place = self.folder / batch.path.parent.name
@@ -64,18 +86,25 @@ class Store:
         path.mkdir()
         return path.relative_to(self.folder).as_posix()
 
-    def keep(self, running: Running, name: str, content: bytes) -> None:
-        """Store one raw file of a match. The name says to which match it belongs.
+    def keep(self, running: Running, name: str, content: bytes) -> bytes:
+        """Store one raw file of a match, and return what is stored.
 
-        Raises:
-            StoreError: There is another file with this name. Nothing is written over (RUN-8).
+        The first one stays, also when a stopped runner comes back with another picture. Nothing is
+        written over (RUN-8).
         """
+        found = self.kept(running, name)
+        if found is None:
+            _write(self._raw(running, name), content, self.folder / "unfinished.part")
+        return content if found is None else found
+
+    def kept(self, running: Running, name: str) -> bytes | None:
+        """Return a raw file that is stored already."""
+        path = self._raw(running, name)
+        return path.read_bytes() if path.is_file() else None
+
+    def _raw(self, running: Running, name: str) -> Path:
         folder = self.folder / running.folder
-        path = folder / f"{folder.name}-{name}"
-        if not path.exists():
-            _ = path.write_bytes(content)
-        elif path.read_bytes() != content:
-            raise StoreError(f"{path.name} is there already, with other content.")
+        return folder / f"{folder.name}-{name}"
 
     def hashes(self, running: Running) -> dict[str, str]:
         """Return the name and the hash of each raw file."""
@@ -89,9 +118,7 @@ class Store:
     def remember(self, running: Running) -> None:
         """Write the note, or replace it."""
         self.folder.mkdir(parents=True, exist_ok=True)
-        new = self._note.with_suffix(".new")
-        _ = new.write_text(json.dumps(asdict(running)), encoding="utf-8")
-        _ = new.replace(self._note)
+        _write(self._note, json.dumps(asdict(running)).encode(), self.folder / "unfinished.part")
 
     def forget(self) -> None:
         """Remove the note, because its match has a line or never began."""
@@ -106,25 +133,47 @@ class Store:
         if not self._note.is_file():
             return None
         found = Running(**json.loads(self._note.read_text(encoding="utf-8")))  # pyright: ignore[reportAny] our own file
-        if (found.batch, found.commit) != (batch.name, batch.commit):
-            raise StoreError(
-                f"A match of {found.batch} (plan {found.commit[:10]}) still runs. Finish that batch first."
-            )
+        experiment = found.folder.rpartition("/")[0]
+        if (experiment, found.batch, found.commit) != (batch.path.parent.name, batch.name, batch.commit):
+            text = f"A match of {experiment}/{found.batch} (plan {found.commit[:10]}) still runs."
+            raise StoreError(f"{text} Finish that batch first, or see the README on how to drop it.")
         return found
+
+
+def _write(path: Path, content: bytes, unfinished: Path) -> None:
+    """Write a file whole or not at all: under another name first. That one has to be on the same disk."""
+    _ = unfinished.write_bytes(content)
+    with unfinished.open("r+b") as file:
+        os.fsync(file.fileno())
+    _ = unfinished.replace(path)
+
+
+def _whole_lines(path: Path) -> list[str]:
+    """Return the lines of a file with matches. A last one that was cut off is left out, and its match stored again.
+
+    Raises:
+        StoreError: Another line cannot be read.
+    """
+    texts = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    for number, text in enumerate(texts, start=1):
+        try:
+            _ = cast("object", json.loads(text))
+        except json.JSONDecodeError as error:
+            if number == len(texts):
+                return texts[:-1]
+            raise StoreError(f"Line {number} of {path.name} cannot be read.") from error
+    return texts
 
 
 def lines_of(batch: Batch) -> list[dict[str, object]]:
     """Return the lines of this batch that are stored beside its plan.
 
     Raises:
-        StoreError: The batch changed after its first match.
+        StoreError: The batch changed after its first match, or a line cannot be read.
     """
-    found: list[dict[str, object]] = []
-    for path in sorted(batch.path.parent.glob("matches-*.jsonl")):
-        for text in path.read_text(encoding="utf-8").splitlines():
-            line = cast("dict[str, object]", json.loads(text))
-            if line.get("batch") == batch.name:
-                found.append(line)
+    files = sorted(batch.path.parent.glob("matches-*.jsonl"))
+    lines = [cast("dict[str, object]", json.loads(text)) for path in files for text in _whole_lines(path)]
+    found = [line for line in lines if line.get("batch") == batch.name]
     if any(line["plan"] != batch.commit for line in found):
         raise StoreError(f"{batch.name} changed after its first match (RUN-3). Make a new batch.")
     return found
@@ -133,6 +182,6 @@ def lines_of(batch: Batch) -> list[dict[str, object]]:
 def add_line(batch: Batch, line: dict[str, object]) -> Path:
     """Add the line of one match to the file of today."""
     path = batch.path.parent / f"matches-{now():%Y%m%d}.jsonl"
-    with path.open("a", encoding="utf-8", newline="\n") as file:
-        _ = file.write(json.dumps(line) + "\n")
+    texts = [*(_whole_lines(path) if path.is_file() else []), json.dumps(line)]
+    _write(path, "".join(f"{text}\n" for text in texts).encode(), path.with_suffix(".part"))
     return path

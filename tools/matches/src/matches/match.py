@@ -1,6 +1,7 @@
 """Plays one match: starts it, follows the file of our script, and compares who won."""
 
 import io
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -23,6 +24,7 @@ _SLOW = 0.75  # below this part of the wanted speed, a press of the key was lost
 _FILE_SECONDS = 30
 _LATE_SECONDS = 5  # that the end in the file may differ from the end in the recording
 _RECORDINGS = "savegame"
+_LAST_PAGE = "statistics.png"
 
 
 class MatchLeftError(Exception):
@@ -53,7 +55,7 @@ class Match:
         """Install our files, set everything and start the match."""
         build = self.game.build()
         versions = install_players(self.game, self.batch, build)
-        map_sha256, script_sha256 = install(self.game, self.batch)
+        map_sha256, script_sha256 = install(self.game, self.batch.map, self.batch.time_limit)
         lobby = Lobby(self.eyes)
         lobby.open()
         lobby.set(self.batch)
@@ -95,8 +97,7 @@ class Match:
         self._check(start)
         frozen = self.game.frozen_seconds
         try:
-            if not running.speed_set:
-                self._set_speed(running)
+            self._set_speed(running)
             self._wait_for_end(running)
         finally:
             stood_still = round(self.game.frozen_seconds - frozen)
@@ -126,24 +127,39 @@ class Match:
         return max(self.read_state().seconds, default=0)
 
     def _set_speed(self, running: Running) -> None:
-        _ = self.eyes.wait_for("match", seconds=60)
-        for _ in range(SPEEDS[self.batch.speed]):
-            self.game.key("j")
-            self.game.wait(0.5)
-        running.speed_set = True
-        self.store.remember(running)
+        """Press the keys once, read the speed back, and correct it once. The line says so when it is still another."""
+        if running.speed_checked:
+            return
+        if not running.keys_sent:
+            _ = self.eyes.wait_for("match", seconds=60)
+            running.keys_sent = True
+            self.store.remember(running)
+            self._press("j", SPEEDS[self.batch.speed])
         for again in (True, False):
-            since, at = self.game.seconds(), self._last_second()
-            self.game.wait(_MEASURE_SECONDS)
-            speed = (self._last_second() - at) / (self.game.seconds() - since)
+            speed = self._measure()
             self.say(f"  speed {speed:.1f}")
-            if speed >= _SLOW * self.batch.speed or not SPEEDS[self.batch.speed]:
-                return
             if self.eyes.references.screen(self.game.picture()) != "match":
                 return  # Something else happened. What waits for the end finds out what.
+            if speed > 0 and _SLOW < speed / self.batch.speed < 1 / _SLOW:
+                break
             if again:
-                self.game.key("j")
-        running.notes.append(f"The match ran at speed {speed:.1f} after the start.")
+                steps = round(math.log2(self.batch.speed / speed)) if speed > 0 else 0
+                self._press("j" if steps > 0 else "k", abs(steps))
+        else:
+            running.notes.append(f"The match ran at speed {speed:.1f} after the start.")
+        running.speed_checked = True
+        self.store.remember(running)
+
+    def _press(self, key: str, times: int) -> None:
+        for _ in range(times):
+            _ = self.eyes.look("match")
+            self.game.key(key)
+            self.game.wait(0.5)
+
+    def _measure(self) -> float:
+        since, at = self.game.seconds(), self._last_second()
+        self.game.wait(_MEASURE_SECONDS)
+        return (self._last_second() - at) / (self.game.seconds() - since)
 
     def _wait_for_end(self, running: Running) -> None:
         since, told = self.game.seconds() - running.still, 0
@@ -185,8 +201,9 @@ class Match:
     def finish(self, running: Running) -> dict[str, object]:
         """Leave the map, store the raw files, compare who won, and return the line of the match."""
         page = self._read_page(running)
-        content = self.game.get(STATE_FILE) or b""
-        self.store.keep(running, "state.xsdat", content)
+        content = self.store.kept(running, "state.xsdat")
+        if content is None:
+            content = self.store.keep(running, "state.xsdat", self.game.get(STATE_FILE) or b"")
         found = state.read(content)
         recorded = self._keep_recording(running)
         sources = {"script": found.winner, "recording": recorded.winner if recorded else None, "page": page}
@@ -208,25 +225,30 @@ class Match:
         return self._line(running, found, ended="sources disagree", result="void", sources=sources)
 
     def _read_page(self, running: Running) -> int | None:
-        screen = self.eyes.wait_for("ended", "statistics", "menu", "lobby", seconds=60)
-        if screen == "ended":
-            self._keep_picture(running, "end.png", self.game.picture())
-            self.eyes.press("leave-map")
-            screen = self.eyes.wait_for("statistics", seconds=60)
-        if screen != "statistics":
-            running.notes.append("The page with the statistics was gone.")
-            return None
-        picture = self.game.picture()
-        self._keep_picture(running, "statistics.png", picture)
-        return winner_on_page(picture)
+        """Name the winner on the last page. A stopped runner may have stored that page already."""
+        if self.store.kept(running, _LAST_PAGE) is None:
+            screen = self.eyes.wait_for("ended", "statistics", "menu", "lobby", seconds=60)
+            if screen == "ended":
+                self._keep_picture(running, "end.png")
+                self.eyes.press("leave-map", "ended")
+                screen = self.eyes.wait_for("statistics", seconds=60)
+            if screen != "statistics":
+                running.notes.append("The page with the statistics was gone.")
+                return None
+            self._keep_picture(running, _LAST_PAGE)
+        with Image.open(io.BytesIO(self.store.kept(running, _LAST_PAGE) or b"")) as picture:
+            return winner_on_page(picture.convert("RGB"))
 
-    def _keep_picture(self, running: Running, name: str, picture: Image.Image) -> None:
+    def _keep_picture(self, running: Running, name: str) -> None:
         content = io.BytesIO()
-        picture.save(content, "PNG")
-        self.store.keep(running, name, content.getvalue())
+        self.game.picture().save(content, "PNG")
+        _ = self.store.keep(running, name, content.getvalue())
 
     def _keep_recording(self, running: Running) -> recording.Recording | None:
         """Store the new recording once the game has written it to its end."""
+        stored = self.store.kept(running, "match.aoe2record")
+        if stored is not None:
+            return recording.read(stored)
         until = self.game.seconds() + _FILE_SECONDS
         while True:
             files = self.game.names(_RECORDINGS)
@@ -235,7 +257,7 @@ class Match:
             found = recording.read(content) if content else None
             late = self.game.seconds() > until
             if content and found and (found.complete or late):
-                self.store.keep(running, "match.aoe2record", content)
+                _ = self.store.keep(running, "match.aoe2record", content)
                 if not found.complete:
                     running.notes.append("The recording has no end.")
                 return found
@@ -253,8 +275,7 @@ class Match:
         except GameGoneError:
             content = None
         if content:
-            self.store.keep(running, "state.xsdat", content)
-            found = state.read(content)
+            found = state.read(self.store.keep(running, "state.xsdat", content))
         return self._line(running, found, ended=ended, result="void", sources={})
 
     def _line(

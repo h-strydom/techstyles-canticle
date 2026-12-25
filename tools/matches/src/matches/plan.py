@@ -32,9 +32,25 @@ CIVILIZATIONS = {
     "Spanish": 14,
 }
 
-# As checks/ reads a plan. No code imports from there, so this is the short form.
-_NEEDED = ("Searched", "Found", "Main measure", "Pass", "Fail", "Undecided", "Stop", "Review")
+# As checks/ reads a plan (RES-1 to RES-3, RUN-2, RUN-3). No code imports from there, so the rules stand here again.
+_FINDING = r".*\]\(\.\./\.\./findings/F-\d{4}-\S+\).*"
+_NEEDED = {
+    "Searched": r".+",
+    "Found": rf"nothing\b.*|{_FINDING}",
+    "Main measure": r".+",
+    "Pass": r".+",
+    "Fail": r".+",
+    "Undecided": r".+",
+    "Stop": r".*\d.*",
+    "Review": r".+",
+}
+_OPEN = ("...", "\u2026")
 _NOT_REVIEWED = re.compile(r"(not|no|none|nobody|never|pending|todo|n/a|-|\?)(\W.*)?", re.IGNORECASE)
+_EXPERIMENT = re.compile(r"research/experiments/(?P<id>EXP-\d{8}-\d\d)-[a-z0-9-]+")
+
+
+# These say which settings git reads. All other names of git say which repository it works for.
+_KEPT = ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM")
 
 
 class PlanError(Exception):
@@ -77,7 +93,7 @@ def git(folder: Path, *arguments: str) -> bytes:
     Raises:
         PlanError: Git refuses.
     """
-    clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    clean = {name: value for name, value in os.environ.items() if name in _KEPT or not name.startswith("GIT_")}
     done = subprocess.run(["git", "-C", str(folder), *arguments], capture_output=True, check=False, env=clean)
     if done.returncode != 0:
         raise PlanError(f"git {arguments[0]}: {done.stderr.decode(errors='replace').strip()}")
@@ -96,14 +112,21 @@ def last_commit(folder: Path, *paths: str) -> str:
     return commit
 
 
-def _check_plan(text: str) -> None:
-    found = cast("list[tuple[str, str]]", re.findall(r"^- ([A-Z][^:\n]*): (.+)$", text, re.MULTILINE))
-    lines = dict(found)
-    missing = [name for name in _NEEDED if lines.get(name, "...").startswith("...")]
-    if missing:
-        raise PlanError(f"The plan is not complete. These lines are missing: {', '.join(missing)}")
-    if _NOT_REVIEWED.fullmatch(lines["Review"]):
-        raise PlanError("Nobody has reviewed the plan yet (RES-3).")
+def _check_plan(text: str, experiment: str) -> None:
+    head, _, parts = text.partition("\n## ")
+    found = cast("list[tuple[str, str]]", re.findall(r"^- ([A-Z][\w ]*): *(.*)$", head, re.MULTILINE))
+    for name, form in _NEEDED.items():
+        lines = [value.strip() for each, value in found if each == name]
+        if len(lines) != 1 or lines[0].startswith(_OPEN) or not re.fullmatch(form, lines[0]):
+            raise PlanError(f'The plan is not complete. It needs one line "- {name}: ..." that is filled in.')
+        if name == "Review" and _NOT_REVIEWED.fullmatch(lines[0]):
+            raise PlanError("Nobody has reviewed the plan yet (RES-3).")
+    title = re.match(rf"# {experiment}: *(.+)", text)
+    if title is None or title[1].startswith(_OPEN):
+        raise PlanError(f"The plan does not start with its title, `# {experiment}: ` and the question.")
+    under = {each.partition("\n")[0]: each.partition("\n")[2].strip() for each in f"{parts}\n".split("\n## ")}
+    if not under.get("Method") or under["Method"].startswith(_OPEN) or list(under)[-1] != "Deviations":
+        raise PlanError("The plan says under `## Method` how it is done, and has `## Deviations` as its last part.")
 
 
 class _Document:
@@ -176,7 +199,10 @@ def read(path: Path) -> Batch:
     repository = Path(git(path.parent, "rev-parse", "--show-toplevel").decode().strip())
     commit = last_commit(path.parent, path.name)
     plan = git(path.parent, "show", f"{commit}:./plan.md").decode()
-    _check_plan(plan)
+    place = _EXPERIMENT.fullmatch(path.parent.relative_to(repository.resolve()).as_posix())
+    if place is None:
+        raise PlanError("A batch stands in the folder of an experiment: research/experiments/EXP-YYYYMMDD-NN-slug/")
+    _check_plan(plan, place["id"])
     if plan.partition("\n## Deviations")[0] != _now(path.parent / "plan.md").partition("\n## Deviations")[0]:
         raise PlanError(f"plan.md changed after the commit of {path.name}. Commit the batch after the plan.")
     try:

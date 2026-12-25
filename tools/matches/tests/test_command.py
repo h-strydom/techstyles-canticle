@@ -7,6 +7,7 @@ from invented_game import Course, InventedGame
 
 from matches import command
 from matches.desktop import Settings
+from matches.game import UnreachableError
 
 
 @pytest.fixture
@@ -77,3 +78,38 @@ def test_a_stop_by_hand(ready: Table, start: Start, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(InventedGame, "status", stop)
     assert start(ready.game, ready.store.folder, "run", str(ready.path)) == 130
+
+
+def test_a_second_runner_is_refused(ready: Table, start: Start, capsys: pytest.CaptureFixture[str]):
+    codes: list[int] = []
+
+    def start_another() -> None:
+        if not codes:
+            codes.append(-1)
+            codes.append(start(InventedGame([Course()]), ready.store.folder, "run", str(ready.path)))
+
+    ready.game.on_wait = start_another
+    assert start(ready.game, ready.store.folder, "run", str(ready.path)) == 0
+    assert codes[1] == 2
+    assert "already runs" in capsys.readouterr().err
+    assert len(ready.lines) == 1
+    assert start(ready.game, ready.store.folder, "run", str(ready.path)) == 0
+
+
+def test_install_puts_our_map_into_the_game(start: Start, tmp_path: Path):
+    game = InventedGame([])
+    assert start(game, tmp_path, "install") == 0
+    assert b"include_drs Arabia" in game.files["resources/_common/random-map-scripts/canticle-match.rms"]
+
+
+def test_a_full_disk_and_a_silent_computer_end_with_a_message(
+    ready: Table, start: Start, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    for problem in (OSError(28, "No space left"), UnreachableError("no answer")):
+
+        def fail(_self: InventedGame, problem: Exception = problem) -> bytes:
+            raise problem
+
+        monkeypatch.setattr(InventedGame, "status", fail)
+        assert start(ready.game, ready.store.folder, "run", str(ready.path)) == 2
+        assert "Stopped: " in capsys.readouterr().err
