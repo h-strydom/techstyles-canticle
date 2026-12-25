@@ -1,11 +1,11 @@
 # 0019: miniaudio reads the narrator's voices
 
-Status: proposed
+Status: accepted
 Date: 2026-12-25
 
 ## Context
 
-The narrator of AoE1 DE reads the text before a mission, and the one after a victory. Those files are MP3, and [borrowed/aoe1-de](../../borrowed/aoe1-de/ORIGIN.md) keeps them as they are. A mod for Return of Rome plays only plain samples, or Wwise's own form ([old findings](../../research/old-findings.md), fact 11). So the campaign command has to read MP3, and Python cannot do that by itself.
+The narrator of AoE1 DE reads the text before a mission, and the one after a victory. Those files are MP3, and [borrowed/aoe1-de](../../borrowed/aoe1-de/ORIGIN.md) keeps them as they are. A mod for Return of Rome plays plain samples of 16 bits and no MP3 ([old findings](../../research/old-findings.md), fact 11). So the campaign command has to read MP3, and Python cannot do that by itself.
 
 The choice, on PyPI on 2026-12-25:
 
@@ -28,4 +28,4 @@ The choice, on PyPI on 2026-12-25:
 - Nothing has to be installed beside `uv sync`. There are finished packages for Windows and Linux.
 - A mod weighs 2.6 MB for each minute of a voice, so about 10 MB for Reign of the Hittites.
 - miniaudio has one main author. Its last version is from November 2026. If it stops, soundfile takes its place in one short file.
-- It has no types, so that file switches off one rule of the type check.
+- It does not say that it has types, so that file switches off one rule of the type check.

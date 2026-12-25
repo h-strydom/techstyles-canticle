@@ -51,7 +51,7 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
         assert picture in text
         assert (widgets / picture.replace("%d", "1")).is_file()
         for which in ("intro", "victory"):
-            sound = f"canticle_reign-of-the-hittites_{number}_{which}"
+            sound = f"canticle_reign_of_the_hittites_{number}_{which}"
             assert f'"Sound": "{sound}"' in text
             assert (folder / TITLE / SOUNDS / f"{sound}.wem").is_file()
     assert "Hattusa" in json.dumps(intro) or "Hittite" in json.dumps(intro)

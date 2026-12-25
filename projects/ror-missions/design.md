@@ -125,7 +125,7 @@ How to do both comes only from the public description of the script language, an
 
 - **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). The pins are those of the game, in blue. The old version had green ones here.
 - **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. A slide stays until the player goes on. Whether the longest text fits beside the map is not known.
-- **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into the only form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). A defeat has no slide, so its voice is not kept.
+- **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into a form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). In Ascent of Egypt the voice seems to read only a part of some texts. A defeat has no slide, so its voice is not kept.
 
 ## Order of the merges
 

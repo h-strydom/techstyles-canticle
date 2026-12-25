@@ -9,7 +9,7 @@ from array import array
 from pathlib import Path
 from typing import cast
 
-import miniaudio  # pyright: ignore[reportMissingTypeStubs] it has none
+import miniaudio  # pyright: ignore[reportMissingTypeStubs] it does not say that it has types
 
 from ror_missions.cursor import UnreadableError
 

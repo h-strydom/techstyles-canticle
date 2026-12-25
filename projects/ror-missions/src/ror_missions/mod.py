@@ -157,7 +157,7 @@ def _named(mission: Mission) -> str:
 
 def _sound(slug: str, number: int, which: int) -> str:
     """Name the voice of a mission. All mods share these names with the game, so they say whose they are."""
-    return f"canticle_{slug}_{number}_{'intro' if which == INTRO else 'victory'}"
+    return f"canticle_{slug.replace('-', '_')}_{number}_{'intro' if which == INTRO else 'victory'}"
 
 
 def _slide(pictures: str, sound: str, text: str) -> Json:
