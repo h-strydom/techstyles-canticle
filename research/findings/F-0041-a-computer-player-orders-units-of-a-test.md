@@ -18,7 +18,7 @@ Found by a reviewer on 2026-12-25, and counted again from the recordings. An act
 
 **In a fight** of EXP-20261225-07 each archer got about one of them, standing or stepping back, and each man-at-arms 1.2 to 1.5.
 
-**In EXP-20261225-06** they all lie in three rooms, and in each of them the first came 6 to 24 seconds after a soldier was inside. So they did not touch what was counted there.
+**In EXP-20261225-06** they all lie in three rooms, and in each of them the first came 12 to 24 seconds after a soldier was inside. So they did not touch what was counted there.
 
 ## Limits
 
