@@ -92,3 +92,7 @@ Before the matches that count:
 During the matches that count:
 
 - The computer was shared, as in EXP-20261225-05. During the matches at speed 2 the load average over one minute was 4 to 32 on 12 cores, 14 on average. No match was repeated for it.
+
+Found after the results were accepted:
+
+- **The computer players gave orders too.** The method says that the AI on both sides does nothing, and that the script gives the orders. The recordings of all 16 matches hold 770 to 899 orders of the computer players to the units of the fights: about one for each archer in a fight, and one that sends all five men-at-arms at one archer around the first damage ([F-0041](../../findings/F-0041-a-computer-player-orders-units-of-a-test.md)). So the men did not always go for the closest archer. The numbers in the results stand, because they were measured. What they measure is the script and these orders together, and nobody knows how far the orders moved the gain. F-0037 therefore goes down to `low`, and the fights are to be played again without them.

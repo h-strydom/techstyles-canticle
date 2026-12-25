@@ -60,3 +60,7 @@ Before the matches that count:
 During the matches that count:
 
 - The computer was shared, as in EXP-20261225-05. The load average over one minute was 12 to 33 on 12 cores. No match was repeated for it.
+
+Found after the results were accepted:
+
+- The computer players gave orders of their own in 3 of the 96 rooms, 113 in match 2 at speed 2 and 63 in match 1 at speed 8 ([F-0041](../../findings/F-0041-a-computer-player-orders-units-of-a-test.md)). In each of these rooms a soldier had been inside for 6 seconds or more. So what the marks count is not touched, and no finding changes.
