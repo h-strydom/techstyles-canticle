@@ -98,7 +98,8 @@ Status: proposed
 - **Does** (shown): Many places far apart, badly joined, with a few guards each.
 - **Does** (assumed): General opponent, slow, that defends one place at a time.
 - **Does** (seen): The Wonders of the opponents, one after the other, are the main pressure of time in this mission. An opponent wins when one stands long enough.
-- **Does** (described, Full guide): The 2000 years of its Wonder run from the first moment. It sends raids meanwhile.
+- **Does** (seen): Its Wonder is finished at the start, and the countdown for it runs right away.
+- **Does** (described, Full guide): Gives you those 2000 years to destroy it, and sends raids meanwhile.
 - **You** (shown): Strike each opponent alone before they are ready.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target your town; never leaves its Wonder without a guard.
 
@@ -124,5 +125,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. These count for every player, so an opponent also wins by a Wonder. The owner has seen that they try, one after the other.
-- Does the clock of a Wonder that stands on the map run from the start in Return of Rome, and is it as long as in the original? Both must be tried.
 - Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.
+- The countdown of the first Wonder must run from the first moment, as the owner saw. Whether Return of Rome starts it for a Wonder that stands on the map, and whether it is as long as in the original, must be tried. If not, a trigger has to count.
