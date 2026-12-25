@@ -66,6 +66,7 @@ class Course:
     silent: bool = False  # the script does not run at all
     restarts: bool = False  # the script of a test begins the file again in each second
     computer_orders: int = 0  # that the recording holds
+    recording_ends: int | None = None  # its end is never written, and it holds only so many seconds
     file_ends: int | None = None  # the script writes nothing more from this second on
 
 
@@ -193,6 +194,10 @@ class InventedGame:
             None if limit or winner is None else 3 - winner,
             computer_orders=course.computer_orders,
         )
+        if course.recording_ends is not None:
+            self.files[self._recording] = recorded(
+                course.recording_ends * 1000, None, complete=False, computer_orders=course.computer_orders
+            )
         self.screen, self._course = "ended", None
 
     # The screen

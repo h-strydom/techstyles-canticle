@@ -70,7 +70,7 @@ Compare two versions under equal conditions: same maps, seeds and opponents, eac
 
 ### RUN-8
 
-Recordings and raw logs stay outside git and are never overwritten. The line of each match lists their names and SHA-256 hashes. That is what shows a changed file.
+Recordings and raw logs stay outside git and are never overwritten. The line of each match lists their names and SHA-256 hashes. That is what shows a changed file. A match that counts names its recording or a file that its script wrote, and that file is not empty. Pictures and notes alone prove no match.
 
 - Source: none
 - Mark: our own judgement

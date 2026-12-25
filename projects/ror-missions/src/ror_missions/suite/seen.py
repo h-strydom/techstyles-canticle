@@ -37,7 +37,7 @@ def owns(player: int, kind: int, amount: int = 1) -> Step:
 
 
 def any_of(steps: list[Step]) -> Step:
-    """At least one of these is true."""
+    """At least one of these is true. Each must be a single condition: a long list of pairs never came true."""
 
     def look(trigger: Trigger) -> None:
         for number, step in enumerate(steps):

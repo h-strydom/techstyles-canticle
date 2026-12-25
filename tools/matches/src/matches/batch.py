@@ -5,10 +5,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from matches.game import GameGoneError, Status
-from matches.match import Match, MatchLeftError, WrongMatchError
+from matches.match import COMPUTER_ORDERS, Match, MatchLeftError, WrongMatchError
 from matches.recording import RecordingError
 from matches.state import StateError
-from matches.store import Running, add_line, lines_of
+from matches.store import Running, add_line, experiment_lines, lines_of
 
 RESTARTS = 2
 MOST_VOID = 3
@@ -30,7 +30,8 @@ class Runner:
         """Play until the plan is done, and return whether it is. It is not when the time was over between two matches.
 
         Raises:
-            BatchStoppedError: The game hung too often, or too many matches do not count.
+            BatchStoppedError: The game hung too often, too many matches do not count, or the computer players gave
+                more orders to units than the plan allows.
             WrongMatchError: The match that runs is not the one of the plan.
             StateError: The file of the script has a form that we do not know.
             RecordingError: The recording has one.
@@ -68,6 +69,9 @@ class Runner:
             self.match.game.start()
 
     def _left(self) -> int:
+        # Playing on until a match is quiet would choose the matches by what happened in them.
+        if any(line.get("ended") == COMPUTER_ORDERS for line in experiment_lines(self.match.batch.path.parent)):
+            raise BatchStoppedError("The computer players gave orders to units (F-0041). That ends the experiment.")
         lines = lines_of(self.match.batch)
         void = sum(line["result"] == "void" for line in lines)
         if void >= MOST_VOID:

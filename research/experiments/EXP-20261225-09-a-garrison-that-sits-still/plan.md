@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`) and map 3 (`6b8d76bed0d77ac2bb8160fc21209ce456670d1bf9ae25dba1905d17eba2cd64`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`dad716fe660447e75abbaec4390aa6ad0676df82337fda11b03082910cba9a2c`) and map 4 (`0afca9339a76941135b50660303998d75cff20ce6f5c0d9730748e83fa7d90a2`).
 
 Three garrisons that differ only in who plays them: nobody (AI "None"), [a script with one rule that does nothing](../../../projects/ror-missions/src/ror_missions/scripts/empty.per), and [our guard script](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which switches off exploring, attacking and wandering. The owner expects that a garrison only works when the AI is off.
 
@@ -27,15 +27,15 @@ Each has two posts with 2 Clubmen each, about 13 tiles apart, a Barracks and a S
 | post 2 goes where a trigger sends it | 2 are within 3 tiles of the goal before 9:30 |
 | the player is defeated | never before 10:00 |
 
-Map 3 adds one Priest alone with our guard script (line `one Priest`): he must not be defeated within 10 minutes. It is written down beside the main measure, and decides nothing here. **The control for "never defeated"** is the line `one who resigns` on the same map: it must not say "not measured, he is out". Otherwise a trigger does not see a defeat, and the run is void.
+Map 4 adds one Priest alone with our guard script (line `one Priest`): he must not be defeated within 10 minutes. It is written down beside the main measure, and decides nothing here. **The control for "never defeated"** is the line `one who resigns` on the same map: it must not say "not measured, he is out". Otherwise a trigger does not see a defeat, and the run is void.
 
 The results name the words of every line that failed, because each has its own way out in [tries.md](../../../projects/ror-missions/tries.md).
 
 **A run is valid** when the two lines that must fail, `wall, no order` and `soldier who stands`, say FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only, and so do two results of one test on the same picture. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
 
-All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". A picture is taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
+All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". Pictures of all lines are taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them can be read in the objectives window, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
 
 A test that fails is built alone once more (`--test NAME`). When it is good there, a neighbour spoils it. Then the suite is repaired, and the runs start again under a new plan.
 

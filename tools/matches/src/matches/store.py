@@ -168,15 +168,19 @@ def _whole_lines(path: Path) -> list[str]:
     return texts
 
 
+def experiment_lines(folder: Path) -> list[dict[str, object]]:
+    """Return the lines of all batches of an experiment, from its folder."""
+    files = sorted(folder.glob("matches-*.jsonl"))
+    return [cast("dict[str, object]", json.loads(text)) for path in files for text in _whole_lines(path)]
+
+
 def lines_of(batch: Batch) -> list[dict[str, object]]:
     """Return the lines of this batch that are stored beside its plan.
 
     Raises:
         StoreError: The batch changed after its first match, or a line cannot be read.
     """
-    files = sorted(batch.path.parent.glob("matches-*.jsonl"))
-    lines = [cast("dict[str, object]", json.loads(text)) for path in files for text in _whole_lines(path)]
-    found = [line for line in lines if line.get("batch") == batch.name]
+    found = [line for line in experiment_lines(batch.path.parent) if line.get("batch") == batch.name]
     if any(line["plan"] != batch.commit for line in found):
         raise StoreError(f"{batch.name} changed after its first match (RUN-3). Make a new batch.")
     return found

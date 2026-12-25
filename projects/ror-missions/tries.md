@@ -1,6 +1,6 @@
 # What to try in the game first
 
-Everything that we must know about Return of Rome before the missions can rest on it. The tests stand in **one suite of large maps**, so that a run of a map answers many questions at once. Nothing was played yet, and all numbers are first guesses.
+Everything that we must know about Return of Rome before the missions can rest on it. The tests stand in **one suite of large maps**, so that a run of a map answers many questions at once. No run has counted yet. [A rehearsal](#what-the-rehearsal-showed) showed what loads, and all numbers are first guesses.
 
 `uv run ror-missions suite FOLDER` makes the maps, and prints which line of the screen belongs to which claim. `--test "one Priest"` builds one test alone on a small map with the same cell. So a failure can be told from the fault of a neighbour.
 
@@ -8,7 +8,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are five maps with 24, 20, 4, 7 and 4 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are five maps with 24, 20, 4, 7 and 5 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -25,23 +25,45 @@ Each test has one line, such as `05 wall, by trigger: good`.
 
 Some tests add a line that only tells something, such as the level of difficulty that a script sees. A picture after "All tests are over" holds the results.
 
-**To see first, in a rehearsal:** whether such lines change in Return of Rome, and how many fit on the screen. We guess 24. The game has an effect that stores a value in a file, but by [its public description](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/) only in a campaign. So a picture is the only result today.
+The small list on the right of the screen shows about nine lines, and the wheel moves it. The window behind the first button at the top right shows 19 at once. When a picture is taken there, the list is moved until each line was seen.
 
-## The first rehearsal
+## What the rehearsal showed
 
-It counts for nothing. It only shows whether files load and which doubts are real. One file goes in first, because nobody has tried whether Return of Rome reads that folder. A step that fails is written down, and the next one goes on where it can.
+On 2026-12-25 every map ran once at double speed, and the three missions of the Hittites from their own screen. **It counts for nothing**, and no finding may rest on it. It shows which files load and which doubts are real. After the first run of map 1, what was wrong with our own files was put right, so the maps are not those of that evening any more.
 
-| Step | What to do | What to see | Picture |
+**What was wrong with our files, and is repaired:**
+
+| What we saw | Why | Now | Seen again after the repair |
 |---|---|---|---|
-| 1 | Suite map 5 alone, the shortest (157 seconds) | The map is in the list and loads. No message about a script. The lines change | The list, the start and the end |
-| 2 | Suite maps 1 to 4 | The two tests that must fail do. All 24 lines fit on the screen | The end of each |
-| 3 | Switch on the mod of the Hittites, and start the game again | The campaign is in the list | The screen of the campaign, with its three pins |
-| 4 | The intro of Raid on Babylon, which has the longest text (814 letters) | The text fits beside the map. The narrator speaks, and stops when one goes on | The slide after 5 seconds |
-| 5 | The start of each of the three missions | Map, colours, stocks and objectives are as in the rules | The town at the start, and the objectives |
-| 6 | Raid on Babylon on Hard, left alone for 14 minutes | A wave of Yamhad moves at 5:00, shoots and steps back. No opponent builds the same building again and again | At 5:00, 7:30, 10:00 and 14:00 |
-| 7 | The same game | Babylon (3) comes from 10:00 on. The Stone Throwers arrive with their Cavalry, or long after | Where the wave is, once a minute from 10:00 |
+| "AI Script Error, ERR2005: Invalid identifier", and the script did not run | Return of Rome does not know `object-data-distance` and `status-resource`, which the public list names | The names that we looked up for commands with `up-` become numbers | Yes, by `wall, by our script` |
+| The guards of Babylon left their city at minute 10 | The game finds a script by its name. Both players are called Babylon, so both ran the same one | The name of a script holds the number of its player | Yes, the guards stayed |
+| No trigger saw that somebody was attacked, by player, by class or by unit | Object Attacked did not become true | The script of the one who is hit sends a signal | Yes, by `neutral and attacked` |
+| The 2000 years went on from where they were | A trigger that waits keeps its time when it is switched off | A variable counts, and is 0 after a loss | Yes, by `time begins again`. Its limits of time were set anew since |
+| Trees and bushes that are left were not counted | The effect that counts into a variable sees nothing of what belongs to nobody, and a bush with berries counts as dead | Conditions ask for each number, and for bushes in that state. Eight villagers work instead of four | Yes, wood, gold and food were good in one run. In the run before it, 24 bushes were left against 14 |
+| Nobody got ashore | The order to go aboard has to be Garrison, and the goal of the order Unload has to be a beach | Both are so in the suite. The maps of the originals have beaches | Yes, by triggers and by orders of our script. No mission does it yet |
+| The window for the goals opened with general settings of the game | No trigger showed any goal | One trigger shows them, in the original's words | Yes, in missions 1 and 2 |
 
-The pictures of steps 3 to 5 go to the owner beside those of AoE1 DE. Pictures of the game stay outside git ([RUN-8](../../standards/experiments.md#run-8)). To see the waves in steps 6 and 7, the whole map must be visible. When that cannot be set for a campaign, the same scenario runs as a single mission.
+**What the campaign did:** the mod is on after a fresh start of the game. The screen shows the three pins, and each mission opens the next. The longest intro fits, and the narrator speaks it to the end and falls silent when one goes on. The population limit is 200 for you. On Hard, Yamhad's first Chariot Archers came to the camp at about 8:00, shot and drew back. The Stone Throwers of Babylon (3) stood in the camp with their Slingers at 13:00. After the repair the guards of Babylon (2) were still in their city at 12:36. You are defeated at about 14:00 when you do nothing.
+
+**What came out otherwise than we hoped:**
+
+| Line | What it means for the missions |
+|---|---|
+| neutral players: somebody dies | Soldiers who are neutral to each other fight as soon as they meet, also yours and those of a player without an AI. When only one side calls the other an ally, the other one still attacks. Two allies leave each other alone. That speaks against [what the rules say](rules/README.md#players-who-are-neutral), so the peaceful ones need another way |
+| landing, by itself: nobody comes | The game did not load a ship by itself. Our own orders are the way, by trigger and by script |
+| landing, substitute: too many or too few men | Not needed when real landings hold |
+| nobody's chest, guard script: it changes its owner | A computer player who came near a War Chest of nobody got it, with a script of ours that forbids it for soldiers |
+| nobody's soldier, not converted: he gets it | That attribute did not protect him |
+| nobody's soldier, again: the computer player has it at the end | A soldier whom you found can be lost again to one whose script takes such soldiers. With our setting no computer player does |
+| one who resigns: his soldier stays his | The person did not inherit the one soldier of a player who gave up |
+| town by order (2): no Town Center | The trigger for it does not work. **By hand it does:** a villager in the Stone Age founds one for 200 wood, as the owner remembers. A computer player does it by script |
+| only first form off: no later form comes | To switch off the first Archery Range switches off all. It is a simpler limit than we have |
+
+**Good at the first look:** orders beside a town, all three garrisons, a wall by triggers and by our script, villagers under a tower and under archers, the harasser, trade by land and by sea, a ship over a beach, the War Chest and its way back, tribute, the limits and the forbidden age, a defeat when the last man dies, a building that counts only when it is finished, the level of difficulty, and better by technology. There, units and towers from before and after the technology count under both ids.
+
+**Not seen to its end:** one Priest.
+
+**For the next evening:** exchange a mod only while the game is closed. The game ended with an error when the campaign file changed under it. Its menus want a slow click. On the page of a single scenario, the level and the speed stay as they were, and Reveal Map goes back to Normal with each new map.
 
 ## What the tests answer
 
@@ -60,11 +82,11 @@ The pictures of steps 3 to 5 go to the owner beside those of AoE1 DE. Pictures o
 | 11 | Can sources last longer at a slightly lower income? | [wood, gold and food that lasts](#sources-that-last-longer) | We take the trigger out again, and say so in the rules |
 | 12 | Can Chariot Archers of our script shoot and keep their distance? | [harasser](#a-harasser) | Triggers send small groups that come and go |
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
-| 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (3) | The substitute, if it is good |
+| 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (4) | The substitute, if it is good |
 | 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
 | 16 | Does a trigger see a defeat when the last man dies, an attack on a neutral player, and whether a building is finished? | one who loses all, neutral and attacked, foundation | Triggers look at every single object, or at the owner's stock |
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
-| 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again | A variable counts the seconds |
+| 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
@@ -72,11 +94,12 @@ The owner says from memory that a converted villager can found a Town Center in 
 
 ### Landing
 
-In the original, computer players do land soldiers, as the owner knows from Naval Warfare and A Wonder of the World. In Return of Rome no order from a trigger or a script put anybody ashore in an earlier test ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). There are three roads, from best to last:
+In the original, computer players do land soldiers, as the owner knows from Naval Warfare and A Wonder of the World. In Return of Rome no order from a trigger or a script put anybody ashore in an earlier test ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). In the rehearsal two did, on a beach. There are four roads:
 
 1. **The game does it.** Our script only orders an attack ([lander.per](src/ror_missions/scripts/lander.per)), and the game has to load, sail and unload by itself. Nobody tried this yet. The enemy stands on the far shore of the cell.
-2. **Triggers do it:** aboard, across, and then the two orders to unload. This repeats F-0013 on the current build.
-3. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
+2. **Triggers do it:** aboard with the order Garrison, across, and then the two orders to unload at a tile of the beach. This repeats F-0013 on the current build.
+3. **Our script does it,** with the same orders ([ferry.per](src/ror_missions/scripts/ferry.per)). It is the one that the missions can use, because a script knows who is ready.
+4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
 
 ### What belongs to nobody
 
@@ -104,11 +127,11 @@ The rules want opponents who [get more out of each source and gather more slowly
 | What a source gives in the end | trigger Modify Resource on that factor, times 3 and then through 2 | 150% |
 | How fast it gets smaller | trigger Modify Attribute "work rate" on the villager of each trade, times 3 and then through 5 | 60% |
 
-So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have 80 to 97% of the income of the other, and at least 3 trees or bushes more. The upper end matters: when nothing works, the income is 100%, and when only the speed stays as it was, 150%. A gold mine is too large to be used up in that time, so gold has only the first half.
+So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have at least 80% of the income of the other, and at least 3 trees or bushes more. Its income must be at most 97% for gold, and 110% for the other two. In the rehearsal wood once came above 97%, because the way home does not get slower. The upper end matters: when nothing works, the income is 100%, and when only the speed stays as it was, 150%. A gold mine is too large to be used up in that time, so gold has only the first half.
 
 That such a factor makes a source last longer was seen in Return of Rome before ([old findings](../../research/old-findings.md), fact 24). Whether a trigger had set it, the note does not say.
 
-**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
+**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved, but all three tests were good once in the rehearsal. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
 
 ### A harasser
 

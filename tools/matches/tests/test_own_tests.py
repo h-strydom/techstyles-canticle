@@ -12,6 +12,7 @@ from game_table import Table, commit
 from invented_game import Course, head, start_record, state_record
 
 from matches import state
+from matches.batch import BatchStoppedError
 from matches.command import main
 from matches.match import WrongMatchError
 from matches.plan import PlanError, read
@@ -254,12 +255,52 @@ def test_each_line_says_how_many_orders_the_computer_players_gave(table: MakeTab
     assert (one.lines[0]["computer_orders"], one.lines[0]["ended"]) == (7, "win")
 
 
-def test_a_match_with_too_many_orders_of_the_computer_players_does_not_count(table: MakeTable):
+def test_a_match_with_too_many_orders_of_the_computer_players_ends_the_experiment(table: MakeTable):
+    """Playing until a match is quiet would choose the matches by what happened in them."""
     one = table(
-        Course(computer_orders=3), Course(computer_orders=2), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=2
+        Course(computer_orders=3), Course(), own=OWN, map=ROOM, scripts=[RULE], matches=2, most_computer_orders=2
     )
+    for _ in range(2):  # also when somebody starts it again
+        with pytest.raises(BatchStoppedError, match="orders"):
+            _ = one.run()
+    assert [(line["ended"], line["result"]) for line in one.lines] == [("computer orders", "void")]
+
+
+def test_the_other_batches_of_the_experiment_stop_too(table: MakeTable):
+    one = table(Course(computer_orders=1), Course(), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=0)
+    with pytest.raises(BatchStoppedError):
+        _ = one.run()
+    other = one.path.with_name("other.json")
+    _ = other.write_bytes(one.path.read_bytes())
+    commit(other.parent)
+    one.path = other
+    with pytest.raises(BatchStoppedError, match="orders"):
+        _ = one.run()
+    assert len(one.lines) == 1
+
+
+def test_as_many_orders_as_the_limit_are_allowed(table: MakeTable):
+    one = table(Course(computer_orders=2), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=2)
     assert one.run()
-    assert [(line["ended"], line["result"]) for line in one.lines] == [("computer orders", "void"), ("win", 1)]
+    assert one.lines[0]["ended"] == "win"
+
+
+def test_orders_are_counted_when_the_file_of_the_script_is_cut(table: MakeTable):
+    one = table(Course(computer_orders=1, file_ends=100), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=0)
+    with pytest.raises(BatchStoppedError, match="orders"):
+        _ = one.run()
+
+
+def test_half_a_recording_does_not_show_that_there_were_no_orders(table: MakeTable):
+    one = table(Course(recording_ends=100), Course(), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=0)
+    assert one.run()
+    assert [line["ended"] for line in one.lines] == ["incomplete", "win"]
+
+
+def test_without_a_limit_half_a_recording_is_only_noted(table: MakeTable):
+    one = table(Course(recording_ends=100, page_winner=1), own=OWN, map=ROOM, scripts=[RULE])
+    assert one.run()
+    assert (one.lines[0]["ended"], "no end" in str(one.lines[0]["notes"])) == ("win", True)
 
 
 def test_a_limit_for_these_orders_needs_a_recording(table: MakeTable):

@@ -7,7 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from matches.match import COMPUTER_ORDERS
 from matches.state import Record, Value, read
+from matches.store import experiment_lines
 
 # The beginnings of two notes of the runner.
 STOOD_STILL = "The computer of the game stood still"
@@ -111,6 +113,17 @@ def load(folder: Path, store: Path, batches: Sequence[str], outputs: Sequence[Pa
         speed = cast("dict[str, int]", line["settings"])["speed"]
         found.append(Played(name, speed, tuple(cast("list[str]", line.get("notes", []))), records, answered))
     return found
+
+
+def spoiled(folder: Path) -> Verdict | None:
+    """Say that an experiment is undecided when the computer players gave orders in any match, or return None.
+
+    The runner stops there. Matches that were played after it, in whatever batch, do not mend it.
+    """
+    noisy = [line for line in experiment_lines(folder) if line.get("ended") == COMPUTER_ORDERS]
+    if not noisy:
+        return None
+    return Verdict("undecided", f"the computer players gave orders to units in {len(noisy)} match(es)")
 
 
 def middle(values: Iterable[float], part: float = 0.5) -> float:

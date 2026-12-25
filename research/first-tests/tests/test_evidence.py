@@ -101,3 +101,18 @@ def test_the_middle_is_one_of_the_values():
     assert (middle([3, 1, 2]), middle([4, 1, 2, 3]), middle(range(100), 0.95)) == (2, 3, 95)
     with pytest.raises(EvidenceError):
         _ = middle([])
+
+
+@pytest.mark.parametrize("batch", ["speed-2.json", "a-batch-that-nobody-names.json"])
+def test_a_match_with_orders_of_the_computer_players_leaves_it_undecided(
+    place: Path, capsys: pytest.CaptureFixture[str], batch: str
+):
+    """However many quiet matches came after it."""
+    file = place / "matches-20260101.jsonl"
+    line = {"batch": batch, "result": "void", "ended": "computer orders", "started": "now", "computer_orders": 1}
+    _ = file.write_text(json.dumps(line) + "\n" + file.read_text())
+    assert _call(place) == 0
+    printed = cast("dict[str, dict[str, str]]", json.loads(capsys.readouterr().out))
+    assert printed["verdict"]["outcome"] == "undecided"
+    assert "computer players" in printed["verdict"]["why"]
+    assert "without deciding" not in printed

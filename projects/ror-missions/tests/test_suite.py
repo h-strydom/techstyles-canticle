@@ -16,11 +16,12 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import ENEMY, FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.maps import DEEP_WATER, WATER, built, planned
+from ror_missions.suite.players import BYSTANDER
 from ror_missions.suite.seen import destroyed, owns
 from scenarios.library import Scenario, Trigger, opened
 
 SCRIPTS = (
-    *("breaker", "cutters", "miners", "foragers", "empty", "finder", "founder", "harasser", "lander"),
+    *("breaker", "cutters", "miners", "foragers", "empty", "finder", "founder", "harasser", "lander", "ferry"),
     *("level", "limited", "payer", "quitter", "still", "town", "workers"),
 )
 MAPS = planned(ENTRIES)
@@ -93,7 +94,7 @@ def test_nobody_wins_and_only_the_person_is_human(number: int) -> None:
     active = [player for player in scenario.player_manager.players[1:] if player.active]
     assert [player.human for player in active] == [True] + [False] * (len(active) - 1)
     with_ai = [player for player in active[1:] if player.ai_type != NO_AI]
-    assert {player.ai_script for player in with_ai} <= {script(name) for name in SCRIPTS}
+    assert {player.ai_script for player in with_ai} <= {*(script(name) for name in SCRIPTS), BYSTANDER.seat.script}
     effects = {effect.effect_type for trigger in scenario.trigger_manager.triggers for effect in trigger.effects}
     assert EffectId.DECLARE_VICTORY not in effects
 
@@ -275,3 +276,25 @@ def test_only_a_man_who_was_aboard_vanishes_at_the_shore() -> None:
 def test_a_harasser_who_sees_nobody_stays() -> None:
     """The last rule sends him away from a foe, so it must ask whether there is one."""
     assert "(goal gl-foe-seen 1)" in script("harasser").rpartition("(defrule")[2]
+
+
+def test_what_is_left_of_a_source_is_counted_in_a_way_that_the_game_understands() -> None:
+    """The game counts nothing of nobody's into a variable, and it calls a bush with berries dead."""
+    berries, dead = 59, 3
+    scenario = built([entry for entry in ENTRIES if entry.name in {"wood that lasts", "food that lasts"}]).scenario
+    triggers = scenario.trigger_manager.triggers
+    effects = [effect.effect_type for trigger in triggers for effect in trigger.effects]
+    asked = [each for trigger in triggers for each in trigger.conditions if each.object_list == berries]
+    assert EffectId.COUNT_UNITS_INTO_VARIABLE not in effects
+    assert {condition.object_state for condition in asked} == {dead}
+
+
+def test_a_landing_begins_with_the_order_to_garrison_and_ends_on_a_beach() -> None:
+    """Without either of the two, nobody came ashore in the game."""
+    garrison, beach = 7, 2
+    scenario = built([entry for entry in ENTRIES if entry.name == "landing, by triggers"]).scenario
+    by_name = {trigger.name.partition(": ")[2]: trigger for trigger in scenario.trigger_manager.triggers}
+    assert by_name["go aboard"].effects[0].action_type == garrison
+    for name in ("unload", "unload in another way"):
+        goal = by_name[name].effects[0]
+        assert scenario.map_manager.get_tile(goal.location_x, goal.location_y).terrain_id == beach
