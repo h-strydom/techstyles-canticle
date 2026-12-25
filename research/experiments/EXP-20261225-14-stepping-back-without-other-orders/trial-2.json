@@ -6,19 +6,11 @@
     "research/experiments/EXP-20261225-07-stepping-back/count.xs",
     "research/experiments/EXP-20261225-07-stepping-back/stepping.xs"
   ],
-  "players": [
-    {
-      "ai": "CanticleStill",
-      "folder": "ai/still",
-      "civilization": "Franks"
-    },
-    {
-      "ai": "CanticleStill",
-      "folder": "ai/still",
-      "civilization": "Franks"
-    }
-  ],
   "difficulty": "Easiest",
   "speed": 2,
-  "time_limit": 440
+  "time_limit": 440,
+  "players": [
+    { "ai": "CanticleStill", "folder": "ai/still", "civilization": "Franks" },
+    { "ai": "CanticleStill", "folder": "ai/still", "civilization": "Franks" }
+  ]
 }
