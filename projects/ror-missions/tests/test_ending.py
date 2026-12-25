@@ -22,6 +22,7 @@ from scenarios.library import Scenario, Trigger
 RULES = Path(__file__).parents[1] / "rules"
 YOU, FOE, PRIEST = 1, 2, 125
 BARRACKS, TOWER, VILLAGER, WONDER, CLUBMAN, ARTIFACT, DISCOVERY = 12, 199, 83, 276, 73, 159, 10
+DOCK, LEGION, SCIPIO, XU_FU = 45, 282, 379, 444
 STANDARD, CONQUEST, CUSTOM = 0, 1, 4
 FIELDS = (
     *("unit_object", "next_object", "source_player", "object_list"),
@@ -123,16 +124,32 @@ def _kinds(asked: set[str]) -> set[str]:
 
 
 def test_goals_of_one_kind_look_at_the_same_form() -> None:
-    """Twelve towers with three forms each would be half a million triggers."""
-    towers = [_wish("create in an area", thing=TOWER, number=1 + each % 2) for each in range(12)]
-    wins = _wins(_ended(_mission(*towers)))
-    assert sorted(map(sorted, map(_kinds, wins))) == [["234"], ["235"], ["236"]]
+    """Twelve docks with four forms each would be millions of triggers."""
+    docks = [_wish("create in an area", thing=DOCK, number=1 + each % 2) for each in range(12)]
+    wins = _wins(_ended(_mission(*docks)))
+    assert sorted(map(sorted, map(_kinds, wins))) == [["133"], ["45"], ["47"], ["51"]]
+
+
+def test_what_a_technology_makes_better_counts_by_its_class() -> None:
+    """Things may keep the id that they were made with (F-0010), so 10 Legions could have four ids."""
+    ((*towers,),) = _wins(_ended(_mission(_wish("create in an area", thing=TOWER, number=2))))
+    assert set(towers) == {
+        "RESEARCH_TECHNOLOGY source_player=1 technology=12",
+        "OBJECTS_IN_AREA source_player=1 object_group=52 quantity=2",
+    }
+    triggers = _ended(_mission(_wish("create in an area", thing=LEGION, number=10)))
+    ((*legions,),) = _wins(triggers)
+    assert "RESEARCH_TECHNOLOGY source_player=1 technology=77" in legions
+    assert "OBJECTS_IN_AREA source_player=1 object_group=6 quantity=10" in legions
+    (win,) = (each for each in triggers if each.name.startswith("You (1) wins"))
+    others = {each.object_list for each in win.conditions if each.inverted == 1}
+    assert others == {281, 531, 93, 358, 359}
 
 
 def test_goals_of_two_kinds_look_at_every_pair() -> None:
-    wins = _wins(_ended(_mission(_wish("create", thing=TOWER, number=1), _wish("create", thing=BARRACKS, number=1))))
-    assert len(wins) == 3 * 4
-    assert len({frozenset(_kinds(each)) for each in wins}) == 12
+    wins = _wins(_ended(_mission(_wish("create", thing=DOCK, number=1), _wish("create", thing=BARRACKS, number=1))))
+    assert len(wins) == 4 * 4
+    assert len({frozenset(_kinds(each)) for each in wins}) == 16
 
 
 def test_a_wonder_must_stand_before_its_fall_counts() -> None:
@@ -223,6 +240,41 @@ def test_a_neutral_player_goes_to_war_when_attacked() -> None:
     ]
 
 
+def test_an_enemy_of_yours_who_waits_goes_to_war_when_attacked() -> None:
+    """In The Siege of Athens you see the Thebans as an enemy from the start, and still they wait."""
+    you = Person("You", human=True, enemies=(4,), neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
+    others = [Person("Town", objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
+    thebes = Person("Thebes", neutral=(1,), objects=[(4, CLUBMAN, 7.5, 7.5)])
+    mission = Invented([you, *others, thebes], mode=CUSTOM, settings=(0,) * 7)
+    triggers = _ended(mission, "glory-of-greece-6")
+    asked = [_asks(each) for each in triggers]
+    assert {"OBJECT_ATTACKED source_player=4 quantity=1"} in asked
+    assert not any("DIPLOMACY_STATE" in text for each in asked for text in each)
+
+
+# What is known better than from the file
+
+
+def test_you_lose_at_once_when_somebody_dear_dies() -> None:
+    for name, thing, mission in (("Scipio", SCIPIO, "the-rise-of-rome-5"), ("Xu Fu", XU_FU, "yamato-1")):
+        invented = _mission(_wish("capture", target=5))
+        invented.people[0].objects.append((9, thing, 3.5, 3.5))
+        triggers = _ended(invented, mission)
+        (dies,) = (each for each in triggers if f"{name} is dead" in each.name)
+        assert _wins([dies], FOE)
+        assert _wins(triggers, YOU)
+
+
+def test_the_fall_of_nineveh_wins_and_its_wonder_loses() -> None:
+    """The file asks only for the destruction of the Wonder. That does not count."""
+    mission = _mission(_wish("destroy several", thing=WONDER, player=FOE, number=1))
+    triggers = _ended(mission, "voices-of-babylon-8", Comfort(conquest={"voices-of-babylon-8": [2]}))
+    assert _wins(triggers, YOU) == [{"PLAYER_DEFEATED source_player=2"}]
+    (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
+    assert _wins([held], FOE)
+    assert held.enabled == 0
+
+
 # What the owner's rules and the game change
 
 
@@ -260,7 +312,19 @@ def test_the_list_of_comfort_is_the_table_that_the_owner_agreed_to() -> None:
         f"{found[1]}-{found[2]}": [int(name[0][1]) for name in re.finditer(r"\(\d\)", found[3])]
         for found in row.finditer(table)
     }
-    assert switched_on().conquest == agreed
+    # Where the original itself counts it, by the rules, it is no comfort.
+    known = {mission: changes.ends(mission).get("defeat wins", []) for mission in _documents()}
+    assert switched_on().conquest | {mission: fall for mission, fall in known.items() if fall} == agreed
+
+
+def test_every_mission_that_ends_otherwise_stands_in_the_rules() -> None:
+    """The Battle of Tunis needs no change, because the goals of the file are what counts there."""
+    told = {
+        f"{path.parent.name}-{path.name.partition('-')[0]}"
+        for path in RULES.glob("*/*.md")
+        if "### Won and lost otherwise than the file says" in path.read_text(encoding="utf-8")
+    }
+    assert {mission for mission in _documents() if changes.ends(mission)} | {"the-first-punic-war-3"} == told
 
 
 # What it refuses

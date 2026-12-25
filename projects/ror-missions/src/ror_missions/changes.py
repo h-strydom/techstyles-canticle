@@ -13,8 +13,18 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
 ENEMY = 3
+Ends = TypedDict(
+    "Ends",
+    {"defeat wins": list[int], "the file's goals": str, "a Wonder wins for": list[int], "lost with": str},
+    total=False,
+)
 _Changes = TypedDict(
-    "_Changes", {"war from the start": dict[str, list[list[int]]], "war when attacked": dict[str, list[int]]}
+    "_Changes",
+    {
+        "war from the start": dict[str, list[list[int]]],
+        "war when attacked": dict[str, list[int]],
+        "ends otherwise": dict[str, Ends],
+    },
 )
 
 
@@ -30,6 +40,11 @@ def missions_with_changes() -> set[str]:
 def wakes(mission: str) -> list[int]:
     """Give the players who go to war with the person when he attacks them."""
     return _changes()["war when attacked"].get(mission, [])
+
+
+def ends(mission: str) -> Ends:
+    """Say how a mission is won and lost otherwise than its file says. The rules tell who saw it."""
+    return _changes()["ends otherwise"].get(mission, Ends())
 
 
 def on_top_of(original: Original, mission: str) -> Original:

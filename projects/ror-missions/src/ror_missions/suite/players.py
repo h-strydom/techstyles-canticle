@@ -7,7 +7,7 @@ from ror_missions.conversion import switched
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import ENEMY, FOE, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, defeated, hurt, owns, there
-from scenarios.library import Trigger
+from scenarios.library import Trigger, new_trigger
 
 CLUBMAN, AXEMAN, BOWMAN, PRIEST, VILLAGER = 281, 531, 4, 125, 83
 AXEMAN_HEALTH = 50
@@ -25,6 +25,7 @@ FOUNDER = ours("Founder", "founder", food=1000, wood=1000)
 LEVEL = ours("Level", "level")
 LOSER = ours("Loser")
 BYSTANDER = ours("Bystander")
+LEARNER = ours("Learner")
 
 
 def _limited(name: str, *, buildings: tuple[int, ...] = (), technologies: tuple[int, ...] = ()) -> Part:
@@ -120,6 +121,58 @@ def foundation(cell: Cell) -> None:
     cell.never("it counts as finished at once", Window(10, 18), seen(FINISHED))
     cell.note("a goal without a state counts it at once", Window(10, 18), owns(person, VILLAGE["Barracks"]))
     cell.must("it counts when it is finished", Window(18, 150), seen(FINISHED))
+
+
+TOWER, SENTRY_TOWER, SWORDSMAN, LEGION = 79, 234, 74, 473
+SENTRY_TOWERS, LEGIONS = 12, 77  # The technologies.
+TOWERS, FOOT = 52, 6  # The classes.
+
+
+def better_by_technology(cell: Cell) -> None:
+    """Goals such as "own 2 Sentry Towers" count the class once the technology is known, because ids may stay (F-0010).
+
+    The notes say which id a trigger sees for one from before the technology, and for one that came after it.
+    """
+    number, fields = cell.number(LEARNER), cell.whole.fields()
+    lines = ((TOWER, SENTRY_TOWER, SENTRY_TOWERS, TOWERS, 4), (SWORDSMAN, LEGION, LEGIONS, FOOT, 10))
+    for old, new, technology, group, y in lines:
+        _ = cell.put(LEARNER, old, (4, y))
+        learn = cell.at(20, f"learn {technology}")
+        _ = learn.new_effect.research_technology(
+            source_player=number, technology=technology, force_research_technology=1
+        )
+        x, later = cell.tile(10, y)
+        come = cell.at(40, "one more comes")
+        _ = come.new_effect.create_object(source_player=number, object_list_unit_id=old, location_x=x, location_y=later)
+        for name, area in (("before", cell.around(4, y, 1)), ("after", cell.around(10, y, 1))):
+            for kind in (old, new):
+                cell.note(f"one from {name} counts as {kind}", Window(50, 60), there(number, kind, area)(1))
+
+        def goal(trigger: Trigger, group: int = group, technology: int = technology) -> None:
+            _ = trigger.new_condition.research_technology(source_player=number, technology=technology)
+            _ = trigger.new_condition.objects_in_area(
+                quantity=2, object_group=group, source_player=number, object_state=FINISHED, **fields
+            )
+
+        cell.never(f"the goal for {new} is met too early", Window(5, 38), goal)
+        cell.must(f"the goal for {new} is met", Window(40, 80), goal)
+
+
+def time_begins_again(cell: Cell) -> None:
+    """The 2000 years of a Wonder. Its trigger waits, is switched off when the Wonder falls, and on again later."""
+    done = new_trigger(cell.scenario, "the 30 seconds are over")
+    done.enabled = False
+    _ = done.new_condition.timer(timer=30)
+    x, y = cell.tile(5, 5)
+    number = cell.number(PERSON)
+    _ = done.new_effect.create_object(source_player=number, object_list_unit_id=CLUBMAN, location_x=x, location_y=y)
+    for seconds, on in ((10, True), (30, False), (45, True)):
+        turn = cell.at(seconds, "switch on" if on else "switch off")
+        change = turn.new_effect.activate_trigger if on else turn.new_effect.deactivate_trigger
+        _ = change(trigger_id=done.trigger_id)
+    seen = there(number, CLUBMAN, cell.whole)(1)
+    cell.never("the time goes on from where it was", Window(5, 72), seen)
+    cell.must("the whole time runs again", Window(72, 90), seen)
 
 
 def founded(player: int, cell: Cell) -> Step:
@@ -303,6 +356,20 @@ PLAYERS = (
         (23, 11),
         (PERSON, BYSTANDER),
         neutral_and_attacked,
+    ),
+    Entry(
+        "better by technology",
+        "Towers and swordsmen count for a goal after their technology, whenever they were made",
+        (15, 15),
+        (LEARNER,),
+        better_by_technology,
+    ),
+    Entry(
+        "time begins again",
+        "A trigger that is switched off and on again waits for its whole time",
+        (11, 11),
+        (PERSON,),
+        time_begins_again,
     ),
     Entry("foundation", "A building counts only when it is finished", (14, 11), (PERSON,), foundation),
     Entry("level of difficulty", "A trigger and a script both see the level of the game", (10, 10), (LEVEL,), level),

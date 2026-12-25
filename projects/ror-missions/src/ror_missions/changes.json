@@ -13,5 +13,11 @@
     "glory-of-greece-6": [4],
     "voices-of-babylon-1": [2, 3],
     "voices-of-babylon-5": [2]
+  },
+  "ends otherwise": {
+    "ascent-of-egypt-3": {"defeat wins": [2]},
+    "voices-of-babylon-8": {"defeat wins": [2, 3, 4], "the file's goals": "do not count", "a Wonder wins for": [2]},
+    "yamato-1": {"lost with": "Xu Fu"},
+    "the-rise-of-rome-5": {"lost with": "Scipio"}
   }
 }
