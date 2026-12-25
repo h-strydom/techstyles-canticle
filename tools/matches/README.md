@@ -64,7 +64,7 @@ A test of one skill in a small place, instead of a whole match. The batch then n
 
 The files are taken from the commit of the batch, and the runner refuses to start when one changed after it. The line of the match has their hashes under `own_files`. A scenario of the editor cannot be played, only a map.
 
-- **The map:** [flat.rms](maps/flat.rms) is flat grass of 120 by 120 tiles with one town centre for each player, both at the same edge. A script puts everything else on it.
+- **The map:** [flat.rms](maps/flat.rms) is flat grass of 120 by 120 tiles with one town centre for each player, at 7, 7 and at 113, 7. A script puts everything else on it.
 - **The players:** `CanticleIdle` in [ai/idle](../../ai/idle) does nothing, so that only the script gives orders.
 - **The scripts** follow after ours in one file. So they can use its functions, have no `main`, and need names of their own. A rule with `highFrequency` runs as often as the game allows.
 - **Records:** `openRecord("fight")`, then any number of `recordInt`, `recordFloat`, `recordText` and `recordPlace`, then `closeRecord()`. The time in the game is added. They go into the file with the state, and are stored and hashed with it.
