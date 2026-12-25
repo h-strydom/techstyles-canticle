@@ -138,10 +138,11 @@ def test_what_a_technology_makes_better_counts_by_its_class() -> None:
         "OBJECTS_IN_AREA source_player=1 object_group=52 quantity=2",
     }
     triggers = _ended(_mission(_wish("create in an area", thing=LEGION, number=10)))
-    ((*legions,),) = _wins(triggers)
+    ((*legions,), converted) = _wins(triggers)
+    assert converted == {"OBJECTS_IN_AREA source_player=1 object_list=473 quantity=10"}
     assert "RESEARCH_TECHNOLOGY source_player=1 technology=77" in legions
     assert "OBJECTS_IN_AREA source_player=1 object_group=6 quantity=10" in legions
-    (win,) = (each for each in triggers if each.name.startswith("You (1) wins"))
+    (win, _) = (each for each in triggers if each.name.startswith("You (1) wins"))
     others = {each.object_list for each in win.conditions if each.inverted == 1}
     assert others == {281, 531, 93, 358, 359}
 
@@ -158,8 +159,7 @@ def test_a_wonder_must_stand_before_its_fall_counts() -> None:
     stood, won = sorted(triggers, key=lambda trigger: not trigger.enabled)
     assert (stood.enabled, won.enabled) == (1, 0)
     assert [effect.trigger_id for effect in stood.effects] == [won.trigger_id]
-    assert _asks(stood) == {"OBJECTS_IN_AREA source_player=2 object_list=276 quantity=1"}
-    assert [each.object_state for each in stood.conditions] == [2]
+    assert _asks(stood) == {"OWN_OBJECTS source_player=2 object_list=276 quantity=1"}  # Also one that is only begun.
 
 
 def test_all_goals_count_together_and_conquest_is_a_way_of_its_own() -> None:
@@ -265,11 +265,11 @@ def test_you_lose_at_once_when_somebody_dear_dies() -> None:
         assert _wins(triggers, YOU)
 
 
-def test_the_fall_of_nineveh_wins_and_its_wonder_loses() -> None:
-    """The file asks only for the destruction of the Wonder. That does not count."""
+def test_the_wonder_of_nineveh_wins_when_it_falls_and_loses_when_it_stands() -> None:
     mission = _mission(_wish("destroy several", thing=WONDER, player=FOE, number=1))
-    triggers = _ended(mission, "voices-of-babylon-8", Comfort(conquest={"voices-of-babylon-8": [2]}))
-    assert _wins(triggers, YOU) == [{"PLAYER_DEFEATED source_player=2"}]
+    triggers = _ended(mission, "voices-of-babylon-8")
+    (falls,) = (each for each in triggers if _wins([each], YOU))
+    assert falls.enabled == 0
     (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
     assert _wins([held], FOE)
     assert held.enabled == 0
@@ -312,9 +312,7 @@ def test_the_list_of_comfort_is_the_table_that_the_owner_agreed_to() -> None:
         f"{found[1]}-{found[2]}": [int(name[0][1]) for name in re.finditer(r"\(\d\)", found[3])]
         for found in row.finditer(table)
     }
-    # Where the original itself counts it, by the rules, it is no comfort.
-    known = {mission: changes.ends(mission).get("defeat wins", []) for mission in _documents()}
-    assert switched_on().conquest | {mission: fall for mission, fall in known.items() if fall} == agreed
+    assert switched_on().conquest == agreed
 
 
 def test_every_mission_that_ends_otherwise_stands_in_the_rules() -> None:

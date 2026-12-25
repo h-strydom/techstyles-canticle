@@ -119,7 +119,7 @@ def foundation(cell: Cell) -> None:
 
     cell.needs("the building begins", Window(10, 40), seen(0))
     cell.never("it counts as finished at once", Window(10, 18), seen(FINISHED))
-    cell.note("a goal without a state counts it at once", Window(10, 18), owns(person, VILLAGE["Barracks"]))
+    cell.note("a goal such as Nineveh counts it at once", Window(10, 18), owns(person, VILLAGE["Barracks"]))
     cell.must("it counts when it is finished", Window(18, 150), seen(FINISHED))
 
 

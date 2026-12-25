@@ -13,11 +13,7 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
 ENEMY = 3
-Ends = TypedDict(
-    "Ends",
-    {"defeat wins": list[int], "the file's goals": str, "a Wonder wins for": list[int], "lost with": str},
-    total=False,
-)
+Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
 _Changes = TypedDict(
     "_Changes",
     {

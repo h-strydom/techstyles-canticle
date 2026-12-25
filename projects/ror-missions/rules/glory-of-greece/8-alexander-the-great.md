@@ -98,7 +98,8 @@ Status: proposed
 - **Does** (shown): Many places far apart, badly joined, with a few guards each.
 - **Does** (assumed): General opponent, slow, that defends one place at a time.
 - **Does** (seen): The Wonders of the opponents, one after the other, are the main pressure of time in this mission. An opponent wins when one stands long enough.
-- **Does** (described, Full guide): The 2000 years of its Wonder run from the first moment. It sends raids meanwhile.
+- **Does** (seen): Its Wonder is finished at the start, and the countdown for it runs right away.
+- **Does** (described, Full guide): Gives you those 2000 years to destroy it, and sends raids meanwhile.
 - **You** (shown): Strike each opponent alone before they are ready.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target your town; never leaves its Wonder without a guard.
 

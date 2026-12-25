@@ -144,9 +144,6 @@ class _Reader:
         return step
 
     def _owned(self, says: str, player: int, condition: Condition, area: tuple[int, ...]) -> Goal:
-        line = BETTER_BY_TECHNOLOGY.get(object_name(condition.object_kind))
-        if line:
-            return Goal(says, (_seen_of(line, player, condition.number, area),))
         forms = _first_of(condition.object_kind)
 
         def seen(form: int) -> Step:
@@ -158,6 +155,11 @@ class _Reader:
                 **_area(area),
             )
 
+        line = BETTER_BY_TECHNOLOGY.get(object_name(condition.object_kind))
+        if line and line.others:  # Whoever converts enough of them needs no technology.
+            return Goal(says, (_seen_of(line, player, condition.number, area), seen(forms[0])))
+        if line:
+            return Goal(says, (_seen_of(line, player, condition.number, area),))
         return Goal(says, tuple(seen(form) for form in forms), forms)
 
     def _stock(self, player: Player, condition: Condition) -> Goal:
@@ -217,9 +219,13 @@ class _Reader:
             return Goal(says, (all_gone,))
         if there or condition.number != 1:
             raise UnreadableError(f"We cannot count how many are lost for: {says}.")
-        stood = self._owned(says, owner, condition, (0, 0, self._original.width - 1, self._original.height - 1))
-        (first,) = stood.steps
-        return Goal(says, (lambda trigger: _none_left(trigger, owner, condition.object_kind),), first=first)
+        (form,) = _first_of(condition.object_kind)
+
+        def begun(trigger: Trigger) -> None:
+            """See one that is finished or only begun, because he never begins a second one."""
+            _ = trigger.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
+
+        return Goal(says, (lambda trigger: _none_left(trigger, owner, condition.object_kind),), first=begun)
 
 
 def _seen_of(line: Line, player: int, amount: int, area: tuple[int, ...]) -> Step:
@@ -257,20 +263,15 @@ def _defeats(players: Iterable[Player]) -> tuple[Goal, ...]:
 
 def _known_better(original: Original, reader: _Reader, otherwise: Ends) -> Iterator[Way]:
     """Give the ways that somebody saw in the original, and that its file does not tell."""
-    person = you(original)
-    if "defeat wins" in otherwise:
-        yield Way(person, _defeats(player for player in original.players if player.number in otherwise["defeat wins"]))
     if "lost with" in otherwise:
         name = otherwise["lost with"]
-        (dear,) = (thing for thing in person.objects if object_name(thing.kind) == name)
+        (dear,) = (thing for thing in you(original).objects if object_name(thing.kind) == name)
         yield Way(original.players[1], (reader.lost(f"{name} is dead", dear),))
 
 
 def _ways(original: Original, reader: _Reader, also: list[int], otherwise: Ends) -> Iterator[Way]:
     """Give every way to win. `also` names the players whose defeat wins as an item of comfort."""
     yield from _known_better(original, reader, otherwise)
-    if "the file's goals" in otherwise:
-        return
     person = you(original)
     victory = original.victory
     named = {condition.number for condition in person.conditions if condition.kind == "have"}
@@ -422,8 +423,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     Raises:
         UnreadableError: a goal cannot be seen by a trigger, or we do not know how.
     """
-    otherwise = ends(mission)
-    also = [] if "defeat wins" in otherwise else comfort.conquest.get(mission, [])
+    otherwise, also = ends(mission), comfort.conquest.get(mission, [])
     for way in list(_ways(original, _Reader(scenario, original, numbers), also, otherwise)):
         _write(scenario, way)
     for player in original.players:

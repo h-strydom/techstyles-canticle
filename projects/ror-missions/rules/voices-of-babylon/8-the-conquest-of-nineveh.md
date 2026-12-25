@@ -83,9 +83,9 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 ### Won and lost otherwise than the file says
 
-- You win when all your enemies are defeated: Nineveh (2), Nimrud (3) and the Assyrian Defenders (4). To destroy the Wonder does not win.
-- You lose when the Wonder of Nineveh stands until the ordinary countdown for a Wonder has run out. The countdown starts when it is finished.
-- Both come from the owner. The file asks only for the destruction of one Wonder of Nineveh.
+- You win when the Wonder of Nineveh is destroyed. That is as the file says, and the wiki and two guides agree.
+- You also win when you destroy it while it is still being built. This is assumed: no source says it. Nineveh never starts a second Wonder, so otherwise nobody could win after that.
+- You lose when the finished Wonder stands until the ordinary countdown for a Wonder has run out. The owner says so, and the file does not name it.
 
 ### Differences from the original
 
@@ -125,7 +125,7 @@ Status: proposed
 
 - A Wonder costs 1000 wood, stone and gold in the original, and Nineveh has 2500 of each. The price in Return of Rome must be compared.
 - Nineveh has one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
-- **The sources disagree on the victory.** The objectives, the wiki and two guides say that the mission is won by destroying the Wonder. The owner was asked just this and says that everybody must be defeated. We follow his answer, although a guide comes before him elsewhere.
-- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds. When the victory asks for the defeat of all, neither can happen.
 - The countdown must be tried: whether Return of Rome gives it to one player only, or whether a trigger has to count.
-- The wiki also knows a victory by converting the only villager. It falls away with the victory by the Wonder.
+- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must count the loss of a Wonder or of its foundation only after it was there, and make Nineveh build it.
+- The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
+- The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.
