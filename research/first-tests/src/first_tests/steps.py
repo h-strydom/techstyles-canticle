@@ -17,6 +17,8 @@ KINDS = {(5, KEEP): 16, (5, CHOOSE): 16, (5, STEP): 16, (8, CHOOSE): 16, (8, STE
 KINDS_OF_A_TRIAL = {(5, KEEP): 40, (5, CHOOSE): 40}
 NEEDED = 1.0
 KEPT_SHOTS = 0.95
+LEAST_STEPS = 3  # in a fight of C
+MOST_WITHOUT_STEPS = 1  # of the 16 fights of a kind with C
 LONGEST = 60_000
 ARCHER = 4
 
@@ -42,12 +44,21 @@ def _is_trial(match: Played) -> bool:
 
 
 def _fights(match: Played) -> list[Fight]:
-    """Read the fights of a match, and see that each kind is there as often as the plan says, half from each side."""
+    """Read the fights of a match, and see that they are those of the plan: the kinds, the places and the steps."""
     fights = fights_of(match)
     wanted = KINDS_OF_A_TRIAL if _is_trial(match) else KINDS
-    found = Counter((fight.men, fight.way, fight.side) for fight in fights)
-    if found != {(men, way, side): count // 2 for (men, way), count in wanted.items() for side in (1, 2)}:
+    found = Counter((fight.men, fight.way, fight.side, fight.toward) for fight in fights)
+    turns = [(side, toward) for side in (1, 2) for toward in (1, -1)]
+    if found != {(*kind, *turn): count // 4 for kind, count in wanted.items() for turn in turns}:
         raise EvidenceError(f"{match.name} does not have the kinds of fight of the plan.")
+    if len({(fight.lane, fight.number) for fight in fights}) != len(fights):
+        raise EvidenceError(f"{match.name} has two fights in one lane and round.")
+    if any(fight.steps for fight in fights if fight.way != STEP):
+        raise EvidenceError(f"{match.name}: archers that shall stand stepped back.")
+    for men, way in wanted:
+        few = sum(fight.steps < LEAST_STEPS for fight in _some(fights, men, way))
+        if way == STEP and few > MOST_WITHOUT_STEPS:
+            raise EvidenceError(f"{match.name}: in {few} fights against {men}, C hardly stepped back.")
     return fights
 
 
@@ -81,12 +92,8 @@ def _shots(counted: Sequence[Sequence[Fight]], way: int, against: int) -> float:
     return kept_shots(_some(fights, 5, way), _some(fights, 5, against))
 
 
-def _counted(matches: Sequence[Played], speed: int) -> list[list[Fight]]:
-    return [
-        _fights(match)
-        for match in matches
-        if match.speed == speed and not _is_trial(match) and why_left_out(match) is None
-    ]
+def _counted(matches: Sequence[Played], speed: int) -> list[Played]:
+    return [match for match in matches if match.speed == speed and not _is_trial(match) and why_left_out(match) is None]
 
 
 def judge(matches: Sequence[Played], speed: int = 2) -> Verdict:
@@ -94,12 +101,15 @@ def judge(matches: Sequence[Played], speed: int = 2) -> Verdict:
     unknown = [match.name for match in matches if match.computer_orders != 0]
     if unknown:
         return Verdict("undecided", f"nothing says that the computer players gave no orders in {', '.join(unknown)}")
-    counted = _counted(matches, speed)
+    counted = [_fights(match) for match in _counted(matches, speed)]
     if len(counted) != MATCHES:
         return Verdict("undecided", f"{len(counted)} of {MATCHES} matches at speed {speed} count")
     gains = {men: _gains(counted, men, STEP, CHOOSE) for men in (5, 8)}
     kept = _shots(counted, CHOOSE, KEEP)
-    why = f"against 5 {_text(gains[5])}; against 8 {_text(gains[8])}; B has {kept:.1%} of the shots of A"
+    why = (
+        f"against 5 {_text(gains[5])}; against 8 {_text(gains[8])};"
+        f" B minus A {_text(_gains(counted, 5, CHOOSE, KEEP))}; B has {kept:.1%} of the shots of A"
+    )
     if kept < KEPT_SHOTS:
         return Verdict("undecided", f"B loses shots: {why}")
     passed = {men: _range(each)[0] >= NEEDED and _range(each)[1] > 0 for men, each in gains.items()}
@@ -122,16 +132,20 @@ def _left(match: Played) -> list[Left]:
     return found
 
 
+def _stopped(fight: Fight) -> bool:
+    return fight.ended >= LONGEST and fight.men_left > 0 and fight.archers_left > 0
+
+
 def _group(fights: Sequence[Fight], left: Sequence[Left]) -> dict[str, object]:
     places = {(fight.lane, fight.number) for fight in fights}
     outside = [each for each in left if (each.lane, each.number) in places]
     return {
         "fights": len(fights),
         "won": sum(fight.won for fight in fights),
-        "stopped with both alive": sum(
-            fight.ended >= LONGEST and fight.men_left > 0 and fight.archers_left > 0 for fight in fights
-        ),
+        "stopped with both alive": sum(map(_stopped, fights)),
         "killed minus lost": round(_score(fights), 2),
+        "steps in a fight": round(statistics.fmean(fight.steps for fight in fights), 1),
+        "fewest steps": min(fight.steps for fight in fights),
         "at the end of the lane": sum(fight.at_end for fight in fights),
         "fights with a unit outside of its lane": len({(each.lane, each.number) for each in outside}),
         "archers outside": sum(each.kind == ARCHER for each in outside),
@@ -158,9 +172,15 @@ def _by_match(counted: Sequence[Sequence[Fight]], men: int, way: int, number: Ca
 
 def also(matches: Sequence[Played], speed: int) -> dict[str, object]:
     """Return what the plan writes down without a mark, with the 95% ranges over the matches."""
-    counted = _counted(matches, speed)
-    if len(counted) != MATCHES:
+    played = _counted(matches, speed)
+    if len(played) != MATCHES:
         return {}
+    counted = [_fights(match) for match in played]
+    outside = {
+        id(fight): (fight.lane, fight.number) in {(each.lane, each.number) for each in left}
+        for fights, left in zip(counted, map(_left, played), strict=True)
+        for fight in fights
+    }
     numbers: dict[str, object] = {
         "choosing again, B minus A against 5": _text(_gains(counted, 5, CHOOSE, KEEP)),
         "shots of C, as a part of B": round(_shots(counted, STEP, CHOOSE), 3),
@@ -170,5 +190,10 @@ def also(matches: Sequence[Played], speed: int) -> dict[str, object]:
             "men killed": _by_match(counted, men, way, lambda fight: fight.men - fight.men_left),
             "archers left": _by_match(counted, men, way, lambda fight: fight.archers_left),
             "won, of 1": _by_match(counted, men, way, lambda fight: int(fight.won)),
+            "stopped with both alive, of 1": _by_match(counted, men, way, lambda fight: int(_stopped(fight))),
+            "at the end of the lane, of 1": _by_match(counted, men, way, lambda fight: fight.at_end),
+            "with a unit outside of its lane, of 1": _by_match(
+                counted, men, way, lambda fight: int(outside[id(fight)])
+            ),
         }
     return numbers

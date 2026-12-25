@@ -14,12 +14,12 @@ UNITS: list[tuple[str, tuple[Value, ...]]] = [
 A, B, C = steps.KEEP, steps.CHOOSE, steps.STEP
 
 
-def fight(place: int, kind: tuple[int, int], side: int, killed: int, shots: float = 1) -> tuple[Value, ...]:
+def fight(place: int, kind: tuple[int, int], turn: int, killed: int, shots: float = 1) -> tuple[Value, ...]:
     """All 8 archers live at the end. They shoot every 2 seconds, from second 3 to the first hit at 8.5."""
     men, way = kind
     notes = [number for when in (3000, 5000, 7000) for number in (float(when), 24 * shots, float(men))]
-    counts = (men, men - killed, 8, 40_000, 3000, 8500, 0, 0, 3)
-    return (place % 5, place // 5, way, 0, side, 1, *counts, tuple(notes))
+    counts = (men, men - killed, 8, 40_000, 3000, 8500, 0, 14 if way == C else 0, 3)
+    return (place % 5, place // 5, way, 0, 1 + turn % 2, 1 - turn // 2 % 2 * 2, *counts, tuple(notes))
 
 
 def match(five: int, eight: int, *, speed: int = 2, shots: float = 1, at_end: int = 0) -> Played:
@@ -29,7 +29,7 @@ def match(five: int, eight: int, *, speed: int = 2, shots: float = 1, at_end: in
     for (men, way), number in killed.items():
         for turn in range(16):
             place = len(fights)
-            made = fight(place, (men, way), 1 + turn % 2, number, shots if way == B else 1)
+            made = fight(place, (men, way), turn, number, shots if way == B else 1)
             made = (*made[:12], int(place < at_end), *made[13:])
             fights.append(("fight", made))
     whole = played(*UNITS, *fights, ("done", (0, 600, 1850, 1850)), speed=speed)
@@ -88,22 +88,57 @@ def test_eight_matches_at_speed_2_have_to_count():
     assert steps.judge([*seven, match(2, 2, at_end=5)]).outcome == "undecided"
 
 
-@pytest.mark.parametrize(("place", "value"), [(2, C), (4, 2)])
-def test_other_kinds_of_fight_than_in_the_plan_are_no_evidence(place: int, value: int):
-    """The first fight is one of A with the archers of player 1. Here it has another way, or the other side."""
-    whole = match(2, 2)
+def changed(whole: Played, changes: dict[int, Value], *, way: int, fights: int) -> Played:
+    """Put other values into the first fights of a way against 5."""
     records = list(whole.records)
-    at = next(index for index, record in enumerate(records) if record.name == "fight")
-    values = records[at].values
-    records[at] = replace(records[at], values=(*values[:place], value, *values[place + 1 :]))
+    found = [at for at, each in enumerate(records) if each.name == "fight" and each.values[2] == way]
+    for at in found[:fights]:
+        values = tuple(changes.get(place, value) for place, value in enumerate(records[at].values))
+        records[at] = replace(records[at], values=values)
+    return replace(whole, records=tuple(records))
+
+
+@pytest.mark.parametrize(
+    ("changes", "way", "fights"),
+    [
+        ({2: C, 13: 14}, A, 1),  # another way
+        ({4: 2}, A, 1),  # the other side
+        ({5: -1}, A, 1),  # the other direction
+        ({5: 1}, C, 16),  # all in one direction
+    ],
+)
+def test_other_kinds_of_fight_than_in_the_plan_are_no_evidence(changes: dict[int, Value], way: int, fights: int):
     with pytest.raises(EvidenceError, match="kinds of fight"):
-        _ = steps.describe(replace(whole, records=tuple(records)))
+        _ = steps.describe(changed(match(2, 2), changes, way=way, fights=fights))
+
+
+def test_a_lane_has_one_fight_in_each_round():
+    with pytest.raises(EvidenceError, match="lane"):
+        _ = steps.describe(changed(match(2, 2), {0: 0, 1: 0}, way=A, fights=2))
+
+
+@pytest.mark.parametrize("way", [A, B])
+def test_archers_that_shall_stand_do_not_step(way: int):
+    with pytest.raises(EvidenceError, match="stepped"):
+        _ = steps.describe(changed(match(2, 2), {13: 1}, way=way, fights=1))
+
+
+def test_archers_that_shall_step_back_do_so():
+    whole = match(2, 2)
+    assert steps.describe(changed(whole, {13: 2}, way=C, fights=1))
+    with pytest.raises(EvidenceError, match="hardly"):
+        _ = steps.describe(changed(whole, {13: 2}, way=C, fights=2))
+    found = cast("dict[str, object]", steps.describe(whole)["5 men, C, stepping back"])
+    assert (found["steps in a fight"], found["fewest steps"]) == (14.0, 14)
+
+
+def test_the_verdict_says_what_the_choice_of_target_gives():
+    assert "B minus A 0.00, from 0.00 to 0.00" in steps.judge(eight(CLEAR, CLEAR)).why
 
 
 def trial(shots: float) -> Played:
     fights = [
-        ("fight", fight(place, (5, place % 2), 1 + place // 2 % 2, 1, shots if place % 2 == B else 1))
-        for place in range(80)
+        ("fight", fight(place, (5, place % 2), place // 2, 1, shots if place % 2 == B else 1)) for place in range(80)
     ]
     return replace(played(*UNITS, *fights, ("done", (1, 600, 1850, 1850))), computer_orders=0)
 
@@ -140,3 +175,15 @@ def test_what_has_no_mark_comes_with_its_range():
     assert numbers["choosing again, B minus A against 5"] == "0.00, from 0.00 to 0.00"
     assert cast("dict[str, str]", numbers["5 men, C, stepping back"])["men killed"] == "2.75, from 2.36 to 3.14"
     assert steps.also(eight(CLEAR, NOTHING), 8) == {}
+
+
+def test_stopped_fights_lane_ends_and_units_outside_come_with_their_range():
+    """In half of the matches 2 of the 16 fights of A were stopped, and one ended at the end of its lane."""
+    odd = changed(match(2, 2, at_end=1), {9: 60_000}, way=A, fights=2)
+    left = played(("left", (0, 0, 75, 9, 4000, 1200, 2.5))).records[1:]
+    odd = replace(odd, records=(*odd.records, *left))
+    numbers = steps.also([odd, match(2, 2)] * 4, 2)
+    found = cast("dict[str, str]", numbers["5 men, A, standing"])
+    assert found["stopped with both alive, of 1"] == "0.06, from 0.01 to 0.12"
+    assert found["at the end of the lane, of 1"] == found["with a unit outside of its lane, of 1"]
+    assert found["with a unit outside of its lane, of 1"] == "0.03, from 0.00 to 0.06"
