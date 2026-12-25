@@ -46,6 +46,7 @@ _NEEDED = {
 }
 _OPEN = ("...", "\u2026")
 _NOT_REVIEWED = re.compile(r"(not|no|none|nobody|never|pending|todo|n/a|-|\?)(\W.*)?", re.IGNORECASE)
+_PATH = re.compile(r"\w[\w.-]*(/\w[\w.-]*)+")
 _EXPERIMENT = re.compile(r"research/experiments/(?P<id>EXP-\d{8}-\d\d)-[a-z0-9-]+")
 
 
@@ -80,6 +81,9 @@ class Batch:
     difficulty: str
     speed: int
     time_limit: int
+    scripts: tuple[str, ...]
+    state_each_second: bool  # not when the script of a test begins the file again
+    own_files: dict[str, bytes]  # our own map and scripts by their path, as they are in the commit
 
     @property
     def name(self) -> str:
@@ -163,9 +167,32 @@ class _Document:
             raise PlanError(f'"{name}" in {self._where} must be a list.')
         return cast("list[object]", value)
 
+    def yes(self, name: str) -> bool:
+        value = self._content.pop(name, True)
+        if not isinstance(value, bool):
+            raise PlanError(f'"{name}" in {self._where} must be true or false.')
+        return value
+
+    def has(self, name: str) -> bool:
+        return name in self._content
+
     def end(self) -> None:
         if self._content:
             raise PlanError(f"{self._where} has unknown names: {', '.join(self._content)}")
+
+
+def _own_files(repository: Path, commit: str, name: str, scripts: tuple[str, ...]) -> dict[str, bytes]:
+    """Read a map and scripts of ours from the commit of the batch, so that this commit fixes them too."""
+    found: dict[str, bytes] = {}
+    for path in (*([name] if name.endswith(".rms") else []), *scripts):
+        found[path] = git(repository, "show", f"{commit}:{path}")
+        if git(repository, "status", "--porcelain", "--", path) or git(
+            repository, "diff", "--name-only", commit, "HEAD", "--", path
+        ):
+            raise PlanError(f"{path} changed after the commit of the batch. Commit a new batch after it.")
+    if b"#includexs" in found.get(name, b"").lower():
+        raise PlanError(f'{name} includes a script. Name it under "scripts", so that its hash is stored.')
+    return found
 
 
 def _player(content: object, where: str) -> Player:
@@ -185,6 +212,17 @@ def _player(content: object, where: str) -> Player:
     if player.folder and not re.fullmatch(r"ai/[\w-]+(/[\w-]+)*", player.folder):
         raise PlanError(f"{where}: only an AI from the folder ai/ of this repository is installed.")
     return player
+
+
+def _check_limits(batch: Batch) -> None:
+    if batch.time_limit > LONGEST:
+        raise PlanError(f'"time_limit" is at most {LONGEST}. The file of the script would not hold more (F-0029).')
+    if not (batch.state_each_second or batch.scripts):
+        raise PlanError(
+            '"state_each_second" is false when only a script of a test begins the file again. This batch has none.'
+        )
+    if batch.speed not in SPEEDS:
+        raise PlanError(f'"speed" must be one of: {", ".join(map(str, SPEEDS))}')
 
 
 def read(path: Path) -> Batch:
@@ -212,24 +250,29 @@ def read(path: Path) -> Batch:
     players = [_player(each, f"player {number}") for number, each in enumerate(document.list("players"), start=1)]
     if len(players) != 2:  # noqa: PLR2004 the runner plays one against one
         raise PlanError("A batch has two players.")
+    name = document.text("map")
+    if not (re.fullmatch(r"\w+", name) or (name.endswith(".rms") and _PATH.fullmatch(name))):
+        raise PlanError('"map" is the name of a map of the game, such as Arabia, or the path of an .rms file of ours.')
+    scripts = tuple(document.list("scripts")) if document.has("scripts") else ()
+    if not all(isinstance(path, str) and path.endswith(".xs") and _PATH.fullmatch(path) for path in scripts):
+        raise PlanError('"scripts" holds the path of a script from the top of the repository, ending in .xs.')
+    scripts = cast("tuple[str, ...]", scripts)
     batch = Batch(
         path=path,
         repository=repository,
         commit=commit,
         matches=document.number("matches"),
-        map=document.text("map"),
+        map=name,
         players=(players[0], players[1]),
         difficulty=document.one_of("difficulty", DIFFICULTIES),
         speed=document.number("speed"),
         time_limit=document.number("time_limit"),
+        scripts=scripts,
+        state_each_second=document.yes("state_each_second"),
+        own_files=_own_files(repository, commit, name, scripts),
     )
     document.end()
-    if batch.time_limit > LONGEST:
-        raise PlanError(f'"time_limit" is at most {LONGEST}. The file of the script would not hold more (F-0029).')
-    if batch.speed not in SPEEDS:
-        raise PlanError(f'"speed" must be one of: {", ".join(map(str, SPEEDS))}')
-    if not re.fullmatch(r"\w+", batch.map):
-        raise PlanError('"map" is the name of a map of the game, such as Arabia.')
+    _check_limits(batch)
     return batch
 
 

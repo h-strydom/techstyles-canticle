@@ -1,9 +1,11 @@
 """The command `matches`."""
 
 import argparse
+import json
 import sys
 import time
 from collections.abc import Sequence
+from dataclasses import asdict
 from pathlib import Path
 
 from matches.batch import BatchStoppedError, Runner
@@ -14,8 +16,9 @@ from matches.match import Match, PauseError, WrongMatchError
 from matches.pictures import MissingReferenceError, References
 from matches.plan import LONGEST, PlanError, last_commit, read
 from matches.recording import RecordingError
-from matches.script import install
+from matches.script import install, map_text, script_text
 from matches.state import StateError
+from matches.state import read as read_state
 from matches.store import Store, StoreError
 
 SETTINGS = Path("~/.config/canticle/matches.json")
@@ -30,6 +33,7 @@ _REFUSED, _PAUSED, _INTERRUPTED = 2, 3, 130
 class _Options(argparse.Namespace):
     what: str = ""
     batch: Path = Path()
+    file: Path = Path()
     names: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     settings: Path = SETTINGS
     minutes: float | None = None
@@ -43,6 +47,8 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = run.add_argument("batch", type=Path)
     _ = run.add_argument("--minutes", type=float, help="stop after this time. The same command goes on")
     _ = commands.add_parser("install", help="put our map into the game, so that it can be chosen by hand")
+    records = commands.add_parser("records", help="print what the script of a test recorded, one line for each record")
+    _ = records.add_argument("file", type=Path, help="the file ...-state.xsdat of a match")
     learn = commands.add_parser("learn", help="store parts of the screen that the game shows now as references")
     _ = learn.add_argument("names", nargs="+", metavar="name", help="a screen, or a field and its text: ai-1=AI")
     return parser.parse_args(arguments, _Options())
@@ -88,6 +94,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
     """
     options = _options(arguments)
     try:
+        if options.what == "records":
+            for record in read_state(options.file.read_bytes()).records:
+                print(json.dumps(asdict(record), ensure_ascii=False))
+            return 0
         settings = read_settings(options.settings.expanduser())
         game, folder = Desktop(settings), Path(settings["store"])
         references = References(folder / "references")
@@ -96,7 +106,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             if options.what == "run":
                 return _run(options, game, store, references)
             if options.what == "install":
-                _ = install(game, "Arabia", LONGEST)
+                _ = install(game, map_text("Arabia"), script_text(LONGEST))
                 return 0
             picture = game.picture()
             for name in options.names:

@@ -16,18 +16,18 @@ _AI_FOLDER = "resources/_common/ai"
 _OUR_FILES = f"{_AI_FOLDER}/canticle-files.txt"
 
 
-def map_text(name: str) -> bytes:
-    """Return a random map that is the game's own one, with our script in front."""
-    return f"#includeXS {MAP_NAME}.xs\n#include_drs {name}.rms\n".encode()
+def map_text(name: str, own: bytes | None = None) -> bytes:
+    """Return the random map: one of the game, or the text of our own one. Our script goes in front."""
+    return f"#includeXS {MAP_NAME}.xs\n".encode() + (own or f"#include_drs {name}.rms\n".encode())
 
 
-def script_text(time_limit: int) -> bytes:
-    """Return our script with the time limit of the plan."""
+def script_text(time_limit: int, *own: bytes) -> bytes:
+    """Return our script with the time limit of the plan, and then the scripts of a test. The game reads one file."""
     text = (files("matches") / "installed" / f"{MAP_NAME}.xs").read_text(encoding="utf-8")
     text, count = re.subn(r"(?m)^const int cLimit = \d+;", f"const int cLimit = {time_limit};", text)
     if count != 1:
         raise PlanError("The script has no place for the time limit.")
-    return text.encode()
+    return b"\n".join([text.encode(), *own])
 
 
 def _files_of(batch: Batch, name: str, folder: str) -> tuple[str, dict[str, bytes]]:
@@ -68,12 +68,11 @@ def _copy(game: Game, ours: dict[str, bytes]) -> None:
     game.put(_OUR_FILES, "\n".join(sorted(ours)).encode())
 
 
-def install(game: Game, name: str, time_limit: int) -> tuple[str, str]:
+def install(game: Game, map_content: bytes, script: bytes) -> tuple[str, str]:
     """Write the map and the script, and return their hashes."""
-    own_map, script = map_text(name), script_text(time_limit)
-    game.put(_MAP_FILE, own_map)
+    game.put(_MAP_FILE, map_content)
     game.put(_SCRIPT_FILE, script)
-    return sha256(own_map), sha256(script)
+    return sha256(map_content), sha256(script)
 
 
 def install_players(game: Game, batch: Batch, build: str) -> list[str]:

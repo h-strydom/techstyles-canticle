@@ -61,6 +61,8 @@ class Course:
     stands_still: int | None = None  # from this second on
     shows: str | None = None  # the screen that comes then
     freezes: int | None = None
+    silent: bool = False  # the script does not run at all
+    restarts: bool = False  # the script of a test begins the file again in each second
     file_ends: int | None = None  # the script writes nothing more from this second on
 
 
@@ -133,7 +135,8 @@ class InventedGame:
         self.screen, self._second, self._speed = "match", -1.0, 2
         numbers = (CIVILIZATIONS[self.civilizations["1"]], CIVILIZATIONS[self.civilizations["2"]])
         difficulty = 4 - DIFFICULTIES.index(self.choices["difficulty"])
-        self.files["profile/canticle-match.xsdat"] = start_record(numbers, difficulty, self._limit())
+        if not self._course.silent:
+            self.files["profile/canticle-match.xsdat"] = start_record(numbers, difficulty, self._limit())
         self._recording = f"savegame/SP {self.starts}-{len(self.files)}.aoe2record"
         self.files[self._recording] = recorded(0, None, complete=False)
 
@@ -160,9 +163,12 @@ class InventedGame:
 
     def _write(self, content: bytes) -> None:
         course = self._course
-        if course and course.file_ends is not None and self._second >= course.file_ends:
+        if course and (course.silent or (course.file_ends is not None and self._second >= course.file_ends)):
             return
-        self.files["profile/canticle-match.xsdat"] += content
+        before = self.files["profile/canticle-match.xsdat"]
+        if course and course.restarts:
+            before = before[: len(start_record((1, 1), 0, 0))]
+        self.files["profile/canticle-match.xsdat"] = before + content
 
     def _end(self, course: Course, second: int) -> None:
         limit = second < course.ends

@@ -10,6 +10,7 @@ const int cKindState = 1002;
 const int cKindUnits = 1003;
 const int cKindLimit = 1004;
 const int cKindAll = 1005;
+const int cKindRecord = 1006;
 
 int lastTime = -1;
 int lastIn = -1;
@@ -31,6 +32,38 @@ void writeHead(int kind = 0) {
     xsWriteInt(xsGetGameTime());
     xsWriteInt(xsGetWorldTime());
     xsWriteInt(xsGetVictoryPlayer());
+}
+
+// For the script of a test, which follows after this one. openRecord, then any of the four, then closeRecord.
+void openRecord(string name = "") {
+    xsCreateFile(true);
+    writeHead(cKindRecord);
+    xsWriteString(name);
+}
+
+void recordInt(int value = 0) {
+    xsWriteInt(1);
+    xsWriteInt(value);
+}
+
+void recordFloat(float value = 0.0) {
+    xsWriteInt(2);
+    xsWriteFloat(value);
+}
+
+void recordText(string value = "") {
+    xsWriteInt(3);
+    xsWriteString(value);
+}
+
+void recordPlace(vector value = vector(0.0, 0.0, 0.0)) {
+    xsWriteInt(4);
+    xsWriteVector(value);
+}
+
+void closeRecord() {
+    xsWriteInt(0);
+    xsCloseFile();
 }
 
 // 44 bytes in every game second.
@@ -105,7 +138,7 @@ void writeUnits(int p = 1) {
     xsCloseFile();
 }
 
-void main() {
+void writeStart() {
     xsCreateFile(false);
     writeHead(cKindStart);
     xsWriteInt(2);  // the version of this file
@@ -120,6 +153,26 @@ void main() {
         xsWriteString(xsGetPlayerName(p));
     }
     xsCloseFile();
+}
+
+void main() {
+    writeStart();
+}
+
+void writeLimit() {
+    xsCreateFile(true);
+    writeHead(cKindLimit);
+    xsCloseFile();
+}
+
+// For the script of a test that writes more than the 1 MiB of F-0029. The file begins again, with all that the runner
+// has to see. All records are gone then, and the plan of the batch has to say "state_each_second": false.
+void restartFile() {
+    writeStart();
+    if (limitDone == 1) {
+        writeLimit();
+    }
+    writeState(1);
 }
 
 rule matchState
@@ -143,9 +196,7 @@ rule matchState
         if ((cLimit > 0) && (now >= cLimit) && (limitDone == 0)) {
             limitDone = 1;
             // The game needs a winner to end the match. This record says that nobody won.
-            xsCreateFile(true);
-            writeHead(cKindLimit);
-            xsCloseFile();
+            writeLimit();
             xsDeclareVictory(1, true);
         }
     }
