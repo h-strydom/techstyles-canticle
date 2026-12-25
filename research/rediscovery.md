@@ -90,7 +90,7 @@ The three plans have their scripts, [the program outside](../tools/orders/README
 
 For all three plans:
 
-- A proof that the AI that does nothing leaves the units of a test alone for a whole match.
+- Players that leave the units of a test alone. The AI that does nothing does not: it gives attack orders when they fight ([F-0041](findings/F-0041-a-computer-player-orders-units-of-a-test.md)). EXP-20261225-07 has to be played again without them.
 
 For one plan or later:
 

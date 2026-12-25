@@ -1,7 +1,7 @@
 # F-0037: Eight archers that a script steps back between shots lose fewer against five men-at-arms in the open than archers that stand, and at speed 2 they also kill more
 
 - Status: current
-- Confidence: moderate
+- Confidence: low
 - Game: aoe2-de 101.103.57257
 
 ## Evidence
@@ -20,3 +20,5 @@ In [EXP-20261225-07](../experiments/EXP-20261225-07-stepping-back/results.md) me
 Franks on both sides without upgrades, a flat map, and 50 tiles or more to walk back. The men-at-arms chase the closest archer. The script gave its orders inside the game, about every 34 game milliseconds. The two ways also chose their targets differently: standing archers keep one until it is dead, and those that step back choose the closest enemy again at each shot. The gain covers both, and we cannot say how much belongs to the steps alone. An AI that is slower, sees less or has other work will gain less. Fast enemies, enemy archers and other numbers of soldiers were not tested.
 
 ## Rechecks
+
+- 101.103.57257: [the computer players also gave orders in these fights](../experiments/EXP-20261225-07-stepping-back/plan.md#deviations)
