@@ -13,14 +13,16 @@ The [old findings](old-findings.md) about our AI are weak. The experiments were 
 
 | | Question | What it decides for the first version | Plan |
 |---|---|---|---|
-| 1 | Can a program outside the game lead units through files, and how late are its orders? | Whether the brain can stand outside the game at all, now that AoE2Control does not run on the server. Also at which speed quick skills can be tested | [EXP-20261225-05](experiments/EXP-20261225-05-orders-from-outside-the-game/plan.md) |
+| 1 | Can a program outside the game lead units through files, and how late are its orders? | Whether the brain can stand outside the game at all, now that AoE2Control does not run on the server. Also how long it may think, and at which speed quick skills can be tested | [EXP-20261225-05](experiments/EXP-20261225-05-orders-from-outside-the-game/plan.md) |
 | 2 | Do men-at-arms on an attack-move need help at a palisade, and is one simple rule enough? | Whether every army order needs somebody who notices that nothing happens. It is the usual exploit in [the goal](../ai/goal.md) | [EXP-20261225-06](experiments/EXP-20261225-06-an-army-at-a-palisade/plan.md) |
 | 3 | Does stepping back between shots help archers when it is done well? | Whether we build quick control of single fights now or later. The owner is sure that it works, and the old test could not show it | [EXP-20261225-07](experiments/EXP-20261225-07-stepping-back/plan.md) |
 | 4 | Do units on a move order never hit back, and which order avoids it? | The normal order for each march | after 1 |
 | 5 | How early must villagers leave when archers come, how far, and when can they return? | The alarm of the economy: three of the nine situations in the goal | after 1 and the fog filter: when to leave depends on what the player can see |
 | 6 | Which fights are even, and how much is lost by arriving one by one? | When the army goes, waits or leaves: the skirmishers in the goal | after 3, in the same rooms |
 
-**Beside question 1, one small trial:** can a script train a unit, put up a building and research a technology at the normal price and in the normal time? The labs did each of these once, but did not write down the price. If it cannot, a brain that works through a script can lead an army and not play a match. This is a look and not a finding.
+**Beside question 1, one small trial has been made** (2026-12-25, one match, no evidence). `xsTrainObject`, `xsBuildUnit` and `xsInitiateResearch` took the normal price for a villager, a house and Loom, and about the normal time. So a brain that works through a script can probably play a whole match. What they do when the resources are missing was not looked at.
+
+**A rule that we propose to the owner:** `xsResearchTechnology` gave Loom at once and for free. Scripts can also create units and change resources. The goal allows no cheating, so the script that carries the orders of our AI should use only calls that do what a player's click does: move, attack, train, build, `xsInitiateResearch`. The script of a test may do more, because it is no player. A check can look for the forbidden names. Nothing is decided yet.
 
 The other situations in the goal (camels, cheap units, free upgrades, the strength of a civilisation) are choices of a plan. No old finding is about them, so they are not here.
 
@@ -66,7 +68,7 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 
 | Old claim | From | Game | Support | Verdict |
 |---|---|---|---|---|
-| A script reads files | fact 127 | DE | Single matches. Never tried while a program outside keeps writing | **Retest**, 1 |
+| A script reads files | fact 127 | DE | Single matches, and trials in which a program outside kept writing | **Retest**, 1 |
 | A script orders units, and reads where they are and what they aim at | labs | DE | One lab each | **Retest**, 1 |
 | Armies play worse at speed 8 | notes of the old match tool | DE | 10 maps. The difference is not shown | **Retest**, in 1 and 3 |
 | Units keep their id after an upgrade | [F-0010](findings/F-0010-upgraded-units-keep-their-id.md), labs | RoR, DE | The labs disagree with each other | **Retest** as a check, before our AI counts units |
@@ -82,17 +84,16 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 
 ## What is still missing
 
+Built on the branch `4077-own-tests`, not merged yet: a map and scripts of our own, records of a test, an AI that does nothing, and matches without a record of each second. A scenario from the editor cannot be played.
+
 For all three plans:
 
-- The runner on `main` plays only maps of the game, with one script of ours in front. It has to take a map and a script of a test. The branch `4077-own-tests` is building this and the next two points.
-- It calls a record that it does not know `unreadable`, and stops. It has to accept and keep the records of a test.
-- An AI of ours that does nothing, in git, for both places. We must see that it leaves the units of the test alone.
-- One shared script for **rooms**: separate places on one flat map, where a squad is made, led, measured and removed. It swaps the sides and the two ways to play from room to room.
-- How often a script runs. It already stores the time in milliseconds, but only once in each game second. From the four matches of [EXP-20261225-04](experiments/EXP-20261225-04-a-batch-without-a-person/results.md) we calculate about 130 game milliseconds between two runs at speed 8. For speed 2 we do not know it.
+- One shared script for **rooms**: separate places on the flat map, where a squad is made, led, measured and removed. It swaps the sides and the two ways to play from room to room.
+- A proof that the AI that does nothing leaves the units of a test alone for a whole match.
 
 For one plan or later:
 
-- EXP-20261225-05: the program outside that answers. It belongs to a new part in `tools/`, and passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)). Also a runner that accepts a match without its record of each second, because a script has only one file to write to.
+- EXP-20261225-05: the program outside that answers. It belongs to a new part in `tools/`, and passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)).
 - EXP-20261225-06: a palisade that a script builds without gaps. Not tried yet.
 - Before question 5: a filter that hides what a player could not see (fog).
 - For question 2 of each skill: our AI, the same filter, and the saved situations.

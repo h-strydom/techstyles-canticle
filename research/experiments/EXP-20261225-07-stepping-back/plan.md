@@ -8,15 +8,15 @@
 - Fail: the whole range is below 2, and the script stepped back well: both marks for that below are reached at speed 2
 - Undecided: anything else, also a range below 2 when the script did not step back well, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the size of a room and what the squad does at its edge, a check that the script stepped back well before a fail counts, and the stance and how often each side gets its order again. Changed since then, and not looked at again: lanes that are long enough and a rule for their end, two marks for stepping back well before a fail counts, stance and repeated orders of each side, five trial matches for every setting, fewer fights in longer matches with a new calculation, and the difficulty
+- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the size of a room and what the squad does at its edge, a check that the script stepped back well before a fail counts, and the stance and how often each side gets its order again. Changed since then, and not looked at again: lanes that are long enough and a rule for their end, two marks for stepping back well before a fail counts, stance and repeated orders of each side, five trial matches for every setting, fewer fights in longer matches with a new calculation, and the difficulty. After the runner could play our own maps: lanes that stay away from its town centres, and a start at second 60
 
 ## Method
 
-Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides, difficulty Extreme as in all matches of the runner so far, 1240 game seconds. Both sides are Franks, who have no bonus for these units.
+Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides, difficulty Extreme as in all matches of the runner so far, 1280 game seconds. Both sides are Franks, who have no bonus for these units.
 
 **The numbers of the units:** archer and man-at-arms both walk 0.96 tiles a second and strike every 2 seconds. The archer has a range of 4, and stands 0.35 seconds before the arrow leaves. The [public data of the tech tree](https://github.com/SiegeEngineers/aoe2techtree) (state of 2026-10-27) says so. Our old copy of the game data has the same speed, range and reload, and the delay as 15 frames. The script writes what our build says at the start of each match. If speed, range or reload differ, we stop and calculate again.
 
-**The place:** stepping back moves the squad by up to about 1.5 tiles in each 2 seconds, so up to 45 tiles in a minute. The map has 120 by 120 tiles. So there are 5 lanes, each 17 tiles wide and 110 long, away from the two town centres. The archers start near the middle and always walk along the lane, towards the end that is further away. That is at least 50 tiles.
+**The place:** stepping back moves the squad by up to about 1.5 tiles in each 2 seconds, so up to 45 tiles in a minute. The map is `flat.rms` of the runner, 120 by 120 tiles, with the town centres at 7, 7 and at 113, 7. So there are 5 lanes beside each other from y = 22 to 107, each 17 tiles wide and 110 long, from x = 5 to 115. They are at least 15 tiles from the town centres. The first fight starts at second 60, because the runner sets the speed after the start. The archers start near the middle and always walk along the lane, towards the end that is further away. That is at least 50 tiles.
 
 **The end of a lane:** a squad within 3 tiles of it stops stepping back and stands. The fight counts. When this happens in more than 1 of 20 fights of a match, the match does not count.
 
@@ -62,7 +62,7 @@ After that nothing changes.
 
 "Below 2" is a fail only when the script stepped back well. This is a calculation (20,000 simulated experiments for each line) with fights that do not influence each other. A gain of 2 is a quarter of the squad. Less is not worth quick control in the first version. That is our own judgement.
 
-**Speed 8** gets the same 8 matches and the same numbers, and does not decide. It shows whether this skill can be tested at speed 8 from now on.
+**Speed 8** gets the same 8 matches and the same numbers, and does not decide. It shows whether this skill can be tested at speed 8 when a script leads it. In trials a script ran only every 130 game milliseconds there, against 33 at speed 2, and a unit moved two runs after its order.
 
 **Also written down:** fights won, how often a squad reached the end of its lane, and the time between two runs of the rule.
 
@@ -70,7 +70,7 @@ After that nothing changes.
 
 ## What follows
 
-- **Pass:** the skill is real. It comes into the first version if [EXP-20261225-05](../EXP-20261225-05-orders-from-outside-the-game/plan.md) shows that orders are quick enough. Then the second question: the same fights with our AI, the earlier saved situations, and whole matches.
+- **Pass:** the skill is real. It comes into the first version if [EXP-20261225-05](../EXP-20261225-05-orders-from-outside-the-game/plan.md) shows that orders from outside are quick enough. Then the second question: the same fights with our AI, the earlier saved situations, and whole matches.
 - **Fail:** against men-at-arms in the open, even good stepping back gives less than 2. The first version does without it. This says nothing about slower enemies, better archers or fights beside a wall.
 - **Undecided:** the skill waits. A second attempt needs a new plan, with more matches or a better script.
 
