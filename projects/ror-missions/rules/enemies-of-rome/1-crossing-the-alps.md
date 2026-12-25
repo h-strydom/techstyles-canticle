@@ -1,0 +1,150 @@
+# Crossing the Alps
+
+[Enemies of Rome](../README.md), mission 1.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a742a57e61a69c5b -->
+
+## 1. Factions
+
+Map: 200 x 200 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Hannibal (1) | Carthaginian | Iron Age | 50 | 200, 500, 0, 0 |
+| Tribesmen (2) | Choson | Tool Age | 50 | 200, 200, 0, 150 |
+| Romans (3) | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
+| Roman Army (4) | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
+| Tribesmen (5) | Choson | Tool Age | 50 | 200, 200, 0, 150 |
+
+- You: enemy of Tribesmen (2), Romans (3), Roman Army (4), Tribesmen (5)
+- Tribesmen (2): ally of Romans (3), Roman Army (4), Tribesmen (5)
+- Romans (3): ally of Roman Army (4), Tribesmen (5)
+- Roman Army (4): ally of Tribesmen (5)
+
+On the map for **You**, Hannibal (1):
+
+- (28, 14): 6 Elephant Archer, 6 War Elephant, 4 Legion, 2 Armored Elephant, Hannibal, Scout
+- (126, 184): 4 Villager
+
+On the map for Tribesmen (2):
+
+- (77, 91): 4 Villager, 2 Farm, 2 House, Barracks, Granary, Storage Pit, Town Center
+- (24, 94): 4 House, 3 Villager, 2 Farm, Barracks, Granary, Town Center
+- (25, 64): 4 Axeman, 2 Watch Tower, Dock, Fishing Boat
+- (66, 94): 2 House, Villager
+- (66, 104): Storage Pit
+- (61, 17): Watch Tower
+- (11, 89): Storage Pit
+- 10 pieces of Small Wall, (20, 59) to (33, 64)
+
+On the map for Romans (3):
+
+- (125, 152): 12 Broad Swordsman, 9 Cavalry, 9 Improved Bowman, 7 Sentry Tower, 6 House, 2 Barracks, Archery Range, Government Center, Market, Siege Workshop, Stable, Storage Pit, Temple
+- (179, 20): 9 House, 9 Villager, 6 Farm, 4 Sentry Tower, 2 Granary, 2 Stable, 2 Storage Pit, Archery Range, Barracks, Government Center, Market, Siege Workshop, Temple, Town Center
+- (125, 122): Storage Pit, Villager
+- (155, 12): Storage Pit, Villager
+- (144, 148): Sentry Tower
+- 113 pieces of Medium Wall, (109, 6) to (190, 192)
+- 45 pieces of Small Wall, (116, 155) to (132, 186)
+
+On the map for Roman Army (4):
+
+- (35, 147): 8 Phalanx, 4 Guard Tower, 2 Centurion
+- (13, 169): 4 Guard Tower
+- (54, 187): 3 Villager, Town Center
+- (22, 130): 2 Guard Tower
+- (59, 199): House
+- 10 pieces of Medium Wall, (21, 129) to (23, 138)
+
+On the map for Tribesmen (5):
+
+- (108, 88): 12 Improved Bowman, 9 Short Swordsman, 4 Catapult, 4 Watch Tower
+- (178, 150): 3 Short Swordsman
+- (192, 163): 3 Short Swordsman
+- (156, 185): 3 Short Swordsman
+
+Belongs to nobody:
+
+- (160, 164): 4 Broad Swordsman
+- (168, 187): 4 Broad Swordsman
+- (153, 50): Ruins
+- (49, 42): Discovery
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Hannibal (1) | Iron Age | Dock, Market, Stable, Temple, Government Center, Wonder |
+| Tribesmen (2) | Tool Age to Iron Age | Wonder |
+| Romans (3) | Bronze Age to Iron Age | Wonder |
+| Roman Army (4) | Bronze Age to Iron Age | Wonder |
+| Tribesmen (5) | Tool Age to Iron Age | nothing |
+
+No counterpart in Return of Rome:
+
+- A Discovery: Return of Rome counts only Ruins, so Ruins stand in
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- Hannibal at (33, 24) is brought into (0, 181) to (19, 199)
+- the Armored Elephant at (27, 12) is brought into (0, 183) to (19, 199)
+- the Armored Elephant at (27, 25) is brought into (0, 182) to (17, 199)
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated, or when one of these reaches its goal:
+
+- Tribesmen (2): Hannibal at (33, 24) is destroyed
+- Romans (3): the Armored Elephant at (27, 25) is destroyed
+- Roman Army (4): the Armored Elephant at (27, 12) is destroyed
+
+Read from the original with the SHA-256 `66f583265cceff132649cf52c812de523dfb89557ebe6cb9231897e31b8d4a8f`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- The Discovery becomes Ruins. No goal depends on it.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Tribesmen (2)
+
+- **Goal** (shown): Kill Hannibal, and with that win.
+- **Does** (shown): Mountain villages with eight villagers and four Axemen on your way.
+- **Does** (assumed): General opponent of the Tool Age, small.
+- **Settings** (assumed): first attack minute 6; size 3 to 6; target Hannibal's army; never far from its valleys.
+
+### Romans (3)
+
+- **Goal** (shown): Kill the Armored Elephant that stands at (27, 25) at the start.
+- **Does** (shown): Two strong bases in the plain with 30 soldiers and 11 villagers.
+- **Does** (shown): Has heard of you, and prepares its defences. The longer you wait, the stronger it is.
+- **Does** (assumed): General opponent that defends the plain first.
+- **Settings** (assumed): first attack minute 15; size 4 to 12; target your army where it was seen; never up into the mountains.
+
+### Roman Army (4)
+
+- **Goal** (shown): Kill the other Armored Elephant, and hold the last pass and the corner where you must arrive.
+- **Does** (shown): 10 Phalanxes and Centurions and ten Guard Towers on the last part of the way.
+- **Does** (assumed): Guard, with new soldiers from its large stock.
+- **Settings** (assumed): first attack none; size 4 to 10; target who comes near; never leaves the goal open.
+
+### Tribesmen (5)
+
+- **Goal** (assumed): Close the middle pass.
+- **Does** (shown): 34 soldiers and Catapults in four groups, one large at (108, 88). No villager and no building that trains.
+- **Does** (assumed): Guard.
+- **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
+
+**Watch in the original:** how strong the Romans are after 10, 20 and 30 minutes, and what freeing the scouts gives you.
+
+## 5. Open doubts and known faults
+
+- Hannibal and both elephants must arrive, and each of them has one opponent who wins by its death. So the loss of any one loses the mission.
+- The three target areas are not quite the same size in the file.
+- Your four villagers stand far away at (126, 184), behind a Roman wall.
