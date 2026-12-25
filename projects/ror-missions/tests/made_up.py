@@ -26,6 +26,8 @@ class Person:
     off: tuple[int, ...] = ()
     objects: list[Placed] = field(default_factory=list)
     wishes: list[Wish] = field(default_factory=list)
+    with_allies: bool = False
+    neutral: tuple[int, ...] = ()
 
 
 @dataclass
@@ -37,6 +39,7 @@ class Invented:
     size: tuple[int, int] = (10, 8)
     version: float = 3.13
     mode: int = 4
+    settings: tuple[int, ...] = (1, 0, 0, 0, 0, 0, 0)  # Conquest first, and "all conditions" last.
     ai: bytes = AI
     separator: bytes = SEPARATOR
     picture: int = 0
@@ -80,14 +83,20 @@ def _ai(mission: Invented) -> bytes:
     return names + (struct.pack("<3I", length, 0, length) + 2 * mission.ai) * PLACES
 
 
+def _stance(person: Person | None, other: int) -> int:
+    if person is None:
+        return 0
+    return 3 if other in person.enemies else int(other in person.neutral)
+
+
 def _rules(mission: Invented, people: list[Person | None]) -> bytes:
-    stances = [[3 if each and number + 1 in each.enemies else 0 for number in range(PLACES)] for each in people]
+    stances = [[_stance(each, number + 1) for number in range(PLACES)] for each in people]
     switches = [[0 if each and number in each.off else 1 for number in range(20)] for each in people]
     ages = [each.age if each else 0 for each in people]
     return b"".join(
         [
             2 * mission.separator,
-            struct.pack("<10i", 1, 0, 0, 0, 0, 0, 0, mission.mode, 900, 9000),
+            struct.pack("<10i", *mission.settings, mission.mode, 900, 9000),
             *(struct.pack("<16i", *row) for row in stances),
             bytes(11520),
             SEPARATOR,
@@ -105,7 +114,14 @@ def _wishes(people: list[Person | None], places: int) -> bytes:
     parts = [struct.pack("<I", places)]
     for each in people[:8]:
         wishes = each.wishes if each else []
-        parts += [struct.pack("<H", 3) + b"ab\0", bytes(13), struct.pack("<H", 2), bytes(10), bytes(4)]
+        parts += [
+            struct.pack("<H", 3) + b"ab\0",
+            bytes(12),
+            bytes([bool(each and each.with_allies)]),
+            struct.pack("<H", 2),
+            bytes(10),
+            bytes(4),
+        ]
         parts.append(struct.pack("<IB", len(wishes), 0))
         parts += [
             struct.pack("<BiiffffiiiiBBB", kind, thing, player, *area, number, amount, moved, target, 0, 0, 0)
@@ -142,11 +158,11 @@ def mission_file(mission: Invented) -> bytes:
 
 def campaign_file(missions: list[bytes]) -> bytes:
     head = b"1.10" + struct.pack("<I", len(missions)) + text("campaign")
-    names = text("name") + text("file name")
-    start = len(head) + len(missions) * (16 + len(names))
+    names = [text(f"Scn1-{number:02}-Raid No. {number}") + text("file name") for number in range(1, len(missions) + 1)]
+    start = len(head) + sum(16 + len(name) for name in names)
     table = b""
-    for each in missions:
-        table += struct.pack("<QQ", len(each), start) + names
+    for each, name in zip(missions, names, strict=True):
+        table += struct.pack("<QQ", len(each), start) + name
         start += len(each)
     return head + table + b"".join(missions)
 

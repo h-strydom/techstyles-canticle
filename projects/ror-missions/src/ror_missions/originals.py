@@ -29,7 +29,9 @@ LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions 
 AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
 MODES = ("standard", "conquest", "score", "time", "custom")
 SETTINGS = ("conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "all conditions", "mode")
-SWITCHES = 20  # The file has 20 places for each player, and the editor of the game names the first 16.
+# The file has 20 places for each player, and the editor of the game names the first 16. The last 4 are 0 for 7 of the
+# players in the 61 missions, and we do not know what they switch. Nothing reads them.
+SWITCHES = 20
 SWITCHED = (
     *("Granary", "Storage Pit", "Dock", "Barracks", "Market", "Archery Range", "Stable", "Temple"),
     *("Government Center", "Siege Workshop", "Academy", "Tool Age", "Bronze Age", "Iron Age", "Town Center", "Wonder"),
@@ -82,6 +84,7 @@ class Player:
     stances: tuple[int, ...]
     objects: tuple[Object, ...]
     conditions: tuple[Condition, ...]
+    wins_with_allies: bool
 
 
 @dataclass(frozen=True)
@@ -116,7 +119,7 @@ class _Owned:
 
     stocks: list[tuple[int, ...]]
     objects: list[tuple[Object, ...]]
-    conditions: list[tuple[Condition, ...]]
+    wishes: list[tuple[bool, tuple[Condition, ...]]]
 
 
 def _name(names: tuple[str, ...], number: int, what: str) -> str:
@@ -224,23 +227,26 @@ def _condition(cursor: Cursor) -> Condition:
     return Condition(kind, object_kind, player, area, number, amount, moved, target)
 
 
-def _conditions(cursor: Cursor) -> list[tuple[Condition, ...]]:
+def _wishes(cursor: Cursor) -> list[tuple[bool, tuple[Condition, ...]]]:
+    """Read for each player whether allies win together, and what the player must do to win."""
     places = _owners(cursor) - 1
-    found: list[tuple[Condition, ...]] = []
+    found: list[tuple[bool, tuple[Condition, ...]]] = []
     for _ in range(places):
         cursor.skip_short()
-        cursor.skip(13)
+        cursor.skip(12)
+        with_allies = cursor.number("B") == 1
         cursor.skip(5 * cursor.number("H"))
         cursor.skip(4)
         count = cursor.number("I")
         cursor.skip(1)
-        found.append(tuple(_condition(cursor) for _ in range(count)))
+        found.append((with_allies, tuple(_condition(cursor) for _ in range(count))))
         cursor.skip(8)
     return found
 
 
 def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
     food, wood, gold, stone, population = owned.stocks[place]
+    with_allies, conditions = owned.wishes[place]
     return Player(
         number=place + 1,
         name=head.names[place],
@@ -255,7 +261,8 @@ def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
         switched_off=tuple(name for name, on in zip(SWITCHED, rules.switches[place], strict=False) if on == 0),
         stances=rules.stances[place],
         objects=owned.objects[place + 1],
-        conditions=owned.conditions[place],
+        conditions=conditions,
+        wins_with_allies=with_allies,
     )
 
 
@@ -274,7 +281,7 @@ def read(content: bytes) -> Original:
     owned = _Owned(
         stocks=[tuple(map(int, cursor.fractions(5))) for _ in range(owners - 1)],
         objects=[_objects(cursor, width, height) for _ in range(owners)],
-        conditions=_conditions(cursor),
+        wishes=_wishes(cursor),
     )
     cursor.end()
     active = [place for place, record in enumerate(head.records) if record[0]]

@@ -1,0 +1,98 @@
+# Fujiwara Revolts
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 8.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4a9c00912e61a7e6 -->
+
+## 1. Factions
+
+Map: 120 x 120 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Emperor Shomu (1) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Fujiwara (2) | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Fujiwara (2)
+
+On the map for **You**, Emperor Shomu (1):
+
+- (101, 27): 12 House, 8 Villager, 3 Cavalry, 3 Farm, 3 Improved Bowman, 3 Short Swordsman, 2 Scout Ship, 2 Storage Pit, Archery Range, Barracks, Dock, Government Center, Granary, Market, Priest, Sentry Tower, Stable, Temple, Town Center
+- (92, 38): Sentry Tower
+- 49 pieces of Fortified Wall, (88, 11) to (119, 41)
+
+On the map for Fujiwara (2):
+
+- (23, 101): 12 House, 10 Villager, 3 Chariot Archer, Archery Range, Barracks, Government Center, Market, Siege Workshop, Stable, Town Center
+- (59, 42): 5 House, 2 Broad Swordsman, Guard Tower
+- (39, 34): 4 House, Broad Swordsman, Dock, Fishing Ship, Guard Tower
+- (7, 38): 4 House, Broad Swordsman, Dock, Fishing Ship, Guard Tower
+- (63, 109): 4 House, 2 Broad Swordsman, Guard Tower
+- (104, 58): 3 House, 2 Broad Swordsman, Guard Tower, Storage Pit
+- (84, 92): 4 House, Dock, Guard Tower
+- (29, 57): 3 Broad Swordsman, Guard Tower
+- (23, 20): 4 War Galley
+- (80, 67): Guard Tower
+- spread out, (20, 9) to (106, 96): 4 Guard Tower
+- 126 pieces of Medium Wall, (3, 31) to (110, 119)
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Emperor Shomu (1) | Iron Age | nothing |
+| Fujiwara (2) | Iron Age | Dock |
+
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Fujiwara (2): Already standing, and counted as working: Dock.
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- Fujiwara (2) has no Siege Workshop left
+- Fujiwara (2) has no Dock left
+- Fujiwara (2) has no Stable left
+- Fujiwara (2) has no Archery Range left
+- Fujiwara (2) has no Barracks left
+- Fujiwara (2) has no Town Center left
+
+**You also win** when this is true: all enemies are defeated: Fujiwara (2).
+
+**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
+**You lose** when you are defeated.
+
+The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
+
+Read from the original with the SHA-256 `417f9865ea0f37800c207e3c0a67cd2599c836a2d17b8ee234bcaa678d0dad37`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Fujiwara (2)
+
+- **Goal** (shown): Hold the revolt on the other side of the strait.
+- **Does** (shown): One main town with ten villagers behind walls, seven guarded villages, and four War Galleys. It may not build a new Dock.
+- **Does** (assumed): General opponent. The villages are guards.
+- **You** (shown): Build a base across the strait. The river in the west leads behind its defences.
+- **Settings** (assumed): first attack minute 12; size 5 to 14; target your base on its side; never takes soldiers out of the villages.
+
+**Watch in the original:** whether it crosses the strait to your town.
+
+## 5. Open doubts and known faults
+
+- To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt". A list on the screen would help.
+- It can build most of these again as long as a villager lives.
+- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?

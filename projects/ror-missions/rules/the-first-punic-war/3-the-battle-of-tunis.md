@@ -1,0 +1,124 @@
+# The Battle of Tunis
+
+[The First Punic War](../README.md), mission 3.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d707e9a0947d0d4a -->
+
+## 1. Factions
+
+Map: 200 x 200 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Carthaginians (1) | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Regulus (2) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Romans (3) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Consul's Guard (4) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Regulus (2), Romans (3), Consul's Guard (4)
+- Regulus (2): ally of Romans (3), Consul's Guard (4)
+- Romans (3): ally of Consul's Guard (4)
+
+On the map for **You**, Carthaginians (1):
+
+- (96, 178): 16 House, 9 Improved Bowman, 7 Watch Tower, 6 Farm, 6 Villager, 3 Fishing Boat, Archery Range, Barracks, Dock, Government Center, Granary, Market, Siege Workshop, Stable, Storage Pit, Temple, Town Center
+- (139, 128): 6 War Galley
+- 95 pieces of Medium Wall, (81, 158) to (114, 199)
+
+On the map for Regulus (2):
+
+- (23, 32): 8 House, 4 Short Swordsman, 3 Villager, Town Center
+- (12, 102): 2 Improved Bowman, Guard Tower
+- (5, 25): Granary, Storage Pit
+- (41, 16): Storage Pit
+- (26, 6): Wonder
+- 192 pieces of Medium Wall, (0, 0) to (57, 104)
+
+On the map for Romans (3):
+
+- (122, 84): 4 Fishing Boat, 3 Villager, Dock, Guard Tower, Town Center
+- (141, 121): 7 Trireme, 2 Catapult Trireme
+- (104, 73): 4 Fishing Boat, 3 House, Dock, Guard Tower
+- (171, 82): 3 Guard Tower, Town Center
+- (144, 70): 2 House
+- (185, 117): Guard Tower
+- (128, 107): Guard Tower
+- (135, 70): Archery Range
+- 15 pieces of Medium Wall, (131, 99) to (143, 101)
+
+On the map for Consul's Guard (4):
+
+- (22, 8): 8 Legion, 6 Centurion, 2 Ballista, 2 Catapult, 2 Priest
+
+Belongs to nobody:
+
+- (194, 63): 16 Phalanx, Xanthippus
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Carthaginians (1) | Bronze Age to Iron Age | nothing |
+| Regulus (2) | Iron Age | nothing |
+| Romans (3) | Iron Age | nothing |
+| Consul's Guard (4) | Iron Age | nothing |
+
+No counterpart in Return of Rome:
+
+- The Flares, whose use is not known: left out
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Wonder of Regulus (2) at (26, 6) is destroyed
+- own 1 Wonder inside (107, 186) to (113, 195)
+
+The file also sets `conquest`, and asks for all goals. Read strictly, this must be true too: all enemies are defeated: Regulus (2), Romans (3), Consul's Guard (4).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894f13b7a0227df1c190f82e992c`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- The Flares are left out. Return of Rome has nothing like them.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Regulus (2)
+
+- **Goal** (shown): Threaten Carthage from the land, and keep his Wonder at (26, 6).
+- **Does** (shown): A town behind a very long wall with three villagers and few soldiers.
+- **Does** (assumed): General opponent that always goes for infantry.
+- **Settings** (assumed): first attack minute 12; size 5 to 14; target your town; never leaves his Wonder without a guard.
+
+### Romans (3)
+
+- **Goal** (shown): Close your ports, and destroy your Wonder from the sea.
+- **Does** (shown): Seven Triremes and two Catapult Triremes stand together opposite your six War Galleys. Two Docks and three villagers.
+- **Does** (assumed): General opponent at sea.
+- **You** (shown): You need not destroy their Docks. Keep the ships away from your Wonder.
+- **Settings** (assumed): first attack minute 6; size 2 to 9 ships; target your Dock, later your Wonder; never lands soldiers.
+
+### Consul's Guard (4)
+
+- **Goal** (shown): Guard the Roman Wonder.
+- **Does** (shown): 14 Legions and Centurions with siege weapons and Priests stand beside it. It has no building.
+- **Does** (assumed): Guard.
+- **You** (shown): Find the Spartan mercenaries of Xanthippus and use them.
+- **Settings** (assumed): first attack none; size all; target who comes near the Wonder; never leaves it.
+
+**Watch in the original:** whether the mission ends when both goals are reached while Romans still live. That decides the doubt below.
+
+## 5. Open doubts and known faults
+
+- The file switches conquest on and asks for all goals together. The objectives name only the two Wonders, and a hint says that the Roman Docks need not fall. We follow the objectives until somebody has seen the original end.
+- **Known fault of the old version:** with both goals reached, the mission did not end, because its trigger also asked that you yourself are defeated. The repair was never published. By its code, the repaired version still asks that every Roman is defeated.
+- The hired soldiers belong to nobody at the start.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

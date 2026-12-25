@@ -1,0 +1,99 @@
+# Island Hopping
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 2.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 45b27910d7d813ec -->
+
+## 1. Factions
+
+Map: 96 x 96 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Yamato (1) | Yamato | Stone Age | 50 | 0, 0, 0, 0 |
+| Shikoku (2) | Shang | Iron Age | 50 | 200, 0, 200, 200 |
+
+- You: enemy of Shikoku (2)
+
+On the map for **You**, Yamato (1):
+
+- (82, 58): 3 Composite Bowman, 2 Phalanx, 2 War Galley, Ballista, Catapult, Heavy Transport, Light Transport
+
+On the map for Shikoku (2):
+
+- (47, 15): 6 House, 6 Phalanx, 4 Bowman, 2 Axeman, Granary
+- (5, 56): 12 House, Dock, War Galley
+- (84, 15): 7 House, 3 Composite Bowman, Dock, Granary
+- (59, 46): 9 House, Dock, Granary, Storage Pit
+- (81, 95): 5 House, Guard Tower, Stone Thrower
+- (11, 5): 3 House, Bowman, Dock
+- (60, 81): 2 Priest, Composite Bowman, War Galley
+- (10, 82): 3 Villager, Storage Pit
+- (5, 17): Bowman, House
+- (34, 16): Bowman, House
+- spread out, (13, 13) to (38, 60): 3 Bowman, 2 Composite Bowman, War Galley
+
+Belongs to nobody:
+
+- (46, 73): Artifact
+- (11, 31): Artifact
+- (85, 15): Artifact
+- (25, 3): Artifact
+- (44, 9): Artifact
+- (22, 60): Artifact
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Yamato (1) | Stone Age to Iron Age | nothing |
+| Shikoku (2) | Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- hold the Artifact at (85, 15)
+- hold the Artifact at (44, 9)
+- hold the Artifact at (25, 3)
+- hold the Artifact at (11, 31)
+- hold the Artifact at (22, 60)
+- hold the Artifact at (46, 73)
+
+**You also win** when this is true: all enemies are defeated: Shikoku (2).
+
+**You lose** when you are defeated.
+
+The file also holds the setting `artifacts 5`, which this mode does not use.
+
+The file also holds the setting `all conditions 1`, which this mode does not use.
+
+
+Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3690c3c32eae69d00995d96e22`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Shikoku (2)
+
+- **Goal** (shown): Keep the six Artifacts on the islands.
+- **Does** (shown): Small garrisons on many islands, and War Galleys. Four Docks can build more ships, but it owns no wood.
+- **Does** (assumed): The garrisons are guards. The ships attack who crosses the water.
+- **You** (shown): Shoot from the water or across it with siege weapons, and destroy the Docks quickly.
+- **Settings** (assumed): first attack minute 4; size 1 to 2 ships; target your ships and transports; never lands soldiers.
+
+**Watch in the original:** whether new ships appear, and from which Dock.
+
+## 5. Open doubts and known faults
+
+- All your forces are 11 units. Without the transports you cannot win, and the file calls that no defeat.
+- Shikoku has no wood at the start, only three villagers. The hint still speaks of a source of ships.

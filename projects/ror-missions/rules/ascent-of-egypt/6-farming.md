@@ -1,0 +1,80 @@
+# Farming
+
+[Ascent of Egypt](../README.md), mission 6.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f4e7729f96de293a -->
+
+## 1. Factions
+
+Map: 72 x 72 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Upper Egypt (1) | Egyptian | Tool Age | 50 | 100, 100, 100, 100 |
+| Lower Egypt (2) | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
+
+- **Not the same both ways:** You see Lower Egypt (2) as neutral, and Lower Egypt (2) sees you as enemy
+
+On the map for **You**, Upper Egypt (1):
+
+- (31, 58): 3 Clubman, 3 House, 3 Villager, Barracks, Granary, Town Center
+
+On the map for Lower Egypt (2):
+
+- (45, 13): 4 Axeman, 3 House, 3 Villager, Barracks, Dock, Town Center
+
+Belongs to nobody:
+
+- (9, 13): Ruins
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Upper Egypt (1) | Tool Age | nothing |
+| Lower Egypt (2) | Tool Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- hold the Ruins at (9, 13)
+- 800 food at one moment
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated, or when one of these reaches its goal:
+
+- Lower Egypt (2): 2000 food at one moment
+
+
+Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0803d9e58c28fc535befbbe452`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- You see Lower Egypt as neutral, and they see you as an enemy. Both are enemies here, because your units would not fight back in Return of Rome.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Lower Egypt (2)
+
+- **Goal** (shown): Gather 2000 food before you hold the Ruins and 800 food. That is its victory.
+- **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.
+- **Does** (assumed): General opponent of the Tool Age that puts food first. It lets its food grow instead of spending all of it.
+- **Does** (shown): Tries to weaken you, but you need not destroy it.
+- **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
+- **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never spends its food below what the race needs in the later game.
+
+**Watch in the original:** when it reaches 2000 food, whether it takes the Ruins, and how often it attacks.
+
+## 5. Open doubts and known faults
+
+- The old version ended without warning when Lower Egypt had its 2000 food. The goal of the opponent must be shown to the player.
+- There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
+- In the owner's playtests of the old version it once stopped farming, and later attacked too little.

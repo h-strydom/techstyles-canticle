@@ -1,0 +1,86 @@
+# The Canyon of Death
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 5.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 223e0f3a81faac65 -->
+
+## 1. Factions
+
+Map: 96 x 96 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Prince Shotoku (1) | Yamato | Iron Age | 50 | 0, 0, 0, 0 |
+| Mononobe (2) | Yamato | Bronze Age | 50 | 0, 0, 0, 0 |
+
+- You: neutral towards Mononobe (2)
+
+On the map for **You**, Prince Shotoku (1):
+
+- (81, 83): 6 Cavalry, 4 Composite Bowman, 4 Horse Archer, 4 Short Swordsman, Prince Shotoku
+
+On the map for Mononobe (2):
+
+- (47, 54): 12 Composite Bowman, 8 Short Swordsman, 6 Sentry Tower, 3 Improved Bowman, 2 Axeman, 2 Bowman, 2 Horse Archer, 2 Stone Thrower
+- (44, 14): 8 Composite Bowman, 7 Phalanx, 4 Horse Archer, 2 Cavalry, 2 Stone Thrower, Guard Tower, Sentry Tower
+- (86, 34): 4 Composite Bowman, 2 Sentry Tower, Stone Thrower
+- (82, 6): 4 Short Swordsman, 3 Sentry Tower
+- (21, 60): 4 Composite Bowman, Horse Archer, Sentry Tower
+- (91, 63): 2 Axeman, Bowman
+- (71, 34): Composite Bowman, Horse Archer
+- (59, 84): 2 Bowman
+- (29, 13): Guard Tower
+- 10 pieces of Medium Wall, (15, 57) to (15, 66)
+
+Belongs to nobody:
+
+- (1, 38): 4 Composite Bowman, 3 Cavalry, 3 Horse Archer, 2 Priest, 2 Stone Thrower
+- (6, 73): 2 Heavy Transport
+- (48, 12): Artifact
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Prince Shotoku (1) | Iron Age | nothing |
+| Mononobe (2) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- the Artifact at (48, 12) is brought into (0, 32) to (7, 46)
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `4f1ca27c1614b8a2856bd18ac6f2c4ab5e120a861a36c0bf4a37a94c6a3b70d2`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- Both sides are neutral in the file. They are enemies from the start here, because neutral units do not fight in Return of Rome.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Mononobe (2)
+
+- **Goal** (shown): Keep the relic at (48, 12).
+- **Does** (shown): 70 soldiers and five Stone Throwers in eight posts in the canyon, with 15 towers. It cannot grow.
+- **Does** (assumed): Guard at every post. The largest post, in the middle, can be passed.
+- **You** (shown): Choose your fights, because you need not beat everybody. Look for friends on the way.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
+
+**Watch in the original:** which posts are awake when you pass, and how far they follow.
+
+## 5. Open doubts and known faults
+
+- The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win.
+- When Prince Shotoku falls, the file says nothing.

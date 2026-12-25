@@ -1,0 +1,114 @@
+# Colonization of Ionia
+
+[Glory of Greece](../README.md), mission 5.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 09b39b9a42463342 -->
+
+## 1. Factions
+
+Map: 144 x 144 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Athenian Settlers (1) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Luwians (2) | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
+| Aegean Pirates (3) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Athens (4) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Luwians (2), Aegean Pirates (3); ally of Athens (4)
+- Luwians (2): ally of Aegean Pirates (3); enemy of Athens (4)
+- Aegean Pirates (3): enemy of Athens (4)
+
+On the map for **You**, Athenian Settlers (1):
+
+- (36, 32): 5 Short Swordsman, 4 House, 3 Scout Ship, 3 Villager, Barracks, Dock, Granary, Light Transport, Storage Pit, Town Center, Trade Boat
+
+On the map for Luwians (2):
+
+- (106, 99): 32 House, 4 Dock, 4 Stable, 3 Guard Tower, 2 Archery Range, 2 Government Center, 2 Market, Temple
+- (128, 138): 6 House, 2 Guard Tower, Archery Range, Barracks, Government Center, Market, Siege Workshop, Stable
+- (100, 76): Dock, Guard Tower
+- (78, 94): Guard Tower
+- (124, 111): Town Center
+- (110, 123): Guard Tower
+
+On the map for Aegean Pirates (3):
+
+- (134, 28): 8 House, 3 Short Swordsman, 2 Dock, 2 Scout Ship, Barracks, Light Transport, Town Center
+- (88, 27): 4 House, 2 Short Swordsman, Barracks, Dock, Watch Tower
+- (35, 120): 4 House, Dock, Short Swordsman, Watch Tower
+- (32, 85): 4 House, Barracks, Dock, Short Swordsman
+
+On the map for Athens (4):
+
+- (8, 19): 8 House, 3 Hoplite, 2 Dock, 2 Trade Workshop, Government Center, Granary, Market, Storage Pit, Temple, Town Center
+- 44 pieces of Medium Wall, (0, 12) to (17, 28)
+
+Belongs to nobody:
+
+- (8, 111): House, Priest
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Athenian Settlers (1) | Bronze Age to Iron Age | nothing |
+| Luwians (2) | Bronze Age to Iron Age | nothing |
+| Aegean Pirates (3) | Bronze Age to Iron Age | nothing |
+| Athens (4) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Government Center of Luwians (2) at (134, 130) is destroyed
+- the Government Center of Luwians (2) at (98, 120) is destroyed
+- the Government Center of Luwians (2) at (130, 83) is destroyed
+
+**You also win** when this is true: all enemies are defeated: Luwians (2), Aegean Pirates (3).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8e5da018cfa479624393dfdfd5`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Luwians (2)
+
+- **Goal** (shown): Keep their three Government Centers in Ionia.
+- **Does** (shown): Large and spread out, but without a villager and without a soldier on the map. The objectives call them too weak to resist you, and warn that they may raid Greece.
+- **Does** (assumed): Trains with its first resources, and defends the three centres.
+- **You** (shown): Be quick, and land with a strong navy.
+- **Settings** (assumed): first attack minute 18; size 3 to 6; target your coast; never leaves all three centres empty.
+
+### Aegean Pirates (3)
+
+- **Goal** (shown): Hold the islands and what grows on them.
+- **Does** (shown): Four island camps, two Scout Ships and one transport. It has no villager.
+- **Does** (assumed): Its ships attack whoever passes.
+- **You** (shown): Take the islands for their resources.
+- **Settings** (assumed): first attack minute 8; size 1 to 4 ships; target your fishing and trade boats; never the walls of Athens.
+
+### Athens (4)
+
+- **Goal** (shown): Trade with you. It is your ally.
+- **Does** (shown): Sits behind its wall with two Docks and three Hoplites.
+- **Does** (assumed): Defends itself, and does not go to war with you.
+- **Settings** (assumed): first attack none; size none; target none; never leaves its city.
+
+**Watch in the original:** whether the Luwians ever cross the sea.
+
+## 5. Open doubts and known faults
+
+- Three players without villagers can only spend what they start with. How long does their danger last?
