@@ -11,6 +11,7 @@ from scenarios.library import UnreadableError, blank
 from scenarios.records import BrokenRecordsError, NotesWouldBeLostError, remake
 from techtree.tree import UnknownNameError, load
 from techtree.tree import UnreadableError as UnreadableTreeError
+from techtree.words import not_looked_at
 
 REFUSED = (UnreadableError, technologies.TargetExistsError, BrokenRecordsError, NotesWouldBeLostError)
 UNKNOWN = (UnreadableTreeError, UnknownNameError)
@@ -79,6 +80,7 @@ def _limits(options: _Options) -> int:
     for player, problem in limits.of_file(options.first, load(options.second)):
         print(f"Player {player}, {'REFUSED' if problem.refused else 'note'}: {problem.text}")
         refused |= problem.refused
+    print(not_looked_at(with_allies=False))
     return 1 if refused else 0
 
 

@@ -1,6 +1,7 @@
 """Checks what a scenario switches off in its options, with the technology tree of its game."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 from scenarios.library import Scenario, opened
@@ -13,16 +14,31 @@ from techtree.walk import Off, Player, Start
 PLAYERS = 8
 FIRST_AGE = 2  # What stands in the file for a start in the first age. The next ages follow.
 RANDOM = "RANDOM"
+NAMED = 5  # So many civilizations are named when a problem is only with some.
 
 
-def _people(tree: Tree, inside: str) -> str:
-    """Find a civilization by the name that the file has. A random one lacks nothing, as far as we know."""
+def _peoples(tree: Tree, inside: str) -> list[str]:
+    """Find a civilization by the name that the file has. A random one can be each of them."""
     if RANDOM in inside:
-        return ""
+        return list(tree.peoples)
     for name, people in tree.peoples.items():
         if people.inside == inside:
-            return name
+            return [name]
     raise UnknownNameError(f"{tree.game} has no civilization {inside}. Is this the tree of the right game?")
+
+
+def _joined(found: dict[str, list[Problem]]) -> Iterator[Problem]:
+    """Join the problems of all civilizations that a player can get. What is not the same for all names some."""
+    by: dict[Problem, list[str]] = {}
+    for people, problems in found.items():
+        for problem in problems:
+            by.setdefault(problem, []).append(people)
+    for problem, peoples in by.items():
+        if len(peoples) == len(found):
+            yield problem
+        elif problem.refused or problem.kind == "unknown":
+            some = ", ".join(peoples[:NAMED]) + (f" and {len(peoples) - NAMED} more" if len(peoples) > NAMED else "")
+            yield replace(problem, text=f"If the random civilization is one of {some}: {problem.text}")
 
 
 def of_scenario(scenario: Scenario, tree: Tree) -> Iterator[tuple[int, Problem]]:
@@ -45,8 +61,9 @@ def of_scenario(scenario: Scenario, tree: Tree) -> Iterator[tuple[int, Problem]]
         age = max(int(player.starting_age) - FIRST_AGE, 0)
         last = len(tree.ages) - 1
         start = Start(min(age, last), standing, finished=age > last)
-        people = _people(tree, str(getattr(player.civilization, "value", player.civilization)))
-        for problem in check(Player(tree, Game(people), start), by_numbers(tree, off)):
+        peoples = _peoples(tree, str(getattr(player.civilization, "value", player.civilization)))
+        limits = by_numbers(tree, off)
+        for problem in _joined({each: check(Player(tree, Game(each), start), limits) for each in peoples}):
             yield number, problem
 
 
