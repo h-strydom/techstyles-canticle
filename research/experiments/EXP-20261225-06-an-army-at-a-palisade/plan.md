@@ -8,7 +8,7 @@
 - Fail: without the rule at least 36 of 40, so no help is needed, or with the rule at most 20 of 40, so the rule is not enough
 - Undecided: anything else
 - Stop: after 4 matches that count, 2 at speed 2 and 2 at speed 8, with 10 rooms for each way in every match
-- Review: not yet
+- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the marks must hold at each speed, because 20 of 20 at speed 2 and 0 of 20 at speed 8 would now read as a rule that is not enough. The stance must be named. So must the kind of order and its target. Nothing has changed yet
 
 ## Method
 

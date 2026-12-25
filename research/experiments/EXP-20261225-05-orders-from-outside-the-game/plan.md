@@ -8,7 +8,7 @@
 - Fail: fewer than 285 at both speeds, also when the script never sees the changed file
 - Undecided: 285 or more at only one speed, or a match is missing
 - Stop: after 4 matches that count, 2 at each speed
-- Review: not yet
+- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: a scout must stand before its order, or an old walk counts as the answer. The state file must be as large as that of a real match. A pass says nothing yet about the time that the brain needs to think. Nothing has changed yet
 
 ## Method
 

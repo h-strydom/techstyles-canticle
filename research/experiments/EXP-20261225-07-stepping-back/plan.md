@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2
 - Undecided: anything else, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: not yet
+- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the size of a room and what the squad does at its edge, a check that the script stepped back well before a fail counts, and the stance and how often each side gets its order again. Nothing has changed yet
 
 ## Method
 
