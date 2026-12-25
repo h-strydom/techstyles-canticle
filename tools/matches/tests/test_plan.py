@@ -68,6 +68,12 @@ def test_what_is_not_committed_is_refused(make_batch: MakeBatch):
         _ = read(path)
 
 
+def test_the_plan_is_read_from_its_own_repository(make_batch: MakeBatch, monkeypatch: pytest.MonkeyPatch):
+    path = make_batch()
+    monkeypatch.setenv("GIT_DIR", str(path.parent / "another repository"))
+    assert read(path).matches == 1
+
+
 def test_only_the_deviations_may_change_later(make_batch: MakeBatch):
     path = make_batch()
     plan = path.with_name("plan.md")

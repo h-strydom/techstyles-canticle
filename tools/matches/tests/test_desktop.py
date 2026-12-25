@@ -21,6 +21,8 @@ def version(first: int, second: int, third: int, fourth: int) -> bytes:
 @pytest.fixture
 def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
     monkeypatch.setattr(desktop, "_LOOK_SECONDS", 0.05)
+    # The invented status counts how often it is asked. So a slow computer must not lead to more questions.
+    monkeypatch.setattr(desktop, "_ANSWER_SECONDS", 25)
     picture = io.BytesIO()
     Image.new("RGB", (4, 2), (1, 2, 3)).save(picture, "PPM")
     _ = (tmp_path / "picture").write_bytes(picture.getvalue())
@@ -92,6 +94,7 @@ def test_a_refused_command_says_why(settings: Settings):
 
 
 def test_a_command_that_never_ends(settings: Settings, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(desktop, "_ANSWER_SECONDS", 0.05)
     monkeypatch.setattr(desktop, "_COMMAND_SECONDS", 0.5)
     with pytest.raises(GameGoneError, match="does not answer"):
         Desktop(settings).key("slow")

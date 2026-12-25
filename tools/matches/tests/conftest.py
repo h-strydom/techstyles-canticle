@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -8,6 +9,13 @@ from game_table import PLAN, Table, commit
 from invented_game import Course, learn_all
 
 from matches.pictures import References
+
+
+@pytest.fixture(autouse=True)
+def _no_git_settings_from_outside(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Git tells its hooks which repository they work for. Without this, the tests would write into that one."""
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
 
 
 @pytest.fixture(scope="session")

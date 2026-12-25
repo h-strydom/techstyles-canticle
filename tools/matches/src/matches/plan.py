@@ -1,6 +1,7 @@
 """Reads the committed plan of a batch, and refuses one that may not start (RUN-2)."""
 
 import json
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -70,12 +71,13 @@ class Batch:
 
 
 def git(folder: Path, *arguments: str) -> bytes:
-    """Run git in a folder.
+    """Run git in a folder, whatever repository a hook of git may name.
 
     Raises:
         PlanError: Git refuses.
     """
-    done = subprocess.run(["git", "-C", str(folder), *arguments], capture_output=True, check=False)
+    clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    done = subprocess.run(["git", "-C", str(folder), *arguments], capture_output=True, check=False, env=clean)
     if done.returncode != 0:
         raise PlanError(f"git {arguments[0]}: {done.stderr.decode(errors='replace').strip()}")
     return done.stdout

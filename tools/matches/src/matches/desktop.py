@@ -17,6 +17,7 @@ from PIL import Image, UnidentifiedImageError
 from matches.game import GameGoneError, NoWindowError, Status
 
 _LOOK_SECONDS = 2
+_ANSWER_SECONDS = 2  # after this the desktop may be frozen, so look
 _COMMAND_SECONDS = 30
 _START_SECONDS = 600
 _NO_WINDOW = 3
@@ -111,7 +112,7 @@ class Desktop:
         until = self.seconds() + _COMMAND_SECONDS
         while True:
             try:
-                return process.communicate(content, timeout=_LOOK_SECONDS)
+                return process.communicate(content, timeout=_ANSWER_SECONDS)
             except subprocess.TimeoutExpired as slow:
                 self._wait_while_frozen()
                 if self.seconds() > until:
