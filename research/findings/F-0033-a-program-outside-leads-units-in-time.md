@@ -1,6 +1,6 @@
 # F-0033: At speed 2, a program outside the game that thinks for 50 ms can lead units through two files, and its orders move them within half a game second
 
-- Status: proposed
+- Status: current
 - Confidence: moderate
 - Game: aoe2-de 101.103.57257
 

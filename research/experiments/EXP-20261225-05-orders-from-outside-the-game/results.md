@@ -1,6 +1,6 @@
 # EXP-20261225-05: Yes, at speed 2, 299 of 300 orders from outside moved their unit within half a game second, with 50 ms of thinking
 
-- Status: proposed
+- Status: accepted
 - Outcome: pass
 - Plan: 35091ffb52d9a8d46354d271819ef5042faeda6e
 - Findings: [F-0033](../../findings/F-0033-a-program-outside-leads-units-in-time.md)
@@ -25,3 +25,5 @@ Times without a unit are game milliseconds. Below 0, the answer was late already
 - **The highest speed for tests** with quick orders from outside is 2.
 
 **The computer was shared.** Other work ran beside the matches, as the Deviations say. The program outside was not held up. The game was: at speed 4 the longest 5% of the gaps between two runs were twice the usual gap, and most late orders of match 1 lie between seconds 136 and 330. So on a quiet computer speed 4 may do better than 231 of 300. We do not know whether it would reach 285.
+
+An independent reviewer calculated all numbers again from the raw files on 2026-12-25, with a script of its own, and got the same.

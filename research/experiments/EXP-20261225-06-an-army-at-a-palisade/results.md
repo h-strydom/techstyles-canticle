@@ -1,6 +1,6 @@
 # EXP-20261225-06: Yes, ten men-at-arms need help at a closed palisade, and the order to attack the closest piece was enough in 38 of 40 rooms
 
-- Status: proposed
+- Status: accepted
 - Outcome: pass
 - Plan: 35091ffb52d9a8d46354d271819ef5042faeda6e
 - Findings: [F-0034](../../findings/F-0034-attack-move-stops-at-a-closed-palisade.md), [F-0035](../../findings/F-0035-attacking-one-piece-opens-a-palisade.md), [F-0036](../../findings/F-0036-soldiers-go-around-to-a-gap.md)
@@ -23,3 +23,5 @@ The ranges are exact, and only right if the rooms do not influence each other. T
 - **With a gap** on the far side the first soldier was inside after 29 to 35 seconds in all 16 rooms. In 14 of them that was before any damage.
 
 **Checks before:** in a trial at speed 2, soldiers on an attack-move fought an enemy beside their way in 4 of 4 rooms, and on a plain move walked past in 4 of 4. One soldier never got to the middle of a closed square, in 4 of 4.
+
+An independent reviewer calculated all numbers again from the raw files on 2026-12-25, with a script of its own, and got the same.

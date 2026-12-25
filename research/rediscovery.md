@@ -86,7 +86,7 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 
 Built: a map and scripts of our own, records of a test, an AI that does nothing, and matches without a record of each second. A scenario from the editor cannot be played.
 
-The three plans have their scripts, [the program outside](../tools/orders/README.md) and [the readers of the records](first-tests/README.md). All three were played on 2026-12-25 and passed their marks. An independent look at the results is still due.
+The three plans have their scripts, [the program outside](../tools/orders/README.md) and [the readers of the records](first-tests/README.md). All three were played on 2026-12-25 and passed their marks. A reviewer calculated the results again and accepted them.
 
 For all three plans:
 

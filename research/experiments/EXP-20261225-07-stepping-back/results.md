@@ -1,6 +1,6 @@
 # EXP-20261225-07: Yes, eight archers that a script steps back between shots do 4.4 better against five men-at-arms than standing ones
 
-- Status: proposed
+- Status: accepted
 - Outcome: pass
 - Plan: 35091ffb52d9a8d46354d271819ef5042faeda6e
 - Findings: [F-0037](../../findings/F-0037-stepping-back-helps-archers-against-men-at-arms.md)
@@ -21,6 +21,8 @@ Sixteen matches were played and sixteen count, with 80 fights each. At speed 2 t
 
 - **The mark for kept shots was missed.** It was only there to tell a clumsy script from a useless skill when the gain is small. The gain is large, so it changes nothing. A script that loses fewer shots could gain more.
 - **At speed 8 the gain is smaller**, by about 1.7. The archers that stand do better there, and those that step back worse. So a test of this skill at speed 8 gives another number than one at speed 2, though here the same answer.
+- **Fights without an end:** some were stopped after 60 seconds with both sides alive, at speed 2 in 6 standing and 7 stepping back, at speed 8 in 5 and 23. They count for the gain, and as not won. Without them the gain is 4.47 (4.11 to 4.83) at speed 2, and 2.90 (2.51 to 3.28) at speed 8.
+- **What the gain is made of:** at speed 2, 0.52 more men-at-arms killed and 3.83 more archers saved. At speed 8 it is 0.11 and 2.50.
 - **Matches 3 and 8 at speed 2 have the same seed.** The runner cannot choose one, and the game gave the same number twice. No two of their fights are equal. Without match 8 the gain is 4.52 (4.29 to 4.74), and without match 3 it is 4.33 (3.83 to 4.84).
 
 | Match | Won of 40, standing and stepping back | Standing | Stepping back | Gain | First hit, standing and stepping back |
@@ -41,3 +43,5 @@ Sixteen matches were played and sixteen count, with 80 fights each. At speed 2 t
 | speed 8, match 6 | 33 and 38 | -1.07 | 1.5 | 2.57 | 3.9 and 8.4 s |
 | speed 8, match 7 | 37 and 37 | -0.62 | 1.3 | 1.92 | 3.9 and 8.4 s |
 | speed 8, match 8 | 39 and 34 | -0.62 | 1.23 | 1.85 | 3.9 and 8.3 s |
+
+An independent reviewer calculated all numbers again from the raw files on 2026-12-25, with a script of its own, and got the same.

@@ -1,6 +1,6 @@
 # F-0034: Ten men-at-arms on an attack-move to the ground inside a closed palisade usually stay outside it for two minutes
 
-- Status: proposed
+- Status: current
 - Confidence: moderate
 - Game: aoe2-de 101.103.57257
 

@@ -1,6 +1,6 @@
 # F-0036: Ten men-at-arms on an attack-move go around a palisade to a gap of two tiles on its far side
 
-- Status: proposed
+- Status: current
 - Confidence: low
 - Game: aoe2-de 101.103.57257
 
