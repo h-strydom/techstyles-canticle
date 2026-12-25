@@ -109,6 +109,7 @@ Status: proposed
 - **Goal** (shown): Destroy your Town Center at (89, 136). One lost Town Center is enough to lose.
 - **Does** (shown): The strongest, with seven villagers, a strong wall and two Docks. No soldier at the start.
 - **Does** (assumed): General opponent.
+- **Does** (described, Wiki): Fights with Composite Bowmen, Broad Swordsmen, Hoplites, Cavalry and Stone Throwers together.
 - **Settings** (assumed): first attack minute 12; size 5 to 15; target the Town Center at (89, 136); never the other two.
 
 ### Gatae (3), yellow, Palmyran
@@ -116,6 +117,7 @@ Status: proposed
 - **Goal** (shown): Destroy your Town Center at (14, 105).
 - **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone.
 - **Does** (assumed): Trains from its stock until it is empty.
+- **Does** (described, Full guide): Attacks from the north, and good towers stop it.
 - **You** (shown): Strike the weakest first, and the attacks slow down.
 - **Settings** (assumed): first attack minute 8; size 4 to 10; target the Town Center at (14, 105); never the other two.
 
@@ -124,6 +126,7 @@ Status: proposed
 - **Goal** (shown): Destroy your Town Center at (147, 96).
 - **Does** (shown): Three villagers behind a small wall, without Barracks and poor. This may be the weak link.
 - **Does** (assumed): General opponent, slow.
+- **Does** (described, Full guide and Wiki): Falls to your first swordsmen when you go at once for its villagers.
 - **Settings** (assumed): first attack minute 16; size 3 to 8; target the Town Center at (147, 96); never the other two.
 
 **Watch in the original:** whether each opponent really keeps to its own Town Center.

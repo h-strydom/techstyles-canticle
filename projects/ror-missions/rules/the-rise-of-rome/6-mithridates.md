@@ -113,6 +113,7 @@ Status: proposed
 - **Goal** (shown): Join the revolt of the Greeks against Rome.
 - **Does** (shown): Two towns, one near your landing place, with 11 villagers. It may not build a Town Center.
 - **Does** (assumed): General opponent, the first you meet.
+- **Does** (described, Full guide): Its western town is weak, and falls to your first army.
 - **Settings** (assumed): first attack minute 10; size 4 to 10; target your landing place; never by ship.
 
 ### Pontus (3), yellow, Palmyran
@@ -120,6 +121,7 @@ Status: proposed
 - **Goal** (shown): Keep its Wonder at (184, 101).
 - **Does** (shown): Has every technology, a wall of 339 pieces, three forts in front of its city, and War Galleys.
 - **Does** (assumed): General opponent that defends its forts, and uses its riders.
+- **Does** (described, Wiki): Its ships come out against your fleet. A ship that shoots at a tower and leaves draws them after it.
 - **You** (shown): Break its defences from the sea first, then land. Do not try to conquer everything.
 - **Settings** (assumed): first attack minute 14; size 5 to 14; target your base; never leaves the Wonder without a guard.
 
@@ -133,10 +135,10 @@ Status: proposed
 ### Romans (5), orange, Minoan
 
 - **Goal** (shown): Lie before the coast of Pontus with seven Catapult Triremes. They are your ally.
-- **Does** (assumed): Shoot at the towers of Pontus that they can reach.
+- **Does** (described, Wiki): Attacks the buildings of Pontus at the coast.
 - **Settings** (assumed): first attack at the start; size 7 ships; target towers at the coast; never comes to your base.
 
-**Watch in the original:** whether the Roman fleet fights or waits, and whether you get control of it.
+**Watch in the original:** whether you can command the Roman fleet.
 
 ## 5. Open doubts and known faults
 

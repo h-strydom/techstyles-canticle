@@ -126,6 +126,7 @@ Status: proposed
 - **Does** (shown): The weakest of the three and the nearest to you. Small posts and four Docks on many islands, with eight Scout Ships. No villager.
 - **Does** (shown): May not build a new Dock, Town Center, Granary or Storage Pit.
 - **Does** (assumed): The posts are guards. The ships attack who passes.
+- **Does** (described, Wiki): Sends many Scout Ships from its Docks.
 - **You** (shown): Go against this group first. Some Docks fall more easily from the land.
 - **Settings** (assumed): first attack minute 10; size 1 to 3 ships; target your ships and Dock; never lands soldiers.
 
@@ -133,17 +134,18 @@ Status: proposed
 
 - **Goal** (shown): The same. Their strength lies between the two others.
 - **Does** (shown): One real town with six villagers, two Docks, War Galleys and riders.
-- **Does** (assumed): General opponent at sea.
-- **Settings** (assumed): first attack minute 15; size 2 to 5 ships; target your ships and Dock; never lands soldiers.
+- **Does** (described, Wiki): Attacks with War Galleys, and lands Cavalry, Composite Bowmen and Stone Throwers from Light Transports.
+- **Settings** (assumed): first attack minute 15; size 2 to 5 ships, later also 5 to 10 soldiers from transports; target your ships and Dock, later your town and Caesar; never without ships of war.
 
 ### Cilician Pirates (4), brown (here purple), Roman
 
 - **Goal** (shown): The same. They held Caesar captive, and live furthest from Rome.
 - **Does** (shown): The strongest posts: Guard Towers, 20 Horse Archers, Ballistas, Fire Galleys and Triremes. No resources and no villager.
 - **Does** (assumed): Guard, on land and on the water.
+- **Does** (described, Wiki): Has the strongest navy, with Triremes and Fire Galleys.
 - **Settings** (assumed): first attack none; size one post, 1 to 3 ships; target who comes near; never far from their coast.
 
-**Watch in the original:** how you get your town. You own only Caesar, and a Town Center and four villagers near the coast are Gaia and meant for you. What do the pirates do before you find it?
+**Watch in the original:** whether the Cilician ships (brown) come to you, or only guard their coast. Whether the Cretans land soldiers.
 
 ## 5. Open doubts and known faults
 
@@ -151,3 +153,6 @@ Status: proposed
 - In the old version the pirates waited until Caesar had found his base. The original gives no sign of that.
 - To lose all eight Docks at once is not needed. Each must fall once, and no pirate may build a new one.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- One guide tells of landings by the Cretans, and another warns of landings in general. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- The full guide says that all three opponents harass you all the time. We let the Cilicians only guard, because they have no resources. Watch it.
+- You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.

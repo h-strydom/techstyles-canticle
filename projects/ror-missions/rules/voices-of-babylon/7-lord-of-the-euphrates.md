@@ -82,18 +82,21 @@ Status: proposed
 - **Goal** (shown): Take the land on your side of the river.
 - **Does** (shown): A town with four Axemen, and three Watch Towers far out.
 - **Does** (assumed): General opponent, the nearer one, who attacks first.
-- **Settings** (assumed): first attack minute 10; size 4 to 10; target your town; never by ship.
+- **Does** (described, Campaign guide): Attacks early with Axemen, Cavalry, Chariots and Chariot Archers.
+- **Does** (described, Full guide): Has a poorly guarded town in the first minutes.
+- **Settings** (assumed): first attack minute 8; size 4 to 10; target your town; never by ship.
 
 ### Western Aramaeans (3), yellow, Assyrian
 
 - **Goal** (shown): Hold the far side of the river and come over it.
 - **Does** (shown): Towns behind walls, five Axemen, a Siege Workshop, a Dock and two transports.
-- **Does** (assumed): General opponent, the later one.
+- **Does** (described, Full guide): Sends transports full of soldiers over the river. They are the main danger. When you destroy a Dock, it builds another, often in a new place.
 - **You** (shown): Enemies come from all sides, so walls and towers come first. Look for the help that Assyria sent, in the desert and on the river.
-- **Settings** (assumed): first attack minute 15; size 4 to 12; target your town and Dock; never leaves its walls without towers' cover.
+- **Settings** (assumed): first attack minute 15; size 4 to 12; target your town, from the shore; never without a warship beside its transports.
 
-**Watch in the original:** whether the Western Aramaeans use their transports.
+**Watch in the original:** when the first transports of yellow land, and how many soldiers they bring.
 
 ## 5. Open doubts and known faults
 
-- The transports ask for a landing, which our orders cannot do today ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). Is there a crossing on foot?
+- **This mission needs a landing**, because yellow has no other way to you. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- A player did not find the help from Assyria. The guide found Chariots and Catapults in the far eastern corner, and won half the mission with them.

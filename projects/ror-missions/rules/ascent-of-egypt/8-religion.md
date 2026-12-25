@@ -66,14 +66,15 @@ Status: proposed
 
 - **Goal** (shown): Bring the Stone Thrower against the walls of Heliopolis.
 - **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.
-- **Does** (assumed): Keeps the Stone Thrower at home with its guard, so that you can come and convert it.
+- **Does** (described, Wiki and Forum): Attacks your town, and the Stone Thrower comes along. Then you can convert it before it falls. At the release in 2018 it already stood in the town after half a minute.
 - **You** (shown): Convert the guards one by one, or kill them with Slingers and then convert the Stone Thrower. Protect it on the way home.
-- **Settings** (assumed): first attack minute 12; size 3 to 7; target your villagers outside the wall; never with the Stone Thrower.
+- **Settings** (assumed): first attack minute 6; size 3 to 7, with the Stone Thrower from the second attack on; target the walls of Heliopolis; never sends the Stone Thrower alone.
 
-**Watch in the original:** whether the Stone Thrower ever marches on the city, as the objectives say, or stays where it is.
+**Watch in the original:** in which minute the Stone Thrower comes to the city, and who walks with it.
 
 ## 5. Open doubts and known faults
 
 - When the Stone Thrower is destroyed, one way to win is gone. The other, to defeat the Libyans, is still there. The old version called it a defeat, and the file does not.
 - In the old version the Stone Thrower could not move until you owned it. The original gives no sign of that.
 - The first soldiers filled the houses of the Libyans in the old version, so that they did not grow. That had to do with the population of Return of Rome.
+- Before, we guessed that the Stone Thrower stays at home. The guides, the objectives and the goal of the Libyans all say that it comes. The minute is still a guess.

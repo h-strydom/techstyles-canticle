@@ -80,20 +80,21 @@ Status: proposed
 - **Goal** (shown): Destroy the Government Center of Asuka. That is his victory.
 - **Does** (shown): Two groups of riders with a Stone Thrower each stand beside Asuka at the start. A second town far from his capital gathers resources.
 - **Does** (shown): Attacks Asuka from the start.
-- **Does** (assumed): General opponent with Horse Archers. It sends most attacks at Asuka and a few at you.
+- **Does** (described, Wiki and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
 - **You** (shown): Raid his second town, and help Asuka.
-- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka's Government Center; never attacks you with more than a third.
+- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka's Government Center, and your town once it is found; never both with full strength.
 
 ### Asuka (3), yellow, Choson
 
 - **Goal** (shown): Hold out until it can fight for itself. It is your ally.
 - **Does** (shown): A walled town with eight Broad Swordsmen and three villagers, under attack.
 - **Does** (shown): When its villagers and buildings live, it trains troops of its own later.
-- **Does** (assumed): General opponent of the Emperor that defends for the first 15 minutes.
-- **Settings** (assumed): first attack minute 20; size 4 to 8; target the Emperor's second town; never attacks you.
+- **Does** (described, Wiki and Full guide): Beats off the first attack alone, and needs no help. After that it does not attack by itself. It trains Priests, and its soldiers walk about the map.
+- **Settings** (assumed): first attack none; size 2 to 5; target enemies whom it meets; never attacks you.
 
-**Watch in the original:** how long Asuka lives without your help, and how strong it becomes with it.
+**Watch in the original:** whether Asuka survives the first attack without you, and when red Horse Archers first come to your town.
 
 ## 5. Open doubts and known faults
 
 - The Emperor loses his victory when he cannot reach the centre of Asuka behind its wall. Is there an opening ([try 5](../../tries.md))?
+- The hint of the mission says that Asuka can grow strong and help you. The guides saw it only wander about. Before, we had it attack the second town of the Emperor from minute 20 on.

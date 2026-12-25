@@ -72,12 +72,14 @@ Status: proposed
 - **Goal** (shown): Keep the stolen Artifact in the middle of their town, and rule the sea.
 - **Does** (shown): Has a walled town with five Bowmen, two Scout Ships and Sentry Towers on the small islands. It has no Dock on the map.
 - **Does** (assumed): General opponent that builds a Dock and warships first.
+- **Does** (seen): Lands soldiers on your shore.
+- **Does** (described, Wiki): Carries them in Light Transports, later in the game. It has the best economy of all opponents in this campaign.
 - **You** (shown): Build a navy quickly, clear the sea, then land chariots, archers and infantry.
-- **Settings** (assumed): first attack minute 10; size 2 to 6 ships; target your Dock and your ships; never leaves the Artifact without a guard.
+- **Settings** (assumed): first attack minute 10; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your ships, later your town; never leaves the Artifact without a guard.
 
-**Watch in the original:** whether the Libyans land soldiers, and whether they carry the Artifact away or take it back.
+**Watch in the original:** in which minute the first soldiers land, how many and where. Whether the Libyans take the Artifact back.
 
 ## 5. Open doubts and known faults
 
 - To defeat the Libyans does not win. The Artifact must come home.
-- Landing by transport is not possible for a computer player on our orders today ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). If the original lands here, we cannot copy that yet.
+- **This mission needs a landing.** The owner saw it in the original. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)), so a way must be found. See [the list](../README.md#landings).

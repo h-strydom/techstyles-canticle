@@ -102,13 +102,15 @@ Status: proposed
 - **Goal** (shown): Keep Archimedes alive and in the city. It wins when he dies, because you need him.
 - **Does** (shown): 12 riders and elephants, some ships, and resources for more. It has no villager.
 - **Does** (assumed): Trains with what it has, and meets a landing with its riders.
-- **Settings** (assumed): first attack when you land; size 4 to 10; target your landing place; never leaves the island.
+- **Does** (described, Full guide): Attacks your camp by sea, again and again.
+- **Settings** (assumed): first attack minute 10 by sea; size 2 to 4 ships, and 4 to 10 riders when you land; target your Docks, later your landing place; never lands soldiers.
 
 ### Syracuse (3), yellow, Macedonian
 
 - **Goal** (shown): Hold the city with the inventions of Archimedes.
 - **Does** (shown): 416 pieces of wall, 26 Ballista Towers, five Mirror Towers, and about 55 soldiers. It cannot train more.
 - **Does** (assumed): Guard.
+- **Does** (described, Wiki): A Catapult of the city on the cliff at the forum can kill Archimedes by accident. Then you have lost.
 - **You** (shown): Send many at a Mirror Tower at once. Be careful with Catapults, because their stones can kill Archimedes.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never moves Archimedes.
 
@@ -118,7 +120,7 @@ Status: proposed
 - **Does** (shown): Three Axemen and one Watch Tower.
 - **Settings** (assumed): first attack none; size 1 to 3; target who comes near; never leaves its village.
 
-**Watch in the original:** whether Archimedes moves, and what the ships of the city do against your fleet.
+**Watch in the original:** whether Archimedes moves, and in which minute the first ships of the city attack you.
 
 ## 5. Open doubts and known faults
 

@@ -126,6 +126,7 @@ Status: proposed
 - **Goal** (shown): Stop you on another road.
 - **Does** (shown): A town with Cavalry and a post behind a wall.
 - **Does** (assumed): Guard, whose Cavalry follows you a little.
+- **Does** (described, Hints guide): Comes out and attacks when you break its walls.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never both posts together.
 
 ### Persia (5), orange, Persian
@@ -133,12 +134,14 @@ Status: proposed
 - **Goal** (shown): Kill four of your villagers. That is its victory, and you start with four.
 - **Does** (shown): Holds the city with the Artifact, with King Xerxes, 11 soldiers, towers, and eight Triremes on the river.
 - **Does** (assumed): Guards the city, and its ships guard the water. When villagers come near, it goes for them first.
+- **Does** (described, Forum): After an update of 2019 its Triremes attack your far town and Government Center in the north, in some games within the first minutes. Then the mission is lost before you arrive.
 - **You** (shown): Bring the Artifact to your Government Center across the water. Supplies are short, so build only what you need.
 - **Settings** (assumed): first attack none; size one post, or 1 to 2 ships; target villagers first; never empties the city.
 
-**Watch in the original:** whether anybody hunts you before you come near, and how the four villagers are counted: also those you train later?
+**Watch in the original:** whether orange ships or soldiers attack your Government Center in the north, and in which minute. Whether villagers whom you train later count as lost ones too.
 
 ## 5. Open doubts and known faults
 
 - The loss of four villagers loses the mission, and the objectives do not tell the player.
 - The name of Xerxes for this king is the file's.
+- **Should orange attack your Government Center?** Players call it an error that cannot be prevented, and one of them won only by starting again. Our *Settings* leave it out. The owner decides whether we copy it.
