@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4270f0fcad2dca74 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6ffc25d71d6370bb -->
 
 ## 1. Factions
 
@@ -89,7 +89,7 @@ The limits are these buildings and ages. By [the tree of the original](../README
 
 No counterpart in Return of Rome:
 
-- A Discovery: Return of Rome counts only Ruins, so Ruins stand in
+- A Discovery: Return of Rome does not count it, so a trigger sees who comes near
 
 ## 3. Victory and defeat
 

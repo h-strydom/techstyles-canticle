@@ -127,6 +127,7 @@ def _by_trigger(cell: Cell) -> None:
     (barracks,) = cell.put(None, BARRACKS, THING)
     walker = cell.put(PERSON, AXEMAN, START)
     cell.send(20, PERSON, walker, (THING[0] - 2, THING[1]), fight=False)
+    cell.needs("he arrives", Window(20, ARRIVED), there(person, AXEMAN, cell.around(*THING, 3))(1))
     gift = cell.when("the person is near", there(person, AXEMAN, cell.around(*THING, 5))(1))
     _ = gift.new_effect.change_ownership(source_player=0, target_player=person, selected_object_ids=[barracks])
     cell.must("the building is his", Window(20, ARRIVED), there(person, BARRACKS, cell.whole)(1))

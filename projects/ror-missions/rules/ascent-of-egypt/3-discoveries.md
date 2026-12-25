@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8b9d58538e225c55 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8a4e64b42ad28285 -->
 
 ## 1. Factions
 
@@ -45,7 +45,7 @@ The limits are these buildings and ages. By [the tree of the original](../README
 
 No counterpart in Return of Rome:
 
-- A Discovery: Return of Rome counts only Ruins, so Ruins stand in
+- A Discovery: Return of Rome does not count it, so a trigger sees who comes near
 
 ## 3. Victory and defeat
 

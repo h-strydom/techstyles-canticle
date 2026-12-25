@@ -8,11 +8,11 @@
 - Fail: each of the three lines says FAILED in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: a first look at this form on 2026-12-25 passed it, when one test can no longer show two results. That is repaired, and the line that shows that a defeat can be seen was added. The second look is still to come
+- Review: a first look at this form on 2026-12-25 passed it, when one test can no longer show two results. That is repaired, and the line that shows that a defeat can be seen was added. A second look on the same day passed it
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`c2b5c8c174bb28b19e068dad41178734b70b3ec3f7cc6c6da3d4a3eb9f997c44`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
 
 Three garrisons that differ only in who plays them: nobody (AI "None"), [a script with one rule that does nothing](../../../projects/ror-missions/src/ror_missions/scripts/empty.per), and [our guard script](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which switches off exploring, attacking and wandering. The owner expects that a garrison only works when the AI is off.
 

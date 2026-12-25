@@ -84,6 +84,11 @@ class Cell:
     def whole(self) -> Area:
         return self._corner
 
+    @property
+    def map(self) -> Area:
+        last = self.scenario.map_manager.map_size - 1
+        return Area(0, 0, last, last)
+
     def put(self, player: Player, kind: int, *places: Tile) -> list[int]:
         """Put one object on each tile, and return their numbers."""
         found: list[int] = []

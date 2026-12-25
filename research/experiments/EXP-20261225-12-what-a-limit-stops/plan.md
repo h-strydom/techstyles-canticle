@@ -8,11 +8,11 @@
 - Fail: a claim is false when its line says FAILED in three of three
 - Undecided: any other claim. Each claim is decided by itself
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: a first look on 2026-12-25 found that a second Archery Range was never asked for, and that later forms were not asked for either. Both are changed. The second look is still to come
+- Review: a first look on 2026-12-25 found that a second Archery Range was never asked for, and that later forms were not asked for either. Both are changed. A second look on the same day passed it
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`c2b5c8c174bb28b19e068dad41178734b70b3ec3f7cc6c6da3d4a3eb9f997c44`), map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`) and map 4 (`5624939bb079fd1ee4dc1582d6102ba4bbbb386e3276e675dcd90722419b6630`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`), map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`) and map 4 (`212397fdd7c4debffdbb7cbf1ac2d716cfba99e383188951971a4631d4be11fa`).
 
 Five players have the same rich village with all that the ages need, 20,000 of each resource and the same script, [limited.per](../../../projects/ror-missions/src/ror_missions/scripts/limited.per). It wants two Archery Ranges, asks for the later forms by their own ids (10 and 14) as well, and wants 6 Bowmen, and an age at 1:00, 6:00 and 11:00. They differ only in what the scenario switches off.
 

@@ -257,3 +257,21 @@ def test_a_guard_and_a_town_never_attack_or_take_what_is_nobody_s(name: str) -> 
     assert "sn-number-attack-groups 0" in code
     assert "attack-now" not in code
     assert "sn-allow-capturing-gaia-units 0" in code
+
+
+def test_only_a_man_who_was_aboard_vanishes_at_the_shore() -> None:
+    (entry,) = (each for each in ENTRIES if each.name == "landing, substitute")
+    triggers = built([entry]).scenario.trigger_manager.triggers
+    removed = [
+        (effect.selected_object_ids, [each.unit_object for each in trigger.conditions if each.unit_object != -1])
+        for trigger in triggers
+        for effect in trigger.effects
+        if effect.effect_type == EffectId.REMOVE_OBJECT
+    ]
+    assert len(removed) == 16
+    assert all(men == looked_at for men, looked_at in removed)
+
+
+def test_a_harasser_who_sees_nobody_stays() -> None:
+    """The last rule sends him away from a foe, so it must ask whether there is one."""
+    assert "(goal gl-foe-seen 1)" in script("harasser").rpartition("(defrule")[2]

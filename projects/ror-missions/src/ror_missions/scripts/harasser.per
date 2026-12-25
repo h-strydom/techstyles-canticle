@@ -7,6 +7,7 @@
 (defconst gl-foe-y 42)
 (defconst gl-own-x 43)
 (defconst gl-own-y 44)
+(defconst gl-foe-seen 45)
 
 (defrule
     (true)
@@ -22,6 +23,7 @@
     (true)
 =>
     (up-full-reset-search)
+    (set-goal gl-foe-seen 0)
 )
 
 (defrule
@@ -38,6 +40,7 @@
 (defrule
     (up-set-target-object search-remote c: 0)
 =>
+    (set-goal gl-foe-seen 1)
     (up-get-point position-object gl-foe-x)
     (up-set-target-point gl-foe-x)
     (up-find-local c: chariot-archer c: 20)
@@ -47,6 +50,7 @@
 )
 
 (defrule
+    (goal gl-foe-seen 1)
     (up-find-local c: chariot-archer c: 20)
     (up-set-target-object search-local c: 0)
 =>
