@@ -88,6 +88,13 @@ def test_after_a_hang_the_game_is_restarted_and_the_match_is_void(table: MakeTab
     assert one.game.starts == 1
 
 
+def test_a_game_without_a_window_is_noticed_at_once(table: MakeTable):
+    one = table(Course(ends=800, stands_still=300, shows="no window"), Course())
+    assert one.run()
+    assert "no window" in notes(one)
+    assert one.game.seconds() < 150
+
+
 def test_the_third_hang_stops_the_batch(table: MakeTable):
     one = table(*[Course(stands_still=50)] * 3)
     with pytest.raises(BatchStoppedError, match="restarted 2 times"):

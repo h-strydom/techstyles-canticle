@@ -17,6 +17,7 @@ from matches.store import Running, Store, now
 _LOOK_SECONDS = 3
 _LOAD_SECONDS = 150
 _STILL_SECONDS = 90  # without one more game second
+_WINDOW_SECONDS = 15
 _MEASURE_SECONDS = 10
 _SLOW = 0.75  # below this part of the wanted speed, a press of the key was lost
 _FILE_SECONDS = 30
@@ -155,6 +156,8 @@ class Match:
                 last, since = second, self.game.seconds()
             elif self.game.seconds() - since > _STILL_SECONDS:
                 raise self._why_still()
+            elif self.game.seconds() - since > _WINDOW_SECONDS:
+                _ = self.game.picture()  # After a crash there is no window, and this says so.
             if second // 600 > told:
                 told = second // 600
                 self.say(f"  {second // 60} minutes of the game")
