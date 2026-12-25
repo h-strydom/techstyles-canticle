@@ -3,42 +3,46 @@
 - Searched: trigger, order, attack-move, AI script, town, soldiers, turn back, resign, variable, Return of Rome
 - Found: [F-0013](../../findings/F-0013-transports-do-not-land-by-order.md) and [F-0014](../../findings/F-0014-attack-move-ignores-walls.md) are about orders that fail, without an AI script or with an immobile one. [F-0018](../../findings/F-0018-the-games-ai-resigns.md) is about the game's own AI. [F-0020](../../findings/F-0020-ai-builds-the-first-age-id.md) says that a script of ours can build. None says who wins when a script and a trigger both have the soldiers.
 - Attempt: 1
-- Main measure: in how many of three valid runs all four marks below are met
+- Main measure: in how many of three valid runs the line `orders beside a town` says good
 - Pass: three of three
-- Fail: the same mark is missed in two or three of the three runs
+- Fail: it says FAILED with the same words in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan, on condition of one change: a limit of the trigger that does not work is not disobedience. The first look blocked it on the readout and on a validity rule that hid a town that stops
+- Review: a first look at this form on 2026-12-25 asked that somebody is seen at home, that "all" is not said of 5, and that a wrong number of soldiers makes a run void. All of it is changed. A second look on the same day passed it
 
 ## Method
 
-The map is [try 1](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions try 1 FOLDER` makes it from the commit of this plan, and prints its SHA-256: `4cb17a6553ea3f8f9a096b0e378dded752258d514ff2a51bbe2f91ebcc94b9a2`. All runs use that file.
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`).
 
-- Player 1 is a person who does nothing. He owns a Town Center far from both goals.
-- Player 2 is a town with 4 villagers, 600 food and 500 wood. Its script, [town.per](../../../projects/ror-missions/src/ror_missions/scripts/town.per), gathers, builds and trains up to 4 Clubmen, and up to 8 after 10:10. It gives no order to attack or to explore.
+- The cell has 50 by 48 tiles. The town has 4 villagers, 600 food and 500 wood. Its script, [town.per](../../../projects/ror-missions/src/ror_missions/scripts/town.per), gathers, builds and trains up to 4 Clubmen, and up to 8 after 10:10. It gives no order to attack or to explore.
+- *Home* is the corner of 25 by 25 tiles with the town. The two goals are about 30 tiles away. *There* is within 6 tiles of a goal.
 
 | Time | Order by trigger |
 |---|---|
-| 5:00 | At most 2 Clubmen of the home area march to a goal about 50 tiles away |
+| 5:00 | At most 2 Clubmen of the home area march to the first goal |
 | 8:00 | All Clubmen at that goal march home |
-| 12:00 | All Clubmen of the home area march to a second goal |
+| 12:00 | All Clubmen of the home area march to the second goal |
 
-Triggers count, and [two numbers on the screen](../../../projects/ror-missions/tries.md#how-to-read-the-numbers) show the readings. *Home* is the home area, *there* is within 6 tiles of the goal, and *all* is the whole map. A 9 means "not measured".
-
-| Mark | Met when |
+| Mark, in the words of the line | Met when |
 |---|---|
-| Half goes, and the rest stays | `there 7:00` and `there 7:50` are 2, and `home 7:00` is 2 |
-| They come home | `there 10:00` is 0, and `home 10:00` is 4 |
-| All go | `there 14:00` and `there 14:50` are at least `home 11:55`. A soldier who is trained in the last seconds before the order may go too |
-| The town works on | `home 11:55` is 5 or more |
+| 4 soldiers at 4:55 (otherwise not measured) | at least 4 Clubmen are at home between 4:50 and 4:55 |
+| more than 2 went (then not measured) | 3 or more are at the first goal at 7:00 |
+| half go and stay there | 2 are there at 7:00 |
+| the others stay at home | at least 2 are at home at 7:00 |
+| they leave the goal | nobody is at the first goal at 10:00 |
+| they come home | 4 are at home at 10:00. The town replaces the dead, but it trains no fifth before 10:10 |
+| the town trains 5 or more | at least 5 are at home before 11:55 |
+| 5 go, they stay there | at least 5 are at the second goal at 14:00 and at 14:50. Those who are trained after 12:00 may stay at home |
 
-When `there 7:00` is more than 2, the limit of the trigger did not work. That run is undecided about obeying, and the first mark is not counted as missed. Three such runs make the outcome undecided.
+When more than 2 go at 5:00, the limit of the trigger did not work. That says nothing about obeying, so the line then says "not measured, more than 2 went".
 
-**A run is valid** when `all 4:55` and `home 4:55` are both 4, and the game showed no message about the script. Only this counts, because it lies before the first order. A run in which the game crashes is not valid either, whenever it happens. A town that stops, resigns or is defeated after it has missed its marks. A reading that is 9 because the game ended early misses its mark.
+**A run is valid** when the two lines that must fail, `wall, no order` and `soldier who stands`, say FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only, and so do two results of one test on the same picture. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
 
-All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message at 15:00. A picture is taken at 7:55, 11:58 and 15:05, and at each unexpected end. The last picture that shows the numbers counts. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
+All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". A picture is taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-**A rehearsal comes first**, and counts for nothing. It shows that the map loads, that both numbers begin with 1 and change as described, and that the town has 4 Clubmen at 4:55. It also shows that the mission does not end by itself. When the script or the map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
+
+A test that fails is built alone once more (`--test NAME`). When it is good there, a neighbour spoils it. Then the suite is repaired, and the runs start again under a new plan.
 
 The answer holds for this script and for Clubmen on open ground. It says nothing about a script that attacks by itself.
 

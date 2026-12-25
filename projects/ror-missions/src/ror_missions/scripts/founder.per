@@ -1,0 +1,9 @@
+; Villagers without a town who want a Town Center. An AI script asks for it as 109 (F-0020).
+(defconst town-center-standing 109)
+
+(defrule
+    (building-type-count-total town-center-standing < 1)
+    (can-build town-center-standing)
+=>
+    (build town-center-standing)
+)

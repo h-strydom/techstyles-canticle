@@ -1,0 +1,12 @@
+; Four villagers who only cut wood, for a fair comparison of two players.
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-wood-gatherer-percentage 100)
+    (set-strategic-number sn-food-gatherer-percentage 0)
+    (set-strategic-number sn-gold-gatherer-percentage 0)
+    (set-strategic-number sn-stone-gatherer-percentage 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-total-number-explorers 0)
+    (disable-self)
+)

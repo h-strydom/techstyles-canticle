@@ -1,0 +1,61 @@
+; An army without a town. The first ability of every opponent: it opens a wall that stands before it.
+; Siege weapons shoot at the nearest wall of player 1, the person, that they see. The soldiers go for a point 5 tiles
+; behind that wall. Every 5 seconds all of them get their orders again.
+(defconst stone-thrower 280)
+(defconst axeman 531)
+(defconst medium-wall 117)
+(defconst gl-own-x 41)
+(defconst gl-own-y 42)
+(defconst gl-wall-x 43)
+(defconst gl-wall-y 44)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-do-not-scale-for-difficulty-level 1)
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-disable-defend-groups 1)
+    (set-strategic-number sn-wall-targeting-mode 1)
+    (set-strategic-number sn-focus-player-number 1)
+    (set-strategic-number sn-target-player-number 1)
+    (enable-timer 1 60)
+    (disable-self)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (up-full-reset-search)
+)
+
+(defrule
+    (timer-triggered 1)
+    (up-find-local c: stone-thrower c: 40)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 20)
+    (up-find-remote c: medium-wall c: 60)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+)
+
+(defrule
+    (timer-triggered 1)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-wall-x)
+    (up-target-objects 1 action-default -1 -1)
+    (up-lerp-tiles gl-wall-x gl-own-x c: -5)
+    (up-reset-search 1 1 0 0)
+    (up-filter-distance c: -1 c: -1)
+    (up-find-local c: axeman c: 40)
+    (up-target-point gl-wall-x action-attack-move -1 -1)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (disable-timer 1)
+    (enable-timer 1 5)
+)

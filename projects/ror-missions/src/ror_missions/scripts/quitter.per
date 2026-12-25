@@ -1,0 +1,7 @@
+; A player who gives up after two minutes, so that we see what becomes of his soldiers.
+(defrule
+    (game-time > 120)
+=>
+    (resign)
+    (disable-self)
+)

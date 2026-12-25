@@ -46,7 +46,7 @@ def test_seats_players_and_places_objects(tmp_path: Path) -> None:
 
 
 def test_writes_the_rest_of_a_seat(tmp_path: Path) -> None:
-    seat = Seat("You", "ROMAN-CIV", True, 1, 2, 3, 4, "", 3, 50, (49,), (102, 103))
+    seat = Seat("You", "ROMAN-CIV", True, 1, 2, 3, 4, "", False, 3, 50, (49,), (102, 103))
     scenario = for_rome(20, [seat, SEATS[1]])
     set_stance(scenario, 1, 2, 1)
     saved(scenario, tmp_path / "rome.aoe2scenario")
@@ -74,3 +74,11 @@ def test_refuses_seats_that_the_game_would_fill_itself() -> None:
         _ = for_rome(20, [SEATS[0]] * 9)
     with pytest.raises(ValueError, match="not 0"):
         _ = for_rome(20, [])
+
+
+def test_a_player_can_have_no_ai_at_all(tmp_path: Path) -> None:
+    saved(for_rome(20, [SEATS[0], Seat("Garrison", "ROMAN-CIV", without_ai=True)]), tmp_path / "rome.aoe2scenario")
+    garrison = opened(tmp_path / "rome.aoe2scenario").player_manager.players[2]
+    assert (garrison.human, garrison.ai_type) == (False, 2)
+    # The library writes what the editor writes for "None": one rule that does nothing.
+    assert garrison.ai_script.count("defrule") == 1

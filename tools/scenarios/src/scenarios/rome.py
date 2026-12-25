@@ -37,6 +37,7 @@ class Seat:
     gold: int = 0
     stone: int = 0
     script: str = ""
+    without_ai: bool = False  # A computer player whom nobody plays, not even the game.
     age: int = 0  # 0 is the Stone Age.
     population: int = 200  # The most that he can have.
     without_buildings: tuple[int, ...] = ()
@@ -63,7 +64,7 @@ def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]
     """
     if not 1 <= len(seats) <= PLAYERS:
         raise ValueError(f"A scenario has 1 to {PLAYERS} players, and not {len(seats)}.")
-    if any(not (seat.human or seat.script) for seat in seats):
+    if any(not (seat.human or seat.script or seat.without_ai) for seat in seats):
         raise ValueError("A computer player needs a script, or the game gives him its own.")
     scenario = blank()
     header = scenario.sections["FileHeader"]
@@ -101,7 +102,9 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     player.population_cap = seat.population
     player.disabled_buildings = list(seat.without_buildings)
     player.disabled_techs = list(seat.without_technologies)
-    if seat.script:
+    if seat.without_ai:
+        player.set_none_ai()
+    elif seat.script:
         player.set_custom_ai(seat.name, ai_script=seat.script)
 
 
