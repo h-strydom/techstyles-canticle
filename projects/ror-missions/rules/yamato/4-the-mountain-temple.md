@@ -1,0 +1,112 @@
+# The Mountain Temple
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 4.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 71a4de9cddbb0c12 -->
+
+## 1. Factions
+
+Map: 120 x 120 tiles. Places are (x, y).
+
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Homutawake (1) | blue | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+| Kibi (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Kibi (4) | brown (here purple) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Izumo (2), Kibi (3), Kibi (4)
+- Izumo (2): ally of Kibi (3), Kibi (4)
+- Kibi (3): ally of Kibi (4)
+
+On the map for **You**, Homutawake (1):
+
+- (25, 9): 6 House, 4 Axeman, 3 Villager, Granary, Stable, Storage Pit, Town Center
+
+On the map for Izumo (2):
+
+- (52, 87): 67 House, 33 Trade Workshop, 15 Composite Bowman, 13 Cavalry, 10 Guard Tower, 8 Granary, 5 Barracks, 5 Market, 5 Town Center, 4 Storage Pit, 3 Ballista, 3 Priest, 2 Government Center, 2 Temple, Archery Range, Siege Workshop, Stable
+- (41, 113): 4 Composite Bowman, 2 Guard Tower, Dock
+- (14, 100): Granary
+- (112, 35): Trade Workshop
+- 131 pieces of Fortified Wall, (48, 46) to (65, 94)
+
+On the map for Kibi (3):
+
+- (11, 41): 7 Clubman, 4 House, 4 Villager, Barracks, Dock, Town Center
+
+On the map for Kibi (4):
+
+- (22, 89): 7 House, 4 Villager, 3 Axeman, 3 Bowman, 2 Dock, Archery Range, Barracks, Town Center
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Homutawake (1) | Bronze Age to Iron Age | nothing |
+| Izumo (2) | Iron Age | Town Center |
+| Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Archery Range, Stable, Town Center |
+| Kibi (4) | Bronze Age to Iron Age | Granary, Storage Pit, Stable |
+
+The file also names, without effect: Kibi (3): Market, Temple, Government Center, Siege Workshop, Academy, already out by what is switched off before it.
+
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Izumo (2): Already standing, and counted as working: Town Center.
+- Kibi (3): Only this is left. Buildings: House; people, ships, walls and towers: Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Clubman, Axeman, Short Swordsman, Broad Swordsman, Villager, Slinger. Already standing, and counted as working: Dock, Barracks, Town Center.
+- Kibi (4): The Iron Age is out of reach, because too few buildings for it are left. Only this is left. Buildings: Dock, Barracks, Archery Range, Siege Workshop, House; people, ships, walls and towers: Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Stone Thrower, Bowman, Improved Bowman, Composite Bowman, Clubman, Axeman, Short Swordsman, Broad Swordsman, Villager, Slinger.
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Temple of Izumo (2) at (112, 21) is destroyed
+- own 1 Temple inside (109, 17) to (116, 25)
+
+**You also win** when this is true: all enemies are defeated: Izumo (2), Kibi (3), Kibi (4).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c8ac7007f7423df467b84bca85`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Izumo (2), red, Shang
+
+- **Goal** (shown): Protect the Temple on the mountain at (112, 21).
+- **Does** (shown): A very large, rich land with 32 soldiers, twelve Guard Towers and a wall. It has no villager, and may build neither a Town Center nor a Wonder.
+- **Does** (assumed): Defends, with Composite Bowmen, Ballistas and Cavalry.
+- **You** (shown): Mix your army: Cavalry against Archers and Ballistas, heavy infantry and Stone Throwers for the rest.
+- **Settings** (assumed): first attack minute 20; size 4 to 12; target your outer mines; never leaves the Temple without a guard.
+
+### Kibi (3), yellow, Shang
+
+- **Goal** (shown): Claim the resources near you.
+- **Does** (shown): Four villagers and seven Clubmen. Every building and every age is switched off, so it can only use what stands.
+- **Does** (assumed): Gathers, and trains Clubmen until its Barracks falls.
+- **You** (shown): Attack it early, before the resources are gone.
+- **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners; never grows beyond its town.
+
+### Kibi (4), brown (here purple), Shang
+
+- **Goal** (shown): The same, further away and better armed.
+- **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.
+- **Does** (assumed): General opponent within these limits.
+- **Settings** (assumed): first attack minute 13; size 3 to 8; target your miners; never with Cavalry.
+
+**Watch in the original:** whether Izumo attacks at all before you come.
+
+## 5. Open doubts and known faults
+
+- The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.

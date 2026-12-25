@@ -1,0 +1,111 @@
+# The Assassins
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 1.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bcaeeec63d57f654 -->
+
+## 1. Factions
+
+Map: 96 x 96 tiles. Places are (x, y).
+
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Jomon Tribes (2) | red | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+
+- Jomon Tribes (2): ally of Jomon Tribes (3)
+- **Not the same both ways:** You see Jomon Tribes (2) as neutral, and Jomon Tribes (2) sees you as enemy
+- **Not the same both ways:** You see Jomon Tribes (3) as neutral, and Jomon Tribes (3) sees you as enemy
+
+On the map for **You**, Xu Fu (1):
+
+- (82, 2): Xu Fu
+- (61, 81): Blind Lame Priest
+- (12, 6): Blind Lame Priest
+
+On the map for Jomon Tribes (2):
+
+- (30, 24): 78 House, 4 Barracks, 3 Market, 2 Dock, 2 Granary, 2 Storage Pit, Government Center, Temple, Town Center, Watch Tower
+- (43, 63): 5 House
+
+On the map for Jomon Tribes (3):
+
+- (41, 16): 10 Axeman, 7 Scout, 5 Slinger, Chieftain
+- (78, 33): 6 Bowman, 4 Slinger
+- (54, 39): 7 Axeman, 2 Slinger
+- (24, 18): 2 Axeman, 2 Scout, 2 Slinger
+- (11, 54): 4 Axeman
+- (42, 69): 4 Slinger
+- (13, 42): 2 Axeman, 2 Slinger
+- (12, 4): Temple
+
+Gaia, meant for you and for no computer player:
+
+- (7, 55): 3 House, Archery Range, Barracks, Storage Pit
+- (91, 80): 2 Axeman
+- (61, 70): Light Transport
+
+Gaia, and owned by whoever captures it:
+
+- (53, 13): Ruins
+- (43, 66): Ruins
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Xu Fu (1) | Tool Age | Town Center |
+| Jomon Tribes (2) | Tool Age to Iron Age | nothing |
+| Jomon Tribes (3) | Tool Age to Iron Age | nothing |
+
+No counterpart in Return of Rome:
+
+- The Blind Lame Priest: an ordinary Priest stands in
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- the Chieftain of Jomon Tribes (3) at (53, 9) is destroyed
+
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+
+**You lose** when you are defeated, or when one of these reaches its goal:
+
+- Jomon Tribes (2): Xu Fu (1) has no Axeman left; and Xu Fu (1) has no Slinger left; and Xu Fu (1) has no Bowman left; and Xu Fu (1) has no Clubman left; and Xu Fu at (82, 2) is destroyed
+
+
+Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07be139ea76e054dd38056222009`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
+- You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Jomon Tribes (2), red, Yamato
+
+- **Goal** (shown): Kill Xu Fu and his soldiers.
+- **Does** (shown): Owns the villages, with 83 Houses and four Barracks. Nobody works or fights there at the start.
+- **Does** (assumed): Trains a few soldiers with its first resources, and defends the villages.
+- **Settings** (assumed): first attack none; size 1 to 4; target who enters a village; never goes looking for you.
+
+### Jomon Tribes (3), yellow, Yamato
+
+- **Goal** (shown): Protect the chieftain.
+- **Does** (shown): 59 soldiers in seven groups on the island, the largest around the chieftain at (53, 9).
+- **Does** (assumed): Guard at every place.
+- **You** (shown): Use the hills. Xu Fu cannot do it alone, so find the two disciples who can heal him.
+- **Settings** (assumed): first attack none; size one group; target who comes near; never moves the chieftain.
+
+**Watch in the original:** whether the empty village at (7, 55), with its Barracks and Archery Range, becomes yours, and whether you can train there. Who comes for Xu Fu at the start, if anybody.
+
+## 5. Open doubts and known faults
+
+- Tribe (2) wins when Xu Fu is dead and you have no Axeman, Slinger, Bowman and Clubman. You have none of these at the start, so the death of Xu Fu alone may lose the mission. The objectives do not say it.

@@ -1,0 +1,116 @@
+# The Tigiris Valley
+
+[Voices of Babylon](../README.md), mission 2.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20cfd0afb190838d -->
+
+## 1. Factions
+
+Map: 120 x 120 tiles. Places are (x, y).
+
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Tool Age | 50 | 500, 750, 400, 250 |
+| Elba Raiders (2) | red | Persian | Stone Age | 50 | 0, 0, 0, 0 |
+| Mari Raiders (3) | yellow | Sumerian | Tool Age | 50 | 500, 500, 500, 500 |
+| Elam Raiders (4) | brown (here purple) | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
+
+- You: enemy of Elba Raiders (2), Mari Raiders (3), Elam Raiders (4)
+- Elba Raiders (2): ally of Mari Raiders (3), Elam Raiders (4)
+- Mari Raiders (3): ally of Elam Raiders (4)
+
+On the map for **You**, Babylonians (1):
+
+- (117, 32): 4 Bowman, 4 Villager, Scout
+
+On the map for Elba Raiders (2):
+
+- (52, 14): 20 Clubman
+- (51, 40): Clubman
+
+On the map for Mari Raiders (3):
+
+- (51, 101): 5 House, 5 Villager, Barracks, Dock, Town Center, Watch Tower
+- 11 pieces of Small Wall, (47, 98) to (55, 103)
+
+On the map for Elam Raiders (4):
+
+- (18, 67): 6 Axeman, 6 House, 5 Villager, 2 Archery Range, Barracks, Market, Stable, Storage Pit, Town Center
+- (7, 98): Granary
+- (1, 66): House
+- 91 pieces of Small Wall, (0, 47) to (31, 85)
+
+Gaia, meant for you and for no computer player:
+
+- (100, 38): 6 House
+
+Gaia, and owned by whoever captures it:
+
+- (54, 38): Artifact
+- (4, 69): Artifact
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Babylonians (1) | Tool Age to Bronze Age | nothing |
+| Elba Raiders (2) | Stone Age to Bronze Age | nothing |
+| Mari Raiders (3) | Tool Age to Bronze Age | nothing |
+| Elam Raiders (4) | Bronze Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Artifact at (4, 69) is brought into (93, 0) to (119, 87)
+- the Artifact at (54, 38) is brought into (93, 0) to (119, 88)
+- hold the Artifact at (54, 38)
+- hold the Artifact at (4, 69)
+
+**You also win** when this is true: all enemies are defeated: Elba Raiders (2), Mari Raiders (3), Elam Raiders (4).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `b407036e174097b89cb7c75ed8973abd150d361735a50e7af4410b20ae784812`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Elba Raiders (2), red, Persian
+
+- **Goal** (shown): Hold the Artifact at (54, 38).
+- **Does** (shown): 21 Clubmen, one of them beside the Artifact and 20 in one place further off. No town and no resources.
+- **Does** (assumed): Guard. The 20 come when the Artifact is taken.
+- **Settings** (assumed): first attack when the Artifact is taken; size 20; target who holds it; never crosses the river before that.
+
+### Mari Raiders (3), yellow, Sumerian
+
+- **Goal** (assumed): Hold the river below the treasures.
+- **Does** (shown): A small town with a Dock and five villagers.
+- **Does** (assumed): General opponent that builds ships.
+- **You** (shown): Most of the fight is on the river, so build a navy.
+- **Settings** (assumed): first attack minute 12; size 2 to 6; target your Dock and ships; never leaves its Dock without a ship.
+
+### Elam Raiders (4), brown (here purple), Assyrian
+
+- **Goal** (shown): Hold the Artifact at (4, 69) in its town.
+- **Does** (shown): The strongest of the three, one age ahead of you, behind a long wall.
+- **Does** (assumed): General opponent.
+- **Settings** (assumed): first attack minute 15; size 4 to 12; target your town; never leaves the Artifact without a guard.
+
+**Watch in the original:** whether an opponent carries an Artifact up the river. The objectives warn of it.
+
+## 5. Open doubts and known faults
+
+- The two target areas differ by one row. That is a slip of the file, and we keep it.
+- The title has a spelling mistake in the file. We keep the name of the file here, and the player's title is a matter for the texts.

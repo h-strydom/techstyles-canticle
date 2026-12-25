@@ -1,0 +1,354 @@
+# Rules of the missions
+
+One document for each of the 61 missions. It says who plays, what is limited, how the mission is won and lost, and what each computer player is meant to do. We build towards these documents, and a playtest checks a mission against them.
+
+**The original is the only reference.** We rebuild the missions of AoE1 DE faithfully. We add no way to win or lose, no limit and no role.
+
+## The form
+
+| Part | Who writes it |
+|---|---|
+| 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
+| Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
+| 4. Intended behaviour | By hand, one block for each computer player. The heading gives colour and civilization, and a test compares them with the facts |
+| 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |
+
+`uv run ror-missions rules INSTALLATION projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
+
+The numbers behind the names are those of the players in the file. In a list of what stands on the map, a place is a Town Center or the middle of a camp, and things up to 8 tiles apart form one camp.
+
+## How to read the behaviour
+
+| Status | Meaning |
+|---|---|
+| not written | Only the facts are there |
+| proposed | An agent wrote it. The owner has not approved it |
+| approved | The owner approved it, so its AI can be written |
+| built | A build has this behaviour |
+| played | The owner played the build, and it behaves like this |
+
+Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner, from memory. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+
+*Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does. They are the middle level of [difficulty](#difficulty). A line *Difficulty* stands only where a player differs from the general table.
+
+### General opponent
+
+Where a document says "General opponent", nothing in the mission asks for more than this. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest.
+
+Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
+
+- An army before a closed wall or gate breaks through it.
+- Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
+
+### Guard
+
+A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player.
+
+### Difficulty
+
+The mission, its map, its stocks and its goals are the same on every level. *Settings* are for Moderate, and the other levels change them as this table says. All numbers are first guesses. The level is always the one that the player chose for the game.
+
+| | Standard | Moderate | Hard |
+|---|---|---|---|
+| How long its sources last | The same on every level, see [below](#sources-that-last-longer) | The same | The same |
+| Villagers and ages | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
+| How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
+| How large | Two thirds of the soldiers | As the document says | A third more |
+| Better habits | None beyond the general opponent | It rebuilds lost villagers first, and calls soldiers home when its town is attacked | Also builds towers beside its mines and woods, and sends small raids against villagers who work outside |
+
+- **Every level keeps the character of an opponent.** What a document says it *never* does counts on Hard too, and so do the limits of its technology. An opponent that may not build towers builds none.
+- **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
+- **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. No level gives resources today. Some players have no villager, and on Hard they can only come earlier and with more of the soldiers they have. If one of them needs more than that, a gift of resources is the only way. Its line *Difficulty* must then say so openly, with the amount.
+- **The population limit is 50 for an opponent, and on Hard it may become 200.** The owner allows that as soon as our scripts can fill such a town. Until then 50 stands on every level. There more villagers leave less room for soldiers, so a player that stands at the limit sends more often, and not larger groups.
+- **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
+
+#### Sources that last longer
+
+An opponent gets more out of each tree, mine, bush and farm than you do, and gathers it more slowly. It is the idea of the Maya in AoE2: what they gather lasts longer, and they do not get it faster. The owner wants it for three reasons. The opponent does not run dry and lose its force. A base that you take still has something left for you. And its villagers stay at home, instead of walking far for the next mine and dying on the way.
+
+| First guess | You | Opponent |
+|---|---|---|
+| What 100 wood in a tree gives in the end | 100 | 150 |
+| How fast a source gets smaller | 100% | 60% |
+| What a villager brings home in a minute | 100% | 90% |
+
+**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
+
+**Not known:** whether a scenario can do this in Return of Rome without a script of the game. A trigger can [change attributes of units and resources of a player](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/), and whether that reaches both the speed of gathering and what a source gives must be tried. If only the speed can be changed, we do nothing, because slower villagers alone would only weaken the opponent.
+
+#### The original and the game
+
+**The original.** AoE1 DE has five levels: Easy, Standard, Moderate, Hard and Hardest. Its own help says that computer players on higher levels attack earlier, more often and with larger armies, and that on easier levels their economy is weaker and they advance more slowly. It says nothing about single missions, and names no better habits. So the first three rows follow the original, and the fourth is the owner's wish.
+
+**What we can ask in the game.** This is what public documents say about AoE2 DE. Nobody has tried it in Return of Rome.
+
+- A trigger has the [condition Difficulty Level](https://ugc.aoe2.rocks/scenarios/triggers/conditions/conditions/), so a scenario can give an order on one level only.
+- An AI script has the [fact `difficulty`](https://airef.github.io/commands/commands-details.html#difficulty). It counts backwards: 4 is the easiest level, 3 Standard, 2 Moderate, 1 Hard, 0 Hardest and -1 Extreme. A script can also load whole parts for one level only.
+- In a scenario the game itself makes some attack numbers of a script smaller: to 0.8 of the number on Hard, 0.6 on Moderate and 0.4 on Standard. Our scripts must switch that off with [`sn-do-not-scale-for-difficulty-level`](https://airef.github.io/strategic-numbers/sn-details.html#sn-do-not-scale-for-difficulty-level), or our own table would count twice.
+- To try first: which of these values each level of the menu gives in Return of Rome, and whether that switch works.
+
+**Later, for AoE2 DE.** The rows stay, and a game gets its own columns and habits. AoE2 DE has more levels, and a script there can also ask how well shooters keep their distance and dodge. The owner calls difficulty a critical question for that game, so nothing in this table is a promise for it.
+
+## What goes for all missions
+
+### Answered by the owner
+
+The owner has played every campaign of AoE1 and AoE2. What he remembers counts as a source for the original, and the test suite proves it for Return of Rome.
+
+- A converted villager can found a Town Center in the Stone Age, as at a nomad start ([try 3](../tries.md)).
+- Any surviving unit keeps a player in the game, he thinks. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
+
+### Players who are neutral
+
+In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. The closest substitute depends on the mission, and its document says which one:
+
+- When the mission is a fight from the start, both sides are enemies from the start.
+- When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
+
+### Gaia
+
+Many missions hold soldiers, villagers or whole towns of Gaia. They are there for the person, who gets them by finding them. **A computer player never gets them**, unless the mission shows that it should, and today none does. The facts list them. Artifacts, Ruins, Discoveries and War Chests of Gaia are another thing: they belong to whoever captures them, and a goal of a computer player can ask for them.
+
+In Return of Rome single soldiers of Gaia also join a player who finds them, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it. Whether the game also gives them to a computer player who comes by first must be tried, and then prevented.
+
+### Colours
+
+The files hold no colour: the game gives it by the number of the player, and its texts name it. So player 1 is blue, 2 red, 3 yellow, 4 brown, 5 orange, 6 green, 7 purple and 8 cyan. Return of Rome has no brown, and its grey is known as the colour of Gaia and of neutral players. So player 4 gets the first colour that nobody else in the mission has, always tried in this order: purple, cyan, green, orange, yellow, red, blue. That is purple in every mission but [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md), where player 7 is purple and player 4 becomes cyan. There is no mission in which none is free.
+
+### Technology
+
+Every civilization, age and building that the original can switch off exists in Return of Rome.
+
+**A limit stands at the trunk:** the building or the age that the original switches off, never a list of single units. What hangs on it goes with it. A document names only the limits that change something. What the file switches off although the player could not have it anyway stands in one line below the table of the mission. The table here shows this for a people that lacks nothing. `ror-missions tree` reads the tree from the data file of the original, and nothing in the table is written by hand. Part 2 of a document says what follows for each player, with what the player's own people lack.
+
+The last column counts from the Stone Age: the Bronze Age needs two buildings of the Tool Age, and so on.
+
+<!-- The tree, made by `ror-missions rules`. Do not edit it. -->
+
+| Switched off | Buildings that go with it | People, ships, walls and towers | Technologies | From the Stone Age |
+|---|---|---|---|---|
+| Granary | Farm, Government Center, Market, Temple, Town Center | Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Storage Pit | nothing | Heavy Horse Archer, Cataphract, Armored Elephant | Leather Armor for Infantry, Leather Armor for Archers, Leather Armor for Cavalry, Scale Armor for Infantry, Scale Armor for Archers, Scale Armor for Cavalry, Toolworking, Bronze Shield, Chain Mail for Infantry, Chain Mail for Archers, Chain Mail for Cavalry, Metalworking, Metallurgy, Iron Shield, Tower Shield | all ages |
+| Dock | nothing | Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Trireme, Heavy Transport, Catapult Trireme, Juggernaught, Fire Galley | nothing | all ages |
+| Barracks | Academy, Archery Range, Siege Workshop, Stable | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer, Clubman, Axeman, Short Swordsman, Broad Swordsman, Long Swordsman, Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Legion, Cataphract, Centurion, Slinger, Camel Rider, Armored Elephant, Scythe Chariot | nothing | not beyond the Tool Age |
+| Market | Farm, Government Center, Temple, Town Center | Ballista Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Archery Range | Siege Workshop | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer | nothing | all ages |
+| Stable | Academy | Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Cataphract, Centurion, Camel Rider, Armored Elephant, Scythe Chariot | nothing | all ages |
+| Temple | nothing | Priest, Legion | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Medicine, Sacrifice | all ages |
+| Government Center | Town Center | Ballista Tower, Juggernaught, Centurion, Scythe Chariot | Nobility, Engineering, Alchemy, Ballistics, Architecture, Aristocracy, Writing, Logistics | all ages |
+| Siege Workshop | nothing | Helepolis, Heavy Catapult, Stone Thrower, Catapult, Ballista | nothing | all ages |
+| Academy | nothing | Hoplite, Phalanx, Centurion | nothing | all ages |
+| Town Center | nothing | nothing | nothing | not beyond the Stone Age |
+| Wonder | nothing | nothing | nothing | all ages |
+
+<!-- End of the facts. The rest is written by hand. -->
+
+A second Town Center needs a Government Center. The first one does not.
+
+**Not known, and to be tried in both games:**
+
+- Does a switched-off building that already stands go on working? We count that it does. It matters for the pirates in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) and for the Izumo in [The Mountain Temple](yamato/4-the-mountain-temple.md).
+- Does Return of Rome cut the same things off when the building in front of them is off? In the old version the Archery Range and the Stable could be built without a Barracks. It matters in [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md), [Xenophon's March](glory-of-greece/7-xenophons-march.md), [The Mountain Temple](yamato/4-the-mountain-temple.md) for the Kibi, [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) for all pirates, [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) for you and Cassivellaunus, and [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md).
+- Who starts "after the Iron Age" has all technologies. Does that leave walls and towers when the Granary is off? By the tree they hang on the Granary, but their technologies are done. It matters for you in Xenophon's March and in The Invasion of Britain.
+
+Return of Rome has things that the texts of AoE1 DE do not know, such as gates and the Trade Cart. The owner wants them on in every mission. They follow the trunk that they hang on, and stand in the list of comfort.
+
+### Opponents that outrange your start
+
+In [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) the owner met chariot archers that shot further than anything he had, stepped back, and shot again. The table lists where that can happen: an enemy has mounted shooters, or can train them in his first age, and they reach 7 tiles while your soldiers at the start reach less. Shooters on foot and siege weapons are not in it, because you can catch them. Whether the opponent does it in the original is another question, for the [watch list](watch-list.md).
+
+What follows for a build (proposed): on Moderate the first such group comes later and stays small, and it never comes before you could have trained shooters or cavalry of your own. Only Hard may break that.
+
+<!-- The ranges, made by `ror-missions rules`. Do not edit them. -->
+
+| Mission | Your longest range | On the map at the start | Can train them in his first age |
+|---|---|---|---|
+| [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | 6 | nobody | Canaanites (2): Chariot Archer |
+| [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | 0 | nobody | Satrapy of Eber-Nari (3): Chariot Archer, Horse Archer; Persian Army (4): Horse Archer, Heavy Horse Archer |
+| [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | 5 | nobody | Elam Raiders (4): Chariot Archer |
+| [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | 0 | nobody | Western Aramaeans (3): Chariot Archer |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | 0 | Nineveh (2): Chariot Archer, Horse Archer; Nimrud (3): Chariot Archer | nobody |
+| [Jinshin War](yamato/7-jinshin-war.md) | 0 | Emperor Kobun (2): Horse Archer | nobody |
+| [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | 6 | Fujiwara (2): Chariot Archer | Fujiwara (2): Horse Archer, Heavy Horse Archer |
+| [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | 0 | nobody | Babylon (3): Chariot Archer; Yamhad (4): Chariot Archer |
+| [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | 6 | nobody | Army of Pyrrhus (2): Horse Archer, Heavy Horse Archer |
+| [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | 0 | Cilician Pirates (4): Horse Archer | nobody |
+| [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md) | 6 | Vercingetorix (4): Heavy Horse Archer | nobody |
+| [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md) | 0 | nobody | Queen Zenobia (2): Chariot Archer |
+| [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | 6 | Huns (2): Horse Archer | Huns (2): Heavy Horse Archer |
+| [Odaenathus, Lord of Palmyra](enemies-of-rome/4-odaenathus-lord-of-palmyra.md) | 5 | Persia (2): Horse Archer | Persia (2): Heavy Horse Archer |
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Wonders
+
+**No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
+
+<!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->
+
+| Mission | Who may build a Wonder |
+|---|---|
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | you |
+| [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | you, Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4) |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | Nineveh (2) |
+| [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | you, Fujiwara (2) |
+| [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md) | you, Hannibal (2), Hasdrubal (3) |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | you |
+| [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | you, Huns (2), Visigoths (3), Alans (4), Ostrogoths (5) |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | you |
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Comfort
+
+The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
+
+**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
+
+| Mission | Does it win? | Why |
+|---|---|---|
+| [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
+| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
+| [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
+| [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | no | The Wonder is the mission |
+| [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | yes, Canaanites (2) | It includes the goal |
+| [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | yes, Pelasgians (2), Minoans (3), Minoan Scouts (4) | The Artifact is then only a walk away |
+| [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
+| [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
+| [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
+| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
+| [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
+| [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | yes, Babylon (2), Babylon (3), Yamhad (4), Gutians (5) | The chest is then only a walk away |
+| [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | yes, Carthage (2), (3) | It includes the Docks, and nobody is left to stop Scipio |
+| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | yes, Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5) | Nobody is left to hold the Ruins |
+| [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | yes, Marc Antony (2), Cleopatra (3), Egyptian Forces (4) | It includes all three goals |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | no | Your own Wonder in Rome is the mission |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission. The file asks for both, see the doubts there |
+
+### Losing something that you need
+
+Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
+
+### Players that never build
+
+Some computer players start with no villager and no Town Center. They stay in the game as long as a unit lives (see [above](#answered-by-the-owner)). Whether they fight on our orders in Return of Rome is [try 2](../tries.md). The owner expects that this works only when such a player gets no AI script at all.
+
+## The missions
+
+<!-- The missions, made by `ror-missions rules`. Do not edit them. -->
+
+### Ascent of Egypt
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Hunting](ascent-of-egypt/1-hunting.md) | done | proposed |
+| 2 | [Foraging](ascent-of-egypt/2-foraging.md) | done | proposed |
+| 3 | [Discoveries](ascent-of-egypt/3-discoveries.md) | done | proposed |
+| 4 | [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md) | done | proposed |
+| 5 | [Skirmish](ascent-of-egypt/5-skirmish.md) | done | proposed |
+| 6 | [Farming](ascent-of-egypt/6-farming.md) | done | proposed |
+| 7 | [Trade](ascent-of-egypt/7-trade.md) | done | proposed |
+| 8 | [Religion](ascent-of-egypt/8-religion.md) | done | proposed |
+| 9 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | done | proposed |
+| 10 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | done | proposed |
+| 11 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | done | proposed |
+| 12 | [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | done | proposed |
+
+### Glory of Greece
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | done | proposed |
+| 2 | [Acropolis](glory-of-greece/2-acropolis.md) | done | proposed |
+| 3 | [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | done | proposed |
+| 4 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | done | proposed |
+| 5 | [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) | done | proposed |
+| 6 | [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md) | done | proposed |
+| 7 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | done | proposed |
+| 8 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | done | proposed |
+
+### Voices of Babylon
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Holy Man](voices-of-babylon/1-holy-man.md) | done | proposed |
+| 2 | [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | done | proposed |
+| 3 | [Vengeance](voices-of-babylon/3-vengeance.md) | done | proposed |
+| 4 | [I Shall Return](voices-of-babylon/4-i-shall-return.md) | done | proposed |
+| 5 | [The Great Hunt](voices-of-babylon/5-the-great-hunt.md) | done | proposed |
+| 6 | [The Caravan](voices-of-babylon/6-the-caravan.md) | done | proposed |
+| 7 | [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | done | proposed |
+| 8 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | done | proposed |
+
+### Yamato, Empire of the Rising Sun
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Assassins](yamato/1-the-assassins.md) | done | proposed |
+| 2 | [Island Hopping](yamato/2-island-hopping.md) | done | proposed |
+| 3 | [Capture](yamato/3-capture.md) | done | proposed |
+| 4 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | done | proposed |
+| 5 | [The Canyon of Death](yamato/5-the-canyon-of-death.md) | done | proposed |
+| 6 | [Coup](yamato/6-coup.md) | done | proposed |
+| 7 | [Jinshin War](yamato/7-jinshin-war.md) | done | proposed |
+| 8 | [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | done | proposed |
+
+### Reign of the Hittites
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | approved |
+| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | approved |
+| 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | approved |
+
+### The Rise of Rome
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | done | proposed |
+| 2 | [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | done | proposed |
+| 3 | [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md) | done | proposed |
+| 4 | [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md) | done | proposed |
+| 5 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | done | proposed |
+| 6 | [Mithridates](the-rise-of-rome/6-mithridates.md) | done | proposed |
+
+### Ave Caesar
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | done | proposed |
+| 2 | [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | done | proposed |
+| 3 | [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md) | done | proposed |
+| 4 | [The Battle of Pharsalus](ave-caesar/4-the-battle-of-pharsalus.md) | done | proposed |
+
+### Imperium Romanum
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | done | proposed |
+| 2 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | done | proposed |
+| 3 | [Ransom at Ctesiphon](imperium-romanum/3-ransom-at-ctesiphon.md) | done | proposed |
+| 4 | [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md) | done | proposed |
+| 5 | [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | done | proposed |
+
+### Enemies of Rome
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md) | done | proposed |
+| 2 | [The Third Macedonian War](enemies-of-rome/2-the-third-macedonian-war.md) | done | proposed |
+| 3 | [The Revolt of Spartacus](enemies-of-rome/3-the-revolt-of-spartacus.md) | done | proposed |
+| 4 | [Odaenathus, Lord of Palmyra](enemies-of-rome/4-odaenathus-lord-of-palmyra.md) | done | proposed |
+
+### The First Punic War
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Battle of Agrigentum](the-first-punic-war/1-the-battle-of-agrigentum.md) | done | proposed |
+| 2 | [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md) | done | proposed |
+| 3 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | done | proposed |
+
+<!-- End of the facts. The rest is written by hand. -->

@@ -8,6 +8,7 @@ members = [
     "first-tests",
     "matches",
     "orders",
+    "ror-missions",
     "scenarios",
 ]
 
@@ -213,6 +214,15 @@ dependencies = [
 requires-dist = [{ name = "matches", editable = "tools/matches" }]
 
 [[package]]
+name = "genieutils-py"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/35/41/3190b61a4928442da4be00b906bf8d7ed65eef7b00387c00221dbae0e729/genieutils_py-0.1.2.tar.gz", hash = "sha256:f0b228ebd6b09a02280da821a47ab8ca126c96ece1354c470e5cc8ef1f8f6b74", size = 27583, upload-time = "2026-04-28T10:02:10.207Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/74/38/1b847da9e35eb2078d33e3c88648ce88076729443e90732d57f7112bd076/genieutils_py-0.1.2-py3-none-any.whl", hash = "sha256:826c03cfa27066292a4db56eee90edf7f2114641a858053a95607b607ad1579e", size = 30313, upload-time = "2026-04-28T10:02:08.719Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -396,6 +406,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/89/1a/5f3c22d38bf1d87d1f4a961489d9eba35c4370a21395562d94410cdd0e73/requirements_parser-0.13.1.tar.gz", hash = "sha256:78811383b2089b6c5197a1431bc2c12ff950245edca39a23eea3460782038dd3", size = 22783, upload-time = "2026-06-18T07:52:25.291Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/bb/f9/15b44d5e4401b0013bbcefe3c09d7bfddcce28cc3d41b1d3077bcedf5b1f/requirements_parser-0.13.1-py3-none-any.whl", hash = "sha256:6e385663eb32589d16e5b22bb6e5251a57908e73803ffff438b53cd6ea2056e0", size = 14926, upload-time = "2026-06-18T07:52:24.171Z" },
+]
+
+[[package]]
+name = "ror-missions"
+version = "0.1.0"
+source = { editable = "projects/ror-missions" }
+dependencies = [
+    { name = "genieutils-py" },
+    { name = "scenarios" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "genieutils-py", specifier = ">=0.1.2" },
+    { name = "scenarios", editable = "tools/scenarios" },
 ]
 
 [[package]]

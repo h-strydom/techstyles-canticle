@@ -1,0 +1,193 @@
+"""The command `ror-missions`."""
+
+import argparse
+import hashlib
+import io
+import sys
+from collections.abc import Callable, Sequence
+from pathlib import Path
+
+from ror_missions.campaigns import Mission, campaign_files, missions_in, one_mission
+from ror_missions.comfort import Comfort, switched_on
+from ror_missions.compare import compare
+from ror_missions.cursor import UnreadableError
+from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
+from ror_missions.facts import facts, summary
+from ror_missions.footprints import footprints
+from ror_missions.game_tree import read_game_tree
+from ror_missions.layout import ENDING, convert, short_name
+from ror_missions.originals import read
+from ror_missions.tree import as_text
+from ror_missions.tree_file import read_tree
+from ror_missions.tries import TRIES, TargetExistsError, make
+from ror_missions.written import read_written
+
+
+class _Options(argparse.Namespace):
+    what: str = ""
+    installation: Path = Path()
+    campaign: str = ""
+    number: int = 0
+    original: bool = False
+    folder: Path = Path()
+    data: Path = Path()
+    only: str = ""
+    check: bool = False
+
+
+def _for_documents(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
+    """Add the commands that write files of this repository."""
+    rules = commands.add_parser("rules", help="write the facts of all missions into their rules documents")
+    _ = rules.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Content in it")
+    _ = rules.add_argument("folder", type=Path, help="the folder with the documents")
+    _ = rules.add_argument(
+        "--only", metavar="CAMPAIGN", default="", help="leave the documents of other campaigns alone"
+    )
+    _ = rules.add_argument("--check", action="store_true", help="write nothing, and fail when a document differs")
+    tree = commands.add_parser("tree", help="write the technology tree of the original, which the rules use")
+    _ = tree.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Data in it")
+    _ = tree.add_argument("folder", type=Path, help="the file to write, original_tree.json")
+    _ = tree.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
+
+
+def _options(arguments: Sequence[str] | None) -> _Options:
+    parser = argparse.ArgumentParser(prog="ror-missions", description="The missions of AoE1 DE for Return of Rome.")
+    commands = parser.add_subparsers(dest="what", required=True)
+    listing = commands.add_parser("list", help="read every mission of an installed AoE1 DE, and print a line for each")
+    show = commands.add_parser("facts", help="print players, objects, map and victory of one mission")
+    build = commands.add_parser("convert", help="save every mission as a scenario of Return of Rome, and compare each")
+    look = commands.add_parser("compare", help="compare scenarios of Return of Rome with their originals")
+    for each in (build, look):
+        _ = each.add_argument("--campaign", default="", help="only campaigns with this in their name")
+    for each in (listing, show, build, look):
+        _ = each.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Content in it")
+    _ = show.add_argument("campaign", help="the name of the campaign, or a part of it")
+    _ = show.add_argument("number", type=int, help="the number of the mission")
+    for each in (build, look):
+        _ = each.add_argument("--original", action="store_true", help="without our comfort (comfort.md)")
+        _ = each.add_argument("folder", type=Path, help="where the scenarios are, outside every repository")
+    _for_documents(commands)
+    game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
+    _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
+    _ = game.add_argument("folder", type=Path, help="the file to write, tree.json")
+    _ = game.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
+    ways = commands.add_parser("footprints", help="write what stands in the way in both games")
+    _ = ways.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Data in it")
+    _ = ways.add_argument("data", type=Path, help="empires2_x2_p1.dat of Return of Rome")
+    _ = ways.add_argument("folder", type=Path, help="the file to write, footprints.json")
+    _ = ways.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
+    trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
+    _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
+    _ = trial.add_argument("folder", type=Path, help="where to save it")
+    return parser.parse_args(arguments, _Options())
+
+
+def _each(installation: Path, campaign: str, work: Callable[[Mission], str]) -> int:
+    """Do the work for all missions, and print what it says. One that goes wrong does not stop the others."""
+    done, problems = 0, 0
+    for path in campaign_files(installation):
+        if campaign.casefold() not in path.stem.casefold():
+            continue
+        try:
+            for mission in missions_in(path):
+                try:
+                    print(work(mission))
+                    done += 1
+                except (UnreadableError, OSError) as problem:
+                    problems += 1
+                    print(f"{mission.campaign} {mission.number}: {problem}", file=sys.stderr)
+        except (UnreadableError, OSError) as problem:
+            problems += 1
+            print(f"{path.name}: {problem}", file=sys.stderr)
+    print(f"{done} missions without a problem, {problems} problems")
+    return 2 if problems or not done else 0
+
+
+def _compared(mission: Mission, folder: Path, comfort: Comfort) -> str:
+    """Compare one mission, and keep the list of its differences beside the scenario."""
+    name = short_name(mission)
+    path = folder / f"{name}{ENDING}"
+    original = read(mission.content)
+    wanted = comfort.on_top_of(original, name)
+    found = compare(wanted, read_written(path))
+    lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
+    lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
+    lines += [f"note: {note}" for note in found.notes]
+    lines += [
+        f"comfort: player {new.number} has a population limit of {new.population}, and not {old.population}"
+        for old, new in zip(original.players, wanted.players, strict=True)
+        if old.population != new.population
+    ]
+    _ = path.with_suffix(".differences.txt").write_text("\n".join([*lines, *found.wrong, ""]), encoding="utf-8")
+    if found.wrong:
+        raise UnreadableError(f"{len(found.wrong)} things are wrong. The first: {found.wrong[0]}")
+    objects = f"{found.kept} objects kept, {found.left_out.total()} exceptions"
+    return f"{mission.campaign} {mission.number}: {found.tiles} tiles, {objects}"
+
+
+def _converted(mission: Mission, folder: Path, comfort: Comfort) -> str:
+    _ = convert(mission, folder, comfort)
+    return _compared(mission, folder, comfort)
+
+
+def _settle(made: Page, *, check: bool) -> int:
+    """Save a page that is not right, or only say so. Give the number of problems."""
+    if made.is_right():
+        return 0
+    if check:
+        print(f"{made.path} differs from what the command makes.", file=sys.stderr)
+        return 1
+    made.path.parent.mkdir(parents=True, exist_ok=True)
+    _ = made.path.write_text(made.text, encoding="utf-8", newline="\n")
+    print(made.path)
+    return 0
+
+
+def _rules(options: _Options) -> int:
+    missions = [mission for path in campaign_files(options.installation) for mission in missions_in(path)]
+    chosen = [each for each in missions if options.only in ("", campaign_slug(each.campaign))]
+    if not chosen:
+        raise UnreadableError(f"No campaign is called {options.only}. Use the name of its folder.")
+    problems = sum(_settle(page(mission, options.folder), check=options.check) for mission in chosen)
+    problems += _settle(index(missions, options.folder), check=options.check)
+    print(f"{len(chosen)} documents, {problems} problems")
+    return 2 if problems else 0
+
+
+_WRITERS: dict[str, Callable[[_Options], str]] = {
+    "tree": lambda options: as_text(read_tree(options.installation)),
+    "game-tree": lambda options: read_game_tree(options.installation),
+    "footprints": lambda options: footprints(options.installation, options.data),
+}
+
+
+def _run(options: _Options) -> int:
+    if options.what == "list":
+        return _each(options.installation, "", summary)
+    if options.what in {"convert", "compare"}:
+        work = _converted if options.what == "convert" else _compared
+        comfort = Comfort() if options.original else switched_on()
+        return _each(options.installation, options.campaign, lambda mission: work(mission, options.folder, comfort))
+    if options.what in _WRITERS:
+        text = _WRITERS[options.what](options)
+        return 2 if _settle(Page(options.folder, text), check=options.check) else 0
+    if options.what == "rules":
+        return _rules(options)
+    if options.what == "try":
+        target = make(options.number, options.folder)
+        print(f"{target}\nSHA-256: {hashlib.sha256(target.read_bytes()).hexdigest()}")
+        return 0
+    for line in facts(one_mission(options.installation, options.campaign, options.number)):
+        print(line)
+    return 0
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the command. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
+    try:
+        return _run(_options(arguments))
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, OSError) as problem:
+        print(problem, file=sys.stderr)
+        return 2
