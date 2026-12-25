@@ -1,0 +1,33 @@
+# EXP-20261225-03: Does the match runner play a batch without a person, and does it name the right winner, also when player 2 wins?
+
+- Searched: matches, runner, batch, winner, victory, player 2, resign, unattended, seed
+- Found: [F-0027](../../findings/F-0027-script-writes-each-second.md) shows the way for two matches that were started by hand, and player 1 won both. [F-0019](../../findings/F-0019-script-can-read-the-winner.md) names the winner from single matches that ended by a cheat. Nothing says whether a batch runs without a person, or whether a real win of player 2 is seen.
+- Attempt: 1
+- Main measure: in how many of the matches that reached an end, void ones included, the line of the runner is the right one. The right line names the winner that a reader finds on the last two pages of the game. For a match that reached the limit it is `draw`, whatever the pages show
+- Pass: in all of them. Nobody had to help. At least one match was won by player 2: the reader names Mongols, the line says `win` and 2, and the limit was not reached. The line of the batch with the limit says `time limit` and `draw`, with no winner
+- Fail: a line names another winner than the reader, or names one for a match that reached the limit, or says `sources disagree` or `wrong settings`
+- Undecided: anything else, also when somebody had to help, when the pages of a match disagree or one is missing, when the match of the batch with the limit ends before it, or when player 2 won no match
+- Stop: each batch after its number of matches that are not void, or at its third void match. That is at most 7 matches that count
+- Review: an independent agent that did not write the plan, 2026-12-25. Changed: void matches with an end count for the main measure, a batch that surely reaches the time limit, the right line for it, a reader who sees only pictures and names the civilisation, what a win of player 2 is, no repairs under this plan, and when a batch stops.
+
+## Method
+
+Build 101.103.57257, with [the runner](../../../tools/matches/README.md) as it is committed before this plan. All settings are in the batch files, and the rest is what the runner checks as standard. In all of them player 1 is Britons and player 2 is Mongols, so that a mixed up side can be seen.
+
+1. [four.json](four.json): 4 matches of the game's own AI on Extreme against itself.
+2. [limit.json](limit.json): 1 match of the same, with a time limit of 600 seconds. Known matches of this AI take about 3000.
+3. [two-weaker-first.json](two-weaker-first.json): 2 matches, only when the first batch finished and player 2 won none of it. The game has one difficulty for both players. So player 1 gets the older AI "CD version", which is expected to be weaker.
+
+**The reader** is a fresh agent. It gets only the pictures that the runner stored, under neutral names: the page that says "victorious" or "defeated" to player 1, and the page with the statistics, where a crown marks the winner. It writes down the civilisation beside the crown. Its answers are stored before anybody gives it the lines.
+
+**Only `hang` and `left`** are matches without an end, and are left out of the main measure. All matches are reported, void ones with their reason and pictures.
+
+**Without a person** means that nobody clicks, types or changes a file of the game from the first call of a batch to its end. The runner is called again and again with `--minutes`, because the agent that starts it cannot keep a command open for long. Between two calls nobody touches the game.
+
+**No repairs.** When the runner, its references or a batch file change after the first call, or an unknown screen needs a person, this attempt ends as undecided, or as fail when a fail was already seen. A new attempt gets a new plan.
+
+**Also written down, without a mark:** the time on the clock and the matches in an hour, the lengths, the seeds, whether each match ended by a resignation or without one, and all notes. Only the kind of win that was seen is claimed. This says nothing about strength.
+
+## Deviations
+
+- At 09:05 on the same day, before this plan was committed, a trial of the runner had already ended with a win of player 2: against an AI of ours that does nothing, after 1948 s, without a resignation in the recording. It was not planned, and the plan should have named it.

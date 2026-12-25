@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from checks.command import run_checks
+from checks.commands import ToolFailedError
 from checks.copies import check as check_copies
 from checks.private import private_details
 from checks.registry import CHECKS
@@ -114,6 +115,33 @@ def test_two_packages_with_the_same_test_names(repo: Repo) -> None:
     repo.change("tools/maps/tests/test_reader.py", '== "two"', '== "three"')
     (failure,) = _problems(repo, "tests")
     assert failure.startswith("tools/maps/tests/test_reader.py:1: TST-3")
+    repo.change("tools/scenarios/tests/test_reader.py", '== "two"', '== "three"')
+    assert [failure.partition("/tests/")[0] for failure in _problems(repo, "tests")] == [
+        "tools/maps",
+        "tools/scenarios",
+    ]
+    # Pytest itself breaks in one package. The failure in the other must still be read.
+    repo.write("tools/maps/tests/conftest.py", "raise SystemExit(3)\n")
+    with pytest.raises(ToolFailedError) as stopped:
+        _ = _problems(repo, "tests")
+    assert "in tools/maps:" in str(stopped.value)
+    assert "tools/scenarios/tests/test_reader.py: This test fails" in str(stopped.value)
+
+
+def test_a_test_sees_no_repository_and_no_settings_of_git(
+    repo: Repo, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In the hook before a push, git names its repository. A test once wrote into that one."""
+    settings = tmp_path / "gitconfig"
+    _ = settings.write_text("[user]\n\tname = Someone\n", encoding="utf-8")
+    monkeypatch.setenv("GIT_DIR", str(repo.root / ".git"))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(settings))
+    path = "tools/scenarios/tests/test_reader.py"
+    repo.change(path, "from scenarios", "import os\nfrom pathlib import Path\n\nfrom scenarios")
+    end = '    assert first_word("two words") == "two"\n'
+    seen = ['"GIT_DIR" not in os.environ', 'not Path(os.environ["GIT_CONFIG_GLOBAL"]).read_text(encoding="utf-8")']
+    repo.change(path, end, end + "".join(f"    assert {each}\n" for each in seen))
+    assert _problems(repo, "tests") == []
 
 
 def test_borrowed_tests_are_not_run(repo: Repo) -> None:

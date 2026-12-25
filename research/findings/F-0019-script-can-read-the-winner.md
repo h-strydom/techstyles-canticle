@@ -19,3 +19,5 @@ Source: fact 127 in `engine-facts.md` of the old mission editor (SHA-256 `5f8a52
 Two players only, and the win came from a cheat. Not tested in Return of Rome. The build follows from the date: [builds](../old-findings.md#builds).
 
 ## Rechecks
+
+- 101.103.57257: [results](../experiments/EXP-20261225-04-a-batch-without-a-person/results.md)

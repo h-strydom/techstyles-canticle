@@ -1,13 +1,15 @@
 """TST-3 and CHK-5: the tests pass, and they run the lines that changed."""
 
+import os
 import re
 import sys
 import tempfile
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TypedDict, cast
 
-from checks.commands import ToolFailedError, attempt, git, run, run_to_file, tool
+from checks.commands import ToolFailedError, attempt_in, git, run, run_to_file, tool
 from checks.context import Context
 from checks.dependencies import package_folders
 from checks.problem import Problem
@@ -72,19 +74,53 @@ def _untested_lines(context: Context, base: str, coverage_file: Path) -> Iterato
             yield Problem(Path(path).as_posix(), file["violation_lines"][0], RULE, text)
 
 
-def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> Iterator[Problem]:
+def _environment(data: Path) -> dict[str, str]:
+    """Keep git out of the tests: the repository that it names to its hooks, and the settings of this person.
+
+    With them, a test that makes a repository of its own writes into the one that is checked.
+    """
+    settings = data.with_name("gitconfig")
+    settings.touch()
+    clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    own = {"PYTHONUTF8": "1", "COVERAGE_FILE": str(data), "PYTEST_ADDOPTS": ""}
+    return clean | own | {"GIT_CONFIG_GLOBAL": str(settings), "GIT_CONFIG_NOSYSTEM": "1"}
+
+
+def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> list[Problem]:
     """Run the tests of one package. Each has its own run, so that two packages may use the same file names."""
     pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", package]
-    command = [sys.executable, "-m", "coverage", "run", "--append", *coverage, "-m", *pytest]
-    code, printed, errors = attempt(command, context.repository, COVERAGE_FILE=str(data), PYTEST_ADDOPTS="")
+    command = [sys.executable, "-m", "coverage", "run", *coverage, "-m", *pytest]
+    code, printed, errors = attempt_in(_environment(data), command, context.repository)
     if code in {0, NO_TESTS_FOUND}:
-        return
+        return []
     failed = list(FAILED.finditer(printed))
     if not failed:
-        raise ToolFailedError(f"pytest stopped with code {code}:\n{printed}{errors}")
-    for match in failed:
-        text = f"This test fails: {match['name'] or 'the file does not load'}. Run: uv run pytest {match['path']}"
-        yield Problem(match["path"], 1, RULE, text)
+        raise ToolFailedError(f"pytest stopped with code {code} in {package}:\n{printed}{errors}")
+    text = "This test fails: {}. Run: uv run pytest {}"
+    return [
+        Problem(match["path"], 1, RULE, text.format(match["name"] or "the file does not load", match["path"]))
+        for match in failed
+    ]
+
+
+def _run_all(context: Context, packages: list[str], coverage: list[str], folder: Path) -> list[Problem]:
+    """Run the packages at the same time, each with its own file for the coverage. All of them run to their end."""
+    files = [folder / str(number) / "data" for number in range(len(packages))]
+    for file in files:
+        file.parent.mkdir()
+    with ThreadPoolExecutor(len(packages)) as pool:
+        runs = [
+            pool.submit(_run_tests, context, package, coverage, file)
+            for package, file in zip(packages, files, strict=True)
+        ]
+    broken = [str(error) for each in runs if (error := each.exception())]
+    failures = [failure for each in runs if not each.exception() for failure in each.result()]
+    if broken:
+        raise ToolFailedError("\n".join([*broken, *(f"{one.path}: {one.message}" for one in failures)]))
+    if not failures:
+        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, filter(Path.exists, files))]
+        _ = run(together, context.repository, COVERAGE_FILE=str(folder / "data"))
+    return failures
 
 
 def check(context: Context) -> Iterator[Problem]:
@@ -97,7 +133,7 @@ def check(context: Context) -> Iterator[Problem]:
     coverage = [settings, f"--source={','.join(f'{package}/src' for package in packages)}"]
     with tempfile.TemporaryDirectory() as folder:
         data, report = Path(folder) / "data", Path(folder) / "coverage.xml"
-        failures = [failure for package in packages for failure in _run_tests(context, package, coverage, data)]
+        failures = _run_all(context, packages, coverage, Path(folder))
         yield from failures
         if not failures:
             command = [sys.executable, "-m", "coverage", "xml", settings, "-o", str(report)]

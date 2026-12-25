@@ -1,0 +1,344 @@
+"""Plays one match: starts it, follows the file of our script, and compares who won."""
+
+import contextlib
+import io
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from PIL import Image
+
+from matches import recording, state
+from matches.game import Game, GameGoneError
+from matches.lobby import MAP_NAME, Eyes, Lobby
+from matches.pictures import SCREENS, is_black, winner_on_page
+from matches.plan import CIVILIZATIONS, DIFFICULTIES, SPEEDS, Batch
+from matches.script import STATE_FILE, install, install_players
+from matches.store import Running, Store, now
+
+_LOOK_SECONDS = 3
+_LOAD_SECONDS = 150
+_STILL_SECONDS = 90  # without one more game second
+_WINDOW_SECONDS = 15
+_MEASURE_SECONDS = 10
+_SLOW = 0.75  # below this part of the wanted speed, a press of the key was lost
+_FILE_SECONDS = 30
+_LATE_SECONDS = 5  # that the end in the file may differ from the end in the recording
+_RECORDINGS = "savegame"
+_LAST_PAGE = "statistics.png"
+
+
+class MatchLeftError(Exception):
+    """The game is on another screen, although the match did not end."""
+
+
+class WrongMatchError(Exception):
+    """The match that runs is not the one of the plan."""
+
+
+class PauseError(Exception):
+    """The time that the runner got is over. The match goes on without it."""
+
+
+@dataclass
+class Match:
+    """What is needed to play the matches of one batch."""
+
+    game: Game
+    eyes: Eyes
+    store: Store
+    batch: Batch
+    runner: str
+    say: Callable[[str], None]
+    time_is_over: Callable[[], bool]
+
+    def begin(self) -> Running:
+        """Install our files, set everything and start the match."""
+        build = self.game.build()
+        versions = install_players(self.game, self.batch, build)
+        map_sha256, script_sha256 = install(self.game, self.batch.map, self.batch.time_limit)
+        lobby = Lobby(self.eyes)
+        lobby.open()
+        lobby.set(self.batch)
+        self.game.remove(STATE_FILE)
+        running = Running(
+            batch=self.batch.name,
+            commit=self.batch.commit,
+            folder=self.store.new_folder(self.batch),
+            started=now().isoformat(),
+            build=build,
+            versions=versions,
+            map_sha256=map_sha256,
+            script_sha256=script_sha256,
+            runner=self.runner,
+            recordings_before=self.game.names(_RECORDINGS),
+        )
+        self.store.remember(running)
+        lobby.start()
+        return running
+
+    def read_state(self) -> state.State:
+        """Read what the script wrote so far."""
+        return state.read(self.game.get(STATE_FILE) or b"")
+
+    def is_under_way(self) -> bool:
+        """Say whether the match that the note names really began. If not, the game still shows its menus."""
+        return self.read_state().start is not None or self.eyes.references.screen(self.game.picture()) is None
+
+    def follow(self, running: Running) -> None:
+        """Wait until the match is over.
+
+        Raises:
+            GameGoneError: Nothing moves any more.
+            MatchLeftError: The match is gone without an end.
+            WrongMatchError: Other civilisations, another difficulty or another limit play.
+            PauseError: The runner has to stop now.
+        """
+        start = self._wait_for_start()
+        self._check(start)
+        frozen = self.game.frozen_seconds
+        try:
+            self._set_speed(running)
+            self._wait_for_end(running)
+        finally:
+            stood_still = round(self.game.frozen_seconds - frozen)
+            if stood_still:
+                running.notes.append(f"The computer of the game stood still for about {stood_still} s.")
+                self.store.remember(running)
+
+    def _wait_for_start(self) -> state.Start:
+        until = self.game.seconds() + _LOAD_SECONDS
+        while True:
+            start = self.read_state().start
+            if start:
+                return start
+            if self.game.seconds() > until:
+                raise self._why_still()
+            self.game.wait(1)
+
+    def _check(self, start: state.Start) -> None:
+        wanted = tuple(CIVILIZATIONS[player.civilization] for player in self.batch.players)
+        found = (start.civilizations, start.difficulty, start.limit)
+        planned = (wanted, DIFFICULTIES[self.batch.difficulty], self.batch.time_limit)
+        if found != planned:
+            text = "Civilisations, difficulty and time limit in the match are not those of the plan"
+            raise WrongMatchError(f"{text}: {found} and not {planned}.")
+
+    def _last_second(self) -> int:
+        return max(self.read_state().seconds, default=0)
+
+    def _set_speed(self, running: Running) -> None:
+        """Press the keys once, read the speed back, and correct it once. The line says so when it is still another."""
+        if running.speed_checked:
+            return
+        if not running.keys_sent:
+            if self.eyes.wait_for(*SCREENS, seconds=60) != "match":
+                return  # The match ended or was left while no runner looked. What waits for the end finds out.
+            running.keys_sent = True
+            self.store.remember(running)
+            self._press("j", SPEEDS[self.batch.speed])
+        for again in (True, False):
+            speed = self._measure()
+            self.say(f"  speed {speed:.1f}")
+            if self.eyes.references.screen(self.game.picture()) != "match":
+                return  # Something else happened. What waits for the end finds out what.
+            if speed > 0 and _SLOW < speed / self.batch.speed < 1 / _SLOW:
+                break
+            if again:
+                steps = round(math.log2(self.batch.speed / speed)) if speed > 0 else 0
+                self._press("j" if steps > 0 else "k", abs(steps))
+        else:
+            self._note(running, f"The match ran at speed {speed:.1f} after the start.")
+        running.speed_checked = True
+        self.store.remember(running)
+
+    def _press(self, key: str, times: int) -> None:
+        for _ in range(times):
+            _ = self.eyes.look("match")
+            self.game.key(key)
+            self.game.wait(0.5)
+
+    def _measure(self) -> float:
+        since, at = self.game.seconds(), self._last_second()
+        self.game.wait(_MEASURE_SECONDS)
+        return (self._last_second() - at) / (self.game.seconds() - since)
+
+    def _wait_for_end(self, running: Running) -> None:
+        since, told = self.game.seconds() - running.still, 0
+        while True:
+            found = self.read_state()
+            if found.ended:
+                return
+            second = max(found.seconds, default=0)
+            if second > running.second:
+                running.second, since = second, self.game.seconds()
+            running.still = self.game.seconds() - since
+            if running.still > _WINDOW_SECONDS:
+                # After a crash there is no window, and the picture says so.
+                if self.eyes.references.screen(self.game.picture()) == "ended":
+                    return  # The file of the script has no end, but the match has.
+                if running.still > _STILL_SECONDS:
+                    raise self._why_still()
+            if second // 600 > told:
+                told = second // 600
+                self.say(f"  {second // 60} minutes of the game")
+            if self.time_is_over():
+                self.store.remember(running)
+                raise PauseError
+            self.game.wait(_LOOK_SECONDS)
+
+    def _why_still(self) -> Exception:
+        """Look at the screen when no game second passes. Asking for the picture can fail too, and says the same."""
+        picture = self.game.picture()
+        screen = self.eyes.references.screen(picture)
+        if is_black(picture):
+            return GameGoneError("The window is black, and the time of the game stands still.")
+        if screen == "match":
+            _ = self.eyes.keep(f"still-{now():%Y%m%d-%H%M%S}", picture)
+            return GameGoneError("The time of the game stands still.")
+        if screen:
+            return MatchLeftError(f"The game shows the screen {screen}, and the match did not end.")
+        return self.eyes.unknown("The match stands still behind a screen without a name.", picture)
+
+    def _note(self, running: Running, text: str) -> None:
+        """Add a note for the line, and store it, so that a stop in between does not lose it."""
+        if text not in running.notes:
+            running.notes.append(text)
+            self.store.remember(running)
+
+    def finish(self, running: Running) -> dict[str, object]:
+        """Leave the map, store the raw files, compare who won, and return the line of the match."""
+        try:
+            page = self._read_page(running)
+        except GameGoneError as reason:
+            # The match is over. Its two files can still agree on who won.
+            self._note(running, f"The last page was not seen. {reason}")
+            page = None
+        content = self.store.kept(running, "state.xsdat")
+        if content is None:
+            content = self.store.keep(running, "state.xsdat", self.game.get(STATE_FILE) or b"")
+        found = state.read(content)
+        recorded = self._keep_recording(running)
+        sources = {"script": found.winner, "recording": recorded.winner if recorded else None, "page": page}
+        if found.missing or found.cut:
+            self._note(running, f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
+        if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds)) > _LATE_SECONDS:
+            self._note(running, f"The recording ends at {recorded.milliseconds} ms.")
+        if not found.ended:
+            full = " It is full." if len(content) > state.FULL else ""
+            self._note(running, f"The file of the script does not reach the end of the match.{full}")
+            return self._line(running, found, ended="incomplete", result="void", sources=sources)
+        if found.limit_reached:
+            # The script had to name a winner to end the match. That is not a win.
+            return self._line(running, found, ended="time limit", result="draw", sources={})
+        others = {winner for winner in (sources["recording"], page) if winner}
+        if others == {found.winner}:
+            return self._line(running, found, ended="win", result=found.winner, sources=sources)
+        self._note(running, "The sources name different winners." if others else "Only the script names a winner.")
+        return self._line(running, found, ended="sources disagree", result="void", sources=sources)
+
+    def _read_page(self, running: Running) -> int | None:
+        """Name the winner on the last page. A stopped runner may have stored that page already."""
+        if self.store.kept(running, _LAST_PAGE) is None:
+            screen = self.eyes.wait_for("ended", "statistics", "menu", "lobby", seconds=60)
+            if screen == "ended":
+                self._keep_picture(running, "end.png")
+                self.eyes.press("leave-map", "ended")
+                screen = self.eyes.wait_for("statistics", seconds=60)
+            if screen != "statistics":
+                self._note(running, "The page with the statistics was gone.")
+                return None
+            self._keep_picture(running, _LAST_PAGE)
+        with Image.open(io.BytesIO(self.store.kept(running, _LAST_PAGE) or b"")) as picture:
+            return winner_on_page(picture.convert("RGB"))
+
+    def _keep_picture(self, running: Running, name: str) -> None:
+        content = io.BytesIO()
+        self.game.picture().save(content, "PNG")
+        _ = self.store.keep(running, name, content.getvalue())
+
+    def _keep_recording(self, running: Running) -> recording.Recording | None:
+        """Store the new recording once the game has written it to its end."""
+        stored = self.store.kept(running, "match.aoe2record")
+        if stored is not None:
+            return recording.read(stored)
+        until = self.game.seconds() + _FILE_SECONDS
+        while True:
+            files = self.game.names(_RECORDINGS)
+            new = [name for name in files if name.endswith(".aoe2record") and name not in running.recordings_before]
+            content = self.game.get(f"{_RECORDINGS}/{new[0]}") if len(new) == 1 else None
+            try:
+                found = recording.read(content) if content else None
+            except recording.RecordingError:
+                _ = self.store.keep(running, "match.aoe2record", content or b"")
+                raise
+            late = self.game.seconds() > until
+            if content and found and (found.complete or late):
+                _ = self.store.keep(running, "match.aoe2record", content)
+                if not found.complete:
+                    self._note(running, "The recording has no end.")
+                return found
+            if late:
+                self._note(running, f"There are {len(new)} new recordings, and none was stored.")
+                return None
+            self.game.wait(1)
+
+    def void(self, running: Running, ended: str, note: str) -> dict[str, object]:
+        """Return the line of a match that does not count, with what is left of it."""
+        self._note(running, note)
+        found = state.read(b"")
+        try:
+            content = self.game.get(STATE_FILE)
+        except GameGoneError:
+            content = None
+        if content:
+            content = self.store.keep(running, "state.xsdat", content)
+            with contextlib.suppress(state.StateError):  # That may be the reason why the match does not count.
+                found = state.read(content)
+        return self._line(running, found, ended=ended, result="void", sources={})
+
+    def _line(
+        self,
+        running: Running,
+        found: state.State,
+        *,
+        ended: str,
+        result: int | str | None,
+        sources: dict[str, int | None],
+    ) -> dict[str, object]:
+        batch = self.batch
+        return {
+            "plan": running.commit,
+            "batch": running.batch,
+            "game": "aoe2-de",
+            "build": running.build,
+            "players": [
+                {"name": player.ai, "version": version}
+                for player, version in zip(batch.players, running.versions, strict=True)
+            ],
+            "map": {"name": MAP_NAME, "sha256": running.map_sha256},
+            "settings": {
+                "map_of_the_game": batch.map,
+                "script_sha256": running.script_sha256,
+                "runner": running.runner,
+                "civilizations": ", ".join(player.civilization for player in batch.players),
+                "difficulty": batch.difficulty,
+                "speed": batch.speed,
+                "time_limit": batch.time_limit,
+                "size": "Tiny (2 player)",
+                "victory": "Conquest",
+                "resources": "Standard",
+                "population": 200,
+                "reveal": "Normal",
+                "cheats": False,
+            },
+            "seed": found.start.seed if found.start else None,
+            "result": result,
+            "seconds": max(found.seconds, default=0),
+            "ended": ended,
+            "sources": sources,
+            "started": running.started,
+            "finished": now().isoformat(),
+            "notes": running.notes,
+            "files": self.store.hashes(running),
+        }
