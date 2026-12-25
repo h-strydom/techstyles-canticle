@@ -392,12 +392,14 @@ source = { editable = "projects/ror-missions" }
 dependencies = [
     { name = "genieutils-py" },
     { name = "scenarios" },
+    { name = "techtree" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "genieutils-py", specifier = ">=0.1.2" },
     { name = "scenarios", editable = "tools/scenarios" },
+    { name = "techtree", editable = "tools/techtree" },
 ]
 
 [[package]]
