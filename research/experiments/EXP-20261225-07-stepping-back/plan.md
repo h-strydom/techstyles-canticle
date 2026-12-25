@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2, and the script stepped back well: both marks for that below are reached at speed 2
 - Undecided: anything else, also a range below 2 when the script did not step back well, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: not yet passed. An independent agent read it twice on 2026-12-25, before any match. Solved since the first look: the length of the lanes and their end, stance and repeated orders, the difficulty, and the calculation. One point still blocks: the mark for kept shots counts the first volley, which weighs more in the short time of the standing archers. With a first hit after 4 to 4.5 seconds, a squad that loses no shot reaches only 71 to 90% of their rate. So a fail could hardly happen, and good settings would be thrown out in the trials. Leave the first volley and its time out for both, or compare with one volley for each reload. Changed since then, and not looked at again: the first volley is out for both ways, and the time is counted in whole reloads, with a new calculation
+- Review: passed on the third look, 2026-12-25, before any match, by an independent agent that did not write the plan, on condition of three changes, which were made as asked: reloads with a death are left out of the mark for kept shots, the targets are named, and the standing fights with a whole reload are counted in trial 1. The first two looks changed the length of the lanes and their end, stance and repeated orders, the difficulty, the calculation, and left out the first volley
 
 ## Method
 
@@ -30,6 +30,8 @@ Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides,
 | Archers, standing | stand ground | Shoot at the closest enemy. Given again only when the target is dead |
 | Archers, stepping back | stand ground | In each reload one order to walk, and one to shoot at the closest enemy |
 
+Each archer has a target of his own, the enemy closest to him, and not one target for the squad. That is the same for both ways.
+
 An order that is repeated too often may stop a blow or a shot. That is why nobody gets one without a reason.
 
 **Stepping back:** after the arrow has left, the whole squad walks away from the closest enemy. It turns in time to shoot again when the reload is over. When no enemy is within 6 tiles, it stands. The squad moves as one, because the goal rules out absurd control of single units.
@@ -38,16 +40,16 @@ The script gives the orders in the game and does not wait for a program outside.
 
 **Did it step back well?** Without this, a fail could mean a clumsy script again, as in F-0022. Over the 8 matches at speed 2, both must hold:
 
-- **It kept its shots:** the damage for each archer and second is at least 90% of that of the standing archers. For both ways the time begins 1 second after the first damage, so the first volley is left out. It lasts as many whole reloads of 2 seconds as fit before the first hit on an archer. So a squad that loses no shot has exactly one volley in each 2 seconds, however long the time is. A fight in which no whole reload fits is left out of this mark. The script can read damage, and not shots.
+- **It kept its shots:** the damage for each archer and second is at least 90% of that of the standing archers. For both ways the time begins 1 second after the first damage, so the first volley is left out. It lasts as many whole reloads of 2 seconds as fit before the first hit on an archer. So a squad that loses no shot has exactly one volley in each 2 seconds, however long the time is. For both ways, a reload in which a man-at-arms dies is left out, because arrows on a dying man are wasted and show as less damage. A fight in which no whole reload is left does not count for this mark. The script can read damage, and not shots.
 
-  We calculated this with 80% of the arrows hitting, a first hit after 4 to 4.5 seconds for the standing archers and after 8 to 16 for the others. A squad that loses no shot reaches 97 to 104% over all fights, and 94 to 108% over the 80 fights of a setting in the trials, so it always passes. A squad that shoots only every 2.2 seconds reaches about 87% and fails.
+  The author and the reviewer each calculated this, with 80% of the arrows hitting. A squad that loses no shot reaches 96 to 104% over all fights, and 92 to 109% over the 80 fights of a setting in the trials, so it passes. A squad that shoots only every 2.2 seconds reaches 85 to 89% on average, and one that loses 15% of its shots 80 to 86%.
 - **It gained distance:** the first hit on an archer comes at least 4 seconds later than for the standing ones, as the middle of all fights. Standing archers are reached about 4 seconds after the first shot. Good stepping back should take two or three times as long, because the squad only stops to shoot.
 
 Both numbers are our own judgement.
 
 **Trials before it**, at speed 2, kept and not counted:
 
-1. Standing only, with 5 to 10 men-at-arms, until the archers win between 30 and 70% of the fights. The old fight against spearmen could show nothing, because the archers always won. At most 3 matches.
+1. Standing only, with 5 to 10 men-at-arms, until the archers win between 30 and 70% of the fights. The old fight against spearmen could show nothing, because the archers always won. At most 3 matches. They also count how many standing fights have a whole reload for the mark of kept shots, because it may just fit. If fewer than half have one, the time of that mark begins earlier for both ways, and this is set before the settings are tried.
 2. Up to 5 settings of when to walk and when to turn. All of them play in each of 5 matches, so each gets 80 fights. The one with the best main measure among those that step back well is used. The difference between two settings is still uncertain by about 2 to each side, so this finds a good one and not surely the best. The matches that count are new, so a lucky choice does not make the result look better.
 3. When no setting steps back well, the experiment ends here as undecided, and the 16 matches are not played.
 
