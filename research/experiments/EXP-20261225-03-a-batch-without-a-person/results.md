@@ -15,7 +15,7 @@ Two of the four matches were played, and nobody touched the game. Then the plan 
 | Last second in the file of the script | 3123 | 3766 |
 | Size of that file | 868,222 bytes | 1,048,574 bytes |
 | Resignation in the recording | player 2, at 3123.752 s | player 2, at 4779.782 s |
-| Last page | not read by a fresh reader | "You are victorious!" |
+| Last page | crown at Britons, 52:03, by a fresh reader who saw only the pictures | "You are victorious!" |
 
 Match 2 ran to its end, and player 1 won. The file of the script stopped 1013 seconds before that, in the middle of a record. So the runner never saw the end. The recording and a picture of the last page were copied by hand, and are not in its line.
 
