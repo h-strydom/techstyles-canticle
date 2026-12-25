@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b7d39c400dcf4b37 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 558527b92a09f22c -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Macedonians (1) | blue | Greek | Iron Age | 50 | 200, 200, 0, 100 |
 | Satrapy of Lydia (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
 | Satrapy of Eber-Nari (3) | yellow | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
-| Persian Army (4) | brown | Persian | Iron Age | 50 | 200, 200, 0, 100 |
+| Persian Army (4) | brown (here purple) | Persian | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4)
 - Satrapy of Lydia (2): ally of Satrapy of Eber-Nari (3), Persian Army (4)
@@ -107,7 +107,7 @@ Status: proposed
 - **Does** (assumed): General opponent that stays behind its wall for long.
 - **Settings** (assumed): first attack minute 20; size 4 to 10; target your forward base; never with its allies together.
 
-### Persian Army (4), brown, Persian
+### Persian Army (4), brown (here purple), Persian
 
 - **Goal** (shown): Be the strongest army far in the east.
 - **Does** (shown): Trains Scythe Chariots and Elephant Archers from two camps, one behind a strong wall.

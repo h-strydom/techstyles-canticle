@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8be957e81a01b88d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b131346a3a2befa7 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
 | Regulus (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 100 |
 | Romans (3) | yellow | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Consul's Guard (4) | brown | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Consul's Guard (4) | brown (here purple) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Regulus (2), Romans (3), Consul's Guard (4)
 - Regulus (2): ally of Romans (3), Consul's Guard (4)
@@ -108,7 +108,7 @@ Status: proposed
 - **You** (shown): You need not destroy their Docks. Keep the ships away from your Wonder.
 - **Settings** (assumed): first attack minute 6; size 2 to 9 ships; target your Dock, later your Wonder; never lands soldiers.
 
-### Consul's Guard (4), brown, Roman
+### Consul's Guard (4), brown (here purple), Roman
 
 - **Goal** (shown): Guard the Roman Wonder.
 - **Does** (shown): 14 Legions and Centurions with siege weapons and Priests stand beside it. It has no building.

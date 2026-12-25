@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0bc8f6a695ff7751 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b1b5109eb62b2c15 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 | 600, 450, 200, 150 |
 | Babylon (2) | red | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
 | Babylon (3) | yellow | Babylonian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Yamhad (4) | brown | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Yamhad (4) | brown (here purple) | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
 | Gutians (5) | orange | Persian | Tool Age | 50 | 400, 200, 0, 100 |
 
 - You: enemy of Babylon (2), Babylon (3), Yamhad (4), Gutians (5)
@@ -94,7 +94,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: approved
+Status: proposed
 
 ### Babylon (2), red, Babylonian
 
@@ -111,12 +111,16 @@ Status: approved
 - **Does** (assumed): General opponent, slow, because it begins with a single villager.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target your camp; never leaves its farms without a guard.
 
-### Yamhad (4), brown, Assyrian
+### Yamhad (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
-- **Does** (assumed): General opponent. It defends the road first, and attacks later.
+- **Does** (seen): On Hard it is the pest of the mission. From early on it sends Chariot Archers that shoot, step back and shoot again.
+- **Does** (shown): Chariot Archers reach 7 tiles, and nothing that you have at the start shoots at all.
+- **Does** (assumed): General opponent apart from that. It defends the road, and keeps its other soldiers at home.
 - **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
-- **Settings** (assumed): first attack minute 15; size 4 to 10; target your camp; never follows you into Gutian land.
+- **Settings** (assumed): first attack minute 9; size 1 Chariot Archer, later 2 to 3; target villagers and soldiers away from your towers; never stands still beside your swordsmen, and never follows you into Gutian land.
+- **Difficulty** (seen): On Hard 1 or 2 Chariot Archers come first, and 4 or 5 at a time soon after, before you are well settled.
+- **Difficulty** (assumed): On Hard the first come in minute 5, and the larger groups from minute 10. Standard sends single ones, from minute 14.
 
 ### Gutians (5), orange, Persian
 
@@ -126,10 +130,12 @@ Status: approved
 - **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
 - **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
 
-**Watch in the original:** who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
+**Watch in the original:** which colour sends the cavalry and the stone throwers on Hard. Who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
 
 ## 5. Open doubts and known faults
 
+- **Who sends cavalry and stone throwers?** The owner remembers from Hard that about when the chariots come in groups of 4 or 5, another opponent joins in with them, perhaps red. Red is Babylon (2), the city. In the file it has no villager, no Stable, no Siege Workshop and no gold, and only two Cavalry, so it could not train them. Yellow, Babylon (3), has a villager, a Stable and an Archery Range, and could build a Siege Workshop. Yamhad (4) could do it as well. Until he has looked, the city stays a guard, and nobody gets this attack.
+- He also remembers this as the time before the Bronze Age. In the file you start in the Bronze Age.
 - Does a garrison without villagers fight on our orders ([try 2](../../tries.md))? The owner expects that it works only when we switch the AI off for such a player, so that it gets no AI script. This needs a test.
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.

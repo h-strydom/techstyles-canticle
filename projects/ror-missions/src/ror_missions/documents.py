@@ -10,6 +10,7 @@ from ror_missions.allowed import wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
 from ror_missions.originals import read
+from ror_missions.ranges import longest_range, outranging
 from ror_missions.rules import facts_for_rules
 from ror_missions.tree import trunks
 
@@ -23,6 +24,8 @@ TREE_START = "<!-- The tree, made by `ror-missions rules`. Do not edit it. -->"
 TREE_TABLE = re.compile(re.escape(TREE_START) + r".*?" + re.escape(END), re.DOTALL)
 WONDERS_START = "<!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->"
 WONDERS = re.compile(re.escape(WONDERS_START) + r".*?" + re.escape(END), re.DOTALL)
+RANGES_START = "<!-- The ranges, made by `ror-missions rules`. Do not edit them. -->"
+RANGES = re.compile(re.escape(RANGES_START) + r".*?" + re.escape(END), re.DOTALL)
 STATUSES = ("not written", "proposed", "approved", "built", "played")
 STATUS = re.compile(rf"^Status: ({'|'.join(STATUSES)})$", re.MULTILINE)
 BY_HAND = """
@@ -125,6 +128,20 @@ def _wonders(missions: Iterable[Mission]) -> Iterator[str]:
             yield f"| [{mission.title}]({_path(mission).as_posix()}) | {', '.join(names)} |"
 
 
+def _outranged(missions: Iterable[Mission]) -> Iterator[str]:
+    yield "| Mission | Your longest range | On the map at the start | Can train them in his first age |"
+    yield "|---|---|---|---|"
+    for mission in missions:
+        original = read(mission.content)
+        person = you(original)
+        found = outranging(original, person)
+        if found:
+            here = "; ".join(f"{label(player)}: {', '.join(kinds)}" for player, kinds, _ in found if kinds)
+            trains = "; ".join(f"{label(player)}: {', '.join(kinds)}" for player, _, kinds in found if kinds)
+            link = f"[{mission.title}]({_path(mission).as_posix()})"
+            yield f"| {link} | {longest_range(person)} | {here or 'nobody'} | {trains or 'nobody'} |"
+
+
 def index(missions: Sequence[Mission], folder: Path) -> Page:
     """Make the page that lists all missions with their status, and holds the tree."""
     path = folder / INDEX
@@ -135,6 +152,10 @@ def index(missions: Sequence[Mission], folder: Path) -> Page:
     text, tables = TREE_TABLE.subn(lambda _: table, text)
     allowed = "\n".join([WONDERS_START, "", *_wonders(missions), "", END])
     text, lists = WONDERS.subn(lambda _: allowed, text)
-    if (count, tables, lists) != (1, 1, 1):
-        raise DamagedDocumentError(f"{path} has lost the lines around its missions, its tree or its Wonders.")
+    ranges = "\n".join([RANGES_START, "", *_outranged(missions), "", END])
+    text, outranged = RANGES.subn(lambda _: ranges, text)
+    if (count, tables, lists, outranged) != (1, 1, 1, 1):
+        raise DamagedDocumentError(
+            f"{path} has lost the lines around its missions, its tree, its Wonders or its ranges."
+        )
     return Page(path, text)

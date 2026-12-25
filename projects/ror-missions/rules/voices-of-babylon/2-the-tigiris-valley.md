@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20cb7100d1f9813d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20cfd0afb190838d -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Babylonians (1) | blue | Babylonian | Tool Age | 50 | 500, 750, 400, 250 |
 | Elba Raiders (2) | red | Persian | Stone Age | 50 | 0, 0, 0, 0 |
 | Mari Raiders (3) | yellow | Sumerian | Tool Age | 50 | 500, 500, 500, 500 |
-| Elam Raiders (4) | brown | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
+| Elam Raiders (4) | brown (here purple) | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
 
 - You: enemy of Elba Raiders (2), Mari Raiders (3), Elam Raiders (4)
 - Elba Raiders (2): ally of Mari Raiders (3), Elam Raiders (4)
@@ -101,7 +101,7 @@ Status: proposed
 - **You** (shown): Most of the fight is on the river, so build a navy.
 - **Settings** (assumed): first attack minute 12; size 2 to 6; target your Dock and ships; never leaves its Dock without a ship.
 
-### Elam Raiders (4), brown, Assyrian
+### Elam Raiders (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Hold the Artifact at (4, 69) in its town.
 - **Does** (shown): The strongest of the three, one age ahead of you, behind a long wall.

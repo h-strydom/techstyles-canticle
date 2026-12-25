@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6cbd27fdf664337d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 99af4742e30b8a91 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Flavius Aetius (1) | blue | Roman | Iron Age | 50 | 2000, 2000, 1000, 1000 |
 | Huns (2) | red | Yamato | Iron Age | 50 | 4000, 4000, 3000, 1000 |
 | Visigoths (3) | yellow | Greek | Bronze Age | 50 | 3000, 3000, 2000, 300 |
-| Alans (4) | brown | Hittite | Bronze Age | 50 | 3000, 3000, 2000, 150 |
+| Alans (4) | brown (here purple) | Hittite | Bronze Age | 50 | 3000, 3000, 2000, 150 |
 | Ostrogoths (5) | orange | Greek | Bronze Age | 50 | 4000, 4000, 300, 500 |
 
 - You: enemy of Huns (2), Ostrogoths (5); ally of Visigoths (3), Alans (4)
@@ -107,7 +107,7 @@ Status: proposed
 - **Does** (assumed): General opponent of the Ostrogoths until then.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target the Ostrogoths; never you, as long as you are stronger than the Huns.
 
-### Alans (4), brown, Hittite
+### Alans (4), brown (here purple), Hittite
 
 - **Goal** (shown): The same as the Visigoths.
 - **Does** (shown): May change sides too. They live next to the Huns.

@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbe9a5395223db89 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 39782c7dc898a970 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Roman Expeditionary Force (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 300 |
 | Parthian Brigands (2) | red | Persian | Iron Age | 50 | 200, 200, 0, 150 |
 | Palmyran Bandits (3) | yellow | Palmyran | Iron Age | 50 | 200, 200, 0, 150 |
-| Persian Raiders (4) | brown | Persian | after the Iron Age | 50 | 200, 200, 0, 150 |
+| Persian Raiders (4) | brown (here purple) | Persian | after the Iron Age | 50 | 200, 200, 0, 150 |
 | Sasanian Empire (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Parthian Brigands (2), Palmyran Bandits (3), Persian Raiders (4); ally of Sasanian Empire (5)
@@ -130,7 +130,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target your camp; never the riders' road of its allies.
 
-### Persian Raiders (4), brown, Persian
+### Persian Raiders (4), brown (here purple), Persian
 
 - **Goal** (shown): Take the tribute. They guard the Artifact at (27, 32) and wait on the road to the city.
 - **Does** (shown): Five groups of 3 to 7 soldiers, and a little stock that nothing can use, because they have no building.

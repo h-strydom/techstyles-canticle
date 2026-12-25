@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8debca6cbc3aa322 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 34ba7cfcb4c11fb0 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Athens (1) | blue | Greek | after the Iron Age | 50 | 480, 400, 50, 100 |
 | Spartan Army (2) | red | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
 | Spartan Navy (3) | yellow | Greek | after the Iron Age | 50 | 0, 1500, 0, 0 |
-| Theban Army (4) | brown | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Theban Army (4) | brown (here purple) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Spartan Army (2), Spartan Navy (3)
 - Spartan Army (2): ally of Spartan Navy (3), Theban Army (4)
@@ -106,7 +106,7 @@ Status: proposed
 - **You** (shown): Your villagers must reach the islands for resources.
 - **Settings** (assumed): first attack minute 5; size 1 to 3 ships; target your Docks and transports; never lands soldiers.
 
-### Theban Army (4), brown, Greek
+### Theban Army (4), brown (here purple), Greek
 
 - **Goal** (shown): Guard the camp with the supplies.
 - **Does** (shown): 35 riders, Centurions and Archers with siege weapons stand right among the Artifacts.

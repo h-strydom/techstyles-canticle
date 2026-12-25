@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a5ccf3c5363d036d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 547f0f718488345e -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Vespasian (1) | blue | Palmyran | Iron Age | 50 | 400, 400, 200, 300 |
 | Rome (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 150 |
 | Vitellius (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Otho (4) | brown | Roman | Bronze Age | 50 | 400, 400, 200, 300 |
+| Otho (4) | brown (here purple) | Roman | Bronze Age | 50 | 400, 400, 200, 300 |
 | Galba (5) | orange | Roman | Iron Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Vitellius (3), Otho (4), Galba (5)
@@ -138,7 +138,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 2 with the seven; size 4 to 12; target your Wonder; never his allies.
 
-### Otho (4), brown, Roman
+### Otho (4), brown (here purple), Roman
 
 - **Goal** (shown): Destroy your Wonder.
 - **Does** (shown): Five Centurions and four Ballistas under three towers, not far from your start, and a town in the corner.

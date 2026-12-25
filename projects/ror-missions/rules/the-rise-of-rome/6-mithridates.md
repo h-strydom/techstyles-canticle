@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d4327998519c16f6 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f89434254c891bca -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 300, 0, 150 |
 | Macedonia (2) | red | Macedonian | Bronze Age | 50 | 200, 200, 0, 150 |
 | Pontus (3) | yellow | Palmyran | after the Iron Age | 50 | 200, 200, 0, 150 |
-| Artaxiad Armenia (4) | brown | Persian | Iron Age | 50 | 200, 200, 0, 150 |
+| Artaxiad Armenia (4) | brown (here purple) | Persian | Iron Age | 50 | 200, 200, 0, 150 |
 | Romans (5) | orange | Minoan | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Macedonia (2), Pontus (3), Artaxiad Armenia (4); ally of Romans (5)
@@ -123,7 +123,7 @@ Status: proposed
 - **You** (shown): Break its defences from the sea first, then land. Do not try to conquer everything.
 - **Settings** (assumed): first attack minute 14; size 5 to 14; target your base; never leaves the Wonder without a guard.
 
-### Artaxiad Armenia (4), brown, Persian
+### Artaxiad Armenia (4), brown (here purple), Persian
 
 - **Goal** (shown): Help Pontus as an ally.
 - **Does** (shown): 15 villagers and one Town Center, and a few towers. No soldier and no Barracks yet.

@@ -27,7 +27,7 @@ The numbers behind the names are those of the players in the file. In a list of 
 | built | A build has this behaviour |
 | played | The owner played the build, and it behaves like this |
 
-Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner, from memory. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
 
 *Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does. They are the middle level of [difficulty](#difficulty). A line *Difficulty* stands only where a player differs from the general table.
 
@@ -50,7 +50,8 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 | | Standard | Moderate | Hard |
 |---|---|---|---|
-| Economy | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
+| How long its sources last | The same on every level, see [below](#sources-that-last-longer) | The same | The same |
+| Villagers and ages | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
 | How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
 | How large | Two thirds of the soldiers | As the document says | A third more |
 | Better habits | None beyond the general opponent | It rebuilds lost villagers first, and calls soldiers home when its town is attacked | Also builds towers beside its mines and woods, and sends small raids against villagers who work outside |
@@ -58,8 +59,24 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 - **Every level keeps the character of an opponent.** What a document says it *never* does counts on Hard too, and so do the limits of its technology. An opponent that may not build towers builds none.
 - **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
 - **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. No level gives resources today. Some players have no villager, and on Hard they can only come earlier and with more of the soldiers they have. If one of them needs more than that, a gift of resources is the only way. Its line *Difficulty* must then say so openly, with the amount.
-- **The population limit is 50 for an opponent.** More villagers leave less room for soldiers, so a player that stands at the limit sends more often, and not larger groups.
+- **The population limit is 50 for an opponent, and on Hard it may become 200.** The owner allows that as soon as our scripts can fill such a town. Until then 50 stands on every level. There more villagers leave less room for soldiers, so a player that stands at the limit sends more often, and not larger groups.
 - **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
+
+#### Sources that last longer
+
+An opponent gets more out of each tree, mine, bush and farm than you do, and gathers it more slowly. It is the idea of the Maya in AoE2: what they gather lasts longer, and they do not get it faster. The owner wants it for three reasons. The opponent does not run dry and lose its force. A base that you take still has something left for you. And its villagers stay at home, instead of walking far for the next mine and dying on the way.
+
+| First guess | You | Opponent |
+|---|---|---|
+| What 100 wood in a tree gives in the end | 100 | 150 |
+| How fast a source gets smaller | 100% | 60% |
+| What a villager brings home in a minute | 100% | 90% |
+
+**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
+
+**Not known:** whether a scenario can do this in Return of Rome without a script of the game. A trigger can [change attributes of units and resources of a player](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/), and whether that reaches both the speed of gathering and what a source gives must be tried. If only the speed can be changed, we do nothing, because slower villagers alone would only weaken the opponent.
+
+#### The original and the game
 
 **The original.** AoE1 DE has five levels: Easy, Standard, Moderate, Hard and Hardest. Its own help says that computer players on higher levels attack earlier, more often and with larger armies, and that on easier levels their economy is weaker and they advance more slowly. It says nothing about single missions, and names no better habits. So the first three rows follow the original, and the fourth is the owner's wish.
 
@@ -96,7 +113,7 @@ In Return of Rome single soldiers of Gaia also join a player who finds them, as 
 
 ### Colours
 
-The files hold no colour: the game gives it by the number of the player, and its texts name it. So player 1 is blue, 2 red, 3 yellow, 4 brown, 5 orange, 6 green, 7 purple and 8 cyan. Return of Rome has no brown. Grey is its only colour that no other player of the original needs, so it stands in for brown.
+The files hold no colour: the game gives it by the number of the player, and its texts name it. So player 1 is blue, 2 red, 3 yellow, 4 brown, 5 orange, 6 green, 7 purple and 8 cyan. Return of Rome has no brown, and its grey is known as the colour of Gaia and of neutral players. So player 4 gets the first colour that nobody else in the mission has, always tried in this order: purple, cyan, green, orange, yellow, red, blue. That is purple in every mission but [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md), where player 7 is purple and player 4 becomes cyan. There is no mission in which none is free.
 
 ### Technology
 
@@ -136,6 +153,33 @@ A second Town Center needs a Government Center. The first one does not.
 
 Return of Rome has things that the texts of AoE1 DE do not know, such as gates and the Trade Cart. The owner wants them on in every mission. They follow the trunk that they hang on, and stand in the list of comfort.
 
+### Opponents that outrange your start
+
+In [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) the owner met chariot archers that shot further than anything he had, stepped back, and shot again. The table lists where that can happen: an enemy has mounted shooters, or can train them in his first age, and they reach 7 tiles while your soldiers at the start reach less. Shooters on foot and siege weapons are not in it, because you can catch them. Whether the opponent does it in the original is another question, for the [watch list](watch-list.md).
+
+What follows for a build (proposed): on Moderate the first such group comes later and stays small, and it never comes before you could have trained shooters or cavalry of your own. Only Hard may break that.
+
+<!-- The ranges, made by `ror-missions rules`. Do not edit them. -->
+
+| Mission | Your longest range | On the map at the start | Can train them in his first age |
+|---|---|---|---|
+| [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | 6 | nobody | Canaanites (2): Chariot Archer |
+| [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | 0 | nobody | Satrapy of Eber-Nari (3): Chariot Archer, Horse Archer; Persian Army (4): Horse Archer, Heavy Horse Archer |
+| [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | 5 | nobody | Elam Raiders (4): Chariot Archer |
+| [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | 0 | nobody | Western Aramaeans (3): Chariot Archer |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | 0 | Nineveh (2): Chariot Archer, Horse Archer; Nimrud (3): Chariot Archer | nobody |
+| [Jinshin War](yamato/7-jinshin-war.md) | 0 | Emperor Kobun (2): Horse Archer | nobody |
+| [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | 6 | Fujiwara (2): Chariot Archer | Fujiwara (2): Horse Archer, Heavy Horse Archer |
+| [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | 0 | nobody | Babylon (3): Chariot Archer; Yamhad (4): Chariot Archer |
+| [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | 6 | nobody | Army of Pyrrhus (2): Horse Archer, Heavy Horse Archer |
+| [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | 0 | Cilician Pirates (4): Horse Archer | nobody |
+| [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md) | 6 | Vercingetorix (4): Heavy Horse Archer | nobody |
+| [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md) | 0 | nobody | Queen Zenobia (2): Chariot Archer |
+| [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | 6 | Huns (2): Horse Archer | Huns (2): Heavy Horse Archer |
+| [Odaenathus, Lord of Palmyra](enemies-of-rome/4-odaenathus-lord-of-palmyra.md) | 5 | Persia (2): Horse Archer | Persia (2): Heavy Horse Archer |
+
+<!-- End of the facts. The rest is written by hand. -->
+
 ### Wonders
 
 **No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
@@ -159,7 +203,7 @@ Return of Rome has things that the texts of AoE1 DE do not know, such as gates a
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
-**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The choices are proposed. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
+**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 
 | Mission | Does it win? | Why |
 |---|---|---|
@@ -257,7 +301,7 @@ Some computer players start with no villager and no Town Center. They stay in th
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
 | 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | approved |
-| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | approved |
+| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | proposed |
 | 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | approved |
 
 ### The Rise of Rome
