@@ -110,7 +110,7 @@ class Match:
             PauseError: The runner has to stop now.
             StateError: No script runs, so one of the test may have a mistake.
         """
-        start = self._wait_for_start()
+        start = self._wait_for_start(running)
         self._check(start)
         frozen = self.game.frozen_seconds
         try:
@@ -122,19 +122,18 @@ class Match:
                 running.notes.append(f"The computer of the game stood still for about {stood_still} s.")
                 self.store.remember(running)
 
-    def _wait_for_start(self) -> state.Start:
+    def _wait_for_start(self, running: Running) -> state.Start:
         until = self.game.seconds() + _LOAD_SECONDS
         while True:
             start = self.read_state().start
             if start:
                 return start
             if self.game.seconds() > until:
-                picture = self.game.picture()
-                if not self.batch.scripts or is_black(picture):
+                if not self.batch.scripts or is_black(self.game.picture()):
                     raise self._why_still()
-                kept = self.eyes.keep(f"no-script-{now():%Y%m%d-%H%M%S}", picture)
-                text = "No script ran. One of the test may have a mistake, and the game shows which."
-                raise state.StateError(f"{text} Picture: {kept}")
+                self._keep_picture(running, "message.png")
+                text = "No script ran. One of the test may have a mistake, and the game shows which in message.png."
+                raise state.StateError(text)
             self.game.wait(1)
 
     def _check(self, start: state.Start) -> None:

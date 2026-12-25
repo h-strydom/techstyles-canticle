@@ -126,10 +126,12 @@ def test_a_script_with_a_mistake_stops_the_batch(table: MakeTable):
     one.game.on_wait = lambda: setattr(
         one.game, "screen", "a message" if one.game.screen == "match" else one.game.screen
     )
-    with pytest.raises(state.StateError, match=r"mistake.*no-script-.*png"):
+    with pytest.raises(state.StateError, match="mistake"):
         _ = one.run()
     (line,) = one.lines
     assert (line["ended"], one.game.starts) == ("unreadable", 0)
+    assert list(cast("dict[str, str]", line["files"])) == ["batch-001-message.png"]
+    assert "/" not in str(line["notes"]), "The line is public, and names no place on this computer."
 
 
 def test_a_test_may_keep_no_record_of_each_second(table: MakeTable):
