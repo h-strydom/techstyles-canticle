@@ -70,6 +70,7 @@ Status: approved
 
 - **Goal** (assumed): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
 - **Does** (assumed): Has two villagers, 50 food and no soldier at the start, so it builds its economy first. It trains from the Barracks, the Archery Ranges and the Stables of both towns, and attacks by land.
+- **Does** (described, Wiki): Holds two towns with towers in the east. It comes on foot, mostly with infantry, and builds no ships.
 - **You** (shown): Towers and walls at narrow places wear its attacks down, before you go forward.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship, and never with its towns left empty.
 
@@ -78,6 +79,8 @@ Status: approved
 - **Goal** (shown): Live on. This is the weak people whose villagers you take.
 - **Does** (shown): Works with two villagers at each of three places. One Clubman is all it has.
 - **Does** (assumed): Builds a Barracks and a few Clubmen. They walk to a villager who is attacked or converted.
+- **Does** (described, Full guide): Has three or four Clubmen when your Priests reach it, and trains more as long as its Barracks stands.
+- **Does** (described, Wiki): Villagers may gang up on a Priest who converts one of them.
 - **You** (shown): Be quick. The pair at (38, 63) is nearest to your Priests and far from the town.
 - **Settings** (assumed): first attack none; size 1 to 6; target whoever attacks a villager; never your settlement.
 
@@ -86,3 +89,4 @@ Status: approved
 ## 5. Open doubts and known faults
 
 - When both Priests are dead before the first villager is yours, you can no longer win. The file calls that no defeat. See [the general rule](../README.md#losing-something-that-you-need).
+- The wiki says that the Hattians come after some time when you convert one or two villagers and go home. *Settings* say that they never do. They stay as approved until somebody has seen it.
