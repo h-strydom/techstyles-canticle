@@ -1,4 +1,4 @@
-"""Reads who resigned from a recorded game.
+"""Reads from a recorded game who resigned, and how many orders the computer players gave to units.
 
 The header of a recording holds text of the computer players, and other people's AIs are never opened (OPP-2). So this
 reader takes only the length of the header, jumps over it, and never unpacks it. The same goes for the saved chapters
@@ -9,6 +9,7 @@ import struct
 from dataclasses import dataclass
 
 _ACTION, _TIME, _VIEW, _CHAT, _END = 1, 2, 3, 4, 6
+_COMPUTER_ORDER = 10  # it names units and a target (F-0041)
 _RESIGN = 11
 _CHECKSUM_BYTES = 8 * 11 * 4 + 4  # 11 numbers for each of 8 players, and the time
 _SETTINGS_BYTES = 32
@@ -20,11 +21,12 @@ class RecordingError(Exception):
 
 @dataclass(frozen=True)
 class Recording:
-    """What the recording says about the end. Times are milliseconds of the game."""
+    """What the recording says. Times are milliseconds of the game."""
 
     resigned: tuple[tuple[int, int], ...]
     milliseconds: int
     complete: bool
+    computer_orders: int = 0  # to units. Those of a script are not among them (F-0040)
 
     @property
     def winner(self) -> int | None:
@@ -57,7 +59,7 @@ def read(content: bytes) -> Recording:
         RecordingError: The recording has another form, such as after an update of the game.
     """
     resigned: list[tuple[int, int]] = []
-    now = 0
+    now = computer_orders = 0
     complete = False
     try:
         at = _body(content)
@@ -67,6 +69,7 @@ def read(content: bytes) -> Recording:
                 length, action = struct.unpack_from("<IB", content, at + 4)
                 if action == _RESIGN:
                     resigned.append((content[at + 9], now))
+                computer_orders += action == _COMPUTER_ORDER
                 at += 8 + length + 4
             elif kind == _TIME:
                 now += struct.unpack_from("<I", content, at + 4)[0]
@@ -84,4 +87,4 @@ def read(content: bytes) -> Recording:
                 raise RecordingError(f"There is no operation {kind}. It stands at byte {at} of the recording.")
     except struct.error:
         complete = False
-    return Recording(tuple(resigned), now, complete)
+    return Recording(tuple(resigned), now, complete, computer_orders)

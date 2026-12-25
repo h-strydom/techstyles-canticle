@@ -43,6 +43,7 @@ A JSON file in the folder of an experiment, committed together with a complete `
 | `map` | A random map of the game, or the path of an `.rms` file of ours. Our script goes in front of it |
 | `scripts` | Only for [a test of our own](#a-test-of-our-own): the paths of its `.xs` files, in their order |
 | `state_each_second` | Only for such a test: `false` when its script begins the file again |
+| `most_computer_orders` | How many orders of the computer players to units a match may have, such as 0. With more of them, or without a recording to count them in, the match does not count |
 | `ai` | The name as the game lists it. Our own AI also needs `folder`, such as `ai/player`, and is copied as it is committed. Files that have left it are removed from the game, and files of somebody else are never replaced. An AI of somebody else needs `version`, and has to be installed already. The runner uses only its name ([OPP-2](../../standards/opponents.md#opp-2)) |
 | `civilization` | One from the list in `plan.py` |
 | `difficulty` | One for both players. The game has no other |
@@ -65,17 +66,18 @@ A test of one skill in a small place, instead of a whole match. The batch then n
 The files are taken from the commit of the batch, and the runner refuses to start when one changed after it. The line of the match has their hashes under `own_files`. So none of them may include another file, not even one of the game. A scenario of the editor cannot be played, only a map.
 
 - **The map:** [flat.rms](maps/flat.rms) is flat grass of 120 by 120 tiles with one town centre for each player, at 7, 7 and at 113, 7. A script puts everything else on it.
-- **The players:** `CanticleIdle` in [ai/idle](../../ai/idle) does nothing, so that only the script gives orders. The runner needs its picture once: run the batch until it stops for it, choose `CanticleIdle` for the first player, and call `uv run matches learn ai-1=CanticleIdle`.
+- **The players:** `CanticleIdle` in [ai/idle](../../ai/idle) has no rule that does anything. **Its units still get orders:** the computer player gives [attack orders of its own](../../research/findings/F-0041-a-computer-player-orders-units-of-a-test.md) when they fight, about one for each soldier in a fight. A test that must have only the orders of its script cannot rely on it yet. The runner needs its picture once: run the batch until it stops for it, choose `CanticleIdle` for the first player, and call `uv run matches learn ai-1=CanticleIdle`.
 - **The scripts** follow after ours in one file. So they can use its functions, have no `main`, and need names of their own. A rule with `highFrequency` runs as often as the game allows.
 - **Records:** `openRecord("fight")`, then any number of `recordInt`, `recordFloat`, `recordText` and `recordPlace`, then `closeRecord()`. `recordFloats(n)` is shorter for many numbers: it wants `n` calls of `xsWriteFloat` after it. The time in the game is added. They go into the file with the state, and are stored and hashed with it.
 - **Squads:** [rooms.xs](scripts/rooms.xs) makes, orders, measures and removes them. Name it before the script of the test.
+- **Playing back:** a script that decides something by `xsGetMapSeed()` can go [out of sync](../../research/findings/F-0039-the-map-seed-reads-zero-in-a-playback.md) when its recording is played back. Use another source of change, such as the number of the fight. Keep the file of the script with the recording, because [the move orders of a script](../../research/findings/F-0040-move-orders-of-a-script-are-not-recorded.md) are not in a recording.
 - **More than 1 MiB:** `restartFile()` begins the file again and writes what the runner needs to follow the match. All records before it are gone, and so is the state of each second. The batch says that with `"state_each_second": false`, and the line of each match repeats it. A test that does it without saying so gets a note. Results that the script keeps in its memory have to be written a few seconds before `time_limit`, because the match ends there.
 
 When a script has a mistake, the game runs the match without any script, and shows a message with the line. That line counts from the top of `canticle-match.xs` as it was installed, with our script first. The runner notices after two and a half minutes, stores a picture of the message with the match (`...-message.png`), and stops with `unreadable`. Close the message and leave the match before the next batch.
 
 ## What it stores
 
-One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in the [form](../../standards/templates/match.schema.json) of all matches. The raw files stay outside git: the file of our script, the recording, and pictures of the last two pages.
+One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in the [form](../../standards/templates/match.schema.json) of all matches. The raw files stay outside git: the file of our script, the recording, and pictures of the last two pages. `computer_orders` in the line is the number of [orders that the computer players gave to units](../../research/findings/F-0041-a-computer-player-orders-units-of-a-test.md), counted in the recording.
 
 The script writes resources, age, population and kills of both players in each game second, all other values every ten seconds and at the end, and a list of the units every minute. [canticle-match.xs](src/matches/installed/canticle-match.xs) shows the order.
 
@@ -84,6 +86,7 @@ The script writes resources, age, population and kills of both players in each g
 | `win` | 1 or 2 | The script names the winner, the page or the recording names the same one, and none of them another. The recording says something only when a player resigned |
 | `time limit` | `draw` | The limit came first. The script names a winner only to end the match, and that never counts as a win |
 | `sources disagree` | `void` | Two of the three name different winners, or only the script names one |
+| `computer orders` | `void` | The computer players gave more orders to units than `most_computer_orders` allows |
 | `hang` | `void` | The window was black or gone, or no game second passed for 90 seconds |
 | `left` | `void` | The game went back to its menus without an end |
 | `incomplete` | `void` | The match ended, and the file of our script does not show it |

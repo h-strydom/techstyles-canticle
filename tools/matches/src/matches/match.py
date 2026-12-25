@@ -258,18 +258,41 @@ class Match:
             self._note(running, f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
         if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds, default=0)) > _LATE_SECONDS:
             self._note(running, f"The recording ends at {recorded.milliseconds} ms.")
+        ended, result = self._outcome(running, found, recorded, sources, full=len(content) > state.FULL)
+        line = self._line(running, found, ended=ended, result=result, sources=sources if ended != "time limit" else {})
+        return line | ({"computer_orders": recorded.computer_orders} if recorded else {})
+
+    def _outcome(
+        self,
+        running: Running,
+        found: state.State,
+        recorded: recording.Recording | None,
+        sources: dict[str, int | None],
+        *,
+        full: bool,
+    ) -> tuple[str, int | str | None]:
+        """Return how the match ended, and its result."""
+        most = self.batch.most_computer_orders
         if not found.ended:
-            full = " It is full." if len(content) > state.FULL else ""
-            self._note(running, f"The file of the script does not reach the end of the match.{full}")
-            return self._line(running, found, ended="incomplete", result="void", sources=sources)
+            self._note(running, f"The file of the script does not reach the end of the match.{' It is full.' * full}")
+            return "incomplete", "void"
+        if most is not None and recorded is None:
+            self._note(running, "Without its recording, nobody can count the orders of the computer players.")
+            return "incomplete", "void"
+        if most is not None and recorded and recorded.computer_orders > most:
+            self._note(
+                running,
+                f"The computer players gave {recorded.computer_orders} orders to units. The batch allows {most}.",
+            )
+            return "computer orders", "void"
         if found.limit_reached:
             # The script had to name a winner to end the match. That is not a win.
-            return self._line(running, found, ended="time limit", result="draw", sources={})
-        others = {winner for winner in (sources["recording"], page) if winner}
+            return "time limit", "draw"
+        others = {winner for winner in (sources["recording"], sources["page"]) if winner}
         if others == {found.winner}:
-            return self._line(running, found, ended="win", result=found.winner, sources=sources)
+            return "win", found.winner
         self._note(running, "The sources name different winners." if others else "Only the script names a winner.")
-        return self._line(running, found, ended="sources disagree", result="void", sources=sources)
+        return "sources disagree", "void"
 
     def _read_page(self, running: Running) -> int | None:
         """Name the winner on the last page. A stopped runner may have stored that page already."""

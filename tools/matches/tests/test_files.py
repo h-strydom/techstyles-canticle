@@ -57,6 +57,11 @@ def test_the_other_player_won_when_one_resigned():
     assert recording.read(recorded(5000, None)).winner is None
 
 
+def test_the_orders_of_the_computer_players_are_counted():
+    assert recording.read(recorded(5000, 1)).computer_orders == 0
+    assert recording.read(recorded(5000, 1, computer_orders=3)).computer_orders == 3
+
+
 def test_a_recording_that_still_grows_is_not_complete():
     whole = recorded(5000, 1)
     assert not recording.read(recorded(5000, 1, complete=False)).complete
