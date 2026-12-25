@@ -276,3 +276,14 @@ def test_only_a_man_who_was_aboard_vanishes_at_the_shore() -> None:
 def test_a_harasser_who_sees_nobody_stays() -> None:
     """The last rule sends him away from a foe, so it must ask whether there is one."""
     assert "(goal gl-foe-seen 1)" in script("harasser").rpartition("(defrule")[2]
+
+
+def test_what_is_left_of_a_source_is_counted_in_a_way_that_the_game_understands() -> None:
+    """The game counts nothing of nobody's into a variable, and it calls a bush with berries dead."""
+    berries, dead = 59, 3
+    scenario = built([entry for entry in ENTRIES if entry.name in {"wood that lasts", "food that lasts"}]).scenario
+    triggers = scenario.trigger_manager.triggers
+    effects = [effect.effect_type for trigger in triggers for effect in trigger.effects]
+    asked = [each for trigger in triggers for each in trigger.conditions if each.object_list == berries]
+    assert EffectId.COUNT_UNITS_INTO_VARIABLE not in effects
+    assert {condition.object_state for condition in asked} == {dead}

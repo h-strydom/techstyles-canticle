@@ -9,8 +9,6 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
-from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, ends, wakes
 from ror_missions.comfort import Comfort
@@ -41,6 +39,7 @@ HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(
 SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
+_CHANGE_VARIABLE = 56  # The effect in a trigger.
 
 type Step = Callable[[Trigger], object]
 
@@ -331,7 +330,7 @@ def _unused(scenario: Scenario) -> int:
         effect.variable
         for trigger in scenario.trigger_manager.triggers
         for effect in trigger.effects
-        if effect.effect_type == EffectId.CHANGE_VARIABLE
+        if effect.effect_type == _CHANGE_VARIABLE
     ]
     return max(used, default=-1) + 1
 
