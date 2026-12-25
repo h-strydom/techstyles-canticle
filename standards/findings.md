@@ -42,6 +42,8 @@ Confidence is one of four words:
 | low | Unplanned data, too few games, or one kind of map |
 | very-low | One observation, a playtest note, or a model's explanation |
 
+When two rows fit, the lower one wins, with one exception. A planned experiment that passed on one kind of map is `moderate` when the claim is about how units behave in a small, made situation, and its limits name that map. A claim about whole matches, such as strength or economy, stays `low` until it was tested on more kinds of maps.
+
 - Source: [GRADE](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-14) for the words. The conditions are ours.
 - Mark: our own judgement
 - Check: in place (`findings`) for the word. A reviewer checks that it fits.
