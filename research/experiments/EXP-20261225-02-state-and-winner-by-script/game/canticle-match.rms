@@ -1,0 +1,2 @@
+#includeXS canticle-match.xs
+#include_drs Arabia.rms
