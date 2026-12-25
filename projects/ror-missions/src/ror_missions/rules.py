@@ -4,7 +4,7 @@ import hashlib
 from collections import defaultdict
 from collections.abc import Iterator
 
-from ror_missions import camps, goals
+from ror_missions import camps, goals, tree
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
 from ror_missions.names import civilization_name, differences, object_name
@@ -13,7 +13,8 @@ from ror_missions.originals import AGES, SWITCHED, Original, Player, read
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
 TOWARDS = {"ally": "ally of", "neutral": "neutral towards", "enemy": "enemy of"}
 AGE_NAMES = AGES[:4]
-FOR_ALL = "See [what goes for all](../README.md#technology)."
+TREE = "../README.md#technology"
+FOR_ALL = f"See [what goes for all]({TREE})."
 
 
 def _called(player: Player, original: Original) -> str:
@@ -88,6 +89,37 @@ def _ages(player: Player) -> str:
     return player.age if top == start else f"{player.age} to {AGE_NAMES[top]}"
 
 
+def _listed(kinds: tuple[tuple[str, ...], ...]) -> str:
+    parts = (f"{kind}: {', '.join(names)}" for kind, names in zip(tree.KINDS, kinds, strict=True) if names)
+    text = "; ".join(parts)
+    return text[:1].upper() + text[1:]
+
+
+def _follows(player: Player) -> str:
+    """Say what goes with the switched-off buildings of a player, by the tree of the original."""
+    ages_off = [name for name in player.switched_off if name in AGES]
+    people, start = civilization_name(player.civilization), min(AGES.index(player.age), len(AGE_NAMES) - 1)
+    standing = {object_name(thing.kind) for thing in player.objects} & set(tree.BUILDINGS)
+    left = tree.reach(people, start, player.switched_off, standing)
+    full = tree.reach(people, start, ages_off, standing)
+    said: list[str] = []
+    if left.age < full.age:
+        said.append(f"The {AGE_NAMES[left.age + 1]} is out of reach, because too few buildings for it are left")
+        full = tree.reach(people, start, AGE_NAMES[left.age + 1 :], standing)
+    lost = full.without(left, player.switched_off)
+    if sum(map(len, lost)) > sum(map(len, left.things)):
+        said.append(f"Only this is left. {_listed(left.things)}")
+    elif any(lost):
+        said.append(f"Also gone. {_listed(lost)}")
+    works = [name for name in tree.BUILDINGS if name in player.switched_off and name in standing]
+    if works:
+        said.append(f"Already standing, and counted as working: {', '.join(works)}")
+    if not said:
+        return ""
+    given = "All technologies are given from the start, and whether that opens some of this again is not known. "
+    return (given if start < AGES.index(player.age) else "") + ". ".join(said)
+
+
 def _technology(original: Original) -> Iterator[str]:
     yield "| Player | Ages | Switched off |"
     yield "|---|---|---|"
@@ -95,6 +127,12 @@ def _technology(original: Original) -> Iterator[str]:
         off = [name for name in SWITCHED if name in player.switched_off and name not in AGES]
         yield f"| {_called(player, original)} | {_ages(player)} | {', '.join(off) or 'nothing'} |"
     yield ""
+    follows = [f"- {_called(player, original)}: {text}." for player in original.players if (text := _follows(player))]
+    if follows:
+        yield f"The limits are these buildings and ages. By [the tree of the original]({TREE}), this goes with them:"
+        yield ""
+        yield from follows
+        yield ""
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     lacking = [text for name, text in differences().items() if any(object_name(thing.kind) == name for thing in things)]
     if lacking:

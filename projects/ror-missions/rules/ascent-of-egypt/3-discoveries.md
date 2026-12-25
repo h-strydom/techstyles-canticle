@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbbb2bd554581e5f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4a10d9ffe01e23cd -->
 
 ## 1. Factions
 
@@ -39,6 +39,10 @@ Belongs to nobody:
 | **You**, Your Tribe (1) | Stone Age | Dock, Barracks |
 | Libyans (2) | Stone Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Your Tribe (1): Also gone. People, ships, walls and towers: Fishing Boat, Trade Boat, Clubman.
+
 No counterpart in Return of Rome:
 
 - A Discovery: Return of Rome counts only Ruins, so Ruins stand in
@@ -55,6 +59,7 @@ To defeat every enemy does not win by itself.
 
 - Libyans (2): hold 5 Discoveries
 
+
 Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951abdcd913b4e6e01e6e18ae675c5`.
 
 <!-- End of the facts. The rest is written by hand. -->
@@ -70,8 +75,8 @@ Status: proposed
 ### Libyans (2)
 
 - **Goal** (shown): Find all five Discoveries before you do. That is their victory.
-- **Does** (shown): Starts with two Clubmen and one Scout, and no villager and no building. The Scout walks from one Discovery to the next.
-- **Does** (assumed): The Clubmen fight explorers who come near them.
+- **Does** (shown): Starts with two Clubmen and one Scout, and no villager and no building.
+- **Does** (assumed): The Scout walks from one Discovery to the next. The Clubmen fight explorers who come near them.
 - **You** (shown): Train villagers and explore in a group, because lions, crocodiles and Libyans attack single ones.
 - **Settings** (assumed): first attack none; size 1 to 2; target explorers near them; never your Town Center.
 

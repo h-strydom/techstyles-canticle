@@ -29,7 +29,9 @@ LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions 
 AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
 MODES = ("standard", "conquest", "score", "time", "custom")
 SETTINGS = ("conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "all conditions", "mode")
-SWITCHES = 20  # The file has 20 places for each player, and the editor of the game names the first 16.
+# The file has 20 places for each player, and the editor of the game names the first 16. The last 4 are 0 for 7 of the
+# players in the 61 missions, and we do not know what they switch. Nothing reads them.
+SWITCHES = 20
 SWITCHED = (
     *("Granary", "Storage Pit", "Dock", "Barracks", "Market", "Archery Range", "Stable", "Temple"),
     *("Government Center", "Siege Workshop", "Academy", "Tool Age", "Bronze Age", "Iron Age", "Town Center", "Wonder"),

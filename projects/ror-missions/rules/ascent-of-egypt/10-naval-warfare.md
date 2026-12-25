@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 10.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3771284216a2dd78 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 931aa42be88a9365 -->
 
 ## 1. Factions
 
@@ -53,6 +53,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `720cd8d295e411063b0105609639b7467fa16257d3db52bb2471be4739d4fc0b`.
 

@@ -11,6 +11,7 @@ from ror_missions.documents import (
     BY_HAND,
     END,
     INDEX_START,
+    TREE_START,
     DamagedDocumentError,
     campaign_slug,
     facts_are_untouched,
@@ -23,6 +24,7 @@ SETTINGS = r"first attack [^;]+; size [^;]+; target [^;]+; never [^;]+\."
 LINE = re.compile(
     rf"- \*\*((Goal|Does|Never|You)\*\* \((shown|assumed)\): .+|Settings\*\* \((shown|assumed)\): {SETTINGS})$"
 )
+GRANARY = 0
 OURS = Path(__file__).parents[1] / "rules"
 
 
@@ -38,7 +40,7 @@ def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
     assert "| **You**, Tribe (1) | Stone Age to Bronze Age | Wonder |" in shown
     assert "| Ōkuni (2) | Bronze Age to Iron Age | nothing |" in shown
     assert "- the War Chest of Ōkuni (2) at (6, 6) is brought into (1, 2) to (3, 4)\n- Ōkuni (2) is defeated" in shown
-    assert "**You also win** when this is true: all enemies are defeated." in shown
+    assert "**You also win** when this is true: all enemies are defeated: Ōkuni (2)." in shown
     assert "- Ōkuni (2): the Priest at (1, 2) is destroyed; and 2000 gold at one moment" in shown
     assert "nothing in this mission alone" in shown
     assert "SECRET" not in shown
@@ -51,7 +53,10 @@ def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
         ((1, 109, -1, NOWHERE, 2, 0, -1, -1), "own 2 Town Center"),
         ((2, 0, 2, NOWHERE, 0, 0, -1, 77), "object 77, which is not on the map is destroyed"),
         ((3, 83, 2, NOWHERE, 4, 0, -1, -1), "4 Villager of Ōkuni (2) destroyed"),
-        ((3, 0, 2, NOWHERE, 0, 0, -1, -1), "Ōkuni (2) has nothing left"),
+        (
+            (3, 0, 2, NOWHERE, 0, 0, -1, -1),
+            "the file asks for the destruction of 0 things of Ōkuni (2), which may mean that nothing is left",
+        ),
         ((5, 0, 1, NOWHERE, 0, 0, 5, 1), "the War Chest of Ōkuni (2) at (6, 6) is brought to the Priest at (1, 2)"),
         ((6, 0, -1, NOWHERE, 6, 2, -1, -1), "the Tool Age is reached"),
         ((6, 0, -1, NOWHERE, 13, 5, -1, -1), "hold 5 Discoveries"),
@@ -81,19 +86,48 @@ def test_says_a_goal_once_when_the_file_repeats_it(raid: Invented) -> None:
 @pytest.mark.parametrize(
     ("mode", "settings", "said"),
     [
-        (0, (1, 0, 0, 0, 0, 0, 0), "**You win** when this is true: all enemies are defeated, or a Wonder"),
+        (0, (1, 0, 0, 0, 0, 0, 0), "**You win** when this is true: all enemies are defeated: Ōkuni (2)."),
+        (0, (1, 0, 0, 0, 0, 0, 0), "an opponent wins when a Wonder, all Ruins or all Artifacts are held"),
         (1, (1, 0, 5, 0, 0, 0, 0), "The file also holds the setting `artifacts 5`, which this mode does not use."),
         (4, (0, 0, 0, 0, 0, 0, 0), "To defeat every enemy does not win by itself."),
         (4, (0, 2, 0, 0, 0, 0, 0), "**You win** when this is true: hold 2 Ruins."),
         (4, (0, 0, 0, 0, 0, 900, 0), "**You win** when this is true: 900 gold."),
-        (4, (1, 0, 0, 3, 0, 0, 1), "when this is true:\n\n- hold 3 Discoveries\n\nTo defeat every enemy does not win"),
+        (4, (1, 0, 0, 3, 0, 0, 1), "when this is true:\n\n- hold 3 Discoveries\n\nThe file also sets `conquest`"),
         (4, (1, 0, 0, 3, 0, 0, 1), "The file also sets `conquest`, and asks for all goals."),
-        (4, (1, 0, 0, 0, 0, 0, 1), "when this is true:\n\n- all enemies are defeated\n"),
+        (4, (1, 0, 0, 0, 0, 0, 1), "**You win** when this is true: all enemies are defeated: Ōkuni (2)."),
     ],
 )
 def test_says_what_the_whole_map_asks(raid: Invented, mode: int, settings: tuple[int, ...], said: str) -> None:
     raid.people[0].wishes = []
     assert said in _facts(replace(raid, mode=mode, settings=settings))
+
+
+def test_never_calls_a_neutral_player_an_enemy() -> None:
+    you = Person("A", human=True, neutral=(2,))
+    shown = _facts(Invented([you, Person("B", enemies=(1,))]))
+    assert "it gives you no enemy" in shown
+    assert "all enemies are defeated" not in shown
+    you.enemies = (3,)
+    shown = _facts(Invented([you, Person("B"), Person("C")]))
+    assert "**You win** when this is true: all enemies are defeated: C (3)." in shown
+    assert "Whether B (2), who are neutral to you, must fall as well is not known." in shown
+
+
+def test_asks_nobody_alone_on_the_map_to_defeat_enemies() -> None:
+    shown = _facts(Invented([Person("A", human=True)]))
+    assert "defeat every enemy" not in shown
+    assert "enemies" not in shown.partition("## 3.")[2]
+
+
+def test_says_what_goes_with_a_building(raid: Invented) -> None:
+    raid.people[0].off = (GRANARY,)
+    shown = _facts(raid)
+    follows = next(line for line in shown.splitlines() if line.startswith("- **You**, Tribe (1): "))
+    assert "Also gone. Buildings: " in follows
+    assert "Market" in follows
+    assert "All technologies are given" not in shown
+    raid.people[0].age = 4
+    assert "All technologies are given from the start" in _facts(raid)
 
 
 def test_shows_who_sees_whom_differently() -> None:
@@ -133,7 +167,9 @@ def test_names_what_return_of_rome_lacks(raid: Invented) -> None:
 def folder(tmp_path: Path) -> Path:
     made = tmp_path / "rules"
     made.mkdir()
-    _ = (made / "README.md").write_text(f"# Rules\n\n{INDEX_START}\n{END}\n\nMore\n", encoding="utf-8")
+    _ = (made / "README.md").write_text(
+        f"# Rules\n\n{INDEX_START}\n{END}\n\n{TREE_START}\n{END}\n\nMore\n", encoding="utf-8"
+    )
     return made
 
 

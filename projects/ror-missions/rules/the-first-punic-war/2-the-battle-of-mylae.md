@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ef11b159b3cd545a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2e0d3623b918ef60 -->
 
 ## 1. Factions
 
@@ -50,9 +50,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the War Chest of Romans (2) at (114, 97) is brought into (35, 70) to (48, 77)
 - the War Chest of Syracusans (3) at (35, 120) is brought into (35, 70) to (48, 77)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Romans (2), Syracusans (3).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `b82ce2a867e69a80bb8f670305eec2500e4ce211308b09784c6d0ce05e241e7e`.
 

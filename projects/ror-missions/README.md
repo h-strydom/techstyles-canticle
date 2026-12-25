@@ -23,6 +23,7 @@ You need your own AoE1 DE. Run the commands in the top folder of the repository,
 | `uv run ror-missions list INSTALLATION` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
 | `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
 | `uv run ror-missions rules INSTALLATION projects/ror-missions/rules` | Writes these facts into the [rules](rules/README.md). With `--check` it only compares |
+| `uv run ror-missions tree INSTALLATION projects/ror-missions/src/ror_missions/tree.json` | Writes the technology tree of the original, which the rules use. With `--check` it only compares |
 | `uv run ror-missions try 1 FOLDER` | Saves the map of one of our [tries](tries.md). It never writes over a file |
 
 The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players and missions. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.

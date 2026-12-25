@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4319562146c531a5 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b13dd328f155e3c4 -->
 
 ## 1. Factions
 
@@ -44,6 +44,10 @@ On the map for Asuka (3):
 | Emperor Kobun (2) | Iron Age | Wonder |
 | Asuka (3) | Iron Age | Stable, Siege Workshop, Academy, Wonder |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Asuka (3): Also gone. People, ships, walls and towers: Helepolis, Stone Thrower, Ballista, Scout, Cavalry, Heavy Cavalry, Hoplite, Cataphract.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -52,11 +56,12 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Government Center of Emperor Kobun (2) at (142, 68) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Emperor Kobun (2).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Emperor Kobun (2): the Government Center of Asuka (3) at (62, 121) is destroyed
+
 
 Read from the original with the SHA-256 `04acd6af132a14a3e61d3d75f743066e79542064c1193689b6c671a9bf80a66d`.
 

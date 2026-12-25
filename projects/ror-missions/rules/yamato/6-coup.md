@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0900f9edb4025fc7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f9ba7c8b7ee71212 -->
 
 ## 1. Factions
 
@@ -54,9 +54,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Government Center of Soga (2) at (44, 13) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348bc654689586eef48c971a86e7`.
 

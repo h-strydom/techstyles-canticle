@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 809614b7b3aefdea -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 09b39b9a42463342 -->
 
 ## 1. Factions
 
@@ -67,9 +67,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Government Center of Luwians (2) at (98, 120) is destroyed
 - the Government Center of Luwians (2) at (130, 83) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Luwians (2), Aegean Pirates (3).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8e5da018cfa479624393dfdfd5`.
 

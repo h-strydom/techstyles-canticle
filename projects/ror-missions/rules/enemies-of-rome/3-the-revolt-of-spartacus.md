@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9f9e558f6976fb67 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6d4c4668089cb583 -->
 
 ## 1. Factions
 
@@ -65,11 +65,12 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Crassus (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Crassus (2).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Crassus (2): Freed Slaves (3) is defeated
+
 
 Read from the original with the SHA-256 `4e1e37ab769df3aa7e936d5fb22688ffb713faeb934e88d045c254f5be70fed1`.
 
@@ -87,8 +88,7 @@ Status: proposed
 
 - **Goal** (shown): Destroy all freed slaves. When they are defeated, he has won.
 - **Does** (shown): Two large camps with 59 of the best soldiers and twelve heavy siege weapons, every technology, and no villager. Small groups already stand near the farms.
-- **Does** (shown): Marches from farm to farm.
-- **Does** (assumed): Begins with small groups, and sends the large camps one after the other.
+- **Does** (assumed): Marches from farm to farm. Begins with small groups, and sends the large camps one after the other.
 - **You** (shown): Research Writing early, so that you see what your ally sees. Protect one part of the land and not all.
 - **Settings** (assumed): first attack minute 4; size 3 to 20; target the nearest farms of the slaves; never turns back before a farm is destroyed.
 

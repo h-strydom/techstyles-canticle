@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ror_missions.campaigns import Mission
 from ror_missions.rules import facts_for_rules
+from ror_missions.tree import trunks
 
 START = "<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: {} -->"
 END = "<!-- End of the facts. The rest is written by hand. -->"
@@ -15,6 +16,8 @@ FACTS = re.compile(r"<!-- Facts, .* Check: (?P<digest>\w+) -->\n(?P<facts>.*?)" 
 INDEX = "README.md"
 INDEX_START = "<!-- The missions, made by `ror-missions rules`. Do not edit them. -->"
 MISSIONS = re.compile(re.escape(INDEX_START) + r".*?" + re.escape(END), re.DOTALL)
+TREE_START = "<!-- The tree, made by `ror-missions rules`. Do not edit it. -->"
+TREE_TABLE = re.compile(re.escape(TREE_START) + r".*?" + re.escape(END), re.DOTALL)
 STATUSES = ("not written", "proposed", "approved", "built", "played")
 STATUS = re.compile(rf"^Status: ({'|'.join(STATUSES)})$", re.MULTILINE)
 BY_HAND = """
@@ -107,11 +110,13 @@ def _rows(missions: Iterable[Mission], folder: Path) -> Iterator[str]:
 
 
 def index(missions: Iterable[Mission], folder: Path) -> Page:
-    """Make the page that lists all missions with their status."""
+    """Make the page that lists all missions with their status, and holds the tree."""
     path = folder / INDEX
     old = path.read_text(encoding="utf-8")
     made = "\n".join([INDEX_START, *_rows(missions, folder), "", END])
     text, count = MISSIONS.subn(lambda _: made, old)
-    if count != 1:
-        raise DamagedDocumentError(f"{path} has lost the lines around its missions.")
+    table = "\n".join([TREE_START, "", *trunks(), "", END])
+    text, tables = TREE_TABLE.subn(lambda _: table, text)
+    if (count, tables) != (1, 1):
+        raise DamagedDocumentError(f"{path} has lost the lines around its missions or its tree.")
     return Page(path, text)

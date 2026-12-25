@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5120aba14e162d80 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1df8e081a1c05903 -->
 
 ## 1. Factions
 
@@ -51,9 +51,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Persia (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Persia (2).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `85732b47e7a4c9e120df921b0219f25793c8f691a5a300351b101831abfb12ad`.
 

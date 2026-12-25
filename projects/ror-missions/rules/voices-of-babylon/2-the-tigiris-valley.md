@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2238f978914ae19b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d8e514484ceb6643 -->
 
 ## 1. Factions
 
@@ -66,9 +66,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - hold the Artifact at (54, 38)
 - hold the Artifact at (4, 69)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Elba Raiders (2), Mari Raiders (3), Elam Raiders (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `b407036e174097b89cb7c75ed8973abd150d361735a50e7af4410b20ae784812`.
 

@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bdcc39a232b6a806 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6c7df9fc4f8d7016 -->
 
 ## 1. Factions
 
@@ -96,6 +96,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `0b432fcc0dcb62d45cc4fac9bcaed73ccd282751a501251b141c68f76dd7b9c6`.
 

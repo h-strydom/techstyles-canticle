@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ba49388aa2f19268 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a4c87683398e8ed6 -->
 
 ## 1. Factions
 
@@ -62,7 +62,7 @@ Belongs to nobody:
 
 No counterpart in Return of Rome:
 
-- The Invisible Demon, a helper that nobody sees: left out
+- The Invisible Demon, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -73,9 +73,10 @@ No counterpart in Return of Rome:
 - hold the Artifact at (10, 17)
 - hold the Artifact at (13, 16)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Spartan Army (2), Spartan Navy (3), Theban Army (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea9d3e91ceaa4c8659a17ee75a3`.
 
@@ -83,7 +84,7 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 
 ### Differences from the original
 
-- The Invisible Demon of the Spartan Army is left out. It only served the original as a helper that nobody sees.
+- The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
 - You see the Thebans as an enemy, and they see you as neutral. They become an enemy when you attack them first, because neutral units do not fight in Return of Rome.
 
 ## 4. Intended behaviour
@@ -118,3 +119,4 @@ Status: proposed
 
 - All players have every technology from the start.
 - An Artifact changes hands when somebody comes near. Must you hold all four in the same moment? The file says so.
+- What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.

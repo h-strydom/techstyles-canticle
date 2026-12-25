@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 79d66bdc822574be -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 67562df595c7cc09 -->
 
 ## 1. Factions
 
@@ -98,9 +98,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - own 1 Sentry Tower inside (37, 152) to (41, 156)
 - own 1 Sentry Tower inside (32, 164) to (36, 167)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Umbrians (2), Samnites (3), Campanians (4), Etruscans (5), Veiians (6), Gauls (7).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `0c99b15ef9d92e4005bc3644160f01f194920aaf4c5e984ed19383b98c57b98c`.
 

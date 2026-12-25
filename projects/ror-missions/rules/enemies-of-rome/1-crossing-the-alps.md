@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a742a57e61a69c5b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 85093dbee3cb10d7 -->
 
 ## 1. Factions
 
@@ -80,6 +80,10 @@ Belongs to nobody:
 | Roman Army (4) | Bronze Age to Iron Age | Wonder |
 | Tribesmen (5) | Tool Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Hannibal (1): Only this is left. Buildings: Granary, Storage Pit, Barracks, Archery Range, Siege Workshop, House; people, ships, walls and towers: Small Wall, Sentry Tower, Medium Wall, Guard Tower, Watch Tower, Stone Thrower, Bowman, Improved Bowman, Ballista, Horse Archer, Elephant Archer, Clubman, Axeman, Short Swordsman, Broad Swordsman, Long Swordsman, Villager, Slinger; technologies: Leather Armor for Infantry, Leather Armor for Archers, Leather Armor for Cavalry, Scale Armor for Infantry, Scale Armor for Archers, Scale Armor for Cavalry, Toolworking, Bronze Shield, Metalworking, Iron Shield, Tower Shield.
+
 No counterpart in Return of Rome:
 
 - A Discovery: Return of Rome counts only Ruins, so Ruins stand in
@@ -92,13 +96,14 @@ No counterpart in Return of Rome:
 - the Armored Elephant at (27, 12) is brought into (0, 183) to (19, 199)
 - the Armored Elephant at (27, 25) is brought into (0, 182) to (17, 199)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Tribesmen (2), Romans (3), Roman Army (4), Tribesmen (5).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Tribesmen (2): Hannibal at (33, 24) is destroyed
 - Romans (3): the Armored Elephant at (27, 25) is destroyed
 - Roman Army (4): the Armored Elephant at (27, 12) is destroyed
+
 
 Read from the original with the SHA-256 `66f583265cceff132649cf52c812de523dfb89557ebe6cb9231897e31b8d4a8f`.
 

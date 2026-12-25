@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fea1ae3d7bf76774 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 634795af310d6f33 -->
 
 ## 1. Factions
 
@@ -83,6 +83,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `518076fa42b8b91a8629a826c07209b3f4ae883a148ee46339ccfce1eb9947eb`.
 

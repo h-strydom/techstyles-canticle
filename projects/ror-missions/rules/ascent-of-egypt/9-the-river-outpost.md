@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 9.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b31dac939f623912 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8795567a378d23e8 -->
 
 ## 1. Factions
 
@@ -45,9 +45,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - own 2 Sentry Tower inside (22, 39) to (58, 69)
 - own 1 Town Center inside (21, 39) to (59, 65)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Nubians (2).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef874d53f327725b41f5e92ceab5a`.
 

@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c0fb487ade984e5c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 45b27910d7d813ec -->
 
 ## 1. Factions
 
@@ -62,13 +62,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - hold the Artifact at (22, 60)
 - hold the Artifact at (46, 73)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Shikoku (2).
 
 **You lose** when you are defeated.
 
 The file also holds the setting `artifacts 5`, which this mode does not use.
 
 The file also holds the setting `all conditions 1`, which this mode does not use.
+
 
 Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3690c3c32eae69d00995d96e22`.
 

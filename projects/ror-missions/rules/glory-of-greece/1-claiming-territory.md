@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 24290233bbce1795 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 00357dc0052a1200 -->
 
 ## 1. Factions
 
@@ -57,9 +57,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Pelasgians (2) has no Farm left
 - own 5 Farm
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Pelasgians (2), Danaans (3), Achaeans (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `0397fb705e9bc08a20e7f69330ecfc96f532b5e0dcfeba01653cd51a297ea2c8`.
 

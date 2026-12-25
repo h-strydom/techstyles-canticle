@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 33c3ca1cd80dc209 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 62927bfee4b68188 -->
 
 ## 1. Factions
 
@@ -48,6 +48,12 @@ On the map for Kibi (4):
 | Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy, Town Center, Wonder |
 | Kibi (4) | Bronze Age to Iron Age | Granary, Storage Pit, Stable |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Izumo (2): Already standing, and counted as working: Town Center.
+- Kibi (3): Only this is left. Buildings: House; people, ships, walls and towers: Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Clubman, Axeman, Short Swordsman, Broad Swordsman, Villager, Slinger. Already standing, and counted as working: Dock, Barracks, Town Center.
+- Kibi (4): The Iron Age is out of reach, because too few buildings for it are left. Only this is left. Buildings: Dock, Barracks, Archery Range, Siege Workshop, House; people, ships, walls and towers: Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Stone Thrower, Bowman, Improved Bowman, Composite Bowman, Clubman, Axeman, Short Swordsman, Broad Swordsman, Villager, Slinger.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -57,9 +63,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Temple of Izumo (2) at (112, 21) is destroyed
 - own 1 Temple inside (109, 17) to (116, 25)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Izumo (2), Kibi (3), Kibi (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c8ac7007f7423df467b84bca85`.
 

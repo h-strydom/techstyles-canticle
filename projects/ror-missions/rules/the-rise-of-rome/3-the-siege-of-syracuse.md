@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 76ec93c856b43706 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 08908a328ee1399f -->
 
 ## 1. Factions
 
@@ -69,7 +69,7 @@ On the map for Olympieum (4):
 
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -77,12 +77,13 @@ No counterpart in Return of Rome:
 
 - own 10 Legion inside (74, 31) to (93, 48)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Syracuse (2), Syracuse (3), Olympieum (4).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Syracuse (2): Archimedes of Syracuse (3) at (83, 39) is destroyed
 - Syracuse (3): Archimedes of Syracuse (3) at (83, 39) is destroyed
+
 
 Read from the original with the SHA-256 `e1b2415a74584d71fd4143536aa39c7e947c4c6f6d479758e65adf85e0f08cca`.
 
@@ -90,7 +91,7 @@ Read from the original with the SHA-256 `e1b2415a74584d71fd4143536aa39c7e947c4c6
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -123,3 +124,4 @@ Status: proposed
 
 - The objectives name Archimedes as a Priest. He must not be converted or healed away by accident.
 - You need ten Legions in the forum. After an upgrade, units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)), so the count must see all kinds of Legion.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

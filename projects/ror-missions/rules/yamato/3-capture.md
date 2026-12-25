@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c1f3c429c19022d2 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 78ab34760e0847d5 -->
 
 ## 1. Factions
 
@@ -87,9 +87,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Barracks of Izumo (4) at (72, 23) is destroyed
 - the War Chest at (81, 46) is brought to the Temple at (93, 87)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Izumo (3), Izumo (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `3dc04daa9f56a5f2aed871f0806c3e9f20baca8f54f6bd712f1bbec127ca19bd`.
 

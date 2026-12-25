@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: be1911835ce4a3e5 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 40b8dcc6cf9a87ea -->
 
 ## 1. Factions
 
@@ -32,6 +32,10 @@ On the map for Libyan Raiders (2):
 | **You**, Kingdom of Egypt (1) | Bronze Age | Siege Workshop |
 | Libyan Raiders (2) | Bronze Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Kingdom of Egypt (1): Also gone. People, ships, walls and towers: Stone Thrower.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -41,9 +45,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Stone Thrower of Libyan Raiders (2) at (14, 36) is brought into (46, 44) to (52, 50)
 - hold the Stone Thrower of Libyan Raiders (2) at (14, 36)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Libyan Raiders (2).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `c19a2787ffa2003531c237e2b3f152f17e89f495ef6c0ecc590b85840395eb01`.
 

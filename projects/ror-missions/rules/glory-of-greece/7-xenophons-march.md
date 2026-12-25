@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9fca54e82abe1c76 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 81af2fd20edf4f3b -->
 
 ## 1. Factions
 
@@ -72,6 +72,10 @@ Belongs to nobody:
 | Persia (4) | Iron Age, with all its technologies | nothing |
 | Persia (5) | Iron Age, with all its technologies | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Greek Mercenaries (1): All technologies are given from the start, and whether that opens some of this again is not known. Also gone. People, ships, walls and towers: Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower. Already standing, and counted as working: Market, Government Center.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -81,11 +85,12 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Artifact at (68, 81) is brought to the Government Center at (139, 1)
 - hold the Artifact at (68, 81)
 
-**You also win** when this is true: all enemies are defeated.
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Persia (5): 4 Villager of Greek Mercenaries (1) destroyed
+
 
 Read from the original with the SHA-256 `6fc7f777065ba1dd3b2606b33c8a60c2cd4bdea4c9c52abd066138817ab7794c`.
 

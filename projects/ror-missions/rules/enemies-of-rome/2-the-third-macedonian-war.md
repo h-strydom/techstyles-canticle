@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 347cfb7e2716674b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1dfe5937e733c80e -->
 
 ## 1. Factions
 
@@ -84,9 +84,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Government Center of Larissa (2) at (97, 54) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Larissa (2), Roman Army (3), Roman Army (4), Larissa Garrison (6).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `3aeb50a7a13768932542975c2605cda05a7b44ecb0bf50bb8a1dfc248439dde6`.
 

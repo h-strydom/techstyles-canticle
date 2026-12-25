@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4083a0b255940737 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 340865c751356e6d -->
 
 ## 1. Factions
 
@@ -71,9 +71,13 @@ On the map for Gallic Army (5):
 | Vercingetorix (4) | Bronze Age to Iron Age | nothing |
 | Gallic Army (5) | Bronze Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Julius Caesar (1): Also gone. People, ships, walls and towers: Priest, Legion; technologies: Monotheism, Fanaticism, Mysticism, Zealotry, Polytheism, Medicine, Sacrifice.
+
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -81,7 +85,7 @@ No counterpart in Return of Rome:
 
 - Vercingetorix of Vercingetorix (4) at (81, 81) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Gallic Army (2), Gallic Army (3), Vercingetorix (4), Gallic Army (5).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
@@ -90,13 +94,14 @@ No counterpart in Return of Rome:
 - Vercingetorix (4): Caesar at (57, 122) is destroyed
 - Gallic Army (5): Caesar at (57, 122) is destroyed
 
+
 Read from the original with the SHA-256 `158e113d644d3d2e2b768c9fa9c468e6b0e0cbbeb272d528736db80212a03d35`.
 
 <!-- End of the facts. The rest is written by hand. -->
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -134,3 +139,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - Your ring of 471 wall pieces has gaps. The objectives tell you to finish it. The gaps must be the original's.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

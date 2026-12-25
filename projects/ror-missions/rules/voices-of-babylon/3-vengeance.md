@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f2e9060ce0465878 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c58c0ad1b4b0ced2 -->
 
 ## 1. Factions
 
@@ -80,9 +80,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - hold the Ruins at (19, 94)
 - Hittite Army (4) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Hittite Looters (3), Hittite Army (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `b154f17cdb254acb519ba059e3d9574ace00dce0b9a22cbc4a2cbc9c8351238f`.
 

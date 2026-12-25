@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4bedcd0c02039439 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b8d48f1666942881 -->
 
 ## 1. Factions
 
@@ -76,9 +76,15 @@ Belongs to nobody:
 | Cretan Pirates (3) | Iron Age | Granary, Storage Pit, Dock, Town Center |
 | Cilician Pirates (4) | Iron Age | Granary, Storage Pit, Dock, Town Center |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Rhodian Pirates (2): Also gone. Buildings: Farm, Government Center, Market, Temple; people, ships, walls and towers: Small Wall, Sentry Tower, Medium Wall, Watch Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Centurion; technologies: Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Logistics. Already standing, and counted as working: Storage Pit, Dock, Town Center.
+- Cretan Pirates (3): Also gone. Buildings: Farm, Government Center, Market, Temple; people, ships, walls and towers: Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower, Priest, Helepolis, Heavy Catapult; technologies: Afterlife, Fanaticism, Mysticism, Astrology, Polytheism, Wheel, Coinage, Plow, Artisanship, Irrigation, Domestication, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Medicine. Already standing, and counted as working: Storage Pit, Dock, Town Center.
+- Cilician Pirates (4): Already standing, and counted as working: Granary, Storage Pit, Dock.
+
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -93,7 +99,7 @@ No counterpart in Return of Rome:
 - the Dock of Rhodian Pirates (2) at (133, 115) is destroyed
 - the Dock of Rhodian Pirates (2) at (118, 74) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Rhodian Pirates (2), Cretan Pirates (3), Cilician Pirates (4).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
@@ -101,13 +107,14 @@ No counterpart in Return of Rome:
 - Cretan Pirates (3): Caesar at (193, 127) is destroyed
 - Cilician Pirates (4): Caesar at (193, 127) is destroyed
 
+
 Read from the original with the SHA-256 `9c562ee717b641dd67ea12c2e9af04453d5bfe033a50022962e98f0fa0235213`.
 
 <!-- End of the facts. The rest is written by hand. -->
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -143,3 +150,4 @@ Status: proposed
 - Caesar is alone at (193, 127), and Rhodian posts of eight soldiers stand on his coast at (197, 77) and (197, 54).
 - In the old version the pirates waited until Caesar had found his base. The original gives no sign of that.
 - To lose all eight Docks at once is not needed. Each must fall once, and no pirate may build a new one.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

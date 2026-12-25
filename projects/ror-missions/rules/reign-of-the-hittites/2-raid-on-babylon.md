@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f08808f11a877884 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7277ae3ac30a2fa -->
 
 ## 1. Factions
 
@@ -82,6 +82,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `b13f5c61911e8aa00ae53a49f342b32552d5242b7c7c4a6dcd67abeebb5ff571`.
 

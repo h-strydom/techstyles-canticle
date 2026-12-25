@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5145482a533e73b7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4125fe2f97992648 -->
 
 ## 1. Factions
 
@@ -24,6 +24,10 @@ On the map for **You**, Your Tribe (1):
 |---|---|---|
 | **You**, Your Tribe (1) | Stone Age to Tool Age | Barracks |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Your Tribe (1): Also gone. Buildings: Archery Range, Stable; people, ships, walls and towers: Bowman, Clubman, Axeman, Scout, Slinger.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -32,9 +36,8 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Tool Age is reached
 
-**You also win** when this is true: all enemies are defeated.
-
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `4dcbb9e957477ec21c5f218285d17ddec73a5cc70fd2c1525a03f46ae6fc24b1`.
 

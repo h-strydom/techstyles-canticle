@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: dfaed496ac520039 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d707e9a0947d0d4a -->
 
 ## 1. Factions
 
@@ -65,7 +65,7 @@ Belongs to nobody:
 
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -74,11 +74,10 @@ No counterpart in Return of Rome:
 - the Wonder of Regulus (2) at (26, 6) is destroyed
 - own 1 Wonder inside (107, 186) to (113, 195)
 
-To defeat every enemy does not win by itself.
-
-The file also sets `conquest`, and asks for all goals. Read strictly, all enemies must fall too.
+The file also sets `conquest`, and asks for all goals. Read strictly, this must be true too: all enemies are defeated: Regulus (2), Romans (3), Consul's Guard (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894f13b7a0227df1c190f82e992c`.
 
@@ -86,7 +85,7 @@ Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -122,3 +121,4 @@ Status: proposed
 - The file switches conquest on and asks for all goals together. The objectives name only the two Wonders, and a hint says that the Roman Docks need not fall. We follow the objectives until somebody has seen the original end.
 - **Known fault of the old version:** with both goals reached, the mission did not end, because its trigger also asked that you yourself are defeated. The repair was never published. By its code, the repaired version still asks that every Roman is defeated.
 - The hired soldiers belong to nobody at the start.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

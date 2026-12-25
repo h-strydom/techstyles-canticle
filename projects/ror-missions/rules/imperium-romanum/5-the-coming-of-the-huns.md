@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9098368deafd655c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b58ca7d96a0e33f7 -->
 
 ## 1. Factions
 
@@ -69,9 +69,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Huns (2) is defeated
 
-**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+**You also win** when this is true: all enemies are defeated: Huns (2), Ostrogoths (5).
+
+**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 
 **You lose** when you are defeated.
+
+The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
 
 Read from the original with the SHA-256 `39aede78fbe6824e393503f688cc9c0bf43c491ccdb67140d0b23ea7dff04144`.
 
@@ -118,5 +123,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The file holds no change of alliance. Either the original does it in another way, or the hint only frightens. We build it only when somebody has seen it.
-- The file is set to the standard rules, so a Wonder may win too, for you and for them.
+- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?
 - This mission plays with large stocks. A limit of 50 is part of how it feels, and 200 gives much larger armies on both sides.

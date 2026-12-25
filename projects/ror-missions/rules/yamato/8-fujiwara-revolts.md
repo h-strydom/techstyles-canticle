@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 05c264aec5768eec -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4a9c00912e61a7e6 -->
 
 ## 1. Factions
 
@@ -43,6 +43,10 @@ On the map for Fujiwara (2):
 | **You**, Emperor Shomu (1) | Iron Age | nothing |
 | Fujiwara (2) | Iron Age | Dock |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Fujiwara (2): Already standing, and counted as working: Dock.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -56,9 +60,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Fujiwara (2) has no Barracks left
 - Fujiwara (2) has no Town Center left
 
-**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+**You also win** when this is true: all enemies are defeated: Fujiwara (2).
+
+**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 
 **You lose** when you are defeated.
+
+The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
 
 Read from the original with the SHA-256 `417f9865ea0f37800c207e3c0a67cd2599c836a2d17b8ee234bcaa678d0dad37`.
 
@@ -86,3 +95,4 @@ Status: proposed
 
 - To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt". A list on the screen would help.
 - It can build most of these again as long as a villager lives.
+- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?

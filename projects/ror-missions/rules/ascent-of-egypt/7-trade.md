@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 45d5c87ca524e21d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbfc08aaa6172f64 -->
 
 ## 1. Factions
 
@@ -51,6 +51,10 @@ On the map for Libyans (4):
 | Canaanites (3) | Stone Age to Bronze Age | nothing |
 | Libyans (4) | Tool Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Kingdom of Egypt (1): Also gone. People, ships, walls and towers: Priest, Stone Thrower, Hoplite; technologies: Mysticism, Astrology, Polytheism.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -60,9 +64,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - 500 stone at one moment
 - 500 gold at one moment
 
-**You also win** when this is true: all enemies are defeated.
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff30e4cefd12aa3623073cf099e9`.
 

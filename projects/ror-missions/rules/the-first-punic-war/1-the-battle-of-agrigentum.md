@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 96fde5b358ecf02c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 00e7b634c194938f -->
 
 ## 1. Factions
 
@@ -54,12 +54,13 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Government Center of Romans (3) at (80, 7) is destroyed
 - the Government Center of Romans (2) at (27, 54) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Romans (2), Romans (3).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Romans (2): the Government Center at (86, 76) is destroyed
 - Romans (3): the Government Center at (86, 76) is destroyed
+
 
 Read from the original with the SHA-256 `308dbb379bfccd770ad2c1a8f7f91a3f64d671e91dcbe036583453196e35b48a`.
 

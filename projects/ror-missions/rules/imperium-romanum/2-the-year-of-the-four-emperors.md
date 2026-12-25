@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cb5ce72de9ef77d3 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8b963a97367d8db5 -->
 
 ## 1. Factions
 
@@ -109,6 +109,7 @@ To defeat every enemy does not win by itself.
 - Vitellius (3): the Wonder at (17, 138) is destroyed
 - Otho (4): the Wonder at (17, 138) is destroyed
 - Galba (5): the Wonder at (17, 138) is destroyed
+
 
 Read from the original with the SHA-256 `a6b7e5f6efa291a8440bfb8a961c9a1a884aa67c1ee60cb034018842c5e59621`.
 

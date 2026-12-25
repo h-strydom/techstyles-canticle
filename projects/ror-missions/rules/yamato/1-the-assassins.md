@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: dd0bf34d791bdb42 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 251d0ca73bd2dafe -->
 
 ## 1. Factions
 
@@ -66,11 +66,12 @@ No counterpart in Return of Rome:
 
 - the Chieftain of Jomon Tribes (3) at (53, 9) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Jomon Tribes (2): Xu Fu (1) has no Axeman left; and Xu Fu (1) has no Slinger left; and Xu Fu (1) has no Bowman left; and Xu Fu (1) has no Clubman left; and Xu Fu at (82, 2) is destroyed
+
 
 Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07be139ea76e054dd38056222009`.
 

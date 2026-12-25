@@ -11,6 +11,8 @@ from ror_missions.campaigns import campaign_files, missions_in, one_mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
+from ror_missions.tree import as_text
+from ror_missions.tree_file import read_tree
 from ror_missions.tries import TRIES, TargetExistsError, make
 
 
@@ -40,6 +42,10 @@ def _options(arguments: Sequence[str] | None) -> _Options:
         "--only", metavar="CAMPAIGN", default="", help="leave the documents of other campaigns alone"
     )
     _ = rules.add_argument("--check", action="store_true", help="write nothing, and fail when a document differs")
+    tree = commands.add_parser("tree", help="write the technology tree of the original, which the rules use")
+    _ = tree.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Data in it")
+    _ = tree.add_argument("folder", type=Path, help="the file to write, tree.json")
+    _ = tree.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
     trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
     _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
     _ = trial.add_argument("folder", type=Path, help="where to save it")
@@ -92,6 +98,8 @@ def _rules(options: _Options) -> int:
 def _run(options: _Options) -> int:
     if options.what == "list":
         return _list(options.installation)
+    if options.what == "tree":
+        return 2 if _settle(Page(options.folder, as_text(read_tree(options.installation))), check=options.check) else 0
     if options.what == "rules":
         return _rules(options)
     if options.what == "try":

@@ -35,6 +35,11 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 Where a document says "General opponent", nothing in the mission asks for more than this. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest.
 
+Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
+
+- An army before a closed wall or gate breaks through it.
+- Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
+
 ### Guard
 
 A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player.
@@ -54,27 +59,41 @@ In many missions soldiers, villagers or whole towns belong to nobody, and join t
 
 ### Technology
 
-Every civilization, age and building that the original can switch off exists in Return of Rome. A switched-off building takes with it what is made there:
+Every civilization, age and building that the original can switch off exists in Return of Rome.
 
-| Switched off | What goes with it |
-|---|---|
-| Granary | Small Wall, Watch Tower, and all later walls and towers |
-| Storage Pit | Toolworking, Metalworking, Metallurgy, all armor and shields |
-| Dock | All ships |
-| Barracks | Clubman, Axeman, Slinger, and all swordsmen |
-| Market | Farm, and the technologies for wood, gold, stone, farming, the Wheel and siege |
-| Archery Range | Bowman and all later archers, also on horses, chariots and elephants |
-| Stable | Scout, Camel Rider, Chariot, Cavalry, War Elephant, and what follows them |
-| Temple | Priest, and all technologies for Priests |
-| Government Center | Its technologies, and in the original also a second Town Center |
-| Siege Workshop | Stone Thrower, Catapult, Ballista, and what follows them |
-| Academy | Hoplite, Phalanx, Centurion |
-| Tool, Bronze or Iron Age | That age and all later ones |
-| Town Center | A new Town Center. One that stands goes on training villagers |
+**A limit stands at the trunk:** the building or the age that the original switches off, never a list of single units. What hangs on it goes with it. The table shows this for a people that lacks nothing. `ror-missions tree` reads the tree from the data file of the original, and nothing in the table is written by hand. Part 2 of a document says what follows for each player, with what the player's own people lack.
 
-Return of Rome has things that the texts of AoE1 DE do not know: gates, the Trade Cart, City Watch, Conscription, Urbanization and Theocracy. For a faithful mission they would be switched off for everybody. That is a proposal, because a gate is also comfort.
+The last column counts from the Stone Age: the Bronze Age needs two buildings of the Tool Age, and so on.
 
-**Not known:** in the original the Archery Range and the Stable need a Barracks, and Market needs a Granary. What each game does with them when the first building is switched off must be tried. It matters in [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md).
+<!-- The tree, made by `ror-missions rules`. Do not edit it. -->
+
+| Switched off | Buildings that go with it | People, ships, walls and towers | Technologies | From the Stone Age |
+|---|---|---|---|---|
+| Granary | Farm, Government Center, Market, Temple, Town Center | Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Storage Pit | nothing | Heavy Horse Archer, Cataphract, Armored Elephant | Leather Armor for Infantry, Leather Armor for Archers, Leather Armor for Cavalry, Scale Armor for Infantry, Scale Armor for Archers, Scale Armor for Cavalry, Toolworking, Bronze Shield, Chain Mail for Infantry, Chain Mail for Archers, Chain Mail for Cavalry, Metalworking, Metallurgy, Iron Shield, Tower Shield | all ages |
+| Dock | nothing | Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Trireme, Heavy Transport, Catapult Trireme, Juggernaught, Fire Galley | nothing | all ages |
+| Barracks | Academy, Archery Range, Siege Workshop, Stable | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer, Clubman, Axeman, Short Swordsman, Broad Swordsman, Long Swordsman, Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Legion, Cataphract, Centurion, Slinger, Camel Rider, Armored Elephant, Scythe Chariot | nothing | not beyond the Tool Age |
+| Market | Farm, Government Center, Temple, Town Center | Ballista Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Archery Range | Siege Workshop | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer | nothing | all ages |
+| Stable | Academy | Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Cataphract, Centurion, Camel Rider, Armored Elephant, Scythe Chariot | nothing | all ages |
+| Temple | nothing | Priest, Legion | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Medicine, Sacrifice | all ages |
+| Government Center | Town Center | Ballista Tower, Juggernaught, Centurion, Scythe Chariot | Nobility, Engineering, Alchemy, Ballistics, Architecture, Aristocracy, Writing, Logistics | all ages |
+| Siege Workshop | nothing | Helepolis, Heavy Catapult, Stone Thrower, Catapult, Ballista | nothing | all ages |
+| Academy | nothing | Hoplite, Phalanx, Centurion | nothing | all ages |
+| Town Center | nothing | nothing | nothing | not beyond the Stone Age |
+| Wonder | nothing | nothing | nothing | all ages |
+
+<!-- End of the facts. The rest is written by hand. -->
+
+A second Town Center needs a Government Center. The first one does not.
+
+**Not known, and to be tried in both games:**
+
+- Does a switched-off building that already stands go on working? We count that it does. It matters for the pirates in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) and for the Izumo in [The Mountain Temple](yamato/4-the-mountain-temple.md).
+- Does Return of Rome cut the same things off when the building in front of them is off? In the old version the Archery Range and the Stable could be built without a Barracks. It matters in [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md), [Xenophon's March](glory-of-greece/7-xenophons-march.md), [The Mountain Temple](yamato/4-the-mountain-temple.md) for the Kibi, [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) for all pirates, [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) for you and Cassivellaunus, and [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md).
+- Who starts "after the Iron Age" has all technologies. Does that leave walls and towers when the Granary is off? By the tree they hang on the Granary, but their technologies are done. It matters for you in Xenophon's March and in The Invasion of Britain.
+
+Return of Rome has things that the texts of AoE1 DE do not know, such as gates and the Trade Cart. The owner wants them on in every mission. They follow the trunk that they hang on, and stand in the list of comfort.
 
 ### Comfort
 

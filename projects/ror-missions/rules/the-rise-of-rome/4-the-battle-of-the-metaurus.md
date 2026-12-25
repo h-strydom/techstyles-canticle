@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b6c1eb8bd1053b0c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a3c2b2f31abef630 -->
 
 ## 1. Factions
 
@@ -65,9 +65,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Hasdrubal (3) is defeated
 - Hannibal (2) is defeated
 
-**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+**You also win** when this is true: all enemies are defeated: Hannibal (2), Hasdrubal (3).
+
+**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 
 **You lose** when you are defeated.
+
+The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
 
 Read from the original with the SHA-256 `82ff9df83e7f26633fbdb6e5889784e05a7ef2323b3cdccac8dfc2cee6ccff22`.
 
@@ -102,4 +107,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives allow a second way: a Wonder of yours that stands long enough. The file has it through its standard rules. How long is that in the original, and in Return of Rome?
-- By the same rules a Wonder of an opponent should win for him.
+- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?

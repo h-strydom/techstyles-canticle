@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b2948f48097d7487 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f4e7729f96de293a -->
 
 ## 1. Factions
 
@@ -48,6 +48,7 @@ To defeat every enemy does not win by itself.
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Lower Egypt (2): 2000 food at one moment
+
 
 Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0803d9e58c28fc535befbbe452`.
 

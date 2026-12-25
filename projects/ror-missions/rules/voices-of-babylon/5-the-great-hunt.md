@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 09d4629a717a0d3b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 96ec3a153a5df145 -->
 
 ## 1. Factions
 
@@ -81,9 +81,12 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - hold the Artifact at (143, 0)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Elamites (3), Susa (4).
+
+Whether Elamites (2), who are neutral to you, must fall as well is not known.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52e99c6260ceb2559bba244f0fe`.
 

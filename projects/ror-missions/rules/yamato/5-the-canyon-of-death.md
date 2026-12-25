@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 82f4d0f055567e54 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 223e0f3a81faac65 -->
 
 ## 1. Factions
 
@@ -56,6 +56,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `4f1ca27c1614b8a2856bd18ac6f2c4ab5e120a861a36c0bf4a37a94c6a3b70d2`.
 

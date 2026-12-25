@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 86c4eda9ad151441 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1f4d23652f3f1d3 -->
 
 ## 1. Factions
 
@@ -51,9 +51,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the War Chest of Ramesses (3) at (17, 9) is brought into (75, 31) to (95, 66)
 - the War Chest of Re Division (2) at (36, 79) is brought into (75, 31) to (95, 66)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Re Division (2), Ramesses (3).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `13ac13254eeee5ac1b2799196064032829507832260b856210055046c67887ce`.
 
@@ -69,7 +70,7 @@ Status: proposed
 
 ### Re Division (2)
 
-- **Goal** (shown): Hold its open camp, where its War Chest stands without a wall.
+- **Goal** (assumed): Hold its open camp, where its War Chest stands without a wall.
 - **Does** (shown): Starts with 9 Chariots, 10 villagers, and no House, Granary or Storage Pit, so it is strong at once and must build before it grows.
 - **Does** (assumed): General opponent that begins early with the Chariots it has.
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.

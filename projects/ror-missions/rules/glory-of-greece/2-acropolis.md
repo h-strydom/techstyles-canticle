@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6f351f5b9f7c2527 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d5c5877b51a033d7 -->
 
 ## 1. Factions
 
@@ -43,7 +43,7 @@ Belongs to nobody:
 
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -52,9 +52,10 @@ No counterpart in Return of Rome:
 - own 2 Sentry Tower inside (44, 0) to (61, 13)
 - hold the Ruins at (53, 4)
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Tiryns (2).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `f4609d0c183a76f3b89274cefa62ceb2f0dbf0e78b5042a73c140a70733ed9e3`.
 
@@ -80,4 +81,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-None known.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d1733f5ef68a349f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9c8959ddd7182d3a -->
 
 ## 1. Factions
 
@@ -24,6 +24,10 @@ On the map for **You**, Your Tribe (1):
 |---|---|---|
 | **You**, Your Tribe (1) | Stone Age | Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Your Tribe (1): Also gone. People, ships, walls and towers: Clubman.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -34,9 +38,8 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - own 1 Granary
 - own 1 Storage Pit
 
-To defeat every enemy does not win by itself.
-
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `a368aea53e6de67734d39f406c27aac64b5b71994c319903afe90e0c6d17a4fe`.
 

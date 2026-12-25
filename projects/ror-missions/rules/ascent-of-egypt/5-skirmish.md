@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4367a25ce1824dc0 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: aef017b9853db090 -->
 
 ## 1. Factions
 
@@ -40,9 +40,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Egyptian Raiders (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469bb990be9c5ba64e3d081abd4d2`.
 

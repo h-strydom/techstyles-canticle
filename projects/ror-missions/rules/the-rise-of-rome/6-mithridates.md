@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e8e5ee3d0e134a99 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 65e6efa6d2876390 -->
 
 ## 1. Factions
 
@@ -79,6 +79,10 @@ On the map for Romans (5):
 | Artaxiad Armenia (4) | Iron Age | nothing |
 | Romans (5) | Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- Macedonia (2): Already standing, and counted as working: Town Center.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -87,9 +91,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Wonder of Pontus (3) at (184, 101) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Macedonia (2), Pontus (3), Artaxiad Armenia (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `a035f7bdd6ca33d358182b2487a6f6ed7dd0127599513e6c6236a108bf4afdd7`.
 

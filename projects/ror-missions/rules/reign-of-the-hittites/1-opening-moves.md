@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 599895855266e3b6 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5c9ea5d36e888ad7 -->
 
 ## 1. Factions
 
@@ -51,9 +51,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Hattians (3) is defeated
 - Hurrians (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Hurrians (2), Hattians (3).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `670536d9d2cef08fbf518ba93a86b5ddf2ac124bf54aaa40a603dd3664226d40`.
 
@@ -69,11 +70,10 @@ Status: proposed
 
 ### Hurrians (2)
 
-- **Goal** (shown): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
+- **Goal** (assumed): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
 - **Does** (assumed): Has two villagers, 50 food and no soldier at the start, so it builds its economy first. It trains from the Barracks, the Archery Ranges and the Stables of both towns, and attacks by land.
-- **Never** (assumed): Leaves its towns empty. The five Sentry Towers and some soldiers stay at home.
 - **You** (shown): Towers and walls at narrow places wear its attacks down, before you go forward.
-- **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship.
+- **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship, and never with its towns left empty.
 
 ### Hattians (3)
 

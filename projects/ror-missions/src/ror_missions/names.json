@@ -11,6 +11,7 @@
     "13": "Fishing Boat",
     "14": "Fishing Ship",
     "15": "Trade Boat",
+    "16": "Merchant Ship",
     "17": "Light Transport",
     "18": "Heavy Transport",
     "19": "Scout Ship",
@@ -166,7 +167,7 @@
   "differs": {
     "Discovery": "A Discovery: Return of Rome counts only Ruins, so Ruins stand in",
     "Blind Lame Priest": "The Blind Lame Priest: an ordinary Priest stands in",
-    "Invisible Demon": "The Invisible Demon, a helper that nobody sees: left out",
-    "Flare": "The Flares, which only mark places on the map: left out"
+    "Invisible Demon": "The Invisible Demon, whose use is not known: left out",
+    "Flare": "The Flares, whose use is not known: left out"
   }
 }

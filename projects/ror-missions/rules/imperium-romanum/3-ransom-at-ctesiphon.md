@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c95cca21a94ef79d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 37c7a6a2a752a1d7 -->
 
 ## 1. Factions
 
@@ -95,9 +95,10 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Artifact at (140, 2) is brought into (132, 109) to (143, 123)
 - the Stable of Parthian Brigands (2) at (140, 22) is destroyed
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Parthian Brigands (2), Palmyran Bandits (3), Persian Raiders (4).
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `e6351ea1361f238d23233d7e8003a275eeff4214a9baf7ddfd1e4597d61ceb1d`.
 

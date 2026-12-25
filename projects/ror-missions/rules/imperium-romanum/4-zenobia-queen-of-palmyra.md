@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e77b3eb6c7e1f432 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 63b78677ddcf8dee -->
 
 ## 1. Factions
 
@@ -71,6 +71,10 @@ On the map for Alemanni (4):
 | Gatae (3) | Bronze Age to Iron Age | nothing |
 | Alemanni (4) | Bronze Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Emperor Aurelian (1): Already standing, and counted as working: Town Center.
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -79,13 +83,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Queen Zenobia (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Queen Zenobia (2), Gatae (3), Alemanni (4).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Queen Zenobia (2): the Town Center at (89, 136) is destroyed
 - Gatae (3): the Town Center at (14, 105) is destroyed
 - Alemanni (4): the Town Center at (147, 96) is destroyed
+
 
 Read from the original with the SHA-256 `f79e632467315063abeec0994d6cc8bb178ec13d31e3f7a9a87a8af27af7de7a`.
 

@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 02b9e7490656511c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d76fa8a53da081b0 -->
 
 ## 1. Factions
 
@@ -73,6 +73,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
+
 
 Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5a024858d7f16dfc8858e5dea4`.
 

@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 663c956453559bb3 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d6811587bd82247e -->
 
 ## 1. Factions
 
@@ -79,9 +79,14 @@ Belongs to nobody:
 | Brigantes (4) | Bronze Age to Iron Age | nothing |
 | Picts (5) | Tool Age to Iron Age | nothing |
 
+The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
+
+- **You**, Julius Caesar (1): All technologies are given from the start, and whether that opens some of this again is not known. Only this is left. Buildings: House, Wonder; people, ships, walls and towers: Villager.
+- Cassivellaunus (3): Also gone. Buildings: Farm, Government Center, Temple; people, ships, walls and towers: Chariot Archer, Chariot, Scythe Chariot; technologies: Wheel, Coinage, Plow, Artisanship, Irrigation, Domestication, Woodworking, Gold Mining, Stone Mining, Craftsmanship.
+
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -100,13 +105,14 @@ To defeat every enemy does not win by itself.
 - Brigantes (4): Caesar at (12, 130) is destroyed
 - Picts (5): Caesar at (12, 130) is destroyed
 
+
 Read from the original with the SHA-256 `e9a8ac2ac994d6df80073750d6caa62716454b8ab9bbbdf11eee94fa4499237e`.
 
 <!-- End of the facts. The rest is written by hand. -->
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -147,3 +153,4 @@ Status: proposed
 - You cannot build anything that trains, so what you bring is all you have. Protect the siege weapons, and win units with your two Priests.
 - Ten kinds of buildings are off for you. A Town Center and an Academy are not. Without villagers of your own that only matters after a conversion.
 - Return of Rome gives Ruins to who came by last.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

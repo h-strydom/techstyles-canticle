@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c31a0d20a4f5dd62 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d3e7ac30b6a2a74d -->
 
 ## 1. Factions
 
@@ -57,7 +57,7 @@ Belongs to nobody:
 
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -65,11 +65,12 @@ No counterpart in Return of Rome:
 
 - Army of Pyrrhus (2) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Army of Pyrrhus (2).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Army of Pyrrhus (2): the Town Center at (82, 125) is destroyed; and the Town Center at (132, 97) is destroyed
+
 
 Read from the original with the SHA-256 `c055f5cb73f305adfbabf666156a569bcb9d1bc9796b863a6957b3100398f25d`.
 
@@ -77,7 +78,7 @@ Read from the original with the SHA-256 `c055f5cb73f305adfbabf666156a569bcb9d1bc
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -87,7 +88,7 @@ Status: proposed
 
 - **Goal** (shown): Destroy your two Town Centers. When both are gone, it has won.
 - **Does** (shown): Has every technology, War and Archer Elephants, Centurions, Cataphracts and warships with five Heavy Transports. Its food is 0, and twelve villagers work.
-- **Does** (shown): Moves slowly, always with elephants and Centurions.
+- **Does** (assumed): Moves slowly, always with elephants and Centurions.
 - **You** (shown): Defend first and grow. Attack from two sides, so that the slow army walks to the wrong one.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target the nearer Town Center, then the other; never leaves its slow units behind.
 
@@ -96,3 +97,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - If the transports land soldiers in the original, we cannot copy that yet ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)).
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

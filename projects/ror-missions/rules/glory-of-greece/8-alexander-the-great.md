@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fe9c534e1e2df06b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a2af301569a211d4 -->
 
 ## 1. Factions
 
@@ -69,9 +69,14 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - own 1 Wonder inside (3, 169) to (8, 173)
 
-**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+**You also win** when this is true: all enemies are defeated: Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4).
+
+**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 
 **You lose** when you are defeated.
+
+The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+
 
 Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253073f2b8004c70f30ad5d4dc32`.
 
@@ -111,4 +116,5 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. Under these an enemy Wonder that stands long enough should win for the enemy.
+- The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules.
+- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?

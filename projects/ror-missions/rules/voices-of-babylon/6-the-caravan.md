@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 567ceeba7741aff7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 524b5450c146c98d -->
 
 ## 1. Factions
 
@@ -97,10 +97,11 @@ To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
-- Elamites (2): Babylonians (1) has nothing left
-- Elamites (3): Babylonians (1) has nothing left
-- Elamites (4): Babylonians (1) has nothing left
-- Elamites (5): Babylonians (1) has nothing left
+- Elamites (2): the file asks for the destruction of 0 things of Babylonians (1), which may mean that nothing is left
+- Elamites (3): the file asks for the destruction of 0 things of Babylonians (1), which may mean that nothing is left
+- Elamites (4): the file asks for the destruction of 0 things of Babylonians (1), which may mean that nothing is left
+- Elamites (5): the file asks for the destruction of 0 things of Babylonians (1), which may mean that nothing is left
+
 
 Read from the original with the SHA-256 `6b5e23d29cf10a281c27f424752c1ada014ceaa317fbc176229b31d9bbdaefc2`.
 
@@ -154,3 +155,4 @@ Status: proposed
 
 - The file marks players 3, 4 and 5 as persons and not as computers. In Return of Rome they must be computer players, or the mission waits for people.
 - Your resources only pay for technologies and healing. You own no building at the start.
+- The file asks each opponent to destroy 0 things of kind 0 that are yours. We guess that this means: nothing of yours is left. What does the original do with it?

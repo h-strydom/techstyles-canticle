@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8572c9b1bf419b3e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0179cc8d8fce9c4c -->
 
 ## 1. Factions
 
@@ -59,12 +59,13 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Pompey (3) is defeated
 
-**You also win** when this is true: all enemies are defeated.
+**You also win** when this is true: all enemies are defeated: Metellus Scipio (2), Pompey (3).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
 - Metellus Scipio (2): Caesar at (132, 101) is destroyed
 - Pompey (3): Caesar at (132, 101) is destroyed
+
 
 Read from the original with the SHA-256 `3b72decb98f4c32b6dc51d020ea322a8be062fac0d985c775a29b43884040eb7`.
 

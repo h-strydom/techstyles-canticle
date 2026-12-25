@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7e02956cfe2b7b95 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3405fb7a3ac091a3 -->
 
 ## 1. Factions
 
@@ -66,7 +66,7 @@ On the map for Egyptian Forces (4):
 
 No counterpart in Return of Rome:
 
-- The Flares, which only mark places on the map: left out
+- The Flares, whose use is not known: left out
 
 ## 3. Victory and defeat
 
@@ -80,13 +80,14 @@ To defeat every enemy does not win by itself.
 
 **You lose** when you are defeated.
 
+
 Read from the original with the SHA-256 `7620fb236672b63c140d2b2e9e78d4babd74764fa5388de1c5fe1f43dc9b69a7`.
 
 <!-- End of the facts. The rest is written by hand. -->
 
 ### Differences from the original
 
-- The Flares mark places on the map for nobody to see. They are left out.
+- The Flares are left out. Return of Rome has nothing like them.
 
 ## 4. Intended behaviour
 
@@ -120,3 +121,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - To defeat everybody does not win by itself, but it includes all three goals.
+- What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

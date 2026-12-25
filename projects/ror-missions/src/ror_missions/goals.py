@@ -17,7 +17,8 @@ PERSONS = frozenset(
         *("Muwatalli", "Odysseus", "Paris", "Prince Shotoku", "Ramesses", "Scipio", "Vercingetorix", "Xerxes", "Xu Fu"),
     }
 )
-ALL_DEFEATED = "all enemies are defeated"
+HELD_LONG = "a Wonder, all Ruins or all Artifacts are held for 2000 years"  # As the texts of the game count time.
+ENEMY, ALLY = 3, 0
 OF_THE_MAP = {"ruins": "Ruins", "artifacts": "Artifacts", "discoveries": "Discoveries"}
 
 
@@ -67,12 +68,13 @@ def _sentence(condition: Condition, things: _Things) -> str:
     thing = object_name(condition.object_kind)
     owner = things.player(condition.player)
     area = "({}, {}) to ({}, {})".format(*condition.area)
-    lost = f"{condition.number} {thing} of {owner} destroyed" if condition.number else f"{owner} has nothing left"
+    several = f"{condition.number} {thing} of {owner} destroyed"
+    nothing = f"the file asks for the destruction of 0 things of {owner}, which may mean that nothing is left"
     return {
         "capture": f"hold {things.named(condition.target)}",
         "create": f"own {condition.number} {thing}",
         "destroy": f"{things.named(condition.target)} is destroyed",
-        "destroy several": lost,
+        "destroy several": several if condition.number else nothing,
         "bring to an area": f"{things.named(condition.moved)} is brought into {area}",
         "bring to an object": f"{things.named(condition.moved)} is brought to {things.named(condition.target)}",
         "have": _have(condition),
@@ -87,18 +89,39 @@ def _goals(player: Player, things: _Things) -> list[str]:
     return [text if number == 1 else f"{text} (the file says it {number} times)" for text, number in counted.items()]
 
 
-def _for_all(original: Original) -> tuple[list[str], bool]:
-    """Give the goals that the file sets for every player, and whether they must all be reached together."""
+def _asks_for_conquest(original: Original) -> bool:
+    if len(original.players) == 1:
+        return False
+    mode = original.victory["mode"]
+    return mode in (MODES.index("standard"), MODES.index("conquest")) or original.victory["conquest"] > 0
+
+
+def _whole_map(original: Original) -> list[str]:
+    """Give the goals that the file sets for every player, except the defeat of the others."""
     victory = original.victory
-    mode = victory["mode"]
-    if mode == MODES.index("standard"):
-        return [f"{ALL_DEFEATED}, or a Wonder, all Ruins or all Artifacts are held long enough"], False
-    found = [ALL_DEFEATED] if victory["conquest"] or mode == MODES.index("conquest") else []
-    if mode == MODES.index("custom"):
-        found += [f"hold {victory[name]} {thing}" for name, thing in OF_THE_MAP.items() if victory[name] > 0]
-        found += [f"{victory[name]} {name}" for name in ("exploration", "gold") if victory[name] > 0]
-        return found, bool(victory["all conditions"])
-    return found, False
+    if victory["mode"] == MODES.index("standard"):
+        return [HELD_LONG]
+    if victory["mode"] != MODES.index("custom"):
+        return []
+    found = [f"hold {victory[name]} {thing}" for name, thing in OF_THE_MAP.items() if victory[name] > 0]
+    return found + [f"{victory[name]} {name}" for name in ("exploration", "gold") if victory[name] > 0]
+
+
+def _conquest(original: Original) -> tuple[str, str]:
+    """Say who must fall, and what the file leaves open. Only somebody whom you see as an enemy surely counts."""
+    person = you(original)
+    stances = {player: person.stances[player.number - 1] for player in original.players[1:]}
+    enemies = [label(player) for player, stance in stances.items() if stance == ENEMY]
+    others = [label(player) for player, stance in stances.items() if stance not in (ENEMY, ALLY)]
+    if not enemies:
+        return "", (
+            "The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, "
+            + "so this way to win is not built before somebody has seen it in the original."
+        )
+    unclear = (
+        f"Whether {' and '.join(others)}, who are neutral to you, must fall as well is not known." if others else ""
+    )
+    return f"all enemies are defeated: {', '.join(enemies)}", unclear
 
 
 def _unused(original: Original) -> Iterator[str]:
@@ -110,39 +133,42 @@ def _unused(original: Original) -> Iterator[str]:
             yield f"The file also holds the setting `{name} {value}`, which this mode does not use."
 
 
+def _winning(original: Original, things: _Things) -> Iterator[str]:
+    own, ways = _goals(you(original), things), _whole_map(original)
+    together = original.victory["mode"] == MODES.index("custom") and original.victory["all conditions"] > 0
+    if together:
+        own += [each for each in ways if each not in own]
+        ways = []
+    fall, unclear = _conquest(original) if _asks_for_conquest(original) else ("", "")
+    if own:
+        yield "**You win** when " + ("all of this is true:" if len(own) > 1 else "this is true:")
+        yield "\n".join(f"- {each}" for each in own)
+    if fall and not (together and own):
+        ways.insert(0, fall)
+    yield from (f"**{'You also win' if own else 'You win'}** when this is true: {each}." for each in ways)
+    if fall and together and own:
+        yield f"The file also sets `conquest`, and asks for all goals. Read strictly, this must be true too: {fall}."
+    if unclear:
+        yield unclear
+    if len(original.players) > 1 and not _asks_for_conquest(original):
+        yield "To defeat every enemy does not win by itself."
+
+
+def _losing(original: Original, things: _Things) -> Iterator[str]:
+    rivals = _rivals(original)
+    yield "**You lose** when you are defeated" + (", or when one of these reaches its goal:" if rivals else ".")
+    if rivals:
+        yield "\n".join(f"- {label(rival)}: {'; and '.join(_goals(rival, things))}" for rival in rivals)
+    if original.victory["mode"] == MODES.index("standard") and len(original.players) > 1:
+        yield f"The standard rules count for the others as well: an opponent wins when {HELD_LONG}."
+
+
 def described(original: Original) -> Iterator[str]:
     """Give the lines about winning and losing."""
     things = _Things(original)
-    own = _goals(you(original), things)
-    for_all, together = _for_all(original)
-    unclear = together and ALL_DEFEATED in for_all and len(own) + len(for_all) > 1
-    if together:
-        own += [each for each in for_all if each not in own and not (unclear and each == ALL_DEFEATED)]
-        for_all = []
-    if own:
-        yield "**You win** when " + ("all of this is true:" if len(own) > 1 else "this is true:")
+    for paragraph in (*_winning(original, things), *_losing(original, things), *_unused(original)):
+        yield from paragraph.split("\n")
         yield ""
-        yield from (f"- {each}" for each in own)
-        yield ""
-    for each in for_all:
-        yield f"**{'You also win' if own else 'You win'}** when this is true: {each}."
-        yield ""
-    if not any(ALL_DEFEATED in each for each in (*own, *for_all)):
-        yield "To defeat every enemy does not win by itself."
-        yield ""
-    if unclear:
-        yield "The file also sets `conquest`, and asks for all goals. Read strictly, all enemies must fall too."
-        yield ""
-    yield "**You lose** when you are defeated" + (
-        ", or when one of these reaches its goal:" if _rivals(original) else "."
-    )
-    if _rivals(original):
-        yield ""
-        for rival in _rivals(original):
-            yield f"- {label(rival)}: {'; and '.join(_goals(rival, things))}"
-    for each in _unused(original):
-        yield ""
-        yield each
 
 
 def _rivals(original: Original) -> list[Player]:
