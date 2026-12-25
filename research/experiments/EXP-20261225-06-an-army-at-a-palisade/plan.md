@@ -14,7 +14,7 @@
 
 Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides, difficulty Extreme as in all matches of the runner so far, 400 game seconds. Both sides are Franks. The map is `flat.rms` of the runner, 120 by 120 tiles, with the town centres at 7, 7 and at 113, 7. There are 12 rooms of 30 by 32 tiles, 4 beside each other in 3 rows from y = 22 to 118. So everything is at least 15 tiles from a town centre. The first round starts at second 60, because the runner sets the speed after the start. Each match has two rounds, so 24 rooms: 10 for each way, and 4 with a gap.
 
-**A room:** a closed square of palisade, 9 by 9 tiles, with a house of the enemy in it, and 10 men-at-arms 12 tiles away. No enemy soldiers. The ways and the attacking player change from room to room. Rooms differ in the direction (north, east, south, west, and a corner), and both ways get the same five, from both sides.
+**A room:** a closed square of palisade, 9 by 9 tiles, with a house of the enemy in it, and 10 men-at-arms. The middle of the squad is 12 tiles from the closest piece of the palisade. Square, way and squad together are about 24 tiles long and stand in the middle of the room, so they fit in its 30. No enemy soldiers. The ways and the attacking player change from room to room. Rooms differ in the direction (north, east, south, west, and a corner), and both ways get the same five, from both sides.
 
 **Stance and order:** the men-at-arms are on the aggressive stance, as when a player trains them. They get one attack-move to the **ground** in the middle of the square, and not to the house, because an army marches to a place. The house stands beside it.
 

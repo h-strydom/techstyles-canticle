@@ -24,7 +24,7 @@ Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides,
 
 **One order from outside:**
 
-1. In each run of its fast rule, the script begins its file again and writes a state: the mark of the match (its seed), a number, the time of the game in milliseconds, and 8 numbers for each of 400 objects, about 13 kB. That is our estimate for two full populations. The scouts are among them, and the rest is filled up. From second 60 on, every 4 game seconds the state asks for an order for one scout.
+1. In each run of its fast rule, the script begins its file again and writes a state: the mark of the match (its seed), a number, the time of the game in milliseconds, and 8 numbers for each of 400 objects, about 13 kB. That is our estimate for two full populations. The script reads them in each run from 400 real objects: the 20 scouts and 380 other units, 190 for each player, that stand still far from the scouts on the stance that does not attack. From second 60 on, every 4 game seconds the state asks for an order for one scout.
 2. The program outside reads and checks the whole state, and waits 50 ms. Then it writes the answer in another file and renames it: the mark of the match, the number of the state, the scout, and a place 3 tiles from where the scout stands. In both files the number stands at the start and at the end, so that a half file is seen.
 3. The script opens the file with the answer in every run. When the mark is that of this match and the number is new, it gives the order, and notes the first run in which the scout has moved. An order without movement after 2 game seconds is lost.
 

@@ -22,7 +22,7 @@ The [old findings](old-findings.md) about our AI are weak. The experiments were 
 
 **Beside question 1, one small trial has been made** (2026-12-25, one match, no evidence). `xsTrainObject`, `xsBuildUnit` and `xsInitiateResearch` took the normal price for a villager, a house and Loom, and about the normal time. So a brain that works through a script can probably play a whole match. What they do when the resources are missing was not looked at.
 
-**A rule that we propose to the owner:** `xsResearchTechnology` gave Loom at once and for free. Scripts can also create units and change resources. The goal allows no cheating, so the script that carries the orders of our AI should use only calls that do what a player's click does: move, attack, train, build, `xsInitiateResearch`. The script of a test may do more, because it is no player. A check can look for the forbidden names. Nothing is decided yet.
+**The owner has decided** (2026-12-25): "AI should not cheat, it should only do what a human player could do." In the trial `xsResearchTechnology` gave Loom at once and for free, and scripts can also create units and change resources. So the script that carries the orders of our AI uses only calls that do what a player's click does, such as move, attack, train, build and `xsInitiateResearch`. The script of a test may do more, because it is no player. A check can look for the forbidden names, and does not exist yet.
 
 The other situations in the goal (camels, cheap units, free upgrades, the strength of a civilisation) are choices of a plan. No old finding is about them, so they are not here.
 

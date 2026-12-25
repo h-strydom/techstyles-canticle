@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2, and the script stepped back well: both marks for that below are reached at speed 2
 - Undecided: anything else, also a range below 2 when the script did not step back well, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: not yet passed. An independent agent read it twice on 2026-12-25, before any match. Solved since the first look: the length of the lanes and their end, stance and repeated orders, the difficulty, and the calculation. One point still blocks: the mark for kept shots counts the first volley, which weighs more in the short time of the standing archers. With a first hit after 4 to 4.5 seconds, a squad that loses no shot reaches only 71 to 90% of their rate. So a fail could hardly happen, and good settings would be thrown out in the trials. Leave the first volley and its time out for both, or compare with one volley for each reload
+- Review: not yet passed. An independent agent read it twice on 2026-12-25, before any match. Solved since the first look: the length of the lanes and their end, stance and repeated orders, the difficulty, and the calculation. One point still blocks: the mark for kept shots counts the first volley, which weighs more in the short time of the standing archers. With a first hit after 4 to 4.5 seconds, a squad that loses no shot reaches only 71 to 90% of their rate. So a fail could hardly happen, and good settings would be thrown out in the trials. Leave the first volley and its time out for both, or compare with one volley for each reload. Changed since then, and not looked at again: the first volley is out for both ways, and the time is counted in whole reloads, with a new calculation
 
 ## Method
 
@@ -38,7 +38,9 @@ The script gives the orders in the game and does not wait for a program outside.
 
 **Did it step back well?** Without this, a fail could mean a clumsy script again, as in F-0022. Over the 8 matches at speed 2, both must hold:
 
-- **It kept its shots:** the damage for each living archer and second, from the first shot to the first hit on an archer, is at least 90% of that of the standing archers. The script can read damage, and not shots.
+- **It kept its shots:** the damage for each archer and second is at least 90% of that of the standing archers. For both ways the time begins 1 second after the first damage, so the first volley is left out. It lasts as many whole reloads of 2 seconds as fit before the first hit on an archer. So a squad that loses no shot has exactly one volley in each 2 seconds, however long the time is. A fight in which no whole reload fits is left out of this mark. The script can read damage, and not shots.
+
+  We calculated this with 80% of the arrows hitting, a first hit after 4 to 4.5 seconds for the standing archers and after 8 to 16 for the others. A squad that loses no shot reaches 97 to 104% over all fights, and 94 to 108% over the 80 fights of a setting in the trials, so it always passes. A squad that shoots only every 2.2 seconds reaches about 87% and fails.
 - **It gained distance:** the first hit on an archer comes at least 4 seconds later than for the standing ones, as the middle of all fights. Standing archers are reached about 4 seconds after the first shot. Good stepping back should take two or three times as long, because the squad only stops to shoot.
 
 Both numbers are our own judgement.
