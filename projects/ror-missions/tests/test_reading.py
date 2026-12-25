@@ -13,7 +13,7 @@ from ror_missions.originals import LARGEST_MISSION, read
 def test_reads_players_objects_map_and_victory(raid: Invented) -> None:
     original = read(mission_file(raid))
     you, other = original.players
-    assert (original.width, original.height, original.terrain) == (10, 8, {0: 76, 1: 4})
+    assert (original.width, original.height, original.terrain) == (10, 8, bytes(76) + b"\1" * 4)
     assert original.victory == {
         **{"conquest": 1, "ruins": 0, "artifacts": 0, "discoveries": 0, "exploration": 0, "gold": 0},
         **{"all conditions": 0, "mode": 4},

@@ -201,6 +201,15 @@ wheels = [
 ]
 
 [[package]]
+name = "genieutils-py"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/35/41/3190b61a4928442da4be00b906bf8d7ed65eef7b00387c00221dbae0e729/genieutils_py-0.1.2.tar.gz", hash = "sha256:f0b228ebd6b09a02280da821a47ab8ca126c96ece1354c470e5cc8ef1f8f6b74", size = 27583, upload-time = "2026-04-28T10:02:10.207Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/74/38/1b847da9e35eb2078d33e3c88648ce88076729443e90732d57f7112bd076/genieutils_py-0.1.2-py3-none-any.whl", hash = "sha256:826c03cfa27066292a4db56eee90edf7f2114641a858053a95607b607ad1579e", size = 30313, upload-time = "2026-04-28T10:02:08.719Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -380,11 +389,15 @@ name = "ror-missions"
 version = "0.1.0"
 source = { editable = "projects/ror-missions" }
 dependencies = [
+    { name = "genieutils-py" },
     { name = "scenarios" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "scenarios", editable = "tools/scenarios" }]
+requires-dist = [
+    { name = "genieutils-py", specifier = ">=0.1.2" },
+    { name = "scenarios", editable = "tools/scenarios" },
+]
 
 [[package]]
 name = "ruff"

@@ -157,7 +157,7 @@ Return of Rome has things that the texts of AoE1 DE do not know, such as gates a
 
 ### Comfort
 
-The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, `comfort.md` beside this folder. A document names an item of it only where the item would break that mission.
+The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
 **To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The choices are proposed. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 

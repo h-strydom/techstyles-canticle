@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 
 from scenarios.library import Scenario, Trigger, new_line, new_trigger
-from scenarios.rome import Seat, for_rome, place
+from scenarios.rome import Seat, Spot, for_rome, place
 
 # Return of Rome shows no variable of a trigger in a text, but it showed this resource of a player. So each player has
 # one number, which holds up to five readings, one digit each: 1, then the readings, then a last digit that is not ours,
@@ -56,7 +56,7 @@ class Board:
 
     def put(self, player: int, kind: int, *places: tuple[float, float]) -> list[int]:
         """Put one object on each place, and return their numbers."""
-        return [place(self.scenario, player, kind, x + 0.5, y + 0.5) for x, y in places]
+        return [place(self.scenario, player, kind, Spot(x + 0.5, y + 0.5)) for x, y in places]
 
     def show(self, player: int, *names: str) -> None:
         """Show the number of a player on the screen. The names say what its readings are, in their order."""

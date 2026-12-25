@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Reads the campaigns of Age of Empires: Definitive Edition, and makes missions for Return of Rome"
 license = "GPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["scenarios"]
+dependencies = ["genieutils-py>=0.1.2", "scenarios"]
 
 [project.scripts]
 ror-missions = "ror_missions.command:main"

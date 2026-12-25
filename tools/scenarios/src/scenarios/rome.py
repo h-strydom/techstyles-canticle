@@ -19,6 +19,7 @@ UNNAMED = bytes(9)  # F-0002: with a 1 in front, a mission ended when the last e
 # older missions used artifacts for it, but a map may need their count to show a number on the screen.
 NEVER_REACHED = 10
 PLAYERS = 8
+FIRST_AGE = 2  # The file counts the ages from here: 2 is the Stone Age, 5 the Iron Age.
 
 
 @dataclass(frozen=True)
@@ -33,14 +34,29 @@ class Seat:
     human: bool = False
     food: int = 0
     wood: int = 0
+    gold: int = 0
+    stone: int = 0
     script: str = ""
+    age: int = 0  # 0 is the Stone Age.
+    population: int = 200  # The most that he can have.
+    without_buildings: tuple[int, ...] = ()
+    without_technologies: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class Spot:
+    """A place on the map in tiles, with its height and the direction that an object there looks."""
+
+    x: float
+    y: float
+    z: float = 0
+    rotation: float = 0
 
 
 def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]] = ()) -> Scenario:
     """Make an empty scenario of grass for Return of Rome, in which only triggers end the mission.
 
-    Players are numbered from 1, in the order of their seats. All start in the Stone Age, and are enemies except for
-    the pairs of friends.
+    Players are numbered from 1, in the order of their seats. All are enemies except for the pairs of friends.
 
     Raises:
         ValueError: there are no seats, or more than the game has, or a computer player has no script.
@@ -80,12 +96,34 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     player.civilization = seat.civilization
     player.architecture_set = seat.civilization
     player.human = seat.human
-    player.food, player.wood, player.gold, player.stone = seat.food, seat.wood, 0, 0
+    player.food, player.wood, player.gold, player.stone = seat.food, seat.wood, seat.gold, seat.stone
+    player.starting_age = FIRST_AGE + seat.age
+    player.population_cap = seat.population
+    player.disabled_buildings = list(seat.without_buildings)
+    player.disabled_techs = list(seat.without_technologies)
     if seat.script:
         player.set_custom_ai(seat.name, ai_script=seat.script)
 
 
-def place(scenario: Scenario, player: int, kind: int, x: float, y: float) -> int:
+def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
+    """Say how one player sees another: 0 is ally, 1 neutral and 3 enemy. The other may see it in another way."""
+    scenario.player_manager.players[player].set_player_diplomacy(other, DiplomacyState(stance))
+
+
+def lay(scenario: Scenario, terrain: Sequence[int], heights: Sequence[int]) -> None:
+    """Give every tile its terrain and height, row by row from (0, 0).
+
+    Raises:
+        ValueError: there are more or fewer values than tiles.
+    """
+    for tile, kind, height in zip(scenario.map_manager.terrain, terrain, heights, strict=True):
+        tile.terrain_id = kind
+        tile.elevation = height
+
+
+def place(scenario: Scenario, player: int, kind: int, spot: Spot) -> int:
     """Put an object on the map, and return its number for triggers. Player 0 is nobody."""
-    unit = scenario.unit_manager.add_unit(player=player, unit_const=kind, x=x, y=y)
+    unit = scenario.unit_manager.add_unit(
+        player=player, unit_const=kind, x=spot.x, y=spot.y, z=spot.z, rotation=spot.rotation
+    )
     return unit.reference_id

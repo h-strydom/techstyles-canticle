@@ -59,7 +59,7 @@ def test_lists_every_mission(installation: Path, capsys: pytest.CaptureFixture[s
     first, _, third, last = capsys.readouterr().out.splitlines()
     assert first.startswith("The Raids 1: 10 x 8, 1 computer players, ")
     assert third.startswith("The Late Raids 1: 10 x 8, 0 computer players, ")
-    assert last == "3 missions read to the last byte, 0 problems"
+    assert last == "3 missions without a problem, 0 problems"
 
 
 def test_one_bad_mission_does_not_stop_the_list(
@@ -70,7 +70,7 @@ def test_one_bad_mission_does_not_stop_the_list(
     assert main(["list", str(folder)]) == 2
     shown = capsys.readouterr()
     assert "Mixed 1: " in shown.err
-    assert "1 missions read to the last byte, 1 problems" in shown.out
+    assert "1 missions without a problem, 1 problems" in shown.out
 
 
 def test_says_what_is_missing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -85,7 +85,7 @@ def test_one_cut_file_does_not_stop_the_list(installation: Path, capsys: pytest.
     assert main(["list", str(installation)]) == 2
     shown = capsys.readouterr()
     assert "The Late Raids 1: " in shown.out
-    assert "2 missions read to the last byte, 2 problems" in shown.out
+    assert "2 missions without a problem, 2 problems" in shown.out
     assert [line.partition(":")[0] for line in shown.err.splitlines()] == ["2 The Raids.aoecpn", "3 No File.aoecpn"]
 
 
@@ -98,3 +98,20 @@ def test_a_file_or_folder_that_does_not_open_gives_one_line(
     for arguments in (["facts", str(installation), "no file", "1"], ["try", "5", str(no_folder)]):
         assert main(arguments) == 2
         assert len(capsys.readouterr().err.splitlines()) == 1
+
+
+def test_converts_and_compares(raid: Invented, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    raid.neutral = raid.neutral[:1]
+    raid.size = (10, 10)
+    game = install(tmp_path / "square", {"1 The Raids": [mission_file(raid)], "2 Others": [b"no mission"]})
+    out = tmp_path / "out"
+    assert main(["convert", "--campaign", "raids", str(game), str(out)]) == 0
+    assert "The Raids 1: 100 tiles, 12 objects kept, 0 exceptions" in capsys.readouterr().out
+    assert "comfort: player 1 has a population limit of 200, and not 50" in (
+        out / "the-raids-1.differences.txt"
+    ).read_text(encoding="utf-8")
+    assert main(["compare", "--campaign", "raids", "--original", str(game), str(out)]) == 2
+    assert "the population limit is not the original's" in capsys.readouterr().err
+    assert main(["compare", "--campaign", "raids", str(game), str(out)]) == 0
+    assert main(["convert", str(game), str(out)]) == 2
+    assert main(["convert", "--campaign", "nothing", str(game), str(out)]) == 2
