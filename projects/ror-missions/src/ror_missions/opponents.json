@@ -23,7 +23,7 @@
       "town": {
         "villagers": 18,
         "gather": [45, 30, 25, 0],
-        "builds": {"Siege Workshop": 1, "Stable": 1, "Barracks": 1},
+        "builds": {"Siege Workshop": 1, "Stable": 1, "Barracks": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Woodworking"],
@@ -32,18 +32,21 @@
       "attack": {
         "first": 15,
         "pause": 5,
-        "size": [3, 8],
+        "size": [3, 6],
         "grows": 1,
         "at": ["towers", "houses", "villagers"],
         "siege": 1
       },
-      "levels": {"standard": {"first": 22, "size": [2, 5]}, "hard": {"first": 10, "size": [3, 10]}}
+      "levels": {
+        "standard": {"first": 22, "size": [2, 4], "siege": 0},
+        "hard": {"first": 10, "size": [3, 8], "siege": 2}
+      }
     },
     "4": {
       "town": {
         "villagers": 18,
         "gather": [45, 35, 20, 0],
-        "builds": {"Archery Range": 1, "Stable": 1, "Barracks": 1},
+        "builds": {"Archery Range": 1, "Stable": 1, "Barracks": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Wheel", "Woodworking"],
@@ -55,7 +58,8 @@
         "size": [1, 3],
         "grows": 1,
         "at": ["villagers"],
-        "how": "skirmish"
+        "how": "skirmish",
+        "avoids": [113, 30, 20]
       },
       "levels": {"standard": {"first": 14, "size": [1, 1]}, "hard": {"first": 5, "pause": 2.5, "size": [2, 5]}}
     },
@@ -64,7 +68,7 @@
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 12},
       "guards": 4,
-      "attack": {"first": 12, "pause": 6, "size": [3, 6], "grows": 1, "at": ["villagers"]}
+      "attack": {"first": 12, "pause": 6, "size": [3, 6], "grows": 1, "at": ["villagers"], "waits": true}
     }
   },
   "reign-of-the-hittites-3": {
@@ -72,7 +76,7 @@
       "town": {
         "villagers": 18,
         "gather": [45, 35, 20, 0],
-        "builds": {"Stable": 1, "Archery Range": 1, "Barracks": 1},
+        "builds": {"Stable": 1, "Archery Range": 1, "Barracks": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Wheel"],
@@ -84,7 +88,7 @@
       "town": {
         "villagers": 20,
         "gather": [45, 30, 25, 0],
-        "builds": {"Siege Workshop": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1},
+        "builds": {"Siege Workshop": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Wheel", "Woodworking"],
