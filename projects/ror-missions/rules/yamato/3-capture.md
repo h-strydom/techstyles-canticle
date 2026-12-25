@@ -1,0 +1,131 @@
+# Capture
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 3.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c1f3c429c19022d2 -->
+
+## 1. Factions
+
+Map: 96 x 96 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Queen Himiko (1) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Villagers (2) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (3) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (4) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+
+- You: ally of Villagers (2); enemy of Izumo (3), Izumo (4)
+- Villagers (2): ally of Izumo (3), Izumo (4)
+- Izumo (3): ally of Izumo (4)
+
+On the map for **You**, Queen Himiko (1):
+
+- (93, 87): 6 House, Temple
+- (10, 11): 2 Priest, Trade Workshop
+- 22 pieces of Medium Wall, (89, 81) to (95, 94)
+
+On the map for Villagers (2):
+
+- (48, 37): 26 House, Granary, Storage Pit
+- (22, 17): 8 House, 4 Farm, Granary
+- (62, 87): 6 House, Granary, Storage Pit
+- (11, 87): 4 House
+- (78, 59): 3 House
+- (54, 15): House
+- 5 pieces of Small Wall, (17, 24) to (82, 90)
+
+On the map for Izumo (3):
+
+- (59, 79): 3 Bowman, 2 Axeman, 2 Scout
+- (74, 64): 3 Axeman, 2 Slinger
+- (31, 43): 2 Axeman, 2 Slinger
+- (58, 45): 2 Axeman, 2 Bowman
+- (80, 45): 3 Axeman
+- (6, 86): 2 Axeman, Scout
+- (69, 25): 2 Slinger
+- (17, 23): 2 Axeman
+- (51, 15): 2 Bowman
+- (50, 31): 2 Slinger
+- (71, 89): 2 Chariot
+
+On the map for Izumo (4):
+
+- (77, 62): Barracks
+- (72, 23): Barracks
+- (34, 47): Barracks
+- (10, 90): Barracks
+
+Belongs to nobody:
+
+- (85, 6): Heavy Transport, House, Priest
+- (6, 58): House, Priest
+- (39, 0): Scout
+- (77, 91): Heavy Transport
+- (35, 64): Heavy Transport
+- (59, 16): Light Transport
+- (81, 46): War Chest
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Queen Himiko (1) | Iron Age | nothing |
+| Villagers (2) | Bronze Age to Iron Age | nothing |
+| Izumo (3) | Bronze Age to Iron Age | nothing |
+| Izumo (4) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Barracks of Izumo (4) at (77, 62) is destroyed
+- the Barracks of Izumo (4) at (10, 90) is destroyed
+- the Barracks of Izumo (4) at (34, 47) is destroyed
+- the Barracks of Izumo (4) at (72, 23) is destroyed
+- the War Chest at (81, 46) is brought to the Temple at (93, 87)
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `3dc04daa9f56a5f2aed871f0806c3e9f20baca8f54f6bd712f1bbec127ca19bd`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Villagers (2)
+
+- **Goal** (shown): Live. They are peaceful villages, allied with you and with the Izumo.
+- **Does** (shown): Owns only houses, farms and stores.
+- **Settings** (assumed): first attack none; size none; target none; never acts.
+
+### Izumo (3)
+
+- **Goal** (shown): Hold the villages and the four Barracks.
+- **Does** (shown): 11 small groups of 2 to 7 soldiers. Each stands alone.
+- **Does** (assumed): Guard.
+- **You** (shown): Two Priests can take a group one by one. Chariots are hard to convert, so send converted soldiers against them.
+- **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
+
+### Izumo (4)
+
+- **Goal** (shown): Own the four Barracks that you must destroy.
+- **Does** (assumed): Trains a soldier now and then, as long as its Barracks stands and its 200 food last.
+- **Settings** (assumed): first attack none; size 1 to 2; target who attacks a Barracks; never leaves a Barracks far behind.
+
+**Watch in the original:** whether the Barracks train anybody, and whether groups help each other.
+
+## 5. Open doubts and known faults
+
+- The War Chest belongs to nobody at the start. Can the Izumo take it from you ([try 4](../../tries.md))?
+- When both Priests are dead and nobody is converted, only the Temple and houses are left. The file calls that no defeat.

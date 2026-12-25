@@ -1,0 +1,103 @@
+# The Mountain Temple
+
+[Yamato, Empire of the Rising Sun](../README.md), mission 4.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 33c3ca1cd80dc209 -->
+
+## 1. Factions
+
+Map: 120 x 120 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Homutawake (1) | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (2) | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+| Kibi (3) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Kibi (4) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Izumo (2), Kibi (3), Kibi (4)
+- Izumo (2): ally of Kibi (3), Kibi (4)
+- Kibi (3): ally of Kibi (4)
+
+On the map for **You**, Homutawake (1):
+
+- (25, 9): 6 House, 4 Axeman, 3 Villager, Granary, Stable, Storage Pit, Town Center
+
+On the map for Izumo (2):
+
+- (52, 87): 67 House, 33 Trade Workshop, 15 Composite Bowman, 13 Cavalry, 10 Guard Tower, 8 Granary, 5 Barracks, 5 Market, 5 Town Center, 4 Storage Pit, 3 Ballista, 3 Priest, 2 Government Center, 2 Temple, Archery Range, Siege Workshop, Stable
+- (41, 113): 4 Composite Bowman, 2 Guard Tower, Dock
+- (14, 100): Granary
+- (112, 35): Trade Workshop
+- 131 pieces of Fortified Wall, (48, 46) to (65, 94)
+
+On the map for Kibi (3):
+
+- (11, 41): 7 Clubman, 4 House, 4 Villager, Barracks, Dock, Town Center
+
+On the map for Kibi (4):
+
+- (22, 89): 7 House, 4 Villager, 3 Axeman, 3 Bowman, 2 Dock, Archery Range, Barracks, Town Center
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Homutawake (1) | Bronze Age to Iron Age | Wonder |
+| Izumo (2) | Iron Age | Town Center, Wonder |
+| Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy, Town Center, Wonder |
+| Kibi (4) | Bronze Age to Iron Age | Granary, Storage Pit, Stable |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Temple of Izumo (2) at (112, 21) is destroyed
+- own 1 Temple inside (109, 17) to (116, 25)
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c8ac7007f7423df467b84bca85`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Izumo (2)
+
+- **Goal** (shown): Protect the Temple on the mountain at (112, 21).
+- **Does** (shown): A very large, rich land with 32 soldiers, twelve Guard Towers and a wall. It has no villager, and may build neither a Town Center nor a Wonder.
+- **Does** (assumed): Defends, with Composite Bowmen, Ballistas and Cavalry.
+- **You** (shown): Mix your army: Cavalry against Archers and Ballistas, heavy infantry and Stone Throwers for the rest.
+- **Settings** (assumed): first attack minute 20; size 4 to 12; target your outer mines; never leaves the Temple without a guard.
+
+### Kibi (3)
+
+- **Goal** (shown): Claim the resources near you.
+- **Does** (shown): Four villagers and seven Clubmen. Every building and every age is switched off, so it can only use what stands.
+- **Does** (assumed): Gathers, and trains Clubmen until its Barracks falls.
+- **You** (shown): Attack it early, before the resources are gone.
+- **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners; never grows beyond its town.
+
+### Kibi (4)
+
+- **Goal** (shown): The same, further away and better armed.
+- **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.
+- **Does** (assumed): General opponent within these limits.
+- **Settings** (assumed): first attack minute 13; size 3 to 8; target your miners; never with Cavalry.
+
+**Watch in the original:** whether Izumo attacks at all before you come.
+
+## 5. Open doubts and known faults
+
+- The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
