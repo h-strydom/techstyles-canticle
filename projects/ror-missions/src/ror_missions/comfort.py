@@ -29,11 +29,11 @@ class Comfort:
     keeps_population: dict[str, str] = field(default_factory=dict)
 
     def on_top_of(self, original: Original, mission: str) -> Original:
-        """Return the mission with our comfort. Only people get a higher limit, so no opponent grows stronger."""
+        """Return the mission with our comfort. Only the person gets a higher limit, so no opponent grows stronger."""
         if not self.population or mission in self.keeps_population:
             return original
         players = tuple(
-            replace(player, population=max(player.population, self.population)) if player.human else player
+            replace(player, population=max(player.population, self.population)) if player.plays else player
             for player in original.players
         )
         return replace(original, players=players)

@@ -22,6 +22,7 @@ AI_PARTS = 3
 SEPARATOR = b"\x9d\xff\xff\xff"
 OLD_CONDITIONS = 11520  # Bytes of a form that the game does not use any more.
 LARGEST_MAP = 512
+STANCES = {0, 1, 3}  # Ally, neutral and enemy.
 OWNERS = 9  # Nobody and 8 players.
 LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions has less than one million.
 
@@ -49,6 +50,7 @@ class Object:
     y: float
     z: float = 0
     rotation: float = 0
+    state: int = 2  # 2 for almost all. We do not know what the few others mean.
 
 
 @dataclass(frozen=True)
@@ -80,9 +82,15 @@ class Player:
     stone: int
     population: int
     switched_off: tuple[str, ...]
+    switched_off_unknown: tuple[int, ...]  # Numbers of switches whose meaning we do not know.
     stances: tuple[int, ...]
     objects: tuple[Object, ...]
     conditions: tuple[Condition, ...]
+
+    @property
+    def plays(self) -> bool:
+        """Say whether a person plays him. The Caravan marks three computer players as human too."""
+        return self.human and self.number == 1
 
 
 @dataclass(frozen=True)
@@ -211,11 +219,11 @@ def _objects(cursor: Cursor, width: int, height: int) -> tuple[Object, ...]:
     for _ in range(cursor.number("I")):
         x, y, z = cursor.fractions(3)
         number, kind = cursor.number("I"), cursor.number("H")
-        cursor.skip(1)
+        state = cursor.number("B")
         (rotation,) = cursor.fractions(1)
         if not (-1 <= x <= width + 1 and -1 <= y <= height + 1):
             raise UnreadableError(f"Object {number} stands outside the map.")
-        found.append(Object(number, kind, x, y, z, rotation))
+        found.append(Object(number, kind, x, y, z, rotation, state))
     return tuple(found)
 
 
@@ -243,8 +251,15 @@ def _conditions(cursor: Cursor) -> list[tuple[Condition, ...]]:
     return found
 
 
+def _stances(row: tuple[int, ...]) -> tuple[int, ...]:
+    if not set(row) <= STANCES:
+        raise UnreadableError("A player sees another in a way that we do not know.")
+    return row
+
+
 def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
     food, wood, gold, stone, population = owned.stocks[place]
+    off = [number for number, on in enumerate(rules.switches[place]) if on == 0]
     return Player(
         number=place + 1,
         name=head.names[place],
@@ -256,8 +271,9 @@ def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
         gold=gold,
         stone=stone,
         population=population,
-        switched_off=tuple(name for name, on in zip(SWITCHED, rules.switches[place], strict=False) if on == 0),
-        stances=rules.stances[place],
+        switched_off=tuple(SWITCHED[number] for number in off if number < len(SWITCHED)),
+        switched_off_unknown=tuple(number for number in off if number >= len(SWITCHED)),
+        stances=_stances(rules.stances[place]),
         objects=owned.objects[place + 1],
         conditions=owned.conditions[place],
     )

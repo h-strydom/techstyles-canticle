@@ -30,6 +30,8 @@ class Placed:
     y: float
     z: float
     rotation: float
+    state: int = 2
+    inside: int = -1  # The number of the object that it stands in.
 
 
 @dataclass(frozen=True)
@@ -39,10 +41,12 @@ class Taker:
     name: str
     human: bool
     civilization: str
+    buildings_of: str  # The civilization whose buildings he has.
     age: int
     stock: tuple[int, ...]  # Food, wood, gold and stone.
     population: int
     stances: tuple[int, ...]
+    without_units: tuple[int, ...]
     without_buildings: tuple[int, ...]
     without_technologies: tuple[int, ...]
 
@@ -56,6 +60,9 @@ class Written:
     heights: bytes
     players: tuple[Taker, ...]
     objects: tuple[Placed, ...]
+    layers: bytes  # Two bytes for each tile: a second terrain on top, or -1.
+    victory: tuple[int, ...]
+    triggers: int
 
 
 @dataclass
@@ -64,13 +71,16 @@ class _Start:
     active: list[bool]
     human: list[bool]
     civilizations: list[str]
+    buildings_of: list[str]
 
 
 @dataclass
 class _Limits:
     technologies: list[tuple[int, ...]]
+    units: list[tuple[int, ...]]
     buildings: list[tuple[int, ...]]
     ages: tuple[int, ...]
+    triggers: int
 
 
 def _unpacked(content: bytes) -> bytes:
@@ -96,12 +106,12 @@ def _start(cursor: Cursor) -> _Start:
     cursor.skip(4 + 4 + 4 + 4)
     names = [cursor.take(256).split(b"\0")[0].decode(errors="replace") for _ in range(PLACES)]
     cursor.skip(4 * PLACES)
-    start = _Start(names, [], [], [])
+    start = _Start(names, [], [], [], [])
     for _ in range(PLACES):
         start.active.append(bool(cursor.number("I")))
         start.human.append(bool(cursor.number("I")))
         start.civilizations.append(cursor.name())
-        cursor.skip_text()
+        start.buildings_of.append(cursor.name())
         cursor.skip(4)
     cursor.skip(4 * PLACES + 4 * PLACES + 9)
     cursor.skip_short()
@@ -132,14 +142,15 @@ def _forbidden(cursor: Cursor) -> list[tuple[int, ...]]:
 
 def _limits(cursor: Cursor) -> _Limits:
     technologies = _forbidden(cursor)
-    _ = _forbidden(cursor)
+    units = _forbidden(cursor)
     buildings = _forbidden(cursor)
     cursor.skip(3 * 4)
-    return _Limits(technologies, buildings, cursor.numbers("I", PLACES))
+    ages = cursor.numbers("I", PLACES)
+    cursor.skip(12 + 4 + 1 + 8 + 7)
+    return _Limits(technologies, units, buildings, ages, cursor.number("I"))
 
 
 def _map(cursor: Cursor) -> tuple[tuple[int, ...], int, bytes]:
-    cursor.skip(12 + 4 + 1 + 8 + 7 + 4)
     for _ in range(3):
         cursor.skip_text()
     cursor.skip(2 + 8 * PLACES + 1)
@@ -183,11 +194,13 @@ def _objects(cursor: Cursor, owners: int) -> tuple[Placed, ...]:
             x, y, z = cursor.fractions(3)
             cursor.skip(4)
             kind = cursor.number("H")
-            cursor.skip(1)
+            state = cursor.number("B")
             (rotation,) = cursor.fractions(1)
-            cursor.skip(2 + 4 + 1 + 4)
+            cursor.skip(2)
+            inside = cursor.number("i")
+            cursor.skip(1 + 4)
             cursor.skip(cursor.number("I"))
-            found.append(Placed(owner, kind, x, y, z, rotation))
+            found.append(Placed(owner, kind, x, y, z, rotation, state, inside))
     return tuple(found)
 
 
@@ -202,7 +215,7 @@ def read_written(path: Path) -> Written:
     _skip_texts_and_ai(cursor)
     stocks = _stocks(cursor)
     cursor.expect(SEPARATOR, "separator before the victory")
-    cursor.skip(10 * 4)
+    victory = cursor.numbers("i", 10)
     stances = [cursor.numbers("I", PLACES) for _ in range(PLACES)]
     cursor.skip(11520)
     cursor.expect(SEPARATOR, "separator after the stances")
@@ -221,14 +234,19 @@ def read_written(path: Path) -> Written:
                 name=start.names[place],
                 human=start.human[place],
                 civilization=start.civilizations[place],
+                buildings_of=start.buildings_of[place],
                 age=limits.ages[place] - FIRST_AGE,
                 stock=stocks[place],
                 population=populations[place],
                 stances=stances[place],
+                without_units=limits.units[place],
                 without_buildings=limits.buildings[place],
                 without_technologies=limits.technologies[place],
             )
             for place in active
         ),
         objects=_objects(cursor, owners),
+        layers=b"".join(tiles[place : place + 2] for place in range(5, len(tiles), 7)),
+        victory=victory,
+        triggers=limits.triggers,
     )

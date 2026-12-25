@@ -17,10 +17,15 @@ from ror_missions.conversion import (
     switched,
     terrain_change,
 )
+from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player
 from ror_missions.written import Taker, Written
 
 type _Place = tuple[int, int, float, float, float, float]
+
+# What the marks of scenarios.rome say, until the merge that brings victory: custom, with a goal that nobody reaches.
+NO_VICTORY = (0, 10, 0, 0, 0, 0, 1, 4, 900, 9000)
+STATE = 2  # The library says that 7 and more hide an object, so every object gets the usual one.
 
 
 @dataclass
@@ -31,6 +36,7 @@ class Comparison:
     kept: int = 0
     left_out: Counter[str] = field(default_factory=Counter)
     substitutes: Counter[str] = field(default_factory=Counter)
+    notes: list[str] = field(default_factory=list)
     wrong: list[str] = field(default_factory=list)
 
 
@@ -63,6 +69,9 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
             if left_out(thing.kind):
                 found.left_out[f"object {change}"] += 1
                 continue
+            if thing.state != STATE:
+                name = f"object of kind {thing.kind} and state {thing.state}"
+                found.substitutes[f"{name} has the usual state {STATE}: with 7 the game may hide it"] += 1
             if change:
                 found.substitutes[f"object {change}"] += 1
             wanted = _wanted(owner, thing, new_object(thing.kind))
@@ -71,22 +80,29 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
                 found.kept += 1
             else:
                 found.wrong.append(f"Object {wanted[1]} of player {owner} at ({thing.x}, {thing.y}) is missing.")
-    for (owner, kind, x, y, _, _), count in there.items():
-        if count:
-            found.wrong.append(f"{count} objects {kind} of player {owner} at ({x}, {y}) are too many.")
+    unusual = sum(each.state != STATE or each.inside != -1 for each in written.objects)
+    if unusual:
+        found.wrong.append(f"{unusual} objects have another state, or stand inside of others.")
+    found.wrong += [
+        f"{count} objects {kind} of player {owner} at ({x}, {y}) are too many."
+        for (owner, kind, x, y, _, _), count in there.items()
+        if count
+    ]
 
 
 def _asked(player: Player) -> Taker:
     return Taker(
         name=player.name,
-        human=player.human,
+        human=player.plays,
         civilization=civilization(player.civilization),
+        buildings_of=civilization(player.civilization),
         age=AGES.index(player.age),
         stock=(player.food, player.wood, player.gold, player.stone),
         population=player.population,
         stances=player.stances,
-        without_buildings=switched(player.switched_off, "building"),
-        without_technologies=switched(player.switched_off, "technology"),
+        without_units=(),
+        without_buildings=switched(player.switched_off, "buildings"),
+        without_technologies=switched(player.switched_off, "technologies"),
     )
 
 
@@ -96,9 +112,11 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
         "name": (asked.name, taker.name),
         "seat": (asked.human, taker.human),
         "civilization": (asked.civilization, taker.civilization),
+        "look of the buildings": (asked.buildings_of, taker.buildings_of),
         "age": (asked.age, taker.age),
         "stock": (asked.stock, taker.stock),
         "population limit": (asked.population, taker.population),
+        "list of forbidden units": ([], list(taker.without_units)),
         "list of forbidden buildings": (sorted(asked.without_buildings), sorted(taker.without_buildings)),
         "list of forbidden technologies": (sorted(asked.without_technologies), sorted(taker.without_technologies)),
     }
@@ -110,17 +128,46 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
             yield f"Player {player.number}: the stance to player {other + 1} is not the original's."
 
 
+def _rest(written: Written) -> Iterator[str]:
+    """Compare what the original does not have with what we always write."""
+    if written.layers.strip(b"\xff"):
+        yield "Some tiles have a second terrain on top."
+    if written.victory != NO_VICTORY:
+        yield f"The victory is {written.victory}, and should be {NO_VICTORY}."
+    if written.triggers:
+        yield f"There are {written.triggers} triggers, and the layout has none."
+
+
+def _owned(written: Written, player: int) -> set[int]:
+    return {each.kind for each in written.objects if each.owner == player}
+
+
 def compare(original: Original, written: Written) -> Comparison:
-    """Compare every tile, object and player."""
+    """Compare every tile, object and player.
+
+    Not compared: texts, the AI scripts, where the view starts, and an allied victory. They come with later merges.
+    """
     found = Comparison()
     if (original.width, original.height) != (written.size, written.size):
         found.wrong.append(f"The map is {written.size} wide, and should be {original.width}.")
         return found
     _ground(original, written, found)
     _things(original, written, found)
+    found.wrong += _rest(written)
     if len(original.players) == len(written.players):
         for player, taker in zip(original.players, written.players, strict=True):
+            if player.human and not player.plays:
+                found.substitutes[
+                    f"player {player.number} is a computer player, and not a person: only one person plays"
+                ] += 1
             found.wrong += _player(player, taker, len(original.players))
+            found.notes += [
+                f"player {player.number}: switch {number} is off, and nobody knows what it means"
+                for number in player.switched_off_unknown
+            ]
+            check = check_limits(player.switched_off, taker, _owned(written, player.number))
+            found.wrong += [f"Player {player.number}: {line}" for line in check.wrong]
+            found.notes += [f"player {player.number}: {line}" for line in check.notes]
     else:
         found.wrong.append(f"There are {len(written.players)} players, and should be {len(original.players)}.")
     return found

@@ -79,6 +79,7 @@ def _compared(mission: Mission, folder: Path, comfort: Comfort) -> str:
     found = compare(wanted, read_written(path))
     lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
     lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
+    lines += [f"note: {note}" for note in found.notes]
     lines += [
         f"comfort: player {new.number} has a population limit of {new.population}, and not {old.population}"
         for old, new in zip(original.players, wanted.players, strict=True)

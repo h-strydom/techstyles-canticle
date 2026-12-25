@@ -29,16 +29,16 @@ def _seat(player: Player) -> Seat:
     return Seat(
         name=player.name,
         civilization=civilization(player.civilization),
-        human=player.human,
+        human=player.plays,
         food=player.food,
         wood=player.wood,
         gold=player.gold,
         stone=player.stone,
-        script="" if player.human else script("still"),
+        script="" if player.plays else script("still"),
         age=AGES.index(player.age),
         population=player.population,
-        without_buildings=switched(player.switched_off, "building"),
-        without_technologies=switched(player.switched_off, "technology"),
+        without_buildings=switched(player.switched_off, "buildings"),
+        without_technologies=switched(player.switched_off, "technologies"),
     )
 
 
@@ -65,12 +65,17 @@ def laid_out(original: Original) -> tuple[Scenario, dict[int, int]]:
     ground = bytes(new_terrain(kind) for kind in original.terrain)
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
+    twice: set[int] = set()
     owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
                 spot = Spot(thing.x, thing.y, thing.z, thing.rotation)
+                twice.update({thing.id} & numbers.keys())
                 numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
+    named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
+    if named & twice:
+        raise UnreadableError("A condition names an object whose number stands twice.")
     return scenario, numbers
 
 

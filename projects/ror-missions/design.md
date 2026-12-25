@@ -24,11 +24,22 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
 - The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
 - After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit.
-- Each scenario gets a text file beside it with its exceptions, substitutes and comfort. One difference that is not in it is an error.
+- Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
+- Not compared yet: texts, AI scripts, where the view starts, and allied victories. The check demands that there are no triggers and no victory, until the merge that brings them.
 
 [substitutes.md](substitutes.md) lists all exceptions and substitutes, and which ones the owner should judge by a picture.
 
 **Not proven:** what the game does when it loads such a map. It may refuse an object on a blocked tile, or change slopes and shores. The first try on the game host saves the map again, and `compare` reads that file too.
+
+## Limits
+
+A limit works at its trunk, as in the original: a building or an age is off, and never a list of its units ([decision 0016](../../standards/decisions/0016-limits-work-at-the-trunk.md), [F-0031](../../research/findings/F-0031-limits-by-single-units-leave-ways-in.md)). In Return of Rome each building has another id in each age, so all of them are off together.
+
+- [limits.py](src/ror_missions/limits.py) walks the whole tree of Return of Rome from what a player owns at the start. `convert` fails when he can still reach something forbidden, or when a unit is off by itself. No unit has a second place that trains it, and no bonus of a civilization brings one. So there is no exception today.
+- A forbidden building that stands on the map is a note. In the original it goes on training. What Return of Rome does is [try 6](tries.md). It concerns Glory of Greece 7, Yamato 4 and 8, and Ave Caesar 1.
+- The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
+- **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
+- In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
 
 ## Reading the originals
 
@@ -54,7 +65,7 @@ All of it is one package in this folder, also the AoE1 reader, because no other 
 
 ## How a mission AI works
 
-One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. The settings come from the rules document of the mission. 147 single AIs would be too many to keep right.
+One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
 
 | Part | Job | Known limits |
 |---|---|---|
@@ -62,6 +73,13 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | **Triggers** | Clock, waves, targets, alarms, messages, winning and losing | Units on an attack-move ignore a closed wall ([F-0014](../../research/findings/F-0014-attack-move-ignores-walls.md)). New units need a free tile each ([F-0005](../../research/findings/F-0005-one-unit-for-each-tile.md), [F-0006](../../research/findings/F-0006-create-object-needs-free-ground.md)). After an upgrade, units keep their old id ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)) |
 
 A player who sat still in the original gets only triggers and a script without orders.
+
+Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
+
+1. **An army opens a wall.** When it stands before a closed wall or gate, it breaks through, and neither waits nor walks round without end ([try 7](tries.md)).
+2. **Villagers leave the fire.** When towers or archers hit them, they go away, do not walk back one after the other, and work elsewhere until it is safe ([try 8](tries.md)).
+
+How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
 
 **Not known:** whether triggers and an AI script can share soldiers. That is [try 1](tries.md). If not, the AI script leads the attacks itself.
 

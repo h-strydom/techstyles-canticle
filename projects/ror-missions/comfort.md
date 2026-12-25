@@ -6,7 +6,16 @@ The maps, the start, victory and defeat stay those of AoE1 DE. This one list com
 |---|---|---|
 | Population limit 200 | yes | The person may have 200 instead of 50. **Opponents keep the original limit**, because with 200 they would send larger armies than the mission was made for |
 
+| What Return of Rome has and AoE1 DE has not | yes | Gates, Trade Cart, City Watch, Conscription, Urbanization, Theocracy and the like. We switch none of them off. Each follows its trunk: no walls, no gates, and no Market, no Trade Cart. This item has no switch in the file, because leaving them in is what the game does |
+
 No mission has an exception yet.
+
+**Where trade can work.** You may build what it needs, and another player has the same building from the start. Whether a road or a waterway leads there is not checked.
+
+| | Missions |
+|---|---|
+| Trade Cart, 29 | Ascent of Egypt 7, 11; Glory of Greece 4 to 8; Voices of Babylon 2, 7, 8; Yamato 4, 6, 7, 8; Reign of the Hittites 2, 3; The Rise of Rome 1, 2, 3, 5, 6; Ave Caesar 4; Imperium Romanum 1, 4, 5; Enemies of Rome 2, 4; The First Punic War 1, 2 |
+| Trade Boat, 28 | Ascent of Egypt 6, 7, 9, 11; Glory of Greece 2, 4 to 8; Voices of Babylon 2, 7, 8; Yamato 4, 6, 8; Reign of the Hittites 3; The Rise of Rome 2 to 6; Ave Caesar 4; Imperium Romanum 1, 4; The First Punic War 1 to 3 |
 
 ## Proposals
 
@@ -21,4 +30,4 @@ None of these is built. The owner picks.
 | 5 | An opponent that you see as neutral and that sees you as an enemy counts as your enemy, so that your units fight back | Older version, as a repair |
 | 6 | Opponents follow the difficulty of the game | Older version |
 
-Return of Rome is said to bring more by itself: queues, gates, attack-move, and farms that are planted again. We have not checked which of these it has, and we switch none of them off.
+Return of Rome is said to bring queues, attack-move and farms that are planted again by itself. We have not checked that.

@@ -23,6 +23,10 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 | Enemies of Rome | 710 |
 | The First Punic War | 507 |
 
+## Players
+
+The Caravan (Voices of Babylon 6) marks players 3, 4 and 5 as human, though only one person plays. In our scenario they are computer players.
+
 ## Terrain with another name
 
 **Doubtful** ones are for the owner to judge by a picture. The other names are only a guess from the lists of the game.
@@ -43,12 +47,12 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 
 ## Objects with another name
 
-All kinds of one line look the same in Return of Rome.
+All kinds of one line look the same in Return of Rome. Every choice was made by name, and no picture was compared yet. **The shrubs come first**, because they are more than half of all objects.
 
 | In AoE1 DE | In Return of Rome | How many | Doubtful |
 |---|---|---|---|
-| Shrub Dead, Shrub Dry | GRASS_DRY | 183,604 | **Yes.** Most frequent object of all. Others: dry shrub, dry bush |
-| Shrub Green | GRASS_GREEN | 142,718 | **Yes.** Others: green shrub, green bush |
+| Shrub Dead, Shrub Dry | GRASS_DRY | 183,604 | **Yes.** Others: dry shrub (1363), dry bush (1361) |
+| Shrub Green | GRASS_GREEN | 142,718 | **Yes.** Others: green shrub (1362), green bush (1360) |
 | Tree Date Palm, Tree Fan Palm, Tree Fan Palm Group, Tree Palmetto, Tree Sago Palm | TREE_PALM_FOREST | 43,578 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK_FOREST | 43,369 | **Yes.** Maples could be the green Asian maple |
 | Shrub Jungle | PLANT_SHRUB_GREEN | 34,165 |  |
@@ -67,8 +71,11 @@ All kinds of one line look the same in Return of Rome.
 | Tree Spruce Blue, Tree Spruce Dark Blue, Tree Spruce Green, Tree Spruce Red | TREE_SPRUCE | 76 |  |
 | Grass path, Stone, Stone path | PATH_3 | 74 | **Yes.** Long trails |
 | Grass path, Stone, Stone path | PATH_4 | 68 | **Yes.** Long trails |
-| Discovery | RUINS | 6 | **Yes.** Return of Rome has a Discovery of its own, never tried. Ruins counted when the older version was played |
 | Blind Lame Priest | PRIEST | 2 |  |
+
+The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. Whether the new one counts as found must be seen in the game.
+
+5,727 objects have the state 7 in the original, and not the usual 2. Nearly all are scenery, and one each is a Clubman, a Bowman and a Long Swordsman. We do not know what 7 means. We write 2 for all, because the library says that 7 hides an object.
 
 Flares are placed too, because Return of Rome has the same object under the same number. Whether they show, and whether they uncover the map, must be seen in the game.
 

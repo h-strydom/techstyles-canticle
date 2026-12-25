@@ -46,8 +46,8 @@ def test_every_tile_object_and_player_comes_over(valley: Invented, tmp_path: Pat
     assert (found.tiles, found.kept) == (100, 6)
     assert list(found.left_out) == ["object Shallows is left out: Return of Rome has shallows only as terrain"]
     assert sorted(found.substitutes) == [
-        "object Rock 06 is ROCK_BEACH: closest look, but its rocks are larger",
-        "object Tree Elm (Forest) is TREE_OAK_FOREST: closest look",
+        "object Rock 06 is ROCK_BEACH: chosen by its name, but its rocks are larger",
+        "object Tree Elm (Forest) is TREE_OAK_FOREST: chosen by its name, no picture compared yet",
     ]
 
 
@@ -65,7 +65,11 @@ def test_places_and_players_in_plain_numbers(valley: Invented, tmp_path: Path) -
     assert (written.terrain, written.heights) == (bytes(96) + b"\1" * 4, b"\1" * 96 + bytes(4))
     you, other = written.players
     assert (you.name, you.human, you.civilization, you.age, you.population) == ("Tribe", True, "HITTITE-CIV", 1, 50)
-    assert (you.stock, you.without_buildings, you.without_technologies) == ((200, 150, 0, 100), (12, 276), (103,))
+    assert (you.stock, you.without_buildings, you.without_technologies) == (
+        (200, 150, 0, 100),
+        (12, 20, 132, 498, 276),
+        (103,),
+    )
     assert (other.name, other.human, other.civilization) == ("Ōkuni", False, "ROMAN-CIV")
     assert (other.stock, other.population, other.age) == ((1, 2, 3, 4), 75, 3)
     assert (you.stances[1], other.stances[0]) == (3, 3)
@@ -92,6 +96,9 @@ def test_direction_and_height_come_over(valley: Invented, tmp_path: Path) -> Non
         ({"heights": b"\3" + b"\1" * 95 + bytes(4)}, r"Tile \(0, 0\) has height 3, not 1"),
         ({"size": 11}, "is 11 wide"),
         ({"players": ()}, "There are 0 players"),
+        ({"layers": b"\xff" * 198 + b"\1\0"}, "second terrain"),
+        ({"victory": (1, 10, 0, 0, 0, 0, 1, 4, 900, 9000)}, "The victory is"),
+        ({"triggers": 1}, "There are 1 triggers"),
     ],
 )
 def test_finds_a_changed_map(valley: Invented, tmp_path: Path, change: dict[str, object], problem: str) -> None:
@@ -115,9 +122,18 @@ def test_finds_every_changed_object_and_player(valley: Invented, tmp_path: Path)
             f"1 objects {moved.kind} of player {moved.owner}",
         ]
     you, other = written.players
-    changed = replace(you, name="", human=False, civilization="", age=9, stock=(), population=0, stances=(0,) * 16)
-    changed = replace(changed, without_buildings=(), without_technologies=())
-    assert len(compare(original, replace(written, players=(changed, other))).wrong) == 9
+    changed = replace(you, name="", human=False, civilization="", buildings_of="", age=9, stock=(), population=0)
+    changed = replace(changed, without_buildings=(), without_technologies=(), stances=(0,) * 16)
+    wrong = compare(original, replace(written, players=(changed, other))).wrong
+    assert len([line for line in wrong if line.endswith("is not the original's.")]) == 10
+
+
+def test_a_unit_switched_off_by_itself_is_wrong(valley: Invented, tmp_path: Path) -> None:
+    """The original switches off buildings and ages, and never single units."""
+    original, written, _ = _made(valley, tmp_path)
+    you, other = written.players
+    (wrong,) = compare(original, replace(written, players=(replace(you, without_units=(4,)), other))).wrong
+    assert wrong == "Player 1: the list of forbidden units is not the original's."
 
 
 def test_names_what_belongs_to_nobody_who_plays(valley: Invented, tmp_path: Path) -> None:
@@ -134,6 +150,37 @@ def test_comfort_gives_people_room_and_can_be_switched_off(valley: Invented, tmp
     assert chosen().population == 200
 
 
+def test_finds_an_object_that_is_hidden_or_inside(valley: Invented, tmp_path: Path) -> None:
+    original, written, _ = _made(valley, tmp_path)
+    first, *rest = written.objects
+    for changed in (replace(first, state=7), replace(first, inside=1)):
+        (wrong,) = compare(original, replace(written, objects=(changed, *rest))).wrong
+        assert "1 objects have another state" in wrong
+
+
+def test_lists_what_nobody_understands(valley: Invented, tmp_path: Path) -> None:
+    valley.people[0].off = (3, 17)
+    original, written, _ = _made(valley, tmp_path)
+    odd = tuple(replace(each, state=7) for each in original.neutral)
+    found = compare(replace(original, neutral=odd), written)
+    assert found.wrong == []
+    assert "player 1: switch 17 is off, and nobody knows what it means" in found.notes
+    assert found.substitutes["object of kind 59 and state 7 has the usual state 2: with 7 the game may hide it"] == 2
+
+
+def test_only_the_first_player_is_a_person(valley: Invented, tmp_path: Path) -> None:
+    """One original mission marks three computer players as human. Nobody would play them."""
+    valley.people[1].human = True
+    original, written, _ = _made(valley, tmp_path, Comfort(200))
+    assert [player.human for player in written.players] == [True, False]
+    assert [player.population for player in written.players] == [200, 75]
+    found = compare(Comfort(200).on_top_of(original, ""), written)
+    assert found.wrong == []
+    assert "player 2 is a computer player, and not a person: only one person plays" in found.substitutes
+    people = tuple(replace(player, human=True) for player in written.players)
+    assert compare(original, replace(written, players=people)).wrong
+
+
 def test_refuses_what_it_cannot_convert(valley: Invented, tmp_path: Path) -> None:
     with pytest.raises(UnreadableError, match="needs a square"):
         _ = _made(replace(valley, neutral=[], size=(10, 11)), tmp_path)
@@ -141,6 +188,11 @@ def test_refuses_what_it_cannot_convert(valley: Invented, tmp_path: Path) -> Non
         _ = _made(replace(valley, neutral=[(1, 9999, 1.0, 1.0)]), tmp_path)
     with pytest.raises(UnreadableError, match="civilization 17"):
         _ = _made(replace(valley, people=[Person("A", human=True, civilization=17)]), tmp_path)
+    you = valley.people[0]
+    wish = (4, 0, -1, (1.0, 2.0, 3.0, 4.0), 0, 0, 20, -1)
+    twice = replace(valley, people=[replace(you, wishes=[wish])], neutral=[(20, 59, 1.0, 1.0), (20, 59, 2.0, 2.0)])
+    with pytest.raises(UnreadableError, match="number stands twice"):
+        _ = _made(twice, tmp_path)
     (tmp_path / "repository" / ".git").mkdir(parents=True)
     with pytest.raises(UnreadableError, match="may not lie in a repository"):
         _ = _made(valley, tmp_path / "repository" / "inside")

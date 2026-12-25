@@ -24,7 +24,7 @@ type _Row = dict[str, str | int]
 class _Table(TypedDict):
     terrain: dict[str, _Row]
     objects: dict[str, _Row]
-    switches: dict[str, dict[str, int]]
+    switches: dict[str, dict[str, list[int]]]
 
 
 @cache
@@ -60,9 +60,12 @@ def civilization(number: int) -> str:
 
 
 def switched(names: tuple[str, ...], what: str) -> tuple[int, ...]:
-    """Return the ids of what a player may not have. `what` is building or technology."""
-    rows = [_table()["switches"][name] for name in names]
-    return tuple(row[what] for row in rows if what in row)
+    """Return the ids of the buildings or technologies that a limit switches off.
+
+    A building has another id in each age, so all of them belong to it. What it trains is never listed
+    (decision 0016).
+    """
+    return tuple(each for name in names for each in _table()["switches"][name].get(what, ()))
 
 
 def terrain_change(kind: int) -> str:
