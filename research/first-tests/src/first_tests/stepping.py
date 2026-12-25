@@ -1,4 +1,4 @@
-"""EXP-20261225-07: how much more archers win when they step back between their shots."""
+"""EXP-20261225-07 and 14: how much more archers win when they step back between their shots."""
 
 import math
 import statistics
@@ -17,6 +17,8 @@ NEEDED = 2.0
 KEPT_SHOTS = 0.9
 GAINED = 4000  # game milliseconds
 T_95 = 2.3646  # the t distribution with 7 degrees of freedom, two-sided
+T_95_WELCH = {7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145}  # by degrees
+ONE_SOLDIER = 1.0  # EXP-20261225-14: less than this is no difference that matters
 ARCHER, MAN_AT_ARMS = 4, 75
 EXPECTED = {ARCHER: (0.96, 4.0, 2.0), MAN_AT_ARMS: (0.96, 0.0, 2.0)}  # speed, range, reload, as the plan calculates
 
@@ -133,8 +135,11 @@ def gained_time(stepping: Sequence[Fight], standing: Sequence[Fight]) -> float:
     return middle(fight.free_time for fight in stepping) - middle(fight.free_time for fight in standing)
 
 
-def judge(matches: Sequence[Played], speed: int = 2) -> Verdict:
-    """Apply the marks of the plan at one speed. Only speed 2 decides."""
+def judge(matches: Sequence[Played], speed: int = 2, *, needs_good_steps: bool = True) -> Verdict:
+    """Apply the marks of the plan at one speed. Only speed 2 decides.
+
+    EXP-20261225-07 calls a small gain a fail only when the script stepped back well. EXP-20261225-14 does not ask that.
+    """
     counted = [fights_of(match) for match in matches if match.speed == speed and why_left_out(match) is None]
     if len(counted) != MATCHES:
         return Verdict("undecided", f"{len(counted)} of {MATCHES} matches at speed {speed} count")
@@ -151,9 +156,38 @@ def judge(matches: Sequence[Played], speed: int = 2) -> Verdict:
     if average >= NEEDED and average - half > 0:
         return Verdict("pass", why)
     if average + half < NEEDED:
-        well = kept >= KEPT_SHOTS and gained >= GAINED
+        well = not needs_good_steps or (kept >= KEPT_SHOTS and gained >= GAINED)
         return Verdict("fail" if well else "undecided", why if well else f"it did not step back well: {why}")
     return Verdict("undecided", why)
+
+
+def _differences(matches: Sequence[Played], speed: int) -> list[float]:
+    counted = [match for match in matches if match.speed == speed and why_left_out(match) is None]
+    if len(counted) != MATCHES:
+        raise EvidenceError(f"{len(counted)} of {MATCHES} matches at speed {speed} count, so nothing is compared.")
+    return [difference(fights_of(match)) for match in counted]
+
+
+def compare(earlier: Sequence[Played], now: Sequence[Played], speed: int = 2) -> Verdict:
+    """Say what is left of an earlier gain: the same, smaller, gone, larger or unclear, as EXP-20261225-14 fixes it."""
+    before, after = _differences(earlier, speed), _differences(now, speed)
+    errors = [statistics.variance(each) / MATCHES for each in (before, after)]
+    lost = statistics.fmean(before) - statistics.fmean(after)
+    # Two equal spreads give 14 degrees of freedom, and one without any gives 7. The part after the point is dropped.
+    degrees = sum(errors) ** 2 / sum(error**2 / (MATCHES - 1) for error in errors) if any(errors) else 14
+    half = T_95_WELCH[min(14, max(7, int(degrees + 1e-9)))] * math.sqrt(sum(errors))
+    most_now = statistics.fmean(after) + T_95 * math.sqrt(errors[1])
+    if most_now < ONE_SOLDIER:
+        outcome = "gone"
+    elif lost - half >= -ONE_SOLDIER and lost + half <= ONE_SOLDIER:
+        outcome = "the same"
+    elif lost - half > 0 and lost >= ONE_SOLDIER:
+        outcome = "smaller"
+    elif lost + half < 0 and lost <= -ONE_SOLDIER:
+        outcome = "larger"
+    else:
+        outcome = "unclear"
+    return Verdict(outcome, f"earlier minus now {lost:.2f}, from {lost - half:.2f} to {lost + half:.2f}")
 
 
 def settings(matches: Sequence[Played]) -> list[dict[str, object]]:

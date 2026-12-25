@@ -247,7 +247,9 @@ SCHEMA = Path(__file__).parents[3] / "standards/templates/match.schema.json"
 )
 def test_every_kind_of_line_follows_the_schema(table: MakeTable, course: Course):
     one = table(course, Course(), most_computer_orders=4)
-    assert one.run()
+    with contextlib.suppress(BatchStoppedError):  # after too many orders of the computer players
+        assert one.run()
+    assert one.lines
     check = fastjsonschema.compile(cast("dict[str, object]", json.loads(SCHEMA.read_text(encoding="utf-8"))))
     for line in one.lines:
         _ = cast("object", check(line))
