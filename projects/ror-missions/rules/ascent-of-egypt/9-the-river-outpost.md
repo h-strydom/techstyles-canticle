@@ -67,6 +67,7 @@ Status: proposed
 - **Goal** (shown): Keep the island and raid down the river.
 - **Does** (shown): Holds the island with five Watch Towers. It has five Scout Ships, four Bowmen and two Docks, and no villager.
 - **Does** (assumed): The ships attack what you have on the water and at the shore.
+- **Does** (described, Hints guide): Never has more than its ships and its Watch Towers. No attack by land comes.
 - **You** (shown): Clear the towers with warships or a few Axemen. Then bring enough villagers, because lions and crocodiles live on the island.
 - **Settings** (assumed): first attack minute 5; size 1 to 3; target your ships and your shore; never lands soldiers.
 
@@ -76,3 +77,4 @@ Status: proposed
 
 - A second Town Center needs a Government Center in the original. It must be the same in Return of Rome.
 - The areas for the Town Center and for the towers are not quite the same. The player only hears "on the island".
+- The wiki warns that towers which you improve too far no longer count for the goal. After an upgrade units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)). Whether towers do must be tried.

@@ -8,7 +8,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 19, 6 and 6 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 20, 6 and 7 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 

@@ -27,9 +27,24 @@ The numbers behind the names are those of the players in the file. In a list of 
 | built | A build has this behaviour |
 | played | The owner played the build, and it behaves like this |
 
-Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner. An answer about something else names no level. **Described**: a guide or a wiki tells it, and the line names [which one](#guides-that-we-read). That is weaker than *seen* and stronger than *assumed*. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner. An answer about something else names no level. **Described**: a guide or a wiki tells it, and the line names [which one](#guides-that-we-read). What we know of the wiki is only what a search engine shows of it, so those lines say *Wiki excerpt*. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
 
-When two sources disagree, the owner's play decides, then the file, then a guide. The document notes the disagreement under its doubts.
+### Which source decides
+
+**For how a mission plays, and how it is won or lost: first the wiki, then the other guides, then the owner's memory, then the file.** The owner said so on 2026-12-25. An answer that he gives to just this disagreement decides it.
+
+**For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
+
+Part 3 of a document always tells what the file says, because a command writes it. In five missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
+
+| Mission | What counts instead |
+|---|---|
+| [Discoveries](ascent-of-egypt/3-discoveries.md) | You also win when the Libyans are defeated |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You win when everybody is defeated, and lose by the countdown of the Wonder |
+| [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
+| [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | You win with both Wonder goals, also when Romans still live |
+
 
 *Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does. They are the middle level of [difficulty](#difficulty). A line *Difficulty* stands only where a player differs from the general table.
 
@@ -39,7 +54,7 @@ All of this is retold in our own words. Read on 2026-12-25.
 
 | Name in a line | What it is | Which game |
 |---|---|---|
-| Wiki | The page of the mission in the [Age of Empires Series Wiki](https://ageofempires.fandom.com/wiki/Age_of_Empires:_Definitive_Edition) (CC BY-SA). The site refuses automated readers, so we know only the excerpts that a search engine shows, and never a whole page | It mixes the game of 1997, AoE1 DE and Return of Rome. We take what it says of AoE1 DE, or what fits its map |
+| Wiki excerpt | The page of the mission in the [Age of Empires Series Wiki](https://ageofempires.fandom.com/wiki/Age_of_Empires:_Definitive_Edition) (CC BY-SA). The site refuses automated readers, so we know only the excerpts that a search engine shows, and never a whole page | It mixes the game of 1997, AoE1 DE and Return of Rome. We take what it says of AoE1 DE, or what fits its map |
 | Full guide | A Spanish walkthrough of every campaign but Ascent of Egypt: [part 1](https://steamcommunity.com/sharedfiles/filedetails/?id=1854082676), [part 2](https://steamcommunity.com/sharedfiles/filedetails/?id=2104340782) | AoE1 DE on Hardest, 2020 |
 | Campaign guide | Walkthroughs of one campaign each: [Greece](https://steamcommunity.com/sharedfiles/filedetails/?id=1845433159), [Babylon](https://steamcommunity.com/sharedfiles/filedetails/?id=1926111894), [Ave Caesar](https://steamcommunity.com/sharedfiles/filedetails/?id=2836813834), [Imperium Romanum](https://steamcommunity.com/sharedfiles/filedetails/?id=2838088322) | AoE1 DE on Hardest, 2019 to 2022 |
 | Hints guide | [Short notes on each mission](https://brendonsmith8888.github.io/RTSGamesGuidelines/pages/AgeOfEmpires/AgeOfEmpires1/AgeOfEmpires1Campaign.html) of Egypt and Greece | AoE1 DE |
@@ -110,10 +125,10 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 ### Answered by the owner
 
-The owner has played every campaign of AoE1 and AoE2. What he remembers counts as a source for the original, and the test suite proves it for Return of Rome.
+The owner has played every campaign of AoE1 and AoE2. What he remembers comes after the guides and before the file ([which source decides](#which-source-decides)), and the test suite proves it for Return of Rome.
 
 - A converted villager can found a Town Center in the Stone Age, as at a nomad start ([try 3](../tries.md)).
-- Any surviving unit keeps a player in the game, he thinks. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
+- Any surviving unit keeps a player in the game. He saw it in [The Caravan](voices-of-babylon/6-the-caravan.md), which is lost when you have no unit left. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
 
 ### Players who are neutral
 
@@ -121,6 +136,32 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
+
+### Landings
+
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody so far ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). Whether a computer player lands by itself has not been tried.
+
+| Mission | Who lands | How we know |
+|---|---|---|
+| [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | Libyan Raiders (2) | seen |
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | Canaanites (2), "one of the most oppressive parts of the mission" | seen |
+| [The Trojan War](glory-of-greece/4-the-trojan-war.md) | Troy (2) | Full guide, Hints guide |
+| [Trade](ascent-of-egypt/7-trade.md) | Not said who. The owner saw none | Hints guide |
+| [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) | Luwians (2) | Full guide |
+| [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | Mari Raiders (3), Elam Raiders (4), a few | Full guide |
+| [I Shall Return](voices-of-babylon/4-i-shall-return.md) | Elamites (2), on your new coast | Full guide, Campaign guide |
+| [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | Western Aramaeans (3), the main danger | Full guide |
+| [Coup](yamato/6-coup.md) | Soga (2), when you have moved | Full guide |
+| [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | Army of Pyrrhus (2), with elephants | Full guide, Wiki excerpt |
+| [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | Cretan Pirates (3) | Wiki excerpt, Full guide |
+| [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | Marc Antony (2) and Egyptian Forces (4), on your new coast | Full guide, Campaign guide |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | Otho (4), a few Archers | Wiki excerpt |
+| [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md) | Romans (2) | Wiki excerpt |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | Romans (3) | Wiki excerpt |
+
+### The versions of the studio
+
+Return of Rome has two of these campaigns already. The studio [added Ascent of Egypt and The First Punic War](https://ageofempires.com/news/additional-campaigns-come-to-return-of-rome) in September 2023, and announced Glory of Greece and Voices of Babylon for later. Whether those two came, we have not found out. By their titles they are the missions of 1997, such as *Naval Battle*, and not those of AoE1 DE. So AoE1 DE stays our only reference. But they show what Return of Rome can do, for example whether soldiers land in its *Naval Battle*. Nobody of us has looked yet.
 
 ### Gaia
 
@@ -201,6 +242,8 @@ What follows for a build (proposed): on Moderate the first such group comes late
 
 **No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
 
+The table shows who could build one by the file. The Fujiwara (2) never do, as the owner saw, and Nineveh (2) builds one and never a second.
+
 <!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->
 
 | Mission | Who may build a Wonder |
@@ -220,11 +263,11 @@ What follows for a build (proposed): on Moderate the first such group comes late
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
-**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
+**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. Only Discoveries changed after that, by [the order of the sources](#which-source-decides). The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 
 | Mission | Does it win? | Why |
 |---|---|---|
-| [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
+| [Discoveries](ascent-of-egypt/3-discoveries.md) | yes, Libyans (2) | A guide says that the original counts it, see above |
 | [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
 | [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
@@ -234,7 +277,7 @@ The original limits every player in every mission to a population of 50. The own
 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
 | [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
-| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | It is the way to win this mission, see above |
 | [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
 | [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
 | [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
@@ -243,7 +286,7 @@ The original limits every player in every mission to a population of 50. The own
 | [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | yes, Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5) | Nobody is left to hold the Ruins |
 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | yes, Marc Antony (2), Cleopatra (3), Egyptian Forces (4) | It includes all three goals |
 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | no | Your own Wonder in Rome is the mission |
-| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission. The file asks for both, see the doubts there |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission |
 
 ### Losing something that you need
 

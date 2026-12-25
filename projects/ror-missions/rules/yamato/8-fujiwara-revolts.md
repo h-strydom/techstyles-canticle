@@ -87,14 +87,16 @@ Status: proposed
 
 - **Goal** (shown): Hold the revolt on the other side of the strait.
 - **Does** (shown): One main town with ten villagers behind walls, seven guarded villages, and four War Galleys. It may not build a new Dock.
-- **Does** (assumed): General opponent. The villages are guards.
+- **Does** (described, Full guide): Sends waves of soldiers against your fortress from early on. Its main town in the south is poorly guarded meanwhile.
+- **Does** (seen): Never builds a Wonder.
+- **Does** (described, Wiki excerpt): Builds its Town Center and military buildings again, and may give up when most of its economy is gone.
 - **You** (shown): Build a base across the strait. The river in the west leads behind its defences.
-- **Settings** (assumed): first attack minute 12; size 5 to 14; target your base on its side; never takes soldiers out of the villages.
+- **Settings** (assumed): first attack minute 10; size 5 to 14; target your fortress, or your base on its side; never takes soldiers out of the villages.
 
-**Watch in the original:** whether it crosses the strait to your town.
+**Watch in the original:** how the soldiers of red come to your fortress: on foot, or by ship?
 
 ## 5. Open doubts and known faults
 
 - To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt". A list on the screen would help.
 - It can build most of these again as long as a villager lives.
-- The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?
+- The standard rules of the file let an opponent win by a Wonder too, and the table in the [README](../README.md#wonders) lists the Fujiwara for that. The owner says that they never try it. So their AI builds none.

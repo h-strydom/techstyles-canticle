@@ -76,9 +76,11 @@ Status: proposed
 
 - **Goal** (shown): Keep you from the Wonder, and guard the gold in their corner.
 - **Does** (shown): Starts rich, with 2000 food, 3000 wood and 2000 gold, a Siege Workshop, warships and a transport, but without a villager or a Town Center.
-- **Does** (shown): Attacks early, with soldiers who land on your shore and with ships.
+- **Does** (seen): Lands soldiers on your shore. The owner calls it one of the most oppressive parts of the mission.
+- **Does** (described, Wiki excerpt): Sends Scout Ships first, and lands the first soldiers and Stone Throwers from minute 6 on. It has no villagers, so three or four landings are all it can pay for.
+- **Does** (described, FAQ): After that it only closes your shore with ships.
 - **You** (shown): Prepare defences first. Trade for gold instead of fighting for it.
-- **Settings** (assumed): first attack minute 8; size 4 to 10; target your shore and your Dock; never the towns of its allies.
+- **Settings** (assumed): first attack minute 6; size 5 to 10 soldiers with 1 or 2 Stone Throwers, three or four times; target your shore and the buildings there; never the towns of its allies.
 
 ### Canaanites (3), yellow, Phoenician
 
@@ -91,10 +93,8 @@ Status: proposed
 - **Goal** (shown): The same as the allied Canaanites: a harbour for your trade.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
-**Watch in the original:** when the first landing comes, how many land and where. Whether the two harbours trade.
-
 ## 5. Open doubts and known faults
 
-- The hint says that soldiers land. Our orders to transports did not land anybody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). Without a landing this mission loses its main danger.
 - The Canaanites (2) are allies of both harbours, which are allies of you.
-- Is a Canaanite army that nobody can feed only as large as its first resources? It has no villager.
+- **This mission needs a landing.** The owner saw it, and without it the mission loses its main danger. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- In the game of 1997 the Canaanites had villagers and kept coming. In AoE1 DE they have none, as the file shows too.

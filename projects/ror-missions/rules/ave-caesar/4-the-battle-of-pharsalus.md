@@ -84,8 +84,8 @@ Status: proposed
 - **Goal** (shown): Help Pompey. Both win when Caesar dies.
 - **Does** (shown): Holds a large walled land in the west with 12 villagers and few soldiers.
 - **Does** (shown): Gives up when Pompey is defeated.
-- **Does** (assumed): General opponent, late.
-- **Settings** (assumed): first attack minute 20; size 4 to 12; target your camp; never before you attacked him or Pompey did.
+- **Does** (described, Campaign guide): Attacks you after some minutes with Ballistas and Catapults, and breaks your wall at the river. It often leaves the gold there untouched for long.
+- **Settings** (assumed): first attack minute 12; size 4 to 12; target your wall at the river, then your camp; never without siege weapons.
 
 ### Pompey (3), yellow, Roman
 
@@ -95,8 +95,8 @@ Status: proposed
 - **You** (shown): Do not provoke him early. Explore, because your first camp has few resources.
 - **Settings** (assumed): first attack minute 15; size 4 to 14; target your camp; never leaves the towers behind him without a guard.
 
-**Watch in the original:** what counts as provoking, and how soon an attack follows it.
+**Watch in the original:** whether Pompey (yellow) comes at all before you attack him.
 
 ## 5. Open doubts and known faults
 
-None known.
+- The objectives say that you should not provoke Pompey. Two guides had attacks only from Scipio, and he came by himself.

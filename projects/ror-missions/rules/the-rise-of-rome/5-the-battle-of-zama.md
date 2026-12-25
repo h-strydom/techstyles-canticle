@@ -89,6 +89,10 @@ Read from the original with the SHA-256 `518076fa42b8b91a8629a826c07209b3f4ae883
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You lose at once when Scipio dies. The wiki says so (known from a search excerpt), one guide calls his life necessary, and the owner agrees. The file names no such defeat.
+
 ### Differences from the original
 
 None known.
@@ -102,6 +106,7 @@ Status: proposed
 - **Goal** (shown): Hold the harbour with its three Docks, and the forum of the city.
 - **Does** (shown): Walls, towers, 23 Phalanxes and Centurions, eight Armored Elephants, and warships. No villager, so it lives from the 200 food it has.
 - **Does** (assumed): Guard, with ships that attack in the harbour.
+- **Does** (described, Wiki excerpt): Four Priests stand at the forum, and can convert Scipio.
 - **You** (shown): Priests turn a battle against elephants and Phalanxes.
 - **Settings** (assumed): first attack none; size one post, 1 to 3 ships; target who comes near; never leaves the walls.
 
@@ -110,6 +115,7 @@ Status: proposed
 - **Goal** (shown): Train Hannibal's armies in the city, fed by the camps in the west.
 - **Does** (shown): Eight villagers in two camps. Many Barracks, Stables and Archery Ranges stand in the city.
 - **Does** (assumed): General opponent that always goes for elephants and Hoplites.
+- **Does** (described, Wiki excerpt): New Centurions and Armored Elephants come to the city from the north-west.
 - **You** (shown): Destroy the camps in the west, and the armies stop.
 - **Settings** (assumed): first attack minute 9; size 4 to 14; target your camp; never trains when its camps are gone.
 
@@ -117,11 +123,10 @@ Status: proposed
 
 - **Goal** (shown): Give you Heavy Horse Archers when you reach their camps. They are your ally.
 - **Does** (shown): Four small camps with two Stables.
+- **Does** (described, Wiki excerpt): The riders at its camps become yours when you reach them.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
-
-**Watch in the original:** what happens when you reach a Numidian camp, and who owns the new riders. Whether the camps in the west are the only food of Carthage.
 
 ## 5. Open doubts and known faults
 
-- **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. The file names no defeat, so a faithful mission goes on as well. See the [general rule](../README.md#losing-something-that-you-need).
 - The Heavy Horse Archers at the camps are Gaia in the file, and meant for you. Carthage must not get them.
+- **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. It was right.

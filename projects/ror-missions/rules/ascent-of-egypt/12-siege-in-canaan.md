@@ -71,6 +71,7 @@ Status: proposed
 - **Goal** (shown): Hold Megiddo. The Government Center stands in the far corner, behind walls and towers.
 - **Does** (shown): Mans three outposts on the ridges and at the river, with 4 to 6 soldiers each, most under a tower. The city has 28 Bowmen and Clubmen.
 - **Does** (assumed): The outposts are guards. The city is a general opponent.
+- **Does** (described, FAQ): Small groups come over the river when you attack its towers. It does not fight for the resources on your side.
 - **You** (shown): Build up first. Then clear one ridge after the other, take the gold and stone there, and bring catapults against the towers at the river.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target your buildings outside the wall; never takes the soldiers of the outposts.
 
@@ -79,3 +80,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - Only the Government Center counts. To defeat the Canaanites in any other way does not win.
+- An excerpt of StrategyWiki about the game of 1997 tells of about 16 soldiers who fall on workers in the woods west of the Town Center. No guide for AoE1 DE tells of that.

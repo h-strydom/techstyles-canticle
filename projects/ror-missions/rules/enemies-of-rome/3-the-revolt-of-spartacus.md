@@ -87,8 +87,10 @@ Status: proposed
 - **Goal** (shown): Destroy all freed slaves. When they are defeated, he has won.
 - **Does** (shown): Two large camps with 59 of the best soldiers and twelve heavy siege weapons, every technology, and no villager. Small groups already stand near the farms.
 - **Does** (assumed): Marches from farm to farm. Begins with small groups, and sends the large camps one after the other.
+- **Does** (described, Wiki excerpt): Moves slowly, and keeps most of his army at home.
+- **Does** (described, Full guide): Leaves you alone as long as slaves live. When you attack one of his men, nearly the whole army comes for you.
 - **You** (shown): Research Writing early, so that you see what your ally sees. Protect one part of the land and not all.
-- **Settings** (assumed): first attack minute 4; size 3 to 20; target the nearest farms of the slaves; never turns back before a farm is destroyed.
+- **Settings** (assumed): first attack minute 4; size 3 to 12; target the nearest farms of the slaves, or you with all when you attack him; never turns back before a farm is destroyed.
 
 ### Freed Slaves (3), yellow, Roman
 
@@ -97,9 +99,10 @@ Status: proposed
 - **Does** (assumed): Goes on farming, repairs, and trains nobody.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
-**Watch in the original:** which farm falls first, how much time lies between two, and whether the slaves send you anything.
+**Watch in the original:** which farm falls first, and how many minutes lie between two.
 
 ## 5. Open doubts and known faults
 
 - The slaves have 96 villagers and a population limit of 50. Return of Rome must accept that they stand there.
 - The whole pressure of the mission is the clock of Crassus. It needs the most careful watching of this campaign.
+- A player had killed everybody and did not win. The full guide found scattered Barracks, Archery Ranges and Stables of Crassus at the north-eastern edge, which must fall too.

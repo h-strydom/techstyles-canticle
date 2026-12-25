@@ -6,11 +6,15 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
-from scenarios import differences, offered, technologies
+from scenarios import differences, limits, offered, technologies
 from scenarios.library import UnreadableError, blank
 from scenarios.records import BrokenRecordsError, NotesWouldBeLostError, remake
+from techtree.tree import UnknownNameError, load
+from techtree.tree import UnreadableError as UnreadableTreeError
+from techtree.words import not_looked_at
 
 REFUSED = (UnreadableError, technologies.TargetExistsError, BrokenRecordsError, NotesWouldBeLostError)
+UNKNOWN = (UnreadableTreeError, UnknownNameError)
 
 
 class _Options(argparse.Namespace):
@@ -39,6 +43,10 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = switch.add_argument("second", type=Path, metavar="target")
     _ = switch.add_argument("--technology", type=int, action="append", required=True)
     _ = switch.add_argument("--seconds", type=int, default=30, help="when they are switched on again")
+
+    limited = commands.add_parser("limits", help="check what is switched off in the options, with the technology tree")
+    _ = limited.add_argument("first", type=Path, metavar="file")
+    _ = limited.add_argument("second", type=Path, metavar="tree", help="a file that `techtree make` wrote")
     return parser.parse_args(arguments, _Options())
 
 
@@ -67,11 +75,22 @@ def _records(options: _Options) -> int:
     return 0
 
 
+def _limits(options: _Options) -> int:
+    refused = False
+    for player, problem in limits.of_file(options.first, load(options.second)):
+        print(f"Player {player}, {'REFUSED' if problem.refused else 'note'}: {problem.text}")
+        refused |= problem.refused
+    print(not_looked_at(with_allies=False))
+    return 1 if refused else 0
+
+
 def _run(options: _Options) -> int:
     if options.what == "compare":
         return _compare(options)
     if options.what == "records":
         return _records(options)
+    if options.what == "limits":
+        return _limits(options)
     technologies.switch_off_and_on(options.first, options.second, options.technology, options.seconds)
     return 0
 
@@ -80,10 +99,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     """Run the command.
 
     Returns:
-        0 when all went well. 1 when `compare` finds a difference. 2 when a file cannot be read, or would be lost.
+        0 when all went well. 1 when `compare` finds a difference, or `limits` refuses something. 2 when a file cannot
+        be read, or something would be lost.
     """
     try:
         return _run(_options(arguments))
-    except REFUSED as problem:
+    except (*REFUSED, *UNKNOWN) as problem:
         print(problem, file=sys.stderr)  # This output replaces the letters that it does not know.
         return 2

@@ -96,6 +96,8 @@ Status: proposed
 - **Goal** (shown): Take Athens. Its supplies, the four Artifacts, stand in its camp.
 - **Does** (shown): 44 Phalanxes in four groups with a few Bowmen and Catapults, and nothing to train more.
 - **Does** (shown): Marches on the city at once. Villagers outside the walls are in danger from the first minute.
+- **Does** (described, Campaign guide): Charges to the last man. Then there is a pause, until a second army does the same.
+- **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good.
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
 - **Settings** (assumed): first attack minute 1; size 7 to 16, one group after the other; target the walls and those outside; never takes the last guard from the supplies.
 
@@ -113,10 +115,12 @@ Status: proposed
 - **Does** (assumed): Guard. It takes no part in the siege as long as you leave it alone.
 - **Settings** (assumed): first attack none; size all; target who attacks it or takes an Artifact; never marches to Athens.
 
-**Watch in the original:** when each Spartan group moves, and whether the Thebans ever move without being attacked.
+**Watch in the original:** when each Spartan group moves, and whether the second wave are Thebans.
 
 ## 5. Open doubts and known faults
 
 - All players have every technology from the start.
-- An Artifact changes hands when somebody comes near. Must you hold all four in the same moment? The file says so.
+- An Artifact changes hands when somebody comes near. You must hold all four in the same moment. The file says so, and the owner confirmed it from play.
 - What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.
+- A player tells of a second army that charges after a pause. That can be the later Spartan groups or the Thebans. We leave the Thebans as guards until somebody has seen it.
+- Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.

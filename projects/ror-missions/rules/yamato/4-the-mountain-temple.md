@@ -95,18 +95,21 @@ Status: proposed
 - **Goal** (shown): Claim the resources near you.
 - **Does** (shown): Four villagers and seven Clubmen. Every building and every age is switched off, so it can only use what stands.
 - **Does** (assumed): Gathers, and trains Clubmen until its Barracks falls.
+- **Does** (described, Full guide): Raids your camp from the first minutes on, and has nearly nothing to defend itself.
 - **You** (shown): Attack it early, before the resources are gone.
-- **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners; never grows beyond its town.
+- **Settings** (assumed): first attack minute 4; size 3 to 7; target your miners and villagers; never grows beyond its town.
 
 ### Kibi (4), brown (here purple), Shang
 
 - **Goal** (shown): The same, further away and better armed.
 - **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.
 - **Does** (assumed): General opponent within these limits.
-- **Settings** (assumed): first attack minute 13; size 3 to 8; target your miners; never with Cavalry.
+- **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
+- **Settings** (assumed): first attack minute 2 with the six it has, later minute 13; size 3 to 8; target your miners; never with Cavalry.
 
-**Watch in the original:** whether Izumo attacks at all before you come.
+**Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
 
 ## 5. Open doubts and known faults
 
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
+- How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. So either there is a ford, or they land.

@@ -89,14 +89,18 @@ Status: proposed
 - **Goal** (shown): Keep their three Government Centers in Ionia.
 - **Does** (shown): Large and spread out, but without a villager and without a soldier on the map. The objectives call them too weak to resist you, and warn that they may raid Greece.
 - **Does** (assumed): Trains with its first resources, and defends the three centres.
+- **Does** (described, Full guide): Lands soldiers in your camp, as long as you do not rule the sea.
+- **Does** (described, Wiki excerpt): Has a huge town and very few soldiers at the start.
 - **You** (shown): Be quick, and land with a strong navy.
-- **Settings** (assumed): first attack minute 18; size 3 to 6; target your coast; never leaves all three centres empty.
+- **Settings** (assumed): first attack minute 18; size 3 to 6; target your coast, by ship; never leaves all three centres empty.
 
 ### Aegean Pirates (3), yellow, Greek
 
 - **Goal** (shown): Hold the islands and what grows on them.
 - **Does** (shown): Four island camps, two Scout Ships and one transport. It has no villager.
 - **Does** (assumed): Its ships attack whoever passes.
+- **Does** (described, Wiki excerpt): A few Short Swordsmen and a Watch Tower guard most of its camps.
+- **Does** (described, Full guide): Builds War Galleys from its Docks, and none when they are gone.
 - **You** (shown): Take the islands for their resources.
 - **Settings** (assumed): first attack minute 8; size 1 to 4 ships; target your fishing and trade boats; never the walls of Athens.
 
@@ -107,8 +111,9 @@ Status: proposed
 - **Does** (assumed): Defends itself, and does not go to war with you.
 - **Settings** (assumed): first attack none; size none; target none; never leaves its city.
 
-**Watch in the original:** whether the Luwians ever cross the sea.
+**Watch in the original:** whether the Luwians land soldiers, when, and how many.
 
 ## 5. Open doubts and known faults
 
 - Three players without villagers can only spend what they start with. How long does their danger last?
+- One guide tells of landings by the Luwians. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

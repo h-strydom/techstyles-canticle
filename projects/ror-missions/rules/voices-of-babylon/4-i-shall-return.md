@@ -63,12 +63,13 @@ Status: proposed
 
 - **Goal** (shown): Take Babylon.
 - **Does** (shown): Marches on the city with 30 soldiers and Catapults at the start. That is far more than you have.
-- **Does** (assumed): General opponent after that, with three villagers in its camp.
+- **Does** (seen): Attacks your second town only when it finds it, and only later on.
+- **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
+- **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
-- **Settings** (assumed): first attack minute 2; size 25, later 6 to 14; target the walls of Babylon; never follows you across the water before the city has fallen.
-
-**Watch in the original:** when the first Catapult fires, and whether the city can be held at all.
+- **Settings** (assumed): first attack on Babylon minute 2 with 25, and on your new town minute 25; size 6 to 14; target the town that it has found; never looks for you across the water before that.
 
 ## 5. Open doubts and known faults
 
-- The file calls the Elamites neutral on both sides, although they attack. How does the original start that attack?
+- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.

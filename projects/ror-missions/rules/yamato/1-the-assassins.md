@@ -80,6 +80,10 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You lose at once when Xu Fu dies, whoever else is alive. The owner saw it. The file asks besides that you have no Axeman, Slinger, Bowman and Clubman left.
+
 ### Differences from the original
 
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
@@ -94,6 +98,7 @@ Status: proposed
 - **Goal** (shown): Kill Xu Fu and his soldiers.
 - **Does** (shown): Owns the villages, with 83 Houses and four Barracks. Nobody works or fights there at the start.
 - **Does** (assumed): Trains a few soldiers with its first resources, and defends the villages.
+- **Does** (described, Full guide): Its empty Barracks and Archery Range in the west become yours when you come, and you can train Archers there.
 - **Settings** (assumed): first attack none; size 1 to 4; target who enters a village; never goes looking for you.
 
 ### Jomon Tribes (3), yellow, Yamato
@@ -101,11 +106,12 @@ Status: proposed
 - **Goal** (shown): Protect the chieftain.
 - **Does** (shown): 59 soldiers in seven groups on the island, the largest around the chieftain at (53, 9).
 - **Does** (assumed): Guard at every place.
+- **Does** (described, Full guide): Follows a single shooter out of its place, so you can lure one group after the other to the Priest who heals you.
 - **You** (shown): Use the hills. Xu Fu cannot do it alone, so find the two disciples who can heal him.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never moves the chieftain.
 
-**Watch in the original:** whether the empty village at (7, 55), with its Barracks and Archery Range, becomes yours, and whether you can train there. Who comes for Xu Fu at the start, if anybody.
+**Watch in the original:** who comes for Xu Fu at the start, if anybody.
 
 ## 5. Open doubts and known faults
 
-- Tribe (2) wins when Xu Fu is dead and you have no Axeman, Slinger, Bowman and Clubman. You have none of these at the start, so the death of Xu Fu alone may lose the mission. The objectives do not say it.
+None known.

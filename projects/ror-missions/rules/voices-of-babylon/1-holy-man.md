@@ -55,7 +55,7 @@ Read from the original with the SHA-256 `ff70b3bc6a4a1ca5af816c7ca0e1caa867f5b26
 
 ### Differences from the original
 
-- Everybody is neutral. Both towns go to war with you when you attack them or convert somebody, because neutral units do not fight in Return of Rome.
+- Everybody is neutral. A town goes to war with you when you attack it or convert somebody, because neutral units do not fight in Return of Rome. The Sumerians also go to war with you when their own first attack begins.
 
 ## 4. Intended behaviour
 
@@ -65,19 +65,22 @@ Status: proposed
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The stronger town, with four Axemen, a Barracks and much wood.
-- **Does** (assumed): General opponent that starts nothing. After your first attack it fights back.
+- **Does** (described, Wiki excerpt and Campaign guide): Comes by itself. First a single Axeman looks around, and then raids follow, on foot through the ford.
+- **Does** (described, Full guide and Forum): Goes to the Bronze Age early, with Chariots, Chariot Archers and many Priests.
+- **Does** (described, Wiki excerpt): Builds no ships.
 - **You** (shown): Leave it for later.
-- **Settings** (assumed): first attack 5 minutes after you attack it; size 3 to 8; target your Priest and your new town; never before you attack.
+- **Settings** (assumed): first attack minute 12, or 5 minutes after you attack it; size 3 to 8; target your new town; never by ship.
 
 ### Akkadians (3), yellow, Babylonian
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The weaker town in the east, with three villagers and no soldier and no Barracks.
-- **Does** (assumed): Grows slowly. Its villagers defend themselves.
+- **Does** (described, Wiki excerpt and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
+- **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
-- **Settings** (assumed): first attack 8 minutes after you attack it; size 2 to 5; target your Priest and your new town; never before you attack.
+- **Settings** (assumed): first attack 8 minutes after you attack it; size 2 to 5; target your Priest and your new town; never before you convert or attack.
 
-**Watch in the original:** whether anybody attacks the lonely Priest before he does anything, and what a town does when a villager is converted.
+**Watch in the original:** in which minute the first Sumerians (red) come, and whether they come although you left them alone.
 
 ## 5. Open doubts and known faults
 

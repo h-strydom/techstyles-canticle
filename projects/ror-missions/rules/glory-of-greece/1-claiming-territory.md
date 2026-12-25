@@ -79,6 +79,8 @@ Status: proposed
 - **Goal** (shown): Hold their farmland. They are the strongest people here.
 - **Does** (shown): Stands ready for an attack, with towers, five Clubmen and five Farms, one age ahead of you.
 - **Does** (assumed): General opponent. It builds lost Farms again.
+- **Does** (described, Forum): First fights the Achaeans, and turns to you when they are beaten. At the release in 2018 it sent 3 to 5 soldiers about every minute.
+- **Does** (described, Full guide): Builds its Farms again, but not its military buildings. When those are gone, no new soldiers come.
 - **You** (shown): Attack only when you are ready, and burn every Farm.
 - **Settings** (assumed): first attack minute 14; size 4 to 10; target your Farms and villagers; never leaves its Farms without soldiers.
 
@@ -86,6 +88,7 @@ Status: proposed
 
 - **Goal** (shown): Keep their place and its resources.
 - **Does** (assumed): General opponent of the Stone Age, small and slow. The wall at (58, 89) to (65, 98) is its border.
+- **Does** (described, Full guide and Campaign guide): Offers almost no resistance to an early attack.
 - **You** (shown): You may have to remove them first to get room for a town.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target your nearest building; never far beyond its wall before that.
 
@@ -93,10 +96,9 @@ Status: proposed
 
 - **Goal** (shown): Keep their place and its resources.
 - **Does** (assumed): General opponent of the Stone Age. Everybody is its enemy, also the other two.
+- **Does** (described, Forum): Usually falls to the Pelasgians. When it lives, it reaches the Bronze Age and becomes dangerous.
 - **You** (shown): The same as the Danaans: a rival for a good place, not a goal.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target the nearest enemy, also a computer player; never by ship.
-
-**Watch in the original:** whether the Achaeans and the Pelasgians fight each other, and who attacks you first.
 
 ## 5. Open doubts and known faults
 
