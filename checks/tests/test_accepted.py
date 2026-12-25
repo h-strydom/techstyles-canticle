@@ -37,9 +37,14 @@ def test_ignored_files_are_left_alone(repo: Repo) -> None:
     assert _problems(repo, "layout", "languages", "secrets") == []
 
 
-@pytest.mark.parametrize("name", ["attack.ai", "attack.per", "arena.rms", "mission.xs", "orders.lua"])
+@pytest.mark.parametrize("name", ["attack.per", "arena.rms", "mission.xs", "orders.lua"])
 def test_game_scripts_may_be_long(repo: Repo, name: str) -> None:
     repo.write(f"projects/crucible/{name}", "x\n" * 2000)
+    assert _problems(repo, "size", "languages") == []
+
+
+def test_a_computer_player_has_an_empty_file_for_its_name(repo: Repo) -> None:
+    repo.write("ai/idle/Idle.ai", "")
     assert _problems(repo, "size", "languages") == []
 
 
