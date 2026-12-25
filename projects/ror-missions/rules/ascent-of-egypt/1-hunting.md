@@ -2,15 +2,15 @@
 
 [Ascent of Egypt](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1cf427ba275adc14 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2da2119fb326581f -->
 
 ## 1. Factions
 
 Map: 48 x 48 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Your Tribe (1) | Egyptian | Stone Age | 50 | 140, 80, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 | 140, 80, 0, 0 |
 
 Nobody else plays.
 
@@ -37,8 +37,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 **You win** when this is true:
 
 - 7 villagers and soldiers at one moment
-
-**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 
 **You lose** when you are defeated.
 

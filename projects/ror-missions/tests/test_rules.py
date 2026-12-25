@@ -12,6 +12,7 @@ from ror_missions.documents import (
     END,
     INDEX_START,
     TREE_START,
+    WONDERS_START,
     DamagedDocumentError,
     campaign_slug,
     facts_are_untouched,
@@ -34,7 +35,7 @@ def _facts(mission: Invented) -> str:
 
 def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
     shown = _facts(raid)
-    assert "| **You**, Tribe (1) | Hittite | Stone Age | 50 | 200, 150, 0, 100 |" in shown
+    assert "| **You**, Tribe (1) | blue | Hittite | Stone Age | 50 | 200, 150, 0, 100 |" in shown
     assert "- You: enemy of Ōkuni (2)" in shown
     assert "- (6, 6): War Chest\n- 9 pieces of Medium Wall, (0, 7) to (8, 7)" in shown
     assert "| **You**, Tribe (1) | Stone Age to Bronze Age | nothing |" in shown
@@ -87,7 +88,7 @@ def test_says_a_goal_once_when_the_file_repeats_it(raid: Invented) -> None:
     ("mode", "settings", "said"),
     [
         (0, (1, 0, 0, 0, 0, 0, 0), "**You win** when this is true: all enemies are defeated: Ōkuni (2)."),
-        (0, (1, 0, 0, 0, 0, 0, 0), "an opponent wins when a Wonder, all Ruins or all Artifacts are held"),
+        (0, (1, 0, 0, 0, 0, 0, 0), "an opponent wins when a Wonder stands for 2000 years."),
         (1, (1, 0, 5, 0, 0, 0, 0), "The file also holds the setting `artifacts 5`, which this mode does not use."),
         (4, (0, 0, 0, 0, 0, 0, 0), "To defeat every enemy does not win by itself."),
         (4, (0, 2, 0, 0, 0, 0, 0), "**You win** when this is true: hold 2 Ruins."),
@@ -144,13 +145,32 @@ def test_names_only_limits_that_change_something(raid: Invented) -> None:
     raid.people[0].off = (WONDER, BRONZE)
     shown = _facts(raid)
     assert "| **You**, Tribe (1) | Stone Age to Tool Age | nothing |" in shown
-    assert "without effect: **You**, Tribe (1): Wonder, already out by the age." in shown
+    assert "Wonder" not in shown
     raid.people[0].off = (GRANARY, MARKET, CENTER, IRON)
     shown = _facts(raid)
     assert "| Granary, Town Center |" in shown
     assert "Market, already out by what is switched off before it." in shown
     raid.people[0].off, raid.people[0].civilization = (TEMPLE,), MACEDONIAN
     assert "Temple, which this people never has." in _facts(raid)
+
+
+def test_allows_a_wonder_only_where_it_is_of_use(raid: Invented) -> None:
+    raid.people[0].off, raid.people[0].wishes = (), [(1, 276, -1, NOWHERE, 1, 0, -1, -1)]
+    assert "may be built by: **You**, Tribe (1)." in _facts(raid)
+    raid.people[0].wishes = [(3, 276, 2, NOWHERE, 1, 0, -1, -1)]
+    assert "may be built by: Ōkuni (2)." in _facts(raid)
+    raid.people[0].wishes = [(2, 276, 2, NOWHERE, 0, 0, -1, 5)]
+    assert "may be built by" not in _facts(raid)
+    assert "may be built by: **You**, Tribe (1), Ōkuni (2)." in _facts(replace(raid, mode=0))
+    raid.neutral.append((63, 159, 7.0, 5.0))
+    assert "a Wonder stands or all Artifacts are held for 2000 years" in _facts(replace(raid, mode=0))
+
+
+def test_the_rules_judge_each_mission_that_does_not_count_conquest() -> None:
+    signs = ("To defeat every enemy does not win", "gives you no enemy", "Read strictly")
+    asked = {_short(path) for path in _documents() if any(sign in path.read_text(encoding="utf-8") for sign in signs)}
+    comfort = (OURS / "README.md").read_text(encoding="utf-8").partition("| Does it win? |")[2].partition("\n\n")[0]
+    assert set(re.findall(r"\]\((.+?)\.md\)", comfort)) == asked
 
 
 def test_shows_who_sees_whom_differently() -> None:
@@ -176,9 +196,12 @@ def test_groups_what_stands_together() -> None:
 
 
 def test_shows_what_waits_for_an_owner(raid: Invented) -> None:
-    assert "Belongs to nobody" not in _facts(raid)
+    assert "Gaia" not in _facts(raid)
     raid.neutral += [(60, 83, 7.0, 3.0), (61, 37, 7.0, 4.0), (62, 66, 1.0, 1.0)]
-    assert "Belongs to nobody:\n\n- (7, 3): Cavalry, Villager\n\n## 2. " in _facts(raid)
+    raid.neutral.append((63, 159, 7.0, 5.0))
+    shown = _facts(raid)
+    assert "Gaia, meant for you and for no computer player:\n\n- (7, 3): Cavalry, Villager\n" in shown
+    assert "Gaia, and owned by whoever captures it:\n\n- (7, 5): Artifact\n\n## 2. " in shown
 
 
 def test_names_what_return_of_rome_lacks(raid: Invented) -> None:
@@ -191,7 +214,7 @@ def folder(tmp_path: Path) -> Path:
     made = tmp_path / "rules"
     made.mkdir()
     _ = (made / "README.md").write_text(
-        f"# Rules\n\n{INDEX_START}\n{END}\n\n{TREE_START}\n{END}\n\nMore\n", encoding="utf-8"
+        f"# Rules\n\n{INDEX_START}\n{END}\n\n{TREE_START}\n{END}\n\n{WONDERS_START}\n{END}\n\nMore\n", encoding="utf-8"
     )
     return made
 
@@ -266,7 +289,7 @@ def test_our_documents_have_the_form(document: Path) -> None:
     if "Status: not written" in behaviour:
         return
     facts = text.partition(END)[0]
-    rivals = [line.split("|")[1].strip() for line in _players(facts) if "**You**" not in line]
+    rivals = [", ".join(map(str.strip, line.split("|")[1:4])) for line in _players(facts) if "**You**" not in line]
     parts = behaviour.split("\n### ")[1:]
     assert [part.partition("\n")[0] for part in parts] == rivals
     for part in parts:

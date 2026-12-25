@@ -2,18 +2,18 @@
 
 [Glory of Greece](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a2af301569a211d4 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b7d39c400dcf4b37 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Macedonians (1) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Satrapy of Lydia (2) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Satrapy of Eber-Nari (3) | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
-| Persian Army (4) | Persian | Iron Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Macedonians (1) | blue | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Satrapy of Lydia (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Satrapy of Eber-Nari (3) | yellow | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
+| Persian Army (4) | brown | Persian | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4)
 - Satrapy of Lydia (2): ally of Satrapy of Eber-Nari (3), Persian Army (4)
@@ -61,6 +61,8 @@ On the map for Persian Army (4):
 | Satrapy of Eber-Nari (3) | Iron Age | nothing |
 | Persian Army (4) | Iron Age | nothing |
 
+[A Wonder](../README.md#wonders) may be built by: **You**, Macedonians (1), Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4).
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -71,11 +73,11 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 **You also win** when this is true: all enemies are defeated: Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4).
 
-**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
+**You also win** when this is true: a Wonder stands for 2000 years.
 
 **You lose** when you are defeated.
 
-The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+The standard rules count for the others as well: an opponent wins when a Wonder stands for 2000 years.
 
 
 Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253073f2b8004c70f30ad5d4dc32`.
@@ -90,7 +92,7 @@ None known.
 
 Status: proposed
 
-### Satrapy of Lydia (2)
+### Satrapy of Lydia (2), red, Greek
 
 - **Goal** (shown): Hold Asia Minor. It already owns a Wonder at the start.
 - **Does** (shown): Many places far apart, badly joined, with a few guards each.
@@ -98,14 +100,14 @@ Status: proposed
 - **You** (shown): Strike each opponent alone before they are ready.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target your town; never with its allies together.
 
-### Satrapy of Eber-Nari (3)
+### Satrapy of Eber-Nari (3), yellow, Babylonian
 
 - **Goal** (shown): Hold the land where your Wonder must stand.
 - **Does** (shown): Four places and a wall between you and Egypt, and few soldiers.
 - **Does** (assumed): General opponent that stays behind its wall for long.
 - **Settings** (assumed): first attack minute 20; size 4 to 10; target your forward base; never with its allies together.
 
-### Persian Army (4)
+### Persian Army (4), brown, Persian
 
 - **Goal** (shown): Be the strongest army far in the east.
 - **Does** (shown): Trains Scythe Chariots and Elephant Archers from two camps, one behind a strong wall.
@@ -117,4 +119,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules.
-- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?
+- The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?

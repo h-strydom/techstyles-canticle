@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 40b8dcc6cf9a87ea -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 864ffbe0a8fe675a -->
 
 ## 1. Factions
 
 Map: 72 x 72 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 200, 100, 125, 0 |
-| Libyan Raiders (2) | Egyptian | Bronze Age | 50 | 100, 80, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 200, 100, 125, 0 |
+| Libyan Raiders (2) | red | Egyptian | Bronze Age | 50 | 100, 80, 0, 0 |
 
 - You: enemy of Libyan Raiders (2)
 
@@ -62,7 +62,7 @@ None known.
 
 Status: proposed
 
-### Libyan Raiders (2)
+### Libyan Raiders (2), red, Egyptian
 
 - **Goal** (shown): Bring the Stone Thrower against the walls of Heliopolis.
 - **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.

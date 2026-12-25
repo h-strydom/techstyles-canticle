@@ -3,6 +3,7 @@
 from collections import Counter
 from collections.abc import Iterator
 
+from ror_missions.allowed import wonder_builders
 from ror_missions.camps import place
 from ror_missions.names import object_name
 from ror_missions.originals import AGES, MODES, SETTINGS, Condition, Object, Original, Player
@@ -17,7 +18,7 @@ PERSONS = frozenset(
         *("Muwatalli", "Odysseus", "Paris", "Prince Shotoku", "Ramesses", "Scipio", "Vercingetorix", "Xerxes", "Xu Fu"),
     }
 )
-HELD_LONG = "a Wonder, all Ruins or all Artifacts are held for 2000 years"  # As the texts of the game count time.
+YEARS = "for 2000 years"  # As the texts of the game count time.
 ENEMY, ALLY = 3, 0
 OF_THE_MAP = {"ruins": "Ruins", "artifacts": "Artifacts", "discoveries": "Discoveries"}
 
@@ -96,11 +97,20 @@ def _asks_for_conquest(original: Original) -> bool:
     return mode in (MODES.index("standard"), MODES.index("conquest")) or original.victory["conquest"] > 0
 
 
+def _held_long(original: Original) -> str:
+    """Say what the standard rules count, as far as this mission has it."""
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    here = {object_name(thing.kind) for thing in things}
+    found = ["a Wonder stands"] if wonder_builders(original) else []
+    found += [f"all {what} are held" for name, what in (("Ruins", "Ruins"), ("Artifact", "Artifacts")) if name in here]
+    return " or ".join(found) + f" {YEARS}" if found else ""
+
+
 def _whole_map(original: Original) -> list[str]:
     """Give the goals that the file sets for every player, except the defeat of the others."""
     victory = original.victory
     if victory["mode"] == MODES.index("standard"):
-        return [HELD_LONG]
+        return [held] if (held := _held_long(original)) else []
     if victory["mode"] != MODES.index("custom"):
         return []
     found = [f"hold {victory[name]} {thing}" for name, thing in OF_THE_MAP.items() if victory[name] > 0]
@@ -176,8 +186,9 @@ def _losing(original: Original, things: _Things) -> Iterator[str]:
     yield "**You lose** when you are defeated" + (", or when one of these reaches its goal:" if rivals else ".")
     if rivals:
         yield "\n".join(f"- {label(rival)}: {'; and '.join(_goals(rival, things))}" for rival in rivals)
-    if original.victory["mode"] == MODES.index("standard") and len(original.players) > 1:
-        yield f"The standard rules count for the others as well: an opponent wins when {HELD_LONG}."
+    held = _held_long(original) if original.victory["mode"] == MODES.index("standard") else ""
+    if held and len(original.players) > 1:
+        yield f"The standard rules count for the others as well: an opponent wins when {held}."
 
 
 def described(original: Original) -> Iterator[str]:

@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4a10d9ffe01e23cd -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8b9d58538e225c55 -->
 
 ## 1. Factions
 
 Map: 48 x 48 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Your Tribe (1) | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
-| Libyans (2) | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+| Libyans (2) | red | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Libyans (2)
 
@@ -24,7 +24,7 @@ On the map for Libyans (2):
 - (15, 33): Clubman, Scout
 - (38, 3): Clubman
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (9, 34): Discovery
 - (3, 7): Discovery
@@ -72,7 +72,7 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 Status: proposed
 
-### Libyans (2)
+### Libyans (2), red, Egyptian
 
 - **Goal** (shown): Find all five Discoveries before you do. That is their victory.
 - **Does** (shown): Starts with two Clubmen and one Scout, and no villager and no building.

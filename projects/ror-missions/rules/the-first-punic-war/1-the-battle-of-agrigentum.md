@@ -2,17 +2,17 @@
 
 [The First Punic War](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 00e7b634c194938f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 278816d96c3f6fb9 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Carthaginians (1) | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Romans (2) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Romans (3) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Romans (2) | red | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Romans (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Romans (2), Romans (3)
 - Romans (2): ally of Romans (3)
@@ -33,7 +33,7 @@ On the map for Romans (3):
 - (88, 8): 12 Short Swordsman, 8 House, 4 Sentry Tower, 3 Barracks, 3 Villager, 2 Dock, Government Center, Granary, Market, Scout, Stable, Temple, Town Center
 - 82 pieces of Medium Wall, (68, 0) to (97, 23)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (15, 5): 6 Cavalry
 
@@ -41,9 +41,9 @@ Belongs to nobody:
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Carthaginians (1) | Bronze Age to Iron Age | Wonder |
-| Romans (2) | Bronze Age to Iron Age | Wonder |
-| Romans (3) | Bronze Age to Iron Age | Wonder |
+| **You**, Carthaginians (1) | Bronze Age to Iron Age | nothing |
+| Romans (2) | Bronze Age to Iron Age | nothing |
+| Romans (3) | Bronze Age to Iron Age | nothing |
 
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
@@ -74,14 +74,14 @@ None known.
 
 Status: proposed
 
-### Romans (2)
+### Romans (2), red, Roman
 
 - **Goal** (shown): Destroy your Government Center. That alone loses the mission for you.
 - **Does** (shown): A walled town with eight Short Swordsmen, three Barracks and five Sentry Towers.
 - **Does** (assumed): General opponent that always goes for swordsmen.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your Government Center; never leaves its own without a guard.
 
-### Romans (3)
+### Romans (3), yellow, Roman
 
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): A walled town with 12 Short Swordsmen and three Barracks.

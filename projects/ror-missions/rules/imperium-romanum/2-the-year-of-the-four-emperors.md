@@ -2,19 +2,19 @@
 
 [Imperium Romanum](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8b963a97367d8db5 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a5ccf3c5363d036d -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Vespasian (1) | Palmyran | Iron Age | 50 | 400, 400, 200, 300 |
-| Rome (2) | Roman | Iron Age | 50 | 200, 200, 0, 150 |
-| Vitellius (3) | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Otho (4) | Roman | Bronze Age | 50 | 400, 400, 200, 300 |
-| Galba (5) | Roman | Iron Age | 50 | 200, 200, 0, 150 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Vespasian (1) | blue | Palmyran | Iron Age | 50 | 400, 400, 200, 300 |
+| Rome (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 150 |
+| Vitellius (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
+| Otho (4) | brown | Roman | Bronze Age | 50 | 400, 400, 200, 300 |
+| Galba (5) | orange | Roman | Iron Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Vitellius (3), Otho (4), Galba (5)
 - Rome (2): ally of Vitellius (3), Otho (4), Galba (5)
@@ -69,7 +69,7 @@ On the map for Galba (5):
 - 45 pieces of Medium Wall, (67, 90) to (91, 126)
 - 38 pieces of Small Wall, (63, 90) to (80, 101)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (117, 140): 11 House, 9 Farm, 3 Villager, Granary
 - (145, 120): 3 House, Storage Pit
@@ -91,6 +91,8 @@ Belongs to nobody:
 | Vitellius (3) | Bronze Age to Iron Age | nothing |
 | Otho (4) | Bronze Age to Iron Age | nothing |
 | Galba (5) | Iron Age | nothing |
+
+[A Wonder](../README.md#wonders) may be built by: **You**, Vespasian (1).
 
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
@@ -123,27 +125,27 @@ None known.
 
 Status: proposed
 
-### Rome (2)
+### Rome (2), red, Roman
 
 - **Goal** (shown): None. It is the city that all four fight over. In the file it wins when your Wonder falls, like the others.
 - **Does** (shown): 340 Houses, Farms and walls, and nobody in them.
 - **Settings** (assumed): first attack none; size none; target none; never acts.
 
-### Vitellius (3)
+### Vitellius (3), yellow, Roman
 
 - **Goal** (shown): Destroy your Wonder at (17, 138).
 - **Does** (shown): Seven Long Swordsmen stand close to your Wonder at the start. Two towns grow far away.
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 2 with the seven; size 4 to 12; target your Wonder; never his allies.
 
-### Otho (4)
+### Otho (4), brown, Roman
 
 - **Goal** (shown): Destroy your Wonder.
 - **Does** (shown): Five Centurions and four Ballistas under three towers, not far from your start, and a town in the corner.
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your Wonder; never his allies.
 
-### Galba (5)
+### Galba (5), orange, Roman
 
 - **Goal** (shown): Hold the middle of Rome with his own Wonder.
 - **Does** (shown): Waits there with 15 soldiers and siege weapons, 12 towers, and a grown town.
@@ -155,6 +157,6 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- You start without villagers. Eight of nobody's stand on the map.
+- You start without villagers. Eight of Gaia stand on the map for you.
 - To destroy a Wonder needs time. The place for the new one must be free of ruins.
 - You see Rome as an ally, and it sees you as neutral. Nobody of Rome can fight, so nothing is changed.

@@ -2,16 +2,16 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 45b27910d7d813ec -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2370bce9dacb9ece -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Yamato (1) | Yamato | Stone Age | 50 | 0, 0, 0, 0 |
-| Shikoku (2) | Shang | Iron Age | 50 | 200, 0, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Yamato (1) | blue | Yamato | Stone Age | 50 | 0, 0, 0, 0 |
+| Shikoku (2) | red | Shang | Iron Age | 50 | 200, 0, 200, 200 |
 
 - You: enemy of Shikoku (2)
 
@@ -33,7 +33,7 @@ On the map for Shikoku (2):
 - (34, 16): Bowman, House
 - spread out, (13, 13) to (38, 60): 3 Bowman, 2 Composite Bowman, War Galley
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (46, 73): Artifact
 - (11, 31): Artifact
@@ -83,7 +83,7 @@ None known.
 
 Status: proposed
 
-### Shikoku (2)
+### Shikoku (2), red, Shang
 
 - **Goal** (shown): Keep the six Artifacts on the islands.
 - **Does** (shown): Small garrisons on many islands, and War Galleys. Four Docks can build more ships, but it owns no wood.

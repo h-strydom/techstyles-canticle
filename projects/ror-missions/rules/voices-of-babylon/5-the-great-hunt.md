@@ -2,18 +2,18 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 96ec3a153a5df145 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 47d3dbb1ae3effcc -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Bronze Age | 50 | 500, 400, 500, 100 |
-| Elamites (2) | Assyrian | Tool Age | 50 | 0, 0, 0, 0 |
-| Elamites (3) | Persian | Iron Age | 50 | 0, 0, 0, 0 |
-| Susa (4) | Persian | Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 500, 400, 500, 100 |
+| Elamites (2) | red | Assyrian | Tool Age | 50 | 0, 0, 0, 0 |
+| Elamites (3) | yellow | Persian | Iron Age | 50 | 0, 0, 0, 0 |
+| Susa (4) | brown | Persian | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: neutral towards Elamites (2); enemy of Elamites (3), Susa (4)
 - Elamites (2): ally of Elamites (3), Susa (4)
@@ -55,13 +55,16 @@ On the map for Susa (4):
 - (138, 38): Trireme
 - 59 pieces of Fortified Wall, (115, 0) to (143, 35)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (27, 84): 4 House, Temple
 - (11, 127): 5 Cavalry
 - (45, 7): 5 Villager
 - (137, 140): 3 Heavy Transport, 2 Catapult Trireme
 - (42, 93): 2 Stone Thrower, Priest
+
+Gaia, and owned by whoever captures it:
+
 - (143, 0): Artifact
 
 ## 2. Technology limits
@@ -100,14 +103,14 @@ Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52
 
 Status: proposed
 
-### Elamites (2)
+### Elamites (2), red, Assyrian
 
 - **Goal** (shown): Hold the long valley that you walk through first.
 - **Does** (shown): Four posts behind a wall, with three villagers, 18 soldiers and no resources.
 - **Does** (assumed): Lets you pass as long as you do not fight.
 - **Settings** (assumed): first attack none; size one post; target who attacks it; never starts a fight.
 
-### Elamites (3)
+### Elamites (3), yellow, Persian
 
 - **Goal** (shown): Block the road to Susa.
 - **Does** (shown): Nine places with towers, horses and elephants. No villager.
@@ -115,7 +118,7 @@ Status: proposed
 - **You** (shown): Sometimes it is better to run past a post than to fight.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never follows far.
 
-### Susa (4)
+### Susa (4), brown, Persian
 
 - **Goal** (shown): Keep the golden statue, the Artifact in the corner behind its walls.
 - **Does** (shown): 29 soldiers and siege weapons, four towers and five Triremes around the city.
@@ -127,4 +130,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- Villagers, Cavalry, siege weapons, ships and a Priest belong to nobody and join you. The Elamites must not kill or take them before.
+- Villagers, Cavalry, siege weapons, ships and a Priest are Gaia and join you. The Elamites must not kill or take them before.

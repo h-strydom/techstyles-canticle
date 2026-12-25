@@ -2,20 +2,20 @@
 
 [Voices of Babylon](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 524b5450c146c98d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: db5f1cbdf02d5034 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Bronze Age | 50 | 700, 200, 800, 0 |
-| Elamites (2) | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (3) | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (4) | Persian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (5) | Persian | Iron Age | 50 | 0, 0, 0, 0 |
-| Babylonians (6) | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 700, 200, 800, 0 |
+| Elamites (2) | red | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
+| Elamites (3) | yellow | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
+| Elamites (4) | brown | Persian | Bronze Age | 50 | 0, 0, 0, 0 |
+| Elamites (5) | orange | Persian | Iron Age | 50 | 0, 0, 0, 0 |
+| Babylonians (6) | green | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Elamites (2), Elamites (3), Elamites (4), Elamites (5); ally of Babylonians (6)
 - Elamites (2): ally of Elamites (3), Elamites (4), Elamites (5), Babylonians (6)
@@ -65,13 +65,16 @@ On the map for Babylonians (6):
 
 - (69, 8): 4 House, Temple
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (14, 30): 3 House
 - (20, 66): 2 Catapult
 - (81, 105): Storage Pit
 - (86, 86): Market
 - (23, 27): Temple
+
+Gaia, and owned by whoever captures it:
+
 - (9, 109): Artifact
 
 ## 2. Technology limits
@@ -115,28 +118,28 @@ None known.
 
 Status: proposed
 
-### Elamites (2)
+### Elamites (2), red, Assyrian
 
 - **Goal** (shown): Leave nothing of your caravan. All four have this victory.
 - **Does** (shown): A camp of 13 soldiers on the first part of the road.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its part of the road.
 
-### Elamites (3)
+### Elamites (3), yellow, Assyrian
 
 - **Goal** (shown): Close the western road.
 - **Does** (shown): A walled town with 11 swordsmen, three Chariots and two Priests, and five more swordsmen at the side.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its part of the road.
 
-### Elamites (4)
+### Elamites (4), brown, Persian
 
 - **Goal** (shown): Close the eastern road.
 - **Does** (shown): A walled town with Archers, Elephant Archers and Stone Throwers.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its part of the road.
 
-### Elamites (5)
+### Elamites (5), orange, Persian
 
 - **Goal** (shown): Hold the mountains before the Temple.
 - **Does** (shown): Many small posts of War Elephants, Elephant Archers and Ballistas, most with a tower.
@@ -144,7 +147,7 @@ Status: proposed
 - **You** (shown): Clear a path, then run with the Artifact as a last resort.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
 
-### Babylonians (6)
+### Babylonians (6), green, Babylonian
 
 - **Goal** (shown): Own the Temple where the statue belongs. It is your ally.
 - **Settings** (assumed): first attack none; size none; target none; never acts.

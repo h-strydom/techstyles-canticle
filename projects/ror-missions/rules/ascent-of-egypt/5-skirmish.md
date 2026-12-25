@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 87622c5ce150dd17 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3175a656f3ff1698 -->
 
 ## 1. Factions
 
 Map: 72 x 72 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Your Tribe (1) | Egyptian | Stone Age | 50 | 0, 0, 0, 0 |
-| Egyptian Raiders (2) | Egyptian | Stone Age | 50 | 200, 200, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 | 0, 0, 0, 0 |
+| Egyptian Raiders (2) | red | Egyptian | Stone Age | 50 | 200, 200, 200, 200 |
 
 - You: neutral towards Egyptian Raiders (2)
 
@@ -57,7 +57,7 @@ Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469b
 
 Status: proposed
 
-### Egyptian Raiders (2)
+### Egyptian Raiders (2), red, Egyptian
 
 - **Goal** (shown): Raid the villages behind you.
 - **Does** (shown): Six soldiers in three groups, one behind the other, and no base. The nearest is a single Axeman.

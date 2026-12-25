@@ -2,19 +2,19 @@
 
 [The Rise of Rome](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 65e6efa6d2876390 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d4327998519c16f6 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Romans (1) | Roman | Iron Age | 50 | 200, 300, 0, 150 |
-| Macedonia (2) | Macedonian | Bronze Age | 50 | 200, 200, 0, 150 |
-| Pontus (3) | Palmyran | after the Iron Age | 50 | 200, 200, 0, 150 |
-| Artaxiad Armenia (4) | Persian | Iron Age | 50 | 200, 200, 0, 150 |
-| Romans (5) | Minoan | Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 300, 0, 150 |
+| Macedonia (2) | red | Macedonian | Bronze Age | 50 | 200, 200, 0, 150 |
+| Pontus (3) | yellow | Palmyran | after the Iron Age | 50 | 200, 200, 0, 150 |
+| Artaxiad Armenia (4) | brown | Persian | Iron Age | 50 | 200, 200, 0, 150 |
+| Romans (5) | orange | Minoan | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Macedonia (2), Pontus (3), Artaxiad Armenia (4); ally of Romans (5)
 - Macedonia (2): ally of Pontus (3), Artaxiad Armenia (4); enemy of Romans (5)
@@ -108,14 +108,14 @@ None known.
 
 Status: proposed
 
-### Macedonia (2)
+### Macedonia (2), red, Macedonian
 
 - **Goal** (shown): Join the revolt of the Greeks against Rome.
 - **Does** (shown): Two towns, one near your landing place, with 11 villagers. It may not build a Town Center.
 - **Does** (assumed): General opponent, the first you meet.
 - **Settings** (assumed): first attack minute 10; size 4 to 10; target your landing place; never by ship.
 
-### Pontus (3)
+### Pontus (3), yellow, Palmyran
 
 - **Goal** (shown): Keep its Wonder at (184, 101).
 - **Does** (shown): Has every technology, a wall of 339 pieces, three forts in front of its city, and War Galleys.
@@ -123,14 +123,14 @@ Status: proposed
 - **You** (shown): Break its defences from the sea first, then land. Do not try to conquer everything.
 - **Settings** (assumed): first attack minute 14; size 5 to 14; target your base; never leaves the Wonder without a guard.
 
-### Artaxiad Armenia (4)
+### Artaxiad Armenia (4), brown, Persian
 
 - **Goal** (shown): Help Pontus as an ally.
 - **Does** (shown): 15 villagers and one Town Center, and a few towers. No soldier and no Barracks yet.
 - **Does** (assumed): General opponent that grows for a long time first.
 - **Settings** (assumed): first attack minute 22; size 5 to 14; target your base; never before Pontus attacked.
 
-### Romans (5)
+### Romans (5), orange, Minoan
 
 - **Goal** (shown): Lie before the coast of Pontus with seven Catapult Triremes. They are your ally.
 - **Does** (assumed): Shoot at the towers of Pontus that they can reach.

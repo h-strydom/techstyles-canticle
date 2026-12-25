@@ -2,18 +2,18 @@
 
 [Ascent of Egypt](../README.md), mission 11.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 46ca63057eb36170 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 736c31ef60316798 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 400, 250, 100, 100 |
-| Canaanites (2) | Phoenician | Bronze Age | 50 | 2000, 3000, 2000, 0 |
-| Canaanites (3) | Phoenician | Bronze Age | 50 | 0, 0, 0, 0 |
-| Minoans (4) | Minoan | Bronze Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 400, 250, 100, 100 |
+| Canaanites (2) | red | Phoenician | Bronze Age | 50 | 2000, 3000, 2000, 0 |
+| Canaanites (3) | yellow | Phoenician | Bronze Age | 50 | 0, 0, 0, 0 |
+| Minoans (4) | brown | Minoan | Bronze Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Canaanites (2); ally of Canaanites (3), Minoans (4)
 - Canaanites (2): ally of Canaanites (3), Minoans (4)
@@ -45,6 +45,8 @@ On the map for Minoans (4):
 | Canaanites (3) | Bronze Age to Iron Age | nothing |
 | Minoans (4) | Bronze Age to Iron Age | nothing |
 
+[A Wonder](../README.md#wonders) may be built by: **You**, Kingdom of Egypt (1).
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -70,7 +72,7 @@ None known.
 
 Status: proposed
 
-### Canaanites (2)
+### Canaanites (2), red, Phoenician
 
 - **Goal** (shown): Keep you from the Wonder, and guard the gold in their corner.
 - **Does** (shown): Starts rich, with 2000 food, 3000 wood and 2000 gold, a Siege Workshop, warships and a transport, but without a villager or a Town Center.
@@ -78,13 +80,13 @@ Status: proposed
 - **You** (shown): Prepare defences first. Trade for gold instead of fighting for it.
 - **Settings** (assumed): first attack minute 8; size 4 to 10; target your shore and your Dock; never the towns of its allies.
 
-### Canaanites (3)
+### Canaanites (3), yellow, Phoenician
 
 - **Goal** (shown): Be a harbour for your trade. They are your ally.
 - **Does** (shown): Has a Dock, a Market and boats, but no villager and no soldier.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
-### Minoans (4)
+### Minoans (4), brown, Minoan
 
 - **Goal** (shown): The same as the allied Canaanites: a harbour for your trade.
 - **Settings** (assumed): first attack none; size none; target none; never fights.

@@ -2,17 +2,17 @@
 
 [The First Punic War](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2e0d3623b918ef60 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 544d23f798f96c75 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Carthaginians (1) | Carthaginian | Tool Age | 50 | 200, 200, 0, 100 |
-| Romans (2) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Syracusans (3) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Carthaginians (1) | blue | Carthaginian | Tool Age | 50 | 200, 200, 0, 100 |
+| Romans (2) | red | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Syracusans (3) | yellow | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Romans (2), Syracusans (3)
 - Romans (2): ally of Syracusans (3)
@@ -67,7 +67,7 @@ None known.
 
 Status: proposed
 
-### Romans (2)
+### Romans (2), red, Roman
 
 - **Goal** (shown): Rule the sea with a new fleet, and hold the supplies in the War Chest.
 - **Does** (shown): Three Docks, a walled town, and a second small camp with four swordsmen at (35, 32). It has no warship yet.
@@ -76,7 +76,7 @@ Status: proposed
 - **You** (shown): Walls and towers at the coast, until your own navy is ready.
 - **Settings** (assumed): first attack minute 8; size 2 to 6 ships; target your Docks and coast; never leaves the War Chest without a guard.
 
-### Syracusans (3)
+### Syracusans (3), yellow, Greek
 
 - **Goal** (shown): Hold the second War Chest. They stand with Rome.
 - **Does** (shown): A town with three Hoplites, two Docks and one Scout Ship.

@@ -2,18 +2,18 @@
 
 [The Rise of Rome](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 634795af310d6f33 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8dcc52fe8f4331fb -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Scipio (1) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Carthage (2) | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
-| Carthage (3) | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
-| Numidians (4) | Assyrian | Tool Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Scipio (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Carthage (2) | red | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
+| Carthage (3) | yellow | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
+| Numidians (4) | brown | Assyrian | Tool Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Carthage (2), Carthage (3); ally of Numidians (4)
 - Carthage (2): ally of Carthage (3)
@@ -54,7 +54,7 @@ On the map for Numidians (4):
 - (92, 141): 4 House
 - (21, 121): 3 House
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (32, 4): 5 Heavy Horse Archer
 - (12, 28): 5 Heavy Horse Archer
@@ -97,7 +97,7 @@ None known.
 
 Status: proposed
 
-### Carthage (2)
+### Carthage (2), red, Carthaginian
 
 - **Goal** (shown): Hold the harbour with its three Docks, and the forum of the city.
 - **Does** (shown): Walls, towers, 23 Phalanxes and Centurions, eight Armored Elephants, and warships. No villager, so it lives from the 200 food it has.
@@ -105,7 +105,7 @@ Status: proposed
 - **You** (shown): Priests turn a battle against elephants and Phalanxes.
 - **Settings** (assumed): first attack none; size one post, 1 to 3 ships; target who comes near; never leaves the walls.
 
-### Carthage (3)
+### Carthage (3), yellow, Carthaginian
 
 - **Goal** (shown): Train Hannibal's armies in the city, fed by the camps in the west.
 - **Does** (shown): Eight villagers in two camps. Many Barracks, Stables and Archery Ranges stand in the city.
@@ -113,7 +113,7 @@ Status: proposed
 - **You** (shown): Destroy the camps in the west, and the armies stop.
 - **Settings** (assumed): first attack minute 9; size 4 to 14; target your camp; never trains when its camps are gone.
 
-### Numidians (4)
+### Numidians (4), brown, Assyrian
 
 - **Goal** (shown): Give you Heavy Horse Archers when you reach their camps. They are your ally.
 - **Does** (shown): Four small camps with two Stables.
@@ -124,4 +124,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. The file names no defeat, so a faithful mission goes on as well. See the [general rule](../README.md#losing-something-that-you-need).
-- The Heavy Horse Archers at the camps belong to nobody in the file, so they should join who comes first. Carthage must not get them.
+- The Heavy Horse Archers at the camps are Gaia in the file, and meant for you. Carthage must not get them.

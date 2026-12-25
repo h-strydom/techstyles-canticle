@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 12.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 33edecc64f65dc68 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0e76ba8e368a6d26 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 400, 200, 200, 200 |
-| Canaanites (2) | Phoenician | Bronze Age | 50 | 250, 200, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 400, 200, 200, 200 |
+| Canaanites (2) | red | Phoenician | Bronze Age | 50 | 250, 200, 200, 200 |
 
 - You: enemy of Canaanites (2)
 
@@ -66,7 +66,7 @@ None known.
 
 Status: proposed
 
-### Canaanites (2)
+### Canaanites (2), red, Phoenician
 
 - **Goal** (shown): Hold Megiddo. The Government Center stands in the far corner, behind walls and towers.
 - **Does** (shown): Mans three outposts on the ridges and at the river, with 4 to 6 soldiers each, most under a tower. The city has 28 Bowmen and Clubmen.

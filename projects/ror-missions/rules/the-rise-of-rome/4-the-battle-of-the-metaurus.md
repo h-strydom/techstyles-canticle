@@ -2,17 +2,17 @@
 
 [The Rise of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1c181e016f05f80 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: db099c546f816ee1 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Romans (1) | Roman | Bronze Age | 50 | 400, 400, 200, 150 |
-| Hannibal (2) | Carthaginian | Bronze Age | 50 | 50, 200, 100, 400 |
-| Hasdrubal (3) | Carthaginian | Bronze Age | 50 | 200, 200, 200, 400 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Romans (1) | blue | Roman | Bronze Age | 50 | 400, 400, 200, 150 |
+| Hannibal (2) | red | Carthaginian | Bronze Age | 50 | 50, 200, 100, 400 |
+| Hasdrubal (3) | yellow | Carthaginian | Bronze Age | 50 | 200, 200, 200, 400 |
 
 - You: enemy of Hannibal (2), Hasdrubal (3)
 - Hannibal (2): ally of Hasdrubal (3)
@@ -42,7 +42,7 @@ On the map for Hasdrubal (3):
 - (22, 16): Short Swordsman
 - (6, 43): Short Swordsman
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (17, 120): 2 Farm, 2 House, Granary, Market
 - (12, 5): 2 House, Storage Pit
@@ -56,6 +56,8 @@ Belongs to nobody:
 | Hannibal (2) | Bronze Age to Iron Age | nothing |
 | Hasdrubal (3) | Bronze Age to Iron Age | nothing |
 
+[A Wonder](../README.md#wonders) may be built by: **You**, Romans (1), Hannibal (2), Hasdrubal (3).
+
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -65,11 +67,11 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Hasdrubal (3) is defeated
 - Hannibal (2) is defeated
 
-**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
+**You also win** when this is true: a Wonder stands for 2000 years.
 
 **You lose** when you are defeated.
 
-The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+The standard rules count for the others as well: an opponent wins when a Wonder stands for 2000 years.
 
 
 Read from the original with the SHA-256 `82ff9df83e7f26633fbdb6e5889784e05a7ef2323b3cdccac8dfc2cee6ccff22`.
@@ -84,7 +86,7 @@ None known.
 
 Status: proposed
 
-### Hannibal (2)
+### Hannibal (2), red, Carthaginian
 
 - **Goal** (shown): Join with his brother against Rome.
 - **Does** (shown): Two places in the east with seven villagers and nearly no soldier. The nearer one is a weak foothold.
@@ -92,7 +94,7 @@ Status: proposed
 - **You** (shown): Strike the foothold early for its land and resources.
 - **Settings** (assumed): first attack minute 14; size 4 to 12; target your town; never by the same crossing as Hasdrubal.
 
-### Hasdrubal (3)
+### Hasdrubal (3), yellow, Carthaginian
 
 - **Goal** (shown): Come down to Hannibal.
 - **Does** (shown): A town, and small groups of soldiers near you and at the villages beyond the rivers.
@@ -100,9 +102,9 @@ Status: proposed
 - **You** (shown): Hold the shallows. Find the friendly villages.
 - **Settings** (assumed): first attack minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
 
-**Watch in the original:** whether the two armies ever attack together, and whether the friendly villages become yours. In the file they belong to nobody.
+**Watch in the original:** whether the two armies ever attack together, and whether the friendly villages become yours. In the file they are Gaia, and so meant for you.
 
 ## 5. Open doubts and known faults
 
 - The objectives allow a second way: a Wonder of yours that stands long enough. The file has it through its standard rules. How long is that in the original, and in Return of Rome?
-- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?
+- The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?

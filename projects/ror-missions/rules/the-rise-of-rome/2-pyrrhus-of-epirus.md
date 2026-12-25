@@ -2,16 +2,16 @@
 
 [The Rise of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e6fde08ea5667656 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8ba4974917a60334 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Romans (1) | Roman | Tool Age | 50 | 200, 600, 200, 200 |
-| Army of Pyrrhus (2) | Macedonian | after the Iron Age | 50 | 0, 1000, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Romans (1) | blue | Roman | Tool Age | 50 | 200, 600, 200, 200 |
+| Army of Pyrrhus (2) | red | Macedonian | after the Iron Age | 50 | 0, 1000, 0, 0 |
 
 - You: enemy of Army of Pyrrhus (2)
 
@@ -44,7 +44,7 @@ On the map for Army of Pyrrhus (2):
 - 24 pieces of Fortified Wall, (41, 7) to (97, 58)
 - 228 pieces of Medium Wall, (0, 0) to (97, 88)
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (43, 57): Ruins
 
@@ -53,7 +53,7 @@ Belongs to nobody:
 | Player | Ages | Switched off |
 |---|---|---|
 | **You**, Romans (1) | Tool Age to Iron Age | nothing |
-| Army of Pyrrhus (2) | Iron Age, with all its technologies | Wonder |
+| Army of Pyrrhus (2) | Iron Age, with all its technologies | nothing |
 
 No counterpart in Return of Rome:
 
@@ -82,7 +82,7 @@ Read from the original with the SHA-256 `c055f5cb73f305adfbabf666156a569bcb9d1bc
 
 Status: proposed
 
-### Army of Pyrrhus (2)
+### Army of Pyrrhus (2), red, Macedonian
 
 - **Goal** (shown): Destroy your two Town Centers. When both are gone, it has won.
 - **Does** (shown): Has every technology, War and Archer Elephants, Centurions, Cataphracts and warships with five Heavy Transports. Its food is 0, and twelve villagers work.

@@ -2,16 +2,16 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4a9c00912e61a7e6 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 34b60b4100367f0e -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Emperor Shomu (1) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (2) | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Emperor Shomu (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Fujiwara (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Fujiwara (2)
 
@@ -43,6 +43,8 @@ On the map for Fujiwara (2):
 | **You**, Emperor Shomu (1) | Iron Age | nothing |
 | Fujiwara (2) | Iron Age | Dock |
 
+[A Wonder](../README.md#wonders) may be built by: **You**, Emperor Shomu (1), Fujiwara (2).
+
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
 - Fujiwara (2): Already standing, and counted as working: Dock.
@@ -62,11 +64,11 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 **You also win** when this is true: all enemies are defeated: Fujiwara (2).
 
-**You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
+**You also win** when this is true: a Wonder stands for 2000 years.
 
 **You lose** when you are defeated.
 
-The standard rules count for the others as well: an opponent wins when a Wonder, all Ruins or all Artifacts are held for 2000 years.
+The standard rules count for the others as well: an opponent wins when a Wonder stands for 2000 years.
 
 
 Read from the original with the SHA-256 `417f9865ea0f37800c207e3c0a67cd2599c836a2d17b8ee234bcaa678d0dad37`.
@@ -81,7 +83,7 @@ None known.
 
 Status: proposed
 
-### Fujiwara (2)
+### Fujiwara (2), red, Shang
 
 - **Goal** (shown): Hold the revolt on the other side of the strait.
 - **Does** (shown): One main town with ten villagers behind walls, seven guarded villages, and four War Galleys. It may not build a new Dock.
@@ -95,4 +97,4 @@ Status: proposed
 
 - To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt". A list on the screen would help.
 - It can build most of these again as long as a villager lives.
-- The standard rules count for every player, so an opponent wins when it holds a Wonder, all Ruins or all Artifacts long enough. Does an opponent ever try that in the original?
+- The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?

@@ -2,18 +2,18 @@
 
 [Glory of Greece](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a4c87683398e8ed6 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8debca6cbc3aa322 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Athens (1) | Greek | after the Iron Age | 50 | 480, 400, 50, 100 |
-| Spartan Army (2) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Spartan Navy (3) | Greek | after the Iron Age | 50 | 0, 1500, 0, 0 |
-| Theban Army (4) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Athens (1) | blue | Greek | after the Iron Age | 50 | 480, 400, 50, 100 |
+| Spartan Army (2) | red | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Spartan Navy (3) | yellow | Greek | after the Iron Age | 50 | 0, 1500, 0, 0 |
+| Theban Army (4) | brown | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Spartan Army (2), Spartan Navy (3)
 - Spartan Army (2): ally of Spartan Navy (3), Theban Army (4)
@@ -47,7 +47,7 @@ On the map for Theban Army (4):
 
 - (8, 20): 19 Heavy Cavalry, 12 Centurion, 4 Ballista, 4 Composite Bowman, 2 Catapult
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (10, 17): 4 Artifact
 
@@ -91,7 +91,7 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 
 Status: proposed
 
-### Spartan Army (2)
+### Spartan Army (2), red, Greek
 
 - **Goal** (shown): Take Athens. Its supplies, the four Artifacts, stand in its camp.
 - **Does** (shown): 44 Phalanxes in four groups with a few Bowmen and Catapults, and nothing to train more.
@@ -99,14 +99,14 @@ Status: proposed
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
 - **Settings** (assumed): first attack minute 1; size 7 to 16, one group after the other; target the walls and those outside; never takes the last guard from the supplies.
 
-### Spartan Navy (3)
+### Spartan Navy (3), yellow, Greek
 
 - **Goal** (shown): Cut Athens off from the sea.
 - **Does** (shown): Has a town with two Docks, three Triremes and wood for more, but no villager and no other resource.
 - **You** (shown): Your villagers must reach the islands for resources.
 - **Settings** (assumed): first attack minute 5; size 1 to 3 ships; target your Docks and transports; never lands soldiers.
 
-### Theban Army (4)
+### Theban Army (4), brown, Greek
 
 - **Goal** (shown): Guard the camp with the supplies.
 - **Does** (shown): 35 riders, Centurions and Archers with siege weapons stand right among the Artifacts.

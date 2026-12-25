@@ -2,16 +2,16 @@
 
 [Enemies of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 278075d515845c92 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0404b553bfbbf55f -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, no name (1) | Palmyran | Bronze Age | 50 | 400, 400, 200, 300 |
-| Persia (2) | Persian | Iron Age | 50 | 200, 200, 1000, 150 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, no name (1) | blue | Palmyran | Bronze Age | 50 | 400, 400, 200, 300 |
+| Persia (2) | red | Persian | Iron Age | 50 | 200, 200, 1000, 150 |
 
 - You: enemy of Persia (2)
 
@@ -40,7 +40,7 @@ On the map for Persia (2):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, no name (1) | Bronze Age to Iron Age | Wonder |
+| **You**, no name (1) | Bronze Age to Iron Age | nothing |
 | Persia (2) | Iron Age | nothing |
 
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
@@ -66,7 +66,7 @@ None known.
 
 Status: proposed
 
-### Persia (2)
+### Persia (2), red, Persian
 
 - **Goal** (shown): March west and take Palmyra.
 - **Does** (shown): Two full cities far apart, each with an Academy, a Siege Workshop and a Stable, 15 soldiers with Bowmen and Horse Archers, and nine villagers.

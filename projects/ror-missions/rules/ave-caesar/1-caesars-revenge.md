@@ -2,18 +2,18 @@
 
 [Ave Caesar](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b8d48f1666942881 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 81e2efbd7985abb0 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Julius Caesar (1) | Roman | Iron Age | 50 | 400, 400, 0, 300 |
-| Rhodian Pirates (2) | Minoan | Tool Age | 50 | 200, 500, 100, 0 |
-| Cretan Pirates (3) | Greek | Iron Age | 50 | 500, 800, 500, 0 |
-| Cilician Pirates (4) | Roman | Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 400, 400, 0, 300 |
+| Rhodian Pirates (2) | red | Minoan | Tool Age | 50 | 200, 500, 100, 0 |
+| Cretan Pirates (3) | yellow | Greek | Iron Age | 50 | 500, 800, 500, 0 |
+| Cilician Pirates (4) | brown | Roman | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Rhodian Pirates (2), Cretan Pirates (3), Cilician Pirates (4)
 - Rhodian Pirates (2): ally of Cretan Pirates (3), Cilician Pirates (4)
@@ -62,7 +62,7 @@ On the map for Cilician Pirates (4):
 - (95, 132): Trade Boat
 - 36 pieces of Medium Wall, (30, 150) to (68, 192)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (188, 31): 3 Villager, 2 House, 2 Sentry Tower, Dock, Town Center
 - (190, 7): Villager
@@ -120,7 +120,7 @@ Read from the original with the SHA-256 `9c562ee717b641dd67ea12c2e9af04453d5bfe0
 
 Status: proposed
 
-### Rhodian Pirates (2)
+### Rhodian Pirates (2), red, Minoan
 
 - **Goal** (shown): Kill Caesar. All three groups of pirates win with that.
 - **Does** (shown): The weakest of the three and the nearest to you. Small posts and four Docks on many islands, with eight Scout Ships. No villager.
@@ -129,21 +129,21 @@ Status: proposed
 - **You** (shown): Go against this group first. Some Docks fall more easily from the land.
 - **Settings** (assumed): first attack minute 10; size 1 to 3 ships; target your ships and Dock; never lands soldiers.
 
-### Cretan Pirates (3)
+### Cretan Pirates (3), yellow, Greek
 
 - **Goal** (shown): The same. Their strength lies between the two others.
 - **Does** (shown): One real town with six villagers, two Docks, War Galleys and riders.
 - **Does** (assumed): General opponent at sea.
 - **Settings** (assumed): first attack minute 15; size 2 to 5 ships; target your ships and Dock; never lands soldiers.
 
-### Cilician Pirates (4)
+### Cilician Pirates (4), brown, Roman
 
 - **Goal** (shown): The same. They held Caesar captive, and live furthest from Rome.
 - **Does** (shown): The strongest posts: Guard Towers, 20 Horse Archers, Ballistas, Fire Galleys and Triremes. No resources and no villager.
 - **Does** (assumed): Guard, on land and on the water.
 - **Settings** (assumed): first attack none; size one post, 1 to 3 ships; target who comes near; never far from their coast.
 
-**Watch in the original:** how you get your town. You own only Caesar, and a Town Center and four villagers near the coast belong to nobody. What do the pirates do before you find it?
+**Watch in the original:** how you get your town. You own only Caesar, and a Town Center and four villagers near the coast are Gaia and meant for you. What do the pirates do before you find it?
 
 ## 5. Open doubts and known faults
 

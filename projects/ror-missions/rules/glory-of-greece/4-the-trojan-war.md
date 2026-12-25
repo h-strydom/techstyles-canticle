@@ -2,17 +2,17 @@
 
 [Glory of Greece](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f8d30bfa19055241 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cd31d60bfcda8dfd -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Mycenaeans (1) | Greek | Bronze Age | 50 | 300, 400, 300, 300 |
-| Troy (2) | Hittite | Bronze Age | 50 | 300, 600, 300, 300 |
-| Trojan Defenders (3) | Hittite | Stone Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 | 300, 400, 300, 300 |
+| Troy (2) | red | Hittite | Bronze Age | 50 | 300, 600, 300, 300 |
+| Trojan Defenders (3) | yellow | Hittite | Stone Age | 50 | 0, 0, 0, 0 |
 
 - Troy (2): ally of Trojan Defenders (3)
 - **Not the same both ways:** You see Troy (2) as neutral, and Troy (2) sees you as enemy
@@ -43,7 +43,7 @@ On the map for Trojan Defenders (3):
 - (55, 51): War Galley
 - (78, 44): War Galley
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (80, 95): Artifact
 
@@ -84,7 +84,7 @@ Read from the original with the SHA-256 `475a8ae44816777a8374b31c456091f0e48d973
 
 Status: proposed
 
-### Troy (2)
+### Troy (2), red, Hittite
 
 - **Goal** (shown): Hold the city. It wins when you are defeated.
 - **Does** (shown): Sits behind walls with ten Sentry Towers and three Stone Throwers, far across the sea.
@@ -92,7 +92,7 @@ Status: proposed
 - **You** (shown): Win the sea, take the resources of the islands, and land with a large army.
 - **Settings** (assumed): first attack minute 15; size 2 to 6 ships; target your Dock and your ships; never leaves the walls with its towers' guard.
 
-### Trojan Defenders (3)
+### Trojan Defenders (3), yellow, Hittite
 
 - **Goal** (shown): Protect Hector, Paris and the treasure.
 - **Does** (shown): Twelve soldiers and two Stone Throwers stand with the heroes at (80, 92). Eight War Galleys lie spread over the sea.

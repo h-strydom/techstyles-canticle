@@ -2,19 +2,19 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7277ae3ac30a2fa -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0bc8f6a695ff7751 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Hittites (1) | Hittite | Bronze Age | 50 | 600, 450, 200, 150 |
-| Babylon (2) | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
-| Babylon (3) | Babylonian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Yamhad (4) | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Gutians (5) | Persian | Tool Age | 50 | 400, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 | 600, 450, 200, 150 |
+| Babylon (2) | red | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
+| Babylon (3) | yellow | Babylonian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Yamhad (4) | brown | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Gutians (5) | orange | Persian | Tool Age | 50 | 400, 200, 0, 100 |
 
 - You: enemy of Babylon (2), Babylon (3), Yamhad (4), Gutians (5)
 - Babylon (2): ally of Babylon (3), Yamhad (4), Gutians (5)
@@ -53,7 +53,7 @@ On the map for Gutians (5):
 - (135, 130): 9 House, 3 Watch Tower, Barracks, Storage Pit, Town Center
 - (113, 48): 7 House, 2 Villager, Barracks, Town Center, Watch Tower
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (113, 28): 4 Villager
 - (134, 73): 3 Cavalry, House
@@ -96,7 +96,7 @@ None known.
 
 Status: approved
 
-### Babylon (2)
+### Babylon (2), red, Babylonian
 
 - **Goal** (shown): Keep the War Chest behind the walls of the city.
 - **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center, so it cannot grow.
@@ -104,21 +104,21 @@ Status: approved
 - **You** (shown): Break the wall at one place and fetch the chest. You do not have to destroy the city.
 - **Settings** (assumed): first attack none; size all who are left, once the chest moves; target the War Chest; never leaves the city before that.
 
-### Babylon (3)
+### Babylon (3), yellow, Babylonian
 
 - **Goal** (assumed): Feed and guard the land around the city.
 - **Does** (shown): Farms at two places. It starts with one villager and one Scout.
 - **Does** (assumed): General opponent, slow, because it begins with a single villager.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target your camp; never leaves its farms without a guard.
 
-### Yamhad (4)
+### Yamhad (4), brown, Assyrian
 
 - **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
 - **Does** (assumed): General opponent. It defends the road first, and attacks later.
 - **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
 - **Settings** (assumed): first attack minute 15; size 4 to 10; target your camp; never follows you into Gutian land.
 
-### Gutians (5)
+### Gutians (5), orange, Persian
 
 - **Goal** (shown): Keep the captive villagers at (113, 28).
 - **Does** (shown): Holds three small towns. Five Axemen stand at the first, close to the captives.
@@ -130,6 +130,6 @@ Status: approved
 
 ## 5. Open doubts and known faults
 
-- Does a garrison without villagers fight on our orders ([try 2](../../tries.md))?
+- Does a garrison without villagers fight on our orders ([try 2](../../tries.md))? The owner expects that it works only when we switch the AI off for such a player, so that it gets no AI script. This needs a test.
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.

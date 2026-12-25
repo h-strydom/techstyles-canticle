@@ -2,18 +2,18 @@
 
 [Voices of Babylon](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c58c0ad1b4b0ced2 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbdc601e0cfe6919 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Bronze Age | 50 | 650, 500, 200, 450 |
-| Babylon (2) | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
-| Hittite Looters (3) | Hittite | Bronze Age | 50 | 0, 0, 0, 0 |
-| Hittite Army (4) | Hittite | Bronze Age | 50 | 500, 500, 0, 500 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 650, 500, 200, 450 |
+| Babylon (2) | red | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
+| Hittite Looters (3) | yellow | Hittite | Bronze Age | 50 | 0, 0, 0, 0 |
+| Hittite Army (4) | brown | Hittite | Bronze Age | 50 | 500, 500, 0, 500 |
 
 - You: ally of Babylon (2); enemy of Hittite Looters (3), Hittite Army (4)
 - Babylon (2): enemy of Hittite Looters (3), Hittite Army (4)
@@ -56,10 +56,13 @@ On the map for Hittite Army (4):
 
 - (99, 72): 5 House, 5 Villager, 2 Sentry Tower, Archery Range, Barracks, Granary, Town Center
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (98, 8): 3 Broad Swordsman, 2 Composite Bowman
 - (59, 51): 3 Composite Bowman, Scout
+
+Gaia, and owned by whoever captures it:
+
 - (19, 94): Ruins
 
 ## 2. Technology limits
@@ -97,13 +100,13 @@ None known.
 
 Status: proposed
 
-### Babylon (2)
+### Babylon (2), red, Babylonian
 
 - **Goal** (shown): None. These are the ruined villages and the fallen city, on your side.
 - **Does** (shown): Owns houses and farms, and nobody lives there. The Looters stand among them.
 - **Settings** (assumed): first attack none; size none; target none; never acts.
 
-### Hittite Looters (3)
+### Hittite Looters (3), yellow, Hittite
 
 - **Goal** (shown): Plunder the land and the city.
 - **Does** (shown): 32 soldiers and siege weapons in nine groups, each at a village or in the ruins of the city. Nothing to train more.
@@ -111,7 +114,7 @@ Status: proposed
 - **You** (shown): Clear one place after the other, and find your own scattered Archers.
 - **Settings** (assumed): first attack none; size one group; target the villages; never all groups together.
 
-### Hittite Army (4)
+### Hittite Army (4), brown, Hittite
 
 - **Goal** (shown): Hold the camp until it goes home with the loot.
 - **Does** (shown): A camp with five villagers, two towers and no soldier yet.

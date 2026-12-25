@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f4e7729f96de293a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 49a626c3caaaf158 -->
 
 ## 1. Factions
 
 Map: 72 x 72 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Upper Egypt (1) | Egyptian | Tool Age | 50 | 100, 100, 100, 100 |
-| Lower Egypt (2) | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Upper Egypt (1) | blue | Egyptian | Tool Age | 50 | 100, 100, 100, 100 |
+| Lower Egypt (2) | red | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
 
 - **Not the same both ways:** You see Lower Egypt (2) as neutral, and Lower Egypt (2) sees you as enemy
 
@@ -23,7 +23,7 @@ On the map for Lower Egypt (2):
 
 - (45, 13): 4 Axeman, 3 House, 3 Villager, Barracks, Dock, Town Center
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (9, 13): Ruins
 
@@ -62,7 +62,7 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 
 Status: proposed
 
-### Lower Egypt (2)
+### Lower Egypt (2), red, Egyptian
 
 - **Goal** (shown): Gather 2000 food before you hold the Ruins and 800 food. That is its victory.
 - **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.

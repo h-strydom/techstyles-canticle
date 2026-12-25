@@ -2,18 +2,18 @@
 
 [Imperium Romanum](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 63b78677ddcf8dee -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7fc94d64df07d746 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Emperor Aurelian (1) | Roman | Iron Age | 50 | 100, 100, 100, 300 |
-| Queen Zenobia (2) | Palmyran | Bronze Age | 50 | 400, 400, 400, 800 |
-| Gatae (3) | Palmyran | Bronze Age | 50 | 2500, 3000, 3000, 0 |
-| Alemanni (4) | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Emperor Aurelian (1) | blue | Roman | Iron Age | 50 | 100, 100, 100, 300 |
+| Queen Zenobia (2) | red | Palmyran | Bronze Age | 50 | 400, 400, 400, 800 |
+| Gatae (3) | yellow | Palmyran | Bronze Age | 50 | 2500, 3000, 3000, 0 |
+| Alemanni (4) | brown | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Queen Zenobia (2), Gatae (3), Alemanni (4)
 - Queen Zenobia (2): ally of Gatae (3), Alemanni (4)
@@ -104,14 +104,14 @@ None known.
 
 Status: proposed
 
-### Queen Zenobia (2)
+### Queen Zenobia (2), red, Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (89, 136). One lost Town Center is enough to lose.
 - **Does** (shown): The strongest, with seven villagers, a strong wall and two Docks. No soldier at the start.
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 12; size 5 to 15; target the Town Center at (89, 136); never the other two.
 
-### Gatae (3)
+### Gatae (3), yellow, Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (14, 105).
 - **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone.
@@ -119,7 +119,7 @@ Status: proposed
 - **You** (shown): Strike the weakest first, and the attacks slow down.
 - **Settings** (assumed): first attack minute 8; size 4 to 10; target the Town Center at (14, 105); never the other two.
 
-### Alemanni (4)
+### Alemanni (4), brown, Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (147, 96).
 - **Does** (shown): Three villagers behind a small wall, without Barracks and poor. This may be the weak link.

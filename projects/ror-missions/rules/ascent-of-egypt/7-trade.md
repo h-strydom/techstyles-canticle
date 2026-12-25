@@ -2,18 +2,18 @@
 
 [Ascent of Egypt](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbfc08aaa6172f64 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: df0cdb8f1098bd0c -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
-| Minoans (2) | Minoan | Bronze Age | 50 | 100, 50, 0, 200 |
-| Canaanites (3) | Phoenician | Stone Age | 50 | 100, 50, 0, 200 |
-| Libyans (4) | Hittite | Tool Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
+| Minoans (2) | red | Minoan | Bronze Age | 50 | 100, 50, 0, 200 |
+| Canaanites (3) | yellow | Phoenician | Stone Age | 50 | 100, 50, 0, 200 |
+| Libyans (4) | brown | Hittite | Tool Age | 50 | 0, 0, 0, 0 |
 
 - You: ally of Minoans (2); neutral towards Canaanites (3), Libyans (4)
 - Minoans (2): neutral towards Canaanites (3), Libyans (4)
@@ -81,7 +81,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 Status: proposed
 
-### Minoans (2)
+### Minoans (2), red, Minoan
 
 - **Goal** (shown): Trade. They are your ally, and the trade with their two Docks is the best on the map.
 - **Does** (assumed): General opponent that stays at home: it fishes, trades and defends itself.
@@ -89,14 +89,14 @@ Status: proposed
 - **You** (shown): Leave the Docks of a partner standing, even when you fight him.
 - **Settings** (assumed): first attack none; size 2 to 5; target your trade ships; never as long as you are allies.
 
-### Canaanites (3)
+### Canaanites (3), yellow, Phoenician
 
 - **Goal** (shown): Grow from the Stone Age. They are a trade partner who may turn.
 - **Does** (assumed): General opponent, the one who can walk to you.
 - **You** (shown): Trade with them by sea.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 
-### Libyans (4)
+### Libyans (4), brown, Hittite
 
 - **Goal** (shown): Catch trade ships. Five Scout Ships lie at five places of the sea.
 - **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.

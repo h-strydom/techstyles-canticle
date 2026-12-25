@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 10.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 931aa42be88a9365 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d642af13ae76436d -->
 
 ## 1. Factions
 
 Map: 72 x 72 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 300, 250, 200, 200 |
-| Libyan Raiders (2) | Egyptian | Bronze Age | 50 | 100, 100, 200, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 300, 250, 200, 200 |
+| Libyan Raiders (2) | red | Egyptian | Bronze Age | 50 | 100, 100, 200, 0 |
 
 - You: enemy of Libyan Raiders (2)
 
@@ -30,7 +30,7 @@ On the map for Libyan Raiders (2):
 - (38, 46): Sentry Tower
 - 14 pieces of Small Wall, (63, 15) to (67, 20)
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (65, 17): Artifact
 
@@ -67,7 +67,7 @@ None known.
 
 Status: proposed
 
-### Libyan Raiders (2)
+### Libyan Raiders (2), red, Egyptian
 
 - **Goal** (shown): Keep the stolen Artifact in the middle of their town, and rule the sea.
 - **Does** (shown): Has a walled town with five Bowmen, two Scout Ships and Sentry Towers on the small islands. It has no Dock on the map.

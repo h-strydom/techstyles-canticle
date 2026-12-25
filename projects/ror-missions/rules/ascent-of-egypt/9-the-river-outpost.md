@@ -2,16 +2,16 @@
 
 [Ascent of Egypt](../README.md), mission 9.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8795567a378d23e8 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1d44a742ec954a41 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Nubians (2) | Egyptian | Tool Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Nubians (2) | red | Egyptian | Tool Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Nubians (2)
 
@@ -62,7 +62,7 @@ None known.
 
 Status: proposed
 
-### Nubians (2)
+### Nubians (2), red, Egyptian
 
 - **Goal** (shown): Keep the island and raid down the river.
 - **Does** (shown): Holds the island with five Watch Towers. It has five Scout Ships, four Bowmen and two Docks, and no villager.

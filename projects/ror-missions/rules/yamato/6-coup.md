@@ -2,17 +2,17 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f9ba7c8b7ee71212 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e1bde3956a532de9 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Prince Naka no Oe (1) | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Soga (2) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (3) | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Soga (2) | red | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Fujiwara (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
 
 - You: ally of Soga (2), Fujiwara (3)
 - **Not the same both ways:** Soga (2) sees Fujiwara (3) as ally, and Fujiwara (3) sees Soga (2) as enemy
@@ -34,7 +34,7 @@ On the map for Fujiwara (3):
 - (81, 64): 4 House, 3 Villager, 2 Sentry Tower, Dock, Town Center
 - 6 pieces of Medium Wall, (70, 76) to (82, 90)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (77, 87): 4 House, Granary, Town Center
 
@@ -71,7 +71,7 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 
 Status: proposed
 
-### Soga (2)
+### Soga (2), red, Yamato
 
 - **Goal** (shown): Keep their power over the throne. They are your ally in name, and suspicious.
 - **Does** (shown): Holds the capital right beside you, with 15 Archers and four Stone Throwers, and is two ages ahead of you.
@@ -80,7 +80,7 @@ Status: proposed
 - **You** (shown): Give gifts, trade for gold with the Fujiwara, or move to the empty town beside them at (77, 87).
 - **Settings** (assumed): first attack minute 12, later after each gift; size 5 to 15; target your town; never attacks the Fujiwara first.
 
-### Fujiwara (3)
+### Fujiwara (3), yellow, Yamato
 
 - **Goal** (shown): Trade with you and shelter you. They hate the Soga.
 - **Does** (shown): A small town with a Dock and three villagers that stays in the Tool Age.

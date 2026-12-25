@@ -2,17 +2,17 @@
 
 [Voices of Babylon](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9eaabec019c81037 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c3e77969c4823120 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
-| Northern Aramaeans (2) | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
-| Western Aramaeans (3) | Assyrian | Bronze Age | 50 | 200, 200, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
+| Northern Aramaeans (2) | red | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
+| Western Aramaeans (3) | yellow | Assyrian | Bronze Age | 50 | 200, 200, 200, 200 |
 
 - You: enemy of Northern Aramaeans (2), Western Aramaeans (3)
 - Northern Aramaeans (2): ally of Western Aramaeans (3)
@@ -40,7 +40,7 @@ On the map for Western Aramaeans (3):
 - 32 pieces of Medium Wall, (0, 8) to (31, 31)
 - 24 pieces of Small Wall, (32, 23) to (43, 35)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (119, 110): 4 Chariot Archer, 2 Chariot, 2 Stone Thrower
 - (108, 1): Heavy Transport
@@ -77,14 +77,14 @@ None known.
 
 Status: proposed
 
-### Northern Aramaeans (2)
+### Northern Aramaeans (2), red, Babylonian
 
 - **Goal** (shown): Take the land on your side of the river.
 - **Does** (shown): A town with four Axemen, and three Watch Towers far out.
 - **Does** (assumed): General opponent, the nearer one, who attacks first.
 - **Settings** (assumed): first attack minute 10; size 4 to 10; target your town; never by ship.
 
-### Western Aramaeans (3)
+### Western Aramaeans (3), yellow, Assyrian
 
 - **Goal** (shown): Hold the far side of the river and come over it.
 - **Does** (shown): Towns behind walls, five Axemen, a Siege Workshop, a Dock and two transports.
