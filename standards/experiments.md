@@ -30,7 +30,7 @@ A plan names one main measure, and says what counts as pass, fail and undecided,
 
 ### RUN-4
 
-Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length. A machine writes one line for each match in `matches-YYYYMMDD.jsonl`, beside the plan. A recording belongs to one match only. A stored line is never changed or removed.
+Each match record holds what is needed to run it again: game and build, version of both players, map, settings, seed if the game allows one, plan commit, result and length. A machine writes one line for each match in `matches-YYYYMMDD.jsonl`, beside the plan. A recording belongs to one match only, and so does every other file except a picture (`.png`, `.jpg`). A stored line is never changed or removed.
 
 - Source: [NeurIPS checklist](https://neurips.cc/public/guides/PaperChecklist), [AAAI checklist](https://aaai.org/conference/aaai/aaai-23/reproducibility-checklist/)
 - Mark: common practice

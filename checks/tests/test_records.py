@@ -125,6 +125,22 @@ def test_an_accepted_commit_does_not_come_back_in_a_merge(records: Repo, monkeyp
     assert check_everything(repo.root, print) == []
 
 
+@pytest.mark.parametrize(
+    ("name", "refused"),
+    [("end.png", False), ("end.jpg", False), ("game.aoe2record", True), ("state.xsdat", True), ("notes.txt", True)],
+)
+def test_two_matches_may_share_only_a_picture(records: Repo, name: str, refused: bool) -> None:
+    """A page of the game can look the same after two matches. Anything else would be one match counted twice."""
+    commit = records.git("rev-parse", "HEAD^")
+    lines = [
+        match(commit, files={f"{number}.aoe2record": str(number) * 64, f"{number}-{name}": "a" * 64})
+        for number in (1, 2)
+    ]
+    records.write(MATCHES, "".join(lines))
+    found = [item for item in matches.read_matches(everything(records)) if not isinstance(item, tuple)]
+    assert [problem.rule for problem in found] == (["RUN-4"] if refused else [])
+
+
 def test_match_files_are_read_once(records: Repo) -> None:
     """A private detail in a committed match file is a problem of its commit. The hook looks at it when it is staged."""
     private = [check for check in CHECKS if check.name == "private"]
