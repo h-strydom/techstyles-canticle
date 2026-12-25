@@ -73,6 +73,9 @@ def _factions(original: Original) -> Iterator[str]:
         yield ""
         lines = [f"- {line}" for line in camps.described(player.objects)]
         yield from lines or ["- nothing"]
+    ownerless = [f"- {line}" for line in camps.described(camps.found_by_you(original.neutral))]
+    if ownerless:
+        yield from ("", "Belongs to nobody:", "", *ownerless)
 
 
 def _ages(player: Player) -> str:

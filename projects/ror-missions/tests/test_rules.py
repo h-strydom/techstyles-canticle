@@ -67,6 +67,12 @@ def test_says_each_goal_in_words(raid: Invented, wish: tuple[int, ...], said: st
     assert f"**You win** when this is true:\n\n- {said}\n" in _facts(raid)
 
 
+def test_calls_a_hero_by_name(raid: Invented) -> None:
+    raid.people[1].objects.append((90, 233, 3.0, 3.0))
+    raid.people[0].wishes = [(2, 0, 2, NOWHERE, 0, 0, -1, 90)]
+    assert "- Hector of Ōkuni (2) at (3, 3) is destroyed" in _facts(raid)
+
+
 def test_says_a_goal_once_when_the_file_repeats_it(raid: Invented) -> None:
     raid.people[0].wishes = [(10, 0, 2, NOWHERE, 0, 0, -1, -1)] * 2
     assert "- Ōkuni (2) is defeated (the file says it 2 times)" in _facts(raid)
@@ -80,7 +86,9 @@ def test_says_a_goal_once_when_the_file_repeats_it(raid: Invented) -> None:
         (4, (0, 0, 0, 0, 0, 0, 0), "To defeat every enemy does not win by itself."),
         (4, (0, 2, 0, 0, 0, 0, 0), "**You win** when this is true: hold 2 Ruins."),
         (4, (0, 0, 0, 0, 0, 900, 0), "**You win** when this is true: 900 gold."),
-        (4, (1, 0, 0, 3, 0, 0, 1), "when all of this is true:\n\n- all enemies are defeated\n- hold 3 Discoveries\n"),
+        (4, (1, 0, 0, 3, 0, 0, 1), "when this is true:\n\n- hold 3 Discoveries\n\nTo defeat every enemy does not win"),
+        (4, (1, 0, 0, 3, 0, 0, 1), "The file also sets `conquest`, and asks for all goals."),
+        (4, (1, 0, 0, 0, 0, 0, 1), "when this is true:\n\n- all enemies are defeated\n"),
     ],
 )
 def test_says_what_the_whole_map_asks(raid: Invented, mode: int, settings: tuple[int, ...], said: str) -> None:
@@ -108,6 +116,12 @@ def test_groups_what_stands_together() -> None:
     assert "- (15, 1): House, Town Center, Villager" in shown
     assert "- spread out, (90, 60) to (110, 60): 3 Clubman" in shown
     assert "Flag" not in shown
+
+
+def test_shows_what_waits_for_an_owner(raid: Invented) -> None:
+    assert "Belongs to nobody" not in _facts(raid)
+    raid.neutral += [(60, 83, 7.0, 3.0), (61, 37, 7.0, 4.0), (62, 66, 1.0, 1.0)]
+    assert "Belongs to nobody:\n\n- (7, 3): Cavalry, Villager\n\n## 2. " in _facts(raid)
 
 
 def test_names_what_return_of_rome_lacks(raid: Invented) -> None:

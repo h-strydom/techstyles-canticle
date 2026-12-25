@@ -3,13 +3,19 @@
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 
-from ror_missions.names import object_name
+from ror_missions.names import has_name, object_name
 from ror_missions.originals import Object
 
 NEAR = 8  # Tiles. Things that are not further apart belong to one camp.
 SHOWN_CAMPS = 10
 WALLS = frozenset({"Small Wall", "Medium Wall", "Fortified Wall"})
 SCENERY = frozenset({"Flag", "Flare"})
+NATURE = frozenset(
+    {
+        *("Berry Bush", "Crocodile", "Elephant", "Gazelle", "Lion", "Salmon", "Shore Fish", "Tuna", "Whale"),
+        *("Gold Mine", "Stone Mine"),
+    }
+)
 
 
 def place(thing: Object) -> str:
@@ -71,3 +77,8 @@ def described(things: Iterable[Object]) -> Iterator[str]:
         yield f"spread out, {corners(rest)}: {counted(rest)}"
     for name, pieces in sorted(walls.items()):
         yield f"{len(pieces)} pieces of {name}, {corners(pieces)}"
+
+
+def found_by_you(things: Iterable[Object]) -> list[Object]:
+    """Leave out nature and scenery. The rest belongs to nobody and waits for a player: soldiers, houses, Ruins."""
+    return [thing for thing in things if has_name(thing.kind) and object_name(thing.kind) not in NATURE | SCENERY]

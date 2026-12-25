@@ -11,13 +11,22 @@ from ror_missions.originals import AGES, MODES, SETTINGS, Condition, Object, Ori
 STOCKS = {0: "food", 1: "wood", 2: "stone", 3: "gold", 11: "villagers and soldiers"}
 HELD = {13: "Discoveries", 14: "Ruins", 7: "Artifacts"}
 AGE = 6  # Counted from 1, while the starting age of a player counts from 0.
+PERSONS = frozenset(
+    {
+        *("Achilles", "Ajax", "Alexander", "Archimedes", "Caesar", "Cleopatra's Barge", "Hannibal", "Hector"),
+        *("Muwatalli", "Odysseus", "Paris", "Prince Shotoku", "Ramesses", "Scipio", "Vercingetorix", "Xerxes", "Xu Fu"),
+    }
+)
 ALL_DEFEATED = "all enemies are defeated"
 OF_THE_MAP = {"ruins": "Ruins", "artifacts": "Artifacts", "discoveries": "Discoveries"}
 
 
 def label(player: Player) -> str:
-    """Name a player with the number, because some missions have three players of one name."""
-    return f"{player.name or 'no name'} ({player.number})"
+    """Name a player with the number, because some missions have three players of one name.
+
+    Some names in the files have a space that looks like any other and is not.
+    """
+    return f"{player.name.replace('\u00a0', ' ') or 'no name'} ({player.number})"
 
 
 class _Things:
@@ -34,7 +43,8 @@ class _Things:
         if number not in self._found:
             return f"object {number}, which is not on the map"
         thing, owner = self._found[number]
-        return f"the {object_name(thing.kind)}{owner} at {place(thing)}"
+        name = object_name(thing.kind)
+        return f"{name if name in PERSONS else f'the {name}'}{owner} at {place(thing)}"
 
     def player(self, number: int) -> str:
         return self._names.get(number, f"player {number}")
@@ -105,8 +115,9 @@ def described(original: Original) -> Iterator[str]:
     things = _Things(original)
     own = _goals(you(original), things)
     for_all, together = _for_all(original)
+    unclear = together and ALL_DEFEATED in for_all and len(own) + len(for_all) > 1
     if together:
-        own += [each for each in for_all if each not in own]
+        own += [each for each in for_all if each not in own and not (unclear and each == ALL_DEFEATED)]
         for_all = []
     if own:
         yield "**You win** when " + ("all of this is true:" if len(own) > 1 else "this is true:")
@@ -118,6 +129,9 @@ def described(original: Original) -> Iterator[str]:
         yield ""
     if not any(ALL_DEFEATED in each for each in (*own, *for_all)):
         yield "To defeat every enemy does not win by itself."
+        yield ""
+    if unclear:
+        yield "The file also sets `conquest`, and asks for all goals. Read strictly, all enemies must fall too."
         yield ""
     yield "**You lose** when you are defeated" + (
         ", or when one of these reaches its goal:" if _rivals(original) else "."
