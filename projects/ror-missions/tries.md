@@ -6,9 +6,9 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 ## The suite
 
-- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
+- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py) and [orders](src/ror_missions/suite/orders.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are five maps with 24, 20, 4, 7 and 5 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are six maps with 24, 22, 4, 7, 7 and 2 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -82,11 +82,18 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 | 11 | Can sources last longer at a slightly lower income? | [wood, gold and food that lasts](#sources-that-last-longer) | We take the trigger out again, and say so in the rules |
 | 12 | Can Chariot Archers of our script shoot and keep their distance? | [harasser](#a-harasser) | Triggers send small groups that come and go |
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
-| 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (4) | The substitute, if it is good |
+| 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (5) | The substitute, if it is good |
 | 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
 | 16 | Does a trigger see a defeat when the last man dies, an attack on a neutral player, and whether a building is finished? | one who loses all, neutral and attacked, foundation | Triggers look at every single object, or at the owner's stock |
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
 | 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
+| 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
+| 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
+| 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
+| 22 | Does a soldier with the order to stand let a foe pass? | stands still | The Raiders of Skirmish become your allies until you attack them |
+| 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
+
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Nobody has run them.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
@@ -94,12 +101,14 @@ The owner says from memory that a converted villager can found a Town Center in 
 
 ### Landing
 
-In the original, computer players do land soldiers, as the owner knows from Naval Warfare and A Wonder of the World. In Return of Rome no order from a trigger or a script put anybody ashore in an earlier test ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). In the rehearsal two did, on a beach. There are four roads:
+In the original, computer players do land soldiers, as the owner knows from Naval Warfare and A Wonder of the World. In Return of Rome no order from a trigger or a script put anybody ashore in an earlier test ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). In the rehearsal two did, on a beach. There are four roads, and a test for the part that the missions would use:
 
 1. **The game does it.** Our script only orders an attack ([lander.per](src/ror_missions/scripts/lander.per)), and the game has to load, sail and unload by itself. Nobody tried this yet. The enemy stands on the far shore of the cell.
 2. **Triggers do it:** aboard with the order Garrison, across, and then the two orders to unload at a tile of the beach. This repeats F-0013 on the current build.
 3. **Our script does it,** with the same orders ([ferry.per](src/ror_missions/scripts/ferry.per)). It is the one that the missions can use, because a script knows who is ready.
 4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
+
+**`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. It has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
 
 ### What belongs to nobody
 

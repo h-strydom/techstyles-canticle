@@ -98,3 +98,4 @@ Status: proposed
 - The Canaanites (2) are allies of both harbours, which are allies of you.
 - **This mission needs a landing.** The owner saw it, and without it the mission loses its main danger. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - In the game of 1997 the Canaanites had villagers and kept coming. In AoE1 DE they have none, as the file shows too.
+- **The build lands nobody yet.** The Canaanites (2) send only their warships, and their soldiers guard the base. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).

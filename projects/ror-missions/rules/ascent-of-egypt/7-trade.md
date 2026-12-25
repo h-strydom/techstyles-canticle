@@ -75,7 +75,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 ### Differences from the original
 
-- The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you attack them or end the alliance. That they turn against you themselves comes with their script, which is not written yet. It must begin the war before their soldiers leave, because an ally does not fight. The three others are allies of each other.
+- The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you attack them or end the alliance. They also turn against you themselves: their script begins the war a minute before their first attack leaves, because an ally does not fight. The three others are allies of each other.
 
 ## 4. Intended behaviour
 
@@ -111,3 +111,4 @@ Status: proposed
 - In the old version Return of Rome's computer players traded only with allies.
 - One guide expects soldiers from ships as well, 10 to 15 at a time. Which player lands them it does not say. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.
+- The build does not let the Minoans fish or trade yet. They have a town and defend it, and you can trade with their Docks.

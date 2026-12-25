@@ -80,3 +80,4 @@ Status: proposed
 - There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
 - In the owner's playtests of the old version it once stopped farming, and later attacked too little.
 - The wiki calls it an error of the game that the player suddenly loses when the 800 food take too long. That is the victory of Lower Egypt at 2000 food, which nobody announces.
+- In our first draft Lower Egypt saves for its goal from minute 14 on, and has all 2000 food in minute 40 at the earliest. On Standard that is minute 60, and on Hard minute 30. All three are guesses. It attacks with what it has above that.
