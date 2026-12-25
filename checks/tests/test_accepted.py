@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from checks.command import run_checks
+from checks.commands import ToolFailedError
 from checks.copies import check as check_copies
 from checks.private import private_details
 from checks.registry import CHECKS
@@ -114,6 +115,17 @@ def test_two_packages_with_the_same_test_names(repo: Repo) -> None:
     repo.change("tools/maps/tests/test_reader.py", '== "two"', '== "three"')
     (failure,) = _problems(repo, "tests")
     assert failure.startswith("tools/maps/tests/test_reader.py:1: TST-3")
+    repo.change("tools/scenarios/tests/test_reader.py", '== "two"', '== "three"')
+    assert [failure.partition("/tests/")[0] for failure in _problems(repo, "tests")] == [
+        "tools/maps",
+        "tools/scenarios",
+    ]
+    # Pytest itself breaks in one package. The failure in the other must still be read.
+    repo.write("tools/maps/tests/conftest.py", "raise SystemExit(3)\n")
+    with pytest.raises(ToolFailedError) as stopped:
+        _ = _problems(repo, "tests")
+    assert "in tools/maps:" in str(stopped.value)
+    assert "tools/scenarios/tests/test_reader.py: This test fails" in str(stopped.value)
 
 
 def test_a_test_sees_no_repository_and_no_settings_of_git(
