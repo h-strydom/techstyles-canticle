@@ -22,6 +22,7 @@ LARGER_OR_EQUAL = 4
 FRUIT = 3  # The state of a bush with berries. The game calls it dead, and counts it in no other state.
 CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
 WORKERS = 8  # Four took too little in the time to tell the two apart.
+IN_THEIR_HANDS = 5  # Percent. Up to 8 loads of 10 are not brought home yet, of about 1500 that the plain one has.
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 
@@ -143,7 +144,8 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
             _ = cell.put(None, source.thing, *((left + 3 + n % 12, 16 + n // 12) for n in range(source.amount)))
         last_longer(cell.scenario, lasting, "Lasting")
         # The way home takes as long as before, so the income is above 90%. With nothing to count, the limit is strict.
-        most = 97 if source is MINES else 110
+        # Where trees and bushes are counted, he may have as much as the plain one, and what is still in their hands.
+        most = 97 if source is MINES else 100 + IN_THEIR_HANDS
         lowest, highest, got, sources, more_sources = (source.variables + each for each in range(5))
         result = cell.at(END_OF_WORK, "compare")
         for player, variable, factor in ((plain, lowest, 80), (plain, highest, most), (lasting, got, 100)):
