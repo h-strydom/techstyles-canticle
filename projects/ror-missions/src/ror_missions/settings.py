@@ -1,0 +1,167 @@
+"""What opponents.json says of each opponent, and what the three levels of difficulty make of it.
+
+opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
+table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
+that: one change there reaches every opponent of every campaign, on every level. Every number that the documents do
+not name is our own first guess.
+"""
+
+import json
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
+from typing import TypedDict, cast
+
+from ror_missions.conversion import kinds, left_out, new_object
+from ror_missions.cursor import UnreadableError
+from ror_missions.names import object_name
+
+MINUTE = 60
+EVERYBODY = 40  # The largest number for a search.
+
+
+class Attack(TypedDict, total=False):
+    first: float  # Minutes on the timer of the game, as all times.
+    pause: float
+    size: list[int]  # The first wave and the largest.
+    grows: int
+    at: list[str]
+    how: str  # "skirmish" for mounted archers who shoot and draw back, or "ships".
+    siege: int
+    siege_waits: bool  # The siege weapons stay at home in the first wave.
+    within: int  # Tiles. Who stands farther from home than this is a guard of his place, and never leaves.
+    turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
+    waits: bool  # He attacks nobody before he has seen a target.
+    follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
+    avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
+
+
+class Town(TypedDict, total=False):
+    villagers: int
+    gather: list[int]  # Percent of the villagers for food, wood, gold and stone.
+    builds: dict[str, int]
+    ages: dict[str, float]
+    keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
+
+
+class Scouting(TypedDict):
+    """The minute in which a scout sets off to the Discoveries, and the minutes that he waits at each of them."""
+
+    first: float
+    waits: float
+
+
+class Settings(TypedDict, total=False):
+    """What opponents.json says of one opponent."""
+
+    town: Town
+    trains: dict[str, int]
+    researches: list[str]
+    guards: int
+    attack: Attack
+    levels: dict[str, Attack]
+    scouts: dict[str, Scouting]  # By level.
+
+
+@dataclass(frozen=True)
+class _Level:
+    """The numbers of one level, by the general table of the rules."""
+
+    villagers: float
+    minutes: float
+    size: float
+    ages_later: float
+
+
+SHARES = {
+    "standard": _Level(villagers=2 / 3, minutes=1.5, size=2 / 3, ages_later=3),
+    "moderate": _Level(villagers=1, minutes=1, size=1, ages_later=0),
+    "hard": _Level(villagers=1.5, minutes=0.75, size=4 / 3, ages_later=-60),  # As soon as he can.
+}
+# What stands above all opponents on every level. To make every campaign harder or easier, change only this.
+PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
+SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
+
+
+@cache
+def all_settings() -> dict[str, dict[str, Settings]]:
+    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
+    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+
+
+@cache
+def _ids() -> dict[str, int]:
+    """Say which id a thing of the original has in Return of Rome. A building has that of its first form."""
+    return {object_name(kind): new_object(kind) for kind in reversed(kinds()) if not left_out(kind)}
+
+
+def rome_id(name: str) -> int:
+    if name not in _ids():
+        raise UnreadableError(f"opponents.json names `{name}`, and we do not know it.")
+    return _ids()[name]
+
+
+def _rounded(value: float) -> int:
+    return max(1, round(value))
+
+
+def _attack_on(level: str, settings: Settings) -> Attack:
+    """Return the attack with the numbers of a level. What the opponent has for it himself comes first."""
+    attack, share = settings.get("attack", {}), SHARES[level]
+    if "follows" in attack:
+        return {**attack, "size": [EVERYBODY, EVERYBODY]}
+    first, last = attack.get("size", [1, 1])
+    general = Attack(
+        first=attack.get("first", 0) * share.minutes,
+        pause=attack.get("pause", 5) * share.minutes,
+        size=[_rounded(first * share.size), _rounded(last * share.size)],
+    )
+    return {**attack, **general, **settings.get("levels", {}).get(level, {})}
+
+
+def numbers(level: str, settings: Settings) -> dict[str, int]:
+    """Give every number that a level changes, under the name of its goal in the script."""
+    share, town, attack = SHARES[level], settings.get("town", {}), _attack_on(level, settings)
+    villagers = _rounded(town.get("villagers", 0) * share.villagers * PRESSURE.villagers)
+    first, largest = attack.get("size", [1, 1])
+    if "follows" not in attack:
+        first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
+    soldiers = [_rounded(number * share.size * PRESSURE.size) for number in settings.get("trains", {}).values()]
+    siege = attack.get("siege", 0)
+    minute = MINUTE * PRESSURE.minutes
+    later = share.ages_later + PRESSURE.ages_later
+    return {
+        "gl-villagers-wanted": villagers,
+        "gl-farms-wanted": villagers // 3,
+        **{f"gl-wanted-{place}": number for place, number in enumerate(soldiers, start=1)},
+        "gl-first": round(attack.get("first", 0) * minute),
+        "gl-pause": round(attack.get("pause", 0) * minute),
+        "gl-wave-size": first,
+        "gl-largest": largest,
+        "gl-smallest": 1 if "follows" in attack else first,
+        "gl-siege": 0 if attack.get("siege_waits") else siege,
+        **({"gl-siege-later": siege} if attack.get("siege_waits") else {}),
+        **{
+            f"gl-{age.lower().replace(' ', '-')}": max(0, round((when + later) * MINUTE))
+            for age, when in town.get("ages", {}).items()
+        },
+        **_saved(town, share.minutes * minute),
+        **_scouted(settings, level, minute),
+    }
+
+
+def _saved(town: Town, minute: float) -> dict[str, int]:
+    if "keeps_food" not in town:
+        return {}
+    _, begins, ends = town["keeps_food"]
+    return {
+        "gl-keeps-from": round(begins * minute),
+        "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
+    }
+
+
+def _scouted(settings: Settings, level: str, minute: float) -> dict[str, int]:
+    if "scouts" not in settings:
+        return {}
+    his = settings["scouts"][level]
+    return {"gl-scout-leaves": round(his["first"] * minute), "gl-scout-waits": round(his["waits"] * minute)}

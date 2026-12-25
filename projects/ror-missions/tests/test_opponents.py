@@ -14,10 +14,15 @@ from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
-from ror_missions.opponents import LEVELS, RESEARCHES, Settings, all_settings, rome_id, script_for
-from ror_missions.originals import Original
+from ror_missions.opponents import LEVELS, RESEARCHES, script_for
+from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
+from ror_missions.settings import Attack, Settings, all_settings, rome_id
+from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
+from ror_missions.suite.maps import built, planned
+from ror_missions.suite.orders import ORDERS
+from ror_missions.suite.sea import FLEETS
 
 RULES = Path(__file__).parents[1] / "rules"
 LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nobody has measured where that begins.
@@ -25,14 +30,18 @@ LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nob
 FACTS = {
     **dict.fromkeys(("true", "town-under-attack"), 0),
     **dict.fromkeys(("can-build", "can-research", "can-train", "timer-triggered"), 1),
-    **dict.fromkeys(("difficulty", "event-detected", "goal", "housing-headroom", "population-headroom"), 2),
+    **dict.fromkeys(
+        ("difficulty", "event-detected", "food-amount", "goal", "housing-headroom", "population-headroom"), 2
+    ),
     **dict.fromkeys(("building-type-count-total", "dropsite-min-distance", "up-compare-goal", "up-timer-status"), 3),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
     "up-set-target-object": 3,
 }
 ACTIONS = {
     **dict.fromkeys(("disable-self", "up-full-reset-search"), 0),
-    **dict.fromkeys(("build", "disable-timer", "research", "train", "up-set-target-point", "up-get-search-state"), 1),
+    **dict.fromkeys(
+        ("build", "disable-timer", "research", "set-signal", "train", "up-set-target-point", "up-get-search-state"), 1
+    ),
     **dict.fromkeys(("enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
     **dict.fromkeys(("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact"), 3),
@@ -42,7 +51,7 @@ ACTIONS = {
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,
 }
-OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-")
+OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")
 
 type _Tree = list["str | _Tree"]
 
@@ -86,7 +95,24 @@ def _wrong(command: "str | _Tree", known: dict[str, int], names: set[str]) -> li
 
 @each_opponent
 def test_the_script_has_no_mistake_that_can_be_seen(mission: str, number: int) -> None:
-    rules = _read(script_for(MISSIONS[mission], mission, number))
+    _has_no_mistake(script_for(MISSIONS[mission], mission, number))
+
+
+def test_neither_have_those_of_the_suite() -> None:
+    """The tests of its last map build scripts from the same parts."""
+    texts = [
+        str(player.ai_script)
+        for tests in planned((*FLEETS, *ORDERS))
+        for player in built(tests).scenario.player_manager.players[1:]
+        if str(player.ai_script).startswith("; The general opponent")
+    ]
+    assert len(texts) == 4
+    for text in texts:
+        _has_no_mistake(text)
+
+
+def _has_no_mistake(text: str) -> None:
+    rules = _read(text)
     names = [str(rule[1]) for rule in rules if rule[0] == "defconst"]
     assert len(names) == len(set(names))
     seen: set[str] = set()
@@ -123,17 +149,32 @@ def test_he_can_have_what_he_trains_and_builds(mission: str, number: int) -> Non
     assert set(settings.get("town", {}).get("builds", {})) - can == set()
 
 
+def _name(thing: Object) -> str:
+    return object_name(thing.kind)
+
+
+def _leaves(name: str, attack: Attack) -> bool:
+    """Ships go with ships, and all others by land."""
+    return (name in WARSHIPS) == (attack.get("how") == "ships")
+
+
 @each_opponent
 def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> None:
+    """Whoever trains nobody sends those who stand on the map, and no level gives him more."""
     settings = all_settings()[mission][str(number)]
     attack = settings.get("attack", {})
     if "size" not in attack or attack.get("how") == "skirmish":
+        return
+    places = [place for place, name in enumerate(settings.get("trains", {}), start=1) if _leaves(name, attack)]
+    if not places:
+        there = [thing for thing in MISSIONS[mission].players[number - 1].objects if _leaves(_name(thing), attack)]
+        assert len(there) >= attack["size"][1] + settings.get("guards", 0)
         return
     text = script_for(MISSIONS[mission], mission, number)
     for fact in LEVELS.values():
         rule = text.partition(f"    ({fact})")[2].partition("(defrule")[0]
         values = {found[1]: int(found[2]) for found in re.finditer(r"set-goal (\S+) (\d+)", rule)}
-        soldiers = sum(value for name, value in values.items() if name.startswith("gl-wanted-"))
+        soldiers = sum(values[f"gl-wanted-{place}"] for place in places)
         assert soldiers >= values["gl-largest"] + settings.get("guards", 0)
 
 

@@ -1,27 +1,35 @@
 """Tests about soldiers in transports: every road by which a computer player could put them ashore (F-0013)."""
 
+from ror_missions.landing import Landing, by_sea
+from ror_missions.opponents import general
+from ror_missions.settings import Settings
 from ror_missions.suite.cell import Area, Cell, Step, Tile, Window
 from ror_missions.suite.entry import FOE, PERSON, Entry, ours
-from ror_missions.suite.seen import both, there
+from ror_missions.suite.seen import any_of, both, destroyed, there
+from ror_missions.waves import Leader
 
 CLUBMAN, LIGHT_TRANSPORT, BARRACKS, HOUSE, OAK = 281, 545, 12, 70, 411
 WATER, BEACH = 1, 2
 GARRISON, UNLOAD = 7, 9
+STONE_THROWER, SCOUT_SHIP, FISHING_BOAT = 280, 539, 13
 LANDER, FERRY = ours("Lander", "lander"), ours("Ferry", "ferry")
+RAIDER, SEAMAN = ours("Raider"), ours("Seaman")
 SIZE = (42, 20)
 SOLDIERS = ((9, 7), (9, 8), (9, 9), (9, 10))
 SHIP, ASHORE = (13, 8), (29, 8)
 
 
-def _strait(cell: Cell) -> None:
-    """Make two shores with water between them. Trees keep feet off the rim, so only a ship brings anybody across.
+def _strait(cell: Cell) -> int:
+    """Make two shores with water between them, and return the number of a House on the far one.
 
-    The far shore is a beach, as on the maps of the originals. No order set anybody ashore on grass.
+    Trees keep feet off the rim, so only a ship brings anybody across. The far shore is a beach, as on the maps of the
+    originals. No order set anybody ashore on grass.
     """
     cell.ground(WATER, cell.area(12, 2, 27, 17))
     cell.ground(BEACH, cell.area(26, 2, 29, 17))
     _ = cell.put(None, OAK, *((x, y) for x in range(12, 28) for y in (0, 1, 18, 19)))
-    _ = cell.put(PERSON, HOUSE, (38, 9))
+    (house,) = cell.put(PERSON, HOUSE, (38, 9))
+    return house
 
 
 def _is_in(thing: int, area: Area, *, inverted: bool = False) -> Step:
@@ -52,7 +60,7 @@ def _unload(cell: Cell, ship: int) -> None:
 
 
 def by_triggers(cell: Cell) -> None:
-    _strait(cell)
+    _ = _strait(cell)
     far = there(cell.number(FOE), CLUBMAN, cell.area(26, 0, 41, 19))
     soldiers = cell.put(FOE, CLUBMAN, *SOLDIERS)
     (ship,) = cell.put(FOE, LIGHT_TRANSPORT, SHIP)
@@ -66,7 +74,7 @@ def by_triggers(cell: Cell) -> None:
 
 def by_itself(cell: Cell) -> None:
     """Our script only orders an attack. The game must do the rest."""
-    _strait(cell)
+    _ = _strait(cell)
     _ = cell.put(LANDER, CLUBMAN, *SOLDIERS)
     _ = cell.put(LANDER, BARRACKS, (4, 9))
     (ship,) = cell.put(LANDER, LIGHT_TRANSPORT, SHIP)
@@ -75,9 +83,45 @@ def by_itself(cell: Cell) -> None:
     cell.must("somebody is on the far shore", Window(30, 480), far(1))
 
 
+def again_and_again(cell: Cell) -> None:
+    """The part that the missions would use: one ship carries 5, then the next 4 with whom it left behind."""
+    house = _strait(cell)
+    _ = cell.put(RAIDER, CLUBMAN, *((x, y) for x in (8, 9) for y in range(7, 11)))
+    (thrower,) = cell.put(RAIDER, STONE_THROWER, (6, 8))
+    (ship,) = cell.put(RAIDER, LIGHT_TRANSPORT, SHIP)
+    number = cell.number(RAIDER)
+    plan = Landing(
+        cell.tile(*ASHORE), goal=cell.tile(36, 9), first=10, pause=20, siege=1, boards=60, near=14, inland=12
+    )
+    cell.runs(RAIDER, f"{general(Settings(), Leader(number))}\n{by_sea(plan)}")
+    shore = cell.area(26, 0, 41, 19)
+    cell.needs("5 are aboard", Window(10, 90), _aboard(ship, 5))
+    cell.note("the Stone Thrower is ashore", Window(60, 700), _is_in(thrower, shore))
+    cell.note("they attack the House of the person", Window(60, 700), destroyed(house))
+    cell.must("the first ones are on the far shore", Window(60, 300), there(number, CLUBMAN, shore)(4))
+    cell.must("all 8 Clubmen are on the far shore", Window(60, 700), there(number, CLUBMAN, shore)(8))
+
+
+def fleet(cell: Cell) -> None:
+    """Warships leave like an army on land, and one stays as a guard. The boats of the person cannot fight."""
+    cell.ground(WATER, cell.whole)
+    boats = cell.put(PERSON, FISHING_BOAT, (36, 6), (37, 9))
+    _ = cell.put(SEAMAN, SCOUT_SHIP, (4, 5), (4, 8), (4, 11), (6, 8))
+    number = cell.number(SEAMAN)
+    cell.runs(
+        SEAMAN,
+        general(
+            Settings(guards=1, attack={"first": 0.5, "pause": 5, "size": [3, 3], "at": ["boats"], "how": "ships"}),
+            Leader(number, cell.tile(34, 8)),
+        ),
+    )
+    cell.must("a Fishing Boat sinks", Window(30, 300), any_of([destroyed(each) for each in boats]))
+    cell.must("a ship stays at home", Window(140, 142), there(number, SCOUT_SHIP, cell.area(0, 0, 12, 15))(1))
+
+
 def by_ferry(cell: Cell) -> None:
     """Our script names the ship in its orders: go aboard, sail, unload."""
-    _strait(cell)
+    _ = _strait(cell)
     _ = cell.put(FERRY, CLUBMAN, *SOLDIERS)
     (ship,) = cell.put(FERRY, LIGHT_TRANSPORT, SHIP)
     cell.needs("4 are aboard", Window(10, 60), _aboard(ship, 4))
@@ -119,7 +163,7 @@ def _set_ashore(cell: Cell, ship: int, crew: list[int], at: Tile) -> None:
 
 def by_substitute(cell: Cell) -> None:
     """Of the first crew one stays behind. The second ship is sunk on its way."""
-    _strait(cell)
+    _ = _strait(cell)
     foe = cell.number(FOE)
     crews = [cell.put(FOE, CLUBMAN, *((9, y + each) for each in range(4))) for y in (4, 12)]
     ships = cell.put(FOE, LIGHT_TRANSPORT, (14, 5), (14, 14))
@@ -154,5 +198,25 @@ SEA = (
         SIZE,
         (FOE, PERSON),
         by_substitute,
+    ),
+)
+
+# Parts of the mission scripts, on the maps behind the older tests, so that those keep their numbers.
+FLEETS = (
+    Entry(
+        "landing, again and again",
+        "The part for the missions lands 8 soldiers and a Stone Thrower in two voyages",
+        SIZE,
+        (PERSON, RAIDER),
+        again_and_again,
+        ((PERSON, RAIDER),),
+    ),
+    Entry(
+        "fleet",
+        "Warships of our script leave as a wave and sink a boat, and one stays at home",
+        (42, 16),
+        (PERSON, SEAMAN),
+        fleet,
+        ((PERSON, SEAMAN),),
     ),
 )

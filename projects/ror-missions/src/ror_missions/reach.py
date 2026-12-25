@@ -74,6 +74,11 @@ def _pieces(opened: list[bool], width: int) -> list[int]:
     return pieces
 
 
+def pieces(ground: Ground, how: str) -> list[int]:
+    """Give each tile that carries feet ("foot") or ships ("ship") the number of its piece, and the others -1."""
+    return _pieces(_open(ground, _game(ground.game)["foot" if how == "foot" else "ship"]), ground.width)
+
+
 def _apart(one: list[int], other: list[int]) -> Iterator[list[int]]:
     """Give for each piece of one map the sizes of the pieces that the other map makes of it, the largest first."""
     shared: defaultdict[int, Counter[int]] = defaultdict(Counter)
@@ -89,10 +94,7 @@ def changed_ways(original: Ground, ours: Ground) -> list[str]:
     """Return every large piece that one can no longer reach, or can only reach now."""
     lines: list[str] = []
     for how, name in (("foot", "on foot"), ("ship", "by ship")):
-        before, after = (
-            _pieces(_open(each, _game(each.game)["foot" if how == "foot" else "ship"]), each.width)
-            for each in (original, ours)
-        )
+        before, after = (pieces(each, how) for each in (original, ours))
         lines += [f"cut off {name}: pieces of {sizes} tiles were one" for sizes in _apart(before, after)]
         lines += [f"joined {name}: pieces of {sizes} tiles were apart" for sizes in _apart(after, before)]
     return lines

@@ -106,8 +106,13 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     if seat.without_ai:
         player.set_none_ai()
     elif seat.script:
-        # The game finds a script by its name, so two players of one name would both run the same one.
-        player.set_custom_ai(f"{seat.name} {number}", ai_script=seat.script)
+        give_script(scenario, number, seat.name, seat.script)
+
+
+def give_script(scenario: Scenario, player: int, name: str, script: str) -> None:
+    """Give a computer player the text of an AI script, also in the place of the one that he has."""
+    # The game finds a script by its name, so two players of one name would both run the same one.
+    scenario.player_manager.players[player].set_custom_ai(f"{name} {player}", ai_script=script)
 
 
 def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
