@@ -324,7 +324,7 @@ def mission_with_a_word_of_its_own(repo: Repo) -> None:
     repo.write("borrowed/aoe1-de/missions/raid-1.json", '{"title": "A Raid", "players": [{"script": "x"}]}\n')
 
 
-@refused("BOR-7", "borrowed", "Not allowed: (defrule (true) => ")
+@refused("BOR-7", "borrowed", "This is an AI script. None may enter.")
 def mission_with_a_script_for_a_name(repo: Repo) -> None:
     _mission_files(repo)
     script = "(defrule (true) => (attack-now))" * 4
