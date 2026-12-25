@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import Ends, ends, wakes
+from ror_missions.changes import NEUTRAL, Ends, ends, peaceful, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -425,9 +425,11 @@ def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], missi
         _ = attacked.new_condition.ai_signal(ai_signal=number)  # His script sends it. No trigger saw an attack.
         causes = [attacked]
         if you(original).stances[number - 1] != ENEMY:  # Where the file calls him your enemy, this is true at once.
-            declared = new_trigger(scenario, f"you declare war on {label(him)}")
-            _ = declared.new_condition.diplomacy_state(quantity=ENEMY, source_player=person, target_player=number)
-            causes.append(declared)
+            # Whoever is no ally any more fights on sight, so to end an alliance is to declare war.
+            for stance in (ENEMY, NEUTRAL) if (person, number) in peaceful(mission) else (ENEMY,):
+                declared = new_trigger(scenario, f"you declare war on {label(him)}")
+                _ = declared.new_condition.diplomacy_state(quantity=stance, source_player=person, target_player=number)
+                causes.append(declared)
         taken = [thing for thing in him.objects if object_name(thing.kind) != "House"]
         for thing in taken if him.stances[person - 1] != ENEMY and _has_priest(original) else ():
             cause = new_trigger(scenario, f"you convert somebody of {label(him)}")

@@ -12,13 +12,14 @@ from typing import TypedDict, cast
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
-ENEMY = 3
+ALLY, NEUTRAL, ENEMY = 0, 1, 3
 Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
 _Changes = TypedDict(
     "_Changes",
     {
         "war from the start": dict[str, list[list[int]]],
         "war when attacked": dict[str, list[int]],
+        "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "ends otherwise": dict[str, Ends],
     },
 )
@@ -38,21 +39,30 @@ def wakes(mission: str) -> list[int]:
     return _changes()["war when attacked"].get(mission, [])
 
 
+def peaceful(mission: str) -> set[tuple[int, int]]:
+    """Give the pairs of whom the first sees the second as an ally, though the file says neutral.
+
+    In Return of Rome soldiers of neutral players fight as soon as they meet. Two allies leave each other alone.
+    """
+    return {(one, other) for one, other in _changes()["peace until war"].get(mission, [])}
+
+
 def ends(mission: str) -> Ends:
     """Say how a mission is won and lost otherwise than its file says. The rules tell who saw it."""
     return _changes()["ends otherwise"].get(mission, Ends())
 
 
 def on_top_of(original: Original, mission: str) -> Original:
-    """Switch the Wonder off for everybody to whom it is of no use, and let those fight who fight in the original."""
+    """Switch the Wonder off for everybody to whom it is of no use, and let fight or live in peace who does it there."""
     pairs = _changes()["war from the start"].get(mission, [])
     at_war = {(one, other) for one, other in pairs} | {(other, one) for one, other in pairs}
+    in_peace = peaceful(mission)
     builders = {player.number for player in wonder_builders(original)}
     players = [
         replace(
             player,
             stances=tuple(
-                ENEMY if (player.number, other) in at_war else stance
+                ENEMY if (player.number, other) in at_war else ALLY if (player.number, other) in in_peace else stance
                 for other, stance in enumerate(player.stances, start=1)
             ),
             switched_off=player.switched_off

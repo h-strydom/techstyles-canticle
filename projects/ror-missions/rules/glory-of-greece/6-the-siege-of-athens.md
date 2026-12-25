@@ -85,7 +85,7 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 ### Differences from the original
 
 - The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
-- You see the Thebans as an enemy, and they see you as neutral. They become an enemy when you attack them first, because neutral units do not fight in Return of Rome.
+- You see the Thebans as an enemy, and they see you as neutral. Here they see you as an ally, because neutral soldiers fight on sight in Return of Rome. They become an enemy when you attack them first.
 
 ## 4. Intended behaviour
 

@@ -97,7 +97,7 @@ Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52
 
 ### Differences from the original
 
-- The first Elamites are neutral. They go to war when you attack them, because neutral units do not fight in Return of Rome.
+- The first Elamites are neutral. Here you are allies, because neutral soldiers fight on sight in Return of Rome. They go to war when you attack them or end the alliance.
 
 ## 4. Intended behaviour
 

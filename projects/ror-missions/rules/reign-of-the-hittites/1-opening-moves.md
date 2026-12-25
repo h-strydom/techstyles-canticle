@@ -60,7 +60,7 @@ Read from the original with the SHA-256 `670536d9d2cef08fbf518ba93a86b5ddf2ac124
 
 ### Differences from the original
 
-None known.
+- The Hurrians and the Hattians are neutral to each other. Here they are allies, because neutral soldiers fight on sight in Return of Rome.
 
 ## 4. Intended behaviour
 

@@ -55,7 +55,7 @@ Read from the original with the SHA-256 `ff70b3bc6a4a1ca5af816c7ca0e1caa867f5b26
 
 ### Differences from the original
 
-- Everybody is neutral. A town goes to war with you when you attack it or convert somebody, because neutral units do not fight in Return of Rome. The Sumerians also go to war with you when their own first attack begins.
+- Everybody is neutral. In Return of Rome neutral soldiers fight on sight. So both towns see you as an ally here, and each other too. You see them as neutral, because a Priest cannot convert an ally. A town goes to war with you when you attack it or convert somebody. The Sumerians also go to war with you when their own first attack begins.
 
 ## 4. Intended behaviour
 
