@@ -1,4 +1,7 @@
-"""Prints the facts of an original mission, for the briefs. No text of the game is in them except the players' names."""
+"""Prints the facts of an original mission in full. The rules documents hold them in short.
+
+No text of the game is in them except the players' names.
+"""
 
 import hashlib
 from collections import Counter, defaultdict

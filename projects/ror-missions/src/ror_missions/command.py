@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ror_missions.campaigns import campaign_files, missions_in, one_mission
 from ror_missions.cursor import UnreadableError
+from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
 from ror_missions.tries import TRIES, TargetExistsError, make
 
@@ -19,6 +20,8 @@ class _Options(argparse.Namespace):
     campaign: str = ""
     number: int = 0
     folder: Path = Path()
+    only: str = ""
+    check: bool = False
 
 
 def _options(arguments: Sequence[str] | None) -> _Options:
@@ -30,6 +33,13 @@ def _options(arguments: Sequence[str] | None) -> _Options:
         _ = each.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Content in it")
     _ = show.add_argument("campaign", help="the name of the campaign, or a part of it")
     _ = show.add_argument("number", type=int, help="the number of the mission")
+    rules = commands.add_parser("rules", help="write the facts of all missions into their rules documents")
+    _ = rules.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Content in it")
+    _ = rules.add_argument("folder", type=Path, help="the folder with the documents")
+    _ = rules.add_argument(
+        "--only", metavar="CAMPAIGN", default="", help="leave the documents of other campaigns alone"
+    )
+    _ = rules.add_argument("--check", action="store_true", help="write nothing, and fail when a document differs")
     trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
     _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
     _ = trial.add_argument("folder", type=Path, help="where to save it")
@@ -55,9 +65,35 @@ def _list(installation: Path) -> int:
     return 2 if problems else 0
 
 
+def _settle(made: Page, *, check: bool) -> int:
+    """Save a page that is not right, or only say so. Give the number of problems."""
+    if made.is_right():
+        return 0
+    if check:
+        print(f"{made.path} differs from what the command makes.", file=sys.stderr)
+        return 1
+    made.path.parent.mkdir(parents=True, exist_ok=True)
+    _ = made.path.write_text(made.text, encoding="utf-8", newline="\n")
+    print(made.path)
+    return 0
+
+
+def _rules(options: _Options) -> int:
+    missions = [mission for path in campaign_files(options.installation) for mission in missions_in(path)]
+    chosen = [each for each in missions if options.only in ("", campaign_slug(each.campaign))]
+    if not chosen:
+        raise UnreadableError(f"No campaign is called {options.only}. Use the name of its folder.")
+    problems = sum(_settle(page(mission, options.folder), check=options.check) for mission in chosen)
+    problems += _settle(index(missions, options.folder), check=options.check)
+    print(f"{len(chosen)} documents, {problems} problems")
+    return 2 if problems else 0
+
+
 def _run(options: _Options) -> int:
     if options.what == "list":
         return _list(options.installation)
+    if options.what == "rules":
+        return _rules(options)
     if options.what == "try":
         target = make(options.number, options.folder)
         print(f"{target}\nSHA-256: {hashlib.sha256(target.read_bytes()).hexdigest()}")
@@ -73,6 +109,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, TargetExistsError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2
