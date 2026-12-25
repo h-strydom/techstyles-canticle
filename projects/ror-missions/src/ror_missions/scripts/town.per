@@ -1,0 +1,62 @@
+; A small town that works, and never sends its soldiers anywhere. Triggers do that.
+; The ids are those of Return of Rome: 12 Barracks, 70 House, 83 Villager, 281 Clubman (F-0010, F-0020).
+; All amounts are our own first guesses for a small test map.
+(defconst barracks-first 12)
+(defconst house-first 70)
+(defconst villager-male 83)
+(defconst clubman 281)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-food-gatherer-percentage 65)
+    (set-strategic-number sn-wood-gatherer-percentage 35)
+    (set-strategic-number sn-gold-gatherer-percentage 0)
+    (set-strategic-number sn-stone-gatherer-percentage 0)
+    (set-strategic-number sn-number-explore-groups 0)
+    (set-strategic-number sn-total-number-explorers 0)
+    (set-strategic-number sn-percent-civilian-explorers 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-number-attack-groups 0)
+    (set-strategic-number sn-number-defend-groups 0)
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (disable-self)
+)
+
+(defrule
+    (unit-type-count-total villager < 10)
+    (can-train villager-male)
+=>
+    (train villager-male)
+)
+
+(defrule
+    (housing-headroom < 3)
+    (can-build house-first)
+=>
+    (build house-first)
+)
+
+(defrule
+    (building-type-count-total barracks-first < 1)
+    (building-type-count-total house-first > 0)
+    (can-build barracks-first)
+=>
+    (build barracks-first)
+)
+
+; Four soldiers before the first order, and four more after the second, for the third.
+(defrule
+    (unit-type-count-total clubman < 4)
+    (can-train clubman)
+=>
+    (train clubman)
+)
+
+(defrule
+    (game-time > 610)
+    (unit-type-count-total clubman < 8)
+    (can-train clubman)
+=>
+    (train clubman)
+)

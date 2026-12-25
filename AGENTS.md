@@ -5,7 +5,7 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 ## State of the repository
 
 - Run `uv run check --setup` once in a new copy. It sets up the hooks for commits and pushes.
-- The checks cover Python, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). There are no projects yet.
+- The checks cover Python, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). The first project, `projects/ror-missions`, reads the original missions and has a design. No mission is built yet.
 - Each rule says in its Check line what guards it. Where that is a reviewer, check the rule yourself, and do not report it as checked.
 - Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
 - Do not create packages, folders or settings for later use ([LAY-5](standards/layout.md#lay-5)).

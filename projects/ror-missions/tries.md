@@ -1,0 +1,53 @@
+# What to try in the game first
+
+Five short tries in Return of Rome. None was played yet. Each decides something that a brief or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1 and 2 come first, because all eight opponents depend on one of them.
+
+`uv run ror-missions try 1 FOLDER` makes the map of a try. Triggers count, and [numbers on the screen](#how-to-read-the-numbers) show it. The first two have plans: [try 1](../../research/experiments/EXP-20261225-08-orders-beside-a-town-script/plan.md) and [try 2](../../research/experiments/EXP-20261225-09-a-garrison-that-sits-still/plan.md). The others get one when their result should count as evidence. All maps have the setting of [F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md) and the data set of [F-0003](../../research/findings/F-0003-ror-saves-need-data-set-11.md).
+
+| | Question | Set up | Good when | If not |
+|---|---|---|---|---|
+| 1 | Do soldiers obey triggers while our own AI script runs their town? | A town with a small script that gathers, builds a House and a Barracks and trains Clubmen, with no order to attack. Triggers send half of them to a far point, call them home again, and later send all | Each order is obeyed, the other half stays, nobody turns back on the way, and the town goes on training | The script attacks by itself and triggers only allow it, or triggers place the soldiers |
+| 2 | Does a garrison sit still, fight back, and count as a player? | A player with walls, towers, a Barracks and 6 soldiers at posts, without villagers. Another with only 2 Priests, a Granary and a Storage Pit. Attack one post, then kill everything | Nobody leaves a post before the attack, those near it fight, both players are alive at minute 5, and the mission goes on after the last enemy falls | Each player gets a building that keeps it in the game, or the ending becomes part of the design |
+| 3 | Can a stolen villager found a town in the Stone Age? | The start of Opening Moves: 2 Priests, no Town Center, 1000 food and wood, enemy villagers | The converted villager can build a Town Center, a House and a Barracks, and the Town Center trains | A trigger gives the Town Center after the first theft |
+| 4 | How does a War Chest behave? | An enemy chest with a guard beside it, and an area as the goal | It changes sides when only we stand near it, walks on our order, and the area condition sees it. Note whether it can be attacked, and whether the enemy can take it back | A trigger changes the owner, and protects the chest |
+| 5 | Can an army on trigger orders open a closed wall? | 2 Stone Throwers and 6 Axemen before a closed Medium Wall, with a target behind it. The order names a piece of the wall, then the target | The wall falls, and the Axemen reach the target through the gap | The siege of Kadesh aims at the towers and the villagers outside instead |
+
+## How to read the numbers
+
+Return of Rome does not show a variable of a trigger, but it showed one resource of a player (fact 149 of the [old findings](../../research/old-findings.md#triggers)). So each player has one number of seven digits, and a line names them in their order. It begins with 1. Up to five readings follow, one digit each. The last digit is not ours.
+
+| Digit | Meaning |
+|---|---|
+| 0 to 8 | What was counted. 8 also stands for more |
+| 9 | **Not measured**, because its time has not come or the game ended before it. Unused places also show 9 |
+
+That a trigger can change this resource, and that a line shows all seven digits, must be seen once before a run counts. When a number still shows as text, or does not begin with 1, the map is no use yet.
+
+## Who depends on what
+
+| Opponent | What its brief needs | Try |
+|---|---|---|
+| Hattians | half of the guards go to a villager and come home again, beside a working town | 1 |
+| Hurrians | all soldiers march, beside a working town | 1 |
+| Gutians | guards chase to the edge and go home, beside a working town | 1 |
+| Yamhad | a patrol, a visit by some of the soldiers and the way back, beside a working town | 1 |
+| Babylon, land | some of the soldiers go to the gate and stay there, beside a working town | 1 |
+| Babylon, city | a garrison without villagers sits still, fights back and stays in the game. Later all hunt the chest | 2, 4 |
+| Re Division | some of the Chariots raid and go home, beside a working town | 1 |
+| Ramesses | a siege army opens a wall, beside a working town | 1, 5 |
+
+Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" for the Re Division needs XS, as the [design](design.md) says, and no try covers it. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
+
+Not in this list: transports. This campaign needs none. The first campaign with an island opponent must try whether a computer player with our own script lands by itself, because orders from triggers and scripts did not work ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)).
+
+## What a try needs beyond the match runner
+
+[tools/matches](../../tools/matches/README.md) plays random maps of AoE2 DE between two computer players. A try is a scenario of Return of Rome, so a runner would also need:
+
+1. **Another way through the menus:** choose Return of Rome, then the list of custom scenarios, then our file. Each new screen needs a reference, and our file has to be put into the game's scenario folder first.
+2. **No lobby.** Players, civilizations and scripts stand in the scenario. The runner checks these settings on a page that does not come here.
+3. **A person who does nothing.** Player 1 is a human seat. That is enough for tries 1, 2 and 5. Tries 3 and 4 need somebody who converts, builds and carries.
+4. **Another way to read the result.** The runner puts its script in front of a random map. A scenario holds its own. Today a picture of the numbers at a set time is the result. A script in the scenario could write the numbers to a file, but that was tested only in AoE2 DE ([F-0027](../../research/findings/F-0027-script-writes-each-second.md)).
+5. **Another end.** Nobody wins a try. The runner calls a match that it leaves `left`, and that is void. The [line of a match](../../standards/templates/match.schema.json) needs a word for "measured, then left".
+
+The shortest way is by hand: put the file into the folder, start it, wait, take the picture. The line for the match must still come from a program ([RUN-4](../../standards/experiments.md#run-4)), so the runner needs at least a command that writes it from the picture's numbers.

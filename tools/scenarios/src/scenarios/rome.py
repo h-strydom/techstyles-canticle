@@ -1,0 +1,91 @@
+"""Starts a scenario for Return of Rome, which has the same form of file as AoE2 DE with other marks in it."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from AoE2ScenarioParser.datasets.scenario_variant import (  # pyright: ignore[reportMissingTypeStubs] it has none
+    ScenarioVariant,
+)
+from AoE2ScenarioParser.datasets.trigger_lists import (  # pyright: ignore[reportMissingTypeStubs] it has none
+    DiplomacyState,
+    VictoryCondition,
+)
+
+from scenarios.library import Scenario, blank
+
+DATA_SETS = (11,)  # F-0003: what the editor of Return of Rome writes. Saved games need it.
+UNNAMED = bytes(9)  # F-0002: with a 1 in front, a mission ended when the last enemy was defeated.
+# "All conditions" with no condition may count as won, so there is one that nobody reaches: this many ruins. The owner's
+# older missions used artifacts for it, but a map may need their count to show a number on the screen.
+NEVER_REACHED = 10
+PLAYERS = 8
+
+
+@dataclass(frozen=True)
+class Seat:
+    """A player, and what he starts with. A computer player needs the text of an AI script of ours.
+
+    The civilization is a name of the game's data for Return of Rome, such as `HITTITE-CIV`.
+    """
+
+    name: str
+    civilization: str
+    human: bool = False
+    food: int = 0
+    wood: int = 0
+    script: str = ""
+
+
+def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]] = ()) -> Scenario:
+    """Make an empty scenario of grass for Return of Rome, in which only triggers end the mission.
+
+    Players are numbered from 1, in the order of their seats. All start in the Stone Age, and are enemies except for
+    the pairs of friends.
+
+    Raises:
+        ValueError: there are no seats, or more than the game has, or a computer player has no script.
+    """
+    if not 1 <= len(seats) <= PLAYERS:
+        raise ValueError(f"A scenario has 1 to {PLAYERS} players, and not {len(seats)}.")
+    if any(not (seat.human or seat.script) for seat in seats):
+        raise ValueError("A computer player needs a script, or the game gives him its own.")
+    scenario = blank()
+    header = scenario.sections["FileHeader"]
+    header.unknown_value_2 = ScenarioVariant.ROR.value
+    header.unknown_numbers = list(DATA_SETS)
+    header.amount_of_unknown_numbers = len(DATA_SETS)
+    scenario.sections["DataHeader"].unknown = UNNAMED
+    scenario.variant = ScenarioVariant.ROR
+    scenario.map_manager.map_size = size
+    scenario.option_manager.victory_condition = VictoryCondition.CUSTOM
+    scenario.option_manager.victory_custom_conditions_required = True
+    scenario.sections["GlobalVictory"].conquest_required = 0
+    scenario.sections["GlobalVictory"].ruins = NEVER_REACHED
+    scenario.player_manager.active_players = len(seats)
+    _ = scenario.unit_manager.get_new_reference_id()  # Not 0, because an empty field of a trigger may hold it.
+    for number, seat in enumerate(seats, start=1):
+        _sit(scenario, number, seat)
+    for number in range(1, len(seats) + 1):
+        for other in range(1, len(seats) + 1):
+            if number != other:
+                friendly = (number, other) in friends or (other, number) in friends
+                stance = DiplomacyState.ALLY if friendly else DiplomacyState.ENEMY
+                scenario.player_manager.players[number].set_player_diplomacy(other, stance)
+    return scenario
+
+
+def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
+    player = scenario.player_manager.players[number]
+    player.tribe_name = seat.name
+    player.civilization = seat.civilization
+    player.architecture_set = seat.civilization
+    player.human = seat.human
+    player.food, player.wood, player.gold, player.stone = seat.food, seat.wood, 0, 0
+    if seat.script:
+        player.set_custom_ai(seat.name, ai_script=seat.script)
+
+
+def place(scenario: Scenario, player: int, kind: int, x: float, y: float) -> int:
+    """Put an object on the map, and return its number for triggers. Player 0 is nobody."""
+    unit = scenario.unit_manager.add_unit(player=player, unit_const=kind, x=x, y=y)
+    return unit.reference_id
