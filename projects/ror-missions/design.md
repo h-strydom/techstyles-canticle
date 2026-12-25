@@ -119,6 +119,14 @@ How to do both comes only from the public description of the script language, an
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
+## The campaign file
+
+`campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. What the owner learned about that is in facts 6 to 14 of the [old findings](../../research/old-findings.md). The keys, sizes and places in the files are those of his older tools, which ran in the game. Nobody has tried our own files yet.
+
+- **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). The pins are those of the game, in blue. The old version had green ones here.
+- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. A slide stays until the player goes on, because no voice reads it yet. Whether the longest text fits beside the map is not known.
+- **The voices** are missing. The game plays only sound in a form that our MP3 files must first be turned into, and that needs a new package with a decision of its own.
+
 ## Order of the merges
 
 1. **Done:** the reader, `facts`, and the maps for the tries.
@@ -126,7 +134,7 @@ How to do both comes only from the public description of the script language, an
 3. **Victory and defeat** for all 61.
 4. **The files of AoE1 DE that a build needs**, with [the decision](../../standards/decisions/0018-missions-of-aoe1-are-in-the-repository.md) about them, and the texts.
 5. **The general mission AI**, first in Reign of the Hittites. This is the first build for the owner to play.
-6. **The campaign file** with screen, intros and voices.
+6. **The campaign file** with screen and intros, and then the voices.
 7. The other nine campaigns, one after the other.
 
 Each playtest gives a [note](../../standards/templates/playtest-note.md), and its changes come before the next mission.

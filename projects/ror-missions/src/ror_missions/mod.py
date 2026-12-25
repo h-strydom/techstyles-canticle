@@ -1,0 +1,241 @@
+"""Makes a campaign for Return of Rome: a folder for the game's local mods, with missions, screen and intros.
+
+The game reads the screen and the intros only from a mod, and only when the campaign's own name is its file name. The
+keys, sizes and places in these files are those of the owner's older tools, which ran in the game. What he learned there
+stands in research/old-findings.md, facts 6 to 14.
+"""
+
+import json
+import struct
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TypedDict, cast
+
+from PIL import Image
+
+from ror_missions.book import BOOK, in_the_book, on_page, sheet
+from ror_missions.campaigns import Mission
+from ror_missions.cursor import UnreadableError
+from ror_missions.documents import campaign_slug
+from ror_missions.kept import load
+
+VERSION, DATA_SETS = b"2.00", (11,)  # Return of Rome is data set 11 (F-0003).
+NAME_BYTES, TEXT_MARK = 256, 0x0A60
+RESOURCES = Path("modes", "Pompeii", "resources", "_common", "campaign")
+WIDGETS = Path("modes", "Pompeii", "widgetui")
+STATES = ("Normal", "Hover", "Pressed", "Disabled")
+PIN, NAME_BELOW, LETTER = 260, 165, 24  # The size of a pin, where its name begins, and the width of a letter.
+STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. Without a voice, the player reads and then goes on by himself.
+INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
+
+type Json = str | int | float | list[Json] | dict[str, Json]
+
+
+class _Pin(TypedDict):
+    at: list[float]
+    icon: str
+
+
+class Screen(TypedDict):
+    """The mission whose map shows the whole land, and where each mission lies on that map."""
+
+    map: int
+    missions: list[_Pin]
+
+
+@dataclass(frozen=True)
+class Campaign:
+    """A campaign with its finished scenarios."""
+
+    title: str
+    missions: tuple[Mission, ...]
+    scenarios: tuple[Path, ...]
+
+    @property
+    def slug(self) -> str:
+        """Return the name for files."""
+        return campaign_slug(self.title)
+
+
+def screen_of(slug: str) -> Screen:
+    """Say how the screen of a campaign looks.
+
+    Raises:
+        UnreadableError: nobody has said it yet.
+    """
+    known = cast("dict[str, Screen]", json.loads(Path(__file__).with_name("screens.json").read_text(encoding="utf-8")))
+    if slug not in known:
+        raise UnreadableError(f"screens.json does not say how the screen of {slug} looks.")
+    return known[slug]
+
+
+def _text(text: str) -> bytes:
+    content = text.encode()
+    return struct.pack("<HH", TEXT_MARK, len(content)) + content
+
+
+def campaign_file(name: str, scenarios: list[tuple[str, bytes]]) -> bytes:
+    """Write a campaign file: a list of the scenarios, and behind it their files."""
+    head = VERSION + struct.pack(f"<{len(DATA_SETS) + 1}i", len(DATA_SETS), *DATA_SETS)
+    head += name.encode().ljust(NAME_BYTES, b"\0") + struct.pack("<i", len(scenarios))
+    names = [_text(title) + _text(f"{title}.aoe2scenario") for title, _ in scenarios]
+    start = len(head) + sum(struct.calcsize("<ii") + len(each) for each in names)
+    for each, (_, content) in zip(names, scenarios, strict=True):
+        head += struct.pack("<ii", len(content), start) + each
+        start += len(content)
+    return head + b"".join(content for _, content in scenarios)
+
+
+def _letters(size: int, colour: tuple[int, int, int]) -> dict[str, Json]:
+    tints: dict[str, Json] = dict(zip("rgba", (*colour, 255), strict=True))
+    return {"Font": {"FontIndex": 0, "PointSize": size, "Style": "Normal", "TextColor": tints}}
+
+
+def _place(x: int, y: int, width: int, height: int) -> dict[str, Json]:
+    return {"xorigin": x, "yorigin": y, "width": width, "height": height, "alignment": "TopLeft"}
+
+
+def _button(number: int, name: str, icon: str, centre: tuple[float, float]) -> Json:
+    looks: dict[str, Json] = {
+        f"State{state}": {**_letters(34, (42, 10, 82)), "Material": f"{icon}{state}"} for state in STATES
+    }
+    title: Json = {
+        "Type": "CampaignTitle",
+        "Name": f"CampaignButton{number}Label",
+        "ViewPort": _place((PIN - len(name) * LETTER) // 2, NAME_BELOW, 700, 100),
+        "ClippingOverride": "Background",
+        "Level": 0,
+        "StateMaterials": {"StateNormal": _letters(45, (255, 255, 255))},
+        "Text": name,
+        "TextAnchor": "TopLeft",
+        "ChildWidgets": [],
+    }
+    x, y = (round(each - PIN / 2) for each in centre)
+    return {
+        "Widget": {
+            "Type": "Button",
+            "Name": f"ScenarioButton{number}",
+            "ViewPort": _place(x, y, PIN, PIN),
+            "Image": _place(0, 0, PIN, PIN),
+            "StateMaterials": looks,
+            "ChildWidgets": [{"Widget": title}],
+        }
+    }
+
+
+def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[str, Json]:
+    """Write the campaign screen: the book, the title, and a button for each mission."""
+    background = f"CampaignBackground{''.join(word.title() for word in campaign.slug.split('-'))}Map"
+    title: Json = {
+        "Widget": {
+            "Type": "Label",
+            "Name": "TitleLabel",
+            "ViewPort": {**_place(1920, 110, 1000, 100), "alignment": "CentreCentre"},
+            "StateMaterials": {"StateNormal": _letters(70, (57, 28, 27))},
+            "Text": campaign.title,
+            "TextAnchor": "CentreCentre",
+            "ChildWidgets": [],
+        }
+    }
+    buttons = [
+        _button(mission.number, _named(mission), pin["icon"], on_page((pin["at"][0], pin["at"][1]), size))
+        for mission, pin in zip(campaign.missions, screen["missions"], strict=True)
+    ]
+    return {
+        "UserMaterials": [{"Material": background, "FileName": f"{campaign.slug}.dds", "Blend": "None"}],
+        "BackgroundMaterial": background,
+        "Widgets": [title, *buttons],
+    }
+
+
+def _named(mission: Mission) -> str:
+    return f"{mission.number}. {mission.title}"
+
+
+def _slide(pictures: str, text: str) -> Json:
+    slide: Json = {
+        "Duration": STAYS,
+        "TextFadeDuration": APPEARS,
+        "FadeInTime": FADE,
+        "FadeOutTime": FADE,
+        "String": text,
+        "ImageRect": {"x": 0, "y": 0, "width": 3840, "height": 2160},
+        "TextRect": {"x": 230, "y": 400, "width": 1300, "height": 1350},
+    }
+    return {"SequenceItems": [{"Type": "SlideShow", "Data": {"SlideImageSequence": pictures, "Slides": [slide]}}]}
+
+
+def _pictures(slug: str, number: int) -> str:
+    """Name the pictures of a mission's intro. The game puts the number of the slide in the place of %d."""
+    return f"textures/campaign/{slug}/{number}/intro/%d.png"
+
+
+def intros(campaign: Campaign, texts: Mapping[int, str]) -> dict[str, Json]:
+    """Write what the game shows before each mission, and after its victory."""
+    scenarios: list[Json] = []
+    for mission in campaign.missions:
+        messages, pictures = load(mission).messages, _pictures(campaign.slug, mission.number)
+        scenarios.append(
+            {
+                "IntroSequence": _slide(pictures, texts[messages[INTRO]]),
+                "OutroSequence": _slide(pictures, texts[messages[VICTORY]]),
+            }
+        )
+    return {"Scenarios": scenarios}
+
+
+def _save(path: Path, value: dict[str, Json]) -> None:
+    _ = path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _draw(campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: Path) -> tuple[int, int]:
+    """Save the pictures, and return the size of the map in the book."""
+    kept, game = sources
+    size = (0, 0)
+    for mission in campaign.missions:
+        with Image.open(kept / "maps" / f"{campaign.slug}-{mission.number}.webp") as chart:
+            if mission.number == screen["map"]:
+                size = chart.size
+                book = mod / RESOURCES / f"{campaign.slug}.dds"
+                in_the_book(chart, game).save(book, pixel_format="DXT1")
+            target = mod / WIDGETS / _pictures(campaign.slug, mission.number).replace("%d", "1")
+            target.parent.mkdir(parents=True)
+            sheet(chart, kept / "screen").save(target)
+    return size
+
+
+def check(campaign: str, game: Path) -> None:
+    """Look for what a mod needs, before anything is written.
+
+    Raises:
+        UnreadableError: the installed game has no book, or nobody has said how the screen of the campaign looks.
+    """
+    _ = screen_of(campaign_slug(campaign))
+    if not (game / BOOK).is_file():
+        raise UnreadableError(f"There is no {BOOK} in {game}. Name the folder of the installed AoE2 DE.")
+
+
+def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
+    """Save the mod in a new folder, and return its path.
+
+    `sources` are the folder with the pictures of AoE1 DE, and the installed AoE2 DE with its book.
+
+    Raises:
+        FileExistsError: the mod is there already.
+        UnreadableError: nobody has said how the screen of the campaign looks.
+    """
+    screen, mod = screen_of(campaign.slug), folder / campaign.title
+    mod.mkdir(parents=True)
+    place = mod / RESOURCES
+    place.mkdir(parents=True)
+    size = _draw(campaign, screen, sources, mod)
+    files = [
+        (_named(mission), path.read_bytes())
+        for mission, path in zip(campaign.missions, campaign.scenarios, strict=True)
+    ]
+    _ = (place / f"{campaign.title}.aoe2campaign").write_bytes(campaign_file(campaign.title, files))
+    _save(place / f"{campaign.title}_layout.json", layout(campaign, screen, size))
+    _save(place / f"{campaign.title}.json", intros(campaign, texts))
+    _save(mod / "info.json", {"Author": "Canticle", "CacheStatus": 0, "Description": "", "Title": campaign.title})
+    return mod

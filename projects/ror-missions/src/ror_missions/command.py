@@ -16,8 +16,9 @@ from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, in
 from ror_missions.facts import facts, summary
 from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
-from ror_missions.kept import KEPT, all_missions, load, one_mission, sources
+from ror_missions.kept import KEPT, all_missions, load, one_campaign, one_mission, sources
 from ror_missions.layout import ENDING, convert, short_name, triggers_of, wanted
+from ror_missions.mod import Campaign, check, make
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -34,6 +35,7 @@ class _Options(argparse.Namespace):
     original: bool = False
     folder: Path = Path()
     data: Path = Path()
+    game: Path = Path()
     only: str = ""
     test: str = ""
     check: bool = False
@@ -81,6 +83,12 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     for each in (build, look):
         _ = each.add_argument("--original", action="store_true", help="without our comfort (comfort.md)")
         _ = each.add_argument("folder", type=Path, help="where the scenarios are, outside every repository")
+    whole = commands.add_parser("campaign", help="make a campaign for the game's local mods, with screen and intros")
+    _ = whole.add_argument("campaign", help="the name of the campaign, or a part of it")
+    _ = whole.add_argument(
+        "game", type=Path, help="the folder of the installed AoE2 DE, which has the picture of the book"
+    )
+    _ = whole.add_argument("folder", type=Path, help="where the mod is saved, outside every repository")
     _for_documents(commands)
     game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
     _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
@@ -205,7 +213,19 @@ def _keep(options: _Options) -> int:
     return 0
 
 
-_DOERS: dict[str, Callable[[_Options], int]] = {"rules": _rules, "suite": _suite, "keep": _keep}
+def _campaign(options: _Options) -> int:
+    """Make the scenarios beside the mod, and then the mod."""
+    missions = one_campaign(all_missions(KEPT), options.campaign)
+    check(missions[0].campaign, options.game)
+    texts, comfort = kept_texts(KEPT), switched_on()
+    for mission in missions:
+        print(_converted(mission, options.folder / "scenarios", comfort, texts))
+    scenarios = tuple(options.folder / "scenarios" / f"{short_name(mission)}{ENDING}" for mission in missions)
+    print(make(Campaign(missions[0].campaign, missions, scenarios), texts, (KEPT, options.game), options.folder))
+    return 0
+
+
+_DOERS: dict[str, Callable[[_Options], int]] = {"rules": _rules, "suite": _suite, "keep": _keep, "campaign": _campaign}
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
     "game-tree": lambda options: read_game_tree(options.installation),
