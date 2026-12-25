@@ -88,7 +88,9 @@ The rules want opponents who [get more out of each source and gather more slowly
 | What a source gives in the end | trigger Modify Resource on that factor, times 3 and then through 2 | 150% |
 | How fast it gets smaller | trigger Modify Attribute "work rate" on the villager of each trade, times 3 and then through 5 | 60% |
 
-So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have at least 80% of the income of the other, and more trees or bushes left. A gold mine is too large to be used up in that time, so gold has only the first half.
+So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have 80 to 97% of the income of the other, and at least 3 trees or bushes more. The upper end matters: when nothing works, the income is 100%, and when only the speed stays as it was, 150%. A gold mine is too large to be used up in that time, so gold has only the first half.
+
+That such a factor makes a source last longer was seen in Return of Rome before ([old findings](../../research/old-findings.md), fact 24). Whether a trigger had set it, the note does not say.
 
 **The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
 

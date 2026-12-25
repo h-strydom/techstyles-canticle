@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`) and map 3 (`04b2c9075601f4ab435cc7dd7394f742d8a5f67385e74c45bc858b50446c6863`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`) and map 3 (`6b8d76bed0d77ac2bb8160fc21209ce456670d1bf9ae25dba1905d17eba2cd64`).
 
 Three garrisons that differ only in who plays them: nobody (AI "None"), [a script with one rule that does nothing](../../../projects/ror-missions/src/ror_missions/scripts/empty.per), and [our guard script](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which switches off exploring, attacking and wandering. The owner expects that a garrison only works when the AI is off.
 
