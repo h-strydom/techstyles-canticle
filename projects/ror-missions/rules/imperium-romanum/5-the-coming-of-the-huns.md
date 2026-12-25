@@ -1,0 +1,122 @@
+# The Coming of the Huns
+
+[Imperium Romanum](../README.md), mission 5.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9098368deafd655c -->
+
+## 1. Factions
+
+Map: 200 x 200 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Flavius Aetius (1) | Roman | Iron Age | 50 | 2000, 2000, 1000, 1000 |
+| Huns (2) | Yamato | Iron Age | 50 | 4000, 4000, 3000, 1000 |
+| Visigoths (3) | Greek | Bronze Age | 50 | 3000, 3000, 2000, 300 |
+| Alans (4) | Hittite | Bronze Age | 50 | 3000, 3000, 2000, 150 |
+| Ostrogoths (5) | Greek | Bronze Age | 50 | 4000, 4000, 300, 500 |
+
+- You: enemy of Huns (2), Ostrogoths (5); ally of Visigoths (3), Alans (4)
+- Huns (2): enemy of Visigoths (3), Alans (4); ally of Ostrogoths (5)
+- Visigoths (3): ally of Alans (4); enemy of Ostrogoths (5)
+- Alans (4): enemy of Ostrogoths (5)
+
+On the map for **You**, Flavius Aetius (1):
+
+- (169, 34): 8 House, 6 Long Swordsman, 5 Improved Bowman, 4 Sentry Tower, 3 Villager, Barracks, Granary, Storage Pit, Town Center
+- (186, 44): 2 Improved Bowman, Sentry Tower
+- (154, 42): Improved Bowman, Sentry Tower
+- 42 pieces of Medium Wall, (150, 27) to (187, 45)
+
+On the map for Huns (2):
+
+- (122, 154): 5 Horse Archer, 5 House, 5 Villager, 4 Cavalry, 2 Stable, 2 Town Center, Archery Range, Market
+
+On the map for Visigoths (3):
+
+- (100, 41): 9 House, 5 Villager, 3 Barracks, 3 Sentry Tower, Town Center
+- (122, 22): Sentry Tower
+- 133 pieces of Small Wall, (83, 16) to (123, 52)
+
+On the map for Alans (4):
+
+- (46, 153): 6 House, 6 Villager, 2 Archery Range, 2 Sentry Tower, Siege Workshop, Town Center
+- (78, 162): Sentry Tower
+
+On the map for Ostrogoths (5):
+
+- (178, 132): 6 House, 6 Villager, 3 Watch Tower, 2 Barracks, Town Center
+- (97, 115): Sentry Tower
+- (130, 97): Sentry Tower
+- (185, 93): Sentry Tower
+- (154, 97): Sentry Tower
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Flavius Aetius (1) | Iron Age | nothing |
+| Huns (2) | Iron Age | nothing |
+| Visigoths (3) | Bronze Age to Iron Age | nothing |
+| Alans (4) | Bronze Age to Iron Age | nothing |
+| Ostrogoths (5) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- Huns (2) is defeated
+
+**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `39aede78fbe6824e393503f688cc9c0bf43c491ccdb67140d0b23ea7dff04144`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Huns (2)
+
+- **Goal** (shown): Sack Rome.
+- **Does** (shown): Rich, with 4000 food and wood and 3000 gold, and quick. They rely on Horse Archers.
+- **Does** (assumed): General opponent that always goes for Horse Archers with some Cavalry, and never stops training.
+- **You** (shown): Muster a large army quickly. Scythe Chariots and Ballistas are good against them.
+- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never on foot.
+
+### Visigoths (3)
+
+- **Goal** (shown): Stay on the side that wins. They are your ally at the start.
+- **Does** (shown): May change sides when they think that the other side is winning.
+- **Does** (assumed): General opponent of the Ostrogoths until then.
+- **Settings** (assumed): first attack minute 12; size 4 to 10; target the Ostrogoths; never you, as long as you are stronger than the Huns.
+
+### Alans (4)
+
+- **Goal** (shown): The same as the Visigoths.
+- **Does** (shown): May change sides too. They live next to the Huns.
+- **Does** (assumed): General opponent of the Huns until then.
+- **Settings** (assumed): first attack minute 12; size 4 to 10; target the Huns; never you, as long as you are stronger than the Huns.
+
+### Ostrogoths (5)
+
+- **Goal** (shown): Invade the Empire beside the Huns.
+- **Does** (assumed): General opponent.
+- **Settings** (assumed): first attack minute 10; size 4 to 12; target your town; never the Huns.
+
+**Watch in the original:** whether the allies ever change sides, and what sets it off. Play it once well and once badly.
+
+## 5. Open doubts and known faults
+
+- The file holds no change of alliance. Either the original does it in another way, or the hint only frightens. We build it only when somebody has seen it.
+- The file is set to the standard rules, so a Wonder may win too, for you and for them.
+- This mission plays with large stocks. A limit of 50 is part of how it feels, and 200 gives much larger armies on both sides.

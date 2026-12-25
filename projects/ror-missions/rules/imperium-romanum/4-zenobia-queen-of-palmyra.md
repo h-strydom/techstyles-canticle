@@ -1,0 +1,129 @@
+# Zenobia, Queen of Palmyra
+
+[Imperium Romanum](../README.md), mission 4.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e77b3eb6c7e1f432 -->
+
+## 1. Factions
+
+Map: 200 x 200 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Emperor Aurelian (1) | Roman | Iron Age | 50 | 100, 100, 100, 300 |
+| Queen Zenobia (2) | Palmyran | Bronze Age | 50 | 400, 400, 400, 800 |
+| Gatae (3) | Palmyran | Bronze Age | 50 | 2500, 3000, 3000, 0 |
+| Alemanni (4) | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
+
+- You: enemy of Queen Zenobia (2), Gatae (3), Alemanni (4)
+- Queen Zenobia (2): ally of Gatae (3), Alemanni (4)
+- Gatae (3): ally of Alemanni (4)
+
+On the map for **You**, Emperor Aurelian (1):
+
+- (14, 105): 4 Broad Swordsman, 4 House, 3 Villager, Barracks, Granary, Market, Sentry Tower, Town Center
+- (89, 136): 6 House, 4 Sentry Tower, 2 Dock, Barracks, Town Center, Villager
+- (147, 96): 5 House, 3 Villager, Archery Range, Barracks, Market, Siege Workshop, Storage Pit, Town Center
+- (122, 142): 4 Farm, 3 House, Granary
+- (113, 98): 4 Farm, 2 House, Granary
+- (130, 70): 4 Broad Swordsman, 2 Sentry Tower
+- (154, 71): 2 Broad Swordsman, Sentry Tower
+- (45, 97): Dock, Light Transport, Sentry Tower
+- (25, 86): Sentry Tower, Storage Pit
+- (177, 91): 2 Broad Swordsman
+- spread out, (168, 83) to (169, 95): 2 Sentry Tower
+- 169 pieces of Small Wall, (83, 88) to (159, 162)
+
+On the map for Queen Zenobia (2):
+
+- (147, 178): 13 House, 7 Villager, 4 Guard Tower, 3 Archery Range, 2 Barracks, 2 Stable, Government Center, Granary, Market, Storage Pit, Temple, Town Center
+- (152, 152): 2 Dock, 2 Fishing Boat, 2 Guard Tower
+- (189, 133): 3 House, Granary
+- (184, 159): 3 House, Storage Pit
+- (191, 117): 2 Sentry Tower, Dock
+- (168, 164): 2 Guard Tower
+- (97, 193): Storage Pit
+- (108, 183): Sentry Tower
+- (190, 144): Town Center
+- 166 pieces of Fortified Wall, (123, 151) to (172, 195)
+
+On the map for Gatae (3):
+
+- (21, 16): 8 House, 2 Sentry Tower, Barracks, Stable, Storage Pit, Town Center
+- (27, 28): Market, Sentry Tower
+- (4, 34): Granary, Sentry Tower
+- (38, 26): Sentry Tower
+- (10, 21): Archery Range
+
+On the map for Alemanni (4):
+
+- (184, 9): 6 House
+- (177, 18): 3 Villager, 2 Sentry Tower, Town Center
+- (160, 21): 2 Sentry Tower
+- 91 pieces of Small Wall, (154, 0) to (199, 30)
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Emperor Aurelian (1) | Iron Age | Town Center |
+| Queen Zenobia (2) | Bronze Age to Iron Age | nothing |
+| Gatae (3) | Bronze Age to Iron Age | nothing |
+| Alemanni (4) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- Queen Zenobia (2) is defeated
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated, or when one of these reaches its goal:
+
+- Queen Zenobia (2): the Town Center at (89, 136) is destroyed
+- Gatae (3): the Town Center at (14, 105) is destroyed
+- Alemanni (4): the Town Center at (147, 96) is destroyed
+
+Read from the original with the SHA-256 `f79e632467315063abeec0994d6cc8bb178ec13d31e3f7a9a87a8af27af7de7a`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Queen Zenobia (2)
+
+- **Goal** (shown): Destroy your Town Center at (89, 136). One lost Town Center is enough to lose.
+- **Does** (shown): The strongest, with seven villagers, a strong wall and two Docks. No soldier at the start.
+- **Does** (assumed): General opponent.
+- **Settings** (assumed): first attack minute 12; size 5 to 15; target the Town Center at (89, 136); never the other two.
+
+### Gatae (3)
+
+- **Goal** (shown): Destroy your Town Center at (14, 105).
+- **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone.
+- **Does** (assumed): Trains from its stock until it is empty.
+- **You** (shown): Strike the weakest first, and the attacks slow down.
+- **Settings** (assumed): first attack minute 8; size 4 to 10; target the Town Center at (14, 105); never the other two.
+
+### Alemanni (4)
+
+- **Goal** (shown): Destroy your Town Center at (147, 96).
+- **Does** (shown): Three villagers behind a small wall, without Barracks and poor. This may be the weak link.
+- **Does** (assumed): General opponent, slow.
+- **Settings** (assumed): first attack minute 16; size 3 to 8; target the Town Center at (147, 96); never the other two.
+
+**Watch in the original:** whether each opponent really keeps to its own Town Center.
+
+## 5. Open doubts and known faults
+
+- The people of the hint "the weak link" are not named.
+- The objectives call these people Getae and the file calls them Gatae.

@@ -1,0 +1,122 @@
+# The Battle of Actium
+
+[Imperium Romanum](../README.md), mission 1.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7e02956cfe2b7b95 -->
+
+## 1. Factions
+
+Map: 144 x 144 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Octavius (1) | Roman | Iron Age | 50 | 200, 200, 0, 150 |
+| Marc Antony (2) | Roman | Iron Age | 50 | 5000, 5000, 5000, 2000 |
+| Cleopatra (3) | Egyptian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Egyptian Forces (4) | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
+
+- You: enemy of Marc Antony (2), Cleopatra (3), Egyptian Forces (4)
+- Marc Antony (2): ally of Cleopatra (3), Egyptian Forces (4)
+- Cleopatra (3): ally of Egyptian Forces (4)
+
+On the map for **You**, Octavius (1):
+
+- (102, 25): 10 Broad Swordsman, 6 House, 4 Improved Bowman, 3 Sentry Tower, 3 Villager, 2 Cavalry, 2 Fishing Boat, 2 Trireme, Barracks, Dock, Granary, Stable, Storage Pit, Town Center
+- (74, 6): 2 Trireme
+- (115, 11): Sentry Tower
+- 70 pieces of Medium Wall, (81, 8) to (120, 38)
+
+On the map for Marc Antony (2):
+
+- (74, 68): 3 House, 3 Sentry Tower, Barracks, Dock
+- (60, 75): 3 Villager, Heavy Catapult, Town Center
+- (97, 42): 3 Broad Swordsman, Improved Bowman
+- (85, 32): 3 Broad Swordsman, Improved Bowman
+- (57, 64): 2 House, 2 Sentry Tower
+- (98, 93): 2 Catapult Trireme
+- (59, 111): Heavy Catapult
+- 78 pieces of Medium Wall, (50, 62) to (80, 115)
+
+On the map for Cleopatra (3):
+
+- (112, 112): 7 Composite Bowman, 5 Juggernaught, Cleopatra's Barge
+- (101, 102): 5 Trireme
+- (58, 109): Ballista Tower
+- (67, 107): Ballista Tower
+- (60, 92): Ballista Tower
+
+On the map for Egyptian Forces (4):
+
+- (36, 142): 11 House, 3 Villager, Barracks, Market, Town Center
+- (78, 91): 3 Catapult Trireme
+- (75, 133): Dock
+- (61, 129): House
+- (38, 124): Dock
+- (39, 116): Catapult Trireme
+- 30 pieces of Medium Wall, (23, 131) to (53, 137)
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Octavius (1) | Iron Age | Wonder |
+| Marc Antony (2) | Iron Age | nothing |
+| Cleopatra (3) | Iron Age, with all its technologies | nothing |
+| Egyptian Forces (4) | Iron Age | nothing |
+
+No counterpart in Return of Rome:
+
+- The Flares, which only mark places on the map: left out
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- Cleopatra's Barge of Cleopatra (3) at (117, 116) is destroyed
+- the Town Center of Egyptian Forces (4) at (36, 142) is destroyed
+- the Town Center of Marc Antony (2) at (60, 75) is destroyed
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `7620fb236672b63c140d2b2e9e78d4babd74764fa5388de1c5fe1f43dc9b69a7`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- The Flares mark places on the map for nobody to see. They are left out.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Marc Antony (2)
+
+- **Goal** (shown): Destroy your camp with a quick strike over the gulf.
+- **Does** (shown): Two groups of four soldiers stand before your camp at the start. Its fortress has 5000 of everything and three villagers.
+- **Does** (shown): Attacks early, and becomes strong.
+- **You** (shown): You may have to move your camp. You need an army and a fleet.
+- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp; never leaves his Town Center without a guard.
+
+### Cleopatra (3)
+
+- **Goal** (shown): Wait in the gulf on her barge, protected by her navy.
+- **Does** (shown): Five Juggernauts, five Triremes and seven Archers around her barge, and nothing to train more.
+- **Does** (shown): Would flee to Egypt when Antony's attack fails.
+- **Does** (assumed): Stays where she is until ships come near.
+- **Settings** (assumed): first attack none; size all; target who comes near the barge; never leaves the barge alone.
+
+### Egyptian Forces (4)
+
+- **Goal** (shown): Hold the second fortress, where Cleopatra finds help.
+- **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.
+- **Does** (assumed): General opponent that builds ships first.
+- **Settings** (assumed): first attack minute 12; size 2 to 6 ships; target your Dock; never lands soldiers.
+
+**Watch in the original:** whether the barge moves, when, and where to.
+
+## 5. Open doubts and known faults
+
+- To defeat everybody does not win by itself, but it includes all three goals.
