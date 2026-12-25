@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from first_tests import orders, palisade, stepping
+from first_tests import orders, palisade, stepping, steps
 from first_tests.evidence import EvidenceError, Played, Verdict, load, spoiled
 from matches.command import SETTINGS
 from matches.desktop import SettingsError, read_settings
@@ -30,6 +30,7 @@ READERS = {
     "palisade": _Reader(palisade.why_left_out, palisade.describe, palisade.judge),
     "stepping": _Reader(stepping.why_left_out, stepping.describe, stepping.judge),
     "stepping-alone": _Reader(stepping.why_left_out, stepping.describe, _judge_alone),
+    "steps": _Reader(steps.why_left_out, steps.describe, steps.judge),
 }
 
 
@@ -54,6 +55,9 @@ def _alone(matches: Sequence[Played], earlier: Sequence[Played]) -> dict[str, ob
 def _more(what: str, matches: Sequence[Played], earlier: Sequence[Played]) -> dict[str, object]:
     if what == "stepping-alone":
         return _alone(matches, earlier)
+    if what == "steps":
+        numbers: dict[str, object] = {f"also at speed {speed}": steps.also(matches, speed) for speed in (2, 8)}
+        return numbers | {"without deciding": asdict(steps.judge(matches, 8))}
     if what == "orders":
         return {
             "without deciding": [asdict(orders.judge(matches, speed)) for speed in (4, 8)],
@@ -73,7 +77,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         0 when the numbers could be read, whatever they say, and 2 when not.
     """
     parser = argparse.ArgumentParser(
-        prog="first-tests", description="Reads the records of EXP-20261225-05 to 07 and 14."
+        prog="first-tests", description="Reads the records of EXP-20261225-05 to 07, 13 and 14."
     )
     _ = parser.add_argument("what", choices=list(READERS))
     _ = parser.add_argument("folder", type=Path, help="the folder of the experiment")
