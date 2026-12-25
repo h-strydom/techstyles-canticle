@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7fc94d64df07d746 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f7d2b5979d48cf37 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Emperor Aurelian (1) | blue | Roman | Iron Age | 50 | 100, 100, 100, 300 |
 | Queen Zenobia (2) | red | Palmyran | Bronze Age | 50 | 400, 400, 400, 800 |
 | Gatae (3) | yellow | Palmyran | Bronze Age | 50 | 2500, 3000, 3000, 0 |
-| Alemanni (4) | brown | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
+| Alemanni (4) | brown (here purple) | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Queen Zenobia (2), Gatae (3), Alemanni (4)
 - Queen Zenobia (2): ally of Gatae (3), Alemanni (4)
@@ -119,7 +119,7 @@ Status: proposed
 - **You** (shown): Strike the weakest first, and the attacks slow down.
 - **Settings** (assumed): first attack minute 8; size 4 to 10; target the Town Center at (14, 105); never the other two.
 
-### Alemanni (4), brown, Palmyran
+### Alemanni (4), brown (here purple), Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (147, 96).
 - **Does** (shown): Three villagers behind a small wall, without Barracks and poor. This may be the weak link.

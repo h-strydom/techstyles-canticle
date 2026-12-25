@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5b2ee86e2d056987 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b8661fb9993dfd82 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 | 2000, 2500, 2000, 400 |
 | Nineveh (2) | red | Assyrian | Iron Age | 50 | 0, 2500, 2500, 2500 |
 | Nimrud (3) | yellow | Assyrian | Bronze Age | 50 | 1000, 1000, 1000, 1000 |
-| Assyrian Defenders (4) | brown | Assyrian | Iron Age | 50 | 0, 0, 0, 0 |
+| Assyrian Defenders (4) | brown (here purple) | Assyrian | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Nineveh (2), Nimrud (3), Assyrian Defenders (4)
 - Nineveh (2): ally of Nimrud (3), Assyrian Defenders (4)
@@ -103,7 +103,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your town; never builds a Wonder.
 
-### Assyrian Defenders (4), brown, Assyrian
+### Assyrian Defenders (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Guard the ways to Nineveh with four towers and four Heavy Catapults.
 - **Does** (shown): Cannot grow, because it has no resources.

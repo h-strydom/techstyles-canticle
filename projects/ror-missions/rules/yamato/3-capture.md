@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d73b65c3fc015716 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f8fac8e159198fa2 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 96 x 96 tiles. Places are (x, y).
 | **You**, Queen Himiko (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
 | Villagers (2) | red | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
 | Izumo (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (4) | brown | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (4) | brown (here purple) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: ally of Villagers (2); enemy of Izumo (3), Izumo (4)
 - Villagers (2): ally of Izumo (3), Izumo (4)
@@ -121,7 +121,7 @@ Status: proposed
 - **You** (shown): Two Priests can take a group one by one. Chariots are hard to convert, so send converted soldiers against them.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
 
-### Izumo (4), brown, Shang
+### Izumo (4), brown (here purple), Shang
 
 - **Goal** (shown): Own the four Barracks that you must destroy.
 - **Does** (assumed): Trains a soldier now and then, as long as its Barracks stands and its 200 food last.

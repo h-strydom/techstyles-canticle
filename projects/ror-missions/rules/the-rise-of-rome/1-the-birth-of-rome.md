@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 558114bf35b348b8 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6972dbcfbdb7fd7a -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 250 x 250 tiles. Places are (x, y).
 | **You**, Rome (1) | blue | Roman | Bronze Age | 50 | 200, 200, 150, 150 |
 | Umbrians (2) | red | Roman | Tool Age | 50 | 200, 200, 0, 150 |
 | Samnites (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Campanians (4) | brown | Roman | Bronze Age | 50 | 200, 200, 800, 150 |
+| Campanians (4) | brown (here cyan) | Roman | Bronze Age | 50 | 200, 200, 800, 150 |
 | Etruscans (5) | orange | Roman | Bronze Age | 50 | 200, 200, 200, 150 |
 | Veiians (6) | green | Roman | Tool Age | 50 | 200, 200, 0, 150 |
 | Gauls (7) | purple | Roman | Bronze Age | 50 | 0, 0, 0, 0 |
@@ -127,7 +127,7 @@ Status: proposed
 - **Does** (assumed): General opponent that starts almost without soldiers.
 - **Settings** (assumed): first attack minute 18; size 3 to 8; target the nearest tower; never early.
 
-### Campanians (4), brown, Roman
+### Campanians (4), brown (here cyan), Roman
 
 - **Goal** (shown): Threaten the young city.
 - **Does** (shown): Has a Stable, two Scouts and 800 gold.

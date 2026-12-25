@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 01bbfafe35926d07 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 71a4de9cddbb0c12 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Homutawake (1) | blue | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
 | Izumo (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
 | Kibi (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Kibi (4) | brown | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Kibi (4) | brown (here purple) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Izumo (2), Kibi (3), Kibi (4)
 - Izumo (2): ally of Kibi (3), Kibi (4)
@@ -98,7 +98,7 @@ Status: proposed
 - **You** (shown): Attack it early, before the resources are gone.
 - **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners; never grows beyond its town.
 
-### Kibi (4), brown, Shang
+### Kibi (4), brown (here purple), Shang
 
 - **Goal** (shown): The same, further away and better armed.
 - **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.

@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 11.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 736c31ef60316798 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a07123f28ab523b -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 400, 250, 100, 100 |
 | Canaanites (2) | red | Phoenician | Bronze Age | 50 | 2000, 3000, 2000, 0 |
 | Canaanites (3) | yellow | Phoenician | Bronze Age | 50 | 0, 0, 0, 0 |
-| Minoans (4) | brown | Minoan | Bronze Age | 50 | 0, 0, 0, 0 |
+| Minoans (4) | brown (here purple) | Minoan | Bronze Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Canaanites (2); ally of Canaanites (3), Minoans (4)
 - Canaanites (2): ally of Canaanites (3), Minoans (4)
@@ -86,7 +86,7 @@ Status: proposed
 - **Does** (shown): Has a Dock, a Market and boats, but no villager and no soldier.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
-### Minoans (4), brown, Minoan
+### Minoans (4), brown (here purple), Minoan
 
 - **Goal** (shown): The same as the allied Canaanites: a harbour for your trade.
 - **Settings** (assumed): first attack none; size none; target none; never fights.

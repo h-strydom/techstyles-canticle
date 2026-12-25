@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: db5f1cbdf02d5034 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e29289eef20c4673 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 700, 200, 800, 0 |
 | Elamites (2) | red | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
 | Elamites (3) | yellow | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (4) | brown | Persian | Bronze Age | 50 | 0, 0, 0, 0 |
+| Elamites (4) | brown (here purple) | Persian | Bronze Age | 50 | 0, 0, 0, 0 |
 | Elamites (5) | orange | Persian | Iron Age | 50 | 0, 0, 0, 0 |
 | Babylonians (6) | green | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
 
@@ -132,7 +132,7 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its part of the road.
 
-### Elamites (4), brown, Persian
+### Elamites (4), brown (here purple), Persian
 
 - **Goal** (shown): Close the eastern road.
 - **Does** (shown): A walled town with Archers, Elephant Archers and Stone Throwers.

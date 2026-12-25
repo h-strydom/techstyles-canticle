@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1b0b3420433a713 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4270f0fcad2dca74 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Hannibal (1) | blue | Carthaginian | Iron Age | 50 | 200, 500, 0, 0 |
 | Tribesmen (2) | red | Choson | Tool Age | 50 | 200, 200, 0, 150 |
 | Romans (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Roman Army (4) | brown | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
+| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
 | Tribesmen (5) | orange | Choson | Tool Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Tribesmen (2), Romans (3), Roman Army (4), Tribesmen (5)
@@ -135,7 +135,7 @@ Status: proposed
 - **Does** (assumed): General opponent that defends the plain first.
 - **Settings** (assumed): first attack minute 15; size 4 to 12; target your army where it was seen; never up into the mountains.
 
-### Roman Army (4), brown, Roman
+### Roman Army (4), brown (here purple), Roman
 
 - **Goal** (shown): Kill the other Armored Elephant, and hold the last pass and the corner where you must arrive.
 - **Does** (shown): 10 Phalanxes and Centurions and ten Guard Towers on the last part of the way.

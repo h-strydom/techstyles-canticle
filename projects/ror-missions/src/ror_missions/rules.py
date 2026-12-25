@@ -9,7 +9,7 @@ from ror_missions.allowed import AGE_NAMES, WONDER, limits, reached, wonder_buil
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
 from ror_missions.names import civilization_name, differences, object_name
-from ror_missions.originals import AGES, SWITCHED, Original, Player, read
+from ror_missions.originals import AGES, SWITCHED, Original, Player, colour_in_rome, read
 
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
 TOWARDS = {"ally": "ally of", "neutral": "neutral towards", "enemy": "enemy of"}
@@ -28,7 +28,9 @@ def _table(original: Original) -> Iterator[str]:
     for player in original.players:
         stock = f"{player.food}, {player.wood}, {player.gold}, {player.stone}"
         civilization = civilization_name(player.civilization)
-        first = f"| {_called(player, original)} | {player.colour} | {civilization}"
+        shown = colour_in_rome(player, original.players)
+        colour = player.colour if shown == player.colour else f"{player.colour} (here {shown or 'none is free'})"
+        first = f"| {_called(player, original)} | {colour} | {civilization}"
         yield f"{first} | {player.age} | {player.population} | {stock} |"
 
 

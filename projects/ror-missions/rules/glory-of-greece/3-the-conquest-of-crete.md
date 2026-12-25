@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 53e2c341589af81a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 55f283510b47bac2 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 | 300, 250, 100, 100 |
 | Pelasgians (2) | red | Greek | Bronze Age | 50 | 150, 100, 100, 50 |
 | Minoans (3) | yellow | Minoan | Bronze Age | 50 | 500, 500, 500, 100 |
-| Minoan Scouts (4) | brown | Minoan | Bronze Age | 50 | 200, 500, 500, 0 |
+| Minoan Scouts (4) | brown (here purple) | Minoan | Bronze Age | 50 | 200, 500, 500, 0 |
 
 - You: enemy of Pelasgians (2), Minoans (3), Minoan Scouts (4)
 - Pelasgians (2): ally of Minoans (3), Minoan Scouts (4)
@@ -128,7 +128,7 @@ Status: proposed
 - **You** (shown): Run at once. Come back with the troops who join you.
 - **Settings** (assumed): first attack at the start; size all who see you; target your first soldiers; never leaves the Temple empty.
 
-### Minoan Scouts (4), brown, Minoan
+### Minoan Scouts (4), brown (here purple), Minoan
 
 - **Goal** (assumed): Close the roads of the island.
 - **Does** (shown): Ten small posts, each with 2 to 6 soldiers and often a tower. One town with a single villager.

@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b63c93f04199d4ae -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 03888c44c0e00234 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Julius Caesar (1) | blue | Roman | after the Iron Age | 50 | 500, 500, 200, 200 |
 | Veneti (2) | red | Carthaginian | Iron Age | 50 | 200, 50, 0, 0 |
 | Cassivellaunus (3) | yellow | Phoenician | Iron Age | 50 | 500, 200, 200, 150 |
-| Brigantes (4) | brown | Phoenician | Bronze Age | 50 | 500, 500, 1000, 300 |
+| Brigantes (4) | brown (here purple) | Phoenician | Bronze Age | 50 | 500, 500, 1000, 300 |
 | Picts (5) | orange | Greek | Tool Age | 50 | 5000, 5000, 5000, 5000 |
 
 - You: enemy of Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5)
@@ -134,7 +134,7 @@ Status: proposed
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
 - **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
-### Brigantes (4), brown, Phoenician
+### Brigantes (4), brown (here purple), Phoenician
 
 - **Goal** (shown): Hold the north, near the Ruins at (95, 49).
 - **Does** (shown): A small town with eight Chariot Archers and eight Watch Towers.
