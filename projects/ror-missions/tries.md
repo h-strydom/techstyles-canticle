@@ -1,6 +1,6 @@
 # What to try in the game first
 
-Eight short tries in Return of Rome. None was played yet, and tries 6 to 8 have no map yet. Their numbers are first guesses. Each decides something that a rules document or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1, 2 and 6 come first, because most missions depend on them.
+Nine short tries in Return of Rome. None was played yet, and tries 6 to 9 have no map yet. Their numbers are first guesses. Each decides something that a rules document or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1, 2 and 6 come first, because most missions depend on them.
 
 `uv run ror-missions try 1 FOLDER` makes the map of a try. Triggers count, and [numbers on the screen](#how-to-read-the-numbers) show it. The first two have plans: [try 1](../../research/experiments/EXP-20261225-08-orders-beside-a-town-script/plan.md) and [try 2](../../research/experiments/EXP-20261225-09-a-garrison-that-sits-still/plan.md). The others get one when their result should count as evidence. All maps have the setting of [F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md) and the data set of [F-0003](../../research/findings/F-0003-ror-saves-need-data-set-11.md).
 
@@ -14,6 +14,11 @@ Eight short tries in Return of Rome. None was played yet, and tries 6 to 8 have 
 | 6 | What does a switched-off building stop? **Plays early: all 61 missions rest on it** | Four computer players with villagers, a Barracks, plenty of everything and a script that wants an Archery Range, Bowmen and every age: (a) nothing off, (b) the Archery Range off in all its forms, (c) the same, but one stands, (d) only its first form off, as in the older version | In each age: (a) builds and trains. (b) never does either. (c) goes on training and builds no second one. (d) shows whether the later forms are a way in. The same for a forbidden Iron Age | (c) stops: a trigger or another substitute keeps what stands working. (b) leaks: the limit gets one more id, listed with its reason |
 | 7 | Can our mission AI open a wall? | An army of the AI outside a closed ring of walls with a gate, and its target inside. A second ring with a gap | In both rings a soldier reaches the target within 3 minutes, and nobody stands still for a minute | Triggers name a piece of the wall ([try 5](#what-to-try-in-the-game-first)) |
 | 8 | Do villagers leave the fire? | Villagers of the AI at a wood line under an enemy tower, with a second wood line out of its reach | After the first hits they leave, at most one more dies, no one goes back within 2 minutes, and they work at the other line | Triggers send them, and the AI gets another place to work |
+| 9 | Which level does the game give? | One map, started once on each level of the menu. The trigger condition Difficulty Level and the fact `difficulty` of an AI script each show what they see. A script with `sn-do-not-scale-for-difficulty-level`, and one without, sends the same wave | Both name the same level, each level has its own value, and with the setting the wave keeps its size | The settings of a level come from what the game shows here |
+
+The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). The tries still have to prove both.
+
+**Decided on 2026-12-25:** these tries become cells of one large map for up to eight players, made from a list, so that one run is the whole test suite. That is the next merge. It also gets cells for units that belong to nobody (who takes them over, from how far, once or again and again) and for a garrison with no AI, with an empty script and with our guard script. The plans of tries 1 and 2 change with it, and are reviewed again.
 
 ## How to read the numbers
 

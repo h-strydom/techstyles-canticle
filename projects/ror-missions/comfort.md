@@ -28,6 +28,13 @@ None of these is built. The owner picks.
 | 3 | A goal of an opponent shows too, as something to prevent | Older version |
 | 4 | A won mission can be played on | Older version, in its second edition |
 | 5 | An opponent that you see as neutral and that sees you as an enemy counts as your enemy, so that your units fight back | Older version, as a repair |
-| 6 | Opponents follow the difficulty of the game | Older version |
+| 6 | A defeat when nothing can win any more, only where that is certain, such as both Priests dead before the first villager in Opening Moves. Low priority. The owner accepts it in principle | [The rules](rules/README.md) |
+
+## Decided and not built
+
+- **The Wonder is off for everybody**, except in missions where the original goal or opponent needs it. The list of those missions comes from the original.
+- **Defeating all enemies wins too**, where that makes sense. [The rules](rules/README.md) name the missions.
+
+That opponents follow the difficulty of the game is decided, and stands in [the rules](rules/README.md).
 
 Return of Rome is said to bring queues, attack-move and farms that are planted again by itself. We have not checked that.

@@ -12,7 +12,7 @@ The game's data (`empires2_x2_p1.dat`, SHA-256 `fe4d566b98b0e40b05af749fc61c48b3
 
 - The Archery Range trains many units, and each upgrade is a unit with another id. With only the Bowman (4) off, the others stay.
 - The building has another id in each age: 87, then 10 in the Bronze Age and 14 in the Iron Age. The older tool switched off only 87 for a forbidden Archery Range.
-- No unit has a second place that trains it. So a building that is off in all its forms, and does not stand, covers all its units.
+- No unit has a second place that trains it, for any civilization. So a building that is off in all its forms, and does not stand, covers all its units.
 
 ## Limits
 

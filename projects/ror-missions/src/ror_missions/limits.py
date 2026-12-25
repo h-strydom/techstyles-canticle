@@ -3,6 +3,7 @@
 It walks the tree of Return of Rome from what stands on the map: who makes what, what a technology needs and brings,
 and how a building changes with the ages. tree.json holds that tree, read from the game's data of build 101.103.57257.
 A bonus of a civilization brings no unit and no building there, so the walk is the same for all of them.
+A Priest can also convert what others own. That way in is open in the original too, and the walk does not follow it.
 """
 
 import json
@@ -17,6 +18,7 @@ from ror_missions.written import Taker
 
 BUILDER = 118  # What makes buildings. Any villager is one.
 VILLAGERS = (83, 293)
+STANDING_CENTER = 109  # Villagers build another one, 621.
 STONE_AGE = 100  # The ages have the technologies 100 to 103.
 
 
@@ -95,11 +97,7 @@ class _Walk:
 
     def _learn(self, number: int) -> None:
         self.known.add(number)
-        technology = _tree().technologies.get(number, {})
-        self.on.update(technology.get("enables", ()))
-        for old, new in technology.get("upgrades", ()):
-            if old in self.on:
-                self.on.add(new)
+        self.on.update(_tree().technologies.get(number, {}).get("enables", ()))
 
     def _finish(self, kind: int) -> None:
         self.present.add(_first(kind))
@@ -116,8 +114,18 @@ class _Walk:
             any(_first(place) in self.present for place in places) or (not places and bool(needs))
         )
 
+    def _upgrade(self) -> bool:
+        """Bring the later form of all that is on, no matter what came first. Say whether something was new."""
+        before = len(self.on)
+        for number in self.known:
+            for old, new in _tree().technologies.get(number, {}).get("upgrades", ()):
+                if old in self.on:
+                    self.on.add(new)
+        return len(self.on) > before
+
     def _step(self) -> bool:
         """Make and learn what is possible now. Say whether something was new."""
+        upgraded = self._upgrade()
         things = [
             kind
             for kind in self.on - self.made - self.off_things
@@ -133,7 +141,7 @@ class _Walk:
         ]
         for number in learned:
             self._learn(number)
-        return bool(things or learned)
+        return bool(upgraded or things or learned)
 
 
 def reachable(taker: Taker, standing: Collection[int]) -> set[int]:
@@ -154,14 +162,17 @@ def check_limits(forbidden: tuple[str, ...], taker: Taker, standing: Collection[
         built = walk.made & trunk
         if built:
             found.wrong.append(f"{name} is forbidden, and he can still build {_names(built)}.")
-        reached = {kind for kind in walk.made if _tree().things[kind].get("at") in trunk}
-        if trunk & set(standing):
+        makers = trunk | ({STANDING_CENTER} if name == "Town Center" else set[int]())
+        reached = {kind for kind in walk.made if _tree().things[kind].get("at") in makers}
+        if trunk & {_first(kind) for kind in standing} or (name == "Town Center" and STANDING_CENTER in standing):
             found.notes.append(
-                f"{name} is forbidden and one stands. It should go on making {_names(reached) or 'nothing'}"
+                f"{name} is forbidden and one stands. It should go on working. Its units: {_names(reached) or 'none'}"
             )
         elif reached:
             found.wrong.append(f"{name} is forbidden, and he can still make {_names(reached)}.")
         for age in switched((name,), "technologies"):
-            if age in walk.known and age > STONE_AGE + taker.age:
+            if age <= STONE_AGE + taker.age:
+                found.notes.append(f"{name} is forbidden, and he starts in it or after it.")
+            elif age in walk.known:
                 found.wrong.append(f"{name} is forbidden, and he can still reach it.")
     return found

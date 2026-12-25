@@ -13,6 +13,7 @@ from ror_missions.compare import compare
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
+from ror_missions.game_tree import read_game_tree
 from ror_missions.layout import ENDING, convert, short_name
 from ror_missions.originals import read
 from ror_missions.tree import as_text
@@ -64,6 +65,10 @@ def _options(arguments: Sequence[str] | None) -> _Options:
         _ = each.add_argument("--original", action="store_true", help="without our comfort (comfort.md)")
         _ = each.add_argument("folder", type=Path, help="where the scenarios are, outside every repository")
     _for_documents(commands)
+    game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
+    _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
+    _ = game.add_argument("folder", type=Path, help="the file to write, tree.json")
+    _ = game.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
     trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
     _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
     _ = trial.add_argument("folder", type=Path, help="where to save it")
@@ -149,8 +154,11 @@ def _run(options: _Options) -> int:
         work = _converted if options.what == "convert" else _compared
         comfort = Comfort() if options.original else switched_on()
         return _each(options.installation, options.campaign, lambda mission: work(mission, options.folder, comfort))
-    if options.what == "tree":
-        return 2 if _settle(Page(options.folder, as_text(read_tree(options.installation))), check=options.check) else 0
+    if options.what in {"tree", "game-tree"}:
+        text = (
+            as_text(read_tree(options.installation)) if options.what == "tree" else read_game_tree(options.installation)
+        )
+        return 2 if _settle(Page(options.folder, text), check=options.check) else 0
     if options.what == "rules":
         return _rules(options)
     if options.what == "try":

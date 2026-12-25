@@ -35,8 +35,9 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 
 A limit works at its trunk, as in the original: a building or an age is off, and never a list of its units ([decision 0016](../../standards/decisions/0016-limits-work-at-the-trunk.md), [F-0031](../../research/findings/F-0031-limits-by-single-units-leave-ways-in.md)). In Return of Rome each building has another id in each age, so all of them are off together.
 
-- [limits.py](src/ror_missions/limits.py) walks the whole tree of Return of Rome from what a player owns at the start. `convert` fails when he can still reach something forbidden, or when a unit is off by itself. No unit has a second place that trains it, and no bonus of a civilization brings one. So there is no exception today.
-- A forbidden building that stands on the map is a note. In the original it goes on training. What Return of Rome does is [try 6](tries.md). It concerns Glory of Greece 7, Yamato 4 and 8, and Ave Caesar 1.
+- [limits.py](src/ror_missions/limits.py) walks the whole tree of Return of Rome from what a player owns at the start. `convert` fails when he can still reach something forbidden, or when a unit is off by itself. No unit has a second place that trains it, for any civilization, and no bonus of a civilization brings one. So there is no exception today. It does not follow one way in: a Priest who converts what others own.
+- `ror-missions game-tree` reads that tree from the game's data into tree.json. It has to run again after an update that changes the tree.
+- A forbidden building that stands on the map is a note. In the original it goes on training. What Return of Rome does is [try 6](tries.md). It concerns Glory of Greece 7, Yamato 4 and 8, The Rise of Rome 6, Ave Caesar 1 and Imperium Romanum 4.
 - The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
 - **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
 - In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
@@ -65,7 +66,7 @@ All of it is one package in this folder, also the AoE1 reader, because no other 
 
 ## How a mission AI works
 
-One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
+One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. Economy, size and rhythm of the waves, and habits follow the difficulty of the game, through one general table in [the rules](rules/README.md). Map, stocks and goals are the same on every level. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
 
 | Part | Job | Known limits |
 |---|---|---|
