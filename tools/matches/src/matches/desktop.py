@@ -143,8 +143,14 @@ class Desktop:
         return f'w=$(xdotool search --onlyvisible --name {title} | tail -1); [ -n "$w" ] || exit {_NO_WINDOW};'
 
     def _send(self, script: str) -> None:
-        """Send clicks or keys, when the window of the game is the active one."""
-        done = self._run(f'{self._window()} [ "$(xdotool getactivewindow)" = "$w" ] || exit {_OTHER_WINDOW}; {script}')
+        """Send clicks or keys, when the window of the game is the active one.
+
+        An active window does not always have the keyboard, so it gets that first.
+        """
+        active = f'[ "$(xdotool getactivewindow)" = "$w" ] || exit {_OTHER_WINDOW};'
+        has_keyboard = '[ "$(xdotool getwindowfocus)" = "$w" ]'
+        focus = f'{has_keyboard} || {{ xdotool windowfocus "$w"; sleep 0.3; {has_keyboard} || exit {_OTHER_WINDOW}; }};'
+        done = self._run(f"{self._window()} {active} {focus} {script}")
         if done.returncode == _NO_WINDOW:
             raise NoWindowError("The game has no window.")
         if done.returncode == _OTHER_WINDOW:

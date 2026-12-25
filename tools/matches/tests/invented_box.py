@@ -37,6 +37,9 @@ def answer(folder: Path, script: str) -> int:
         return files(folder, script)
     if "getactivewindow" in script and (folder / "another window").exists():
         return 4
+    if "xdotool type" in script and (folder / "keyboard elsewhere").exists():
+        focused = script.find("windowfocus") != -1 and script.find("windowfocus") < script.find("xdotool type")
+        _ = (folder / ("typed here" if focused else "typed elsewhere")).write_text(script)
     if "import" in script:
         if (folder / "no window").exists():
             return 3

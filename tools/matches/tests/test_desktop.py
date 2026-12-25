@@ -147,6 +147,14 @@ def test_nothing_goes_to_another_window(settings: Settings, tmp_path: Path, what
         send()
 
 
+def test_the_window_gets_the_keyboard_before_a_text(settings: Settings, tmp_path: Path):
+    """The game can be the active window while a list of Steam has the keyboard. A text once went there."""
+    (tmp_path / "keyboard elsewhere").touch()
+    Desktop(settings).write("text")
+    assert (tmp_path / "typed here").exists()
+    assert not (tmp_path / "typed elsewhere").exists()
+
+
 def test_commands_of_this_computer_that_do_not_work(settings: Settings, monkeypatch: pytest.MonkeyPatch):
     box = Desktop(settings)
     settings["run"] = ["no such command"]
