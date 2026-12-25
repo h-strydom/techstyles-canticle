@@ -3,13 +3,13 @@
 No text of the game is in them except the players' names.
 """
 
-import hashlib
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 
 from ror_missions.campaigns import Mission
+from ror_missions.kept import checksum, load
 from ror_missions.names import civilization_name, has_name, object_name, terrain_name
-from ror_missions.originals import MODES, Condition, Object, Original, Player, read
+from ror_missions.originals import MODES, Condition, Object, Original, Player
 
 SHOWN_PLACES = 8
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
@@ -101,19 +101,19 @@ def _victory(original: Original) -> str:
 
 def summary(mission: Mission) -> str:
     """Read a mission, and describe it in one line."""
-    original = read(mission.content)
+    original = load(mission)
     computers = sum(not player.human for player in original.players)
     size = f"{original.width} x {original.height}"
-    digest = hashlib.sha256(mission.content).hexdigest()
+    digest = checksum(mission)
     return f"{mission.campaign} {mission.number}: {size}, {computers} computer players, {digest}"
 
 
 def facts(mission: Mission) -> Iterator[str]:
     """Read a mission, and give the lines that describe it."""
-    original = read(mission.content)
+    original = load(mission)
     owners = _owners(original)
     yield f"{mission.campaign}, mission {mission.number}"
-    yield f"SHA-256: {hashlib.sha256(mission.content).hexdigest()}"
+    yield f"SHA-256: {checksum(mission)}"
     yield f"Map: {original.width} x {original.height}. {_terrain(original)}"
     yield f"Victory: {_victory(original)}"
     for player in original.players:

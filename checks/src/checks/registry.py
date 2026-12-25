@@ -43,7 +43,7 @@ CHECKS = (
     Check("commits", frozenset({"COM-1", "COM-2", "TST-1"}), commits.check),
     Check("private", frozenset({"COM-7"}), private.check),
     Check("secrets", frozenset({"COM-7"}), secrets.check),
-    Check("borrowed", frozenset({"BOR-1", "BOR-2", "BOR-3", "BOR-5"}), borrowed.check),
+    Check("borrowed", frozenset({"BOR-1", "BOR-2", "BOR-3", "BOR-5", "BOR-7"}), borrowed.check),
     Check("decisions", frozenset({"DEC-2", "DEC-3"}), decisions.check),
     Check("findings", frozenset({"FND-1", "FND-2", "FND-3", "FND-4"}), findings.check),
     Check(

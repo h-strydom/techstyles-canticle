@@ -4,9 +4,9 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 
 - **For:** Return of Rome.
 - **Belongs here:** what turns an original mission into one for Return of Rome, and our rules documents, triggers and mission AIs.
-- **Does not belong here:** files of AoE1 DE, or a finished build.
+- **Does not belong here:** files of AoE1 DE, which have [their own folder](../../borrowed/aoe1-de/ORIGIN.md), or a finished build.
 
-**Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects and players. No game has loaded one yet, nothing acts in them, and they cannot be won. The first campaign to finish is Reign of the Hittites.
+**Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects, players, goals and texts. No game has loaded one yet, and no opponent acts. The first campaign to finish is Reign of the Hittites.
 
 | File | What is in it |
 |---|---|
@@ -18,18 +18,19 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 
 ## Use
 
-You need your own AoE1 DE. Run the commands in the top folder of the repository, after `uv sync --all-packages`. INSTALLATION is the folder of the game, the one with `Content` in it. Nothing is copied from it.
+You need no AoE1 DE: the missions stand in [borrowed/aoe1-de](../../borrowed/aoe1-de/ORIGIN.md), and the commands find them there. Run them in the top folder of the repository, after `uv sync --all-packages`. INSTALLATION is the folder of an installed AoE1 DE, the one with `Content` in it. `tree`, `footprints` and `keep` need it. The others read the missions from it when you say `--from INSTALLATION`.
 
 | Command | What it does |
 |---|---|
-| `uv run ror-missions list INSTALLATION` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
-| `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
-| `uv run ror-missions convert INSTALLATION FOLDER` | Saves every mission as a scenario of Return of Rome, reads it back and compares it with the original. `--campaign hittites` takes one campaign, `--original` leaves our comfort out. Beside each scenario stands a text with its differences. All 61 take about two and a half minutes |
-| `uv run ror-missions compare INSTALLATION FOLDER` | Compares scenarios that are there already, with the same names. So a file that the game has saved again can be compared too, as long as its version is 1.59 |
-| `uv run ror-missions rules INSTALLATION projects/ror-missions/rules` | Writes these facts into the [rules](rules/README.md). With `--check` it only compares |
+| `uv run ror-missions list` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
+| `uv run ror-missions facts hittites 1` | Prints the players, objects, map and victory of one mission |
+| `uv run ror-missions convert FOLDER` | Saves every mission as a scenario of Return of Rome, reads it back and compares it with the original. `--campaign hittites` takes one campaign, `--original` leaves our comfort out. Beside each scenario stands a text with its differences. All 61 take about two and a half minutes |
+| `uv run ror-missions compare FOLDER` | Compares scenarios that are there already, with the same names. So a file that the game has saved again can be compared too, as long as its version is 1.59 |
+| `uv run ror-missions rules projects/ror-missions/rules` | Writes these facts into the [rules](rules/README.md). With `--check` it only compares |
 | `uv run ror-missions tree INSTALLATION projects/ror-missions/src/ror_missions/original_tree.json` | Writes the technology tree of the original, which the rules use. With `--check` it only compares |
 | `uv run ror-missions game-tree DATA projects/ror-missions/src/ror_missions/tree.json` | Writes the technology tree of Return of Rome, which the limits use. DATA is `modes/Pompeii/resources/_common/dat/empires2_x2_p1.dat` of the installed game. With `--check` it only compares |
 | `uv run ror-missions footprints INSTALLATION DATA projects/ror-missions/src/ror_missions/footprints.json` | Writes what stands in the way in both games. It has to run again when the table of the conversion changes |
+| `uv run ror-missions keep INSTALLATION borrowed/aoe1-de` | Makes that folder from an installed game, without anything of its AI. It is needed again only when the form changes |
 | `uv run ror-missions suite FOLDER` | Saves the large maps with all our [tests of Return of Rome](tries.md). `--test NAME` saves one test alone. It never writes over a file |
 
 The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players and missions. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.

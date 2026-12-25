@@ -13,7 +13,7 @@ One document for each of the 61 missions. It says who plays, what is limited, ho
 | 4. Intended behaviour | By hand, one block for each computer player. The heading gives colour and civilization, and a test compares them with the facts |
 | 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |
 
-`uv run ror-missions rules INSTALLATION projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
+`uv run ror-missions rules projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
 
 The numbers behind the names are those of the players in the file. In a list of what stands on the map, a place is a Town Center or the middle of a camp, and things up to 8 tiles apart form one camp.
 

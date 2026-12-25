@@ -9,7 +9,7 @@ from pathlib import Path
 from ror_missions.allowed import wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
-from ror_missions.originals import read
+from ror_missions.kept import load
 from ror_missions.ranges import longest_range, outranging
 from ror_missions.rules import facts_for_rules
 from ror_missions.tree import trunks
@@ -121,7 +121,7 @@ def _wonders(missions: Iterable[Mission]) -> Iterator[str]:
     yield "| Mission | Who may build a Wonder |"
     yield "|---|---|"
     for mission in missions:
-        original = read(mission.content)
+        original = load(mission)
         person = you(original)
         names = ["you" if player is person else label(player) for player in wonder_builders(original)]
         if names:
@@ -132,7 +132,7 @@ def _outranged(missions: Iterable[Mission]) -> Iterator[str]:
     yield "| Mission | Your longest range | On the map at the start | Can train them in his first age |"
     yield "|---|---|---|---|"
     for mission in missions:
-        original = read(mission.content)
+        original = load(mission)
         person = you(original)
         found = outranging(original, person)
         if found:

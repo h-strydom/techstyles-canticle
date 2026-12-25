@@ -3,6 +3,7 @@
 No opponent acts yet. Every computer player carries our script that gives no order.
 """
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from ror_missions import changes
@@ -12,7 +13,8 @@ from ror_missions.conversion import civilization, left_out, new_object, new_terr
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import end
-from ror_missions.originals import AGES, Original, Player, colour_in_rome, read
+from ror_missions.kept import load
+from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.our_scripts import script
 from scenarios.library import Scenario, blank, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
@@ -95,7 +97,15 @@ def triggers_of(original: Original, mission: str, comfort: Comfort) -> int:
     return len(scenario.trigger_manager.triggers)
 
 
-def convert(mission: Mission, folder: Path, comfort: Comfort) -> Path:
+def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str]) -> None:
+    """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
+    said = [texts.get(number, "") for number in messages]
+    if len(said) == MESSAGES:
+        told = scenario.message_manager
+        told.instructions, told.hints, told.victory, told.loss, told.history = said
+
+
+def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:
     """Save the scenario of a mission in a folder outside every repository, and return its path.
 
     Raises:
@@ -107,9 +117,10 @@ def convert(mission: Mission, folder: Path, comfort: Comfort) -> Path:
         raise UnreadableError("A finished mission holds a map of Microsoft, so it may not lie in a repository.")
     if target.exists():
         raise FileExistsError(f"{target} exists already.")
-    original, name = read(mission.content), short_name(mission)
+    original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort))
     end(scenario, original, numbers, name, comfort)
+    _tell(scenario, original.messages, texts or {})
     folder.mkdir(parents=True, exist_ok=True)
     saved(scenario, target)
     return target

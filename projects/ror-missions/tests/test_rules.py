@@ -253,7 +253,7 @@ def folder(tmp_path: Path) -> Path:
 def test_writes_documents_and_keeps_what_people_wrote(
     installation: Path, folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    command = ["rules", str(installation), str(folder)]
+    command = ["rules", "--from", str(installation), str(folder)]
     assert main([*command, "--only", "the-raids"]) == 0
     listed = (folder / "README.md").read_text(encoding="utf-8")
     assert "| 1 | [Raid No. 1](the-raids/1-raid-no-1.md) | done | not written |" in listed
@@ -279,7 +279,7 @@ def test_writes_documents_and_keeps_what_people_wrote(
 def test_refuses_what_it_cannot_keep(
     installation: Path, folder: Path, capsys: pytest.CaptureFixture[str], raid: Invented
 ) -> None:
-    command = ["rules", str(installation), str(folder)]
+    command = ["rules", "--from", str(installation), str(folder)]
     assert main([*command, "--only", "nobody"]) == 2
     assert main(command) == 0
     document = folder / "the-raids" / "1-raid-no-1.md"
