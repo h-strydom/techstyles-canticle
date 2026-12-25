@@ -16,6 +16,7 @@ This folder holds what we ask, what we tried and what we know: questions, experi
 | [rediscovery.md](rediscovery.md) | Which old findings we test again, in which order, and what is missing for it |
 | [scenario-editor.md](scenario-editor.md) | What to look at in the scenario editor of AoE2 DE, to compare it with Python |
 | `experiments/` | A folder for each experiment, from the first one on |
+| [first-tests/](first-tests/README.md) | The program that reads the records of the first three tests of a skill |
 | `playtests/` | Notes of what a person saw, from the first one on |
 
 Start with the [research cycle](../standards/research.md).

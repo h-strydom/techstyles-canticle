@@ -2,7 +2,15 @@
 # A package keeps only its own dependencies in its pyproject.toml.
 
 [tool.uv.workspace]
-members = ["checks", "projects/ror-missions", "tools/matches", "tools/scenarios", "tools/techtree"]
+members = [
+    "checks",
+    "projects/ror-missions",
+    "research/first-tests",
+    "tools/matches",
+    "tools/orders",
+    "tools/scenarios",
+    "tools/techtree",
+]
 
 [tool.ruff]
 exclude = [".git", ".venv", "borrowed/*/**"]
@@ -45,7 +53,13 @@ pythonVersion = "3.13"
 pythonPlatform = "All" # the same answer on Windows and Linux
 exclude = [".venv", "borrowed/*"]
 enableTypeIgnoreComments = false # only "pyright: ignore[rule]", which names its rule
-extraPaths = ["checks/tests", "projects/ror-missions/tests", "tools/matches/tests", "tools/techtree/tests"]
+extraPaths = [
+    "checks/tests",
+    "projects/ror-missions/tests",
+    "research/first-tests/tests",
+    "tools/matches/tests",
+    "tools/techtree/tests",
+]
 
 [tool.coverage.report]
 # This replaces the list of coverage itself, so a "no cover" comment does nothing.

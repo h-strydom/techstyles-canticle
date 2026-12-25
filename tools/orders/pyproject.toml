@@ -1,0 +1,17 @@
+[project]
+name = "orders"
+version = "0.1.0"
+description = "Hands orders of a program outside to a script inside AoE2 DE, through files"
+license = "GPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = ["matches"]
+
+[project.scripts]
+orders = "orders.command:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+matches = { workspace = true }

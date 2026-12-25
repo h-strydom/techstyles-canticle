@@ -84,17 +84,17 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 
 ## What is still missing
 
-Built on the branch `4077-own-tests`, not merged yet: a map and scripts of our own, records of a test, an AI that does nothing, and matches without a record of each second. A scenario from the editor cannot be played.
+Built: a map and scripts of our own, records of a test, an AI that does nothing, and matches without a record of each second. A scenario from the editor cannot be played.
+
+The three plans have their scripts, [the program outside](../tools/orders/README.md) and [the readers of the records](first-tests/README.md). All three were played on 2026-12-25 and passed their marks. A reviewer calculated the results again and accepted them.
 
 For all three plans:
 
-- One shared script for **rooms**: separate places on the flat map, where a squad is made, led, measured and removed. It swaps the sides and the two ways to play from room to room.
 - A proof that the AI that does nothing leaves the units of a test alone for a whole match.
 
 For one plan or later:
 
-- EXP-20261225-05: the program outside that answers. It belongs to a new part in `tools/`, and passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)).
-- EXP-20261225-06: a palisade that a script builds without gaps. Not tried yet.
+- EXP-20261225-05: passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)).
 - Before question 5: a filter that hides what a player could not see (fog).
 - For question 2 of each skill: our AI, the same filter, and the saved situations.
 - For whole matches: the same map for both versions ([RUN-7](../standards/experiments.md#run-7)). The runner cannot choose a seed.
