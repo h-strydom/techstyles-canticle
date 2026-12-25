@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`), map 2 (`d9fc9bcaf5bf8cc77d98b08bd7bccf052c39899ef2686868f8509360480a58e4`) and map 4 (`1afcd1fae97fc87de7d2ff99845e2470b7c2e5720b21111f9185cefb426a18d4`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`dad716fe660447e75abbaec4390aa6ad0676df82337fda11b03082910cba9a2c`), map 2 (`e0632384b609658a60906827b5bc411fea37fed2250a2ce23af7c98a6f9bde51`) and map 4 (`0afca9339a76941135b50660303998d75cff20ce6f5c0d9730748e83fa7d90a2`).
 
 A soldier of a player, an Axeman, walks at 0:20 to a thing of Gaia and stands beside it, or as many tiles away as the line says. He must be there by 1:00, or the line says "not measured". When the thing should change its owner, it must do so by 1:30. When it should not, it must be there at 1:30 and still belong to nobody, while he stands beside it. So a dead thing or a lost walker is never good. The person has the seat of a human player, and triggers move his soldiers. "Our script" is [still.per](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which sets `sn-allow-capturing-gaia-units` to 0, and the finder's is [finder.per](../../../projects/ror-missions/src/ror_missions/scripts/finder.per), which sets it to 1.
 
@@ -43,9 +43,9 @@ The results end with one recommended setting for each case of the missions: a so
 
 **A run is valid** when the two lines that must fail, `wall, no order` and `soldier who stands`, say FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only, and so do two results of one test on the same picture. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
 
-All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". A picture is taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
+All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". Pictures of all lines are taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them can be read in the objectives window, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
 
 A test that fails is built alone once more (`--test NAME`). When it is good there, a neighbour spoils it. Then the suite is repaired, and the runs start again under a new plan.
 

@@ -50,7 +50,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, and who goes to war when you attack him, declare war on him, or convert one of his men. For the last one you need a Priest at the start, and only those count whom he has at the start. The trigger does not see who attacks him: an elephant would do. So the scripts of these players never hunt elephants.
 - **Colours** follow [the rules](rules/README.md#colours).
 
-A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `neutral and attacked` and `foundation` of the [suite](tries.md).
+A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `neutral and attacked`, `time begins again` and `foundation` of the [suite](tries.md).
 
 ## Limits
 
@@ -115,9 +115,9 @@ Two abilities belong to it in every mission, and never change what an opponent w
 
 How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
 
-**Not known:** everything about it, because no game has run it. The numbers are first guesses. A Stone Thrower is much slower than the Cavalry beside it, so they may arrive apart. What is still missing: landings from ships, and gold for whoever has no mine near.
+**Seen once, in [a rehearsal](tries.md#what-the-rehearsal-showed):** the towns of Raid on Babylon work, and their waves arrive. The numbers are first guesses. What is still missing: landings from ships in a mission, and gold for whoever has no mine near.
 
-**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and whether a computer player with our script lands by itself is not known. [Try 14](tries.md#landing) looks at three roads, and the last one is a substitute that looks the same.
+**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game does not do it by itself. [Try 14](tries.md#landing) looks at four roads.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
