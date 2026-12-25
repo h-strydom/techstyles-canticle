@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`), map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`) and map 4 (`c01f7c86048194bec46eeb57f6a93eeb26b22b6b5a47097911a20ee3031b866c`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`), map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`) and map 4 (`c01f7c86048194bec46eeb57f6a93eeb26b22b6b5a47097911a20ee3031b866c`).
 
 Five players have the same rich village with all that the ages need, 20,000 of each resource and the same script, [limited.per](../../../projects/ror-missions/src/ror_missions/scripts/limited.per). It wants two Archery Ranges, asks for the later forms by their own ids (10 and 14) as well, and wants 6 Bowmen, and an age at 1:00, 6:00 and 11:00. They differ only in what the scenario switches off.
 

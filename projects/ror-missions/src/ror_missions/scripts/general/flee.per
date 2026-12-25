@@ -1,0 +1,62 @@
+; The second ability of every opponent: its villagers leave when somebody hits them, and work elsewhere.
+; The game tells when a villager was hit, but not by whom. So the place of the one with the least hit points is the
+; danger. For 3 minutes, whoever is within 14 tiles of it goes to the wood that is farther away.
+(defconst danger-lasts 3)
+(defconst danger-orders 4)
+(defconst gl-hit-time 71)
+(defconst gl-hit-player 72)
+(defconst gl-hit-by 73)
+(defconst gl-hit-class 74)
+(defconst gl-danger-x 75)
+(defconst gl-danger-y 76)
+
+(defrule
+    (true)
+=>
+    (enable-timer danger-orders 1)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-threat-data gl-hit-time gl-hit-player gl-hit-by gl-hit-class)
+)
+
+; A villager was hit in the last two seconds (904 is the class of villagers).
+(defrule
+    (up-compare-goal gl-hit-player > 0)
+    (up-compare-goal gl-hit-class == 904)
+    (up-compare-goal gl-hit-time >= 0)
+    (up-compare-goal gl-hit-time < 2000)
+=>
+    (up-full-reset-search)
+    (up-find-local c: villager-class c: 40)
+    (up-clean-search search-local object-data-hitpoints search-order-asc)
+    (up-set-target-object search-local c: 0)
+    (up-get-point position-object gl-danger-x)
+    (disable-timer danger-lasts)
+    (enable-timer danger-lasts 180)
+)
+
+; Every 3 seconds as long as the danger lasts.
+(defrule
+    (timer-triggered danger-orders)
+    (up-timer-status danger-lasts == timer-running)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-danger-x)
+    (up-filter-distance c: -1 c: 14)
+    (up-find-local c: villager-class c: 40)
+    (up-filter-distance c: 14 c: -1)
+    (up-filter-status c: status-ready c: list-active)
+    (up-find-resource c: wood c: 5)
+    (up-target-objects 0 action-default -1 -1)
+)
+
+(defrule
+    (timer-triggered danger-orders)
+=>
+    (disable-timer danger-orders)
+    (enable-timer danger-orders 3)
+)

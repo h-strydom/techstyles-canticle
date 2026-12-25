@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`).
 
 - The cell has 50 by 48 tiles. The town has 4 villagers, 600 food and 500 wood. Its script, [town.per](../../../projects/ror-missions/src/ror_missions/scripts/town.per), gathers, builds and trains up to 4 Clubmen, and up to 8 after 10:10. It gives no order to attack or to explore.
 - *Home* is the corner of 25 by 25 tiles with the town. The two goals are about 30 tiles away. *There* is within 6 tiles of a goal.
