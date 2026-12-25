@@ -14,11 +14,13 @@ The [old findings](old-findings.md) about our AI are weak. The experiments were 
 | | Question | What it decides for the first version | Plan |
 |---|---|---|---|
 | 1 | Can a program outside the game lead units through files, and how late are its orders? | Whether the brain can stand outside the game at all, now that AoE2Control does not run on the server. Also at which speed quick skills can be tested | [EXP-20261225-05](experiments/EXP-20261225-05-orders-from-outside-the-game/plan.md) |
-| 2 | Does an army on an attack-move need help at a palisade, and is one simple rule enough? | Whether every army order needs somebody who notices that nothing happens. It is the usual exploit in [the goal](../ai/goal.md) | [EXP-20261225-06](experiments/EXP-20261225-06-an-army-at-a-palisade/plan.md) |
+| 2 | Do men-at-arms on an attack-move need help at a palisade, and is one simple rule enough? | Whether every army order needs somebody who notices that nothing happens. It is the usual exploit in [the goal](../ai/goal.md) | [EXP-20261225-06](experiments/EXP-20261225-06-an-army-at-a-palisade/plan.md) |
 | 3 | Does stepping back between shots help archers when it is done well? | Whether we build quick control of single fights now or later. The owner is sure that it works, and the old test could not show it | [EXP-20261225-07](experiments/EXP-20261225-07-stepping-back/plan.md) |
 | 4 | Do units on a move order never hit back, and which order avoids it? | The normal order for each march | after 1 |
-| 5 | How early must villagers leave when archers come, how far, and when can they return? | The alarm of the economy: three of the nine situations in the goal | after 1 |
+| 5 | How early must villagers leave when archers come, how far, and when can they return? | The alarm of the economy: three of the nine situations in the goal | after 1 and the fog filter: when to leave depends on what the player can see |
 | 6 | Which fights are even, and how much is lost by arriving one by one? | When the army goes, waits or leaves: the skirmishers in the goal | after 3, in the same rooms |
+
+**Beside question 1, one small trial:** can a script train a unit, put up a building and research a technology at the normal price and in the normal time? The labs did each of these once, but did not write down the price. If it cannot, a brain that works through a script can lead an army and not play a match. This is a look and not a finding.
 
 The other situations in the goal (camels, cheap units, free upgrades, the strength of a civilisation) are choices of a plan. No old finding is about them, so they are not here.
 
@@ -41,9 +43,9 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 | Walking units do not hit back | [F-0025](findings/F-0025-walking-shooters-have-no-target.md) | DE | 3 matches, not planned. The cause is a guess | **Retest**, 4 |
 | Four archers lose to two skirmishers, and other tables of even fights | page 54 | DE | Calculated, never played as a test | **Retest**, 6 |
 | Soldiers who arrive one by one are lost for nothing | pages 54, 55, 58 | DE | Seen in several matches, never measured alone | **Retest**, 6 |
-| Higher ground gives a quarter more damage | pages 32, 50 | DE | Taken as known, never tested | **Retest**, 6 |
+| Higher ground gives a quarter more damage, lower ground a quarter less | pages 32, 50 | DE | Not tested by us. The [community wiki](https://ageofempires.fandom.com/wiki/Elevation) says the same, and in one place a third less for melee units uphill. We saw only excerpts of it | **Settled** for the first version, without a match |
 | Archers near a defended town centre die for nothing | [F-0021](findings/F-0021-archers-under-a-town-centre.md) | DE | 2 x 10 maps, planned, worse on every map | **Settled**: stay out of reach. A saved situation |
-| A rule keeps the army out of the fire of buildings | pages 48, 52, 55, 57 | DE | 30 of 1111 losses in ten matches. Before, it was often half | **Settled** as possible. Our AI has to show it again |
+| A rule keeps the army out of the fire of buildings | pages 48, 52, 55, 57 | DE | 30 of 1111 losses in ten matches. Before, it was often half. One script, on the maps used for tuning | **Later**, with our AI |
 | Shooting villagers from outside the town wins matches | page 57 | DE | 7 wins of 10, which fits a true rate from 35 to 93%, on the maps used for tuning | **Later**, with our AI |
 | Stepping aside from mangonels does not help | page 35 | DE | 2 maps | **Later** |
 | Spearmen as guards of archers | page 36 | DE | 2 maps, 3 tries | **Later** |
@@ -82,17 +84,18 @@ Only claims that matter for how our AI plays. "Page" is an experiment of the old
 
 For all three plans:
 
-- The runner plays only maps of the game, with one script of ours in front. It has to take a map and a script from the folder of an experiment.
+- The runner on `main` plays only maps of the game, with one script of ours in front. It has to take a map and a script of a test. The branch `4077-own-tests` is building this and the next two points.
 - It calls a record that it does not know `unreadable`, and stops. It has to accept and keep the records of a test.
 - An AI of ours that does nothing, in git, for both places. We must see that it leaves the units of the test alone.
 - One shared script for **rooms**: separate places on one flat map, where a squad is made, led, measured and removed. It swaps the sides and the two ways to play from room to room.
-- Times in thousandths of a second, and how often the script runs in a game second. Today it writes whole seconds.
+- How often a script runs. It already stores the time in milliseconds, but only once in each game second. From the four matches of [EXP-20261225-04](experiments/EXP-20261225-04-a-batch-without-a-person/results.md) we calculate about 130 game milliseconds between two runs at speed 8. For speed 2 we do not know it.
 
 For one plan or later:
 
-- EXP-20261225-05: the program outside that answers. It belongs to a new part in `tools/`, and passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)).
+- EXP-20261225-05: the program outside that answers. It belongs to a new part in `tools/`, and passing brings a decision record ([LAY-4](../standards/layout.md#lay-4)). Also a runner that accepts a match without its record of each second, because a script has only one file to write to.
 - EXP-20261225-06: a palisade that a script builds without gaps. Not tried yet.
-- For question 2 of each skill: our AI, a filter that hides what a player could not see, and the saved situations.
+- Before question 5: a filter that hides what a player could not see (fog).
+- For question 2 of each skill: our AI, the same filter, and the saved situations.
 - For whole matches: the same map for both versions ([RUN-7](../standards/experiments.md#run-7)). The runner cannot choose a seed.
 - For the owner: marking a moment while watching.
 - Normal speed. The runner sets 2, 4 or 8.
