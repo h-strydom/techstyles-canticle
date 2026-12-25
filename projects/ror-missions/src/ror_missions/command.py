@@ -18,7 +18,7 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.kept import KEPT, all_missions, load, one_campaign, one_mission, sources
 from ror_missions.layout import ENDING, convert, short_name, triggers_of, wanted
-from ror_missions.mod import Campaign, make
+from ror_missions.mod import Campaign, check, make
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -216,6 +216,7 @@ def _keep(options: _Options) -> int:
 def _campaign(options: _Options) -> int:
     """Make the scenarios beside the mod, and then the mod."""
     missions = one_campaign(all_missions(KEPT), options.campaign)
+    check(missions[0].campaign, options.game)
     texts, comfort = kept_texts(KEPT), switched_on()
     for mission in missions:
         print(_converted(mission, options.folder / "scenarios", comfort, texts))

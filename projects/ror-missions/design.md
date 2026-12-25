@@ -121,10 +121,10 @@ How to do both comes only from the public description of the script language, an
 
 ## The campaign file
 
-`campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. Facts 6 to 14 of the [old findings](../../research/old-findings.md) say how, and nobody has tried our own files yet.
+`campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. What the owner learned about that is in facts 6 to 14 of the [old findings](../../research/old-findings.md). The keys, sizes and places in the files are those of his older tools, which ran in the game. Nobody has tried our own files yet.
 
 - **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). The pins are those of the game, in blue. The old version had green ones here.
-- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that.
+- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. A slide stays until the player goes on, because no voice reads it yet. Whether the longest text fits beside the map is not known.
 - **The voices** are missing. The game plays only sound in a form that our MP3 files must first be turned into, and that needs a new package with a decision of its own.
 
 ## Order of the merges

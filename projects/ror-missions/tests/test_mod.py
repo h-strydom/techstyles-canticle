@@ -54,6 +54,15 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
     assert main(["campaign", "hittites", str(game), str(folder)]) == 2
 
 
+@pytest.mark.parametrize(("campaign", "says"), [("hittites", "There is no widgetui"), ("babylon", "how the screen of")])
+def test_writes_nothing_when_something_is_missing(
+    campaign: str, says: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["campaign", campaign, str(tmp_path), str(tmp_path / "made")]) == 2
+    assert says in capsys.readouterr().err
+    assert not (tmp_path / "made").exists()
+
+
 def test_the_list_of_a_campaign_file_points_at_its_scenarios() -> None:
     parts = [("1. One", b"first"), ("2. Two", b"the second")]
     content = campaign_file("A Name", parts)

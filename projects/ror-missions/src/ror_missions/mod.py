@@ -1,7 +1,8 @@
 """Makes a campaign for Return of Rome: a folder for the game's local mods, with missions, screen and intros.
 
 The game reads the screen and the intros only from a mod, and only when the campaign's own name is its file name. The
-owner's older tools tried the form of these files in the game (research/old-findings.md, facts 6 to 14).
+keys, sizes and places in these files are those of the owner's older tools, which ran in the game. What he learned there
+stands in research/old-findings.md, facts 6 to 14.
 """
 
 import json
@@ -13,7 +14,7 @@ from typing import TypedDict, cast
 
 from PIL import Image
 
-from ror_missions.book import in_the_book, on_page, sheet
+from ror_missions.book import BOOK, in_the_book, on_page, sheet
 from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
@@ -25,8 +26,7 @@ RESOURCES = Path("modes", "Pompeii", "resources", "_common", "campaign")
 WIDGETS = Path("modes", "Pompeii", "widgetui")
 STATES = ("Normal", "Hover", "Pressed", "Disabled")
 PIN, NAME_BELOW, LETTER = 260, 165, 24  # The size of a pin, where its name begins, and the width of a letter.
-SHORTEST, LONGEST, LETTERS_A_SECOND = 6, 45, 16  # A slide stays as long as one reads it, in seconds.
-FADE = 0.2
+STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. Without a voice, the player reads and then goes on by himself.
 INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
 
 type Json = str | int | float | list[Json] | dict[str, Json]
@@ -126,7 +126,7 @@ def _button(number: int, name: str, icon: str, centre: tuple[float, float]) -> J
 
 def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[str, Json]:
     """Write the campaign screen: the book, the title, and a button for each mission."""
-    background = f"CampaignBackground{''.join(word.title() for word in campaign.slug.split('-'))}"
+    background = f"CampaignBackground{''.join(word.title() for word in campaign.slug.split('-'))}Map"
     title: Json = {
         "Widget": {
             "Type": "Label",
@@ -154,10 +154,9 @@ def _named(mission: Mission) -> str:
 
 
 def _slide(pictures: str, text: str) -> Json:
-    stays = min(max(len(text) / LETTERS_A_SECOND, SHORTEST), LONGEST)
     slide: Json = {
-        "Duration": round(stays, 1),
-        "TextFadeDuration": round(stays - FADE, 1),
+        "Duration": STAYS,
+        "TextFadeDuration": APPEARS,
         "FadeInTime": FADE,
         "FadeOutTime": FADE,
         "String": text,
@@ -204,6 +203,17 @@ def _draw(campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: P
             target.parent.mkdir(parents=True)
             sheet(chart, kept / "screen").save(target)
     return size
+
+
+def check(campaign: str, game: Path) -> None:
+    """Look for what a mod needs, before anything is written.
+
+    Raises:
+        UnreadableError: the installed game has no book, or nobody has said how the screen of the campaign looks.
+    """
+    _ = screen_of(campaign_slug(campaign))
+    if not (game / BOOK).is_file():
+        raise UnreadableError(f"There is no {BOOK} in {game}. Name the folder of the installed AoE2 DE.")
 
 
 def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
