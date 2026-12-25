@@ -6,13 +6,15 @@
 - Main measure: men-at-arms killed minus archers lost in a fight at speed 2, stepping back minus standing with the same choice of target, against 5 and against 8 by themselves, each as the average over 8 matches with its 95% range (t, from one difference for each match)
 - Pass: against 5 and against 8, the average is at least 1 and the range leaves out 0
 - Fail: against 5, the whole range is below 1. Then the choice of target, and not the steps, gave most of the gain in F-0037
-- Undecided: anything else, also when only one of the two numbers of enemies passes, when the way B loses shots (see below), or when not all 8 matches at speed 2 count
+- Undecided: anything else, also when only one of the two numbers of enemies passes, when the way B loses shots (see below), when a computer player gives an order, or when not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
 - Review: not yet
 
 ## Method
 
-Build 101.103.57257. The map, the lanes, the AI that does nothing, the difficulty, the length of 1280 game seconds, the orders of the men-at-arms and the end of a fight are those of [EXP-20261225-07](../EXP-20261225-07-stepping-back/plan.md). The setting for stepping back is the one its trials chose: walk 600 ms after the start of a shot, shoot again after 1850 ms. Nothing is tuned again.
+Build 101.103.57257. The map, the lanes, the length of 1280 game seconds, the orders of the men-at-arms and the end of a fight are those of [EXP-20261225-07](../EXP-20261225-07-stepping-back/plan.md). The setting for stepping back is the one its trials chose: walk 600 ms after the start of a shot, shoot again after 1850 ms. Nothing is tuned again.
+
+**The players and their orders:** the AI and the difficulty are those with which the trials of [EXP-20261225-14](../EXP-20261225-14-stepping-back-without-other-orders/plan.md) counted 0 orders of the computer players to units. In EXP-20261225-07 there were about ten in each fight ([F-0041](../../findings/F-0041-a-computer-player-orders-units-of-a-test.md)). When no trial there reaches 0, this experiment does not start. The limit here is 0 orders in a match too, counted by the runner in each recording, with `most_computer_orders` in the batches. The first match with one ends the experiment as undecided, and is not played again.
 
 **Three ways to lead 8 archers:**
 
@@ -31,7 +33,7 @@ B gets its order to shoot at the same moment of each reload as C, and no order t
 - In the trials: when B is below 95%, its timing is changed and tried again. When no trial match is left and it is still below, the experiment ends here as undecided, and no match that counts is played.
 - In the 8 matches at speed 2: when B is below 95%, the result is undecided, whatever the gain is.
 
-**Why killed minus lost:** against 8, the standing archers of our trials killed 0 or 1 and all died, in each of 28 fights. The number of archers saved cannot fall below that, and it would give 0 to a squad that kills six and then dies. Killed minus lost sees that squad.
+**Why killed minus lost:** against 8, the standing archers of our trials killed 0 or 1 in 26 of 28 fights and 2 in the other two, and all died in each. The number of archers saved cannot fall below that, and it would give 0 to a squad that kills six and then dies. Killed minus lost sees that squad.
 
 **How sure 8 matches can be:** simulated 20,000 times for each line, with 16 fights for each kind, a standard deviation of 1.9 to 2.5 from fight to fight, and 0.35 more from match to match. In EXP-20261225-07 it was 1.2 to 1.8 from fight to fight, and the matches differed by a little more than their fights explain. For stepping back from 8 nothing was measured, so 2.5 is a guess.
 
