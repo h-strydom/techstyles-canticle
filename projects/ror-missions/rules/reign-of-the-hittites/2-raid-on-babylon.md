@@ -115,7 +115,7 @@ Status: proposed
 
 - **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
 - **Does** (seen): On Hard it is the pest of the mission. From early on it sends Chariot Archers that shoot, step back and shoot again.
-- **Does** (shown): Chariot Archers reach 7 tiles, and nothing that you have at the start shoots at all.
+- **Does** (shown): Chariot Archers reach 7 tiles, and no soldier that you have at the start shoots at all. Only your two Watch Towers do.
 - **Does** (assumed): General opponent apart from that. It defends the road, and keeps its other soldiers at home.
 - **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
 - **Settings** (assumed): first attack minute 9; size 1 Chariot Archer, later 2 to 3; target villagers and soldiers away from your towers; never stands still beside your swordsmen, and never follows you into Gutian land.
