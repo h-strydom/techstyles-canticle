@@ -4,6 +4,7 @@ Each opponent carries the script that opponents.py writes for him.
 """
 
 from collections.abc import Mapping
+from itertools import takewhile
 from pathlib import Path
 
 from ror_missions import changes
@@ -16,7 +17,7 @@ from ror_missions.ending import end
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
-from scenarios.library import Scenario, blank, saved
+from scenarios.library import FOREVER, Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
@@ -93,12 +94,28 @@ def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
     return comfort.on_top_of(changes.on_top_of(original, mission), mission)
 
 
-def triggers_of(original: Original, mission: str, comfort: Comfort) -> int:
-    """Count the triggers that say how a mission ends."""
+def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mapping[int, str] | None = None) -> int:
+    """Count the triggers that say how a mission ends, and the one that shows its goals."""
     scenario = blank()
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
+    _tell(scenario, original.messages, texts or {})
     return len(scenario.trigger_manager.triggers)
+
+
+def goals_in(text: str) -> str:
+    """Take the goals out of the text that opens a mission: the line that names them, and the points below it."""
+    first, *below = [line.strip() for line in text.partition("Objective")[2].partition(":")[2].splitlines()] or [""]
+    points = takewhile(lambda line: not line or line.startswith("•"), below)
+    return "\n".join(line for line in (first, *points) if line)
+
+
+def _show(scenario: Scenario, goals: str) -> None:
+    """Show the goals on the screen. Without this, the window for them opens with the general settings of the game."""
+    shown = new_trigger(scenario, "the goals of the mission")
+    shown.description = shown.short_description = goals
+    shown.display_on_screen = shown.display_as_objective = True
+    _ = shown.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.
 
 
 def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str]) -> None:
@@ -107,6 +124,8 @@ def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str
     if len(said) == MESSAGES:
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
+        if goals := goals_in(said[0]):
+            _show(scenario, goals)
 
 
 def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:

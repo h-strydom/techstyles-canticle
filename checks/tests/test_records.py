@@ -149,6 +149,19 @@ def test_a_match_that_counts_has_more_than_pictures(records: Repo, result: objec
     assert [problem.rule for problem in found] == (["RUN-8"] if refused else [])
 
 
+@pytest.mark.parametrize(
+    ("name", "digest", "refused"),
+    [("notes.txt", "a" * 64, True), ("0001.aoe2record", matches.EMPTY_FILE, True), ("state.xsdat", "a" * 64, False)],
+)
+def test_a_match_that_counts_has_a_recording_or_a_file_of_its_script(
+    records: Repo, name: str, digest: str, refused: bool
+) -> None:
+    line = match(records.git("rev-parse", "HEAD^"), files={"end.png": "b" * 64, name: digest})
+    records.write(MATCHES, line)
+    found = [item for item in matches.read_matches(everything(records)) if not isinstance(item, tuple)]
+    assert [problem.rule for problem in found] == (["RUN-8"] if refused else [])
+
+
 def test_match_files_are_read_once(records: Repo) -> None:
     """A private detail in a committed match file is a problem of its commit. The hook looks at it when it is staged."""
     private = [check for check in CHECKS if check.name == "private"]

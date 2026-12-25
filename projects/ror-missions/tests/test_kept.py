@@ -18,7 +18,7 @@ from ror_missions.comfort import Comfort, switched_on
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, as_text, checksum, from_text, load, one_mission
-from ror_missions.layout import convert, short_name, triggers_of
+from ror_missions.layout import convert, goals_in, short_name, triggers_of
 from ror_missions.original_files import kept_texts, needed
 from ror_missions.originals import read
 from ror_missions.sprites import Sprites
@@ -218,6 +218,23 @@ def test_names_what_the_game_lacks(game: Path) -> None:
         _ = list(needed(game))
     texts.unlink()
     assert kept_texts(game) == {}
+
+
+def test_the_goals_of_every_mission_are_on_the_screen() -> None:
+    texts = kept_texts(KEPT)
+    found = {short_name(mission): goals_in(texts[load(mission).messages[0]]) for mission in all_missions(KEPT)}
+    assert all(0 < len(goals) < 300 for goals in found.values())
+    assert found["reign-of-the-hittites-2"].startswith("• Capture the Babylonian War Chest")
+    assert found["ascent-of-egypt-4"].splitlines()[0] == "Advance to the Tool Age. To do this you must:"
+    assert goals_in("A story without any.") == ""  # Nothing to show.
+
+
+def test_the_scenario_shows_the_goals_from_its_first_text(raid: Invented, tmp_path: Path) -> None:
+    raid.size, raid.neutral = (10, 10), []
+    raid.people[1].wishes, raid.people[1].objects = [], [(5, 108, 6.5, 6.5)]
+    path = convert(_mission(raid), tmp_path / "out", Comfort(), {7: "Long ago.\n\nObjectives:\n• Win.\n\nFOOD\nEat."})
+    (shown,) = (each for each in opened(path).trigger_manager.triggers if each.display_as_objective)
+    assert (shown.description, bool(shown.display_on_screen), bool(shown.enabled)) == ("• Win.", True, True)
 
 
 def test_the_scenario_tells_what_the_original_told(raid: Invented, tmp_path: Path) -> None:

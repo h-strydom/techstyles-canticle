@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from ror_missions.our_scripts import script
 from ror_missions.sources import last_longer
-from ror_missions.suite.cell import Cell, Window
+from ror_missions.suite.cell import Area, Cell, Window
 from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import has, there
 from scenarios.library import Trigger
@@ -19,7 +19,9 @@ WATER, BEACH = 1, 2
 FOOD, WOOD, GOLD = 0, 1, 3  # What a player has.
 SET, ADD, MULTIPLY = 1, 2, 4
 LARGER_OR_EQUAL = 4
+FRUIT = 3  # The state of a bush with berries. The game calls it dead, and counts it in no other state.
 CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
+WORKERS = 8  # Four took too little in the time to tell the two apart.
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 
@@ -91,7 +93,7 @@ def tribute(cell: Cell) -> None:
 
 @dataclass(frozen=True)
 class _Source:
-    """What the four villagers of a town take, from what, and where they bring it."""
+    """What the villagers of a town take, from what, and where they bring it."""
 
     stock: int
     thing: int
@@ -100,6 +102,7 @@ class _Source:
     word: str
     runs: str  # The script that sends everybody to this work.
     variables: int  # The first of five in the scenario. Tests on the same map must not share them.
+    state: int | None = None  # In which state one is still there. A tree must be untouched, and has none.
 
     @property
     def parts(self) -> tuple[Part, Part]:
@@ -109,7 +112,17 @@ class _Source:
 
 TREES = _Source(WOOD, OAK, 60, STORAGE_PIT, "wood", "cutters", 0)
 MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 5)
-BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 10)
+BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 10, FRUIT)
+
+
+def _count(cell: Cell, source: _Source, area: Area, variable: int) -> None:
+    """Add 1 for each number that is still reached. No single condition or effect tells how many there are."""
+    for number in range(1, source.amount + 1):
+        reached = cell.at(END_OF_WORK, f"{number} are left")
+        _ = reached.new_condition.objects_in_area(
+            quantity=number, object_list=source.thing, source_player=0, object_state=source.state, **area.fields()
+        )
+        _ = reached.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
 
 
 def _that_last(source: _Source) -> Callable[[Cell], None]:
@@ -117,7 +130,8 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
 
     So his income should be 90%. It is 100% when nothing works, 150% when only the first half does, and 60% when only
     the second does. And clearly more should be left. A mine is too large to be used up in this time, so nothing is
-    counted there.
+    counted there. The effect that counts into a variable sees nothing of what belongs to nobody. So conditions do it,
+    one for each number.
     """
 
     def build(cell: Cell) -> None:
@@ -125,25 +139,18 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
         for part, left in zip(source.parts, (0, 26), strict=True):
             _ = cell.put(part, TOWN_CENTER, (left + 8, 5))
             _ = cell.put(part, source.brought_to, (left + 8, 12))
-            _ = cell.put(part, VILLAGER, *((left + 6 + each, 14) for each in range(4)))
+            _ = cell.put(part, VILLAGER, *((left + 5 + each, 14) for each in range(WORKERS)))
             _ = cell.put(None, source.thing, *((left + 3 + n % 12, 16 + n // 12) for n in range(source.amount)))
         last_longer(cell.scenario, lasting, "Lasting")
+        # The way home takes as long as before, so the income is above 90%. With nothing to count, the limit is strict.
+        most = 97 if source is MINES else 110
         lowest, highest, got, sources, more_sources = (source.variables + each for each in range(5))
         result = cell.at(END_OF_WORK, "compare")
-        for player, variable, factor in ((plain, lowest, 80), (plain, highest, 97), (lasting, got, 100)):
+        for player, variable, factor in ((plain, lowest, 80), (plain, highest, most), (lasting, got, 100)):
             _ = result.new_effect.modify_variable_by_resource(
                 tribute_list=source.stock, source_player=player, operation=SET, variable=variable
             )
             _ = result.new_effect.change_variable(quantity=factor, operation=MULTIPLY, variable=variable)
-        for left, variable in ((0, sources), (26, more_sources)):
-            result.new_effect.count_units_into_variable(
-                object_list_unit_id=source.thing,
-                source_player=0,
-                variable2=variable,
-                **cell.area(left, 14, left + 17, 23).fields(),
-            )
-
-        _ = result.new_effect.change_variable(quantity=CLEARLY_MORE, operation=ADD, variable=sources)
 
         def compared(says: str, one: int, how: int, other: int) -> None:
             def look(trigger: Trigger) -> None:
@@ -153,8 +160,11 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
 
         cell.needs(f"the plain one gets 100 {source.word}", Window(5, END_OF_WORK), has(plain, source.stock, 100))
         compared("he gets at least 80% of the plain income", got, LARGER_OR_EQUAL, lowest)
-        compared("he gets at most 97% of it", highest, LARGER_OR_EQUAL, got)
+        compared(f"he gets at most {most}% of it", highest, LARGER_OR_EQUAL, got)
         if source is not MINES:
+            _ = result.new_effect.change_variable(quantity=CLEARLY_MORE, operation=ADD, variable=sources)
+            _count(cell, source, cell.area(0, 14, 17, 23), sources)
+            _count(cell, source, cell.area(26, 14, 43, 23), more_sources)
             compared("he has at least 3 more sources left", more_sources, LARGER_OR_EQUAL, sources)
         for player, name in ((plain, "plain"), (lasting, "lasting")):
             for amount in (200, 400, 600, 800):

@@ -106,7 +106,8 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     if seat.without_ai:
         player.set_none_ai()
     elif seat.script:
-        player.set_custom_ai(seat.name, ai_script=seat.script)
+        # The game finds a script by its name, so two players of one name would both run the same one.
+        player.set_custom_ai(f"{seat.name} {number}", ai_script=seat.script)
 
 
 def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
