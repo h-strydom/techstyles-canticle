@@ -168,14 +168,18 @@ def tree_of(data: Data) -> str:
     return "{\n" + ",\n".join(blocks) + "\n}\n"
 
 
-def read_game_tree(path: Path) -> str:
-    """Read `empires2_x2_p1.dat` of Return of Rome.
+def read_data(path: Path) -> DatFile:
+    """Open `empires2_x2_p1.dat` of Return of Rome.
 
     Raises:
-        UnreadableError: the library cannot read the file, or the walk could not use it.
+        UnreadableError: the library cannot read it.
     """
     try:
-        raw: object = DatFile.parse(str(path))  # pyright: ignore[reportUnknownMemberType] an untyped option
+        return DatFile.parse(str(path))  # pyright: ignore[reportUnknownMemberType] an untyped option
     except (OSError, ValueError, AssertionError, EOFError, zlib.error, struct.error) as problem:
         raise UnreadableError(f"The library cannot read {path} ({type(problem).__name__}).") from problem
-    return tree_of(cast("Data", cast("object", raw)))
+
+
+def read_game_tree(path: Path) -> str:
+    """Read the tree out of the game's data."""
+    return tree_of(cast("Data", cast("object", read_data(path))))

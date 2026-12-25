@@ -40,6 +40,16 @@ def _row(part: dict[str, _Row], what: str, kind: int) -> _Row:
         raise UnreadableError(f"The table does not say what {what} {kind} becomes.") from None
 
 
+def terrains() -> list[int]:
+    """Return every terrain of the original that the table knows."""
+    return [int(kind) for kind in _table()["terrain"]]
+
+
+def kinds() -> list[int]:
+    """Return every kind of object of the original that the table knows."""
+    return [int(kind) for kind in _table()["objects"]]
+
+
 def new_terrain(kind: int) -> int:
     return int(_row(_table()["terrain"], "terrain", kind)["id"])
 

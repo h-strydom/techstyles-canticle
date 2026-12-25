@@ -46,7 +46,7 @@ def test_every_tile_object_and_player_comes_over(valley: Invented, tmp_path: Pat
     assert (found.tiles, found.kept) == (100, 6)
     assert list(found.left_out) == ["object Shallows is left out: Return of Rome has shallows only as terrain"]
     assert sorted(found.substitutes) == [
-        "object Rock 06 is ROCK_BEACH: chosen by its name, but its rocks are larger",
+        "object Rock 06 is SEA_ROCKS_1: the rocks of Return of Rome block the way, except those of the sea",
         "object Tree Elm (Forest) is TREE_OAK_FOREST: chosen by its name, no picture compared yet",
     ]
 
@@ -58,7 +58,7 @@ def test_places_and_players_in_plain_numbers(valley: Invented, tmp_path: Path) -
         (0, 59, 4.0, 4.0),
         (0, 59, 4.0, 4.0),
         (0, 411, 8.125, 1.0),
-        (0, 1148, pytest.approx(9.99), pytest.approx(9.99)),
+        (0, 389, pytest.approx(9.99), pytest.approx(9.99)),
         (1, 83, 1.5, 2.5),
         (2, new_object(281), 0.25, 9.75),
     ]

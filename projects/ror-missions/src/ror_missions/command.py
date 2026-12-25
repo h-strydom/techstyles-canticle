@@ -13,6 +13,7 @@ from ror_missions.compare import compare
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
+from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.layout import ENDING, convert, short_name
 from ror_missions.originals import read
@@ -29,6 +30,7 @@ class _Options(argparse.Namespace):
     number: int = 0
     original: bool = False
     folder: Path = Path()
+    data: Path = Path()
     only: str = ""
     check: bool = False
 
@@ -69,6 +71,11 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
     _ = game.add_argument("folder", type=Path, help="the file to write, tree.json")
     _ = game.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
+    ways = commands.add_parser("footprints", help="write what stands in the way in both games")
+    _ = ways.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Data in it")
+    _ = ways.add_argument("data", type=Path, help="empires2_x2_p1.dat of Return of Rome")
+    _ = ways.add_argument("folder", type=Path, help="the file to write, footprints.json")
+    _ = ways.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
     trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
     _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
     _ = trial.add_argument("folder", type=Path, help="where to save it")
@@ -147,6 +154,13 @@ def _rules(options: _Options) -> int:
     return 2 if problems else 0
 
 
+_WRITERS: dict[str, Callable[[_Options], str]] = {
+    "tree": lambda options: as_text(read_tree(options.installation)),
+    "game-tree": lambda options: read_game_tree(options.installation),
+    "footprints": lambda options: footprints(options.installation, options.data),
+}
+
+
 def _run(options: _Options) -> int:
     if options.what == "list":
         return _each(options.installation, "", summary)
@@ -154,10 +168,8 @@ def _run(options: _Options) -> int:
         work = _converted if options.what == "convert" else _compared
         comfort = Comfort() if options.original else switched_on()
         return _each(options.installation, options.campaign, lambda mission: work(mission, options.folder, comfort))
-    if options.what in {"tree", "game-tree"}:
-        text = (
-            as_text(read_tree(options.installation)) if options.what == "tree" else read_game_tree(options.installation)
-        )
+    if options.what in _WRITERS:
+        text = _WRITERS[options.what](options)
         return 2 if _settle(Page(options.folder, text), check=options.check) else 0
     if options.what == "rules":
         return _rules(options)

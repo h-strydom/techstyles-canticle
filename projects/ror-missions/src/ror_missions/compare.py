@@ -19,6 +19,7 @@ from ror_missions.conversion import (
 )
 from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player
+from ror_missions.reach import Ground, changed_ways
 from ror_missions.written import Taker, Written
 
 type _Place = tuple[int, int, float, float, float, float]
@@ -138,6 +139,14 @@ def _rest(written: Written) -> Iterator[str]:
         yield f"There are {written.triggers} triggers, and the layout has none."
 
 
+def _ways(original: Original, written: Written) -> list[str]:
+    things = [*original.neutral, *(each for player in original.players for each in player.objects)]
+    return changed_ways(
+        Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things]),
+        Ground("rome", written.size, written.terrain, [(each.kind, each.x, each.y) for each in written.objects]),
+    )
+
+
 def _owned(written: Written, player: int) -> set[int]:
     return {each.kind for each in written.objects if each.owner == player}
 
@@ -154,6 +163,9 @@ def compare(original: Original, written: Written) -> Comparison:
     _ground(original, written, found)
     _things(original, written, found)
     found.wrong += _rest(written)
+    for line in _ways(original, written):
+        # Ships of Return of Rome sail over a beach. That is the game, and no mistake of ours.
+        (found.notes if line.startswith("joined by ship") else found.wrong).append(line)
     if len(original.players) == len(written.players):
         for player, taker in zip(original.players, written.players, strict=True):
             if player.human and not player.plays:
