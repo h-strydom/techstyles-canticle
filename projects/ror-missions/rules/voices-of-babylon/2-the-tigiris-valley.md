@@ -98,6 +98,8 @@ Status: proposed
 - **Goal** (assumed): Hold the river below the treasures.
 - **Does** (shown): A small town with a Dock and five villagers.
 - **Does** (assumed): General opponent that builds ships.
+- **Does** (described, Full guide): Builds warships and transports from its Dock, and has Chariot Archers and Priests.
+- **Does** (described, Forum): In AoE1 DE it hardly attacks. In 1997 it did.
 - **You** (shown): Most of the fight is on the river, so build a navy.
 - **Settings** (assumed): first attack minute 12; size 2 to 6; target your Dock and ships; never leaves its Dock without a ship.
 
@@ -106,6 +108,8 @@ Status: proposed
 - **Goal** (shown): Hold the Artifact at (4, 69) in its town.
 - **Does** (shown): The strongest of the three, one age ahead of you, behind a long wall.
 - **Does** (assumed): General opponent.
+- **Does** (described, Forum): Weak in AoE1 DE, although it starts one age ahead.
+- **Does** (described, Campaign guide): Leaves its town to attack towers that you build on its coast.
 - **Settings** (assumed): first attack minute 15; size 4 to 12; target your town; never leaves the Artifact without a guard.
 
 **Watch in the original:** whether an opponent carries an Artifact up the river. The objectives warn of it.
@@ -114,3 +118,4 @@ Status: proposed
 
 - The two target areas differ by one row. That is a slip of the file, and we keep it.
 - The title has a spelling mistake in the file. We keep the name of the file here, and the player's title is a matter for the texts.
+- One guide says that Mari and Elam build transports, and a player says that hardly anybody attacks. So a landing is possible, and not the heart of the mission. See [the list](../README.md#landings).

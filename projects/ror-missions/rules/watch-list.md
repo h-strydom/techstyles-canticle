@@ -57,19 +57,21 @@ The three Hittite missions come first, because they are built first.
 
 **4. [I Shall Return](voices-of-babylon/4-i-shall-return.md)**
 
-- Who starts the fight, and when does the first Catapult fire? The file calls you neutral.
+- At the very start: do the red soldiers attack Babylon by themselves, or do they stand there until you move? In which minute?
   - Answer: ____
 
 **6. [The Caravan](voices-of-babylon/6-the-caravan.md)**
 
-- When do you lose? Try it once with soldiers alive and the Artifact lost.
+- Can an enemy take the Artifact and carry it off?
   - Answer: ____
 
 **8. [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md)**
 
-- When is the Wonder of Nineveh (red) begun, and when does it stand?
+- In which minute is the Wonder of Nineveh (red) begun, and when does it stand?
   - Answer: ____
-- What happens when you kill its only villager early?
+- What happens when you are too slow and it stands: do you lose, and after how long?
+  - Answer: ____
+- Do you win at once when you destroy it before it is finished?
   - Answer: ____
 
 ### Yamato
@@ -190,7 +192,7 @@ The three Hittite missions come first, because they are built first.
 
 **1. [Holy Man](voices-of-babylon/1-holy-man.md)**
 
-- Does anybody attack the lonely Priest first? What does a town do when you convert a villager?
+- Do the Sumerians (red) come although you left them alone, and in which minute?
   - Answer: ____
 
 **2. [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md)**
@@ -210,7 +212,7 @@ The three Hittite missions come first, because they are built first.
 
 **7. [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md)**
 
-- Does yellow use its transports? Does it send chariot archers early?
+- When do the first soldiers of yellow land from transports, and how many?
   - Answer: ____
 
 ### Yamato
