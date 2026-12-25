@@ -32,3 +32,4 @@ Build 101.103.57257, with [the runner](../../../tools/matches/README.md) as it i
 
 - At 09:05 on the same day, before this plan was committed, a trial of the runner had already ended with a win of player 2: against an AI of ours that does nothing, after 1948 s, without a resignation in the recording. It was not planned, and the plan should have named it.
 - The answers of the reader were not stored before the lines were there. The reader never got a line, but its table was put in the results only after the review.
+- The raw files of that trial, `idle-001`, with their SHA-256 (RUN-8), because F-0030 uses it: `idle-001-state.xsdat` 5c922755336015600102e76482a7771bf3e18932bf4c26c41ecde757e38c1274, `idle-001-match.aoe2record` bab8fd723d22592181bd048f0e7382929e795bbd8f5c85135ee9e62da32c267d, `idle-001-end.png` 7e5d877e07aa4f8c9a19ad9e6964f9a891f071731d94bd464255acd9b548a196, `idle-001-statistics.png` b44939c31c76fd1bac7329d291a05e28efd60570142d6803d244de7bf1d11964.
