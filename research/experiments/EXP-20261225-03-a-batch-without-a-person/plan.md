@@ -29,3 +29,5 @@ Build 101.103.57257, with [the runner](../../../tools/matches/README.md) as it i
 **Also written down, without a mark:** the time on the clock and the matches in an hour, the lengths, the seeds, whether each match ended by a resignation or without one, and all notes. Only the kind of win that was seen is claimed. This says nothing about strength.
 
 ## Deviations
+
+- At 09:05 on the same day, before this plan was committed, a trial of the runner had already ended with a win of player 2: against an AI of ours that does nothing, after 1948 s, without a resignation in the recording. It was not planned, and the plan should have named it.
