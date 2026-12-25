@@ -8,6 +8,7 @@ from typing import cast
 import pytest
 from game_table import Table
 from invented_game import SEED, Course
+from PIL import Image
 
 from matches import batch
 from matches.game import NoWindowError
@@ -206,3 +207,23 @@ def test_a_lock_that_cannot_be_opened_says_so(tmp_path: Path):
     (tmp_path / "lock.db").mkdir()
     with pytest.raises(StoreError, match="lock"), Store(tmp_path).alone():
         pass
+
+
+def test_sparks_over_a_button_do_not_stop_the_batch(table: MakeTable):
+    """They fly over the last page, and hide for a moment what the runner knows it by."""
+    one = table(Course())
+    picture, looks = one.game.picture, [0]
+
+    def with_sparks() -> Image.Image:
+        if one.game.screen != "ended":
+            return picture()
+        looks[0] += 1
+        one.game.screen = "sparks" if looks[0] in (4, 5) else "ended"
+        try:
+            return picture()
+        finally:
+            one.game.screen = "ended"
+
+    one.game.picture = with_sparks
+    assert one.run()
+    assert one.lines[0]["ended"] == "win"

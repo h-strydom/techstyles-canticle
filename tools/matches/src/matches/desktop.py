@@ -20,6 +20,7 @@ _LOOK_SECONDS = 2
 _ANSWER_SECONDS = 2  # after this the desktop may be frozen, so look
 _COMMAND_SECONDS = 30
 _START_SECONDS = 600
+_READS = 5
 _NO_WINDOW = 3
 _OTHER_WINDOW = 4
 _VERSION_MARK = bytes.fromhex("bd04effe")  # where a Windows program holds its version as numbers
@@ -186,14 +187,16 @@ class Desktop:
         return self._must(f"[ -d {place} ] || exit 0; ls -1 {place}").decode().splitlines()
 
     def get(self, path: str) -> bytes | None:
-        """Read a file."""
+        """Read a file. It can go away while it is read, when a script in the game begins it again."""
         place = self._path(path)
-        done = self._run(f"[ -e {place} ] || exit {_NO_WINDOW}; cat {place}")
-        if done.returncode == _NO_WINDOW:
-            return None
-        if done.returncode != 0:
-            raise GameGoneError("The desktop could not read a file.")
-        return done.stdout
+        for _ in range(_READS):
+            done = self._run(f"[ -e {place} ] || exit {_NO_WINDOW}; cat {place}")
+            if done.returncode == _NO_WINDOW:
+                return None
+            if done.returncode == 0:
+                return done.stdout
+            self.wait(0.1)
+        raise GameGoneError("The desktop could not read a file.")
 
     def put(self, path: str, content: bytes) -> None:
         """Write a file."""

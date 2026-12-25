@@ -17,6 +17,7 @@ MAP_NAME = "canticle-match"
 _SCREEN_SECONDS = 20
 _BLACK_SECONDS = 120
 _STEPS = 8
+_LOOKS = 10  # at a screen without a name
 
 # What leads from each screen to the page with the settings.
 _WAY = {
@@ -112,9 +113,13 @@ class Eyes:
             GameGoneError: The window is black, or there is none.
             UnknownScreenError: Another screen is there.
         """
-        picture = self.game.picture()
-        now = self.references.screen(picture)
-        if now == screen:
+        looks = _LOOKS
+        while (now := self.references.screen(picture := self.game.picture())) != screen:
+            looks -= 1
+            if now or is_black(picture) or not looks:
+                break
+            self.game.wait(0.5)  # Something can cover it for a moment, such as the sparks on the last page.
+        else:
             return picture
         if is_black(picture):
             raise GameGoneError("The window of the game is black.")
