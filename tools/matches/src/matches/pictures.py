@@ -23,7 +23,7 @@ _SAME_TEXT = 0.005  # the part of the pixels that may differ when a field is dra
 _LIKE_TEXT = 0.3  # the same between a field and its list, where the letters fall between other pixels
 _SIZE_DIFFERS = 2
 _BLACK = 24
-_GOLD = 100
+_GOLD = 60
 _CROWN_PIXELS = 25
 
 
@@ -77,12 +77,16 @@ def part_that_differs(first: Image.Image, second: Image.Image) -> float:
 
 
 def winner_on_page(picture: Image.Image) -> int | None:
-    """Find the crown on the page with the statistics. None when not exactly one player has it."""
+    """Find the crown on the page with the statistics. None when not exactly one player has it.
+
+    Its place depends on the length of the names, so the whole row between the name and the numbers is searched.
+    """
     crowned: list[int] = []
     for number, numbers in enumerate(LAYOUT["winners"], start=1):
-        red, _green, blue = picture.crop(_box(numbers)).split()
-        # Gold has much more red than blue. The paper behind it has less of a difference.
-        if sum(ImageChops.subtract(red, blue).histogram()[_GOLD:]) > _CROWN_PIXELS:
+        red, green, blue = picture.crop(_box(numbers)).split()
+        # Gold has much more red and green than blue. The ribbon and the flags have little green, and paper more blue.
+        gold = ImageChops.subtract(ImageChops.darker(red, green), blue)
+        if sum(gold.histogram()[_GOLD:]) > _CROWN_PIXELS:
             crowned.append(number)
     return crowned[0] if len(crowned) == 1 else None
 

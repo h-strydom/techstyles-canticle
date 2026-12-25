@@ -98,6 +98,7 @@ class InventedGame:
     _course: Course | None = None
     _recording: str = ""
     crown: int = 1
+    crown_at: int = 530
 
     @property
     def frozen_seconds(self) -> float:
@@ -200,8 +201,11 @@ class InventedGame:
             left, top, right, bottom = LAYOUT["screens"][self.screen]["box"]
             picture.paste(_drawing(self.screen, (right - left, bottom - top)), (left, top))
         if self.screen == "statistics":
-            left, top, right, bottom = LAYOUT["winners"][self.crown - 1]
-            ImageDraw.Draw(picture).rectangle((left + 5, top + 5, right - 15, bottom - 15), (230, 200, 60))
+            pen = ImageDraw.Draw(picture)
+            left = self.crown_at
+            pen.rectangle((left, 256 + 50 * self.crown, left + 25, 266 + 50 * self.crown), (230, 200, 60))
+            # The loser can be the most valuable player, and has a red ribbon then.
+            pen.rectangle((left, 406 - 50 * self.crown, left + 15, 416 - 50 * self.crown), (200, 30, 40))
         return picture
 
     def click(self, x: int, y: int) -> None:

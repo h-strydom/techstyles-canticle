@@ -32,6 +32,14 @@ def test_the_winner_is_found_although_the_other_one_led(table: MakeTable, winner
     assert line["notes"] == []
 
 
+@pytest.mark.parametrize("place", [493, 514, 528, 700])
+def test_the_crown_is_found_wherever_the_length_of_the_names_puts_it(table: MakeTable, place: int):
+    one = table(Course(winner=2))
+    one.game.crown_at = place
+    assert one.run()
+    assert one.lines[0]["sources"] == {"script": 2, "recording": 2, "page": 2}
+
+
 def test_the_line_names_the_stored_files_and_the_settings(table: MakeTable):
     one = table(Course())
     _ = one.run()
