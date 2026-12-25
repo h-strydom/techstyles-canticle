@@ -317,6 +317,7 @@ def test_nobody_is_neutral_who_should_live_in_peace() -> None:
         ("voices-of-babylon", 1, 1, 3),
         ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
         ("the-rise-of-rome", 5, 3, 4),
+        ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
     }
 
 

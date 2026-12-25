@@ -49,7 +49,7 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 
 | Line | What it means for the missions |
 |---|---|
-| neutral players: somebody dies | Soldiers who are neutral to each other fight as soon as they meet, also yours and those of a player without an AI. When only one side calls the other an ally, the other one still attacks. Two allies leave each other alone. That speaks against [what the rules say](rules/README.md#players-who-are-neutral), so the peaceful ones need another way |
+| neutral players: somebody dies | Soldiers who are neutral to each other fight as soon as they meet, also yours and those of a player without an AI. When only one side calls the other an ally, the other one still attacks. Two allies leave each other alone. So the peaceful ones [are allies now](rules/README.md#players-who-are-neutral) until war begins |
 | landing, by itself: nobody comes | The game did not load a ship by itself. Our own orders are the way, by trigger and by script |
 | landing, substitute: too many or too few men | Not needed when real landings hold |
 | nobody's chest, guard script: it changes its owner | A computer player who came near a War Chest of nobody got it, with a script of ours that forbids it for soldiers |

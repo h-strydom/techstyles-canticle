@@ -160,5 +160,5 @@ Status: proposed
 
 - You start without villagers. Eight of Gaia stand on the map for you.
 - To destroy a Wonder needs time. The place for the new one must be free of ruins.
-- You see Rome as an ally, and it sees you as neutral. Here it sees you as an ally too, because neutral soldiers fight on sight in Return of Rome.
+- You see Rome as an ally, and it sees you as neutral. Nobody of Rome can fight, so nothing is changed.
 - The Campaign guide on Hardest says that nobody harasses you after the first fight. So the opponents are quieter now than we guessed before. A landing by Otho rests on the wiki alone. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

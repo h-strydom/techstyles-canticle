@@ -97,7 +97,7 @@ Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52
 
 ### Differences from the original
 
-- The first Elamites are neutral. Here you are allies, because neutral soldiers fight on sight in Return of Rome. They go to war when you attack them or end the alliance.
+- The first Elamites are neutral. Here you are allies, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They go to war when you attack them or end the alliance. So a Priest whom you find can convert none of them before that.
 
 ## 4. Intended behaviour
 
