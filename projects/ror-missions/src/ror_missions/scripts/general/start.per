@@ -10,7 +10,6 @@
 (defconst wave 1)
 (defconst gl-time 1)
 (defconst gl-villagers 2)
-(defconst gl-soldiers 3)
 (defconst gl-farms 4)
 (defconst gl-ready 5)
 (defconst gl-next-wave 6)
@@ -20,11 +19,16 @@
 (defconst gl-distance 10)
 (defconst gl-saving 30)
 (defconst gl-saves-from 31)
+(defconst gl-holding 32)
+(defconst gl-late 33)
 (defconst gl-own-x 61)
 (defconst gl-last-x 63)
 (defconst gl-goal-x 65)
 (defconst gl-foe-x 67)
 (defconst gl-home-x 69)
+; What a search found: four numbers, for our own things and for those of others.
+(defconst gl-found 91)
+(defconst gl-found-others 93)
 
 (defrule
     (true)
@@ -37,13 +41,15 @@
     (set-strategic-number sn-cap-civilian-explorers 0)
     (set-strategic-number sn-number-attack-groups 0)
     (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-disable-defend-groups 1)
     (set-strategic-number sn-focus-player-number 1)
     (set-strategic-number sn-target-player-number 1)
     (up-get-point position-self gl-home-x)
     (disable-self)
 )
 
-; Soldiers at home help whoever is hit within 25 tiles. Nobody goes further for that, so a guard stays a guard.
+; The town defence gives no targets, because it would disturb the orders of a wave. Its help stays on:
+; soldiers at home help whoever is hit within 25 tiles. Nobody goes further for that, so a guard stays a guard.
 (defrule
     (true)
 =>
@@ -57,7 +63,7 @@
 =>
     (up-get-fact game-time 0 gl-time)
     (up-get-fact unit-type-count-total villager gl-villagers)
-    (up-get-fact military-population 0 gl-soldiers)
     (up-get-fact building-type-count-total farm-first gl-farms)
     (set-goal gl-saving 0)
+    (set-goal gl-holding 0)
 )

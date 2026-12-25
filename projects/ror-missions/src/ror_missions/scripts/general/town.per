@@ -69,11 +69,13 @@
     (up-filter-status c: status-resource c: list-active)
     (up-find-resource c: gold c: 10)
     (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
     (set-goal gl-order 9)
 )
 
 (defrule
     (goal gl-order 9)
+    (up-compare-goal gl-found-others > 0)
     (up-set-target-object search-remote c: 0)
 =>
     (up-get-point position-object gl-goal-x)

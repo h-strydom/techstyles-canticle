@@ -3,6 +3,7 @@
 (defrule
     (timer-triggered 2)
     (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
     (up-set-target-object search-remote c: 0)
 =>
     (up-get-point position-object gl-goal-x)
@@ -41,12 +42,14 @@
     (up-find-remote c: wall-class c: 20)
     (up-find-remote c: gate-class c: 5)
     (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
     (set-goal gl-order 4)
 )
 
 (defrule
     (timer-triggered 2)
     (goal gl-order 4)
+    (up-compare-goal gl-found-others > 0)
     (up-set-target-object search-remote c: 0)
 =>
     (up-target-objects 1 action-default -1 -1)

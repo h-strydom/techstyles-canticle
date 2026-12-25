@@ -28,7 +28,7 @@ FACTS = {
 }
 ACTIONS = {
     **dict.fromkeys(("disable-self", "up-full-reset-search"), 0),
-    **dict.fromkeys(("build", "disable-timer", "research", "train", "up-set-target-point"), 1),
+    **dict.fromkeys(("build", "disable-timer", "research", "train", "up-set-target-point", "up-get-search-state"), 1),
     **dict.fromkeys(("enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
     **dict.fromkeys(("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact"), 3),
@@ -179,3 +179,38 @@ def test_refuses_names_that_it_does_not_know(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_the_technologies_are_those_of_the_game() -> None:
     assert RESEARCHES["Iron Age"] == 103
+
+
+def test_guards_are_soldiers_and_no_priests_ships_or_heroes() -> None:
+    """The guards come off those whom a wave could take, and not off everybody with a weapon."""
+    text = script_for(MISSIONS["reign-of-the-hittites-3"], "reign-of-the-hittites-3", 3)
+    counted, _, _ = text.partition("(up-modify-goal gl-ready c:- 5)")
+    search = counted.rpartition("(up-full-reset-search)")[2]
+    assert "infantry-class c: 40" in search
+    assert "object-data-type == hero" in search
+    assert "gl-soldiers" not in search
+
+
+def test_a_late_wave_leaves_with_whoever_is_there() -> None:
+    for mission, number in OPPONENTS:
+        if "attack" in all_settings()[mission][str(number)]:
+            text = script_for(MISSIONS[mission], mission, number)
+            assert "(up-modify-goal gl-wave-size g:= gl-ready)" in text
+
+
+def test_the_gutians_wait_for_the_captives_and_yamhad_stays_out_of_their_land() -> None:
+    mission = "reign-of-the-hittites-2"
+    babylon, yamhad, gutians = (script_for(MISSIONS[mission], mission, number) for number in (3, 4, 5))
+    home = "(up-copy-point gl-goal-x gl-home-x)"
+    assert home in gutians
+    assert home not in babylon
+    assert "(up-set-target-point gl-avoid-x)" in yamhad
+    assert "(up-set-target-point gl-avoid-x)" not in babylon
+    assert "(up-group-size c: wave < 1)" in babylon
+    assert "(up-group-size c: wave < 1)" not in yamhad
+
+
+def test_the_first_research_holds_the_soldiers_back() -> None:
+    text = script_for(MISSIONS["reign-of-the-hittites-1"], "reign-of-the-hittites-1", 2)
+    assert "(set-goal gl-holding 1)" in text
+    assert "(or (goal gl-holding 0) (town-under-attack))" in text
