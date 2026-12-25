@@ -117,12 +117,14 @@ class Original:
     players: tuple[Player, ...]
     neutral: tuple[Object, ...]
     ownerless: tuple[Object, ...] = ()  # Their owner does not take part.
+    messages: tuple[int, ...] = ()  # The numbers of the texts: what to do, hints, victory, defeat and history.
 
 
 @dataclass
 class _Head:
     names: list[str] = field(default_factory=list)
     records: list[tuple[int, ...]] = field(default_factory=list)
+    messages: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -178,7 +180,7 @@ def _head(cursor: Cursor) -> _Head:
     for _ in range(1 + MESSAGES):
         cursor.skip_text()
     for _ in range(MESSAGES):
-        cursor.skip(4)
+        head.messages.append(cursor.number("i"))
         cursor.skip_text()
     for _ in range(CINEMATICS):
         cursor.skip_text()
@@ -319,7 +321,17 @@ def read(content: bytes) -> Original:
     absent = [things for place, things in enumerate(owned.objects[1:]) if place not in active]
     ownerless = tuple(thing for things in absent for thing in things)
     players = tuple(_player(place, head, rules, owned) for place in active)
-    return Original(width, height, tiles[::3], tiles[1::3], rules.victory, players, owned.objects[0], ownerless)
+    return Original(
+        width,
+        height,
+        tiles[::3],
+        tiles[1::3],
+        rules.victory,
+        players,
+        owned.objects[0],
+        ownerless,
+        tuple(head.messages),
+    )
 
 
 def colour_in_rome(player: Player, players: tuple[Player, ...]) -> str:

@@ -1,0 +1,72 @@
+[
+ {
+  "folder": "ascent-of-egypt",
+  "title": 62600,
+  "about": 62601,
+  "victory": 70122,
+  "missions": 12
+ },
+ {
+  "folder": "glory-of-greece",
+  "title": 62603,
+  "about": 62604,
+  "victory": 70282,
+  "missions": 8
+ },
+ {
+  "folder": "voices-of-babylon",
+  "title": 62606,
+  "about": 62607,
+  "victory": 70382,
+  "missions": 8
+ },
+ {
+  "folder": "yamato",
+  "title": 62609,
+  "about": 62610,
+  "victory": 70482,
+  "missions": 8
+ },
+ {
+  "folder": "reign-of-the-hittites",
+  "title": 62612,
+  "about": 62613,
+  "victory": 70532,
+  "missions": 3
+ },
+ {
+  "folder": "the-rise-of-rome",
+  "title": 62615,
+  "about": 62616,
+  "victory": 70762,
+  "missions": 6
+ },
+ {
+  "folder": "ave-caesar",
+  "title": 62618,
+  "about": 62619,
+  "victory": 70842,
+  "missions": 4
+ },
+ {
+  "folder": "imperium-romanum",
+  "title": 62621,
+  "about": 62622,
+  "victory": 70952,
+  "missions": 5
+ },
+ {
+  "folder": "enemies-of-rome",
+  "title": 62624,
+  "about": 62625,
+  "victory": 71142,
+  "missions": 4
+ },
+ {
+  "folder": "the-first-punic-war",
+  "title": 62627,
+  "about": 62628,
+  "victory": 71232,
+  "missions": 3
+ }
+]

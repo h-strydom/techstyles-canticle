@@ -307,6 +307,55 @@ def sound_in_the_game_art(repo: Repo) -> None:
     repo.write("borrowed/game-art/horn.wav", "\0")
 
 
+def _mission_files(repo: Repo) -> None:
+    repo.write("borrowed/aoe1-de/LICENSE.md", "The notice.\n")
+    repo.write("borrowed/aoe1-de/ORIGIN.md", "Source: the game\nVersion: 1\nDate: 2026-01-02\n")
+
+
+@refused("BOR-7", "borrowed", "leaves the AI out")
+def scenario_beside_the_missions(repo: Repo) -> None:
+    _mission_files(repo)
+    repo.write("borrowed/aoe1-de/missions/raid-1.aoescn", "x\n")
+
+
+@refused("BOR-7", "borrowed", "Not allowed: script")
+def mission_with_a_word_of_its_own(repo: Repo) -> None:
+    _mission_files(repo)
+    repo.write("borrowed/aoe1-de/missions/raid-1.json", '{"title": "A Raid", "players": [{"script": "x"}]}\n')
+
+
+@refused("BOR-7", "borrowed", "This is an AI script. None may enter.")
+def mission_with_a_script_for_a_name(repo: Repo) -> None:
+    _mission_files(repo)
+    script = "(defrule (true) => (attack-now))" * 4
+    repo.write("borrowed/aoe1-de/missions/raid-1.json", '{"players": [{"name": "' + script + '"}]}\n')
+
+
+@refused("BOR-7", "borrowed", "terrain that do not fit the map")
+def mission_with_a_script_for_a_map(repo: Repo) -> None:
+    _mission_files(repo)
+    script = b"(defrule (true) => (attack-now))".hex()
+    repo.write("borrowed/aoe1-de/missions/raid-1.json", '{"width": 2, "height": 1, "terrain": ["' + script + '"]}\n')
+
+
+@refused("BOR-7", "borrowed", "no mission in our form")
+def mission_that_is_something_else(repo: Repo) -> None:
+    _mission_files(repo)
+    repo.write("borrowed/aoe1-de/missions/raid-1.json", "[1]\n")
+
+
+@refused("BOR-7", "borrowed", "This is no .mp3 file")
+def script_named_like_a_voice(repo: Repo) -> None:
+    _mission_files(repo)
+    repo.write("borrowed/aoe1-de/voices/70010.mp3", "(defrule (true) => (attack-now))\n")
+
+
+@refused("BOR-7", "borrowed", "This is an AI script")
+def script_among_the_texts(repo: Repo) -> None:
+    _mission_files(repo)
+    repo.write("borrowed/aoe1-de/texts.json", '{"1": "( DefRule (true) => (attack-now))"}\n')
+
+
 @refused("CHK-4", "languages", "settings for the type checker")
 def settings_file_for_the_type_checker(repo: Repo) -> None:
     repo.write("pyrightconfig.json", "{}\n")

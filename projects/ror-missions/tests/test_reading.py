@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from made_up import AI, Invented, Person, install, mission_file
 
-from ror_missions.campaigns import campaign_files, missions_in, one_mission
+from ror_missions.campaigns import campaign_files, missions_in
 from ror_missions.cursor import LONGEST_NAME, Cursor, UnreadableError
+from ror_missions.kept import one_mission
 from ror_missions.originals import LARGEST_MISSION, read
 
 

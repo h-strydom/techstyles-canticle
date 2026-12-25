@@ -105,6 +105,34 @@ MAY_USE = {
 
 # BOR-5. The one folder for the games' own art.
 GAME_ART = "borrowed/game-art/"
+MISSION_FILES = "borrowed/aoe1-de/"
+# BOR-7: everything that may be there. A mission is text in our own form, so no scenario with an AI in it can come.
+MISSION_FILES_ALLOWED = re.compile(
+    r"ORIGIN\.md|LICENSE\.md|campaigns\.json|texts\.json"
+    + r"|missions/[a-z0-9-]+\.json|(maps|campaigns|victories|screen)/[a-z0-9-]+\.webp|voices/\d+\.mp3"
+)
+MISSION_WORDS = frozenset(
+    {
+        *(
+            "campaign",
+            "number",
+            "title",
+            "sha256",
+            "width",
+            "height",
+            "victory",
+            "messages",
+            "terrain",
+            "heights",
+            "players",
+        ),
+        *("neutral", "ownerless", "conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "mode"),
+        *("all conditions", "name", "human", "civilization", "age", "food", "wood", "stone", "population"),
+        *("switched_off", "switched_off_unknown", "stances", "objects", "conditions", "wins_with_allies"),
+    }
+)
+MISSION_TILES = frozenset({"terrain", "heights"})  # Rows of the map, two letters for each tile.
+LONGEST_MISSION_WORD = 64
 PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ico", ".svg", ".tga", ".dds")
 
 BORROWED_FILE = re.compile(r"^borrowed/[^/]+/")

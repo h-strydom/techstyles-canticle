@@ -45,6 +45,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **Discoveries:** each player finds each one for himself, by a unit within 2 tiles. So both can have the same one, as in the original. How near one must come there is not known.
 - **The standard rules** (5 missions): whoever has a finished Wonder, or holds all Ruins or all Artifacts, wins after 1000 seconds of the game. The original says 2000 years. Its own texts give 3,000 years as 25 minutes, which is two years for each second. A Wonder that stands from the start counts from the first second: the owner confirmed it for the one of Lydia in Alexander the Great, so whoever does not destroy it loses at 16:40. When it falls, the time begins again.
 - **A time is what the timer in the game shows**, everywhere in this project, and goes over one to one. That is 1000 seconds for a Wonder, and the minutes that the owner tells. He reads them there. Triggers and scripts count the same seconds, so no speed changes them. On the clock on the wall, 1000 seconds are just under ten minutes at speed 1.7, the normal one of Return of Rome. What we have not checked: that the timer of AoE1 DE also runs faster at its faster speeds, and that a villager gathers as much in a second there as here.
+- **The texts** for what to do, hints, victory, defeat and history are those of the original. What to do shows during the mission. In a campaign it does not show before the start ([F-0004](../../research/findings/F-0004-instructions-do-not-show-in-a-campaign.md)), so the intro of the campaign file will say it.
 - **You lose** when nothing of yours is left. No trigger says so, because the game does. That is not tried yet.
 - **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, and who goes to war when you attack him, declare war on him, or convert one of his men. For the last one you need a Priest at the start, and only those count whom he has at the start. The trigger does not see who attacks him: an elephant would do. So the scripts of these players never hunt elephants.
 - **Colours** follow [the rules](rules/README.md#colours).
@@ -64,9 +65,9 @@ A limit works at its trunk, as in the original: a building or an age is off, and
 
 ## Reading the originals
 
-INSTALLATION is any folder with the layout of an installed AoE1 DE. Needed today: `Content/Campaigns/*.aoecpn`, ten files. For texts, pictures and voices also the English string table, `Data/campaigns.json`, `Assets/UI/images/maps/`, `Assets/UI/backdrops/` and `Content/Voice Over/en/`.
+The missions come from `borrowed/aoe1-de`. With `--from` they come from any folder with the layout of an installed AoE1 DE.
 
-The reader steps over the original AI by its length and never decodes it. `convert` refuses a target inside a repository. What of the game's files enters this repository is decided with the merge that brings them.
+The reader steps over the original AI by its length and never decodes it. `convert` refuses a target inside a repository. What the missions need of the game stands in [borrowed/aoe1-de](../../borrowed/aoe1-de/ORIGIN.md), in the form of [BOR-7](../../standards/borrowed.md#bor-7) and without the AI. A test builds the ends of all 61 missions from it, and compares the facts in the rules with it.
 
 ## What comes over from the old converter
 
@@ -113,7 +114,7 @@ How to do both comes only from the public description of the script language, an
 1. **Done:** the reader, `facts`, and the maps for the tries.
 2. **Done:** the layouts of all 61, with the comparison, and the test suite.
 3. **Victory and defeat** for all 61.
-4. **The files of AoE1 DE that a build needs**, with the decision about them, and the texts.
+4. **The files of AoE1 DE that a build needs**, with [the decision](../../standards/decisions/0018-missions-of-aoe1-are-in-the-repository.md) about them, and the texts.
 5. **The general mission AI**, first in Reign of the Hittites. This is the first build for the owner to play.
 6. **The campaign file** with screen, intros and voices.
 7. The other nine campaigns, one after the other.
