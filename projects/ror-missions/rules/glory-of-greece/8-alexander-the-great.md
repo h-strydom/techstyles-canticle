@@ -1,0 +1,114 @@
+# Alexander the Great
+
+[Glory of Greece](../README.md), mission 8.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fe9c534e1e2df06b -->
+
+## 1. Factions
+
+Map: 200 x 200 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Macedonians (1) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Satrapy of Lydia (2) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Satrapy of Eber-Nari (3) | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
+| Persian Army (4) | Persian | Iron Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4)
+- Satrapy of Lydia (2): ally of Satrapy of Eber-Nari (3), Persian Army (4)
+- Satrapy of Eber-Nari (3): ally of Persian Army (4)
+
+On the map for **You**, Macedonians (1):
+
+- (143, 3): 8 Phalanx, 6 House, 4 Cavalry, 3 Villager, Alexander, Dock, Government Center, Market, Stable, Temple, Town Center
+- (31, 12): 2 Villager, Granary
+- (116, 2): House
+- (48, 12): Watch Tower
+
+On the map for Satrapy of Lydia (2):
+
+- (129, 55): 8 House, 7 Phalanx, 4 Guard Tower, 2 Villager, Barracks, Government Center, Market, Temple, Town Center, Wonder
+- (67, 73): 4 House, 3 Phalanx, 2 Dock, 2 Guard Tower, Archery Range, Barracks, Government Center, Market, Temple, Town Center
+- (187, 51): 7 House, 2 Villager, Barracks, Dock, Market, Temple, Town Center
+- (104, 99): 6 House, 3 Phalanx, Barracks, Dock, Market, Stable
+- (88, 89): Town Center
+- 132 pieces of Medium Wall, (58, 50) to (139, 109)
+
+On the map for Satrapy of Eber-Nari (3):
+
+- (11, 189): 7 House, 4 Improved Bowman, Government Center, Temple
+- (60, 174): 3 Improved Bowman, 2 Dock, 2 Villager, Archery Range, Government Center, House, Siege Workshop, Temple
+- (108, 136): 3 Improved Bowman, 2 Guard Tower, Archery Range, Government Center, Market, Stable, Temple
+- (78, 126): 6 House, Dock, Guard Tower, Market
+- (72, 159): 2 Dock, Guard Tower, Town Center, Trade Workshop
+- (1, 170): Guard Tower
+- (11, 172): Guard Tower
+- 74 pieces of Medium Wall, (48, 127) to (116, 186)
+
+On the map for Persian Army (4):
+
+- (171, 158): 10 House, 4 Scythe Chariot, 3 Elephant Archer, 3 Villager, 2 Archery Range, 2 Barracks, 2 Siege Workshop, 2 Stable, Town Center
+- (141, 189): 4 Guard Tower, 4 House, 4 Scythe Chariot, 2 Archery Range, 2 Stable, Elephant Archer, Government Center, Siege Workshop, Temple
+- 58 pieces of Fortified Wall, (133, 179) to (149, 199)
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Macedonians (1) | Iron Age | nothing |
+| Satrapy of Lydia (2) | Iron Age | nothing |
+| Satrapy of Eber-Nari (3) | Iron Age | nothing |
+| Persian Army (4) | Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- own 1 Wonder inside (3, 169) to (8, 173)
+
+**You also win** when this is true: all enemies are defeated, or a Wonder, all Ruins or all Artifacts are held long enough.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253073f2b8004c70f30ad5d4dc32`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Satrapy of Lydia (2)
+
+- **Goal** (shown): Hold Asia Minor. It already owns a Wonder at the start.
+- **Does** (shown): Many places far apart, badly joined, with a few guards each.
+- **Does** (assumed): General opponent, slow, that defends one place at a time.
+- **You** (shown): Strike each opponent alone before they are ready.
+- **Settings** (assumed): first attack minute 12; size 4 to 10; target your town; never with its allies together.
+
+### Satrapy of Eber-Nari (3)
+
+- **Goal** (shown): Hold the land where your Wonder must stand.
+- **Does** (shown): Four places and a wall between you and Egypt, and few soldiers.
+- **Does** (assumed): General opponent that stays behind its wall for long.
+- **Settings** (assumed): first attack minute 20; size 4 to 10; target your forward base; never with its allies together.
+
+### Persian Army (4)
+
+- **Goal** (shown): Be the strongest army far in the east.
+- **Does** (shown): Trains Scythe Chariots and Elephant Archers from two camps, one behind a strong wall.
+- **Does** (assumed): General opponent that always goes for chariots and elephants, and comes late but strong.
+- **Settings** (assumed): first attack minute 20; size 6 to 14; target your town; never without elephants or chariots.
+
+**Watch in the original:** who starts a Wonder, when, and how long you have.
+
+## 5. Open doubts and known faults
+
+- The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. Under these an enemy Wonder that stands long enough should win for the enemy.
