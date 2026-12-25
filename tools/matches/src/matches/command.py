@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import math
 import sys
 import time
 from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
+from typing import cast
 
 from matches.batch import BatchStoppedError, Runner
 from matches.desktop import Desktop, SettingsError, read_settings
@@ -58,6 +60,22 @@ def _say(text: str) -> None:
     print(f"{time.strftime('%H:%M:%S')} {text}", flush=True)
 
 
+def _plain(value: object) -> object:
+    """JSON has no word for a number such as NaN, so it becomes null."""
+    if isinstance(value, tuple):
+        return [_plain(each) for each in cast("tuple[object, ...]", value)]
+    return None if isinstance(value, float) and not math.isfinite(value) else value
+
+
+def _print_records(path: Path) -> int:
+    found = read_state(path.read_bytes())
+    for record in found.records:
+        print(json.dumps(asdict(record) | {"values": _plain(record.values)}, ensure_ascii=False, allow_nan=False))
+    if found.cut:
+        print(f"{path.name} is cut in the middle of a record. What came after is missing.", file=sys.stderr)
+    return 0
+
+
 def _runner_version() -> str:
     package = Path(__file__).parents[2]
     return last_commit(package.parent, package.name)
@@ -95,9 +113,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _options(arguments)
     try:
         if options.what == "records":
-            for record in read_state(options.file.read_bytes()).records:
-                print(json.dumps(asdict(record), ensure_ascii=False))
-            return 0
+            return _print_records(options.file)
         settings = read_settings(options.settings.expanduser())
         game, folder = Desktop(settings), Path(settings["store"])
         references = References(folder / "references")
@@ -106,7 +122,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
             if options.what == "run":
                 return _run(options, game, store, references)
             if options.what == "install":
-                _ = install(game, map_text("Arabia"), script_text(LONGEST))
+                own_map = map_text("Arabia")
+                _ = install(game, own_map, script_text(LONGEST, own_map))
                 return 0
             picture = game.picture()
             for name in options.names:

@@ -2,6 +2,7 @@
 // The game writes at most 1 MiB to a file (F-0029). So most values are written only every ten seconds and at the end.
 // Every value is a little-endian int32 or float32. A string is an int32 length and then the bytes.
 const int cLimit = 0;         // game seconds after which the match is ended, 0 for never. The runner fills it in.
+const int cMark = 0;          // a short hash of the map and all scripts. The runner fills it in.
 const int cUnitsEvery = 60;   // game seconds between two full lists of units
 const int cAllEvery = 10;     // game seconds between two records with every value
 
@@ -141,12 +142,13 @@ void writeUnits(int p = 1) {
 void writeStart() {
     xsCreateFile(false);
     writeHead(cKindStart);
-    xsWriteInt(2);  // the version of this file
+    xsWriteInt(3);  // the version of this file
     xsWriteInt(xsGetMapSeed());
     xsWriteInt(xsGetNumPlayers());
     xsWriteInt(xsGetVictoryType());
     xsWriteInt(xsGetDifficulty());
     xsWriteInt(cLimit);
+    xsWriteInt(cMark);
     for (p = 1; <= 2) {
         xsWriteInt(xsGetPlayerCivilization(p));
         xsWriteInt(xsGetPlayerType(p));

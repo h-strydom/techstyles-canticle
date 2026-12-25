@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import cast
 
 START, STATE, UNITS, LIMIT, ALL, RECORD = 1001, 1002, 1003, 1004, 1005, 1006
-FILE_FORMAT = 2
+FILE_FORMATS = (2, 3)  # the second one brought the mark
 FULL = 2**20 - 300  # a record more may not fit
 PLAYERS = (1, 2)
 _WHOLE, _FRACTION, _TEXT, _PLACE = 1, 2, 3, 4  # the values in a record of a test
@@ -33,6 +33,7 @@ class Start:
     difficulty: int
     limit: int
     civilizations: tuple[int, ...]
+    mark: int | None  # a short hash of the map and all scripts, as the script that plays has it
 
 
 type Value = int | float | str | tuple[float, float, float]
@@ -79,9 +80,13 @@ class State:
 def _start(content: bytes, at: int) -> tuple[Start, int]:
     numbers = cast("tuple[int, ...]", _START.unpack_from(content, at))
     version, seed, _players, _victory, difficulty, limit = numbers
-    if version != FILE_FORMAT:
-        raise StateError(f"The script writes version {version} of its file, and we read version {FILE_FORMAT}.")
+    if version not in FILE_FORMATS:
+        raise StateError(f"The script writes version {version} of its file, and we read {FILE_FORMATS}.")
     at += _START.size
+    mark = None
+    if version != FILE_FORMATS[0]:
+        (mark,) = struct.unpack_from("<i", content, at)
+        at += 4
     civilizations: list[int] = []
     for _ in PLAYERS:
         civilization, _type, length = struct.unpack_from("<3i", content, at)
@@ -90,7 +95,7 @@ def _start(content: bytes, at: int) -> tuple[Start, int]:
             raise struct.error
         civilizations.append(civilization)
         at += length
-    return Start(seed, difficulty, limit, tuple(civilizations)), at
+    return Start(seed, difficulty, limit, tuple(civilizations), mark), at
 
 
 def _after_units(content: bytes, at: int) -> int:

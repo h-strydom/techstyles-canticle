@@ -13,7 +13,7 @@ START = start_record((1, 13), -1, 900)
 def test_the_leader_is_not_the_winner():
     found = state.read(START + state_record(0, 2) + units_record(0, 1) + state_record(1, 2))
     assert (found.ended, found.winner, found.victor) == (False, None, 2)
-    assert found.start == state.Start(4242, -1, 900, (1, 13))
+    assert found.start == state.Start(4242, -1, 900, (1, 13), 7)
 
 
 def test_the_last_record_names_the_winner():
@@ -41,8 +41,14 @@ def test_a_record_that_is_half_written_is_left_out(last: bytes):
 def test_an_unknown_record_or_version_is_refused():
     with pytest.raises(state.StateError, match="kind 7"):
         _ = state.read(START + head(7, 0, 0))
-    with pytest.raises(state.StateError, match="version 3"):
-        _ = state.read(start_record((1, 2), 0, 0, version=3))
+    with pytest.raises(state.StateError, match="version 4"):
+        _ = state.read(start_record((1, 2), 0, 0, version=4))
+
+
+def test_a_file_from_before_the_mark_can_still_be_read():
+    found = state.read(start_record((1, 13), -1, 900, version=2) + state_record(0, 1))
+    assert found.start == state.Start(4242, -1, 900, (1, 13), None)
+    assert not found.cut
 
 
 def test_the_other_player_won_when_one_resigned():

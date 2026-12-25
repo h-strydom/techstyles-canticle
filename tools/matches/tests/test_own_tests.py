@@ -13,7 +13,9 @@ from invented_game import Course, head, start_record, state_record
 
 from matches import state
 from matches.command import main
+from matches.match import WrongMatchError
 from matches.plan import PlanError, read
+from matches.script import map_text, mark_of, script_text
 
 type MakeBatch = Callable[..., Path]
 type MakeTable = Callable[..., Table]
@@ -49,6 +51,30 @@ def test_a_map_and_scripts_of_ours_are_played_and_hashed(table: MakeTable):
     assert line["own_files"] == {path: hashlib.sha256(text.encode()).hexdigest() for path, text in OWN.items()}
 
 
+def test_the_mark_of_the_match_follows_the_map_and_the_scripts():
+    one = [mark_of(script_text(900, map_text("Arabia"), b"int a;"))]
+    others = [
+        mark_of(script_text(900, map_text("Arena"), b"int a;")),
+        mark_of(script_text(900, map_text("Arabia"), b"int b;")),
+        mark_of(script_text(901, map_text("Arabia"), b"int a;")),
+    ]
+    assert len({*one, *others}) == 4
+    assert one == [mark_of(script_text(900, map_text("Arabia"), b"int a;"))]
+    assert all(0 < mark < 10**9 for mark in (*one, *others)), "A number in a script has at most 9 digits."
+
+
+def test_a_match_with_another_script_stops_the_batch(table: MakeTable):
+    one = table(Course(), own=OWN, map=ROOM, scripts=[RULE])
+    one.game.other_mark = 1
+    with pytest.raises(WrongMatchError, match="map or script"):
+        _ = one.run()
+    assert one.lines[0]["ended"] == "wrong settings"
+
+
+def test_an_empty_map_of_ours_is_not_replaced_by_one_of_the_game():
+    assert map_text("a/b.rms", b"") == b"#includeXS canticle-match.xs\n"
+
+
 def test_a_batch_on_a_map_of_the_game_names_no_files(table: MakeTable):
     one = table(Course())
     assert one.run()
@@ -70,9 +96,21 @@ def test_a_wrong_name_of_a_file_is_refused(make_batch: MakeBatch, changes: dict[
         _ = read(make_batch(own=OWN, **changes))
 
 
-def test_a_map_brings_no_script_past_the_plan(make_batch: MakeBatch):
-    with pytest.raises(PlanError, match="scripts"):
-        _ = read(make_batch(own={ROOM: "#includeXS other.xs\n"}, map=ROOM))
+@pytest.mark.parametrize(
+    "text",
+    ["#includeXS other.xs\n", "#include_drs Arabia.rms\n", "#INCLUDE other.rms\n", "  # include_drs other.rms 54\n"],
+)
+def test_a_map_brings_no_other_file_past_the_plan(make_batch: MakeBatch, text: str):
+    with pytest.raises(PlanError, match=r"room\.rms includes"):
+        _ = read(make_batch(own={ROOM: "<PLAYER_SETUP>\n" + text}, map=ROOM))
+
+
+@pytest.mark.parametrize(
+    "text", ['include "other.xs";\n', "int a = 1; include/**/'other.xs';\n", 'Include\n"other.xs";']
+)
+def test_a_script_brings_no_other_file_past_the_plan(make_batch: MakeBatch, text: str):
+    with pytest.raises(PlanError, match=r"rule\.xs includes"):
+        _ = read(make_batch(own={RULE: text}, scripts=[RULE]))
 
 
 def test_a_script_that_changed_after_the_batch_is_refused(make_batch: MakeBatch):
@@ -132,6 +170,48 @@ def test_a_script_with_a_mistake_stops_the_batch(table: MakeTable):
     assert (line["ended"], one.game.starts) == ("unreadable", 0)
     assert list(cast("dict[str, str]", line["files"])) == ["batch-001-message.png"]
     assert "/" not in str(line["notes"]), "The line is public, and names no place on this computer."
+
+
+def test_a_match_that_never_began_is_no_mistake_of_a_script(table: MakeTable):
+    one = table(Course(silent=True, stands_still=0, shows="menu"), Course(), own=OWN, map=ROOM, scripts=[RULE])
+    assert one.run()
+    assert [line["ended"] for line in one.lines] == ["left", "win"]
+
+
+def test_a_match_that_stands_still_at_its_start_is_a_hang(table: MakeTable):
+    one = table(Course(silent=True, stands_still=0), Course(), own=OWN, map=ROOM, scripts=[RULE])
+    assert one.run()
+    assert [line["ended"] for line in one.lines] == ["hang", "win"]
+    assert one.game.starts == 1
+
+
+def test_the_last_file_is_read_again_when_it_is_torn(table: MakeTable):
+    one = table(Course(restarts=True), own=OWN, map=ROOM, scripts=[RULE], state_each_second=False)
+    get, looks = one.game.get, [0]
+
+    def torn(path: str) -> bytes | None:
+        content = get(path)
+        if content and path.endswith(".xsdat") and one.game.screen == "statistics":
+            looks[0] += 1
+            return content[:40] if looks[0] < 3 else content
+        return content
+
+    one.game.get = torn
+    assert one.run()
+    assert one.lines[0]["ended"] == "win"
+
+
+def test_a_cut_file_and_odd_numbers_are_said(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    file = tmp_path / "state.xsdat"
+    odd = record(1, b"odd", *[struct.pack("<if", 2, float(value)) for value in ("nan", "inf")])
+    odd += record(2, b"place", struct.pack("<i3f", 4, float("nan"), 1, 2))
+    _ = file.write_bytes(START + odd + FULL[:-1])
+    assert main(["records", str(file)]) == 0
+    printed = capsys.readouterr()
+    lines = [cast("dict[str, object]", json.loads(line)) for line in printed.out.splitlines()]
+    assert [line["values"] for line in lines] == [[None, None], [[None, 1.0, 2.0]]]
+    assert "NaN" not in printed.out
+    assert "cut" in printed.err
 
 
 def test_a_test_may_keep_no_record_of_each_second(table: MakeTable):

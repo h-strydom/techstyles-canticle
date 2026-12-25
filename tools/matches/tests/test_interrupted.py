@@ -227,3 +227,14 @@ def test_sparks_over_a_button_do_not_stop_the_batch(table: MakeTable):
     one.game.picture = with_sparks
     assert one.run()
     assert one.lines[0]["ended"] == "win"
+
+
+@pytest.mark.parametrize("page", ["ended", "statistics"])
+def test_a_page_that_stays_after_the_clicks_leads_to_a_restart(table: MakeTable, page: str):
+    """The game froze like that once. The match before it is over, and its files are there."""
+    one = table(Course(winner=2), Course(), matches=2)
+    one.game.stuck = page
+    assert one.run()
+    assert [line["result"] for line in one.lines] == [2, 1]
+    assert one.game.starts == 1
+    assert all(line["files"] for line in one.lines)

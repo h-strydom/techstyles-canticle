@@ -46,6 +46,9 @@ _NEEDED = {
 }
 _OPEN = ("...", "\u2026")
 _NOT_REVIEWED = re.compile(r"(not|no|none|nobody|never|pending|todo|n/a|-|\?)(\W.*)?", re.IGNORECASE)
+# Every form, and the word alone in a script, also in a comment: a file that slips in costs more than another word.
+_MAP_INCLUDES = re.compile(rb"#\s*include", re.IGNORECASE)
+_SCRIPT_INCLUDES = re.compile(rb"\binclude\b", re.IGNORECASE)
 _PATH = re.compile(r"\w[\w.-]*(/\w[\w.-]*)+")
 _EXPERIMENT = re.compile(r"research/experiments/(?P<id>EXP-\d{8}-\d\d)-[a-z0-9-]+")
 
@@ -190,8 +193,11 @@ def _own_files(repository: Path, commit: str, name: str, scripts: tuple[str, ...
             repository, "diff", "--name-only", commit, "HEAD", "--", path
         ):
             raise PlanError(f"{path} changed after the commit of the batch. Commit a new batch after it.")
-    if b"#includexs" in found.get(name, b"").lower():
-        raise PlanError(f'{name} includes a script. Name it under "scripts", so that its hash is stored.')
+    for path, content in found.items():
+        if (_MAP_INCLUDES if path == name else _SCRIPT_INCLUDES).search(content):
+            raise PlanError(
+                f'{path} includes another file, whose hash nobody would store. Name scripts under "scripts".'
+            )
     return found
 
 

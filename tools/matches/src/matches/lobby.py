@@ -17,6 +17,7 @@ MAP_NAME = "canticle-match"
 _SCREEN_SECONDS = 20
 _BLACK_SECONDS = 120
 _STEPS = 8
+_CLICKS = 4  # on one page, before the game counts as frozen
 _LOOKS = 10  # at a screen without a name
 
 # What leads from each screen to the page with the settings.
@@ -144,11 +145,20 @@ class Lobby:
     eyes: Eyes
 
     def open(self) -> None:
-        """Go to the page, from any screen that has a known way."""
+        """Go to the page, from any screen that has a known way.
+
+        Raises:
+            GameGoneError: A page does not go away. The game froze like that once.
+            UnknownScreenError: The way leads somewhere else.
+        """
+        seen: list[str] = []
         for _ in range(_STEPS):
             screen = self.eyes.wait_for("lobby", *_WAY)
             if screen == "lobby":
                 return
+            seen.append(screen)
+            if seen[-_CLICKS:] == [screen] * _CLICKS:
+                raise GameGoneError(f"The page {screen} stays after each click.")
             self.eyes.press(_WAY[screen], screen)
             self.eyes.game.wait(1.5)
         raise self.eyes.unknown("The way to the settings does not end.", self.eyes.game.picture())

@@ -116,6 +116,6 @@ def test_an_ai_of_somebody_else_is_only_a_name_and_a_version(make_batch: MakeBat
 
 def test_the_map_and_the_script():
     assert map_text("Arabia") == b"#includeXS canticle-match.xs\n#include_drs Arabia.rms\n"
-    script = script_text(900).decode()
+    script = script_text(900, b"").decode()
     assert "const int cLimit = 900;" in script
     assert "cLimit = 0;" not in script

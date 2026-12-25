@@ -3,6 +3,7 @@
 import re
 from importlib.resources import files
 from pathlib import PurePosixPath
+from typing import cast
 
 from matches.game import Game
 from matches.lobby import MAP_NAME
@@ -18,16 +19,31 @@ _OUR_FILES = f"{_AI_FOLDER}/canticle-files.txt"
 
 def map_text(name: str, own: bytes | None = None) -> bytes:
     """Return the random map: one of the game, or the text of our own one. Our script goes in front."""
-    return f"#includeXS {MAP_NAME}.xs\n".encode() + (own or f"#include_drs {name}.rms\n".encode())
+    return f"#includeXS {MAP_NAME}.xs\n".encode() + (own if own is not None else f"#include_drs {name}.rms\n".encode())
 
 
-def script_text(time_limit: int, *own: bytes) -> bytes:
-    """Return our script with the time limit of the plan, and then the scripts of a test. The game reads one file."""
-    text = (files("matches") / "installed" / f"{MAP_NAME}.xs").read_text(encoding="utf-8")
-    text, count = re.subn(r"(?m)^const int cLimit = \d+;", f"const int cLimit = {time_limit};", text)
+def _set(text: str, name: str, value: int) -> str:
+    text, count = re.subn(rf"(?m)^const int {name} = \d+;", f"const int {name} = {value};", text)
     if count != 1:
-        raise PlanError("The script has no place for the time limit.")
-    return b"\n".join([text.encode(), *own])
+        raise PlanError(f"The script has no place for {name}.")
+    return text
+
+
+def mark_of(script: bytes) -> int:
+    """Return the mark that the script writes when the match begins."""
+    return int(cast("list[bytes]", re.findall(rb"(?m)^const int cMark = (\d+);", script))[0])
+
+
+def script_text(time_limit: int, map_content: bytes, *own: bytes) -> bytes:
+    """Return our script with the time limit of the plan, and then the scripts of a test. The game reads one file.
+
+    A short hash of the map and all scripts stands in it as a number. The script writes it, so that we see what plays.
+    """
+    text = (files("matches") / "installed" / f"{MAP_NAME}.xs").read_text(encoding="utf-8")
+    text = _set(text, "cLimit", time_limit)
+    # A number in a script has at most 9 digits.
+    mark = int(sha256(b"\n".join([map_content, text.encode(), *own])), 16) % (10**9 - 1) + 1
+    return b"\n".join([_set(text, "cMark", mark).encode(), *own])
 
 
 def _files_of(batch: Batch, name: str, folder: str) -> tuple[str, dict[str, bytes]]:
