@@ -1,0 +1,126 @@
+# Vengeance
+
+[Voices of Babylon](../README.md), mission 3.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c58c0ad1b4b0ced2 -->
+
+## 1. Factions
+
+Map: 120 x 120 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Babylonians (1) | Babylonian | Bronze Age | 50 | 650, 500, 200, 450 |
+| Babylon (2) | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
+| Hittite Looters (3) | Hittite | Bronze Age | 50 | 0, 0, 0, 0 |
+| Hittite Army (4) | Hittite | Bronze Age | 50 | 500, 500, 0, 500 |
+
+- You: ally of Babylon (2); enemy of Hittite Looters (3), Hittite Army (4)
+- Babylon (2): enemy of Hittite Looters (3), Hittite Army (4)
+- Hittite Looters (3): ally of Hittite Army (4)
+
+On the map for **You**, Babylonians (1):
+
+- (12, 27): 4 Composite Bowman, 4 Villager
+- (10, 101): 3 Composite Bowman
+- (22, 101): 3 Composite Bowman
+
+On the map for Babylon (2):
+
+- (76, 8): 5 House, 3 Farm, Granary
+- (96, 28): 5 House, 3 Farm, Granary
+- (61, 31): 4 House, Farm
+- (58, 76): 3 House, 2 Farm
+- (9, 99): 2 House, Archery Range, Government Center
+- (29, 97): 3 House, Temple
+- (42, 50): 4 House
+- (43, 111): 3 House
+- (53, 116): 3 House
+- (115, 12): 2 House
+- (79, 57): Farm
+- 142 pieces of Fortified Wall, (4, 87) to (33, 117)
+
+On the map for Hittite Looters (3):
+
+- (17, 101): 6 Broad Swordsman, 5 Chariot, 3 Chariot Archer, 2 Stone Thrower
+- (44, 51): 3 Broad Swordsman, 2 Chariot
+- (42, 115): 2 Chariot, Chariot Archer, Stone Thrower
+- (19, 82): Chariot, Stone Thrower
+- (96, 31): 2 Chariot
+- (78, 7): 2 Chariot
+- (58, 79): 2 Broad Swordsman
+- (60, 35): 2 Broad Swordsman
+- (4, 84): Chariot Archer
+
+On the map for Hittite Army (4):
+
+- (99, 72): 5 House, 5 Villager, 2 Sentry Tower, Archery Range, Barracks, Granary, Town Center
+
+Belongs to nobody:
+
+- (98, 8): 3 Broad Swordsman, 2 Composite Bowman
+- (59, 51): 3 Composite Bowman, Scout
+- (19, 94): Ruins
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Babylonians (1) | Bronze Age to Iron Age | nothing |
+| Babylon (2) | Iron Age | nothing |
+| Hittite Looters (3) | Bronze Age to Iron Age | nothing |
+| Hittite Army (4) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- hold the Ruins at (19, 94)
+- Hittite Army (4) is defeated
+
+**You also win** when this is true: all enemies are defeated: Hittite Looters (3), Hittite Army (4).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `b154f17cdb254acb519ba059e3d9574ace00dce0b9a22cbc4a2cbc9c8351238f`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Babylon (2)
+
+- **Goal** (shown): None. These are the ruined villages and the fallen city, on your side.
+- **Does** (shown): Owns houses and farms, and nobody lives there. The Looters stand among them.
+- **Settings** (assumed): first attack none; size none; target none; never acts.
+
+### Hittite Looters (3)
+
+- **Goal** (shown): Plunder the land and the city.
+- **Does** (shown): 32 soldiers and siege weapons in nine groups, each at a village or in the ruins of the city. Nothing to train more.
+- **Does** (assumed): Destroys the villages at its places, and fights who comes near.
+- **You** (shown): Clear one place after the other, and find your own scattered Archers.
+- **Settings** (assumed): first attack none; size one group; target the villages; never all groups together.
+
+### Hittite Army (4)
+
+- **Goal** (shown): Hold the camp until it goes home with the loot.
+- **Does** (shown): A camp with five villagers, two towers and no soldier yet.
+- **Does** (assumed): General opponent, the only one that grows.
+- **You** (shown): Burn the camp. Win the river first.
+- **Settings** (assumed): first attack minute 12; size 4 to 12; target your new base; never joins the Looters.
+
+**Watch in the original:** whether the Looters burn the villages, and whether they come to your camp.
+
+## 5. Open doubts and known faults
+
+- To hold the Ruins means that nobody else came by last. Looters stand close to them.

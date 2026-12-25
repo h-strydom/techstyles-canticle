@@ -18,7 +18,13 @@ class Mission:
 
     campaign: str
     number: int
+    title: str
     content: bytes
+
+
+def _title(name: str) -> str:
+    """The file calls a mission by a code, a number and its title, such as `Scn1-01-Hunting`."""
+    return re.sub(r"^\w+-\d+-", "", name)
 
 
 def _order(path: Path) -> tuple[int, str]:
@@ -48,11 +54,11 @@ def missions_in(path: Path) -> Iterator[Mission]:
     cursor.skip_text()
     for number in range(1, count + 1):
         size, start = cursor.numbers("Q", 2)
-        cursor.skip_text()
+        title = _title(cursor.name())
         cursor.skip_text()
         if start + size > len(content):
             raise UnreadableError(f"Mission {number} stands behind the end of the file.")
-        yield Mission(_without_number(path), number, content[start : start + size])
+        yield Mission(_without_number(path), number, title, content[start : start + size])
 
 
 def one_mission(installation: Path, campaign: str, number: int) -> Mission:

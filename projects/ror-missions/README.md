@@ -3,14 +3,14 @@
 The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Return of Rome, rebuilt tile for tile, with new computer opponents.
 
 - **For:** Return of Rome.
-- **Belongs here:** what turns an original mission into one for Return of Rome, and our briefs, triggers and mission AIs.
+- **Belongs here:** what turns an original mission into one for Return of Rome, and our rules documents, triggers and mission AIs.
 - **Does not belong here:** files of AoE1 DE, or a finished build.
 
 **Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects and players. No game has loaded one yet, nothing acts in them, and they cannot be won. The first campaign to finish is Reign of the Hittites.
 
 | File | What is in it |
 |---|---|
-| [briefs/](briefs/README.md) | One brief for each mission: what every opponent does and never does |
+| [rules/](rules/README.md) | One document for each mission: who plays, what is limited, how it is won, and what every opponent does |
 | [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
 | [substitutes.md](substitutes.md) | What differs from the original, how often, and what is doubtful |
 | [comfort.md](comfort.md) | What we add for comfort |
@@ -26,11 +26,13 @@ You need your own AoE1 DE. Run the commands in the top folder of the repository,
 | `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
 | `uv run ror-missions convert INSTALLATION FOLDER` | Saves every mission as a scenario of Return of Rome, reads it back and compares it with the original. `--campaign hittites` takes one campaign, `--original` leaves our comfort out. Beside each scenario stands a text with its differences. All 61 take about two and a half minutes |
 | `uv run ror-missions compare INSTALLATION FOLDER` | Compares scenarios that are there already, with the same names. So a file that the game has saved again can be compared too, as long as its version is 1.59 |
+| `uv run ror-missions rules INSTALLATION projects/ror-missions/rules` | Writes these facts into the [rules](rules/README.md). With `--check` it only compares |
+| `uv run ror-missions tree INSTALLATION projects/ror-missions/src/ror_missions/original_tree.json` | Writes the technology tree of the original, which the rules use. With `--check` it only compares |
 | `uv run ror-missions try 1 FOLDER` | Saves the map of one of our [tries](tries.md). It never writes over a file |
 
-The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.
+The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players and missions. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.
 
-Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved.
+Every object that a player owns has a name. Some scenery shows as a number. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved.
 
 On 2026-12-25 it read all 61 missions of the ten campaigns, and what it keeps, except the terrain, was the same as in the owner's older reader.
 
@@ -43,7 +45,6 @@ The old converter could make all ten campaigns, 61 missions. These three came cl
 | Missions | 3 | 3 | 4 |
 | Largest map | 144 x 144 | 200 x 200 | 200 x 200 |
 | Computer players | 2, 4, 2 | 2, 2, 3 | 3, 4, 4, 2 |
-| Already in Return of Rome | no | **yes** | no |
 | An opponent without villagers, so probably one that sits still | the walled city of Babylon | the guard of the consul | Vercingetorix in Alesia |
 | An opponent that must build | the Re Division has no house, and the Hurrians have no soldier | no clear case | no clear case |
 | An opponent that needs transports | **none**: by our calculation, all can walk to the player | the Romans at Mylae, who live across the sea | pirates on islands in mission 1, and three British tribes in mission 2 |
@@ -52,8 +53,8 @@ The old converter could make all ten campaigns, 61 missions. These three came cl
 
 We take **Reign of the Hittites**:
 
-1. It is the smallest one that players do not have yet.
-2. It has eight opponents with clearly different roles: weak prey, a growing neighbour, a road guard, a sitting garrison, raiders and a besieger.
+1. It is small, and none of its missions is known to have a fault.
+2. It has eight opponents in different situations: a weak people without soldiers, growing towns, a garrison that cannot grow, and an army that starts without houses.
 3. All its objectives use conditions that Return of Rome has. How the War Chest behaves is [try 4](tries.md).
 4. It leaves out transports. They are the least certain part ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and should not hold up the first missions. The Punic War or Ave Caesar can bring them next.
 

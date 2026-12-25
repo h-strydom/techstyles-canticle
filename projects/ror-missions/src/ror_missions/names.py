@@ -29,3 +29,8 @@ def terrain_name(kind: int) -> str:
 
 def civilization_name(kind: int) -> str:
     return _names()["civilizations"].get(str(kind), f"civilization {kind}")
+
+
+def differences() -> dict[str, str]:
+    """What has no counterpart in Return of Rome, and what we do instead."""
+    return _names()["differs"]

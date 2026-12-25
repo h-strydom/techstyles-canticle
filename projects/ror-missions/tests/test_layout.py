@@ -11,7 +11,7 @@ import pytest
 from made_up import Invented, Person, mission_file
 
 from ror_missions.campaigns import Mission
-from ror_missions.comfort import Comfort, chosen
+from ror_missions.comfort import Comfort, switched_on
 from ror_missions.compare import compare
 from ror_missions.conversion import new_object, object_change
 from ror_missions.cursor import UnreadableError
@@ -33,7 +33,7 @@ def valley() -> Invented:
 
 
 def _made(invented: Invented, folder: Path, comfort: Comfort | None = None) -> tuple[Original, Written, Path]:
-    mission = Mission("The Raids: Part One", 2, mission_file(invented))
+    mission = Mission("The Raids: Part One", 2, "A Raid", mission_file(invented))
     path = convert(mission, folder, comfort or Comfort())
     return read(mission.content), read_written(path), path
 
@@ -147,7 +147,7 @@ def test_comfort_gives_people_room_and_can_be_switched_off(valley: Invented, tmp
     assert [each.population for each in written.players] == [200, 75]
     _, written, _ = _made(valley, tmp_path / "kept", Comfort(200, {"the-raids-part-one-2": "a reason"}))
     assert [each.population for each in written.players] == [50, 75]
-    assert chosen().population == 200
+    assert switched_on().population == 200
 
 
 def test_finds_an_object_that_is_hidden_or_inside(valley: Invented, tmp_path: Path) -> None:

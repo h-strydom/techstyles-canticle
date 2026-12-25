@@ -1,0 +1,78 @@
+# The River Outpost
+
+[Ascent of Egypt](../README.md), mission 9.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8795567a378d23e8 -->
+
+## 1. Factions
+
+Map: 96 x 96 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Nubians (2) | Egyptian | Tool Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Nubians (2)
+
+On the map for **You**, Kingdom of Egypt (1):
+
+- (69, 83): 5 Villager, 3 House, Granary, Storage Pit, Town Center
+
+On the map for Nubians (2):
+
+- (10, 72): 2 Bowman, Dock, Scout Ship
+- (7, 61): 2 Bowman, Dock
+- (45, 63): 2 Watch Tower, Scout Ship
+- (48, 50): 3 Watch Tower
+- (37, 40): Scout Ship
+- (61, 38): Scout Ship
+- (19, 63): Scout Ship
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Kingdom of Egypt (1) | Bronze Age | nothing |
+| Nubians (2) | Tool Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- own 2 Sentry Tower inside (22, 39) to (58, 69)
+- own 1 Town Center inside (21, 39) to (59, 65)
+
+**You also win** when this is true: all enemies are defeated: Nubians (2).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef874d53f327725b41f5e92ceab5a`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Nubians (2)
+
+- **Goal** (shown): Keep the island and raid down the river.
+- **Does** (shown): Holds the island with five Watch Towers. It has five Scout Ships, four Bowmen and two Docks, and no villager.
+- **Does** (assumed): The ships attack what you have on the water and at the shore.
+- **You** (shown): Clear the towers with warships or a few Axemen. Then bring enough villagers, because lions and crocodiles live on the island.
+- **Settings** (assumed): first attack minute 5; size 1 to 3; target your ships and your shore; never lands soldiers.
+
+**Watch in the original:** whether the Nubians build new ships, for which they have only 200 wood.
+
+## 5. Open doubts and known faults
+
+- A second Town Center needs a Government Center in the original. It must be the same in Return of Rome.
+- The areas for the Town Center and for the towers are not quite the same. The player only hears "on the island".

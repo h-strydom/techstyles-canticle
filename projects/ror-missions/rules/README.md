@@ -1,0 +1,225 @@
+# Rules of the missions
+
+One document for each of the 61 missions. It says who plays, what is limited, how the mission is won and lost, and what each computer player is meant to do. We build towards these documents, and a playtest checks a mission against them.
+
+**The original is the only reference.** We rebuild the missions of AoE1 DE faithfully. We add no way to win or lose, no limit and no role.
+
+## The form
+
+| Part | Who writes it |
+|---|---|
+| 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
+| Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
+| 4. Intended behaviour | By hand, one block for each computer player |
+| 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion |
+
+`uv run ror-missions rules INSTALLATION projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
+
+The numbers behind the names are those of the players in the file. In a list of what stands on the map, a place is a Town Center or the middle of a camp, and things up to 8 tiles apart form one camp.
+
+## How to read the behaviour
+
+| Status | Meaning |
+|---|---|
+| not written | Only the facts are there |
+| proposed | An agent wrote it. The owner has not approved it |
+| approved | The owner approved it, so its AI can be written |
+| built | A build has this behaviour |
+| played | The owner played the build, and it behaves like this |
+
+Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+
+*Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does.
+
+### General opponent
+
+Where a document says "General opponent", nothing in the mission asks for more than this. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest.
+
+Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
+
+- An army before a closed wall or gate breaks through it.
+- Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
+
+### Guard
+
+A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player.
+
+## What goes for all missions
+
+### Players who are neutral
+
+In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. The closest substitute depends on the mission, and its document says which one:
+
+- When the mission is a fight from the start, both sides are enemies from the start.
+- When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
+
+### Things that belong to nobody
+
+In many missions soldiers, villagers or whole towns belong to nobody, and join the first player who comes to them. The facts list them. Single soldiers without an owner also join a player in Return of Rome, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it, and a computer player must not take these things first.
+
+### Technology
+
+Every civilization, age and building that the original can switch off exists in Return of Rome.
+
+**A limit stands at the trunk:** the building or the age that the original switches off, never a list of single units. What hangs on it goes with it. The table shows this for a people that lacks nothing. `ror-missions tree` reads the tree from the data file of the original, and nothing in the table is written by hand. Part 2 of a document says what follows for each player, with what the player's own people lack.
+
+The last column counts from the Stone Age: the Bronze Age needs two buildings of the Tool Age, and so on.
+
+<!-- The tree, made by `ror-missions rules`. Do not edit it. -->
+
+| Switched off | Buildings that go with it | People, ships, walls and towers | Technologies | From the Stone Age |
+|---|---|---|---|---|
+| Granary | Farm, Government Center, Market, Temple, Town Center | Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Storage Pit | nothing | Heavy Horse Archer, Cataphract, Armored Elephant | Leather Armor for Infantry, Leather Armor for Archers, Leather Armor for Cavalry, Scale Armor for Infantry, Scale Armor for Archers, Scale Armor for Cavalry, Toolworking, Bronze Shield, Chain Mail for Infantry, Chain Mail for Archers, Chain Mail for Cavalry, Metalworking, Metallurgy, Iron Shield, Tower Shield | all ages |
+| Dock | nothing | Fishing Boat, Trade Boat, Light Transport, Scout Ship, Fishing Ship, War Galley, Merchant Ship, Trireme, Heavy Transport, Catapult Trireme, Juggernaught, Fire Galley | nothing | all ages |
+| Barracks | Academy, Archery Range, Siege Workshop, Stable | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer, Clubman, Axeman, Short Swordsman, Broad Swordsman, Long Swordsman, Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Legion, Cataphract, Centurion, Slinger, Camel Rider, Armored Elephant, Scythe Chariot | nothing | not beyond the Tool Age |
+| Market | Farm, Government Center, Temple, Town Center | Ballista Tower, Priest, Juggernaught, Helepolis, Heavy Catapult, Chariot Archer, Chariot, Legion, Centurion, Scythe Chariot | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Wheel, Coinage, Plow, Artisanship, Nobility, Engineering, Alchemy, Irrigation, Domestication, Ballistics, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Architecture, Aristocracy, Writing, Medicine, Sacrifice, Logistics | all ages |
+| Archery Range | Siege Workshop | Helepolis, Heavy Catapult, Heavy Horse Archer, Stone Thrower, Catapult, Bowman, Improved Bowman, Composite Bowman, Ballista, Chariot Archer, Horse Archer, Elephant Archer | nothing | all ages |
+| Stable | Academy | Scout, Chariot, Cavalry, War Elephant, Heavy Cavalry, Hoplite, Phalanx, Cataphract, Centurion, Camel Rider, Armored Elephant, Scythe Chariot | nothing | all ages |
+| Temple | nothing | Priest, Legion | Afterlife, Monotheism, Fanaticism, Mysticism, Astrology, Zealotry, Polytheism, Medicine, Sacrifice | all ages |
+| Government Center | Town Center | Ballista Tower, Juggernaught, Centurion, Scythe Chariot | Nobility, Engineering, Alchemy, Ballistics, Architecture, Aristocracy, Writing, Logistics | all ages |
+| Siege Workshop | nothing | Helepolis, Heavy Catapult, Stone Thrower, Catapult, Ballista | nothing | all ages |
+| Academy | nothing | Hoplite, Phalanx, Centurion | nothing | all ages |
+| Town Center | nothing | nothing | nothing | not beyond the Stone Age |
+| Wonder | nothing | nothing | nothing | all ages |
+
+<!-- End of the facts. The rest is written by hand. -->
+
+A second Town Center needs a Government Center. The first one does not.
+
+**Not known, and to be tried in both games:**
+
+- Does a switched-off building that already stands go on working? We count that it does. It matters for the pirates in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) and for the Izumo in [The Mountain Temple](yamato/4-the-mountain-temple.md).
+- Does Return of Rome cut the same things off when the building in front of them is off? In the old version the Archery Range and the Stable could be built without a Barracks. It matters in [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md), [Xenophon's March](glory-of-greece/7-xenophons-march.md), [The Mountain Temple](yamato/4-the-mountain-temple.md) for the Kibi, [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) for all pirates, [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) for you and Cassivellaunus, and [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md).
+- Who starts "after the Iron Age" has all technologies. Does that leave walls and towers when the Granary is off? By the tree they hang on the Granary, but their technologies are done. It matters for you in Xenophon's March and in The Invasion of Britain.
+
+Return of Rome has things that the texts of AoE1 DE do not know, such as gates and the Trade Cart. The owner wants them on in every mission. They follow the trunk that they hang on, and stand in the list of comfort.
+
+### Comfort
+
+The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
+
+### Losing something that you need
+
+Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission.
+
+### Players that never build
+
+Some computer players start with no villager and no Town Center. Whether they stay in the game and fight in Return of Rome is [try 2](../tries.md).
+
+## The missions
+
+<!-- The missions, made by `ror-missions rules`. Do not edit them. -->
+
+### Ascent of Egypt
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Hunting](ascent-of-egypt/1-hunting.md) | done | proposed |
+| 2 | [Foraging](ascent-of-egypt/2-foraging.md) | done | proposed |
+| 3 | [Discoveries](ascent-of-egypt/3-discoveries.md) | done | proposed |
+| 4 | [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md) | done | proposed |
+| 5 | [Skirmish](ascent-of-egypt/5-skirmish.md) | done | proposed |
+| 6 | [Farming](ascent-of-egypt/6-farming.md) | done | proposed |
+| 7 | [Trade](ascent-of-egypt/7-trade.md) | done | proposed |
+| 8 | [Religion](ascent-of-egypt/8-religion.md) | done | proposed |
+| 9 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | done | proposed |
+| 10 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | done | proposed |
+| 11 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | done | proposed |
+| 12 | [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | done | proposed |
+
+### Glory of Greece
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | done | proposed |
+| 2 | [Acropolis](glory-of-greece/2-acropolis.md) | done | proposed |
+| 3 | [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | done | proposed |
+| 4 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | done | proposed |
+| 5 | [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) | done | proposed |
+| 6 | [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md) | done | proposed |
+| 7 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | done | proposed |
+| 8 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | done | proposed |
+
+### Voices of Babylon
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Holy Man](voices-of-babylon/1-holy-man.md) | done | proposed |
+| 2 | [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | done | proposed |
+| 3 | [Vengeance](voices-of-babylon/3-vengeance.md) | done | proposed |
+| 4 | [I Shall Return](voices-of-babylon/4-i-shall-return.md) | done | proposed |
+| 5 | [The Great Hunt](voices-of-babylon/5-the-great-hunt.md) | done | proposed |
+| 6 | [The Caravan](voices-of-babylon/6-the-caravan.md) | done | proposed |
+| 7 | [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | done | proposed |
+| 8 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | done | proposed |
+
+### Yamato, Empire of the Rising Sun
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Assassins](yamato/1-the-assassins.md) | done | proposed |
+| 2 | [Island Hopping](yamato/2-island-hopping.md) | done | proposed |
+| 3 | [Capture](yamato/3-capture.md) | done | proposed |
+| 4 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | done | proposed |
+| 5 | [The Canyon of Death](yamato/5-the-canyon-of-death.md) | done | proposed |
+| 6 | [Coup](yamato/6-coup.md) | done | proposed |
+| 7 | [Jinshin War](yamato/7-jinshin-war.md) | done | proposed |
+| 8 | [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | done | proposed |
+
+### Reign of the Hittites
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | proposed |
+| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | proposed |
+| 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | proposed |
+
+### The Rise of Rome
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | done | proposed |
+| 2 | [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | done | proposed |
+| 3 | [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md) | done | proposed |
+| 4 | [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md) | done | proposed |
+| 5 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | done | proposed |
+| 6 | [Mithridates](the-rise-of-rome/6-mithridates.md) | done | proposed |
+
+### Ave Caesar
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | done | proposed |
+| 2 | [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | done | proposed |
+| 3 | [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md) | done | proposed |
+| 4 | [The Battle of Pharsalus](ave-caesar/4-the-battle-of-pharsalus.md) | done | proposed |
+
+### Imperium Romanum
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | done | proposed |
+| 2 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | done | proposed |
+| 3 | [Ransom at Ctesiphon](imperium-romanum/3-ransom-at-ctesiphon.md) | done | proposed |
+| 4 | [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md) | done | proposed |
+| 5 | [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | done | proposed |
+
+### Enemies of Rome
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md) | done | proposed |
+| 2 | [The Third Macedonian War](enemies-of-rome/2-the-third-macedonian-war.md) | done | proposed |
+| 3 | [The Revolt of Spartacus](enemies-of-rome/3-the-revolt-of-spartacus.md) | done | proposed |
+| 4 | [Odaenathus, Lord of Palmyra](enemies-of-rome/4-odaenathus-lord-of-palmyra.md) | done | proposed |
+
+### The First Punic War
+
+| | Mission | Facts | Behaviour |
+|---|---|---|---|
+| 1 | [The Battle of Agrigentum](the-first-punic-war/1-the-battle-of-agrigentum.md) | done | proposed |
+| 2 | [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md) | done | proposed |
+| 3 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | done | proposed |
+
+<!-- End of the facts. The rest is written by hand. -->

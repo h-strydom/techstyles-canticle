@@ -39,7 +39,7 @@ class Comfort:
         return replace(original, players=players)
 
 
-def chosen() -> Comfort:
+def switched_on() -> Comfort:
     """Read what comfort.json switches on."""
     text = files("ror_missions").joinpath("comfort.json").read_text(encoding="utf-8")
     population = cast("_Settings", json.loads(text))["population"]

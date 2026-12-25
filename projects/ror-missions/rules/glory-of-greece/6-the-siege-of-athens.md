@@ -1,0 +1,122 @@
+# The Siege of Athens
+
+[Glory of Greece](../README.md), mission 6.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a4c87683398e8ed6 -->
+
+## 1. Factions
+
+Map: 144 x 144 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Athens (1) | Greek | after the Iron Age | 50 | 480, 400, 50, 100 |
+| Spartan Army (2) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Spartan Navy (3) | Greek | after the Iron Age | 50 | 0, 1500, 0, 0 |
+| Theban Army (4) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+
+- You: enemy of Spartan Army (2), Spartan Navy (3)
+- Spartan Army (2): ally of Spartan Navy (3), Theban Army (4)
+- Spartan Navy (3): ally of Theban Army (4)
+- **Not the same both ways:** You see Theban Army (4) as enemy, and Theban Army (4) sees you as neutral
+
+On the map for **You**, Athens (1):
+
+- (76, 47): 40 House, 13 Villager, 10 Farm, 10 Phalanx, 5 Bowman, 4 Guard Tower, 4 Trireme, 3 Dock, Archery Range, Barracks, Cataphract, Fishing Boat, Government Center, Granary, Heavy Transport, Market, Priest, Stable, Temple, Town Center
+- (31, 29): 2 House, Scout
+- (36, 16): 2 House, Scout
+- (35, 5): House, Scout
+- (113, 95): Trireme
+- (45, 6): House
+- 125 pieces of Fortified Wall, (61, 30) to (96, 68)
+
+On the map for Spartan Army (2):
+
+- (22, 14): 16 Phalanx, 8 Bowman, Invisible Demon, Scout
+- (20, 38): 12 Phalanx, Scout
+- (4, 33): 9 Phalanx, 2 Catapult
+- (1, 2): 7 Phalanx
+
+On the map for Spartan Navy (3):
+
+- (7, 142): 8 House, 3 Ballista, 3 Guard Tower, 2 Dock, 2 Trireme, Market, Siege Workshop, Town Center
+- (53, 69): Trireme
+- 49 pieces of Medium Wall, (0, 132) to (33, 143)
+
+On the map for Theban Army (4):
+
+- (8, 20): 19 Heavy Cavalry, 12 Centurion, 4 Ballista, 4 Composite Bowman, 2 Catapult
+
+Belongs to nobody:
+
+- (10, 17): 4 Artifact
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Athens (1) | Iron Age, with all its technologies | nothing |
+| Spartan Army (2) | Iron Age, with all its technologies | nothing |
+| Spartan Navy (3) | Iron Age, with all its technologies | nothing |
+| Theban Army (4) | Iron Age, with all its technologies | nothing |
+
+No counterpart in Return of Rome:
+
+- The Invisible Demon, whose use is not known: left out
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- hold the Artifact at (3, 20)
+- hold the Artifact at (6, 19)
+- hold the Artifact at (10, 17)
+- hold the Artifact at (13, 16)
+
+**You also win** when this is true: all enemies are defeated: Spartan Army (2), Spartan Navy (3), Theban Army (4).
+
+**You lose** when you are defeated.
+
+
+Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea9d3e91ceaa4c8659a17ee75a3`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
+- You see the Thebans as an enemy, and they see you as neutral. They become an enemy when you attack them first, because neutral units do not fight in Return of Rome.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Spartan Army (2)
+
+- **Goal** (shown): Take Athens. Its supplies, the four Artifacts, stand in its camp.
+- **Does** (shown): 44 Phalanxes in four groups with a few Bowmen and Catapults, and nothing to train more.
+- **Does** (shown): Marches on the city at once. Villagers outside the walls are in danger from the first minute.
+- **You** (shown): Bring your villagers inside, and keep the walls whole.
+- **Settings** (assumed): first attack minute 1; size 7 to 16, one group after the other; target the walls and those outside; never takes the last guard from the supplies.
+
+### Spartan Navy (3)
+
+- **Goal** (shown): Cut Athens off from the sea.
+- **Does** (shown): Has a town with two Docks, three Triremes and wood for more, but no villager and no other resource.
+- **You** (shown): Your villagers must reach the islands for resources.
+- **Settings** (assumed): first attack minute 5; size 1 to 3 ships; target your Docks and transports; never lands soldiers.
+
+### Theban Army (4)
+
+- **Goal** (shown): Guard the camp with the supplies.
+- **Does** (shown): 35 riders, Centurions and Archers with siege weapons stand right among the Artifacts.
+- **Does** (assumed): Guard. It takes no part in the siege as long as you leave it alone.
+- **Settings** (assumed): first attack none; size all; target who attacks it or takes an Artifact; never marches to Athens.
+
+**Watch in the original:** when each Spartan group moves, and whether the Thebans ever move without being attacked.
+
+## 5. Open doubts and known faults
+
+- All players have every technology from the start.
+- An Artifact changes hands when somebody comes near. Must you hold all four in the same moment? The file says so.
+- What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.

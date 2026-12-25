@@ -1,6 +1,6 @@
 # What to try in the game first
 
-Eight short tries in Return of Rome. None was played yet, and tries 6 to 8 have no map yet. Their numbers are first guesses. Each decides something that a brief or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1, 2 and 6 come first, because most missions depend on them.
+Eight short tries in Return of Rome. None was played yet, and tries 6 to 8 have no map yet. Their numbers are first guesses. Each decides something that a rules document or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1, 2 and 6 come first, because most missions depend on them.
 
 `uv run ror-missions try 1 FOLDER` makes the map of a try. Triggers count, and [numbers on the screen](#how-to-read-the-numbers) show it. The first two have plans: [try 1](../../research/experiments/EXP-20261225-08-orders-beside-a-town-script/plan.md) and [try 2](../../research/experiments/EXP-20261225-09-a-garrison-that-sits-still/plan.md). The others get one when their result should count as evidence. All maps have the setting of [F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md) and the data set of [F-0003](../../research/findings/F-0003-ror-saves-need-data-set-11.md).
 
@@ -28,7 +28,7 @@ That a trigger can change this resource, and that a line shows all seven digits,
 
 ## Who depends on what
 
-| Opponent | What its brief needs | Try |
+| Opponent | What it needs, by our first draft | Try |
 |---|---|---|
 | Hattians | half of the guards go to a villager and come home again, beside a working town | 1 |
 | Hurrians | all soldiers march, beside a working town | 1 |
