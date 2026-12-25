@@ -17,8 +17,9 @@ TOWN_CENTER, STORAGE_PIT, VILLAGER = 109, 562, 83
 GRANARY, OAK, GOLD_MINE, BERRY_BUSH = 68, 411, 66, 59
 WATER, BEACH = 1, 2
 FOOD, WOOD, GOLD = 0, 1, 3  # What a player has.
-SET, MULTIPLY = 1, 4
-LARGER, LARGER_OR_EQUAL = 2, 4
+SET, ADD, MULTIPLY = 1, 2, 4
+LARGER_OR_EQUAL = 4
+CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 
@@ -98,7 +99,7 @@ class _Source:
     brought_to: int
     word: str
     runs: str  # The script that sends everybody to this work.
-    variables: int  # The first of four in the scenario. Tests on the same map must not share them.
+    variables: int  # The first of five in the scenario. Tests on the same map must not share them.
 
     @property
     def parts(self) -> tuple[Part, Part]:
@@ -107,14 +108,15 @@ class _Source:
 
 
 TREES = _Source(WOOD, OAK, 60, STORAGE_PIT, "wood", "cutters", 0)
-MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 4)
-BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 8)
+MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 5)
+BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 10)
 
 
 def _that_last(source: _Source) -> Callable[[Cell], None]:
     """Compare two players with the same town and the same sources. One gets 150% out of each, at 60% of the speed.
 
-    So his income should be 90%, and more should be left. A mine is too large to be used up in this time, so nothing is
+    So his income should be 90%. It is 100% when nothing works, 150% when only the first half does, and 60% when only
+    the second does. And clearly more should be left. A mine is too large to be used up in this time, so nothing is
     counted there.
     """
 
@@ -126,9 +128,9 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
             _ = cell.put(part, VILLAGER, *((left + 6 + each, 14) for each in range(4)))
             _ = cell.put(None, source.thing, *((left + 3 + n % 12, 16 + n // 12) for n in range(source.amount)))
         last_longer(cell.scenario, lasting, "Lasting")
-        income, less, sources, more_sources = (source.variables + each for each in range(4))
+        lowest, highest, got, sources, more_sources = (source.variables + each for each in range(5))
         result = cell.at(END_OF_WORK, "compare")
-        for player, variable, factor in ((plain, income, 8), (lasting, less, 10)):
+        for player, variable, factor in ((plain, lowest, 80), (plain, highest, 97), (lasting, got, 100)):
             _ = result.new_effect.modify_variable_by_resource(
                 tribute_list=source.stock, source_player=player, operation=SET, variable=variable
             )
@@ -141,6 +143,8 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
                 **cell.area(left, 14, left + 17, 23).fields(),
             )
 
+        _ = result.new_effect.change_variable(quantity=CLEARLY_MORE, operation=ADD, variable=sources)
+
         def compared(says: str, one: int, how: int, other: int) -> None:
             def look(trigger: Trigger) -> None:
                 trigger.new_condition.compare_variables(variable=one, comparison=how, variable2=other)
@@ -148,9 +152,10 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
             cell.must(says, Window(END_OF_WORK + 2, END_OF_WORK + 6), look)
 
         cell.needs(f"the plain one gets 100 {source.word}", Window(5, END_OF_WORK), has(plain, source.stock, 100))
-        compared("he gets at least 80% of the plain income", less, LARGER_OR_EQUAL, income)
+        compared("he gets at least 80% of the plain income", got, LARGER_OR_EQUAL, lowest)
+        compared("he gets at most 97% of it", highest, LARGER_OR_EQUAL, got)
         if source is not MINES:
-            compared("he has more sources left", more_sources, LARGER, sources)
+            compared("he has at least 3 more sources left", more_sources, LARGER_OR_EQUAL, sources)
         for player, name in ((plain, "plain"), (lasting, "lasting")):
             for amount in (200, 400, 600, 800):
                 cell.note(
