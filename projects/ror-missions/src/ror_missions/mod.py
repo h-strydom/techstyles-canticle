@@ -20,6 +20,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
 from ror_missions.pins import STATES, file_of, paint, painted, pictures
+from ror_missions.spread import Placed, spread
 from ror_missions.voices import voice
 
 VERSION, DATA_SETS = b"2.00", (11,)  # Return of Rome is data set 11 (F-0003).
@@ -105,16 +106,25 @@ def _place(x: int, y: int, width: int, height: int) -> dict[str, Json]:
     return {"xorigin": x, "yorigin": y, "width": width, "height": height, "alignment": "TopLeft"}
 
 
-def _button(number: int, name: str, pin: _Pin, icon: str, centre: tuple[float, float]) -> Json:
-    size = pin.get("size", PIN)
-    name_at = NAME_ABOVE if pin.get("label") == "above" else size + NAME_BELOW
+def placed(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> list[Placed]:
+    """Say where each pin and its name lie on the screen, none on another. `size` is that of the map."""
+    pins: list[Placed] = []
+    for mission, pin in zip(campaign.missions, screen["missions"], strict=True):
+        wide, width = pin.get("size", PIN), len(_named(mission)) * LETTER
+        name_at = NAME_ABOVE if pin.get("label") == "above" else wide + NAME_BELOW
+        pins.append(Placed(on_page((pin["at"][0], pin["at"][1]), size), wide, ((wide - width) // 2, name_at), width))
+    return spread(pins)
+
+
+def _button(number: int, name: str, pin: Placed, icon: str) -> Json:
+    size = pin.size
     looks: dict[str, Json] = {
         f"State{state}": {**_letters(34, (42, 10, 82)), "Material": f"{icon}{state}"} for state in STATES
     }
     title: Json = {
         "Type": "CampaignTitle",
         "Name": f"CampaignButton{number}Label",
-        "ViewPort": _place((size - len(name) * LETTER) // 2, name_at, 700, 100),
+        "ViewPort": _place(round(pin.name_at[0]), round(pin.name_at[1]), 700, 100),
         "ClippingOverride": "Background",
         "Level": 0,
         "StateMaterials": {"StateNormal": _letters(45, (255, 255, 255))},
@@ -122,7 +132,7 @@ def _button(number: int, name: str, pin: _Pin, icon: str, centre: tuple[float, f
         "TextAnchor": "TopLeft",
         "ChildWidgets": [],
     }
-    x, y = (round(each - size / 2) for each in centre)
+    x, y = (round(each - size / 2) for each in pin.centre)
     return {
         "Widget": {
             "Type": "Button",
@@ -151,10 +161,8 @@ def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[st
     }
     colour, icons = screen["colour"], _icons(screen)
     buttons = [
-        _button(
-            mission.number, _named(mission), pin, painted(icon, colour), on_page((pin["at"][0], pin["at"][1]), size)
-        )
-        for mission, pin, icon in zip(campaign.missions, screen["missions"], icons, strict=True)
+        _button(mission.number, _named(mission), pin, painted(icon, colour))
+        for mission, pin, icon in zip(campaign.missions, placed(campaign, screen, size), icons, strict=True)
     ]
     own: list[Json] = [
         {"Material": f"{name}{state}", "FileName": file_of(name, state), "Blend": "InverseAlpha"}
