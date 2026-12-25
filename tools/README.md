@@ -6,6 +6,6 @@ Parts that more than one project can use: scenarios, maps, the game connection, 
 - **Does not belong here:** anything that knows about one project, one mission or how the AI thinks.
 - **May use:** other tools. Never `ai/`, `projects/` or `research/` ([LAY-1](../standards/layout.md#lay-1)).
 
-Today: [scenarios](scenarios/README.md) and [matches](matches/README.md).
+Today: [scenarios](scenarios/README.md), [matches](matches/README.md) and [orders](orders/README.md).
 
 Each tool gets its own folder, with a README that says which game it supports ([LAY-8](../standards/layout.md#lay-8)).
