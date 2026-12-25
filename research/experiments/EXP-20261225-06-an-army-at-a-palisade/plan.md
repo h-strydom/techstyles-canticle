@@ -8,7 +8,7 @@
 - Fail: at each of the two speeds without the rule at least 18 of 20, so no help is needed, or at each of them with the rule at most 10 of 20, so the rule is not enough
 - Undecided: anything else, also when the two speeds disagree. They are never added up
 - Stop: after 4 matches that count, 2 at speed 2 and 2 at speed 8, with 10 rooms for each way in every match
-- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the marks must hold at each speed, because 20 of 20 at speed 2 and 0 of 20 at speed 8 would now read as a rule that is not enough. The stance must be named. So must the kind of order and its target. Changed since then, and not looked at again: marks for each speed, the stance, an attack-move to the ground and a check that it is one, a mark for the palisade with a gap, 10 men-at-arms in the title, and the difficulty. After the runner could play our own maps: rooms that stay away from its town centres, and a start at second 60
+- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: marks for each speed, never added up, the stance, an attack-move to the ground and a check that it is one, a mark for the palisade with a gap, 10 men-at-arms in the title, the difficulty, rooms that stay away from the town centres, and a start at second 60
 
 ## Method
 

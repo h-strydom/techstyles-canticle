@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2, and the script stepped back well: both marks for that below are reached at speed 2
 - Undecided: anything else, also a range below 2 when the script did not step back well, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: the size of a room and what the squad does at its edge, a check that the script stepped back well before a fail counts, and the stance and how often each side gets its order again. Changed since then, and not looked at again: lanes that are long enough and a rule for their end, two marks for stepping back well before a fail counts, stance and repeated orders of each side, five trial matches for every setting, fewer fights in longer matches with a new calculation, and the difficulty. After the runner could play our own maps: lanes that stay away from its town centres, and a start at second 60
+- Review: not yet passed. An independent agent read it twice on 2026-12-25, before any match. Solved since the first look: the length of the lanes and their end, stance and repeated orders, the difficulty, and the calculation. One point still blocks: the mark for kept shots counts the first volley, which weighs more in the short time of the standing archers. With a first hit after 4 to 4.5 seconds, a squad that loses no shot reaches only 71 to 90% of their rate. So a fail could hardly happen, and good settings would be thrown out in the trials. Leave the first volley and its time out for both, or compare with one volley for each reload
 
 ## Method
 

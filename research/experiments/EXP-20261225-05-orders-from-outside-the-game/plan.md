@@ -8,7 +8,7 @@
 - Fail: fewer than 285 of 300
 - Undecided: one of the two matches at speed 2 is missing
 - Stop: after 6 matches that count, 2 at each of the speeds 2, 4 and 8
-- Review: not yet passed. An independent agent read it on 2026-12-25, before any match. Three points block: a scout must stand before its order, or an old walk counts as the answer. The state file must be as large as that of a real match. A pass says nothing yet about the time that the brain needs to think. Changed since then, and not looked at again: only a standing scout gets an order, and each scout is named. The state has the size of a full match. The time left for the brain is reported. The limit of 1 MiB is an open point and no longer claimed as solved. Each result has its consequence, and the difficulty is named. After the trials of the road, also not looked at: the road is a second file, both files carry a mark of the match, the mark now includes 50 ms of thinking, speed 2 alone decides, and speed 4 is new
+- Review: passed on the second look, 2026-12-25, before any match that counts, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: only a standing scout gets an order, and each scout is named. The state has the size of a full match. The answer includes 50 ms of thinking, and the time left is reported. After trials, speed 2 alone decides and speed 4 is new. The limit of 0.5 s and the 285 are older than the trials. The trials make a pass likely, so what is new is mostly the time left and the speed for tests
 
 ## Method
 
