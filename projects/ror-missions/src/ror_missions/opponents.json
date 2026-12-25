@@ -19,6 +19,7 @@
     }
   },
   "reign-of-the-hittites-2": {
+    "2": {"attack": {"follows": "War Chest"}},
     "3": {
       "town": {
         "villagers": 18,

@@ -26,6 +26,7 @@ from ror_missions.goals import (
 )
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
+from ror_missions.opponents import followed
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from scenarios.library import Scenario, Trigger, new_trigger
 
@@ -413,6 +414,15 @@ def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             _ = cause.new_effect.activate_trigger(trigger_id=war.trigger_id)
 
 
+def _call(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Tell the script of an opponent that the person took what he guards. His number is the number of the event."""
+    for player in original.players:
+        if thing := followed(player, mission):
+            taken = new_trigger(scenario, f"{label(player)} hears that you have the {object_name(thing.kind)}")
+            _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=you(original).number)
+            _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
+
+
 def _has_priest(original: Original) -> bool:
     return any("Priest" in object_name(thing.kind) for thing in you(original).objects)
 
@@ -432,3 +442,4 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
+    _call(scenario, original, numbers, mission)
