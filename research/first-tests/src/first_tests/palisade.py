@@ -10,6 +10,7 @@ WITHOUT, RULE, GAP, ATTACK_MOVE, PLAIN_MOVE, ONE_SOLDIER = range(6)
 SPEEDS = (2, 8)
 MATCHES = 2  # at each speed
 ROOMS = {WITHOUT: 10, RULE: 10, GAP: 4}  # in a match
+SOLDIERS = 10  # in a room
 IN_TIME = 120_000
 HELPED, NOT_ENOUGH, NEEDS_HELP, NEEDS_NONE = 18, 10, 2, 18  # of 20 rooms
 GOES_AROUND, DOES_NOT = 7, 1  # of 8 rooms
@@ -51,12 +52,17 @@ def rooms_of(match: Played) -> list[Room]:
 
 def why_left_out(match: Played) -> str | None:
     """Say why a match does not count and is played again, or return None."""
+    if match.wrong_speed:
+        return "it ran at another speed than the batch asks for"
     rooms = rooms_of(match)
     found = Counter(room.way for room in rooms)
     if found != ROOMS:
         return f"its rooms are not those of the plan: {dict(found)}"
     broken = [f"{room.turn}/{room.number}" for room in rooms if room.missing]
-    return f"a palisade was not as planned in room {', '.join(broken)}" if broken else None
+    if broken:
+        return f"a palisade was not as planned in room {', '.join(broken)}"
+    dead = [f"{room.turn}/{room.number}" for room in rooms if room.alive < SOLDIERS]
+    return f"soldiers died in room {', '.join(dead)}" if dead else None
 
 
 def _counted(matches: Sequence[Played], speed: int) -> list[Room] | None:

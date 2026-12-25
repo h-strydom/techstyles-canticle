@@ -78,6 +78,7 @@ def test_the_first_order_of_the_next_match_is_answered_too(tmp_path: Path, clock
         _ = (tmp_path / STATE).write_bytes(state(mark=mark))
         _ = one.look()
     assert one.orders == 2
+    assert one.answers == {77: 1, 78: 1}
     assert orders_in(tmp_path)[0] == 78
 
 
@@ -132,6 +133,7 @@ def test_the_file_runs_alone(tmp_path: Path):
     command = [sys.executable, "-I", "-", str(tmp_path), "0.05", "50"]
     done = subprocess.run(command, input=source, capture_output=True, check=True)
     assert b'"orders": 0' in done.stdout
+    assert b'"answered": {}' in done.stdout
 
 
 def test_the_command_needs_the_local_settings(tmp_path: Path, capsys: pytest.CaptureFixture[str]):

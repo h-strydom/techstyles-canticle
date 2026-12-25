@@ -8,7 +8,7 @@ Hands the orders of a program outside to a script inside the running game, throu
 
 ## Use
 
-`uv run orders --think 50`, before the match starts. It needs the [local settings](../matches/README.md#setting-it-up) of the match runner, and Python on the computer of the game. It ends by itself four minutes after the last match, or after `--seconds`, and prints how much it read.
+`uv run orders --think 50`, before the match starts. It needs the [local settings](../matches/README.md#setting-it-up) of the match runner, and Python on the computer of the game. It ends by itself four minutes after the last match, or after `--seconds`, and prints how much it read, and how many orders it sent in each match. Keep that output for the reader.
 
 ## How it works
 

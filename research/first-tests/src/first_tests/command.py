@@ -33,6 +33,7 @@ class _Options(argparse.Namespace):
     folder: Path = Path()
     batches: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     store: Path | None = None
+    outside: list[Path] = []  # noqa: RUF012 as above
 
 
 def _more(what: str, matches: Sequence[Played]) -> dict[str, object]:
@@ -59,11 +60,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
     _ = parser.add_argument("folder", type=Path, help="the folder of the experiment")
     _ = parser.add_argument("batches", nargs="+", help="the batches that count, such as speed-2.json")
     _ = parser.add_argument("--store", type=Path, help="where the raw files are, when the local settings do not say it")
+    _ = parser.add_argument("--outside", type=Path, action="append", default=[], help="what `uv run orders` printed")
     options = parser.parse_args(arguments, _Options())
     reader = READERS[options.what]
     try:
         store = options.store or Path(read_settings(SETTINGS.expanduser())["store"])
-        matches = load(options.folder, store / options.folder.resolve().name, options.batches)
+        matches = load(options.folder, store / options.folder.resolve().name, options.batches, options.outside)
         numbers: dict[str, object] = {}
         for match in matches:
             numbers[match.name] = {"left out": reader.why_left_out(match)} | reader.describe(match)

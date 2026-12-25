@@ -9,7 +9,7 @@ import struct
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
@@ -76,6 +76,7 @@ class Courier:
     states: int = 0
     not_whole: int = 0
     orders: int = 0
+    answers: dict[int, int] = field(default_factory=dict)  # by the mark of the match
 
     def look(self) -> bool:
         """Read the state once, answer a new question in it, and return whether the state was new."""
@@ -104,6 +105,7 @@ class Courier:
         _ = os.replace(unfinished, self.folder / ORDERS)  # noqa: PTH105 the same on both systems, and never half
         self.answered = state.mark, state.order
         self.orders += 1
+        self.answers[state.mark] = self.answers.get(state.mark, 0) + 1
 
     def run(self, seconds: float) -> None:
         """Remove what an earlier match left, and go on until no new state comes any more, or the time is over."""
@@ -124,7 +126,7 @@ def main(arguments: list[str]) -> None:
     courier = Courier(Path(folder), float(think) / 1000)
     courier.run(float(seconds))
     counts = {"states": courier.states, "not_whole": courier.not_whole, "orders": courier.orders}
-    print(json.dumps(counts))
+    print(json.dumps(counts | {"answered": courier.answers}))
 
 
 if __name__ == "__main__":

@@ -64,6 +64,12 @@ def test_a_missing_match_decides_nothing():
     assert stepping.judge([*eight(3, 3, 3, 3, 3, 3, 3), match(3, speed=8)]).outcome == "undecided"
 
 
+def test_a_match_at_another_speed_does_not_count():
+    wrong = replace(match(3), notes=("The match ran at speed 4.1 after the start.",))
+    assert "speed" in str(stepping.why_left_out(wrong))
+    assert stepping.judge([*eight(3, 3, 3, 3, 3, 3, 3), wrong]).outcome == "undecided"
+
+
 def test_too_many_squads_at_the_end_of_a_lane_leave_the_match_out():
     assert stepping.why_left_out(match(3, at_end=4)) is None
     assert "5 squads" in str(stepping.why_left_out(match(3, at_end=5)))

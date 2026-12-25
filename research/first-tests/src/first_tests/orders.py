@@ -54,6 +54,11 @@ def why_left_out(match: Played) -> str | None:
     """Say why a match does not count and is played again, or return None."""
     if match.frozen:
         return "the computer of the game stood still"
+    if match.wrong_speed:
+        return "it ran at another speed than the batch asks for"
+    ((mark, *_),) = match.numbers("orders")
+    if not match.answered.get(mark) and all(order.got < 0 for order in orders_of(match)):
+        return "no order arrived, so the program outside did not run"
     moving = [f"{kind} {values[0]}" for kind in ("outside", "own") for values in match.numbers(kind) if values[1] != 1]
     if moving:
         return f"a scout did not stand before its order: {', '.join(moving[:5])}"

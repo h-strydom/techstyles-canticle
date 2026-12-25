@@ -105,6 +105,8 @@ def fights_of(match: Played) -> list[Fight]:
 
 def why_left_out(match: Played) -> str | None:
     """Say why a match does not count and is played again, or return None."""
+    if match.wrong_speed:
+        return "it ran at another speed than the batch asks for"
     at_end = sum(fight.at_end for fight in fights_of(match))
     return f"{at_end} squads came to the end of their lane" if at_end > MOST_AT_END else None
 

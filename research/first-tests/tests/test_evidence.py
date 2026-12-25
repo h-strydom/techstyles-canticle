@@ -1,6 +1,7 @@
 """From the lines of the matches and their raw files to the printed numbers."""
 
 import hashlib
+import inspect
 import json
 import struct
 from pathlib import Path
@@ -8,8 +9,9 @@ from typing import cast
 
 import pytest
 
+import matches.match as runner
 from first_tests.command import main
-from first_tests.evidence import EvidenceError, load, middle
+from first_tests.evidence import STOOD_STILL, WRONG_SPEED, EvidenceError, load, middle
 
 FOLDER = "EXP-20260101-01-test"
 
@@ -80,6 +82,19 @@ def test_a_changed_or_cut_or_lost_file_stops_the_reading(place: Path, capsys: py
     raw.unlink()
     with pytest.raises(EvidenceError, match="lost its raw file"):
         _ = load(place, place.parent / "store" / FOLDER, ["speed-2.json"])
+
+
+def test_the_output_of_the_program_outside_goes_with_its_match(place: Path):
+    output = place.parent / "output.json"
+    _ = output.write_text('{"states": 9, "answered": {"7": 150}}\n')
+    first, _second = load(place, place.parent / "store" / FOLDER, ["speed-2.json"], [output])
+    assert first.answered == {7: 150}
+
+
+def test_the_runner_still_writes_the_notes_that_are_looked_for():
+    source = inspect.getsource(runner)
+    assert WRONG_SPEED in source
+    assert STOOD_STILL in source
 
 
 def test_the_middle_is_one_of_the_values():

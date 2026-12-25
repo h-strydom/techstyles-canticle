@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from invented_match import played
 
@@ -70,6 +72,23 @@ def test_a_palisade_with_a_hole_does_not_count():
     assert "room 0/3" in str(palisade.why_left_out(broken))
     assert palisade.judge([*four()[:3], broken]).outcome == "undecided"
     assert palisade.judge_gap([*four()[:3], broken]).startswith("open")
+
+
+def test_a_match_with_a_dead_soldier_does_not_count():
+    whole = match(8)
+    dead = tuple(
+        replace(record, values=(*record.values[:-1], 9)) if record.values[:2] == (1, 5) else record
+        for record in whole.records
+    )
+    bloody = replace(whole, records=dead)
+    assert "died in room 1/5" in str(palisade.why_left_out(bloody))
+    assert palisade.judge([*four()[:3], bloody]).outcome == "undecided"
+
+
+def test_a_match_at_another_speed_does_not_count():
+    wrong = replace(match(8), notes=("The match ran at speed 4.1 after the start.",))
+    assert "speed" in str(palisade.why_left_out(wrong))
+    assert palisade.judge([*four()[:3], wrong]).outcome == "undecided"
 
 
 def test_a_match_with_other_rooms_does_not_count():

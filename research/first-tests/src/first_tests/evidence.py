@@ -3,11 +3,15 @@
 import hashlib
 import json
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
 from matches.state import Record, Value, read
+
+# The beginnings of two notes of the runner.
+STOOD_STILL = "The computer of the game stood still"
+WRONG_SPEED = "The match ran at speed"
 
 
 class EvidenceError(Exception):
@@ -22,11 +26,17 @@ class Played:
     speed: int
     notes: tuple[str, ...]
     records: tuple[Record, ...]
+    answered: dict[int, int] = field(default_factory=dict)  # by the mark of a match: what the program outside says
 
     @property
     def frozen(self) -> bool:
         """Whether the computer of the game stood still meanwhile."""
-        return any("stood still" in note for note in self.notes)
+        return any(note.startswith(STOOD_STILL) for note in self.notes)
+
+    @property
+    def wrong_speed(self) -> bool:
+        """Whether the runner could not set the speed of the batch."""
+        return any(note.startswith(WRONG_SPEED) for note in self.notes)
 
     def values(self, name: str) -> list[tuple[Value, ...]]:
         """Return the values of all records with a name."""
@@ -67,19 +77,30 @@ def _records(line: dict[str, object], store: Path) -> tuple[str, tuple[Record, .
     return name, found.records
 
 
-def load(folder: Path, store: Path, batches: Sequence[str]) -> list[Played]:
+def _answered(outputs: Sequence[Path]) -> dict[int, int]:
+    """Read what the program outside printed at its end."""
+    found: dict[int, int] = {}
+    for path in outputs:
+        counts = cast("dict[str, dict[str, int]]", json.loads(path.read_text("utf-8")))["answered"]
+        found |= {int(mark): count for mark, count in counts.items()}
+    return found
+
+
+def load(folder: Path, store: Path, batches: Sequence[str], outputs: Sequence[Path] = ()) -> list[Played]:
     """Read all matches of these batches that are not void.
 
     Args:
         folder: The folder of the experiment, with the lines of its matches.
         store: The folder outside git with the raw files of this experiment.
         batches: The names of the batches, such as `speed-2.json`. Trials are other batches.
+        outputs: What the program outside printed, one file for each time that it ran.
 
     Raises:
         EvidenceError: A raw file is missing, cut or another one than its line says.
     """
     texts = [text for path in sorted(folder.glob("matches-*.jsonl")) for text in path.read_text("utf-8").splitlines()]
     found: list[Played] = []
+    answered = _answered(outputs)
     for line in (cast("dict[str, object]", json.loads(text)) for text in texts):
         if line.get("batch") not in batches or line["result"] == "void":
             continue
@@ -88,7 +109,7 @@ def load(folder: Path, store: Path, batches: Sequence[str]) -> list[Played]:
         except FileNotFoundError as error:
             raise EvidenceError(f"The match that started at {line['started']} has lost its raw file.") from error
         speed = cast("dict[str, int]", line["settings"])["speed"]
-        found.append(Played(name, speed, tuple(cast("list[str]", line.get("notes", []))), records))
+        found.append(Played(name, speed, tuple(cast("list[str]", line.get("notes", []))), records, answered))
     return found
 
 

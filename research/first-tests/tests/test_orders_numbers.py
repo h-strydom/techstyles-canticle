@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from invented_match import played
 
@@ -38,7 +40,7 @@ def test_an_order_that_never_arrived_is_late():
         record if record.name != "outside" else type(record)(0, 0, "outside", (*record.values[:2], -1, -1, -1, -1))
         for record in lost.records
     )
-    never = Played(lost.name, 2, (), records)
+    never = Played(lost.name, 2, (), records, {7: 150})
     assert orders.judge([never, never]).outcome == "fail"
     assert orders.describe(never)["in time"] == 0
 
@@ -54,6 +56,34 @@ def test_a_missing_match_decides_nothing():
     assert "outside 1" in str(orders.why_left_out(match([], stood=0)))
     frozen = match([], notes=("The computer of the game stood still for about 9 s.",))
     assert "stood still" in str(orders.why_left_out(frozen))
+
+
+def test_a_match_at_another_speed_does_not_count():
+    wrong = match([], notes=("The match ran at speed 4.1 after the start.",))
+    assert "speed" in str(orders.why_left_out(wrong))
+    assert orders.judge([match([]), wrong]).outcome == "undecided"
+
+
+def _nothing_arrived(answered: dict[int, int] | None = None) -> Played:
+    """A match with the mark 7 in which no order came back to the script."""
+    whole = match([])
+    records = tuple(
+        replace(record, values=(*record.values[:3], -1, -1, -1)) if record.name == "outside" else record
+        for record in whole.records
+    )
+    return replace(whole, records=records, answered=answered or {})
+
+
+def test_a_match_without_the_program_outside_does_not_count():
+    assert "did not run" in str(orders.why_left_out(_nothing_arrived()))
+    assert "did not run" in str(orders.why_left_out(_nothing_arrived({8: 150})))
+    assert orders.judge([match([]), _nothing_arrived()]).outcome == "undecided"
+
+
+def test_answers_that_all_got_lost_are_a_fail():
+    lost = _nothing_arrived({7: 150})
+    assert orders.why_left_out(lost) is None
+    assert orders.judge([match([]), lost]).outcome == "fail"
 
 
 def test_an_answer_without_thinking_is_no_evidence():

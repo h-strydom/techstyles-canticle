@@ -13,3 +13,5 @@ With the batches of the trials, `stepping` also compares their settings, and mar
 It takes the matches of the named batches that are not void, and compares each raw file with the hash in its line. It prints the numbers of each match, whether the plan leaves the match out, and what the marks say. A match that is left out is played again in a batch of its own, whose name is then added.
 
 It stops when a raw file is missing, cut or changed, and when the script did not come to its end.
+
+A match in which no order from outside arrived does not count, unless the program outside says that it answered. `--outside FILE` gives what [orders](../../tools/orders/README.md) printed at its end.
