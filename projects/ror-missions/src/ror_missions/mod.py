@@ -10,7 +10,7 @@ import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from PIL import Image
 
@@ -19,6 +19,7 @@ from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
+from ror_missions.pins import STATES, file_of, paint, painted, pictures
 from ror_missions.voices import voice
 
 VERSION, DATA_SETS = b"2.00", (11,)  # Return of Rome is data set 11 (F-0003).
@@ -26,8 +27,8 @@ NAME_BYTES, TEXT_MARK = 256, 0x0A60
 RESOURCES = Path("modes", "Pompeii", "resources", "_common", "campaign")
 WIDGETS = Path("modes", "Pompeii", "widgetui")
 SOUNDS = Path("modes", "Pompeii", "resources", "_common", "drs", "sounds")
-STATES = ("Normal", "Hover", "Pressed", "Disabled")
-PIN, NAME_BELOW, LETTER = 260, 165, 24  # The size of a pin, where its name begins, and the width of a letter.
+PIN, LETTER = 260, 24  # The size of a pin, and the width of a letter in its name.
+NAME_BELOW, NAME_ABOVE = -95, -50  # Where the name begins: from the lower edge of the pin, or from the upper one.
 STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. The player reads or listens, and then goes on by himself.
 INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
 
@@ -36,13 +37,19 @@ type Json = str | int | float | list[Json] | dict[str, Json]
 
 class _Pin(TypedDict):
     at: list[float]
-    icon: str
+    icon: NotRequired[str]  # A pin of Return of Rome, or
+    sprite: NotRequired[str]  # a picture of a unit in AoE1 DE, with
+    frame: NotRequired[int]  # which of its pictures, and
+    scale: NotRequired[float]  # how large it stands in its pin.
+    size: NotRequired[int]
+    label: NotRequired[str]  # Where the name stands: "below", or "above".
 
 
 class Screen(TypedDict):
-    """The mission whose map shows the whole land, and where each mission lies on that map."""
+    """The mission whose map shows the whole land, the colour of the pins, and where each mission lies on that map."""
 
     map: int
+    colour: str
     missions: list[_Pin]
 
 
@@ -98,14 +105,16 @@ def _place(x: int, y: int, width: int, height: int) -> dict[str, Json]:
     return {"xorigin": x, "yorigin": y, "width": width, "height": height, "alignment": "TopLeft"}
 
 
-def _button(number: int, name: str, icon: str, centre: tuple[float, float]) -> Json:
+def _button(number: int, name: str, pin: _Pin, icon: str, centre: tuple[float, float]) -> Json:
+    size = pin.get("size", PIN)
+    name_at = NAME_ABOVE if pin.get("label") == "above" else size + NAME_BELOW
     looks: dict[str, Json] = {
         f"State{state}": {**_letters(34, (42, 10, 82)), "Material": f"{icon}{state}"} for state in STATES
     }
     title: Json = {
         "Type": "CampaignTitle",
         "Name": f"CampaignButton{number}Label",
-        "ViewPort": _place((PIN - len(name) * LETTER) // 2, NAME_BELOW, 700, 100),
+        "ViewPort": _place((size - len(name) * LETTER) // 2, name_at, 700, 100),
         "ClippingOverride": "Background",
         "Level": 0,
         "StateMaterials": {"StateNormal": _letters(45, (255, 255, 255))},
@@ -113,13 +122,13 @@ def _button(number: int, name: str, icon: str, centre: tuple[float, float]) -> J
         "TextAnchor": "TopLeft",
         "ChildWidgets": [],
     }
-    x, y = (round(each - PIN / 2) for each in centre)
+    x, y = (round(each - size / 2) for each in centre)
     return {
         "Widget": {
             "Type": "Button",
             "Name": f"ScenarioButton{number}",
-            "ViewPort": _place(x, y, PIN, PIN),
-            "Image": _place(0, 0, PIN, PIN),
+            "ViewPort": _place(x, y, size, size),
+            "Image": _place(0, 0, size, size),
             "StateMaterials": looks,
             "ChildWidgets": [{"Widget": title}],
         }
@@ -140,15 +149,35 @@ def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[st
             "ChildWidgets": [],
         }
     }
+    colour, icons = screen["colour"], _icons(screen)
     buttons = [
-        _button(mission.number, _named(mission), pin["icon"], on_page((pin["at"][0], pin["at"][1]), size))
-        for mission, pin in zip(campaign.missions, screen["missions"], strict=True)
+        _button(
+            mission.number, _named(mission), pin, painted(icon, colour), on_page((pin["at"][0], pin["at"][1]), size)
+        )
+        for mission, pin, icon in zip(campaign.missions, screen["missions"], icons, strict=True)
+    ]
+    own: list[Json] = [
+        {"Material": f"{name}{state}", "FileName": file_of(name, state), "Blend": "InverseAlpha"}
+        for name in sorted({painted(icon, colour) for icon in icons} - set(icons))
+        for state in STATES
     ]
     return {
-        "UserMaterials": [{"Material": background, "FileName": f"{campaign.slug}.dds", "Blend": "None"}],
+        "UserMaterials": [{"Material": background, "FileName": f"{campaign.slug}.dds", "Blend": "None"}, *own],
         "BackgroundMaterial": background,
         "Widgets": [title, *buttons],
     }
+
+
+def _icons(screen: Screen) -> list[str]:
+    """Name the pin of each mission.
+
+    Raises:
+        UnreadableError: a pin is a picture of AoE1 DE, and nothing draws those yet.
+    """
+    icons = [pin.get("icon", "") for pin in screen["missions"]]
+    if "" in icons:
+        raise UnreadableError("screens.json asks for a pin with a picture of AoE1 DE, and we cannot draw one yet.")
+    return icons
 
 
 def _named(mission: Mission) -> str:
@@ -228,12 +257,14 @@ def check(campaign: str, game: Path) -> None:
     """Look for what a mod needs, before anything is written.
 
     Raises:
-        UnreadableError: the game has no book or font, or nobody has said how the screen of the campaign looks.
+        UnreadableError: the game has no book, font or pin, or nobody has said how the screen of the campaign looks.
     """
-    _ = screen_of(campaign_slug(campaign))
+    screen = screen_of(campaign_slug(campaign))
+    icons = _icons(screen)
     for needed in (BOOK, FONT):
         if not (game / needed).is_file():
             raise UnreadableError(f"There is no {needed} in {game}. Name the folder of the installed AoE2 DE.")
+    _ = pictures(icons, screen["colour"], game)
 
 
 def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
@@ -250,6 +281,7 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     place = mod / RESOURCES
     place.mkdir(parents=True)
     size = _draw(campaign, screen, sources, mod)
+    paint(pictures(_icons(screen), screen["colour"], sources[1]), screen["colour"], place)
     _speak(campaign, sources[0], mod)
     files = [
         (_named(mission), path.read_bytes())

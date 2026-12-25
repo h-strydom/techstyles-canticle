@@ -22,7 +22,7 @@ LARGER_OR_EQUAL = 4
 FRUIT = 3  # The state of a bush with berries. The game calls it dead, and counts it in no other state.
 CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
 WORKERS = 8  # Four took too little in the time to tell the two apart.
-IN_THEIR_HANDS = 5  # Percent. Up to 8 loads of 10 are not brought home yet, of about 1500 that the plain one has.
+IN_THEIR_HANDS = 5  # Percent, about: up to 8 loads of 10 are not home yet, of some 1500 (guessed from one picture).
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 

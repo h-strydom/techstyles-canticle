@@ -12,12 +12,16 @@ from PIL import Image, ImageFont
 from ror_missions.book import BAR, BOOK, FONT, GOLD, on_page
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
-from ror_missions.kept import KEPT, one_mission
+from ror_missions.documents import campaign_slug
+from ror_missions.kept import KEPT, all_missions, one_mission
 from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, screen_of
+from ror_missions.pins import HUES, LIST, MODE, STATES, painted, recoloured
 
 BOOK_SIZE = (5120, 2160)
 TITLE = "Reign of the Hittites"
 LETTERS_OF_ANY_SIZE = 10
+HITTITE_PINS = ("CampaignIconChariot", "CampaignIconChariotArcherAttack", "CampaignIconScytheChariotIdle")
+BLUE, GREEN, SKIN = (20, 40, 220, 255), (20, 220, 20, 255), (200, 150, 110, 255)
 
 
 @pytest.fixture
@@ -31,6 +35,12 @@ def game(tmp_path: Path) -> Path:
     font = tmp_path / "game" / FONT
     font.parent.mkdir(parents=True)
     _ = font.write_bytes(letters.path.getvalue())
+    (tmp_path / "game" / MODE).mkdir(parents=True)
+    entries: list[str] = []
+    for name in (f"{pin}{state}" for pin in HITTITE_PINS for state in STATES):
+        Image.new("RGBA", (4, 4), BLUE).save(tmp_path / "game" / MODE / f"{name}.png")
+        entries.append(f'{{"RefName":  "{name}",\n "FileName":  "{name}.png"}}')
+    _ = (tmp_path / "game" / LIST).write_text("[" + ",".join(entries) + "]", encoding="utf-8-sig")
     return tmp_path / "game"
 
 
@@ -52,6 +62,15 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
         assert drawn.getpixel((100, 100)) == drawn.getpixel((5000, 2100))  # The map is on the page, and nowhere else.
         assert drawn.getpixel((2700, 1000)) != drawn.getpixel((100, 100))
     assert len(screen["Widgets"]) == 1 + 3
+    materials = {str(each["Material"]): str(each["FileName"]) for each in screen["UserMaterials"][1:]}
+    assert set(materials) == {f"{painted(pin, 'green')}{state}" for pin in HITTITE_PINS for state in STATES}
+    for name, file in materials.items():
+        assert f'"Material": "{name}"' in json.dumps(screen["Widgets"])
+        with Image.open(place / file) as pin:
+            red, green, blue, seen = cast("tuple[int, int, int, int]", pin.getpixel((1, 1)))
+        assert green > 200
+        assert max(red, blue) < 40
+        assert seen == 255
     assert len(intro["Scenarios"]) == 3
     for number in (1, 2, 3):
         text = json.dumps(intro["Scenarios"][number - 1])
@@ -69,7 +88,9 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
     assert main(["campaign", "hittites", str(game), str(folder)]) == 2
 
 
-@pytest.mark.parametrize(("campaign", "says"), [("hittites", "There is no widgetui"), ("babylon", "how the screen of")])
+@pytest.mark.parametrize(
+    ("campaign", "says"), [("hittites", "There is no widgetui"), ("yamato", "a picture of AoE1 DE")]
+)
 def test_writes_nothing_when_something_is_missing(
     campaign: str, says: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -112,3 +133,24 @@ def test_every_pin_lies_on_the_screen() -> None:
     with pytest.raises(UnreadableError, match="how the screen of nowhere looks"):
         _ = screen_of("nowhere")
     assert one_mission(KEPT, "hittites", screen["map"]).number == screen["map"]
+
+
+def test_every_campaign_has_a_colour_and_a_pin_for_each_mission() -> None:
+    missions = all_missions(KEPT)
+    for slug in {campaign_slug(mission.campaign) for mission in missions}:
+        screen = screen_of(slug)
+        assert screen["colour"] in {"blue", "grey", *HUES}
+        assert len(screen["missions"]) == sum(campaign_slug(mission.campaign) == slug for mission in missions)
+        assert all(("icon" in pin) != ("sprite" in pin) for pin in screen["missions"])
+
+
+def test_only_the_blue_of_a_pin_changes() -> None:
+    pin = Image.new("RGBA", (3, 1))
+    for x, colour in enumerate((BLUE, SKIN, (0, 0, 255, 90))):
+        pin.putpixel((x, 0), colour)
+    grey, green = recoloured(pin, "grey"), recoloured(pin, "green")
+    assert green.getpixel((1, 0)) == pytest.approx(SKIN, abs=3)
+    assert green.getpixel((0, 0)) == pytest.approx(GREEN, abs=25)
+    red, middle, blue, _ = cast("tuple[int, int, int, int]", grey.getpixel((0, 0)))
+    assert red == middle == blue
+    assert cast("tuple[int, int, int, int]", green.getpixel((2, 0)))[3] == 90  # What shines through still does.
