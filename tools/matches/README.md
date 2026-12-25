@@ -70,7 +70,7 @@ The files are taken from the commit of the batch, and the runner refuses to star
 - **Records:** `openRecord("fight")`, then any number of `recordInt`, `recordFloat`, `recordText` and `recordPlace`, then `closeRecord()`. The time in the game is added. They go into the file with the state, and are stored and hashed with it.
 - **More than 1 MiB:** `restartFile()` begins the file again and writes what the runner needs to follow the match. All records before it are gone, and so is the state of each second. The batch says that with `"state_each_second": false`, and the line of each match repeats it. A test that does it without saying so gets a note.
 
-When a script has a mistake, the game runs the match without any script. The runner notices after two and a half minutes, and stops with `unreadable`.
+When a script has a mistake, the game runs the match without any script, and shows a message with the line. That line counts from the top of `canticle-match.xs` as it was installed, with our script first. The runner notices after two and a half minutes, stores a picture of the message, and stops with `unreadable`. Close the message and leave the match before the next batch.
 
 ## What it stores
 

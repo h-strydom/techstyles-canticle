@@ -129,11 +129,12 @@ class Match:
             if start:
                 return start
             if self.game.seconds() > until:
-                reason = self._why_still()
-                if self.batch.scripts and self.eyes.references.screen(self.game.picture()) == "match":
-                    text = "The match runs, and our script wrote nothing. A script of the test may have a mistake."
-                    raise state.StateError(text) from reason
-                raise reason
+                picture = self.game.picture()
+                if not self.batch.scripts or is_black(picture):
+                    raise self._why_still()
+                kept = self.eyes.keep(f"no-script-{now():%Y%m%d-%H%M%S}", picture)
+                text = "No script ran. One of the test may have a mistake, and the game shows which."
+                raise state.StateError(f"{text} Picture: {kept}")
             self.game.wait(1)
 
     def _check(self, start: state.Start) -> None:

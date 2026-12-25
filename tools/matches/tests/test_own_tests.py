@@ -121,9 +121,12 @@ def test_the_command_prints_the_records(tmp_path: Path, capsys: pytest.CaptureFi
 
 
 def test_a_script_with_a_mistake_stops_the_batch(table: MakeTable):
-    """The game then runs the match without any script. That is no hang, and a restart does not help."""
+    """The game then runs the match without any script, behind a message. A restart does not help."""
     one = table(Course(silent=True, ends=5000), own=OWN, map=ROOM, scripts=[RULE])
-    with pytest.raises(state.StateError, match="mistake"):
+    one.game.on_wait = lambda: setattr(
+        one.game, "screen", "a message" if one.game.screen == "match" else one.game.screen
+    )
+    with pytest.raises(state.StateError, match=r"mistake.*no-script-.*png"):
         _ = one.run()
     (line,) = one.lines
     assert (line["ended"], one.game.starts) == ("unreadable", 0)
