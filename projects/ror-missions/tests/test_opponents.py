@@ -17,6 +17,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, Settings, all_settings, rome_id, script_for
 from ror_missions.originals import Original
 from ror_missions.our_scripts import script
+from ror_missions.sources import MULTIPLY, WORK_RATE
 
 RULES = Path(__file__).parents[1] / "rules"
 LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nobody has measured where that begins.
@@ -234,3 +235,22 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     assert [each.ai_script_goal for each in told.effects] == [2]
     (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
     assert [(each.unit_object, each.source_player) for each in told.conditions] == [(numbers[chest.id], 1)]
+
+
+def test_the_sources_of_a_town_give_half_as_much_again_at_a_smaller_income() -> None:
+    mission = "reign-of-the-hittites-2"
+    scenario, numbers = laid_out(MISSIONS[mission], mission)
+    end(scenario, MISSIONS[mission], numbers, mission, Comfort())
+    changes = [each for each in scenario.trigger_manager.triggers if each.name.endswith("sources last longer")]
+    assert [each.name.partition(" (")[2][0] for each in changes] == ["3", "4", "5"]  # The guards of 2 gather nothing.
+    more, slower = 1.0, 1.0
+    for effect in changes[0].effects:
+        assert effect.source_player == 3
+        factor = float(effect.quantity) if effect.operation == MULTIPLY else 1 / effect.quantity
+        if effect.tribute_list == 189:
+            more *= factor
+        if effect.object_list_unit_id == 123:
+            assert effect.object_attributes == WORK_RATE
+            slower *= factor
+    assert more == pytest.approx(1.5)
+    assert more * slower == pytest.approx(0.9)

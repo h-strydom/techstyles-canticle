@@ -111,7 +111,7 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 **The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
 
-**Not known:** whether a scenario can do this in Return of Rome without a script of the game. A trigger can [change attributes of units and resources of a player](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/), and whether that reaches both the speed of gathering and what a source gives must be tried. If only the speed can be changed, we do nothing, because slower villagers alone would only weaken the opponent.
+**How the build does it:** by two kinds of trigger, without a script of the game. The data gives each player a factor for what he gets out of a source, and each trade of a villager its own speed. The technologies "Resources last +15%" to "+300%" of the game change the same numbers, and leave the income as it is. **Not known:** whether triggers change both in play. [Try 11](../tries.md#sources-that-last-longer) asks that. If only the speed changes, we do nothing, because slower villagers alone would only weaken the opponent.
 
 #### The original and the game
 

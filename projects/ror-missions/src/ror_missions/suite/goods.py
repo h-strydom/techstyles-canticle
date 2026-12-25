@@ -1,6 +1,10 @@
 """Tests about goods: trade, the War Chest, ships, and sources that last longer."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from ror_missions.our_scripts import script
+from ror_missions.sources import last_longer
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import has, there
@@ -9,20 +13,16 @@ from scenarios.rome import Seat
 
 MARKET, DOCK, TRADE_CART, TRADE_BOAT, WAR_GALLEY = 84, 45, 128, 17, 21
 WAR_CHEST, AXEMAN, CLUBMAN, FLAG = 44, 531, 281, 600
-TOWN_CENTER, STORAGE_PIT, VILLAGER, OAK = 109, 562, 83, 411
+TOWN_CENTER, STORAGE_PIT, VILLAGER = 109, 562, 83
+GRANARY, OAK, GOLD_MINE, BERRY_BUSH = 68, 411, 66, 59
 WATER, BEACH = 1, 2
-WOOD, GOLD = 1, 3  # What a player has.
-WOOD_PRODUCTIVITY = 189  # What a player gets for each wood that he takes out of a tree, as a factor.
-WORK_RATE = 13  # An attribute of a unit.
-CUTTERS = (123, 218)  # A villager has another id while he cuts wood.
-SET, MULTIPLY, DIVIDE = 1, 4, 5
+FOOD, WOOD, GOLD = 0, 1, 3  # What a player has.
+SET, MULTIPLY = 1, 4
 LARGER, LARGER_OR_EQUAL = 2, 4
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 
 PAYER = Part(Seat("Payer", "ASSYRIAN-CIV", gold=1000, script=script("payer")))
-PLAIN, LASTING = ours("Plain", "cutters"), ours("Lasting", "cutters")
-WOODS = 60
 END_OF_WORK = 600
 
 
@@ -88,61 +88,76 @@ def tribute(cell: Cell) -> None:
         cell.note(f"{left} gold or more is left", Window(58, 60), has(payer, GOLD, left))
 
 
-def _last_longer(cell: Cell, player: int) -> None:
-    """Give a player 150% out of each tree, at 60% of the speed."""
-    change = cell.at(1, "sources last longer")
-    for quantity, operation in ((3, MULTIPLY), (2, DIVIDE)):
-        _ = change.new_effect.modify_resource(
-            quantity=quantity, tribute_list=WOOD_PRODUCTIVITY, source_player=player, operation=operation
-        )
-    for kind in CUTTERS:
-        for quantity, operation in ((3, MULTIPLY), (5, DIVIDE)):
-            _ = change.new_effect.modify_attribute(
-                quantity=quantity,
-                object_list_unit_id=kind,
-                source_player=player,
-                operation=operation,
-                object_attributes=WORK_RATE,
+@dataclass(frozen=True)
+class _Source:
+    """What the four villagers of a town take, from what, and where they bring it."""
+
+    stock: int
+    thing: int
+    amount: int
+    brought_to: int
+    word: str
+    runs: str  # The script that sends everybody to this work.
+    variables: int  # The first of four in the scenario. Tests on the same map must not share them.
+
+    @property
+    def parts(self) -> tuple[Part, Part]:
+        """Return the plain player, and the one whose sources last."""
+        return ours(f"Plain {self.word}", self.runs), ours(f"Lasting {self.word}", self.runs)
+
+
+TREES = _Source(WOOD, OAK, 60, STORAGE_PIT, "wood", "cutters", 0)
+MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 4)
+BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 8)
+
+
+def _that_last(source: _Source) -> Callable[[Cell], None]:
+    """Compare two players with the same town and the same sources. One gets 150% out of each, at 60% of the speed.
+
+    So his income should be 90%, and more should be left. A mine is too large to be used up in this time, so nothing is
+    counted there.
+    """
+
+    def build(cell: Cell) -> None:
+        plain, lasting = (cell.number(part) for part in source.parts)
+        for part, left in zip(source.parts, (0, 26), strict=True):
+            _ = cell.put(part, TOWN_CENTER, (left + 8, 5))
+            _ = cell.put(part, source.brought_to, (left + 8, 12))
+            _ = cell.put(part, VILLAGER, *((left + 6 + each, 14) for each in range(4)))
+            _ = cell.put(None, source.thing, *((left + 3 + n % 12, 16 + n // 12) for n in range(source.amount)))
+        last_longer(cell.scenario, lasting, "Lasting")
+        income, less, sources, more_sources = (source.variables + each for each in range(4))
+        result = cell.at(END_OF_WORK, "compare")
+        for player, variable, factor in ((plain, income, 8), (lasting, less, 10)):
+            _ = result.new_effect.modify_variable_by_resource(
+                tribute_list=source.stock, source_player=player, operation=SET, variable=variable
+            )
+            _ = result.new_effect.change_variable(quantity=factor, operation=MULTIPLY, variable=variable)
+        for left, variable in ((0, sources), (26, more_sources)):
+            result.new_effect.count_units_into_variable(
+                object_list_unit_id=source.thing,
+                source_player=0,
+                variable2=variable,
+                **cell.area(left, 14, left + 17, 23).fields(),
             )
 
+        def compared(says: str, one: int, how: int, other: int) -> None:
+            def look(trigger: Trigger) -> None:
+                trigger.new_condition.compare_variables(variable=one, comparison=how, variable2=other)
 
-def sources_that_last(cell: Cell) -> None:
-    """Two players with the same town and the same wood. One gets 150% out of each tree, at 60% of the speed.
+            cell.must(says, Window(END_OF_WORK + 2, END_OF_WORK + 6), look)
 
-    So his income should be 90%, and more trees should be left.
-    """
-    plain, lasting = cell.number(PLAIN), cell.number(LASTING)
-    for part, left in ((PLAIN, 0), (LASTING, 26)):
-        _ = cell.put(part, TOWN_CENTER, (left + 8, 5))
-        _ = cell.put(part, STORAGE_PIT, (left + 8, 12))
-        _ = cell.put(part, VILLAGER, *((left + 6 + each, 14) for each in range(4)))
-        _ = cell.put(None, OAK, *((left + 3 + each % 12, 16 + each // 12) for each in range(WOODS)))
-    _last_longer(cell, lasting)
-    income, less, trees, more_trees = 0, 1, 2, 3  # Variables of the scenario.
-    result = cell.at(END_OF_WORK, "compare")
-    for player, variable, factor in ((plain, income, 8), (lasting, less, 10)):
-        _ = result.new_effect.modify_variable_by_resource(
-            tribute_list=WOOD, source_player=player, operation=SET, variable=variable
-        )
-        _ = result.new_effect.change_variable(quantity=factor, operation=MULTIPLY, variable=variable)
-    for left, variable in ((0, trees), (26, more_trees)):
-        result.new_effect.count_units_into_variable(
-            object_list_unit_id=OAK, source_player=0, variable2=variable, **cell.area(left, 14, left + 17, 23).fields()
-        )
+        cell.needs(f"the plain one gets 100 {source.word}", Window(5, END_OF_WORK), has(plain, source.stock, 100))
+        compared("he gets at least 80% of the plain income", less, LARGER_OR_EQUAL, income)
+        if source is not MINES:
+            compared("he has more sources left", more_sources, LARGER, sources)
+        for player, name in ((plain, "plain"), (lasting, "lasting")):
+            for amount in (200, 400, 600, 800):
+                cell.note(
+                    f"{name} got {amount} {source.word}", Window(5, END_OF_WORK), has(player, source.stock, amount)
+                )
 
-    def compared(one: int, how: int, other: int) -> None:
-        def look(trigger: Trigger) -> None:
-            trigger.new_condition.compare_variables(variable=one, comparison=how, variable2=other)
-
-        words = {less: "he gets at least 80% of the plain income", more_trees: "he has more trees left"}
-        cell.must(words[one], Window(END_OF_WORK + 2, END_OF_WORK + 6), look)
-
-    cell.needs("the plain one gets 100 wood", Window(5, END_OF_WORK), has(plain, WOOD, 100))
-    compared(less, LARGER_OR_EQUAL, income)
-    compared(more_trees, LARGER, trees)
-    for player, name in ((plain, "plain"), (lasting, "lasting")):
-        for amount in (200, 400, 600, 800):
-            cell.note(f"{name} got {amount} wood", Window(5, END_OF_WORK), has(player, WOOD, amount))
+    return build
 
 
 GOODS = (
@@ -163,11 +178,14 @@ GOODS = (
     Entry("ship over a beach", "A ship sails over a beach", (26, 12), (FOE,), ship_over_a_beach),
     Entry("War Chest", "A War Chest changes sides, walks and is seen at the goal", (40, 22), (PERSON, FOE), war_chest),
     Entry("tribute", "A trigger sees that somebody paid what he was asked for", (12, 12), (PERSON, PAYER), tribute),
-    Entry(
-        "sources that last",
-        "A trigger can make sources last longer at a slightly lower income",
-        (46, 26),
-        (PLAIN, LASTING),
-        sources_that_last,
+    *(
+        Entry(
+            f"{source.word} that lasts",
+            f"A trigger can make sources of {source.word} last longer at a slightly lower income",
+            (46, 26),
+            source.parts,
+            _that_last(source),
+        )
+        for source in (TREES, MINES, BUSHES)
     ),
 )
