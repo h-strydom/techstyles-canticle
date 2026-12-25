@@ -1,0 +1,8 @@
+"""Every test of the suite, in the order of its maps."""
+
+from ror_missions.suite.fights import FIGHTS
+from ror_missions.suite.gaia import GAIA
+from ror_missions.suite.goods import GOODS
+from ror_missions.suite.players import PLAYERS
+
+ENTRIES = (*FIGHTS, *GAIA, *GOODS, *PLAYERS)

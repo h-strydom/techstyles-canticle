@@ -1,0 +1,56 @@
+; An army without a town. The first ability of every opponent: it opens a wall that stands between it and its target.
+; Siege weapons shoot at the nearest wall of player 1, the person, while the soldiers go for his nearest House.
+; Every 5 seconds all of them get their orders again. A target farther than 40 tiles does not count.
+(defconst stone-thrower 280)
+(defconst axeman 531)
+(defconst medium-wall 117)
+(defconst house-first 70)
+(defconst gl-own-x 41)
+(defconst gl-own-y 42)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-do-not-scale-for-difficulty-level 1)
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-disable-defend-groups 1)
+    (set-strategic-number sn-wall-targeting-mode 1)
+    (set-strategic-number sn-focus-player-number 1)
+    (set-strategic-number sn-target-player-number 1)
+    (enable-timer 1 60)
+    (disable-self)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (up-full-reset-search)
+)
+
+(defrule
+    (timer-triggered 1)
+    (up-find-local c: axeman c: 40)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 40)
+    (up-find-remote c: house-first c: 1)
+    (up-target-objects 0 action-patrol -1 -1)
+    (up-reset-search 1 1 1 1)
+)
+
+(defrule
+    (timer-triggered 1)
+    (up-find-local c: stone-thrower c: 40)
+    (up-find-remote c: medium-wall c: 1)
+=>
+    (up-target-objects 0 action-default -1 -1)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (disable-timer 1)
+    (enable-timer 1 5)
+)

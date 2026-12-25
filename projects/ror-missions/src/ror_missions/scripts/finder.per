@@ -1,0 +1,8 @@
+; An opponent that is told to take units of nobody.
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-allow-capturing-gaia-units 1)
+    (disable-self)
+)

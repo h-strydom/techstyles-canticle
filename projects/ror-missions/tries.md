@@ -1,35 +1,85 @@
 # What to try in the game first
 
-Nine short tries in Return of Rome. None was played yet, and tries 6 to 9 have no map yet. Their numbers are first guesses. Each decides something that a rules document or the [design](design.md) depends on. Small maps of our own are enough, so they need no original mission. Tries 1, 2 and 6 come first, because most missions depend on them.
+Everything that we must know about Return of Rome before the missions can rest on it. The tests stand in **one suite of large maps**, so that a run of a map answers many questions at once. Nothing was played yet, and all numbers are first guesses.
 
-`uv run ror-missions try 1 FOLDER` makes the map of a try. Triggers count, and [numbers on the screen](#how-to-read-the-numbers) show it. The first two have plans: [try 1](../../research/experiments/EXP-20261225-08-orders-beside-a-town-script/plan.md) and [try 2](../../research/experiments/EXP-20261225-09-a-garrison-that-sits-still/plan.md). The others get one when their result should count as evidence. All maps have the setting of [F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md) and the data set of [F-0003](../../research/findings/F-0003-ror-saves-need-data-set-11.md).
+`uv run ror-missions suite FOLDER` makes the maps, and prints which line of the screen belongs to which claim. `--test "one Priest"` builds one test alone on a small map with the same cell. So a failure can be told from the fault of a neighbour.
 
-| | Question | Set up | Good when | If not |
-|---|---|---|---|---|
-| 1 | Do soldiers obey triggers while our own AI script runs their town? | A town with a small script that gathers, builds a House and a Barracks and trains Clubmen, with no order to attack. Triggers send half of them to a far point, call them home again, and later send all | Each order is obeyed, the other half stays, nobody turns back on the way, and the town goes on training | The script attacks by itself and triggers only allow it, or triggers place the soldiers |
-| 2 | Does a garrison sit still, fight back, and count as a player? | A player with walls, towers, a Barracks and 6 soldiers at posts, without villagers. Another with only 2 Priests, a Granary and a Storage Pit. Attack one post, then kill everything | Nobody leaves a post before the attack, those near it fight, both players are alive at minute 5, and the mission goes on after the last enemy falls | Each player gets a building that keeps it in the game, or the ending becomes part of the design |
-| 3 | Can a stolen villager found a town in the Stone Age? | The start of Opening Moves: 2 Priests, no Town Center, 1000 food and wood, enemy villagers | The converted villager can build a Town Center, a House and a Barracks, and the Town Center trains. By the game's data he can not, until a trigger switches the Town Center on. So the map needs that trigger, and a second player without it | A trigger gives the Town Center after the first theft |
-| 4 | How does a War Chest behave? | An enemy chest with a guard beside it, and an area as the goal | It changes sides when only we stand near it, walks on our order, and the area condition sees it. Note whether it can be attacked, and whether the enemy can take it back | A trigger changes the owner, and protects the chest |
-| 5 | Can an army on trigger orders open a closed wall? | 2 Stone Throwers and 6 Axemen before a closed Medium Wall, with a target behind it. The order names a piece of the wall, then the target | The wall falls, and the Axemen reach the target through the gap | The siege of Kadesh aims at the towers and the villagers outside instead |
-| 6 | What does a switched-off building stop? **Plays early: all 61 missions rest on it** | Four computer players with villagers, a Barracks, plenty of everything and a script that wants an Archery Range, Bowmen and every age: (a) nothing off, (b) the Archery Range off in all its forms, (c) the same, but one stands, (d) only its first form off, as in the older version | In each age: (a) builds and trains. (b) never does either. (c) goes on training and builds no second one. (d) shows whether the later forms are a way in. The same for a forbidden Iron Age | (c) stops: a trigger or another substitute keeps what stands working. (b) leaks: the limit gets one more id, listed with its reason |
-| 7 | Can our mission AI open a wall? | An army of the AI outside a closed ring of walls with a gate, and its target inside. A second ring with a gap | In both rings a soldier reaches the target within 3 minutes, and nobody stands still for a minute | Triggers name a piece of the wall ([try 5](#what-to-try-in-the-game-first)) |
-| 8 | Do villagers leave the fire? | Villagers of the AI at a wood line under an enemy tower, with a second wood line out of its reach | After the first hits they leave, at most one more dies, no one goes back within 2 minutes, and they work at the other line | Triggers send them, and the AI gets another place to work |
-| 9 | Which level does the game give? | One map, started once on each level of the menu. The trigger condition Difficulty Level and the fact `difficulty` of an AI script each show what they see. A script with `sn-do-not-scale-for-difficulty-level`, and one without, sends the same wave | Both name the same level, each level has its own value, and with the setting the wave keeps its size | The settings of a level come from what the game shows here |
+## The suite
 
-The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). The tries still have to prove both.
+- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
+- **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16) and nobody has a transport. A wall that may be broken stands inside its cell.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 12, 7 and 2 tests, and the longest takes 18.5 minutes.
+- **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
+- **One test has to fail:** `wall, no order` demands that a wall falls that nobody attacks. When it says anything but FAILED, the suite is worth nothing.
 
-**Decided on 2026-12-25:** these tries become cells of one large map for up to eight players, made from a list, so that one run is the whole test suite. That is the next merge. It also gets cells for units that belong to nobody (who takes them over, from how far, once or again and again) and for a garrison with no AI, with an empty script and with our guard script. The plans of tries 1 and 2 change with it, and are reviewed again.
+### How to read the screen
 
-## How to read the numbers
+Each test has one line, such as `05 wall, by trigger: good`.
 
-Return of Rome does not show a variable of a trigger, but it showed one resource of a player (fact 149 of the [old findings](../../research/old-findings.md#triggers)). So each player has one number of seven digits, and a line names them in their order. It begins with 1. Up to five readings follow, one digit each. The last digit is not ours.
-
-| Digit | Meaning |
+| The line says | Meaning |
 |---|---|
-| 0 to 8 | What was counted. 8 also stands for more |
-| 9 | **Not measured**, because its time has not come or the game ended before it. Unused places also show 9 |
+| `not measured yet` | It still runs. When the map ended early, it stays like this |
+| `good` | The claim is true |
+| `FAILED, ...` | The claim is false, and this is the first thing that was not as it should be |
+| `not measured, ...` | Something went wrong before the question came, so the test says nothing |
 
-That a trigger can change this resource, and that a line shows all seven digits, must be seen once before a run counts. When a number still shows as text, or does not begin with 1, the map is no use yet.
+Some tests add a line that only tells something, such as the level of difficulty that a script sees. A picture after "All tests are over" holds the results.
+
+**To see first, in a rehearsal:** whether such lines change in Return of Rome, and how many fit on the screen. We guess 24. The game has an effect that stores a value in a file, but by [its public description](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/) only in a campaign. So a picture is the only result today.
+
+## What the tests answer
+
+| Try | Question | Tests | If not |
+|---|---|---|---|
+| 1 | Do soldiers obey triggers while our own AI script runs their town? | orders beside a town | The script attacks by itself and triggers only allow it, or triggers place the soldiers |
+| 2 | Does a garrison without villagers sit still, fight back, return, obey and stay in the game? With no AI, with an empty script, and with our guard script. Does one Priest alone keep a player in the game? | garrison (3), one Priest | Each player gets a building that keeps it in the game |
+| 3 | Can villagers without a town found one in the Stone Age, and a converted one too? | town by a script, town by order (2) | A trigger switches the Town Center on, or gives it |
+| 4 | Does a War Chest change sides, walk on our order and count at the goal? Can it be taken back? | War Chest | A trigger changes the owner, and protects the chest |
+| 5 | Can an army on trigger orders open a closed wall? | wall, by trigger | The siege of Kadesh aims at the towers and the villagers outside instead |
+| 6 | What does a limit stop, when nothing, one or only the first form of the Archery Range is off, and one stands? And a forbidden age? | no limit, range off (2), only first form off, Iron Age off | What stands gets a substitute, or the limit gets one more id with its reason |
+| 7 | Can our script open a wall? | wall, by our script | Triggers name a piece of the wall |
+| 8 | Do villagers leave the fire of a tower and of archers, and work elsewhere? | villagers under a tower, villagers under archers | Triggers send them away |
+| 9 | Which level of difficulty do a trigger and a script see? The map runs once for each level | level of difficulty | The settings come from what the game shows here |
+| 10 | Who gets what belongs to nobody? | the 18 tests of [nobody's things](#what-belongs-to-nobody), one who resigns | A trigger gives it to the person |
+| 11 | Can sources last longer at a slightly lower income? | [sources that last](#sources-that-last-longer) | We leave the sources as they are |
+| 12 | Can Chariot Archers of our script shoot and keep their distance? | [harasser](#a-harasser) | Triggers send small groups that come and go |
+| 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
+
+The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
+
+**Not in the suite:** whether a mission goes on after its last enemy falls ([F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md)), because that would end the map for all others. Whether `sn-do-not-scale-for-difficulty-level` keeps the size of a wave. What a transport does with a War Chest.
+
+### What belongs to nobody
+
+The missions want this: soldiers, villagers and towns of nobody go to the person who finds them, and never to a computer player. This is what the public documents and the files offer to steer it.
+
+| Setting | Where it stands | Test |
+|---|---|---|
+| `sn-allow-capturing-gaia-units`: [0 stops a computer player from getting units of nobody](https://airef.github.io/strategic-numbers/sn-details.html#sn-allow-capturing-gaia-units) | our AI script | guard script, finder, and an empty script and no AI for comparison |
+| A unit that a trigger gave to nobody [cannot be taken any more](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/) | trigger Change Ownership | once owned |
+| [Hero status with the flag 2](https://ugc.aoe2.rocks/general/attributes/attributes/), "cannot be converted" | trigger Modify Attribute, for all units of a kind | not converted |
+| A trigger that sees the person and changes the owner | triggers Objects in Area and Change Ownership | by trigger |
+| The kind of thing: soldier, villager, hero, War Chest, building, animal | the game's data | one test each |
+| How near, who is first, and whether it changes hands again | the game | 4 tiles, 8 tiles, two at once, again |
+
+In the game's data only War Chests, artifacts, ruins and farm animals have the task of being captured (107). Soldiers and buildings do not have it, so what they do comes from the game itself. The editor offers no field for it, as far as the library of [tools/scenarios](../../tools/scenarios/README.md) shows.
+
+Not tested yet: an ally who is told to take units, a hero who comes first, and things that stand inside a closed wall.
+
+### Sources that last longer
+
+The rules want opponents who [get more out of each source and gather more slowly](rules/README.md#sources-that-last-longer). **The game's data has what it takes, without a game script:** each villager's work names a factor of the player. It is 189 for wood, 190 for berries, farms and hunting, 47 for gold, 79 for stone and 219 for fish. The Maya of AoE2 use the same.
+
+| What | How | Our first guess |
+|---|---|---|
+| What a source gives in the end | trigger Modify Resource on that factor, times 3 and then through 2 | 150% |
+| How fast it gets smaller | trigger Modify Attribute "work rate" on the villager of each trade, times 3 and then through 5 | 60% |
+
+So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. The test compares two equal towns after 10 minutes: the one with sources that last has at least 80% of the wood of the other, and more trees.
+
+### A harasser
+
+What our script can do for it by the [public description of the language](https://airef.github.io/commands/commands-index.html): it can find its own units and those of an enemy near a point, and send any of them to a point or at a target. So it can let the Chariot Archers step back whenever a soldier comes near, and let them shoot otherwise. It runs only a few times each second at best, so the steps may be too coarse. Small groups all the time are a matter of training and timers. [harasser.per](src/ror_missions/scripts/harasser.per) is our first attempt. In AoE2 DE stepping back did not help archers against knights ([F-0022](../../research/findings/F-0022-stepping-back-does-not-help-archers.md)).
 
 ## Who depends on what
 
@@ -44,7 +94,7 @@ That a trigger can change this resource, and that a line shows all seven digits,
 | Re Division | some of the Chariots raid and go home, beside a working town | 1 |
 | Ramesses | a siege army opens a wall, beside a working town | 1, 5 |
 
-Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" is gone: it needed a game script (XS), and this project uses none. The plans of tries 1 and 2 use none either, so they stay as they are. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
+Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" is gone: it needed a game script (XS), and this project uses none. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
 
 Not in this list: transports. This campaign needs none. The first campaign with an island opponent must try whether a computer player with our own script lands by itself, because orders from triggers and scripts did not work ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)).
 
@@ -54,8 +104,8 @@ Not in this list: transports. This campaign needs none. The first campaign with 
 
 1. **Another way through the menus:** choose Return of Rome, then the list of custom scenarios, then our file. Each new screen needs a reference, and our file has to be put into the game's scenario folder first.
 2. **No lobby.** Players, civilizations and scripts stand in the scenario. The runner checks these settings on a page that does not come here.
-3. **A person who does nothing.** Player 1 is a human seat. That is enough for tries 1, 2 and 5. Tries 3 and 4 need somebody who converts, builds and carries.
-4. **Another way to read the result.** The runner puts its script in front of a random map. A scenario holds its own. Today a picture of the numbers at a set time is the result.
+3. **A person who does nothing.** Player 1 is a human seat. That is enough for the whole suite.
+4. **Another way to read the result.** The runner puts its script in front of a random map. A scenario holds its own. Today a picture of the lines at the end is the result.
 5. **Another end.** Nobody wins a try. The runner calls a match that it leaves `left`, and that is void. The [line of a match](../../standards/templates/match.schema.json) needs a word for "measured, then left".
 
-The shortest way is by hand: put the file into the folder, start it, wait, take the picture. The line for the match must still come from a program ([RUN-4](../../standards/experiments.md#run-4)), so the runner needs at least a command that writes it from the picture's numbers.
+The shortest way is by hand: put the file into the folder, start it, wait, take the picture. The line for the match must still come from a program ([RUN-4](../../standards/experiments.md#run-4)), so the runner needs at least a command that writes it from the picture's lines.

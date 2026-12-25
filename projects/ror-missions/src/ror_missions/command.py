@@ -17,9 +17,10 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.layout import ENDING, convert, short_name
 from ror_missions.originals import read
+from ror_missions.suite.all import ENTRIES
+from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
-from ror_missions.tries import TRIES, TargetExistsError, make
 from ror_missions.written import read_written
 
 
@@ -32,6 +33,7 @@ class _Options(argparse.Namespace):
     folder: Path = Path()
     data: Path = Path()
     only: str = ""
+    test: str = ""
     check: bool = False
 
 
@@ -76,9 +78,9 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = ways.add_argument("data", type=Path, help="empires2_x2_p1.dat of Return of Rome")
     _ = ways.add_argument("folder", type=Path, help="the file to write, footprints.json")
     _ = ways.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
-    trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
-    _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
-    _ = trial.add_argument("folder", type=Path, help="where to save it")
+    suite = commands.add_parser("suite", help="save the maps with all our tests of Return of Rome")
+    _ = suite.add_argument("folder", type=Path, help="where to save them")
+    _ = suite.add_argument("--test", default="", help="only the test of this name, alone on a small map")
     return parser.parse_args(arguments, _Options())
 
 
@@ -154,6 +156,22 @@ def _rules(options: _Options) -> int:
     return 2 if problems else 0
 
 
+def _suite(options: _Options) -> int:
+    chosen = [entry for entry in ENTRIES if options.test in ("", entry.name)]
+    if not chosen:
+        raise UnreadableError(
+            f"No test is called {options.test}. The names: {', '.join(each.name for each in ENTRIES)}."
+        )
+    for number, entries in enumerate(planned(chosen), start=1):
+        target, made = save(entries, options.folder, "alone" if options.test else str(number))
+        print(
+            f"{target}\nSHA-256: {hashlib.sha256(target.read_bytes()).hexdigest()}\nOver after {made.seconds} seconds"
+        )
+        for line, entry in enumerate(entries, start=1):
+            print(f"  {line:02} {entry.name}: {entry.claim}{' (has to FAIL)' if entry.broken else ''}")
+    return 0
+
+
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
     "game-tree": lambda options: read_game_tree(options.installation),
@@ -173,10 +191,8 @@ def _run(options: _Options) -> int:
         return 2 if _settle(Page(options.folder, text), check=options.check) else 0
     if options.what == "rules":
         return _rules(options)
-    if options.what == "try":
-        target = make(options.number, options.folder)
-        print(f"{target}\nSHA-256: {hashlib.sha256(target.read_bytes()).hexdigest()}")
-        return 0
+    if options.what == "suite":
+        return _suite(options)
     for line in facts(one_mission(options.installation, options.campaign, options.number)):
         print(line)
     return 0

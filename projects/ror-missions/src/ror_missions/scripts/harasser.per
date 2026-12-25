@@ -1,0 +1,45 @@
+; Chariot Archers (5) that shoot at the soldiers of player 1, the person, and keep their distance.
+; Whoever of them has a Clubman (281) within 4 tiles walks 5 tiles away from him. The others shoot.
+(defconst chariot-archer 5)
+(defconst clubman 281)
+(defconst gl-foe-x 41)
+(defconst gl-foe-y 42)
+(defconst gl-own-x 43)
+(defconst gl-own-y 44)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-focus-player-number 1)
+    (set-strategic-number sn-target-player-number 1)
+    (set-strategic-number sn-disable-defend-groups 1)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-full-reset-search)
+)
+
+(defrule
+    (up-find-remote c: clubman c: 1)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-foe-x)
+    (up-set-target-point gl-foe-x)
+    (up-find-local c: chariot-archer c: 20)
+    (up-target-objects 0 action-default -1 -1)
+    (up-reset-search 1 1 0 0)
+    (up-filter-distance c: -1 c: 4)
+)
+
+(defrule
+    (up-find-local c: chariot-archer c: 20)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-lerp-tiles gl-own-x gl-foe-x c: -5)
+    (up-target-point gl-own-x action-move -1 -1)
+)

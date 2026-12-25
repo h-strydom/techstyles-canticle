@@ -1,0 +1,45 @@
+; Villagers who cut wood. The second ability of every opponent: they leave when somebody shoots at them.
+; For 20 seconds after a hit, all villagers near the attacker walk home, over and over.
+(defconst gl-time 41)
+(defconst gl-player 42)
+(defconst gl-source 43)
+(defconst gl-target 44)
+(defconst gl-danger-x 45)
+(defconst gl-danger-y 46)
+(defconst gl-home-x 47)
+(defconst gl-home-y 48)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-wood-gatherer-percentage 100)
+    (set-strategic-number sn-food-gatherer-percentage 0)
+    (set-strategic-number sn-gold-gatherer-percentage 0)
+    (set-strategic-number sn-stone-gatherer-percentage 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-total-number-explorers 0)
+    (set-strategic-number sn-allow-civilian-defense 0)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-threat-data gl-time gl-player gl-source gl-target)
+)
+
+(defrule
+    (up-compare-goal gl-player > 0)
+    (up-compare-goal gl-time >= 0)
+    (up-compare-goal gl-time < 20000)
+=>
+    (up-full-reset-search)
+    (up-set-target-by-id g: gl-source)
+    (up-get-object-data object-data-point-x gl-danger-x)
+    (up-get-object-data object-data-point-y gl-danger-y)
+    (up-set-target-point gl-danger-x)
+    (up-filter-distance c: -1 c: 12)
+    (up-find-local c: villager-class c: 40)
+    (up-get-point position-self gl-home-x)
+    (up-target-point gl-home-x action-move -1 -1)
+)
