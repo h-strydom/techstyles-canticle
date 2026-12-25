@@ -58,6 +58,8 @@ def test_an_incomplete_plan_is_refused(make_batch: MakeBatch, old: str, new: str
         ({"players": [{**AI, "ai": "Other"}, AI]}, 'a "version"'),
         ({"players": [{**AI, "ai": "Ours", "folder": "../other"}, AI]}, "folder ai/"),
         ({"players": [{**AI, "team": 1}, AI]}, "unknown names: team"),
+        ({"most_computer_orders": -1}, "0 or more"),
+        ({"most_computer_orders": True}, "0 or more"),
         ({"weather": "rain"}, "unknown names: weather"),
     ],
 )

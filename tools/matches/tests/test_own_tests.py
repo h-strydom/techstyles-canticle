@@ -246,3 +246,31 @@ def test_a_test_that_loses_seconds_without_saying_so_gets_a_note(table: MakeTabl
 def test_only_a_test_can_do_without_the_seconds(make_batch: MakeBatch, changes: dict[str, object], message: str):
     with pytest.raises(PlanError, match=message):
         _ = read(make_batch(**changes))
+
+
+def test_each_line_says_how_many_orders_the_computer_players_gave(table: MakeTable):
+    one = table(Course(computer_orders=7), own=OWN, map=ROOM, scripts=[RULE])
+    assert one.run()
+    assert (one.lines[0]["computer_orders"], one.lines[0]["ended"]) == (7, "win")
+
+
+def test_a_match_with_too_many_orders_of_the_computer_players_does_not_count(table: MakeTable):
+    one = table(
+        Course(computer_orders=3), Course(computer_orders=2), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=2
+    )
+    assert one.run()
+    assert [(line["ended"], line["result"]) for line in one.lines] == [("computer orders", "void"), ("win", 1)]
+
+
+def test_a_limit_for_these_orders_needs_a_recording(table: MakeTable):
+    one = table(Course(), Course(), own=OWN, map=ROOM, scripts=[RULE], most_computer_orders=0)
+    names = one.game.names
+
+    def without_the_first(folder: str) -> list[str]:
+        found = names(folder)
+        return found if one.lines else [name for name in found if not name.endswith(".aoe2record")]
+
+    one.game.names = without_the_first
+    assert one.run()
+    assert [line["ended"] for line in one.lines] == ["incomplete", "win"]
+    assert "computer_orders" not in one.lines[0]

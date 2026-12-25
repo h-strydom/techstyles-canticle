@@ -242,10 +242,11 @@ SCHEMA = Path(__file__).parents[3] / "standards/templates/match.schema.json"
         Course(stands_still=50),
         Course(stands_still=50, shows="menu"),
         Course(file_ends=100),
+        Course(computer_orders=5),
     ],
 )
 def test_every_kind_of_line_follows_the_schema(table: MakeTable, course: Course):
-    one = table(course, Course())
+    one = table(course, Course(), most_computer_orders=4)
     assert one.run()
     check = fastjsonschema.compile(cast("dict[str, object]", json.loads(SCHEMA.read_text(encoding="utf-8"))))
     for line in one.lines:
