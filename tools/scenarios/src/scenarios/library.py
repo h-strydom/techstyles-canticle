@@ -27,6 +27,8 @@ settings.ENABLE_XS_CHECK_INTEGRATION = False
 AFTER_THE_FIELDS = "(after the last field)"
 AFTER_THE_PACKED_PART = "(after the packed part)"
 
+FOREVER = 1_000_000  # Seconds of the game, about 12 days.
+
 type Value = int | float | str | bytes | list[Value] | dict[str, Value] | None
 type Fields = dict[str, Value]
 
@@ -174,6 +176,19 @@ def _bytes(part: Retriever, source: io.BytesIO) -> bytes:
 def new_trigger(scenario: Scenario, name: str) -> Trigger:
     """Add an empty trigger, which starts by itself and runs once."""
     return scenario.trigger_manager.add_trigger(name)  # pyright: ignore[reportUnknownMemberType] an untyped option
+
+
+def new_number(scenario: Scenario, name: str) -> int:
+    """Add a variable, which starts at 0. Return its id."""
+    return scenario.trigger_manager.add_variable(name).variable_id
+
+
+def new_line(scenario: Scenario, text: str) -> None:
+    """Show a line on the screen, from the start to the end. `<name>` in it shows the variable with that name."""
+    line = scenario.trigger_manager.add_trigger(  # pyright: ignore[reportUnknownMemberType] an untyped option
+        text, display_as_objective=True, display_on_screen=True, description=text, short_description=text
+    )
+    _ = line.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.
 
 
 def parts(section: AoE2FileSection) -> dict[str, Retriever]:
