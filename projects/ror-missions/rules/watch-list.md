@@ -19,7 +19,7 @@ The three Hittite missions come first, because they are built first.
 
 **2. [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md)**
 
-- On Hard: which colour sends cavalry and stone throwers, and from which minute? Red is the city, yellow the farms, brown Yamhad.
+- On Hard: in which minute does yellow first come with cavalry and stone throwers, and how many villagers does it have then?
   - Answer: ____
 - Do soldiers leave the city before you touch the chest? Can they take it back?
   - Answer: ____

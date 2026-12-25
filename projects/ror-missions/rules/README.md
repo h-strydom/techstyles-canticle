@@ -301,7 +301,7 @@ Some computer players start with no villager and no Town Center. They stay in th
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
 | 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | approved |
-| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | proposed |
+| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | approved |
 | 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | approved |
 
 ### The Rise of Rome

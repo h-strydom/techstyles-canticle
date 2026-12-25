@@ -94,7 +94,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Babylon (2), red, Babylonian
 
@@ -106,16 +106,19 @@ Status: proposed
 
 ### Babylon (3), yellow, Babylonian
 
-- **Goal** (assumed): Feed and guard the land around the city.
-- **Does** (shown): Farms at two places. It starts with one villager and one Scout.
-- **Does** (assumed): General opponent, slow, because it begins with a single villager.
-- **Settings** (assumed): first attack minute 20; size 3 to 8; target your camp; never leaves its farms without a guard.
+- **Goal** (assumed): Feed and guard the land around the city, and break your camp while Yamhad harasses it.
+- **Does** (seen): On Hard it attacks with Cavalry and Stone Throwers, from about the time when Yamhad sends 4 or 5 Chariot Archers at once.
+- **Does** (shown): Farms at two places. It starts with one villager, one Scout, two Barracks, a Stable, an Archery Range and a Market, in the Bronze Age.
+- **Does** (shown): Cavalry needs nothing more than the Stable. Stone Throwers need a Siege Workshop, which it does not have. It may build one at once, because the Archery Range that this hangs on stands already.
+- **Does** (assumed): Trains villagers first and sends them to wood and gold. Then come the Siege Workshop, a first pair of Cavalry and a Stone Thrower. The Cavalry walks with the Stone Thrower and guards it.
+- **Settings** (assumed): first attack minute 15; size 2 Cavalry and 1 Stone Thrower, later 4 to 6 with 1 or 2 Stone Throwers; target your towers and houses, and the Cavalry your villagers; never sends a Stone Thrower alone, and never leaves its farms without a guard.
+- **Difficulty** (assumed): On Hard it first comes in minute 10, together with the larger groups of Yamhad, and later with 6 to 8 and 2 Stone Throwers. On Standard it comes in minute 22, with Cavalry only at first.
 
 ### Yamhad (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
 - **Does** (seen): On Hard it is the pest of the mission. From early on it sends Chariot Archers that shoot, step back and shoot again.
-- **Does** (shown): Chariot Archers reach 7 tiles, and nothing that you have at the start shoots at all.
+- **Does** (shown): Chariot Archers reach 7 tiles, and no soldier that you have at the start shoots at all. Only your two Watch Towers do.
 - **Does** (assumed): General opponent apart from that. It defends the road, and keeps its other soldiers at home.
 - **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
 - **Settings** (assumed): first attack minute 9; size 1 Chariot Archer, later 2 to 3; target villagers and soldiers away from your towers; never stands still beside your swordsmen, and never follows you into Gutian land.
@@ -130,11 +133,11 @@ Status: proposed
 - **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
 - **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
 
-**Watch in the original:** which colour sends the cavalry and the stone throwers on Hard. Who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
+**Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then. Who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
 
 ## 5. Open doubts and known faults
 
-- **Who sends cavalry and stone throwers?** The owner remembers from Hard that about when the chariots come in groups of 4 or 5, another opponent joins in with them, perhaps red. Red is Babylon (2), the city. In the file it has no villager, no Stable, no Siege Workshop and no gold, and only two Cavalry, so it could not train them. Yellow, Babylon (3), has a villager, a Stable and an Archery Range, and could build a Siege Workshop. Yamhad (4) could do it as well. Until he has looked, the city stays a guard, and nobody gets this attack.
+- **Can Babylon (3) be that early?** It starts with one villager, 200 food, 200 wood and no gold. Two Cavalry and one Stone Thrower cost 140 food, 180 wood and 240 gold, and the wood for the Siege Workshop and the food for more villagers come on top. The game allows it from the first minute, but one villager alone needs long for it. If the build cannot reach minute 10 on Hard, that is something to watch in the original: how many villagers it has by then, and whether it gets anything that the file does not show.
 - He also remembers this as the time before the Bronze Age. In the file you start in the Bronze Age.
 - Does a garrison without villagers fight on our orders ([try 2](../../tries.md))? The owner expects that it works only when we switch the AI off for such a player, so that it gets no AI script. This needs a test.
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
