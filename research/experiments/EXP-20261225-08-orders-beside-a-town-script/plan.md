@@ -8,7 +8,7 @@
 - Fail: the same mark is missed in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: not yet
+- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan, on condition of one change: a limit of the trigger that does not work is not disobedience. The first look blocked it on the readout and on a validity rule that hid a town that stops
 
 ## Method
 
@@ -32,11 +32,13 @@ Triggers count, and [two numbers on the screen](../../../projects/ror-missions/t
 | All go | `there 14:00` and `there 14:50` are at least `home 11:55`. A soldier who is trained in the last seconds before the order may go too |
 | The town works on | `home 11:55` is 5 or more |
 
-**A run is valid** when `all 4:55` and `home 4:55` are both 4, and the game showed no message about the script. Only this counts, because it lies before the first order. A town that stops, resigns or is defeated after it has missed its marks. A reading that is 9 because the game ended early misses its mark.
+When `there 7:00` is more than 2, the limit of the trigger did not work. That run is undecided about obeying, and the first mark is not counted as missed. Three such runs make the outcome undecided.
+
+**A run is valid** when `all 4:55` and `home 4:55` are both 4, and the game showed no message about the script. Only this counts, because it lies before the first order. A run in which the game crashes is not valid either, whenever it happens. A town that stops, resigns or is defeated after it has missed its marks. A reading that is 9 because the game ended early misses its mark.
 
 All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message at 15:00. A picture is taken at 7:55, 11:58 and 15:05, and at each unexpected end. The last picture that shows the numbers counts. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-**A rehearsal comes first**, and counts for nothing. It shows that the map loads, that both numbers begin with 1 and change as described, and that the town has 4 Clubmen at 4:55. When the script or the map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the map loads, that both numbers begin with 1 and change as described, and that the town has 4 Clubmen at 4:55. It also shows that the mission does not end by itself. When the script or the map has to change after it, this plan and its hash are changed too, before any run that counts.
 
 The answer holds for this script and for Clubmen on open ground. It says nothing about a script that attacks by itself.
 

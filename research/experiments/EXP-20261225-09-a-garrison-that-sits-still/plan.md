@@ -8,7 +8,7 @@
 - Fail: the same reading is wrong in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: not yet
+- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan. The first look blocked it on the readout and on readings that are missing after an early end
 
 ## Method
 
@@ -41,7 +41,7 @@ All runs are played at the game's normal speed, 1.7, on the current build, 101.1
 
 Each wrong reading has its own way out in [tries.md](../../../projects/ror-missions/tries.md), so the results name each of them, whatever the outcome is.
 
-**A rehearsal comes first**, and counts for nothing. It shows that the map loads, and that the three numbers begin with 1 and change as described. When the map has to change after it, this plan and its hash are changed too, before any run that counts.
+**A rehearsal comes first**, and counts for nothing. It shows that the map loads, and that the three numbers begin with 1 and change as described. It also shows that the mission does not end by itself before 8:00. When the map has to change after it, this plan and its hash are changed too, before any run that counts.
 
 The answer holds for a garrison with a Barracks. It does not say which of its objects keeps it in the game.
 
