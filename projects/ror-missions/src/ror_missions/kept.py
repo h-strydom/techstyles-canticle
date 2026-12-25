@@ -180,15 +180,20 @@ def all_missions(folder: Path) -> list[Mission]:
     return [mission for missions in sources(folder).values() for mission in missions()]
 
 
-def one_mission(folder: Path, campaign: str, number: int) -> Mission:
-    """Find a mission by a part of the campaign's name and its number."""
-    missions = all_missions(folder)
+def one_campaign(missions: list[Mission], campaign: str) -> tuple[Mission, ...]:
+    """Find the missions of a campaign by a part of its name."""
     names = list(dict.fromkeys(mission.campaign for mission in missions))
     fitting = [name for name in names if campaign.casefold() in name.casefold()]
     if len(fitting) != 1:
         found = ", ".join(fitting or names)
         raise UnreadableError(f"Name one campaign. {'These fit' if fitting else 'There are'}: {found}")
+    return tuple(mission for mission in missions if mission.campaign == fitting[0])
+
+
+def one_mission(folder: Path, campaign: str, number: int) -> Mission:
+    """Find a mission by a part of the campaign's name and its number."""
+    missions = one_campaign(all_missions(folder), campaign)
     for mission in missions:
-        if (mission.campaign, mission.number) == (fitting[0], number):
+        if mission.number == number:
             return mission
-    raise UnreadableError(f"{fitting[0]} has no mission {number}.")
+    raise UnreadableError(f"{missions[0].campaign} has no mission {number}.")
