@@ -50,7 +50,7 @@ The three Hittite missions come first, because they are built first.
 
 **8. [Alexander the Great](glory-of-greece/8-alexander-the-great.md)**
 
-- Does an opponent start a Wonder? How long do you have when it stands?
+- After the Wonder of Lydia (red) has fallen: who starts the next one, and after how many minutes?
   - Answer: ____
 
 ### Voices of Babylon
@@ -151,7 +151,7 @@ The three Hittite missions come first, because they are built first.
 
 **1. [Claiming Territory](glory-of-greece/1-claiming-territory.md)**
 
-- Who attacks you first? Do brown and red fight each other?
+- Do the Pelasgians (red) beat the Achaeans (brown) before they come to you, as players tell?
   - Answer: ____
 
 **2. [Acropolis](glory-of-greece/2-acropolis.md)**
@@ -166,22 +166,24 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Trojan War](glory-of-greece/4-the-trojan-war.md)**
 
-- Do the Trojan ships hunt or wait? Does Troy land soldiers?
+- Does Troy (red) land soldiers? In which minute, and how many?
   - Answer: ____
 
 **5. [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md)**
 
-- Does red ever cross the sea?
+- Do the Luwians (red) land soldiers on your island? When, and how many?
   - Answer: ____
 
 **6. [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md)**
 
-- When does each Spartan group move? Must you hold all four Artifacts in the same moment?
+- After the first Spartan charge (red), who comes in the second one: more Spartans, or the Thebans (brown)?
   - Answer: ____
 
 **7. [Xenophon's March](glory-of-greece/7-xenophons-march.md)**
 
-- Does anybody hunt you before you come near? Do villagers that you train later count as lost ones too?
+- Do orange ships attack your Government Center in the north while you are still far away? In which minute?
+  - Answer: ____
+- Do villagers that you train later count as lost ones too?
   - Answer: ____
 
 ### Voices of Babylon

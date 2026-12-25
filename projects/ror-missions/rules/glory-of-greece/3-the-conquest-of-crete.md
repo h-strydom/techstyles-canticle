@@ -125,6 +125,7 @@ Status: proposed
 - **Goal** (shown): Kill you at the start, and keep the Artifact and the Temple.
 - **Does** (shown): Many Archers and Priests stand around your first soldiers. Later it holds the Temple in the corner.
 - **Does** (assumed): Hunts you only as far as its own towers. After that it is a general opponent that defends.
+- **Does** (described, Hints guide): Uses many Stone Throwers later on.
 - **You** (shown): Run at once. Come back with the troops who join you.
 - **Settings** (assumed): first attack at the start; size all who see you; target your first soldiers; never leaves the Temple empty.
 
@@ -133,6 +134,7 @@ Status: proposed
 - **Goal** (assumed): Close the roads of the island.
 - **Does** (shown): Ten small posts, each with 2 to 6 soldiers and often a tower. One town with a single villager.
 - **Does** (assumed): Guard at every post.
+- **Does** (described, Full guide): Defends its corner with a few towers and soldiers only, and falls to your first army.
 - **You** (shown): Pass or beat one post at a time.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
 
