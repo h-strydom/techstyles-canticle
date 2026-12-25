@@ -1,0 +1,74 @@
+# Discoveries
+
+[Ascent of Egypt](../README.md), mission 3.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c322a7e8414e796b -->
+
+## 1. Factions
+
+Map: 48 x 48 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Your Tribe (1) | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+| Libyans (2) | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Libyans (2)
+
+On the map for **You**, Your Tribe (1):
+
+- (16, 13): Town Center, Villager
+
+On the map for Libyans (2):
+
+- (15, 33): Clubman, Scout
+- (38, 3): Clubman
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Your Tribe (1) | Stone Age | Dock, Barracks |
+| Libyans (2) | Stone Age to Iron Age | nothing |
+
+No counterpart in Return of Rome:
+
+- A Discovery: Return of Rome counts only Ruins, so Ruins stand in
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- hold 5 Discoveries
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated, or when one of these reaches its goal:
+
+- Libyans (2): hold 5 Discoveries
+
+Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951abdcd913b4e6e01e6e18ae675c5`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+- A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. Ruins stand in and are counted.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Libyans (2)
+
+- **Goal** (shown): Find all five Discoveries before you do. That is their victory.
+- **Does** (shown): Starts with two Clubmen and one Scout, and no villager and no building. The Scout walks from one Discovery to the next.
+- **Does** (assumed): The Clubmen fight explorers who come near them.
+- **You** (shown): Train villagers and explore in a group, because lions, crocodiles and Libyans attack single ones.
+- **Settings** (assumed): first attack none; size 1 to 2; target explorers near them; never your Town Center.
+
+**Watch in the original:** how fast the Scout finds the Discoveries, and in which order. Whether you can hold a Discovery that they have also found.
+
+## 5. Open doubts and known faults
+
+- The original lets both players own the same Discovery. Ruins belong to the last one who came by. So the race could play differently.

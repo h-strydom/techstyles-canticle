@@ -1,0 +1,74 @@
+# Religion
+
+[Ascent of Egypt](../README.md), mission 8.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: be1911835ce4a3e5 -->
+
+## 1. Factions
+
+Map: 72 x 72 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | Egyptian | Bronze Age | 50 | 200, 100, 125, 0 |
+| Libyan Raiders (2) | Egyptian | Bronze Age | 50 | 100, 80, 0, 0 |
+
+- You: enemy of Libyan Raiders (2)
+
+On the map for **You**, Kingdom of Egypt (1):
+
+- (49, 47): 10 House, 2 Villager, Archery Range, Barracks, Granary, Market, Priest, Stable, Temple, Town Center
+- (59, 24): 2 Villager, Storage Pit
+- 85 pieces of Small Wall, (41, 30) to (71, 62)
+
+On the map for Libyan Raiders (2):
+
+- (8, 43): 7 Bowman, 2 Villager, Farm, Granary, Stone Thrower, Storage Pit, Town Center
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Kingdom of Egypt (1) | Bronze Age | Siege Workshop |
+| Libyan Raiders (2) | Bronze Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the Stone Thrower of Libyan Raiders (2) at (14, 36) is brought into (46, 44) to (52, 50)
+- hold the Stone Thrower of Libyan Raiders (2) at (14, 36)
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `c19a2787ffa2003531c237e2b3f152f17e89f495ef6c0ecc590b85840395eb01`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Libyan Raiders (2)
+
+- **Goal** (shown): Bring the Stone Thrower against the walls of Heliopolis.
+- **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.
+- **Does** (assumed): Keeps the Stone Thrower at home with its guard, so that you can come and convert it.
+- **You** (shown): Convert the guards one by one, or kill them with Slingers and then convert the Stone Thrower. Protect it on the way home.
+- **Settings** (assumed): first attack minute 12; size 3 to 7; target your villagers outside the wall; never with the Stone Thrower.
+
+**Watch in the original:** whether the Stone Thrower ever marches on the city, as the objectives say, or stays where it is.
+
+## 5. Open doubts and known faults
+
+- When the Stone Thrower is destroyed, one way to win is gone. The other, to defeat the Libyans, is still there. The old version called it a defeat, and the file does not.
+- In the old version the Stone Thrower could not move until you owned it. The original gives no sign of that.
+- The first soldiers filled the houses of the Libyans in the old version, so that they did not grow. That had to do with the population of Return of Rome.

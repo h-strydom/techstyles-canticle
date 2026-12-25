@@ -1,0 +1,57 @@
+# Foraging
+
+[Ascent of Egypt](../README.md), mission 2.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d1733f5ef68a349f -->
+
+## 1. Factions
+
+Map: 48 x 48 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Your Tribe (1) | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+
+Nobody else plays.
+
+On the map for **You**, Your Tribe (1):
+
+- (22, 18): 3 Villager, Town Center
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Your Tribe (1) | Stone Age | Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- own 1 Dock
+- own 1 Granary
+- own 1 Storage Pit
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `a368aea53e6de67734d39f406c27aac64b5b71994c319903afe90e0c6d17a4fe`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+No computer player. The forage lies across the river, at a crossing on foot.
+
+## 5. Open doubts and known faults
+
+None known.

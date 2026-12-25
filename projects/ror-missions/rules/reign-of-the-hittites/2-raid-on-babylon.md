@@ -1,0 +1,126 @@
+# Raid on Babylon
+
+[Reign of the Hittites](../README.md), mission 2.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: aca0386528147d10 -->
+
+## 1. Factions
+
+Map: 144 x 144 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Hittites (1) | Hittite | Bronze Age | 50 | 600, 450, 200, 150 |
+| Babylon (2) | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
+| Babylon (3) | Babylonian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Yamhad (4) | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Gutians (5) | Persian | Tool Age | 50 | 400, 200, 0, 100 |
+
+- You: enemy of Babylon (2), Babylon (3), Yamhad (4), Gutians (5)
+- Babylon (2): ally of Babylon (3), Yamhad (4), Gutians (5)
+- Babylon (3): ally of Yamhad (4), Gutians (5)
+- Yamhad (4): ally of Gutians (5)
+
+On the map for **You**, Hittites (1):
+
+- (138, 6): 6 Short Swordsman, 3 Chariot, 3 House, 2 Watch Tower, Market
+
+On the map for Babylon (2):
+
+- (63, 124): 9 House, 8 Guard Tower, 4 Composite Bowman, 4 Long Swordsman, 4 Priest, 2 Academy, 2 Barracks, 2 Cavalry, 2 Government Center, 2 Market, 2 Temple, Granary, Storage Pit, Trade Workshop, War Chest, Wonder
+- (55, 102): Guard Tower
+- (76, 99): Guard Tower
+- 204 pieces of Fortified Wall, (48, 111) to (79, 141)
+
+On the map for Babylon (3):
+
+- (16, 122): 12 House, 5 Farm, 2 Dock, 2 Fishing Boat, 2 Granary, Archery Range, Barracks, Government Center, Market, Scout Ship, Stable, Watch Tower
+- (64, 81): 10 House, 4 Farm, 2 Dock, 2 Storage Pit, Barracks, Granary, Town Center, Villager, Watch Tower
+- (38, 89): Granary, Scout, Watch Tower
+
+On the map for Yamhad (4):
+
+- (73, 32): 9 House, 3 Farm, 3 Guard Tower, 2 Fishing Boat, 2 Villager, Archery Range, Barracks, Dock, Government Center, Granary, Market, Stable, Temple, Town Center, Trade Workshop
+- (3, 53): 5 House, 3 Short Swordsman, 2 Dock, 2 Guard Tower, 2 Storage Pit, 2 Trade Workshop, Archery Range, Market, Scout Ship, Stable, Temple, Town Center
+- (82, 6): 2 House, Dock, Granary
+- (31, 54): Storage Pit
+- (10, 74): Storage Pit
+- 85 pieces of Medium Wall, (0, 26) to (83, 57)
+
+On the map for Gutians (5):
+
+- (116, 20): 7 House, 5 Axeman, Barracks, Town Center, Watch Tower
+- (135, 130): 9 House, 3 Watch Tower, Barracks, Storage Pit, Town Center
+- (113, 48): 7 House, 2 Villager, Barracks, Town Center, Watch Tower
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Hittites (1) | Bronze Age to Iron Age | nothing |
+| Babylon (2) | Iron Age | nothing |
+| Babylon (3) | Bronze Age to Iron Age | nothing |
+| Yamhad (4) | Bronze Age to Iron Age | nothing |
+| Gutians (5) | Tool Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when this is true:
+
+- the War Chest of Babylon (2) at (64, 121) is brought into (137, 0) to (143, 7)
+
+To defeat every enemy does not win by itself.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `b13f5c61911e8aa00ae53a49f342b32552d5242b7c7c4a6dcd67abeebb5ff571`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Babylon (2)
+
+- **Goal** (shown): Keep the War Chest behind the walls of the city.
+- **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center, so it cannot grow.
+- **Does** (assumed): Goes after the War Chest when it is taken.
+- **You** (shown): Break the wall at one place and fetch the chest. You do not have to destroy the city.
+- **Settings** (assumed): first attack none; size all who are left, once the chest moves; target the War Chest; never leaves the city before that.
+
+### Babylon (3)
+
+- **Goal** (assumed): Feed and guard the land around the city.
+- **Does** (shown): Farms at two places. It starts with one villager and one Scout.
+- **Does** (assumed): General opponent, slow, because it begins with a single villager.
+- **Settings** (assumed): first attack minute 20; size 3 to 8; target your camp; never leaves its farms without a guard.
+
+### Yamhad (4)
+
+- **Goal** (shown): Hold the direct road to Babylon. Its two walled towns lie on it.
+- **Does** (assumed): General opponent. It defends the road first, and attacks later.
+- **You** (shown): Fight through, or take the other way across the river through the land of the Gutians.
+- **Settings** (assumed): first attack minute 15; size 4 to 10; target your camp; never follows you into Gutian land.
+
+### Gutians (5)
+
+- **Goal** (shown): Keep the captive villagers at (113, 28).
+- **Does** (shown): Holds three small towns. Five Axemen stand at the first, close to the captives.
+- **Does** (assumed): General opponent of the Tool Age, weaker than the others.
+- **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
+- **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
+
+**Watch in the original:** who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
+
+## 5. Open doubts and known faults
+
+- Does a garrison without villagers stay in the game and fight ([try 2](../../tries.md))?
+- How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
+- The old version called it a defeat when the chest is destroyed. The file does not.
