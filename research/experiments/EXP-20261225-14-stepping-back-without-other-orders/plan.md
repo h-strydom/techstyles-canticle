@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2
 - Undecided: anything else, also when no trial reaches 0 orders of the computer players, or when not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8, or after the first match with an order of the computer players
-- Review: first look on 2026-12-25, before any match, by an independent agent that did not write the plan. It may be played once these points are done, and they are: a fail no longer needs 90% of the shots, what counts as the same, smaller or gone against EXP-20261225-07 is fixed below, the batches are committed again when Easiest is used, the finding speaks of recorded orders only, and the runner learns the picture of the AI first. In the runner and the reader: one match with too many orders ends the experiment, and half a recording is no evidence. The reviewer looks at the changes once more before the first trial
+- Review: first look on 2026-12-25, before any match, by an independent agent that did not write the plan. It may be played once these points are done, and they are: a fail no longer needs 90% of the shots, what counts as the same, smaller or gone against EXP-20261225-07 is fixed below, the batches are committed again when Easiest is used, the finding speaks of recorded orders only, and the runner learns the picture of the AI first. In the runner and the reader: one match with too many orders ends the experiment, and half a recording is no evidence. Passed on the second look by the same reviewer, 2026-12-26, before any match, with four small additions: how often a true gain of 1.5 fails, the word beside the outcome, units that leave their lane for another reason, and the recordings of matches that hang
 
 ## Method
 
@@ -18,7 +18,7 @@ Everything is as in [EXP-20261225-07](../EXP-20261225-07-stepping-back/plan.md):
 
 **No mark for good steps:** in EXP-20261225-07 a small gain was a fail only when the script kept at least 90% of its shots. The same script kept 87% there, so such a fail would nearly always end as undecided here. This plan asks what this script gives, and not what the best one could. The kept shots and the time of the first hit are written down.
 
-**The limit: 0 orders of the computer players to units in a match.** The runner counts the actions of kind 10 in the recording of each match, and stores the number as `computer_orders`. The batches set `most_computer_orders` to 0. Repeating such matches until one is quiet would choose the matches by what happened in them. So the first match with an order ends the experiment as undecided. The runner then plays no batch of it any more, and the reader says undecided whatever came after. A match whose recording is not whole does not count and is played again, because it cannot show a 0. The orders in a match that hung are not known, so the results name each one.
+**The limit: 0 orders of the computer players to units in a match.** The runner counts the actions of kind 10 in the recording of each match, and stores the number as `computer_orders`. The batches set `most_computer_orders` to 0. Repeating such matches until one is quiet would choose the matches by what happened in them. So the first match with an order ends the experiment as undecided. The runner then plays no batch of it any more, and the reader says undecided whatever came after. A match whose recording is not whole does not count and is played again, because it cannot show a 0. The runner does not count the orders in a match that hung, so the results name each one. When more than one hangs, their recordings are kept by hand, as far as the game wrote them, and counted.
 
 **Is a 0 worth anything?** The same count gives 770 to 899 in the matches of EXP-20261225-07, and 0 in the six of EXP-20261225-05, where nobody fights. It cannot see orders of a kind that is not known. So we also list all kinds of action in the recording of the trial, and one that EXP-20261225-05 does not have must be explained before we go on.
 
@@ -32,7 +32,7 @@ Before them, the runner learns the picture of `CanticleStill` in the lobby.
 
 The gain in the trials is not looked at. After them nothing changes.
 
-**How sure 8 matches can be:** in EXP-20261225-07 the range was 0.43 to each side. With the same spread, a true gain of 2 passes in half of the tries, one of 2.5 in almost all, and one of 1.5 in almost none. Without the orders the spread may be another one.
+**How sure 8 matches can be:** in EXP-20261225-07 the range was 0.43 to each side. With the same spread, a true gain of 2 passes in half of the tries, one of 2.5 in almost all, and one of 1.5 in almost none. With a true gain of 1.5 the main measure fails in about 66% of the tries and is undecided in 34%. Without the orders the spread may be another one.
 
 **What the orders of the computer players did:** the gain of EXP-20261225-07 minus the gain here, at speed 2, with its 95% range (Welch). The first line that fits counts:
 
@@ -44,7 +44,7 @@ The gain in the trials is not looked at. After them nothing changes.
 | larger | The difference is at most -1, and its whole range below 0 |
 | unclear | Anything else |
 
-The 1 is one soldier, an eighth of the squad, and is our own judgement. This does not decide between pass and fail. Simulated 8,000 times for each line, with the spread of EXP-20261225-07 in both:
+The 1 is one soldier, an eighth of the squad, and is our own judgement. This does not decide between pass and fail. The results show the word and the outcome side by side, because a pass can also be "smaller". Simulated 8,000 times for each line, with the spread of EXP-20261225-07 in both:
 
 | True gain here, against 4.36 there | Word |
 |---|---|
@@ -56,6 +56,8 @@ The 1 is one soldier, an eighth of the squad, and is our own judgement. This doe
 | 0 | gone 100% |
 
 The matches of the two experiments were not played in turns, so other things may differ too, such as the load of the computer.
+
+**Lanes:** in EXP-20261225-07 the orders of the computer players sent units of 520 of the 1,280 fights at an enemy in another lane. Whether units leave their lane for another reason is not measured, and the results say so.
 
 **Also written down, without a mark:** all other numbers of EXP-20261225-07, and the same comparison at speed 8.
 
