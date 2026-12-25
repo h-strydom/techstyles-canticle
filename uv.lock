@@ -379,6 +379,12 @@ wheels = [
 name = "ror-missions"
 version = "0.1.0"
 source = { editable = "projects/ror-missions" }
+dependencies = [
+    { name = "scenarios" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "scenarios", editable = "tools/scenarios" }]
 
 [[package]]
 name = "ruff"

@@ -6,7 +6,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 - **Belongs here:** what turns an original mission into one for Return of Rome, and our briefs, triggers and mission AIs.
 - **Does not belong here:** original scenarios, their texts and maps, or a finished build ([what may be public](design.md#what-may-be-public)).
 
-**Status:** the first campaign is chosen and its briefs are proposals. The reader of the original missions works. No mission can be played yet.
+**Status:** the first campaign is chosen and its briefs are proposals. The reader of the original missions works, and the maps for our tries can be made. No mission can be played yet.
 
 | File | What is in it |
 |---|---|
@@ -22,8 +22,9 @@ You need your own AoE1 DE. INSTALLATION is its folder, the one with `Content` in
 |---|---|
 | `uv run ror-missions list INSTALLATION` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
 | `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
+| `uv run ror-missions try 1 FOLDER` | Saves the map of one of our [tries](tries.md). It never writes over a file |
 
-The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read or found.
+The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved.
 
 On 2026-12-25 it read all 61 missions of the ten campaigns, and its values were the same as those of the owner's older reader.
 

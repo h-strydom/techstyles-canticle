@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: proposal. Of the [merges](#order-of-the-merges), the first is written.
+Status: proposal. Of the [merges](#order-of-the-merges), the first is written, and the maps of the second.
 
 ```
 the player's own AoE1 DE  ->  read  ->  convert  ->  add our mission  ->  a scenario outside the repository
