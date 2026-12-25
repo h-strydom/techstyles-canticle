@@ -19,8 +19,9 @@ MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))  # Tri
 
 
 def last_longer(scenario: Scenario, player: int, name: str) -> None:
-    """Give a player 150% out of each source, at 60% of the speed, from the first second."""
+    """Give a player 150% out of each source, at 60% of the speed, from the second second on."""
     change = new_trigger(scenario, f"{name}: sources last longer")
+    _ = change.new_condition.timer(timer=1)
     for factor in FACTORS:
         for quantity, operation in MORE:
             _ = change.new_effect.modify_resource(

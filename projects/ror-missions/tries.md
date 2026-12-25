@@ -90,7 +90,7 @@ The rules want opponents who [get more out of each source and gather more slowly
 
 So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have at least 80% of the income of the other, and more trees or bushes left. A gold mine is too large to be used up in that time, so gold has only the first half.
 
-**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the first second, on every level. It is not proved. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
+**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
 
 ### A harasser
 

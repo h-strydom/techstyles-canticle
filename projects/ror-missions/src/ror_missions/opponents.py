@@ -39,6 +39,7 @@ FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWER = 10  # Mounted archers want no target so near to a tower, in tiles.
 SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villagers.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
+GUARDS_WITHIN = 12  # So far those go who guard a thing, in tiles. All others go 25.
 EVERYBODY = 40  # The largest number for a search.
 NOBODY = -1  # No unit has this id.
 RESOURCES = ("food", "wood", "gold", "stone")
@@ -312,14 +313,33 @@ def _leave(rules: _Rules, settings: Settings) -> None:
 
 
 def _call(rules: _Rules, thing: str, number: int) -> None:
-    """Remember that the person has the thing: a trigger says it (`call`), or somebody saw it with him."""
-    rules.constant("gl-called", 35)
-    rules.rule(["true"], ["set-goal gl-called 0", "disable-self"])
-    rules.rule([f"event-detected trigger {number}"], ["set-goal gl-called 1", "disable-self"])
+    """Say in each pass whether the person has the thing: a trigger told it, or somebody saw it, and it is not back."""
+    kind = rome_id(thing)
+    for name, value in {"gl-called": 35, "gl-told": 36, "gl-kept-x": 83, "gl-kept-y": 84}.items():
+        rules.constant(name, value)
+    at_home = f"set-strategic-number sn-enemy-sighted-response-distance {GUARDS_WITHIN}"
+    rules.rule(["true"], ["set-goal gl-told 0", at_home, "disable-self"])
+    rules.rule([f"event-detected trigger {number}"], ["set-goal gl-told 1", "disable-self"])
+    rules.rule(["true"], ["up-full-reset-search", f"up-find-remote c: {kind} c: 1", "up-get-search-state gl-found"])
+    rules.rule(["up-compare-goal gl-found-others > 0"], ["set-goal gl-told 1"])
+    rules.rule(["true"], ["up-modify-goal gl-called g:= gl-told", f"up-find-local c: {kind} c: 1"])
+    rules.rule(["true"], ["up-get-search-state gl-found"])
     rules.rule(
-        ["true"], ["up-full-reset-search", f"up-find-remote c: {rome_id(thing)} c: 1", "up-get-search-state gl-found"]
+        ["up-compare-goal gl-found > 0", "up-set-target-object search-local c: 0"],
+        ["set-goal gl-called 0", "up-get-point position-object gl-kept-x"],
     )
-    rules.rule(["up-compare-goal gl-found-others > 0"], ["set-goal gl-called 1"])
+
+
+def _stay(rules: _Rules) -> None:
+    """Send a wave to the thing when it is his again, and keep it there."""
+    rules.rule(
+        ["timer-triggered 2", "goal gl-order 1", "goal gl-called 0"],
+        [
+            "up-copy-point gl-goal-x gl-kept-x",
+            "up-modify-goal gl-wave-ends g:= gl-time",
+            "up-modify-goal gl-wave-ends c:+ 900",
+        ],
+    )
 
 
 def _reach(rules: _Rules) -> None:
@@ -409,6 +429,8 @@ def _waves(original: Original, player: Player, settings: Settings, thing: Object
     rules.lines = []
     if attack.get("waits"):  # When nobody is seen any more, the wave goes home.
         rules.rule(["timer-triggered 2", "goal gl-order 1"], ["up-copy-point gl-goal-x gl-home-x"])
+    if thing:
+        _stay(rules)
     _aim(rules, attack)
     if thing:
         _reach(rules)

@@ -104,7 +104,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | fight, or skirmish | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers |
 | march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
 
-**A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they do not carry it home. That is not built.
+**A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 

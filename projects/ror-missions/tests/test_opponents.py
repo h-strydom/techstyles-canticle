@@ -254,3 +254,15 @@ def test_the_sources_of_a_town_give_half_as_much_again_at_a_smaller_income() -> 
             slower *= factor
     assert more == pytest.approx(1.5)
     assert more * slower == pytest.approx(0.9)
+
+
+def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
+    text = script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2)
+    rules = [rule for rule in text.split("(defrule") if rule]
+    back = next(place for place, rule in enumerate(rules) if "(set-goal gl-called 0)" in rule)
+    leaves = next(place for place, rule in enumerate(rules) if "up-create-group" in rule)
+    assert "(up-compare-goal gl-found > 0)" in rules[back]
+    assert back < leaves
+    (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
+    assert "(goal gl-called 0)" in stays
+    assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
