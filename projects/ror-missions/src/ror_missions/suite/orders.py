@@ -52,18 +52,23 @@ def stands_still(cell: Cell) -> None:
     """In Skirmish the Raiders do not move. A second man without the order shows whether the order matters."""
     (guard,) = cell.put(FOE, CLUBMAN, (10, 10))
     _ = cell.put(FOE, CLUBMAN, (30, 10))
-    walkers = cell.put(PERSON, CLUBMAN, (4, 5), (36, 5))
+    walkers = cell.put(PERSON, CLUBMAN, (4, 8), (36, 8))
     order = cell.at(1, "stand still")
     _ = order.new_effect.change_object_stance(
         source_player=cell.number(FOE), selected_object_ids=[guard], attack_stance=STAND_GROUND
     )
-    cell.send(20, PERSON, walkers[:1], (14, 5), fight=False)
-    cell.send(20, PERSON, walkers[1:], (26, 5), fight=False)
+    cell.send(20, PERSON, walkers[:1], (18, 8), fight=False)
+    cell.send(20, PERSON, walkers[1:], (22, 8), fight=False)
     post = there(cell.number(FOE), CLUBMAN, cell.around(10, 10, 1))(1)
-    cell.must("he stands there when a foe has passed", Window(80, 82), post)
-    cell.note(
-        "the other one stands there too", Window(80, 82), there(cell.number(FOE), CLUBMAN, cell.around(30, 10, 1))(1)
+    other = cell.around(30, 10, 1)
+    cell.needs(
+        "the man without the order leaves his post",
+        Window(20, 80),
+        lambda trigger: trigger.new_condition.objects_in_area(
+            quantity=1, object_list=CLUBMAN, source_player=cell.number(FOE), inverted=1, **other.fields()
+        ),
     )
+    cell.must("he stands there when a foe has passed", Window(80, 82), post)
     archer = cell.put(PERSON, BOWMAN, (10, 19))
     shot = cell.at(90, "an archer shoots")
     _ = shot.new_effect.task_object(

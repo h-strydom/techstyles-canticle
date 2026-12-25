@@ -78,7 +78,10 @@ SHARES = {
     "moderate": _Level(villagers=1, minutes=1, size=1, ages_later=0),
     "hard": _Level(villagers=1.5, minutes=0.75, size=4 / 3, ages_later=-60),  # As soon as he can.
 }
-# What stands above all opponents on every level. To make every campaign harder or easier, change only this.
+# What stands above every opponent who attacks or runs a town, in every campaign and on every level. Minutes, sizes and
+# villagers are multiplied, and `ages_later` is added. Two things keep out of it: an army that goes after a stolen thing
+# goes as a whole, and on Hard the ages come as early as they can. Less than 1 for the minutes needs a look at Trade,
+# where the war may not begin before minute 15.
 PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
 SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
 
@@ -155,6 +158,7 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
         return {}
     _, begins, ends = town["keeps_food"]
     return {
+        "gl-keeps-end": round(ends * minute),
         "gl-keeps-from": round(begins * minute),
         "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
     }

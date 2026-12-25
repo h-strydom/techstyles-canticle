@@ -56,7 +56,7 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 
 ### Differences from the original
 
-- You see Lower Egypt as neutral, and they see you as an enemy. Both are enemies here, because your units would not fight back in Return of Rome.
+- You see Lower Egypt as neutral, and they see you as an enemy. Both are enemies here, because it is not certain that your units would fight back in Return of Rome. The owner saw that neutral units did not, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) they did.
 
 ## 4. Intended behaviour
 
@@ -80,4 +80,4 @@ Status: proposed
 - There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
 - In the owner's playtests of the old version it once stopped farming, and later attacked too little.
 - The wiki calls it an error of the game that the player suddenly loses when the 800 food take too long. That is the victory of Lower Egypt at 2000 food, which nobody announces.
-- In our first draft Lower Egypt saves for its goal from minute 14 on, and has all 2000 food in minute 40 at the earliest. On Standard that is minute 60, and on Hard minute 30. All three are guesses. It attacks with what it has above that.
+- In our first draft Lower Egypt saves for its goal from minute 14 on. At 1750 food its villagers go to the wood until minute 40, so it should not be done before that. On Standard that is minute 60, and on Hard minute 30. All these are guesses, and nobody has seen in the game that the villagers leave the food then. It attacks with what it has above its savings, and does not touch them when you attack it.

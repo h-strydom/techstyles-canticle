@@ -111,4 +111,5 @@ Status: proposed
 - In the old version Return of Rome's computer players traded only with allies.
 - One guide expects soldiers from ships as well, 10 to 15 at a time. Which player lands them it does not say. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.
+- On Hard the first attack of the Canaanites leaves in minute 16 and not in 15, because the war begins a minute before it.
 - The build does not let the Minoans fish or trade yet. They have a town and defend it, and you can trade with their Docks.

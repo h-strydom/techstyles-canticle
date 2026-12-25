@@ -2,7 +2,7 @@
 
 from ror_missions.landing import Landing, by_sea
 from ror_missions.opponents import general
-from ror_missions.settings import Settings
+from ror_missions.settings import Attack, Settings
 from ror_missions.suite.cell import Area, Cell, Step, Tile, Window
 from ror_missions.suite.entry import FOE, PERSON, Entry, ours
 from ror_missions.suite.seen import any_of, both, destroyed, there
@@ -96,7 +96,7 @@ def again_and_again(cell: Cell) -> None:
     cell.runs(RAIDER, f"{general(Settings(), Leader(number))}\n{by_sea(plan)}")
     shore = cell.area(26, 0, 41, 19)
     cell.needs("5 are aboard", Window(10, 90), _aboard(ship, 5))
-    cell.note("the Stone Thrower is ashore", Window(60, 700), _is_in(thrower, shore))
+    cell.must("the Stone Thrower is ashore", Window(60, 700), _is_in(thrower, shore))
     cell.note("they attack the House of the person", Window(60, 700), destroyed(house))
     cell.must("the first ones are on the far shore", Window(60, 300), there(number, CLUBMAN, shore)(4))
     cell.must("all 8 Clubmen are on the far shore", Window(60, 700), there(number, CLUBMAN, shore)(8))
@@ -104,17 +104,16 @@ def again_and_again(cell: Cell) -> None:
 
 def fleet(cell: Cell) -> None:
     """Warships leave like an army on land, and one stays as a guard. The boats of the person cannot fight."""
-    cell.ground(WATER, cell.whole)
+    cell.ground(WATER, cell.area(1, 1, 40, 14))  # Grass closes it, so no ship leaves the cell.
     boats = cell.put(PERSON, FISHING_BOAT, (36, 6), (37, 9))
     _ = cell.put(SEAMAN, SCOUT_SHIP, (4, 5), (4, 8), (4, 11), (6, 8))
     number = cell.number(SEAMAN)
-    cell.runs(
-        SEAMAN,
-        general(
-            Settings(guards=1, attack={"first": 0.5, "pause": 5, "size": [3, 3], "at": ["boats"], "how": "ships"}),
-            Leader(number, cell.tile(34, 8)),
-        ),
+    pace = Attack(first=0.5, pause=5, size=[3, 3])  # The same on every level.
+    wishes = Settings(
+        guards=1, attack={**pace, "at": ["boats"], "how": "ships"}, levels={"standard": pace, "hard": pace}
     )
+    cell.runs(SEAMAN, general(wishes, Leader(number, cell.tile(34, 8))))
+    cell.must("3 ships leave", Window(30, 300), there(number, SCOUT_SHIP, cell.area(21, 0, 41, 15))(3))
     cell.must("a Fishing Boat sinks", Window(30, 300), any_of([destroyed(each) for each in boats]))
     cell.must("a ship stays at home", Window(140, 142), there(number, SCOUT_SHIP, cell.area(0, 0, 12, 15))(1))
 
@@ -205,7 +204,7 @@ SEA = (
 FLEETS = (
     Entry(
         "landing, again and again",
-        "The part for the missions lands 8 soldiers and a Stone Thrower in two voyages",
+        "The part for the missions lands 8 soldiers and a Stone Thrower, more than one ship holds",
         SIZE,
         (PERSON, RAIDER),
         again_and_again,

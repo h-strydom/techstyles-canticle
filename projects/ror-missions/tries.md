@@ -90,7 +90,7 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
 | 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
-| 22 | Does a soldier with the order to stand let a foe pass? | stands still | The Raiders of Skirmish become your allies until you attack them |
+| 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you attack them |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
 
 Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Nobody has run them.
@@ -108,7 +108,7 @@ In the original, computer players do land soldiers, as the owner knows from Nava
 3. **Our script does it,** with the same orders ([ferry.per](src/ror_missions/scripts/ferry.per)). It is the one that the missions can use, because a script knows who is ready.
 4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
 
-**`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. It has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
+**`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. All nine must get ashore, so it has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
 
 ### What belongs to nobody
 

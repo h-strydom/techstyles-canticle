@@ -26,6 +26,7 @@
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
     (set-goal gl-landing-step 1)
+    (up-reset-group c: landing)
     (up-full-reset-search)
     (up-find-local c: transport-ship-class c: 1)
 )
@@ -42,7 +43,6 @@
     (up-find-local c: siege-weapon-class g: gl-landing-siege)
     (up-find-local c: infantry-class g: gl-landing-size)
     (up-find-local c: archery-class g: gl-landing-size)
-    (up-reset-group c: landing)
     (up-create-group 0 gl-landing-size c: landing)
 )
 

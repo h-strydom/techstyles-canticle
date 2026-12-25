@@ -58,6 +58,7 @@ def _keep_food(rules: Rules, town: Town) -> None:
     """Keep the food for a goal of the mission: an eighth of it from the first minute on, and all of it at the end.
 
     What comes in above that he may spend, so his attacks go on. Whoever has lost most villagers replaces them first.
+    He may not be done before the last minute either. So when only an eighth is missing, his villagers cut wood.
     """
     if "keeps_food" not in town:
         return
@@ -74,14 +75,21 @@ def _keep_food(rules: Rules, town: Town) -> None:
             ["set-goal gl-saving 1", "set-goal gl-holding 1"],
         )
         rules.rule(["true"], ["up-modify-goal gl-keeps-mark g:+ gl-keeps-step"])
+    nearly = amount * (SAVING_STEPS - 1) // SAVING_STEPS
+    rules.rule(["true"], _gather(town.get("gather", [100, 0, 0, 0])))
+    rules.rule(["up-compare-goal gl-time g:< gl-keeps-end", f"food-amount >= {nearly}"], _gather([0, 100, 0, 0]))
+
+
+def _gather(shares: list[int]) -> list[str]:
+    return [
+        f"set-strategic-number sn-{name}-gatherer-percentage {part}"
+        for name, part in zip(RESOURCES, shares, strict=True)
+    ]
 
 
 def _town(rules: Rules, town: Town) -> None:
-    shares = [
-        f"set-strategic-number sn-{name}-gatherer-percentage {part}"
-        for name, part in zip(RESOURCES, town.get("gather", [100, 0, 0, 0]), strict=True)
-    ]
-    rules.rule(["true"], [*shares, "disable-self"])
+    if "keeps_food" not in town:
+        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), "disable-self"])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}"], [f"build {kind}"])
@@ -97,7 +105,7 @@ def _army(rules: Rules, settings: Settings) -> None:
     ready = (
         [
             "or (up-compare-goal gl-villagers >= 6) (town-under-attack)",
-            "or (goal gl-holding 0) (town-under-attack)",
+            "goal gl-holding 0" if "keeps_food" in settings["town"] else "or (goal gl-holding 0) (town-under-attack)",
         ]
         if "town" in settings
         else []

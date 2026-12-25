@@ -80,13 +80,31 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
 def test_lower_egypt_saves_its_food_for_the_race() -> None:
     """The longer the race, the more it keeps, until it has the 2000 of its goal."""
     text = _script("6", 2)
-    saved = [rule for rule in _rules(text) if "food-amount" in rule]
+    saved = [rule for rule in _rules(text) if "food-amount <" in rule]
     amounts = [int(found[1]) for rule in saved for found in re.finditer(r"food-amount < (\d+)", rule)]
     assert amounts == [250 * step for step in range(1, 9)]
     assert all("(set-goal gl-saving 1)" in rule and "(set-goal gl-holding 1)" in rule for rule in saved)
     starts, steps = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-step")
     ends = [round((first + 7 * step) / 60) for first, step in zip(starts, steps, strict=True)]
     assert ends == [60, 40, 30]
+    assert [round(each / 60) for each in _values(text, "gl-keeps-end")] == ends
+
+
+def test_lower_egypt_is_not_done_before_its_time() -> None:
+    """With an eighth missing nobody gathers food any more, until the last minute has come."""
+    rules = _rules(_script("6", 2))
+    (brake,) = (rule for rule in rules if "sn-food-gatherer-percentage 0)" in rule)
+    assert "(up-compare-goal gl-time g:< gl-keeps-end)" in brake
+    assert "(food-amount >= 1750)" in brake
+    before = rules[rules.index(brake) - 1]
+    assert "sn-food-gatherer-percentage 60)" in before
+    assert "disable-self" not in before
+
+
+def test_an_attack_does_not_make_lower_egypt_spend_its_food() -> None:
+    (trains,) = (rule for rule in _rules(_script("6", 2)) if "(train 281)" in rule)
+    assert "(goal gl-holding 0)" in trains
+    assert "(or (goal gl-holding 0) (town-under-attack))" not in trains
 
 
 def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
@@ -94,6 +112,7 @@ def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
     assert "(set-signal 3)" in war
     assert "(up-modify-goal gl-war c:- 60)" in _script("7", 3)
     assert "gl-war" not in _script("7", 4)
+    assert min(_values(_script("7", 3), "gl-first")) - 60 >= 15 * 60  # Never before the first quarter of an hour.
 
 
 def test_the_stone_thrower_stays_at_home_in_the_first_attack() -> None:

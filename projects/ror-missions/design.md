@@ -91,7 +91,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 - [opponents.json](src/ror_missions/opponents.json) holds the settings of each opponent for Moderate. A test compares the minute of the first attack with the rules.
 - [opponents.py](src/ror_missions/opponents.py) writes his script: the settings for all levels in front, then the parts of [scripts/general](src/ror_missions/scripts/general/start.per). `convert` puts it into the scenario.
-- **What changes all campaigns at once** stands in one place, [settings.py](src/ror_missions/settings.py). `SHARES` is the general table of the three levels. `PRESSURE` stands above it, and multiplies the times, the sizes and the villagers of every opponent on every level, also of those with numbers of their own.
+- **What changes all campaigns at once** stands in one place, [settings.py](src/ror_missions/settings.py). `SHARES` is the general table of the three levels. `PRESSURE` stands above it, and multiplies the times, the sizes and the villagers on every level, also for opponents with numbers of their own. The guards of the War Chest keep out of it, because all of them go. The minutes of the ages are moved and not multiplied.
 - The order of the script: 7 villagers first, then what the soldiers need, and the soldiers of the next wave from 4 minutes before it leaves. Everything else is growth.
 - **The script leads the attacks itself.** Whether soldiers also obey triggers is [try 1](tries.md), and no mission waits for it.
 - **What it asks for by name** are the forms of the first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)).
@@ -120,7 +120,7 @@ How to do both comes only from the public description of the script language, an
 
 **Seen once, in [a rehearsal](tries.md#what-the-rehearsal-showed):** the towns of Raid on Babylon work, and their waves arrive. The numbers are first guesses. What is still missing: landings from ships in a mission, and gold for whoever has no mine near.
 
-**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game did not do it by itself. [Try 14](tries.md#landing) looks at five roads.
+**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game did not do it by itself. [Try 14](tries.md#landing) looks at four roads, and at the part that the missions would use.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
