@@ -6,7 +6,7 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 
 | What | How many | Reason |
 |---|---|---|
-| Shallows, an object that lies on shallow water | 17,626 | Return of Rome has shallows only as terrain. That terrain lies under all but 3 of them |
+| Shallows, an object that lies on shallow water | 17,626 | Decoration only. In the original this object has no size, and what makes the ford is the terrain Shallows under it (under 17,623 of them, the other 3 stand on water or beach). That terrain comes over, and both games let feet and ships cross it. Return of Rome has the object too (447), but without a picture, so nothing in it looks like them |
 | Invisible Demon | 1 | No such object. In Glory of Greece 6 |
 | Flare | 3 | Their owner does not take part in the mission. In Ave Caesar 3 |
 
@@ -57,9 +57,10 @@ All kinds of one line look the same in Return of Rome. Every choice was made by 
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK_FOREST | 43,369 | **Yes.** Maples could be the green Asian maple |
 | Tree Fir Blue, Tree Fir Dead, Tree Fir Green, Tree Fir Red, Tree Fir Yellow, Tree Forest, Tree Spruce Blue, Tree Spruce Dark Blue, Tree Spruce Green, Tree Spruce Red | TREE_PINE_FOREST | 27,652 | **Yes.** Fir Dead could be the dead tree, spruces could be the spruce |
 | Tree Ash Autumn, Tree Elm Autumn, Tree Maple Autumn, Tree Oak Autumn | TREE_OAK_AUTUMN | 21,996 | **Yes.** Maples could be the Asian maple in autumn |
-| Pebbles Grey, Pebbles Sand, Rock | ROCK_BEACH | 10,494 | **Yes.** Its rocks are larger, and may block units. Others: Rock (Jungle), Rock 1 |
+| Pebbles Grey, Pebbles Sand, Rock (land) | SEA_ROCKS_1 | 10,494 | **Yes.** Every other rock of Return of Rome blocks the way, see [below](#where-one-can-go) |
+| Dead tree | PLANT_DEAD | 649 | **Yes.** Smaller, but its dead tree blocks the way, and the original's does not |
 | Grass Clump | GRASS_PATCH_GREEN | 8,271 |  |
-| Rock | SEA_ROCKS_1 | 4,998 |  |
+| Rock (Water) | SEA_ROCKS_1 | 4,998 |  |
 | Beach articles | SEA_ROCKS_2 | 896 | **Yes.** What lies on a beach becomes rocks |
 | Desert Patch | GRASS_PATCH_DRY | 830 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK | 545 |  |
@@ -71,6 +72,15 @@ All kinds of one line look the same in Return of Rome. Every choice was made by 
 | Grass path, Stone, Stone path | PATH_3 | 74 | **Yes.** Long trails |
 | Grass path, Stone, Stone path | PATH_4 | 68 | **Yes.** Long trails |
 | Blind Lame Priest | PRIEST | 2 |  |
+
+## Where one can go
+
+`convert` compares it for every mission, on foot and by ship: by the ground, and by what fills a tile in the data of each game ([footprints.json](src/ror_missions/footprints.json)).
+
+- **On foot:** in all 61 missions no piece of land of 30 tiles or more is cut off, and none is joined. So every ford is a ford, and nothing else is.
+- **What this found:** the first table made beach rocks of the rocks on land. They fill 4 tiles each, and the original's rocks fill none. In 17 missions they cut land off that one could walk to, among them Opening Moves.
+- **By ship:** the same, but for one place. Ships of Return of Rome sail over a beach. In The Rise of Rome 4 that joins two seas of 1,454 and 1,204 tiles. The build names it. Whether a ship really does that must be seen in the game.
+- **Not covered:** narrow gaps. A single tree fills a tile now and only a part of one in the original, and most units are a little slimmer.
 
 The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. Whether the new one counts as found must be seen in the game.
 

@@ -114,7 +114,7 @@ def _find[T](content: bytes, read: Callable[[bytes, int], list[T] | None], befor
     raise UnreadableError(f"The data file has no list of {what} in a form that we know.")
 
 
-def _unpacked(path: Path) -> bytes:
+def unpacked(path: Path) -> bytes:
     unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
     try:
         return unpacker.decompress(path.read_bytes(), LARGEST_DATA)
@@ -140,7 +140,7 @@ def read_tree(installation: Path) -> TreeOfTheGame:
     Raises:
         UnreadableError: the data file is damaged, or has a form that we do not know.
     """
-    content = _unpacked(installation / DATA)
+    content = unpacked(installation / DATA)
     texts = _texts(installation / TEXTS)
     technologies = _find(content, _technologies, 2 + TECHNOLOGY.size, "technologies")
     effects = _find(content, _effects, 4, "effects")
