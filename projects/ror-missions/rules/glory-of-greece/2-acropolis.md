@@ -2,16 +2,16 @@
 
 [Glory of Greece](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d5c5877b51a033d7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1ce9f04ba6a4dbbf -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Mycenaeans (1) | Greek | Tool Age | 50 | 400, 400, 200, 400 |
-| Tiryns (2) | Greek | Bronze Age | 50 | 400, 400, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Mycenaeans (1) | blue | Greek | Tool Age | 50 | 400, 400, 200, 400 |
+| Tiryns (2) | red | Greek | Bronze Age | 50 | 400, 400, 200, 200 |
 
 - You: enemy of Tiryns (2)
 
@@ -30,7 +30,7 @@ On the map for Tiryns (2):
 - (28, 22): Light Transport
 - 29 pieces of Small Wall, (47, 0) to (60, 8)
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (53, 4): Ruins
 
@@ -69,7 +69,7 @@ None known.
 
 Status: proposed
 
-### Tiryns (2)
+### Tiryns (2), red, Greek
 
 - **Goal** (shown): Take the land that you hold. It presses you from the start.
 - **Does** (shown): Is one age ahead of you, has 8 Clubmen and 3 Scouts, and has single Watch Towers far out on the map.

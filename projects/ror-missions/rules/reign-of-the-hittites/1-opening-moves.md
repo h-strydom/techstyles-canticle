@@ -2,17 +2,17 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9abc356e38552a6d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 727f902591522403 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Hittites (1) | Hittite | Stone Age | 50 | 1000, 1000, 400, 0 |
-| Hurrians (2) | Assyrian | Tool Age | 50 | 50, 250, 250, 0 |
-| Hattians (3) | Assyrian | Stone Age | 50 | 250, 250, 500, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Hittites (1) | blue | Hittite | Stone Age | 50 | 1000, 1000, 400, 0 |
+| Hurrians (2) | red | Assyrian | Tool Age | 50 | 50, 250, 250, 0 |
+| Hattians (3) | yellow | Assyrian | Stone Age | 50 | 250, 250, 500, 0 |
 
 - You: enemy of Hurrians (2), Hattians (3)
 - Hurrians (2): neutral towards Hattians (3)
@@ -42,8 +42,6 @@ On the map for Hattians (3):
 | Hurrians (2) | Tool Age to Iron Age | nothing |
 | Hattians (3) | Stone Age to Iron Age | nothing |
 
-The file also names, without effect: **You**, Hittites (1): Wonder, already out by the age.
-
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
@@ -68,14 +66,14 @@ None known.
 
 Status: approved
 
-### Hurrians (2)
+### Hurrians (2), red, Assyrian
 
 - **Goal** (assumed): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
 - **Does** (assumed): Has two villagers, 50 food and no soldier at the start, so it builds its economy first. It trains from the Barracks, the Archery Ranges and the Stables of both towns, and attacks by land.
 - **You** (shown): Towers and walls at narrow places wear its attacks down, before you go forward.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship, and never with its towns left empty.
 
-### Hattians (3)
+### Hattians (3), yellow, Assyrian
 
 - **Goal** (shown): Live on. This is the weak people whose villagers you take.
 - **Does** (shown): Works with two villagers at each of three places. One Clubman is all it has.

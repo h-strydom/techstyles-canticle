@@ -2,18 +2,18 @@
 
 [Glory of Greece](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6c7df9fc4f8d7016 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 53e2c341589af81a -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Mycenaeans (1) | Greek | Bronze Age | 50 | 300, 250, 100, 100 |
-| Pelasgians (2) | Greek | Bronze Age | 50 | 150, 100, 100, 50 |
-| Minoans (3) | Minoan | Bronze Age | 50 | 500, 500, 500, 100 |
-| Minoan Scouts (4) | Minoan | Bronze Age | 50 | 200, 500, 500, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 | 300, 250, 100, 100 |
+| Pelasgians (2) | red | Greek | Bronze Age | 50 | 150, 100, 100, 50 |
+| Minoans (3) | yellow | Minoan | Bronze Age | 50 | 500, 500, 500, 100 |
+| Minoan Scouts (4) | brown | Minoan | Bronze Age | 50 | 200, 500, 500, 0 |
 
 - You: enemy of Pelasgians (2), Minoans (3), Minoan Scouts (4)
 - Pelasgians (2): ally of Minoans (3), Minoan Scouts (4)
@@ -63,7 +63,7 @@ On the map for Minoan Scouts (4):
 - (114, 53): 3 Short Swordsman
 - (69, 45): 3 Short Swordsman
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (11, 114): 16 House, 10 Villager, 8 Hoplite, 4 Improved Bowman, 4 Priest, 2 Farm, 2 Guard Tower, Archery Range, Barracks, Dock, Government Center, Granary, Market, Siege Workshop, Stable, Storage Pit, Temple, Town Center, Trade Workshop
 - (96, 88): 3 Improved Bowman, Cavalry
@@ -71,9 +71,12 @@ Belongs to nobody:
 - (33, 72): 3 Improved Bowman
 - (62, 83): 2 Cavalry
 - (39, 128): Guard Tower
-- (127, 1): Artifact
 - (28, 108): Guard Tower
 - 69 pieces of Fortified Wall, (0, 96) to (37, 130)
+
+Gaia, and owned by whoever captures it:
+
+- (127, 1): Artifact
 
 ## 2. Technology limits
 
@@ -110,14 +113,14 @@ None known.
 
 Status: proposed
 
-### Pelasgians (2)
+### Pelasgians (2), red, Greek
 
 - **Goal** (shown): Help the Minoans. They are the people of the land who support them.
 - **Does** (assumed): Defends its walled towns, as a general opponent that comes late.
 - **You** (shown): Go carefully after your escape, and look for friends first.
 - **Settings** (assumed): first attack minute 25; size 4 to 10; target your new base; never before you have a base.
 
-### Minoans (3)
+### Minoans (3), yellow, Minoan
 
 - **Goal** (shown): Kill you at the start, and keep the Artifact and the Temple.
 - **Does** (shown): Many Archers and Priests stand around your first soldiers. Later it holds the Temple in the corner.
@@ -125,7 +128,7 @@ Status: proposed
 - **You** (shown): Run at once. Come back with the troops who join you.
 - **Settings** (assumed): first attack at the start; size all who see you; target your first soldiers; never leaves the Temple empty.
 
-### Minoan Scouts (4)
+### Minoan Scouts (4), brown, Minoan
 
 - **Goal** (assumed): Close the roads of the island.
 - **Does** (shown): Ten small posts, each with 2 to 6 soldiers and often a tower. One town with a single villager.
@@ -137,4 +140,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center belong to nobody and wait to be found.
+- The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.

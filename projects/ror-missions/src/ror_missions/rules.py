@@ -2,9 +2,10 @@
 
 import hashlib
 from collections import defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 
 from ror_missions import camps, goals, tree
+from ror_missions.allowed import AGE_NAMES, WONDER, limits, reached, wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
 from ror_missions.names import civilization_name, differences, object_name
@@ -12,7 +13,7 @@ from ror_missions.originals import AGES, SWITCHED, Original, Player, read
 
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
 TOWARDS = {"ally": "ally of", "neutral": "neutral towards", "enemy": "enemy of"}
-AGE_NAMES = AGES[:4]
+CAPTURED = "Gaia, and owned by whoever captures it:"
 TREE = "../README.md#technology"
 FOR_ALL = f"See [what goes for all]({TREE})."
 
@@ -22,12 +23,13 @@ def _called(player: Player, original: Original) -> str:
 
 
 def _table(original: Original) -> Iterator[str]:
-    yield "| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |"
-    yield "|---|---|---|---|---|"
+    yield "| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |"
+    yield "|---|---|---|---|---|---|"
     for player in original.players:
         stock = f"{player.food}, {player.wood}, {player.gold}, {player.stone}"
         civilization = civilization_name(player.civilization)
-        yield f"| {_called(player, original)} | {civilization} | {player.age} | {player.population} | {stock} |"
+        first = f"| {_called(player, original)} | {player.colour} | {civilization}"
+        yield f"{first} | {player.age} | {player.population} | {stock} |"
 
 
 def _stance(one: Player, other: Player) -> str:
@@ -74,9 +76,10 @@ def _factions(original: Original) -> Iterator[str]:
         yield ""
         lines = [f"- {line}" for line in camps.described(player.objects)]
         yield from lines or ["- nothing"]
-    ownerless = [f"- {line}" for line in camps.described(camps.found_by_you(original.neutral))]
-    if ownerless:
-        yield from ("", "Belongs to nobody:", "", *ownerless)
+    waiting, taken = camps.gaia(original.neutral)
+    for title, things in (("Gaia, meant for you and for no computer player:", waiting), (CAPTURED, taken)):
+        if things:
+            yield from ("", title, "", *(f"- {line}" for line in camps.described(things)))
 
 
 def _ages(player: Player) -> str:
@@ -95,39 +98,10 @@ def _listed(kinds: tuple[tuple[str, ...], ...]) -> str:
     return text[:1].upper() + text[1:]
 
 
-def _reach(player: Player, off: Iterable[str], people: str | None = None) -> tree.Reach:
-    start = min(AGES.index(player.age), len(AGE_NAMES) - 1)
-    standing = {object_name(thing.kind) for thing in player.objects} & set(tree.BUILDINGS)
-    return tree.reach(civilization_name(player.civilization) if people is None else people, start, off, standing)
-
-
-def _limits(player: Player) -> tuple[list[str], dict[str, str]]:
-    """Give the switched-off buildings that change something, and why the others change nothing.
-
-    A Town Center always counts, because a player without one can found the first as at a nomad start.
-    """
-    ages = [name for name in player.switched_off if name in AGES]
-    off = [name for name in SWITCHED if name in player.switched_off and name not in AGES]
-    by_age = _reach(player, ages, people="").things[0]
-    by_people = _reach(player, ages).things[0]
-    left, implied = _reach(player, player.switched_off), dict[str, str]()
-    for name in reversed(off):
-        others = [each for each in off if each != name and each not in implied]
-        if name == tree.CENTER or _reach(player, [*ages, *others]) != left:
-            continue
-        if name not in by_age:
-            implied[name] = "already out by the age"
-        elif name not in by_people:
-            implied[name] = "which this people never has"
-        else:
-            implied[name] = "already out by what is switched off before it"
-    return [name for name in off if name not in implied], implied
-
-
 def _said_twice(original: Original) -> Iterator[str]:
     """Name what the file switches off although the player could not have it anyway."""
     for player in original.players:
-        implied = _limits(player)[1]
+        implied = limits(player)[1]
         for reason in dict.fromkeys(implied.values()):
             names = ", ".join(name for name in SWITCHED if implied.get(name) == reason)
             yield f"{_called(player, original)}: {names}, {reason}"
@@ -137,17 +111,18 @@ def _follows(player: Player) -> str:
     """Say what goes with the switched-off buildings of a player, by the tree of the original."""
     ages_off = [name for name in player.switched_off if name in AGES]
     standing = {object_name(thing.kind) for thing in player.objects}
-    left, full = _reach(player, player.switched_off), _reach(player, ages_off)
+    off = [*player.switched_off, WONDER]  # The Wonder has a line of its own.
+    left, full = reached(player, off), reached(player, [*ages_off, WONDER])
     said: list[str] = []
     if left.age < full.age:
         said.append(f"The {AGE_NAMES[left.age + 1]} is out of reach, because too few buildings for it are left")
-        full = _reach(player, AGE_NAMES[left.age + 1 :])
-    lost = full.without(left, player.switched_off)
+        full = reached(player, [*AGE_NAMES[left.age + 1 :], WONDER])
+    lost = full.without(left, off)
     if sum(map(len, lost)) > sum(map(len, left.things)):
         said.append(f"Only this is left. {_listed(left.things)}")
     elif any(lost):
         said.append(f"Also gone. {_listed(lost)}")
-    works = [name for name in tree.BUILDINGS if name in player.switched_off and name in standing]
+    works = [name for name in tree.BUILDINGS if name in off and name in standing and name != WONDER]
     if works:
         said.append(f"Already standing, and counted as working: {', '.join(works)}")
     if not said:
@@ -160,11 +135,15 @@ def _technology(original: Original) -> Iterator[str]:
     yield "| Player | Ages | Switched off |"
     yield "|---|---|---|"
     for player in original.players:
-        yield f"| {_called(player, original)} | {_ages(player)} | {', '.join(_limits(player)[0]) or 'nothing'} |"
+        yield f"| {_called(player, original)} | {_ages(player)} | {', '.join(limits(player)[0]) or 'nothing'} |"
     yield ""
     twice = "; ".join(_said_twice(original))
     if twice:
         yield f"The file also names, without effect: {twice}."
+        yield ""
+    builders = [_called(player, original) for player in wonder_builders(original)]
+    if builders:
+        yield f"[A Wonder](../README.md#wonders) may be built by: {', '.join(builders)}."
         yield ""
     follows = [f"- {_called(player, original)}: {text}." for player in original.players if (text := _follows(player))]
     if follows:

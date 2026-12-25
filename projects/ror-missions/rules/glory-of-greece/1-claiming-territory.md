@@ -2,18 +2,18 @@
 
 [Glory of Greece](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 00357dc0052a1200 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e785771984d96ec7 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Mycenaeans (1) | Greek | Stone Age | 50 | 400, 400, 0, 200 |
-| Pelasgians (2) | Greek | Tool Age | 50 | 150, 200, 0, 200 |
-| Danaans (3) | Greek | Stone Age | 50 | 100, 50, 0, 50 |
-| Achaeans (4) | Greek | Stone Age | 50 | 100, 50, 0, 50 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Mycenaeans (1) | blue | Greek | Stone Age | 50 | 400, 400, 0, 200 |
+| Pelasgians (2) | red | Greek | Tool Age | 50 | 150, 200, 0, 200 |
+| Danaans (3) | yellow | Greek | Stone Age | 50 | 100, 50, 0, 50 |
+| Achaeans (4) | brown | Greek | Stone Age | 50 | 100, 50, 0, 50 |
 
 - You: enemy of Pelasgians (2), Danaans (3), Achaeans (4)
 - Pelasgians (2): ally of Danaans (3); enemy of Achaeans (4)
@@ -74,7 +74,7 @@ None known.
 
 Status: proposed
 
-### Pelasgians (2)
+### Pelasgians (2), red, Greek
 
 - **Goal** (shown): Hold their farmland. They are the strongest people here.
 - **Does** (shown): Stands ready for an attack, with towers, five Clubmen and five Farms, one age ahead of you.
@@ -82,14 +82,14 @@ Status: proposed
 - **You** (shown): Attack only when you are ready, and burn every Farm.
 - **Settings** (assumed): first attack minute 14; size 4 to 10; target your Farms and villagers; never leaves its Farms without soldiers.
 
-### Danaans (3)
+### Danaans (3), yellow, Greek
 
 - **Goal** (shown): Keep their place and its resources.
 - **Does** (assumed): General opponent of the Stone Age, small and slow. The wall at (58, 89) to (65, 98) is its border.
 - **You** (shown): You may have to remove them first to get room for a town.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target your nearest building; never far beyond its wall before that.
 
-### Achaeans (4)
+### Achaeans (4), brown, Greek
 
 - **Goal** (shown): Keep their place and its resources.
 - **Does** (assumed): General opponent of the Stone Age. Everybody is its enemy, also the other two.

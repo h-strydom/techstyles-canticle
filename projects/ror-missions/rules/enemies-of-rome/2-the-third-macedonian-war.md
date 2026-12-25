@@ -2,20 +2,20 @@
 
 [Enemies of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: df54980bfcabc269 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c6b542893280ab36 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Macedonia (1) | Macedonian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Larissa (2) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Roman Army (3) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Roman Army (4) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Greeks (5) | Greek | Tool Age | 50 | 200, 200, 0, 100 |
-| Larissa Garrison (6) | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Macedonia (1) | blue | Macedonian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Larissa (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| Roman Army (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Roman Army (4) | brown | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Greeks (5) | orange | Greek | Tool Age | 50 | 200, 200, 0, 100 |
+| Larissa Garrison (6) | green | Greek | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Larissa (2), Roman Army (3), Roman Army (4), Larissa Garrison (6); ally of Greeks (5)
 - Larissa (2): ally of Roman Army (3), Roman Army (4), Greeks (5), Larissa Garrison (6)
@@ -103,14 +103,14 @@ None known.
 
 Status: proposed
 
-### Larissa (2)
+### Larissa (2), red, Greek
 
 - **Goal** (shown): Protect its Government Center.
 - **Does** (shown): A city behind strong walls with twelve towers and two villagers outside.
 - **Does** (assumed): Defends, and trains slowly.
 - **Settings** (assumed): first attack none; size 3 to 8; target who stands before the walls; never goes out to your camp.
 
-### Roman Army (3)
+### Roman Army (3), yellow, Roman
 
 - **Goal** (shown): Destroy your camp before you grow. It landed on one side of you.
 - **Does** (shown): Four Barracks, five Short Swordsmen and three villagers.
@@ -118,19 +118,19 @@ Status: proposed
 - **You** (shown): Your first Hoplites are stronger than all that the Romans have at the start. Let them protect the camp while you build defences.
 - **Settings** (assumed): first attack minute 7; size 4 to 12; target your camp; never with ships.
 
-### Roman Army (4)
+### Roman Army (4), brown, Roman
 
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): Four Barracks, a Stable, four Slingers and three villagers.
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 9; size 4 to 12; target your camp; never with ships.
 
-### Greeks (5)
+### Greeks (5), orange, Greek
 
 - **Goal** (assumed): None. A priest, a house, a Temple and some walls. Your ally.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
-### Larissa Garrison (6)
+### Larissa Garrison (6), green, Greek
 
 - **Goal** (shown): Man the posts inside and before the city.
 - **Does** (shown): 23 Hoplites and one Cataphract in six groups.

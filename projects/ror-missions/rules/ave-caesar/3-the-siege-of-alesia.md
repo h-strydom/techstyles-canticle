@@ -2,19 +2,19 @@
 
 [Ave Caesar](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 340865c751356e6d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c07d4fd174e48c02 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Julius Caesar (1) | Roman | Iron Age | 50 | 200, 200, 0, 450 |
-| Gallic Army (2) | Assyrian | Bronze Age | 50 | 1000, 700, 500, 150 |
-| Gallic Army (3) | Assyrian | Bronze Age | 50 | 1200, 1200, 1200, 500 |
-| Vercingetorix (4) | Greek | Bronze Age | 50 | 0, 0, 0, 0 |
-| Gallic Army (5) | Assyrian | Bronze Age | 50 | 2000, 1200, 1600, 500 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 450 |
+| Gallic Army (2) | red | Assyrian | Bronze Age | 50 | 1000, 700, 500, 150 |
+| Gallic Army (3) | yellow | Assyrian | Bronze Age | 50 | 1200, 1200, 1200, 500 |
+| Vercingetorix (4) | brown | Greek | Bronze Age | 50 | 0, 0, 0, 0 |
+| Gallic Army (5) | orange | Assyrian | Bronze Age | 50 | 2000, 1200, 1600, 500 |
 
 - You: enemy of Gallic Army (2), Gallic Army (3), Vercingetorix (4), Gallic Army (5)
 - Gallic Army (2): ally of Gallic Army (3), Vercingetorix (4), Gallic Army (5)
@@ -107,14 +107,14 @@ Read from the original with the SHA-256 `158e113d644d3d2e2b768c9fa9c468e6b0e0cbb
 
 Status: proposed
 
-### Gallic Army (2)
+### Gallic Army (2), red, Assyrian
 
 - **Goal** (shown): Hold Alesia and break out. All four win when Caesar dies.
 - **Does** (shown): The town in the middle, inside your ring of walls, with eight Cavalry and six villagers.
 - **Does** (assumed): General opponent that attacks the ring from inside.
 - **Settings** (assumed): first attack minute 8; size 4 to 10; target the nearest part of your ring; never attacks where its allies stand.
 
-### Gallic Army (3)
+### Gallic Army (3), yellow, Assyrian
 
 - **Goal** (shown): Break the siege from outside.
 - **Does** (shown): A small town in one corner with one villager and much of everything.
@@ -122,13 +122,13 @@ Status: proposed
 - **You** (shown): Close the ring before they are many.
 - **Settings** (assumed): first attack minute 10; size 5 to 15; target your ring from outside; never waits for its allies.
 
-### Vercingetorix (4)
+### Vercingetorix (4), brown, Greek
 
 - **Goal** (shown): Stay alive in the middle of Alesia.
 - **Does** (shown): Stands behind his own small wall with four riders and two Catapults, without any resources.
 - **Settings** (assumed): first attack none; size none; target who enters his wall; never leaves it.
 
-### Gallic Army (5)
+### Gallic Army (5), orange, Assyrian
 
 - **Goal** (shown): Break the siege from the other side.
 - **Does** (shown): The same as (3), in the opposite corner and richer.

@@ -2,17 +2,17 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 251d0ca73bd2dafe -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bcaeeec63d57f654 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Xu Fu (1) | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (2) | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (3) | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Jomon Tribes (2) | red | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
 
 - Jomon Tribes (2): ally of Jomon Tribes (3)
 - **Not the same both ways:** You see Jomon Tribes (2) as neutral, and Jomon Tribes (2) sees you as enemy
@@ -40,12 +40,15 @@ On the map for Jomon Tribes (3):
 - (13, 42): 2 Axeman, 2 Slinger
 - (12, 4): Temple
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (7, 55): 3 House, Archery Range, Barracks, Storage Pit
 - (91, 80): 2 Axeman
-- (53, 13): Ruins
 - (61, 70): Light Transport
+
+Gaia, and owned by whoever captures it:
+
+- (53, 13): Ruins
 - (43, 66): Ruins
 
 ## 2. Technology limits
@@ -86,14 +89,14 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 
 Status: proposed
 
-### Jomon Tribes (2)
+### Jomon Tribes (2), red, Yamato
 
 - **Goal** (shown): Kill Xu Fu and his soldiers.
 - **Does** (shown): Owns the villages, with 83 Houses and four Barracks. Nobody works or fights there at the start.
 - **Does** (assumed): Trains a few soldiers with its first resources, and defends the villages.
 - **Settings** (assumed): first attack none; size 1 to 4; target who enters a village; never goes looking for you.
 
-### Jomon Tribes (3)
+### Jomon Tribes (3), yellow, Yamato
 
 - **Goal** (shown): Protect the chieftain.
 - **Does** (shown): 59 soldiers in seven groups on the island, the largest around the chieftain at (53, 9).

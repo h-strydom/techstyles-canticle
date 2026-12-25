@@ -2,19 +2,19 @@
 
 [Imperium Romanum](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 37c7a6a2a752a1d7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbe9a5395223db89 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Roman Expeditionary Force (1) | Roman | Iron Age | 50 | 200, 200, 0, 300 |
-| Parthian Brigands (2) | Persian | Iron Age | 50 | 200, 200, 0, 150 |
-| Palmyran Bandits (3) | Palmyran | Iron Age | 50 | 200, 200, 0, 150 |
-| Persian Raiders (4) | Persian | after the Iron Age | 50 | 200, 200, 0, 150 |
-| Sasanian Empire (5) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Roman Expeditionary Force (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 300 |
+| Parthian Brigands (2) | red | Persian | Iron Age | 50 | 200, 200, 0, 150 |
+| Palmyran Bandits (3) | yellow | Palmyran | Iron Age | 50 | 200, 200, 0, 150 |
+| Persian Raiders (4) | brown | Persian | after the Iron Age | 50 | 200, 200, 0, 150 |
+| Sasanian Empire (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Parthian Brigands (2), Palmyran Bandits (3), Persian Raiders (4); ally of Sasanian Empire (5)
 - Parthian Brigands (2): ally of Palmyran Bandits (3), Persian Raiders (4), Sasanian Empire (5)
@@ -64,10 +64,13 @@ On the map for Sasanian Empire (5):
 - 291 pieces of Fortified Wall, (12, 6) to (143, 143)
 - 15 pieces of Medium Wall, (139, 49) to (143, 55)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (20, 70): 3 House, 3 Villager
 - (1, 32): Granary
+
+Gaia, and owned by whoever captures it:
+
 - (84, 69): Artifact
 - (140, 2): Artifact
 - (27, 32): Artifact
@@ -112,7 +115,7 @@ None known.
 
 Status: proposed
 
-### Parthian Brigands (2)
+### Parthian Brigands (2), red, Persian
 
 - **Goal** (shown): Keep the stolen gold: the Artifact at (140, 2).
 - **Does** (shown): Owns the three Stables that you must destroy, a walled town, and seven riders at the Artifact at (84, 69).
@@ -120,21 +123,21 @@ Status: proposed
 - **Does** (assumed): General opponent that always goes for riders.
 - **Settings** (assumed): first attack minute 6; size 4 to 10; target your first camp; never without riders.
 
-### Palmyran Bandits (3)
+### Palmyran Bandits (3), yellow, Palmyran
 
 - **Goal** (shown): Live off the roads through the mountains.
 - **Does** (shown): A walled town with seven Guard Towers and three villagers, and ships on the water behind it.
 - **Does** (assumed): General opponent.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target your camp; never the riders' road of its allies.
 
-### Persian Raiders (4)
+### Persian Raiders (4), brown, Persian
 
 - **Goal** (shown): Take the tribute. They guard the Artifact at (27, 32) and wait on the road to the city.
 - **Does** (shown): Five groups of 3 to 7 soldiers, and a little stock that nothing can use, because they have no building.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one group; target who carries an Artifact past them; never two groups together.
 
-### Sasanian Empire (5)
+### Sasanian Empire (5), orange, Persian
 
 - **Goal** (shown): Receive the ransom at the foot of its Wonder. It is your ally.
 - **Does** (shown): May take your tribute when it comes near. The hints warn you even of your allies.

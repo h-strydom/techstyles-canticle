@@ -10,7 +10,7 @@ One document for each of the 61 missions. It says who plays, what is limited, ho
 |---|---|
 | 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
 | Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
-| 4. Intended behaviour | By hand, one block for each computer player |
+| 4. Intended behaviour | By hand, one block for each computer player. The heading gives colour and civilization, and a test compares them with the facts |
 | 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |
 
 `uv run ror-missions rules INSTALLATION projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
@@ -88,9 +88,15 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
 
-### Things that belong to nobody
+### Gaia
 
-In many missions soldiers, villagers or whole towns belong to nobody, and join the first player who comes to them. The facts list them. Single soldiers without an owner also join a player in Return of Rome, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it, and a computer player must not take these things first.
+Many missions hold soldiers, villagers or whole towns of Gaia. They are there for the person, who gets them by finding them. **A computer player never gets them**, unless the mission shows that it should, and today none does. The facts list them. Artifacts, Ruins, Discoveries and War Chests of Gaia are another thing: they belong to whoever captures them, and a goal of a computer player can ask for them.
+
+In Return of Rome single soldiers of Gaia also join a player who finds them, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it. Whether the game also gives them to a computer player who comes by first must be tried, and then prevented.
+
+### Colours
+
+The files hold no colour: the game gives it by the number of the player, and its texts name it. So player 1 is blue, 2 red, 3 yellow, 4 brown, 5 orange, 6 green, 7 purple and 8 cyan. Return of Rome has no brown. Grey is its only colour that no other player of the original needs, so it stands in for brown.
 
 ### Technology
 
@@ -130,9 +136,53 @@ A second Town Center needs a Government Center. The first one does not.
 
 Return of Rome has things that the texts of AoE1 DE do not know, such as gates and the Trade Cart. The owner wants them on in every mission. They follow the trunk that they hang on, and stand in the list of comfort.
 
+### Wonders
+
+**No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
+
+<!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->
+
+| Mission | Who may build a Wonder |
+|---|---|
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | you |
+| [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | you, Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4) |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | Nineveh (2) |
+| [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | you, Fujiwara (2) |
+| [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md) | you, Hannibal (2), Hasdrubal (3) |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | you |
+| [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | you, Huns (2), Visigoths (3), Alans (4), Ostrogoths (5) |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | you |
+
+<!-- End of the facts. The rest is written by hand. -->
+
 ### Comfort
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, `comfort.md` beside this folder. A document names an item of it only where the item would break that mission.
+
+**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The choices are proposed. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
+
+| Mission | Does it win? | Why |
+|---|---|---|
+| [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
+| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
+| [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
+| [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | no | The Wonder is the mission |
+| [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | yes, Canaanites (2) | It includes the goal |
+| [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | yes, Pelasgians (2), Minoans (3), Minoan Scouts (4) | The Artifact is then only a walk away |
+| [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
+| [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
+| [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
+| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
+| [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
+| [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | yes, Babylon (2), Babylon (3), Yamhad (4), Gutians (5) | The chest is then only a walk away |
+| [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | yes, Carthage (2), (3) | It includes the Docks, and nobody is left to stop Scipio |
+| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | yes, Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5) | Nobody is left to hold the Ruins |
+| [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | yes, Marc Antony (2), Cleopatra (3), Egyptian Forces (4) | It includes all three goals |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | no | Your own Wonder in Rome is the mission |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission. The file asks for both, see the doubts there |
 
 ### Losing something that you need
 
@@ -140,7 +190,7 @@ Some goals need one thing, such as a hero or a War Chest. The file names no defe
 
 ### Players that never build
 
-Some computer players start with no villager and no Town Center. They stay in the game as long as a unit lives (see [above](#answered-by-the-owner)). Whether they fight on our orders in Return of Rome is [try 2](../tries.md).
+Some computer players start with no villager and no Town Center. They stay in the game as long as a unit lives (see [above](#answered-by-the-owner)). Whether they fight on our orders in Return of Rome is [try 2](../tries.md). The owner expects that this works only when such a player gets no AI script at all.
 
 ## The missions
 

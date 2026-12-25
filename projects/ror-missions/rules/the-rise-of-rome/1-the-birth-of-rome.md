@@ -2,21 +2,21 @@
 
 [The Rise of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 67562df595c7cc09 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 558114bf35b348b8 -->
 
 ## 1. Factions
 
 Map: 250 x 250 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Rome (1) | Roman | Bronze Age | 50 | 200, 200, 150, 150 |
-| Umbrians (2) | Roman | Tool Age | 50 | 200, 200, 0, 150 |
-| Samnites (3) | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Campanians (4) | Roman | Bronze Age | 50 | 200, 200, 800, 150 |
-| Etruscans (5) | Roman | Bronze Age | 50 | 200, 200, 200, 150 |
-| Veiians (6) | Roman | Tool Age | 50 | 200, 200, 0, 150 |
-| Gauls (7) | Roman | Bronze Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Rome (1) | blue | Roman | Bronze Age | 50 | 200, 200, 150, 150 |
+| Umbrians (2) | red | Roman | Tool Age | 50 | 200, 200, 0, 150 |
+| Samnites (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
+| Campanians (4) | brown | Roman | Bronze Age | 50 | 200, 200, 800, 150 |
+| Etruscans (5) | orange | Roman | Bronze Age | 50 | 200, 200, 200, 150 |
+| Veiians (6) | green | Roman | Tool Age | 50 | 200, 200, 0, 150 |
+| Gauls (7) | purple | Roman | Bronze Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Umbrians (2), Samnites (3), Campanians (4), Etruscans (5), Veiians (6), Gauls (7)
 - Umbrians (2): ally of Samnites (3), Campanians (4), Etruscans (5), Veiians (6), Gauls (7)
@@ -115,39 +115,39 @@ None known.
 
 Status: proposed
 
-### Umbrians (2)
+### Umbrians (2), red, Roman
 
 - **Goal** (shown): Keep Rome small, and hold the land around the flag at (174, 116).
 - **Does** (assumed): General opponent of the Tool Age with a small town and three Slingers.
 - **Settings** (assumed): first attack minute 14; size 3 to 6; target the nearest tower; never the city of Rome itself.
 
-### Samnites (3)
+### Samnites (3), yellow, Roman
 
 - **Goal** (shown): Threaten the young city.
 - **Does** (assumed): General opponent that starts almost without soldiers.
 - **Settings** (assumed): first attack minute 18; size 3 to 8; target the nearest tower; never early.
 
-### Campanians (4)
+### Campanians (4), brown, Roman
 
 - **Goal** (shown): Threaten the young city.
 - **Does** (shown): Has a Stable, two Scouts and 800 gold.
 - **Does** (assumed): General opponent, furthest away, that always goes for riders.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target the nearest tower; never without riders.
 
-### Etruscans (5)
+### Etruscans (5), orange, Roman
 
 - **Goal** (shown): Rule Rome again, as their kings did. The most dangerous neighbour.
 - **Does** (shown): The most grown town, with a wall, an Archery Range and Archers.
 - **Does** (assumed): General opponent with Archers.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target the towers on its side, then Rome; never leaves its wall without a guard.
 
-### Veiians (6)
+### Veiians (6), green, Roman
 
 - **Goal** (shown): Threaten the young city.
 - **Does** (assumed): General opponent of the Tool Age with three Watch Towers in front.
 - **Settings** (assumed): first attack minute 16; size 3 to 8; target the nearest tower; never past its allies.
 
-### Gauls (7)
+### Gauls (7), purple, Roman
 
 - **Goal** (assumed): One large raid.
 - **Does** (shown): 36 soldiers in one place in the far corner, without a town and without resources.

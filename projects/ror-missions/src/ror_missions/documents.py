@@ -2,11 +2,14 @@
 
 import hashlib
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from ror_missions.allowed import wonder_builders
 from ror_missions.campaigns import Mission
+from ror_missions.goals import label, you
+from ror_missions.originals import read
 from ror_missions.rules import facts_for_rules
 from ror_missions.tree import trunks
 
@@ -18,6 +21,8 @@ INDEX_START = "<!-- The missions, made by `ror-missions rules`. Do not edit them
 MISSIONS = re.compile(re.escape(INDEX_START) + r".*?" + re.escape(END), re.DOTALL)
 TREE_START = "<!-- The tree, made by `ror-missions rules`. Do not edit it. -->"
 TREE_TABLE = re.compile(re.escape(TREE_START) + r".*?" + re.escape(END), re.DOTALL)
+WONDERS_START = "<!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->"
+WONDERS = re.compile(re.escape(WONDERS_START) + r".*?" + re.escape(END), re.DOTALL)
 STATUSES = ("not written", "proposed", "approved", "built", "played")
 STATUS = re.compile(rf"^Status: ({'|'.join(STATUSES)})$", re.MULTILINE)
 BY_HAND = """
@@ -109,7 +114,18 @@ def _rows(missions: Iterable[Mission], folder: Path) -> Iterator[str]:
         yield f"| {mission.number} | {title} | {facts} | {status} |"
 
 
-def index(missions: Iterable[Mission], folder: Path) -> Page:
+def _wonders(missions: Iterable[Mission]) -> Iterator[str]:
+    yield "| Mission | Who may build a Wonder |"
+    yield "|---|---|"
+    for mission in missions:
+        original = read(mission.content)
+        person = you(original)
+        names = ["you" if player is person else label(player) for player in wonder_builders(original)]
+        if names:
+            yield f"| [{mission.title}]({_path(mission).as_posix()}) | {', '.join(names)} |"
+
+
+def index(missions: Sequence[Mission], folder: Path) -> Page:
     """Make the page that lists all missions with their status, and holds the tree."""
     path = folder / INDEX
     old = path.read_text(encoding="utf-8")
@@ -117,6 +133,8 @@ def index(missions: Iterable[Mission], folder: Path) -> Page:
     text, count = MISSIONS.subn(lambda _: made, old)
     table = "\n".join([TREE_START, "", *trunks(), "", END])
     text, tables = TREE_TABLE.subn(lambda _: table, text)
-    if (count, tables) != (1, 1):
-        raise DamagedDocumentError(f"{path} has lost the lines around its missions or its tree.")
+    allowed = "\n".join([WONDERS_START, "", *_wonders(missions), "", END])
+    text, lists = WONDERS.subn(lambda _: allowed, text)
+    if (count, tables, lists) != (1, 1, 1):
+        raise DamagedDocumentError(f"{path} has lost the lines around its missions, its tree or its Wonders.")
     return Page(path, text)

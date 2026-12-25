@@ -2,17 +2,17 @@
 
 [Enemies of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c51d41b688fce1fb -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2aa0d115239e9ed1 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Spartacus (1) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Crassus (2) | Roman | after the Iron Age | 50 | 200, 200, 0, 100 |
-| Freed Slaves (3) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Spartacus (1) | blue | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Crassus (2) | red | Roman | after the Iron Age | 50 | 200, 200, 0, 100 |
+| Freed Slaves (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Crassus (2); ally of Freed Slaves (3)
 - Crassus (2): enemy of Freed Slaves (3)
@@ -82,7 +82,7 @@ None known.
 
 Status: proposed
 
-### Crassus (2)
+### Crassus (2), red, Roman
 
 - **Goal** (shown): Destroy all freed slaves. When they are defeated, he has won.
 - **Does** (shown): Two large camps with 59 of the best soldiers and twelve heavy siege weapons, every technology, and no villager. Small groups already stand near the farms.
@@ -90,7 +90,7 @@ Status: proposed
 - **You** (shown): Research Writing early, so that you see what your ally sees. Protect one part of the land and not all.
 - **Settings** (assumed): first attack minute 4; size 3 to 20; target the nearest farms of the slaves; never turns back before a farm is destroyed.
 
-### Freed Slaves (3)
+### Freed Slaves (3), yellow, Roman
 
 - **Goal** (shown): Live and work. They are your ally.
 - **Does** (shown): 96 villagers at ten places, 21 Watch Towers and eight Town Centers. No soldier.

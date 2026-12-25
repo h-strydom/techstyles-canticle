@@ -2,19 +2,19 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4221f1a31d09ad86 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c75076d5f16fc026 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Greek Mercenaries (1) | Greek | after the Iron Age | 50 | 120, 350, 100, 0 |
-| Persia (2) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (3) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (4) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (5) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 | 120, 350, 100, 0 |
+| Persia (2) | red | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Persia (3) | yellow | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Persia (4) | brown | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Persia (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - Persia (2): ally of Persia (3), Persia (4), Persia (5)
 - Persia (3): ally of Persia (4), Persia (5)
@@ -57,22 +57,23 @@ On the map for Persia (5):
 - (129, 115): Guard Tower
 - 66 pieces of Fortified Wall, (65, 78) to (92, 91)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (56, 141): 4 Centurion, 2 Heavy Catapult, General
+
+Gaia, and owned by whoever captures it:
+
 - (68, 81): Artifact
 
 ## 2. Technology limits
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Greek Mercenaries (1) | Iron Age, with all its technologies | Granary, Government Center, Wonder |
+| **You**, Greek Mercenaries (1) | Iron Age, with all its technologies | Granary, Market, Government Center |
 | Persia (2) | Iron Age, with all its technologies | nothing |
 | Persia (3) | Iron Age, with all its technologies | nothing |
 | Persia (4) | Iron Age, with all its technologies | nothing |
 | Persia (5) | Iron Age, with all its technologies | nothing |
-
-The file also names, without effect: **You**, Greek Mercenaries (1): Market, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
@@ -106,28 +107,28 @@ Read from the original with the SHA-256 `6fc7f777065ba1dd3b2606b33c8a60c2cd4bdea
 
 Status: proposed
 
-### Persia (2)
+### Persia (2), red, Persian
 
 - **Goal** (shown): Stop you on one of the roads.
 - **Does** (shown): A small town with nine soldiers, no villager and no resources.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size all nine; target who comes near; never leaves its valley.
 
-### Persia (3)
+### Persia (3), yellow, Persian
 
 - **Goal** (shown): Stop you on the road from your camp.
 - **Does** (shown): A town with 11 soldiers near your start, and an outpost with four Archers.
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never both posts together.
 
-### Persia (4)
+### Persia (4), brown, Persian
 
 - **Goal** (shown): Stop you on another road.
 - **Does** (shown): A town with Cavalry and a post behind a wall.
 - **Does** (assumed): Guard, whose Cavalry follows you a little.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never both posts together.
 
-### Persia (5)
+### Persia (5), orange, Persian
 
 - **Goal** (shown): Kill four of your villagers. That is its victory, and you start with four.
 - **Does** (shown): Holds the city with the Artifact, with King Xerxes, 11 soldiers, towers, and eight Triremes on the river.

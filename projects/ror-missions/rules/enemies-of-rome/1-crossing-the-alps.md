@@ -2,19 +2,19 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 26ce654ff832c79c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1b0b3420433a713 -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Hannibal (1) | Carthaginian | Iron Age | 50 | 200, 500, 0, 0 |
-| Tribesmen (2) | Choson | Tool Age | 50 | 200, 200, 0, 150 |
-| Romans (3) | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Roman Army (4) | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
-| Tribesmen (5) | Choson | Tool Age | 50 | 200, 200, 0, 150 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Hannibal (1) | blue | Carthaginian | Iron Age | 50 | 200, 500, 0, 0 |
+| Tribesmen (2) | red | Choson | Tool Age | 50 | 200, 200, 0, 150 |
+| Romans (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
+| Roman Army (4) | brown | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
+| Tribesmen (5) | orange | Choson | Tool Age | 50 | 200, 200, 0, 150 |
 
 - You: enemy of Tribesmen (2), Romans (3), Roman Army (4), Tribesmen (5)
 - Tribesmen (2): ally of Romans (3), Roman Army (4), Tribesmen (5)
@@ -63,10 +63,13 @@ On the map for Tribesmen (5):
 - (192, 163): 3 Short Swordsman
 - (156, 185): 3 Short Swordsman
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (160, 164): 4 Broad Swordsman
 - (168, 187): 4 Broad Swordsman
+
+Gaia, and owned by whoever captures it:
+
 - (153, 50): Ruins
 - (49, 42): Discovery
 
@@ -74,13 +77,11 @@ Belongs to nobody:
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Hannibal (1) | Iron Age | Dock, Market, Stable, Wonder |
-| Tribesmen (2) | Tool Age to Iron Age | Wonder |
-| Romans (3) | Bronze Age to Iron Age | Wonder |
-| Roman Army (4) | Bronze Age to Iron Age | Wonder |
+| **You**, Hannibal (1) | Iron Age | Dock, Market, Stable, Temple, Government Center |
+| Tribesmen (2) | Tool Age to Iron Age | nothing |
+| Romans (3) | Bronze Age to Iron Age | nothing |
+| Roman Army (4) | Bronze Age to Iron Age | nothing |
 | Tribesmen (5) | Tool Age to Iron Age | nothing |
-
-The file also names, without effect: **You**, Hannibal (1): Temple, Government Center, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
@@ -119,14 +120,14 @@ Read from the original with the SHA-256 `66f583265cceff132649cf52c812de523dfb895
 
 Status: proposed
 
-### Tribesmen (2)
+### Tribesmen (2), red, Choson
 
 - **Goal** (shown): Kill Hannibal, and with that win.
 - **Does** (shown): Mountain villages with eight villagers and four Axemen on your way.
 - **Does** (assumed): General opponent of the Tool Age, small.
 - **Settings** (assumed): first attack minute 6; size 3 to 6; target Hannibal's army; never far from its valleys.
 
-### Romans (3)
+### Romans (3), yellow, Roman
 
 - **Goal** (shown): Kill the Armored Elephant that stands at (27, 25) at the start.
 - **Does** (shown): Two strong bases in the plain with 30 soldiers and 11 villagers.
@@ -134,14 +135,14 @@ Status: proposed
 - **Does** (assumed): General opponent that defends the plain first.
 - **Settings** (assumed): first attack minute 15; size 4 to 12; target your army where it was seen; never up into the mountains.
 
-### Roman Army (4)
+### Roman Army (4), brown, Roman
 
 - **Goal** (shown): Kill the other Armored Elephant, and hold the last pass and the corner where you must arrive.
 - **Does** (shown): 10 Phalanxes and Centurions and ten Guard Towers on the last part of the way.
 - **Does** (assumed): Guard, with new soldiers from its large stock.
 - **Settings** (assumed): first attack none; size 4 to 10; target who comes near; never leaves the goal open.
 
-### Tribesmen (5)
+### Tribesmen (5), orange, Choson
 
 - **Goal** (assumed): Close the middle pass.
 - **Does** (shown): 34 soldiers and Catapults in four groups, one large at (108, 88). No villager and no building that trains.

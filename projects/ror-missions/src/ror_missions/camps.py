@@ -10,6 +10,7 @@ NEAR = 8  # Tiles. Things that are not further apart belong to one camp.
 SHOWN_CAMPS = 10
 WALLS = frozenset({"Small Wall", "Medium Wall", "Fortified Wall"})
 SCENERY = frozenset({"Flag", "Flare"})
+CAPTURED = frozenset({"Artifact", "Discovery", "Ruins", "War Chest"})
 NATURE = frozenset(
     {
         *("Berry Bush", "Crocodile", "Elephant", "Gazelle", "Lion", "Salmon", "Shore Fish", "Tuna", "Whale"),
@@ -79,6 +80,10 @@ def described(things: Iterable[Object]) -> Iterator[str]:
         yield f"{len(pieces)} pieces of {name}, {corners(pieces)}"
 
 
-def found_by_you(things: Iterable[Object]) -> list[Object]:
-    """Leave out nature and scenery. The rest belongs to nobody and waits for a player: soldiers, houses, Ruins."""
-    return [thing for thing in things if has_name(thing.kind) and object_name(thing.kind) not in NATURE | SCENERY]
+def gaia(things: Iterable[Object]) -> tuple[list[Object], list[Object]]:
+    """Give what waits for the person, and what changes hands. Nature and scenery are left out."""
+    named = [thing for thing in things if has_name(thing.kind) and object_name(thing.kind) not in NATURE | SCENERY]
+    return (
+        [thing for thing in named if object_name(thing.kind) not in CAPTURED],
+        [thing for thing in named if object_name(thing.kind) in CAPTURED],
+    )

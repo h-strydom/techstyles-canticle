@@ -2,17 +2,17 @@
 
 [Ave Caesar](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0179cc8d8fce9c4c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3549fdad9911de5f -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Julius Caesar (1) | Roman | Iron Age | 50 | 200, 500, 0, 200 |
-| Metellus Scipio (2) | Roman | Iron Age | 50 | 200, 200, 200, 0 |
-| Pompey (3) | Roman | Iron Age | 50 | 500, 500, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 200, 500, 0, 200 |
+| Metellus Scipio (2) | red | Roman | Iron Age | 50 | 200, 200, 200, 0 |
+| Pompey (3) | yellow | Roman | Iron Age | 50 | 500, 500, 200, 200 |
 
 - You: enemy of Metellus Scipio (2), Pompey (3)
 - Metellus Scipio (2): ally of Pompey (3)
@@ -79,7 +79,7 @@ None known.
 
 Status: proposed
 
-### Metellus Scipio (2)
+### Metellus Scipio (2), red, Roman
 
 - **Goal** (shown): Help Pompey. Both win when Caesar dies.
 - **Does** (shown): Holds a large walled land in the west with 12 villagers and few soldiers.
@@ -87,7 +87,7 @@ Status: proposed
 - **Does** (assumed): General opponent, late.
 - **Settings** (assumed): first attack minute 20; size 4 to 12; target your camp; never before you attacked him or Pompey did.
 
-### Pompey (3)
+### Pompey (3), yellow, Roman
 
 - **Goal** (shown): Destroy Caesar.
 - **Does** (shown): A camp behind walls with 20 Sentry Towers, seven villagers and no soldier yet.

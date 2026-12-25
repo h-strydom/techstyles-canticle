@@ -2,16 +2,16 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 223e0f3a81faac65 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1c06b300a0540f8f -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Prince Shotoku (1) | Yamato | Iron Age | 50 | 0, 0, 0, 0 |
-| Mononobe (2) | Yamato | Bronze Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Prince Shotoku (1) | blue | Yamato | Iron Age | 50 | 0, 0, 0, 0 |
+| Mononobe (2) | red | Yamato | Bronze Age | 50 | 0, 0, 0, 0 |
 
 - You: neutral towards Mononobe (2)
 
@@ -32,10 +32,13 @@ On the map for Mononobe (2):
 - (29, 13): Guard Tower
 - 10 pieces of Medium Wall, (15, 57) to (15, 66)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (1, 38): 4 Composite Bowman, 3 Cavalry, 3 Horse Archer, 2 Priest, 2 Stone Thrower
 - (6, 73): 2 Heavy Transport
+
+Gaia, and owned by whoever captures it:
+
 - (48, 12): Artifact
 
 ## 2. Technology limits
@@ -70,7 +73,7 @@ Read from the original with the SHA-256 `4f1ca27c1614b8a2856bd18ac6f2c4ab5e120a8
 
 Status: proposed
 
-### Mononobe (2)
+### Mononobe (2), red, Yamato
 
 - **Goal** (shown): Keep the relic at (48, 12).
 - **Does** (shown): 70 soldiers and five Stone Throwers in eight posts in the canyon, with 15 towers. It cannot grow.

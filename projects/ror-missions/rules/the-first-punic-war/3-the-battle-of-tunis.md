@@ -2,18 +2,18 @@
 
 [The First Punic War](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d707e9a0947d0d4a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8be957e81a01b88d -->
 
 ## 1. Factions
 
 Map: 200 x 200 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Carthaginians (1) | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Regulus (2) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Romans (3) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Consul's Guard (4) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Regulus (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Romans (3) | yellow | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| Consul's Guard (4) | brown | Roman | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Regulus (2), Romans (3), Consul's Guard (4)
 - Regulus (2): ally of Romans (3), Consul's Guard (4)
@@ -50,7 +50,7 @@ On the map for Consul's Guard (4):
 
 - (22, 8): 8 Legion, 6 Centurion, 2 Ballista, 2 Catapult, 2 Priest
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (194, 63): 16 Phalanx, Xanthippus
 
@@ -62,6 +62,8 @@ Belongs to nobody:
 | Regulus (2) | Iron Age | nothing |
 | Romans (3) | Iron Age | nothing |
 | Consul's Guard (4) | Iron Age | nothing |
+
+[A Wonder](../README.md#wonders) may be built by: **You**, Carthaginians (1).
 
 No counterpart in Return of Rome:
 
@@ -91,14 +93,14 @@ Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894
 
 Status: proposed
 
-### Regulus (2)
+### Regulus (2), red, Roman
 
 - **Goal** (shown): Threaten Carthage from the land, and keep his Wonder at (26, 6).
 - **Does** (shown): A town behind a very long wall with three villagers and few soldiers.
 - **Does** (assumed): General opponent that always goes for infantry.
 - **Settings** (assumed): first attack minute 12; size 5 to 14; target your town; never leaves his Wonder without a guard.
 
-### Romans (3)
+### Romans (3), yellow, Roman
 
 - **Goal** (shown): Close your ports, and destroy your Wonder from the sea.
 - **Does** (shown): Seven Triremes and two Catapult Triremes stand together opposite your six War Galleys. Two Docks and three villagers.
@@ -106,7 +108,7 @@ Status: proposed
 - **You** (shown): You need not destroy their Docks. Keep the ships away from your Wonder.
 - **Settings** (assumed): first attack minute 6; size 2 to 9 ships; target your Dock, later your Wonder; never lands soldiers.
 
-### Consul's Guard (4)
+### Consul's Guard (4), brown, Roman
 
 - **Goal** (shown): Guard the Roman Wonder.
 - **Does** (shown): 14 Legions and Centurions with siege weapons and Priests stand beside it. It has no building.
@@ -120,5 +122,5 @@ Status: proposed
 
 - The file switches conquest on and asks for all goals together. The objectives name only the two Wonders, and a hint says that the Roman Docks need not fall. We follow the objectives until somebody has seen the original end.
 - **Known fault of the old version:** with both goals reached, the mission did not end, because its trigger also asked that you yourself are defeated. The repair was never published. By its code, the repaired version still asks that every Roman is defeated.
-- The hired soldiers belong to nobody at the start.
+- The hired soldiers are Gaia at the start, and meant for you.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

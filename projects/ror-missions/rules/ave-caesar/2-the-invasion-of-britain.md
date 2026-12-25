@@ -2,19 +2,19 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 07762cc3797f2b1e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b63c93f04199d4ae -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Julius Caesar (1) | Roman | after the Iron Age | 50 | 500, 500, 200, 200 |
-| Veneti (2) | Carthaginian | Iron Age | 50 | 200, 50, 0, 0 |
-| Cassivellaunus (3) | Phoenician | Iron Age | 50 | 500, 200, 200, 150 |
-| Brigantes (4) | Phoenician | Bronze Age | 50 | 500, 500, 1000, 300 |
-| Picts (5) | Greek | Tool Age | 50 | 5000, 5000, 5000, 5000 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Julius Caesar (1) | blue | Roman | after the Iron Age | 50 | 500, 500, 200, 200 |
+| Veneti (2) | red | Carthaginian | Iron Age | 50 | 200, 50, 0, 0 |
+| Cassivellaunus (3) | yellow | Phoenician | Iron Age | 50 | 500, 200, 200, 150 |
+| Brigantes (4) | brown | Phoenician | Bronze Age | 50 | 500, 500, 1000, 300 |
+| Picts (5) | orange | Greek | Tool Age | 50 | 5000, 5000, 5000, 5000 |
 
 - You: enemy of Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5)
 - Veneti (2): ally of Cassivellaunus (3), Brigantes (4), Picts (5)
@@ -63,7 +63,7 @@ On the map for Picts (5):
 - (94, 62): Barracks
 - (90, 11): Stable
 
-Belongs to nobody:
+Gaia, and owned by whoever captures it:
 
 - (95, 49): Ruins
 - (25, 29): Ruins
@@ -83,7 +83,7 @@ The file also names, without effect: **You**, Julius Caesar (1): Market, Archery
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
-- **You**, Julius Caesar (1): All technologies are given from the start, and whether that opens some of this again is not known. Only this is left. Buildings: House, Wonder; people, ships, walls and towers: Villager.
+- **You**, Julius Caesar (1): All technologies are given from the start, and whether that opens some of this again is not known. Only this is left. Buildings: House; people, ships, walls and towers: Villager.
 - Cassivellaunus (3): Also gone. Buildings: Farm, Government Center, Temple; people, ships, walls and towers: Chariot Archer, Chariot, Scythe Chariot; technologies: Wheel, Coinage, Plow, Artisanship, Irrigation, Domestication, Woodworking, Gold Mining, Stone Mining, Craftsmanship.
 
 No counterpart in Return of Rome:
@@ -120,28 +120,28 @@ Read from the original with the SHA-256 `e9a8ac2ac994d6df80073750d6caa62716454b8
 
 Status: proposed
 
-### Veneti (2)
+### Veneti (2), red, Carthaginian
 
 - **Goal** (shown): Kill Caesar. All four tribes win with that.
 - **Does** (shown): A walled town with 24 soldiers, and five Fire Galleys on the water.
 - **Does** (assumed): Its ships attack your fleet at the crossing. The town defends itself.
 - **Settings** (assumed): first attack minute 3; size 1 to 3 ships; target your transports; never lands soldiers.
 
-### Cassivellaunus (3)
+### Cassivellaunus (3), yellow, Phoenician
 
 - **Goal** (shown): Hold the Ruins at (25, 29), and throw you back into the sea.
 - **Does** (shown): The strongest tribe, with chariots and Catapults at the coast, and 16 Broad Swordsmen in a walled town.
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
 - **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
-### Brigantes (4)
+### Brigantes (4), brown, Phoenician
 
 - **Goal** (shown): Hold the north, near the Ruins at (95, 49).
 - **Does** (shown): A small town with eight Chariot Archers and eight Watch Towers.
 - **Does** (assumed): General opponent that always goes for Chariot Archers.
 - **Settings** (assumed): first attack minute 15; size 3 to 8; target who holds the Ruins; never leaves the towers empty.
 
-### Picts (5)
+### Picts (5), orange, Greek
 
 - **Goal** (shown): Hold the far north, near the Ruins at (118, 59).
 - **Does** (shown): Few, two ages behind, and very rich: 5000 of everything.

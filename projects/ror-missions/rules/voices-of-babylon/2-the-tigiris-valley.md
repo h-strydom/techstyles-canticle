@@ -2,18 +2,18 @@
 
 [Voices of Babylon](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d8e514484ceb6643 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20cb7100d1f9813d -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Tool Age | 50 | 500, 750, 400, 250 |
-| Elba Raiders (2) | Persian | Stone Age | 50 | 0, 0, 0, 0 |
-| Mari Raiders (3) | Sumerian | Tool Age | 50 | 500, 500, 500, 500 |
-| Elam Raiders (4) | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Tool Age | 50 | 500, 750, 400, 250 |
+| Elba Raiders (2) | red | Persian | Stone Age | 50 | 0, 0, 0, 0 |
+| Mari Raiders (3) | yellow | Sumerian | Tool Age | 50 | 500, 500, 500, 500 |
+| Elam Raiders (4) | brown | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
 
 - You: enemy of Elba Raiders (2), Mari Raiders (3), Elam Raiders (4)
 - Elba Raiders (2): ally of Mari Raiders (3), Elam Raiders (4)
@@ -40,9 +40,12 @@ On the map for Elam Raiders (4):
 - (1, 66): House
 - 91 pieces of Small Wall, (0, 47) to (31, 85)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (100, 38): 6 House
+
+Gaia, and owned by whoever captures it:
+
 - (54, 38): Artifact
 - (4, 69): Artifact
 
@@ -83,14 +86,14 @@ None known.
 
 Status: proposed
 
-### Elba Raiders (2)
+### Elba Raiders (2), red, Persian
 
 - **Goal** (shown): Hold the Artifact at (54, 38).
 - **Does** (shown): 21 Clubmen, one of them beside the Artifact and 20 in one place further off. No town and no resources.
 - **Does** (assumed): Guard. The 20 come when the Artifact is taken.
 - **Settings** (assumed): first attack when the Artifact is taken; size 20; target who holds it; never crosses the river before that.
 
-### Mari Raiders (3)
+### Mari Raiders (3), yellow, Sumerian
 
 - **Goal** (assumed): Hold the river below the treasures.
 - **Does** (shown): A small town with a Dock and five villagers.
@@ -98,7 +101,7 @@ Status: proposed
 - **You** (shown): Most of the fight is on the river, so build a navy.
 - **Settings** (assumed): first attack minute 12; size 2 to 6; target your Dock and ships; never leaves its Dock without a ship.
 
-### Elam Raiders (4)
+### Elam Raiders (4), brown, Assyrian
 
 - **Goal** (shown): Hold the Artifact at (4, 69) in its town.
 - **Does** (shown): The strongest of the three, one age ahead of you, behind a long wall.

@@ -2,18 +2,18 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 78ab34760e0847d5 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d73b65c3fc015716 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Queen Himiko (1) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Villagers (2) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (3) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (4) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Queen Himiko (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Villagers (2) | red | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (4) | brown | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: ally of Villagers (2); enemy of Izumo (3), Izumo (4)
 - Villagers (2): ally of Izumo (3), Izumo (4)
@@ -56,7 +56,7 @@ On the map for Izumo (4):
 - (34, 47): Barracks
 - (10, 90): Barracks
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (85, 6): Heavy Transport, House, Priest
 - (6, 58): House, Priest
@@ -64,6 +64,9 @@ Belongs to nobody:
 - (77, 91): Heavy Transport
 - (35, 64): Heavy Transport
 - (59, 16): Light Transport
+
+Gaia, and owned by whoever captures it:
+
 - (81, 46): War Chest
 
 ## 2. Technology limits
@@ -104,13 +107,13 @@ None known.
 
 Status: proposed
 
-### Villagers (2)
+### Villagers (2), red, Shang
 
 - **Goal** (shown): Live. They are peaceful villages, allied with you and with the Izumo.
 - **Does** (shown): Owns only houses, farms and stores.
 - **Settings** (assumed): first attack none; size none; target none; never acts.
 
-### Izumo (3)
+### Izumo (3), yellow, Shang
 
 - **Goal** (shown): Hold the villages and the four Barracks.
 - **Does** (shown): 11 small groups of 2 to 7 soldiers. Each stands alone.
@@ -118,7 +121,7 @@ Status: proposed
 - **You** (shown): Two Priests can take a group one by one. Chariots are hard to convert, so send converted soldiers against them.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
 
-### Izumo (4)
+### Izumo (4), brown, Shang
 
 - **Goal** (shown): Own the four Barracks that you must destroy.
 - **Does** (assumed): Trains a soldier now and then, as long as its Barracks stands and its 200 food last.
@@ -128,5 +131,5 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The War Chest belongs to nobody at the start. Can the Izumo take it from you ([try 4](../../tries.md))?
+- The War Chest is Gaia at the start. Can the Izumo take it from you ([try 4](../../tries.md))?
 - When both Priests are dead and nobody is converted, only the Temple and houses are left. The file calls that no defeat.

@@ -2,18 +2,18 @@
 
 [Imperium Romanum](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3405fb7a3ac091a3 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 321ac4ee7162f126 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Octavius (1) | Roman | Iron Age | 50 | 200, 200, 0, 150 |
-| Marc Antony (2) | Roman | Iron Age | 50 | 5000, 5000, 5000, 2000 |
-| Cleopatra (3) | Egyptian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Egyptian Forces (4) | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Octavius (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 150 |
+| Marc Antony (2) | red | Roman | Iron Age | 50 | 5000, 5000, 5000, 2000 |
+| Cleopatra (3) | yellow | Egyptian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Egyptian Forces (4) | brown | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
 
 - You: enemy of Marc Antony (2), Cleopatra (3), Egyptian Forces (4)
 - Marc Antony (2): ally of Cleopatra (3), Egyptian Forces (4)
@@ -59,7 +59,7 @@ On the map for Egyptian Forces (4):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Octavius (1) | Iron Age | Wonder |
+| **You**, Octavius (1) | Iron Age | nothing |
 | Marc Antony (2) | Iron Age | nothing |
 | Cleopatra (3) | Iron Age, with all its technologies | nothing |
 | Egyptian Forces (4) | Iron Age | nothing |
@@ -93,7 +93,7 @@ Read from the original with the SHA-256 `7620fb236672b63c140d2b2e9e78d4babd74764
 
 Status: proposed
 
-### Marc Antony (2)
+### Marc Antony (2), red, Roman
 
 - **Goal** (shown): Destroy your camp with a quick strike over the gulf.
 - **Does** (shown): Two groups of four soldiers stand before your camp at the start. Its fortress has 5000 of everything and three villagers.
@@ -101,7 +101,7 @@ Status: proposed
 - **You** (shown): You may have to move your camp. You need an army and a fleet.
 - **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp; never leaves his Town Center without a guard.
 
-### Cleopatra (3)
+### Cleopatra (3), yellow, Egyptian
 
 - **Goal** (shown): Wait in the gulf on her barge, protected by her navy.
 - **Does** (shown): Five Juggernauts, five Triremes and seven Archers around her barge, and nothing to train more.
@@ -109,7 +109,7 @@ Status: proposed
 - **Does** (assumed): Stays where she is until ships come near.
 - **Settings** (assumed): first attack none; size all; target who comes near the barge; never leaves the barge alone.
 
-### Egyptian Forces (4)
+### Egyptian Forces (4), brown, Egyptian
 
 - **Goal** (shown): Hold the second fortress, where Cleopatra finds help.
 - **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.

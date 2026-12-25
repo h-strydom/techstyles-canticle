@@ -2,18 +2,18 @@
 
 [Glory of Greece](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 09b39b9a42463342 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7e73d967001e8d20 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Athenian Settlers (1) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
-| Luwians (2) | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
-| Aegean Pirates (3) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
-| Athens (4) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Athenian Settlers (1) | blue | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Luwians (2) | red | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
+| Aegean Pirates (3) | yellow | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Athens (4) | brown | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Luwians (2), Aegean Pirates (3); ally of Athens (4)
 - Luwians (2): ally of Aegean Pirates (3); enemy of Athens (4)
@@ -44,7 +44,7 @@ On the map for Athens (4):
 - (8, 19): 8 House, 3 Hoplite, 2 Dock, 2 Trade Workshop, Government Center, Granary, Market, Storage Pit, Temple, Town Center
 - 44 pieces of Medium Wall, (0, 12) to (17, 28)
 
-Belongs to nobody:
+Gaia, meant for you and for no computer player:
 
 - (8, 111): House, Priest
 
@@ -84,7 +84,7 @@ None known.
 
 Status: proposed
 
-### Luwians (2)
+### Luwians (2), red, Hittite
 
 - **Goal** (shown): Keep their three Government Centers in Ionia.
 - **Does** (shown): Large and spread out, but without a villager and without a soldier on the map. The objectives call them too weak to resist you, and warn that they may raid Greece.
@@ -92,7 +92,7 @@ Status: proposed
 - **You** (shown): Be quick, and land with a strong navy.
 - **Settings** (assumed): first attack minute 18; size 3 to 6; target your coast; never leaves all three centres empty.
 
-### Aegean Pirates (3)
+### Aegean Pirates (3), yellow, Greek
 
 - **Goal** (shown): Hold the islands and what grows on them.
 - **Does** (shown): Four island camps, two Scout Ships and one transport. It has no villager.
@@ -100,7 +100,7 @@ Status: proposed
 - **You** (shown): Take the islands for their resources.
 - **Settings** (assumed): first attack minute 8; size 1 to 4 ships; target your fishing and trade boats; never the walls of Athens.
 
-### Athens (4)
+### Athens (4), brown, Greek
 
 - **Goal** (shown): Trade with you. It is your ally.
 - **Does** (shown): Sits behind its wall with two Docks and three Hoplites.

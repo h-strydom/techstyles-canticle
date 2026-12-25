@@ -2,17 +2,17 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f8411d6aef48c5ec -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2d39e42f8f83bf41 -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Prince Ōama (1) | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Emperor Kobun (2) | Choson | Iron Age | 50 | 200, 200, 0, 100 |
-| Asuka (3) | Choson | Iron Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Prince Ōama (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
+| Emperor Kobun (2) | red | Choson | Iron Age | 50 | 200, 200, 0, 100 |
+| Asuka (3) | yellow | Choson | Iron Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Emperor Kobun (2); ally of Asuka (3)
 - Emperor Kobun (2): enemy of Asuka (3)
@@ -40,11 +40,9 @@ On the map for Asuka (3):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Prince Ōama (1) | Iron Age | Wonder |
-| Emperor Kobun (2) | Iron Age | Wonder |
-| Asuka (3) | Iron Age | Stable, Siege Workshop, Wonder |
-
-The file also names, without effect: Asuka (3): Academy, already out by what is switched off before it.
+| **You**, Prince Ōama (1) | Iron Age | nothing |
+| Emperor Kobun (2) | Iron Age | nothing |
+| Asuka (3) | Iron Age | Stable, Siege Workshop, Academy |
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
@@ -77,7 +75,7 @@ None known.
 
 Status: proposed
 
-### Emperor Kobun (2)
+### Emperor Kobun (2), red, Choson
 
 - **Goal** (shown): Destroy the Government Center of Asuka. That is his victory.
 - **Does** (shown): Two groups of riders with a Stone Thrower each stand beside Asuka at the start. A second town far from his capital gathers resources.
@@ -86,7 +84,7 @@ Status: proposed
 - **You** (shown): Raid his second town, and help Asuka.
 - **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka's Government Center; never attacks you with more than a third.
 
-### Asuka (3)
+### Asuka (3), yellow, Choson
 
 - **Goal** (shown): Hold out until it can fight for itself. It is your ally.
 - **Does** (shown): A walled town with eight Broad Swordsmen and three villagers, under attack.

@@ -2,17 +2,17 @@
 
 [Reign of the Hittites](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1f4d23652f3f1d3 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9971660fd0ea97b9 -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Hittites (1) | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
-| Re Division (2) | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Ramesses (3) | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
+| Re Division (2) | red | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
+| Ramesses (3) | yellow | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Re Division (2), Ramesses (3)
 - Re Division (2): ally of Ramesses (3)
@@ -68,7 +68,7 @@ None known.
 
 Status: approved
 
-### Re Division (2)
+### Re Division (2), red, Egyptian
 
 - **Goal** (assumed): Hold its open camp, where its War Chest stands without a wall.
 - **Does** (shown): Starts with 9 Chariots, 10 villagers, and no House, Granary or Storage Pit, so it is strong at once and must build before it grows.
@@ -76,7 +76,7 @@ Status: approved
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.
 - **Settings** (assumed): first attack minute 6; size 4 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
 
-### Ramesses (3)
+### Ramesses (3), yellow, Egyptian
 
 - **Goal** (shown): Take Kadesh back, and keep its War Chest inside its own walls.
 - **Does** (shown): Has a grown town with 11 Chariot Archers, a Siege Workshop and the hero Ramesses.

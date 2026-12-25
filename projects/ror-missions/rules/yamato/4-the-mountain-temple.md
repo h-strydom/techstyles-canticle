@@ -2,18 +2,18 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1615ac3934e232f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 01bbfafe35926d07 -->
 
 ## 1. Factions
 
 Map: 120 x 120 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Homutawake (1) | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (2) | Shang | Iron Age | 50 | 200, 200, 0, 100 |
-| Kibi (3) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Kibi (4) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Homutawake (1) | blue | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
+| Izumo (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+| Kibi (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| Kibi (4) | brown | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Izumo (2), Kibi (3), Kibi (4)
 - Izumo (2): ally of Kibi (3), Kibi (4)
@@ -43,12 +43,12 @@ On the map for Kibi (4):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Homutawake (1) | Bronze Age to Iron Age | Wonder |
-| Izumo (2) | Iron Age | Town Center, Wonder |
+| **You**, Homutawake (1) | Bronze Age to Iron Age | nothing |
+| Izumo (2) | Iron Age | Town Center |
 | Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Archery Range, Stable, Town Center |
 | Kibi (4) | Bronze Age to Iron Age | Granary, Storage Pit, Stable |
 
-The file also names, without effect: Kibi (3): Wonder, already out by the age; Kibi (3): Market, Temple, Government Center, Siege Workshop, Academy, already out by what is switched off before it.
+The file also names, without effect: Kibi (3): Market, Temple, Government Center, Siege Workshop, Academy, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 
@@ -82,7 +82,7 @@ None known.
 
 Status: proposed
 
-### Izumo (2)
+### Izumo (2), red, Shang
 
 - **Goal** (shown): Protect the Temple on the mountain at (112, 21).
 - **Does** (shown): A very large, rich land with 32 soldiers, twelve Guard Towers and a wall. It has no villager, and may build neither a Town Center nor a Wonder.
@@ -90,7 +90,7 @@ Status: proposed
 - **You** (shown): Mix your army: Cavalry against Archers and Ballistas, heavy infantry and Stone Throwers for the rest.
 - **Settings** (assumed): first attack minute 20; size 4 to 12; target your outer mines; never leaves the Temple without a guard.
 
-### Kibi (3)
+### Kibi (3), yellow, Shang
 
 - **Goal** (shown): Claim the resources near you.
 - **Does** (shown): Four villagers and seven Clubmen. Every building and every age is switched off, so it can only use what stands.
@@ -98,7 +98,7 @@ Status: proposed
 - **You** (shown): Attack it early, before the resources are gone.
 - **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners; never grows beyond its town.
 
-### Kibi (4)
+### Kibi (4), brown, Shang
 
 - **Goal** (shown): The same, further away and better armed.
 - **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.

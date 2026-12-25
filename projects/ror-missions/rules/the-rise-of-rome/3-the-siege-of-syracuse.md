@@ -2,18 +2,18 @@
 
 [The Rise of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 08908a328ee1399f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 57d79ee53585178a -->
 
 ## 1. Factions
 
 Map: 144 x 144 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Romans (1) | Roman | Iron Age | 50 | 200, 400, 200, 500 |
-| Syracuse (2) | Carthaginian | after the Iron Age | 50 | 1000, 3000, 1000, 150 |
-| Syracuse (3) | Macedonian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Olympieum (4) | Greek | Tool Age | 50 | 0, 0, 0, 0 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 400, 200, 500 |
+| Syracuse (2) | red | Carthaginian | after the Iron Age | 50 | 1000, 3000, 1000, 150 |
+| Syracuse (3) | yellow | Macedonian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Olympieum (4) | brown | Greek | Tool Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Syracuse (2), Syracuse (3), Olympieum (4)
 - Syracuse (2): ally of Syracuse (3), Olympieum (4)
@@ -97,14 +97,14 @@ Read from the original with the SHA-256 `e1b2415a74584d71fd4143536aa39c7e947c4c6
 
 Status: proposed
 
-### Syracuse (2)
+### Syracuse (2), red, Carthaginian
 
 - **Goal** (shown): Keep Archimedes alive and in the city. It wins when he dies, because you need him.
 - **Does** (shown): 12 riders and elephants, some ships, and resources for more. It has no villager.
 - **Does** (assumed): Trains with what it has, and meets a landing with its riders.
 - **Settings** (assumed): first attack when you land; size 4 to 10; target your landing place; never leaves the island.
 
-### Syracuse (3)
+### Syracuse (3), yellow, Macedonian
 
 - **Goal** (shown): Hold the city with the inventions of Archimedes.
 - **Does** (shown): 416 pieces of wall, 26 Ballista Towers, five Mirror Towers, and about 55 soldiers. It cannot train more.
@@ -112,7 +112,7 @@ Status: proposed
 - **You** (shown): Send many at a Mirror Tower at once. Be careful with Catapults, because their stones can kill Archimedes.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never moves Archimedes.
 
-### Olympieum (4)
+### Olympieum (4), brown, Greek
 
 - **Goal** (assumed): None. A weak village on the way.
 - **Does** (shown): Three Axemen and one Watch Tower.

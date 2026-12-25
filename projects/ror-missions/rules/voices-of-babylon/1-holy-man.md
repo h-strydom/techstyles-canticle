@@ -2,17 +2,17 @@
 
 [Voices of Babylon](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 33ee3862823ce80b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 723c7e9b8fc2962e -->
 
 ## 1. Factions
 
 Map: 96 x 96 tiles. Places are (x, y).
 
-| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
-|---|---|---|---|---|
-| **You**, Babylonians (1) | Babylonian | Stone Age | 50 | 50, 320, 0, 0 |
-| Sumerians (2) | Sumerian | Stone Age | 50 | 500, 2000, 200, 200 |
-| Akkadians (3) | Babylonian | Stone Age | 50 | 200, 200, 200, 200 |
+| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|---|
+| **You**, Babylonians (1) | blue | Babylonian | Stone Age | 50 | 50, 320, 0, 0 |
+| Sumerians (2) | red | Sumerian | Stone Age | 50 | 500, 2000, 200, 200 |
+| Akkadians (3) | yellow | Babylonian | Stone Age | 50 | 200, 200, 200, 200 |
 
 - You: neutral towards Sumerians (2), Akkadians (3)
 - Sumerians (2): neutral towards Akkadians (3)
@@ -61,7 +61,7 @@ Read from the original with the SHA-256 `ff70b3bc6a4a1ca5af816c7ca0e1caa867f5b26
 
 Status: proposed
 
-### Sumerians (2)
+### Sumerians (2), red, Sumerian
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The stronger town, with four Axemen, a Barracks and much wood.
@@ -69,7 +69,7 @@ Status: proposed
 - **You** (shown): Leave it for later.
 - **Settings** (assumed): first attack 5 minutes after you attack it; size 3 to 8; target your Priest and your new town; never before you attack.
 
-### Akkadians (3)
+### Akkadians (3), yellow, Babylonian
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The weaker town in the east, with three villagers and no soldier and no Barracks.
