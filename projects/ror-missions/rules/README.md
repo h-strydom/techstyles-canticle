@@ -37,13 +37,15 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 **What he has approved changes only with his word.** What the wiki or a guide would add to an approved document stands below its behaviour as *Proposed, and not approved yet*, and no build uses it.
 
+**What the owner did not see can still happen.** He wins fast, as he says himself. So "not seen" from him means that it does not come early in a mission, and not that it never comes. What he did see stands.
+
 **For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
 
 Part 3 of a document always tells what the file says, because a command writes it. In four missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
 
 | Mission | What counts instead |
 |---|---|
-| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You win when everybody is defeated, and lose by the countdown of the Wonder |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | You win with both Wonder goals, also when Romans still live |
@@ -280,7 +282,7 @@ The original limits every player in every mission to a population of 50. The own
 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
 | [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
-| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | It is the way to win this mission, see above |
+| [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
 | [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
 | [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
 | [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
