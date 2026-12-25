@@ -1,6 +1,7 @@
 """Says what a player can still have when buildings are switched off, by the technology tree of the original.
 
-tree.json holds the tree. `ror-missions tree` writes it from the data file of AoE1 DE, and no part of it is by hand.
+original_tree.json holds the tree. `ror-missions tree` writes it from the data file of AoE1 DE, and no part of it is by
+hand.
 """
 
 import json
@@ -36,7 +37,7 @@ class Reach:
 
 
 def as_text(tree: TreeOfTheGame) -> str:
-    """Write the tree in the form of tree.json, with a line for each step."""
+    """Write the tree in the form of original_tree.json, with a line for each step."""
     steps = [f'    "{number}": {json.dumps(asdict(step), ensure_ascii=False)}' for number, step in tree.steps.items()]
     lacking = [f'    "{people}": {json.dumps(off)}' for people, off in tree.lacking.items()]
     return '{{\n  "steps": {{\n{}\n  }},\n  "lacking": {{\n{}\n  }}\n}}\n'.format(
@@ -71,8 +72,8 @@ def _step(written: _Written) -> Step:
 
 @cache
 def our_tree() -> TreeOfTheGame:
-    """Read tree.json, which `as_text` wrote."""
-    found = cast("_File", json.loads(files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")))
+    """Read original_tree.json, which `as_text` wrote."""
+    found = cast("_File", json.loads(files("ror_missions").joinpath("original_tree.json").read_text(encoding="utf-8")))
     steps = {int(number): _step(written) for number, written in found["steps"].items()}
     return TreeOfTheGame(steps, {people: tuple(off) for people, off in found["lacking"].items()})
 

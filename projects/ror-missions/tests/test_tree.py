@@ -1,4 +1,4 @@
-"""The tree in tree.json, and the reader that makes it, on a data file of our own."""
+"""The tree in original_tree.json, and the reader that makes it, on a data file of our own."""
 
 import struct
 import zlib
@@ -95,7 +95,7 @@ def test_refuses_a_damaged_data_file(tmp_path: Path) -> None:
 
 
 def test_the_command_writes_and_checks_the_tree(tmp_path: Path) -> None:
-    target = tmp_path / "tree.json"
+    target = tmp_path / "original_tree.json"
     command = ["tree", str(_game(tmp_path, _data())), str(target)]
     assert main([*command, "--check"]) == 2
     assert not target.exists()

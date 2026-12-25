@@ -44,7 +44,7 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = rules.add_argument("--check", action="store_true", help="write nothing, and fail when a document differs")
     tree = commands.add_parser("tree", help="write the technology tree of the original, which the rules use")
     _ = tree.add_argument("installation", type=Path, help="the folder of AoE1 DE, with Data in it")
-    _ = tree.add_argument("folder", type=Path, help="the file to write, tree.json")
+    _ = tree.add_argument("folder", type=Path, help="the file to write, original_tree.json")
     _ = tree.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
     trial = commands.add_parser("try", help="save the map of one of our tries for Return of Rome")
     _ = trial.add_argument("number", type=int, choices=sorted(TRIES))
