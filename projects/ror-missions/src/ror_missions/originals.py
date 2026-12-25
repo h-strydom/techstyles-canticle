@@ -9,7 +9,6 @@ the last byte.
 """
 
 import zlib
-from collections import Counter
 from dataclasses import dataclass, field
 
 from ror_missions.cursor import Cursor, UnreadableError
@@ -23,6 +22,7 @@ AI_PARTS = 3
 SEPARATOR = b"\x9d\xff\xff\xff"
 OLD_CONDITIONS = 11520  # Bytes of a form that the game does not use any more.
 LARGEST_MAP = 512
+STANCES = {0, 1, 3}  # Ally, neutral and enemy.
 OWNERS = 9  # Nobody and 8 players.
 LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions has less than one million.
 
@@ -30,7 +30,7 @@ AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
 MODES = ("standard", "conquest", "score", "time", "custom")
 SETTINGS = ("conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "all conditions", "mode")
 # The file has 20 places for each player, and the editor of the game names the first 16. The last 4 are 0 for 7 of the
-# players in the 61 missions, and we do not know what they switch. Nothing reads them.
+# players in the 61 missions, and we do not know what they switch.
 SWITCHES = 20
 SWITCHED = (
     *("Granary", "Storage Pit", "Dock", "Barracks", "Market", "Archery Range", "Stable", "Temple"),
@@ -50,6 +50,9 @@ class Object:
     kind: int
     x: float
     y: float
+    z: float = 0
+    rotation: float = 0
+    state: int = 2  # 2 for almost all. We do not know what the few others mean.
 
 
 @dataclass(frozen=True)
@@ -81,10 +84,16 @@ class Player:
     stone: int
     population: int
     switched_off: tuple[str, ...]
+    switched_off_unknown: tuple[int, ...]  # Numbers of switches whose meaning we do not know.
     stances: tuple[int, ...]
     objects: tuple[Object, ...]
     conditions: tuple[Condition, ...]
     wins_with_allies: bool
+
+    @property
+    def plays(self) -> bool:
+        """Say whether a person plays him. The Caravan marks three computer players as human too."""
+        return self.human and self.number == 1
 
 
 @dataclass(frozen=True)
@@ -93,10 +102,12 @@ class Original:
 
     width: int
     height: int
-    terrain: Counter[int]
+    terrain: bytes  # One for each tile, row by row from (0, 0).
+    heights: bytes
     victory: dict[str, int]
     players: tuple[Player, ...]
     neutral: tuple[Object, ...]
+    ownerless: tuple[Object, ...] = ()  # Their owner does not take part.
 
 
 @dataclass
@@ -192,11 +203,11 @@ def _rules(cursor: Cursor) -> _Rules:
     return _Rules(victory, stances, switches, ages)
 
 
-def _map(cursor: Cursor) -> tuple[int, int, Counter[int]]:
+def _map(cursor: Cursor) -> tuple[int, int, bytes]:
     width, height = cursor.numbers("I", 2)
     if not (0 < width <= LARGEST_MAP and 0 < height <= LARGEST_MAP):
         raise UnreadableError(f"The map would be {width} by {height}.")
-    return width, height, Counter(cursor.take(3 * width * height)[::3])
+    return width, height, cursor.take(3 * width * height)
 
 
 def _owners(cursor: Cursor) -> int:
@@ -209,12 +220,13 @@ def _owners(cursor: Cursor) -> int:
 def _objects(cursor: Cursor, width: int, height: int) -> tuple[Object, ...]:
     found: list[Object] = []
     for _ in range(cursor.number("I")):
-        x, y, _ = cursor.fractions(3)
+        x, y, z = cursor.fractions(3)
         number, kind = cursor.number("I"), cursor.number("H")
-        cursor.skip(5)
+        state = cursor.number("B")
+        (rotation,) = cursor.fractions(1)
         if not (-1 <= x <= width + 1 and -1 <= y <= height + 1):
             raise UnreadableError(f"Object {number} stands outside the map.")
-        found.append(Object(number, kind, x, y))
+        found.append(Object(number, kind, x, y, z, rotation, state))
     return tuple(found)
 
 
@@ -244,8 +256,15 @@ def _wishes(cursor: Cursor) -> list[tuple[bool, tuple[Condition, ...]]]:
     return found
 
 
+def _stances(row: tuple[int, ...]) -> tuple[int, ...]:
+    if not set(row) <= STANCES:
+        raise UnreadableError("A player sees another in a way that we do not know.")
+    return row
+
+
 def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
     food, wood, gold, stone, population = owned.stocks[place]
+    off = [number for number, on in enumerate(rules.switches[place]) if on == 0]
     with_allies, conditions = owned.wishes[place]
     return Player(
         number=place + 1,
@@ -258,8 +277,9 @@ def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
         gold=gold,
         stone=stone,
         population=population,
-        switched_off=tuple(name for name, on in zip(SWITCHED, rules.switches[place], strict=False) if on == 0),
-        stances=rules.stances[place],
+        switched_off=tuple(SWITCHED[number] for number in off if number < len(SWITCHED)),
+        switched_off_unknown=tuple(number for number in off if number >= len(SWITCHED)),
+        stances=_stances(rules.stances[place]),
         objects=owned.objects[place + 1],
         conditions=conditions,
         wins_with_allies=with_allies,
@@ -276,7 +296,7 @@ def read(content: bytes) -> Original:
     head = _head(cursor)
     _skip_ai(cursor)
     rules = _rules(cursor)
-    width, height, terrain = _map(cursor)
+    width, height, tiles = _map(cursor)
     owners = _owners(cursor)
     owned = _Owned(
         stocks=[tuple(map(int, cursor.fractions(5))) for _ in range(owners - 1)],
@@ -287,5 +307,7 @@ def read(content: bytes) -> Original:
     active = [place for place, record in enumerate(head.records) if record[0]]
     if any(place >= PLACES_ON_THE_MAP for place in active):
         raise UnreadableError("A player takes part who has no place on the map.")
+    absent = [things for place, things in enumerate(owned.objects[1:]) if place not in active]
+    ownerless = tuple(thing for things in absent for thing in things)
     players = tuple(_player(place, head, rules, owned) for place in active)
-    return Original(width, height, terrain, rules.victory, players, owned.objects[0])
+    return Original(width, height, tiles[::3], tiles[1::3], rules.victory, players, owned.objects[0], ownerless)

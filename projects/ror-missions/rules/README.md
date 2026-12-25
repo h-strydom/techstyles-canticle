@@ -132,7 +132,7 @@ Return of Rome has things that the texts of AoE1 DE do not know, such as gates a
 
 ### Comfort
 
-The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, `comfort.md` beside this folder. A document names an item of it only where the item would break that mission.
+The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
 ### Losing something that you need
 

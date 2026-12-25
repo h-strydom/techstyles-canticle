@@ -1,28 +1,52 @@
 # How the missions are made
 
-Status: proposal. Of the [merges](#order-of-the-merges), the first is written, and the maps of the second.
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). The layouts of all 61 missions are built and compared. The rest is planned.
 
 ```
-the player's own AoE1 DE  ->  read  ->  convert  ->  add our mission  ->  a scenario outside the repository
-                                          our tables      our triggers, AI and texts
+AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
+                    fixed tables                         our general AI script and settings     pictures, texts, voices
 ```
+
+All ten campaigns go this way. Reign of the Hittites is the first one finished for playing.
+
+## What the owner decided on 2026-12-25
+
+- **AoE1 DE is the only reference.** We rebuild its campaigns, and do not look at what Return of Rome ships.
+- **Tile for tile.** Every tile and every object stands where it stood. Nothing is moved, thinned out or tidied.
+- **No balance changes.** Comfort comes on top, as one short list that is the same everywhere: [comfort.md](comfort.md).
+- **No game script (XS).** Only triggers and our own AI scripts.
+- **The computer players are semi competent.** They gather, build and attack, do not sit still and do not get stuck.
+
+## The layout
+
+`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. Every computer player carries our script that gives no order, so nothing acts yet. How the mission is won comes with the next merge.
+
+- One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
+- The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
+- After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit.
+- Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
+- Not compared yet: texts, AI scripts, where the view starts, and allied victories. The check demands that there are no triggers and no victory, until the merge that brings them.
+
+[substitutes.md](substitutes.md) lists all exceptions and substitutes, and which ones the owner should judge by a picture.
+
+**Not proven:** what the game does when it loads such a map. It may refuse an object on a blocked tile, or change slopes and shores. The first try on the game host saves the map again, and `compare` reads that file too.
+
+## Limits
+
+A limit works at its trunk, as in the original: a building or an age is off, and never a list of its units ([decision 0016](../../standards/decisions/0016-limits-work-at-the-trunk.md), [F-0031](../../research/findings/F-0031-limits-by-single-units-leave-ways-in.md)). In Return of Rome each building has another id in each age, so all of them are off together.
+
+- [limits.py](src/ror_missions/limits.py) walks the whole tree of Return of Rome from what a player owns at the start. `convert` fails when he can still reach something forbidden, or when a unit is off by itself. No unit has a second place that trains it, for any civilization, and no bonus of a civilization brings one. So there is no exception today. It does not follow one way in: a Priest who converts what others own.
+- `ror-missions game-tree` reads that tree from the game's data into tree.json. It has to run again after an update that changes the tree.
+- A forbidden building that stands on the map is a note. In the original it goes on training. What Return of Rome does is [try 6](tries.md). It concerns Glory of Greece 7, Yamato 4 and 8, The Rise of Rome 6, Ave Caesar 1 and Imperium Romanum 4.
+- The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
+- **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
+- In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
 
 ## Reading the originals
 
-The build gets the path of an AoE1 DE installation, or of a folder with the same layout. It reads the campaign and text files there, copies none of them, and writes only the finished scenario. It refuses a target inside the repository.
+INSTALLATION is any folder with the layout of an installed AoE1 DE. Needed today: `Content/Campaigns/*.aoecpn`, ten files. For texts, pictures and voices also the English string table, `Data/campaigns.json`, `Assets/UI/images/maps/`, `Assets/UI/backdrops/` and `Content/Voice Over/en/`.
 
-The build knows the SHA-256 of each original, so that a changed file stops it. The reader steps over the original AI by its length and never decodes it. A test proves this with an invented scenario.
-
-## What may be public
-
-| Public | Never in the repository |
-|---|---|
-| Our code, triggers, mission AIs and texts | Original scenarios and campaigns, whole or in part, also as test files |
-| Tables that say which object or terrain becomes which, by number and by name | Finished builds. They hold Microsoft's maps and texts in another form |
-| Briefs: single facts such as a count or a place, in our words | The mission texts. The build reads them from the installation |
-| Hashes of original files | Pictures, voices and data of the games. [BOR-5](../../standards/borrowed.md#bor-5) allows pictures only for a project that shows them |
-
-Tests make up their own small scenarios. Whether finished missions are offered as a mod again is the owner's choice.
+The reader steps over the original AI by its length and never decodes it. `convert` refuses a target inside a repository. What of the game's files enters this repository is decided with the merge that brings them.
 
 ## What comes over from the old converter
 
@@ -30,48 +54,52 @@ It enters piece by piece, rewritten to the standards and without its history ([B
 
 | Old part | Decision |
 |---|---|
-| Reader for campaigns, scenarios and texts, about 400 lines | Comes over first. It read all 61 missions to the last byte. Changed so that it skips the AI |
-| Table for terrain and objects | Comes over for what the three maps use. A thing without an entry stops the build |
+| Reader for campaigns and scenarios | **Done.** Changed so that it skips the AI |
+| Table for terrain and objects | **Done** for all 61 missions |
 | Victory conditions into triggers, objective lines | Come over, rewritten. The repair for Tunis (you are not your own enemy) gets a test |
-| Putting a mission together, 682 lines | Written new in small parts |
-| Campaign screen, intros, voices, mod package | Later, when the campaign is published |
+| Its real fixes for single missions | Come over one by one, each with its reason |
+| Its own changes: new disables, extra fleets, stances and populations | **Stay out.** They depart from the original |
+| Campaign screen, intros, voices, mod package | Come over, rewritten. The place of each mission on the screen is the owner's own work |
 | Its computer players | **Stay out.** Most came from the original plans or from the game's own AI. The owner's own kit for mission AIs also stays out, until it is checked for [other people's ideas](../../standards/opponents.md) |
 
 All of it is one package in this folder, also the AoE1 reader, because no other project needs it ([LAY-5](../../standards/layout.md#lay-5)). [tools/scenarios](../../tools/scenarios/README.md) stays the only place that opens and saves scenarios of AoE2. It grows by what the build needs: header and data set for Return of Rome, players, units and triggers.
 
 ## How a mission AI works
 
-Three parts, each with one job:
+One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. Economy, size and rhythm of the waves, and habits follow the difficulty of the game, through one general table in [the rules](rules/README.md). Map, stocks and goals are the same on every level. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
 
 | Part | Job | Known limits |
 |---|---|---|
-| **Town script**: our own short AI script, one for each opponent, carried by the scenario | Gather, build, train a fixed army, stop at a fixed size. It gives no order to attack | It builds a building only by the id of its first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)). A very long rule gives an error |
-| **Triggers**: the plan of the brief | Clock, gathering place, road, targets, alarms, messages, winning and losing | Units on an attack-move ignore a closed wall ([F-0014](../../research/findings/F-0014-attack-move-ignores-walls.md)). New units need a free tile each ([F-0005](../../research/findings/F-0005-one-unit-for-each-tile.md), [F-0006](../../research/findings/F-0006-create-object-needs-free-ground.md)). After an upgrade, units keep their old id ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)) |
-| **Game script (XS)**: only where triggers cannot do it | Orders for single units, such as a retreat when half are dead | No landing from transports ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)) |
+| **AI script**: ours, carried by the scenario | Gather, build, train, and defend | It builds a building only by the id of its first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)). A very long rule gives an error |
+| **Triggers** | Clock, waves, targets, alarms, messages, winning and losing | Units on an attack-move ignore a closed wall ([F-0014](../../research/findings/F-0014-attack-move-ignores-walls.md)). New units need a free tile each ([F-0005](../../research/findings/F-0005-one-unit-for-each-tile.md), [F-0006](../../research/findings/F-0006-create-object-needs-free-ground.md)). After an upgrade, units keep their old id ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)) |
 
-An opponent that sits still has no town script, only triggers. Such a player still sends idle villagers to explore (seen once, fact 140 of the [old findings](../../research/old-findings.md#players-and-victory)), so Babylon's city has none.
+A player who sat still in the original gets only triggers and a script without orders.
 
-**What this cannot do:** react to something that no trigger foresees, land an army, or find another way when its road is closed. That is fine when the player can see it.
+Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
 
-**Not known:** whether triggers and a town script can share soldiers. Seven of the eight opponents depend on it, so it is [try 1](tries.md). [This table](tries.md#who-depends-on-what) shows which opponent rests on which try.
+1. **An army opens a wall.** When it stands before a closed wall or gate, it breaks through, and neither waits nor walks round without end ([try 7](tries.md)).
+2. **Villagers leave the fire.** When towers or archers hit them, they go away, do not walk back one after the other, and work elsewhere until it is safe ([try 8](tries.md)).
 
-**Soldiers are paid for.** An opponent trains with what its villagers gather, so that burning its fields hurts it. A trigger gives units only where a brief says so, and today none does.
+How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
+
+**Not known:** whether triggers and an AI script can share soldiers. That is [try 1](tries.md). If not, the AI script leads the attacks itself.
+
+**What this cannot do:** land an army from transports ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). Missions on islands need a try of their own, whether a computer player with our script lands by itself.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
 ## Order of the merges
 
-1. **The reader**, and a command that prints the facts of a mission: players, units, victory. With the decision record for the package. It needs no game, and proves the briefs again.
-2. **The maps for tries 1 to 5**, with what `tools/scenarios` needs to write them. Then the tries.
-3. **The map of Opening Moves** in Return of Rome, without opponents that act.
-4. **Winning and losing**, objectives, and the test above.
-5. **The Hattians, then the Hurrians.** This is the first build for the owner to play.
-6. **Raid on Babylon**, one opponent at a time.
-7. **The Battle of Kadesh**, the same way.
-8. **The campaign**: one file, screen, intros.
+1. **Done:** the reader, `facts`, and the maps for the tries.
+2. **The layouts of all 61**, with the comparison.
+3. **The files of AoE1 DE that a build needs**, with the decision about them.
+4. **Victory, defeat and texts** for all 61, and the test above.
+5. **The general mission AI**, first in Reign of the Hittites. This is the first build for the owner to play.
+6. **The campaign file** with screen, intros and voices.
+7. The other nine campaigns, one after the other.
 
-Merges 1 and 2 can be made at the same time. Each playtest gives a [note](../../standards/templates/playtest-note.md), and its changes come before the next mission.
+Each playtest gives a [note](../../standards/templates/playtest-note.md), and its changes come before the next mission.
 
 ## How the owner gets a build
 
-An agent puts one scenario file in the playtest folder of [decision 0002](../../standards/decisions/0002-agents-commit-owner-pushes.md), next to the exchange repository. The name holds the mission, `unreviewed` and the commit. A text beside it says what is new and what to look at. The owner copies the file into the game's scenario folder and starts it as a single mission. No mod is needed before merge 8. The same command also builds on the owner's PC.
+An agent puts one scenario file in the playtest folder of [decision 0002](../../standards/decisions/0002-agents-commit-owner-pushes.md), next to the exchange repository. The name holds the mission, `unreviewed` and the commit. A text beside it says what is new and what to look at. The owner copies the file into the game's scenario folder and starts it as a single mission. No mod is needed before the campaign file. The same command also builds on the owner's PC.
