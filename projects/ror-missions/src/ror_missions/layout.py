@@ -1,6 +1,6 @@
 """Turns an original mission into a scenario of Return of Rome: map, objects, players and how it ends.
 
-No opponent acts yet. Every computer player carries our script that gives no order.
+Each opponent carries the script that opponents.py writes for him.
 """
 
 from collections.abc import Mapping
@@ -14,8 +14,8 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import end
 from ror_missions.kept import load
+from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
-from ror_missions.our_scripts import script
 from scenarios.library import Scenario, blank, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
@@ -27,7 +27,7 @@ def short_name(mission: Mission) -> str:
     return f"{campaign_slug(mission.campaign)}-{mission.number}"
 
 
-def _seat(player: Player) -> Seat:
+def _seat(player: Player, runs: str) -> Seat:
     return Seat(
         name=player.name,
         civilization=civilization(player.civilization),
@@ -36,7 +36,7 @@ def _seat(player: Player) -> Seat:
         wood=player.wood,
         gold=player.gold,
         stone=player.stone,
-        script="" if player.plays else script("still"),
+        script="" if player.plays else runs,
         age=AGES.index(player.age),
         population=player.population,
         without_buildings=switched(player.switched_off, "buildings"),
@@ -51,8 +51,10 @@ def _set_stances(scenario: Scenario, players: tuple[Player, ...]) -> None:
                 set_stance(scenario, player.number, other.number, player.stances[other.number - 1])
 
 
-def laid_out(original: Original) -> tuple[Scenario, dict[int, int]]:
+def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int, int]]:
     """Make the scenario, and say which number each object of the original has in it.
+
+    Opponents whom opponents.json does not name stand still.
 
     Raises:
         UnreadableError: the mission has something that the tables do not know, or a map that is not a square.
@@ -62,7 +64,9 @@ def laid_out(original: Original) -> tuple[Scenario, dict[int, int]]:
         raise UnreadableError(f"The map is {size} by {original.height}, and Return of Rome needs a square.")
     if [player.number for player in original.players] != list(range(1, len(original.players) + 1)):
         raise UnreadableError("There is a gap between the players.")
-    scenario = for_rome(size, [_seat(player) for player in original.players])
+    scenario = for_rome(
+        size, [_seat(player, script_for(original, mission, player.number)) for player in original.players]
+    )
     _set_stances(scenario, original.players)
     for player in original.players:
         set_colour(scenario, player.number, colour_in_rome(player, original.players))
@@ -118,7 +122,7 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     if target.exists():
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
-    scenario, numbers = laid_out(wanted(original, name, comfort))
+    scenario, numbers = laid_out(wanted(original, name, comfort), name)
     end(scenario, original, numbers, name, comfort)
     _tell(scenario, original.messages, texts or {})
     folder.mkdir(parents=True, exist_ok=True)

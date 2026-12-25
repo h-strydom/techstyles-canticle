@@ -89,12 +89,22 @@ All of it is one package in this folder, also the AoE1 reader, because no other 
 
 One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. Economy, size and rhythm of the waves, and habits follow the difficulty of the game, through one general table in [the rules](rules/README.md). Map, stocks and goals are the same on every level. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
 
-| Part | Job | Known limits |
-|---|---|---|
-| **AI script**: ours, carried by the scenario | Gather, build, train, and defend | It builds a building only by the id of its first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)). A very long rule gives an error |
-| **Triggers** | Clock, waves, targets, alarms, messages, winning and losing | Units on an attack-move ignore a closed wall ([F-0014](../../research/findings/F-0014-attack-move-ignores-walls.md)). New units need a free tile each ([F-0005](../../research/findings/F-0005-one-unit-for-each-tile.md), [F-0006](../../research/findings/F-0006-create-object-needs-free-ground.md)). After an upgrade, units keep their old id ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)) |
+- [opponents.json](src/ror_missions/opponents.json) holds the settings of each opponent for Moderate. A test compares the minute of the first attack with the rules.
+- [opponents.py](src/ror_missions/opponents.py) writes his script: the settings for all levels in front, then the parts of [scripts/general](src/ror_missions/scripts/general/start.per). `convert` puts it into the scenario.
+- The order of the script: 7 villagers first, then what the soldiers need, and the soldiers of the next wave from 4 minutes before it leaves. Everything else is growth.
+- **The script leads the attacks itself.** Whether soldiers also obey triggers is [try 1](tries.md), and no mission waits for it.
+- **What it asks for by name** are the forms of the first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)).
 
-A player who sat still in the original gets only triggers and a script without orders.
+| Part | Job |
+|---|---|
+| start | Never takes what belongs to nobody. Soldiers at home help whoever is hit within 25 tiles |
+| town | Villagers, Houses, places to bring things, farms, and the ages when their minute has come |
+| flee | The second ability below |
+| wave | A wave leaves with those who are not needed at home. After 15 minutes without an end it goes home |
+| fight, or skirmish | Whoever is within 7 tiles comes first. Mounted archers shoot and step back |
+| march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
+
+A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
 Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
 
@@ -103,7 +113,7 @@ Two abilities belong to it in every mission, and never change what an opponent w
 
 How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
 
-**Not known:** whether triggers and an AI script can share soldiers. That is [try 1](tries.md). If not, the AI script leads the attacks itself.
+**Not known:** everything about it, because no game has run it. The numbers are first guesses. What is still missing: landings from ships, the guards of Babylon who follow the War Chest, and gold for whoever has no mine near.
 
 **Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and whether a computer player with our script lands by itself is not known. [Try 14](tries.md#landing) looks at three roads, and the last one is a substitute that looks the same.
 

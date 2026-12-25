@@ -1,0 +1,321 @@
+"""Writes the AI script of an opponent: our general opponent, with the settings of his mission in front.
+
+opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
+table there ("Difficulty"), and an opponent may have numbers of his own for a level. Whoever is not in the file stands
+still. Every number that the documents do not name is our own first guess.
+"""
+
+import json
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from functools import cache
+from importlib.resources import files
+from typing import TypedDict, cast
+
+from ror_missions.camps import camps
+from ror_missions.conversion import kinds, left_out, new_object
+from ror_missions.cursor import UnreadableError
+from ror_missions.goals import PERSONS
+from ror_missions.names import object_name
+from ror_missions.originals import Original, Player
+from ror_missions.our_scripts import script
+
+# The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
+LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
+MINUTE = 60
+# These have names of their own, because the originals do not hold them on every map.
+RESEARCHES = {
+    **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
+    **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
+}
+AGES = ("Tool Age", "Bronze Age", "Iron Age")
+TARGETS = {
+    "towers": ("tower-class",),
+    "houses": tuple(str(kind) for kind in (70, 463, 464, 465)),
+    "villagers": ("villager-class",),
+    "buildings": ("building-class",),
+}
+FIRST_VILLAGERS = 7  # So many come before everything else.
+SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villagers.
+GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
+NOBODY = -1  # No unit has this id.
+RESOURCES = ("food", "wood", "gold", "stone")
+
+
+class _Attack(TypedDict, total=False):
+    first: float  # Minutes on the timer of the game, as all times.
+    pause: float
+    size: list[int]  # The first wave and the largest.
+    grows: int
+    at: list[str]
+    how: str
+    siege: int
+
+
+class _Town(TypedDict, total=False):
+    villagers: int
+    gather: list[int]  # Percent of the villagers for food, wood, gold and stone.
+    builds: dict[str, int]
+    ages: dict[str, float]
+
+
+class Settings(TypedDict, total=False):
+    """What opponents.json says of one opponent."""
+
+    town: _Town
+    trains: dict[str, int]
+    researches: list[str]
+    guards: int
+    attack: _Attack
+    levels: dict[str, _Attack]
+
+
+@dataclass(frozen=True)
+class _Level:
+    """The numbers of one level, by the general table of the rules."""
+
+    villagers: float
+    minutes: float
+    size: float
+    ages_later: float
+
+
+SHARES = {
+    "standard": _Level(villagers=2 / 3, minutes=1.5, size=2 / 3, ages_later=3),
+    "moderate": _Level(villagers=1, minutes=1, size=1, ages_later=0),
+    "hard": _Level(villagers=1.5, minutes=0.75, size=4 / 3, ages_later=-60),  # As soon as he can.
+}
+
+
+@cache
+def all_settings() -> dict[str, dict[str, Settings]]:
+    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
+    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+
+
+@cache
+def _ids() -> dict[str, int]:
+    """Say which id a thing of the original has in Return of Rome. A building has that of its first form."""
+    return {object_name(kind): new_object(kind) for kind in reversed(kinds()) if not left_out(kind)}
+
+
+def rome_id(name: str) -> int:
+    if name not in _ids():
+        raise UnreadableError(f"opponents.json names `{name}`, and we do not know it.")
+    return _ids()[name]
+
+
+@dataclass
+class _Rules:
+    lines: list[str] = field(default_factory=list)
+
+    def rule(self, facts: list[str], actions: list[str]) -> None:
+        self.lines += ["", "(defrule", *(f"    ({fact})" for fact in facts), "=>"]
+        self.lines += [*(f"    ({action})" for action in actions), ")"]
+
+    def constant(self, name: str, value: int) -> None:
+        self.lines.append(f"(defconst {name} {value})")
+
+
+def _rounded(value: float) -> int:
+    return max(1, round(value))
+
+
+def _attack_on(level: str, settings: Settings) -> _Attack:
+    """Return the attack with the numbers of a level. What the opponent has for it himself comes first."""
+    attack, share = settings.get("attack", {}), SHARES[level]
+    first, last = attack.get("size", [1, 1])
+    general = _Attack(
+        first=attack.get("first", 0) * share.minutes,
+        pause=attack.get("pause", 5) * share.minutes,
+        size=[_rounded(first * share.size), _rounded(last * share.size)],
+    )
+    return {**attack, **general, **settings.get("levels", {}).get(level, {})}
+
+
+def _numbers(level: str, settings: Settings) -> dict[str, int]:
+    """Give every number that a level changes, under the name of its goal in the script."""
+    share, town, attack = SHARES[level], settings.get("town", {}), _attack_on(level, settings)
+    villagers = _rounded(town.get("villagers", 0) * share.villagers)
+    size = attack.get("size", [1, 1])
+    soldiers = [_rounded(number * share.size) for number in settings.get("trains", {}).values()]
+    return {
+        "gl-villagers-wanted": villagers,
+        "gl-farms-wanted": villagers // 3,
+        **{f"gl-wanted-{place}": number for place, number in enumerate(soldiers, start=1)},
+        "gl-first": round(attack.get("first", 0) * MINUTE),
+        "gl-pause": round(attack.get("pause", 0) * MINUTE),
+        "gl-wave-size": size[0],
+        "gl-largest": size[1],
+        **{
+            f"gl-{age.lower().replace(' ', '-')}": max(0, round((minute + share.ages_later) * MINUTE))
+            for age, minute in town.get("ages", {}).items()
+        },
+    }
+
+
+def _by_level(rules: _Rules, settings: Settings) -> None:
+    numbers = {level: _numbers(level, settings) for level in LEVELS}
+    for number, name in enumerate(numbers["moderate"], start=11):
+        rules.constant(name, number)
+    for level, fact in LEVELS.items():
+        rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in numbers[level].items()), "disable-self"])
+
+
+def _saving(rules: _Rules, settings: Settings) -> None:
+    """Stop the villagers for what cannot wait: what the soldiers need first, and the soldiers of the next wave."""
+    enough = f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}"
+    for name in settings.get("researches", [])[:1]:
+        rules.rule([enough, f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
+        rules.rule(
+            [enough, f"up-research-status c: {RESEARCHES[name]} == research-available"], ["set-goal gl-saving 1"]
+        )
+    if "attack" in settings:
+        rules.rule(
+            [
+                enough,
+                "up-compare-goal gl-time g:> gl-saves-from",
+                "up-compare-goal gl-time g:<= gl-next-wave",
+                "up-compare-goal gl-ready g:< gl-wave-size",
+            ],
+            ["set-goal gl-saving 1"],
+        )
+
+
+def _town(rules: _Rules, town: _Town) -> None:
+    shares = [
+        f"set-strategic-number sn-{name}-gatherer-percentage {part}"
+        for name, part in zip(RESOURCES, town.get("gather", [100, 0, 0, 0]), strict=True)
+    ]
+    rules.rule(["true"], [*shares, "disable-self"])
+    for name, number in town.get("builds", {}).items():
+        kind = rome_id(name)
+        rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}"], [f"build {kind}"])
+    for age in town.get("ages", {}):
+        when = f"up-compare-goal gl-time g:>= gl-{age.lower().replace(' ', '-')}"
+        rules.rule([when, f"can-research {RESEARCHES[age]}"], [f"research {RESEARCHES[age]}"])
+
+
+def _army(rules: _Rules, settings: Settings) -> None:
+    """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
+    for name in settings.get("researches", []):
+        rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
+    ready = ["or (up-compare-goal gl-villagers >= 6) (town-under-attack)"] if "town" in settings else []
+    for place, name in enumerate(settings.get("trains", {}), start=1):
+        kind = rome_id(name)
+        rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
+        rules.rule(["true"], [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"])
+        rules.rule(
+            [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"], [f"train {kind}"]
+        )
+
+
+def _ready(rules: _Rules, settings: Settings) -> None:
+    """Count who can leave: everybody but the guards, or the mounted archers alone."""
+    if settings.get("attack", {}).get("how") == "skirmish":
+        kind = rome_id(next(iter(settings.get("trains", {}))))
+        rules.rule(["true"], [f"up-get-fact unit-type-count {kind} gl-ready"])
+    else:
+        guards = settings.get("guards", 0)
+        rules.rule(["true"], ["up-modify-goal gl-ready g:= gl-soldiers", f"up-modify-goal gl-ready c:- {guards}"])
+    rules.rule(["true"], ["up-modify-goal gl-next-wave g:= gl-first", "disable-self"])
+    rules.rule(["true"], ["up-modify-goal gl-saves-from g:= gl-next-wave", f"up-modify-goal gl-saves-from c:- {SAVES}"])
+
+
+def _camp(original: Original) -> tuple[int, int]:
+    """Give the tile in the middle of the largest camp of the person. A wave goes there before it has seen anybody."""
+    things = max(camps(original.players[0].objects), key=len)
+    middle = min(
+        things,
+        key=lambda thing: sum(abs(thing.x - other.x) + abs(thing.y - other.y) for other in things),
+    )
+    return int(middle.x), int(middle.y)
+
+
+def _leave(rules: _Rules, *, mounted_archers_only: bool) -> None:
+    """Pick the soldiers of a wave. Priests and heroes stay at home."""
+    rest = () if mounted_archers_only else ("cavalry-class", "infantry-class", "archery-class", "slinger-class")
+    rules.rule(
+        [
+            "up-compare-goal gl-time g:>= gl-next-wave",
+            "up-group-size c: wave < 1",
+            "up-compare-goal gl-ready g:>= gl-wave-size",
+        ],
+        [
+            "up-full-reset-search",
+            "up-find-local c: siege-weapon-class c: siege-in-a-wave",
+            *(f"up-find-local c: {kind} g: gl-wave-size" for kind in ("cavalry-archer-class", *rest)),
+            "up-remove-objects search-local object-data-type == hero",
+            "up-create-group 0 gl-wave-size c: wave",
+            "set-goal gl-order 8",
+        ],
+    )
+
+
+def _aim(rules: _Rules, at: list[str]) -> None:
+    if unknown := set(at) - TARGETS.keys():
+        raise UnreadableError(f"opponents.json names the target `{', '.join(sorted(unknown))}`, and we do not know it.")
+    rules.rule(
+        ["timer-triggered 2", "goal gl-order 1"],
+        [
+            "up-reset-search 0 0 1 1",
+            "up-set-target-point gl-own-x",
+            "up-filter-distance c: -1 c: -1",
+            *(f"up-find-remote c: {kind} c: 10" for name in at for kind in TARGETS[name]),
+            "up-clean-search search-remote object-data-distance search-order-asc",
+        ],
+    )
+
+
+def _waves(rules: _Rules, original: Original, player: Player, settings: Settings) -> Iterator[str]:
+    attack = settings.get("attack", {})
+    x, y = _camp(original)
+    heroes = sorted({new_object(thing.kind) for thing in player.objects if object_name(thing.kind) in PERSONS})
+    if len(heroes) > 1:
+        raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
+    skirmish = attack.get("how") == "skirmish"
+    for name, value in {
+        **{"gl-camp-x": 77, "gl-camp-y": 78},
+        **{"siege-in-a-wave": attack.get("siege", 0), "wave-grows": attack.get("grows", 1)},
+        **{"seconds-between-orders": 2 if skirmish else 6, "hero": heroes[0] if heroes else NOBODY},
+    }.items():
+        rules.constant(name, value)
+    rules.rule(["true"], [f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}", "disable-self"])
+    _leave(rules, mounted_archers_only=skirmish)
+    yield "\n".join(rules.lines)
+    yield script("general/wave")
+    yield script("general/skirmish" if skirmish else "general/fight")
+    rules.lines = []
+    _aim(rules, attack.get("at", ["buildings"]))
+    yield "\n".join(rules.lines)
+    yield script("general/march")
+
+
+def _script(original: Original, player: Player, settings: Settings) -> str:
+    rules = _Rules()
+    _by_level(rules, settings)
+    parts = [script("general/start"), "\n".join(rules.lines)]
+    rules = _Rules()
+    if "attack" in settings:
+        _ready(rules, settings)
+    if "town" in settings:
+        _saving(rules, settings)
+    parts.append("\n".join(rules.lines))
+    if "town" in settings:
+        rules = _Rules()
+        _town(rules, settings["town"])
+        parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+    rules = _Rules()
+    _army(rules, settings)
+    parts.append("\n".join(rules.lines))
+    if "attack" in settings:
+        parts += _waves(_Rules(), original, player, settings)
+    return "\n".join(part.strip("\n") + "\n" for part in parts if part)
+
+
+def script_for(original: Original, mission: str, number: int) -> str:
+    """Return the script of an opponent, or the one that stands still when the file does not name him."""
+    settings = all_settings().get(mission, {}).get(str(number))
+    if settings is None:
+        return script("still")
+    return _script(original, original.players[number - 1], settings)

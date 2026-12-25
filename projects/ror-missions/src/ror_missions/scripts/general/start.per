@@ -1,0 +1,63 @@
+; The general opponent of the missions. Parts of this folder follow each other in one script, and settings that
+; `opponents.py` writes stand in front. All ids are those of Return of Rome, and the forms of buildings are the first
+; ones (F-0020). Goals from 41 on hold places on the map, and need two numbers each.
+(defconst villager-male 83)
+(defconst house-first 70)
+(defconst farm-first 50)
+(defconst storage-pit-first 562)
+(defconst granary-first 68)
+(defconst slinger-class 944)
+(defconst wave 1)
+(defconst gl-time 1)
+(defconst gl-villagers 2)
+(defconst gl-soldiers 3)
+(defconst gl-farms 4)
+(defconst gl-ready 5)
+(defconst gl-next-wave 6)
+(defconst gl-wave-ends 7)
+(defconst gl-order 8)
+(defconst gl-moved 9)
+(defconst gl-distance 10)
+(defconst gl-saving 30)
+(defconst gl-saves-from 31)
+(defconst gl-own-x 61)
+(defconst gl-last-x 63)
+(defconst gl-goal-x 65)
+(defconst gl-foe-x 67)
+(defconst gl-home-x 69)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-do-not-scale-for-difficulty-level 1)
+    (set-strategic-number sn-initial-exploration-required 0)
+    (set-strategic-number sn-allow-capturing-gaia-units 0)
+    (set-strategic-number sn-number-explore-groups 0)
+    (set-strategic-number sn-total-number-explorers 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-number-attack-groups 0)
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-focus-player-number 1)
+    (set-strategic-number sn-target-player-number 1)
+    (up-get-point position-self gl-home-x)
+    (disable-self)
+)
+
+; Soldiers at home help whoever is hit within 25 tiles. Nobody goes further for that, so a guard stays a guard.
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-percent-enemy-sighted-response 100)
+    (set-strategic-number sn-enemy-sighted-response-distance 25)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-fact game-time 0 gl-time)
+    (up-get-fact unit-type-count-total villager gl-villagers)
+    (up-get-fact military-population 0 gl-soldiers)
+    (up-get-fact building-type-count-total farm-first gl-farms)
+    (set-goal gl-saving 0)
+)
