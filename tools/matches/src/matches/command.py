@@ -1,10 +1,14 @@
 """The command `matches`."""
 
 import argparse
+import json
+import math
 import sys
 import time
 from collections.abc import Sequence
+from dataclasses import asdict
 from pathlib import Path
+from typing import cast
 
 from matches.batch import BatchStoppedError, Runner
 from matches.desktop import Desktop, SettingsError, read_settings
@@ -14,8 +18,9 @@ from matches.match import Match, PauseError, WrongMatchError
 from matches.pictures import MissingReferenceError, References
 from matches.plan import LONGEST, PlanError, last_commit, read
 from matches.recording import RecordingError
-from matches.script import install
+from matches.script import install, map_text, script_text
 from matches.state import StateError
+from matches.state import read as read_state
 from matches.store import Store, StoreError
 
 SETTINGS = Path("~/.config/canticle/matches.json")
@@ -30,6 +35,7 @@ _REFUSED, _PAUSED, _INTERRUPTED = 2, 3, 130
 class _Options(argparse.Namespace):
     what: str = ""
     batch: Path = Path()
+    file: Path = Path()
     names: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     settings: Path = SETTINGS
     minutes: float | None = None
@@ -43,6 +49,8 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = run.add_argument("batch", type=Path)
     _ = run.add_argument("--minutes", type=float, help="stop after this time. The same command goes on")
     _ = commands.add_parser("install", help="put our map into the game, so that it can be chosen by hand")
+    records = commands.add_parser("records", help="print what the script of a test recorded, one line for each record")
+    _ = records.add_argument("file", type=Path, help="the file ...-state.xsdat of a match")
     learn = commands.add_parser("learn", help="store parts of the screen that the game shows now as references")
     _ = learn.add_argument("names", nargs="+", metavar="name", help="a screen, or a field and its text: ai-1=AI")
     return parser.parse_args(arguments, _Options())
@@ -50,6 +58,22 @@ def _options(arguments: Sequence[str] | None) -> _Options:
 
 def _say(text: str) -> None:
     print(f"{time.strftime('%H:%M:%S')} {text}", flush=True)
+
+
+def _plain(value: object) -> object:
+    """JSON has no word for a number such as NaN, so it becomes null."""
+    if isinstance(value, tuple):
+        return [_plain(each) for each in cast("tuple[object, ...]", value)]
+    return None if isinstance(value, float) and not math.isfinite(value) else value
+
+
+def _print_records(path: Path) -> int:
+    found = read_state(path.read_bytes())
+    for record in found.records:
+        print(json.dumps(asdict(record) | {"values": _plain(record.values)}, ensure_ascii=False, allow_nan=False))
+    if found.cut:
+        print(f"{path.name} is cut in the middle of a record. What came after is missing.", file=sys.stderr)
+    return 0
 
 
 def _runner_version() -> str:
@@ -88,6 +112,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     """
     options = _options(arguments)
     try:
+        if options.what == "records":
+            return _print_records(options.file)
         settings = read_settings(options.settings.expanduser())
         game, folder = Desktop(settings), Path(settings["store"])
         references = References(folder / "references")
@@ -96,7 +122,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
             if options.what == "run":
                 return _run(options, game, store, references)
             if options.what == "install":
-                _ = install(game, "Arabia", LONGEST)
+                own_map = map_text("Arabia")
+                _ = install(game, own_map, script_text(LONGEST, own_map))
                 return 0
             picture = game.picture()
             for name in options.names:

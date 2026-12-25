@@ -54,7 +54,8 @@ MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
 
 # The kinds of files that we have. A new kind needs a check that reads it, or a reason why none has to.
 # A .bib file lists literature. It is plain text, so `private`, `secrets` and `size` read it. A reviewer opens links.
-KNOWN_ENDINGS = frozenset({".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
+# An .ai file is empty: the game lists a computer player by its name. The .per file beside it holds the rules.
+KNOWN_ENDINGS = frozenset({".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
 KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
 KNOWN_FILES = frozenset(
     {

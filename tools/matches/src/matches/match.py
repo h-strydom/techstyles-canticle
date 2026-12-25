@@ -10,13 +10,14 @@ from PIL import Image
 
 from matches import recording, state
 from matches.game import Game, GameGoneError
-from matches.lobby import MAP_NAME, Eyes, Lobby
+from matches.lobby import MAP_NAME, Eyes, Lobby, UnknownScreenError
 from matches.pictures import SCREENS, is_black, winner_on_page
 from matches.plan import CIVILIZATIONS, DIFFICULTIES, SPEEDS, Batch
-from matches.script import STATE_FILE, install, install_players
-from matches.store import Running, Store, now
+from matches.script import STATE_FILE, install, install_players, map_text, mark_of, script_text
+from matches.store import Running, Store, now, sha256
 
 _LOOK_SECONDS = 3
+_LOOKS = 10  # for one whole file
 _LOAD_SECONDS = 150
 _STILL_SECONDS = 90  # without one more game second
 _WINDOW_SECONDS = 15
@@ -56,7 +57,10 @@ class Match:
         """Install our files, set everything and start the match."""
         build = self.game.build()
         versions = install_players(self.game, self.batch, build)
-        map_sha256, script_sha256 = install(self.game, self.batch.map, self.batch.time_limit)
+        batch, own = self.batch, self.batch.own_files
+        map_content = map_text(batch.map, own.get(batch.map))
+        script = script_text(batch.time_limit, map_content, *(own[path] for path in batch.scripts))
+        map_sha256, script_sha256 = install(self.game, map_content, script)
         lobby = Lobby(self.eyes)
         lobby.open()
         lobby.set(self.batch)
@@ -70,6 +74,7 @@ class Match:
             versions=versions,
             map_sha256=map_sha256,
             script_sha256=script_sha256,
+            mark=mark_of(script),
             runner=self.runner,
             recordings_before=self.game.names(_RECORDINGS),
         )
@@ -77,9 +82,28 @@ class Match:
         lobby.start()
         return running
 
+    def _state_file(self) -> bytes:
+        """Fetch the file of the script.
+
+        When the script of a test begins it again and again, a look can find it empty or half written.
+        """
+        looks = 1 if self.batch.state_each_second else _LOOKS
+        while True:
+            content = self.game.get(STATE_FILE) or b""
+            looks -= 1
+            if looks == 0:
+                return content
+            try:
+                found = state.read(content)
+            except state.StateError:
+                return content  # Another look would not help. Whoever reads it says what is wrong.
+            if found.start and found.seconds and not found.cut:
+                return content
+            self.game.wait(0.1)
+
     def read_state(self) -> state.State:
         """Read what the script wrote so far."""
-        return state.read(self.game.get(STATE_FILE) or b"")
+        return state.read(self._state_file())
 
     def is_under_way(self) -> bool:
         """Say whether the match that the note names really began. If not, the game still shows its menus."""
@@ -93,9 +117,10 @@ class Match:
             MatchLeftError: The match is gone without an end.
             WrongMatchError: Other civilisations, another difficulty or another limit play.
             PauseError: The runner has to stop now.
+            StateError: No script runs, so one of the test may have a mistake.
         """
-        start = self._wait_for_start()
-        self._check(start)
+        start = self._wait_for_start(running)
+        self._check(start, running)
         frozen = self.game.frozen_seconds
         try:
             self._set_speed(running)
@@ -106,23 +131,32 @@ class Match:
                 running.notes.append(f"The computer of the game stood still for about {stood_still} s.")
                 self.store.remember(running)
 
-    def _wait_for_start(self) -> state.Start:
+    def _wait_for_start(self, running: Running) -> state.Start:
         until = self.game.seconds() + _LOAD_SECONDS
         while True:
             start = self.read_state().start
             if start:
                 return start
             if self.game.seconds() > until:
-                raise self._why_still()
+                picture = self.game.picture()
+                if not self.batch.scripts or is_black(picture) or self.eyes.references.screen(picture):
+                    raise self._why_still()
+                self._keep_picture(running, "message.png")
+                text = "No script ran. One of the test may have a mistake, and the game shows which in message.png."
+                raise state.StateError(text)
             self.game.wait(1)
 
-    def _check(self, start: state.Start) -> None:
+    def _check(self, start: state.Start, running: Running) -> None:
         wanted = tuple(CIVILIZATIONS[player.civilization] for player in self.batch.players)
         found = (start.civilizations, start.difficulty, start.limit)
         planned = (wanted, DIFFICULTIES[self.batch.difficulty], self.batch.time_limit)
         if found != planned:
             text = "Civilisations, difficulty and time limit in the match are not those of the plan"
             raise WrongMatchError(f"{text}: {found} and not {planned}.")
+        if start.mark != running.mark:
+            raise WrongMatchError(
+                f"Another map or script plays than the installed one: {start.mark}, not {running.mark}."
+            )
 
     def _last_second(self) -> int:
         return max(self.read_state().seconds, default=0)
@@ -216,13 +250,13 @@ class Match:
             page = None
         content = self.store.kept(running, "state.xsdat")
         if content is None:
-            content = self.store.keep(running, "state.xsdat", self.game.get(STATE_FILE) or b"")
+            content = self.store.keep(running, "state.xsdat", self._state_file())
         found = state.read(content)
         recorded = self._keep_recording(running)
         sources = {"script": found.winner, "recording": recorded.winner if recorded else None, "page": page}
-        if found.missing or found.cut:
+        if (found.missing and self.batch.state_each_second) or found.cut:
             self._note(running, f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
-        if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds)) > _LATE_SECONDS:
+        if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds, default=0)) > _LATE_SECONDS:
             self._note(running, f"The recording ends at {recorded.milliseconds} ms.")
         if not found.ended:
             full = " It is full." if len(content) > state.FULL else ""
@@ -244,13 +278,21 @@ class Match:
             if screen == "ended":
                 self._keep_picture(running, "end.png")
                 self.eyes.press("leave-map", "ended")
-                screen = self.eyes.wait_for("statistics", seconds=60)
+                screen = self._after_the_end()
             if screen != "statistics":
                 self._note(running, "The page with the statistics was gone.")
                 return None
             self._keep_picture(running, _LAST_PAGE)
         with Image.open(io.BytesIO(self.store.kept(running, _LAST_PAGE) or b"")) as picture:
             return winner_on_page(picture.convert("RGB"))
+
+    def _after_the_end(self) -> str:
+        try:
+            return self.eyes.wait_for("statistics", seconds=60)
+        except UnknownScreenError as reason:
+            if self.eyes.references.screen(self.game.picture()) != "ended":
+                raise
+            raise GameGoneError("The page with the end of the match stays after the click.") from reason
 
     def _keep_picture(self, running: Running, name: str) -> None:
         content = io.BytesIO()
@@ -288,7 +330,7 @@ class Match:
         self._note(running, note)
         found = state.read(b"")
         try:
-            content = self.game.get(STATE_FILE)
+            content = self._state_file()
         except GameGoneError:
             content = None
         if content:
@@ -306,7 +348,7 @@ class Match:
         result: int | str | None,
         sources: dict[str, int | None],
     ) -> dict[str, object]:
-        batch = self.batch
+        batch, own = self.batch, self.batch.own_files
         return {
             "plan": running.commit,
             "batch": running.batch,
@@ -318,7 +360,7 @@ class Match:
             ],
             "map": {"name": MAP_NAME, "sha256": running.map_sha256},
             "settings": {
-                "map_of_the_game": batch.map,
+                "map_file" if batch.map in batch.own_files else "map_of_the_game": batch.map,
                 "script_sha256": running.script_sha256,
                 "runner": running.runner,
                 "civilizations": ", ".join(player.civilization for player in batch.players),
@@ -331,6 +373,7 @@ class Match:
                 "population": 200,
                 "reveal": "Normal",
                 "cheats": False,
+                **({} if batch.state_each_second else {"state_each_second": False}),
             },
             "seed": found.start.seed if found.start else None,
             "result": result,
@@ -341,4 +384,5 @@ class Match:
             "finished": now().isoformat(),
             "notes": running.notes,
             "files": self.store.hashes(running),
+            **({"own_files": {path: sha256(content) for path, content in own.items()}} if own else {}),
         }

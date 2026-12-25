@@ -14,6 +14,7 @@ Why it works like this: [decision 0013](../../standards/decisions/0013-matches-a
 |---|---|
 | `uv run matches run BATCH` | Plays the batch, or goes on where it stopped |
 | `uv run matches run BATCH --minutes 90` | Stops after this time. A match that runs goes on in the game, and the same command picks it up |
+| `uv run matches records FILE` | Prints what the script of a test recorded, from the stored file `...-state.xsdat`: one line of JSON for each record |
 | `uv run matches install` | Puts our map into the game, so that it can be chosen by hand for the first references |
 | `uv run matches learn NAME...` | Stores parts of the screen that the game shows now, as references |
 
@@ -39,7 +40,9 @@ A JSON file in the folder of an experiment, committed together with a complete `
 
 | Name | What it can be |
 |---|---|
-| `map` | A random map of the game. Our script goes in front of it |
+| `map` | A random map of the game, or the path of an `.rms` file of ours. Our script goes in front of it |
+| `scripts` | Only for [a test of our own](#a-test-of-our-own): the paths of its `.xs` files, in their order |
+| `state_each_second` | Only for such a test: `false` when its script begins the file again |
 | `ai` | The name as the game lists it. Our own AI also needs `folder`, such as `ai/player`, and is copied as it is committed. Files that have left it are removed from the game, and files of somebody else are never replaced. An AI of somebody else needs `version`, and has to be installed already. The runner uses only its name ([OPP-2](../../standards/opponents.md#opp-2)) |
 | `civilization` | One from the list in `plan.py` |
 | `difficulty` | One for both players. The game has no other |
@@ -47,6 +50,27 @@ A JSON file in the folder of an experiment, committed together with a complete `
 | `time_limit` | Game seconds, at most 6000. The game lets the script write only [1 MiB](../../research/findings/F-0029-a-script-writes-one-mebibyte.md) |
 
 All other settings are the standard ones. The runner compares them with the references before each start.
+
+## A test of our own
+
+A test of one skill in a small place, instead of a whole match. The batch then names a map and scripts of ours, with their paths from the top of the repository:
+
+```json
+{
+  "map": "tools/matches/maps/flat.rms",
+  "scripts": ["research/experiments/EXP-YYYYMMDD-NN-slug/test.xs"]
+}
+```
+
+The files are taken from the commit of the batch, and the runner refuses to start when one changed after it. The line of the match has their hashes under `own_files`. So none of them may include another file, not even one of the game. A scenario of the editor cannot be played, only a map.
+
+- **The map:** [flat.rms](maps/flat.rms) is flat grass of 120 by 120 tiles with one town centre for each player, at 7, 7 and at 113, 7. A script puts everything else on it.
+- **The players:** `CanticleIdle` in [ai/idle](../../ai/idle) does nothing, so that only the script gives orders. The runner needs its picture once: run the batch until it stops for it, choose `CanticleIdle` for the first player, and call `uv run matches learn ai-1=CanticleIdle`.
+- **The scripts** follow after ours in one file. So they can use its functions, have no `main`, and need names of their own. A rule with `highFrequency` runs as often as the game allows.
+- **Records:** `openRecord("fight")`, then any number of `recordInt`, `recordFloat`, `recordText` and `recordPlace`, then `closeRecord()`. The time in the game is added. They go into the file with the state, and are stored and hashed with it.
+- **More than 1 MiB:** `restartFile()` begins the file again and writes what the runner needs to follow the match. All records before it are gone, and so is the state of each second. The batch says that with `"state_each_second": false`, and the line of each match repeats it. A test that does it without saying so gets a note. Results that the script keeps in its memory have to be written a few seconds before `time_limit`, because the match ends there.
+
+When a script has a mistake, the game runs the match without any script, and shows a message with the line. That line counts from the top of `canticle-match.xs` as it was installed, with our script first. The runner notices after two and a half minutes, stores a picture of the message with the match (`...-message.png`), and stops with `unreadable`. Close the message and leave the match before the next batch.
 
 ## What it stores
 
@@ -62,15 +86,17 @@ The script writes resources, age, population and kills of both players in each g
 | `hang` | `void` | The window was black or gone, or no game second passed for 90 seconds |
 | `left` | `void` | The game went back to its menus without an end |
 | `incomplete` | `void` | The match ended, and the file of our script does not show it |
-| `wrong settings` | `void` | Other civilisations, another difficulty or another limit played. The batch stops at once |
-| `unreadable` | `void` | A file has a form that we do not know, such as after an update of the game. The batch stops at once |
+| `wrong settings` | `void` | Other civilisations, another difficulty, another limit or another map or script played. The batch stops at once |
+| `unreadable` | `void` | A file has a form that we do not know, such as after an update of the game, or no script ran at all. The batch stops at once |
 
 A void match is played again. The batch stops at the third one. After a hang the runner restarts the game, at most twice for a batch. The game also hangs sometimes when it starts, behind a black window, and that counts too. When the computer of the game is frozen, it waits, and notes it.
 
-It looks at the screen before each click and each key. On one that it does not expect, or when another window is active, it does nothing. It stores a picture, says where, and stops. The same command goes on after a person has looked. Two things are checked only afterwards:
+It looks at the screen before each click and each key. On one that it does not expect, or when another window is active, it does nothing. A screen without a name gets five seconds, because sparks can cover it. Then it stores a picture, says where, and stops. The same command goes on after a person has looked. Two things are checked only afterwards:
 
-- After a search for a map or a civilisation, it clicks the first result at its fixed place. The civilisations and the difficulty are then read from the file of the script. A wrong map shows on the page with the settings.
+- After a search for a map or a civilisation, it clicks the first result at its fixed place. The civilisations and the difficulty are then read from the file of the script. A short hash in it shows that the map and the scripts are the installed ones. A wrong map shows on the page with the settings.
 - After the keys for the speed, it reads the speed back from the file and corrects it once. When the match still runs at another speed, the line has a note.
+
+When a page stays although its button was clicked, the game counts as frozen, and is restarted after the files are stored.
 
 A stopped runner goes on at the next call, also in the middle of storing. The first picture of a page stays.
 

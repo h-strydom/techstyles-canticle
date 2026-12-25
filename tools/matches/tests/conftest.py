@@ -34,7 +34,7 @@ def references(tmp_path_factory: pytest.TempPathFactory) -> References:
 def make_batch(tmp_path: Path) -> Callable[..., Path]:
     """Commits a batch with its plan in a repository of its own. A value of None leaves the name out."""
 
-    def make(plan: str = PLAN, **changes: object) -> Path:
+    def make(plan: str = PLAN, own: dict[str, str] | None = None, **changes: object) -> Path:
         repository = tmp_path / "repository"
         folder = repository / "research/experiments/EXP-20260101-01-test"
         if not folder.exists():
@@ -49,6 +49,10 @@ def make_batch(tmp_path: Path) -> Callable[..., Path]:
             "time_limit": 900,
         } | changes
         _ = (folder / "plan.md").write_text(plan, encoding="utf-8")
+        for name, text in (own or {}).items():
+            file = repository / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            _ = file.write_text(text, encoding="utf-8")
         path = folder / "batch.json"
         _ = path.write_text(json.dumps({name: value for name, value in content.items() if value is not None}))
         commit(repository)

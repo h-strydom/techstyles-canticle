@@ -18,6 +18,10 @@ def files(folder: Path, script: str) -> int:
         path.unlink()
     elif "ls -1" in script:
         _ = sys.stdout.buffer.write(b"one.aoe2record\ntwo words.aoe2record\n")
+    elif (folder / "busy").exists():
+        busy = int((folder / "busy").read_text()) - 1
+        _ = (folder / "busy").write_text(str(busy)) if busy else (folder / "busy").unlink()
+        return 1
     elif path.exists():
         _ = sys.stdout.buffer.write(path.read_bytes())
     else:
@@ -33,6 +37,9 @@ def answer(folder: Path, script: str) -> int:
         return files(folder, script)
     if "getactivewindow" in script and (folder / "another window").exists():
         return 4
+    if "xdotool type" in script and (folder / "keyboard elsewhere").exists():
+        focused = script.find("windowfocus") != -1 and script.find("windowfocus") < script.find("xdotool type")
+        _ = (folder / ("typed here" if focused else "typed elsewhere")).write_text(script)
     if "import" in script:
         if (folder / "no window").exists():
             return 3

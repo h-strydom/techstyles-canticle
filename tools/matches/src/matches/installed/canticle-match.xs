@@ -2,6 +2,7 @@
 // The game writes at most 1 MiB to a file (F-0029). So most values are written only every ten seconds and at the end.
 // Every value is a little-endian int32 or float32. A string is an int32 length and then the bytes.
 const int cLimit = 0;         // game seconds after which the match is ended, 0 for never. The runner fills it in.
+const int cMark = 0;          // a short hash of the map and all scripts. The runner fills it in.
 const int cUnitsEvery = 60;   // game seconds between two full lists of units
 const int cAllEvery = 10;     // game seconds between two records with every value
 
@@ -10,6 +11,7 @@ const int cKindState = 1002;
 const int cKindUnits = 1003;
 const int cKindLimit = 1004;
 const int cKindAll = 1005;
+const int cKindRecord = 1006;
 
 int lastTime = -1;
 int lastIn = -1;
@@ -31,6 +33,38 @@ void writeHead(int kind = 0) {
     xsWriteInt(xsGetGameTime());
     xsWriteInt(xsGetWorldTime());
     xsWriteInt(xsGetVictoryPlayer());
+}
+
+// For the script of a test, which follows after this one. openRecord, then any of the four, then closeRecord.
+void openRecord(string name = "") {
+    xsCreateFile(true);
+    writeHead(cKindRecord);
+    xsWriteString(name);
+}
+
+void recordInt(int value = 0) {
+    xsWriteInt(1);
+    xsWriteInt(value);
+}
+
+void recordFloat(float value = 0.0) {
+    xsWriteInt(2);
+    xsWriteFloat(value);
+}
+
+void recordText(string value = "") {
+    xsWriteInt(3);
+    xsWriteString(value);
+}
+
+void recordPlace(vector value = vector(0.0, 0.0, 0.0)) {
+    xsWriteInt(4);
+    xsWriteVector(value);
+}
+
+void closeRecord() {
+    xsWriteInt(0);
+    xsCloseFile();
 }
 
 // 44 bytes in every game second.
@@ -105,21 +139,42 @@ void writeUnits(int p = 1) {
     xsCloseFile();
 }
 
-void main() {
+void writeStart() {
     xsCreateFile(false);
     writeHead(cKindStart);
-    xsWriteInt(2);  // the version of this file
+    xsWriteInt(3);  // the version of this file
     xsWriteInt(xsGetMapSeed());
     xsWriteInt(xsGetNumPlayers());
     xsWriteInt(xsGetVictoryType());
     xsWriteInt(xsGetDifficulty());
     xsWriteInt(cLimit);
+    xsWriteInt(cMark);
     for (p = 1; <= 2) {
         xsWriteInt(xsGetPlayerCivilization(p));
         xsWriteInt(xsGetPlayerType(p));
         xsWriteString(xsGetPlayerName(p));
     }
     xsCloseFile();
+}
+
+void main() {
+    writeStart();
+}
+
+void writeLimit() {
+    xsCreateFile(true);
+    writeHead(cKindLimit);
+    xsCloseFile();
+}
+
+// For the script of a test that writes more than the 1 MiB of F-0029. The file begins again, with all that the runner
+// has to see. All records are gone then, and the plan of the batch has to say "state_each_second": false.
+void restartFile() {
+    writeStart();
+    if (limitDone == 1) {
+        writeLimit();
+    }
+    writeState(1);
 }
 
 rule matchState
@@ -143,9 +198,7 @@ rule matchState
         if ((cLimit > 0) && (now >= cLimit) && (limitDone == 0)) {
             limitDone = 1;
             // The game needs a winner to end the match. This record says that nobody won.
-            xsCreateFile(true);
-            writeHead(cKindLimit);
-            xsCloseFile();
+            writeLimit();
             xsDeclareVictory(1, true);
         }
     }

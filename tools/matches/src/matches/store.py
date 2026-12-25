@@ -32,6 +32,7 @@ class Running:
     script_sha256: str
     runner: str
     recordings_before: list[str]
+    mark: int = 0  # that the script has to write
     keys_sent: bool = False  # those for the speed
     speed_checked: bool = False
     second: int = -1  # the last game second that was seen

@@ -20,6 +20,7 @@ _LOOK_SECONDS = 2
 _ANSWER_SECONDS = 2  # after this the desktop may be frozen, so look
 _COMMAND_SECONDS = 30
 _START_SECONDS = 600
+_READS = 5
 _NO_WINDOW = 3
 _OTHER_WINDOW = 4
 _VERSION_MARK = bytes.fromhex("bd04effe")  # where a Windows program holds its version as numbers
@@ -142,8 +143,14 @@ class Desktop:
         return f'w=$(xdotool search --onlyvisible --name {title} | tail -1); [ -n "$w" ] || exit {_NO_WINDOW};'
 
     def _send(self, script: str) -> None:
-        """Send clicks or keys, when the window of the game is the active one."""
-        done = self._run(f'{self._window()} [ "$(xdotool getactivewindow)" = "$w" ] || exit {_OTHER_WINDOW}; {script}')
+        """Send clicks or keys, when the window of the game is the active one.
+
+        An active window does not always have the keyboard, so it gets that first.
+        """
+        active = f'[ "$(xdotool getactivewindow)" = "$w" ] || exit {_OTHER_WINDOW};'
+        has_keyboard = '[ "$(xdotool getwindowfocus)" = "$w" ]'
+        focus = f'{has_keyboard} || {{ xdotool windowfocus "$w"; sleep 0.3; {has_keyboard} || exit {_OTHER_WINDOW}; }};'
+        done = self._run(f"{self._window()} {active} {focus} {script}")
         if done.returncode == _NO_WINDOW:
             raise NoWindowError("The game has no window.")
         if done.returncode == _OTHER_WINDOW:
@@ -186,14 +193,16 @@ class Desktop:
         return self._must(f"[ -d {place} ] || exit 0; ls -1 {place}").decode().splitlines()
 
     def get(self, path: str) -> bytes | None:
-        """Read a file."""
+        """Read a file. It can go away while it is read, when a script in the game begins it again."""
         place = self._path(path)
-        done = self._run(f"[ -e {place} ] || exit {_NO_WINDOW}; cat {place}")
-        if done.returncode == _NO_WINDOW:
-            return None
-        if done.returncode != 0:
-            raise GameGoneError("The desktop could not read a file.")
-        return done.stdout
+        for _ in range(_READS):
+            done = self._run(f"[ -e {place} ] || exit {_NO_WINDOW}; cat {place}")
+            if done.returncode == _NO_WINDOW:
+                return None
+            if done.returncode == 0:
+                return done.stdout
+            self.wait(0.1)
+        raise GameGoneError("The desktop could not read a file.")
 
     def put(self, path: str, content: bytes) -> None:
         """Write a file."""

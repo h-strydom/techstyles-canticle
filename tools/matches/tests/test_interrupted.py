@@ -8,6 +8,7 @@ from typing import cast
 import pytest
 from game_table import Table
 from invented_game import SEED, Course
+from PIL import Image
 
 from matches import batch
 from matches.game import NoWindowError
@@ -206,3 +207,34 @@ def test_a_lock_that_cannot_be_opened_says_so(tmp_path: Path):
     (tmp_path / "lock.db").mkdir()
     with pytest.raises(StoreError, match="lock"), Store(tmp_path).alone():
         pass
+
+
+def test_sparks_over_a_button_do_not_stop_the_batch(table: MakeTable):
+    """They fly over the last page, and hide for a moment what the runner knows it by."""
+    one = table(Course())
+    picture, looks = one.game.picture, [0]
+
+    def with_sparks() -> Image.Image:
+        if one.game.screen != "ended":
+            return picture()
+        looks[0] += 1
+        one.game.screen = "sparks" if looks[0] in (4, 5) else "ended"
+        try:
+            return picture()
+        finally:
+            one.game.screen = "ended"
+
+    one.game.picture = with_sparks
+    assert one.run()
+    assert one.lines[0]["ended"] == "win"
+
+
+@pytest.mark.parametrize("page", ["ended", "statistics"])
+def test_a_page_that_stays_after_the_clicks_leads_to_a_restart(table: MakeTable, page: str):
+    """The game froze like that once. The match before it is over, and its files are there."""
+    one = table(Course(winner=2), Course(), matches=2)
+    one.game.stuck = page
+    assert one.run()
+    assert [line["result"] for line in one.lines] == [2, 1]
+    assert one.game.starts == 1
+    assert all(line["files"] for line in one.lines)

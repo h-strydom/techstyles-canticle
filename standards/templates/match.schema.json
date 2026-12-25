@@ -51,6 +51,12 @@
       "enum": ["win", "time limit", "sources disagree", "hang", "left", "wrong settings", "incomplete", "unreadable"],
       "description": "How it ended. Left is a match that somebody or something else closed. Incomplete is one that ended, while the file of our script did not show it"
     },
+    "own_files": {
+      "type": "object",
+      "description": "Our own map and scripts of a test, as they are in the commit of the plan: path and SHA-256",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
     "sources": {
       "type": "object",
       "description": "Who won, as each output of the game says it: our script, the recording and the last page. Null when one says nothing",

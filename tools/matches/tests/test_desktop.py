@@ -147,6 +147,14 @@ def test_nothing_goes_to_another_window(settings: Settings, tmp_path: Path, what
         send()
 
 
+def test_the_window_gets_the_keyboard_before_a_text(settings: Settings, tmp_path: Path):
+    """The game can be the active window while a list of Steam has the keyboard. A text once went there."""
+    (tmp_path / "keyboard elsewhere").touch()
+    Desktop(settings).write("text")
+    assert (tmp_path / "typed here").exists()
+    assert not (tmp_path / "typed elsewhere").exists()
+
+
 def test_commands_of_this_computer_that_do_not_work(settings: Settings, monkeypatch: pytest.MonkeyPatch):
     box = Desktop(settings)
     settings["run"] = ["no such command"]
@@ -159,3 +167,14 @@ def test_commands_of_this_computer_that_do_not_work(settings: Settings, monkeypa
     settings["status"] = [sys.executable, "-c", "import time; time.sleep(20)"]
     with pytest.raises(UnreachableError, match="no answer"):
         _ = box.status()
+
+
+def test_a_file_that_the_game_begins_again_is_read_a_moment_later(settings: Settings, tmp_path: Path):
+    """The file is gone for a moment then, between the look for it and the reading. That is no lost game."""
+    box = Desktop(settings)
+    box.put("xs/a.xs", b"text\n")
+    _ = (tmp_path / "busy").write_text("2")
+    assert box.get("xs/a.xs") == b"text\n"
+    _ = (tmp_path / "busy").write_text("50")
+    with pytest.raises(GameGoneError, match="could not read"):
+        _ = box.get("xs/a.xs")

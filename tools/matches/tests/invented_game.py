@@ -23,8 +23,9 @@ def head(kind: int, second: int, victor: int) -> bytes:
     return struct.pack("<4i", kind, second, second * 1000, victor)
 
 
-def start_record(civilizations: tuple[int, int], difficulty: int, limit: int, version: int = 2) -> bytes:
+def start_record(civilizations: tuple[int, int], difficulty: int, limit: int, version: int = 3, mark: int = 7) -> bytes:
     record = head(1001, 0, 0) + struct.pack("<6i", version, SEED, 2, 1, difficulty, limit)
+    record += struct.pack("<i", mark) if version > 2 else b""
     for civilization, name in zip(civilizations, (b"First", b"Second"), strict=True):
         record += struct.pack("<3i", civilization, 1, len(name)) + name
     return record
@@ -61,6 +62,8 @@ class Course:
     stands_still: int | None = None  # from this second on
     shows: str | None = None  # the screen that comes then
     freezes: int | None = None
+    silent: bool = False  # the script does not run at all
+    restarts: bool = False  # the script of a test begins the file again in each second
     file_ends: int | None = None  # the script writes nothing more from this second on
 
 
@@ -86,6 +89,8 @@ class InventedGame:
     choices: dict[str, str] = field(default_factory=lambda: {"ai-1": AIS[0], "ai-2": "AI", "difficulty": "Hard"})
     civilizations: dict[str, str] = field(default_factory=lambda: {"1": "Franks", "2": "Franks"})
     our_map: bool = False
+    other_mark: int = 0  # another script plays than the one that was installed
+    stuck: str | None = None  # this page stays whatever is clicked, until a restart
     other_settings: bool = False
     on_wait: Callable[[], None] = lambda: None
     offer_after: int | None = None  # after so many clicks something unknown comes up, just before the next one
@@ -128,12 +133,19 @@ class InventedGame:
         script = self.files["resources/_common/xs/canticle-match.xs"].decode()
         return int(script.partition("const int cLimit = ")[2].partition(";")[0])
 
+    def _mark(self) -> int:
+        script = self.files["resources/_common/xs/canticle-match.xs"].decode()
+        return int(script.partition("const int cMark = ")[2].partition(";")[0]) + self.other_mark
+
     def begin(self) -> None:
         self._course = self.courses.pop(0)
         self.screen, self._second, self._speed = "match", -1.0, 2
         numbers = (CIVILIZATIONS[self.civilizations["1"]], CIVILIZATIONS[self.civilizations["2"]])
         difficulty = 4 - DIFFICULTIES.index(self.choices["difficulty"])
-        self.files["profile/canticle-match.xsdat"] = start_record(numbers, difficulty, self._limit())
+        if not self._course.silent:
+            self.files["profile/canticle-match.xsdat"] = start_record(
+                numbers, difficulty, self._limit(), mark=self._mark()
+            )
         self._recording = f"savegame/SP {self.starts}-{len(self.files)}.aoe2record"
         self.files[self._recording] = recorded(0, None, complete=False)
 
@@ -160,9 +172,12 @@ class InventedGame:
 
     def _write(self, content: bytes) -> None:
         course = self._course
-        if course and course.file_ends is not None and self._second >= course.file_ends:
+        if course and (course.silent or (course.file_ends is not None and self._second >= course.file_ends)):
             return
-        self.files["profile/canticle-match.xsdat"] += content
+        before = self.files["profile/canticle-match.xsdat"]
+        if course and course.restarts:
+            before = before[: len(start_record((1, 1), 0, 0))]
+        self.files["profile/canticle-match.xsdat"] = before + content
 
     def _end(self, course: Course, second: int) -> None:
         limit = second < course.ends
@@ -246,6 +261,8 @@ class InventedGame:
         if button is None:
             raise AssertionError(f"A blind click at {x}, {y} on the screen {self.screen}.")
         self.clicks.append(button)
+        if self.screen == self.stuck:
+            return
         self.screen = allowed[button]
         self._after(button)
 
@@ -298,6 +315,7 @@ class InventedGame:
 
     def start(self) -> None:
         self.starts += 1
+        self.stuck = None
         self.off, self._course = False, None
         self.screen = self.starts_as.pop(0) if self.starts_as else "menu"
         self.choices["ai-1"] = AIS[0]
