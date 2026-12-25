@@ -2,7 +2,7 @@
 
 For somebody who plays the campaigns of AoE1 DE. Each mission has one or two things to look for, and an empty place for the answer. A short answer is enough, and "did not see it" is one too. The numbers are the players' numbers in the file, and the colours are those of AoE1 DE.
 
-Please write down once: which level you played (Hard shows the most), and roughly the minute of the game when something happens. An answer from play becomes a line with the mark *seen* in the rules of its mission.
+Please write down once: which level you played (Hard shows the most), and roughly the minute when something happens, as the timer in the game shows it. An answer from play becomes a line with the mark *seen* in the rules of its mission.
 
 The answers of 2026-12-25 are worked in, and their questions are gone. [Guides](README.md#guides-that-we-read) answered some others, or gave a better question. The first section is worth the most, so whoever has little time can stop after it.
 
