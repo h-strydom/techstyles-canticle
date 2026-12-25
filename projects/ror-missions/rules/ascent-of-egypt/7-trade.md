@@ -75,7 +75,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 ### Differences from the original
 
-- The Canaanites and the Libyans are neutral to everybody. They stay neutral here too. When you attack one of them, you and he are enemies from then on, because neutral units do not fight in Return of Rome.
+- The Canaanites and the Libyans are neutral to everybody. Neutral units do not fight in Return of Rome. So the Libyans are enemies from the start here. The Canaanites become enemies with their own first attack, or with yours.
 
 ## 4. Intended behaviour
 
@@ -85,30 +85,29 @@ Status: proposed
 
 - **Goal** (shown): Trade. They are your ally, and the trade with their two Docks is the best on the map.
 - **Does** (assumed): General opponent that stays at home: it fishes, trades and defends itself.
-- **You** (shown): The objectives warn that partners may stop the trade and attack. In play nobody did.
+- **You** (shown): The objectives warn that partners may stop the trade and attack.
 - **You** (shown): Leave the Docks of a partner standing, even when you fight him.
 - **Settings** (assumed): first attack none; size 2 to 5; target who attacks it; never starts a fight.
 
 ### Canaanites (3), yellow, Phoenician
 
 - **Goal** (shown): Grow from the Stone Age. They are a trade partner who may turn.
-- **Does** (seen): Does practically nothing.
-- **Does** (assumed): Gathers, grows slowly and trades. It defends itself.
+- **Does** (described, Wiki excerpt): Has a small army and a few buildings in the west, near gold. It is likely to turn against you.
+- **Does** (assumed): Gathers and grows slowly before that.
 - **You** (shown): Trade with them by sea.
-- **Settings** (assumed): first attack none; size 2 to 5; target who attacks it; never starts a fight.
+- **Settings** (assumed): first attack minute 20; size 3 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 
 ### Libyans (4), brown (here purple), Hittite
 
 - **Goal** (shown): Rule the sea. Five Scout Ships lie at five places.
 - **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.
-- **Does** (seen): Has ships on the sea, and makes no real attack.
+- **Does** (described, Wiki excerpt and Hints guide): Hunts trade ships with its own ships.
 - **You** (shown): Warships of your own make the trade safe.
-- **Settings** (assumed): first attack none; size 1 to 5 ships; target who attacks them; never starts a fight.
-
-**Watch in the original:** whether a Libyan ship ever shoots at a trade ship that comes close.
+- **Settings** (assumed): first attack minute 8; size 1 to 3 ships; target trade ships and fishing boats; never all five ships at once.
 
 ## 5. Open doubts and known faults
 
 - There are two gold mines on the whole map, so gold comes from trade.
 - In the old version Return of Rome's computer players traded only with allies.
-- That nobody attacks rests on the owner's play, and it fits the file, where nobody is an enemy of anybody. The objectives and two guides warn of raiders who hunt trade ships, and one guide even of landings. The hunting is known from the game of 1997. What he saw decides.
+- **Here the guides overrule the owner.** He saw no real attack: yellow did practically nothing, and brown only had ships. The wiki, one guide and the objectives tell of attacks.
+- One guide expects soldiers from ships as well, 10 to 15 at a time. Which player lands them it does not say. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

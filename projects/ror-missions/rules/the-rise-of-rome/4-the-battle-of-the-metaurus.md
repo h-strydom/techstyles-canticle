@@ -99,11 +99,11 @@ Status: proposed
 
 - **Goal** (shown): Come down to Hannibal.
 - **Does** (shown): A town, and small groups of soldiers near you and at the villages beyond the rivers.
-- **Does** (described, Wiki and Full guide): Attacks your town at once with the soldiers who stand near it. Later it trains Cavalry, Camel Riders and War Elephants.
+- **Does** (described, Wiki excerpt and Full guide): Attacks your town at once with the soldiers who stand near it. Later it trains Cavalry, Camel Riders and War Elephants.
 - **You** (shown): Hold the shallows. Find the friendly villages.
 - **Settings** (assumed): first attack at the start, then minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
 
-**Watch in the original:** whether the two armies ever attack together, whether the friendly villages become yours, and whether an opponent starts a Wonder.
+**Watch in the original:** whether the two armies ever attack together, and whether the friendly villages become yours.
 
 ## 5. Open doubts and known faults
 

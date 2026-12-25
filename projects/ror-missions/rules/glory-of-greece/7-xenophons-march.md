@@ -138,10 +138,10 @@ Status: proposed
 - **You** (shown): Bring the Artifact to your Government Center across the water. Supplies are short, so build only what you need.
 - **Settings** (assumed): first attack none; size one post, or 1 to 2 ships; target villagers first; never empties the city.
 
-**Watch in the original:** whether orange ships or soldiers attack your Government Center in the north, and in which minute. Whether villagers whom you train later count as lost ones too.
+**Watch in the original:** whether villagers whom you train later count as lost ones too.
 
 ## 5. Open doubts and known faults
 
 - The loss of four villagers loses the mission, and the objectives do not tell the player.
 - The name of Xerxes for this king is the file's.
-- **Should orange attack your Government Center?** Players call it an error that cannot be prevented, and one of them won only by starting again. Our *Settings* leave it out. The owner decides whether we copy it.
+- In the original the orange Triremes can destroy your far Government Center, and you cannot prevent it. We leave that out. The owner calls it a good improvement, and it stands in the [comfort list](../../comfort.md).

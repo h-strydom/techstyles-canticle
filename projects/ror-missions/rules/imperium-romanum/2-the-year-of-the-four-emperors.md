@@ -145,7 +145,7 @@ Status: proposed
 - **Does** (shown): Five Centurions and four Ballistas under three towers, not far from your start, and a town in the corner.
 - **Does** (assumed): General opponent.
 - **Does** (described, Campaign guide): Comes out of Rome when you shoot at his tower.
-- **Does** (described, Wiki): Ships some Archers over from his town in the west, against your Wonder.
+- **Does** (described, Wiki excerpt): Ships some Archers over from his town in the west, against your Wonder.
 - **Settings** (assumed): first attack minute 20; size 3 to 6 Archers from a transport; target your Wonder; never his allies.
 
 ### Galba (5), orange, Roman
@@ -155,8 +155,6 @@ Status: proposed
 - **Does** (assumed): General opponent that defends first.
 - **You** (shown): Come with a strong army only. Then build your Wonder where his stood.
 - **Settings** (assumed): first attack none; size all; target who comes to his walls; never leaves his Wonder without a guard.
-
-**Watch in the original:** whether your Wonder is attacked at all after the first fight, in which minute, and by which colour.
 
 ## 5. Open doubts and known faults
 

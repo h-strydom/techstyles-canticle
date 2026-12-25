@@ -108,8 +108,9 @@ Status: proposed
 - **Goal** (shown): Protect its Government Center.
 - **Does** (shown): A city behind strong walls with twelve towers and two villagers outside.
 - **Does** (assumed): Defends, and trains slowly.
-- **Does** (described, Wiki): Trains mostly Cavalry, Ballistas and Priests.
-- **Settings** (assumed): first attack none; size 3 to 8; target who stands before the walls; never goes out to your camp.
+- **Does** (described, Wiki excerpt): Trains mostly Cavalry, Ballistas and Priests.
+- **Does** (described, Full guide): Raids your camp from the side, over the bridges.
+- **Settings** (assumed): first attack minute 18; size 3 to 8; target your camp, over the bridges; never empties the city.
 
 ### Roman Army (3), yellow, Roman
 
@@ -126,7 +127,7 @@ Status: proposed
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): Four Barracks, a Stable, four Slingers and three villagers.
 - **Does** (assumed): General opponent.
-- **Does** (described, Wiki): Uses Slingers and Scouts, and trains Axemen.
+- **Does** (described, Wiki excerpt): Uses Slingers and Scouts, and trains Axemen.
 - **Settings** (assumed): first attack minute 9; size 4 to 12; target your camp; never with ships.
 
 ### Greeks (5), orange, Greek
@@ -139,12 +140,12 @@ Status: proposed
 - **Goal** (shown): Man the posts inside and before the city.
 - **Does** (shown): 23 Hoplites and one Cataphract in six groups.
 - **Does** (assumed): Guard.
-- **Does** (described, Wiki): Stays at its posts unless somebody provokes it.
+- **Does** (described, Wiki excerpt): Stays at its posts unless somebody provokes it.
 - **You** (shown): Behind the Romans lies a way to the weaker sides of the city.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never leaves the city.
 
-**Watch in the original:** whether Larissa ever comes out over the bridges, and whether the two Roman armies attack together.
+**Watch in the original:** whether the two Roman armies attack together.
 
 ## 5. Open doubts and known faults
 
-- The full guide closes the bridges at the sides against raids from Larissa. We let Larissa stay at home. Watch it.
+None known.

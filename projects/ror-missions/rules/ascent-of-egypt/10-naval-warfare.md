@@ -73,7 +73,7 @@ Status: proposed
 - **Does** (shown): Has a walled town with five Bowmen, two Scout Ships and Sentry Towers on the small islands. It has no Dock on the map.
 - **Does** (assumed): General opponent that builds a Dock and warships first.
 - **Does** (seen): Lands soldiers on your shore.
-- **Does** (described, Wiki): Carries them in Light Transports, later in the game. It has the best economy of all opponents in this campaign.
+- **Does** (described, Wiki excerpt): Carries them in Light Transports, later in the game. It has the best economy of all opponents in this campaign.
 - **You** (shown): Build a navy quickly, clear the sea, then land chariots, archers and infantry.
 - **Settings** (assumed): first attack minute 10; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your ships, later your town; never leaves the Artifact without a guard.
 

@@ -69,9 +69,7 @@ Status: proposed
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
 - **Settings** (assumed): first attack on Babylon minute 2 with 25, and on your new town minute 25; size 6 to 14; target the town that it has found; never looks for you across the water before that.
 
-**Watch in the original:** whether the Elamites attack Babylon at the start by themselves, in which minute, and whether the city can be held.
-
 ## 5. Open doubts and known faults
 
-- **Who starts the first fight?** The owner says that red attacks only when it finds your other base. The file calls both sides neutral, so it fits him. But the objectives tell of the attack on Babylon, and three guides flee from it. We read him as speaking of the second town, and ask him again.
 - The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.

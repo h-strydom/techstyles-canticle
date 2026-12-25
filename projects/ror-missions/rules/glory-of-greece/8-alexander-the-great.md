@@ -107,7 +107,7 @@ Status: proposed
 - **Goal** (shown): Hold the land where your Wonder must stand.
 - **Does** (shown): Four places and a wall between you and Egypt, and few soldiers.
 - **Does** (assumed): General opponent that stays behind its wall for long.
-- **Does** (described, Wiki): Starts a Wonder too.
+- **Does** (described, Wiki excerpt): Starts a Wonder too.
 - **Settings** (assumed): first attack minute 20; size 4 to 10; target your forward base; never with its allies together.
 
 ### Persian Army (4), brown (here purple), Persian
@@ -124,5 +124,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. These count for every player, so an opponent also wins by a Wonder. The owner has seen that they try, one after the other.
-- The guides do not agree who builds after Lydia. One names the Persian Army, and the wiki Eber-Nari. We begin with the Persian Army.
 - Does the clock of a Wonder that stands on the map run from the start in Return of Rome, and is it as long as in the original? Both must be tried.
+- Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.

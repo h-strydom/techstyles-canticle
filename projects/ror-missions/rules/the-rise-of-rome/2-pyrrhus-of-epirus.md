@@ -87,7 +87,7 @@ Status: proposed
 - **Goal** (shown): Destroy your two Town Centers. When both are gone, it has won.
 - **Does** (shown): Has every technology, War and Archer Elephants, Centurions, Cataphracts and warships with five Heavy Transports. Its food is 0, and twelve villagers work.
 - **Does** (assumed): Moves slowly, always with elephants and Centurions.
-- **Does** (described, Full guide and Wiki): Comes by land and by sea. Triremes and Catapult Triremes begin after a few minutes. Heavy Transports land strong soldiers, and one ship full of them can cost you a town.
+- **Does** (described, Full guide and Wiki excerpt): Comes by land and by sea. Triremes and Catapult Triremes begin after a few minutes. Heavy Transports land strong soldiers, and one ship full of them can cost you a town.
 - **You** (shown): Defend first and grow. Attack from two sides, so that the slow army walks to the wrong one.
 - **Settings** (assumed): first attack minute 6 by sea and minute 10 by land; size 2 to 5 ships, 4 to 12 soldiers; target the nearer Town Center, then the other; never leaves its slow units behind.
 

@@ -104,10 +104,10 @@ Status: proposed
 - **Goal** (shown): The same, further away and better armed.
 - **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.
 - **Does** (assumed): General opponent within these limits.
-- **Does** (described, Wiki): Comes after a minute or two with its few Axemen and Bowmen.
+- **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
 - **Settings** (assumed): first attack minute 2 with the six it has, later minute 13; size 3 to 8; target your miners; never with Cavalry.
 
-**Watch in the original:** whether Izumo attacks at all before you come.
+**Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
 
 ## 5. Open doubts and known faults
 

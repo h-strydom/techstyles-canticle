@@ -110,7 +110,7 @@ Status: proposed
 - **Goal** (shown): Hold the city with the inventions of Archimedes.
 - **Does** (shown): 416 pieces of wall, 26 Ballista Towers, five Mirror Towers, and about 55 soldiers. It cannot train more.
 - **Does** (assumed): Guard.
-- **Does** (described, Wiki): A Catapult of the city on the cliff at the forum can kill Archimedes by accident. Then you have lost.
+- **Does** (described, Wiki excerpt): A Catapult of the city on the cliff at the forum can kill Archimedes by accident. Then you have lost.
 - **You** (shown): Send many at a Mirror Tower at once. Be careful with Catapults, because their stones can kill Archimedes.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never moves Archimedes.
 

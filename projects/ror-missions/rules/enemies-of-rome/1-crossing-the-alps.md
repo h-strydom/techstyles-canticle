@@ -142,7 +142,7 @@ Status: proposed
 - **Goal** (shown): Kill the other Armored Elephant, and hold the last pass and the corner where you must arrive.
 - **Does** (shown): 10 Phalanxes and Centurions and ten Guard Towers on the last part of the way.
 - **Does** (assumed): Guard, with new soldiers from its large stock.
-- **Does** (described, Wiki): Its towers stand in a row at the last pass. The War Elephants draw their fire, and Hannibal runs through.
+- **Does** (described, Wiki excerpt): Its towers stand in a row at the last pass. The War Elephants draw their fire, and Hannibal runs through.
 - **Settings** (assumed): first attack none; size 4 to 10; target who comes near; never leaves the goal open.
 
 ### Tribesmen (5), orange, Choson

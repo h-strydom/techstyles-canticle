@@ -65,9 +65,9 @@ Status: proposed
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The stronger town, with four Axemen, a Barracks and much wood.
-- **Does** (described, Wiki and Campaign guide): Comes by itself. First a single Axeman looks around, and then raids follow, on foot through the ford.
+- **Does** (described, Wiki excerpt and Campaign guide): Comes by itself. First a single Axeman looks around, and then raids follow, on foot through the ford.
 - **Does** (described, Full guide and Forum): Goes to the Bronze Age early, with Chariots, Chariot Archers and many Priests.
-- **Does** (described, Wiki): Builds no ships.
+- **Does** (described, Wiki excerpt): Builds no ships.
 - **You** (shown): Leave it for later.
 - **Settings** (assumed): first attack minute 12, or 5 minutes after you attack it; size 3 to 8; target your new town; never by ship.
 
@@ -75,7 +75,7 @@ Status: proposed
 
 - **Goal** (shown): Stay free of Babylon.
 - **Does** (shown): The weaker town in the east, with three villagers and no soldier and no Barracks.
-- **Does** (described, Wiki and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
+- **Does** (described, Wiki excerpt and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
 - **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
 - **Settings** (assumed): first attack 8 minutes after you attack it; size 2 to 5; target your Priest and your new town; never before you convert or attack.

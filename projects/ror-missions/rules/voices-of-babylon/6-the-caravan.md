@@ -145,7 +145,7 @@ Status: proposed
 - **Goal** (shown): Hold the mountains before the Temple.
 - **Does** (shown): Many small posts of War Elephants, Elephant Archers and Ballistas, most with a tower.
 - **Does** (assumed): Guard at every post, slow because of the elephants.
-- **Does** (described, Wiki and Full guide): Two or three War Elephants block the only way to the Temple. A few Archers can lure them away.
+- **Does** (described, Wiki excerpt and Full guide): Two or three War Elephants block the only way to the Temple. A few Archers can lure them away.
 - **You** (shown): Clear a path, then run with the Artifact as a last resort.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
 

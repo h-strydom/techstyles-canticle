@@ -95,7 +95,7 @@ Status: proposed
 - **You** (shown): Do not provoke him early. Explore, because your first camp has few resources.
 - **Settings** (assumed): first attack minute 15; size 4 to 14; target your camp; never leaves the towers behind him without a guard.
 
-**Watch in the original:** whether Scipio (red) comes although you left him alone, and whether Pompey (yellow) comes at all before you attack him.
+**Watch in the original:** whether Pompey (yellow) comes at all before you attack him.
 
 ## 5. Open doubts and known faults
 
