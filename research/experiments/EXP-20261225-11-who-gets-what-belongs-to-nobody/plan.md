@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`dad716fe660447e75abbaec4390aa6ad0676df82337fda11b03082910cba9a2c`), map 2 (`e0632384b609658a60906827b5bc411fea37fed2250a2ce23af7c98a6f9bde51`) and map 4 (`0afca9339a76941135b50660303998d75cff20ce6f5c0d9730748e83fa7d90a2`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`dad716fe660447e75abbaec4390aa6ad0676df82337fda11b03082910cba9a2c`), map 2 (`071210ab3b649197667cada9b3e5fa3ac97c4a7e6dc502b1e97c9802c09f2d9a`) and map 4 (`0afca9339a76941135b50660303998d75cff20ce6f5c0d9730748e83fa7d90a2`).
 
 A soldier of a player, an Axeman, walks at 0:20 to a thing of Gaia and stands beside it, or as many tiles away as the line says. He must be there by 1:00, or the line says "not measured". When the thing should change its owner, it must do so by 1:30. When it should not, it must be there at 1:30 and still belong to nobody, while he stands beside it. So a dead thing or a lost walker is never good. The person has the seat of a human player, and triggers move his soldiers. "Our script" is [still.per](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which sets `sn-allow-capturing-gaia-units` to 0, and the finder's is [finder.per](../../../projects/ror-missions/src/ror_missions/scripts/finder.per), which sets it to 1.
 

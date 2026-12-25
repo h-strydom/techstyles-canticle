@@ -5,9 +5,9 @@ from dataclasses import dataclass
 
 from ror_missions.our_scripts import script
 from ror_missions.sources import last_longer
-from ror_missions.suite.cell import Area, Cell, Step, Window
+from ror_missions.suite.cell import Area, Cell, Window
 from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, both, has, there
+from ror_missions.suite.seen import has, there
 from scenarios.library import Trigger
 from scenarios.rome import Seat
 
@@ -17,7 +17,7 @@ TOWN_CENTER, STORAGE_PIT, VILLAGER = 109, 562, 83
 GRANARY, OAK, GOLD_MINE, BERRY_BUSH = 68, 411, 66, 59
 WATER, BEACH = 1, 2
 FOOD, WOOD, GOLD = 0, 1, 3  # What a player has.
-SET, MULTIPLY = 1, 4
+SET, ADD, MULTIPLY = 1, 2, 4
 LARGER_OR_EQUAL = 4
 FRUIT = 3  # The state of a bush with berries. The game calls it dead, and counts it in no other state.
 CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
@@ -101,7 +101,7 @@ class _Source:
     brought_to: int
     word: str
     runs: str  # The script that sends everybody to this work.
-    variables: int  # The first of three in the scenario. Tests on the same map must not share them.
+    variables: int  # The first of five in the scenario. Tests on the same map must not share them.
     state: int | None = None  # In which state one is still there. A tree must be untouched, and has none.
 
     @property
@@ -111,25 +111,18 @@ class _Source:
 
 
 TREES = _Source(WOOD, OAK, 60, STORAGE_PIT, "wood", "cutters", 0)
-MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 3)
-BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 6, FRUIT)
+MINES = _Source(GOLD, GOLD_MINE, 12, STORAGE_PIT, "gold", "miners", 5)
+BUSHES = _Source(FOOD, BERRY_BUSH, 24, GRANARY, "food", "foragers", 10, FRUIT)
 
 
-def _clearly_more(source: _Source, here: Area, than_there: Area) -> Step:
-    """For some number, the one place has at least 3 more than it, and the other has not even one more."""
-
-    def left(area: Area, amount: int, *, fewer: bool = False) -> Step:
-        return lambda trigger: trigger.new_condition.objects_in_area(
-            quantity=amount,
-            object_list=source.thing,
-            source_player=0,
-            object_state=source.state,
-            inverted=int(fewer),
-            **area.fields(),
+def _count(cell: Cell, source: _Source, area: Area, variable: int) -> None:
+    """Add 1 for each number that is still reached. No single condition or effect tells how many there are."""
+    for number in range(1, source.amount + 1):
+        reached = cell.at(END_OF_WORK, f"{number} are left")
+        _ = reached.new_condition.objects_in_area(
+            quantity=number, object_list=source.thing, source_player=0, object_state=source.state, **area.fields()
         )
-
-    numbers = range(source.amount - CLEARLY_MORE + 1)
-    return any_of([both(left(than_there, n + 1, fewer=True), left(here, n + CLEARLY_MORE)) for n in numbers])
+        _ = reached.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
 
 
 def _that_last(source: _Source) -> Callable[[Cell], None]:
@@ -137,7 +130,8 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
 
     So his income should be 90%. It is 100% when nothing works, 150% when only the first half does, and 60% when only
     the second does. And clearly more should be left. A mine is too large to be used up in this time, so nothing is
-    counted there. The effect that counts into a variable sees nothing of what belongs to nobody, so conditions do it.
+    counted there. The effect that counts into a variable sees nothing of what belongs to nobody. So conditions do it,
+    one for each number.
     """
 
     def build(cell: Cell) -> None:
@@ -148,9 +142,11 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
             _ = cell.put(part, VILLAGER, *((left + 5 + each, 14) for each in range(WORKERS)))
             _ = cell.put(None, source.thing, *((left + 3 + n % 12, 16 + n // 12) for n in range(source.amount)))
         last_longer(cell.scenario, lasting, "Lasting")
-        lowest, highest, got = (source.variables + each for each in range(3))
+        # The way home takes as long as before, so the income is above 90%. With nothing to count, the limit is strict.
+        most = 97 if source is MINES else 110
+        lowest, highest, got, sources, more_sources = (source.variables + each for each in range(5))
         result = cell.at(END_OF_WORK, "compare")
-        for player, variable, factor in ((plain, lowest, 80), (plain, highest, 97), (lasting, got, 100)):
+        for player, variable, factor in ((plain, lowest, 80), (plain, highest, most), (lasting, got, 100)):
             _ = result.new_effect.modify_variable_by_resource(
                 tribute_list=source.stock, source_player=player, operation=SET, variable=variable
             )
@@ -164,13 +160,12 @@ def _that_last(source: _Source) -> Callable[[Cell], None]:
 
         cell.needs(f"the plain one gets 100 {source.word}", Window(5, END_OF_WORK), has(plain, source.stock, 100))
         compared("he gets at least 80% of the plain income", got, LARGER_OR_EQUAL, lowest)
-        compared("he gets at most 97% of it", highest, LARGER_OR_EQUAL, got)
+        compared(f"he gets at most {most}% of it", highest, LARGER_OR_EQUAL, got)
         if source is not MINES:
-            cell.must(
-                "he has at least 3 more sources left",
-                Window(END_OF_WORK + 2, END_OF_WORK + 6),
-                _clearly_more(source, cell.area(26, 14, 43, 23), cell.area(0, 14, 17, 23)),
-            )
+            _ = result.new_effect.change_variable(quantity=CLEARLY_MORE, operation=ADD, variable=sources)
+            _count(cell, source, cell.area(0, 14, 17, 23), sources)
+            _count(cell, source, cell.area(26, 14, 43, 23), more_sources)
+            compared("he has at least 3 more sources left", more_sources, LARGER_OR_EQUAL, sources)
         for player, name in ((plain, "plain"), (lasting, "lasting")):
             for amount in (200, 400, 600, 800):
                 cell.note(

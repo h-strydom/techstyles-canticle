@@ -167,7 +167,8 @@ def better_by_technology(cell: Cell) -> None:
 def time_begins_again(cell: Cell) -> None:
     """The 2000 years of a Wonder. A variable counts them, and is 0 again when the Wonder falls.
 
-    A trigger that only waits went on from where it was, when it was switched off and on again.
+    A trigger that only waits went on from where it was, when it was switched off and on again. The one that counts
+    does too, so up to 10 seconds may be there already. A counter that was not set to 0 would be full by second 55.
     """
     done = new_trigger(cell.scenario, "the 30 seconds are over")
     _ = done.new_condition.variable_value(quantity=30, variable=COUNTER, comparison=LARGER_OR_EQUAL)
@@ -185,8 +186,8 @@ def time_begins_again(cell: Cell) -> None:
         if not on:
             _ = turn.new_effect.change_variable(quantity=0, operation=SET, variable=COUNTER)
     seen = there(number, CLUBMAN, cell.whole)(1)
-    cell.never("the time goes on from where it was", Window(5, 72), seen)
-    cell.must("the whole time runs again", Window(72, 90), seen)
+    cell.never("the time goes on from where it was", Window(5, 60), seen)
+    cell.must("the whole time runs again", Window(60, 90), seen)
 
 
 def founded(player: int, cell: Cell) -> Step:
@@ -366,7 +367,7 @@ PLAYERS = (
     ),
     Entry(
         "neutral and attacked",
-        "A trigger sees an attack on a neutral player, and brings war",
+        "The script of a neutral player sees an attack and tells a trigger, which brings war",
         (23, 11),
         (PERSON, BYSTANDER),
         neutral_and_attacked,
@@ -380,7 +381,7 @@ PLAYERS = (
     ),
     Entry(
         "time begins again",
-        "A trigger that is switched off and on again waits for its whole time",
+        "A variable counts the time that something is held, and begins again after a loss",
         (11, 11),
         (PERSON,),
         time_begins_again,

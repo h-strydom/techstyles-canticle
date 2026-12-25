@@ -287,3 +287,14 @@ def test_what_is_left_of_a_source_is_counted_in_a_way_that_the_game_understands(
     asked = [each for trigger in triggers for each in trigger.conditions if each.object_list == berries]
     assert EffectId.COUNT_UNITS_INTO_VARIABLE not in effects
     assert {condition.object_state for condition in asked} == {dead}
+
+
+def test_a_landing_begins_with_the_order_to_garrison_and_ends_on_a_beach() -> None:
+    """Without either of the two, nobody came ashore in the game."""
+    garrison, beach = 7, 2
+    scenario = built([entry for entry in ENTRIES if entry.name == "landing, by triggers"]).scenario
+    by_name = {trigger.name.partition(": ")[2]: trigger for trigger in scenario.trigger_manager.triggers}
+    assert by_name["go aboard"].effects[0].action_type == garrison
+    for name in ("unload", "unload in another way"):
+        goal = by_name[name].effects[0]
+        assert scenario.map_manager.get_tile(goal.location_x, goal.location_y).terrain_id == beach

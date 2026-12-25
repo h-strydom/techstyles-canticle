@@ -117,7 +117,7 @@ How to do both comes only from the public description of the script language, an
 
 **Seen once, in [a rehearsal](tries.md#what-the-rehearsal-showed):** the towns of Raid on Babylon work, and their waves arrive. The numbers are first guesses. What is still missing: landings from ships in a mission, and gold for whoever has no mine near.
 
-**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game does not do it by itself. [Try 14](tries.md#landing) looks at four roads.
+**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game did not do it by itself. [Try 14](tries.md#landing) looks at four roads.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
