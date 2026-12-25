@@ -1,0 +1,11 @@
+{
+  "matches": 1,
+  "map": "Arabia",
+  "players": [
+    { "ai": "AI", "civilization": "Britons" },
+    { "ai": "AI", "civilization": "Mongols" }
+  ],
+  "difficulty": "Extreme",
+  "speed": 8,
+  "time_limit": 600
+}

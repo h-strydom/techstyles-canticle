@@ -1,0 +1,11 @@
+{
+  "matches": 2,
+  "map": "Arabia",
+  "players": [
+    { "ai": "AI (CD version)", "civilization": "Britons" },
+    { "ai": "AI", "civilization": "Mongols" }
+  ],
+  "difficulty": "Extreme",
+  "speed": 8,
+  "time_limit": 5400
+}
