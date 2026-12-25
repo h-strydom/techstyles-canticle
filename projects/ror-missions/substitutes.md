@@ -51,11 +51,10 @@ All kinds of one line look the same in Return of Rome. Every choice was made by 
 
 | In AoE1 DE | In Return of Rome | How many | Doubtful |
 |---|---|---|---|
-| Shrub Dead, Shrub Dry | GRASS_DRY | 183,604 | **Yes.** Others: dry shrub (1363), dry bush (1361) |
-| Shrub Green | GRASS_GREEN | 142,718 | **Yes.** Others: green shrub (1362), green bush (1360) |
+| Shrub Dead, Shrub Dry | PLANT_SHRUB_DRY | 183,604 | **Yes.** The older version used dry grass |
+| Shrub Green, Shrub Jungle | PLANT_SHRUB_GREEN | 176,883 | **Yes.** The older version used green grass for the first. Both kinds look the same now |
 | Tree Date Palm, Tree Fan Palm, Tree Fan Palm Group, Tree Palmetto, Tree Sago Palm | TREE_PALM_FOREST | 43,578 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK_FOREST | 43,369 | **Yes.** Maples could be the green Asian maple |
-| Shrub Jungle | PLANT_SHRUB_GREEN | 34,165 |  |
 | Tree Fir Blue, Tree Fir Dead, Tree Fir Green, Tree Fir Red, Tree Fir Yellow, Tree Forest, Tree Spruce Blue, Tree Spruce Dark Blue, Tree Spruce Green, Tree Spruce Red | TREE_PINE_FOREST | 27,652 | **Yes.** Fir Dead could be the dead tree, spruces could be the spruce |
 | Tree Ash Autumn, Tree Elm Autumn, Tree Maple Autumn, Tree Oak Autumn | TREE_OAK_AUTUMN | 21,996 | **Yes.** Maples could be the Asian maple in autumn |
 | Pebbles Grey, Pebbles Sand, Rock | ROCK_BEACH | 10,494 | **Yes.** Its rocks are larger, and may block units. Others: Rock (Jungle), Rock 1 |

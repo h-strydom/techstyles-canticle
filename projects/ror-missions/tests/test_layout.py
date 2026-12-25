@@ -222,3 +222,11 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
         assert "" not in row.values()
         assert bool(object_change(int(kind))) == ("instead" in row or "left out" in row)
     assert sum("left out" in row for row in table["objects"].values()) == 2
+
+
+def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
+    """The older version made ruins of discoveries, and grass of shrubs."""
+    discovery, dry, green = 10, (402, 403, 404, 405, 410), (406, 407, 408, 409, 411, 412, 413, 414)
+    assert new_object(discovery) == 16
+    assert {new_object(kind) for kind in dry} == {1363}
+    assert {new_object(kind) for kind in green} == {1362}
