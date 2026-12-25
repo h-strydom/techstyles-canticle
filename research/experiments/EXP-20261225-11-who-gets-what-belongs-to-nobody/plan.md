@@ -8,11 +8,11 @@
 - Fail: a claim is false when its line says FAILED in three of three
 - Undecided: any other claim, and one whose control does not say good in three runs. Each claim is decided by itself
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: a first look on 2026-12-25 found that "does not get it" was also said when somebody died, and that controls were missing. Both are changed. The second look is still to come
+- Review: a first look on 2026-12-25 found that "does not get it" was also said when somebody died, and that controls were missing. Both are changed. A second look on the same day passed it
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`c2b5c8c174bb28b19e068dad41178734b70b3ec3f7cc6c6da3d4a3eb9f997c44`), map 2 (`e50ad15eafaef94e717bda9b84980c11323af922b2ec0b57b889a4130bc74391`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`), map 2 (`0fe052c8a67fe1757ea27501cf496984e572eef231ebd2e605c22cab4d816712`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
 
 A soldier of a player, an Axeman, walks at 0:20 to a thing of Gaia and stands beside it, or as many tiles away as the line says. He must be there by 1:00, or the line says "not measured". When the thing should change its owner, it must do so by 1:30. When it should not, it must be there at 1:30 and still belong to nobody, while he stands beside it. So a dead thing or a lost walker is never good. The person has the seat of a human player, and triggers move his soldiers. "Our script" is [still.per](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which sets `sn-allow-capturing-gaia-units` to 0, and the finder's is [finder.per](../../../projects/ror-missions/src/ror_missions/scripts/finder.per), which sets it to 1.
 

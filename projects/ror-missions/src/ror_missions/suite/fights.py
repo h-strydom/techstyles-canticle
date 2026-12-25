@@ -98,7 +98,7 @@ def _closed_wall(cell: Cell, attackers: Part, kinds: tuple[tuple[int, int], ...]
     wall = cell.put(PERSON, MEDIUM_WALL, *ring)
     _ = cell.put(PERSON, HOUSE, (22, 11))
     army = [
-        cell.put(attackers, kind, *((4 + row, 7 + each) for each in range(many)))
+        cell.put(attackers, kind, *((4 + row, 9 + each) for each in range(many)))
         for row, (kind, many) in enumerate(kinds)
     ]
     return army, wall

@@ -1,9 +1,8 @@
 """Tests about soldiers in transports: every road by which a computer player could put them ashore (F-0013)."""
 
-from ror_missions.suite.cell import Cell, Step, Tile, Window
+from ror_missions.suite.cell import Area, Cell, Step, Tile, Window
 from ror_missions.suite.entry import FOE, PERSON, Entry, ours
 from ror_missions.suite.seen import both, there
-from scenarios.library import Trigger
 
 CLUBMAN, LIGHT_TRANSPORT, BARRACKS, HOUSE, OAK = 281, 545, 12, 70, 411
 WATER, UNLOAD = 1, 9
@@ -18,6 +17,12 @@ def _strait(cell: Cell) -> None:
     cell.ground(WATER, cell.area(12, 2, 27, 17))
     _ = cell.put(None, OAK, *((x, y) for x in range(12, 28) for y in (0, 1, 18, 19)))
     _ = cell.put(PERSON, HOUSE, (38, 9))
+
+
+def _is_in(thing: int, area: Area, *, inverted: bool = False) -> Step:
+    return lambda trigger: trigger.new_condition.bring_object_to_area(
+        unit_object=thing, inverted=int(inverted), **area.fields()
+    )
 
 
 def _aboard(ship: int, amount: int) -> Step:
@@ -72,19 +77,28 @@ def _set_ashore(cell: Cell, ship: int, crew: list[int], at: Tile) -> None:
     """
     area = cell.around(26, at[1], 2)
 
-    def arrived(trigger: Trigger) -> None:
-        _ = trigger.new_condition.bring_object_to_area(unit_object=ship, **area.fields())
-
-    gone = cell.at(2, "the passengers are gone")
-    gone.enabled = False
-    _ = gone.new_effect.remove_object(source_player=cell.number(FOE), selected_object_ids=crew)
+    # Who was aboard? Whoever is where the ship is, or nowhere on the map. One of the two is how the game counts a
+    # passenger, and we do not know which. A man who stayed at home is neither.
+    gone = [
+        cell.when(what, seen)
+        for man in crew
+        for what, seen in (
+            ("a passenger at the shore is gone", _is_in(man, area)),
+            ("a passenger from nowhere is gone", _is_in(man, cell.map, inverted=True)),
+        )
+    ]
+    for trigger, man in zip(gone, (man for man in crew for _ in range(2)), strict=True):
+        trigger.enabled = False
+        _ = trigger.new_condition.timer(timer=2)
+        _ = trigger.new_effect.remove_object(source_player=cell.number(FOE), selected_object_ids=[man])
     for number in range(1, len(crew) + 1):
-        land = cell.when(f"{number} are aboard at the shore", both(arrived, _aboard(ship, number)))
+        land = cell.when(f"{number} are aboard at the shore", both(_is_in(ship, area), _aboard(ship, number)))
         x, y = cell.tile(at[0], at[1] + number)
         _ = land.new_effect.create_object(
             source_player=cell.number(FOE), object_list_unit_id=CLUBMAN, location_x=x, location_y=y
         )
-        _ = land.new_effect.activate_trigger(trigger_id=gone.trigger_id)
+        for trigger in gone:
+            _ = land.new_effect.activate_trigger(trigger_id=trigger.trigger_id)
 
 
 def by_substitute(cell: Cell) -> None:

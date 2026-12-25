@@ -8,11 +8,11 @@
 - Fail: it says FAILED with the same words in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: a first look at this form on 2026-12-25 asked that somebody is seen at home, that "all" is not said of 5, and that a wrong number of soldiers makes a run void. All of it is changed. The second look is still to come
+- Review: a first look at this form on 2026-12-25 asked that somebody is seen at home, that "all" is not said of 5, and that a wrong number of soldiers makes a run void. All of it is changed. A second look on the same day passed it
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`c2b5c8c174bb28b19e068dad41178734b70b3ec3f7cc6c6da3d4a3eb9f997c44`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`16c57ed725d161d500938a95a2bb9cc7f816a5b488a474137cf6922528323f4a`).
 
 - The cell has 50 by 48 tiles. The town has 4 villagers, 600 food and 500 wood. Its script, [town.per](../../../projects/ror-missions/src/ror_missions/scripts/town.per), gathers, builds and trains up to 4 Clubmen, and up to 8 after 10:10. It gives no order to attack or to explore.
 - *Home* is the corner of 25 by 25 tiles with the town. The two goals are about 30 tiles away. *There* is within 6 tiles of a goal.
