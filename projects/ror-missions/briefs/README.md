@@ -17,7 +17,7 @@ Each brief has these parts, on half a page:
 
 All times and numbers of soldiers in the proposals are first guesses ([OPP-3](../../../standards/opponents.md#opp-3)). The owner's playtests set them.
 
-The facts come from the fields for players, units, map and victory, and from the objectives and hints that the player sees. The reader skips the original AI, which lies in the same file, without decoding it ([OPP-2](../../../standards/opponents.md#opp-2)). Stories and hints are retold in our own words.
+The facts come from the fields for players, units, map and victory, and from the objectives and hints that the player sees. `uv run ror-missions facts` prints them. The reader skips the original AI, which lies in the same file, without decoding it ([OPP-2](../../../standards/opponents.md#opp-2)). Stories and hints are retold in our own words.
 
 ## Reign of the Hittites
 

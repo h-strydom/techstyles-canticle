@@ -1,0 +1,270 @@
+"""Reads an original mission of AoE1 DE: players, objects, map and victory.
+
+The file also holds the mission's own AI, by name and as text. The reader steps over both by their length, and never
+turns them into text (standards/opponents.md, OPP-2). It steps over stories, hints and pictures too, until a build
+needs them.
+
+The order of the values comes from the owner's older converter, which read all 61 missions of the ten campaigns to
+the last byte.
+"""
+
+import zlib
+from collections import Counter
+from dataclasses import dataclass, field
+
+from ror_missions.cursor import Cursor, UnreadableError
+
+VERSION = 3.13
+PLACES = 16  # A file has room for this many players, and only 8 of them can have conditions of their own.
+PLACES_WITH_CONDITIONS = 8
+MESSAGES = 5
+CINEMATICS = 4
+AI_PARTS = 3
+SEPARATOR = b"\x9d\xff\xff\xff"
+OLD_CONDITIONS = 11520  # Bytes of a form that the game does not use any more.
+LARGEST_MAP = 512
+
+AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
+MODES = ("standard", "conquest", "score", "time", "custom")
+SETTINGS = ("conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "all conditions", "mode")
+SWITCHES = 20  # The file has 20 places for each player, and the editor of the game names the first 16.
+SWITCHED = (
+    *("Granary", "Storage Pit", "Dock", "Barracks", "Market", "Archery Range", "Stable", "Temple"),
+    *("Government Center", "Siege Workshop", "Academy", "Tool Age", "Bronze Age", "Iron Age", "Town Center", "Wonder"),
+)
+CONDITIONS = (
+    *("capture", "create", "destroy", "destroy several", "bring to an area", "bring to an object"),
+    *("have", "explore", "create in an area", "destroy all", "defeat a player"),
+)
+
+
+@dataclass(frozen=True)
+class Object:
+    """A unit, a building or a piece of scenery on the map."""
+
+    id: int
+    kind: int
+    x: float
+    y: float
+
+
+@dataclass(frozen=True)
+class Condition:
+    """One thing that a player must do to win. What a kind does not use is 0 or -1."""
+
+    kind: str
+    object_kind: int
+    player: int
+    area: tuple[int, ...]
+    number: int
+    amount: int
+    moved: int
+    target: int
+
+
+@dataclass(frozen=True)
+class Player:
+    """A player who takes part."""
+
+    number: int
+    name: str
+    human: bool
+    civilization: int
+    age: str
+    food: int
+    wood: int
+    gold: int
+    stone: int
+    population: int
+    switched_off: tuple[str, ...]
+    stances: tuple[int, ...]
+    objects: tuple[Object, ...]
+    conditions: tuple[Condition, ...]
+
+
+@dataclass(frozen=True)
+class Original:
+    """What we read of a mission."""
+
+    width: int
+    height: int
+    terrain: Counter[int]
+    victory: dict[str, int]
+    players: tuple[Player, ...]
+    neutral: tuple[Object, ...]
+
+
+@dataclass
+class _Head:
+    names: list[str] = field(default_factory=list)
+    records: list[tuple[int, ...]] = field(default_factory=list)
+
+
+@dataclass
+class _Rules:
+    victory: dict[str, int]
+    stances: list[tuple[int, ...]]
+    switches: list[tuple[int, ...]]
+    ages: tuple[int, ...]
+
+
+@dataclass
+class _Owned:
+    """What the players own and want, by their place. The first list of objects is nobody's."""
+
+    stocks: list[tuple[int, ...]]
+    objects: list[tuple[Object, ...]]
+    conditions: list[tuple[Condition, ...]]
+
+
+def _name(names: tuple[str, ...], number: int, what: str) -> str:
+    if not 0 <= number < len(names):
+        raise UnreadableError(f"We do not know {what} {number}.")
+    return names[number]
+
+
+def _unpacked(content: bytes) -> bytes:
+    cursor = Cursor(content)
+    cursor.skip(4)
+    cursor.skip(cursor.number("I"))
+    unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
+    try:
+        return unpacker.decompress(content[cursor.place :])
+    except zlib.error as problem:
+        raise UnreadableError("The packed part is damaged.") from problem
+
+
+def _head(cursor: Cursor) -> _Head:
+    cursor.skip(4)
+    (version,) = cursor.fractions(1)
+    if round(version, 3) != VERSION:
+        raise UnreadableError(f"The mission has version {version:.3f}, and we know only {VERSION}.")
+    head = _Head(names=[cursor.text() for _ in range(PLACES)])
+    cursor.skip(4 * PLACES)
+    head.records = [cursor.numbers("I", 4) for _ in range(PLACES)]
+    cursor.skip(9)
+    for _ in range(1 + MESSAGES):
+        cursor.skip_text()
+    for _ in range(MESSAGES):
+        cursor.skip(4)
+        cursor.skip_text()
+    for _ in range(CINEMATICS):
+        cursor.skip_text()
+    if cursor.number("I"):
+        raise UnreadableError("The mission holds a picture, and we do not know its form.")
+    cursor.skip(10)
+    return head
+
+
+def _skip_ai(cursor: Cursor) -> None:
+    """Step over the names of the AI's parts, and then over the parts."""
+    for _ in range(PLACES * AI_PARTS):
+        cursor.skip_short()
+    for _ in range(PLACES):
+        cursor.skip(sum(cursor.numbers("I", AI_PARTS)))
+
+
+def _rules(cursor: Cursor) -> _Rules:
+    cursor.expect(SEPARATOR * 2, "separator before the rules")
+    victory: dict[str, int] = dict(zip(SETTINGS, cursor.numbers("i", len(SETTINGS)), strict=True))
+    cursor.skip(8)
+    stances = [cursor.numbers("i", PLACES) for _ in range(PLACES)]
+    cursor.skip(OLD_CONDITIONS)
+    cursor.expect(SEPARATOR, "separator after the stances")
+    cursor.skip(4 * PLACES)
+    switches = [cursor.numbers("i", SWITCHES) for _ in range(PLACES)]
+    cursor.skip(12)
+    ages = cursor.numbers("i", PLACES)
+    cursor.expect(SEPARATOR, "separator before the map")
+    cursor.skip(8)
+    return _Rules(victory, stances, switches, ages)
+
+
+def _map(cursor: Cursor) -> tuple[int, int, Counter[int]]:
+    width, height = cursor.numbers("I", 2)
+    if not (0 < width <= LARGEST_MAP and 0 < height <= LARGEST_MAP):
+        raise UnreadableError(f"The map would be {width} by {height}.")
+    return width, height, Counter(cursor.take(3 * width * height)[::3])
+
+
+def _objects(cursor: Cursor, width: int, height: int) -> tuple[Object, ...]:
+    found: list[Object] = []
+    for _ in range(cursor.number("I")):
+        x, y, _ = cursor.fractions(3)
+        number, kind = cursor.number("I"), cursor.number("H")
+        cursor.skip(5)
+        if not (-1 <= x <= width + 1 and -1 <= y <= height + 1):
+            raise UnreadableError(f"Object {number} stands outside the map.")
+        found.append(Object(number, kind, x, y))
+    return tuple(found)
+
+
+def _condition(cursor: Cursor) -> Condition:
+    kind = _name(CONDITIONS, cursor.number("B"), "the condition")
+    object_kind, player = cursor.numbers("i", 2)
+    area = tuple(int(each) for each in cursor.fractions(4))
+    number, amount, moved, target = cursor.numbers("i", 4)
+    cursor.skip(3)
+    return Condition(kind, object_kind, player, area, number, amount, moved, target)
+
+
+def _conditions(cursor: Cursor) -> list[tuple[Condition, ...]]:
+    places = cursor.number("I") - 1
+    if places != PLACES_WITH_CONDITIONS:
+        raise UnreadableError(f"There are {places} places with conditions, and we expect {PLACES_WITH_CONDITIONS}.")
+    found: list[tuple[Condition, ...]] = []
+    for _ in range(places):
+        cursor.skip_short()
+        cursor.skip(13)
+        cursor.skip(5 * cursor.number("H"))
+        cursor.skip(4)
+        count = cursor.number("I")
+        cursor.skip(1)
+        found.append(tuple(_condition(cursor) for _ in range(count)))
+        cursor.skip(8)
+    return found
+
+
+def _player(place: int, head: _Head, rules: _Rules, owned: _Owned) -> Player:
+    food, wood, gold, stone, population = owned.stocks[place]
+    return Player(
+        number=place + 1,
+        name=head.names[place],
+        human=bool(head.records[place][1]),
+        civilization=head.records[place][2],
+        age=_name(AGES, rules.ages[place], "the age"),
+        food=food,
+        wood=wood,
+        gold=gold,
+        stone=stone,
+        population=population,
+        switched_off=tuple(name for name, on in zip(SWITCHED, rules.switches[place], strict=False) if on == 0),
+        stances=rules.stances[place],
+        objects=owned.objects[place + 1],
+        conditions=owned.conditions[place],
+    )
+
+
+def read(content: bytes) -> Original:
+    """Read the scenario file of a mission to its last byte.
+
+    Raises:
+        UnreadableError: the file is damaged, or has a form that we do not know.
+    """
+    cursor = Cursor(_unpacked(content))
+    head = _head(cursor)
+    _skip_ai(cursor)
+    rules = _rules(cursor)
+    width, height, terrain = _map(cursor)
+    owners = cursor.number("I")
+    owned = _Owned(
+        stocks=[tuple(map(int, cursor.fractions(5))) for _ in range(owners - 1)],
+        objects=[_objects(cursor, width, height) for _ in range(owners)],
+        conditions=_conditions(cursor),
+    )
+    cursor.end()
+    active = [place for place, record in enumerate(head.records) if record[0]]
+    if any(place >= min(len(owned.stocks), len(owned.conditions)) for place in active):
+        raise UnreadableError("A player takes part who has no place on the map.")
+    players = tuple(_player(place, head, rules, owned) for place in active)
+    return Original(width, height, terrain, rules.victory, players, owned.objects[0])

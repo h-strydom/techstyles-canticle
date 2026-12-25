@@ -6,6 +6,7 @@ requires-python = "==3.13.*"
 members = [
     "checks",
     "matches",
+    "ror-missions",
     "scenarios",
 ]
 
@@ -373,6 +374,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/89/1a/5f3c22d38bf1d87d1
 wheels = [
     { url = "https://files.pythonhosted.org/packages/bb/f9/15b44d5e4401b0013bbcefe3c09d7bfddcce28cc3d41b1d3077bcedf5b1f/requirements_parser-0.13.1-py3-none-any.whl", hash = "sha256:6e385663eb32589d16e5b22bb6e5251a57908e73803ffff438b53cd6ea2056e0", size = 14926, upload-time = "2026-06-18T07:52:24.171Z" },
 ]
+
+[[package]]
+name = "ror-missions"
+version = "0.1.0"
+source = { editable = "projects/ror-missions" }
 
 [[package]]
 name = "ruff"

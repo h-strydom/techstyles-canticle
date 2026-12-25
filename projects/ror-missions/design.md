@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: proposal. No code exists yet.
+Status: proposal. Of the [merges](#order-of-the-merges), the first is written.
 
 ```
 the player's own AoE1 DE  ->  read  ->  convert  ->  add our mission  ->  a scenario outside the repository
@@ -11,7 +11,7 @@ the player's own AoE1 DE  ->  read  ->  convert  ->  add our mission  ->  a scen
 
 The build gets the path of an AoE1 DE installation, or of a folder with the same layout. It reads the campaign and text files there, copies none of them, and writes only the finished scenario. It refuses a target inside the repository.
 
-We store the SHA-256 of each original, so that a changed file stops the build. The reader steps over the original AI by its length and never decodes it. A test proves this with an invented scenario.
+The build knows the SHA-256 of each original, so that a changed file stops it. The reader steps over the original AI by its length and never decodes it. A test proves this with an invented scenario.
 
 ## What may be public
 

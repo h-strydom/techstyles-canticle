@@ -6,13 +6,26 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 - **Belongs here:** what turns an original mission into one for Return of Rome, and our briefs, triggers and mission AIs.
 - **Does not belong here:** original scenarios, their texts and maps, or a finished build ([what may be public](design.md#what-may-be-public)).
 
-**Status:** the first campaign is chosen and its briefs are proposals. There is no code yet.
+**Status:** the first campaign is chosen and its briefs are proposals. The reader of the original missions works. No mission can be played yet.
 
 | File | What is in it |
 |---|---|
 | [briefs/](briefs/README.md) | One brief for each mission: what every opponent does and never does |
 | [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
 | [tries.md](tries.md) | What must be tried in the game first |
+
+## Use
+
+You need your own AoE1 DE. INSTALLATION is its folder, the one with `Content` in it. Nothing is copied from it.
+
+| Command | What it does |
+|---|---|
+| `uv run ror-missions list INSTALLATION` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
+| `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
+
+The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read or found.
+
+On 2026-12-25 it read all 61 missions of the ten campaigns, and its values were the same as those of the owner's older reader.
 
 ## The first campaign: Reign of the Hittites
 
