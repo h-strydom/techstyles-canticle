@@ -13,12 +13,13 @@ from importlib.resources import files
 from typing import TypedDict, cast
 
 from ror_missions.camps import camps
+from ror_missions.changes import wakes
 from ror_missions.conversion import kinds, left_out, new_object
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import PERSONS
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
-from ror_missions.our_scripts import script
+from ror_missions.our_scripts import in_numbers, script
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
@@ -457,12 +458,16 @@ def _script(original: Original, player: Player, settings: Settings, mission: str
     parts.append("\n".join(rules.lines))
     if "attack" in settings:
         parts += _waves(original, player, settings, followed(player, mission))
-    return "\n".join(part.strip("\n") + "\n" for part in parts if part)
+    return in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+
+
+def alarm(number: int) -> str:
+    """Return the part of a script that tells a trigger when the person hits this player."""
+    return script("general/alarm").replace("own-number", str(number))
 
 
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    if settings is None:
-        return script("still")
-    return _script(original, original.players[number - 1], settings, mission)
+    text = script("still") if settings is None else _script(original, original.players[number - 1], settings, mission)
+    return f"{text}\n{alarm(number)}" if number in wakes(mission) else text

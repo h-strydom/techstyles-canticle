@@ -129,13 +129,13 @@ def _each(installation: Path, campaign: str, work: Callable[[Mission], str]) -> 
     return 2 if problems or not done else 0
 
 
-def _compared(mission: Mission, folder: Path, comfort: Comfort) -> str:
+def _compared(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, str]) -> str:
     """Compare one mission, and keep the list of its differences beside the scenario."""
     name = short_name(mission)
     path = folder / f"{name}{ENDING}"
     original = load(mission)
     asked = wanted(original, name, comfort)
-    found = compare(asked, read_written(path), triggers_of(original, name, comfort))
+    found = compare(asked, read_written(path), triggers_of(original, name, comfort, texts))
     lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
     lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
     lines += [f"note: {note}" for note in found.notes]
@@ -164,7 +164,7 @@ def _compared(mission: Mission, folder: Path, comfort: Comfort) -> str:
 
 def _converted(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, str]) -> str:
     _ = convert(mission, folder, comfort, texts)
-    return _compared(mission, folder, comfort)
+    return _compared(mission, folder, comfort, texts)
 
 
 def _settle(made: Page, *, check: bool) -> int:
@@ -238,10 +238,8 @@ def _run(options: _Options) -> int:
         return _each(options.installation, "", summary)
     if options.what in {"convert", "compare"}:
         comfort = Comfort() if options.original else switched_on()
-        work = partial(_compared, folder=options.folder, comfort=comfort)
-        if options.what == "convert":
-            texts = kept_texts(options.installation)
-            work = partial(_converted, folder=options.folder, comfort=comfort, texts=texts)
+        doer = _converted if options.what == "convert" else _compared
+        work = partial(doer, folder=options.folder, comfort=comfort, texts=kept_texts(options.installation))
         return _each(options.installation, options.campaign, work)
     if options.what in _WRITERS:
         text = _WRITERS[options.what](options)

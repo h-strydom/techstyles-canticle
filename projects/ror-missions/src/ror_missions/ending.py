@@ -9,6 +9,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, ends, wakes
 from ror_missions.comfort import Comfort
@@ -37,7 +39,8 @@ POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each pl
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
 SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
-LARGER_OR_EQUAL, ADD = 4, 2
+COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
+LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 
 type Step = Callable[[Trigger], object]
 
@@ -322,27 +325,47 @@ def _write(scenario: Scenario, way: Way) -> None:
                 _ = before.new_effect.activate_trigger(trigger_id=end.trigger_id)
 
 
+def _unused(scenario: Scenario) -> int:
+    """Return the number of a variable that no trigger changes yet."""
+    used = [
+        effect.variable
+        for trigger in scenario.trigger_manager.triggers
+        for effect in trigger.effects
+        if effect.effect_type == EffectId.CHANGE_VARIABLE
+    ]
+    return max(used, default=-1) + 1
+
+
 def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> None:
-    """Let a player win who holds something long enough. When he loses it, the time begins again."""
+    """Let a player win who holds something long enough. When he loses it, the time begins again.
+
+    A trigger that waits goes on from where it was when it is switched off and on again. So a variable counts the time,
+    and whoever loses the thing begins at 0.
+    """
+    time = _unused(scenario)
     begins = new_trigger(scenario, f"{label(player)} holds {what}")
+    counts = new_trigger(scenario, f"{label(player)} still holds {what}")
     wins = new_trigger(scenario, f"{label(player)} wins: holds {what} for 2000 years")
     breaks = [new_trigger(scenario, f"{label(player)} loses {what}") for _ in lost]
     for step in held:
         _ = step(begins)
-    _ = begins.new_effect.activate_trigger(trigger_id=wins.trigger_id)
+    _ = begins.new_effect.activate_trigger(trigger_id=counts.trigger_id)
     _ = begins.new_effect.display_instructions(
         source_player=player.number,
         display_time=20,
         message=f"{player.name}: {what}. In 2000 years this wins.",
     )
-    _ = wins.new_condition.timer(timer=HELD_SECONDS)
+    counts.enabled, counts.looping = False, True
+    _ = counts.new_condition.timer(timer=COUNTED_IN)
+    _ = counts.new_effect.change_variable(quantity=COUNTED_IN, operation=ADD, variable=time)
+    _ = wins.new_condition.variable_value(quantity=HELD_SECONDS, variable=time, comparison=LARGER_OR_EQUAL)
     _ = wins.new_effect.declare_victory(source_player=player.number, enabled=1)
-    wins.enabled = False
     for one, step in zip(breaks, lost, strict=True):
         one.enabled = False
         _ = step(one)
         _ = begins.new_effect.activate_trigger(trigger_id=one.trigger_id)
-        _ = one.new_effect.deactivate_trigger(trigger_id=wins.trigger_id)
+        _ = one.new_effect.deactivate_trigger(trigger_id=counts.trigger_id)
+        _ = one.new_effect.change_variable(quantity=0, operation=SET, variable=time)
         for other in breaks:
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
@@ -400,7 +423,7 @@ def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             _ = war.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
         _ = war.new_condition.timer(timer=1)
         attacked = new_trigger(scenario, f"{label(him)} is attacked")
-        attacked.new_condition.object_attacked(quantity=1, source_player=number)
+        _ = attacked.new_condition.ai_signal(ai_signal=number)  # His script sends it. No trigger saw an attack.
         causes = [attacked]
         if you(original).stances[number - 1] != ENEMY:  # Where the file calls him your enemy, this is true at once.
             declared = new_trigger(scenario, f"you declare war on {label(him)}")

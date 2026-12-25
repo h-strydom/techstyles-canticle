@@ -1,0 +1,46 @@
+; An opponent who lands his soldiers with orders of his own. For the first 50 seconds they are sent aboard the
+; transport. Then it sails 16 tiles, to a beach that the map of the test has there, and unloads.
+(defconst light-transport 545)
+(defconst gl-shore-x 41)
+(defconst gl-shore-y 42)
+
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-do-not-scale-for-difficulty-level 1)
+    (set-strategic-number sn-number-explore-groups 0)
+    (set-strategic-number sn-number-attack-groups 0)
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-disable-defend-groups 1)
+    (set-strategic-number sn-allow-capturing-gaia-units 0)
+    (up-full-reset-search)
+    (up-find-local c: light-transport c: 1)
+    (up-set-target-object search-local c: 0)
+    (up-get-point position-object gl-shore-x)
+    (up-modify-goal gl-shore-x c:+ 16)
+    (enable-timer 1 10)
+    (enable-timer 2 50)
+    (disable-self)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (up-full-reset-search)
+    (up-find-local c: light-transport c: 1)
+    (up-set-target-object search-local c: 0)
+    (up-reset-search 1 1 0 0)
+    (up-find-local c: infantry-class c: 10)
+    (up-target-objects 1 action-garrison -1 -1)
+    (disable-timer 1)
+)
+
+(defrule
+    (timer-triggered 2)
+=>
+    (up-full-reset-search)
+    (up-find-local c: light-transport c: 1)
+    (up-target-point gl-shore-x action-unload -1 -1)
+    (disable-timer 2)
+    (enable-timer 2 20)
+)

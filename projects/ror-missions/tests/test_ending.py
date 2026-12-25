@@ -192,18 +192,25 @@ def test_the_standard_rules_count_for_everybody() -> None:
     held = {trigger.name: trigger for trigger in triggers if "2000 years" in trigger.name}
     assert len(held) == 4
     for trigger in held.values():
-        assert trigger.enabled == 0
-        assert [each.timer for each in trigger.conditions] == [HELD_SECONDS]
+        assert [each.quantity for each in trigger.conditions] == [HELD_SECONDS]
+    counted = [trigger.conditions[0].variable for trigger in held.values()]
+    assert len(set(counted)) == 4  # Each time has a variable of its own.
     by_id = {trigger.trigger_id: trigger for trigger in triggers}
     (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
     woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-    (wins, *breaks) = woken
-    assert wins.name in held
+    (counts, *breaks) = woken
+    (win,) = (each for each in held.values() if each.name.startswith("You (1) wins: holds all Artifacts"))
+    assert (counts.enabled, counts.looping) == (0, 1)
+    assert counts.conditions[0].timer == counts.effects[0].quantity
+    assert HELD_SECONDS % counts.conditions[0].timer == 0
+    assert counts.effects[0].variable == win.conditions[0].variable
     assert len(breaks) == 2
     for one in breaks:
         effects = [(EffectId(each.effect_type).name, each.trigger_id) for each in one.effects]
-        assert ("DEACTIVATE_TRIGGER", wins.trigger_id) in effects
+        assert ("DEACTIVATE_TRIGGER", counts.trigger_id) in effects
         assert ("ACTIVATE_TRIGGER", starts.trigger_id) in effects
+        (zero,) = (each for each in one.effects if each.effect_type == EffectId.CHANGE_VARIABLE)
+        assert (zero.variable, zero.quantity, zero.operation) == (win.conditions[0].variable, 0, 1)
 
 
 def test_everybody_finds_a_discovery_for_himself() -> None:
@@ -234,7 +241,7 @@ def test_a_neutral_player_goes_to_war_when_attacked() -> None:
     ]
     causes = [_asks(each) for each in triggers if wars[0].trigger_id in [effect.trigger_id for effect in each.effects]]
     assert [next(iter(each)).partition(" ")[0] for each in causes] == [
-        "OBJECT_ATTACKED",
+        "AI_SIGNAL",
         "DIPLOMACY_STATE",
         "CAPTURE_OBJECT",
     ]
@@ -248,7 +255,7 @@ def test_an_enemy_of_yours_who_waits_goes_to_war_when_attacked() -> None:
     mission = Invented([you, *others, thebes], mode=CUSTOM, settings=(0,) * 7)
     triggers = _ended(mission, "glory-of-greece-6")
     asked = [_asks(each) for each in triggers]
-    assert {"OBJECT_ATTACKED source_player=4 quantity=1"} in asked
+    assert [each.conditions[0].ai_signal for each in triggers if _asks(each) == {"AI_SIGNAL"}] == [4]
     assert not any("DIPLOMACY_STATE" in text for each in asked for text in each)
 
 
@@ -272,7 +279,6 @@ def test_the_wonder_of_nineveh_wins_when_it_falls_and_loses_when_it_stands() -> 
     assert falls.enabled == 0
     (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
     assert _wins([held], FOE)
-    assert held.enabled == 0
 
 
 # What the owner's rules and the game change

@@ -4,10 +4,14 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from ror_missions.conversion import switched
+from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET
+from ror_missions.opponents import alarm
+from ror_missions.our_scripts import script
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import ENEMY, FOE, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, defeated, hurt, owns, there
 from scenarios.library import Trigger, new_trigger
+from scenarios.rome import Seat
 
 CLUBMAN, AXEMAN, BOWMAN, PRIEST, VILLAGER = 281, 531, 4, 125, 83
 AXEMAN_HEALTH = 50
@@ -18,13 +22,15 @@ RANGES = (87, 10, 14)  # The Archery Range in the Tool Age, the Bronze Age and t
 VILLAGE = {"Barracks": 12, "Granary": 68, "Storage Pit": 562, "Market": 84, "Stable": 101, "Temple": 104}
 GOVERNMENT_CENTER, HOUSE = 209, 70
 TOOL_AGE, BRONZE_AGE, IRON_AGE = 101, 102, 103
+COUNTER = 0  # No other test uses a variable.
 
 HOLY_MAN = ours("Holy Man")
 QUITTER = ours("Quitter", "quitter")
 FOUNDER = ours("Founder", "founder", food=1000, wood=1000)
 LEVEL = ours("Level", "level")
 LOSER = ours("Loser")
-BYSTANDER = ours("Bystander")
+ALARM = 20  # The signal by which his script tells a trigger that somebody hit him.
+BYSTANDER = Part(Seat("Bystander", "ASSYRIAN-CIV", script=f"{script('still')}\n{alarm(ALARM)}"))
 LEARNER = ours("Learner")
 
 
@@ -73,7 +79,7 @@ def one_who_loses_all(cell: Cell) -> None:
 
 
 def neutral_and_attacked(cell: Cell) -> None:
-    """A neutral player goes to war when the person attacks him, as in Holy Man."""
+    """A neutral player goes to war when the person attacks him, as in Holy Man. His script tells it to the trigger."""
     number, person = cell.number(BYSTANDER), cell.number(PERSON)
     (victim, _) = cell.put(BYSTANDER, CLUBMAN, (14, 5), (14, 7))
     _ = cell.put(BYSTANDER, HOUSE, (19, 5))
@@ -84,7 +90,7 @@ def neutral_and_attacked(cell: Cell) -> None:
     )
 
     def attacked(trigger: Trigger) -> None:
-        trigger.new_condition.object_attacked(quantity=1, source_player=number)
+        _ = trigger.new_condition.ai_signal(ai_signal=ALARM)
 
     war = cell.when("he is attacked", attacked)
     for one, other in ((number, person), (person, number)):
@@ -159,17 +165,25 @@ def better_by_technology(cell: Cell) -> None:
 
 
 def time_begins_again(cell: Cell) -> None:
-    """The 2000 years of a Wonder. Its trigger waits, is switched off when the Wonder falls, and on again later."""
+    """The 2000 years of a Wonder. A variable counts them, and is 0 again when the Wonder falls.
+
+    A trigger that only waits went on from where it was, when it was switched off and on again.
+    """
     done = new_trigger(cell.scenario, "the 30 seconds are over")
-    done.enabled = False
-    _ = done.new_condition.timer(timer=30)
+    _ = done.new_condition.variable_value(quantity=30, variable=COUNTER, comparison=LARGER_OR_EQUAL)
+    counts = new_trigger(cell.scenario, "10 seconds more")
+    counts.enabled, counts.looping = False, True
+    _ = counts.new_condition.timer(timer=COUNTED_IN)
+    _ = counts.new_effect.change_variable(quantity=COUNTED_IN, operation=ADD, variable=COUNTER)
     x, y = cell.tile(5, 5)
     number = cell.number(PERSON)
     _ = done.new_effect.create_object(source_player=number, object_list_unit_id=CLUBMAN, location_x=x, location_y=y)
     for seconds, on in ((10, True), (30, False), (45, True)):
         turn = cell.at(seconds, "switch on" if on else "switch off")
         change = turn.new_effect.activate_trigger if on else turn.new_effect.deactivate_trigger
-        _ = change(trigger_id=done.trigger_id)
+        _ = change(trigger_id=counts.trigger_id)
+        if not on:
+            _ = turn.new_effect.change_variable(quantity=0, operation=SET, variable=COUNTER)
     seen = there(number, CLUBMAN, cell.whole)(1)
     cell.never("the time goes on from where it was", Window(5, 72), seen)
     cell.must("the whole time runs again", Window(72, 90), seen)
