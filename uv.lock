@@ -8,6 +8,7 @@ members = [
     "matches",
     "ror-missions",
     "scenarios",
+    "techtree",
 ]
 
 [[package]]
@@ -430,10 +431,25 @@ version = "0.1.0"
 source = { editable = "tools/scenarios" }
 dependencies = [
     { name = "aoe2scenarioparser" },
+    { name = "techtree" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "aoe2scenarioparser", specifier = "==0.9.9" }]
+requires-dist = [
+    { name = "aoe2scenarioparser", specifier = "==0.9.9" },
+    { name = "techtree", editable = "tools/techtree" },
+]
+
+[[package]]
+name = "techtree"
+version = "0.1.0"
+source = { editable = "tools/techtree" }
+dependencies = [
+    { name = "genieutils-py" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "genieutils-py", specifier = "==0.1.2" }]
 
 [[package]]
 name = "tomli"
