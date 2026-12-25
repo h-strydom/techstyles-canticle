@@ -33,17 +33,17 @@ The three Hittite missions come first, because they are built first.
 
 **5. [Skirmish](ascent-of-egypt/5-skirmish.md)**
 
-- Do the red groups wait, or walk towards you? The file calls you neutral to each other.
+- Does a man fight back when you hit him, and do his neighbours help?
   - Answer: ____
 
 **7. [Trade](ascent-of-egypt/7-trade.md)**
 
-- Does anybody ever turn against you? Who, when, and after what?
+- Does a Libyan ship (brown) ever shoot at a trade ship that comes close?
   - Answer: ____
 
 **11. [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md)**
 
-- Do red soldiers land from ships? In which minute, how many, and where?
+- In which minute do the first red soldiers land, how many, and where? Do they stop after three or four landings?
   - Answer: ____
 
 ### Glory of Greece
@@ -127,7 +127,7 @@ The three Hittite missions come first, because they are built first.
 
 **8. [Religion](ascent-of-egypt/8-religion.md)**
 
-- Does the Stone Thrower ever march on your city?
+- In which minute does the Stone Thrower come to your city, and who walks with it?
   - Answer: ____
 
 **9. [The River Outpost](ascent-of-egypt/9-the-river-outpost.md)**
@@ -137,7 +137,9 @@ The three Hittite missions come first, because they are built first.
 
 **10. [Naval Warfare](ascent-of-egypt/10-naval-warfare.md)**
 
-- Does red land soldiers? Does it carry the Artifact away or take it back?
+- In which minute do the first red soldiers land, how many, and where?
+  - Answer: ____
+- Do they take the Artifact back?
   - Answer: ____
 
 **12. [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md)**
