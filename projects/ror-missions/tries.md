@@ -8,7 +8,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 20, 6 and 7 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are five maps with 24, 20, 4, 7 and 4 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -41,7 +41,7 @@ Some tests add a line that only tells something, such as the level of difficulty
 | 8 | Do villagers leave the fire of a tower and of archers, and work elsewhere? | villagers under a tower, villagers under archers | Triggers send them away |
 | 9 | Which level of difficulty do a trigger and a script see? The map runs once for each level | level of difficulty | The settings come from what the game shows here |
 | 10 | Who gets what belongs to nobody? | the tests of [nobody's things](#what-belongs-to-nobody), one who resigns | A trigger gives it to the person |
-| 11 | Can sources last longer at a slightly lower income? | [sources that last](#sources-that-last-longer) | We leave the sources as they are |
+| 11 | Can sources last longer at a slightly lower income? | [wood, gold and food that lasts](#sources-that-last-longer) | We take the trigger out again, and say so in the rules |
 | 12 | Can Chariot Archers of our script shoot and keep their distance? | [harasser](#a-harasser) | Triggers send small groups that come and go |
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
 | 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (3) | The substitute, if it is good |
@@ -88,7 +88,11 @@ The rules want opponents who [get more out of each source and gather more slowly
 | What a source gives in the end | trigger Modify Resource on that factor, times 3 and then through 2 | 150% |
 | How fast it gets smaller | trigger Modify Attribute "work rate" on the villager of each trade, times 3 and then through 5 | 60% |
 
-So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. The test compares two equal towns after 10 minutes: the one with sources that last has at least 80% of the wood of the other, and more trees.
+So the income is 90%. Both belong to the player and not to the source. So what is left in a source is all there for a person who takes the place. A trigger with the condition Difficulty Level could change it for one level. Three tests compare two equal towns after 10 minutes, one each for wood, gold and berries. The town whose sources last must have 80 to 97% of the income of the other, and at least 3 trees or bushes more. The upper end matters: when nothing works, the income is 100%, and when only the speed stays as it was, 150%. A gold mine is too large to be used up in that time, so gold has only the first half.
+
+That such a factor makes a source last longer was seen in Return of Rome before ([old findings](../../research/old-findings.md), fact 24). Whether a trigger had set it, the note does not say.
+
+**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
 
 ### A harasser
 

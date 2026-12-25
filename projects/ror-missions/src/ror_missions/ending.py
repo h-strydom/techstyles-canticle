@@ -26,8 +26,9 @@ from ror_missions.goals import (
 )
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
-from ror_missions.opponents import followed
+from ror_missions.opponents import followed, has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
+from ror_missions.sources import last_longer
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
@@ -443,3 +444,6 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
     _call(scenario, original, numbers, mission)
+    for player in original.players:
+        if has_town(player, mission):
+            last_longer(scenario, player.number, label(player))

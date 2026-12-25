@@ -365,6 +365,11 @@ def followed(player: Player, mission: str) -> Object | None:
     return thing
 
 
+def has_town(player: Player, mission: str) -> bool:
+    """Say whether a script of ours runs a town for an opponent, with villagers who gather."""
+    return "town" in all_settings().get(mission, {}).get(str(player.number), {})
+
+
 def _goal_of(original: Original, thing: Object) -> tuple[int, int]:
     """Give the middle of the place where the person has to bring a thing. He is on his way there."""
     for condition in original.players[0].conditions:

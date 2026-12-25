@@ -20,7 +20,7 @@ from ror_missions.suite.seen import destroyed, owns
 from scenarios.library import Scenario, Trigger, opened
 
 SCRIPTS = (
-    *("breaker", "cutters", "empty", "finder", "founder", "harasser", "lander"),
+    *("breaker", "cutters", "miners", "foragers", "empty", "finder", "founder", "harasser", "lander"),
     *("level", "limited", "payer", "quitter", "still", "town", "workers"),
 )
 MAPS = planned(ENTRIES)

@@ -12,7 +12,7 @@
 
 ## Method
 
-The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`), map 2 (`d9fc9bcaf5bf8cc77d98b08bd7bccf052c39899ef2686868f8509360480a58e4`) and map 3 (`42197aae5b1e2e34bf630328e28f404818abc96b1cecb2a5da0b83e568f30f8d`).
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`), map 2 (`d9fc9bcaf5bf8cc77d98b08bd7bccf052c39899ef2686868f8509360480a58e4`) and map 4 (`1afcd1fae97fc87de7d2ff99845e2470b7c2e5720b21111f9185cefb426a18d4`).
 
 A soldier of a player, an Axeman, walks at 0:20 to a thing of Gaia and stands beside it, or as many tiles away as the line says. He must be there by 1:00, or the line says "not measured". When the thing should change its owner, it must do so by 1:30. When it should not, it must be there at 1:30 and still belong to nobody, while he stands beside it. So a dead thing or a lost walker is never good. The person has the seat of a human player, and triggers move his soldiers. "Our script" is [still.per](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which sets `sn-allow-capturing-gaia-units` to 0, and the finder's is [finder.per](../../../projects/ror-missions/src/ror_missions/scripts/finder.per), which sets it to 1.
 
@@ -37,7 +37,7 @@ A soldier of a player, an Axeman, walks at 0:20 to a thing of Gaia and stands be
 
 When a finder gets nothing, no script gets anything here, and the claims about our script stay open.
 
-`one who resigns` (map 3) shows whether the person gets the soldier of a player who is out, and `neutral players` (map 2) that a soldier of a neutral player keeps his owner beside another one. They are decided in the same way.
+`one who resigns` (map 4) shows whether the person gets the soldier of a player who is out, and `neutral players` (map 2) that a soldier of a neutral player keeps his owner beside another one. They are decided in the same way.
 
 The results end with one recommended setting for each case of the missions: a soldier, a villager, a hero, a building and a War Chest, for the person and against a computer player. Each decided claim becomes a finding of its own.
 
