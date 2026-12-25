@@ -36,6 +36,7 @@ FULL = record(
     struct.pack("<if", 2, 0.5),
     struct.pack("<2i", 3, 3) + "h\u00e9".encode(),
     struct.pack("<i3f", 4, 1.5, 2.5, 0),
+    struct.pack("<2i2f", 5, 2, 0.25, 8),
 )
 
 
@@ -127,7 +128,7 @@ def test_a_script_that_changed_after_the_batch_is_refused(make_batch: MakeBatch)
 def test_the_records_of_a_test_are_read():
     found = state.read(START + state_record(0, 1) + FULL + record(4, b"end"))
     assert found.records == (
-        state.Record(3, 3000, "fight", (-7, 0.5, "h\u00e9", (1.5, 2.5, 0.0))),
+        state.Record(3, 3000, "fight", (-7, 0.5, "h\u00e9", (1.5, 2.5, 0.0), (0.25, 8.0))),
         state.Record(4, 4000, "end", ()),
     )
     assert list(found.seconds) == [0]
@@ -153,7 +154,7 @@ def test_the_command_prints_the_records(tmp_path: Path, capsys: pytest.CaptureFi
         "second": 3,
         "milliseconds": 3000,
         "name": "fight",
-        "values": [-7, 0.5, "h\u00e9", [1.5, 2.5, 0.0]],
+        "values": [-7, 0.5, "h\u00e9", [1.5, 2.5, 0.0], [0.25, 8.0]],
     }
     assert json.loads(second)["name"] == "end"
 

@@ -35,7 +35,7 @@ void writeHead(int kind = 0) {
     xsWriteInt(xsGetVictoryPlayer());
 }
 
-// For the script of a test, which follows after this one. openRecord, then any of the four, then closeRecord.
+// For the script of a test, which follows after this one. openRecord, then any of the five, then closeRecord.
 void openRecord(string name = "") {
     xsCreateFile(true);
     writeHead(cKindRecord);
@@ -60,6 +60,12 @@ void recordText(string value = "") {
 void recordPlace(vector value = vector(0.0, 0.0, 0.0)) {
     xsWriteInt(4);
     xsWriteVector(value);
+}
+
+// Many numbers at once. As many calls of xsWriteFloat have to follow as it says.
+void recordFloats(int count = 0) {
+    xsWriteInt(5);
+    xsWriteInt(count);
 }
 
 void closeRecord() {
