@@ -37,19 +37,22 @@ def _options(arguments: Sequence[str] | None) -> _Options:
 
 
 def _list(installation: Path) -> int:
-    """Read all missions. One that cannot be read does not stop the others."""
-    unreadable = 0
-    count = 0
+    """Read all missions. A mission or a file that cannot be read does not stop the others."""
+    read, problems = 0, 0
     for path in campaign_files(installation):
-        for mission in missions_in(path):
-            count += 1
-            try:
-                print(summary(mission))
-            except UnreadableError as problem:
-                unreadable += 1
-                print(f"{mission.campaign} {mission.number}: {problem}", file=sys.stderr)
-    print(f"{count - unreadable} of {count} missions read to the last byte")
-    return 2 if unreadable else 0
+        try:
+            for mission in missions_in(path):
+                try:
+                    print(summary(mission))
+                    read += 1
+                except UnreadableError as problem:
+                    problems += 1
+                    print(f"{mission.campaign} {mission.number}: {problem}", file=sys.stderr)
+        except (UnreadableError, OSError) as problem:
+            problems += 1
+            print(f"{path.name}: {problem}", file=sys.stderr)
+    print(f"{read} missions read to the last byte, {problems} problems")
+    return 2 if problems else 0
 
 
 def _run(options: _Options) -> int:
@@ -70,6 +73,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, TargetExistsError) as problem:
+    except (UnreadableError, TargetExistsError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2

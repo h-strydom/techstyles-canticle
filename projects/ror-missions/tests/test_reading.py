@@ -1,3 +1,4 @@
+import zlib
 from dataclasses import replace
 from pathlib import Path
 
@@ -5,8 +6,8 @@ import pytest
 from made_up import AI, Invented, Person, install, mission_file
 
 from ror_missions.campaigns import campaign_files, missions_in, one_mission
-from ror_missions.cursor import Cursor, UnreadableError
-from ror_missions.originals import read
+from ror_missions.cursor import LONGEST_NAME, Cursor, UnreadableError
+from ror_missions.originals import LARGEST_MISSION, read
 
 
 def test_reads_players_objects_map_and_victory(raid: Invented) -> None:
@@ -54,7 +55,11 @@ def test_never_decodes_the_ai(raid: Invented, monkeypatch: pytest.MonkeyPatch) -
         ({"separator": b"abcd"}, "separator before the rules"),
         ({"size": (0, 5)}, "0 by 5"),
         ({"neutral": [(7, 59, 99.0, 1.0)]}, "Object 7 stands outside"),
-        ({"condition_places": 4}, "3 places"),
+        ({"condition_places": 4}, "counts 4 owners"),
+        ({"owners": 0}, "counts 0 owners"),
+        ({"neutral": [(7, 59, float("nan"), 1.0)]}, "not finite"),
+        ({"people": [Person("A", wishes=[(4, 0, 0, (float("inf"), 0, 0, 0), 0, 0, 0, 0)])]}, "not finite"),
+        ({"behind": b"more"}, "4 bytes are left behind the packed part"),
         ({"after": b"more"}, "4 bytes are left"),
         ({"people": [Person("A", age=9)]}, "age 9"),
         ({"people": [Person("A", wishes=[(44, 0, 0, (0, 0, 0, 0), 0, 0, 0, 0)])]}, "condition 44"),
@@ -73,6 +78,32 @@ def test_refuses_a_damaged_file(raid: Invented) -> None:
         _ = read(whole[: 8 + int.from_bytes(whole[4:8], "little")] + b"\xff" * 40)
     with pytest.raises(UnreadableError, match="ends too early"):
         _ = read(whole[: len(whole) // 2])
+
+
+def test_stops_unpacking_a_file_that_grows_too_large() -> None:
+    packer = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    bomb = b"1.21" + bytes(4) + packer.compress(bytes(LARGEST_MISSION + 1)) + packer.flush()
+    assert len(bomb) < 100_000
+    with pytest.raises(UnreadableError, match="more than"):
+        _ = read(bomb)
+
+
+@pytest.mark.parametrize("length", [LONGEST_NAME, LONGEST_NAME + 1, 300, 500, 2000, 65535])
+def test_a_damaged_length_never_makes_the_ai_a_name(raid: Invented, length: int) -> None:
+    """The last name stands closest to the AI. Only names become text, so their bytes are what matters."""
+    last = replace(raid, people=[*raid.people, *(Person("") for _ in range(13)), Person("LAST")])
+    whole = mission_file(last)
+    start = 8 + int.from_bytes(whole[4:8], "little")
+    body = zlib.decompress(whole[start:], -zlib.MAX_WBITS)
+    at = body.index(b"LAST") - 2
+    cursor = Cursor(body[:at] + length.to_bytes(2, "little") + body[at + 2 :])
+    cursor.skip(at - 2)
+    if length > LONGEST_NAME:
+        with pytest.raises(UnreadableError, match=f"{length} bytes"):
+            _ = cursor.name()
+    else:
+        _ = cursor.name()
+        assert cursor.place < body.index(AI)
 
 
 def test_finds_campaigns_in_the_order_of_the_game(installation: Path) -> None:

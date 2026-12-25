@@ -40,8 +40,10 @@ class Invented:
     ai: bytes = AI
     separator: bytes = SEPARATOR
     picture: int = 0
+    owners: int = 9
     condition_places: int = 9
     after: bytes = b""
+    behind: bytes = b""
 
 
 def text(words: str) -> bytes:
@@ -125,7 +127,7 @@ def mission_file(mission: Invented) -> bytes:
             _rules(mission, people),
             struct.pack("<II", width, height),
             tiles,
-            struct.pack("<I", 1 + len(shown)),
+            struct.pack("<I", mission.owners),
             *(struct.pack("<5f", *(each.stock if each else (0,) * 5)) for each in shown),
             _objects(mission.neutral),
             *(_objects(each.objects if each else []) for each in shown),
@@ -135,7 +137,7 @@ def mission_file(mission: Invented) -> bytes:
     )
     packer = zlib.compressobj(wbits=-zlib.MAX_WBITS)
     header = struct.pack("<II", 3, 0) + text("made up")
-    return b"1.21" + struct.pack("<I", len(header)) + header + packer.compress(body) + packer.flush()
+    return b"1.21" + struct.pack("<I", len(header)) + header + packer.compress(body) + packer.flush() + mission.behind
 
 
 def campaign_file(missions: list[bytes]) -> bytes:

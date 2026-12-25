@@ -1,10 +1,14 @@
 """Reads the values of an AoE1 DE file one after another."""
 
+import math
 import struct
 from typing import cast
 
 # A text starts with these two bytes. Its length in two bytes follows, and then the text.
 TEXT_MARK = b"\x60\x0a"
+# The longest name in the 61 missions has 25 bytes. Between the last name and the AI's bytes stand more than 300 bytes
+# of numbers, so with this limit a damaged length never reaches the AI.
+LONGEST_NAME = 100
 
 
 class UnreadableError(Exception):
@@ -41,7 +45,12 @@ class Cursor:
         return value
 
     def fractions(self, count: int) -> tuple[float, ...]:
-        return cast("tuple[float, ...]", self._values(f"{count}f"))
+        """Read numbers with a fraction. One that is not finite is damage."""
+        place = self.place
+        found = cast("tuple[float, ...]", self._values(f"{count}f"))
+        if not all(map(math.isfinite, found)):
+            raise UnreadableError(f"A number at place {place} is not finite.")
+        return found
 
     def expect(self, wanted: bytes, name: str) -> None:
         place = self.place
@@ -52,9 +61,13 @@ class Cursor:
         """Step over bytes that have their length in two bytes in front."""
         self.skip(self.number("H"))
 
-    def text(self) -> str:
+    def name(self) -> str:
+        """Read a short text. This is the only place that turns bytes of a file into text."""
         self.expect(TEXT_MARK, "text")
-        return self.take(self.number("H")).decode(errors="replace")
+        length = self.number("H")
+        if length > LONGEST_NAME:
+            raise UnreadableError(f"A name would have {length} bytes, and we expect at most {LONGEST_NAME}.")
+        return self.take(length).decode(errors="replace")
 
     def skip_text(self) -> None:
         self.expect(TEXT_MARK, "text")

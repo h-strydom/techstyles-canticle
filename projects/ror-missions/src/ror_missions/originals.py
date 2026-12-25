@@ -15,14 +15,16 @@ from dataclasses import dataclass, field
 from ror_missions.cursor import Cursor, UnreadableError
 
 VERSION = 3.13
-PLACES = 16  # A file has room for this many players, and only 8 of them can have conditions of their own.
-PLACES_WITH_CONDITIONS = 8
+PLACES = 16  # A file has room for this many players, and only 8 of them can own something.
+PLACES_ON_THE_MAP = 8
 MESSAGES = 5
 CINEMATICS = 4
 AI_PARTS = 3
 SEPARATOR = b"\x9d\xff\xff\xff"
 OLD_CONDITIONS = 11520  # Bytes of a form that the game does not use any more.
 LARGEST_MAP = 512
+OWNERS = 9  # Nobody and 8 players.
+LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions has less than one million.
 
 AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
 MODES = ("standard", "conquest", "score", "time", "custom")
@@ -129,9 +131,16 @@ def _unpacked(content: bytes) -> bytes:
     cursor.skip(cursor.number("I"))
     unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
     try:
-        return unpacker.decompress(content[cursor.place :])
+        found = unpacker.decompress(content[cursor.place :], LARGEST_MISSION)
     except zlib.error as problem:
         raise UnreadableError("The packed part is damaged.") from problem
+    if len(found) >= LARGEST_MISSION:
+        raise UnreadableError(f"The packed part has more than {LARGEST_MISSION} bytes.")
+    if not unpacker.eof:
+        raise UnreadableError("The packed part ends too early.")
+    if unpacker.unused_data:
+        raise UnreadableError(f"{len(unpacker.unused_data)} bytes are left behind the packed part.")
+    return found
 
 
 def _head(cursor: Cursor) -> _Head:
@@ -139,7 +148,7 @@ def _head(cursor: Cursor) -> _Head:
     (version,) = cursor.fractions(1)
     if round(version, 3) != VERSION:
         raise UnreadableError(f"The mission has version {version:.3f}, and we know only {VERSION}.")
-    head = _Head(names=[cursor.text() for _ in range(PLACES)])
+    head = _Head(names=[cursor.name() for _ in range(PLACES)])
     cursor.skip(4 * PLACES)
     head.records = [cursor.numbers("I", 4) for _ in range(PLACES)]
     cursor.skip(9)
@@ -187,6 +196,13 @@ def _map(cursor: Cursor) -> tuple[int, int, Counter[int]]:
     return width, height, Counter(cursor.take(3 * width * height)[::3])
 
 
+def _owners(cursor: Cursor) -> int:
+    owners = cursor.number("I")
+    if owners != OWNERS:
+        raise UnreadableError(f"The mission counts {owners} owners, and we expect {OWNERS}.")
+    return owners
+
+
 def _objects(cursor: Cursor, width: int, height: int) -> tuple[Object, ...]:
     found: list[Object] = []
     for _ in range(cursor.number("I")):
@@ -209,9 +225,7 @@ def _condition(cursor: Cursor) -> Condition:
 
 
 def _conditions(cursor: Cursor) -> list[tuple[Condition, ...]]:
-    places = cursor.number("I") - 1
-    if places != PLACES_WITH_CONDITIONS:
-        raise UnreadableError(f"There are {places} places with conditions, and we expect {PLACES_WITH_CONDITIONS}.")
+    places = _owners(cursor) - 1
     found: list[tuple[Condition, ...]] = []
     for _ in range(places):
         cursor.skip_short()
@@ -256,7 +270,7 @@ def read(content: bytes) -> Original:
     _skip_ai(cursor)
     rules = _rules(cursor)
     width, height, terrain = _map(cursor)
-    owners = cursor.number("I")
+    owners = _owners(cursor)
     owned = _Owned(
         stocks=[tuple(map(int, cursor.fractions(5))) for _ in range(owners - 1)],
         objects=[_objects(cursor, width, height) for _ in range(owners)],
@@ -264,7 +278,7 @@ def read(content: bytes) -> Original:
     )
     cursor.end()
     active = [place for place, record in enumerate(head.records) if record[0]]
-    if any(place >= min(len(owned.stocks), len(owned.conditions)) for place in active):
+    if any(place >= PLACES_ON_THE_MAP for place in active):
         raise UnreadableError("A player takes part who has no place on the map.")
     players = tuple(_player(place, head, rules, owned) for place in active)
     return Original(width, height, terrain, rules.victory, players, owned.objects[0])

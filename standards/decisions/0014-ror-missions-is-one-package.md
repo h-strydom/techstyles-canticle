@@ -1,6 +1,6 @@
 # 0014: The missions for Return of Rome are one package, with its own reader for AoE1 DE
 
-Status: proposed
+Status: accepted
 Date: 2026-12-25
 
 ## Context
