@@ -7,6 +7,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "genieutils-py>=0.1.2",
     "lz4>=4.4",
+    "miniaudio>=1.73",
     "pillow>=12",
     "scenarios",
     "techtree",

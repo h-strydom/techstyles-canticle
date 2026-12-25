@@ -12,7 +12,7 @@ from ror_missions.book import BOOK, on_page
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, one_mission
-from ror_missions.mod import RESOURCES, WIDGETS, campaign_file, screen_of
+from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, screen_of
 
 BOOK_SIZE = (5120, 2160)
 TITLE = "Reign of the Hittites"
@@ -50,6 +50,10 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
         picture = f"textures/campaign/reign-of-the-hittites/{number}/intro/%d.png"
         assert picture in text
         assert (widgets / picture.replace("%d", "1")).is_file()
+        for which in ("intro", "victory"):
+            sound = f"canticle_reign_of_the_hittites_{number}_{which}"
+            assert f'"Sound": "{sound}"' in text
+            assert (folder / TITLE / SOUNDS / f"{sound}.wem").is_file()
     assert "Hattusa" in json.dumps(intro) or "Hittite" in json.dumps(intro)
     assert main(["campaign", "hittites", str(game), str(folder)]) == 2
 
