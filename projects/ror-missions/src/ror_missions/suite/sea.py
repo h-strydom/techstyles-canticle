@@ -5,16 +5,21 @@ from ror_missions.suite.entry import FOE, PERSON, Entry, ours
 from ror_missions.suite.seen import both, there
 
 CLUBMAN, LIGHT_TRANSPORT, BARRACKS, HOUSE, OAK = 281, 545, 12, 70, 411
-WATER, UNLOAD = 1, 9
-LANDER = ours("Lander", "lander")
+WATER, BEACH = 1, 2
+GARRISON, UNLOAD = 7, 9
+LANDER, FERRY = ours("Lander", "lander"), ours("Ferry", "ferry")
 SIZE = (42, 20)
 SOLDIERS = ((9, 7), (9, 8), (9, 9), (9, 10))
-SHIP, ASHORE = (14, 8), (30, 8)
+SHIP, ASHORE = (13, 8), (29, 8)
 
 
 def _strait(cell: Cell) -> None:
-    """Make two shores with water between them. Trees keep feet off the rim, so only a ship brings anybody across."""
+    """Make two shores with water between them. Trees keep feet off the rim, so only a ship brings anybody across.
+
+    The far shore is a beach, as on the maps of the originals. No order set anybody ashore on grass.
+    """
     cell.ground(WATER, cell.area(12, 2, 27, 17))
+    cell.ground(BEACH, cell.area(26, 2, 29, 17))
     _ = cell.put(None, OAK, *((x, y) for x in range(12, 28) for y in (0, 1, 18, 19)))
     _ = cell.put(PERSON, HOUSE, (38, 9))
 
@@ -32,7 +37,7 @@ def _aboard(ship: int, amount: int) -> Step:
 def _board(cell: Cell, seconds: int, who: list[int], ship: int) -> None:
     order = cell.at(seconds, "go aboard")
     _ = order.new_effect.task_object(
-        source_player=cell.number(FOE), selected_object_ids=who, location_object_reference=ship
+        source_player=cell.number(FOE), selected_object_ids=who, location_object_reference=ship, action_type=GARRISON
     )
 
 
@@ -48,7 +53,7 @@ def _unload(cell: Cell, ship: int) -> None:
 
 def by_triggers(cell: Cell) -> None:
     _strait(cell)
-    far = there(cell.number(FOE), CLUBMAN, cell.area(28, 0, 41, 19))
+    far = there(cell.number(FOE), CLUBMAN, cell.area(26, 0, 41, 19))
     soldiers = cell.put(FOE, CLUBMAN, *SOLDIERS)
     (ship,) = cell.put(FOE, LIGHT_TRANSPORT, SHIP)
     _board(cell, 10, soldiers, ship)
@@ -66,8 +71,19 @@ def by_itself(cell: Cell) -> None:
     _ = cell.put(LANDER, BARRACKS, (4, 9))
     (ship,) = cell.put(LANDER, LIGHT_TRANSPORT, SHIP)
     cell.note("somebody goes aboard", Window(30, 480), _aboard(ship, 1))
-    far = there(cell.number(LANDER), CLUBMAN, cell.area(28, 0, 41, 19))
+    far = there(cell.number(LANDER), CLUBMAN, cell.area(26, 0, 41, 19))
     cell.must("somebody is on the far shore", Window(30, 480), far(1))
+
+
+def by_ferry(cell: Cell) -> None:
+    """Our script names the ship in its orders: go aboard, sail, unload."""
+    _strait(cell)
+    _ = cell.put(FERRY, CLUBMAN, *SOLDIERS)
+    (ship,) = cell.put(FERRY, LIGHT_TRANSPORT, SHIP)
+    cell.needs("4 are aboard", Window(10, 60), _aboard(ship, 4))
+    cell.must(
+        "4 are on the far shore", Window(60, 240), there(cell.number(FERRY), CLUBMAN, cell.area(26, 0, 41, 19))(4)
+    )
 
 
 def _set_ashore(cell: Cell, ship: int, crew: list[int], at: Tile) -> None:
@@ -75,7 +91,7 @@ def _set_ashore(cell: Cell, ship: int, crew: list[int], at: Tile) -> None:
 
     Then its passengers vanish. A ship that was sunk brings nobody.
     """
-    area = cell.around(26, at[1], 2)
+    area = cell.around(25, at[1], 3)
 
     # Who was aboard? Whoever is where the ship is, or nowhere on the map. One of the two is how the game counts a
     # passenger, and we do not know which. A man who stayed at home is neither.
@@ -116,8 +132,8 @@ def by_substitute(cell: Cell) -> None:
         _set_ashore(cell, ship, crew, (30, y - 3))
     sunk = cell.at(65, "the second ship sinks")
     _ = sunk.new_effect.kill_object(source_player=foe, selected_object_ids=[ships[1]])
-    cell.exactly("3 are ashore from the first ship", 120, 3, there(foe, CLUBMAN, cell.area(28, 0, 41, 9)))
-    cell.exactly("nobody comes from the sunk ship", 120, 0, there(foe, CLUBMAN, cell.area(28, 10, 41, 19)))
+    cell.exactly("3 are ashore from the first ship", 120, 3, there(foe, CLUBMAN, cell.area(26, 0, 41, 9)))
+    cell.exactly("nobody comes from the sunk ship", 120, 0, there(foe, CLUBMAN, cell.area(26, 10, 41, 19)))
     cell.exactly("the first crew is 4 men again", 122, 4, there(foe, CLUBMAN, cell.whole))
 
 
@@ -131,6 +147,7 @@ SEA = (
         by_itself,
         ((PERSON, LANDER),),
     ),
+    Entry("landing, by orders", "Our script lands soldiers with orders for the ship", SIZE, (PERSON, FERRY), by_ferry),
     Entry(
         "landing, substitute",
         "Triggers set ashore as many as the ship holds, and nobody from a sunk one",

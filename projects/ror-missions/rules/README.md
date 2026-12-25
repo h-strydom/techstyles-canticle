@@ -137,14 +137,14 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 
 ### Players who are neutral
 
-In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. The closest substitute depends on the mission, and its document says which one:
+In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. Which of the two holds in a mission is not settled. The closest substitute depends on the mission, and its document says which one:
 
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
 
 ### Landings
 
-**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody so far ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). Whether a computer player lands by itself has not been tried.
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself.
 
 | Mission | Who lands | How we know |
 |---|---|---|

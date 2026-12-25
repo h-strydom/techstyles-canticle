@@ -82,3 +82,14 @@ def test_a_player_can_have_no_ai_at_all(tmp_path: Path) -> None:
     assert (garrison.human, garrison.ai_type) == (False, 2)
     # The library writes what the editor writes for "None": one rule that does nothing.
     assert garrison.ai_script.count("defrule") == 1
+
+
+def test_two_players_of_one_name_keep_their_own_scripts() -> None:
+    """The game finds a script by its name. Two players called Babylon got the same one, and a city left its walls."""
+    seats = [Seat("You", "HITTITE-CIV", human=True), *(Seat("Babylon", "BABYLONIAN-CIV", script=each) for each in "ab")]
+    players = for_rome(120, seats).player_manager.players
+    assert [(players[number].tribe_name, players[number].ai_script) for number in (2, 3)] == [
+        ("Babylon", "a"),
+        ("Babylon", "b"),
+    ]
+    assert players[2].personality != players[3].personality

@@ -16,7 +16,7 @@ from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, Settings, all_settings, rome_id, script_for
 from ror_missions.originals import Original
-from ror_missions.our_scripts import script
+from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.sources import MULTIPLY, WORK_RATE
 
 RULES = Path(__file__).parents[1] / "rules"
@@ -190,8 +190,8 @@ def test_guards_are_soldiers_and_no_priests_ships_or_heroes() -> None:
     text = script_for(MISSIONS["reign-of-the-hittites-3"], "reign-of-the-hittites-3", 3)
     counted, _, _ = text.partition("(up-modify-goal gl-ready c:- 5)")
     search = counted.rpartition("(up-full-reset-search)")[2]
-    assert "infantry-class c: 40" in search
-    assert "object-data-type == hero" in search
+    assert "(up-find-local c: 906 c: 40)" in search
+    assert "(up-remove-objects 1 1 == hero)" in search
     assert "gl-soldiers" not in search
 
 
@@ -266,3 +266,26 @@ def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
     (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
     assert "(goal gl-called 0)" in stays
     assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
+
+
+def test_an_opponent_who_waits_tells_that_the_person_hit_him() -> None:
+    """A trigger does not see it, so his script does."""
+    anybody = MISSIONS["reign-of-the-hittites-1"]  # The script that stands still does not look at the mission.
+    text = script_for(anybody, "voices-of-babylon-1", 2)
+    assert "(up-compare-goal gl-alarm-player == 1)" in text
+    assert "(set-signal 2)" in text
+    assert "set-signal" not in script_for(anybody, "yamato-5", 2)
+
+
+def test_no_command_holds_a_name_that_the_game_may_not_know() -> None:
+    """Return of Rome refused `object-data-distance`, and then the whole script did not run."""
+    texts = [script(name) for name in ("breaker", "harasser", "town", "workers")]
+    texts += [
+        script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", number) for number in range(2, 6)
+    ]
+    unknown = ("object-data", "status-", "search-", "position-")
+    for text in texts:
+        commands = cast("list[str]", re.findall(r"\(up-([^()]+)\)", text))
+        words = {word for command in commands for word in command.split()[1:]}
+        assert not words & NUMBERS.keys()
+        assert not {word for word in words if word.startswith(unknown)}
