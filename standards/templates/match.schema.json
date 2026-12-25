@@ -48,8 +48,8 @@
       "description": "The place of the player who won. Draw is also a match that ended at its time limit. Void is a match that does not count, as the plan says"
     },
     "ended": {
-      "enum": ["win", "time limit", "sources disagree", "hang", "left", "wrong settings"],
-      "description": "How it ended. Left is a match that somebody or something else closed"
+      "enum": ["win", "time limit", "sources disagree", "hang", "left", "wrong settings", "incomplete"],
+      "description": "How it ended. Left is a match that somebody or something else closed. Incomplete is one that ended, while the file of our script did not show it"
     },
     "sources": {
       "type": "object",

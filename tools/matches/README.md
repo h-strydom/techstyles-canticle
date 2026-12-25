@@ -1,6 +1,6 @@
 # matches
 
-Plays batches of matches between two computer players, without a person. For each match it stores who won, and the state of both sides in each game second.
+Plays batches of matches between two computer players, without a person. For each match it stores who won, and what both sides had in each game second.
 
 - **Supports:** AoE2 DE, in a window of 1920 by 1080 with the English texts. Not Return of Rome.
 - **Belongs here:** starting, following and recording matches.
@@ -43,13 +43,15 @@ A JSON file in the folder of an experiment, committed together with a complete `
 | `civilization` | One from the list in `plan.py` |
 | `difficulty` | One for both players. The game has no other |
 | `speed` | 2, 4 or 8 |
-| `time_limit` | Game seconds |
+| `time_limit` | Game seconds, at most 6000. The game lets the script write only [1 MiB](../../research/findings/F-0029-a-script-writes-one-mebibyte.md) |
 
 All other settings are the standard ones. The runner compares them with the references before each start.
 
 ## What it stores
 
 One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in the [form](../../standards/templates/match.schema.json) of all matches. The raw files stay outside git: the file of our script, the recording, and pictures of the last two pages.
+
+The script writes resources, age, population and kills of both players in each game second, all other values every ten seconds and at the end, and a list of the units every minute. [canticle-match.xs](src/matches/installed/canticle-match.xs) shows the order.
 
 | `ended` | `result` | When |
 |---|---|---|
@@ -58,6 +60,7 @@ One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in t
 | `sources disagree` | `void` | Two of the three name different winners, or only the script names one |
 | `hang` | `void` | The window was black or gone, or no game second passed for 90 seconds |
 | `left` | `void` | The game went back to its menus without an end |
+| `incomplete` | `void` | The match ended, and the file of our script does not show it |
 | `wrong settings` | `void` | Other civilisations, another difficulty or another limit played. The batch stops at once |
 
 A void match is played again. The batch stops at the third one. After a hang the runner restarts the game, at most twice for a batch. The game also hangs sometimes when it starts, behind a black window, and that counts too. When the computer of the game is frozen, it waits, and notes it.

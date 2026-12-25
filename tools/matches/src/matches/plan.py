@@ -10,6 +10,7 @@ from typing import cast
 
 # Extra presses of the key for a faster game, from the speed "Fast" on the page with the settings.
 SPEEDS = {2: 0, 4: 1, 8: 2}
+LONGEST = 6000
 AIS_OF_THE_GAME = ("AI", "AI (CD version)", "AI (HD version)")
 DIFFICULTIES = {"Easiest": 4, "Standard": 3, "Moderate": 2, "Hard": 1, "Hardest": 0, "Extreme": -1}
 
@@ -197,6 +198,8 @@ def read(path: Path) -> Batch:
         time_limit=document.number("time_limit"),
     )
     document.end()
+    if batch.time_limit > LONGEST:
+        raise PlanError(f'"time_limit" is at most {LONGEST}. The file of the script would not hold more (F-0029).')
     if batch.speed not in SPEEDS:
         raise PlanError(f'"speed" must be one of: {", ".join(map(str, SPEEDS))}')
     if not re.fullmatch(r"\w+", batch.map):

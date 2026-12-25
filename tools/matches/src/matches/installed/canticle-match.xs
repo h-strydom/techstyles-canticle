@@ -1,12 +1,15 @@
 // Writes the state of a match to a file once per game second, and says who won.
+// The game writes at most 1 MiB to a file (F-0029). So most values are written only every ten seconds and at the end.
 // Every value is a little-endian int32 or float32. A string is an int32 length and then the bytes.
 const int cLimit = 0;         // game seconds after which the match is ended, 0 for never. The runner fills it in.
 const int cUnitsEvery = 60;   // game seconds between two full lists of units
+const int cAllEvery = 10;     // game seconds between two records with every value
 
 const int cKindStart = 1001;
 const int cKindState = 1002;
 const int cKindUnits = 1003;
 const int cKindLimit = 1004;
+const int cKindAll = 1005;
 
 int lastTime = -1;
 int lastIn = -1;
@@ -27,10 +30,10 @@ void writeHead(int kind = 0) {
     xsWriteInt(kind);
     xsWriteInt(xsGetGameTime());
     xsWriteInt(xsGetWorldTime());
-    xsWriteInt(xsGetTurn());
     xsWriteInt(xsGetVictoryPlayer());
 }
 
+// 44 bytes in every game second.
 void writePlayer(int p = 1) {
     xsWriteInt(inGame(p));
     writeAttribute(p, cAttributeFood);
@@ -43,6 +46,9 @@ void writePlayer(int p = 1) {
     writeAttribute(p, cAttributeCivilianPopulation);
     writeAttribute(p, cAttributeMilitaryPopulation);
     writeAttribute(p, cAttributeKills);
+}
+
+void writeMore(int p = 1) {
     writeAttribute(p, cAttributeRazings);
     writeAttribute(p, cAttributeTotalValueOfKills);
     writeAttribute(p, cAttributeTotalValueOfRazings);
@@ -65,11 +71,19 @@ void writePlayer(int p = 1) {
     xsWriteInt(xsGetObjectCount(p, cBuildingClass));
 }
 
-void writeState() {
+void writeState(int complete = 0) {
     xsCreateFile(true);
-    writeHead(cKindState);
+    if (complete == 1) {
+        writeHead(cKindAll);
+    } else {
+        writeHead(cKindState);
+    }
     writePlayer(1);
     writePlayer(2);
+    if (complete == 1) {
+        writeMore(1);
+        writeMore(2);
+    }
     xsCloseFile();
 }
 
@@ -94,7 +108,7 @@ void writeUnits(int p = 1) {
 void main() {
     xsCreateFile(false);
     writeHead(cKindStart);
-    xsWriteInt(1);
+    xsWriteInt(2);  // the version of this file
     xsWriteInt(xsGetMapSeed());
     xsWriteInt(xsGetNumPlayers());
     xsWriteInt(xsGetVictoryType());
@@ -119,9 +133,13 @@ rule matchState
             writeUnits(1);
             writeUnits(2);
         }
+        if ((now % cAllEvery == 0) || (in != 3)) {
+            writeState(1);
+        } else {
+            writeState(0);
+        }
         lastTime = now;
         lastIn = in;
-        writeState();
         if ((cLimit > 0) && (now >= cLimit) && (limitDone == 0)) {
             limitDone = 1;
             // The game needs a winner to end the match. This record says that nobody won.

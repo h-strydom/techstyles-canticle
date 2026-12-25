@@ -1,5 +1,6 @@
 """Whole batches with an invented game: who won, and what happens when something goes wrong."""
 
+import contextlib
 import hashlib
 from collections.abc import Callable
 from typing import cast
@@ -93,6 +94,28 @@ def test_a_game_without_a_window_is_noticed_at_once(table: MakeTable):
     assert one.run()
     assert "no window" in notes(one)
     assert one.game.seconds() < 150
+
+
+def test_a_match_whose_file_stops_before_its_end_is_void_and_stored(table: MakeTable):
+    one = table(Course(ends=300, file_ends=250), Course(winner=2))
+    assert one.run()
+    first, second = one.lines
+    assert (first["result"], first["ended"], first["seconds"]) == ("void", "incomplete", 249)
+    assert first["sources"] == {"script": None, "recording": 1, "page": 1}
+    assert "batch-001-match.aoe2record" in cast("dict[str, str]", first["files"])
+    assert second["result"] == 2
+    assert one.game.starts == 0
+
+
+def test_short_calls_do_not_hide_a_hang(table: MakeTable):
+    one = table(Course(stands_still=300, ends=800), Course())
+    calls = 0
+    while not one.lines:
+        one.stop_at, calls = one.game.seconds() + 50, calls + 1
+        with contextlib.suppress(PauseError):
+            _ = one.run()
+        assert calls < 10
+    assert one.lines[0]["ended"] == "hang"
 
 
 def test_the_third_hang_stops_the_batch(table: MakeTable):

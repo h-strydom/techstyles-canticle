@@ -41,8 +41,8 @@ def test_a_record_that_is_half_written_is_left_out(last: bytes):
 def test_an_unknown_record_or_version_is_refused():
     with pytest.raises(state.StateError, match="kind 7"):
         _ = state.read(START + head(7, 0, 0))
-    with pytest.raises(state.StateError, match="version 2"):
-        _ = state.read(start_record((1, 2), 0, 0, version=2))
+    with pytest.raises(state.StateError, match="version 3"):
+        _ = state.read(start_record((1, 2), 0, 0, version=3))
 
 
 def test_the_other_player_won_when_one_resigned():

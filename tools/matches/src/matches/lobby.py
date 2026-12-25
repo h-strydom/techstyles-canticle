@@ -24,6 +24,7 @@ _WAY = {
     "single-player": "skirmish",
     "location": "location-cancel",
     "civilization": "civilization-cancel",
+    "ended": "leave-map",
     "statistics": "statistics-leave",
 }
 

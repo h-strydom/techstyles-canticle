@@ -20,10 +20,10 @@ LINE = 21
 
 
 def head(kind: int, second: int, victor: int) -> bytes:
-    return struct.pack("<5i", kind, second, second * 1000, second * 8, victor)
+    return struct.pack("<4i", kind, second, second * 1000, victor)
 
 
-def start_record(civilizations: tuple[int, int], difficulty: int, limit: int, version: int = 1) -> bytes:
+def start_record(civilizations: tuple[int, int], difficulty: int, limit: int, version: int = 2) -> bytes:
     record = head(1001, 0, 0) + struct.pack("<6i", version, SEED, 2, 1, difficulty, limit)
     for civilization, name in zip(civilizations, (b"First", b"Second"), strict=True):
         record += struct.pack("<3i", civilization, 1, len(name)) + name
@@ -31,8 +31,11 @@ def start_record(civilizations: tuple[int, int], difficulty: int, limit: int, ve
 
 
 def state_record(second: int, victor: int, *, over: bool = False) -> bytes:
-    player = struct.pack("<i24f6i", int(not over), *(float(second + number) for number in range(24)), *range(6))
-    return head(1002, second, victor) + player * 2
+    """The script writes every value at each tenth second and at the end."""
+    player = struct.pack("<i10f", int(not over), *(float(second + number) for number in range(10)))
+    if second % 10 and not over:
+        return head(1002, second, victor) + player * 2
+    return head(1005, second, victor) + player * 2 + struct.pack("<14f6i", *[1.5] * 14, *range(6)) * 2
 
 
 def units_record(second: int, player: int) -> bytes:
@@ -58,6 +61,7 @@ class Course:
     stands_still: int | None = None  # from this second on
     shows: str | None = None  # the screen that comes then
     freezes: int | None = None
+    file_ends: int | None = None  # the script writes nothing more from this second on
 
 
 def _drawing(name: str, size: tuple[int, int]) -> Image.Image:
@@ -147,6 +151,9 @@ class InventedGame:
                 self._write(units_record(second, 1) + units_record(second, 2))
 
     def _write(self, content: bytes) -> None:
+        course = self._course
+        if course and course.file_ends is not None and self._second >= course.file_ends:
+            return
         self.files["profile/canticle-match.xsdat"] += content
 
     def _end(self, course: Course, second: int) -> None:

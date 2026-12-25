@@ -29,6 +29,8 @@ class Running:
     runner: str
     recordings_before: list[str]
     speed_set: bool = False
+    second: int = -1  # the last game second that was seen
+    still: float = 0.0  # for how long no other one came, so that a new call goes on counting
     notes: list[str] = field(default_factory=list)
 
 

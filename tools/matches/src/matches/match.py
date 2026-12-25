@@ -97,7 +97,7 @@ class Match:
         try:
             if not running.speed_set:
                 self._set_speed(running)
-            self._wait_for_end()
+            self._wait_for_end(running)
         finally:
             stood_still = round(self.game.frozen_seconds - frozen)
             if stood_still:
@@ -145,23 +145,27 @@ class Match:
                 self.game.key("j")
         running.notes.append(f"The match ran at speed {speed:.1f} after the start.")
 
-    def _wait_for_end(self) -> None:
-        last, since, told = -1, self.game.seconds(), 0
+    def _wait_for_end(self, running: Running) -> None:
+        since, told = self.game.seconds() - running.still, 0
         while True:
             found = self.read_state()
             if found.ended:
                 return
             second = max(found.seconds, default=0)
-            if second > last:
-                last, since = second, self.game.seconds()
-            elif self.game.seconds() - since > _STILL_SECONDS:
-                raise self._why_still()
-            elif self.game.seconds() - since > _WINDOW_SECONDS:
-                _ = self.game.picture()  # After a crash there is no window, and this says so.
+            if second > running.second:
+                running.second, since = second, self.game.seconds()
+            running.still = self.game.seconds() - since
+            if running.still > _WINDOW_SECONDS:
+                # After a crash there is no window, and the picture says so.
+                if self.eyes.references.screen(self.game.picture()) == "ended":
+                    return  # The file of the script has no end, but the match has.
+                if running.still > _STILL_SECONDS:
+                    raise self._why_still()
             if second // 600 > told:
                 told = second // 600
                 self.say(f"  {second // 60} minutes of the game")
             if self.time_is_over():
+                self.store.remember(running)
                 raise PauseError
             self.game.wait(_LOOK_SECONDS)
 
@@ -190,6 +194,10 @@ class Match:
             running.notes.append(f"The file of the script misses {found.missing} s{', and is cut' * found.cut}.")
         if recorded and abs(recorded.milliseconds / 1000 - max(found.seconds)) > _LATE_SECONDS:
             running.notes.append(f"The recording ends at {recorded.milliseconds} ms.")
+        if not found.ended:
+            full = " It is full." if len(content) > state.FULL else ""
+            running.notes.append(f"The file of the script does not reach the end of the match.{full}")
+            return self._line(running, found, ended="incomplete", result="void", sources=sources)
         if found.limit_reached:
             # The script had to name a winner to end the match. That is not a win.
             return self._line(running, found, ended="time limit", result="draw", sources={})

@@ -39,6 +39,7 @@ def test_an_incomplete_plan_is_refused(make_batch: MakeBatch, old: str, new: str
         ({"map": ""}, "must be a text"),
         ({"map": "../Arabia"}, "name of a map"),
         ({"difficulty": "Mad"}, "one of: Easiest"),
+        ({"time_limit": 6001}, "at most 6000"),
         ({"speed": 3}, "one of: 2, 4, 8"),
         ({"players": [AI]}, "two players"),
         ({"players": AI}, "must be a list"),
