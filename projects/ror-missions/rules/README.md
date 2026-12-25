@@ -48,6 +48,10 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
 
+### Things that belong to nobody
+
+In many missions soldiers, villagers or whole towns belong to nobody, and join the first player who comes to them. The facts list them. Single soldiers without an owner also join a player in Return of Rome, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it, and a computer player must not take these things first.
+
 ### Technology
 
 Every civilization, age and building that the original can switch off exists in Return of Rome. A switched-off building takes with it what is made there:
@@ -109,40 +113,40 @@ Some computer players start with no villager and no Town Center. Whether they st
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | Claiming Territory | no | not written |
-| 2 | Acropolis | no | not written |
-| 3 | The Conquest of Crete | no | not written |
-| 4 | The Trojan War | no | not written |
-| 5 | Colonization of Ionia | no | not written |
-| 6 | The Siege of Athens | no | not written |
-| 7 | Xenophon's March | no | not written |
-| 8 | Alexander the Great | no | not written |
+| 1 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | done | proposed |
+| 2 | [Acropolis](glory-of-greece/2-acropolis.md) | done | proposed |
+| 3 | [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | done | proposed |
+| 4 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | done | proposed |
+| 5 | [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) | done | proposed |
+| 6 | [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md) | done | proposed |
+| 7 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | done | proposed |
+| 8 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | done | proposed |
 
 ### Voices of Babylon
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | Holy Man | no | not written |
-| 2 | The Tigiris Valley | no | not written |
-| 3 | Vengeance | no | not written |
-| 4 | I Shall Return | no | not written |
-| 5 | The Great Hunt | no | not written |
-| 6 | The Caravan | no | not written |
-| 7 | Lord of the Euphrates | no | not written |
-| 8 | The Conquest of Nineveh | no | not written |
+| 1 | [Holy Man](voices-of-babylon/1-holy-man.md) | done | proposed |
+| 2 | [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | done | proposed |
+| 3 | [Vengeance](voices-of-babylon/3-vengeance.md) | done | proposed |
+| 4 | [I Shall Return](voices-of-babylon/4-i-shall-return.md) | done | proposed |
+| 5 | [The Great Hunt](voices-of-babylon/5-the-great-hunt.md) | done | proposed |
+| 6 | [The Caravan](voices-of-babylon/6-the-caravan.md) | done | proposed |
+| 7 | [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | done | proposed |
+| 8 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | done | proposed |
 
 ### Yamato, Empire of the Rising Sun
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | The Assassins | no | not written |
-| 2 | Island Hopping | no | not written |
-| 3 | Capture | no | not written |
-| 4 | The Mountain Temple | no | not written |
-| 5 | The Canyon of Death | no | not written |
-| 6 | Coup | no | not written |
-| 7 | Jinshin War | no | not written |
-| 8 | Fujiwara Revolts | no | not written |
+| 1 | [The Assassins](yamato/1-the-assassins.md) | done | proposed |
+| 2 | [Island Hopping](yamato/2-island-hopping.md) | done | proposed |
+| 3 | [Capture](yamato/3-capture.md) | done | proposed |
+| 4 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | done | proposed |
+| 5 | [The Canyon of Death](yamato/5-the-canyon-of-death.md) | done | proposed |
+| 6 | [Coup](yamato/6-coup.md) | done | proposed |
+| 7 | [Jinshin War](yamato/7-jinshin-war.md) | done | proposed |
+| 8 | [Fujiwara Revolts](yamato/8-fujiwara-revolts.md) | done | proposed |
 
 ### Reign of the Hittites
 
@@ -156,47 +160,47 @@ Some computer players start with no villager and no Town Center. Whether they st
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | The Birth of Rome | no | not written |
-| 2 | Pyrrhus of Epirus | no | not written |
-| 3 | The Siege of Syracuse | no | not written |
-| 4 | The Battle of the Metaurus | no | not written |
-| 5 | The Battle of Zama | no | not written |
-| 6 | Mithridates | no | not written |
+| 1 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | done | proposed |
+| 2 | [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | done | proposed |
+| 3 | [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md) | done | proposed |
+| 4 | [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md) | done | proposed |
+| 5 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | done | proposed |
+| 6 | [Mithridates](the-rise-of-rome/6-mithridates.md) | done | proposed |
 
 ### Ave Caesar
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | Caesar's Revenge | no | not written |
-| 2 | The Invasion of Britain | no | not written |
-| 3 | The Siege of Alesia | no | not written |
-| 4 | The Battle of Pharsalus | no | not written |
+| 1 | [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | done | proposed |
+| 2 | [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | done | proposed |
+| 3 | [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md) | done | proposed |
+| 4 | [The Battle of Pharsalus](ave-caesar/4-the-battle-of-pharsalus.md) | done | proposed |
 
 ### Imperium Romanum
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | The Battle of Actium | no | not written |
-| 2 | The Year of the Four Emperors | no | not written |
-| 3 | Ransom at Ctesiphon | no | not written |
-| 4 | Zenobia, Queen of Palmyra | no | not written |
-| 5 | The Coming of the Huns | no | not written |
+| 1 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | done | proposed |
+| 2 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | done | proposed |
+| 3 | [Ransom at Ctesiphon](imperium-romanum/3-ransom-at-ctesiphon.md) | done | proposed |
+| 4 | [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md) | done | proposed |
+| 5 | [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md) | done | proposed |
 
 ### Enemies of Rome
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | Crossing the Alps | no | not written |
-| 2 | The Third Macedonian War | no | not written |
-| 3 | The Revolt of Spartacus | no | not written |
-| 4 | Odaenathus, Lord of Palmyra | no | not written |
+| 1 | [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md) | done | proposed |
+| 2 | [The Third Macedonian War](enemies-of-rome/2-the-third-macedonian-war.md) | done | proposed |
+| 3 | [The Revolt of Spartacus](enemies-of-rome/3-the-revolt-of-spartacus.md) | done | proposed |
+| 4 | [Odaenathus, Lord of Palmyra](enemies-of-rome/4-odaenathus-lord-of-palmyra.md) | done | proposed |
 
 ### The First Punic War
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | The Battle of Agrigentum | no | not written |
-| 2 | The Battle of Mylae | no | not written |
-| 3 | The Battle of Tunis | no | not written |
+| 1 | [The Battle of Agrigentum](the-first-punic-war/1-the-battle-of-agrigentum.md) | done | proposed |
+| 2 | [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md) | done | proposed |
+| 3 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | done | proposed |
 
 <!-- End of the facts. The rest is written by hand. -->
