@@ -110,6 +110,11 @@ def test_a_player_without_a_builder_reaches_nothing() -> None:
     assert _wrong("Archery Range", _player(), (BARRACKS,)) == ""
 
 
+def test_a_town_center_that_he_builds_makes_villagers_and_ages() -> None:
+    assert VILLAGER in reachable(_player(age=2), (VILLAGER,))
+    assert "Iron Age" in _wrong("Iron Age", _player(age=2), (VILLAGER,))
+
+
 def test_an_age_that_has_begun_opens_what_it_brings() -> None:
     assert "Siege Workshop Age3" in _wrong("Siege Workshop", _player("Iron Age", age=2))
     assert "Siege Workshop Age3" not in _wrong("Siege Workshop", _player("Bronze Age"))

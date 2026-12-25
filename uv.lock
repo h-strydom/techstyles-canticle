@@ -418,6 +418,7 @@ dependencies = [
     { name = "lz4" },
     { name = "pillow" },
     { name = "scenarios" },
+    { name = "techtree" },
 ]
 
 [package.metadata]
@@ -426,6 +427,7 @@ requires-dist = [
     { name = "lz4", specifier = ">=4.4" },
     { name = "pillow", specifier = ">=12" },
     { name = "scenarios", editable = "tools/scenarios" },
+    { name = "techtree", editable = "tools/techtree" },
 ]
 
 [[package]]
