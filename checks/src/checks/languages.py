@@ -53,6 +53,9 @@ def check(context: Context) -> Iterator[Problem]:
         locked = _locked(PurePosixPath(path).name.lower())
         if locked:
             yield Problem(path, 1, *locked)
+        elif path.endswith(".ai") and context.tree.text(path) != "":
+            text = "The game takes only the name from an .ai file, so it stays empty. The .per file has the rules."
+            yield Problem(path, 1, "CHK-1", text)
         elif not _is_known(path):
             text = (
                 "This kind of file is not in the list in checks/src/checks/settings.py. Settings of a check go in the"
