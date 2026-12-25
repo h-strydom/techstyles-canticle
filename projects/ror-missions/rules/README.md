@@ -29,6 +29,8 @@ The numbers behind the names are those of the players in the file. In a list of 
 
 Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner. An answer about something else names no level. **Described**: a guide or a wiki tells it, and the line names [which one](#guides-that-we-read). What we know of the wiki is only what a search engine shows of it, so those lines say *Wiki excerpt*. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
 
+**Every time is game time.** A minute or second in these documents is what the timer in the game shows, at every speed of the game. That goes for *Settings*, for the owner, who always reads it off there, and for the guides, unless a guide says otherwise. A countdown in years is the game's own, and the document says so.
+
 ### Which source decides
 
 **For how a mission plays, and how it is won or lost: first the wiki, then the other guides, then the owner's memory, then the file.** The owner said so on 2026-12-25. An answer that he gives to just this disagreement decides it.
