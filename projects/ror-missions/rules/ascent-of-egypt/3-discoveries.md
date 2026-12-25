@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c322a7e8414e796b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fbbb2bd554581e5f -->
 
 ## 1. Factions
 
@@ -23,6 +23,14 @@ On the map for Libyans (2):
 
 - (15, 33): Clubman, Scout
 - (38, 3): Clubman
+
+Belongs to nobody:
+
+- (9, 34): Discovery
+- (3, 7): Discovery
+- (28, 24): Discovery
+- (42, 6): Discovery
+- (40, 40): Discovery
 
 ## 2. Technology limits
 

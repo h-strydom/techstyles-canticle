@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: aca0386528147d10 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f08808f11a877884 -->
 
 ## 1. Factions
 
@@ -52,6 +52,14 @@ On the map for Gutians (5):
 - (116, 20): 7 House, 5 Axeman, Barracks, Town Center, Watch Tower
 - (135, 130): 9 House, 3 Watch Tower, Barracks, Storage Pit, Town Center
 - (113, 48): 7 House, 2 Villager, Barracks, Town Center, Watch Tower
+
+Belongs to nobody:
+
+- (113, 28): 4 Villager
+- (134, 73): 3 Cavalry, House
+- (135, 95): 3 Cavalry, House
+- (97, 96): 3 Cavalry, Stable
+- (139, 35): 2 Cavalry
 
 ## 2. Technology limits
 

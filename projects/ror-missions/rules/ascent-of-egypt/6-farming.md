@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e6881bce489f8d2d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b2948f48097d7487 -->
 
 ## 1. Factions
 
@@ -22,6 +22,10 @@ On the map for **You**, Upper Egypt (1):
 On the map for Lower Egypt (2):
 
 - (45, 13): 4 Axeman, 3 House, 3 Villager, Barracks, Dock, Town Center
+
+Belongs to nobody:
+
+- (9, 13): Ruins
 
 ## 2. Technology limits
 
@@ -60,7 +64,7 @@ Status: proposed
 ### Lower Egypt (2)
 
 - **Goal** (shown): Gather 2000 food before you hold the Ruins and 800 food. That is its victory.
-- **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has double your resources.
+- **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.
 - **Does** (assumed): General opponent of the Tool Age that puts food first. It lets its food grow instead of spending all of it.
 - **Does** (shown): Tries to weaken you, but you need not destroy it.
 - **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.

@@ -68,7 +68,7 @@ Status: proposed
 ### Canaanites (2)
 
 - **Goal** (shown): Hold Megiddo. The Government Center stands in the far corner, behind walls and towers.
-- **Does** (shown): Mans four outposts on the ridges and at the river, with 2 to 6 soldiers and towers each. The city has 28 Bowmen and Clubmen.
+- **Does** (shown): Mans three outposts on the ridges and at the river, with 4 to 6 soldiers each, most under a tower. The city has 28 Bowmen and Clubmen.
 - **Does** (assumed): The outposts are guards. The city is a general opponent.
 - **You** (shown): Build up first. Then clear one ridge after the other, take the gold and stone there, and bring catapults against the towers at the river.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target your buildings outside the wall; never takes the soldiers of the outposts.

@@ -69,7 +69,7 @@ Status: proposed
 - **You** (shown): Clear the towers with warships or a few Axemen. Then bring enough villagers, because lions and crocodiles live on the island.
 - **Settings** (assumed): first attack minute 5; size 1 to 3; target your ships and your shore; never lands soldiers.
 
-**Watch in the original:** whether the Nubians build new ships, which needs wood that they have for two or three.
+**Watch in the original:** whether the Nubians build new ships, for which they have only 200 wood.
 
 ## 5. Open doubts and known faults
 

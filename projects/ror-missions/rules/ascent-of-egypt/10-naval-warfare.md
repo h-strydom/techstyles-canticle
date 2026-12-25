@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 10.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 996776f498bbe064 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3771284216a2dd78 -->
 
 ## 1. Factions
 
@@ -29,6 +29,10 @@ On the map for Libyan Raiders (2):
 - (45, 59): Sentry Tower
 - (38, 46): Sentry Tower
 - 14 pieces of Small Wall, (63, 15) to (67, 20)
+
+Belongs to nobody:
+
+- (65, 17): Artifact
 
 ## 2. Technology limits
 
