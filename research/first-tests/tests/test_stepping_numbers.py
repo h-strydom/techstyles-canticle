@@ -115,6 +115,32 @@ def test_a_missing_fight_or_note_is_no_evidence():
         _ = stepping.why_left_out(played(*UNITS, *full, ("done", (0,))))
 
 
+def trial(*settings: tuple[int, float, int]) -> Played:
+    """80 fights of the trials: for each setting how many men are left, the shots kept, and the first hit."""
+    records = list(UNITS)
+    for number in range(80):
+        setting = number % len(settings)
+        left, kept, hit = settings[setting]
+        way, first, second, _setting, *others = fight(1, left, hit, 24 * kept)
+        records.append(("fight", (way, first, second, setting, *others)))
+    return played(*records, ("done", (2, 7, 400, 1850)))
+
+
+def test_the_best_setting_is_one_that_steps_back_well():
+    standing = played(*UNITS, *[("fight", fight(0, 5, 8500))] * 80, ("done", (1, 0, 0, 0)))
+    clumsy_but_best, good, better = (0, 0.8, 13_500), (3, 1, 13_500), (2, 1, 13_500)
+    settings = stepping.settings([standing, trial(clumsy_but_best, good, better)])
+    assert [each["steps back well"] for each in settings] == [False, True, True]
+    assert [each["gain"] for each in settings] == [5, 2, 3]
+    assert [each["best"] for each in settings] == [False, False, True]
+
+
+def test_without_a_setting_that_steps_back_well_there_is_no_best_one():
+    standing = played(*UNITS, *[("fight", fight(0, 5, 8500))] * 80, ("done", (1, 0, 0, 0)))
+    settings = stepping.settings([standing, trial((0, 0.8, 13_500), (0, 1, 12_400))])
+    assert not any(each["best"] or each["steps back well"] for each in settings)
+
+
 def test_the_groups_of_a_trial():
     numbers = stepping.describe(match(1))
     assert list(numbers)[2:] == ["7 men, standing, setting 0", "7 men, stepping back, setting 0"]

@@ -154,6 +154,36 @@ def judge(matches: Sequence[Played], speed: int = 2) -> Verdict:
     return Verdict("undecided", why)
 
 
+def settings(matches: Sequence[Played]) -> list[dict[str, object]]:
+    """Compare the settings of the trials with standing archers against as many men, and mark the best one.
+
+    That is the one with the best main measure among those that step back well. There may be none.
+    """
+    fights = [fight for match in matches for fight in fights_of(match)]
+    found: list[tuple[int, float, float, float, int]] = []
+    for setting in sorted({fight.setting for fight in fights if fight.way}):
+        stepping = [fight for fight in fights if fight.way and fight.setting == setting]
+        standing = [fight for fight in fights if not fight.way and fight.men == stepping[0].men]
+        if not standing:
+            raise EvidenceError(f"No standing archers fought against {stepping[0].men} men.")
+        gain = _mean_score(stepping) - _mean_score(standing)
+        found.append((setting, gain, kept_shots(stepping, standing), gained_time(stepping, standing), len(stepping)))
+    well = {setting: gain for setting, gain, kept, gained, _ in found if kept >= KEPT_SHOTS and gained >= GAINED}
+    best = max(well, key=lambda setting: well[setting], default=None)
+    return [
+        {
+            "setting": setting,
+            "fights": count,
+            "gain": round(gain, 2),
+            "shots kept": round(kept, 3),
+            "hit later by": gained,
+            "steps back well": setting in well,
+            "best": setting == best,
+        }
+        for setting, gain, kept, gained, count in found
+    ]
+
+
 def _group(fights: Sequence[Fight]) -> dict[str, object]:
     reloads = [each for fight in fights for each in fight.reloads()]
     return {

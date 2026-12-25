@@ -43,7 +43,9 @@ def _more(what: str, matches: Sequence[Played]) -> dict[str, object]:
         }
     if what == "palisade":
         return {"the gap": palisade.judge_gap(matches)}
-    return {"without deciding": asdict(stepping.judge(matches, 8))}
+    trials = any(fight.setting for match in matches for fight in stepping.fights_of(match))
+    more: dict[str, object] = {"settings of the trials": stepping.settings(matches)} if trials else {}
+    return more | {"without deciding": asdict(stepping.judge(matches, 8))}
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
