@@ -1,5 +1,6 @@
 {
   "ascent-of-egypt": {
+    "finished": false,
     "map": 7,
     "colour": "grey",
     "missions": [
@@ -60,6 +61,7 @@
     ]
   },
   "reign-of-the-hittites": {
+    "finished": true,
     "map": 2,
     "colour": "green",
     "missions": [

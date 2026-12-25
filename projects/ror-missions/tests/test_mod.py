@@ -9,10 +9,12 @@ from typing import cast
 import pytest
 from PIL import Image, ImageFont
 
+from ror_missions import install
 from ror_missions.book import BAR, BOOK, FONT, GOLD, on_page
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
+from ror_missions.installed import MARKER
 from ror_missions.kept import KEPT, all_missions, one_mission
 from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, screen_of
 from ror_missions.pins import HUES, LIST, MODE, STATES, painted, recoloured
@@ -97,6 +99,24 @@ def test_writes_nothing_when_something_is_missing(
     assert main(["campaign", campaign, str(tmp_path), str(tmp_path / "made")]) == 2
     assert says in capsys.readouterr().err
     assert not (tmp_path / "made").exists()
+
+
+def test_installs_a_real_build_that_says_whose_it_is(
+    game: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(install, "game_runs", lambda: False)
+    profile = tmp_path / "111"
+    profile.mkdir()
+    assert main(["campaign", "hittites", str(game), str(tmp_path / "made")]) == 0
+    assert not list((tmp_path / "made").rglob(MARKER))
+    assert main(["install", "--profile", str(profile), "--game", str(game)]) == 0
+    mod = profile / "mods" / "local" / TITLE
+    assert (mod / MARKER).is_file()
+    info = cast("dict[str, str]", json.loads((mod / "info.json").read_text(encoding="utf-8")))
+    assert info["Author"] == "techstyles"
+    assert "github.com/h-strydom/techstyles-canticle" in info["Description"]
+    assert "Game Content Usage Rules" in info["Description"]
+    assert (mod / RESOURCES / f"{TITLE}.aoe2campaign").is_file()
 
 
 def test_the_list_of_a_campaign_file_points_at_its_scenarios() -> None:
