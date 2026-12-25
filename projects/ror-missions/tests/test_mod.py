@@ -2,13 +2,14 @@
 
 import json
 import struct
+from io import BytesIO
 from pathlib import Path
 from typing import cast
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageFont
 
-from ror_missions.book import BOOK, on_page
+from ror_missions.book import BAR, BOOK, FONT, GOLD, on_page
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, one_mission
@@ -16,6 +17,7 @@ from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, screen_o
 
 BOOK_SIZE = (5120, 2160)
 TITLE = "Reign of the Hittites"
+LETTERS_OF_ANY_SIZE = 10
 
 
 @pytest.fixture
@@ -23,6 +25,12 @@ def game(tmp_path: Path) -> Path:
     path = tmp_path / "game" / BOOK
     path.parent.mkdir(parents=True)
     Image.new("RGB", BOOK_SIZE, (200, 180, 150)).save(path)
+    letters = ImageFont.load_default(LETTERS_OF_ANY_SIZE)
+    assert isinstance(letters, ImageFont.FreeTypeFont)
+    assert isinstance(letters.path, BytesIO)
+    font = tmp_path / "game" / FONT
+    font.parent.mkdir(parents=True)
+    _ = font.write_bytes(letters.path.getvalue())
     return tmp_path / "game"
 
 
@@ -49,7 +57,10 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
         text = json.dumps(intro["Scenarios"][number - 1])
         picture = f"textures/campaign/reign-of-the-hittites/{number}/intro/%d.png"
         assert picture in text
-        assert (widgets / picture.replace("%d", "1")).is_file()
+        with Image.open(widgets / picture.replace("%d", "1")) as slide:
+            x, y = BAR
+            bar = slide.convert("RGB").crop((x - 300, y - 30, x + 300, y + 30))
+            assert GOLD in {colour for _, colour in bar.getcolors(bar.width * bar.height) or []}  # The title.
         for which in ("intro", "victory"):
             sound = f"canticle_reign_of_the_hittites_{number}_{which}"
             assert f'"Sound": "{sound}"' in text

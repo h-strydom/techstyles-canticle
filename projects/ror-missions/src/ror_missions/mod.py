@@ -14,7 +14,7 @@ from typing import TypedDict, cast
 
 from PIL import Image
 
-from ror_missions.book import BOOK, in_the_book, on_page, sheet
+from ror_missions.book import BOOK, FONT, in_the_book, on_page, sheet
 from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
@@ -211,7 +211,7 @@ def _draw(campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: P
                 in_the_book(chart, game).save(book, pixel_format="DXT1")
             target = mod / WIDGETS / _pictures(campaign.slug, mission.number).replace("%d", "1")
             target.parent.mkdir(parents=True)
-            sheet(chart, kept / "screen").save(target)
+            sheet(chart, mission.title, kept / "screen", game).save(target)
     return size
 
 
@@ -228,11 +228,12 @@ def check(campaign: str, game: Path) -> None:
     """Look for what a mod needs, before anything is written.
 
     Raises:
-        UnreadableError: the installed game has no book, or nobody has said how the screen of the campaign looks.
+        UnreadableError: the game has no book or font, or nobody has said how the screen of the campaign looks.
     """
     _ = screen_of(campaign_slug(campaign))
-    if not (game / BOOK).is_file():
-        raise UnreadableError(f"There is no {BOOK} in {game}. Name the folder of the installed AoE2 DE.")
+    for needed in (BOOK, FONT):
+        if not (game / needed).is_file():
+            raise UnreadableError(f"There is no {needed} in {game}. Name the folder of the installed AoE2 DE.")
 
 
 def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
