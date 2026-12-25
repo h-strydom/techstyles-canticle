@@ -1,0 +1,40 @@
+# ror-missions
+
+The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Return of Rome, with new computer opponents.
+
+- **For:** Return of Rome.
+- **Belongs here:** what turns an original mission into one for Return of Rome, and our briefs, triggers and mission AIs.
+- **Does not belong here:** original scenarios, their texts and maps, or a finished build ([what may be public](design.md#what-may-be-public)).
+
+**Status:** the first campaign is chosen and its briefs are proposals. There is no code yet.
+
+| File | What is in it |
+|---|---|
+| [briefs/](briefs/README.md) | One brief for each mission: what every opponent does and never does |
+| [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
+| [tries.md](tries.md) | What must be tried in the game first |
+
+## The first campaign: Reign of the Hittites
+
+The old converter could make all ten campaigns, 61 missions. These three came closest. The numbers were read from the original files on 2026-12-25.
+
+| | Reign of the Hittites | The First Punic War | Ave Caesar |
+|---|---|---|---|
+| Missions | 3 | 3 | 4 |
+| Largest map | 144 x 144 | 200 x 200 | 200 x 200 |
+| Computer players | 2, 4, 2 | 2, 2, 3 | 3, 4, 4, 2 |
+| Already in Return of Rome | no | **yes** | no |
+| An opponent without villagers, so probably one that sits still | the walled city of Babylon | the guard of the consul | Vercingetorix in Alesia |
+| An opponent that must build | the Re Division has no house, and the Hurrians have no soldier | no clear case | no clear case |
+| An opponent that needs transports | **none**: by our calculation, all can walk to the player | the Romans at Mylae, who live across the sea | pirates on islands in mission 1, and three British tribes in mission 2 |
+| Known faults of the old version | none reported | Tunis did not end. Repaired in the old code, never published | none reported |
+| What else makes it hard | four opponents in mission 2 | fleets in missions 2 and 3 | a hero who may not die in all four, and a start with one unit in mission 1 |
+
+We take **Reign of the Hittites**:
+
+1. It is the smallest one that players do not have yet.
+2. It has eight opponents with clearly different roles: weak prey, a growing neighbour, a road guard, a sitting garrison, raiders and a besieger.
+3. All its objectives use conditions that Return of Rome has. How the War Chest behaves is [try 4](tries.md).
+4. It leaves out transports. They are the least certain part ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and should not hold up the first missions. The Punic War or Ave Caesar can bring them next.
+
+"None reported" is weak. No record says that anyone played these three missions to the end in the old version.

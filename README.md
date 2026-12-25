@@ -4,7 +4,7 @@ One home for our Age of Empires work: shared tools, projects, and research on a 
 
 It covers two games, Age of Empires II: Definitive Edition and its Return of Rome expansion.
 
-**Status:** the rules are written, and one command checks them. The first tool reads and compares scenario files. There are no projects yet.
+**Status:** the rules are written, and one command checks them. The first tool reads and compares scenario files. The first project, [the AoE1 missions](projects/ror-missions/README.md), has a design and no code yet.
 
 ## Layout
 
