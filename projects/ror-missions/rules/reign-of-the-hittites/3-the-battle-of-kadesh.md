@@ -73,6 +73,7 @@ Status: approved
 - **Goal** (assumed): Hold its open camp, where its War Chest stands without a wall.
 - **Does** (shown): Starts with 9 Chariots, 10 villagers, and no House, Granary or Storage Pit, so it is strong at once and must build before it grows.
 - **Does** (assumed): General opponent that begins early with the Chariots it has.
+- **Does** (described, Full guide and Wiki): Weakly defended. A rush with your first soldiers takes its War Chest.
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.
 - **Settings** (assumed): first attack minute 6; size 4 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
 
@@ -81,6 +82,7 @@ Status: approved
 - **Goal** (shown): Take Kadesh back, and keep its War Chest inside its own walls.
 - **Does** (shown): Has a grown town with 11 Chariot Archers, a Siege Workshop and the hero Ramesses.
 - **Does** (assumed): Attacks the walls of Kadesh with Stone Throwers and an escort.
+- **Does** (described, Full guide): Comes to your island on foot through the shallows. Its army is mostly Archers, Priests and simple infantry, with Chariots that live longer than yours.
 - **You** (shown): Archers on your side of the wall hold its troops off. You must still go out for resources.
 - **Settings** (assumed): first attack minute 15; size 6 to 16; target the walls and towers of Kadesh; never sends the hero away.
 
@@ -91,3 +93,4 @@ Status: approved
 - Can siege weapons open a wall on our order, and do others follow through the gap ([try 5](../../tries.md))?
 - By our calculation the wall of Kadesh has an opening. Does the original wall have it too, or do we miss a piece?
 - The old version called it a defeat when a War Chest is destroyed. The file does not.
+- No guide tells of siege weapons before the walls of Kadesh. We assume them, because Ramesses has a Siege Workshop.
