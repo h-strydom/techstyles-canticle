@@ -104,6 +104,8 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | fight, or skirmish | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers |
 | march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
 
+**A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
+
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
 Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
@@ -113,7 +115,7 @@ Two abilities belong to it in every mission, and never change what an opponent w
 
 How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
 
-**Not known:** everything about it, because no game has run it. The numbers are first guesses. A Stone Thrower is much slower than the Cavalry beside it, so they may arrive apart. What is still missing: landings from ships, the guards of Babylon who follow the War Chest, and gold for whoever has no mine near.
+**Not known:** everything about it, because no game has run it. The numbers are first guesses. A Stone Thrower is much slower than the Cavalry beside it, so they may arrive apart. What is still missing: landings from ships, and gold for whoever has no mine near.
 
 **Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and whether a computer player with our script lands by itself is not known. [Try 14](tries.md#landing) looks at three roads, and the last one is a substitute that looks the same.
 

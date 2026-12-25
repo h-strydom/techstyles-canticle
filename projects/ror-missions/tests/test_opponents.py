@@ -8,9 +8,12 @@ import pytest
 
 from ror_missions import opponents
 from ror_missions.allowed import reached
+from ror_missions.comfort import Comfort
 from ror_missions.cursor import UnreadableError
+from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name
+from ror_missions.layout import laid_out, short_name
+from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, Settings, all_settings, rome_id, script_for
 from ror_missions.originals import Original
 from ror_missions.our_scripts import script
@@ -21,7 +24,7 @@ LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nob
 FACTS = {
     **dict.fromkeys(("true", "town-under-attack"), 0),
     **dict.fromkeys(("can-build", "can-research", "can-train", "timer-triggered"), 1),
-    **dict.fromkeys(("difficulty", "goal", "housing-headroom", "population-headroom"), 2),
+    **dict.fromkeys(("difficulty", "event-detected", "goal", "housing-headroom", "population-headroom"), 2),
     **dict.fromkeys(("building-type-count-total", "dropsite-min-distance", "up-compare-goal", "up-timer-status"), 3),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
     "up-set-target-object": 3,
@@ -122,7 +125,8 @@ def test_he_can_have_what_he_trains_and_builds(mission: str, number: int) -> Non
 @each_opponent
 def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> None:
     settings = all_settings()[mission][str(number)]
-    if "attack" not in settings or settings["attack"].get("how") == "skirmish":
+    attack = settings.get("attack", {})
+    if "size" not in attack or attack.get("how") == "skirmish":
         return
     text = script_for(MISSIONS[mission], mission, number)
     for fact in LEVELS.values():
@@ -157,7 +161,6 @@ def test_each_level_changes_the_numbers_by_the_general_table() -> None:
 
 
 def test_whoever_is_not_named_stands_still() -> None:
-    assert script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2) == script("still")
     assert script_for(MISSIONS["reign-of-the-hittites-2"], "no-mission", 3) == script("still")
 
 
@@ -214,3 +217,32 @@ def test_the_first_research_holds_the_soldiers_back() -> None:
     text = script_for(MISSIONS["reign-of-the-hittites-1"], "reign-of-the-hittites-1", 2)
     assert "(set-goal gl-holding 1)" in text
     assert "(or (goal gl-holding 0) (town-under-attack))" in text
+
+
+def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
+    mission = "reign-of-the-hittites-2"
+    original = MISSIONS[mission]
+    text = script_for(original, mission, 2)
+    leaves = next(rule for rule in text.split("(defrule") if "up-create-group" in rule)
+    assert "(goal gl-called 1)" in leaves
+    assert "(event-detected trigger 2)" in text
+    assert "(train" not in text
+    assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
+    scenario, numbers = laid_out(original, mission)
+    end(scenario, original, numbers, mission, Comfort())
+    (told,) = (each for each in scenario.trigger_manager.triggers if each.name.startswith("Babylon (2) hears"))
+    assert [each.ai_script_goal for each in told.effects] == [2]
+    (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
+    assert [(each.unit_object, each.source_player) for each in told.conditions] == [(numbers[chest.id], 1)]
+
+
+def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
+    text = script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2)
+    rules = [rule for rule in text.split("(defrule") if rule]
+    back = next(place for place, rule in enumerate(rules) if "(set-goal gl-called 0)" in rule)
+    leaves = next(place for place, rule in enumerate(rules) if "up-create-group" in rule)
+    assert "(up-compare-goal gl-found > 0)" in rules[back]
+    assert back < leaves
+    (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
+    assert "(goal gl-called 0)" in stays
+    assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
