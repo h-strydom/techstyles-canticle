@@ -1,4 +1,4 @@
-"""Makes a campaign for Return of Rome: a folder for the game's local mods, with missions, screen and intros.
+"""Makes a campaign for Return of Rome: a folder for the game's local mods, with missions, screen, intros and voices.
 
 The game reads the screen and the intros only from a mod, and only when the campaign's own name is its file name. The
 keys, sizes and places in these files are those of the owner's older tools, which ran in the game. What he learned there
@@ -19,14 +19,16 @@ from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
+from ror_missions.voices import voice
 
 VERSION, DATA_SETS = b"2.00", (11,)  # Return of Rome is data set 11 (F-0003).
 NAME_BYTES, TEXT_MARK = 256, 0x0A60
 RESOURCES = Path("modes", "Pompeii", "resources", "_common", "campaign")
 WIDGETS = Path("modes", "Pompeii", "widgetui")
+SOUNDS = Path("modes", "Pompeii", "resources", "_common", "drs", "sounds")
 STATES = ("Normal", "Hover", "Pressed", "Disabled")
 PIN, NAME_BELOW, LETTER = 260, 165, 24  # The size of a pin, where its name begins, and the width of a letter.
-STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. Without a voice, the player reads and then goes on by himself.
+STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. The player reads or listens, and then goes on by himself.
 INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
 
 type Json = str | int | float | list[Json] | dict[str, Json]
@@ -153,7 +155,12 @@ def _named(mission: Mission) -> str:
     return f"{mission.number}. {mission.title}"
 
 
-def _slide(pictures: str, text: str) -> Json:
+def _sound(slug: str, number: int, which: int) -> str:
+    """Name the voice of a mission. All mods share these names with the game, so they say whose they are."""
+    return f"canticle_{slug.replace('-', '_')}_{number}_{'intro' if which == INTRO else 'victory'}"
+
+
+def _slide(pictures: str, sound: str, text: str) -> Json:
     slide: Json = {
         "Duration": STAYS,
         "TextFadeDuration": APPEARS,
@@ -163,7 +170,11 @@ def _slide(pictures: str, text: str) -> Json:
         "ImageRect": {"x": 0, "y": 0, "width": 3840, "height": 2160},
         "TextRect": {"x": 230, "y": 400, "width": 1300, "height": 1350},
     }
-    return {"SequenceItems": [{"Type": "SlideShow", "Data": {"SlideImageSequence": pictures, "Slides": [slide]}}]}
+    return {
+        "SequenceItems": [
+            {"Type": "SlideShow", "Data": {"SlideImageSequence": pictures, "Sound": sound, "Slides": [slide]}}
+        ]
+    }
 
 
 def _pictures(slug: str, number: int) -> str:
@@ -176,12 +187,11 @@ def intros(campaign: Campaign, texts: Mapping[int, str]) -> dict[str, Json]:
     scenarios: list[Json] = []
     for mission in campaign.missions:
         messages, pictures = load(mission).messages, _pictures(campaign.slug, mission.number)
-        scenarios.append(
-            {
-                "IntroSequence": _slide(pictures, texts[messages[INTRO]]),
-                "OutroSequence": _slide(pictures, texts[messages[VICTORY]]),
-            }
-        )
+        shows = {
+            name: _slide(pictures, _sound(campaign.slug, mission.number, which), texts[messages[which]])
+            for name, which in (("IntroSequence", INTRO), ("OutroSequence", VICTORY))
+        }
+        scenarios.append(shows)
     return {"Scenarios": scenarios}
 
 
@@ -205,6 +215,15 @@ def _draw(campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: P
     return size
 
 
+def _speak(campaign: Campaign, kept: Path, mod: Path) -> None:
+    """Save the narrator's voice for each intro and each victory."""
+    (mod / SOUNDS).mkdir(parents=True)
+    for mission in campaign.missions:
+        for which in (INTRO, VICTORY):
+            sound = voice(kept / "voices" / f"{load(mission).messages[which]}.mp3")
+            _ = (mod / SOUNDS / f"{_sound(campaign.slug, mission.number, which)}.wem").write_bytes(sound)
+
+
 def check(campaign: str, game: Path) -> None:
     """Look for what a mod needs, before anything is written.
 
@@ -219,7 +238,7 @@ def check(campaign: str, game: Path) -> None:
 def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
     """Save the mod in a new folder, and return its path.
 
-    `sources` are the folder with the pictures of AoE1 DE, and the installed AoE2 DE with its book.
+    `sources` are the folder with the pictures and voices of AoE1 DE, and the installed AoE2 DE with its book.
 
     Raises:
         FileExistsError: the mod is there already.
@@ -230,6 +249,7 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     place = mod / RESOURCES
     place.mkdir(parents=True)
     size = _draw(campaign, screen, sources, mod)
+    _speak(campaign, sources[0], mod)
     files = [
         (_named(mission), path.read_bytes())
         for mission, path in zip(campaign.missions, campaign.scenarios, strict=True)
