@@ -27,6 +27,22 @@ Some tests add a line that only tells something, such as the level of difficulty
 
 **To see first, in a rehearsal:** whether such lines change in Return of Rome, and how many fit on the screen. We guess 24. The game has an effect that stores a value in a file, but by [its public description](https://ugc.aoe2.rocks/scenarios/triggers/effects/effects/) only in a campaign. So a picture is the only result today.
 
+## The first rehearsal
+
+It counts for nothing. It only shows whether files load and which doubts are real. One file goes in first, because nobody has tried whether Return of Rome reads that folder. A step that fails is written down, and the next one goes on where it can.
+
+| Step | What to do | What to see | Picture |
+|---|---|---|---|
+| 1 | Suite map 5 alone, the shortest (157 seconds) | The map is in the list and loads. No message about a script. The lines change | The list, the start and the end |
+| 2 | Suite maps 1 to 4 | The two tests that must fail do. All 24 lines fit on the screen | The end of each |
+| 3 | Switch on the mod of the Hittites, and start the game again | The campaign is in the list | The screen of the campaign, with its three pins |
+| 4 | The intro of Raid on Babylon, which has the longest text (814 letters) | The text fits beside the map. The narrator speaks, and stops when one goes on | The slide after 5 seconds |
+| 5 | The start of each of the three missions | Map, colours, stocks and objectives are as in the rules | The town at the start, and the objectives |
+| 6 | Raid on Babylon on Hard, left alone for 14 minutes | A wave of Yamhad moves at 5:00, shoots and steps back. No opponent builds the same building again and again | At 5:00, 7:30, 10:00 and 14:00 |
+| 7 | The same game | Babylon (3) comes from 10:00 on. The Stone Throwers arrive with their Cavalry, or long after | Where the wave is, once a minute from 10:00 |
+
+The pictures of steps 3 to 5 go to the owner beside those of AoE1 DE. Pictures of the game stay outside git ([RUN-8](../../standards/experiments.md#run-8)). To see the waves in steps 6 and 7, the whole map must be visible. When that cannot be set for a campaign, the same scenario runs as a single mission.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
