@@ -19,7 +19,7 @@ uv run techtree make "C:/Program Files (x86)/Steam/steamapps/common/AoE2DE"
 | Command | What it says |
 |---|---|
 | `uv run techtree reach Britons --off Barracks` | All that he can still have |
-| `uv run techtree forbid Sicilians Serjeant` | What to switch off, with the numbers for the game, and what else falls. The first one takes the fewest switches |
+| `uv run techtree forbid Sicilians Serjeant` | What to switch off, with the numbers for the game, and what else falls. With the first one the least falls. A unit comes with its later forms, and nothing stands here that `check` refuses |
 | `uv run techtree check Britons --off Archer --off Skirmisher` | What is wrong with these limits |
 | `uv run techtree way Franks Paladin` | The steps, with cost and time |
 | `uv run techtree trunks Goths` | For each building, what falls with it |
@@ -48,14 +48,15 @@ player.reach(switch(player.tree, "Archery Range").off).names()
 check(player, off, forbidden, meant)
 ```
 
-`check` gives four kinds of problems. `twigs` and `open` are refused, and the others are only named:
+`check` gives five kinds of problems. `twigs` and `open` are refused, and the others are only named:
 
 | Kind | Meaning |
 |---|---|
-| `twigs` | At least two kinds of units of one building are off, at least as many as are left, and the building is not. `meant` names a building where the author wants that |
+| `twigs` | At least two kinds of units of one building are off from their first form on, at least as many as are left, and the building is not. `meant` names a building where the author wants that |
 | `open` | He can still have something that is off or forbidden: in another building, as a gift, or in a later form |
 | `nothing` | It changes nothing. He never has it, or it falls with something else that is off |
-| `stands` | It is off, and he starts with it |
+| `stands` | It is off, and he starts with it. Or it is not off, and no menu has a button for it |
+| `unknown` | Something in his reach does what the tool does not understand, so the answer may miss a way |
 
 ## What the game stops
 
@@ -74,15 +75,21 @@ What a scenario can switch off, in its options or by trigger, are things and tec
 
 ## Where a building is not the whole trunk
 
-In all other cases, one building in all its forms covers its units. In Return of Rome there is no exception.
+In all other cases, one building in all its forms covers its units. In Return of Rome there is no exception. Huskarls and Tarkans are none either: another building makes them only after a technology of the Castle.
+
+The Castle Age is not the whole trunk of the Town Center: the Cumans can build a second one in the Feudal Age.
 
 | Civilization | Unit | Made or given at |
 |---|---|---|
-| Goths | Huskarl | Castle, and Barracks after Anarchy |
-| Huns | Tarkan | Castle, and Stable after Marauders |
 | Bulgarians | Konnik, Petard | Castle and Krepost |
 | Sicilians | Serjeant | Castle, Donjon, and as a gift for First Crusade |
 | Sicilians | Spearman and later forms | Barracks and Donjon |
+| Sicilians | Donjon | Villagers and Serjeants build it |
+| Burgundians | Flemish Militia | Barracks, and Flemish Revolution turns Villagers into it |
+| Mapuche | Skirmisher and later forms | Archery Range and Settlement |
+| Mapuche | Spearman and later forms | Barracks and Settlement |
+| Spartans | Polemarch | Town Center, and as a gift |
+| Armenians, Georgians | Monk, and the Warrior Priest of the Armenians | Monastery, and its other form Fortified Church, which has a name of its own |
 | Muisca | Temple Guard | Barracks and Monastery |
 | Malay | All ships | Dock, and its later form Harbor, which has a name of its own |
 
@@ -90,10 +97,16 @@ In all other cases, one building in all its forms covers its units. In Return of
 
 - Monks convert units and buildings. Relics, trade and gifts bring resources, and no things.
 - Triggers can create things, research technologies, and change who owns something.
+- `--ally` counts the team bonus of an ally, and not what he researches. Cuman Mercenaries, for example, gives Kipchaks to all allies of the Cumans.
 - The mode "all technologies" is not in the model.
 - The first town center of a nomad start: the data says that it needs the Castle Age. The owner remembers that villagers can found it at once, and the tool takes that for true. `Start(first_center=False)` does not.
 
 ## What to know about the data
+
+- Most commands of an effect only change how strong, fast or cheap something is. `unread.py` has the numbers that we have looked at, and the tool names each other one that a player can meet. In this version of the game these are two: the first Llama of the Inca, and Cuman Mercenaries.
+- Some bonuses run a function in the game's file `Effects.xs`. We have read which ones bring things. Some change prices, such as the Fyrd of the Saxons and Butalmapu of the Mapuche, and `way` does not count those.
+- The Cumans' second Town Center stands in no command that brings a thing. A resource (218) counts how many they may build, and the game does the rest. The tool does not know the number.
+- The data lets nearly everybody build a Rice Farm wherever he can build a Farm, but gives it no button in any menu. We take it that nobody can make it, and `check` says so when only the Farm is off.
 
 - A technology without a place happens by itself, but not when it has a price. A bonus that takes the price away switches it on.
 - Bonuses change what things cost, and `way` counts them. It does not know that a bonus makes a building work faster, how long gathering takes, or that several villagers build faster.

@@ -121,4 +121,22 @@ def test_a_finished_start_has_all_technologies_also_of_buildings_that_are_off(tr
 
 def test_an_unknown_civilization(tree: Tree) -> None:
     with pytest.raises(UnknownNameError, match="Reds, Greens"):
-        _ = Player(tree, Game("Blues"))
+        _ = Player(tree, Game("Yellows"))
+
+
+def test_a_resource_that_the_game_acts_on_brings_a_building(tree: Tree) -> None:
+    may = Node("may", c.FOUNDATION)
+    assert may not in _reach(tree).ways
+    assert may in _reach(tree, "Blues").ways
+    assert may not in _reach(tree, "Blues", Off(technologies=frozenset({c.AGE_2}))).ways
+
+
+def test_a_place_that_is_added_leaves_the_first_one(tree: Tree) -> None:
+    for closed in (_off(c.SHED), _off(c.RANGE, c.RANGE_2)):
+        start = Start(age=1)
+        assert c.THROWER in _reach(tree, "Blues", closed, start).things
+
+
+def test_a_price_that_goes_away_later_lets_a_technology_happen(tree: Tree) -> None:
+    assert c.CAPTIVE in _reach(tree, "Blues").things
+    assert c.CAPTIVE not in _reach(tree, "Blues", Off(technologies=frozenset({c.AGE_3}))).things

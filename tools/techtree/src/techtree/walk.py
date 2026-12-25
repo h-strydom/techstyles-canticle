@@ -84,7 +84,7 @@ class Reach:
         for number, thing in self.tree.things.items():
             way = self.ways.get(Node("have", number))
             if way and is_shown(self.tree, number) and not (way.how == STANDING and number in self._closed):
-                found[thing.group][thing.name] = None
+                found[thing.group][thing.called] = None
         for number, technology in self.tree.technologies.items():
             if number in self.technologies and technology.name:
                 found[TECHNOLOGY][technology.name] = None
@@ -97,11 +97,8 @@ class Reach:
 
 
 def is_shown(tree: Tree, number: int) -> bool:
-    """Say whether a player sees this as something of its own, and not as a part of the game's machinery."""
-    thing = tree.things[number]
-    if number in (tree.center, *tree.villagers):
-        return True
-    return number != tree.builder and bool(thing.name) and any(place.thing >= 0 for place in thing.places)
+    """Say whether a player sees this. All that has a name counts, however he comes to it."""
+    return number != tree.builder and bool(tree.things[number].called)
 
 
 class Player:
@@ -124,6 +121,17 @@ class Player:
     def every_rule(self) -> list[Rule]:
         """Give all rules, with those of the start."""
         return self._given + self._listed
+
+    @cached_property
+    def _by_what_they_give(self) -> dict[Node, list[Rule]]:
+        found: dict[Node, list[Rule]] = {}
+        for rule in self.every_rule:
+            found.setdefault(rule.gives, []).append(rule)
+        return found
+
+    def ways_to(self, node: Node) -> list[Rule]:
+        """Give all rules that bring this."""
+        return self._by_what_they_give.get(node, [])
 
     def _starts(self) -> Iterator[Rule]:
         tree, start = self.tree, self.start

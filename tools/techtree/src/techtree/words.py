@@ -58,3 +58,9 @@ def paid(cost: Cost) -> str:
         for kind, amount in cost.items()
     )
     return ", ".join(named) or "nothing"
+
+
+def not_looked_at(*, with_allies: bool) -> str:
+    """Say what an answer leaves out, so that nobody takes silence for "there is nothing"."""
+    allies = "what allies give him by their technologies" if with_allies else "what allies give him"
+    return f'Not looked at: {allies}, the mode "all technologies", and what triggers do.'

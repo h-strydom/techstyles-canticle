@@ -8,6 +8,8 @@ SLINGER, SLING_MASTER, THROWER, GUARD, CAPTIVE, SCOUT, OLD_SCOUT = 30, 31, 32, 4
 AGE_1, AGE_2, AGE_3 = 1, 2, 3
 RANGE_BUILT, SHED_BUILT, FORT_BUILT = 50, 51, 53
 SLINGS, GRAIN, OATH, LEFT, RIGHT, CLOSING, TWO_BUILDINGS = 60, 61, 62, 63, 64, 65, 66
+FIELD, BLUE_FIELD, LEVY, RISEN, FAR_THROWER = 22, 23, 48, 49, 33  # Only the Blues have these.
+REVOLT, FAR_THROWS, STRANGE_GIFT, EARLY_CENTER = 90, 91, 92, 93
 BUILT = Place(BUILDER, 20)
 
 
@@ -17,6 +19,10 @@ def on(thing: int, how: int = 1) -> Command:
 
 def upgrade(old: int, new: int) -> Command:
     return Command(3, old, new, -1, 0.0)
+
+
+def resource(number: int) -> Command:
+    return Command(1, number, -1, -1, 1.0)
 
 
 def lacks(technology: int) -> Command:
@@ -40,6 +46,11 @@ THINGS = {
     CAPTIVE: Thing("Captive", places=(Place(FORT, 30),), cost={FOOD: 1}),
     SCOUT: Thing("Scout", places=(Place(SHED, 7),), cost={FOOD: 20}),
     OLD_SCOUT: Thing("Old Scout", places=(Place(SHED, 7),), cost={FOOD: 20}),
+    FIELD: Thing("Field", "buildings", places=(BUILT,), cost={WOOD: 10}),
+    BLUE_FIELD: Thing("Blue Field", "buildings", places=(BUILT,), cost={WOOD: 10}, button=False),
+    LEVY: Thing("Levy", places=(Place(RANGE, 5),), cost={FOOD: 30}),
+    RISEN: Thing("Levy (Risen)", places=(Place(-1, 5),), cost={FOOD: 30}),
+    FAR_THROWER: Thing("Far Thrower", kind=1, places=(Place(RANGE, 9),), cost={FOOD: 45}),
 }
 TECHNOLOGIES = {
     AGE_1: Technology("First Age"),
@@ -68,6 +79,22 @@ TECHNOLOGIES = {
     RIGHT: Technology("Right Hand", (AGE_3,), 1, (Place(FORT, 40),), {FOOD: 10}, does=(lacks(LEFT), lacks(RIGHT))),
     CLOSING: Technology("Closing", (SLINGS,), 1, (Place(RANGE, 5),), {FOOD: 5}),
     78: Technology("", (SLINGS,), 1, does=(lacks(CLOSING),)),
+    REVOLT: Technology(
+        "Revolt", (AGE_1,), 1, (Place(CENTER, 9),), {FOOD: 9}, 3, does=(on(LEVY), upgrade(VILLAGER, RISEN))
+    ),
+    FAR_THROWS: Technology(
+        "Far Throws", (AGE_2,), 1, (Place(RANGE, 9),), {FOOD: 9}, 3, does=(upgrade(THROWER, FAR_THROWER),)
+    ),
+    STRANGE_GIFT: Technology("Strange Gift", (AGE_2,), 1, (Place(SHED, 9),), people=3, does=(resource(999),)),
+    # It says nothing about the Center. The game itself lets who has this resource build one.
+    EARLY_CENTER: Technology("", (AGE_2,), 1, people=3, does=(resource(218),)),
+    94: Technology("", (RANGE_BUILT,), 1, people=3, does=(on(FIELD), on(BLUE_FIELD))),
+    # Throwers are made at one more place, behind the last one.
+    95: Technology(
+        "", people=3, does=(Command(5, THROWER, -1, 158, 32767.0), Command(0, THROWER, -1, 42, float(SHED)))
+    ),
+    96: Technology("", (AGE_2,), 1, cost={FOOD: 1}, people=3, does=(on(CAPTIVE),)),
+    97: Technology("", (AGE_3,), 1, people=3, does=(Command(101, 96, 0, 0, 0.0),)),  # Takes the price away.
 }
 PEOPLES = {
     "Reds": People(
@@ -83,6 +110,7 @@ PEOPLES = {
         changes={THROWER: Change(on=True, places=(Place(RANGE, 4),))},
         inside="GREEN-CIV",
     ),
+    "Blues": People(3, inside="BLUE-CIV"),
 }
 
 

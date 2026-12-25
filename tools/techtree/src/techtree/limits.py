@@ -2,11 +2,12 @@
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 
-from techtree.rules import STANDING, UPGRADED, WITH_ANOTHER, Game, Node, Rule
-from techtree.switches import Switch, has, made_at, of_player
+from techtree.rules import ENABLE, STANDING, UPGRADED, WITH_ANOTHER, Rule
+from techtree.switches import Switch, getting, has, made_at, of_player, together
 from techtree.tree import BUILDING, UNIT
-from techtree.trunks import together
+from techtree.unread import unread
 from techtree.walk import Off, Player, is_shown
 from techtree.words import joined, label, told
 
@@ -17,7 +18,7 @@ TWIGS = 2  # From this many kinds of units of one building on, we ask for the bu
 class Problem:
     """Something about the limits. A build stops at a refused one. The others are good to know."""
 
-    kind: str  # "twigs", "open", "nothing" or "stands".
+    kind: str  # "twigs", "open", "nothing", "stands" or "unknown".
     text: str
     refused: bool
 
@@ -34,14 +35,27 @@ def check(
         meant: buildings of which only single things are off, because the author wants it so.
     """
     return [
-        *_twigs(player, off, meant),
-        *_open(player, off, forbidden),
-        *_later_forms(player, off),
+        *refused(player, off, forbidden, meant),
         *_nothing(player, off),
         *_standing(player, off),
+        *_without_button(player, off),
+        *(Problem("unknown", text, refused=False) for text in unread(player, together(off))),
     ]
 
 
+def refused(
+    player: Player, off: Sequence[Switch], forbidden: Sequence[Switch] = (), meant: Sequence[Switch] = ()
+) -> list[Problem]:
+    """Give only the problems that a build stops at. `forbid` names nothing that has one."""
+    return [*_twigs(player, off, meant), *_open(player, off, forbidden), *_later_forms(player, off)]
+
+
+def later(player: Player, one: Switch) -> frozenset[int]:
+    """Give the things that a switch becomes by upgrades, in all steps."""
+    return frozenset(_later(_upgrades(player), one.off.things))
+
+
+@lru_cache(maxsize=256)
 def _upgrades(player: Player) -> dict[int, set[int]]:
     """Give for each thing what it can become by an upgrade."""
     after: dict[int, set[int]] = {}
@@ -72,7 +86,7 @@ def _twigs(player: Player, off: Sequence[Switch], meant: Sequence[Switch]) -> It
         units = [each for each in made_at(player, place) if each.group == UNIT]
         better = {n for each in units for n in _later(after, each.off.things)}
         kinds = [each for each in units if not each.off.things & better]  # The first form of each line.
-        cut = [each for each in kinds if (each.off.things | _later(after, each.off.things)) & closed.things]
+        cut = [each for each in kinds if each.off.things & closed.things]
         left = [each.name for each in kinds if each not in cut and has(player, each, closed)]
         if len(cut) < max(TWIGS, len(left)):
             continue
@@ -82,19 +96,14 @@ def _twigs(player: Player, off: Sequence[Switch], meant: Sequence[Switch]) -> It
 
 
 def _open(player: Player, off: Sequence[Switch], forbidden: Sequence[Switch]) -> Iterator[Problem]:
-    ways = player.reach(together(off)).ways
+    closed = together(off)
     for each in {one.name: one for one in (*off, *forbidden)}.values():
-        nodes = [Node("have", n) for n in each.off.things] + [Node("known", n) for n in each.off.technologies]
-        still = {told(player.tree, ways[node]) for node in nodes if node in ways and not _stood(ways, node)}
+        ways = getting(player, each, closed)
+        if each.group == BUILDING:  # Its later forms and its parts say nothing more.
+            ways = [way for way in ways if way.how not in (UPGRADED, WITH_ANOTHER)] or ways
+        still = {told(player.tree, way) for way in ways}
         if still:
             yield Problem("open", f"He can still have {each.name}: {joined(sorted(still))}.", refused=True)
-
-
-def _stood(ways: dict[Node, Rule], node: Node) -> bool:
-    """Say whether something is there from the start, or comes from something that is."""
-    while ways[node].how in (UPGRADED, WITH_ANOTHER):
-        node = next(each for each in ways[node].needs if each.what == "have")
-    return ways[node].how == STANDING
 
 
 def _later_forms(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:
@@ -103,7 +112,7 @@ def _later_forms(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:
     after = _upgrades(player)
     for each in off:
         later = _later(after, each.off.things) & things - closed.things
-        names = {n: player.tree.things[n].name for n in sorted(later) if is_shown(player.tree, n)}
+        names = {n: player.tree.things[n].called for n in sorted(later) if is_shown(player.tree, n)}
         if names:
             forms = [name if name not in each.name else f"{name} (thing:{n})" for n, name in names.items()]
             text = f"{each.name} is off, but not what it becomes: {joined(forms)}. The game may still give that."
@@ -114,7 +123,7 @@ def _nothing(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:
     whole = player.reach(together(off))
     for each in off:
         if not has(player, each, Off()):
-            yield Problem("nothing", f"{each.name} changes nothing: {_why_never(player, each)}.", refused=False)
+            yield Problem("nothing", f"{each.name} changes nothing: {why_never(player, each)}.", refused=False)
             continue
         others = [one for one in off if one is not each]
         rest = together(others)
@@ -125,12 +134,25 @@ def _nothing(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:
         yield Problem("nothing", f"{each.name} changes nothing: {reason}.", refused=False)
 
 
-def _why_never(player: Player, each: Switch) -> str:
+def _without_button(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:
+    closed, hidden = together(off).things, player.rules.without_button
+    for technology in player.rules.technologies.values():
+        brought = {command.a for command in technology.does if command.kind == ENABLE}
+        for number in sorted(brought & hidden - closed) if brought & closed else ():
+            name = player.tree.things[number].called
+            text = f"{name} stays on, and no menu has a button for it. So he should not be able to make it."
+            yield Problem("stands", text, refused=False)
+
+
+def why_never(player: Player, each: Switch) -> str:
+    """Say why a player can never have something, with nothing off."""
     game = player.rules.game
-    anybody = Player(player.tree, Game("", game.allies, game.mode), player.start)
-    if has(anybody, each, Off()):
-        return f"the {game.people} never have it"
-    return "nobody can have it from this start"
+    who = f"the {game.people}" if game.people else "those who lack nothing"
+    if has(player, each, Off()):
+        return f"{who} start with it, and cannot get another"
+    if has(Player(player.tree, game), each, Off()):
+        return f"{who} cannot have it from this start"
+    return f"{who} never have it"
 
 
 def _standing(player: Player, off: Sequence[Switch]) -> Iterator[Problem]:

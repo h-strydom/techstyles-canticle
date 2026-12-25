@@ -8,15 +8,21 @@ import pytest
 from techtree.limits import Problem, check
 from techtree.plan import plan, plan_for
 from techtree.rules import Game, Node
-from techtree.switches import Switch, by_numbers, made_at, of_player, switch
+from techtree.switches import Switch, by_numbers, made_at, of_player, switch, together
 from techtree.tree import FOOD, GOLD, WOOD, Tree, UnknownNameError
-from techtree.trunks import falls, forbid, together
+from techtree.trunks import falls, forbid, never
+from techtree.unread import unread
 from techtree.walk import Off, Player, Start
 
 
 @pytest.fixture
 def reds(tree: Tree) -> Player:
     return Player(tree, Game("Reds"))
+
+
+@pytest.fixture
+def blues(tree: Tree) -> Player:
+    return Player(tree, Game("Blues"))
 
 
 def _all(tree: Tree, *names: str) -> list[Switch]:
@@ -47,8 +53,8 @@ def test_what_a_building_makes(tree: Tree, reds: Player) -> None:
     assert "Captive" not in _names(of_player(reds))
 
 
-def test_the_trunk_of_several_things_is_their_building(tree: Tree, reds: Player) -> None:
-    cuts = forbid(reds, _all(tree, "Slinger", "Thrower"))
+def test_the_trunk_of_several_things_is_their_building(tree: Tree) -> None:
+    cuts = forbid(Player(tree, Game("Reds"), Start(age=1)), _all(tree, "Slinger", "Thrower"))
     assert _names(cuts[0].switches) == ["Range"]
     assert "Sling Master" in cuts[0].falls["people, ships, walls and towers"]
 
@@ -60,8 +66,16 @@ def test_a_thing_with_two_ways_needs_two_switches(tree: Tree, reds: Player) -> N
     assert {"Guard", "Oath"} in [set(_names(cut.switches)) for cut in pair]
 
 
-def test_nothing_forbids_what_stands(tree: Tree, reds: Player) -> None:
-    assert forbid(reds, _all(tree, "Villager")) == []
+def test_what_stands_stays_and_more_of_it_is_forbidden(tree: Tree, reds: Player) -> None:
+    assert _names(forbid(reds, _all(tree, "Villager"))[0].switches) == ["Villager"]
+    start = Start(standing=(c.CENTER, c.VILLAGER, c.OLD_SCOUT))
+    assert forbid(Player(tree, Game("Reds"), start), _all(tree, "Center")) == []
+
+
+def test_another_one_of_what_stands_is_an_open_way(tree: Tree, blues: Player) -> None:
+    closed = _all(tree, "Third Age")
+    assert "built by villagers" in check(blues, closed, _all(tree, "Center"))[0].text
+    assert _names(forbid(blues, _all(tree, "Center"))[0].switches) == ["Center"]
 
 
 def test_what_falls_against_before(tree: Tree, reds: Player) -> None:
@@ -106,7 +120,7 @@ def test_limits_that_change_nothing_are_named(tree: Tree, reds: Player) -> None:
     texts = " ".join(each.text for each in problems)
     assert "Thrower changes nothing: it falls with the Range" in texts
     assert "Left Hand changes nothing: the Reds never have it" in texts
-    assert "Captive changes nothing: nobody can have it from this start" in texts
+    assert "Captive changes nothing: the Reds never have it" in texts
     assert not any(each.refused for each in problems)
 
 
@@ -162,3 +176,55 @@ def test_every_way_has_its_steps_in_order(reds: Player) -> None:
         assert way
         assert all(step.begins <= step.ends for step in way.steps)
         assert way.seconds == max((step.ends for step in way.steps), default=0)
+
+
+def test_what_the_tool_does_not_understand_is_said(tree: Tree, reds: Player, blues: Player) -> None:
+    assert unread(reds, Off()) == []
+    assert unread(blues, Off()) == ["What Strange Gift does is not known in full: it changes the resource 999."]
+    assert unread(blues, together(_all(tree, "Strange Gift"))) == []
+    problems = check(blues, _all(tree, "Fort"))
+    assert _kinds(problems) == [("unknown", False)]
+
+
+def test_a_unit_that_others_turn_into_is_an_open_way(tree: Tree, blues: Player) -> None:
+    assert switch(tree, "Levy").off.things == {c.LEVY}  # Switching off the other form changes nothing.
+    problems = [each for each in check(blues, _all(tree, "Range"), _all(tree, "Levy")) if each.refused]
+    assert [each.text for each in problems] == ["He can still have Levy: from Revolt and Villager."]
+
+
+def test_late_upgrades_alone_are_no_twigs(tree: Tree, blues: Player) -> None:
+    late = check(blues, _all(tree, "Sling Master", "Slings", "Far Thrower", "Far Throws"))
+    assert "twigs" not in [kind for kind, _ in _kinds(late)]
+
+
+def test_a_farm_without_a_button_gets_a_note(tree: Tree, blues: Player) -> None:
+    assert c.BLUE_FIELD not in blues.reach().things
+    texts = " ".join(each.text for each in check(blues, _all(tree, "Field")))
+    assert "Blue Field stays on, and no menu has a button for it" in texts
+
+
+def test_nobody_forbids_what_he_never_has(tree: Tree) -> None:
+    greens = Player(tree, Game("Greens"))
+    assert forbid(greens, _all(tree, "Sling Master")) == []
+    assert [each.name for each in never(greens, _all(tree, "Sling Master", "Thrower"))] == ["Sling Master"]
+    assert _names(forbid(greens, _all(tree, "Sling Master", "Thrower"))[0].switches) == ["Thrower"]
+
+
+def test_a_line_of_units_is_forbidden_as_a_whole(tree: Tree, reds: Player) -> None:
+    cuts = [set(_names(cut.switches)) for cut in forbid(reds, _all(tree, "Slinger"))]
+    assert {"Slinger"} not in cuts
+    assert cuts[0] == {"Slinger", "Sling Master"}
+
+
+def test_the_first_cut_loses_the_least(tree: Tree, reds: Player) -> None:
+    cuts = forbid(reds, _all(tree, "Guard"))
+    assert [cut.size for cut in cuts] == sorted(cut.size for cut in cuts)
+    assert _names(cuts[0].switches) != ["Second Age"]
+
+
+@pytest.mark.parametrize("people", ["", "Reds", "Greens", "Blues"])
+def test_check_refuses_nothing_that_forbid_names(tree: Tree, people: str) -> None:
+    player = Player(tree, Game(people))
+    for target in of_player(player):
+        for cut in forbid(player, [target]):
+            assert not [e.text for e in check(player, cut.switches, [target]) if e.refused], target.name

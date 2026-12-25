@@ -6,17 +6,19 @@ from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 from techtree import game_data, witness
-from techtree.limits import check
+from techtree.limits import check, why_never
 from techtree.plan import plan_for
 from techtree.rules import Game
-from techtree.switches import Switch, of_player, switch
+from techtree.switches import Switch, of_player, switch, together
 from techtree.tree import BUILDING, Tree, UnknownNameError, UnreadableError, load
-from techtree.trunks import falls, forbid, together
+from techtree.trunks import falls, forbid, never
+from techtree.unread import unread
 from techtree.walk import Player, Start
-from techtree.words import joined, label, paid, told
+from techtree.words import joined, label, not_looked_at, paid, told
 
 HOME = Path.home() / ".local" / "share" / "canticle" / "techtree"
 NOBODY = "nobody"
+SHOWN = 5  # So many ways to forbid something are printed.
 
 
 class _Options(argparse.Namespace):
@@ -115,18 +117,26 @@ def _trunks(player: Player, _: _Options) -> int:
 
 
 def _forbid(player: Player, options: _Options) -> int:
-    cuts = forbid(player, _switches(player.tree, options.targets))
+    targets = _switches(player.tree, options.targets)
+    impossible = never(player, targets)
+    for each in impossible:
+        print(f"{each.name}: {why_never(player, each)}.")
+    if len(impossible) == len(targets):
+        return 0
+    cuts = forbid(player, targets)
     if not cuts:
         print("Nothing small forbids that.")
         return 1
-    for cut in cuts:
+    for cut in cuts[:SHOWN]:
         numbers = [f"thing:{n}" for n in sorted(cut.off.things)] + [
             f"technology:{n}" for n in sorted(cut.off.technologies)
         ]
         print(f"{joined(each.name for each in cut.switches)} ({', '.join(numbers)}). With it falls:")
         _groups(cut.falls)
-        if not cut.size:
+        if not any(cut.falls.values()):
             print("  nothing else")
+    if len(cuts) > SHOWN:
+        print(f"There are {len(cuts) - SHOWN} more, with which more falls.")
     return 0
 
 
@@ -186,6 +196,16 @@ ABOUT_A_PLAYER: dict[str, Callable[[Player, _Options], int]] = {
 }
 
 
+def _answer(tree: Tree, options: _Options) -> int:
+    player = _player(tree, options)
+    result = ABOUT_A_PLAYER[options.what](player, options)
+    if options.what != "check":  # It has them among its notes.
+        for text in unread(player, together(_switches(tree, options.off))):
+            print(text)
+    print(not_looked_at(with_allies=bool(options.ally)))
+    return result
+
+
 def main(arguments: Sequence[str] | None = None) -> int:
     """Run the command.
 
@@ -200,7 +220,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         tree = load(options.data / f"{options.game}.json")
         if options.what == "compare":
             return _compare(tree, options)
-        return ABOUT_A_PLAYER[options.what](_player(tree, options), options)
+        return _answer(tree, options)
     except (UnreadableError, UnknownNameError) as problem:
         print(problem, file=sys.stderr)
         return 2

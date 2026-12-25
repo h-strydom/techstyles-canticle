@@ -9,13 +9,15 @@ from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import NamedTuple
 
-from techtree.prices import ALLIED, CHANGE_TECHNOLOGY, Prices
+from techtree.prices import ALLIED, CHANGE_TECHNOLOGY, TECHNOLOGY_COST, Prices
 from techtree.tree import BUILDING, Command, Cost, People, Place, Technology, Thing, Tree
 
-ENABLE, UPGRADE, SPAWN, FORBID = 2, 3, 7, 102
-SET = 0
+SET, CHANGE_RESOURCE, ENABLE, UPGRADE, MULTIPLY, SPAWN, FORBID = 0, 1, 2, 3, 5, 7, 102
 PLACE, WHICH_PLACE = 42, 158  # Attributes of a thing: where it is made, and which of its places that changes.
+ADD_PLACE = 32767  # Multiplying "which" by this means a new place behind the last one.
 AVAILABLE = 126  # Another attribute: the heroes of a few civilizations come this way.
+# No other data says so: with this resource the game lets a player build one more town center in the second age.
+CENTERS = 218
 PLACE_OF_TECHNOLOGY, STATE_OF_TECHNOLOGY = 4, 12
 # The mode "all technologies". A technology with 1 is there in every mode, and one with -1 only in this one. The makers'
 # names say so, and only so do regional units stay with their civilizations.
@@ -123,17 +125,21 @@ class Rules:
         listed = list(commands)
         self.prices.apply(listed)
         which = 0
-        for command in listed:
-            kind = command.kind - ALLIED if ALLIED <= command.kind < 2 * ALLIED else command.kind
+        for each in listed:
+            kind = each.kind - ALLIED if ALLIED <= each.kind < 2 * ALLIED else each.kind
+            command = each._replace(kind=kind)
             if kind == FORBID:
                 self.off |= {int(command.d)} - self.kept
             elif kind == UPGRADE and command.b in self.things:
                 self.replaced[command.a] = command.b
+            elif self._brought(command) in self.things:
+                number = self._brought(command)
+                self.things[number] = replace(self.things[number], on=True)
             elif kind == ENABLE and command.a in self.things:
-                self.things[command.a] = replace(self.things[command.a], on=command.b != 0)
+                self.things[command.a] = replace(self.things[command.a], on=False)
             elif kind == CHANGE_TECHNOLOGY and command.a in self.technologies:
                 self._change_technology(command)
-            elif kind == SET and command.c == WHICH_PLACE:
+            elif command.c == WHICH_PLACE and (kind == SET or (kind, command.d) == (MULTIPLY, ADD_PLACE)):
                 which = int(command.d)
             elif kind == SET and command.c == PLACE and command.a in self.things:
                 thing = self.things[command.a]
@@ -180,7 +186,7 @@ class Rules:
         if thing.on:
             yield Rule(Node("may", self._now(number, self.replaced)), (), BY_ITSELF)
         for place in thing.places:
-            if place.thing >= 0 and number != self.tree.builder:
+            if place.thing >= 0 and number != self.tree.builder and number not in self.without_button:
                 cost, seconds = self.prices.of_thing(number, thing, place.thing)
                 yield Rule(have, (may, self.stand(place.thing)), MADE, (), 0, cost, seconds, place.thing)
         for other in thing.becomes:
@@ -200,10 +206,29 @@ class Rules:
             yield Rule(known, (), BY_ITSELF)
         elif technology.needs and self.by_itself(number):
             yield Rule(known, (), BY_ITSELF, some, technology.enough)
+        elif technology.needs and not technology.places:
+            for other in self._freed(number):
+                yield Rule(known, (Node("known", other),), BY_ITSELF, some, technology.enough)
         for place in technology.places:
             cost, seconds = self.prices.of_technology(number, technology, place.thing)
             how = RESEARCHED if cost or seconds else FREE
             yield Rule(known, (self.stand(place.thing),), how, some, technology.enough, cost, seconds, place.thing)
+
+    def _freed(self, number: int) -> Iterator[int]:
+        """Give the technologies that take away the price of one that happens by itself when it costs nothing."""
+        for other, technology in self.technologies.items():
+            about = [e for e in technology.does if e.a == number and e.kind in (CHANGE_TECHNOLOGY, TECHNOLOGY_COST)]
+            if about and other not in self.off:
+                prices = self.prices.copy()
+                prices.apply(about)
+                if prices.is_free(number):
+                    yield other
+
+    @cached_property
+    def without_button(self) -> frozenset[int]:
+        """Give the things that no menu shows, when nothing else has their name. Others are only another form."""
+        shown = {thing.called for thing in self.tree.things.values() if thing.button}
+        return frozenset(n for n, e in self.tree.things.items() if not e.button and e.called and e.called not in shown)
 
     def _upgrades(self, commands: Iterable[Command]) -> dict[int, int]:
         return {c.a: c.b for c in commands if c.kind == UPGRADE and c.b in self.things}
@@ -233,6 +258,13 @@ class Rules:
     def _possible_needs(self, number: int) -> set[int]:
         return {each for each in self.technologies[number].needs if each in self.technologies and each not in self.off}
 
+    def _brought(self, command: Command) -> int:
+        """Give the thing that a command makes it possible to make, or -1. Some data has -1 where others have 1."""
+        kind, a, b, c, d = command
+        if (kind == ENABLE and b != 0) or (kind == SET and c == AVAILABLE and d > 0):
+            return a
+        return self.tree.foundation if (kind, a) == (CHANGE_RESOURCE, CENTERS) and d > 0 else -1
+
     @staticmethod
     def _now(number: int, replaced: dict[int, int]) -> int:
         """Give what the player gets when the game brings this thing."""
@@ -246,11 +278,11 @@ class Rules:
         known = Node("known", number)
         listed = list(commands)
         at_once = self.replaced | self._upgrades(listed)
-        for other in self._along_with(number) if any(map(_brings, listed)) else ():
+        for other in self._along_with(number) if any(self._brought(each) >= 0 for each in listed) else ():
             at_once |= self._upgrades(self.technologies[other].does)
         for command in listed:
-            if _brings(command) and command.a in self.things:
-                yield Rule(Node("may", self._now(command.a, at_once)), (known,), BY_ITSELF)
+            if self._brought(command) in self.things:
+                yield Rule(Node("may", self._now(self._brought(command), at_once)), (known,), BY_ITSELF)
             elif command.kind == UPGRADE and command.b in self.things:
                 yield Rule(Node("may", command.b), (known, Node("may", command.a)), BY_ITSELF)
                 yield Rule(Node("have", command.b), (known, Node("have", command.a)), UPGRADED)
@@ -261,13 +293,6 @@ class Rules:
                 cost, seconds = self.prices.of_thing(command.a, thing)
                 needs = (known, Node("may", command.a), self.stand(place))
                 yield Rule(Node("have", command.a), needs, MADE, (), 0, cost, seconds, place)
-
-
-def _brings(command: Command) -> bool:
-    """Say whether a command makes it possible to make a thing. Some data has -1 where others have 1."""
-    if command.kind == ENABLE:
-        return command.b != 0
-    return command.kind == SET and command.c == AVAILABLE and command.d > 0
 
 
 def _moved(places: tuple[Place, ...], which: int, to: int) -> tuple[Place, ...]:

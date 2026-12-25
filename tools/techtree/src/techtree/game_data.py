@@ -106,6 +106,7 @@ class _Technology(Protocol):
 class _Training(Protocol):
     unit_id: int
     train_time: int
+    button_id: int
 
 
 class _Creatable(Protocol):
@@ -214,6 +215,7 @@ def _thing(number: int, unit: Unit, texts: dict[int, str]) -> Thing:
         becomes=_becomes(number, unit),
         builds=tuple(sorted({each.unit_id for each in tasks if each.action_type == BUILD and each.unit_id >= 0})),
         inside=unit.name,
+        button=not unit.creatable or any(each.button_id for each in unit.creatable.train_locations),
     )
 
 

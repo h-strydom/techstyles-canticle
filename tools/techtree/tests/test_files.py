@@ -75,7 +75,7 @@ def test_the_pages_of_the_game_are_compared(game: Path) -> None:
 def test_public_data_is_compared(tree: Tree, tmp_path: Path) -> None:
     path = tmp_path / "data.json"
     reds = {"Building": [20], "Unit": [30], "Tech": [60, 63]}
-    _ = path.write_text(json.dumps({"civs": {"Reds": reds, "Blues": {"Building": [40], "Unit": [], "Tech": [61]}}}))
+    _ = path.write_text(json.dumps({"civs": {"Reds": reds, "Yellows": {"Building": [40], "Unit": [], "Tech": [61]}}}))
     found = [(each.what, each.number, each.we_have) for each in compare(tree, public_data(path))]
     assert found == [("technology", 61, True), ("technology", 63, False), ("thing", 40, True)]
     _ = path.write_text("{}")
@@ -116,7 +116,7 @@ def folder(tree: Tree, tmp_path: Path) -> Path:
         (["forbid", "Reds", "Slinger", "Thrower"], 0, "Range (thing:20, thing:21). With it falls:"),
         (["forbid", "Reds", "Slings"], 0, "Slings (technology:60). With it falls:"),
         (["forbid", "Reds", "Closing"], 0, "Closing (technology:65). With it falls:\n  nothing else"),
-        (["forbid", "Reds", "Villager"], 1, "Nothing small"),
+        (["forbid", "Reds", "First Age"], 0, "start with it"),
         (["check", "Reds", "--off", "Slinger", "--off", "Thrower"], 1, "REFUSED (twigs)"),
         (["check", "Reds", "--off", "Range", "--off", "Slinger"], 0, "note (nothing)"),
         (["way", "Reds", "Thrower"], 0, "445 food, 90 wood. Not before 129 seconds"),
@@ -134,7 +134,7 @@ def test_the_command(
 @pytest.mark.parametrize(
     ("arguments", "expected"),
     [
-        (["reach", "Blues"], "no civilization Blues"),
+        (["reach", "Yellows"], "no civilization Yellows"),
         (["reach", "Reds", "--off", "Zeppelin"], "nothing called Zeppelin"),
         (["reach", "Reds", "--age", "7"], "the ages 0 to 2"),
         (["--game", "return-of-rome", "reach", "Reds"], "techtree make"),

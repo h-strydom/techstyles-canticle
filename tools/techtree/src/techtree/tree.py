@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import NamedTuple, TypedDict, cast
 
-FORM = 1  # Goes up when the JSON form changes.
+FORM = 2  # Goes up when the JSON form changes.
 FOOD, WOOD, STONE, GOLD = range(4)  # The game's own numbers for resources.
 RESOURCES = ("food", "wood", "stone", "gold")
 BUILDING, UNIT, TECHNOLOGY = "buildings", "people, ships, walls and towers", "technologies"
@@ -58,6 +58,12 @@ class Thing:
     becomes: tuple[int, ...] = ()  # What else is there when it is finished, or what it can turn into.
     builds: tuple[int, ...] = ()  # What it can build, although it is not a villager.
     inside: str = ""  # The name that the makers use.
+    button: bool = True  # Without one in any menu, a player cannot make it, whatever else the data says.
+
+    @property
+    def called(self) -> str:
+        """Give the name without what stands in brackets, such as "Trebuchet (Packed)": it is the same to a player."""
+        return self.name.partition(" (")[0]
 
 
 @dataclass(frozen=True)
@@ -162,6 +168,7 @@ class _Thing(TypedDict):
     becomes: list[int]
     builds: list[int]
     inside: str
+    button: bool
 
 
 class _Technology(TypedDict):
@@ -222,6 +229,7 @@ def _thing(row: _Thing) -> Thing:
         becomes=tuple(row["becomes"]),
         builds=tuple(row["builds"]),
         inside=row["inside"],
+        button=row["button"],
     )
 
 

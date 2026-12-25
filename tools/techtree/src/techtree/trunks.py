@@ -3,8 +3,9 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from techtree.limits import later, refused
 from techtree.rules import Node
-from techtree.switches import Switch, has, of_player
+from techtree.switches import Switch, getting, of_player, together
 from techtree.tree import GROUPS
 from techtree.walk import Off, Player
 
@@ -17,24 +18,17 @@ class Cut:
 
     switches: tuple[Switch, ...]
     falls: dict[str, tuple[str, ...]]  # By group, without the targets and the switches.
+    more: int = 0  # How many of the switches are not targets.
 
     @property
     def size(self) -> int:
         """Say how much else falls."""
-        return sum(len(names) for names in self.falls.values())
+        return self.more + sum(len(names) for names in self.falls.values())
 
     @property
     def off(self) -> Off:
         """Give the numbers to switch off."""
         return together(self.switches)
-
-
-def together(many: Iterable[Switch]) -> Off:
-    """Join the numbers of switches."""
-    whole = Off()
-    for each in many:
-        whole |= each.off
-    return whole
 
 
 def falls(
@@ -49,37 +43,59 @@ def falls(
     }
 
 
+def never(player: Player, targets: Iterable[Switch]) -> list[Switch]:
+    """Give the targets that he cannot come to have, with nothing off."""
+    return [each for each in targets if not getting(player, each, Off())]
+
+
 def forbid(player: Player, targets: Sequence[Switch], most: int = MOST) -> list[Cut]:
-    """Find the ways to forbid all targets. The first one takes the fewest switches, and then the least else.
+    """Find the ways to forbid all targets. The first one takes the least else, and then the fewest switches.
 
     It gives every single switch that is enough, and pairs when less falls with them. Without any, it looks for three.
-    An empty list means that no small cut exists, such as for something that stands from the start.
+    A unit comes with its later forms, and what `check` would refuse is left out.
+    What he starts with stays, and only getting another one is forbidden. An empty list means that no small cut exists,
+    or that he can come to have none of the targets: see `never`.
     """
+    wanted = [each for each in targets if getting(player, each, Off())]
+    if not wanted:
+        return []
     everything = of_player(player)
-    enough = [each for each in everything if not _open(player, targets, each.off)]
-    cuts = [_cut(player, (each,), targets) for each in enough]
-    best = min((cut.size for cut in cuts), default=-1)
+    enough = [(each,) for each in everything if not _open(player, wanted, each.off)]
+    cuts = _cuts(player, enough, wanted)
     for size in range(2, most + 1):
+        best = min((cut.size for cut in cuts), default=-1)
         if best == 0 or (cuts and size > 2):  # noqa: PLR2004 three are only for what nothing smaller forbids
             break
-        found = {frozenset(e.name for e in many): many for many in _larger(player, everything, targets, size)}
-        larger = [_cut(player, many, targets) for many in found.values() if len(many) == size]
-        cuts += [cut for cut in larger if best < 0 or cut.size < best]
-    return sorted(cuts, key=lambda cut: (len(cut.switches), cut.size, [each.name for each in cut.switches]))
+        larger = [many for many in _larger(player, everything, wanted, size) if len(many) == size]
+        cuts += [cut for cut in _cuts(player, larger, wanted) if best < 0 or cut.size < best]
+    return sorted(cuts, key=lambda cut: (cut.size, len(cut.switches), [each.name for each in cut.switches]))
 
 
-def _cut(player: Player, many: tuple[Switch, ...], targets: Sequence[Switch]) -> Cut:
-    return Cut(many, falls(player, together(many), (*many, *targets)))
+def _cuts(player: Player, options: Iterable[tuple[Switch, ...]], targets: Sequence[Switch]) -> list[Cut]:
+    """Give the options that hold, each once, with the later forms of their units."""
+    whole = {frozenset(e.name for e in many): many for many in (_with_later(player, option) for option in options)}
+    named = {each.name for each in targets}
+    return [
+        Cut(many, falls(player, together(many), (*many, *targets)), len({each.name for each in many} - named))
+        for many in whole.values()
+        if not refused(player, many, targets)
+    ]
+
+
+def _with_later(player: Player, many: tuple[Switch, ...]) -> tuple[Switch, ...]:
+    """Add what the units become by upgrades, as far as he can still have it."""
+    things = player.reach(together(many)).things & {n for each in many for n in later(player, each)}
+    return (*many, *(each for each in of_player(player) if each.off.things & things and each not in many))
 
 
 def _open(player: Player, targets: Iterable[Switch], off: Off) -> list[Switch]:
-    return [target for target in targets if has(player, target, off)]
+    return [target for target in targets if getting(player, target, off)]
 
 
-def _steps(player: Player, wanted: Off, what: str = "have", off: Off | None = None) -> set[int]:
+def _steps(player: Player, wanted: Switch, what: str, off: Off) -> set[int]:
     """Give the numbers on the way that the walk found to the wanted ones."""
-    ways = player.reach(off or Off()).ways
-    waiting = [Node("have", n) for n in wanted.things] + [Node("known", n) for n in wanted.technologies]
+    ways = player.reach(off).ways
+    waiting = [node for rule in getting(player, wanted, off) for node in (rule.gives, *rule.needs, *rule.some)]
     passed: set[Node] = set()
     while waiting:
         node = waiting.pop()
@@ -101,7 +117,7 @@ def _larger(
         return [off]
     if len(off) == size:
         return []
-    first = together(still[:1])
+    first = still[0]
     things, known = _steps(player, first, "have", closed), _steps(player, first, "known", closed)
     steps = [each for each in options if each.off.things & things or each.off.technologies & known]
     return [found for each in steps for found in _larger(player, options, targets, size, (*off, each))]

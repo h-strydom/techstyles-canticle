@@ -20,7 +20,7 @@ def _unit(name: str, text: int, at: list[tuple[int, int]], *, enabled: int = 0, 
         language_dll_name=text,
         enabled=enabled,
         creatable=SimpleNamespace(
-            train_locations=[SimpleNamespace(unit_id=place, train_time=seconds) for place, seconds in at],
+            train_locations=[SimpleNamespace(unit_id=place, train_time=seconds, button_id=1) for place, seconds in at],
             resource_costs=[
                 SimpleNamespace(type=0, amount=50, flag=1),
                 SimpleNamespace(type=4, amount=1, flag=0),
