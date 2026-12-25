@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c07d4fd174e48c02 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 36dc948410bc1c8d -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 450 |
 | Gallic Army (2) | red | Assyrian | Bronze Age | 50 | 1000, 700, 500, 150 |
 | Gallic Army (3) | yellow | Assyrian | Bronze Age | 50 | 1200, 1200, 1200, 500 |
-| Vercingetorix (4) | brown | Greek | Bronze Age | 50 | 0, 0, 0, 0 |
+| Vercingetorix (4) | brown (here purple) | Greek | Bronze Age | 50 | 0, 0, 0, 0 |
 | Gallic Army (5) | orange | Assyrian | Bronze Age | 50 | 2000, 1200, 1600, 500 |
 
 - You: enemy of Gallic Army (2), Gallic Army (3), Vercingetorix (4), Gallic Army (5)
@@ -122,7 +122,7 @@ Status: proposed
 - **You** (shown): Close the ring before they are many.
 - **Settings** (assumed): first attack minute 10; size 5 to 15; target your ring from outside; never waits for its allies.
 
-### Vercingetorix (4), brown, Greek
+### Vercingetorix (4), brown (here purple), Greek
 
 - **Goal** (shown): Stay alive in the middle of Alesia.
 - **Does** (shown): Stands behind his own small wall with four riders and two Catapults, without any resources.

@@ -29,6 +29,9 @@ LARGEST_MISSION = 16 * 2**20  # Bytes, unpacked. The largest of the 61 missions 
 AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age", "after the Iron Age")
 # The files hold no colour. The game gives it by the number of the player, and its own texts name it.
 COLOURS = ("blue", "red", "yellow", "brown", "orange", "green", "purple", "cyan")
+# Return of Rome has no brown. Its grey is left out, because players know it as the colour of Gaia.
+LACKING = "brown"
+STAND_INS = ("purple", "cyan", "green", "orange", "yellow", "red", "blue")
 MODES = ("standard", "conquest", "score", "time", "custom")
 SETTINGS = ("conquest", "ruins", "artifacts", "discoveries", "exploration", "gold", "all conditions", "mode")
 # The file has 20 places for each player, and the editor of the game names the first 16. The last 4 are 0 for 7 of the
@@ -317,3 +320,11 @@ def read(content: bytes) -> Original:
     ownerless = tuple(thing for things in absent for thing in things)
     players = tuple(_player(place, head, rules, owned) for place in active)
     return Original(width, height, tiles[::3], tiles[1::3], rules.victory, players, owned.objects[0], ownerless)
+
+
+def colour_in_rome(player: Player, players: tuple[Player, ...]) -> str:
+    """Give the colour of a player in Return of Rome: his own, or the first stand-in that nobody of the mission has."""
+    if player.colour != LACKING:
+        return player.colour
+    taken = {each.colour for each in players}
+    return next((colour for colour in STAND_INS if colour not in taken), "")

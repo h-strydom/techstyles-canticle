@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e785771984d96ec7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9740a5df02127000 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Mycenaeans (1) | blue | Greek | Stone Age | 50 | 400, 400, 0, 200 |
 | Pelasgians (2) | red | Greek | Tool Age | 50 | 150, 200, 0, 200 |
 | Danaans (3) | yellow | Greek | Stone Age | 50 | 100, 50, 0, 50 |
-| Achaeans (4) | brown | Greek | Stone Age | 50 | 100, 50, 0, 50 |
+| Achaeans (4) | brown (here purple) | Greek | Stone Age | 50 | 100, 50, 0, 50 |
 
 - You: enemy of Pelasgians (2), Danaans (3), Achaeans (4)
 - Pelasgians (2): ally of Danaans (3); enemy of Achaeans (4)
@@ -89,7 +89,7 @@ Status: proposed
 - **You** (shown): You may have to remove them first to get room for a town.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target your nearest building; never far beyond its wall before that.
 
-### Achaeans (4), brown, Greek
+### Achaeans (4), brown (here purple), Greek
 
 - **Goal** (shown): Keep their place and its resources.
 - **Does** (assumed): General opponent of the Stone Age. Everybody is its enemy, also the other two.

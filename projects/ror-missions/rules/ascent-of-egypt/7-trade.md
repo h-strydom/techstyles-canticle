@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: df0cdb8f1098bd0c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 16e82afc8c870ff5 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 96 x 96 tiles. Places are (x, y).
 | **You**, Kingdom of Egypt (1) | blue | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
 | Minoans (2) | red | Minoan | Bronze Age | 50 | 100, 50, 0, 200 |
 | Canaanites (3) | yellow | Phoenician | Stone Age | 50 | 100, 50, 0, 200 |
-| Libyans (4) | brown | Hittite | Tool Age | 50 | 0, 0, 0, 0 |
+| Libyans (4) | brown (here purple) | Hittite | Tool Age | 50 | 0, 0, 0, 0 |
 
 - You: ally of Minoans (2); neutral towards Canaanites (3), Libyans (4)
 - Minoans (2): neutral towards Canaanites (3), Libyans (4)
@@ -96,7 +96,7 @@ Status: proposed
 - **You** (shown): Trade with them by sea.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 
-### Libyans (4), brown, Hittite
+### Libyans (4), brown (here purple), Hittite
 
 - **Goal** (shown): Catch trade ships. Five Scout Ships lie at five places of the sea.
 - **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.

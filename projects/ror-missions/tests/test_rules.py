@@ -11,6 +11,7 @@ from ror_missions.documents import (
     BY_HAND,
     END,
     INDEX_START,
+    RANGES_START,
     TREE_START,
     WONDERS_START,
     DamagedDocumentError,
@@ -18,11 +19,13 @@ from ror_missions.documents import (
     facts_are_untouched,
     page,
 )
+from ror_missions.originals import read
+from ror_missions.ranges import outranging
 from ror_missions.rules import facts_for_rules
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 SETTINGS = r"first attack [^;]+; size [^;]+; target [^;]+; never [^;]+\."
-MARK = r"\((shown|assumed)\)"
+MARK = r"\((shown|seen|assumed)\)"
 LINE = re.compile(rf"- \*\*((Goal|Does|Never|You|Difficulty)\*\* {MARK}: .+|Settings\*\* {MARK}: {SETTINGS})$")
 GRANARY, MARKET, TEMPLE, BRONZE, IRON, CENTER, WONDER = 0, 4, 7, 12, 13, 14, 15
 MACEDONIAN = 16
@@ -173,6 +176,34 @@ def test_the_rules_judge_each_mission_that_does_not_count_conquest() -> None:
     assert set(re.findall(r"\]\((.+?)\.md\)", comfort)) == asked
 
 
+def test_gives_the_fourth_player_a_colour_that_nobody_has() -> None:
+    people = [Person("A", human=True), *(Person(name) for name in "BCD")]
+    assert "| D (4) | brown (here purple) |" in _facts(Invented(people))
+    people += [Person(name) for name in "EFG"]
+    assert "| D (4) | brown (here cyan) |" in _facts(Invented(people))
+    assert "| D (4) | brown (here none is free) |" in _facts(Invented([*people, Person("H")]))
+
+
+def test_finds_mounted_shooters_that_outrange_you() -> None:
+    you = Person("A", human=True, objects=[(1, 5, 1, 1)])
+    riders = Person("B", enemies=(1,), objects=[(2, 41, 5, 5)])
+    town = Person("C", enemies=(1,), civilization=4, age=2, objects=[(3, 87, 5, 5), (4, 83, 5, 5)])
+    friend = Person("D", objects=[(5, 41, 5, 5)])
+
+    def found(own: Person) -> list[tuple[str, list[str], list[str]]]:
+        original = read(mission_file(Invented([own, riders, town, friend])))
+        return [(player.name, here, trains) for player, here, trains in outranging(original, original.players[0])]
+
+    assert found(you) == [("B", ["Chariot Archer"], []), ("C", [], ["Chariot Archer"])]
+    assert found(replace(you, objects=[(1, 6, 1, 1)])) == []
+
+
+def test_the_watch_list_has_each_mission_with_something_to_watch() -> None:
+    asked = [_short(path) for path in _documents() if "\n**Watch in" in path.read_text(encoding="utf-8")]
+    listed = re.findall(r"\]\((.+?)\.md\)", (OURS / "watch-list.md").read_text(encoding="utf-8"))
+    assert sorted(listed) == sorted(asked)
+
+
 def test_shows_who_sees_whom_differently() -> None:
     you = Person("A", human=True, neutral=(2,), enemies=(3,))
     second = Person("B", enemies=(1, 3), with_allies=True)
@@ -213,9 +244,8 @@ def test_names_what_return_of_rome_lacks(raid: Invented) -> None:
 def folder(tmp_path: Path) -> Path:
     made = tmp_path / "rules"
     made.mkdir()
-    _ = (made / "README.md").write_text(
-        f"# Rules\n\n{INDEX_START}\n{END}\n\n{TREE_START}\n{END}\n\n{WONDERS_START}\n{END}\n\nMore\n", encoding="utf-8"
-    )
+    parts = [f"{start}\n{END}\n" for start in (INDEX_START, TREE_START, WONDERS_START, RANGES_START)]
+    _ = (made / "README.md").write_text("\n".join(["# Rules\n", *parts, "More\n"]), encoding="utf-8")
     return made
 
 

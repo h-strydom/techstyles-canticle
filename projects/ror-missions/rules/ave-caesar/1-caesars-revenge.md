@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 81e2efbd7985abb0 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f647d05ffe49ad9e -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 200 x 200 tiles. Places are (x, y).
 | **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 400, 400, 0, 300 |
 | Rhodian Pirates (2) | red | Minoan | Tool Age | 50 | 200, 500, 100, 0 |
 | Cretan Pirates (3) | yellow | Greek | Iron Age | 50 | 500, 800, 500, 0 |
-| Cilician Pirates (4) | brown | Roman | Iron Age | 50 | 0, 0, 0, 0 |
+| Cilician Pirates (4) | brown (here purple) | Roman | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Rhodian Pirates (2), Cretan Pirates (3), Cilician Pirates (4)
 - Rhodian Pirates (2): ally of Cretan Pirates (3), Cilician Pirates (4)
@@ -136,7 +136,7 @@ Status: proposed
 - **Does** (assumed): General opponent at sea.
 - **Settings** (assumed): first attack minute 15; size 2 to 5 ships; target your ships and Dock; never lands soldiers.
 
-### Cilician Pirates (4), brown, Roman
+### Cilician Pirates (4), brown (here purple), Roman
 
 - **Goal** (shown): The same. They held Caesar captive, and live furthest from Rome.
 - **Does** (shown): The strongest posts: Guard Towers, 20 Horse Archers, Ballistas, Fire Galleys and Triremes. No resources and no villager.

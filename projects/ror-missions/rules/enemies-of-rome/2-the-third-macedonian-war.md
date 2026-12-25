@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c6b542893280ab36 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 83e192d082dfd75d -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | **You**, Macedonia (1) | blue | Macedonian | Bronze Age | 50 | 200, 200, 0, 100 |
 | Larissa (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
 | Roman Army (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Roman Army (4) | brown | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
 | Greeks (5) | orange | Greek | Tool Age | 50 | 200, 200, 0, 100 |
 | Larissa Garrison (6) | green | Greek | Iron Age | 50 | 200, 200, 0, 100 |
 
@@ -118,7 +118,7 @@ Status: proposed
 - **You** (shown): Your first Hoplites are stronger than all that the Romans have at the start. Let them protect the camp while you build defences.
 - **Settings** (assumed): first attack minute 7; size 4 to 12; target your camp; never with ships.
 
-### Roman Army (4), brown, Roman
+### Roman Army (4), brown (here purple), Roman
 
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): Four Barracks, a Stable, four Slingers and three villagers.

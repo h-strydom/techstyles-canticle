@@ -4,7 +4,7 @@ The maps, the start, victory and defeat stay those of AoE1 DE. This one list com
 
 | Item | On | What it does |
 |---|---|---|
-| Population limit 200 | yes | The person may have 200 instead of 50. **Opponents keep the original limit**, because with 200 they would send larger armies than the mission was made for |
+| Population limit 200 | yes | The person may have 200 instead of 50. **Opponents keep the original limit**, because with 200 they would send larger armies than the mission was made for. The owner allows them 200 on Hard, once their scripts can use it ([difficulty](rules/README.md#difficulty)) |
 
 | What Return of Rome has and AoE1 DE has not | yes | Gates, Trade Cart, City Watch, Conscription, Urbanization, Theocracy and the like. We switch none of them off. Each follows its trunk: no walls, no gates, and no Market, no Trade Cart. This item has no switch in the file, because leaving them in is what the game does |
 

@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c75076d5f16fc026 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4e59fb92e99706ec -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 | 120, 350, 100, 0 |
 | Persia (2) | red | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 | Persia (3) | yellow | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (4) | brown | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| Persia (4) | brown (here purple) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 | Persia (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
 
 - Persia (2): ally of Persia (3), Persia (4), Persia (5)
@@ -121,7 +121,7 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never both posts together.
 
-### Persia (4), brown, Persian
+### Persia (4), brown (here purple), Persian
 
 - **Goal** (shown): Stop you on another road.
 - **Does** (shown): A town with Cavalry and a post behind a wall.

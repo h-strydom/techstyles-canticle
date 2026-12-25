@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 321ac4ee7162f126 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0ab94868f879ea67 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Octavius (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 150 |
 | Marc Antony (2) | red | Roman | Iron Age | 50 | 5000, 5000, 5000, 2000 |
 | Cleopatra (3) | yellow | Egyptian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Egyptian Forces (4) | brown | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
+| Egyptian Forces (4) | brown (here purple) | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
 
 - You: enemy of Marc Antony (2), Cleopatra (3), Egyptian Forces (4)
 - Marc Antony (2): ally of Cleopatra (3), Egyptian Forces (4)
@@ -109,7 +109,7 @@ Status: proposed
 - **Does** (assumed): Stays where she is until ships come near.
 - **Settings** (assumed): first attack none; size all; target who comes near the barge; never leaves the barge alone.
 
-### Egyptian Forces (4), brown, Egyptian
+### Egyptian Forces (4), brown (here purple), Egyptian
 
 - **Goal** (shown): Hold the second fortress, where Cleopatra finds help.
 - **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.

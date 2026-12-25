@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 57d79ee53585178a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8396bb33b9b88fe6 -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 400, 200, 500 |
 | Syracuse (2) | red | Carthaginian | after the Iron Age | 50 | 1000, 3000, 1000, 150 |
 | Syracuse (3) | yellow | Macedonian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Olympieum (4) | brown | Greek | Tool Age | 50 | 0, 0, 0, 0 |
+| Olympieum (4) | brown (here purple) | Greek | Tool Age | 50 | 0, 0, 0, 0 |
 
 - You: enemy of Syracuse (2), Syracuse (3), Olympieum (4)
 - Syracuse (2): ally of Syracuse (3), Olympieum (4)
@@ -112,7 +112,7 @@ Status: proposed
 - **You** (shown): Send many at a Mirror Tower at once. Be careful with Catapults, because their stones can kill Archimedes.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never moves Archimedes.
 
-### Olympieum (4), brown, Greek
+### Olympieum (4), brown (here purple), Greek
 
 - **Goal** (assumed): None. A weak village on the way.
 - **Does** (shown): Three Axemen and one Watch Tower.

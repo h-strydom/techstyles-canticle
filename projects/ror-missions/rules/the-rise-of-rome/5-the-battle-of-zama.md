@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8dcc52fe8f4331fb -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 36eb86a258dd277d -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Scipio (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 100 |
 | Carthage (2) | red | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
 | Carthage (3) | yellow | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
-| Numidians (4) | brown | Assyrian | Tool Age | 50 | 200, 200, 0, 100 |
+| Numidians (4) | brown (here purple) | Assyrian | Tool Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Carthage (2), Carthage (3); ally of Numidians (4)
 - Carthage (2): ally of Carthage (3)
@@ -113,7 +113,7 @@ Status: proposed
 - **You** (shown): Destroy the camps in the west, and the armies stop.
 - **Settings** (assumed): first attack minute 9; size 4 to 14; target your camp; never trains when its camps are gone.
 
-### Numidians (4), brown, Assyrian
+### Numidians (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Give you Heavy Horse Archers when you reach their camps. They are your ally.
 - **Does** (shown): Four small camps with two Stables.

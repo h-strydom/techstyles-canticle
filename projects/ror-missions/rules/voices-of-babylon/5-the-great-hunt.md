@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 47d3dbb1ae3effcc -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7d03b1d99368e9cd -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 500, 400, 500, 100 |
 | Elamites (2) | red | Assyrian | Tool Age | 50 | 0, 0, 0, 0 |
 | Elamites (3) | yellow | Persian | Iron Age | 50 | 0, 0, 0, 0 |
-| Susa (4) | brown | Persian | Iron Age | 50 | 0, 0, 0, 0 |
+| Susa (4) | brown (here purple) | Persian | Iron Age | 50 | 0, 0, 0, 0 |
 
 - You: neutral towards Elamites (2); enemy of Elamites (3), Susa (4)
 - Elamites (2): ally of Elamites (3), Susa (4)
@@ -118,7 +118,7 @@ Status: proposed
 - **You** (shown): Sometimes it is better to run past a post than to fight.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never follows far.
 
-### Susa (4), brown, Persian
+### Susa (4), brown (here purple), Persian
 
 - **Goal** (shown): Keep the golden statue, the Artifact in the corner behind its walls.
 - **Does** (shown): 29 soldiers and siege weapons, four towers and five Triremes around the city.

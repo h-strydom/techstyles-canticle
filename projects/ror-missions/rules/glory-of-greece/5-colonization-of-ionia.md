@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7e73d967001e8d20 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7f1a6af9fe6e819d -->
 
 ## 1. Factions
 
@@ -13,7 +13,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | **You**, Athenian Settlers (1) | blue | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
 | Luwians (2) | red | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
 | Aegean Pirates (3) | yellow | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
-| Athens (4) | brown | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| Athens (4) | brown (here purple) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
 
 - You: enemy of Luwians (2), Aegean Pirates (3); ally of Athens (4)
 - Luwians (2): ally of Aegean Pirates (3); enemy of Athens (4)
@@ -100,7 +100,7 @@ Status: proposed
 - **You** (shown): Take the islands for their resources.
 - **Settings** (assumed): first attack minute 8; size 1 to 4 ships; target your fishing and trade boats; never the walls of Athens.
 
-### Athens (4), brown, Greek
+### Athens (4), brown (here purple), Greek
 
 - **Goal** (shown): Trade with you. It is your ally.
 - **Does** (shown): Sits behind its wall with two Docks and three Hoplites.
