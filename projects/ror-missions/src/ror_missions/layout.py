@@ -1,28 +1,28 @@
-"""Turns an original mission into a scenario of Return of Rome: map, objects and players.
+"""Turns an original mission into a scenario of Return of Rome: map, objects, players and how it ends.
 
-Nothing in it acts yet. Every computer player carries our script that gives no order, and only the marks of
-`scenarios.rome` say how the mission ends.
+No opponent acts yet. Every computer player carries our script that gives no order.
 """
 
-import re
 from pathlib import Path
 
+from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
-from ror_missions.originals import AGES, Original, Player, read
+from ror_missions.documents import campaign_slug
+from ror_missions.ending import end
+from ror_missions.originals import AGES, Original, Player, colour_in_rome, read
 from ror_missions.our_scripts import script
-from scenarios.library import Scenario, saved
-from scenarios.rome import Seat, Spot, for_rome, lay, place, set_stance
+from scenarios.library import Scenario, blank, saved
+from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
 
 
 def short_name(mission: Mission) -> str:
-    """Return a name such as `reign-of-the-hittites-1`."""
-    campaign = re.sub(r"[^a-z0-9]+", "-", mission.campaign.casefold()).strip("-")
-    return f"{campaign}-{mission.number}"
+    """Return a name such as `reign-of-the-hittites-1`. Our lists use it, and it begins like the folder of its rules."""
+    return f"{campaign_slug(mission.campaign)}-{mission.number}"
 
 
 def _seat(player: Player) -> Seat:
@@ -62,6 +62,9 @@ def laid_out(original: Original) -> tuple[Scenario, dict[int, int]]:
         raise UnreadableError("There is a gap between the players.")
     scenario = for_rome(size, [_seat(player) for player in original.players])
     _set_stances(scenario, original.players)
+    for player in original.players:
+        set_colour(scenario, player.number, colour_in_rome(player, original.players))
+        scenario.player_manager.players[player.number].allied_victory = player.wins_with_allies
     ground = bytes(new_terrain(kind) for kind in original.terrain)
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
@@ -79,6 +82,19 @@ def laid_out(original: Original) -> tuple[Scenario, dict[int, int]]:
     return scenario, numbers
 
 
+def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
+    """Give the mission as we want it in Return of Rome, with what the game and the owner's rules change."""
+    return comfort.on_top_of(changes.on_top_of(original, mission), mission)
+
+
+def triggers_of(original: Original, mission: str, comfort: Comfort) -> int:
+    """Count the triggers that say how a mission ends."""
+    scenario = blank()
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
+    return len(scenario.trigger_manager.triggers)
+
+
 def convert(mission: Mission, folder: Path, comfort: Comfort) -> Path:
     """Save the scenario of a mission in a folder outside every repository, and return its path.
 
@@ -91,7 +107,9 @@ def convert(mission: Mission, folder: Path, comfort: Comfort) -> Path:
         raise UnreadableError("A finished mission holds a map of Microsoft, so it may not lie in a repository.")
     if target.exists():
         raise FileExistsError(f"{target} exists already.")
-    scenario, _ = laid_out(comfort.on_top_of(read(mission.content), short_name(mission)))
+    original, name = read(mission.content), short_name(mission)
+    scenario, numbers = laid_out(wanted(original, name, comfort))
+    end(scenario, original, numbers, name, comfort)
     folder.mkdir(parents=True, exist_ok=True)
     saved(scenario, target)
     return target

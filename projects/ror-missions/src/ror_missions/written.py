@@ -18,6 +18,7 @@ LARGEST = 64 * 2**20
 LARGEST_MAP = 480
 FIRST_AGE = 2
 PLAYER_VERSION = 2.1
+COLOURS = ("blue", "red", "green", "yellow", "cyan", "purple", "grey", "orange")
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,8 @@ class Taker:
     without_units: tuple[int, ...]
     without_buildings: tuple[int, ...]
     without_technologies: tuple[int, ...]
+    colour: str = ""
+    wins_with_allies: bool = False
 
 
 @dataclass(frozen=True)
@@ -171,13 +174,16 @@ def _stocks(cursor: Cursor) -> list[tuple[int, ...]]:
     return found
 
 
-def _skip_players(cursor: Cursor) -> None:
+def _colours_and_allies(cursor: Cursor) -> list[tuple[str, bool]]:
+    found: list[tuple[str, bool]] = []
     cursor.skip(SEATS * 7 * 4 + 4)
     for _ in range(SEATS):
         cursor.skip_short()
-        cursor.skip(4 + 4 + 2 + 2 + 1)
+        cursor.skip(4 + 4 + 2 + 2)
+        with_allies = bool(cursor.number("B"))
         others = cursor.number("H")
-        cursor.skip(others + 4 * others + 4)
+        cursor.skip(others + 4 * others)
+        found.append((COLOURS[cursor.number("I") % len(COLOURS)], with_allies))
         (version,) = cursor.fractions(1)
         if round(version, 1) != PLAYER_VERSION:
             raise UnreadableError("The part about the players has a form that we do not know.")
@@ -185,6 +191,7 @@ def _skip_players(cursor: Cursor) -> None:
         cursor.skip(7 + 44 * old_parts)
         parts = cursor.number("B")
         cursor.skip(7 + 32 * parts + 4)
+    return found
 
 
 def _objects(cursor: Cursor, owners: int) -> tuple[Placed, ...]:
@@ -223,7 +230,7 @@ def read_written(path: Path) -> Written:
     limits = _limits(cursor)
     populations, size, tiles = _map(cursor)
     owners = cursor.number("I")
-    _skip_players(cursor)
+    looks = _colours_and_allies(cursor)
     active = [place for place in range(PLACES) if start.active[place]]
     return Written(
         size=size,
@@ -242,6 +249,8 @@ def read_written(path: Path) -> Written:
                 without_units=limits.units[place],
                 without_buildings=limits.buildings[place],
                 without_technologies=limits.technologies[place],
+                colour=looks[place][0],
+                wins_with_allies=looks[place][1],
             )
             for place in active
         ),

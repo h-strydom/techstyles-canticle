@@ -8,7 +8,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py) and [goods](src/ror_missions/suite/goods.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16) and nobody has a transport. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 18, 6 and 4 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are four maps with 24, 19, 6 and 6 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -49,6 +49,7 @@ The owner says from memory that a converted villager can found a Town Center in 
 
 | 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (3) | The substitute, if it is good |
 | 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
+| 16 | Does a trigger see a defeat when the last man dies, an attack on a neutral player, and whether a building is finished? | one who loses all, neutral and attacked, foundation | Triggers look at every single object, or at the owner's stock |
 
 **Not in the suite:** what the game shows when the person is defeated, and whether a mission goes on after its last enemy falls ([F-0002](../../research/findings/F-0002-header-byte-ends-a-ror-mission.md)), because that would end the map for all others. Whether `sn-do-not-scale-for-difficulty-level` keeps the size of a wave. What a transport does with a War Chest. A Wonder that two villagers build on a fixed place, with others in their place when they die, as in [The Conquest of Nineveh](rules/voices-of-babylon/8-the-conquest-of-nineveh.md): that cell comes with the mission AI.
 

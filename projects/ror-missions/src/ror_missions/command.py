@@ -15,7 +15,7 @@ from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, in
 from ror_missions.facts import facts, summary
 from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
-from ror_missions.layout import ENDING, convert, short_name
+from ror_missions.layout import ENDING, convert, short_name, triggers_of, wanted
 from ror_missions.originals import read
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -110,16 +110,27 @@ def _compared(mission: Mission, folder: Path, comfort: Comfort) -> str:
     name = short_name(mission)
     path = folder / f"{name}{ENDING}"
     original = read(mission.content)
-    wanted = comfort.on_top_of(original, name)
-    found = compare(wanted, read_written(path))
+    asked = wanted(original, name, comfort)
+    found = compare(asked, read_written(path), triggers_of(original, name, comfort))
     lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
     lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
     lines += [f"note: {note}" for note in found.notes]
     lines += [
         f"comfort: player {new.number} has a population limit of {new.population}, and not {old.population}"
-        for old, new in zip(original.players, wanted.players, strict=True)
+        for old, new in zip(original.players, asked.players, strict=True)
         if old.population != new.population
     ]
+    lines += [
+        f"change: player {old.number} {what}"
+        for old, new in zip(original.players, asked.players, strict=True)
+        for what, differs in (
+            (f"sees the others as {new.stances}, and not {old.stances}", old.stances != new.stances),
+            ("may not build a Wonder", old.switched_off != new.switched_off),
+        )
+        if differs
+    ]
+    if name in comfort.conquest:
+        lines.append(f"comfort: the defeat of the players {comfort.conquest[name]} wins")
     _ = path.with_suffix(".differences.txt").write_text("\n".join([*lines, *found.wrong, ""]), encoding="utf-8")
     if found.wrong:
         raise UnreadableError(f"{len(found.wrong)} things are wrong. The first: {found.wrong[0]}")

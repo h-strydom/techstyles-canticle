@@ -66,7 +66,7 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 ### Differences from the original
 
-- A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. Ruins stand in and are counted.
+- A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. A trigger sees who comes near, and counts for each player. How near one must come in the original is not known, and we take 2 tiles.
 
 ## 4. Intended behaviour
 
@@ -85,4 +85,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The original lets both players own the same Discovery. Ruins belong to the last one who came by. So the race could play differently.
+None known.

@@ -18,13 +18,13 @@ from ror_missions.conversion import (
     terrain_change,
 )
 from ror_missions.limits import check_limits
-from ror_missions.originals import AGES, Object, Original, Player
+from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
 from ror_missions.reach import Ground, changed_ways
 from ror_missions.written import Taker, Written
 
 type _Place = tuple[int, int, float, float, float, float]
 
-# What the marks of scenarios.rome say, until the merge that brings victory: custom, with a goal that nobody reaches.
+# What the marks of scenarios.rome say: custom, with a goal that nobody reaches. Triggers end the mission.
 NO_VICTORY = (0, 10, 0, 0, 0, 0, 1, 4, 900, 9000)
 STATE = 2  # The library says that 7 and more hide an object, so every object gets the usual one.
 
@@ -104,6 +104,7 @@ def _asked(player: Player) -> Taker:
         without_units=(),
         without_buildings=switched(player.switched_off, "buildings"),
         without_technologies=switched(player.switched_off, "technologies"),
+        wins_with_allies=player.wins_with_allies,
     )
 
 
@@ -116,6 +117,7 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
         "look of the buildings": (asked.buildings_of, taker.buildings_of),
         "age": (asked.age, taker.age),
         "stock": (asked.stock, taker.stock),
+        "allied victory": (asked.wins_with_allies, taker.wins_with_allies),
         "population limit": (asked.population, taker.population),
         "list of forbidden units": ([], list(taker.without_units)),
         "list of forbidden buildings": (sorted(asked.without_buildings), sorted(taker.without_buildings)),
@@ -129,14 +131,14 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
             yield f"Player {player.number}: the stance to player {other + 1} is not the original's."
 
 
-def _rest(written: Written) -> Iterator[str]:
+def _rest(written: Written, triggers: int) -> Iterator[str]:
     """Compare what the original does not have with what we always write."""
     if written.layers.strip(b"\xff"):
         yield "Some tiles have a second terrain on top."
     if written.victory != NO_VICTORY:
         yield f"The victory is {written.victory}, and should be {NO_VICTORY}."
-    if written.triggers:
-        yield f"There are {written.triggers} triggers, and the layout has none."
+    if written.triggers != triggers:
+        yield f"There are {written.triggers} triggers, and should be {triggers}."
 
 
 def _ways(original: Original, written: Written) -> list[str]:
@@ -151,10 +153,10 @@ def _owned(written: Written, player: int) -> set[int]:
     return {each.kind for each in written.objects if each.owner == player}
 
 
-def compare(original: Original, written: Written) -> Comparison:
-    """Compare every tile, object and player.
+def compare(original: Original, written: Written, triggers: int = 0) -> Comparison:
+    """Compare every tile, object and player, and count the triggers.
 
-    Not compared: texts, the AI scripts, where the view starts, and an allied victory. They come with later merges.
+    Not compared: what the triggers do, texts, the AI scripts, and where the view starts.
     """
     found = Comparison()
     if (original.width, original.height) != (written.size, written.size):
@@ -162,7 +164,7 @@ def compare(original: Original, written: Written) -> Comparison:
         return found
     _ground(original, written, found)
     _things(original, written, found)
-    found.wrong += _rest(written)
+    found.wrong += _rest(written, triggers)
     for line in _ways(original, written):
         # Ships of Return of Rome sail over a beach. That is the game, and no mistake of ours.
         (found.notes if line.startswith("joined by ship") else found.wrong).append(line)
@@ -173,6 +175,8 @@ def compare(original: Original, written: Written) -> Comparison:
                     f"player {player.number} is a computer player, and not a person: only one person plays"
                 ] += 1
             found.wrong += _player(player, taker, len(original.players))
+            if taker.colour != colour_in_rome(player, original.players):
+                found.wrong.append(f"Player {player.number}: the colour is {taker.colour}.")
             found.notes += [
                 f"player {player.number}: switch {number} is off, and nobody knows what it means"
                 for number in player.switched_off_unknown

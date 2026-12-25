@@ -19,6 +19,7 @@ UNNAMED = bytes(9)  # F-0002: with a 1 in front, a mission ended when the last e
 # older missions used artifacts for it, but a map may need their count to show a number on the screen.
 NEVER_REACHED = 10
 PLAYERS = 8
+COLOURS = ("blue", "red", "green", "yellow", "cyan", "purple", "grey", "orange")  # As the file counts them.
 FIRST_AGE = 2  # The file counts the ages from here: 2 is the Stone Age, 5 the Iron Age.
 
 
@@ -111,6 +112,11 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
 def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
     """Say how one player sees another: 0 is ally, 1 neutral and 3 enemy. The other may see it in another way."""
     scenario.player_manager.players[player].set_player_diplomacy(other, DiplomacyState(stance))
+
+
+def set_colour(scenario: Scenario, player: int, colour: str) -> None:
+    """Give a player one of the colours that players know: grey belongs to nobody."""
+    scenario.player_manager.players[player].color = COLOURS.index(colour)
 
 
 def lay(scenario: Scenario, terrain: Sequence[int], heights: Sequence[int]) -> None:

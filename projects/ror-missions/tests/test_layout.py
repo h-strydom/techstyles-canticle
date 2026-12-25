@@ -12,10 +12,11 @@ from made_up import Invented, Person, mission_file
 
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
-from ror_missions.compare import compare
+from ror_missions.compare import Comparison
+from ror_missions.compare import compare as compare_all
 from ror_missions.conversion import new_object, object_change
 from ror_missions.cursor import UnreadableError
-from ror_missions.layout import convert, laid_out
+from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
 from ror_missions.written import Written, read_written
 from scenarios.library import opened, saved
@@ -35,7 +36,12 @@ def valley() -> Invented:
 def _made(invented: Invented, folder: Path, comfort: Comfort | None = None) -> tuple[Original, Written, Path]:
     mission = Mission("The Raids: Part One", 2, "A Raid", mission_file(invented))
     path = convert(mission, folder, comfort or Comfort())
-    return read(mission.content), read_written(path), path
+    return wanted(read(mission.content), short_name(mission), Comfort()), read_written(path), path
+
+
+def compare(original: Original, written: Written) -> Comparison:
+    """Compare with a mission that has one way to end."""
+    return compare_all(original, written, 1)
 
 
 def test_every_tile_object_and_player_comes_over(valley: Invented, tmp_path: Path) -> None:
@@ -82,7 +88,7 @@ def test_direction_and_height_come_over(valley: Invented, tmp_path: Path) -> Non
     scenario, numbers = laid_out(original)
     saved(scenario, tmp_path / "turned.aoe2scenario")
     written = read_written(tmp_path / "turned.aoe2scenario")
-    assert compare(original, written).wrong == []
+    assert compare_all(original, written).wrong == []
     assert written.objects[2].z == 2.0
     assert written.objects[2].rotation == 23 / 8
     again = opened(tmp_path / "turned.aoe2scenario")
@@ -98,7 +104,7 @@ def test_direction_and_height_come_over(valley: Invented, tmp_path: Path) -> Non
         ({"players": ()}, "There are 0 players"),
         ({"layers": b"\xff" * 198 + b"\1\0"}, "second terrain"),
         ({"victory": (1, 10, 0, 0, 0, 0, 1, 4, 900, 9000)}, "The victory is"),
-        ({"triggers": 1}, "There are 1 triggers"),
+        ({"triggers": 2}, "There are 2 triggers, and should be 1"),
     ],
 )
 def test_finds_a_changed_map(valley: Invented, tmp_path: Path, change: dict[str, object], problem: str) -> None:
@@ -179,6 +185,17 @@ def test_only_the_first_player_is_a_person(valley: Invented, tmp_path: Path) -> 
     assert "player 2 is a computer player, and not a person: only one person plays" in found.substitutes
     people = tuple(replace(player, human=True) for player in written.players)
     assert compare(original, replace(written, players=people)).wrong
+
+
+def test_colours_and_allies_come_over(valley: Invented, tmp_path: Path) -> None:
+    """Return of Rome has no brown, so player 4 gets a colour that is free."""
+    valley.people += [Person("Third", with_allies=True), Person("Fourth")]
+    original, written, _ = _made(valley, tmp_path)
+    assert [player.colour for player in written.players] == ["blue", "red", "yellow", "purple"]
+    assert [player.wins_with_allies for player in written.players] == [False, False, True, False]
+    for change in ({"colour": "grey"}, {"wins_with_allies": False}):
+        first, second, third, fourth = written.players
+        assert compare(original, replace(written, players=(first, second, replace(third, **change), fourth))).wrong
 
 
 def test_refuses_what_it_cannot_convert(valley: Invented, tmp_path: Path) -> None:

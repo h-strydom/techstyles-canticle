@@ -5,7 +5,7 @@ The maps, the start, victory and defeat stay those of AoE1 DE. This one list com
 | Item | On | What it does |
 |---|---|---|
 | Population limit 200 | yes | The person may have 200 instead of 50. **Opponents keep the original limit**, because with 200 they would send larger armies than the mission was made for. The owner allows them 200 on Hard, once their scripts can use it ([difficulty](rules/README.md#difficulty)) |
-
+| Defeating all enemies wins too, where that makes sense | yes | In the 14 missions that [the rules](rules/README.md#comfort) name, where the file does not count it. The players who must fall are named one by one |
 | What Return of Rome has and AoE1 DE has not | yes | Gates, Trade Cart, City Watch, Conscription, Urbanization, Theocracy and the like. We switch none of them off. Each follows its trunk: no walls, no gates, and no Market, no Trade Cart. This item has no switch in the file, because leaving them in is what the game does |
 
 No mission has an exception yet.
@@ -30,10 +30,9 @@ None of these is built. The owner picks.
 | 5 | An opponent that you see as neutral and that sees you as an enemy counts as your enemy, so that your units fight back | Older version, as a repair |
 | 6 | A defeat when nothing can win any more, only where that is certain, such as both Priests dead before the first villager in Opening Moves. Low priority. The owner accepts it in principle | [The rules](rules/README.md) |
 
-## Decided and not built
+## Also decided
 
-- **The Wonder is off for everybody**, except in missions where the original goal or opponent needs it. The list of those missions comes from the original.
-- **Defeating all enemies wins too**, where that makes sense. [The rules](rules/README.md) name the missions.
+**The Wonder is off** for everybody who has no use for it. That is a rule for all missions and not comfort, so `--original` keeps it. [The rules](rules/README.md#wonders) list who may build one.
 
 That opponents follow the difficulty of the game is decided, and stands in [the rules](rules/README.md).
 
