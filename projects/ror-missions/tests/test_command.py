@@ -95,7 +95,7 @@ def test_a_file_or_folder_that_does_not_open_gives_one_line(
     (installation / "Content" / "Campaigns" / "3 No File.aoecpn").mkdir()
     no_folder = tmp_path / "file"
     no_folder.touch()
-    for arguments in (["facts", str(installation), "no file", "1"], ["suite", str(no_folder)]):
+    for arguments in (["facts", "--from", str(installation), "no file", "1"], ["suite", str(no_folder)]):
         assert main(arguments) == 2
         assert len(capsys.readouterr().err.splitlines()) == 1
 
