@@ -33,15 +33,16 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 ### Which source decides
 
-**For how a mission plays, and how it is won or lost: first the wiki, then the other guides, then the owner's memory, then the file.** The owner said so on 2026-12-25. An answer that he gives to just this disagreement decides it.
+**For how a mission plays, and how it is won or lost: first the wiki, then the owner, then the file.** He said so on 2026-12-25. The other guides rank below what he saw or decided, and fill in where he and the wiki are silent. An answer that he gives to just this disagreement decides it.
+
+**What he has approved changes only with his word.** What the wiki or a guide would add to an approved document stands below its behaviour as *Proposed, and not approved yet*, and no build uses it.
 
 **For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
 
-Part 3 of a document always tells what the file says, because a command writes it. In five missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
+Part 3 of a document always tells what the file says, because a command writes it. In four missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
 
 | Mission | What counts instead |
 |---|---|
-| [Discoveries](ascent-of-egypt/3-discoveries.md) | You also win when the Libyans are defeated |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You win when everybody is defeated, and lose by the countdown of the Wonder |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
@@ -127,7 +128,7 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 ### Answered by the owner
 
-The owner has played every campaign of AoE1 and AoE2. What he remembers comes after the guides and before the file ([which source decides](#which-source-decides)), and the test suite proves it for Return of Rome.
+The owner has played every campaign of AoE1 and AoE2. What he remembers comes after the wiki and before the file ([which source decides](#which-source-decides)), and the test suite proves it for Return of Rome.
 
 - A converted villager can found a Town Center in the Stone Age, as at a nomad start ([try 3](../tries.md)).
 - Any surviving unit keeps a player in the game. He saw it in [The Caravan](voices-of-babylon/6-the-caravan.md), which is lost when you have no unit left. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
@@ -265,11 +266,11 @@ The table shows who could build one by the file. The Fujiwara (2) never do, as t
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
-**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. Only Discoveries changed after that, by [the order of the sources](#which-source-decides). The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
+**To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 
 | Mission | Does it win? | Why |
 |---|---|---|
-| [Discoveries](ascent-of-egypt/3-discoveries.md) | yes, Libyans (2) | A guide says that the original counts it, see above |
+| [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
 | [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
 | [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
