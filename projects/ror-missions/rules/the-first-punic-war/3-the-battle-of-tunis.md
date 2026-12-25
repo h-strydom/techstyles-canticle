@@ -85,6 +85,10 @@ Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You win when both Wonder goals are reached, also when Romans still live. The objectives say so, and the wiki and the full guide too. The file asks for the defeat of everybody besides.
+
 ### Differences from the original
 
 - The Flares are left out. Return of Rome has nothing like them.
@@ -106,7 +110,7 @@ Status: proposed
 - **Goal** (shown): Close your ports, and destroy your Wonder from the sea.
 - **Does** (shown): Seven Triremes and two Catapult Triremes stand together opposite your six War Galleys. Two Docks and three villagers.
 - **Does** (assumed): General opponent at sea.
-- **Does** (described, Wiki): Comes first around minute 13, with 2 to 5 warships by level and a transport full of swordsmen and Ballistas. It comes again every 8 or 9 minutes.
+- **Does** (described, Wiki excerpt): Comes first around minute 13, with 2 to 5 warships by level and a transport full of swordsmen and Ballistas. It comes again every 8 or 9 minutes.
 - **You** (shown): You need not destroy their Docks. Keep the ships away from your Wonder.
 - **Settings** (assumed): first attack minute 13, then every 8 or 9 minutes; size 3 warships and one transport; target your Dock and your town, later your Wonder; never sends a transport alone.
 
@@ -119,11 +123,8 @@ Status: proposed
 - **You** (shown): Find the Spartan mercenaries of Xanthippus and use them.
 - **Settings** (assumed): first attack none; size all; target who comes near the Wonder; never leaves it.
 
-**Watch in the original:** whether the mission ends when both goals are reached while Romans still live. That decides the doubt below.
-
 ## 5. Open doubts and known faults
 
-- The file switches conquest on and asks for all goals together. The objectives name only the two Wonders, and a hint says that the Roman Docks need not fall. We follow the objectives until somebody has seen the original end.
 - **Known fault of the old version:** with both goals reached, the mission did not end, because its trigger also asked that you yourself are defeated. The repair was never published. By its code, the repaired version still asks that every Roman is defeated.
 - The hired soldiers are Gaia at the start, and meant for you.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?

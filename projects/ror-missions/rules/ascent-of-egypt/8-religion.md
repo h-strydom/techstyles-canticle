@@ -66,7 +66,7 @@ Status: proposed
 
 - **Goal** (shown): Bring the Stone Thrower against the walls of Heliopolis.
 - **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.
-- **Does** (described, Wiki and Forum): Attacks your town, and the Stone Thrower comes along. Then you can convert it before it falls. At the release in 2018 it already stood in the town after half a minute.
+- **Does** (described, Wiki excerpt and Forum): Attacks your town, and the Stone Thrower comes along. Then you can convert it before it falls. At the release in 2018 it already stood in the town after half a minute.
 - **You** (shown): Convert the guards one by one, or kill them with Slingers and then convert the Stone Thrower. Protect it on the way home.
 - **Settings** (assumed): first attack minute 6; size 3 to 7, with the Stone Thrower from the second attack on; target the walls of Heliopolis; never sends the Stone Thrower alone.
 

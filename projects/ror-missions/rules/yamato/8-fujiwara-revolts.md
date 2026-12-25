@@ -89,7 +89,7 @@ Status: proposed
 - **Does** (shown): One main town with ten villagers behind walls, seven guarded villages, and four War Galleys. It may not build a new Dock.
 - **Does** (described, Full guide): Sends waves of soldiers against your fortress from early on. Its main town in the south is poorly guarded meanwhile.
 - **Does** (seen): Never builds a Wonder.
-- **Does** (described, Wiki): Builds its Town Center and military buildings again, and may give up when most of its economy is gone.
+- **Does** (described, Wiki excerpt): Builds its Town Center and military buildings again, and may give up when most of its economy is gone.
 - **You** (shown): Build a base across the strait. The river in the west leads behind its defences.
 - **Settings** (assumed): first attack minute 10; size 5 to 14; target your fortress, or your base on its side; never takes soldiers out of the villages.
 

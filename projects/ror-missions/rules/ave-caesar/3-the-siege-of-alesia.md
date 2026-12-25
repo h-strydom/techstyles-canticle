@@ -119,7 +119,7 @@ Status: proposed
 - **Goal** (shown): Break the siege from outside.
 - **Does** (shown): A small town in one corner with one villager and much of everything.
 - **Does** (assumed): General opponent that grows fast from its stock.
-- **Does** (described, Wiki): Comes from the west with Cavalry and swordsmen.
+- **Does** (described, Wiki excerpt): Comes from the west with Cavalry and swordsmen.
 - **You** (shown): Close the ring before they are many.
 - **Settings** (assumed): first attack minute 10; size 5 to 15; target your ring from outside; never waits for its allies.
 
@@ -134,7 +134,7 @@ Status: proposed
 
 - **Goal** (shown): Break the siege from the other side.
 - **Does** (shown): The same as (3), in the opposite corner and richer.
-- **Does** (described, Wiki and Campaign guide): Comes from the east with Bowmen, Ballistas, Horse Archers and Stone Throwers. In the first minutes four Legions and Caesar can destroy its town.
+- **Does** (described, Wiki excerpt and Campaign guide): Comes from the east with Bowmen, Ballistas, Horse Archers and Stone Throwers. In the first minutes four Legions and Caesar can destroy its town.
 - **Settings** (assumed): first attack minute 13; size 5 to 15; target your ring from outside; never waits for its allies.
 
 **Watch in the original:** how often the outer armies come, and whether both come at once. The hint warns of a siege from several sides.

@@ -79,7 +79,7 @@ Status: proposed
 - **Goal** (shown): Destroy your Government Center. That alone loses the mission for you.
 - **Does** (shown): A walled town with eight Short Swordsmen, three Barracks and five Sentry Towers.
 - **Does** (assumed): General opponent that always goes for swordsmen.
-- **Does** (described, Wiki): The weaker of the two, in an open town. It also builds ships.
+- **Does** (described, Wiki excerpt): The weaker of the two, in an open town. It also builds ships.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your Government Center; never leaves its own without a guard.
 
 ### Romans (3), yellow, Roman
@@ -87,7 +87,7 @@ Status: proposed
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): A walled town with 12 Short Swordsmen and three Barracks.
 - **Does** (assumed): General opponent that always goes for swordsmen.
-- **Does** (described, Wiki): Lives on an island of its own, and trains Stone Throwers too.
+- **Does** (described, Wiki excerpt): Lives on an island of its own, and trains Stone Throwers too.
 - **You** (shown): Only the two Government Centers count. Reach the Numidian riders in the west, who will help you.
 - **Settings** (assumed): first attack minute 13; size 4 to 12; target your Government Center; never leaves its own without a guard.
 

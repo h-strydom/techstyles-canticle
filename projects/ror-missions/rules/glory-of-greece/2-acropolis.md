@@ -79,7 +79,7 @@ Status: proposed
 - **You** (shown): Save your first stone for towers, and hold stone and gold mines. The Ruins lie close to its towers at (58, 1).
 - **Settings** (assumed): first attack minute 5, with its Scouts; size 3, later 6 to 12; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
 
-**Watch in the original:** how early it comes, and whether it takes the Ruins back.
+**Watch in the original:** whether it takes the Ruins back.
 
 ## 5. Open doubts and known faults
 

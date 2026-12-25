@@ -118,7 +118,7 @@ Status: proposed
 - **Goal** (shown): Hold the villages and the four Barracks.
 - **Does** (shown): 11 small groups of 2 to 7 soldiers. Each stands alone.
 - **Does** (assumed): Guard.
-- **Does** (described, Wiki): The largest group, with all the Chariots, guards the eastern Barracks. The first Axemen walk on after a moment, so convert them at once.
+- **Does** (described, Wiki excerpt): The largest group, with all the Chariots, guards the eastern Barracks. The first Axemen walk on after a moment, so convert them at once.
 - **You** (shown): Two Priests can take a group one by one. Chariots are hard to convert, so send converted soldiers against them.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
 

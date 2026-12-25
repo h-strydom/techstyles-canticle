@@ -119,14 +119,14 @@ Status: proposed
 
 - **Goal** (shown): Keep Rome small, and hold the land around the flag at (174, 116).
 - **Does** (assumed): General opponent of the Tool Age with a small town and three Slingers.
-- **Does** (described, Wiki): Its Slingers do more harm to towers than others.
+- **Does** (described, Wiki excerpt): Its Slingers do more harm to towers than others.
 - **Settings** (assumed): first attack minute 14; size 3 to 6; target the nearest tower; never the city of Rome itself.
 
 ### Samnites (3), yellow, Roman
 
 - **Goal** (shown): Threaten the young city.
 - **Does** (assumed): General opponent that starts almost without soldiers.
-- **Does** (described, Wiki): Attacks early on, with Axemen.
+- **Does** (described, Wiki excerpt): Attacks early on, with Axemen.
 - **Settings** (assumed): first attack minute 10; size 3 to 8; target the nearest tower; never without Axemen.
 
 ### Campanians (4), brown (here cyan), Roman
@@ -134,7 +134,7 @@ Status: proposed
 - **Goal** (shown): Threaten the young city.
 - **Does** (shown): Has a Stable, two Scouts and 800 gold.
 - **Does** (assumed): General opponent, furthest away, that always goes for riders.
-- **Does** (described, Wiki): Sends Cavalry, and is mostly spent after three or four waves.
+- **Does** (described, Wiki excerpt): Sends Cavalry, and is mostly spent after three or four waves.
 - **Settings** (assumed): first attack minute 14; size 3 to 8; target the nearest tower; never without riders.
 
 ### Etruscans (5), orange, Roman
@@ -142,7 +142,7 @@ Status: proposed
 - **Goal** (shown): Rule Rome again, as their kings did. The most dangerous neighbour.
 - **Does** (shown): The most grown town, with a wall, an Archery Range and Archers.
 - **Does** (assumed): General opponent with Archers.
-- **Does** (described, Wiki): Raids early with its Scout and Improved Bowmen. After that it mostly builds Watch Towers.
+- **Does** (described, Wiki excerpt): Raids early with its Scout and Improved Bowmen. After that it mostly builds Watch Towers.
 - **Settings** (assumed): first attack minute 8; size 4 to 12; target the towers on its side, then Rome; never leaves its wall without a guard.
 
 ### Veiians (6), green, Roman
@@ -155,7 +155,7 @@ Status: proposed
 
 - **Goal** (assumed): One large raid.
 - **Does** (shown): 36 soldiers in one place in the far corner, without a town and without resources.
-- **Does** (described, Wiki and Full guide): The strongest army of all, with Chariots, Stone Throwers, Broad Swordsmen and Slingers. As it cannot train, its attacks end for good.
+- **Does** (described, Wiki excerpt and Full guide): The strongest army of all, with Chariots, Stone Throwers, Broad Swordsmen and Slingers. As it cannot train, its attacks end for good.
 - **Settings** (assumed): first attack minute 25; size all or half; target Rome; never trains anybody new.
 
 **Watch in the original:** when the Gauls move, and whether all of them come at once.

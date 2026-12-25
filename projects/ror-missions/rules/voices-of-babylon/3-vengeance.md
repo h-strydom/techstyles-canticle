@@ -119,7 +119,7 @@ Status: proposed
 - **Goal** (shown): Hold the camp until it goes home with the loot.
 - **Does** (shown): A camp with five villagers, two towers and no soldier yet.
 - **Does** (assumed): General opponent, the only one that grows.
-- **Does** (described, Wiki): Has few soldiers. Sentry Towers and Scout Ships guard the camp.
+- **Does** (described, Wiki excerpt): Has few soldiers. Sentry Towers and Scout Ships guard the camp.
 - **Does** (described, Full guide): Practically never attacks your island. Later it trains Hoplites.
 - **You** (shown): Burn the camp. Win the river first.
 - **Settings** (assumed): first attack minute 25; size 2 to 6; target your base when you have come to its side; never comes to your first island.

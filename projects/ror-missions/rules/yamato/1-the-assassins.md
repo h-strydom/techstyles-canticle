@@ -80,6 +80,10 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You lose at once when Xu Fu dies, whoever else is alive. The owner saw it. The file asks besides that you have no Axeman, Slinger, Bowman and Clubman left.
+
 ### Differences from the original
 
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
@@ -110,4 +114,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The mission is lost as soon as Xu Fu dies. The owner saw it. In the file tribe (2) wins when he is dead and you have no Axeman, Slinger, Bowman and Clubman. You start with none of them. Whether the mission goes on when you have won some of them by then, as the file says, nobody has seen.
+None known.

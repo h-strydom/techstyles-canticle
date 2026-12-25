@@ -73,7 +73,7 @@ Status: proposed
 - **Does** (shown): Three Docks, a walled town, and a second small camp with four swordsmen at (35, 32). It has no warship yet.
 - **Does** (shown): Attacks your coast with its ships.
 - **Does** (assumed): General opponent that builds ships first.
-- **Does** (described, Wiki): Warships come first, and behind them a transport full of soldiers.
+- **Does** (described, Wiki excerpt): Warships come first, and behind them a transport full of soldiers.
 - **Does** (described, Full guide): Finds you by your buildings at the coast. A town further inland stays unseen for long.
 - **You** (shown): Walls and towers at the coast, until your own navy is ready.
 - **Settings** (assumed): first attack minute 6; size 2 to 6 ships, later with 5 to 10 soldiers in a transport; target your Docks and coast; never leaves the War Chest without a guard.
