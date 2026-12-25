@@ -17,8 +17,12 @@ class _Population(TypedDict):
     exceptions: dict[str, str]
 
 
-class _Settings(TypedDict):
-    population: _Population
+class _Conquest(TypedDict):
+    on: bool
+    missions: dict[str, list[int]]  # The players who must fall.
+
+
+_Settings = TypedDict("_Settings", {"population": _Population, "defeat of all enemies": _Conquest})
 
 
 @dataclass(frozen=True)
@@ -27,6 +31,7 @@ class Comfort:
 
     population: int = 0
     keeps_population: dict[str, str] = field(default_factory=dict)
+    conquest: dict[str, list[int]] = field(default_factory=dict)  # Whose defeat wins, for some missions.
 
     def on_top_of(self, original: Original, mission: str) -> Original:
         """Return the mission with our comfort. Only the person gets a higher limit, so no opponent grows stronger."""
@@ -42,5 +47,10 @@ class Comfort:
 def switched_on() -> Comfort:
     """Read what comfort.json switches on."""
     text = files("ror_missions").joinpath("comfort.json").read_text(encoding="utf-8")
-    population = cast("_Settings", json.loads(text))["population"]
-    return Comfort(population["limit"] if population["on"] else 0, population["exceptions"])
+    settings = cast("_Settings", json.loads(text))
+    population, conquest = settings["population"], settings["defeat of all enemies"]
+    return Comfort(
+        population["limit"] if population["on"] else 0,
+        population["exceptions"],
+        conquest["missions"] if conquest["on"] else {},
+    )

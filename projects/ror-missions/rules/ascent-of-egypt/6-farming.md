@@ -68,6 +68,7 @@ Status: proposed
 - **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.
 - **Does** (assumed): General opponent of the Tool Age that puts food first. It lets its food grow instead of spending all of it.
 - **Does** (shown): Tries to weaken you, but you need not destroy it.
+- **Does** (described, Hints guide and FAQ): Attacks again and again, with groups of several Axemen.
 - **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
 - **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never spends its food below what the race needs in the later game.
 
@@ -78,3 +79,4 @@ Status: proposed
 - The old version ended without warning when Lower Egypt had its 2000 food. The goal of the opponent must be shown to the player.
 - There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
 - In the owner's playtests of the old version it once stopped farming, and later attacked too little.
+- The wiki calls it an error of the game that the player suddenly loses when the 800 food take too long. That is the victory of Lower Egypt at 2000 food, which nobody announces.

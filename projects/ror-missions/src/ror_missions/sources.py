@@ -1,0 +1,38 @@
+"""Makes the sources of an opponent last longer, by triggers alone (rules/README.md, "Sources that last longer").
+
+The work of each villager names a factor of his player. It says how much the player gets for what leaves the source. We
+make it 150%, and the villagers 60% as fast, so the income is 90%. The numbers of both are read from the game's data.
+"""
+
+from scenarios.library import Scenario, new_trigger
+
+FACTORS = (47, 79, 189, 190, 216, 219)  # Gold, stone, wood, food from bushes, farms and hunting, herds, and fish.
+# A villager has another id for each kind of work. The last four are fishing boats.
+GATHERERS = {
+    **{"fisher": (56, 57), "forager": (120, 354), "hunter": (122, 216), "woodcutter": (123, 218)},
+    **{"stone miner": (124, 220), "farmer": (214, 259), "gold miner": (579, 581, 2333, 2334)},
+    **{"shepherd": (590, 592, 1891, 1892), "boat": (13, 15, 2171, 2174)},
+}
+WORK_RATE = 13
+MULTIPLY, DIVIDE = 4, 5
+MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))  # Triggers count in whole numbers.
+
+
+def last_longer(scenario: Scenario, player: int, name: str) -> None:
+    """Give a player 150% out of each source, at 60% of the speed, from the second second on."""
+    change = new_trigger(scenario, f"{name}: sources last longer")
+    _ = change.new_condition.timer(timer=1)
+    for factor in FACTORS:
+        for quantity, operation in MORE:
+            _ = change.new_effect.modify_resource(
+                quantity=quantity, tribute_list=factor, source_player=player, operation=operation
+            )
+    for kind in (each for kinds in GATHERERS.values() for each in kinds):
+        for quantity, operation in SLOWER:
+            _ = change.new_effect.modify_attribute(
+                quantity=quantity,
+                object_list_unit_id=kind,
+                source_player=player,
+                operation=operation,
+                object_attributes=WORK_RATE,
+            )

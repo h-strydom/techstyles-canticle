@@ -1,0 +1,26 @@
+
+; Whoever stands within 7 tiles comes first.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+=>
+    (up-filter-distance c: -1 c: 7)
+    (up-find-remote c: infantry-class c: 5)
+    (up-find-remote c: cavalry-class c: 5)
+    (up-find-remote c: archery-class c: 5)
+    (up-find-remote c: slinger-class c: 5)
+    (up-find-remote c: cavalry-archer-class c: 5)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-foe-x)
+    (up-target-point gl-foe-x action-attack-move -1 -1)
+    (set-goal gl-order 0)
+)

@@ -1,0 +1,449 @@
+"""Writes the triggers that end a mission: how you win, how an opponent wins, and who goes to war when.
+
+Every way to win is a trigger that sees all goals of the way at once and names the winner. When a goal can be met in
+more than one form, such as a Barracks of another age, the way gets one trigger for each form. So no trigger needs an
+"or", and none depends on the order in which the game looks at them. You lose without a trigger when nothing is left.
+"""
+
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
+from itertools import product
+
+from ror_missions.allowed import WONDER, wonder_builders
+from ror_missions.changes import Ends, ends, wakes
+from ror_missions.comfort import Comfort
+from ror_missions.conversion import new_object, switched
+from ror_missions.cursor import UnreadableError
+from ror_missions.goals import (
+    ENEMY,
+    asks_for_conquest,
+    asks_for_everything,
+    enemies,
+    goal_text,
+    label,
+    says_the_same,
+    you,
+)
+from ror_missions.limits import later_forms
+from ror_missions.names import object_name
+from ror_missions.opponents import followed, has_town
+from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
+from ror_missions.sources import last_longer
+from scenarios.library import Scenario, Trigger, new_trigger
+
+VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
+FINISHED = 2  # A building that still goes up has a lower state.
+POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
+RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
+HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
+SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
+LARGER_OR_EQUAL, ADD = 4, 2
+
+type Step = Callable[[Trigger], object]
+
+
+@dataclass(frozen=True)
+class Line:
+    """Things that get better by a technology. They may keep the id that they were made with (F-0010).
+
+    So a goal counts their whole class once the technology is known. Whatever else has the class must not be there.
+    The numbers are those of the game's data.
+    """
+
+    group: int
+    technology: int
+    others: tuple[int, ...] = ()
+
+
+BETTER_BY_TECHNOLOGY = {
+    "Sentry Tower": Line(52, 12),
+    "Legion": Line(6, 77, (281, 531, 93, 358, 359)),  # Clubman, Axeman, Hoplite, Phalanx, Centurion.
+}
+
+
+@dataclass(frozen=True)
+class Goal:
+    """One thing that must be true. Any one of the steps is enough.
+
+    Goals that count the same `forms` look at the same one, because all buildings of a player change together.
+    """
+
+    says: str
+    steps: tuple[Step, ...]
+    forms: tuple[int, ...] = ()
+    first: Step | None = None  # This must have been true before.
+
+
+@dataclass(frozen=True)
+class Way:
+    """A player wins when all goals are met."""
+
+    winner: Player
+    goals: tuple[Goal, ...]
+
+
+def _first_of(kind: int) -> tuple[int, ...]:
+    """Give every id that a thing of the original can have in Return of Rome, with its later forms."""
+    rome = new_object(kind)
+    name = object_name(kind)
+    built = switched((name,), "buildings") if name in SWITCHED else ()
+    return tuple(sorted({rome, *built, *later_forms(rome)}))
+
+
+class _Reader:
+    """Turns the goals of an original into what a trigger of Return of Rome can see."""
+
+    def __init__(self, scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
+        self._scenario: Scenario = scenario
+        self._original: Original = original
+        self._numbers: dict[int, int] = numbers
+        self._variables: int = 0
+
+    def _number(self, thing: int) -> int:
+        if thing not in self._numbers:
+            raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
+        return self._numbers[thing]
+
+    def goal(self, player: Player, condition: Condition) -> Goal:
+        says = goal_text(self._original, condition)
+        if condition.kind in ("create", "create in an area"):
+            whole = (0, 0, self._original.width - 1, self._original.height - 1)
+            area = condition.area if condition.kind == "create in an area" else whole
+            return self._owned(says, player.number, condition, area)
+        makers: dict[str, Callable[[Player, Condition], Goal]] = {
+            "have": self._stock,
+            "destroy several": self._several,
+        }
+        if condition.kind in makers:
+            return makers[condition.kind](player, condition)
+        return Goal(says, (self._simple(player.number, condition),))
+
+    def lost(self, says: str, thing: Object) -> Goal:
+        number = self._number(thing.id)
+        return Goal(says, (lambda trigger: trigger.new_condition.destroy_object(unit_object=number),))
+
+    def _simple(self, player: int, condition: Condition) -> Step:
+        def step(trigger: Trigger) -> None:
+            look = trigger.new_condition
+            match condition.kind:
+                case "capture":
+                    _ = look.capture_object(unit_object=self._number(condition.target), source_player=player)
+                case "destroy":
+                    _ = look.destroy_object(unit_object=self._number(condition.target))
+                case "bring to an area":
+                    _ = look.bring_object_to_area(unit_object=self._number(condition.moved), **_area(condition.area))
+                case "bring to an object":
+                    _ = look.bring_object_to_object(
+                        unit_object=self._number(condition.moved), next_object=self._number(condition.target)
+                    )
+                case "destroy all":
+                    _none_left(trigger, condition.player, condition.object_kind)
+                case "defeat a player":
+                    _ = look.player_defeated(source_player=condition.player)
+                case _:
+                    raise UnreadableError(f"We do not know how to see the goal `{condition.kind}`.")
+
+        return step
+
+    def _owned(self, says: str, player: int, condition: Condition, area: tuple[int, ...]) -> Goal:
+        forms = _first_of(condition.object_kind)
+
+        def seen(form: int) -> Step:
+            return lambda trigger: trigger.new_condition.objects_in_area(
+                quantity=condition.number,
+                object_list=form,
+                source_player=player,
+                object_state=FINISHED,
+                **_area(area),
+            )
+
+        line = BETTER_BY_TECHNOLOGY.get(object_name(condition.object_kind))
+        if line and line.others:  # Whoever converts enough of them needs no technology.
+            return Goal(says, (_seen_of(line, player, condition.number, area), seen(forms[0])))
+        if line:
+            return Goal(says, (_seen_of(line, player, condition.number, area),))
+        return Goal(says, tuple(seen(form) for form in forms), forms)
+
+    def _stock(self, player: Player, condition: Condition) -> Goal:
+        says = goal_text(self._original, condition)
+        if condition.number == AGE:
+            (technology,) = switched((AGES[condition.amount - 1],), "technologies")
+            return Goal(
+                says,
+                (
+                    lambda trigger: trigger.new_condition.research_technology(
+                        source_player=player.number, technology=technology
+                    ),
+                ),
+            )
+        if condition.number == DISCOVERIES:
+            return Goal(says, (self._found(player, condition.amount),))
+        if condition.number not in (*RESOURCES, POPULATION):
+            raise UnreadableError(f"We do not know how to count stock {condition.number}.")
+        return Goal(
+            says,
+            (
+                lambda trigger: trigger.new_condition.accumulate_attribute(
+                    quantity=condition.amount, attribute=condition.number, source_player=player.number
+                ),
+            ),
+        )
+
+    def _found(self, player: Player, amount: int) -> Step:
+        """Count the Discoveries that a player has found. In the original both players can have the same one."""
+        variable = self._variables
+        self._variables += 1
+        for thing in self._original.neutral:
+            if object_name(thing.kind) == "Discovery":
+                x, y, last = int(thing.x), int(thing.y), self._original.width - 1
+                near = [min(last, max(0, each + step)) for step in (-SEEN_FROM, SEEN_FROM) for each in (x, y)]
+                visit = new_trigger(self._scenario, f"{label(player)} finds the Discovery at ({x}, {y})")
+                _ = visit.new_condition.objects_in_area(quantity=1, source_player=player.number, **_area(tuple(near)))
+                _ = visit.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+        return lambda trigger: trigger.new_condition.variable_value(
+            quantity=amount, variable=variable, comparison=LARGER_OR_EQUAL
+        )
+
+    def _several(self, _player: Player, condition: Condition) -> Goal:
+        """See that several things of one kind are gone: those of the start, or one that somebody has to build first."""
+        says = goal_text(self._original, condition)
+        owner = condition.player
+        if not condition.number:
+            return Goal(says, (lambda trigger: trigger.new_condition.player_defeated(source_player=owner),))
+        objects = next((each.objects for each in self._original.players if each.number == owner), ())
+        there = [each for each in objects if each.kind == condition.object_kind]
+        if len(there) == condition.number:
+
+            def all_gone(trigger: Trigger) -> None:
+                for thing in there:
+                    _ = trigger.new_condition.destroy_object(unit_object=self._number(thing.id))
+
+            return Goal(says, (all_gone,))
+        if there or condition.number != 1:
+            raise UnreadableError(f"We cannot count how many are lost for: {says}.")
+        (form,) = _first_of(condition.object_kind)
+
+        def begun(trigger: Trigger) -> None:
+            """See one that is finished or only begun, because he never begins a second one."""
+            _ = trigger.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
+
+        return Goal(says, (lambda trigger: _none_left(trigger, owner, condition.object_kind),), first=begun)
+
+
+def _seen_of(line: Line, player: int, amount: int, area: tuple[int, ...]) -> Step:
+    def step(trigger: Trigger) -> None:
+        look, where = trigger.new_condition, _area(area)
+        _ = look.research_technology(source_player=player, technology=line.technology)
+        _ = look.objects_in_area(
+            quantity=amount, object_group=line.group, source_player=player, object_state=FINISHED, **where
+        )
+        for other in line.others:
+            _ = look.objects_in_area(quantity=1, object_list=other, source_player=player, inverted=1, **where)
+
+    return step
+
+
+def _area(area: tuple[int, ...]) -> dict[str, int]:
+    x1, y1, x2, y2 = area
+    return {"area_x1": min(x1, x2), "area_y1": min(y1, y2), "area_x2": max(x1, x2), "area_y2": max(y1, y2)}
+
+
+def _none_left(trigger: Trigger, owner: int, kind: int) -> None:
+    if new_object(kind) == VILLAGER:
+        _ = trigger.new_condition.own_fewer_objects(quantity=0, object_group=VILLAGER_GROUP, source_player=owner)
+        return
+    for form in _first_of(kind):
+        _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=owner)
+
+
+def _defeats(players: Iterable[Player]) -> tuple[Goal, ...]:
+    def fallen(number: int) -> Step:
+        return lambda trigger: trigger.new_condition.player_defeated(source_player=number)
+
+    return tuple(Goal(f"{label(player)} is defeated", (fallen(player.number),)) for player in players)
+
+
+def _known_better(original: Original, reader: _Reader, otherwise: Ends) -> Iterator[Way]:
+    """Give the ways that somebody saw in the original, and that its file does not tell."""
+    if "lost with" in otherwise:
+        name = otherwise["lost with"]
+        (dear,) = (thing for thing in you(original).objects if object_name(thing.kind) == name)
+        yield Way(original.players[1], (reader.lost(f"{name} is dead", dear),))
+
+
+def _ways(original: Original, reader: _Reader, also: list[int], otherwise: Ends) -> Iterator[Way]:
+    """Give every way to win. `also` names the players whose defeat wins as an item of comfort."""
+    yield from _known_better(original, reader, otherwise)
+    person = you(original)
+    victory = original.victory
+    named = {condition.number for condition in person.conditions if condition.kind == "have"}
+    if victory["mode"] == MODES.index("custom") and (
+        (victory["discoveries"] > 0 and DISCOVERIES not in named)
+        or any(victory[name] > 0 for name in ("ruins", "artifacts", "exploration", "gold"))
+    ):
+        raise UnreadableError("The file asks everybody for something that we do not build yet.")
+    for player in original.players:
+        if player.conditions:
+            yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
+    # When the file asks for all goals together, the objectives still name only the player's own.
+    strict = asks_for_everything(original) and bool(person.conditions)
+    if asks_for_conquest(original) and enemies(original) and not says_the_same(original) and not strict:
+        yield Way(person, _defeats(enemies(original)))
+    if also:
+        yield Way(person, _defeats(player for player in original.players if player.number in also))
+
+
+def _choices(goals: tuple[Goal, ...]) -> Iterator[list[Step]]:
+    """Give every set of steps that meets all goals."""
+    keys = list(dict.fromkeys(goal.forms or (-number,) for number, goal in enumerate(goals, start=1)))
+    most = dict.fromkeys(keys, 1)
+    for number, goal in enumerate(goals, start=1):
+        most[goal.forms or (-number,)] = len(goal.steps)
+    for picked in product(*(range(most[key]) for key in keys)):
+        chosen = dict(zip(keys, picked, strict=True))
+        yield [goal.steps[chosen[goal.forms or (-number,)]] for number, goal in enumerate(goals, start=1)]
+
+
+def _write(scenario: Scenario, way: Way) -> None:
+    says = f"{label(way.winner)} wins: {'; '.join(goal.says for goal in way.goals)}"
+    ends: list[Trigger] = []
+    for steps in _choices(way.goals):
+        end = new_trigger(scenario, says)
+        for step in steps:
+            _ = step(end)
+        _ = end.new_effect.declare_victory(source_player=way.winner.number, enabled=1)
+        ends.append(end)
+    for goal in way.goals:
+        if goal.first:
+            before = new_trigger(scenario, f"it stands, and can fall now: {goal.says}")
+            _ = goal.first(before)
+            for end in ends:
+                end.enabled = False
+                _ = before.new_effect.activate_trigger(trigger_id=end.trigger_id)
+
+
+def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> None:
+    """Let a player win who holds something long enough. When he loses it, the time begins again."""
+    begins = new_trigger(scenario, f"{label(player)} holds {what}")
+    wins = new_trigger(scenario, f"{label(player)} wins: holds {what} for 2000 years")
+    breaks = [new_trigger(scenario, f"{label(player)} loses {what}") for _ in lost]
+    for step in held:
+        _ = step(begins)
+    _ = begins.new_effect.activate_trigger(trigger_id=wins.trigger_id)
+    _ = begins.new_effect.display_instructions(
+        source_player=player.number,
+        display_time=20,
+        message=f"{player.name}: {what}. In 2000 years this wins.",
+    )
+    _ = wins.new_condition.timer(timer=HELD_SECONDS)
+    _ = wins.new_effect.declare_victory(source_player=player.number, enabled=1)
+    wins.enabled = False
+    for one, step in zip(breaks, lost, strict=True):
+        one.enabled = False
+        _ = step(one)
+        _ = begins.new_effect.activate_trigger(trigger_id=one.trigger_id)
+        _ = one.new_effect.deactivate_trigger(trigger_id=wins.trigger_id)
+        for other in breaks:
+            if other is not one:
+                _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
+        _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
+
+
+def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None:
+    (wonder,) = switched((WONDER,), "buildings")
+    whole = _area((0, 0, original.width - 1, original.height - 1))
+
+    def finished(*, inverted: bool) -> Step:
+        return lambda trigger: trigger.new_condition.objects_in_area(
+            quantity=1,
+            object_list=wonder,
+            source_player=player.number,
+            object_state=FINISHED,
+            inverted=int(inverted),
+            **whole,
+        )
+
+    _hold(scenario, player, "a Wonder", [finished(inverted=False)], [finished(inverted=True)])
+
+
+def _standard(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
+    """Write the standard rules: a Wonder that stands, or all Ruins or all Artifacts, for 2000 years."""
+
+    def his(thing: Object, owner: int, *, inverted: bool) -> Step:
+        return lambda trigger: trigger.new_condition.capture_object(
+            unit_object=numbers[thing.id], source_player=owner, inverted=int(inverted)
+        )
+
+    for player in wonder_builders(original):
+        _hold_wonder(scenario, original, player)
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    for name, what in (("Ruins", "all Ruins"), ("Artifact", "all Artifacts")):
+        found = [thing for thing in things if object_name(thing.kind) == name]
+        for player in original.players if found else ():
+            _hold(
+                scenario,
+                player,
+                what,
+                [his(thing, player.number, inverted=False) for thing in found],
+                [his(thing, player.number, inverted=True) for thing in found],
+            )
+
+
+def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Let a neutral player go to war when the person attacks him, declares war or converts one of his units."""
+    person = you(original).number
+    for number in wakes(mission):
+        him = next(player for player in original.players if player.number == number)
+        war = new_trigger(scenario, f"{label(him)} goes to war with you")
+        war.enabled = False
+        for one, other in ((number, person), (person, number)):
+            _ = war.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
+        _ = war.new_condition.timer(timer=1)
+        attacked = new_trigger(scenario, f"{label(him)} is attacked")
+        attacked.new_condition.object_attacked(quantity=1, source_player=number)
+        causes = [attacked]
+        if you(original).stances[number - 1] != ENEMY:  # Where the file calls him your enemy, this is true at once.
+            declared = new_trigger(scenario, f"you declare war on {label(him)}")
+            _ = declared.new_condition.diplomacy_state(quantity=ENEMY, source_player=person, target_player=number)
+            causes.append(declared)
+        taken = [thing for thing in him.objects if object_name(thing.kind) != "House"]
+        for thing in taken if him.stances[person - 1] != ENEMY and _has_priest(original) else ():
+            cause = new_trigger(scenario, f"you convert somebody of {label(him)}")
+            _ = cause.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
+            causes.append(cause)
+        for cause in causes:
+            _ = cause.new_effect.activate_trigger(trigger_id=war.trigger_id)
+
+
+def _call(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Tell the script of an opponent that the person took what he guards. His number is the number of the event."""
+    for player in original.players:
+        if thing := followed(player, mission):
+            taken = new_trigger(scenario, f"{label(player)} hears that you have the {object_name(thing.kind)}")
+            _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=you(original).number)
+            _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
+
+
+def _has_priest(original: Original) -> bool:
+    return any("Priest" in object_name(thing.kind) for thing in you(original).objects)
+
+
+def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> None:
+    """Write how a mission ends. `original` is the bare original, because its stances say who counts as an enemy.
+
+    Raises:
+        UnreadableError: a goal cannot be seen by a trigger, or we do not know how.
+    """
+    otherwise, also = ends(mission), comfort.conquest.get(mission, [])
+    for way in list(_ways(original, _Reader(scenario, original, numbers), also, otherwise)):
+        _write(scenario, way)
+    for player in original.players:
+        if player.number in otherwise.get("a Wonder wins for", []):
+            _hold_wonder(scenario, original, player)
+    if original.victory["mode"] == MODES.index("standard"):
+        _standard(scenario, original, numbers)
+    _wake(scenario, original, numbers, mission)
+    _call(scenario, original, numbers, mission)
+    for player in original.players:
+        if has_town(player, mission):
+            last_longer(scenario, player.number, label(player))

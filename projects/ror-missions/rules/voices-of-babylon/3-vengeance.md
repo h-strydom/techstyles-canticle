@@ -119,11 +119,14 @@ Status: proposed
 - **Goal** (shown): Hold the camp until it goes home with the loot.
 - **Does** (shown): A camp with five villagers, two towers and no soldier yet.
 - **Does** (assumed): General opponent, the only one that grows.
+- **Does** (described, Wiki excerpt): Has few soldiers. Sentry Towers and Scout Ships guard the camp.
+- **Does** (described, Full guide): Practically never attacks your island. Later it trains Hoplites.
 - **You** (shown): Burn the camp. Win the river first.
-- **Settings** (assumed): first attack minute 12; size 4 to 12; target your new base; never joins the Looters.
+- **Settings** (assumed): first attack minute 25; size 2 to 6; target your base when you have come to its side; never comes to your first island.
 
 **Watch in the original:** whether the Looters burn the villages, and whether they come to your camp.
 
 ## 5. Open doubts and known faults
 
 - To hold the Ruins means that nobody else came by last. Looters stand close to them.
+- Before, we guessed that the Hittite Army attacks from minute 12 on. The guide on Hardest says that nearly nothing comes, so it stays at home now.

@@ -90,7 +90,7 @@ def _goals(player: Player, things: _Things) -> list[str]:
     return [text if number == 1 else f"{text} (the file says it {number} times)" for text, number in counted.items()]
 
 
-def _asks_for_conquest(original: Original) -> bool:
+def asks_for_conquest(original: Original) -> bool:
     if len(original.players) == 1:
         return False
     mode = original.victory["mode"]
@@ -121,9 +121,9 @@ def _conquest(original: Original) -> tuple[str, str]:
     """Say who must fall, and what the file leaves open. Only somebody whom you see as an enemy surely counts."""
     person = you(original)
     stances = {player: person.stances[player.number - 1] for player in original.players[1:]}
-    enemies = [label(player) for player, stance in stances.items() if stance == ENEMY]
+    against = [label(player) for player in enemies(original)]
     others = [label(player) for player, stance in stances.items() if stance not in (ENEMY, ALLY)]
-    if not enemies:
+    if not against:
         return "", (
             "The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, "
             + "so this way to win is not built before somebody has seen it in the original."
@@ -131,7 +131,7 @@ def _conquest(original: Original) -> tuple[str, str]:
     unclear = (
         f"Whether {' and '.join(others)}, who are neutral to you, must fall as well is not known." if others else ""
     )
-    return f"all enemies are defeated: {', '.join(enemies)}", unclear
+    return f"all enemies are defeated: {', '.join(against)}", unclear
 
 
 def _defeats_wanted(original: Original) -> set[int] | None:
@@ -142,7 +142,22 @@ def _defeats_wanted(original: Original) -> set[int] | None:
     return {condition.player for condition in conditions}
 
 
-def _says_the_same(original: Original) -> bool:
+def enemies(original: Original) -> list[Player]:
+    """Give the opponents whom the person sees as an enemy at the start."""
+    person = you(original)
+    return [player for player in original.players[1:] if person.stances[player.number - 1] == ENEMY]
+
+
+def asks_for_everything(original: Original) -> bool:
+    """Tell whether a player must meet all goals of the file together, and not any one of them."""
+    return original.victory["mode"] == MODES.index("custom") and original.victory["all conditions"] > 0
+
+
+def goal_text(original: Original, condition: Condition) -> str:
+    return _sentence(condition, _Things(original))
+
+
+def says_the_same(original: Original) -> bool:
     """Tell whether your goals and conquest come to the same, however the neutral players count."""
     wanted = _defeats_wanted(original)
     stances = you(original).stances
@@ -161,11 +176,11 @@ def _unused(original: Original) -> Iterator[str]:
 
 def _winning(original: Original, things: _Things) -> Iterator[str]:
     own, ways = _goals(you(original), things), _whole_map(original)
-    together = original.victory["mode"] == MODES.index("custom") and original.victory["all conditions"] > 0
+    together = asks_for_everything(original)
     if together:
         own += [each for each in ways if each not in own]
         ways = []
-    counts = _asks_for_conquest(original) and not _says_the_same(original)
+    counts = asks_for_conquest(original) and not says_the_same(original)
     fall, unclear = _conquest(original) if counts else ("", "")
     if own:
         yield "**You win** when " + ("all of this is true:" if len(own) > 1 else "this is true:")
@@ -177,7 +192,7 @@ def _winning(original: Original, things: _Things) -> Iterator[str]:
         yield f"The file also sets `conquest`, and asks for all goals. Read strictly, this must be true too: {fall}."
     if unclear:
         yield unclear
-    if len(original.players) > 1 and not _asks_for_conquest(original):
+    if len(original.players) > 1 and not asks_for_conquest(original):
         yield "To defeat every enemy does not win by itself."
 
 

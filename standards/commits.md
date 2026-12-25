@@ -43,7 +43,7 @@ Each task has its own short branch. It enters `main` with a merge commit (`--no-
 
 ### COM-5
 
-Commits that someone else may have are never rewritten: no rebase and no forced push. [Decision 0007](decisions/0007-game-art-is-in-the-repository.md) allows the one exception.
+Commits that someone else may have are never rewritten: no rebase and no forced push. [Decision 0007](decisions/0007-game-art-is-in-the-repository.md) and [decision 0018](decisions/0018-missions-of-aoe1-are-in-the-repository.md) allow the only two exceptions.
 
 - Source: none
 - Mark: our own judgement

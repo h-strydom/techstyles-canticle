@@ -1,0 +1,72 @@
+
+; Then the nearest target that somebody has seen. Before one is seen, the wave goes to the camp of the person.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-goal-x)
+    (set-goal gl-order 2)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+=>
+    (up-get-point-distance gl-own-x gl-goal-x gl-distance)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 2)
+    (up-compare-goal gl-distance <= 8)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)
+
+; The first ability of every opponent. A wave that did not move although its goal is far stands before a wall or a gate
+; (F-0014), and opens it.
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-moved < 2)
+    (up-compare-goal gl-distance > 8)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 6)
+    (up-find-remote c: wall-class c: 20)
+    (up-find-remote c: gate-class c: 5)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (set-goal gl-order 4)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 4)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order != 3)
+=>
+    (up-target-point gl-goal-x action-attack-move -1 -1)
+)
+
+(defrule
+    (timer-triggered 2)
+=>
+    (disable-timer 2)
+    (enable-timer 2 seconds-between-orders)
+)

@@ -1,0 +1,7 @@
+; A player who pays when he is asked: 200 gold to player 1, half a minute after the start. He needs a Market for it.
+(defrule
+    (game-time > 30)
+=>
+    (tribute-to-player 1 gold 200)
+    (disable-self)
+)

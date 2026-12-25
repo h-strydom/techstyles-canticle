@@ -108,13 +108,17 @@ Status: proposed
 - **Goal** (shown): Protect its Government Center.
 - **Does** (shown): A city behind strong walls with twelve towers and two villagers outside.
 - **Does** (assumed): Defends, and trains slowly.
-- **Settings** (assumed): first attack none; size 3 to 8; target who stands before the walls; never goes out to your camp.
+- **Does** (described, Wiki excerpt): Trains mostly Cavalry, Ballistas and Priests.
+- **Does** (described, Full guide): Raids your camp from the side, over the bridges.
+- **Settings** (assumed): first attack minute 18; size 3 to 8; target your camp, over the bridges; never empties the city.
 
 ### Roman Army (3), yellow, Roman
 
 - **Goal** (shown): Destroy your camp before you grow. It landed on one side of you.
 - **Does** (shown): Four Barracks, five Short Swordsmen and three villagers.
 - **Does** (assumed): General opponent that always goes for swordsmen.
+- **Does** (described, Full guide): Its camp in the southern corner falls to your first six Hoplites and two riders.
+- **Does** (described, Forum): Later waves of Ballistas, Priests and Cavalry come. Whoever does not strike first has a hard time.
 - **You** (shown): Your first Hoplites are stronger than all that the Romans have at the start. Let them protect the camp while you build defences.
 - **Settings** (assumed): first attack minute 7; size 4 to 12; target your camp; never with ships.
 
@@ -123,6 +127,7 @@ Status: proposed
 - **Goal** (shown): The same, from the other side.
 - **Does** (shown): Four Barracks, a Stable, four Slingers and three villagers.
 - **Does** (assumed): General opponent.
+- **Does** (described, Wiki excerpt): Uses Slingers and Scouts, and trains Axemen.
 - **Settings** (assumed): first attack minute 9; size 4 to 12; target your camp; never with ships.
 
 ### Greeks (5), orange, Greek
@@ -135,10 +140,11 @@ Status: proposed
 - **Goal** (shown): Man the posts inside and before the city.
 - **Does** (shown): 23 Hoplites and one Cataphract in six groups.
 - **Does** (assumed): Guard.
+- **Does** (described, Wiki excerpt): Stays at its posts unless somebody provokes it.
 - **You** (shown): Behind the Romans lies a way to the weaker sides of the city.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never leaves the city.
 
-**Watch in the original:** whether the two Roman armies attack together, and whether Larissa ever comes out.
+**Watch in the original:** whether the two Roman armies attack together.
 
 ## 5. Open doubts and known faults
 

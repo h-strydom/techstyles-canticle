@@ -3,46 +3,42 @@
 - Searched: garrison, sit still, idle, explore, defeated, victory, last enemy, Priest, variable, Return of Rome
 - Found: [F-0016](../../findings/F-0016-houses-and-walls-do-not-keep-a-player.md) says what does not keep a player alive, and not what does. [F-0002](../../findings/F-0002-header-byte-ends-a-ror-mission.md) says that a mission can go on after the last enemy, from one converter, and does not fit well with the first. [F-0017](../../findings/F-0017-empty-player-gets-a-town.md) is about a player without any object.
 - Attempt: 1
-- Main measure: in how many of three valid runs all readings in the table below are as expected
-- Pass: three of three
-- Fail: the same reading is wrong in two or three of the three runs
+- Main measure: in how many of three valid runs each of the three lines `garrison, no AI`, `garrison, empty script` and `garrison, guard script` says good
+- Pass: at least one of the three lines says good in three of three. The results recommend the first of them in the order guard script, empty script, no AI
+- Fail: each of the three lines says FAILED in two or three of the three runs
 - Undecided: anything else
 - Stop: after 3 valid runs, or after 5 runs in total
-- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan. The first look blocked it on the readout and on readings that are missing after an early end
+- Review: a first look at this form on 2026-12-25 passed it, when one test can no longer show two results. That is repaired, and the line that shows that a defeat can be seen was added. A second look on the same day passed it
 
 ## Method
 
-The map is [try 2](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions try 2 FOLDER` makes it from the commit of this plan, and prints its SHA-256: `0e06d9e2efe5e7417e66e0d94fe9217e09b090021e5a2e50153d8c1df8436f06`. All runs use that file.
+The maps are those of the [suite](../../../projects/ror-missions/tries.md) of the missions project. `uv run ror-missions suite FOLDER` makes them from the commit of this plan, and prints their SHA-256. This plan uses map 1 (`2a866e0499fc7cb8889130864a699cd8eee3fab8b7c57b2434a6f3fc716883cb`) and map 3 (`6b8d76bed0d77ac2bb8160fc21209ce456670d1bf9ae25dba1905d17eba2cd64`).
 
-- Player 1 is a person who does nothing. He owns a Town Center and one Clubman.
-- Player 2 is the garrison: three posts, a, b and c, with 2 Clubmen each, a Barracks, 2 Sentry Towers and a piece of wall. It has no villager and no resources.
-- Player 3 has 2 Priests, a Granary and a Storage Pit, as the player has at the start of Opening Moves.
-- Both use [still.per](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which gives no order at all. They are allies.
+Three garrisons that differ only in who plays them: nobody (AI "None"), [a script with one rule that does nothing](../../../projects/ror-missions/src/ror_missions/scripts/empty.per), and [our guard script](../../../projects/ror-missions/src/ror_missions/scripts/still.per), which switches off exploring, attacking and wandering. The owner expects that a garrison only works when the AI is off.
 
-At 5:10 a trigger sends the Clubman of player 1 to post a. At 8:00 a trigger kills everything of players 2 and 3. Triggers count, and [three numbers on the screen](../../../projects/ror-missions/tries.md#how-to-read-the-numbers) show the readings. A 9 means "not measured".
+Each has two posts with 2 Clubmen each, about 13 tiles apart, a Barracks and a Sentry Tower, and no villager. At 5:00 a trigger sends one Clubman of the person to post 1. At 8:20 a trigger sends the soldiers of post 2 to another place.
 
-| Reading | Expected | What it shows |
-|---|---|---|
-| `a 5:00`, `b 5:00`, `c 5:00` | 2, 2, 2 | nobody leaves a post |
-| `priests 5:00` | 2 | the same for the others |
-| `attacker dead 7:00` | 1 | those at post a fight back. One Clubman loses against two that fight |
-| `b 7:00`, `c 7:00` | 2, 2 | the others do not run to help |
-| `garrison out 7:45`, `priests out 7:45` | 0, 0 | neither is defeated, so both count as players |
-| `all out 8:20` | 1 | the last enemy is gone |
-| The message at 9:00 | it comes | the mission goes on after the last enemy |
+| Mark, in the words of the line | Met when |
+|---|---|
+| post 1 stays, post 2 stays | exactly 2 are within 3 tiles of each post at 2:00 and at 4:55 |
+| the attacker dies | before 7:00. One Clubman loses against two that fight |
+| post 2 does not run to help | exactly 2 are there at 7:00 |
+| post 1 is back at its place | at least 1 is there between 7:20 and 8:00 |
+| post 2 goes where a trigger sends it | 2 are within 3 tiles of the goal before 9:30 |
+| the player is defeated | never before 10:00 |
 
-`a 7:00` is written down and decides nothing.
+Map 3 adds one Priest alone with our guard script (line `one Priest`): he must not be defeated within 10 minutes. It is written down beside the main measure, and decides nothing here. **The control for "never defeated"** is the line `one who resigns` on the same map: it must not say "not measured, he is out". Otherwise a trigger does not see a defeat, and the run is void.
 
-**When the game ends early**, the run is valid, and every reading that was not taken counts as wrong. That is a 9, and also a number that no picture shows. So an end before 7:45 never reads as "not defeated". The page at the end of the game, which names who was defeated, is photographed too, and the results say which player it was.
+The results name the words of every line that failed, because each has its own way out in [tries.md](../../../projects/ror-missions/tries.md).
 
-A run is not valid only when the game showed a message about a script, or when it crashed.
+**A run is valid** when the two lines that must fail, `wall, no order` and `soldier who stands`, say FAILED on map 1 of the same evening, and the game showed no message about a script. A line that says "not measured" makes the run void for that test only, and so do two results of one test on the same picture. A run in which the game crashes is not valid. A line that still says "not measured yet" because the map ended by itself counts as failed, and the results say what ended it.
 
-All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257. A picture is taken at 5:05, 7:05, 7:55 and 9:05, and at each unexpected end. The readings up to 7:45 are taken from the last picture before 8:00, because a defeated player may lose his number. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
+All runs are played at the game's normal speed, 1.7, on the current build, 101.103.57257, from the start to the message "All tests are over". A picture is taken then, and at each unexpected end. The pictures stay outside git ([RUN-8](../../../standards/experiments.md#run-8)).
 
-Each wrong reading has its own way out in [tries.md](../../../projects/ror-missions/tries.md), so the results name each of them, whatever the outcome is.
+**A rehearsal comes first**, and counts for nothing. It shows that the maps load, that the lines change, that all of them fit on the screen, and that the two tests that must fail do. When a script or a map has to change after it, this plan and its hash are changed too, before any run that counts.
 
-**A rehearsal comes first**, and counts for nothing. It shows that the map loads, and that the three numbers begin with 1 and change as described. It also shows that the mission does not end by itself before 8:00. When the map has to change after it, this plan and its hash are changed too, before any run that counts.
+A test that fails is built alone once more (`--test NAME`). When it is good there, a neighbour spoils it. Then the suite is repaired, and the runs start again under a new plan.
 
-The answer holds for a garrison with a Barracks. It does not say which of its objects keeps it in the game.
+The answer holds for Clubmen and for a garrison with a Barracks. It does not say which of its objects keeps it in the game, and not whether a mission goes on after its last enemy.
 
 ## Deviations

@@ -1,0 +1,14 @@
+[project]
+name = "techtree"
+version = "0.1.0"
+description = "The technology tree of AoE2 DE and Return of Rome as data, and answers about it"
+license = "GPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = ["genieutils-py==0.1.2"]
+
+[project.scripts]
+techtree = "techtree.command:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"

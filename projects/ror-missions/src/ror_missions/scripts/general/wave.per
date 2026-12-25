@@ -1,0 +1,59 @@
+
+; Attacks. A wave leaves when its minute has come and enough soldiers are there beside those who guard the town. When
+; it is late by a whole pause, a smaller one leaves. The rules in front of this part pick the soldiers. The next wave
+; leaves after a pause, and is larger. `gl-camp-x` is where a wave goes while it sees no target.
+(defrule
+    (true)
+=>
+    (set-goal gl-order 0)
+    (set-goal gl-last-x 0)
+    (enable-timer 2 5)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-order 8)
+    (up-group-size c: wave > 0)
+=>
+    (set-goal gl-order 0)
+    (up-modify-goal gl-next-wave g:= gl-time)
+    (up-modify-goal gl-next-wave g:+ gl-pause)
+    (up-modify-goal gl-wave-ends g:= gl-time)
+    (up-modify-goal gl-wave-ends c:+ 900)
+    (up-modify-goal gl-wave-size c:+ wave-grows)
+    (up-modify-goal gl-wave-size g:min gl-largest)
+)
+
+; A wave that found nobody in 15 minutes goes home.
+(defrule
+    (up-compare-goal gl-time g:>= gl-wave-ends)
+    (up-group-size c: wave > 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-target-point gl-home-x action-move -1 -1)
+    (up-reset-group c: wave)
+)
+
+; Every few seconds the wave gets its orders again, from the place of its first man. `gl-order` is 1 when it still
+; needs one, 2 when it knows a target, and 0 when it is done.
+(defrule
+    (timer-triggered 2)
+=>
+    (set-goal gl-order 0)
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-set-target-object search-local c: 0)
+=>
+    (set-goal gl-order 1)
+    (up-get-point position-object gl-own-x)
+    (up-set-target-point gl-own-x)
+    (up-get-point-distance gl-own-x gl-last-x gl-moved)
+    (up-copy-point gl-last-x gl-own-x)
+    (up-copy-point gl-goal-x gl-camp-x)
+)

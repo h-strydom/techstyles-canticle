@@ -73,19 +73,22 @@ Status: proposed
 - **Does** (shown): Three Docks, a walled town, and a second small camp with four swordsmen at (35, 32). It has no warship yet.
 - **Does** (shown): Attacks your coast with its ships.
 - **Does** (assumed): General opponent that builds ships first.
+- **Does** (described, Wiki excerpt): Warships come first, and behind them a transport full of soldiers.
+- **Does** (described, Full guide): Finds you by your buildings at the coast. A town further inland stays unseen for long.
 - **You** (shown): Walls and towers at the coast, until your own navy is ready.
-- **Settings** (assumed): first attack minute 8; size 2 to 6 ships; target your Docks and coast; never leaves the War Chest without a guard.
+- **Settings** (assumed): first attack minute 6; size 2 to 6 ships, later with 5 to 10 soldiers in a transport; target your Docks and coast; never leaves the War Chest without a guard.
 
 ### Syracusans (3), yellow, Greek
 
 - **Goal** (shown): Hold the second War Chest. They stand with Rome.
 - **Does** (shown): A town with three Hoplites, two Docks and one Scout Ship.
 - **Does** (assumed): General opponent, weaker at sea.
-- **Settings** (assumed): first attack minute 14; size 1 to 4 ships; target your fishing boats; never leaves the War Chest without a guard.
+- **Does** (described, Full guide): Attacks early too, with warships that throw stones.
+- **Settings** (assumed): first attack minute 9; size 1 to 4 ships; target your fishing boats and your coast; never leaves the War Chest without a guard.
 
-**Watch in the original:** whether the Romans land soldiers, and whether the camp at (35, 32) attacks by itself.
+**Watch in the original:** in which minute the first Romans land, and how many. Whether the camp at (35, 32) attacks by itself.
 
 ## 5. Open doubts and known faults
 
-- If the Romans land soldiers in the original, we cannot copy that yet ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)).
 - How does a War Chest travel on a transport in Return of Rome ([try 4](../../tries.md))? Both must cross the sea.
+- **This mission needs a landing.** The wiki describes it. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

@@ -1,0 +1,82 @@
+
+; Mounted archers that shoot, step back and shoot again. A tower of the person within 10 tiles sends them away.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+=>
+    (up-filter-distance c: -1 c: -1)
+    (up-find-remote c: tower-class c: 40)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (set-goal gl-tower-x 0)
+    (set-goal gl-tower-y 0)
+    (set-goal gl-tower-distance 99)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-tower-x)
+    (up-get-point-distance gl-own-x gl-tower-x gl-tower-distance)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-tower-distance <= 10)
+=>
+    (up-lerp-tiles gl-own-x gl-tower-x c: -6)
+    (up-target-point gl-own-x action-move -1 -1)
+    (set-goal gl-order 0)
+)
+
+; Whoever has a foe within 4 tiles rides 5 tiles away from him. The others shoot.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 9)
+    (up-find-remote c: villager-class c: 10)
+    (up-find-remote c: infantry-class c: 10)
+    (up-find-remote c: cavalry-class c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-foe-x)
+    (up-target-objects 1 action-default -1 -1)
+    (up-set-target-point gl-foe-x)
+    (up-remove-objects search-local object-data-distance > 4)
+    (up-get-search-state gl-found)
+    (set-goal gl-order 3)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 3)
+    (up-compare-goal gl-found > 0)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-lerp-tiles gl-own-x gl-foe-x c: -5)
+    (up-target-point gl-own-x action-move -1 -1)
+)
+
+; Without a target they wait 12 tiles before the camp of the person, out of reach of its towers.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+=>
+    (up-lerp-tiles gl-goal-x gl-own-x c: 12)
+)

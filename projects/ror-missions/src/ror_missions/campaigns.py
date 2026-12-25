@@ -59,16 +59,3 @@ def missions_in(path: Path) -> Iterator[Mission]:
         if start + size > len(content):
             raise UnreadableError(f"Mission {number} stands behind the end of the file.")
         yield Mission(_without_number(path), number, title, content[start : start + size])
-
-
-def one_mission(installation: Path, campaign: str, number: int) -> Mission:
-    """Find a mission by a part of the campaign's name and its number."""
-    files = campaign_files(installation)
-    fitting = [path for path in files if campaign.casefold() in _without_number(path).casefold()]
-    if len(fitting) != 1:
-        names = ", ".join(_without_number(path) for path in fitting or files)
-        raise UnreadableError(f"Name one campaign. {'These fit' if fitting else 'There are'}: {names}")
-    for mission in missions_in(fitting[0]):
-        if mission.number == number:
-            return mission
-    raise UnreadableError(f"{_without_number(fitting[0])} has no mission {number}.")

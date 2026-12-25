@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). The layouts of all 61 missions are built and compared. The rest is planned.
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. No opponent acts yet, and nothing was loaded in the game.
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
@@ -19,17 +19,38 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 
 ## The layout
 
-`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. Every computer player carries our script that gives no order, so nothing acts yet. How the mission is won comes with the next merge.
+`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. Every computer player carries our script that gives no order, so nothing acts yet.
 
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
 - The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
 - After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit.
 - Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
-- Not compared yet: texts, AI scripts, where the view starts, and allied victories. The check demands that there are no triggers and no victory, until the merge that brings them.
+- Not compared: texts, AI scripts, where the view starts, and what the triggers do. Their number must be right.
 
 [substitutes.md](substitutes.md) lists all exceptions and substitutes, and which ones the owner should judge by a picture.
 
 **Not proven:** what the game does when it loads such a map. It may refuse an object on a blocked tile, or change slopes and shores. The first try on the game host saves the map again, and `compare` reads that file too.
+
+## How a mission ends
+
+[ending.py](src/ror_missions/ending.py) turns the goals of the original into triggers, for the person and for every opponent who has a goal. The words for people in [the rules](rules/README.md) come from the same goals.
+
+- **Only triggers end a mission.** The scenario itself asks for something that nobody reaches.
+- **One trigger for each way to win.** It sees all goals of the way at once and names the winner. When a building may have the form of any age, there is one trigger for each form. So no trigger needs an "or", and none depends on the order in which the game looks at them.
+- **Conquest names the players** who are your enemies in the original. Where the file asks for all goals together, only the goals of the player count, as the objectives say (The Battle of Tunis).
+- **A goal that asks for the fall of something not yet built** waits until it was there, begun or finished (The Conquest of Nineveh). "Four villagers are lost" means the four of the start (Xenophon's March).
+- **Sentry Towers and Legions** count by their class, once their technology is known, because things may keep the id that they were made with ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)). So in The Siege of Syracuse no Clubman, Axeman, Hoplite, Phalanx or Centurion of yours may stand beside the ten Legions. Ten that you converted count without the technology.
+- **Ended otherwise than the file says:** three missions, by [the rules](rules/README.md). They stand under "ends otherwise" in [changes.json](src/ror_missions/changes.json).
+- **A building counts when it is finished.** That is a guess about the original.
+- **Discoveries:** each player finds each one for himself, by a unit within 2 tiles. So both can have the same one, as in the original. How near one must come there is not known.
+- **The standard rules** (5 missions): whoever has a finished Wonder, or holds all Ruins or all Artifacts, wins after 1000 seconds of the game. The original says 2000 years. Its own texts give 3,000 years as 25 minutes, which is two years for each second. A Wonder that stands from the start counts from the first second: the owner confirmed it for the one of Lydia in Alexander the Great, so whoever does not destroy it loses at 16:40. When it falls, the time begins again.
+- **A time is what the timer in the game shows**, everywhere in this project, and goes over one to one. That is 1000 seconds for a Wonder, and the minutes that the owner tells. He reads them there. Triggers and scripts count the same seconds, so no speed changes them. On the clock on the wall, 1000 seconds are just under ten minutes at speed 1.7, the normal one of Return of Rome. What we have not checked: that the timer of AoE1 DE also runs faster at its faster speeds, and that a villager gathers as much in a second there as here.
+- **The texts** for what to do, hints, victory, defeat and history are those of the original. What to do shows during the mission. In a campaign it does not show before the start ([F-0004](../../research/findings/F-0004-instructions-do-not-show-in-a-campaign.md)), so the intro of the campaign file will say it.
+- **You lose** when nothing of yours is left. No trigger says so, because the game does. That is not tried yet.
+- **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, and who goes to war when you attack him, declare war on him, or convert one of his men. For the last one you need a Priest at the start, and only those count whom he has at the start. The trigger does not see who attacks him: an elephant would do. So the scripts of these players never hunt elephants.
+- **Colours** follow [the rules](rules/README.md#colours).
+
+A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `neutral and attacked` and `foundation` of the [suite](tries.md).
 
 ## Limits
 
@@ -44,9 +65,9 @@ A limit works at its trunk, as in the original: a building or an age is off, and
 
 ## Reading the originals
 
-INSTALLATION is any folder with the layout of an installed AoE1 DE. Needed today: `Content/Campaigns/*.aoecpn`, ten files. For texts, pictures and voices also the English string table, `Data/campaigns.json`, `Assets/UI/images/maps/`, `Assets/UI/backdrops/` and `Content/Voice Over/en/`.
+The missions come from `borrowed/aoe1-de`. With `--from` they come from any folder with the layout of an installed AoE1 DE.
 
-The reader steps over the original AI by its length and never decodes it. `convert` refuses a target inside a repository. What of the game's files enters this repository is decided with the merge that brings them.
+The reader steps over the original AI by its length and never decodes it. `convert` refuses a target inside a repository. What the missions need of the game stands in [borrowed/aoe1-de](../../borrowed/aoe1-de/ORIGIN.md), in the form of [BOR-7](../../standards/borrowed.md#bor-7) and without the AI. A test builds the ends of all 61 missions from it, and compares the facts in the rules with it.
 
 ## What comes over from the old converter
 
@@ -56,7 +77,7 @@ It enters piece by piece, rewritten to the standards and without its history ([B
 |---|---|
 | Reader for campaigns and scenarios | **Done.** Changed so that it skips the AI |
 | Table for terrain and objects | **Done** for all 61 missions |
-| Victory conditions into triggers, objective lines | Come over, rewritten. The repair for Tunis (you are not your own enemy) gets a test |
+| Victory conditions into triggers, objective lines | **Triggers done**, written anew. The lines come with the texts |
 | Its real fixes for single missions | Come over one by one, each with its reason |
 | Its own changes: new disables, extra fleets, stances and populations | **Stay out.** They depart from the original |
 | Campaign screen, intros, voices, mod package | Come over, rewritten. The place of each mission on the screen is the owner's own work |
@@ -68,12 +89,24 @@ All of it is one package in this folder, also the AoE1 reader, because no other 
 
 One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. Economy, size and rhythm of the waves, and habits follow the difficulty of the game, through one general table in [the rules](rules/README.md). Map, stocks and goals are the same on every level. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.
 
-| Part | Job | Known limits |
-|---|---|---|
-| **AI script**: ours, carried by the scenario | Gather, build, train, and defend | It builds a building only by the id of its first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)). A very long rule gives an error |
-| **Triggers** | Clock, waves, targets, alarms, messages, winning and losing | Units on an attack-move ignore a closed wall ([F-0014](../../research/findings/F-0014-attack-move-ignores-walls.md)). New units need a free tile each ([F-0005](../../research/findings/F-0005-one-unit-for-each-tile.md), [F-0006](../../research/findings/F-0006-create-object-needs-free-ground.md)). After an upgrade, units keep their old id ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)) |
+- [opponents.json](src/ror_missions/opponents.json) holds the settings of each opponent for Moderate. A test compares the minute of the first attack with the rules.
+- [opponents.py](src/ror_missions/opponents.py) writes his script: the settings for all levels in front, then the parts of [scripts/general](src/ror_missions/scripts/general/start.per). `convert` puts it into the scenario.
+- The order of the script: 7 villagers first, then what the soldiers need, and the soldiers of the next wave from 4 minutes before it leaves. Everything else is growth.
+- **The script leads the attacks itself.** Whether soldiers also obey triggers is [try 1](tries.md), and no mission waits for it.
+- **What it asks for by name** are the forms of the first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)).
 
-A player who sat still in the original gets only triggers and a script without orders.
+| Part | Job |
+|---|---|
+| start | Never takes what belongs to nobody. Soldiers at home help whoever is hit within 25 tiles |
+| town | Villagers, Houses, places to bring things, farms, and the ages when their minute has come |
+| flee | The second ability below |
+| wave | A wave leaves with those who are not needed at home. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
+| fight, or skirmish | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers |
+| march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
+
+**A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
+
+A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
 Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
 
@@ -82,18 +115,26 @@ Two abilities belong to it in every mission, and never change what an opponent w
 
 How to do both comes only from the public description of the script language, and from our own tests. Proposed next, not decided: it builds lost Houses again, its army goes and comes back as one group, and a villager without work gets some.
 
-**Not known:** whether triggers and an AI script can share soldiers. That is [try 1](tries.md). If not, the AI script leads the attacks itself.
+**Not known:** everything about it, because no game has run it. The numbers are first guesses. A Stone Thrower is much slower than the Cavalry beside it, so they may arrive apart. What is still missing: landings from ships, and gold for whoever has no mine near.
 
-**What this cannot do:** land an army from transports ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)). Missions on islands need a try of their own, whether a computer player with our script lands by itself.
+**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), and whether a computer player with our script lands by itself is not known. [Try 14](tries.md#landing) looks at three roads, and the last one is a substitute that looks the same.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
+
+## The campaign file
+
+`campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. What the owner learned about that is in facts 6 to 14 of the [old findings](../../research/old-findings.md). The keys, sizes and places in the files are those of his older tools, which ran in the game. Nobody has tried our own files yet.
+
+- **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). The pins are those of the game, in blue. The old version had green ones here.
+- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. A slide stays until the player goes on. Whether the longest text fits beside the map is not known.
+- **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into a form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). In Ascent of Egypt the voice seems to read only a part of some texts. A defeat has no slide, so its voice is not kept.
 
 ## Order of the merges
 
 1. **Done:** the reader, `facts`, and the maps for the tries.
-2. **The layouts of all 61**, with the comparison.
-3. **The files of AoE1 DE that a build needs**, with the decision about them.
-4. **Victory, defeat and texts** for all 61, and the test above.
+2. **Done:** the layouts of all 61, with the comparison, and the test suite.
+3. **Victory and defeat** for all 61.
+4. **The files of AoE1 DE that a build needs**, with [the decision](../../standards/decisions/0018-missions-of-aoe1-are-in-the-repository.md) about them, and the texts.
 5. **The general mission AI**, first in Reign of the Hittites. This is the first build for the owner to play.
 6. **The campaign file** with screen, intros and voices.
 7. The other nine campaigns, one after the other.

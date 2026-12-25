@@ -1,0 +1,99 @@
+
+; A town: villagers first, then houses, places to bring things, and farms. `gl-villagers-wanted` follows the level.
+; `gl-saving` is 1 while the food is meant for something that cannot wait. The rules in front of this part say when.
+(defrule
+    (true)
+=>
+    (set-strategic-number sn-cap-civilian-builders 10)
+    (set-strategic-number sn-camp-max-distance 40)
+    (set-strategic-number sn-mill-max-distance 40)
+    (set-strategic-number sn-maximum-wood-drop-distance 30)
+    (set-strategic-number sn-maximum-gold-drop-distance 30)
+    (set-strategic-number sn-maximum-food-drop-distance 30)
+    (set-strategic-number sn-allow-civilian-defense 0)
+    (disable-self)
+)
+
+(defrule
+    (up-compare-goal gl-villagers g:< gl-villagers-wanted)
+    (goal gl-saving 0)
+    (can-train villager-male)
+=>
+    (train villager-male)
+)
+
+; A House that was lost is built again by the same rule.
+(defrule
+    (housing-headroom < 4)
+    (population-headroom > 0)
+    (up-pending-objects c: house-first < 2)
+    (can-build house-first)
+=>
+    (build house-first)
+)
+
+(defrule
+    (dropsite-min-distance wood > 6)
+    (building-type-count-total storage-pit-first < 5)
+    (up-pending-objects c: storage-pit-first < 1)
+    (can-build storage-pit-first)
+=>
+    (build storage-pit-first)
+)
+
+(defrule
+    (building-type-count-total storage-pit-first < 1)
+    (can-build storage-pit-first)
+=>
+    (build storage-pit-first)
+)
+
+(defrule
+    (building-type-count-total granary-first < 1)
+    (can-build granary-first)
+=>
+    (build granary-first)
+)
+
+; The gold is seldom beside the wood, so its Storage Pit gets a place by name.
+(defrule
+    (dropsite-min-distance gold > 8)
+    (dropsite-min-distance gold < 40)
+    (building-type-count-total storage-pit-first < 5)
+    (up-pending-objects c: storage-pit-first < 1)
+    (can-build storage-pit-first)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-home-x)
+    (up-filter-distance c: -1 c: 40)
+    (up-filter-status c: status-resource c: list-active)
+    (up-find-resource c: gold c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (set-goal gl-order 9)
+)
+
+(defrule
+    (goal gl-order 9)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-goal-x)
+    (up-set-target-point gl-goal-x)
+    (up-build place-point 0 c: storage-pit-first)
+)
+
+(defrule
+    (goal gl-order 9)
+=>
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (up-compare-goal gl-farms g:< gl-farms-wanted)
+    (up-compare-goal gl-villagers >= 8)
+    (up-pending-objects c: farm-first < 2)
+    (can-build farm-first)
+=>
+    (build farm-first)
+)

@@ -25,7 +25,8 @@ from ror_missions.rules import facts_for_rules
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 SETTINGS = r"first attack [^;]+; size [^;]+; target [^;]+; never [^;]+\."
-MARK = r"\((shown|seen|assumed)\)"
+GUIDES = "Wiki excerpt|Full guide|Campaign guide|Hints guide|Forum|FAQ"
+MARK = rf"\((shown|seen|assumed|described, ({GUIDES})(( and|,) ({GUIDES}))*)\)"
 LINE = re.compile(rf"- \*\*((Goal|Does|Never|You|Difficulty)\*\* {MARK}: .+|Settings\*\* {MARK}: {SETTINGS})$")
 GRANARY, MARKET, TEMPLE, BRONZE, IRON, CENTER, WONDER = 0, 4, 7, 12, 13, 14, 15
 MACEDONIAN = 16
@@ -252,7 +253,7 @@ def folder(tmp_path: Path) -> Path:
 def test_writes_documents_and_keeps_what_people_wrote(
     installation: Path, folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    command = ["rules", str(installation), str(folder)]
+    command = ["rules", "--from", str(installation), str(folder)]
     assert main([*command, "--only", "the-raids"]) == 0
     listed = (folder / "README.md").read_text(encoding="utf-8")
     assert "| 1 | [Raid No. 1](the-raids/1-raid-no-1.md) | done | not written |" in listed
@@ -278,7 +279,7 @@ def test_writes_documents_and_keeps_what_people_wrote(
 def test_refuses_what_it_cannot_keep(
     installation: Path, folder: Path, capsys: pytest.CaptureFixture[str], raid: Invented
 ) -> None:
-    command = ["rules", str(installation), str(folder)]
+    command = ["rules", "--from", str(installation), str(folder)]
     assert main([*command, "--only", "nobody"]) == 2
     assert main(command) == 0
     document = folder / "the-raids" / "1-raid-no-1.md"
@@ -326,7 +327,20 @@ def test_our_documents_have_the_form(document: Path) -> None:
         lines = [line for line in part.partition("\n**Watch")[0].splitlines()[1:] if line]
         assert all(LINE.match(line) for line in lines), part
         assert sum(line.startswith("- **Settings** (") for line in lines) == 1, part
-    assert not rivals or "\n**Watch in the original:** " in behaviour
+
+
+def test_the_rules_say_where_to_find_each_guide() -> None:
+    table = (OURS / "README.md").read_text(encoding="utf-8").partition("| Name in a line |")[2].partition("\n\n")[0]
+    assert re.findall(r"^\| ([A-Z][\w ]+) \|", table, re.MULTILINE) == GUIDES.split("|")
+
+
+def test_the_rules_list_each_mission_where_the_file_does_not_decide() -> None:
+    otherwise = "\n### Won and lost otherwise than the file says\n"
+    asked = {_short(path) for path in _documents() if otherwise in path.read_text(encoding="utf-8")}
+    table = (
+        (OURS / "README.md").read_text(encoding="utf-8").partition("| What counts instead |")[2].partition("\n\n")[0]
+    )
+    assert set(re.findall(r"\]\((.+?)\.md\)", table)) == asked
 
 
 def _players(facts: str) -> list[str]:

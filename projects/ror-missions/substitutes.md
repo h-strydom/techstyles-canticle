@@ -82,7 +82,7 @@ All kinds of one line look the same in Return of Rome. Every choice was made by 
 - **By ship:** the same, but for one place. Ships of Return of Rome sail over a beach. In The Rise of Rome 4 that joins two seas of 1,454 and 1,204 tiles. The build names it. Whether a ship really does that must be seen in the game.
 - **Not covered:** narrow gaps. A single tree fills a tile now and only a part of one in the original, and most units are a little slimmer.
 
-The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. Whether the new one counts as found must be seen in the game.
+The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. In a playtest of that version its count stayed at 0, so a trigger counts for each player who comes near.
 
 5,727 objects have the state 7 in the original, and not the usual 2. Nearly all are scenery, and one each is a Clubman, a Bowman and a Long Swordsman. We do not know what 7 means. We write 2 for all, because the library says that 7 hides an object.
 

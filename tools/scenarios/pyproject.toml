@@ -4,10 +4,13 @@ version = "0.1.0"
 description = "Compares scenario files of AoE2 DE, and lists what Python can set in them"
 license = "GPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["AoE2ScenarioParser==0.9.9"]
+dependencies = ["AoE2ScenarioParser==0.9.9", "techtree"]
 
 [project.scripts]
 scenarios = "scenarios.command:main"
+
+[tool.uv.sources]
+techtree = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.12,<0.13"]

@@ -84,10 +84,16 @@ Status: approved
 - **You** (shown): Archers on your side of the wall hold its troops off. You must still go out for resources.
 - **Settings** (assumed): first attack minute 15; size 6 to 16; target the walls and towers of Kadesh; never sends the hero away.
 
-**Watch in the original:** whether the hero Ramesses marches with the army. Whether siege weapons come, and when. Whether the War Galleys of both sides fight.
+**Watch in the original:** whether siege weapons come, and when. Whether the hero Ramesses marches with the army.
+
+**Proposed, and not approved yet.** The wiki and guides add this. Nothing of it is built before the owner accepts it.
+
+- Re Division (2) (described, Full guide and Wiki excerpt): It is weakly defended, and a rush with your first soldiers takes its War Chest.
+- Ramesses (3) (described, Full guide): He comes to your island on foot through the shallows. His army is mostly Archers, Priests and simple infantry, with Chariots that live longer than yours.
 
 ## 5. Open doubts and known faults
 
 - Can siege weapons open a wall on our order, and do others follow through the gap ([try 5](../../tries.md))?
 - By our calculation the wall of Kadesh has an opening. Does the original wall have it too, or do we miss a piece?
 - The old version called it a defeat when a War Chest is destroyed. The file does not.
+- No guide tells of siege weapons before the walls of Kadesh. The approved behaviour has them, because Ramesses has a Siege Workshop.

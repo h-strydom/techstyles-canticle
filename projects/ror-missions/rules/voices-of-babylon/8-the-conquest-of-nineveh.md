@@ -81,6 +81,12 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You win when the Wonder of Nineveh is destroyed. That is as the file says, and the wiki and two guides agree.
+- You also win when you destroy it while it is still being built. This is assumed: no source says it. Nineveh never starts a second Wonder, so otherwise nobody could win after that.
+- You lose when the finished Wonder stands until the ordinary countdown for a Wonder has run out. The owner says so, and the file does not name it.
+
 ### Differences from the original
 
 None known.
@@ -91,11 +97,14 @@ Status: proposed
 
 ### Nineveh (2), red, Assyrian
 
-- **Goal** (shown): Build a Wonder and keep it. The only way for you to win is to destroy it.
+- **Goal** (seen): Build a Wonder and keep it until its countdown has run out. That is its victory.
 - **Does** (shown): The strongest city of the campaign: 41 Guard Towers, a wall of 143 pieces, and about 90 soldiers, Priests and siege weapons. It has one villager on the map, and no food.
-- **Does** (assumed): Builds the Wonder early and inside the walls. If it falls short of builders, it trains some first.
+- **Does** (seen): Always builds its Wonder, and always at the same place. That is the main pressure of time in this mission.
+- **Does** (seen): Never lets more than two villagers work at the Wonder. It replaces those who are killed.
+- **Does** (seen): Builds no second Wonder when the first is destroyed.
+- **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 15; size 5 to 12; target your mines and your Dock; never spends what the Wonder needs.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships; target your Dock and your coast; never puts a third villager to the Wonder.
 
 ### Nimrud (3), yellow, Assyrian
 
@@ -110,10 +119,13 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size 2; target who comes near; never leaves its posts.
 
-**Watch in the original:** when the Wonder is begun and when it stands, where it stands, and what happens when you kill the builder.
+**Watch in the original:** in which minute the Wonder is begun, and when it stands.
 
 ## 5. Open doubts and known faults
 
-- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must do both: count only a Wonder that stood, and make Nineveh build it.
-- When the one villager dies, Nineveh has no food in stock to train another, only its farms. Then there is no Wonder and no victory. How does the original solve that?
 - A Wonder costs 1000 wood, stone and gold in the original, and Nineveh has 2500 of each. The price in Return of Rome must be compared.
+- Nineveh has one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
+- The countdown must be tried: whether Return of Rome gives it to one player only, or whether a trigger has to count.
+- **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must count the loss of a Wonder or of its foundation only after it was there, and make Nineveh build it.
+- The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
+- The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.

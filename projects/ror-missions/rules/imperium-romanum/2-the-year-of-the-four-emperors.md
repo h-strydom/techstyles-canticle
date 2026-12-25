@@ -136,14 +136,17 @@ Status: proposed
 - **Goal** (shown): Destroy your Wonder at (17, 138).
 - **Does** (shown): Seven Long Swordsmen stand close to your Wonder at the start. Two towns grow far away.
 - **Does** (assumed): General opponent.
-- **Settings** (assumed): first attack minute 2 with the seven; size 4 to 12; target your Wonder; never his allies.
+- **Does** (described, Campaign guide): Mostly passive. That goes for all opponents here.
+- **Settings** (assumed): first attack minute 2 with the seven; size 4 to 8; target your Wonder; never his allies.
 
 ### Otho (4), brown (here purple), Roman
 
 - **Goal** (shown): Destroy your Wonder.
 - **Does** (shown): Five Centurions and four Ballistas under three towers, not far from your start, and a town in the corner.
 - **Does** (assumed): General opponent.
-- **Settings** (assumed): first attack minute 10; size 4 to 12; target your Wonder; never his allies.
+- **Does** (described, Campaign guide): Comes out of Rome when you shoot at his tower.
+- **Does** (described, Wiki excerpt): Ships some Archers over from his town in the west, against your Wonder.
+- **Settings** (assumed): first attack minute 20; size 3 to 6 Archers from a transport; target your Wonder; never his allies.
 
 ### Galba (5), orange, Roman
 
@@ -151,12 +154,11 @@ Status: proposed
 - **Does** (shown): Waits there with 15 soldiers and siege weapons, 12 towers, and a grown town.
 - **Does** (assumed): General opponent that defends first.
 - **You** (shown): Come with a strong army only. Then build your Wonder where his stood.
-- **Settings** (assumed): first attack minute 18; size 5 to 12; target your Wonder; never leaves his Wonder without a guard.
-
-**Watch in the original:** how soon the Wonder is attacked. You start with four Legions beside it and your army far away.
+- **Settings** (assumed): first attack none; size all; target who comes to his walls; never leaves his Wonder without a guard.
 
 ## 5. Open doubts and known faults
 
 - You start without villagers. Eight of Gaia stand on the map for you.
 - To destroy a Wonder needs time. The place for the new one must be free of ruins.
 - You see Rome as an ally, and it sees you as neutral. Nobody of Rome can fight, so nothing is changed.
+- The Campaign guide on Hardest says that nobody harasses you after the first fight. So the opponents are quieter now than we guessed before. A landing by Otho rests on the wiki alone. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

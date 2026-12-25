@@ -108,6 +108,7 @@ Status: proposed
 - **Goal** (shown): Hold the long valley that you walk through first.
 - **Does** (shown): Four posts behind a wall, with three villagers, 18 soldiers and no resources.
 - **Does** (assumed): Lets you pass as long as you do not fight.
+- **Does** (described, Full guide): Never attacks your camp.
 - **Settings** (assumed): first attack none; size one post; target who attacks it; never starts a fight.
 
 ### Elamites (3), yellow, Persian
@@ -115,6 +116,7 @@ Status: proposed
 - **Goal** (shown): Block the road to Susa.
 - **Does** (shown): Nine places with towers, horses and elephants. No villager.
 - **Does** (assumed): Guard at every post.
+- **Does** (described, Full guide): Never attacks your camp either. It comes when you settle right beside it.
 - **You** (shown): Sometimes it is better to run past a post than to fight.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never follows far.
 
@@ -123,6 +125,7 @@ Status: proposed
 - **Goal** (shown): Keep the golden statue, the Artifact in the corner behind its walls.
 - **Does** (shown): 29 soldiers and siege weapons, four towers and five Triremes around the city.
 - **Does** (assumed): Guard. The ships attack what crosses the water.
+- **Does** (described, Wiki excerpt): Between the shore and the Artifact stand Ballistas, Heavy Cavalry, Catapults and Guard Towers.
 - **You** (shown): Gather allies on the way. From the shallows, Priests and Catapults can reach the defences.
 - **Settings** (assumed): first attack none; size one post, 1 to 2 ships; target who comes near; never leaves the city.
 

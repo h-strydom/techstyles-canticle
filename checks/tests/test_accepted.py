@@ -98,6 +98,19 @@ def test_a_newer_version_of_a_borrowed_file(repo: Repo) -> None:
     assert _problems(repo, "borrowed") == []
 
 
+def test_missions_of_the_original_without_an_ai(repo: Repo) -> None:
+    folder = "borrowed/aoe1-de"
+    repo.write(f"{folder}/LICENSE.md", "The notice.\n")
+    repo.write(f"{folder}/ORIGIN.md", "Source: the game\nVersion: 1\nDate: 2026-01-02\n")
+    repo.write(
+        f"{folder}/missions/raid-1.json",
+        '{"title": "A Raid", "width": 200, "height": 1, "terrain": ["' + "00" * 200 + '"]}\n',
+    )
+    repo.write(f"{folder}/voices/70010.mp3", "ID3 and a sound\n")
+    repo.write(f"{folder}/maps/raid-1.webp", "RIFF1234WEBP\n")
+    assert _problems(repo, "borrowed") == []
+
+
 def test_a_borrowed_file_keeps_its_own_style(repo: Repo) -> None:
     repo.write(f"{LETTERS}/utils/run.py", "import os,sys\nx = 'a'\n" + "print( 1 )\n" * 900)
     repo.write(f"{LETTERS}/main.rs", "fn main() {}\n")

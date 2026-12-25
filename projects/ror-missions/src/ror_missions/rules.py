@@ -1,6 +1,5 @@
 """Writes the facts of a mission as the first three parts of its rules document."""
 
-import hashlib
 from collections import defaultdict
 from collections.abc import Iterator
 
@@ -8,8 +7,9 @@ from ror_missions import camps, goals, tree
 from ror_missions.allowed import AGE_NAMES, WONDER, limits, reached, wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
+from ror_missions.kept import checksum, load
 from ror_missions.names import civilization_name, differences, object_name
-from ror_missions.originals import AGES, SWITCHED, Original, Player, colour_in_rome, read
+from ror_missions.originals import AGES, SWITCHED, Original, Player, colour_in_rome
 
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
 TOWARDS = {"ally": "ally of", "neutral": "neutral towards", "enemy": "enemy of"}
@@ -165,8 +165,8 @@ def _technology(original: Original) -> Iterator[str]:
 
 def facts_for_rules(mission: Mission) -> list[str]:
     """Read a mission, and give the lines of parts 1 to 3."""
-    original = read(mission.content)
-    digest = hashlib.sha256(mission.content).hexdigest()
+    original = load(mission)
+    digest = checksum(mission)
     return [
         *("## 1. Factions", "", *_factions(original), ""),
         *("## 2. Technology limits", "", *_technology(original), ""),

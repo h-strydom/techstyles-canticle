@@ -1,0 +1,345 @@
+"""Writes the ends of invented missions, and says what each trigger asks for."""
+
+import re
+from collections.abc import Iterable
+from pathlib import Path
+from typing import cast
+
+import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from made_up import Invented, Person, Wish, mission_file
+
+from ror_missions import changes
+from ror_missions.comfort import Comfort, switched_on
+from ror_missions.cursor import UnreadableError
+from ror_missions.ending import HELD_SECONDS, end
+from ror_missions.goals import described
+from ror_missions.layout import laid_out, triggers_of
+from ror_missions.originals import CONDITIONS, read
+from scenarios.library import Scenario, Trigger
+
+RULES = Path(__file__).parents[1] / "rules"
+YOU, FOE, PRIEST = 1, 2, 125
+BARRACKS, TOWER, VILLAGER, WONDER, CLUBMAN, ARTIFACT, DISCOVERY = 12, 199, 83, 276, 73, 159, 10
+DOCK, LEGION, SCIPIO, XU_FU = 45, 282, 379, 444
+STANDARD, CONQUEST, CUSTOM = 0, 1, 4
+FIELDS = (
+    *("unit_object", "next_object", "source_player", "object_list"),
+    *("object_group", "quantity", "attribute", "technology"),
+)
+
+
+def _wish(kind: str, **more: int) -> Wish:
+    """Make a goal. What it does not name is 0 or -1, as in the files."""
+    asked = {"thing": 0, "player": 0, "number": 0, "amount": 0, "moved": -1, "target": -1} | more
+    thing, player, number, amount, moved, target = asked.values()
+    return CONDITIONS.index(kind), thing, player, (1.0, 2.0, 3.0, 4.0), number, amount, moved, target
+
+
+def _ended(invented: Invented, mission: str = "", comfort: Comfort | None = None) -> list[Trigger]:
+    invented.size = (10, 10)
+    original = read(mission_file(invented))
+    scenario, numbers = laid_out(original)
+    end(scenario, original, numbers, mission, comfort or Comfort())
+    count = triggers_of(original, mission, comfort or Comfort())
+    assert len(scenario.trigger_manager.triggers) == count
+    _SCENARIOS.append(scenario)  # The library forgets a scenario that nobody holds.
+    return scenario.trigger_manager.triggers
+
+
+_SCENARIOS: list[Scenario] = []
+
+
+def _asks(trigger: Trigger) -> set[str]:
+    """Say each condition as one text, such as `CAPTURE_OBJECT unit_object=4 source_player=1`."""
+    found: set[str] = set()
+    for each in trigger.conditions:
+        values = {name: cast("int | None", getattr(each, name, None)) for name in FIELDS}
+        words = [f"{name}={value}" for name, value in values.items() if value not in (None, -1)]
+        found.add(" ".join([ConditionId(each.condition_type).name, *words]))
+    return found
+
+
+def _wins(triggers: Iterable[Trigger], winner: int = YOU) -> list[set[str]]:
+    return [
+        _asks(trigger)
+        for trigger in triggers
+        if any(
+            each.effect_type == EffectId.DECLARE_VICTORY and each.source_player == winner and each.enabled == 1
+            for each in trigger.effects
+        )
+    ]
+
+
+def _mission(
+    *wishes: Wish, mode: int = CUSTOM, conquest: int = 0, together: int = 0, theirs: tuple[Wish, ...] = ()
+) -> Invented:
+    """Two enemies. On the new map the objects 5, 1, 2, 3 and 4 have the numbers 1 to 5, because nobody comes first."""
+    mine = [(1, VILLAGER, 1.5, 1.5), (2, VILLAGER, 2.5, 1.5)]
+    his = [(3, BARRACKS, 5.0, 5.0), (4, ARTIFACT, 6.5, 6.5)]
+    you = Person("You", human=True, enemies=(2,), wishes=list(wishes), objects=mine)
+    foe = Person("Foe", enemies=(1,), wishes=list(theirs), objects=his)
+    settings = (conquest, 0, 0, 0, 0, 0, together)
+    return Invented([you, foe], neutral=[(5, ARTIFACT, 7.5, 7.5)], mode=mode, settings=settings)
+
+
+@pytest.mark.parametrize(
+    ("wish", "asked"),
+    [
+        (_wish("capture", target=4), ["CAPTURE_OBJECT unit_object=5 source_player=1"]),
+        (_wish("destroy", target=3), ["DESTROY_OBJECT source_player=1 unit_object=4"]),
+        (_wish("bring to an area", moved=4), ["BRING_OBJECT_TO_AREA unit_object=5"]),
+        (_wish("bring to an object", moved=4, target=3), ["BRING_OBJECT_TO_OBJECT unit_object=5 next_object=4"]),
+        (_wish("defeat a player", player=FOE), ["PLAYER_DEFEATED source_player=2"]),
+        (_wish("have", number=0, amount=800), ["ACCUMULATE_ATTRIBUTE source_player=1 quantity=800 attribute=0"]),
+        (_wish("have", number=2, amount=5), ["ACCUMULATE_ATTRIBUTE source_player=1 quantity=5 attribute=2"]),
+        (_wish("have", number=11, amount=7), ["ACCUMULATE_ATTRIBUTE source_player=1 quantity=7 attribute=11"]),
+        (_wish("have", number=6, amount=2), ["RESEARCH_TECHNOLOGY source_player=1 technology=101"]),
+        # The file that asks for none: nothing may be left.
+        (_wish("destroy several", player=FOE), ["PLAYER_DEFEATED source_player=2"]),
+        # Those who stand at the start.
+        (
+            _wish("destroy several", thing=VILLAGER, player=YOU, number=2),
+            ["DESTROY_OBJECT source_player=1 unit_object=2", "DESTROY_OBJECT source_player=1 unit_object=3"],
+        ),
+        # A Barracks can have the form of any age.
+        (
+            _wish("destroy all", thing=BARRACKS, player=FOE),
+            [f"OWN_FEWER_OBJECTS source_player=2 object_list={kind} quantity=0" for kind in (12, 20, 132, 498)],
+        ),
+        (
+            _wish("destroy all", thing=VILLAGER, player=FOE),
+            ["OWN_FEWER_OBJECTS source_player=2 object_group=4 quantity=0"],
+        ),
+    ],
+)
+def test_each_goal_becomes_what_a_trigger_can_see(wish: Wish, asked: list[str]) -> None:
+    ((*found,),) = _wins(_ended(_mission(wish)))
+    assert {tuple(sorted(each.split())) for each in found} == {tuple(sorted(each.split())) for each in asked}
+
+
+def _kinds(asked: set[str]) -> set[str]:
+    return set(re.findall(r"object_list=(\d+)", " ".join(asked)))
+
+
+def test_goals_of_one_kind_look_at_the_same_form() -> None:
+    """Twelve docks with four forms each would be millions of triggers."""
+    docks = [_wish("create in an area", thing=DOCK, number=1 + each % 2) for each in range(12)]
+    wins = _wins(_ended(_mission(*docks)))
+    assert sorted(map(sorted, map(_kinds, wins))) == [["133"], ["45"], ["47"], ["51"]]
+
+
+def test_what_a_technology_makes_better_counts_by_its_class() -> None:
+    """Things may keep the id that they were made with (F-0010), so 10 Legions could have four ids."""
+    ((*towers,),) = _wins(_ended(_mission(_wish("create in an area", thing=TOWER, number=2))))
+    assert set(towers) == {
+        "RESEARCH_TECHNOLOGY source_player=1 technology=12",
+        "OBJECTS_IN_AREA source_player=1 object_group=52 quantity=2",
+    }
+    triggers = _ended(_mission(_wish("create in an area", thing=LEGION, number=10)))
+    ((*legions,), converted) = _wins(triggers)
+    assert converted == {"OBJECTS_IN_AREA source_player=1 object_list=473 quantity=10"}
+    assert "RESEARCH_TECHNOLOGY source_player=1 technology=77" in legions
+    assert "OBJECTS_IN_AREA source_player=1 object_group=6 quantity=10" in legions
+    (win, _) = (each for each in triggers if each.name.startswith("You (1) wins"))
+    others = {each.object_list for each in win.conditions if each.inverted == 1}
+    assert others == {281, 531, 93, 358, 359}
+
+
+def test_goals_of_two_kinds_look_at_every_pair() -> None:
+    wins = _wins(_ended(_mission(_wish("create", thing=DOCK, number=1), _wish("create", thing=BARRACKS, number=1))))
+    assert len(wins) == 4 * 4
+    assert len({frozenset(_kinds(each)) for each in wins}) == 16
+
+
+def test_a_wonder_must_stand_before_its_fall_counts() -> None:
+    """The first version of the owner's older mission was won in the first second."""
+    triggers = _ended(_mission(_wish("destroy several", thing=WONDER, player=FOE, number=1)))
+    stood, won = sorted(triggers, key=lambda trigger: not trigger.enabled)
+    assert (stood.enabled, won.enabled) == (1, 0)
+    assert [effect.trigger_id for effect in stood.effects] == [won.trigger_id]
+    assert _asks(stood) == {"OWN_OBJECTS source_player=2 object_list=276 quantity=1"}  # Also one that is only begun.
+
+
+def test_all_goals_count_together_and_conquest_is_a_way_of_its_own() -> None:
+    goals = (_wish("capture", target=4), _wish("capture", target=5))
+    fall = {"PLAYER_DEFEATED source_player=2"}
+    both, conquest = _wins(_ended(_mission(*goals, mode=CONQUEST, conquest=1)))
+    assert len(both) == 2
+    assert conquest == fall
+    assert len(_wins(_ended(_mission(*goals)))) == 1
+    # Where the file asks for all goals together, we follow the objectives.
+    assert len(_wins(_ended(_mission(*goals, conquest=1, together=1)))) == 1
+    assert _wins(_ended(_mission(_wish("defeat a player", player=FOE), mode=CONQUEST, conquest=1))) == [fall]
+
+
+def test_an_opponent_wins_by_his_own_goal() -> None:
+    triggers = _ended(_mission(_wish("capture", target=5), theirs=(_wish("destroy", target=1),)))
+    assert _wins(triggers, FOE) == [{"DESTROY_OBJECT unit_object=2 source_player=1"}]
+    assert "You lose" in "\n".join(described(read(mission_file(_mission(theirs=(_wish("destroy", target=1),))))))
+
+
+def test_comfort_names_the_players_who_must_fall() -> None:
+    mission = _mission(_wish("capture", target=5))
+    assert len(_wins(_ended(mission, "raid-1", Comfort(conquest={"raid-2": [2]})))) == 1
+    assert {"PLAYER_DEFEATED source_player=2"} in _wins(_ended(mission, "raid-1", Comfort(conquest={"raid-1": [2]})))
+
+
+def test_the_standard_rules_count_for_everybody() -> None:
+    """All Artifacts for 2000 years, or a Wonder. Whoever loses one begins again."""
+    triggers = _ended(_mission(mode=STANDARD, conquest=1))
+    held = {trigger.name: trigger for trigger in triggers if "2000 years" in trigger.name}
+    assert len(held) == 4
+    for trigger in held.values():
+        assert trigger.enabled == 0
+        assert [each.timer for each in trigger.conditions] == [HELD_SECONDS]
+    by_id = {trigger.trigger_id: trigger for trigger in triggers}
+    (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
+    woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
+    (wins, *breaks) = woken
+    assert wins.name in held
+    assert len(breaks) == 2
+    for one in breaks:
+        effects = [(EffectId(each.effect_type).name, each.trigger_id) for each in one.effects]
+        assert ("DEACTIVATE_TRIGGER", wins.trigger_id) in effects
+        assert ("ACTIVATE_TRIGGER", starts.trigger_id) in effects
+
+
+def test_everybody_finds_a_discovery_for_himself() -> None:
+    mission = _mission(_wish("have", number=13, amount=2), theirs=(_wish("have", number=13, amount=2),))
+    mission.neutral += [(6, DISCOVERY, 0.5, 0.5), (7, DISCOVERY, 9.5, 9.5)]
+    triggers = _ended(mission)
+    visits = [each for each in triggers if "finds the Discovery" in each.name]
+    assert [(each.conditions[0].source_player, each.effects[0].variable) for each in visits] == [
+        *[(1, 0), (1, 0)],
+        *[(2, 1), (2, 1)],
+    ]
+    for each in visits:
+        look = each.conditions[0]
+        assert 0 <= look.area_x1 <= look.area_x2 <= 9
+        assert 0 <= look.area_y1 <= look.area_y2 <= 9
+
+
+def test_a_neutral_player_goes_to_war_when_attacked() -> None:
+    """In Holy Man both towns wait, until you attack one or convert somebody there."""
+    you = Person("You", human=True, neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
+    towns = [Person("Town", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
+    mission = Invented([you, *towns], mode=CUSTOM, settings=(0,) * 7)
+    triggers = _ended(mission, "voices-of-babylon-1")
+    wars = [each for each in triggers if each.name.endswith("goes to war with you")]
+    assert [each.enabled for each in wars] == [0, 0]
+    assert [{(each.source_player, each.target_player, each.diplomacy) for each in war.effects} for war in wars] == [
+        {(1, town, 3), (town, 1, 3)} for town in (2, 3)
+    ]
+    causes = [_asks(each) for each in triggers if wars[0].trigger_id in [effect.trigger_id for effect in each.effects]]
+    assert [next(iter(each)).partition(" ")[0] for each in causes] == [
+        "OBJECT_ATTACKED",
+        "DIPLOMACY_STATE",
+        "CAPTURE_OBJECT",
+    ]
+
+
+def test_an_enemy_of_yours_who_waits_goes_to_war_when_attacked() -> None:
+    """In The Siege of Athens you see the Thebans as an enemy from the start, and still they wait."""
+    you = Person("You", human=True, enemies=(4,), neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
+    others = [Person("Town", objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
+    thebes = Person("Thebes", neutral=(1,), objects=[(4, CLUBMAN, 7.5, 7.5)])
+    mission = Invented([you, *others, thebes], mode=CUSTOM, settings=(0,) * 7)
+    triggers = _ended(mission, "glory-of-greece-6")
+    asked = [_asks(each) for each in triggers]
+    assert {"OBJECT_ATTACKED source_player=4 quantity=1"} in asked
+    assert not any("DIPLOMACY_STATE" in text for each in asked for text in each)
+
+
+# What is known better than from the file
+
+
+def test_you_lose_at_once_when_somebody_dear_dies() -> None:
+    for name, thing, mission in (("Scipio", SCIPIO, "the-rise-of-rome-5"), ("Xu Fu", XU_FU, "yamato-1")):
+        invented = _mission(_wish("capture", target=5))
+        invented.people[0].objects.append((9, thing, 3.5, 3.5))
+        triggers = _ended(invented, mission)
+        (dies,) = (each for each in triggers if f"{name} is dead" in each.name)
+        assert _wins([dies], FOE)
+        assert _wins(triggers, YOU)
+
+
+def test_the_wonder_of_nineveh_wins_when_it_falls_and_loses_when_it_stands() -> None:
+    mission = _mission(_wish("destroy several", thing=WONDER, player=FOE, number=1))
+    triggers = _ended(mission, "voices-of-babylon-8")
+    (falls,) = (each for each in triggers if _wins([each], YOU))
+    assert falls.enabled == 0
+    (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
+    assert _wins([held], FOE)
+    assert held.enabled == 0
+
+
+# What the owner's rules and the game change
+
+
+def test_wonders_are_off_where_nobody_needs_one() -> None:
+    plain = changes.on_top_of(read(mission_file(_mission(_wish("capture", target=5)))), "")
+    assert all("Wonder" in player.switched_off for player in plain.players)
+    needed = _mission(_wish("create", thing=WONDER, number=1))
+    you, foe = changes.on_top_of(read(mission_file(needed)), "").players
+    assert ("Wonder" in you.switched_off, "Wonder" in foe.switched_off) == (False, True)
+
+
+def test_neutral_sides_of_a_fight_begin_at_war() -> None:
+    mission = _mission(_wish("capture", target=5))
+    mission.people[0].enemies, mission.people[0].neutral = (), (2,)
+    you, foe = changes.on_top_of(read(mission_file(mission)), "ascent-of-egypt-5").players
+    assert (you.stances[1], foe.stances[0]) == (3, 3)
+    assert you.stances[0] != 3
+
+
+def _documents() -> set[str]:
+    return {f"{path.parent.name}-{path.name.partition('-')[0]}" for path in RULES.glob("*/*.md")}
+
+
+def test_our_lists_name_missions_that_exist() -> None:
+    assert len(_documents()) == 61
+    assert set(switched_on().conquest) <= _documents()
+    assert changes.missions_with_changes() <= _documents()
+
+
+def test_the_list_of_comfort_is_the_table_that_the_owner_agreed_to() -> None:
+    text = (RULES / "README.md").read_text(encoding="utf-8")
+    table = text.partition("**To defeat all enemies wins, where it makes sense.**")[2].partition("### Losing")[0]
+    row = re.compile(r"\| \[[^]]+\]\(([a-z0-9-]+)/(\d+)-[^)]*\) \| yes([^|]*)\|")
+    agreed = {
+        f"{found[1]}-{found[2]}": [int(name[0][1]) for name in re.finditer(r"\(\d\)", found[3])]
+        for found in row.finditer(table)
+    }
+    assert switched_on().conquest == agreed
+
+
+def test_every_mission_that_ends_otherwise_stands_in_the_rules() -> None:
+    """The Battle of Tunis needs no change, because the goals of the file are what counts there."""
+    told = {
+        f"{path.parent.name}-{path.name.partition('-')[0]}"
+        for path in RULES.glob("*/*.md")
+        if "### Won and lost otherwise than the file says" in path.read_text(encoding="utf-8")
+    }
+    assert {mission for mission in _documents() if changes.ends(mission)} | {"the-first-punic-war-3"} == told
+
+
+# What it refuses
+
+
+@pytest.mark.parametrize(
+    ("mission", "problem"),
+    [
+        (_mission(_wish("capture", target=77)), "needs object 77"),
+        (_mission(_wish("have", number=99, amount=1)), "count stock 99"),
+        (_mission(_wish("destroy several", thing=VILLAGER, player=YOU, number=5)), "cannot count how many are lost"),
+        (_mission(_wish("have", number=0, amount=1)), ""),
+    ],
+)
+def test_refuses_a_goal_that_no_trigger_sees(mission: Invented, problem: str) -> None:
+    if not problem:
+        mission.settings = (0, 3, 0, 0, 0, 0, 0)
+        problem = "do not build yet"
+    with pytest.raises(UnreadableError, match=problem):
+        _ = _ended(mission)

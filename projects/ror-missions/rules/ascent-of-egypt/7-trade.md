@@ -75,7 +75,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 ### Differences from the original
 
-- The Canaanites and the Libyans are neutral to everybody. As long as they are neutral, their ships and soldiers would not fight in Return of Rome. The Libyans are enemies from the start here, because warships that wait for trade ships are their only sign in the mission. The Canaanites stay neutral until one of you attacks.
+- The Canaanites and the Libyans are neutral to everybody. Neutral units do not fight in Return of Rome. So the Libyans are enemies from the start here. The Canaanites become enemies with their own first attack, or with yours.
 
 ## 4. Intended behaviour
 
@@ -85,28 +85,29 @@ Status: proposed
 
 - **Goal** (shown): Trade. They are your ally, and the trade with their two Docks is the best on the map.
 - **Does** (assumed): General opponent that stays at home: it fishes, trades and defends itself.
-- **Does** (shown): Could become jealous. The objectives warn that partners may stop the trade and attack.
+- **You** (shown): The objectives warn that partners may stop the trade and attack.
 - **You** (shown): Leave the Docks of a partner standing, even when you fight him.
-- **Settings** (assumed): first attack none; size 2 to 5; target your trade ships; never as long as you are allies.
+- **Settings** (assumed): first attack none; size 2 to 5; target who attacks it; never starts a fight.
 
 ### Canaanites (3), yellow, Phoenician
 
 - **Goal** (shown): Grow from the Stone Age. They are a trade partner who may turn.
-- **Does** (assumed): General opponent, the one who can walk to you.
+- **Does** (described, Wiki excerpt): Has a small army and a few buildings in the west, near gold. It is likely to turn against you.
+- **Does** (assumed): Gathers and grows slowly before that.
 - **You** (shown): Trade with them by sea.
 - **Settings** (assumed): first attack minute 20; size 3 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 
 ### Libyans (4), brown (here purple), Hittite
 
-- **Goal** (shown): Catch trade ships. Five Scout Ships lie at five places of the sea.
+- **Goal** (shown): Rule the sea. Five Scout Ships lie at five places.
 - **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.
-- **You** (shown): Build warships and clear the sea.
-- **Settings** (assumed): first attack when a ship of yours comes near; size 1 to 5; target trade ships and fishing boats; never on land.
-
-**Watch in the original:** whether the Canaanites or the Minoans ever turn against you, when, and what sets it off. Whether the Libyan ships hunt or wait.
+- **Does** (described, Wiki excerpt and Hints guide): Hunts trade ships with its own ships.
+- **You** (shown): Warships of your own make the trade safe.
+- **Settings** (assumed): first attack minute 8; size 1 to 3 ships; target trade ships and fishing boats; never all five ships at once.
 
 ## 5. Open doubts and known faults
 
-- In the file nobody is an enemy of anybody, and no alliance changes later. The original can only get its fights from how neutral players behave there. This mission needs watching most of all in this campaign.
 - There are two gold mines on the whole map, so gold comes from trade.
 - In the old version Return of Rome's computer players traded only with allies.
+- One guide expects soldiers from ships as well, 10 to 15 at a time. Which player lands them it does not say. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.

@@ -19,6 +19,7 @@ UNNAMED = bytes(9)  # F-0002: with a 1 in front, a mission ended when the last e
 # older missions used artifacts for it, but a map may need their count to show a number on the screen.
 NEVER_REACHED = 10
 PLAYERS = 8
+COLOURS = ("blue", "red", "green", "yellow", "cyan", "purple", "grey", "orange")  # As the file counts them.
 FIRST_AGE = 2  # The file counts the ages from here: 2 is the Stone Age, 5 the Iron Age.
 
 
@@ -37,6 +38,7 @@ class Seat:
     gold: int = 0
     stone: int = 0
     script: str = ""
+    without_ai: bool = False  # A computer player whom nobody plays, not even the game.
     age: int = 0  # 0 is the Stone Age.
     population: int = 200  # The most that he can have.
     without_buildings: tuple[int, ...] = ()
@@ -63,7 +65,7 @@ def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]
     """
     if not 1 <= len(seats) <= PLAYERS:
         raise ValueError(f"A scenario has 1 to {PLAYERS} players, and not {len(seats)}.")
-    if any(not (seat.human or seat.script) for seat in seats):
+    if any(not (seat.human or seat.script or seat.without_ai) for seat in seats):
         raise ValueError("A computer player needs a script, or the game gives him its own.")
     scenario = blank()
     header = scenario.sections["FileHeader"]
@@ -101,13 +103,20 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     player.population_cap = seat.population
     player.disabled_buildings = list(seat.without_buildings)
     player.disabled_techs = list(seat.without_technologies)
-    if seat.script:
+    if seat.without_ai:
+        player.set_none_ai()
+    elif seat.script:
         player.set_custom_ai(seat.name, ai_script=seat.script)
 
 
 def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
     """Say how one player sees another: 0 is ally, 1 neutral and 3 enemy. The other may see it in another way."""
     scenario.player_manager.players[player].set_player_diplomacy(other, DiplomacyState(stance))
+
+
+def set_colour(scenario: Scenario, player: int, colour: str) -> None:
+    """Give a player one of the colours that players know: grey belongs to nobody."""
+    scenario.player_manager.players[player].color = COLOURS.index(colour)
 
 
 def lay(scenario: Scenario, terrain: Sequence[int], heights: Sequence[int]) -> None:

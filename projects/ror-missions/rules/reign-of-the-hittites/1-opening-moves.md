@@ -81,7 +81,13 @@ Status: approved
 - **You** (shown): Be quick. The pair at (38, 63) is nearest to your Priests and far from the town.
 - **Settings** (assumed): first attack none; size 1 to 6; target whoever attacks a villager; never your settlement.
 
-**Watch in the original:** when the Hurrians first come, by which road and with what. Whether the Hattians ever attack, and what they do when a villager is converted.
+**Watch in the original:** when the Hurrians first come, and by which road.
+
+**Proposed, and not approved yet.** The wiki and guides add this. Nothing of it is built before the owner accepts it.
+
+- Hattians (3) (described, Wiki excerpt): They come to your settlement after some time, when you took only one or two villagers and left. *Settings* would be: first attack minute 15; size 1 to 6 Clubmen. The approved ones say that they never come.
+- Hattians (3) (described, Full guide): Three or four Clubmen stand there when your Priests arrive, and the Barracks trains more. Villagers may gang up on a Priest.
+- Hurrians (2) (described, Wiki excerpt): They come mostly with infantry.
 
 ## 5. Open doubts and known faults
 

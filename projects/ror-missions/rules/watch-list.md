@@ -2,7 +2,9 @@
 
 For somebody who plays the campaigns of AoE1 DE. Each mission has one or two things to look for, and an empty place for the answer. A short answer is enough, and "did not see it" is one too. The numbers are the players' numbers in the file, and the colours are those of AoE1 DE.
 
-Please write down once: which level you played (Hard shows the most), and roughly the minute of the game when something happens. An answer from play becomes a line with the mark *seen* in the rules of its mission.
+Please write down once: which level you played (Hard shows the most), and roughly the minute when something happens, as the timer in the game shows it. An answer from play becomes a line with the mark *seen* in the rules of its mission.
+
+The answers of 2026-12-25 are worked in, and their questions are gone. [Guides](README.md#guides-that-we-read) answered some others, or gave a better question. The first section is worth the most, so whoever has little time can stop after it.
 
 Two things to look for in every mission: do you ever see a **Flare** on the map (Alesia and Actium have them), and does an opponent **build new towns** far from home?
 
@@ -14,14 +16,12 @@ The three Hittite missions come first, because they are built first.
 
 **1. [Opening Moves](reign-of-the-hittites/1-opening-moves.md)**
 
-- When do the Hurrians (red) first come, and with what? Do the Hattians (yellow) ever attack?
+- When do the Hurrians (red) first come?
   - Answer: ____
 
 **2. [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md)**
 
 - On Hard: in which minute does yellow first come with cavalry and stone throwers, and how many villagers does it have then?
-  - Answer: ____
-- Do soldiers leave the city before you touch the chest? Can they take it back?
   - Answer: ____
 
 **3. [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md)**
@@ -33,82 +33,33 @@ The three Hittite missions come first, because they are built first.
 
 **5. [Skirmish](ascent-of-egypt/5-skirmish.md)**
 
-- Do the red groups wait, or walk towards you? The file calls you neutral to each other.
-  - Answer: ____
-
-**7. [Trade](ascent-of-egypt/7-trade.md)**
-
-- Does anybody ever turn against you? Who, when, and after what?
-  - Answer: ____
-
-**11. [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md)**
-
-- Do red soldiers land from ships? In which minute, how many, and where?
+- Does a man fight back when you hit him, and do his neighbours help?
   - Answer: ____
 
 ### Glory of Greece
 
 **8. [Alexander the Great](glory-of-greece/8-alexander-the-great.md)**
 
-- Does an opponent start a Wonder? How long do you have when it stands?
+- After the Wonder of Lydia (red) has fallen: who starts the next one, and after how many minutes?
   - Answer: ____
 
 ### Voices of Babylon
 
-**4. [I Shall Return](voices-of-babylon/4-i-shall-return.md)**
-
-- Who starts the fight, and when does the first Catapult fire? The file calls you neutral.
-  - Answer: ____
-
 **6. [The Caravan](voices-of-babylon/6-the-caravan.md)**
 
-- When do you lose? Try it once with soldiers alive and the Artifact lost.
+- Can an enemy take the Artifact and carry it off?
   - Answer: ____
 
 **8. [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md)**
 
-- When is the Wonder of Nineveh (red) begun, and when does it stand?
-  - Answer: ____
-- What happens when you kill its only villager early?
+- In which minute is the Wonder of Nineveh (red) begun, and when does it stand?
   - Answer: ____
 
 ### Yamato
 
 **1. [The Assassins](yamato/1-the-assassins.md)**
 
-- Is the mission lost at once when Xu Fu dies?
-  - Answer: ____
-- Does the empty village at (7, 55) become yours, and can you train there?
-  - Answer: ____
-
-**6. [Coup](yamato/6-coup.md)**
-
-- What do you see and hear when the Soga (red) want tribute? How much, and how often?
-  - Answer: ____
-- What makes you enemies? Try it with gifts, without, and with an early move.
-  - Answer: ____
-
-### The Rise of Rome
-
-**5. [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md)**
-
-- Does the mission go on after Scipio dies?
-  - Answer: ____
-- What happens when you reach a Numidian camp, and who owns the riders there?
-  - Answer: ____
-
-### Imperium Romanum
-
-**5. [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md)**
-
-- Do your allies ever change sides, and what sets it off? Play once well and once badly.
-  - Answer: ____
-
-### The First Punic War
-
-**3. [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md)**
-
-- Do you win when both Wonder goals are done while Romans still live?
+- Does anybody come for Xu Fu at the start, or do all wait until you come near?
   - Answer: ____
 
 ## The rest
@@ -127,7 +78,7 @@ The three Hittite missions come first, because they are built first.
 
 **8. [Religion](ascent-of-egypt/8-religion.md)**
 
-- Does the Stone Thrower ever march on your city?
+- In which minute does the Stone Thrower come to your city, and who walks with it?
   - Answer: ____
 
 **9. [The River Outpost](ascent-of-egypt/9-the-river-outpost.md)**
@@ -137,7 +88,9 @@ The three Hittite missions come first, because they are built first.
 
 **10. [Naval Warfare](ascent-of-egypt/10-naval-warfare.md)**
 
-- Does red land soldiers? Does it carry the Artifact away or take it back?
+- In which minute do the first red soldiers land, how many, and where?
+  - Answer: ____
+- Do they take the Artifact back?
   - Answer: ____
 
 **12. [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md)**
@@ -147,14 +100,9 @@ The three Hittite missions come first, because they are built first.
 
 ### Glory of Greece
 
-**1. [Claiming Territory](glory-of-greece/1-claiming-territory.md)**
-
-- Who attacks you first? Do brown and red fight each other?
-  - Answer: ____
-
 **2. [Acropolis](glory-of-greece/2-acropolis.md)**
 
-- How early does red come, and does it take the Ruins back?
+- Does red take the Ruins back?
   - Answer: ____
 
 **3. [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md)**
@@ -164,29 +112,29 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Trojan War](glory-of-greece/4-the-trojan-war.md)**
 
-- Do the Trojan ships hunt or wait? Does Troy land soldiers?
+- Does Troy (red) land soldiers? In which minute, and how many?
   - Answer: ____
 
 **5. [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md)**
 
-- Does red ever cross the sea?
+- Do the Luwians (red) land soldiers on your island? When, and how many?
   - Answer: ____
 
 **6. [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md)**
 
-- When does each Spartan group move? Must you hold all four Artifacts in the same moment?
+- After the first Spartan charge (red), who comes in the second one: more Spartans, or the Thebans (brown)?
   - Answer: ____
 
 **7. [Xenophon's March](glory-of-greece/7-xenophons-march.md)**
 
-- Does anybody hunt you before you come near? Do villagers that you train later count as lost ones too?
+- Do villagers that you train later count as lost ones too?
   - Answer: ____
 
 ### Voices of Babylon
 
 **1. [Holy Man](voices-of-babylon/1-holy-man.md)**
 
-- Does anybody attack the lonely Priest first? What does a town do when you convert a villager?
+- Do the Sumerians (red) come although you left them alone, and in which minute?
   - Answer: ____
 
 **2. [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md)**
@@ -206,14 +154,14 @@ The three Hittite missions come first, because they are built first.
 
 **7. [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md)**
 
-- Does yellow use its transports? Does it send chariot archers early?
+- When do the first soldiers of yellow land from transports, and how many?
   - Answer: ____
 
 ### Yamato
 
 **2. [Island Hopping](yamato/2-island-hopping.md)**
 
-- Do new enemy ships appear, and from which Dock?
+- How often does a new War Galley come from the Dock in the south?
   - Answer: ____
 
 **3. [Capture](yamato/3-capture.md)**
@@ -223,39 +171,38 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Mountain Temple](yamato/4-the-mountain-temple.md)**
 
-- Does the red Izumo attack before you come?
+- Do the brown Kibi come on foot or by ship?
   - Answer: ____
-
-**5. [The Canyon of Death](yamato/5-the-canyon-of-death.md)**
-
-- Which posts are awake when you pass, and how far do they follow?
+- Does the red Izumo attack before you come?
   - Answer: ____
 
 **7. [Jinshin War](yamato/7-jinshin-war.md)**
 
-- How long does Asuka (yellow) live without your help? Do red horse archers harass you?
+- When do red Horse Archers first come to your town?
   - Answer: ____
 
 **8. [Fujiwara Revolts](yamato/8-fujiwara-revolts.md)**
 
-- Does red cross the strait to your town? Does it ever build a Wonder?
+- How do the red soldiers come to your fortress: on foot, or by ship?
   - Answer: ____
 
 ### The Rise of Rome
 
 **1. [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md)**
 
-- In which order do the neighbours come? When do the Gauls (purple) move?
+- When do the Gauls (purple) come, and all at once or in groups?
   - Answer: ____
 
 **2. [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md)**
 
-- Which Town Center does red attack first? Do its transports land soldiers?
+- In which minute does the first transport land, how many soldiers does it bring, and to which town?
   - Answer: ____
 
 **3. [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md)**
 
-- Does Archimedes move? What do the ships of the city do against your fleet?
+- Does Archimedes move?
+  - Answer: ____
+- In which minute do the first ships of the city attack you?
   - Answer: ____
 
 **4. [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md)**
@@ -263,21 +210,11 @@ The three Hittite missions come first, because they are built first.
 - Do the two armies ever attack together? Do the friendly villages become yours?
   - Answer: ____
 
-**6. [Mithridates](the-rise-of-rome/6-mithridates.md)**
-
-- Does the Roman fleet fight or wait, and can you command it?
-  - Answer: ____
-
 ### Ave Caesar
-
-**1. [Caesar's Revenge](ave-caesar/1-caesars-revenge.md)**
-
-- How do you get your town, and what do the pirates do before that? Do brown horse archers hunt you?
-  - Answer: ____
 
 **2. [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md)**
 
-- Do the tribes take the Ruins back? Must you hold all three at one time?
+- Do the tribes take the Ruins back?
   - Answer: ____
 
 **3. [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md)**
@@ -287,41 +224,33 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Battle of Pharsalus](ave-caesar/4-the-battle-of-pharsalus.md)**
 
-- What provokes an attack, and how soon does it follow?
+- Does Pompey (yellow) attack although you left him alone?
   - Answer: ____
 
 ### Imperium Romanum
 
 **1. [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md)**
 
-- Does the barge move, when, and where to?
-  - Answer: ____
-
-**2. [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md)**
-
-- How soon is your Wonder attacked, and by which colour?
+- When you have moved your camp over the sea: when do the first soldiers land there, and how many?
   - Answer: ____
 
 **3. [Ransom at Ctesiphon](imperium-romanum/3-ransom-at-ctesiphon.md)**
 
-- When does the surprise attack come, and from where? Does anybody carry your Artifact away?
-  - Answer: ____
-
-**4. [Zenobia, Queen of Palmyra](imperium-romanum/4-zenobia-queen-of-palmyra.md)**
-
-- Does each opponent keep to its own Town Center? Does red send chariot archers?
+- When does the great attack come, and from where?
   - Answer: ____
 
 ### Enemies of Rome
 
 **1. [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md)**
 
-- How strong are the Romans after 10, 20 and 30 minutes? What does freeing the scouts give you?
+- Do the opponents stay at their places, or do all hunt you over the whole map?
+  - Answer: ____
+- What does freeing the scouts give you?
   - Answer: ____
 
 **2. [The Third Macedonian War](enemies-of-rome/2-the-third-macedonian-war.md)**
 
-- Do the two Roman armies attack together? Does Larissa (red) ever come out?
+- Do the two Roman armies attack together?
   - Answer: ____
 
 **3. [The Revolt of Spartacus](enemies-of-rome/3-the-revolt-of-spartacus.md)**
@@ -338,14 +267,16 @@ The three Hittite missions come first, because they are built first.
 
 **1. [The Battle of Agrigentum](the-first-punic-war/1-the-battle-of-agrigentum.md)**
 
-- Do both armies come at one time, and by land or by sea?
+- Does yellow come to you by land, or does it land from ships?
   - Answer: ____
 
 **2. [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md)**
 
-- Do the Romans land soldiers? Does the camp at (35, 32) attack by itself?
+- In which minute do the first Romans land, and how many?
+  - Answer: ____
+- Does the camp at (35, 32) attack by itself?
   - Answer: ____
 
 ## Nothing to watch
 
-Hunting, Foraging and The Dawn of a New Age have no opponent. What an answer changed stands in the document of its mission.
+Hunting, Foraging and The Dawn of a New Age have no opponent. A mission that is missing here has no open question: its answers came from the owner or from a guide. What an answer changed stands in the document of its mission.

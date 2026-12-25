@@ -1,0 +1,10 @@
+{
+  "reign-of-the-hittites": {
+    "map": 2,
+    "missions": [
+      {"at": [400, 140], "icon": "CampaignIconChariot"},
+      {"at": [830, 470], "icon": "CampaignIconChariotArcherAttack"},
+      {"at": [480, 330], "icon": "CampaignIconScytheChariotIdle"}
+    ]
+  }
+}

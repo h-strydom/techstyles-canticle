@@ -133,7 +133,15 @@ Status: approved
 - **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
 - **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
 
-**Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then. Who attacks your camp first, and when. Whether soldiers leave the city before you touch the chest, and what they do afterwards. Whether an opponent can take the chest back.
+**Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then.
+
+**Proposed, and not approved yet.** The wiki and guides add this. Nothing of it is built before the owner accepts it.
+
+- Babylon (3) (described, Wiki excerpt): Slingers and swordsmen come with its Cavalry and Stone Throwers, and it builds towers around its base.
+- Yamhad (4) (described, Wiki excerpt and Full guide): Bowmen, Camel Riders, Priests and Catapults come beside the Chariot Archers. *Settings* would add groups of 3 to 6 of them from minute 20 on. In the approved ones the other soldiers stay at home.
+- Yamhad (4) (described, Forum): It also holds the small coast with berries south-west of your start.
+- Gutians (5) (described, Full guide): Some of their soldiers stand on your way home with the chest, where nobody stood before.
+- Babylon (2) (described, Forum and Full guide): It stays in the city and trains nobody new, as approved. At the release in 2018 it still marched out, and an update ended that.
 
 ## 5. Open doubts and known faults
 

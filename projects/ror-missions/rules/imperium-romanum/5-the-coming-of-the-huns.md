@@ -97,14 +97,16 @@ Status: proposed
 - **Goal** (shown): Sack Rome.
 - **Does** (shown): Rich, with 4000 food and wood and 3000 gold, and quick. They rely on Horse Archers.
 - **Does** (assumed): General opponent that always goes for Horse Archers with some Cavalry, and never stops training.
+- **Does** (described, Full guide and Campaign guide): Starts a Wonder after some minutes. That brings your allies into the fight.
 - **You** (shown): Muster a large army quickly. Scythe Chariots and Ballistas are good against them.
-- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never on foot.
+- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never starts its Wonder before minute 10.
 
 ### Visigoths (3), yellow, Greek
 
 - **Goal** (shown): Stay on the side that wins. They are your ally at the start.
 - **Does** (shown): May change sides when they think that the other side is winning.
 - **Does** (assumed): General opponent of the Ostrogoths until then.
+- **Does** (described, Full guide): Fights the Huns with Phalanxes and Catapults, most of all when the Wonder begins.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target the Ostrogoths; never you, as long as you are stronger than the Huns.
 
 ### Alans (4), brown (here purple), Hittite
@@ -112,18 +114,18 @@ Status: proposed
 - **Goal** (shown): The same as the Visigoths.
 - **Does** (shown): May change sides too. They live next to the Huns.
 - **Does** (assumed): General opponent of the Huns until then.
+- **Does** (described, Full guide and Campaign guide): Does most of the work against the Huns, with Horse Archers.
 - **Settings** (assumed): first attack minute 12; size 4 to 10; target the Huns; never you, as long as you are stronger than the Huns.
 
 ### Ostrogoths (5), orange, Greek
 
 - **Goal** (shown): Invade the Empire beside the Huns.
 - **Does** (assumed): General opponent.
+- **Does** (described, Full guide): Helps the Huns when they are attacked, and they help it.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your town; never the Huns.
-
-**Watch in the original:** whether the allies ever change sides, and what sets it off. Play it once well and once badly.
 
 ## 5. Open doubts and known faults
 
-- The file holds no change of alliance. Either the original does it in another way, or the hint only frightens. We build it only when somebody has seen it.
-- The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?
 - This mission plays with large stocks. A limit of 50 is part of how it feels, and 200 gives much larger armies on both sides.
+- The file holds no change of alliance, and the full guide says that the allies never leave you without a reason of your own. So the hint only frightens, and we build no change of sides.
+- The standard rules count for every player, so the Huns win by a Wonder that stands long enough. Two guides saw them start it. Whether the other three ever do is not known.
