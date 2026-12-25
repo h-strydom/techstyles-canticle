@@ -234,3 +234,15 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     assert [each.ai_script_goal for each in told.effects] == [2]
     (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
     assert [(each.unit_object, each.source_player) for each in told.conditions] == [(numbers[chest.id], 1)]
+
+
+def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
+    text = script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2)
+    rules = [rule for rule in text.split("(defrule") if rule]
+    back = next(place for place, rule in enumerate(rules) if "(set-goal gl-called 0)" in rule)
+    leaves = next(place for place, rule in enumerate(rules) if "up-create-group" in rule)
+    assert "(up-compare-goal gl-found > 0)" in rules[back]
+    assert back < leaves
+    (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
+    assert "(goal gl-called 0)" in stays
+    assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
