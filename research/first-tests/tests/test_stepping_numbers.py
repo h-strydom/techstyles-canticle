@@ -150,3 +150,36 @@ def test_without_a_setting_that_steps_back_well_there_is_no_best_one():
 def test_the_groups_of_a_trial():
     numbers = stepping.describe(match(1))
     assert list(numbers)[2:] == ["7 men, standing, setting 0", "7 men, stepping back, setting 0"]
+
+
+def test_a_small_gain_fails_without_the_mark_for_good_steps():
+    clumsy = eight(0, 0, 1, 0, 0, 0, 1, 0, kept=0.8)
+    assert stepping.judge(clumsy).outcome == "undecided"
+    assert stepping.judge(clumsy, needs_good_steps=False).outcome == "fail"
+
+
+EARLIER = (4, 5, 4, 5, 4, 5, 4, 5)
+
+
+@pytest.mark.parametrize(
+    ("now", "outcome"),
+    [
+        ((4, 5, 4, 5, 4, 5, 4, 5), "the same"),
+        ((3, 3, 3, 3, 3, 3, 3, 3), "smaller"),
+        ((1, 0, 0, 0, 1, 0, 0, 0), "gone"),
+        ((6, 6, 7, 6, 6, 7, 6, 6), "larger"),
+        ((4, 4, 4, 4, 3, 4, 4, 4), "unclear"),
+    ],
+)
+def test_what_is_left_of_the_earlier_gain(now: tuple[int, ...], outcome: str):
+    assert stepping.compare(eight(*EARLIER), eight(*now)).outcome == outcome
+
+
+def test_the_range_of_a_comparison_is_that_of_welch():
+    """Worked out by hand: the variances are 2/7 and 0, so 7 degrees of freedom, and 2.365 * sqrt(2/7/8) = 0.447."""
+    assert stepping.compare(eight(*EARLIER), eight(*[3] * 8)).why == "earlier minus now 1.50, from 1.05 to 1.95"
+
+
+def test_nothing_is_compared_when_a_match_is_missing():
+    with pytest.raises(EvidenceError, match="7 of 8"):
+        _ = stepping.compare(eight(*EARLIER), eight(*[3] * 7))

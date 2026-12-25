@@ -43,9 +43,10 @@ def units_record(second: int, player: int) -> bytes:
     return head(1003, second, 1) + struct.pack("<6i", player, 83, 12, 4, 7, -1)
 
 
-def recorded(milliseconds: int, loser: int | None, *, complete: bool = True) -> bytes:
+def recorded(milliseconds: int, loser: int | None, *, complete: bool = True, computer_orders: int = 0) -> bytes:
     header = b"text of a computer player"
     content = struct.pack("<2I", 8 + len(header), 0) + header + bytes(32) + struct.pack("<2I", 2, milliseconds)
+    content += (struct.pack("<IIB", 1, 40, 10) + bytes(39 + 4)) * computer_orders
     if loser:
         content += struct.pack("<IIB", 1, 4, 11) + bytes([loser, 0, 0]) + bytes(4)
     return content + (struct.pack("<I", 6) + b"the end" if complete else b"")
@@ -64,6 +65,8 @@ class Course:
     freezes: int | None = None
     silent: bool = False  # the script does not run at all
     restarts: bool = False  # the script of a test begins the file again in each second
+    computer_orders: int = 0  # that the recording holds
+    recording_ends: int | None = None  # its end is never written, and it holds only so many seconds
     file_ends: int | None = None  # the script writes nothing more from this second on
 
 
@@ -186,7 +189,15 @@ class InventedGame:
         if limit:
             self._write(state_record(second, 2) + head(1004, second, 2))
         self._write(state_record(second, 1 if limit else course.winner, over=True))
-        self.files[self._recording] = recorded(second * 1000, None if limit or winner is None else 3 - winner)
+        self.files[self._recording] = recorded(
+            second * 1000,
+            None if limit or winner is None else 3 - winner,
+            computer_orders=course.computer_orders,
+        )
+        if course.recording_ends is not None:
+            self.files[self._recording] = recorded(
+                course.recording_ends * 1000, None, complete=False, computer_orders=course.computer_orders
+            )
         self.screen, self._course = "ended", None
 
     # The screen

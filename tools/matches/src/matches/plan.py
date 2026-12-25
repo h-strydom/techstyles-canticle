@@ -85,6 +85,7 @@ class Batch:
     speed: int
     time_limit: int
     scripts: tuple[str, ...]
+    most_computer_orders: int | None  # in a match that counts. None when the plan does not limit them
     state_each_second: bool  # not when the script of a test begins the file again
     own_files: dict[str, bytes]  # our own map and scripts by their path, as they are in the commit
 
@@ -162,6 +163,12 @@ class _Document:
         value = self._content.pop(name, None)
         if not isinstance(value, int) or isinstance(value, bool) or value < 1:
             raise PlanError(f'"{name}" in {self._where} must be a whole number above 0.')
+        return value
+
+    def most(self, name: str) -> int | None:
+        value = self._content.pop(name, None)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+            raise PlanError(f'"{name}" in {self._where} must be a whole number, 0 or more.')
         return value
 
     def list(self, name: str) -> list[object]:
@@ -274,6 +281,7 @@ def read(path: Path) -> Batch:
         speed=document.number("speed"),
         time_limit=document.number("time_limit"),
         scripts=scripts,
+        most_computer_orders=document.most("most_computer_orders"),
         state_each_second=document.yes("state_each_second"),
         own_files=_own_files(repository, commit, name, scripts),
     )

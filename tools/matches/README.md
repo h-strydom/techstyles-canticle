@@ -43,6 +43,7 @@ A JSON file in the folder of an experiment, committed together with a complete `
 | `map` | A random map of the game, or the path of an `.rms` file of ours. Our script goes in front of it |
 | `scripts` | Only for [a test of our own](#a-test-of-our-own): the paths of its `.xs` files, in their order |
 | `state_each_second` | Only for such a test: `false` when its script begins the file again |
+| `most_computer_orders` | How many orders of the computer players to units a match may have, such as 0. With more of them, the match does not count, and no batch of the experiment is played any more. Without a whole recording to count them in, it does not count and is played again |
 | `ai` | The name as the game lists it. Our own AI also needs `folder`, such as `ai/player`, and is copied as it is committed. Files that have left it are removed from the game, and files of somebody else are never replaced. An AI of somebody else needs `version`, and has to be installed already. The runner uses only its name ([OPP-2](../../standards/opponents.md#opp-2)) |
 | `civilization` | One from the list in `plan.py` |
 | `difficulty` | One for both players. The game has no other |
@@ -76,7 +77,7 @@ When a script has a mistake, the game runs the match without any script, and sho
 
 ## What it stores
 
-One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in the [form](../../standards/templates/match.schema.json) of all matches. The raw files stay outside git: the file of our script, the recording, and pictures of the last two pages.
+One line for each match goes into `matches-YYYYMMDD.jsonl` beside the plan, in the [form](../../standards/templates/match.schema.json) of all matches. The raw files stay outside git: the file of our script, the recording, and pictures of the last two pages. `computer_orders` in the line is the number of [orders that the computer players gave to units](../../research/findings/F-0041-a-computer-player-orders-units-of-a-test.md), counted in the recording.
 
 The script writes resources, age, population and kills of both players in each game second, all other values every ten seconds and at the end, and a list of the units every minute. [canticle-match.xs](src/matches/installed/canticle-match.xs) shows the order.
 
@@ -85,6 +86,7 @@ The script writes resources, age, population and kills of both players in each g
 | `win` | 1 or 2 | The script names the winner, the page or the recording names the same one, and none of them another. The recording says something only when a player resigned |
 | `time limit` | `draw` | The limit came first. The script names a winner only to end the match, and that never counts as a win |
 | `sources disagree` | `void` | Two of the three name different winners, or only the script names one |
+| `computer orders` | `void` | The computer players gave more orders to units than `most_computer_orders` allows. The batch stops at once, and so does every other one of the experiment |
 | `hang` | `void` | The window was black or gone, or no game second passed for 90 seconds |
 | `left` | `void` | The game went back to its menus without an end |
 | `incomplete` | `void` | The match ended, and the file of our script does not show it |

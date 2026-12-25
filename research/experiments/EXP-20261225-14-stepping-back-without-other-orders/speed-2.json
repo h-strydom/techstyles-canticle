@@ -1,0 +1,17 @@
+{
+  "matches": 8,
+  "map": "tools/matches/maps/flat.rms",
+  "scripts": [
+    "tools/matches/scripts/rooms.xs",
+    "research/experiments/EXP-20261225-07-stepping-back/count.xs",
+    "research/experiments/EXP-20261225-07-stepping-back/stepping.xs"
+  ],
+  "difficulty": "Extreme",
+  "speed": 2,
+  "time_limit": 1280,
+  "most_computer_orders": 0,
+  "players": [
+    { "ai": "CanticleStill", "folder": "ai/still", "civilization": "Franks" },
+    { "ai": "CanticleStill", "folder": "ai/still", "civilization": "Franks" }
+  ]
+}

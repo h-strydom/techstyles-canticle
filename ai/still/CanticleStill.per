@@ -1,0 +1,17 @@
+; Our own AI that shall leave its units alone, for tests in which a script gives all orders.
+; CanticleIdle has no settings, and then the computer player lets units answer an attack (F-0041).
+; What each setting does is in the public reference: https://airef.github.io/strategic-numbers/sn-index.html
+(defrule
+    (true)
+=>
+    ; Nobody answers when another unit is attacked. The standard is half of the units within 25 tiles.
+    (set-strategic-number sn-percent-enemy-sighted-response 0)
+    (set-strategic-number sn-enemy-sighted-response-distance 0)
+    ; All four parts of the defence are off: 1 + 2 + 4 + 8.
+    (set-strategic-number sn-disable-defend-groups 15)
+    ; Units without a group are not spread out, and no group attacks.
+    (set-strategic-number sn-task-ungrouped-soldiers 0)
+    (set-strategic-number sn-number-attack-groups 0)
+    (set-strategic-number sn-percent-attack-soldiers 0)
+    (disable-self)
+)
