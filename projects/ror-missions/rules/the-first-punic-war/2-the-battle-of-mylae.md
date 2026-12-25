@@ -1,0 +1,90 @@
+# The Battle of Mylae
+
+[The First Punic War](../README.md), mission 2.
+
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ef11b159b3cd545a -->
+
+## 1. Factions
+
+Map: 144 x 144 tiles. Places are (x, y).
+
+| Player | Civilization | Starts in | Population limit | Food, wood, gold, stone |
+|---|---|---|---|---|
+| **You**, Carthaginians (1) | Carthaginian | Tool Age | 50 | 200, 200, 0, 100 |
+| Romans (2) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| Syracusans (3) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+
+- You: enemy of Romans (2), Syracusans (3)
+- Romans (2): ally of Syracusans (3)
+
+On the map for **You**, Carthaginians (1):
+
+- (40, 79): 7 House, 4 Slinger, 3 Villager, 2 Dock, 2 Farm, 2 Storage Pit, Barracks, Granary, Market, Town Center
+- 52 pieces of Small Wall, (27, 70) to (57, 90)
+
+On the map for Romans (2):
+
+- (110, 98): 10 House, 3 Dock, 3 Sentry Tower, 3 Short Swordsman, 3 Villager, 2 Barracks, 2 Market, Archery Range, Fishing Boat, Government Center, Siege Workshop, Stable, Temple, Town Center, War Chest
+- (35, 32): 4 House, 4 Short Swordsman, Barracks, Dock, Storage Pit
+- (137, 87): 2 Villager
+- 40 pieces of Medium Wall, (98, 88) to (125, 110)
+
+On the map for Syracusans (3):
+
+- (36, 125): 9 House, 3 Hoplite, 3 Villager, 2 Dock, 2 Fishing Boat, Barracks, Guard Tower, Market, Scout Ship, Storage Pit, Temple, Town Center, War Chest
+
+## 2. Technology limits
+
+| Player | Ages | Switched off |
+|---|---|---|
+| **You**, Carthaginians (1) | Tool Age to Iron Age | nothing |
+| Romans (2) | Bronze Age to Iron Age | nothing |
+| Syracusans (3) | Bronze Age to Iron Age | nothing |
+
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
+
+## 3. Victory and defeat
+
+**You win** when all of this is true:
+
+- the War Chest of Romans (2) at (114, 97) is brought into (35, 70) to (48, 77)
+- the War Chest of Syracusans (3) at (35, 120) is brought into (35, 70) to (48, 77)
+
+**You also win** when this is true: all enemies are defeated.
+
+**You lose** when you are defeated.
+
+Read from the original with the SHA-256 `b82ce2a867e69a80bb8f670305eec2500e4ce211308b09784c6d0ce05e241e7e`.
+
+<!-- End of the facts. The rest is written by hand. -->
+
+### Differences from the original
+
+None known.
+
+## 4. Intended behaviour
+
+Status: proposed
+
+### Romans (2)
+
+- **Goal** (shown): Rule the sea with a new fleet, and hold the supplies in the War Chest.
+- **Does** (shown): Three Docks, a walled town, and a second small camp with four swordsmen at (35, 32). It has no warship yet.
+- **Does** (shown): Attacks your coast with its ships.
+- **Does** (assumed): General opponent that builds ships first.
+- **You** (shown): Walls and towers at the coast, until your own navy is ready.
+- **Settings** (assumed): first attack minute 8; size 2 to 6 ships; target your Docks and coast; never leaves the War Chest without a guard.
+
+### Syracusans (3)
+
+- **Goal** (shown): Hold the second War Chest. They stand with Rome.
+- **Does** (shown): A town with three Hoplites, two Docks and one Scout Ship.
+- **Does** (assumed): General opponent, weaker at sea.
+- **Settings** (assumed): first attack minute 14; size 1 to 4 ships; target your fishing boats; never leaves the War Chest without a guard.
+
+**Watch in the original:** whether the Romans land soldiers, and whether the camp at (35, 32) attacks by itself.
+
+## 5. Open doubts and known faults
+
+- If the Romans land soldiers in the original, we cannot copy that yet ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)).
+- How does a War Chest travel on a transport in Return of Rome ([try 4](../../tries.md))? Both must cross the sea.
