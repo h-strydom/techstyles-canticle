@@ -37,3 +37,7 @@ The random map [canticle-match](game/canticle-match.rms) is the Arabia of the ga
 This does not test whether the script changes how the computer players play. It says nothing about strength.
 
 ## Deviations
+
+- Both matches ran at speed 8 from the first tick, not from 2.0 with a key. "Play Again" had kept the speed of the trial before them. The key for faster was still pressed and changed nothing.
+- The plan was not on the exchange repository before the matches, as RUN-2 asks. It was only committed here. The recording of match 1 carries a time 4 seconds after that commit.
+- The file of the script was also read while each match ran, to follow it.
