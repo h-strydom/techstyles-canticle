@@ -98,8 +98,9 @@ Status: proposed
 - **Goal** (shown): Destroy your camp with a quick strike over the gulf.
 - **Does** (shown): Two groups of four soldiers stand before your camp at the start. Its fortress has 5000 of everything and three villagers.
 - **Does** (shown): Attacks early, and becomes strong.
+- **Does** (described, Full guide and Campaign guide): Attacks by land with Archers, Long Swordsmen and Catapults, and by sea with Catapult Triremes. Your first camp hardly stands it. When you have moved, his ships look for you, and he lands soldiers.
 - **You** (shown): You may have to move your camp. You need an army and a fleet.
-- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp; never leaves his Town Center without a guard.
+- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp, also across the water; never leaves his Town Center without a guard.
 
 ### Cleopatra (3), yellow, Egyptian
 
@@ -107,6 +108,7 @@ Status: proposed
 - **Does** (shown): Five Juggernauts, five Triremes and seven Archers around her barge, and nothing to train more.
 - **Does** (shown): Would flee to Egypt when Antony's attack fails.
 - **Does** (assumed): Stays where she is until ships come near.
+- **Does** (described, Full guide and Campaign guide): Her barge lies at anchor in the eastern corner until you sink it.
 - **Settings** (assumed): first attack none; size all; target who comes near the barge; never leaves the barge alone.
 
 ### Egyptian Forces (4), brown (here purple), Egyptian
@@ -114,11 +116,15 @@ Status: proposed
 - **Goal** (shown): Hold the second fortress, where Cleopatra finds help.
 - **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.
 - **Does** (assumed): General opponent that builds ships first.
-- **Settings** (assumed): first attack minute 12; size 2 to 6 ships; target your Dock; never lands soldiers.
+- **Does** (described, Full guide and Campaign guide): Comes by sea as well, with Juggernauts, and lands soldiers on your new coast.
+- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your coast; never leaves its Town Center without a guard.
 
-**Watch in the original:** whether the barge moves, when, and where to.
+**Watch in the original:** when the first soldiers land on the other coast after you have moved, and how many.
 
 ## 5. Open doubts and known faults
 
 - To defeat everybody does not win by itself, but it includes all three goals.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- **This mission needs a landing**, or your new camp is safe from soldiers. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- The objectives say that Cleopatra would flee to Egypt. Two guides found the barge in its first place, so it stays there.
+- The wiki tells on one page that Priests can convert the barge, and on another that they cannot.

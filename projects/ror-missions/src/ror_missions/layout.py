@@ -7,12 +7,12 @@ Nothing in it acts yet. Every computer player carries our script that gives no o
 import re
 from pathlib import Path
 
-from ror_missions.board import script
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.originals import AGES, Original, Player, read
+from ror_missions.our_scripts import script
 from scenarios.library import Scenario, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_stance
 

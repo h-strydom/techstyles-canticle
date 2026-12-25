@@ -125,6 +125,7 @@ Status: proposed
 - **Goal** (shown): Kill Hannibal, and with that win.
 - **Does** (shown): Mountain villages with eight villagers and four Axemen on your way.
 - **Does** (assumed): General opponent of the Tool Age, small.
+- **Does** (described, Full guide): Shoots at you with Catapults on the way down.
 - **Settings** (assumed): first attack minute 6; size 3 to 6; target Hannibal's army; never far from its valleys.
 
 ### Romans (3), yellow, Roman
@@ -133,6 +134,7 @@ Status: proposed
 - **Does** (shown): Two strong bases in the plain with 30 soldiers and 11 villagers.
 - **Does** (shown): Has heard of you, and prepares its defences. The longer you wait, the stronger it is.
 - **Does** (assumed): General opponent that defends the plain first.
+- **Does** (described, Full guide): A troop meets you a few seconds after you reach the first flags. Its Phalanxes are the greatest danger to Hannibal.
 - **Settings** (assumed): first attack minute 15; size 4 to 12; target your army where it was seen; never up into the mountains.
 
 ### Roman Army (4), brown (here purple), Roman
@@ -140,6 +142,7 @@ Status: proposed
 - **Goal** (shown): Kill the other Armored Elephant, and hold the last pass and the corner where you must arrive.
 - **Does** (shown): 10 Phalanxes and Centurions and ten Guard Towers on the last part of the way.
 - **Does** (assumed): Guard, with new soldiers from its large stock.
+- **Does** (described, Wiki): Its towers stand in a row at the last pass. The War Elephants draw their fire, and Hannibal runs through.
 - **Settings** (assumed): first attack none; size 4 to 10; target who comes near; never leaves the goal open.
 
 ### Tribesmen (5), orange, Choson
@@ -149,10 +152,11 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
 
-**Watch in the original:** how strong the Romans are after 10, 20 and 30 minutes, and what freeing the scouts gives you.
+**Watch in the original:** whether all opponents hunt you over the whole map, and what freeing the scouts gives you.
 
 ## 5. Open doubts and known faults
 
 - Hannibal and both elephants must arrive, and each of them has one opponent who wins by its death. So the loss of any one loses the mission.
 - The three target areas are not quite the same size in the file.
 - Your four villagers stand far away at (126, 184), behind a Roman wall.
+- **Guards or hunters?** A player says that after an update all opponents chased him over the whole map. The full guide met only those on its way. We build guards until somebody has seen the hunt.

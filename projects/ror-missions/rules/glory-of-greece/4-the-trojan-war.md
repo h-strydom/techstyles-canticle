@@ -88,20 +88,23 @@ Status: proposed
 
 - **Goal** (shown): Hold the city. It wins when you are defeated.
 - **Does** (shown): Sits behind walls with ten Sentry Towers and three Stone Throwers, far across the sea.
-- **Does** (assumed): General opponent that defends first. Its Dock at (71, 57) builds ships.
+- **Does** (assumed): General opponent that defends first.
+- **Does** (described, Full guide and Hints guide): Sends its ships against you, and lands soldiers on your island. When its Docks are gone, both end.
 - **You** (shown): Win the sea, take the resources of the islands, and land with a large army.
-- **Settings** (assumed): first attack minute 15; size 2 to 6 ships; target your Dock and your ships; never leaves the walls with its towers' guard.
+- **Settings** (assumed): first attack minute 15; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your ships, later your town; never leaves the walls with its towers' guard.
 
 ### Trojan Defenders (3), yellow, Hittite
 
 - **Goal** (shown): Protect Hector, Paris and the treasure.
 - **Does** (shown): Twelve soldiers and two Stone Throwers stand with the heroes at (80, 92). Eight War Galleys lie spread over the sea.
 - **Does** (shown): Cannot grow. It has no villager, no building and no resources.
+- **Does** (described, Full guide and Campaign guide): The heroes come out as soon as you are near, so you can draw them into a fight.
 - **You** (shown): Hector and Paris must both fall.
 - **Settings** (assumed): first attack when a ship comes near; size 1 to 2 ships; target your ships; never moves the heroes out of the city.
 
-**Watch in the original:** whether the Trojan ships hunt or wait, and whether Troy lands soldiers.
+**Watch in the original:** whether Troy lands soldiers, in which minute, and how many. Whether the Trojan ships hunt or wait.
 
 ## 5. Open doubts and known faults
 
 - You start with Achilles, Ajax and Odysseus. The file calls it no defeat when they fall.
+- Two guides tell of landings here. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

@@ -51,7 +51,7 @@ Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469b
 
 ### Differences from the original
 
-- You and the Raiders are neutral in the file. Both are enemies from the start here, because neutral units do not fight in Return of Rome.
+- You and the Raiders are neutral in the file. Both are enemies from the start here, because neutral units do not fight in Return of Rome. The Raiders get the order to stand still, because enemies in Return of Rome would run at you.
 
 ## 4. Intended behaviour
 
@@ -61,12 +61,13 @@ Status: proposed
 
 - **Goal** (shown): Raid the villages behind you.
 - **Does** (shown): Six soldiers in three groups, one behind the other, and no base. The nearest is a single Axeman.
-- **Does** (assumed): Guard. Each group fights when you come near, so that you can take them one by one.
+- **Does** (seen): Does not move at all. Each group stands where it is, and waits.
+- **Does** (assumed): Hits back when somebody attacks it.
 - **You** (shown): Keep your seven soldiers together, shoot from high ground, and aim at one man at a time.
-- **Settings** (assumed): first attack none; size 1 to 3; target your soldiers in sight; never all three groups at once.
+- **Settings** (assumed): first attack none; size 1 to 3; target who hits it; never takes a step towards you.
 
-**Watch in the original:** whether the groups wait or walk towards you, and whether they help each other.
+**Watch in the original:** whether a man who is hit fights back, and whether his neighbours help him.
 
 ## 5. Open doubts and known faults
 
-- The file calls the player neutral on both sides, while the objectives ask you to destroy them. In the original, soldiers without orders must have attacked. Watch who starts.
+- That the Raiders stand still rests on the owner's play of AoE1 DE. It fits the file, where both sides are neutral. Before, we guessed that they attack who comes near.

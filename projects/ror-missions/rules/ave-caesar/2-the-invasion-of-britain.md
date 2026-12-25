@@ -132,6 +132,7 @@ Status: proposed
 - **Goal** (shown): Hold the Ruins at (25, 29), and throw you back into the sea.
 - **Does** (shown): The strongest tribe, with chariots and Catapults at the coast, and 16 Broad Swordsmen in a walled town.
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
+- **Does** (described, Full guide and Wiki): Has many Chariots and Priests. The Priests can convert Caesar.
 - **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
 ### Brigantes (4), brown (here purple), Phoenician
@@ -139,6 +140,7 @@ Status: proposed
 - **Goal** (shown): Hold the north, near the Ruins at (95, 49).
 - **Does** (shown): A small town with eight Chariot Archers and eight Watch Towers.
 - **Does** (assumed): General opponent that always goes for Chariot Archers.
+- **Does** (described, Full guide): Its town is weak behind its towers.
 - **Settings** (assumed): first attack minute 15; size 3 to 8; target who holds the Ruins; never leaves the towers empty.
 
 ### Picts (5), orange, Greek
@@ -146,9 +148,10 @@ Status: proposed
 - **Goal** (shown): Hold the far north, near the Ruins at (118, 59).
 - **Does** (shown): Few, two ages behind, and very rich: 5000 of everything.
 - **Does** (assumed): Trains without pause, many and weak.
+- **Does** (described, Full guide): The weakest of the four when you come early.
 - **Settings** (assumed): first attack minute 12; size 5 to 15; target who holds the Ruins; never with good weapons.
 
-**Watch in the original:** whether the tribes take the Ruins back, and whether you must hold all three at one time.
+**Watch in the original:** whether the tribes take the Ruins back.
 
 ## 5. Open doubts and known faults
 
@@ -156,3 +159,5 @@ Status: proposed
 - Ten kinds of buildings are off for you. A Town Center and an Academy are not. Without villagers of your own that only matters after a conversion.
 - Return of Rome gives Ruins to who came by last.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- The wiki says that the mission ends as soon as all three Ruins are yours at one time. That is what the file says.
+- Is Caesar lost when a Priest converts him? One guide won him back with its own Priest, so it is no defeat.

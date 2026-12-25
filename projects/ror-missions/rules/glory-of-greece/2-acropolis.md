@@ -74,8 +74,10 @@ Status: proposed
 - **Goal** (shown): Take the land that you hold. It presses you from the start.
 - **Does** (shown): Is one age ahead of you, has 8 Clubmen and 3 Scouts, and has single Watch Towers far out on the map.
 - **Does** (assumed): General opponent that goes for the mines first.
+- **Does** (described, Forum): At the release in 2018 it came with 3 or 4 Scouts within five minutes, and then with 10 to 15 Axemen.
+- **Does** (described, Full guide): Stays in the Tool Age for a very long time, with many soldiers.
 - **You** (shown): Save your first stone for towers, and hold stone and gold mines. The Ruins lie close to its towers at (58, 1).
-- **Settings** (assumed): first attack minute 10; size 4 to 12; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
+- **Settings** (assumed): first attack minute 5, with its Scouts; size 3, later 6 to 12; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
 
 **Watch in the original:** how early it comes, and whether it takes the Ruins back.
 

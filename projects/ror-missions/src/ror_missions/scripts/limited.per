@@ -1,0 +1,68 @@
+; A rich player who wants an Archery Range, Bowmen and every age. What he may not have is set in the scenario.
+; A script asks for a building by the id of its first age (F-0020): 87 Archery Range, 70 House. It wants two ranges,
+; so that one that stands does not end the asking, and it also asks for the later forms, 10 and 14.
+; 101 to 103 are the ages. The village stands already, with all that the ages need.
+(defconst range-first 87)
+(defconst range-second 10)
+(defconst range-third 14)
+(defconst house-first 70)
+(defconst bowman 4)
+(defconst tool-age-research 101)
+(defconst bronze-age-research 102)
+(defconst iron-age-research 103)
+
+(defrule
+    (building-type-count-total range-first < 2)
+    (can-build range-first)
+=>
+    (build range-first)
+)
+
+(defrule
+    (building-type-count-total range-second < 1)
+    (can-build range-second)
+=>
+    (build range-second)
+)
+
+(defrule
+    (building-type-count-total range-third < 1)
+    (can-build range-third)
+=>
+    (build range-third)
+)
+
+(defrule
+    (housing-headroom < 3)
+    (can-build house-first)
+=>
+    (build house-first)
+)
+
+(defrule
+    (unit-type-count-total bowman < 6)
+    (can-train bowman)
+=>
+    (train bowman)
+)
+
+(defrule
+    (game-time > 60)
+    (can-research tool-age-research)
+=>
+    (research tool-age-research)
+)
+
+(defrule
+    (game-time > 360)
+    (can-research bronze-age-research)
+=>
+    (research bronze-age-research)
+)
+
+(defrule
+    (game-time > 660)
+    (can-research iron-age-research)
+=>
+    (research iron-age-research)
+)

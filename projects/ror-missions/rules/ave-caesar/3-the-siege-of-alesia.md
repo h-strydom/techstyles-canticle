@@ -119,6 +119,7 @@ Status: proposed
 - **Goal** (shown): Break the siege from outside.
 - **Does** (shown): A small town in one corner with one villager and much of everything.
 - **Does** (assumed): General opponent that grows fast from its stock.
+- **Does** (described, Wiki): Comes from the west with Cavalry and swordsmen.
 - **You** (shown): Close the ring before they are many.
 - **Settings** (assumed): first attack minute 10; size 5 to 15; target your ring from outside; never waits for its allies.
 
@@ -126,12 +127,14 @@ Status: proposed
 
 - **Goal** (shown): Stay alive in the middle of Alesia.
 - **Does** (shown): Stands behind his own small wall with four riders and two Catapults, without any resources.
+- **Does** (described, Full guide): His own wall holds him like a cage, so shooters reach him and he cannot flee.
 - **Settings** (assumed): first attack none; size none; target who enters his wall; never leaves it.
 
 ### Gallic Army (5), orange, Assyrian
 
 - **Goal** (shown): Break the siege from the other side.
 - **Does** (shown): The same as (3), in the opposite corner and richer.
+- **Does** (described, Wiki and Campaign guide): Comes from the east with Bowmen, Ballistas, Horse Archers and Stone Throwers. In the first minutes four Legions and Caesar can destroy its town.
 - **Settings** (assumed): first attack minute 13; size 5 to 15; target your ring from outside; never waits for its allies.
 
 **Watch in the original:** how often the outer armies come, and whether both come at once. The hint warns of a siege from several sides.

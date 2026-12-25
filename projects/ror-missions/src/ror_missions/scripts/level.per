@@ -1,0 +1,31 @@
+; Tells the scenario which level of difficulty the game gives a script: signal 14 is the easiest, 9 is Extreme.
+(defrule
+    (difficulty == 4)
+=>
+    (set-signal 14)
+)
+(defrule
+    (difficulty == 3)
+=>
+    (set-signal 13)
+)
+(defrule
+    (difficulty == 2)
+=>
+    (set-signal 12)
+)
+(defrule
+    (difficulty == 1)
+=>
+    (set-signal 11)
+)
+(defrule
+    (difficulty == 0)
+=>
+    (set-signal 10)
+)
+(defrule
+    (difficulty == -1)
+=>
+    (set-signal 9)
+)

@@ -27,9 +27,26 @@ The numbers behind the names are those of the players in the file. In a list of 
 | built | A build has this behaviour |
 | played | The owner played the build, and it behaves like this |
 
-Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner, from memory. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Seen**: somebody saw it while playing the original, and the line names the level. So far that is the owner. An answer about something else names no level. **Described**: a guide or a wiki tells it, and the line names [which one](#guides-that-we-read). That is weaker than *seen* and stronger than *assumed*. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. The [watch list](watch-list.md) collects these questions for somebody who plays. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
+
+When two sources disagree, the owner's play decides, then the file, then a guide. The document notes the disagreement under its doubts.
 
 *Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does. They are the middle level of [difficulty](#difficulty). A line *Difficulty* stands only where a player differs from the general table.
+
+### Guides that we read
+
+All of this is retold in our own words. Read on 2026-12-25.
+
+| Name in a line | What it is | Which game |
+|---|---|---|
+| Wiki | The page of the mission in the [Age of Empires Series Wiki](https://ageofempires.fandom.com/wiki/Age_of_Empires:_Definitive_Edition) (CC BY-SA). The site refuses automated readers, so we know only the excerpts that a search engine shows, and never a whole page | It mixes the game of 1997, AoE1 DE and Return of Rome. We take what it says of AoE1 DE, or what fits its map |
+| Full guide | A Spanish walkthrough of every campaign but Ascent of Egypt: [part 1](https://steamcommunity.com/sharedfiles/filedetails/?id=1854082676), [part 2](https://steamcommunity.com/sharedfiles/filedetails/?id=2104340782) | AoE1 DE on Hardest, 2020 |
+| Campaign guide | Walkthroughs of one campaign each: [Greece](https://steamcommunity.com/sharedfiles/filedetails/?id=1845433159), [Babylon](https://steamcommunity.com/sharedfiles/filedetails/?id=1926111894), [Ave Caesar](https://steamcommunity.com/sharedfiles/filedetails/?id=2836813834), [Imperium Romanum](https://steamcommunity.com/sharedfiles/filedetails/?id=2838088322) | AoE1 DE on Hardest, 2019 to 2022 |
+| Hints guide | [Short notes on each mission](https://brendonsmith8888.github.io/RTSGamesGuidelines/pages/AgeOfEmpires/AgeOfEmpires1/AgeOfEmpires1Campaign.html) of Egypt and Greece | AoE1 DE |
+| Forum | Players in the official forum ([1](https://forums.ageofempires.com/t/ridiculous-difficulty-on-first-mission/32642), [2](https://forums.ageofempires.com/t/i-finally-beat-raid-on-bablyon/41845), [3](https://forums.ageofempires.com/t/age-of-empires-de-babylon-holy-man/51732), [4](https://forums.ageofempires.com/t/aoe-de-raid-on-babylon-how-update/107695)) and on Steam ([5](https://steamcommunity.com/app/1017900/discussions/0/3159763879067449837/), [6](https://steamcommunity.com/app/1017900/discussions/0/3051734364744094268/), [7](https://steamcommunity.com/app/1017900/discussions/0/2968398851795821860/)). In 4 the maker of the mission answers | AoE1 DE, from its release in 2018 to 2021. Updates changed some opponents in that time |
+| FAQ | [A walkthrough](https://www.cyberly.org/game-cheats/pc-walkthroughs/age-of-empires.html) of Egypt and the first missions of Greece | The game of 1997. Its maps differ, so a line rests on it only where it fits the map of AoE1 DE |
+
+StrategyWiki and Age of Empires Heaven refuse automated readers too. A doubt names them where an excerpt told something new.
 
 ### General opponent
 
@@ -96,7 +113,7 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 The owner has played every campaign of AoE1 and AoE2. What he remembers counts as a source for the original, and the test suite proves it for Return of Rome.
 
 - A converted villager can found a Town Center in the Stone Age, as at a nomad start ([try 3](../tries.md)).
-- Any surviving unit keeps a player in the game, he thinks. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
+- Any surviving unit keeps a player in the game. He saw it in [The Caravan](voices-of-babylon/6-the-caravan.md), which is lost when you have no unit left. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
 
 ### Players who are neutral
 
@@ -104,6 +121,31 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, the sides stay neutral until the player attacks, and are then at war both ways.
+
+### Landings
+
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of twelve more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody so far ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). Whether a computer player lands by itself has not been tried.
+
+| Mission | Who lands | How we know |
+|---|---|---|
+| [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | Libyan Raiders (2) | seen |
+| [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | Canaanites (2), "one of the most oppressive parts of the mission" | seen |
+| [The Trojan War](glory-of-greece/4-the-trojan-war.md) | Troy (2) | Full guide, Hints guide |
+| [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) | Luwians (2) | Full guide |
+| [The Tigiris Valley](voices-of-babylon/2-the-tigiris-valley.md) | Mari Raiders (3), Elam Raiders (4), a few | Full guide |
+| [I Shall Return](voices-of-babylon/4-i-shall-return.md) | Elamites (2), on your new coast | Full guide, Campaign guide |
+| [Lord of the Euphrates](voices-of-babylon/7-lord-of-the-euphrates.md) | Western Aramaeans (3), the main danger | Full guide |
+| [Coup](yamato/6-coup.md) | Soga (2), when you have moved | Full guide |
+| [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md) | Army of Pyrrhus (2), with elephants | Full guide, Wiki |
+| [Caesar's Revenge](ave-caesar/1-caesars-revenge.md) | Cretan Pirates (3) | Wiki, Full guide |
+| [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | Marc Antony (2) and Egyptian Forces (4), on your new coast | Full guide, Campaign guide |
+| [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | Otho (4), a few Archers | Wiki |
+| [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md) | Romans (2) | Wiki |
+| [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | Romans (3) | Wiki |
+
+### The versions of the studio
+
+Return of Rome has two of these campaigns already. The studio [added Ascent of Egypt and The First Punic War](https://ageofempires.com/news/additional-campaigns-come-to-return-of-rome) in September 2023, and announced Glory of Greece and Voices of Babylon for later. Whether those two came, we have not found out. By their titles they are the missions of 1997, such as *Naval Battle*, and not those of AoE1 DE. So AoE1 DE stays our only reference. But they show what Return of Rome can do, for example whether soldiers land in its *Naval Battle*. Nobody of us has looked yet.
 
 ### Gaia
 
@@ -183,6 +225,8 @@ What follows for a build (proposed): on Moderate the first such group comes late
 ### Wonders
 
 **No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
+
+The table shows who could build one by the file. The Fujiwara (2) never do, as the owner saw, and Nineveh (2) builds one and never a second.
 
 <!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->
 

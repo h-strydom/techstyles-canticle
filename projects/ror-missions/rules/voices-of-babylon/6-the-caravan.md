@@ -123,6 +123,7 @@ Status: proposed
 - **Goal** (shown): Leave nothing of your caravan. All four have this victory.
 - **Does** (shown): A camp of 13 soldiers on the first part of the road.
 - **Does** (assumed): Guard.
+- **Does** (described, Full guide and Campaign guide): Guards the two Catapults that become yours.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its part of the road.
 
 ### Elamites (3), yellow, Assyrian
@@ -144,6 +145,7 @@ Status: proposed
 - **Goal** (shown): Hold the mountains before the Temple.
 - **Does** (shown): Many small posts of War Elephants, Elephant Archers and Ballistas, most with a tower.
 - **Does** (assumed): Guard at every post, slow because of the elephants.
+- **Does** (described, Wiki and Full guide): Two or three War Elephants block the only way to the Temple. A few Archers can lure them away.
 - **You** (shown): Clear a path, then run with the Artifact as a last resort.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
 
@@ -152,10 +154,10 @@ Status: proposed
 - **Goal** (shown): Own the Temple where the statue belongs. It is your ally.
 - **Settings** (assumed): first attack none; size none; target none; never acts.
 
-**Watch in the original:** how far a post follows you, and whether an enemy can take the Artifact and carry it off.
+**Watch in the original:** whether an enemy can take the Artifact and carry it off, and how far a post follows you.
 
 ## 5. Open doubts and known faults
 
 - The file marks players 3, 4 and 5 as persons and not as computers. In Return of Rome they must be computer players, or the mission waits for people.
 - Your resources only pay for technologies and healing. You own no building at the start.
-- The file asks each opponent to destroy 0 things of kind 0 that are yours. We guess that this means: nothing of yours is left. What does the original do with it?
+- The file asks each opponent to destroy 0 things of kind 0 that are yours. It means that nothing of yours is left: the owner lost when he had no unit any more. The loss of the Artifact alone is no defeat in the file.
