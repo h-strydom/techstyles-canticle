@@ -1,6 +1,7 @@
 """Makes a campaign with a small book instead of the game's, and reads its files back."""
 
 import json
+import shutil
 import struct
 from io import BytesIO
 from pathlib import Path
@@ -109,8 +110,9 @@ def test_installs_a_real_build_that_says_whose_it_is(
     profile.mkdir()
     assert main(["campaign", "hittites", str(game), str(tmp_path / "made")]) == 0
     assert not list((tmp_path / "made").rglob(MARKER))
-    assert main(["install", "--profile", str(profile), "--game", str(game)]) == 0
     mod = profile / "mods" / "local" / TITLE
+    _ = shutil.copytree(tmp_path / "made" / TITLE, mod)  # As somebody who unpacks a zip of it by hand.
+    assert main(["install", "--profile", str(profile), "--game", str(game)]) == 0
     assert (mod / MARKER).is_file()
     info = cast("dict[str, str]", json.loads((mod / "info.json").read_text(encoding="utf-8")))
     assert info["Author"] == "techstyles"

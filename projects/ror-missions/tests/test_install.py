@@ -165,3 +165,73 @@ def test_says_whether_the_mod_has_to_be_switched_on(
     assert _run(profile) == 0
     assert ("click Mods" in capsys.readouterr().out) is not on
     assert status.read_text(encoding="utf-8") == content
+
+
+SOUND = "modes/drs/sounds/canticle_one.wem"
+BUILT = ["info.json", SOUND, "modes/campaign/one.json"]
+
+
+def _write(mod: Path, files: list[str], content: str) -> None:
+    for name in files:
+        (mod / name).parent.mkdir(parents=True, exist_ok=True)
+        _ = (mod / name).write_text(content, encoding="utf-8")
+
+
+def _unpacked_by_hand(profile: Path, monkeypatch: pytest.MonkeyPatch, files: list[str]) -> Path:
+    """A folder with our name and without the marker, as a zip leaves it, and a build of today."""
+
+    def build(missions: tuple[Mission, ...], _game: Path, work: Path) -> Path:
+        _write(work / "mod" / missions[0].campaign, BUILT, "new")
+        return work / "mod" / missions[0].campaign
+
+    monkeypatch.setattr(install, "build", build)
+    mod = profile / "mods" / "local" / HITTITES
+    _write(mod, files, "old")
+    return mod
+
+
+@pytest.mark.parametrize("files", [BUILT, ["info.json", SOUND.upper()]])
+def test_takes_over_our_mod_that_was_unpacked_by_hand(
+    files: list[str], profile: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _unpacked_by_hand(profile, monkeypatch, files)
+    assert _run(profile) == 0
+    assert (mod / MARKER).is_file()
+    assert [(mod / name).read_text(encoding="utf-8") for name in BUILT] == ["new"] * len(BUILT)
+    assert not (mod / "MODES").exists()
+    assert sorted(path.name for path in (profile / "mods").iterdir()) == ["local"]
+
+
+@pytest.mark.parametrize(
+    ("files", "named"), [([*BUILT, "modes/my notes.txt"], "my notes.txt"), (["info.json"], HITTITES)]
+)
+def test_leaves_a_folder_that_is_not_plainly_ours(
+    files: list[str],
+    named: str,
+    profile: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    mod = _unpacked_by_hand(profile, monkeypatch, files)
+    before = _files(profile / "mods")
+    assert _run(profile) == 2
+    assert _files(profile / "mods") == before
+    assert (mod / "info.json").read_text(encoding="utf-8") == "old"
+    said = capsys.readouterr().err
+    assert named in said
+    assert "Rename" in said
+
+
+def test_keeps_the_unpacked_folder_until_the_new_one_stands(profile: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = _unpacked_by_hand(profile, monkeypatch, BUILT)
+    rename = Path.rename
+
+    def held(path: Path, target: Path) -> Path:
+        if target == mod and (path / MARKER).exists():
+            raise PermissionError("in use")
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", held)
+    monkeypatch.setattr("ror_missions.installed.PAUSE", 0)
+    assert _run(profile) == 2
+    assert (mod / "info.json").read_text(encoding="utf-8") == "old"

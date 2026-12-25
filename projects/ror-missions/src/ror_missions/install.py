@@ -97,12 +97,13 @@ def _install(wishes: Wishes, mods: Path) -> None:
     print(f"The game: {game}")
     for missions in campaigns:
         check(missions[0].campaign, game)
-        refuse_foreign(local, missions[0].campaign)
     if wishes.dry_run:
         for missions in campaigns:
             title = missions[0].campaign
             what = "replace our" if local / title in ours(local) else "add the"
             print(f"Would build {title} ({len(missions)} missions) and {what} mod {local / title}")
+            if (local / title).exists() and local / title not in ours(local):
+                print("That folder has no mark of ours. It is replaced only if it holds nothing but files of our mod.")
         return
     local.mkdir(parents=True, exist_ok=True)
     # On the same drive as the mods, so that a finished mod moves into place in one step.
@@ -114,6 +115,8 @@ def _install(wishes: Wishes, mods: Path) -> None:
             ]
         except (UnreadableError, OSError) as problem:
             raise InstallError(f"The mod could not be built, so nothing was changed: {problem}") from problem
+        for _, folder in built:  # All of them before the first change. What a mod holds is known only now.
+            refuse_foreign(local, folder)
         _refuse_running(dry_run=False)  # The build takes so long that the game may have been started.
         for slug, folder in built:
             put(folder, slug, local, Path(work))
