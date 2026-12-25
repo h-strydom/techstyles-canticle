@@ -91,6 +91,7 @@ Status: proposed
 - **Goal** (shown): Join with his brother against Rome.
 - **Does** (shown): Two places in the east with seven villagers and nearly no soldier. The nearer one is a weak foothold.
 - **Does** (assumed): General opponent.
+- **Does** (described, Full guide): Its foothold falls to an early attack. Then it settles again in the north.
 - **You** (shown): Strike the foothold early for its land and resources.
 - **Settings** (assumed): first attack minute 14; size 4 to 12; target your town; never by the same crossing as Hasdrubal.
 
@@ -98,13 +99,14 @@ Status: proposed
 
 - **Goal** (shown): Come down to Hannibal.
 - **Does** (shown): A town, and small groups of soldiers near you and at the villages beyond the rivers.
-- **Does** (assumed): General opponent. Its small groups are guards.
+- **Does** (described, Wiki and Full guide): Attacks your town at once with the soldiers who stand near it. Later it trains Cavalry, Camel Riders and War Elephants.
 - **You** (shown): Hold the shallows. Find the friendly villages.
-- **Settings** (assumed): first attack minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
+- **Settings** (assumed): first attack at the start, then minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
 
-**Watch in the original:** whether the two armies ever attack together, and whether the friendly villages become yours. In the file they are Gaia, and so meant for you.
+**Watch in the original:** whether the two armies ever attack together, whether the friendly villages become yours, and whether an opponent starts a Wonder.
 
 ## 5. Open doubts and known faults
 
 - The objectives allow a second way: a Wonder of yours that stands long enough. The file has it through its standard rules. How long is that in the original, and in Return of Rome?
 - The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?
+- The full guide won by a Wonder in the western corner, and neither brother attacked it.

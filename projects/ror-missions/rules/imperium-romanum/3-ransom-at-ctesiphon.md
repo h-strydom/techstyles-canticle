@@ -121,6 +121,7 @@ Status: proposed
 - **Does** (shown): Owns the three Stables that you must destroy, a walled town, and seven riders at the Artifact at (84, 69).
 - **Does** (shown): Plans a surprise attack, because it knows that you come.
 - **Does** (assumed): General opponent that always goes for riders.
+- **Does** (described, Campaign guide and Full guide): Makes its great attack early, together with the Palmyrans. The minute differs from game to game. After it nothing as large comes.
 - **Settings** (assumed): first attack minute 6; size 4 to 10; target your first camp; never without riders.
 
 ### Palmyran Bandits (3), yellow, Palmyran
@@ -128,13 +129,15 @@ Status: proposed
 - **Goal** (shown): Live off the roads through the mountains.
 - **Does** (shown): A walled town with seven Guard Towers and three villagers, and ships on the water behind it.
 - **Does** (assumed): General opponent.
-- **Settings** (assumed): first attack minute 12; size 4 to 10; target your camp; never the riders' road of its allies.
+- **Does** (described, Campaign guide): Destroys the three houses in the east early on.
+- **Settings** (assumed): first attack minute 7; size 4 to 10; target your houses in the east, then your camp; never the riders' road of its allies.
 
 ### Persian Raiders (4), brown (here purple), Persian
 
 - **Goal** (shown): Take the tribute. They guard the Artifact at (27, 32) and wait on the road to the city.
 - **Does** (shown): Five groups of 3 to 7 soldiers, and a little stock that nothing can use, because they have no building.
 - **Does** (assumed): Guard.
+- **Does** (described, Wiki and Full guide): Takes the first Artifact from your men at the start, and tries to win back an Artifact that you carry.
 - **Settings** (assumed): first attack none; size one group; target who carries an Artifact past them; never two groups together.
 
 ### Sasanian Empire (5), orange, Persian
@@ -144,7 +147,7 @@ Status: proposed
 - **Does** (assumed): Stands still. An Artifact simply changes hands to who is near.
 - **Settings** (assumed): first attack none; size none; target none; never attacks you.
 
-**Watch in the original:** when the surprise attack comes and from where, and whether anybody carries your Artifact away.
+**Watch in the original:** when the great attack comes, and from where. Whether anybody carries an Artifact away.
 
 ## 5. Open doubts and known faults
 

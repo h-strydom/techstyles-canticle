@@ -4,6 +4,8 @@ For somebody who plays the campaigns of AoE1 DE. Each mission has one or two thi
 
 Please write down once: which level you played (Hard shows the most), and roughly the minute of the game when something happens. An answer from play becomes a line with the mark *seen* in the rules of its mission.
 
+The answers of 2026-12-25 are worked in, and their questions are gone. [Guides](README.md#guides-that-we-read) answered some others, or gave a better question. The first section is worth the most, so whoever has little time can stop after it.
+
 Two things to look for in every mission: do you ever see a **Flare** on the map (Alesia and Actium have them), and does an opponent **build new towns** far from home?
 
 ## First, because these answers decide most
@@ -85,7 +87,7 @@ The three Hittite missions come first, because they are built first.
 
 **5. [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md)**
 
-- Does the mission go on after Scipio dies?
+- When Scipio dies: do you lose at once, or does the mission go on? A wiki says that you lose, and the file does not.
   - Answer: ____
 - What happens when you reach a Numidian camp, and who owns the riders there?
   - Answer: ____
@@ -95,6 +97,8 @@ The three Hittite missions come first, because they are built first.
 **5. [The Coming of the Huns](imperium-romanum/5-the-coming-of-the-huns.md)**
 
 - Do your allies ever change sides, and what sets it off? Play once well and once badly.
+  - Answer: ____
+- In which minute do the Huns (red) start their Wonder?
   - Answer: ____
 
 ### The First Punic War
@@ -246,39 +250,45 @@ The three Hittite missions come first, because they are built first.
 
 **1. [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md)**
 
-- In which order do the neighbours come? When do the Gauls (purple) move?
+- When do the Gauls (purple) come, and all at once or in groups?
   - Answer: ____
 
 **2. [Pyrrhus of Epirus](the-rise-of-rome/2-pyrrhus-of-epirus.md)**
 
-- Which Town Center does red attack first? Do its transports land soldiers?
+- In which minute does the first transport land, how many soldiers does it bring, and to which town?
   - Answer: ____
 
 **3. [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md)**
 
-- Does Archimedes move? What do the ships of the city do against your fleet?
+- Does Archimedes move?
+  - Answer: ____
+- In which minute do the first ships of the city attack you?
   - Answer: ____
 
 **4. [The Battle of the Metaurus](the-rise-of-rome/4-the-battle-of-the-metaurus.md)**
 
 - Do the two armies ever attack together? Do the friendly villages become yours?
   - Answer: ____
+- Does an opponent ever start a Wonder?
+  - Answer: ____
 
 **6. [Mithridates](the-rise-of-rome/6-mithridates.md)**
 
-- Does the Roman fleet fight or wait, and can you command it?
+- Can you command the Roman fleet?
   - Answer: ____
 
 ### Ave Caesar
 
 **1. [Caesar's Revenge](ave-caesar/1-caesars-revenge.md)**
 
-- How do you get your town, and what do the pirates do before that? Do brown horse archers hunt you?
+- Do the ships of the Cilician pirates (brown) come to you, or only guard their coast?
+  - Answer: ____
+- Do the Cretan pirates (yellow) land soldiers?
   - Answer: ____
 
 **2. [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md)**
 
-- Do the tribes take the Ruins back? Must you hold all three at one time?
+- Do the tribes take the Ruins back?
   - Answer: ____
 
 **3. [The Siege of Alesia](ave-caesar/3-the-siege-of-alesia.md)**
@@ -288,19 +298,19 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Battle of Pharsalus](ave-caesar/4-the-battle-of-pharsalus.md)**
 
-- What provokes an attack, and how soon does it follow?
+- Does Scipio (red) attack although you left him alone? Does Pompey (yellow)?
   - Answer: ____
 
 ### Imperium Romanum
 
 **1. [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md)**
 
-- Does the barge move, when, and where to?
+- When you have moved your camp over the sea: when do the first soldiers land there, and how many?
   - Answer: ____
 
 **2. [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md)**
 
-- How soon is your Wonder attacked, and by which colour?
+- Is your Wonder attacked at all after the first fight? In which minute, and by which colour?
   - Answer: ____
 
 **3. [Ransom at Ctesiphon](imperium-romanum/3-ransom-at-ctesiphon.md)**
@@ -317,12 +327,16 @@ The three Hittite missions come first, because they are built first.
 
 **1. [Crossing the Alps](enemies-of-rome/1-crossing-the-alps.md)**
 
-- How strong are the Romans after 10, 20 and 30 minutes? What does freeing the scouts give you?
+- Do the opponents stay at their places, or do all hunt you over the whole map?
+  - Answer: ____
+- What does freeing the scouts give you?
   - Answer: ____
 
 **2. [The Third Macedonian War](enemies-of-rome/2-the-third-macedonian-war.md)**
 
-- Do the two Roman armies attack together? Does Larissa (red) ever come out?
+- Does Larissa (red) ever come out over the bridges?
+  - Answer: ____
+- Do the two Roman armies attack together?
   - Answer: ____
 
 **3. [The Revolt of Spartacus](enemies-of-rome/3-the-revolt-of-spartacus.md)**
@@ -339,14 +353,16 @@ The three Hittite missions come first, because they are built first.
 
 **1. [The Battle of Agrigentum](the-first-punic-war/1-the-battle-of-agrigentum.md)**
 
-- Do both armies come at one time, and by land or by sea?
+- Does yellow come to you by land, or does it land from ships?
   - Answer: ____
 
 **2. [The Battle of Mylae](the-first-punic-war/2-the-battle-of-mylae.md)**
 
-- Do the Romans land soldiers? Does the camp at (35, 32) attack by itself?
+- In which minute do the first Romans land, and how many?
+  - Answer: ____
+- Does the camp at (35, 32) attack by itself?
   - Answer: ____
 
 ## Nothing to watch
 
-Hunting, Foraging and The Dawn of a New Age have no opponent. What an answer changed stands in the document of its mission.
+Hunting, Foraging and The Dawn of a New Age have no opponent. Coup is answered. What an answer changed stands in the document of its mission.
