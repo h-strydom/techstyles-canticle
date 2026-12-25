@@ -109,5 +109,5 @@ Status: proposed
 
 - There are two gold mines on the whole map, so gold comes from trade.
 - In the old version Return of Rome's computer players traded only with allies.
-- **Here the guides overrule the owner.** He saw no real attack: yellow did practically nothing, and brown only had ships. The wiki, one guide and the objectives tell of attacks.
+- **Here the wiki overrules the owner.** He saw no real attack: yellow did practically nothing, and brown only had ships. The wiki, one guide and the objectives tell of attacks.
 - One guide expects soldiers from ships as well, 10 to 15 at a time. Which player lands them it does not say. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

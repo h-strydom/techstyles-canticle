@@ -125,7 +125,7 @@ Status: proposed
 
 - A Wonder costs 1000 wood, stone and gold in the original, and Nineveh has 2500 of each. The price in Return of Rome must be compared.
 - Nineveh has one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
-- **The sources disagree on the victory.** The objectives, the wiki and two guides say that the mission is won by destroying the Wonder. The owner was asked just this and says that everybody must be defeated. We follow his answer, although a guide comes before him elsewhere.
+- **The sources disagree on the victory.** The objectives, the wiki and two guides say that the mission is won by destroying the Wonder. The owner was asked just this and says that everybody must be defeated. We follow his answer, although the wiki comes before him elsewhere.
 - **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds. When the victory asks for the defeat of all, neither can happen.
 - The countdown must be tried: whether Return of Rome gives it to one player only, or whether a trigger has to count.
 - The wiki also knows a victory by converting the only villager. It falls away with the victory by the Wonder.

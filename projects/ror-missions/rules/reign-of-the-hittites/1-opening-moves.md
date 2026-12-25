@@ -70,7 +70,6 @@ Status: approved
 
 - **Goal** (assumed): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
 - **Does** (assumed): Has two villagers, 50 food and no soldier at the start, so it builds its economy first. It trains from the Barracks, the Archery Ranges and the Stables of both towns, and attacks by land.
-- **Does** (described, Wiki excerpt): Holds two towns with towers in the east. It comes on foot, mostly with infantry, and builds no ships.
 - **You** (shown): Towers and walls at narrow places wear its attacks down, before you go forward.
 - **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship, and never with its towns left empty.
 
@@ -79,13 +78,16 @@ Status: approved
 - **Goal** (shown): Live on. This is the weak people whose villagers you take.
 - **Does** (shown): Works with two villagers at each of three places. One Clubman is all it has.
 - **Does** (assumed): Builds a Barracks and a few Clubmen. They walk to a villager who is attacked or converted.
-- **Does** (described, Full guide): Has three or four Clubmen when your Priests reach it, and trains more as long as its Barracks stands.
-- **Does** (described, Wiki excerpt): Villagers may gang up on a Priest who converts one of them.
-- **Does** (described, Wiki excerpt): Comes to your settlement after some time, when you took only one or two villagers and left.
 - **You** (shown): Be quick. The pair at (38, 63) is nearest to your Priests and far from the town.
-- **Settings** (assumed): first attack minute 15; size 1 to 6; target whoever attacks a villager, later your settlement; never with anything but Clubmen.
+- **Settings** (assumed): first attack none; size 1 to 6; target whoever attacks a villager; never your settlement.
 
 **Watch in the original:** when the Hurrians first come, and by which road.
+
+**Proposed, and not approved yet.** The wiki and guides add this. Nothing of it is built before the owner accepts it.
+
+- Hattians (3) (described, Wiki excerpt): They come to your settlement after some time, when you took only one or two villagers and left. *Settings* would be: first attack minute 15; size 1 to 6 Clubmen. The approved ones say that they never come.
+- Hattians (3) (described, Full guide): Three or four Clubmen stand there when your Priests arrive, and the Barracks trains more. Villagers may gang up on a Priest.
+- Hurrians (2) (described, Wiki excerpt): They come mostly with infantry.
 
 ## 5. Open doubts and known faults
 

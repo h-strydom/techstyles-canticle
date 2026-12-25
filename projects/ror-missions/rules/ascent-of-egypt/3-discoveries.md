@@ -64,10 +64,6 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 <!-- End of the facts. The rest is written by hand. -->
 
-### Won and lost otherwise than the file says
-
-- You also win when the Libyans (2) are defeated. One guide says so (Hints guide), and the file says no.
-
 ### Differences from the original
 
 - A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. Ruins stand in and are counted.
@@ -91,4 +87,4 @@ Status: proposed
 
 - The original lets both players own the same Discovery. Ruins belong to the last one who came by. So the race could play differently.
 - In the game of 1997 the Libyans had a Town Center and one Scout who mostly stayed near it. The mission of AoE1 DE gives them no Town Center, and asks them to find the Discoveries.
-- The Libyans are three units, so a player who kills them early skips the search. If the owner does not want that, this is the line to change.
+- One guide says that you also win by defeating the Libyans. The file says no, and the owner agreed that it does not win here, because it would skip the search.
