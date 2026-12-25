@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a3c2b2f31abef630 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1c181e016f05f80 -->
 
 ## 1. Factions
 
@@ -64,8 +64,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Hasdrubal (3) is defeated
 - Hannibal (2) is defeated
-
-**You also win** when this is true: all enemies are defeated: Hannibal (2), Hasdrubal (3).
 
 **You also win** when this is true: a Wonder, all Ruins or all Artifacts are held for 2000 years.
 

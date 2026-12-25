@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d3e7ac30b6a2a74d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e6fde08ea5667656 -->
 
 ## 1. Factions
 
@@ -64,8 +64,6 @@ No counterpart in Return of Rome:
 **You win** when this is true:
 
 - Army of Pyrrhus (2) is defeated
-
-**You also win** when this is true: all enemies are defeated: Army of Pyrrhus (2).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 

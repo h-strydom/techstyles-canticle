@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6acf3309b7bde923 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cbfc2ea537d323ae -->
 
 ## 1. Factions
 
@@ -43,8 +43,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 **You win** when this is true:
 
 - Elamites (2) is defeated
-
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated.
 

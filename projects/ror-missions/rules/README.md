@@ -11,7 +11,7 @@ One document for each of the 61 missions. It says who plays, what is limited, ho
 | 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
 | Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
 | 4. Intended behaviour | By hand, one block for each computer player |
-| 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion |
+| 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |
 
 `uv run ror-missions rules INSTALLATION projects/ror-missions/rules` writes the facts and the table below. With `--only CAMPAIGN` it leaves other campaigns alone, and with `--check` it writes nothing and fails when a document differs. A test sees without the game when somebody changed the facts by hand.
 
@@ -29,7 +29,7 @@ The numbers behind the names are those of the players in the file. In a list of 
 
 Each line has a mark. **Shown**: the mission itself shows it, by its units, places, goals and limits, or by its objectives and hints, which we retell. **Assumed**: our guess. Every number in *Settings* is a first guess unless marked otherwise ([OPP-3](../../../standards/opponents.md#opp-3)). Each document says what to watch for when the original is played, so that guesses become facts. Its AI files stay closed ([OPP-2](../../../standards/opponents.md#opp-2)).
 
-*Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does.
+*Settings* always has four parts: the first attack, the size of an attack, its target, and what the player never does. They are the middle level of [difficulty](#difficulty). A line *Difficulty* stands only where a player differs from the general table.
 
 ### General opponent
 
@@ -44,7 +44,42 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player.
 
+### Difficulty
+
+The mission, its map, its stocks and its goals are the same on every level. *Settings* are for Moderate, and the other levels change them as this table says. All numbers are first guesses. The level is always the one that the player chose for the game.
+
+| | Standard | Moderate | Hard |
+|---|---|---|---|
+| Economy | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
+| How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
+| How large | Two thirds of the soldiers | As the document says | A third more |
+| Better habits | None beyond the general opponent | It rebuilds lost villagers first, and calls soldiers home when its town is attacked | Also builds towers beside its mines and woods, and sends small raids against villagers who work outside |
+
+- **Every level keeps the character of an opponent.** What a document says it *never* does counts on Hard too, and so do the limits of its technology. An opponent that may not build towers builds none.
+- **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
+- **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. No level gives resources today. Some players have no villager, and on Hard they can only come earlier and with more of the soldiers they have. If one of them needs more than that, a gift of resources is the only way. Its line *Difficulty* must then say so openly, with the amount.
+- **The population limit is 50 for an opponent.** More villagers leave less room for soldiers, so a player that stands at the limit sends more often, and not larger groups.
+- **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
+
+**The original.** AoE1 DE has five levels: Easy, Standard, Moderate, Hard and Hardest. Its own help says that computer players on higher levels attack earlier, more often and with larger armies, and that on easier levels their economy is weaker and they advance more slowly. It says nothing about single missions, and names no better habits. So the first three rows follow the original, and the fourth is the owner's wish.
+
+**What we can ask in the game.** This is what public documents say about AoE2 DE. Nobody has tried it in Return of Rome.
+
+- A trigger has the [condition Difficulty Level](https://ugc.aoe2.rocks/scenarios/triggers/conditions/conditions/), so a scenario can give an order on one level only.
+- An AI script has the [fact `difficulty`](https://airef.github.io/commands/commands-details.html#difficulty). It counts backwards: 4 is the easiest level, 3 Standard, 2 Moderate, 1 Hard, 0 Hardest and -1 Extreme. A script can also load whole parts for one level only.
+- In a scenario the game itself makes some attack numbers of a script smaller: to 0.8 of the number on Hard, 0.6 on Moderate and 0.4 on Standard. Our scripts must switch that off with [`sn-do-not-scale-for-difficulty-level`](https://airef.github.io/strategic-numbers/sn-details.html#sn-do-not-scale-for-difficulty-level), or our own table would count twice.
+- To try first: which of these values each level of the menu gives in Return of Rome, and whether that switch works.
+
+**Later, for AoE2 DE.** The rows stay, and a game gets its own columns and habits. AoE2 DE has more levels, and a script there can also ask how well shooters keep their distance and dodge. The owner calls difficulty a critical question for that game, so nothing in this table is a promise for it.
+
 ## What goes for all missions
+
+### Answered by the owner
+
+The owner has played every campaign of AoE1 and AoE2. What he remembers counts as a source for the original, and the test suite proves it for Return of Rome.
+
+- A converted villager can found a Town Center in the Stone Age, as at a nomad start ([try 3](../tries.md)).
+- Any surviving unit keeps a player in the game, he thinks. [Holy Man](voices-of-babylon/1-holy-man.md) starts with one Priest, and some Roman missions with a unit or two ([try 2](../tries.md)).
 
 ### Players who are neutral
 
@@ -61,7 +96,7 @@ In many missions soldiers, villagers or whole towns belong to nobody, and join t
 
 Every civilization, age and building that the original can switch off exists in Return of Rome.
 
-**A limit stands at the trunk:** the building or the age that the original switches off, never a list of single units. What hangs on it goes with it. The table shows this for a people that lacks nothing. `ror-missions tree` reads the tree from the data file of the original, and nothing in the table is written by hand. Part 2 of a document says what follows for each player, with what the player's own people lack.
+**A limit stands at the trunk:** the building or the age that the original switches off, never a list of single units. What hangs on it goes with it. A document names only the limits that change something. What the file switches off although the player could not have it anyway stands in one line below the table of the mission. The table here shows this for a people that lacks nothing. `ror-missions tree` reads the tree from the data file of the original, and nothing in the table is written by hand. Part 2 of a document says what follows for each player, with what the player's own people lack.
 
 The last column counts from the Stone Age: the Bronze Age needs two buildings of the Tool Age, and so on.
 
@@ -101,11 +136,11 @@ The original limits every player in every mission to a population of 50. The own
 
 ### Losing something that you need
 
-Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission.
+Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
 
 ### Players that never build
 
-Some computer players start with no villager and no Town Center. Whether they stay in the game and fight in Return of Rome is [try 2](../tries.md).
+Some computer players start with no villager and no Town Center. They stay in the game as long as a unit lives (see [above](#answered-by-the-owner)). Whether they fight on our orders in Return of Rome is [try 2](../tries.md).
 
 ## The missions
 
@@ -171,9 +206,9 @@ Some computer players start with no villager and no Town Center. Whether they st
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | proposed |
-| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | proposed |
-| 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | proposed |
+| 1 | [Opening Moves](reign-of-the-hittites/1-opening-moves.md) | done | approved |
+| 2 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | done | approved |
+| 3 | [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md) | done | approved |
 
 ### The Rise of Rome
 

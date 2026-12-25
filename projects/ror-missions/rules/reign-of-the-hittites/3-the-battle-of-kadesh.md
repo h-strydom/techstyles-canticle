@@ -66,7 +66,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Re Division (2)
 
