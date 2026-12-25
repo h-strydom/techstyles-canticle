@@ -16,7 +16,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 
 ## Use
 
-You need your own AoE1 DE. INSTALLATION is its folder, the one with `Content` in it. Nothing is copied from it.
+You need your own AoE1 DE. Run the commands in the top folder of the repository, after `uv sync --all-packages`. INSTALLATION is the folder of the game, the one with `Content` in it. Nothing is copied from it.
 
 | Command | What it does |
 |---|---|
@@ -24,9 +24,11 @@ You need your own AoE1 DE. INSTALLATION is its folder, the one with `Content` in
 | `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
 | `uv run ror-missions try 1 FOLDER` | Saves the map of one of our [tries](tries.md). It never writes over a file |
 
-The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved.
+The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.
 
-On 2026-12-25 it read all 61 missions of the ten campaigns, and its values were the same as those of the owner's older reader.
+Names for objects are there for the missions that we work on. Others show as numbers. The exit code is 0 when all went well, and 2 when a file cannot be read, found or saved.
+
+On 2026-12-25 it read all 61 missions of the ten campaigns, and what it keeps, except the terrain, was the same as in the owner's older reader.
 
 ## The first campaign: Reign of the Hittites
 

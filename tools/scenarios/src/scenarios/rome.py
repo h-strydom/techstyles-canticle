@@ -15,8 +15,8 @@ from scenarios.library import Scenario, blank
 
 DATA_SETS = (11,)  # F-0003: what the editor of Return of Rome writes. Saved games need it.
 UNNAMED = bytes(9)  # F-0002: with a 1 in front, a mission ended when the last enemy was defeated.
-# "All conditions" with no condition may count as won, so there is one that nobody reaches. The owner's older missions
-# had these settings.
+# "All conditions" with no condition may count as won, so there is one that nobody reaches: this many ruins. The owner's
+# older missions used artifacts for it, but a map may need their count to show a number on the screen.
 NEVER_REACHED = 10
 PLAYERS = 8
 
@@ -60,7 +60,7 @@ def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]
     scenario.option_manager.victory_condition = VictoryCondition.CUSTOM
     scenario.option_manager.victory_custom_conditions_required = True
     scenario.sections["GlobalVictory"].conquest_required = 0
-    scenario.sections["GlobalVictory"].artifacts_required = NEVER_REACHED
+    scenario.sections["GlobalVictory"].ruins = NEVER_REACHED
     scenario.player_manager.active_players = len(seats)
     _ = scenario.unit_manager.get_new_reference_id()  # Not 0, because an empty field of a trigger may hold it.
     for number, seat in enumerate(seats, start=1):

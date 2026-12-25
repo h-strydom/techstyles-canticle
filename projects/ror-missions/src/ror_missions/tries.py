@@ -7,8 +7,8 @@ older editor on build 101.103.57257.
 from collections.abc import Callable
 from pathlib import Path
 
-from ror_missions.board import SET, Area, Board, around, script
-from scenarios.library import Scenario, new_number, new_trigger, saved
+from ror_missions.board import MOST, Area, Board, Way, around, script
+from scenarios.library import Scenario, Trigger, new_trigger, saved
 from scenarios.rome import Seat
 
 SIZE = 72
@@ -35,22 +35,23 @@ def orders_and_a_town() -> Scenario:
     _ = board.put(2, VILLAGER, (15, 12), (15, 13), (15, 14), (12, 16))
     _ = board.put(0, FORAGE_BUSH, *((x, y) for x in (18, 19, 20) for y in (11, 12, 13)))
     _ = board.put(0, OAK, *((x, y) for x in range(8, 16) for y in (19, 20, 21)))
-    home = Area(0, 0, 32, 32)
-    for number, (at, goal) in enumerate(((300, (60, 40)), (480, (30, 62))), start=1):
-        there = around(*goal, 6)
-        board.count(f"trained {number}", at - 5, 2, CLUBMAN, board.whole)
-        board.count(f"sent {number}", at - 5, 2, CLUBMAN, home)
-        board.send(at, 2, CLUBMAN, home, goal)
-        board.count(f"arrived {number}", at + 120, 2, CLUBMAN, there)
-        board.count(f"stayed {number}", at + 170, 2, CLUBMAN, there)
-        board.line(f"Order {number}: trained <trained {number}>, at home <sent {number}>")
-        board.line(f"Order {number}: arrived <arrived {number}>, stayed <stayed {number}>")
-    board.count("houses", 700, 2, HOUSE, board.whole)
-    board.count("barracks", 700, 2, BARRACKS, board.whole)
-    board.line("Town: houses <houses>, barracks <barracks>, villagers <villagers>, defeated <defeated>")
-    _own(board, "villagers", 2, group=VILLAGERS)
-    _defeated(board, "defeated", 2)
-    board.say(720, "The try is over. Take a picture of the lines.")
+    home, first, second = Area(0, 0, 32, 32), (60, 40), (30, 62)
+    board.show(1, "all 4:55", "home 4:55", "there 7:00", "home 7:00", "there 7:50")
+    board.show(2, "there 10:00", "home 10:00", "home 11:55", "there 14:00", "there 14:50")
+    board.count("all 4:55", 295, 2, CLUBMAN, board.whole)
+    board.count("home 4:55", 295, 2, CLUBMAN, home)
+    board.send(300, 2, CLUBMAN, Way(home, first), most=2)
+    board.count("there 7:00", 420, 2, CLUBMAN, around(*first, 6))
+    board.count("home 7:00", 420, 2, CLUBMAN, home)
+    board.count("there 7:50", 470, 2, CLUBMAN, around(*first, 6))
+    board.send(480, 2, CLUBMAN, Way(around(*first, 6), (20, 28)))
+    board.count("there 10:00", 600, 2, CLUBMAN, around(*first, 6))
+    board.count("home 10:00", 600, 2, CLUBMAN, home)
+    board.count("home 11:55", 715, 2, CLUBMAN, home)
+    board.send(720, 2, CLUBMAN, Way(home, second))
+    board.count("there 14:00", 840, 2, CLUBMAN, around(*second, 6))
+    board.count("there 14:50", 890, 2, CLUBMAN, around(*second, 6))
+    board.say(900, "The try is over. Take a picture of the numbers.")
     return board.scenario
 
 
@@ -70,14 +71,17 @@ def garrison() -> Scenario:
     _ = board.put(3, PRIEST, (12, 62), (13, 62))
     _ = board.put(3, GRANARY, (18, 66))
     _ = board.put(3, STORAGE_PIT, (18, 58))
+    board.show(1, "garrison out 7:45", "priests out 7:45", "all out 8:20", "attacker dead 7:00")
+    board.show(2, "a 5:00", "b 5:00", "c 5:00", "priests 5:00", "a 7:00")
+    board.show(3, "b 7:00", "c 7:00")
     for name, post in posts.items():
-        board.count(f"quiet {name}", 300, 2, CLUBMAN, around(*post, 2))
-        board.count(f"after {name}", 420, 2, CLUBMAN, around(*post, 2))
-    board.count("priests", 300, 3, PRIEST, around(12, 62, 3))
-    board.send(310, 1, CLUBMAN, around(24, 36, 4), posts["a"])
-    _lost(board, "attacker dead", attacker)
-    _defeated(board, "garrison defeated", 2, until=470)
-    _defeated(board, "priests defeated", 3, until=470)
+        board.count(f"{name} 5:00", 300, 2, CLUBMAN, around(*post, 2))
+        board.count(f"{name} 7:00", 420, 2, CLUBMAN, around(*post, 2))
+    board.count("priests 5:00", 300, 3, PRIEST, around(12, 62, 3))
+    board.send(310, 1, CLUBMAN, Way(around(24, 36, 4), posts["a"]))
+    board.reading("attacker dead 7:00", 420, 422, [_destroyed(attacker)])
+    board.reading("garrison out 7:45", 465, 467, [_defeated(2)])
+    board.reading("priests out 7:45", 465, 467, [_defeated(3)])
     end = new_trigger(board.scenario, "At 480: nobody is left")
     _ = end.new_condition.timer(timer=480)
     for player in (2, 3):
@@ -85,12 +89,8 @@ def garrison() -> Scenario:
         _ = end.new_effect.kill_object(
             source_player=player, area_x1=whole.x1, area_y1=whole.y1, area_x2=whole.x2, area_y2=whole.y2
         )
-    _defeated(board, "all defeated", 2, 3)
-    board.line("At 5:00, posts: <quiet a>, <quiet b>, <quiet c>. Priests: <priests>")
-    board.line("At 7:00, posts: <after a>, <after b>, <after c>. Attacker dead: <attacker dead>")
-    board.line("Defeated before 7:50: garrison <garrison defeated>, priests <priests defeated>")
-    board.line("Defeated after 8:00: <all defeated>")
-    board.say(540, "The mission goes on after the last enemy. The try is over: take a picture of the lines.")
+    board.reading("all out 8:20", 500, 502, [_defeated(2, 3)])
+    board.say(540, "The mission goes on after the last enemy. The try is over: take a picture of the numbers.")
     return board.scenario
 
 
@@ -103,11 +103,10 @@ def stolen_villager() -> Scenario:
     _ = board.put(1, STORAGE_PIT, (8, 38))
     _ = board.put(2, VILLAGER, (24, 30), (24, 32), (26, 30), (26, 32))
     _ = board.put(2, TOWN_CENTER, (56, 32))
-    _own(board, "villagers", 1, group=VILLAGERS)
+    board.show(1, "villagers", "town centers", "houses", "barracks")
+    board.reading("villagers", 2, None, _owned(1, group=VILLAGERS))
     for name, kind in (("town centers", TOWN_CENTER), ("houses", HOUSE), ("barracks", BARRACKS)):
-        _own(board, name, 1, kind=kind)
-    board.line("Yours, the most so far: villagers <villagers>, town centers <town centers>")
-    board.line("Yours, the most so far: houses <houses>, barracks <barracks>")
+        board.reading(name, 2, None, _owned(1, kind=kind))
     board.say(5, "Convert a villager. Then build a Town Center, a House and a Barracks, and train a villager.")
     return board.scenario
 
@@ -122,16 +121,21 @@ def war_chest() -> Scenario:
     _ = board.put(2, TOWN_CENTER, (64, 64))
     goal = around(10, 54, 4)
     _ = board.put(1, FLAG, (goal.x1, goal.y1), (goal.x1, goal.y2), (goal.x2, goal.y1), (goal.x2, goal.y2))
-    _own(board, "ours", 1, kind=WAR_CHEST)
-    _lost(board, "destroyed", chest)
-    arrived = new_trigger(board.scenario, "The chest is in the area")
-    _ = arrived.new_condition.bring_object_to_area(
-        unit_object=chest, area_x1=goal.x1, area_y1=goal.y1, area_x2=goal.x2, area_y2=goal.y2
+    board.show(1, "ours", "in the area", "destroyed", "theirs 11:00")
+    board.reading("ours", 2, None, _owned(1, kind=WAR_CHEST)[:1])
+    board.reading("destroyed", 2, None, [_destroyed(chest)])
+    board.reading(
+        "in the area",
+        2,
+        None,
+        [
+            lambda trigger: trigger.new_condition.bring_object_to_area(
+                unit_object=chest, area_x1=goal.x1, area_y1=goal.y1, area_x2=goal.x2, area_y2=goal.y2
+            )
+        ],
     )
-    _ = arrived.new_effect.change_variable(quantity=1, operation=SET, variable=new_number(board.scenario, "in area"))
-    board.send(480, 2, CLUBMAN, around(61, 60, 4), (10, 54))
-    board.count("theirs again", 660, 2, WAR_CHEST, board.whole)
-    board.line("Chest: ours <ours>, in the area <in area>, destroyed <destroyed>, theirs at 11:00 <theirs again>")
+    board.send(480, 2, CLUBMAN, Way(around(61, 60, 4), (10, 54)))
+    board.count("theirs 11:00", 660, 2, WAR_CHEST, board.whole)
     board.say(5, "Kill the guard, take the chest and bring it between the flags before 8:00. Try to attack it too.")
     board.say(480, "Three guards come for the chest. Leave it alone at the flags.")
     return board.scenario
@@ -160,38 +164,39 @@ def closed_wall() -> Scenario:
     _ = through.new_effect.attack_move(
         source_player=2, selected_object_ids=axemen, location_x=goal[0], location_y=goal[1]
     )
-    _lost(board, "wall open", wall[middle])
-    board.count("axemen inside", 240, 2, AXEMAN, Area(0, line + 1, SIZE - 1, SIZE - 1))
-    board.line("Wall open: <wall open>. Axemen inside at 4:00: <axemen inside> of 6")
-    board.say(250, "The try is over. Take a picture of the line.")
+    board.show(1, "wall open", "axemen inside 4:00")
+    board.reading("wall open", 2, None, [_destroyed(wall[middle])])
+    board.count("axemen inside 4:00", 240, 2, AXEMAN, Area(0, line + 1, SIZE - 1, SIZE - 1))
+    board.say(250, "The try is over. Take a picture of the number.")
     return scenario
 
 
-def _own(board: Board, name: str, player: int, *, kind: int | None = None, group: int | None = None) -> None:
-    """Note the most that a player ever had of a kind, up to 10."""
-    variable = new_number(board.scenario, name)
-    for amount in range(1, 11):
-        step = new_trigger(board.scenario, f"{name}: {amount}")
-        _ = step.new_condition.own_objects(quantity=amount, object_list=kind, object_group=group, source_player=player)
-        _ = step.new_effect.change_variable(quantity=amount, operation=SET, variable=variable)
+type Step = Callable[[Trigger], object]
 
 
-def _lost(board: Board, name: str, thing: int) -> None:
-    note = new_trigger(board.scenario, name)
-    _ = note.new_condition.destroy_object(unit_object=thing)
-    _ = note.new_effect.change_variable(quantity=1, operation=SET, variable=new_number(board.scenario, name))
+def _owned(player: int, *, kind: int | None = None, group: int | None = None) -> list[Step]:
+    """One step for each object that a player owns. Read from start to end, it is the most that he ever had."""
+
+    def at_least(amount: int) -> Step:
+        return lambda trigger: trigger.new_condition.own_objects(
+            quantity=amount, object_list=kind, object_group=group, source_player=player
+        )
+
+    return [at_least(amount) for amount in range(1, MOST + 1)]
 
 
-def _defeated(board: Board, name: str, *players: int, until: int | None = None) -> None:
-    """Note when all these players are defeated, and stop looking at a time."""
-    note = new_trigger(board.scenario, name)
-    for player in players:
-        _ = note.new_condition.player_defeated(source_player=player)
-    _ = note.new_effect.change_variable(quantity=1, operation=SET, variable=new_number(board.scenario, name))
-    if until is not None:
-        stop = new_trigger(board.scenario, f"{name}: stop looking")
-        _ = stop.new_condition.timer(timer=until)
-        _ = stop.new_effect.deactivate_trigger(trigger_id=note.trigger_id)
+def _destroyed(thing: int) -> Step:
+    return lambda trigger: trigger.new_condition.destroy_object(unit_object=thing)
+
+
+def _defeated(*players: int) -> Step:
+    """All these players are defeated."""
+
+    def look(trigger: Trigger) -> None:
+        for player in players:
+            _ = trigger.new_condition.player_defeated(source_player=player)
+
+    return look
 
 
 TRIES: dict[int, Callable[[], Scenario]] = {

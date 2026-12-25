@@ -1,12 +1,15 @@
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions.board import script
+from ror_missions.board import ADD, RESOURCE, SET, SUBTRACT, Board, script
 from ror_missions.command import main
 from ror_missions.tries import TRIES
-from scenarios.library import Scenario, opened
+from scenarios.library import Scenario, Trigger, opened
+from scenarios.rome import Seat
 
 
 def _made(number: int, folder: Path) -> Scenario:
@@ -32,16 +35,44 @@ def test_every_trigger_points_at_something_that_exists(number: int, tmp_path: Pa
             assert effect.location_object_reference in {None, -1} | things
 
 
+def _after(triggers: list[Trigger], player: int, fired: Callable[[Trigger], bool]) -> int:
+    """Return the number of a player after the triggers that fired."""
+    number = 0
+    effects = [effect for each in triggers if fired(each) for effect in each.effects]
+    for effect in effects:
+        if effect.effect_type == EffectId.MODIFY_RESOURCE and effect.source_player == player:
+            assert effect.tribute_list == RESOURCE
+            quantity = int(effect.quantity or 0)
+            number = {SET: quantity, ADD: number + quantity, SUBTRACT: number - quantity}[effect.operation or 0]
+    return number
+
+
 @pytest.mark.parametrize("number", TRIES)
-def test_every_number_on_the_screen_is_counted(number: int, tmp_path: Path) -> None:
-    scenario = _made(number, tmp_path)
-    names = {variable.name: variable.variable_id for variable in scenario.trigger_manager.variables}
-    triggers = scenario.trigger_manager.triggers
-    lines = "".join(each.short_description for each in triggers if each.display_on_screen)
-    shown = {found.group(1) for found in re.finditer("<(.+?)>", lines)}
-    changed = {effect.variable for each in triggers for effect in each.effects}
-    assert shown == set(names)
-    assert set(names.values()) <= changed
+def test_the_screen_shows_each_reading_as_a_digit(number: int, tmp_path: Path) -> None:
+    triggers = _made(number, tmp_path).trigger_manager.triggers
+    lines = [each.short_description for each in triggers if each.display_on_screen]
+    assert lines
+    for line in lines:
+        shown = re.fullmatch(r"<Relics Captured, (\d)> = 1, (.+), 0", line)
+        assert shown
+        player, names = int(shown[1]), str(shown[2]).split(", ")
+        assert _after(triggers, player, lambda each: "nothing measured" in each.name) == 1_999_990
+        nothing = _after(triggers, player, lambda each: "nothing measured" in each.name or each.name.endswith(": look"))
+        assert str(nothing) == "1" + "0" * len(names) + "9" * (5 - len(names)) + "0"
+        for place, name in enumerate(names, start=1):
+            steps = [each for each in triggers if re.fullmatch(re.escape(name) + r": \d", each.name)]
+            assert 1 <= len(steps) <= 8
+            assert not any(step.enabled for step in steps)
+            one = _after(triggers, player, lambda each, steps=steps: "nothing" in each.name or each in steps[:1])
+            assert one == 1_999_990 + 10 ** (6 - place)
+            look = [each for each in triggers if each.name == f"{name}: look"]
+            whole = _after(triggers, player, lambda each, used=(*look, *steps): "nothing" in each.name or each in used)
+            assert str(whole)[place] == str(len(steps))
+
+
+def test_a_number_has_room_for_five_readings() -> None:
+    with pytest.raises(ValueError, match="not 6"):
+        Board(20, [Seat("You", "GREEK-CIV", human=True)]).show(1, *"abcdef")
 
 
 @pytest.mark.parametrize("number", TRIES)
@@ -55,14 +86,13 @@ def test_every_computer_player_has_a_script_of_ours(number: int, tmp_path: Path)
 
 def test_a_count_looks_only_at_its_time(tmp_path: Path) -> None:
     triggers = {each.name: each for each in _made(1, tmp_path).trigger_manager.triggers}
-    look, stop = triggers["arrived 1: look"], triggers["arrived 1: stop looking"]
-    steps = [triggers[f"arrived 1: {amount}"] for amount in range(1, 11)]
+    look, stop = triggers["there 7:00: look"], triggers["there 7:00: stop looking"]
+    steps = [triggers[f"there 7:00: {amount}"] for amount in range(1, 9)]
     assert (look.conditions[0].timer, stop.conditions[0].timer) == (420, 422)
-    assert not any(step.enabled for step in steps)
     ids = [step.trigger_id for step in steps]
-    assert [effect.trigger_id for effect in look.effects] == ids
+    assert [effect.trigger_id for effect in look.effects if effect.effect_type == EffectId.ACTIVATE_TRIGGER] == ids
     assert [effect.trigger_id for effect in stop.effects] == ids
-    assert [step.conditions[0].quantity for step in steps] == [step.effects[0].quantity for step in steps]
+    assert [step.conditions[0].quantity for step in steps] == list(range(1, 9))
 
 
 @pytest.mark.parametrize("name", ["still", "town"])

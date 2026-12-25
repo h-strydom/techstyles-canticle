@@ -12,7 +12,9 @@ from typing import cast, override
 from AoE2ScenarioParser import settings  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.exceptions.asp_exceptions import AoE2ScenarioParserError  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.helper.incremental_generator import IncrementalGenerator  # pyright: ignore[reportMissingTypeStubs] it has none
-from AoE2ScenarioParser.objects.data_objects.trigger import Trigger  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.objects.data_objects.trigger import (  # pyright: ignore[reportMissingTypeStubs] it has none
+    Trigger as LibraryTrigger,
+)
 from AoE2ScenarioParser.scenarios.aoe2_de_scenario import AoE2DEScenario  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.sections.aoe2_file_section import AoE2FileSection  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.sections.retrievers.retriever import Retriever  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -29,6 +31,7 @@ AFTER_THE_PACKED_PART = "(after the packed part)"
 
 FOREVER = 1_000_000  # Seconds of the game, about 12 days.
 
+type Trigger = LibraryTrigger
 type Value = int | float | str | bytes | list[Value] | dict[str, Value] | None
 type Fields = dict[str, Value]
 
@@ -178,13 +181,12 @@ def new_trigger(scenario: Scenario, name: str) -> Trigger:
     return scenario.trigger_manager.add_trigger(name)  # pyright: ignore[reportUnknownMemberType] an untyped option
 
 
-def new_number(scenario: Scenario, name: str) -> int:
-    """Add a variable, which starts at 0. Return its id."""
-    return scenario.trigger_manager.add_variable(name).variable_id
-
-
 def new_line(scenario: Scenario, text: str) -> None:
-    """Show a line on the screen, from the start to the end. `<name>` in it shows the variable with that name."""
+    """Show a line on the screen, from the start to the end.
+
+    In Return of Rome, `<Relics Captured, 1>` in it showed resource 7 of player 1. A variable of the triggers stayed as
+    it was typed (fact 149 in research/old-findings.md).
+    """
     line = scenario.trigger_manager.add_trigger(  # pyright: ignore[reportUnknownMemberType] an untyped option
         text, display_as_objective=True, display_on_screen=True, description=text, short_description=text
     )

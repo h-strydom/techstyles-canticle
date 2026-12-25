@@ -45,7 +45,7 @@
     (build barracks-first)
 )
 
-; Four soldiers before the first order, and four more before the second.
+; Four soldiers before the first order, and four more after the second, for the third.
 (defrule
     (unit-type-count-total clubman < 4)
     (can-train clubman)
@@ -54,7 +54,7 @@
 )
 
 (defrule
-    (game-time > 310)
+    (game-time > 610)
     (unit-type-count-total clubman < 8)
     (can-train clubman)
 =>

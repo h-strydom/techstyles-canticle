@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from scenarios.library import fields_of, new_line, new_number, opened, saved, stored_in
+from scenarios.library import fields_of, new_line, opened, saved, stored_in
 from scenarios.rome import Seat, for_rome, place
 
 SEATS = [
@@ -22,14 +22,14 @@ def test_writes_the_marks_of_return_of_rome(tmp_path: Path) -> None:
     assert fields_of(stored["DataHeader"])["unknown"] == bytes(9)
     victory = fields_of(stored["GlobalVictory"])
     assert (victory["mode"], victory["conquest_required"], victory["all_custom_conditions_required"]) == (4, 0, 1)
+    assert (victory["ruins"], victory["artifacts_required"]) == (10, 0)
 
 
 def test_seats_players_and_places_objects(tmp_path: Path) -> None:
     path = tmp_path / "rome.aoe2scenario"
     scenario = for_rome(20, SEATS, friends=[(2, 3)])
     number = place(scenario, 2, 281, 4.5, 5.5)
-    variable = new_number(scenario, "count")
-    new_line(scenario, "So far: <count>")
+    new_line(scenario, "So far: <Relics Captured, 1>")
     saved(scenario, path)
     again = opened(path)
     you, town, friend = again.player_manager.players[1:4]
@@ -40,9 +40,8 @@ def test_seats_players_and_places_objects(tmp_path: Path) -> None:
     (unit,) = again.unit_manager.units[2]
     assert (unit.reference_id, unit.unit_const, unit.x, unit.y) == (number, 281, 4.5, 5.5)
     assert number > 0
-    assert [(each.variable_id, each.name) for each in again.trigger_manager.variables] == [(variable, "count")]
     (line,) = again.trigger_manager.triggers
-    assert (line.display_on_screen, line.short_description) == (1, "So far: <count>")
+    assert (line.display_on_screen, line.short_description) == (1, "So far: <Relics Captured, 1>")
 
 
 def test_refuses_seats_that_the_game_would_fill_itself() -> None:

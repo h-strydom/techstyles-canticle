@@ -53,7 +53,7 @@ An opponent that sits still has no town script, only triggers. Such a player sti
 
 **What this cannot do:** react to something that no trigger foresees, land an army, or find another way when its road is closed. That is fine when the player can see it.
 
-**Not known:** whether triggers and a town script can share soldiers. Seven of the eight opponents depend on it, so it is [try 1](tries.md).
+**Not known:** whether triggers and a town script can share soldiers. Seven of the eight opponents depend on it, so it is [try 1](tries.md). [This table](tries.md#who-depends-on-what) shows which opponent rests on which try.
 
 **Soldiers are paid for.** An opponent trains with what its villagers gather, so that burning its fields hurts it. A trigger gives units only where a brief says so, and today none does.
 
