@@ -36,7 +36,7 @@ That a trigger can change this resource, and that a line shows all seven digits,
 | Re Division | some of the Chariots raid and go home, beside a working town | 1 |
 | Ramesses | a siege army opens a wall, beside a working town | 1, 5 |
 
-Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" for the Re Division needs XS, as the [design](design.md) says, and no try covers it. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
+Try 1 is needed for these opponents, and is not enough. It tests no patrol, no chase and no order during a fight. "Home when half are dead" is gone: it needed a game script (XS), and this project uses none. The plans of tries 1 and 2 use none either, so they stay as they are. Try 1 uses fixed times. What starts an order in a mission, such as an attacked villager or a player who is seen, is an ordinary trigger condition, and the first build of each opponent shows it. Try 2 also covers the player's own start in Opening Moves, try 3 its first villager, and try 4 the goal of missions 2 and 3.
 
 Not in this list: transports. This campaign needs none. The first campaign with an island opponent must try whether a computer player with our own script lands by itself, because orders from triggers and scripts did not work ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)).
 
@@ -47,7 +47,7 @@ Not in this list: transports. This campaign needs none. The first campaign with 
 1. **Another way through the menus:** choose Return of Rome, then the list of custom scenarios, then our file. Each new screen needs a reference, and our file has to be put into the game's scenario folder first.
 2. **No lobby.** Players, civilizations and scripts stand in the scenario. The runner checks these settings on a page that does not come here.
 3. **A person who does nothing.** Player 1 is a human seat. That is enough for tries 1, 2 and 5. Tries 3 and 4 need somebody who converts, builds and carries.
-4. **Another way to read the result.** The runner puts its script in front of a random map. A scenario holds its own. Today a picture of the numbers at a set time is the result. A script in the scenario could write the numbers to a file, but that was tested only in AoE2 DE ([F-0027](../../research/findings/F-0027-script-writes-each-second.md)).
+4. **Another way to read the result.** The runner puts its script in front of a random map. A scenario holds its own. Today a picture of the numbers at a set time is the result.
 5. **Another end.** Nobody wins a try. The runner calls a match that it leaves `left`, and that is void. The [line of a match](../../standards/templates/match.schema.json) needs a word for "measured, then left".
 
 The shortest way is by hand: put the file into the folder, start it, wait, take the picture. The line for the match must still come from a program ([RUN-4](../../standards/experiments.md#run-4)), so the runner needs at least a command that writes it from the picture's numbers.

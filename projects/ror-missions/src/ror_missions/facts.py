@@ -80,9 +80,9 @@ def _owners(original: Original) -> dict[int, tuple[Object, str]]:
 
 def _terrain(original: Original) -> str:
     shares: Counter[str] = Counter()
-    for kind, tiles in original.terrain.items():
+    for kind, tiles in Counter(original.terrain).items():
         shares[terrain_name(kind)] += tiles
-    whole = original.terrain.total()
+    whole = len(original.terrain)
     return ", ".join(f"{name} {round(100 * tiles / whole)}%" for name, tiles in shares.most_common())
 
 

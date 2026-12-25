@@ -1,0 +1,79 @@
+"""Says what each terrain and object of AoE1 DE becomes in Return of Rome.
+
+conversion.json holds the table. The choices come from the owner's older converter. AoE1 DE is the only reference, so
+everything without a true counterpart says why: `instead` for a substitute, and `left out` for nothing.
+"""
+
+import json
+from functools import cache
+from importlib.resources import files
+from typing import TypedDict, cast
+
+from ror_missions.cursor import UnreadableError
+
+# Return of Rome has the same civilizations as AoE1 DE, in the same order. 0 is nobody.
+CIVILIZATIONS = (
+    *("", "EGYPTIAN-CIV", "GREEK-CIV", "BABYLONIAN-CIV", "ASSYRIAN-CIV", "MINOAN-CIV", "HITTITE-CIV"),
+    *("PHOENICIAN-CIV", "SUMERIAN-CIV", "PERSIAN-CIV", "SHANG-CIV", "YAMATO-CIV", "CHOSON-CIV", "ROMAN-CIV"),
+    *("CARTHAGIAN-CIV", "PALMYRAN-CIV", "MACEDONIAN-CIV"),
+)
+
+type _Row = dict[str, str | int]
+
+
+class _Table(TypedDict):
+    terrain: dict[str, _Row]
+    objects: dict[str, _Row]
+    switches: dict[str, dict[str, int]]
+
+
+@cache
+def _table() -> _Table:
+    text = files("ror_missions").joinpath("conversion.json").read_text(encoding="utf-8")
+    return cast("_Table", json.loads(text))
+
+
+def _row(part: dict[str, _Row], what: str, kind: int) -> _Row:
+    try:
+        return part[str(kind)]
+    except KeyError:
+        raise UnreadableError(f"The table does not say what {what} {kind} becomes.") from None
+
+
+def new_terrain(kind: int) -> int:
+    return int(_row(_table()["terrain"], "terrain", kind)["id"])
+
+
+def left_out(kind: int) -> str:
+    """Return why an object does not come to Return of Rome, or nothing when it does."""
+    return str(_row(_table()["objects"], "object", kind).get("left out", ""))
+
+
+def new_object(kind: int) -> int:
+    return int(_row(_table()["objects"], "object", kind)["id"])
+
+
+def civilization(number: int) -> str:
+    if not 1 <= number < len(CIVILIZATIONS):
+        raise UnreadableError(f"We do not know civilization {number}.")
+    return CIVILIZATIONS[number]
+
+
+def switched(names: tuple[str, ...], what: str) -> tuple[int, ...]:
+    """Return the ids of what a player may not have. `what` is building or technology."""
+    rows = [_table()["switches"][name] for name in names]
+    return tuple(row[what] for row in rows if what in row)
+
+
+def terrain_change(kind: int) -> str:
+    """Return how a terrain differs in Return of Rome, or nothing when it is the same one."""
+    row = _row(_table()["terrain"], "terrain", kind)
+    return f"{row['name']} is {row['becomes']}: {row['instead']}" if "instead" in row else ""
+
+
+def object_change(kind: int) -> str:
+    """Return how an object differs in Return of Rome, or nothing when it is the same one."""
+    row = _row(_table()["objects"], "object", kind)
+    if "left out" in row:
+        return f"{row['name']} is left out: {row['left out']}"
+    return f"{row['name']} is {row['becomes']}: {row['instead']}" if "instead" in row else ""

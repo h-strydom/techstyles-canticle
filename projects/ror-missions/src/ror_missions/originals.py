@@ -9,7 +9,6 @@ the last byte.
 """
 
 import zlib
-from collections import Counter
 from dataclasses import dataclass, field
 
 from ror_missions.cursor import Cursor, UnreadableError
@@ -48,6 +47,8 @@ class Object:
     kind: int
     x: float
     y: float
+    z: float = 0
+    rotation: float = 0
 
 
 @dataclass(frozen=True)
@@ -90,10 +91,12 @@ class Original:
 
     width: int
     height: int
-    terrain: Counter[int]
+    terrain: bytes  # One for each tile, row by row from (0, 0).
+    heights: bytes
     victory: dict[str, int]
     players: tuple[Player, ...]
     neutral: tuple[Object, ...]
+    ownerless: tuple[Object, ...] = ()  # Their owner does not take part.
 
 
 @dataclass
@@ -189,11 +192,11 @@ def _rules(cursor: Cursor) -> _Rules:
     return _Rules(victory, stances, switches, ages)
 
 
-def _map(cursor: Cursor) -> tuple[int, int, Counter[int]]:
+def _map(cursor: Cursor) -> tuple[int, int, bytes]:
     width, height = cursor.numbers("I", 2)
     if not (0 < width <= LARGEST_MAP and 0 < height <= LARGEST_MAP):
         raise UnreadableError(f"The map would be {width} by {height}.")
-    return width, height, Counter(cursor.take(3 * width * height)[::3])
+    return width, height, cursor.take(3 * width * height)
 
 
 def _owners(cursor: Cursor) -> int:
@@ -206,12 +209,13 @@ def _owners(cursor: Cursor) -> int:
 def _objects(cursor: Cursor, width: int, height: int) -> tuple[Object, ...]:
     found: list[Object] = []
     for _ in range(cursor.number("I")):
-        x, y, _ = cursor.fractions(3)
+        x, y, z = cursor.fractions(3)
         number, kind = cursor.number("I"), cursor.number("H")
-        cursor.skip(5)
+        cursor.skip(1)
+        (rotation,) = cursor.fractions(1)
         if not (-1 <= x <= width + 1 and -1 <= y <= height + 1):
             raise UnreadableError(f"Object {number} stands outside the map.")
-        found.append(Object(number, kind, x, y))
+        found.append(Object(number, kind, x, y, z, rotation))
     return tuple(found)
 
 
@@ -269,7 +273,7 @@ def read(content: bytes) -> Original:
     head = _head(cursor)
     _skip_ai(cursor)
     rules = _rules(cursor)
-    width, height, terrain = _map(cursor)
+    width, height, tiles = _map(cursor)
     owners = _owners(cursor)
     owned = _Owned(
         stocks=[tuple(map(int, cursor.fractions(5))) for _ in range(owners - 1)],
@@ -280,5 +284,7 @@ def read(content: bytes) -> Original:
     active = [place for place, record in enumerate(head.records) if record[0]]
     if any(place >= PLACES_ON_THE_MAP for place in active):
         raise UnreadableError("A player takes part who has no place on the map.")
+    absent = [things for place, things in enumerate(owned.objects[1:]) if place not in active]
+    ownerless = tuple(thing for things in absent for thing in things)
     players = tuple(_player(place, head, rules, owned) for place in active)
-    return Original(width, height, terrain, rules.victory, players, owned.objects[0])
+    return Original(width, height, tiles[::3], tiles[1::3], rules.victory, players, owned.objects[0], ownerless)

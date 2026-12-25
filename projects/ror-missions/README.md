@@ -1,17 +1,19 @@
 # ror-missions
 
-The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Return of Rome, with new computer opponents.
+The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Return of Rome, rebuilt tile for tile, with new computer opponents.
 
 - **For:** Return of Rome.
 - **Belongs here:** what turns an original mission into one for Return of Rome, and our briefs, triggers and mission AIs.
-- **Does not belong here:** original scenarios, their texts and maps, or a finished build ([what may be public](design.md#what-may-be-public)).
+- **Does not belong here:** files of AoE1 DE, or a finished build.
 
-**Status:** the first campaign is chosen and its briefs are proposals. The reader of the original missions works, and the maps for our tries can be made. No mission can be played yet.
+**Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects and players. No game has loaded one yet, nothing acts in them, and they cannot be won. The first campaign to finish is Reign of the Hittites.
 
 | File | What is in it |
 |---|---|
 | [briefs/](briefs/README.md) | One brief for each mission: what every opponent does and never does |
 | [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
+| [substitutes.md](substitutes.md) | What differs from the original, how often, and what is doubtful |
+| [comfort.md](comfort.md) | What we add for comfort |
 | [tries.md](tries.md) | What must be tried in the game first |
 
 ## Use
@@ -22,6 +24,8 @@ You need your own AoE1 DE. Run the commands in the top folder of the repository,
 |---|---|
 | `uv run ror-missions list INSTALLATION` | Reads every mission to the last byte, and prints a line with its size, players and SHA-256 |
 | `uv run ror-missions facts INSTALLATION hittites 1` | Prints the players, objects, map and victory of one mission |
+| `uv run ror-missions convert INSTALLATION FOLDER` | Saves every mission as a scenario of Return of Rome, reads it back and compares it with the original. `--campaign hittites` takes one campaign, `--original` leaves our comfort out. Beside each scenario stands a text with its differences. All 61 take about two and a half minutes |
+| `uv run ror-missions compare INSTALLATION FOLDER` | Compares scenarios that are there already, with the same names. So a file that the game has saved again can be compared too, as long as its version is 1.59 |
 | `uv run ror-missions try 1 FOLDER` | Saves the map of one of our [tries](tries.md). It never writes over a file |
 
 The reader steps over the mission's own AI by its length, and prints no text of the game except the names of players. To play the map of a try, copy it into the folder `resources/_common/scenario` of your user folder. On Windows that is `Games/Age of Empires 2 DE/` and a long number, in your home folder. That AoE2 DE and Return of Rome share this folder is not tested here.
