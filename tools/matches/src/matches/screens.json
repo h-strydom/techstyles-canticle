@@ -1,0 +1,46 @@
+{
+  "size": [1920, 1080],
+  "screens": {
+    "menu": { "box": [255, 318, 480, 356], "differs": 0.1 },
+    "single-player": { "box": [780, 280, 1120, 325], "differs": 0.1 },
+    "lobby": { "box": [860, 120, 1060, 155], "differs": 0.005 },
+    "location": { "box": [860, 120, 1060, 155], "differs": 0.005 },
+    "civilization": { "box": [725, 38, 1195, 84], "differs": 0.005 },
+    "match": { "box": [1550, 915, 1600, 960], "differs": 0.05 },
+    "ended": { "box": [1070, 702, 1240, 738], "differs": 0.1 },
+    "statistics": { "box": [860, 108, 1060, 145], "differs": 0.005 },
+    "our-map": { "part_of": "lobby", "box": [1420, 374, 1600, 396], "differs": 0.005 },
+    "standard-mode": { "part_of": "lobby", "box": [1200, 250, 1630, 368], "differs": 0.005 },
+    "standard-size": { "part_of": "lobby", "box": [1200, 400, 1630, 432], "differs": 0.005 },
+    "standard-rules": { "part_of": "lobby", "box": [1200, 468, 1630, 726], "differs": 0.005 },
+    "standard-options": { "part_of": "lobby", "box": [1190, 800, 1650, 1006], "differs": 0.005 },
+    "standard-places": { "part_of": "lobby", "box": [360, 458, 1110, 772], "differs": 0.005 }
+  },
+  "fields": {
+    "ai-1": [372, 379, 740, 401],
+    "ai-2": [372, 424, 740, 446],
+    "difficulty": [1402, 440, 1600, 459]
+  },
+  "winners": [[526, 295, 570, 326], [526, 345, 570, 376]],
+  "buttons": {
+    "single-player": [367, 337],
+    "skirmish": [730, 703],
+    "ai-1": [571, 390],
+    "ai-2": [571, 435],
+    "difficulty": [1510, 449],
+    "civilization-1": [921, 390],
+    "civilization-2": [921, 435],
+    "civilization-search": [160, 151],
+    "civilization-first": [629, 250],
+    "civilization-confirm": [657, 1010],
+    "civilization-cancel": [1380, 1010],
+    "location": [1510, 384],
+    "location-search": [515, 214],
+    "location-first": [370, 325],
+    "location-apply": [953, 952],
+    "location-cancel": [402, 952],
+    "start": [990, 927],
+    "leave-map": [1153, 719],
+    "statistics-leave": [402, 927]
+  }
+}

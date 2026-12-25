@@ -1,0 +1,52 @@
+import json
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from game_table import PLAN, Table, commit
+from invented_game import Course, learn_all
+
+from matches.pictures import References
+
+
+@pytest.fixture(scope="session")
+def references(tmp_path_factory: pytest.TempPathFactory) -> References:
+    made = References(tmp_path_factory.mktemp("references"))
+    learn_all(made)
+    return made
+
+
+@pytest.fixture
+def make_batch(tmp_path: Path) -> Callable[..., Path]:
+    """Commits a batch with its plan in a repository of its own. A value of None leaves the name out."""
+
+    def make(plan: str = PLAN, **changes: object) -> Path:
+        repository = tmp_path / "repository"
+        folder = repository / "research/experiments/EXP-20260101-01-test"
+        if not folder.exists():
+            folder.mkdir(parents=True)
+            _ = subprocess.run(["git", "init", "-q", str(repository)], check=True)
+        content: dict[str, object] = {
+            "matches": 1,
+            "map": "Arabia",
+            "players": [{"ai": "AI", "civilization": "Britons"}, {"ai": "AI (CD version)", "civilization": "Celts"}],
+            "difficulty": "Extreme",
+            "speed": 8,
+            "time_limit": 900,
+        } | changes
+        _ = (folder / "plan.md").write_text(plan, encoding="utf-8")
+        path = folder / "batch.json"
+        _ = path.write_text(json.dumps({name: value for name, value in content.items() if value is not None}))
+        commit(repository)
+        return path
+
+    return make
+
+
+@pytest.fixture
+def table(make_batch: Callable[..., Path], tmp_path: Path, references: References) -> Callable[..., Table]:
+    def make(*courses: Course, **changes: object) -> Table:
+        return Table(make_batch(**changes), tmp_path / "store", references, *courses)
+
+    return make

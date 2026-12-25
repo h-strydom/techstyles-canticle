@@ -45,8 +45,21 @@
     "seed": { "type": ["integer", "null"], "description": "Null when the game does not allow one" },
     "result": {
       "enum": [1, 2, 3, 4, 5, 6, 7, 8, "draw", "void"],
-      "description": "The place of the player who won. Void is a match that does not count, as the plan says"
+      "description": "The place of the player who won. Draw is also a match that ended at its time limit. Void is a match that does not count, as the plan says"
     },
+    "ended": {
+      "enum": ["win", "time limit", "sources disagree", "hang", "left", "wrong settings"],
+      "description": "How it ended. Left is a match that somebody or something else closed"
+    },
+    "sources": {
+      "type": "object",
+      "description": "Who won, as each output of the game says it: our script, the recording and the last page. Null when one says nothing",
+      "additionalProperties": { "type": ["integer", "null"] }
+    },
+    "batch": { "type": "string", "minLength": 1, "description": "The file beside the plan that says what was played" },
+    "started": { "type": "string", "description": "Time on the clock, with its zone" },
+    "finished": { "type": "string" },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "Anything odd" },
     "seconds": { "type": "integer", "minimum": 0, "description": "Length in game time" },
     "files": {
       "type": "object",

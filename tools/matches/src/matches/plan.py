@@ -1,0 +1,206 @@
+"""Reads the committed plan of a batch, and refuses one that may not start (RUN-2)."""
+
+import json
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+# Extra presses of the key for a faster game, from the speed "Fast" on the page with the settings.
+SPEEDS = {2: 0, 4: 1, 8: 2}
+AIS_OF_THE_GAME = ("AI", "AI (CD version)", "AI (HD version)")
+DIFFICULTIES = {"Easiest": 4, "Standard": 3, "Moderate": 2, "Hard": 1, "Hardest": 0, "Extreme": -1}
+
+# The numbers of the game's scripts. The runner uses them to see that the right ones play. Add one when you need it.
+CIVILIZATIONS = {
+    "Britons": 1,
+    "Franks": 2,
+    "Goths": 3,
+    "Teutons": 4,
+    "Japanese": 5,
+    "Chinese": 6,
+    "Byzantines": 7,
+    "Persians": 8,
+    "Saracens": 9,
+    "Turks": 10,
+    "Vikings": 11,
+    "Mongols": 12,
+    "Celts": 13,
+    "Spanish": 14,
+}
+
+# As checks/ reads a plan. No code imports from there, so this is the short form.
+_NEEDED = ("Searched", "Found", "Main measure", "Pass", "Fail", "Undecided", "Stop", "Review")
+_NOT_REVIEWED = re.compile(r"(not|no|none|nobody|never|pending|todo|n/a|-|\?)(\W.*)?", re.IGNORECASE)
+
+
+class PlanError(Exception):
+    """The batch may not start."""
+
+
+@dataclass(frozen=True)
+class Player:
+    """One place in the match."""
+
+    ai: str
+    civilization: str
+    version: str | None
+    folder: str | None
+
+
+@dataclass(frozen=True)
+class Batch:
+    """A committed batch: what to play, and how often."""
+
+    path: Path
+    repository: Path
+    commit: str
+    matches: int
+    map: str
+    players: tuple[Player, Player]
+    difficulty: str
+    speed: int
+    time_limit: int
+
+    @property
+    def name(self) -> str:
+        """The name of the file, which the lines of the matches repeat."""
+        return self.path.name
+
+
+def git(folder: Path, *arguments: str) -> bytes:
+    """Run git in a folder.
+
+    Raises:
+        PlanError: Git refuses.
+    """
+    done = subprocess.run(["git", "-C", str(folder), *arguments], capture_output=True, check=False)
+    if done.returncode != 0:
+        raise PlanError(f"git {arguments[0]}: {done.stderr.decode(errors='replace').strip()}")
+    return done.stdout
+
+
+def last_commit(folder: Path, *paths: str) -> str:
+    """Return the last commit that changed one of the paths.
+
+    Raises:
+        PlanError: There is none, or a path has changes that are not committed.
+    """
+    commit = git(folder, "log", "-1", "--format=%H", "--", *paths).decode().strip()
+    if not commit or git(folder, "status", "--porcelain", "--", *paths).strip():
+        raise PlanError(f"Commit this first: {', '.join(paths)}")
+    return commit
+
+
+def _check_plan(text: str) -> None:
+    found = cast("list[tuple[str, str]]", re.findall(r"^- ([A-Z][^:\n]*): (.+)$", text, re.MULTILINE))
+    lines = dict(found)
+    missing = [name for name in _NEEDED if lines.get(name, "...").startswith("...")]
+    if missing:
+        raise PlanError(f"The plan is not complete. These lines are missing: {', '.join(missing)}")
+    if _NOT_REVIEWED.fullmatch(lines["Review"]):
+        raise PlanError("Nobody has reviewed the plan yet (RES-3).")
+
+
+class _Document:
+    def __init__(self, content: object, where: str) -> None:
+        if not isinstance(content, dict):
+            raise PlanError(f"{where} is not an object with names and values.")
+        self._content: dict[str, object] = cast("dict[str, object]", content)
+        self._where: str = where
+
+    def text(self, name: str) -> str:
+        value = self._content.pop(name, None)
+        if not isinstance(value, str) or not value:
+            raise PlanError(f'"{name}" in {self._where} must be a text.')
+        return value
+
+    def optional(self, name: str) -> str | None:
+        return self.text(name) if name in self._content else None
+
+    def one_of(self, name: str, allowed: dict[str, int]) -> str:
+        value = self.text(name)
+        if value not in allowed:
+            raise PlanError(f'"{name}" in {self._where} must be one of: {", ".join(allowed)}')
+        return value
+
+    def number(self, name: str) -> int:
+        value = self._content.pop(name, None)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise PlanError(f'"{name}" in {self._where} must be a whole number above 0.')
+        return value
+
+    def list(self, name: str) -> list[object]:
+        value = self._content.pop(name, None)
+        if not isinstance(value, list):
+            raise PlanError(f'"{name}" in {self._where} must be a list.')
+        return cast("list[object]", value)
+
+    def end(self) -> None:
+        if self._content:
+            raise PlanError(f"{self._where} has unknown names: {', '.join(self._content)}")
+
+
+def _player(content: object, where: str) -> Player:
+    document = _Document(content, where)
+    player = Player(
+        ai=document.text("ai"),
+        civilization=document.one_of("civilization", CIVILIZATIONS),
+        version=document.optional("version"),
+        folder=document.optional("folder"),
+    )
+    document.end()
+    if player.ai in AIS_OF_THE_GAME:
+        if player.folder or player.version:
+            raise PlanError(f"{where}: an AI of the game has the version of the game, and no folder.")
+    elif (player.folder is None) == (player.version is None):
+        raise PlanError(f'{where}: our own AI needs a "folder", and an AI of somebody else a "version".')
+    if player.folder and not re.fullmatch(r"ai/[\w-]+(/[\w-]+)*", player.folder):
+        raise PlanError(f"{where}: only an AI from the folder ai/ of this repository is installed.")
+    return player
+
+
+def read(path: Path) -> Batch:
+    """Read a batch and the experiment's plan beside it, both as they are committed.
+
+    Raises:
+        PlanError: Something is missing, wrong or not committed.
+    """
+    path = path.resolve()
+    if not path.is_file():
+        raise PlanError(f"There is no file {path.name}.")
+    repository = Path(git(path.parent, "rev-parse", "--show-toplevel").decode().strip())
+    commit = last_commit(path.parent, path.name)
+    plan = git(path.parent, "show", f"{commit}:./plan.md").decode()
+    _check_plan(plan)
+    if plan.partition("\n## Deviations")[0] != _now(path.parent / "plan.md").partition("\n## Deviations")[0]:
+        raise PlanError(f"plan.md changed after the commit of {path.name}. Commit the batch after the plan.")
+    try:
+        document = _Document(cast("object", json.loads(path.read_text(encoding="utf-8"))), path.name)
+    except json.JSONDecodeError as error:
+        raise PlanError(f"{path.name} is not JSON: {error}") from error
+    players = [_player(each, f"player {number}") for number, each in enumerate(document.list("players"), start=1)]
+    if len(players) != 2:  # noqa: PLR2004 the runner plays one against one
+        raise PlanError("A batch has two players.")
+    batch = Batch(
+        path=path,
+        repository=repository,
+        commit=commit,
+        matches=document.number("matches"),
+        map=document.text("map"),
+        players=(players[0], players[1]),
+        difficulty=document.one_of("difficulty", DIFFICULTIES),
+        speed=document.number("speed"),
+        time_limit=document.number("time_limit"),
+    )
+    document.end()
+    if batch.speed not in SPEEDS:
+        raise PlanError(f'"speed" must be one of: {", ".join(map(str, SPEEDS))}')
+    if not re.fullmatch(r"\w+", batch.map):
+        raise PlanError('"map" is the name of a map of the game, such as Arabia.')
+    return batch
+
+
+def _now(path: Path) -> str:
+    return path.read_text(encoding="utf-8")

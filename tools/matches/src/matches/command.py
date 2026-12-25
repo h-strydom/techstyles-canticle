@@ -1,0 +1,102 @@
+"""The command `matches`."""
+
+import argparse
+import sys
+import time
+from collections.abc import Sequence
+from pathlib import Path
+
+from matches.batch import BatchStoppedError, Runner
+from matches.desktop import Desktop, SettingsError, read_settings
+from matches.game import Game, GameGoneError
+from matches.lobby import Eyes, UnknownScreenError
+from matches.match import Match, PauseError, WrongMatchError
+from matches.pictures import MissingReferenceError, References
+from matches.plan import PlanError, last_commit, read
+from matches.recording import RecordingError
+from matches.state import StateError
+from matches.store import Store, StoreError
+
+SETTINGS = Path("~/.config/canticle/matches.json")
+STOPPED = (
+    *(BatchStoppedError, GameGoneError, MissingReferenceError, PlanError, RecordingError, SettingsError),
+    *(StateError, StoreError, UnknownScreenError, WrongMatchError),
+)
+_REFUSED, _PAUSED, _INTERRUPTED = 2, 3, 130
+
+
+class _Options(argparse.Namespace):
+    what: str = ""
+    batch: Path = Path()
+    names: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
+    settings: Path = SETTINGS
+    minutes: float | None = None
+
+
+def _options(arguments: Sequence[str] | None) -> _Options:
+    parser = argparse.ArgumentParser(prog="matches", description="Matches between two computer players in AoE2 DE.")
+    _ = parser.add_argument("--settings", type=Path, default=SETTINGS, help="the local file on how to reach the game")
+    commands = parser.add_subparsers(dest="what", required=True)
+    run = commands.add_parser("run", help="play the matches of a committed batch, or go on with it")
+    _ = run.add_argument("batch", type=Path)
+    _ = run.add_argument("--minutes", type=float, help="stop after this time. The same command goes on")
+    learn = commands.add_parser("learn", help="store parts of the screen that the game shows now as references")
+    _ = learn.add_argument("names", nargs="+", metavar="name", help="a screen, or a field and its text: ai-1=AI")
+    return parser.parse_args(arguments, _Options())
+
+
+def _say(text: str) -> None:
+    print(f"{time.strftime('%H:%M:%S')} {text}", flush=True)
+
+
+def _runner_version() -> str:
+    package = Path(__file__).parents[2]
+    return last_commit(package.parent, package.name)
+
+
+def _run(options: _Options, game: Game, store: Store, references: References) -> int:
+    until = time.monotonic() + options.minutes * 60 if options.minutes else None
+    match = Match(
+        game=game,
+        eyes=Eyes(game, references, store.pictures()),
+        store=store,
+        batch=read(options.batch),
+        runner=_runner_version(),
+        say=_say,
+        time_is_over=lambda: until is not None and time.monotonic() > until,
+    )
+    try:
+        done = Runner(match, _say).run()
+    except PauseError:
+        done = False
+    if not done:
+        _say("The time is over. The same command goes on.")
+        return _PAUSED
+    _say("The batch is done.")
+    return 0
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the command.
+
+    Returns:
+        0 when all went well, 2 when a person has to look, 3 when the time of `--minutes` was over first, and 130 when
+        somebody stopped it.
+    """
+    options = _options(arguments)
+    try:
+        settings = read_settings(options.settings.expanduser())
+        game, folder = Desktop(settings), Path(settings["store"])
+        references = References(folder / "references")
+        if options.what == "run":
+            return _run(options, game, Store(folder), references)
+        picture = game.picture()
+        for name in options.names:
+            print(references.learn(name, picture))
+    except STOPPED as problem:
+        print(f"Stopped: {problem}", file=sys.stderr)
+        return _REFUSED
+    except KeyboardInterrupt:
+        print("Stopped by hand. The match goes on, and so does the same command.", file=sys.stderr)
+        return _INTERRUPTED
+    return 0
