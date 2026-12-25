@@ -7,16 +7,8 @@
     "research/experiments/EXP-20261225-07-stepping-back/stepping.xs"
   ],
   "players": [
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    },
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    }
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" },
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" }
   ],
   "difficulty": "Extreme",
   "speed": 2,

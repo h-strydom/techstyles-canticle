@@ -7,16 +7,8 @@
     "research/experiments/EXP-20261225-06-an-army-at-a-palisade/palisade.xs"
   ],
   "players": [
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    },
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    }
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" },
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" }
   ],
   "difficulty": "Extreme",
   "speed": 2,

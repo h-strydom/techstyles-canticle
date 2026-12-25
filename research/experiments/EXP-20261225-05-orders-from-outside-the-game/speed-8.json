@@ -6,16 +6,8 @@
     "research/experiments/EXP-20261225-05-orders-from-outside-the-game/orders.xs"
   ],
   "players": [
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    },
-    {
-      "ai": "CanticleIdle",
-      "folder": "ai/idle",
-      "civilization": "Franks"
-    }
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" },
+    { "ai": "CanticleIdle", "folder": "ai/idle", "civilization": "Franks" }
   ],
   "difficulty": "Extreme",
   "speed": 8,
