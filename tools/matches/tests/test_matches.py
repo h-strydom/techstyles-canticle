@@ -342,7 +342,13 @@ def test_a_match_that_runs_too_fast_is_slowed_down(table: MakeTable):
 
 def test_another_speed_than_planned_is_noted(table: MakeTable):
     one = table(Course(ends=800))
-    one.game.refuses_presses = 9
+    begin = one.game.begin
+
+    def start_without_keys() -> None:
+        begin()
+        one.game.refuses_presses = 9
+
+    one.game.begin = start_without_keys
     assert one.run()
     assert "ran at speed 2.0" in notes(one)
 
