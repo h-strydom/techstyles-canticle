@@ -8,7 +8,7 @@
 - Fail: at least one reading is not as predicted, and it is the same in both runs
 - Undecided: anything else
 - Stop: after 48 readings, which are 2 runs of the 15 in part A and 2 of the 9 in part B
-- Review: not yet
+- Review: passed on the second look, 2026-12-25, before any reading, by an independent agent that did not write the plan, on condition of one change: reading 14 starts in the Imperial Age. The first look blocked it on the source of the predictions and on the rule for a fail
 
 ## Method
 
@@ -37,7 +37,7 @@ Each civilization has a Town Center at the start, and what the third column name
 | 11 | Malay | Imperial Age, a Market | Look at the Market | Guilds works. The tree page says no |
 | 12 | Malay | Castle Age, a Castle and a Dock | Research Thalassocracy, and look at the Dock | it is a Harbor |
 | 13 | Cumans | Feudal Age | Look at the Town Center among the buildings, and build it | works |
-| 14 | Burgundians | Castle Age, a Castle and no Barracks | Research Flemish Revolution | all Villagers become Flemish Militia |
+| 14 | Burgundians | Imperial Age, a Castle and no Barracks | Research Flemish Revolution | all Villagers become Flemish Militia |
 | 15 | Mapuche | Feudal Age, an Archery Range and a Settlement | Look at both | both train Skirmishers |
 
 ### Part B: something is off
