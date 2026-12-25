@@ -78,16 +78,7 @@ The three Hittite missions come first, because they are built first.
 
 **1. [The Assassins](yamato/1-the-assassins.md)**
 
-- Is the mission lost at once when Xu Fu dies?
-  - Answer: ____
-- Does the empty village at (7, 55) become yours, and can you train there?
-  - Answer: ____
-
-**6. [Coup](yamato/6-coup.md)**
-
-- What do you see and hear when the Soga (red) want tribute? How much, and how often?
-  - Answer: ____
-- What makes you enemies? Try it with gifts, without, and with an early move.
+- Does anybody come for Xu Fu at the start, or do all wait until you come near?
   - Answer: ____
 
 ### The Rise of Rome
@@ -219,7 +210,7 @@ The three Hittite missions come first, because they are built first.
 
 **2. [Island Hopping](yamato/2-island-hopping.md)**
 
-- Do new enemy ships appear, and from which Dock?
+- How often does a new War Galley come from the Dock in the south?
   - Answer: ____
 
 **3. [Capture](yamato/3-capture.md)**
@@ -229,6 +220,8 @@ The three Hittite missions come first, because they are built first.
 
 **4. [The Mountain Temple](yamato/4-the-mountain-temple.md)**
 
+- Do the brown Kibi attack in the first two minutes, and do they come on foot or by ship?
+  - Answer: ____
 - Does the red Izumo attack before you come?
   - Answer: ____
 
@@ -239,12 +232,14 @@ The three Hittite missions come first, because they are built first.
 
 **7. [Jinshin War](yamato/7-jinshin-war.md)**
 
-- How long does Asuka (yellow) live without your help? Do red horse archers harass you?
+- Does Asuka (yellow) survive the first attack without your help?
+  - Answer: ____
+- When do red Horse Archers first come to your town?
   - Answer: ____
 
 **8. [Fujiwara Revolts](yamato/8-fujiwara-revolts.md)**
 
-- Does red cross the strait to your town? Does it ever build a Wonder?
+- How do the red soldiers come to your fortress: on foot, or by ship?
   - Answer: ____
 
 ### The Rise of Rome

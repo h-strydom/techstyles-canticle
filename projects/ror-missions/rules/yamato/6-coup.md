@@ -65,32 +65,35 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 
 ### Differences from the original
 
-- Not settled: how the Soga ask for gifts and turn on you. See the doubts.
+- The file knows nothing of the tribute, so the original does it in another way. Here triggers do it: they ask, count the time, and make both of you enemies.
 
 ## 4. Intended behaviour
 
 Status: proposed
 
+**Approved already: the tribute of the Soga.** The owner told it from play, and it is complete. The rest is proposed.
+
 ### Soga (2), red, Yamato
 
 - **Goal** (shown): Keep their power over the throne. They are your ally in name, and suspicious.
 - **Does** (shown): Holds the capital right beside you, with 15 Archers and four Stone Throwers, and is two ages ahead of you.
-- **Does** (shown): Can be kept quiet with gifts, until you are strong enough.
-- **Does** (assumed): Turns against you when no gift comes for a while. A message warns the player before.
-- **You** (shown): Give gifts, trade for gold with the Fujiwara, or move to the empty town beside them at (77, 87).
-- **Settings** (assumed): first attack minute 12, later after each gift; size 5 to 15; target your town; never attacks the Fujiwara first.
+- **Does** (seen): Asks for 200 gold at minute 3, and again every 3 minutes, always the same amount. With the fee you pay 250.
+- **Does** (seen): Gives you 30 seconds to pay. The first missed payment makes it your enemy for good, and then you have to fight it.
+- **Does** (described, Full guide): As your enemy it follows you over the water with Triremes and Catapult Triremes, and lands Archers, Horse Archers and Catapults.
+- **You** (shown): Pay, trade for gold with the Fujiwara, or move to the empty town beside them at (77, 87).
+- **Settings** (assumed): first attack one minute after the first missed payment; size 5 to 15; target your town, also across the water; never as long as you pay.
 
 ### Fujiwara (3), yellow, Yamato
 
 - **Goal** (shown): Trade with you and shelter you. They hate the Soga.
 - **Does** (shown): A small town with a Dock and three villagers that stays in the Tool Age.
 - **Does** (assumed): General opponent of the Soga that mostly defends.
+- **Does** (described, Full guide): Its towers shelter you only until the first Catapult of the Soga lands.
 - **Settings** (assumed): first attack none; size 2 to 5; target Soga soldiers near its town; never attacks you.
-
-**Watch in the original:** what the Soga do when you give nothing, how much is enough, how often they want it, and what the player sees and hears. Try once with gifts, once without, and once with an early move.
 
 ## 5. Open doubts and known faults
 
-- **Known fault of the old version:** the Soga never ask for tribute. The mission file has no condition and no message about it, so the original does it in some other way.
-- You may not attack an ally by accident. When do you become enemies: by your choice, by your first attack, or by theirs?
-- Return of Rome has a trigger condition for tribute. That it counts gifts to a computer player must be tried.
+- **Known fault of the old version:** the Soga never ask for tribute.
+- Winning asks the same before and after the break: the Government Center of the Soga at (44, 13) must fall. The file never asks whether you are allies or enemies, so you can also strike while you still pay. Your own attack makes you enemies at once.
+- **The build needs a clock.** At minutes 3, 6, 9 and so on it asks for 200 gold more than before, and 30 seconds later it looks whether they came. Return of Rome has a trigger condition for tribute. That it counts gifts to a computer player, and takes a fee of 50 as in the original, must be tried.
+- After a move of yours the Soga must land. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).

@@ -226,6 +226,8 @@ What follows for a build (proposed): on Moderate the first such group comes late
 
 **No player may build a Wonder, unless the mission allows it.** This is the owner's rule, to prevent a cheap win. The files leave the Wonder switched on in most missions, also where nothing counts it. We allow it only where the file gives it a use: somebody must own one, somebody must lose one that does not stand yet, or the standard rules let everybody win by one. A document mentions the Wonder only then. A Wonder that stands on the map from the start is not touched by this.
 
+The table shows who could build one by the file. The Fujiwara (2) never do, as the owner saw, and Nineveh (2) builds one and never a second.
+
 <!-- The Wonders, made by `ror-missions rules`. Do not edit them. -->
 
 | Mission | Who may build a Wonder |

@@ -78,8 +78,10 @@ Status: proposed
 - **Goal** (shown): Keep the relic at (48, 12).
 - **Does** (shown): 70 soldiers and five Stone Throwers in eight posts in the canyon, with 15 towers. It cannot grow.
 - **Does** (assumed): Guard at every post. The largest post, in the middle, can be passed.
+- **Does** (described, Wiki): On easy levels soldiers follow you, each at his own pace, so that you can beat them one by one.
+- **Difficulty** (described, Wiki): On hard levels an attack calls the neighbours. They walk to the place where they last saw you.
 - **You** (shown): Choose your fights, because you need not beat everybody. Look for friends on the way.
-- **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together below Hard.
 
 **Watch in the original:** which posts are awake when you pass, and how far they follow.
 
