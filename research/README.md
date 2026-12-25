@@ -13,6 +13,7 @@ This folder holds what we ask, what we tried and what we know: questions, experi
 | [findings/](findings/README.md) | What we know, how to search it, and the current build |
 | [literature/](literature/README.md) | What others know, the gap, and the sharper research question |
 | [old-findings.md](old-findings.md) | The findings of the owner's older projects, sorted. Not checked unless a finding says so |
+| [rediscovery.md](rediscovery.md) | Which old findings we test again, in which order, and what is missing for it |
 | [scenario-editor.md](scenario-editor.md) | What to look at in the scenario editor of AoE2 DE, to compare it with Python |
 | `experiments/` | A folder for each experiment, from the first one on |
 | `playtests/` | Notes of what a person saw, from the first one on |
