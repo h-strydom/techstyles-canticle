@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 81af2fd20edf4f3b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4221f1a31d09ad86 -->
 
 ## 1. Factions
 
@@ -66,11 +66,13 @@ Belongs to nobody:
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Greek Mercenaries (1) | Iron Age, with all its technologies | Granary, Market, Government Center, Wonder |
+| **You**, Greek Mercenaries (1) | Iron Age, with all its technologies | Granary, Government Center, Wonder |
 | Persia (2) | Iron Age, with all its technologies | nothing |
 | Persia (3) | Iron Age, with all its technologies | nothing |
 | Persia (4) | Iron Age, with all its technologies | nothing |
 | Persia (5) | Iron Age, with all its technologies | nothing |
+
+The file also names, without effect: **You**, Greek Mercenaries (1): Market, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

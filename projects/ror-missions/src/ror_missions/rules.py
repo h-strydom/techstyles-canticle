@@ -2,7 +2,7 @@
 
 import hashlib
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 from ror_missions import camps, goals, tree
 from ror_missions.campaigns import Mission
@@ -95,17 +95,53 @@ def _listed(kinds: tuple[tuple[str, ...], ...]) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _reach(player: Player, off: Iterable[str], people: str | None = None) -> tree.Reach:
+    start = min(AGES.index(player.age), len(AGE_NAMES) - 1)
+    standing = {object_name(thing.kind) for thing in player.objects} & set(tree.BUILDINGS)
+    return tree.reach(civilization_name(player.civilization) if people is None else people, start, off, standing)
+
+
+def _limits(player: Player) -> tuple[list[str], dict[str, str]]:
+    """Give the switched-off buildings that change something, and why the others change nothing.
+
+    A Town Center always counts, because a player without one can found the first as at a nomad start.
+    """
+    ages = [name for name in player.switched_off if name in AGES]
+    off = [name for name in SWITCHED if name in player.switched_off and name not in AGES]
+    by_age = _reach(player, ages, people="").things[0]
+    by_people = _reach(player, ages).things[0]
+    left, implied = _reach(player, player.switched_off), dict[str, str]()
+    for name in reversed(off):
+        others = [each for each in off if each != name and each not in implied]
+        if name == tree.CENTER or _reach(player, [*ages, *others]) != left:
+            continue
+        if name not in by_age:
+            implied[name] = "already out by the age"
+        elif name not in by_people:
+            implied[name] = "which this people never has"
+        else:
+            implied[name] = "already out by what is switched off before it"
+    return [name for name in off if name not in implied], implied
+
+
+def _said_twice(original: Original) -> Iterator[str]:
+    """Name what the file switches off although the player could not have it anyway."""
+    for player in original.players:
+        implied = _limits(player)[1]
+        for reason in dict.fromkeys(implied.values()):
+            names = ", ".join(name for name in SWITCHED if implied.get(name) == reason)
+            yield f"{_called(player, original)}: {names}, {reason}"
+
+
 def _follows(player: Player) -> str:
     """Say what goes with the switched-off buildings of a player, by the tree of the original."""
     ages_off = [name for name in player.switched_off if name in AGES]
-    people, start = civilization_name(player.civilization), min(AGES.index(player.age), len(AGE_NAMES) - 1)
-    standing = {object_name(thing.kind) for thing in player.objects} & set(tree.BUILDINGS)
-    left = tree.reach(people, start, player.switched_off, standing)
-    full = tree.reach(people, start, ages_off, standing)
+    standing = {object_name(thing.kind) for thing in player.objects}
+    left, full = _reach(player, player.switched_off), _reach(player, ages_off)
     said: list[str] = []
     if left.age < full.age:
         said.append(f"The {AGE_NAMES[left.age + 1]} is out of reach, because too few buildings for it are left")
-        full = tree.reach(people, start, AGE_NAMES[left.age + 1 :], standing)
+        full = _reach(player, AGE_NAMES[left.age + 1 :])
     lost = full.without(left, player.switched_off)
     if sum(map(len, lost)) > sum(map(len, left.things)):
         said.append(f"Only this is left. {_listed(left.things)}")
@@ -117,16 +153,19 @@ def _follows(player: Player) -> str:
     if not said:
         return ""
     given = "All technologies are given from the start, and whether that opens some of this again is not known. "
-    return (given if start < AGES.index(player.age) else "") + ". ".join(said)
+    return (given if player.age == AGES[-1] else "") + ". ".join(said)
 
 
 def _technology(original: Original) -> Iterator[str]:
     yield "| Player | Ages | Switched off |"
     yield "|---|---|---|"
     for player in original.players:
-        off = [name for name in SWITCHED if name in player.switched_off and name not in AGES]
-        yield f"| {_called(player, original)} | {_ages(player)} | {', '.join(off) or 'nothing'} |"
+        yield f"| {_called(player, original)} | {_ages(player)} | {', '.join(_limits(player)[0]) or 'nothing'} |"
     yield ""
+    twice = "; ".join(_said_twice(original))
+    if twice:
+        yield f"The file also names, without effect: {twice}."
+        yield ""
     follows = [f"- {_called(player, original)}: {text}." for player in original.players if (text := _follows(player))]
     if follows:
         yield f"The limits are these buildings and ages. By [the tree of the original]({TREE}), this goes with them:"

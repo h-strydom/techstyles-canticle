@@ -124,6 +124,22 @@ def _conquest(original: Original) -> tuple[str, str]:
     return f"all enemies are defeated: {', '.join(enemies)}", unclear
 
 
+def _defeats_wanted(original: Original) -> set[int] | None:
+    """Give the players whom you must defeat, if your goals ask for nothing else."""
+    conditions = you(original).conditions
+    if not conditions or any(condition.kind != "defeat a player" for condition in conditions):
+        return None
+    return {condition.player for condition in conditions}
+
+
+def _says_the_same(original: Original) -> bool:
+    """Tell whether your goals and conquest come to the same, however the neutral players count."""
+    wanted = _defeats_wanted(original)
+    stances = you(original).stances
+    against = {player.number for player in original.players[1:] if stances[player.number - 1] != ALLY}
+    return wanted is not None and wanted == against
+
+
 def _unused(original: Original) -> Iterator[str]:
     """Settings that the file holds, and that its way to win does not ask for."""
     if original.victory["mode"] == MODES.index("custom"):
@@ -139,7 +155,8 @@ def _winning(original: Original, things: _Things) -> Iterator[str]:
     if together:
         own += [each for each in ways if each not in own]
         ways = []
-    fall, unclear = _conquest(original) if _asks_for_conquest(original) else ("", "")
+    counts = _asks_for_conquest(original) and not _says_the_same(original)
+    fall, unclear = _conquest(original) if counts else ("", "")
     if own:
         yield "**You win** when " + ("all of this is true:" if len(own) > 1 else "this is true:")
         yield "\n".join(f"- {each}" for each in own)

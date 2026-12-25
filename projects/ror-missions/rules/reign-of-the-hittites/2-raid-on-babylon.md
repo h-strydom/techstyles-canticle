@@ -94,7 +94,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Babylon (2)
 
@@ -130,6 +130,6 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- Does a garrison without villagers stay in the game and fight ([try 2](../../tries.md))?
+- Does a garrison without villagers fight on our orders ([try 2](../../tries.md))?
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.

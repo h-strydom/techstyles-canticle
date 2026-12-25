@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4d2e9c14e9c4eb78 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 33ee3862823ce80b -->
 
 ## 1. Factions
 
@@ -45,8 +45,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Akkadians (3) is defeated
 - Sumerians (2) is defeated
-
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
 
 **You lose** when you are defeated.
 

@@ -79,6 +79,7 @@ Status: proposed
 - **Does** (assumed): The Scout walks from one Discovery to the next. The Clubmen fight explorers who come near them.
 - **You** (shown): Train villagers and explore in a group, because lions, crocodiles and Libyans attack single ones.
 - **Settings** (assumed): first attack none; size 1 to 2; target explorers near them; never your Town Center.
+- **Difficulty** (assumed): It has no economy, so only its pace changes. On Standard the Scout waits at each Discovery, on Moderate a shorter time, and on Hard not at all.
 
 **Watch in the original:** how fast the Scout finds the Discoveries, and in which order. Whether you can hold a Discovery that they have also found.
 
