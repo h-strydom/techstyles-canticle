@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5c9ea5d36e888ad7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9abc356e38552a6d -->
 
 ## 1. Factions
 
@@ -38,9 +38,11 @@ On the map for Hattians (3):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Hittites (1) | Stone Age to Bronze Age | Wonder |
+| **You**, Hittites (1) | Stone Age to Bronze Age | nothing |
 | Hurrians (2) | Tool Age to Iron Age | nothing |
 | Hattians (3) | Stone Age to Iron Age | nothing |
+
+The file also names, without effect: **You**, Hittites (1): Wonder, already out by the age.
 
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
@@ -50,8 +52,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Hattians (3) is defeated
 - Hurrians (2) is defeated
-
-**You also win** when this is true: all enemies are defeated: Hurrians (2), Hattians (3).
 
 **You lose** when you are defeated.
 
@@ -66,7 +66,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Hurrians (2)
 
@@ -87,7 +87,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- Can a converted villager found a Town Center in the Stone Age ([try 3](../../tries.md))?
-- Do two Priests, a Granary and a Storage Pit count as a living player ([try 2](../../tries.md))?
-- When both Priests are dead before the first villager is yours, you can no longer win. The file calls that no defeat.
-- Nobody played the old version to its end, as far as the records say.
+- When both Priests are dead before the first villager is yours, you can no longer win. The file calls that no defeat. See [the general rule](../README.md#losing-something-that-you-need).

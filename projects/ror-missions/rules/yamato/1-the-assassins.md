@@ -106,4 +106,3 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - Tribe (2) wins when Xu Fu is dead and you have no Axeman, Slinger, Bowman and Clubman. You have none of these at the start, so the death of Xu Fu alone may lose the mission. The objectives do not say it.
-- The old version had the same conditions, and nobody played it to the end.

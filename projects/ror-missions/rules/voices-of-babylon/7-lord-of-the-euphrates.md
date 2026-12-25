@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 806e0ed1e8eed212 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9eaabec019c81037 -->
 
 ## 1. Factions
 
@@ -61,8 +61,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - Western Aramaeans (3) is defeated
 - Northern Aramaeans (2) is defeated
-
-**You also win** when this is true: all enemies are defeated: Northern Aramaeans (2), Western Aramaeans (3).
 
 **You lose** when you are defeated.
 

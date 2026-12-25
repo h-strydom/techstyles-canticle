@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 85093dbee3cb10d7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 26ce654ff832c79c -->
 
 ## 1. Factions
 
@@ -74,11 +74,13 @@ Belongs to nobody:
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Hannibal (1) | Iron Age | Dock, Market, Stable, Temple, Government Center, Wonder |
+| **You**, Hannibal (1) | Iron Age | Dock, Market, Stable, Wonder |
 | Tribesmen (2) | Tool Age to Iron Age | Wonder |
 | Romans (3) | Bronze Age to Iron Age | Wonder |
 | Roman Army (4) | Bronze Age to Iron Age | Wonder |
 | Tribesmen (5) | Tool Age to Iron Age | nothing |
+
+The file also names, without effect: **You**, Hannibal (1): Temple, Government Center, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 62927bfee4b68188 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a1615ac3934e232f -->
 
 ## 1. Factions
 
@@ -45,8 +45,10 @@ On the map for Kibi (4):
 |---|---|---|
 | **You**, Homutawake (1) | Bronze Age to Iron Age | Wonder |
 | Izumo (2) | Iron Age | Town Center, Wonder |
-| Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy, Town Center, Wonder |
+| Kibi (3) | Bronze Age | Granary, Storage Pit, Dock, Barracks, Archery Range, Stable, Town Center |
 | Kibi (4) | Bronze Age to Iron Age | Granary, Storage Pit, Stable |
+
+The file also names, without effect: Kibi (3): Wonder, already out by the age; Kibi (3): Market, Temple, Government Center, Siege Workshop, Academy, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

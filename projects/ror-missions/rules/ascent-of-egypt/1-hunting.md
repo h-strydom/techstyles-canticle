@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 25ba1299b547583c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1cf427ba275adc14 -->
 
 ## 1. Factions
 
@@ -22,7 +22,9 @@ On the map for **You**, Your Tribe (1):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Your Tribe (1) | Stone Age | Granary, Storage Pit, Dock, Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy |
+| **You**, Your Tribe (1) | Stone Age | Granary, Storage Pit, Dock, Barracks |
+
+The file also names, without effect: **You**, Your Tribe (1): Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, Academy, already out by the age.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

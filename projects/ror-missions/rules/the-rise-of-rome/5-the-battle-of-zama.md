@@ -123,5 +123,5 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. The file names no defeat, so a faithful mission goes on as well. This is a choice for the owner: see the [general rule](../README.md#losing-something-that-you-need).
+- **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. The file names no defeat, so a faithful mission goes on as well. See the [general rule](../README.md#losing-something-that-you-need).
 - The Heavy Horse Archers at the camps belong to nobody in the file, so they should join who comes first. Carthage must not get them.

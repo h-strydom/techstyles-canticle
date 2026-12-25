@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6d4c4668089cb583 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c51d41b688fce1fb -->
 
 ## 1. Factions
 
@@ -64,8 +64,6 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 **You win** when this is true:
 
 - Crassus (2) is defeated
-
-**You also win** when this is true: all enemies are defeated: Crassus (2).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 

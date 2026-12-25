@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1dfe5937e733c80e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: df54980bfcabc269 -->
 
 ## 1. Factions
 
@@ -69,12 +69,14 @@ On the map for Larissa Garrison (6):
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Macedonia (1) | Bronze Age to Iron Age | Temple |
+| **You**, Macedonia (1) | Bronze Age to Iron Age | nothing |
 | Larissa (2) | Iron Age | nothing |
 | Roman Army (3) | Bronze Age to Iron Age | nothing |
 | Roman Army (4) | Bronze Age to Iron Age | nothing |
 | Greeks (5) | Tool Age to Iron Age | nothing |
 | Larissa Garrison (6) | Iron Age | nothing |
+
+The file also names, without effect: **You**, Macedonia (1): Temple, which this people never has.
 
 No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 

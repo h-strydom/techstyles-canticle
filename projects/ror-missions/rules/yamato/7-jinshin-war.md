@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b13dd328f155e3c4 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f8411d6aef48c5ec -->
 
 ## 1. Factions
 
@@ -42,7 +42,9 @@ On the map for Asuka (3):
 |---|---|---|
 | **You**, Prince Ōama (1) | Iron Age | Wonder |
 | Emperor Kobun (2) | Iron Age | Wonder |
-| Asuka (3) | Iron Age | Stable, Siege Workshop, Academy, Wonder |
+| Asuka (3) | Iron Age | Stable, Siege Workshop, Wonder |
+
+The file also names, without effect: Asuka (3): Academy, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

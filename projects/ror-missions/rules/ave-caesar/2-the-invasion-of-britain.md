@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d6811587bd82247e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 07762cc3797f2b1e -->
 
 ## 1. Factions
 
@@ -73,11 +73,13 @@ Belongs to nobody:
 
 | Player | Ages | Switched off |
 |---|---|---|
-| **You**, Julius Caesar (1) | Iron Age, with all its technologies | Granary, Storage Pit, Dock, Barracks, Market, Archery Range, Stable, Temple, Government Center, Siege Workshop |
+| **You**, Julius Caesar (1) | Iron Age, with all its technologies | Granary, Storage Pit, Dock, Barracks |
 | Veneti (2) | Iron Age | nothing |
 | Cassivellaunus (3) | Iron Age | Market |
 | Brigantes (4) | Bronze Age to Iron Age | nothing |
 | Picts (5) | Tool Age to Iron Age | nothing |
+
+The file also names, without effect: **You**, Julius Caesar (1): Market, Archery Range, Stable, Temple, Government Center, Siege Workshop, already out by what is switched off before it.
 
 The limits are these buildings and ages. By [the tree of the original](../README.md#technology), this goes with them:
 

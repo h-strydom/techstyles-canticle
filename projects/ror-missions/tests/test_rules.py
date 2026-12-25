@@ -21,10 +21,10 @@ from ror_missions.rules import facts_for_rules
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 SETTINGS = r"first attack [^;]+; size [^;]+; target [^;]+; never [^;]+\."
-LINE = re.compile(
-    rf"- \*\*((Goal|Does|Never|You)\*\* \((shown|assumed)\): .+|Settings\*\* \((shown|assumed)\): {SETTINGS})$"
-)
-GRANARY = 0
+MARK = r"\((shown|assumed)\)"
+LINE = re.compile(rf"- \*\*((Goal|Does|Never|You|Difficulty)\*\* {MARK}: .+|Settings\*\* {MARK}: {SETTINGS})$")
+GRANARY, MARKET, TEMPLE, BRONZE, IRON, CENTER, WONDER = 0, 4, 7, 12, 13, 14, 15
+MACEDONIAN = 16
 OURS = Path(__file__).parents[1] / "rules"
 
 
@@ -37,7 +37,7 @@ def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
     assert "| **You**, Tribe (1) | Hittite | Stone Age | 50 | 200, 150, 0, 100 |" in shown
     assert "- You: enemy of Ōkuni (2)" in shown
     assert "- (6, 6): War Chest\n- 9 pieces of Medium Wall, (0, 7) to (8, 7)" in shown
-    assert "| **You**, Tribe (1) | Stone Age to Bronze Age | Wonder |" in shown
+    assert "| **You**, Tribe (1) | Stone Age to Bronze Age | nothing |" in shown
     assert "| Ōkuni (2) | Bronze Age to Iron Age | nothing |" in shown
     assert "- the War Chest of Ōkuni (2) at (6, 6) is brought into (1, 2) to (3, 4)\n- Ōkuni (2) is defeated" in shown
     assert "**You also win** when this is true: all enemies are defeated: Ōkuni (2)." in shown
@@ -128,6 +128,29 @@ def test_says_what_goes_with_a_building(raid: Invented) -> None:
     assert "All technologies are given" not in shown
     raid.people[0].age = 4
     assert "All technologies are given from the start" in _facts(raid)
+
+
+def test_says_a_goal_once_when_conquest_comes_to_the_same(raid: Invented) -> None:
+    raid.people[0].wishes = [(10, 0, 2, NOWHERE, 0, 0, -1, -1)]
+    assert "all enemies are defeated" not in _facts(raid)
+    raid.people[0].enemies, raid.people[0].neutral = (), (2,)
+    assert "gives you no enemy" not in _facts(raid)
+    raid.people.append(Person("C"))
+    raid.people[0].neutral, raid.people[0].enemies = (), (2, 3)
+    assert "all enemies are defeated: Ōkuni (2), C (3)." in _facts(raid)
+
+
+def test_names_only_limits_that_change_something(raid: Invented) -> None:
+    raid.people[0].off = (WONDER, BRONZE)
+    shown = _facts(raid)
+    assert "| **You**, Tribe (1) | Stone Age to Tool Age | nothing |" in shown
+    assert "without effect: **You**, Tribe (1): Wonder, already out by the age." in shown
+    raid.people[0].off = (GRANARY, MARKET, CENTER, IRON)
+    shown = _facts(raid)
+    assert "| Granary, Town Center |" in shown
+    assert "Market, already out by what is switched off before it." in shown
+    raid.people[0].off, raid.people[0].civilization = (TEMPLE,), MACEDONIAN
+    assert "Temple, which this people never has." in _facts(raid)
 
 
 def test_shows_who_sees_whom_differently() -> None:
