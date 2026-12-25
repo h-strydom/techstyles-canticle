@@ -12,7 +12,7 @@ START, STATE, UNITS, LIMIT, ALL, RECORD = 1001, 1002, 1003, 1004, 1005, 1006
 FILE_FORMATS = (2, 3)  # the second one brought the mark
 FULL = 2**20 - 300  # a record more may not fit
 PLAYERS = (1, 2)
-_WHOLE, _FRACTION, _TEXT, _PLACE = 1, 2, 3, 4  # the values in a record of a test
+_WHOLE, _FRACTION, _TEXT, _PLACE, _NUMBERS = 1, 2, 3, 4, 5  # the values in a record of a test
 
 # The order in which installed/canticle-match.xs writes them.
 _HEAD = struct.Struct("<4i")
@@ -36,7 +36,7 @@ class Start:
     mark: int | None  # a short hash of the map and all scripts, as the script that plays has it
 
 
-type Value = int | float | str | tuple[float, float, float]
+type Value = int | float | str | tuple[float, ...]
 
 
 @dataclass(frozen=True)
@@ -131,6 +131,10 @@ def _record(content: bytes, at: int, second: int, milliseconds: int) -> tuple[Re
         elif kind == _PLACE:
             values.append(struct.unpack_from("<3f", content, at))
             at += 12
+        elif kind == _NUMBERS:
+            (count,) = struct.unpack_from("<i", content, at)
+            values.append(struct.unpack_from(f"<{count}f", content, at + 4))
+            at += 4 + 4 * count
         else:
             raise StateError(f"There is no value of kind {kind}. It stands at byte {at - 4} of the state file.")
     return Record(second, milliseconds, name, tuple(values)), at + 4

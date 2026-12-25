@@ -13,10 +13,12 @@ from checks.settings import MATCHES
 
 SCHEMA = "standards/templates/match.schema.json"
 EMPTY_FILE = hashlib.sha256().hexdigest()
+PICTURES = (".png", ".jpg")  # a page of the game can look the same after two matches
 
 
 class _Match(TypedDict):
     plan: str
+    result: int | str
     files: dict[str, str]
 
 
@@ -39,7 +41,9 @@ def read_matches(context: Context) -> Iterator[tuple[str, str] | Problem]:
                 rule = "RUN-8" if "data.files" in str(error) else "RUN-4"
                 yield Problem(path, number, rule, f"This line does not follow {SCHEMA}: {error}.")
                 continue
-            files = set(match["files"].values()) - {EMPTY_FILE}
+            files = {file for name, file in match["files"].items() if not name.endswith(PICTURES)} - {EMPTY_FILE}
+            if not files and match["result"] != "void":
+                yield Problem(path, number, "RUN-8", "A match that counts names a recording or a file of its script.")
             known = next((places[file] for file in files if file in places), None)
             if known:
                 yield Problem(path, number, "RUN-4", f"A file of this match already belongs to the match in {known}.")

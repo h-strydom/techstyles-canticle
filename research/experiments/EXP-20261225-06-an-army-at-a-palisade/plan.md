@@ -8,7 +8,7 @@
 - Fail: at each of the two speeds without the rule at least 18 of 20, so no help is needed, or at each of them with the rule at most 10 of 20, so the rule is not enough
 - Undecided: anything else, also when the two speeds disagree. They are never added up
 - Stop: after 4 matches that count, 2 at speed 2 and 2 at speed 8, with 10 rooms for each way in every match
-- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: marks for each speed, never added up, the stance, an attack-move to the ground and a check that it is one, a mark for the palisade with a gap, 10 men-at-arms in the title, the difficulty, rooms that stay away from the town centres, and a start at second 60
+- Review: passed on the second look, 2026-12-25, before any match, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: marks for each speed, never added up, the stance, an attack-move to the ground and a check that it is one, a mark for the palisade with a gap, 10 men-at-arms in the title, the difficulty, rooms that stay away from the town centres, and a start at second 60. Scripts, batches, reader and deviations were looked at on the same day by the same reviewer, before any match that counts, and it may be played. In the trials after the last change, soldiers got inside in 0 of 15 rooms without the rule and in 15 of 15 with it. So a pass is expected. The records of the trial with deaths show the cause: soldiers left for the room beside theirs, where the other player attacked a palisade of their own side. With one attacking player in a round there is nobody to fight. Set before the matches: a match in which a soldier dies does not count. The match also does not count when the runner noted another speed than the batch asks for. The reader does not know these two rules yet, and has to before it judges
 
 ## Method
 
@@ -51,3 +51,12 @@ In a match, the script looks at every piece before the order. A room with a miss
 **Time on the game host:** about 2 minutes for a match at speed 8, and 4.5 at speed 2. Together 13 minutes, and up to 20 for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- The attacking player changes from round to round, and not from room to room. In a trial with both players mixed, soldiers died in 4 of the 12 rooms, though no room had enemy soldiers. In the two trials after the change, none died in 36 rooms. We think that soldiers left to defend the palisades of their own side, but we did not check it. Each way still meets each direction from both sides.
+- Four of the five trials were played: three at speed 8, of which the first broke off with a mistake in the script, and one at speed 2. The 5 seconds stayed as they were.
+
+During the matches that count:
+
+- The computer was shared, as in EXP-20261225-05. The load average over one minute was 12 to 33 on 12 cores. No match was repeated for it.

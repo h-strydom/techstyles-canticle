@@ -8,7 +8,7 @@
 - Fail: the whole range is below 2, and the script stepped back well: both marks for that below are reached at speed 2
 - Undecided: anything else, also a range below 2 when the script did not step back well, or not all 8 matches at speed 2 count
 - Stop: after 16 matches that count, 8 at speed 2 and 8 at speed 8
-- Review: passed on the third look, 2026-12-25, before any match, by an independent agent that did not write the plan, on condition of three changes, which were made as asked: reloads with a death are left out of the mark for kept shots, the targets are named, and the standing fights with a whole reload are counted in trial 1. The first two looks changed the length of the lanes and their end, stance and repeated orders, the difficulty, the calculation, and left out the first volley
+- Review: passed on the third look, 2026-12-25, before any match, by an independent agent that did not write the plan, on condition of three changes, which were made as asked: reloads with a death are left out of the mark for kept shots, the targets are named, and the standing fights with a whole reload are counted in trial 1. The first two looks changed the length of the lanes and their end, stance and repeated orders, the difficulty, the calculation, and left out the first volley. Scripts, batches, reader and deviations were looked at on the same day by the same reviewer, before any match that counts, and it may be played. The reviewer calculated the trials again with a program of its own, and got the same numbers. The chosen setting gained 4.6 in them, so a pass is expected, and a pass does not need the mark for kept shots. Against all 80 standing fights of trial 1, and not only the 13 against 5 men, the setting keeps 87% and not 90%. So a gain below 2 would most likely end undecided, and not as a fail. Counting the first hit from the first damage is accepted. Set before the matches: a match does not count when the runner noted another speed than the batch asks for. The reader does not know this rule yet, and has to before it judges
 
 ## Method
 
@@ -81,3 +81,14 @@ After that nothing changes.
 **Time on the game host:** about 11 minutes for a match at speed 2, and 3.5 at speed 8. Together 2 hours, and up to 1.5 hours for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- Trial 1 was one match at speed 2, after one at speed 8 to see that the script runs. At speed 2 the standing archers won 8 of 13 fights against 5 men-at-arms, and none against 6 or more. At speed 8 they won 13 of 13 against 5. So the number is 5, and at speed 8 it may be too easy.
+- Trial 2 chose setting 2: walk 600 ms after the start of a shot, shoot again after 1850 ms. **It reaches the mark for kept shots only just**, with 90.03%. The standing side of that number is only 13 fights with one reload each. When we draw the fights again by chance, the 95% range is 85 to 95%, and half of the draws miss the mark. So "stepped back well" may fail in the matches that count. That matters only when the gain is below 2, and the result is then undecided and not a fail.
+- One short match at speed 8 with the script of the matches that count was played after the trials, to see that it runs. It showed 10 fights, of both ways. Nothing was changed after it.
+- The plan does not say from when "the first hit comes later" counts. The reader counts from the first damage on a man-at-arms.
+
+During the matches that count:
+
+- The computer was shared, as in EXP-20261225-05. During the matches at speed 2 the load average over one minute was 4 to 32 on 12 cores, 14 on average. No match was repeated for it.

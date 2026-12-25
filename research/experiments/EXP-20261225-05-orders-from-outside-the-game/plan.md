@@ -8,7 +8,7 @@
 - Fail: fewer than 285 of 300
 - Undecided: one of the two matches at speed 2 is missing
 - Stop: after 6 matches that count, 2 at each of the speeds 2, 4 and 8
-- Review: passed on the second look, 2026-12-25, before any match that counts, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: only a standing scout gets an order, and each scout is named. The state has the size of a full match. The answer includes 50 ms of thinking, and the time left is reported. After trials, speed 2 alone decides and speed 4 is new. The limit of 0.5 s and the 285 are older than the trials. The trials make a pass likely, so what is new is mostly the time left and the speed for tests
+- Review: passed on the second look, 2026-12-25, before any match that counts, by an independent agent that did not write the plan. The first look blocked it on three points. Changed: only a standing scout gets an order, and each scout is named. The state has the size of a full match. The answer includes 50 ms of thinking, and the time left is reported. After trials, speed 2 alone decides and speed 4 is new. The limit of 0.5 s and the 285 are older than the trials. The trials make a pass likely, so what is new is mostly the time left and the speed for tests. Scripts, batches, reader and deviations were looked at on the same day by the same reviewer, before any match that counts, and it may be played. In the trial at speed 2 that used this script, 149 of 150 orders were in time, and at speed 8 none of 16. So a pass is expected. Set before the matches: a match in which no order at all arrived says that the program outside did not run, and does not count, unless its own output shows that it answered. The match also does not count when the runner noted another speed than the batch asks for. The reader does not know these two rules yet, and has to before it judges
 
 ## Method
 
@@ -59,3 +59,12 @@ Build 101.103.57257. A flat map of ours, the AI that does nothing on both sides,
 **Time on the game host:** about 6.5 minutes for a match at speed 2, 4 at speed 4, and 2.5 at speed 8. Together 26 minutes, and up to 30 for the trials.
 
 ## Deviations
+
+Before the matches that count:
+
+- Three of the five trials were played: two at speed 8, of which the first is void because the runner could not read its records, and one at speed 2 over the full length. Speed 4 was not tried.
+
+During the matches that count:
+
+- The computer was shared. Tests of other work ran beside the matches, with 10 to 38 processes on average that wanted to run on 12 cores (load average over one minute, from 17:29 on). For the matches before that, we have only averages over 15 minutes, from 14 to 19. The matches at speed 4 were played at the highest load. No match was repeated for it.
+- The program outside prints its counts for each match since 9960a31, and the reader leaves out what the review asked for. Both were changed before the first match that counts.
