@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. No opponent acts yet, and nothing was loaded in the game.
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt and Glory of Greece have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
@@ -19,7 +19,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 
 ## The layout
 
-`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. Every computer player carries our script that gives no order, so nothing acts yet.
+`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. A computer player for whom no script is written carries ours that gives no order.
 
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
 - The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
@@ -108,9 +108,9 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
 
-**What Ascent of Egypt added.** A script can lead a scout from one place to the next ([scouting.py](src/ror_missions/scouting.py)), which no mission uses since the Libyans only guard. An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
+**What Ascent of Egypt added.** A script can lead a scout from one place to the next ([scouting.py](src/ror_missions/scouting.py)), which no mission uses since the Libyans only guard. An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). No mission with it has run in the game. In [the second look](tries.md#the-second-look) the scout and a fleet were good in the suite.
 
-**What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, or until a Wonder has fallen, which brings the next one sooner. Every opponent goes for you alone, and fights another only when the two meet. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. None of it has run in the game yet.
+**What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, or until a Wonder has fallen, which brings the next one sooner. Every opponent goes for you alone, and fights another only when the two meet. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. No mission of it has run in the game, and no result of its suite tests is written down.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
