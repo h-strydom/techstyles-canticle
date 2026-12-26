@@ -82,7 +82,7 @@ Status: proposed
 - **Does** (described, Forum): First fights the Achaeans, and turns to you when they are beaten. At the release in 2018 it sent 3 to 5 soldiers about every minute.
 - **Does** (described, Full guide): Builds its Farms again, but not its military buildings. When those are gone, no new soldiers come.
 - **You** (shown): Attack only when you are ready, and burn every Farm.
-- **Settings** (assumed): first attack minute 14; size 4 to 10; target the Achaeans as long as they live, then your Farms and villagers; never leaves its Farms without soldiers.
+- **Settings** (assumed): first attack minute 14; size 4 to 10; target the Farms, villagers and buildings of the Achaeans, until they are defeated or have no villager and no Town Center, then your Farms and villagers; never leaves its Farms without soldiers.
 
 ### Danaans (3), yellow, Greek
 
@@ -105,3 +105,5 @@ Status: proposed
 - When the Pelasgians build a Farm again after you burned all, the goal is open again until it is gone.
 - The build sends the waves of the Pelasgians against the Achaeans first, as the forum tells it. So they reach you later than minute 14, unless you or they have finished the Achaeans. Nobody has seen in the game whether a script of ours can attack another computer player ([try 25](../../tries.md#what-the-tests-answer)).
 - The Achaeans stop at the Tool Age, as the file says, though a player tells of their Bronze Age.
+- The Achaeans send their waves against whoever is nearest. Until they see somebody, a wave walks to your camp and waits there.
+- Only against you does a wave fight what comes within 7 tiles, and break a wall that stops it. Against another computer player it goes for its target and leaves the rest to the game.

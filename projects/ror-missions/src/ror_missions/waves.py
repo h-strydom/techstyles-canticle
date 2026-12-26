@@ -24,7 +24,8 @@ TARGETS = {
     "boats": ("trade-boat-class", "fishing-ship-class"),
     "warships": ("warship-class", "transport-ship-class"),
 }
-# Who leaves for each kind of attack. Priests, heroes and scouts stay at home.
+# Who leaves for each kind of attack. Priests and heroes stay at home, and so does a Scout, whose class (947) is not
+# here. An attack that takes him names him by his id.
 LEAVERS = {
     "skirmish": ("cavalry-archer-class",),
     "ships": ("warship-class",),
@@ -36,6 +37,7 @@ SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villag
 GUARDS_WITHIN = 12  # So far those go who guard a thing or a place, in tiles. All others go 25.
 WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
+ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
 
 
 @dataclass(frozen=True)
@@ -84,7 +86,8 @@ def _home_of(original: Original, number: int) -> tuple[int, int]:
 def _found(settings: Settings, each: str) -> list[str]:
     """Find our soldiers who may leave."""
     attack = settings.get("attack", {})
-    kinds = (*LEAVERS[attack.get("how", "")], *(("monastery-class",) if "follows" in attack else ()))
+    scouts = (str(rome_id("Scout")),) if attack.get("takes_scouts") else ()
+    kinds = (*scouts, *LEAVERS[attack.get("how", "")], *(("monastery-class",) if "follows" in attack else ()))
     return [
         "up-full-reset-search",
         *(
@@ -160,7 +163,8 @@ def _leave(rules: Rules, settings: Settings) -> None:
         ],
         [
             "up-reset-group c: wave",
-            *_found(settings, "g: gl-wave-size"),
+            # Whoever sorts by distance needs all of them first: the group takes its size from the front.
+            *_found(settings, f"c: {ALL_OF_OURS}" if attack.get("nearest") else "g: gl-wave-size"),
             *(_nearest() if attack.get("nearest") else []),
             "up-create-group 0 gl-wave-size c: wave",
             "set-goal gl-order 8",
@@ -180,11 +184,13 @@ def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
         rules.constant("gl-begin", 41)
         rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
         rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
-    if leads.later:
-        x, y = leads.later
+    if len(attack.get("foes", [])) > 1:
+        x, y = leads.later or leads.goal
+        rules.constant("gl-turned", 42)
+        rules.rule(["true"], ["set-goal gl-turned 0", "disable-self"])
         rules.rule(
             [f"event-detected trigger {signal(FALLEN, leads.number)}"],
-            [f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}", "disable-self"],
+            ["set-goal gl-turned 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}", "disable-self"],
         )
 
 
@@ -262,11 +268,17 @@ def _targets(attack: Attack) -> list[str]:
 def _look_at_foes(rules: Rules, attack: Attack) -> None:
     """Search the foes group by group. A group after the first one counts only when nothing was seen before it."""
     now = ["timer-triggered 2", "goal gl-order 1"]
-    rules.rule(now, ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1"])
-    for place, group in enumerate(attack.get("foes", [])):
-        unseen = ["up-compare-goal gl-found-others < 1"] if place else []
+    rules.rule(now, ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1", "up-get-search-state gl-found"])
+    foes = attack.get("foes", [])
+    for place, group in enumerate(foes):
+        only, wanted = [], attack
+        if place:
+            only = ["up-compare-goal gl-found-others < 1"]
+        elif len(foes) > 1:  # The first group, which he leaves once it is beaten.
+            only = ["goal gl-turned 0"]
+            wanted = Attack(at=attack.get("first_at", attack.get("at", ["buildings"])))
         for number in group:
-            rules.rule([*now, *unseen], [f"set-strategic-number sn-focus-player-number {number}", *_targets(attack)])
+            rules.rule([*now, *only], [f"set-strategic-number sn-focus-player-number {number}", *_targets(wanted)])
         rules.rule(now, ["set-strategic-number sn-focus-player-number 1", "up-get-search-state gl-found"])
 
 

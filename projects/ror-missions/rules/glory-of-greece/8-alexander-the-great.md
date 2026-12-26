@@ -129,6 +129,7 @@ Status: proposed
 - Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.
 - The order of the Wonders is Lydia, the Persian Army, Eber-Nari, and each begins only one. The 3 minutes are for Moderate: 4.5 on Standard, and 2.25 on Hard. Then the player gets nothing new for his army until the Wonder is begun.
 - **Whether our script can build a Wonder is not seen** ([try 24](../../tries.md#what-the-tests-answer)). It has to gather 1000 wood, gold and stone, if the price is that of AoE1 DE. The nearest stone of the Persian Army is about 50 tiles from its town, on land that it has not seen. So some villagers go to look for it.
-- If the Persian Army never begins its Wonder and is not defeated, Eber-Nari never begins one either.
+- If the Persian Army never begins its Wonder and is not defeated, Eber-Nari never begins one either. When it is defeated while the Wonder of Lydia stands, Eber-Nari waits until that one has fallen.
 - The waves of the three satrapies are kept apart only by their first minutes and pauses. Nothing holds one back while another is out.
 - A guide tells of waves of Cavalry and Catapults from the Persian Army that stop on lower levels. The build does not have them.
+- You hear of the Wonder of Lydia when its time begins, and again when 400 years are left.

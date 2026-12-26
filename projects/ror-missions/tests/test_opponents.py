@@ -154,9 +154,23 @@ def _name(thing: Object) -> str:
     return object_name(thing.kind)
 
 
+# Whom a wave on land takes. Priests, heroes and siege weapons beyond their number stay, and a Scout is of a class of
+# its own (947), so he leaves only where the settings say so.
+ON_LAND = frozenset(
+    {
+        *("Clubman", "Axeman", "Short Swordsman", "Broad Swordsman", "Long Swordsman", "Hoplite", "Phalanx", "Legion"),
+        *("Centurion", "Slinger", "Bowman", "Improved Bowman", "Composite Bowman", "Chariot Archer", "Horse Archer"),
+        *("Elephant Archer", "Heavy Horse Archer", "Chariot", "Scythe Chariot", "Cavalry", "Heavy Cavalry"),
+        *("Cataphract", "War Elephant", "Armored Elephant", "Camel Rider"),
+    }
+)
+
+
 def _leaves(name: str, attack: Attack) -> bool:
-    """Ships go with ships, and all others by land."""
-    return (name in WARSHIPS) == (attack.get("how") == "ships")
+    """Say whether a wave really takes him. Ships go with ships."""
+    if attack.get("how") == "ships":
+        return name in WARSHIPS
+    return name in ON_LAND or (name == "Scout" and attack.get("takes_scouts", False))
 
 
 @each_opponent

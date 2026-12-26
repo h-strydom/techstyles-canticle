@@ -92,7 +92,7 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
 | 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you attack them |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
-| 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
+| 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Also: does its count of Wonders leave out one that is only ordered? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
 | 25 | Does a script attack one foe before the next, also a computer player? | one foe first | The Pelasgians go for the person at once |
 | 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
 | 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |

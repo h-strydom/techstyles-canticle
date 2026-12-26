@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import NEUTRAL, Ends, ends, guards_things, peaceful, still, wakes
+from ror_missions.changes import NEUTRAL, Ends, ends, guards_things, peaceful, reminded, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -38,6 +38,7 @@ FINISHED = 2  # A building that still goes up has a lower state.
 POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
+SOON_SECONDS = 800  # So late comes the second notice: 400 years are left.
 SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
@@ -338,7 +339,7 @@ def _unused(scenario: Scenario) -> int:
     return max(used, default=-1) + 1
 
 
-def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> None:
+def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> int:
     """Let a player win who holds something long enough. When he loses it, the time begins again.
 
     A trigger that waits goes on from where it was when it is switched off and on again. So a variable counts the time,
@@ -372,9 +373,17 @@ def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost:
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
         _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
+    return time
 
 
-def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None:
+def _remind(scenario: Scenario, person: int, player: Player, time: int) -> None:
+    soon = new_trigger(scenario, f"{label(player)} wins soon")
+    _ = soon.new_condition.variable_value(quantity=SOON_SECONDS, variable=time, comparison=LARGER_OR_EQUAL)
+    message = f"{player.name}: in 400 years their Wonder wins."
+    _ = soon.new_effect.display_instructions(source_player=person, display_time=20, message=message)
+
+
+def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> int:
     (wonder,) = switched((WONDER,), "buildings")
     whole = _area((0, 0, original.width - 1, original.height - 1))
 
@@ -388,10 +397,10 @@ def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None
             **whole,
         )
 
-    _hold(scenario, player, "a Wonder", [finished(inverted=False)], [finished(inverted=True)])
+    return _hold(scenario, player, "a Wonder", [finished(inverted=False)], [finished(inverted=True)])
 
 
-def _standard(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
+def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], soon: list[int]) -> None:
     """Write the standard rules: a Wonder that stands, or all Ruins or all Artifacts, for 2000 years."""
 
     def his(thing: Object, owner: int, *, inverted: bool) -> Step:
@@ -400,12 +409,14 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int]) -
         )
 
     for player in wonder_builders(original):
-        _hold_wonder(scenario, original, player)
+        time = _hold_wonder(scenario, original, player)
+        if player.number in soon:
+            _remind(scenario, you(original).number, player, time)
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     for name, what in (("Ruins", "all Ruins"), ("Artifact", "all Artifacts")):
         found = [thing for thing in things if object_name(thing.kind) == name]
         for player in original.players if found else ():
-            _hold(
+            _ = _hold(
                 scenario,
                 player,
                 what,
@@ -484,9 +495,9 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _write(scenario, way)
     for player in original.players:
         if player.number in otherwise.get("a Wonder wins for", []):
-            _hold_wonder(scenario, original, player)
+            _ = _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
-        _standard(scenario, original, numbers)
+        _standard(scenario, original, numbers, reminded(mission))
     _wake(scenario, original, numbers, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)

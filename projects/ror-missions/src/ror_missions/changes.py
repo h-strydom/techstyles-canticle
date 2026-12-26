@@ -22,6 +22,7 @@ _Changes = TypedDict(
         "war when taken": dict[str, list[int]],  # Of those above: taking an Artifact begins it too.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "stands still": dict[str, list[int]],
+        "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
         "ends otherwise": dict[str, Ends],
     },
 )
@@ -44,6 +45,11 @@ def wakes(mission: str) -> list[int]:
 def guards_things(mission: str) -> list[int]:
     """Give the players who also go to war when the person takes an Artifact, which stands in their camp."""
     return _changes()["war when taken"].get(mission, [])
+
+
+def reminded(mission: str) -> list[int]:
+    """Give the players of whose Wonder you hear a second time, shortly before it wins."""
+    return _changes()["reminds of a Wonder"].get(mission, [])
 
 
 def peaceful(mission: str) -> set[tuple[int, int]]:

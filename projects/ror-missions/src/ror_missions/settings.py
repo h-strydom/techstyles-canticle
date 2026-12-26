@@ -37,6 +37,8 @@ class Attack(TypedDict, total=False):
     foes: list[list[int]]  # Whom he attacks: the players of the first group, of whom he sees something, then the next.
     after: str  # "town": nothing leaves before the person has a Town Center.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
+    first_at: list[str]  # What he looks for at the first group of his foes, when that is more than `at`.
+    takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
 
 

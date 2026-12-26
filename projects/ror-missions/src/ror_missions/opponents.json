@@ -141,7 +141,7 @@
         "size": [4, 10],
         "grows": 1,
         "at": ["farms", "villagers"],
-        "foes": [[4], [1]]
+        "foes": [[4], [1]], "first_at": ["farms", "villagers", "buildings"]
       }
     },
     "3": {
@@ -171,7 +171,7 @@
       "trains": {"Scout": 3, "Clubman": 16},
       "guards": 4,
       "helps": 40,
-      "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"]}
+      "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
     }
   },
   "glory-of-greece-3": {

@@ -14,7 +14,7 @@ from ror_missions.suite.entry import FOE, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, both, destroyed, owns, there
 from ror_missions.waves import Leader
 
-CLUBMAN, AXEMAN, VILLAGER, TRIREME = 281, 531, 83, 442
+CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
 HOUSE, TOWN_CENTER, BARRACKS, DOCK, STONE_MINE, WONDER = 70, 109, 12, 45, 102, 276
 WATER, IRON_AGE = 1, 3
 BATTLE_AXE, WAR_SHIPS, TRIREMES = 63, 5, 7  # Technologies of the game's data.
@@ -33,7 +33,11 @@ def _same_pace(wishes: Attack) -> Settings:
 
 
 def wonder_when_told(cell: Cell) -> None:
-    """In Alexander the Great the next Wonder comes when the one before has fallen. 150 stone are missing."""
+    """In Alexander the Great the next Wonder comes when the one before has fallen. 150 stone are missing.
+
+    It also settles what the script counts. It gives up once it counts a Wonder. Should that count one that is only
+    ordered and not yet placed, he stops saving too early, and the line that asks for a begun Wonder can fail.
+    """
     _ = cell.put(WONDERER, TOWN_CENTER, (6, 6))
     _ = cell.put(WONDERER, VILLAGER, *((x, 10) for x in range(3, 13)))
     _ = cell.put(None, STONE_MINE, *((x, y) for x in (40, 41) for y in (22, 23, 24)))
@@ -85,14 +89,21 @@ def trains_a_trireme(cell: Cell) -> None:
 
 
 def nearest_first(cell: Cell) -> None:
-    """In The Siege of Athens one Spartan camp marches after the other."""
-    _ = cell.put(COLUMN, CLUBMAN, *((x, y) for x in (4, 5) for y in (6, 7)))
-    _ = cell.put(COLUMN, CLUBMAN, *((x, y) for x in (20, 21) for y in (6, 7)))
+    """In The Siege of Athens one Spartan camp marches after the other.
+
+    The far men stand on the map first, and are more of one class than the wave takes. So a search that stops at the
+    size of the wave misses the near ones.
+    """
+    _ = cell.put(COLUMN, CLUBMAN, *((x, y) for x in (4, 5, 6) for y in (6, 7)))
+    _ = cell.put(COLUMN, CLUBMAN, (20, 6), (20, 7))
+    _ = cell.put(COLUMN, BOWMAN, (21, 6), (21, 7))
     number = cell.number(COLUMN)
     wishes = Attack(first=0.25, pause=30, size=[4, 4], at=["houses"], nearest=True)
     cell.runs(COLUMN, general(_same_pace(wishes), Leader(number, cell.tile(40, 7))))
-    cell.must("the near ones leave", Window(15, 200), there(number, CLUBMAN, cell.area(30, 0, 43, 13))(4))
-    cell.must("the far ones stay", Window(90, 92), there(number, CLUBMAN, cell.area(0, 0, 9, 13))(4))
+    goal = cell.area(30, 0, 43, 13)
+    cell.must("the near Clubmen leave", Window(15, 200), there(number, CLUBMAN, goal)(2))
+    cell.must("the near Bowmen leave", Window(15, 200), there(number, BOWMAN, goal)(2))
+    cell.must("the far ones stay", Window(90, 92), there(number, CLUBMAN, cell.area(0, 0, 9, 13))(6))
 
 
 GREECE = (

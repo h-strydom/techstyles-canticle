@@ -44,6 +44,68 @@ def _sending(scenario: Scenario, number: int) -> list[Trigger]:
     ]
 
 
+def _picked(number: int, mission: str, size: int) -> tuple[list[float], list[float]]:
+    """Play the searches of a first wave on the map. Return how far from the goal those are who leave, and the nearest.
+
+    A search gives at most as many of a class as it asks for, in the order of the map.
+    """
+    text = _script(mission, number)
+    (leaves,) = (rule for rule in _rules(text) if "up-create-group" in rule)
+    goal = [_values(text, f"gl-camp-{axis}")[0] for axis in "xy"]
+    classes = {906: {"Clubman", "Phalanx"}, 900: {"Bowman", "Improved Bowman"}}
+    found: list[float] = []
+    every: list[float] = []
+    for found_one in re.finditer(r"up-find-local c: (\d+) ([cg]): (\S+?)\)", leaves):
+        kind, how, most = (str(found_one[part]) for part in (1, 2, 3))
+        his = [
+            max(abs(thing.x - goal[0]), abs(thing.y - goal[1]))
+            for thing in MISSIONS[mission].players[number - 1].objects
+            if object_name(thing.kind) in classes.get(int(kind), set[str]())
+        ]
+        found += his[: int(most) if how == "c" else size]  # A goal here is the size of the wave.
+        every += his
+    assert every
+    return sorted(found)[:size], sorted(every)[:size]
+
+
+def _values(text: str, goal: str) -> list[int]:
+    return [int(found[1]) for found in re.finditer(rf"set-goal {goal} (\d+)", text)]
+
+
+def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
+    """Cut to the size of the wave class by class, the nearest Phalanxes were left behind."""
+    for size in (7, 16):
+        picked, nearest = _picked(2, "6", size)
+        assert picked == nearest
+
+
+def test_the_pelasgians_pull_down_the_last_buildings_of_the_achaeans_and_then_turn() -> None:
+    text = _script("1", 2)
+    first = [rule for rule in _rules(text) if "sn-focus-player-number 4" in rule]
+    assert all("up-find-remote c: 903 " in rule and "(goal gl-turned 0)" in rule for rule in first)
+    assert first
+    scenario, _ = _ended("1")
+    by_loss = [each for each in _sending(scenario, 32) if len(each.conditions) > 1]
+    (loss,) = by_loss
+    assert {each.source_player for each in loss.conditions} == {4}
+    assert 4 in {each.object_group for each in loss.conditions}  # Villagers.
+    assert 109 in {each.object_list for each in loss.conditions}  # The Town Center.
+
+
+def test_the_scouts_of_tiryns_leave_first() -> None:
+    (leaves,) = (rule for rule in _rules(_script("2", 2)) if "up-create-group" in rule)
+    assert re.findall(r"up-find-local c: (\d+)", leaves)[0] == "448"
+    (others,) = (rule for rule in _rules(_script("1", 2)) if "up-create-group" in rule)
+    assert "up-find-local c: 448 " not in others
+
+
+def test_you_hear_again_before_the_wonder_of_lydia_wins() -> None:
+    scenario, _ = _ended("8")
+    (again,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("wins soon"))
+    assert [each.quantity for each in again.conditions] == [800]
+    assert [each.source_player for each in again.effects] == [1]
+
+
 def _aims(text: str) -> list[int]:
     """Give the players whom a script looks at, in the order of its rules, when it picks where a wave goes."""
     return [int(found[1]) for found in re.finditer(r"sn-focus-player-number (\d+)", text)]
@@ -66,7 +128,7 @@ def test_the_pelasgians_fight_the_achaeans_before_the_person() -> None:
     (fallen,) = (rule for rule in _rules(text) if "event-detected trigger 32" in rule)
     assert "(set-goal gl-camp-x 12)" in fallen
     scenario, _ = _ended("1")
-    (told,) = _sending(scenario, 32)
+    (told,) = (each for each in _sending(scenario, 32) if len(each.conditions) == 1)
     assert [each.source_player for each in told.conditions] == [4]
 
 
@@ -110,7 +172,7 @@ def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet
     assert not gone.enabled  # Without a Wonder at the start, that would be true at once.
     (begun,) = (each for each in triggers if any(one.trigger_id == gone.trigger_id for one in each.effects))
     assert [each.source_player for each in begun.conditions] == [4]
-    assert [each.source_player for each in beaten.conditions] == [4]
+    assert [each.source_player for each in beaten.conditions] == [4, 2]  # And Lydia's Wonder is gone.
 
 
 def test_the_spartans_send_the_camp_that_is_nearest_to_athens_first() -> None:
