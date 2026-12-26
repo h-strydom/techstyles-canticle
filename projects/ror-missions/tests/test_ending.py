@@ -409,3 +409,17 @@ def test_refuses_a_goal_that_no_trigger_sees(mission: Invented, problem: str) ->
         problem = "do not build yet"
     with pytest.raises(UnreadableError, match=problem):
         _ = _ended(mission)
+
+
+def test_the_person_hears_that_the_time_of_an_opponent_has_begun() -> None:
+    """The message about a Wonder or the Artifacts goes to him, whoever holds them."""
+    invented = _mission(mode=STANDARD)
+    invented.neutral = [(9, ARTIFACT, 5.0, 5.0)]
+    told = [
+        effect.source_player
+        for trigger in _ended(invented)
+        for effect in trigger.effects
+        if effect.effect_type == EffectId.DISPLAY_INSTRUCTIONS
+    ]
+    assert told
+    assert set(told) == {YOU}

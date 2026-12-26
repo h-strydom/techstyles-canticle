@@ -344,12 +344,13 @@ def _unused(scenario: Scenario) -> int:
     return max(used, default=-1) + 1
 
 
-def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> int:
+def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]) -> int:
     """Let a player win who holds something long enough. When he loses it, the time begins again.
 
     A trigger that waits goes on from where it was when it is switched off and on again. So a variable counts the time,
     and whoever loses the thing begins at 0.
     """
+    held, lost = steps
     time = _unused(scenario)
     begins = new_trigger(scenario, f"{label(player)} holds {what}")
     counts = new_trigger(scenario, f"{label(player)} still holds {what}")
@@ -359,7 +360,7 @@ def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost:
         _ = step(begins)
     _ = begins.new_effect.activate_trigger(trigger_id=counts.trigger_id)
     _ = begins.new_effect.display_instructions(
-        source_player=player.number,
+        source_player=person,
         display_time=20,
         message=f"{player.name}: {what}. In 2000 years this wins.",
     )
@@ -402,7 +403,8 @@ def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> int:
             **whole,
         )
 
-    return _hold(scenario, player, "a Wonder", [finished(inverted=False)], [finished(inverted=True)])
+    steps = ([finished(inverted=False)], [finished(inverted=True)])
+    return _hold(scenario, you(original).number, player, "a Wonder", steps)
 
 
 def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], soon: list[int]) -> None:
@@ -423,10 +425,13 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], s
         for player in original.players if found else ():
             _ = _hold(
                 scenario,
+                you(original).number,
                 player,
                 what,
-                [his(thing, player.number, inverted=False) for thing in found],
-                [his(thing, player.number, inverted=True) for thing in found],
+                (
+                    [his(thing, player.number, inverted=False) for thing in found],
+                    [his(thing, player.number, inverted=True) for thing in found],
+                ),
             )
 
 
