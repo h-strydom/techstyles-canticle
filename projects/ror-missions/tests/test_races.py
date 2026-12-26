@@ -9,6 +9,7 @@ import pytest
 
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
+from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import SHARES, all_settings, numbers
 
@@ -21,6 +22,7 @@ WONDERS = [
 ]
 STONE_OF_A_WONDER = 1000
 STONE_A_SECOND = 0.4  # What one villager brings from a mine.
+VILLAGER_SECONDS, WALK = 25, 60  # To train a villager, and to get to the stone.
 FOOD_A_MINUTE = 19  # What one farmer brings in from his farm, with sources that last longer.
 SOLDIER = 50  # Food of a Clubman.
 
@@ -29,21 +31,42 @@ def _rules(text: str) -> list[str]:
     return text.split("(defrule")[1:]
 
 
+def _there(begins: int, has: int, wanted: int) -> float:
+    """Give the second at which the stone is there, when he begins to save at this one.
+
+    He has the villagers that he had time to train by then, and hardly any come while he saves.
+    """
+    miners = min(wanted, has + begins // VILLAGER_SECONDS) * 40 // 100
+    return begins + WALK + STONE_OF_A_WONDER / (max(1, miners) * STONE_A_SECOND)
+
+
 @pytest.mark.parametrize("level", SHARES)
 @pytest.mark.parametrize(("mission", "number"), WONDERS)
-def test_a_wonder_is_saved_for_long_enough_before_its_minute(mission: str, number: str, level: str) -> None:
-    """In the game the Persians had gathered no stone at their minute, and had no Wonder 5 minutes later."""
+def test_a_wonder_is_saved_for_by_the_villagers_that_he_can_have_then(mission: str, number: str, level: str) -> None:
+    """He was reckoned with all the villagers that he wants, and on Hard the Persians have half of them by then."""
     his = all_settings()[mission][number]
+    has = int(his.get("town", {}).get("wonder", {})["starts_with"])
+    theirs = MISSIONS[mission].players[int(number) - 1].objects
+    assert has == sum(object_name(thing.kind) == "Villager" for thing in theirs)
     found = numbers(level, his)
-    miners = found["gl-villagers-wanted"] * 30 // 100
-    assert found["gl-wonder-lead"] * miners * STONE_A_SECOND >= STONE_OF_A_WONDER
+    minute, wanted = found["gl-wonder-latest"], found["gl-villagers-wanted"]
+    begins = minute - found["gl-wonder-lead"]
+    assert begins >= 0
+    there = _there(begins, has, wanted)
+    earliest = min(_there(second, has, wanted) for second in range(minute))
+    assert there <= minute or there <= earliest + 1  # On Hard no start is early enough, so he takes the best.
+    if there <= minute:
+        assert _there(begins + VILLAGER_SECONDS, has, wanted) > minute  # And he does not begin long before he must.
 
 
 @pytest.mark.parametrize(("mission", "number"), WONDERS)
 def test_stone_and_gold_are_gathered_before_the_minute_of_the_wonder(mission: str, number: str) -> None:
     rules = _rules(script_for(MISSIONS[mission], mission, int(number)))
-    (stone,) = (rule for rule in rules if "sn-stone-gatherer-percentage 30" in rule)
+    (stone,) = (rule for rule in rules if "sn-stone-gatherer-percentage 40" in rule)
     assert "g:>= gl-wonder-saves" in stone
+    (looks,) = (rule for rule in rules if "sn-total-number-explorers 2" in rule)
+    assert "g:>= gl-wonder-looks" in looks
+    assert "(up-modify-goal gl-wonder-looks c:- 180)" in "".join(rules)
     (built,) = (rule for rule in rules if "(build 276)" in rule)
     assert "g:>= gl-wonder-at" in built
     assert "(up-modify-goal gl-wonder-saves g:- gl-wonder-lead)" in "".join(rules)

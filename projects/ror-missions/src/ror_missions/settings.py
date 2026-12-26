@@ -47,7 +47,8 @@ class Town(TypedDict, total=False):
     builds: dict[str, int]
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
-    wonder: dict[str, float]  # He builds one: "wait" minutes after that of player "after" fell, at "latest".
+    # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
+    wonder: dict[str, float]
 
 
 class Scouting(TypedDict):
@@ -93,7 +94,8 @@ PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
 SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
-WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 30
+WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 40
+VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 
 @cache
@@ -186,9 +188,25 @@ def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
     """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
-    miners = max(1, villagers * STONE_SHARE // 100)
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
-    return {**times, "gl-wonder-lead": math.ceil(WONDER_PRICE / (miners * A_SECOND)) + WALK}
+    has = int(town["wonder"].get("starts_with", villagers))
+    return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+
+
+def _lead(minute: int, has: int, wanted: int) -> int:
+    """Give the seconds before its minute in which he begins to save for a Wonder.
+
+    He saves with the villagers that he has by then, because hardly any come while he does. So an early start leaves him
+    few, and a late one little time. He takes the latest start that is in time, or else the one that is ready first.
+    """
+
+    def there(begins: int) -> int:
+        miners = max(1, min(wanted, has + begins // VILLAGER_SECONDS) * STONE_SHARE // 100)
+        return begins + WALK + math.ceil(WONDER_PRICE / (miners * A_SECOND))
+
+    starts = range(minute + 1)
+    in_time = [begins for begins in starts if there(begins) <= minute]
+    return minute - (in_time[-1] if in_time else min(starts, key=there))
 
 
 def _scouted(settings: Settings, level: str, minute: float) -> dict[str, int]:

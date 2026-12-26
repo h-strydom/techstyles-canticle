@@ -1,7 +1,7 @@
 ; One Wonder. When the trigger says that the one before it has fallen, it is begun `gl-wonder-wait` seconds later, and
 ; in any case at `gl-wonder-latest`. When it was begun and falls, no second comes. Its 1000 wood, gold and stone take
-; minutes to gather, so the villagers go for them `gl-wonder-lead` seconds before that, and some of them look for the
-; mines. In that time a growing share of the gold is kept, and soldiers are paid from the rest. From its minute on the
+; minutes to gather, so the villagers go for them `gl-wonder-lead` seconds before that, and 3 minutes before that some
+; of them look for the mines. While they gather, a growing share of the gold is kept, and soldiers are paid from the rest. From its minute on the
 ; soldiers get nothing new. 276 is the Wonder.
 (defconst gl-wonder-told 43)
 (defconst gl-wonder-at 44)
@@ -10,6 +10,7 @@
 (defconst gl-wonder-saves 47)
 (defconst gl-wonder-reserve 48)
 (defconst gl-wonder-gold 49)
+(defconst gl-wonder-looks 50)
 
 (defrule
     (true)
@@ -42,6 +43,8 @@
 =>
     (up-modify-goal gl-wonder-saves g:= gl-wonder-at)
     (up-modify-goal gl-wonder-saves g:- gl-wonder-lead)
+    (up-modify-goal gl-wonder-looks g:= gl-wonder-saves)
+    (up-modify-goal gl-wonder-looks c:- 180)
     (up-modify-goal gl-wonder-reserve g:= gl-time)
     (up-modify-goal gl-wonder-reserve g:- gl-wonder-saves)
     (up-modify-goal gl-wonder-reserve c:* 1000)
@@ -63,14 +66,22 @@
     (up-compare-goal gl-wonders < 1)
 =>
     (set-strategic-number sn-food-gatherer-percentage 10)
-    (set-strategic-number sn-wood-gatherer-percentage 30)
+    (set-strategic-number sn-wood-gatherer-percentage 20)
     (set-strategic-number sn-gold-gatherer-percentage 30)
-    (set-strategic-number sn-stone-gatherer-percentage 30)
+    (set-strategic-number sn-stone-gatherer-percentage 40)
+    (set-strategic-number sn-camp-max-distance 80)
+    (set-strategic-number sn-maximum-stone-drop-distance 30)
+)
+
+; The stone may lie on land that nobody has seen, so some villagers look for it before they are needed.
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-looks)
+    (up-compare-goal gl-wonders < 1)
+=>
     (set-strategic-number sn-percent-civilian-explorers 10)
     (set-strategic-number sn-cap-civilian-explorers 2)
     (set-strategic-number sn-total-number-explorers 2)
-    (set-strategic-number sn-camp-max-distance 80)
-    (set-strategic-number sn-maximum-stone-drop-distance 30)
 )
 
 (defrule
