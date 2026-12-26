@@ -82,7 +82,7 @@ Status: proposed
 - **Does** (shown): Attacks Asuka from the start.
 - **Does** (described, Wiki excerpt and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
 - **You** (shown): Raid his second town, and help Asuka.
-- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka's Government Center, and your town once it is found; never both with full strength.
+- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka, and from the moment he has seen a building of yours, you; never both at once.
 
 ### Asuka (3), yellow, Choson
 
@@ -90,7 +90,7 @@ Status: proposed
 - **Does** (shown): A walled town with eight Broad Swordsmen and three villagers, under attack.
 - **Does** (shown): When its villagers and buildings live, it trains troops of its own later.
 - **Does** (described, Wiki excerpt and Full guide): Beats off the first attack alone, and needs no help. After that it does not attack by itself. It trains Priests, and its soldiers walk about the map.
-- **Settings** (assumed): first attack none; size 2 to 5; target enemies whom it meets; never attacks you.
+- **Settings** (assumed): first attack none; size none; target enemies who come near; never attacks you, and never leaves on its own.
 
 **Watch in the original:** when red Horse Archers first come to your town.
 

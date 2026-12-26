@@ -1,0 +1,152 @@
+"""Reads the scripts and triggers of Yamato: the tribute of the Soga, the two foes of the Emperor, and who stays."""
+
+import re
+from pathlib import Path
+
+import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+
+from ror_missions import settings
+from ror_missions.comfort import switched_on
+from ror_missions.converted import converted
+from ror_missions.ending import end
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import diplomacy_hint, laid_out, short_name, wanted
+from ror_missions.names import object_name
+from ror_missions.opponents import script_for
+from scenarios.library import Scenario, Trigger
+
+CAMPAIGN = "yamato"
+ALL = {short_name(mission): mission for mission in all_missions(KEPT)}
+MISSIONS = {str(number): load(ALL[f"{CAMPAIGN}-{number}"]) for number in range(1, 9)}
+ENEMY = 3
+
+
+def _script(mission: str, number: int) -> str:
+    name = f"{CAMPAIGN}-{mission}"
+    return script_for(load(ALL[name]), name, number)
+
+
+def _rules(text: str) -> list[str]:
+    return text.split("(defrule")[1:]
+
+
+def _leaves(mission: str, number: int) -> str:
+    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group" in each)
+    return rule
+
+
+def _ended(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
+    name = f"{CAMPAIGN}-{mission}"
+    original = wanted(MISSIONS[mission], name, switched_on())
+    scenario, ids = laid_out(original, name)
+    end(scenario, original, ids, name, switched_on())
+    return scenario, ids, scenario.trigger_manager.triggers
+
+
+@pytest.mark.parametrize("number", MISSIONS)
+def test_every_mission_converts_with_its_limits(number: str, tmp_path: Path) -> None:
+    """The build refuses a player who can reach what the original forbids him."""
+    assert converted(ALL[f"{CAMPAIGN}-{number}"], tmp_path, switched_on(), {})
+
+
+def test_everybody_with_a_wish_has_settings() -> None:
+    """Who only stands guard, and the peaceful villages, have none."""
+    mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
+    named = {name.rpartition("-")[2]: sorted(int(number) for number in players) for name, players in mine.items()}
+    assert named == {"1": [2], "2": [2], "4": [2, 3, 4], "5": [2], "6": [2, 3], "7": [2, 3], "8": [2]}
+
+
+@pytest.mark.parametrize(("mission", "number"), [("1", 3), ("2", 2), ("3", 3), ("5", 2)])
+def test_guards_stand_at_their_places(mission: str, number: int) -> None:
+    _, ids, triggers = _ended(mission)
+    (order,) = (each for each in triggers if each.name.endswith("stands guard"))
+    (effect,) = order.effects
+    assert sorted(effect.selected_object_ids) == sorted(
+        ids[thing.id] for thing in MISSIONS[mission].players[number - 1].objects
+    )
+
+
+def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
+    text = _script("5", 2)
+    far = {
+        "difficulty <= 1" in rule: int(found[1])
+        for rule in _rules(text)
+        if (found := re.search(r"sn-enemy-sighted-response-distance (\d+)", rule)) and int(found[1]) != 25
+    }
+    assert far == {False: 8, True: 40}
+    assert "up-create-group" not in text
+
+
+def test_a_town_of_three_villagers_still_trains_its_ships() -> None:
+    """It waited for six villagers, whom Shikoku never has."""
+    text = _script("2", 2)
+    (ships,) = (rule for rule in _rules(text) if "(train 21)" in rule)
+    assert "(up-compare-goal gl-villagers >= 2)" in ships
+    assert "(up-find-local c: 922" in _leaves("2", 2)
+
+
+def test_the_brown_kibi_come_by_water_alone() -> None:
+    assert re.findall(r"up-find-local c: (\S+)", _leaves("4", 4)) == ["922"]
+
+
+def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
+    rules = _rules(_script("7", 2))
+    (there,) = (rule for rule in rules if "sn-focus-player-number 3" in rule)
+    assert "(goal gl-found-you 0)" in there
+    (seen,) = (rule for rule in rules if "(set-goal gl-found-you 1)" in rule)
+    assert "(up-compare-goal gl-found-others > 0)" in seen
+    assert "(set-goal gl-camp-x 62)" in "".join(rules)  # The Government Center of Asuka.
+    assert "(set-goal gl-camp-x 62)" not in seen
+    assert rules.index(seen) < rules.index(there) < rules.index(_leaves("7", 2)[:])
+    others = _script("6", 2)
+    assert "gl-found-you" not in others
+
+
+def test_the_soga_wait_for_the_war_and_count_their_minute_from_it() -> None:
+    assert "(goal gl-begin 1)" in _leaves("6", 2)
+    (begins,) = (rule for rule in _rules(_script("6", 2)) if "(event-detected trigger 32)" in rule)
+    assert "(up-modify-goal gl-next-wave g:+ gl-first)" in begins
+    assert "(up-modify-goal gl-late g:+ gl-pause)" in begins
+
+
+def test_the_soga_ask_again_and_again_and_one_miss_is_war() -> None:
+    _, _, triggers = _ended("6")
+    missed = [each for each in triggers if each.name.startswith("tribute ")]
+    paid = [
+        (condition.quantity, condition.attribute, condition.source_player, condition.inverted)
+        for trigger in missed[:3]
+        for condition in trigger.conditions
+        if condition.condition_type == ConditionId.ACCUMULATE_ATTRIBUTE
+    ]
+    assert paid == [(200, 452, 1, 1), (400, 452, 1, 1), (600, 452, 1, 1)]
+    times = [[c.timer for c in t.conditions if c.condition_type == ConditionId.TIMER] for t in missed[:2]]
+    assert times == [[210], [390]]
+    (war,) = (each for each in triggers if each.name.startswith("you are no ally of Soga"))
+    stances = {
+        (effect.source_player, effect.target_player)
+        for effect in war.effects
+        if effect.effect_type == EffectId.CHANGE_DIPLOMACY and effect.diplomacy == ENEMY
+    }
+    assert stances == {(1, 2), (2, 1), (2, 3), (3, 2)}
+    assert [e.ai_script_goal for e in war.effects if e.effect_type == EffectId.AI_SCRIPT_GOAL] == [32]
+    off = {effect.trigger_id for effect in war.effects if effect.effect_type == EffectId.DEACTIVATE_TRIGGER}
+    assert {each.trigger_id for each in missed} <= off
+    assert "Soga" in diplomacy_hint(MISSIONS["6"], "yamato-6")
+
+
+def test_the_revolt_builds_again_what_it_loses_and_no_wonder() -> None:
+    text = _script("8", 2)
+    built = re.findall(r"\(build (\d+)\)", text)
+    assert {"12", "87", "101", "49", "109"} <= set(built)
+    assert "45" not in built  # It may not build a Dock.
+    assert "276" not in built
+
+
+def test_the_temple_of_the_izumo_keeps_its_soldiers() -> None:
+    text = _script("4", 2)
+    assert "(up-filter-distance c: -1 c: 30)" in text
+    assert "(train" not in text
+    temple = [t for t in MISSIONS["4"].players[1].objects if t.x > 100 and t.y < 40 and object_name(t.kind) == "Temple"]
+    assert temple

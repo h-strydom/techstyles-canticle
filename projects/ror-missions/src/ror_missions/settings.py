@@ -1,6 +1,6 @@
 """What opponents.json says of each opponent, and what the three levels of difficulty make of it.
 
-opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
+opponents*.json hold the settings for Moderate, from the rules documents. The other levels follow the general
 table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
 that: one change there reaches every opponent of every campaign, on every level. Every number that the documents do
 not name is our own first guess.
@@ -103,8 +103,11 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
-    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
-    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+    found: dict[str, dict[str, Settings]] = {}
+    for each in files("ror_missions").iterdir():  # One file, and one more for a campaign that does not fit into it.
+        if each.name.startswith("opponents") and each.name.endswith(".json"):
+            found |= cast("dict[str, dict[str, Settings]]", json.loads(each.read_text(encoding="utf-8")))
+    return found
 
 
 @cache

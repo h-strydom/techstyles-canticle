@@ -100,7 +100,7 @@ Status: proposed
 - **Does** (shown): Owns the villages, with 83 Houses and four Barracks. Nobody works or fights there at the start.
 - **Does** (assumed): Trains a few soldiers with its first resources, and defends the villages.
 - **Does** (described, Full guide): Its empty Barracks and Archery Range in the west become yours when you come, and you can train Archers there.
-- **Settings** (assumed): first attack none; size 1 to 4; target who enters a village; never goes looking for you.
+- **Settings** (assumed): first attack none; size none, and it trains up to 4 Clubmen from what it has; target who enters a village; never goes looking for you.
 
 ### Jomon Tribes (3), yellow, Yamato
 
@@ -109,7 +109,7 @@ Status: proposed
 - **Does** (assumed): Guard at every place.
 - **Does** (described, Full guide): Follows a single shooter out of its place, so you can lure one group after the other to the Priest who heals you.
 - **You** (shown): Use the hills. Xu Fu cannot do it alone, so find the two disciples who can heal him.
-- **Settings** (assumed): first attack none; size one group; target who comes near; never moves the chieftain.
+- **Settings** (assumed): first attack none; size none, all stand guard; target who comes near; never moves the chieftain.
 
 **Watch in the original:** who comes for Xu Fu at the start, if anybody.
 
