@@ -19,7 +19,7 @@ from ror_missions.goals import described
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, triggers_of
 from ror_missions.originals import CONDITIONS, read
-from scenarios.library import Scenario, Trigger
+from scenarios.library import Scenario, Trigger, fields_of
 
 RULES = Path(__file__).parents[1] / "rules"
 YOU, FOE, PRIEST = 1, 2, 125
@@ -230,35 +230,63 @@ def test_everybody_finds_a_discovery_for_himself() -> None:
         assert 0 <= look.area_y1 <= look.area_y2 <= 9
 
 
-def test_a_neutral_player_goes_to_war_when_attacked() -> None:
-    """In Holy Man both towns wait, until you attack one or convert somebody there."""
+def test_a_town_goes_to_war_when_you_are_no_ally_any_more() -> None:
+    """In Holy Man both towns are allies, until you make one neutral or an enemy. Nothing else begins the war."""
     you = Person("You", human=True, neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
     towns = [Person("Town", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
     mission = Invented([you, *towns], mode=CUSTOM, settings=(0,) * 7)
     triggers = _ended(mission, "voices-of-babylon-1")
-    wars = [each for each in triggers if each.name.endswith("goes to war with you")]
-    assert [each.enabled for each in wars] == [0, 0]
+    wars = [each for each in triggers if each.name.startswith("you are no ally of")]
+    assert [each.enabled for each in wars] == [1, 1]
     assert [{(each.source_player, each.target_player, each.diplomacy) for each in war.effects} for war in wars] == [
         {(1, town, 3), (town, 1, 3)} for town in (2, 3)
     ]
-    causes = [_asks(each) for each in triggers if wars[0].trigger_id in [effect.trigger_id for effect in each.effects]]
-    assert [next(iter(each)).partition(" ")[0] for each in causes] == [
-        "AI_SIGNAL",
-        "DIPLOMACY_STATE",
-        "CAPTURE_OBJECT",
-    ]
+    for town, war in zip((2, 3), wars, strict=True):
+        timer, stance = war.conditions
+        assert timer.timer >= 1  # Not at second 0, before the stances of the start stand.
+        assert (stance.quantity, stance.inverted, stance.source_player, stance.target_player) == (0, 1, 1, town)
+    assert not {"AI_SIGNAL", "CAPTURE_OBJECT"} & {text.partition(" ")[0] for each in triggers for text in _asks(each)}
+    changed = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-1")
+    assert [player.stances[0] for player in changed.players[1:]] == [0, 0]
+    assert changed.players[0].stances[1:3] == (0, 0)  # Both ways, so that the war is your step.
 
 
-def test_an_enemy_of_yours_who_waits_goes_to_war_when_attacked() -> None:
-    """In The Siege of Athens you see the Thebans as an enemy from the start, and still they wait."""
-    you = Person("You", human=True, enemies=(4,), neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
-    others = [Person("Town", objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
-    thebes = Person("Thebes", neutral=(1,), objects=[(4, CLUBMAN, 7.5, 7.5)])
-    mission = Invented([you, *others, thebes], mode=CUSTOM, settings=(0,) * 7)
-    triggers = _ended(mission, "glory-of-greece-6")
-    asked = [_asks(each) for each in triggers]
-    assert [each.conditions[0].ai_signal for each in triggers if _asks(each) == {"AI_SIGNAL"}] == [4]
-    assert not any("DIPLOMACY_STATE" in text for each in asked for text in each)
+def test_whoever_begins_the_war_himself_still_does() -> None:
+    """The Canaanites turn by their own clock, besides the step that you can take."""
+    you = Person("You", human=True, neutral=(3,), objects=[(1, PRIEST, 1.5, 1.5)])
+    second = Person("Minoans", objects=[(2, CLUBMAN, 4.5, 4.5)])
+    third = Person("Canaanites", neutral=(1,), objects=[(3, CLUBMAN, 6.5, 6.5)])
+    triggers = _ended(Invented([you, second, third], mode=CUSTOM, settings=(0,) * 7), "ascent-of-egypt-7")
+    (turns,) = (each for each in triggers if each.name.endswith("goes to war with you"))
+    assert [each.ai_signal for each in turns.conditions] == [3]
+    assert len([each for each in triggers if each.name.startswith("you are no ally of")]) == 1
+
+
+def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> None:
+    """Both ways, or the end of the alliance would be true at once. And you must be able to change it."""
+    found = 0
+    for mission in all_missions(KEPT):
+        name = f"{campaign_slug(mission.campaign)}-{mission.number}"
+        if not changes.wakes(name):
+            continue
+        scenario, _ = laid_out(changes.on_top_of(load(mission), name), name)
+        assert fields_of(scenario.sections["Diplomacy"])["lock_teams"] == 0
+        players = changes.on_top_of(load(mission), name).players
+        for number in changes.wakes(name):
+            assert (players[0].stances[number - 1], players[number - 1].stances[0]) == (0, 0), name
+            found += 1
+    assert found == 5
+
+
+def test_computer_players_who_are_enemies_of_each_other_stay_so() -> None:
+    """All of them go for you, and fight each other when they meet (the owner, 2026-12-26)."""
+    for mission in all_missions(KEPT):
+        name = f"{campaign_slug(mission.campaign)}-{mission.number}"
+        before, after = load(mission), changes.on_top_of(load(mission), name)
+        for old, new in zip(before.players[1:], after.players[1:], strict=True):
+            assert [old.stances[n] == 3 for n in range(1, len(before.players))] == [
+                new.stances[n] == 3 for n in range(1, len(before.players))
+            ], name
 
 
 # What is known better than from the file
@@ -313,25 +341,9 @@ def test_nobody_is_neutral_who_should_live_in_peace() -> None:
         if other != player.number and player.stances[other - 1] == changes.NEUTRAL
     }
     assert left == {
-        ("voices-of-babylon", 1, 1, 2),  # Your Priests cannot convert an ally.
-        ("voices-of-babylon", 1, 1, 3),
         ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
         ("the-rise-of-rome", 5, 3, 4),
         ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
-    }
-
-
-def test_the_end_of_an_alliance_is_war() -> None:
-    """In The Great Hunt you and the first Elamites are allies until one of the two ends it."""
-    you = Person("You", human=True, neutral=(2,), enemies=(3, 4), objects=[(1, CLUBMAN, 1.5, 1.5)])
-    others = [Person("Elam", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3, 4)]
-    mission = Invented([you, *others], mode=CUSTOM, settings=(0,) * 7)
-    first, second = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-5").players[:2]
-    assert (first.stances[1], second.stances[0]) == (0, 0)
-    declared = [each for each in _ended(mission, "voices-of-babylon-5") if "you declare war" in each.name]
-    assert sorted(each.conditions[0].quantity for each in declared) == [1, 3]
-    assert {effect.trigger_id for each in declared for effect in each.effects} == {
-        each.trigger_id for each in _ended(mission, "voices-of-babylon-5") if each.name.endswith("goes to war with you")
     }
 
 

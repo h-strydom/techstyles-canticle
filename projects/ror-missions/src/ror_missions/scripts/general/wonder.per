@@ -1,22 +1,25 @@
-; One Wonder, when the trigger says that the one before it has fallen. When it was begun and falls, no second comes. After `gl-wonder-wait` seconds the soldiers get
-; nothing new, the villagers gather for it, and some of them look for the mines. 276 is the Wonder.
+; One Wonder. When the trigger says that the one before it has fallen, it is begun `gl-wonder-wait` seconds later, and
+; in any case at `gl-wonder-latest`. When it was begun and falls, no second comes. From then on the soldiers get nothing
+; new, the villagers gather for it, and some of them look for the mines. 276 is the Wonder.
 (defconst gl-wonder-told 43)
 (defconst gl-wonder-at 44)
 (defconst gl-wonders 45)
+(defconst gl-wonder-sooner 46)
 
 (defrule
     (true)
 =>
-    (set-goal gl-wonder-told 0)
+    (set-goal gl-wonder-told 1)
+    (up-modify-goal gl-wonder-at g:= gl-wonder-latest)
     (disable-self)
 )
 
 (defrule
     (event-detected trigger wonder-signal)
 =>
-    (up-modify-goal gl-wonder-at g:= gl-time)
-    (up-modify-goal gl-wonder-at g:+ gl-wonder-wait)
-    (set-goal gl-wonder-told 1)
+    (up-modify-goal gl-wonder-sooner g:= gl-time)
+    (up-modify-goal gl-wonder-sooner g:+ gl-wonder-wait)
+    (up-modify-goal gl-wonder-at g:min gl-wonder-sooner)
     (disable-self)
 )
 

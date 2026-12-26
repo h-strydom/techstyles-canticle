@@ -1,6 +1,6 @@
 """What the script of an opponent waits for, and the triggers that tell it.
 
-A script cannot see who is defeated, what the person owns, or whose Wonder fell, so a trigger sends a number. The
+A script cannot see what the person owns, or whose Wonder fell, so a trigger sends a number. The
 number reaches every computer player, so it holds the one for whom it is meant.
 """
 
@@ -13,9 +13,8 @@ from ror_missions.our_scripts import script
 from ror_missions.settings import Settings, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
-TOWN, WONDER_FALLEN, FALLEN = 10, 20, 30  # The number of the player is added.
+TOWN, WONDER_FALLEN = 10, 20  # The number of the player is added.
 CENTER = 109  # The one that stands from the start. Villagers build the others.
-VILLAGERS = 4  # The class of all villagers. Their id changes with their work.
 
 
 def signal(kind: int, number: int) -> int:
@@ -40,18 +39,6 @@ def _town(scenario: Scenario, person: int, number: int) -> None:
         seen = new_trigger(scenario, f"player {number} hears that you have a Town Center ({form})")
         _ = seen.new_condition.own_objects(quantity=1, object_list=form, source_player=person)
         _send(seen, signal(TOWN, number))
-
-
-def _beaten_foe(scenario: Scenario, foe: int, number: int, name: str) -> None:
-    """Tell a player that a foe is defeated, or has no villager and no Town Center left, so that he turns."""
-    fallen = new_trigger(scenario, f"{name} hears that player {foe} is defeated")
-    _ = fallen.new_condition.player_defeated(source_player=foe)
-    _send(fallen, signal(FALLEN, number))
-    lost = new_trigger(scenario, f"{name} hears that player {foe} has no villager and no Town Center")
-    _ = lost.new_condition.own_fewer_objects(quantity=0, object_group=VILLAGERS, source_player=foe)
-    for form in _centers():
-        _ = lost.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=foe)
-    _send(lost, signal(FALLEN, number))
 
 
 def _wonder(scenario: Scenario, original: Original, before: int, player: Player, earlier: int | None) -> None:
@@ -83,9 +70,6 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
         attack = his.get("attack", {})
         if attack.get("after") == "town":
             _town(scenario, you(original).number, player.number)
-        foes = attack.get("foes", [])
-        if len(foes) > 1:
-            _beaten_foe(scenario, foes[0][0], player.number, label(player))
         if plan := his.get("town", {}).get("wonder"):
             before = int(plan["after"])
             waited = mine.get(str(before), {}).get("town", {}).get("wonder")

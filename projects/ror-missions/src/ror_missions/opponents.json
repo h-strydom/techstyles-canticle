@@ -1,13 +1,4 @@
 {
-  "ascent-of-egypt-3": {
-    "2": {
-      "scouts": {
-        "standard": {"first": 6, "waits": 3},
-        "moderate": {"first": 4, "waits": 1.5},
-        "hard": {"first": 5, "waits": 0}
-      }
-    }
-  },
   "ascent-of-egypt-6": {
     "2": {
       "town": {
@@ -140,8 +131,7 @@
         "pause": 4,
         "size": [4, 10],
         "grows": 1,
-        "at": ["farms", "villagers"],
-        "foes": [[4], [1]], "first_at": ["farms", "villagers", "buildings"]
+        "at": ["farms", "villagers"]
       }
     },
     "3": {
@@ -159,8 +149,7 @@
         "pause": 6,
         "size": [2, 6],
         "grows": 1,
-        "at": ["villagers", "buildings"],
-        "foes": [[1, 2, 3]]
+        "at": ["villagers", "buildings"]
       }
     }
   },
@@ -280,7 +269,7 @@
         "gather": [45, 30, 25, 0],
         "builds": {"Siege Workshop": 1},
         "ages": {},
-        "wonder": {"after": 4, "wait": 3}
+        "wonder": {"after": 4, "wait": 3, "latest": 26}
       },
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 18},
@@ -293,7 +282,7 @@
         "gather": [45, 25, 30, 0],
         "builds": {"Market": 1},
         "ages": {},
-        "wonder": {"after": 2, "wait": 3}
+        "wonder": {"after": 2, "wait": 3, "latest": 14}
       },
       "researches": ["War Elephants", "Elephant Archers"],
       "trains": {"War Elephant": 12, "Elephant Archer": 8},

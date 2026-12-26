@@ -64,7 +64,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Canaanites (2), red, Phoenician
 

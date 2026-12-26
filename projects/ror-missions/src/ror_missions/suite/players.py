@@ -4,14 +4,12 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from ror_missions.conversion import switched
-from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET
-from ror_missions.opponents import alarm
-from ror_missions.our_scripts import script
+from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET, war_when_left
 from ror_missions.suite.cell import Cell, Step, Window
-from ror_missions.suite.entry import ENEMY, FOE, PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, defeated, hurt, owns, there
+from ror_missions.suite.entry import ALLY, ENEMY, FOE, NEUTRAL, PERSON, Entry, Part, ours
+from ror_missions.suite.seen import any_of, defeated, owns, there
 from scenarios.library import Trigger, new_trigger
-from scenarios.rome import Seat
+from scenarios.rome import set_stance
 
 CLUBMAN, AXEMAN, BOWMAN, PRIEST, VILLAGER = 281, 531, 4, 125, 83
 AXEMAN_HEALTH = 50
@@ -29,9 +27,9 @@ QUITTER = ours("Quitter", "quitter")
 FOUNDER = ours("Founder", "founder", food=1000, wood=1000)
 LEVEL = ours("Level", "level")
 LOSER = ours("Loser")
-ALARM = 20  # The signal by which his script tells a trigger that somebody hit him.
-BYSTANDER = Part(Seat("Bystander", "ASSYRIAN-CIV", script=f"{script('still')}\n{alarm(ALARM)}"))
+TURNCOAT = ours("Turncoat")
 LEARNER = ours("Learner")
+PEACE_AGAIN = 55  # Seconds. So late the first war of the test of an alliance is over.
 
 
 def _limited(name: str, *, buildings: tuple[int, ...] = (), technologies: tuple[int, ...] = ()) -> Part:
@@ -78,26 +76,39 @@ def one_who_loses_all(cell: Cell) -> None:
     cell.must("he is defeated when the last one is dead", Window(90, 150), defeated(number))
 
 
-def neutral_and_attacked(cell: Cell) -> None:
-    """A neutral player goes to war when the person attacks him, as in Holy Man. His script tells it to the trigger."""
-    number, person = cell.number(BYSTANDER), cell.number(PERSON)
-    (victim, _) = cell.put(BYSTANDER, CLUBMAN, (14, 5), (14, 7))
-    _ = cell.put(BYSTANDER, HOUSE, (19, 5))
-    (attacker,) = cell.put(PERSON, AXEMAN, (3, 5))
-    order = cell.at(20, "attack")
-    _ = order.new_effect.task_object(
-        source_player=person, selected_object_ids=[attacker], location_object_reference=victim
-    )
+def end_of_an_alliance(cell: Cell) -> None:
+    """In Trade and Holy Man the person ends the peace himself. Here a trigger changes his stance for him.
 
-    def attacked(trigger: Trigger) -> None:
-        _ = trigger.new_condition.ai_signal(ai_signal=ALARM)
+    First he makes an ally neutral. Then both are allies again, and he makes him an enemy. War must follow each, and
+    none may come while they are allies. By hand in the window for diplomacy it is the same stance.
+    """
+    person, number = cell.number(PERSON), cell.number(TURNCOAT)
+    _ = cell.put(TURNCOAT, HOUSE, (5, 5))
+    both = ((number, person), (person, number))
+    for one, other in both:
+        set_stance(cell.scenario, one, other, ALLY)
+    left = war_when_left(cell.scenario, person, number, TURNCOAT.seat.name)
+    war = _at_war(number, person)
+    peace = cell.at(PEACE_AGAIN, "you are allies again")
+    for one, other in both:
+        _ = peace.new_effect.change_diplomacy(diplomacy=ALLY, source_player=one, target_player=other)
+    again = cell.at(PEACE_AGAIN + 2, "the war can begin again")
+    _ = again.new_effect.activate_trigger(trigger_id=left.trigger_id)
+    for name, stance, seconds, calm in (("neutral", NEUTRAL, 30, 1), ("enemy", ENEMY, 80, PEACE_AGAIN + 2)):
+        change = cell.at(seconds, f"you make him {name}")
+        _ = change.new_effect.change_diplomacy(diplomacy=stance, source_player=person, target_player=number)
+        cell.never(f"war before you make him {name}", Window(calm, seconds - 1), war)
+        cell.must(f"war when you make him {name}", Window(seconds, seconds + 20), war)
 
-    war = cell.when("he is attacked", attacked)
-    for one, other in ((number, person), (person, number)):
-        _ = war.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
-    cell.never("the trigger sees an attack before there is one", Window(5, 19), attacked)
-    cell.must("the trigger sees the attack", Window(20, 80), attacked)
-    cell.must("he strikes back", Window(20, 120), hurt(attacker, AXEMAN_HEALTH))
+
+def _at_war(one: int, other: int) -> Step:
+    """Both see each other as an enemy."""
+
+    def seen(trigger: Trigger) -> None:
+        for source, target in ((one, other), (other, one)):
+            _ = trigger.new_condition.diplomacy_state(quantity=ENEMY, source_player=source, target_player=target)
+
+    return seen
 
 
 def foundation(cell: Cell) -> None:
@@ -366,11 +377,11 @@ PLAYERS = (
         one_who_loses_all,
     ),
     Entry(
-        "neutral and attacked",
-        "The script of a neutral player sees an attack and tells a trigger, which brings war",
-        (23, 11),
-        (PERSON, BYSTANDER),
-        neutral_and_attacked,
+        "end of an alliance",
+        "War begins when you make an ally neutral or an enemy, and not before",
+        (11, 11),
+        (PERSON, TURNCOAT),
+        end_of_an_alliance,
     ),
     Entry(
         "better by technology",

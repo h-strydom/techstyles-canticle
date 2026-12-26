@@ -1,23 +1,26 @@
-"""Reads the scripts of Ascent of Egypt: ships, a scout, a race for food, a war that begins later, and who stays."""
+"""Reads the scripts of Ascent of Egypt: ships, a race for food, a war that begins later, who stays, and the scout."""
 
 import re
 from dataclasses import replace
 
 import pytest
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions import settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
-from ror_missions.ending import STAND_GROUND, end
+from ror_missions.ending import DEFENSIVE, STAND_GROUND, end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.landing import Landing, by_sea
 from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
-from ror_missions.opponents import script_for
+from ror_missions.opponents import general, script_for
 from ror_missions.scouting import way
-from ror_missions.settings import numbers
+from ror_missions.settings import Scouting, Settings, numbers
 from ror_missions.shores import shore
+from ror_missions.waves import Leader
+from scenarios.library import Scenario
 
 CAMPAIGN = "ascent-of-egypt"
 MISSIONS = {
@@ -40,17 +43,59 @@ def _values(text: str, goal: str) -> list[int]:
 
 
 def test_missions_without_an_opponent_have_no_settings() -> None:
-    """The first, the second and the fourth have nobody else. In the fifth the Raiders only stand."""
+    """The first, the second and the fourth have nobody else. The Libyans and the Raiders of 3 and 5 only guard."""
     named = {mission.rpartition("-")[2] for mission in settings.all_settings() if mission.startswith(CAMPAIGN)}
-    assert set(MISSIONS) - named == {"1", "2", "4", "5"}
+    assert set(MISSIONS) - named == {"1", "2", "3", "4", "5"}
     assert [len(MISSIONS[number].players) for number in ("1", "2", "4", "5")] == [1, 1, 1, 2]
 
 
+def _ending(number: str) -> tuple[Scenario, dict[int, int]]:
+    original, mission = MISSIONS[number], f"{CAMPAIGN}-{number}"
+    scenario, ids = laid_out(original, mission)
+    end(scenario, original, ids, mission, Comfort())
+    return scenario, ids
+
+
+def test_the_libyans_of_the_discoveries_only_guard() -> None:
+    """Nobody sends a scout. They stand where they are, and come back after a short chase."""
+    scenario, ids = _ending("3")
+    (order,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("stands guard"))
+    (effect,) = order.effects
+    assert effect.attack_stance == DEFENSIVE
+    assert sorted(effect.selected_object_ids) == sorted(ids[thing.id] for thing in MISSIONS["3"].players[1].objects)
+    assert "up-target-point" not in _script("3", 2)
+    assert "attack-groups 0" in _script("3", 2)
+
+
+def test_the_food_of_lower_egypt_shows_in_steps() -> None:
+    scenario, _ = _ending("6")
+    triggers = scenario.trigger_manager.triggers
+    lines = [each for each in triggers if each.display_on_screen]
+    assert [each.short_description for each in lines] == [
+        f"Lower Egypt: {low} to {low + 250} of 2000 food" for low in range(0, 2000, 250)
+    ]
+    watches = [each for each in triggers if each.name.startswith("Lower Egypt (2) has ")]
+    assert len(watches) == 8
+    for place, watch in enumerate(watches):
+        assert [(each.quantity, each.source_player, each.inverted == 1) for each in watch.conditions] == [
+            (250 * place, 2, False),
+            (250 * (place + 1), 2, True),
+        ]
+        on = {each.trigger_id for each in watch.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER}
+        off = {each.trigger_id for each in watch.effects if each.effect_type == EffectId.DEACTIVATE_TRIGGER}
+        assert on == {lines[place].trigger_id} | {each.trigger_id for each in watches if each is not watch}
+        assert off == {each.trigger_id for each in lines} - {lines[place].trigger_id}
+
+
+@pytest.mark.parametrize("number", ["1", "2", "3", "4", "5", "7", "8", "9"])
+def test_only_farming_shows_a_race_for_food(number: str) -> None:
+    scenario, _ = _ending(number)
+    assert not [each for each in scenario.trigger_manager.triggers if each.display_on_screen]
+
+
 def test_the_raiders_stand_and_nobody_else_does() -> None:
-    for number, original in MISSIONS.items():
-        mission = f"{CAMPAIGN}-{number}"
-        scenario, ids = laid_out(original, mission)
-        end(scenario, original, ids, mission, Comfort())
+    for number in MISSIONS:
+        scenario, _ = _ending(number)
         orders = [each for each in scenario.trigger_manager.triggers if each.name.endswith("stands still")]
         assert len(orders) == (number == "5")
         for order in orders:
@@ -66,7 +111,9 @@ def test_the_scout_goes_to_the_nearest_discovery_first_and_to_all() -> None:
     there = {(int(thing.x), int(thing.y)) for thing in original.neutral if object_name(thing.kind) == "Discovery"}
     assert set(stops) == there
     assert len(stops) == 5
-    text = _script("3", 2)
+    waits = {"standard": 3, "moderate": 1.5, "hard": 0}
+    paces = {level: Scouting(first=4, waits=minutes) for level, minutes in waits.items()}
+    text = general(Settings(scouts=paces), Leader(2), stops)
     assert _values(text, "gl-scout-waits") == [180, 90, 0]
     assert _values(text, "gl-stop-x") == [x for x, _ in stops]
 
@@ -101,10 +148,10 @@ def test_lower_egypt_is_not_done_before_its_time() -> None:
     assert "disable-self" not in before
 
 
-def test_an_attack_does_not_make_lower_egypt_spend_its_food() -> None:
+def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:
+    """The soldiers of the next attack are always paid. What is beyond them waits for the goal."""
     (trains,) = (rule for rule in _rules(_script("6", 2)) if "(train 281)" in rule)
-    assert "(goal gl-holding 0)" in trains
-    assert "(or (goal gl-holding 0) (town-under-attack))" not in trains
+    assert "(or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size))" in trains
 
 
 def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:

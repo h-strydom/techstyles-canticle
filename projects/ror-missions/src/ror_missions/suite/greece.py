@@ -1,6 +1,6 @@
 """Tests about the parts of the mission scripts that Glory of Greece needs and that nobody has seen in the game.
 
-An opponent builds a Wonder when a trigger tells him, fights one foe before the next, trains what a technology has
+An opponent builds a Wonder when a trigger tells him, trains what a technology has
 made better, and sends the soldiers of one camp before those of the next.
 """
 
@@ -10,8 +10,8 @@ from ror_missions.opponents import general
 from ror_missions.settings import Attack, Settings
 from ror_missions.signals import WONDER_FALLEN, signal
 from ror_missions.suite.cell import Cell, Window
-from ror_missions.suite.entry import FOE, PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, both, destroyed, owns, there
+from ror_missions.suite.entry import Entry, Part, ours
+from ror_missions.suite.seen import any_of, owns, there
 from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
@@ -21,7 +21,6 @@ BATTLE_AXE, WAR_SHIPS, TRIREMES = 63, 5, 7  # Technologies of the game's data.
 LEVELS = ("standard", "moderate", "hard")
 
 WONDERER = Part(replace(ours("Wonderer", food=1000, wood=1000).seat, gold=1000, stone=850, age=IRON_AGE))
-ROVER = ours("Rover")
 DRILLER = Part(replace(ours("Driller", food=2000, wood=2000).seat, age=1))
 ADMIRAL = Part(replace(ours("Admiral", food=2000, wood=2000).seat, age=IRON_AGE))
 COLUMN = ours("Column")
@@ -42,26 +41,14 @@ def wonder_when_told(cell: Cell) -> None:
     _ = cell.put(WONDERER, VILLAGER, *((x, 10) for x in range(3, 13)))
     _ = cell.put(None, STONE_MINE, *((x, y) for x in (40, 41) for y in (22, 23, 24)))
     number = cell.number(WONDERER)
-    plan = Settings(town={"villagers": 12, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.5}})
+    plan = Settings(
+        town={"villagers": 12, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.5, "latest": 100}}
+    )
     cell.runs(WONDERER, general(plan, Leader(number)))
     told = cell.at(60, "the Wonder before his has fallen")
     _ = told.new_effect.ai_script_goal(ai_script_goal=signal(WONDER_FALLEN, number))
     cell.never("he builds before he is told", Window(2, 60), owns(number, WONDER))
     cell.must("his Wonder is begun", Window(60, 900), owns(number, WONDER))
-
-
-def one_foe_before_the_next(cell: Cell) -> None:
-    """In Claiming Territory the Pelasgians fight the Achaeans first. Here both Houses are in sight."""
-    _ = cell.put(ROVER, CLUBMAN, *((x, y) for x in (20, 21) for y in (7, 8, 9)))
-    (first,) = cell.put(FOE, HOUSE, (25, 8))
-    (second,) = cell.put(PERSON, HOUSE, (16, 8))
-    number = cell.number(ROVER)
-    wishes = Attack(first=0.25, pause=5, size=[6, 6], at=["houses"], foes=[[cell.number(FOE)], [cell.number(PERSON)]])
-    cell.runs(ROVER, general(_same_pace(wishes), Leader(number, cell.tile(20, 8))))
-    cell.must("the House of the first foe falls", Window(15, 240), destroyed(first))
-    early = both(destroyed(second), there(cell.number(FOE), HOUSE, cell.around(25, 8, 2))(1))
-    cell.never("the House of the second falls first", Window(15, 240), early)
-    cell.note("then the House of the second falls", Window(15, 400), destroyed(second))
 
 
 def trains_after_an_upgrade(cell: Cell) -> None:
@@ -113,14 +100,6 @@ GREECE = (
         (44, 28),
         (WONDERER,),
         wonder_when_told,
-    ),
-    Entry(
-        "one foe first",
-        "Our script attacks the first of its foes before the second",
-        (42, 18),
-        (PERSON, FOE, ROVER),
-        one_foe_before_the_next,
-        ((PERSON, ROVER), (ROVER, FOE)),
     ),
     Entry(
         "train after upgrade",

@@ -55,7 +55,7 @@ Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469b
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Egyptian Raiders (2), red, Egyptian
 

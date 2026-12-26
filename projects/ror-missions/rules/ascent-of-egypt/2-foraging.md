@@ -53,9 +53,11 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 No computer player. The forage lies across the river, at a crossing on foot.
+
+- **You** (seen): No towers or walls, no ship but the Fishing Boat, and no upgrades. The owner, 2026-12-26: "No towers or walls, only fishing ships, no upgrades". The file forbids the Tool Age, and that does all three, as a test of the tree of Return of Rome shows.
 
 ## 5. Open doubts and known faults
 

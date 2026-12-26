@@ -34,10 +34,8 @@ class Attack(TypedDict, total=False):
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
-    foes: list[list[int]]  # Whom he attacks: the players of the first group, of whom he sees something, then the next.
     after: str  # "town": nothing leaves before the person has a Town Center.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
-    first_at: list[str]  # What he looks for at the first group of his foes, when that is more than `at`.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
 
@@ -48,7 +46,7 @@ class Town(TypedDict, total=False):
     builds: dict[str, int]
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
-    wonder: dict[str, float]  # He builds one, "wait" minutes after the Wonder of player "after" has fallen.
+    wonder: dict[str, float]  # He builds one: "wait" minutes after that of player "after" fell, at "latest".
 
 
 class Scouting(TypedDict):
@@ -157,7 +155,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_saved(town, share.minutes * minute),
-        **({"gl-wonder-wait": round(town["wonder"]["wait"] * share.minutes * minute)} if "wonder" in town else {}),
+        **_wonder(town, share.minutes * minute),
         **_scouted(settings, level, minute),
     }
 
@@ -171,6 +169,12 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
         "gl-keeps-from": round(begins * minute),
         "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
     }
+
+
+def _wonder(town: Town, minute: float) -> dict[str, int]:
+    if "wonder" not in town:
+        return {}
+    return {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
 
 
 def _scouted(settings: Settings, level: str, minute: float) -> dict[str, int]:

@@ -79,10 +79,11 @@ Status: proposed
 - **Goal** (shown): Hold their farmland. They are the strongest people here.
 - **Does** (shown): Stands ready for an attack, with towers, five Clubmen and five Farms, one age ahead of you.
 - **Does** (assumed): General opponent. It builds lost Farms again.
-- **Does** (described, Forum): First fights the Achaeans, and turns to you when they are beaten. At the release in 2018 it sent 3 to 5 soldiers about every minute.
+- **Does** (seen): Goes for you, as every opponent does. When it runs into the Achaeans, the two fight. The owner, 2026-12-26: "All enemies focus you, but if they do run into each other they should fight."
+- **Does** (described, Forum): First fights the Achaeans, and turns to you when they are beaten. The build does not follow that. At the release in 2018 it sent 3 to 5 soldiers about every minute.
 - **Does** (described, Full guide): Builds its Farms again, but not its military buildings. When those are gone, no new soldiers come.
 - **You** (shown): Attack only when you are ready, and burn every Farm.
-- **Settings** (assumed): first attack minute 14; size 4 to 10; target the Farms, villagers and buildings of the Achaeans, until they are defeated or have no villager and no Town Center, then your Farms and villagers; never leaves its Farms without soldiers.
+- **Settings** (assumed): first attack minute 14; size 4 to 10; target your Farms and villagers; never leaves its Farms without soldiers.
 
 ### Danaans (3), yellow, Greek
 
@@ -98,12 +99,9 @@ Status: proposed
 - **Does** (assumed): General opponent of the Stone Age. Everybody is its enemy, also the other two.
 - **Does** (described, Forum): Usually falls to the Pelasgians. When it lives, it reaches the Bronze Age and becomes dangerous.
 - **You** (shown): The same as the Danaans: a rival for a good place, not a goal.
-- **Settings** (assumed): first attack minute 16; size 2 to 6; target the nearest enemy, also a computer player; never by ship.
+- **Settings** (assumed): first attack minute 16; size 2 to 6; target your nearest building and villager; never by ship.
 
 ## 5. Open doubts and known faults
 
 - When the Pelasgians build a Farm again after you burned all, the goal is open again until it is gone.
-- The build sends the waves of the Pelasgians against the Achaeans first, as the forum tells it. So they reach you later than minute 14, unless you or they have finished the Achaeans. Nobody has seen in the game whether a script of ours can attack another computer player ([try 25](../../tries.md#what-the-tests-answer)).
 - The Achaeans stop at the Tool Age, as the file says, though a player tells of their Bronze Age.
-- The Achaeans send their waves against whoever is nearest. Until they see somebody, a wave walks to your camp and waits there.
-- Only against you does a wave fight what comes within 7 tiles, and break a wall that stops it. Against another computer player it goes for its target and leaves the rest to the game.

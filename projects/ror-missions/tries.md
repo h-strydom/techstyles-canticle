@@ -37,7 +37,7 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 |---|---|---|---|
 | "AI Script Error, ERR2005: Invalid identifier", and the script did not run | Return of Rome does not know `object-data-distance` and `status-resource`, which the public list names | The names that we looked up for commands with `up-` become numbers | Yes, by `wall, by our script` |
 | The guards of Babylon left their city at minute 10 | The game finds a script by its name. Both players are called Babylon, so both ran the same one | The name of a script holds the number of its player | Yes, the guards stayed |
-| No trigger saw that somebody was attacked, by player, by class or by unit | Object Attacked did not become true | The script of the one who is hit sends a signal | Yes, by `neutral and attacked` |
+| No trigger saw that somebody was attacked, by player, by class or by unit | Object Attacked did not become true | The script of the one who is hit sends a signal | Yes, by a test of an attack, which the missions no longer need |
 | The 2000 years went on from where they were | A trigger that waits keeps its time when it is switched off | A variable counts, and is 0 after a loss | Yes, by `time begins again`. Its limits of time were set anew since |
 | Trees and bushes that are left were not counted | The effect that counts into a variable sees nothing of what belongs to nobody, and a bush with berries counts as dead | Conditions ask for each number, and for bushes in that state. Eight villagers work instead of four | Yes, wood, gold and food were good in one run. In the run before it, 24 bushes were left against 14 |
 | Nobody got ashore | The order to go aboard has to be Garrison, and the goal of the order Unload has to be a beach | Both are so in the suite. The maps of the originals have beaches | Yes, by triggers and by orders of our script. No mission does it yet |
@@ -111,7 +111,7 @@ A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove th
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
 | 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (5) | The substitute, if it is good |
 | 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
-| 16 | Does a trigger see a defeat when the last man dies, an attack on a neutral player, and whether a building is finished? | one who loses all, neutral and attacked, foundation | Triggers look at every single object, or at the owner's stock |
+| 16 | Does a trigger see a defeat when the last man dies, the end of an alliance (neutral and enemy, and not before), and whether a building is finished? | one who loses all, end of an alliance, foundation | Triggers look at every single object, or at the owner's stock |
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
 | 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
@@ -120,13 +120,14 @@ A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove th
 | 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you attack them |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
 | 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Also: does its count of Wonders leave out one that is only ordered? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
-| 25 | Does a script attack one foe before the next, also a computer player? | one foe first | The Pelasgians go for the person at once |
 | 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
 | 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |
 | 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
 | 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
 
-Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 to 29 came for Glory of Greece. Nobody has run them.
+In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name?
+
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 29 came for Glory of Greece. Nobody has run them.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 

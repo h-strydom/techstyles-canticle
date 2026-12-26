@@ -1,6 +1,8 @@
-"""Reads the scripts and triggers of Glory of Greece: foes in turn, waiting for a town or a Wonder, and who stays."""
+"""Reads the scripts and triggers of Glory of Greece: whom they attack, what they wait for, and who stays."""
 
 import re
+
+import pytest
 
 from ror_missions import settings
 from ror_missions.comfort import Comfort
@@ -79,19 +81,6 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
         assert picked == nearest
 
 
-def test_the_pelasgians_pull_down_the_last_buildings_of_the_achaeans_and_then_turn() -> None:
-    text = _script("1", 2)
-    first = [rule for rule in _rules(text) if "sn-focus-player-number 4" in rule]
-    assert all("up-find-remote c: 903 " in rule and "(goal gl-turned 0)" in rule for rule in first)
-    assert first
-    scenario, _ = _ended("1")
-    by_loss = [each for each in _sending(scenario, 32) if len(each.conditions) > 1]
-    (loss,) = by_loss
-    assert {each.source_player for each in loss.conditions} == {4}
-    assert 4 in {each.object_group for each in loss.conditions}  # Villagers.
-    assert 109 in {each.object_list for each in loss.conditions}  # The Town Center.
-
-
 def test_the_scouts_of_tiryns_leave_first() -> None:
     (leaves,) = (rule for rule in _rules(_script("2", 2)) if "up-create-group" in rule)
     assert re.findall(r"up-find-local c: (\d+)", leaves)[0] == "448"
@@ -106,11 +95,6 @@ def test_you_hear_again_before_the_wonder_of_lydia_wins() -> None:
     assert [each.source_player for each in again.effects] == [1]
 
 
-def _aims(text: str) -> list[int]:
-    """Give the players whom a script looks at, in the order of its rules, when it picks where a wave goes."""
-    return [int(found[1]) for found in re.finditer(r"sn-focus-player-number (\d+)", text)]
-
-
 def test_everybody_with_a_wish_has_settings() -> None:
     """In Xenophon's March all four Persians are guards, and the game leads them."""
     mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
@@ -119,24 +103,11 @@ def test_everybody_with_a_wish_has_settings() -> None:
     assert set(MISSIONS) - set(named) == {"7"}
 
 
-def test_the_pelasgians_fight_the_achaeans_before_the_person() -> None:
-    text = _script("1", 2)
-    assert _aims(text) == [1, 4, 1, 1, 1]  # The start, then the Achaeans, then the person.
-    (second,) = (rule for rule in _rules(text) if "gl-found-others < 1" in rule)
-    assert "sn-focus-player-number 1" in second
-    assert "(set-goal gl-camp-x 83)" in text  # The town of the Achaeans, until a trigger says that it is gone.
-    (fallen,) = (rule for rule in _rules(text) if "event-detected trigger 32" in rule)
-    assert "(set-goal gl-camp-x 12)" in fallen
-    scenario, _ = _ended("1")
-    (told,) = (each for each in _sending(scenario, 32) if len(each.conditions) == 1)
-    assert [each.source_player for each in told.conditions] == [4]
-
-
-def test_the_achaeans_go_for_whoever_is_nearest() -> None:
-    """One group of all three, so no rule asks whether one was seen already."""
-    text = _script("1", 4)
-    assert _aims(text) == [1, 1, 2, 3, 1]
-    assert "gl-found-others < 1" not in text
+@pytest.mark.parametrize("number", [2, 3, 4])
+def test_everybody_in_claiming_territory_goes_for_the_person(number: int) -> None:
+    """They fight each other only when they meet (the owner, 2026-12-26). The game does that by itself."""
+    focused = re.findall(r"sn-focus-player-number (\d+)", _script("1", number))
+    assert set(focused) == {"1"}
 
 
 def test_nothing_leaves_before_the_person_has_a_town() -> None:
@@ -151,7 +122,7 @@ def test_nothing_leaves_before_the_person_has_a_town() -> None:
     assert 109 in {each.object_list for trigger in told for each in trigger.conditions}
 
 
-def test_the_persians_build_their_wonder_when_the_one_of_lydia_has_fallen() -> None:
+def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen() -> None:
     text = _script("8", 4)
     assert "(event-detected trigger 24)" in text
     (builds,) = (rule for rule in _rules(text) if "(build 276)" in rule)
@@ -160,6 +131,9 @@ def test_the_persians_build_their_wonder_when_the_one_of_lydia_has_fallen() -> N
     assert "(set-goal gl-wonder-told 0)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
     assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
+    assert [each["gl-wonder-latest"] for each in levels] == [1260, 840, 630]
+    assert "(up-modify-goal gl-wonder-at g:= gl-wonder-latest)" in text  # Even when the one before still stands.
+    assert "(up-modify-goal gl-wonder-at g:min gl-wonder-sooner)" in text
     scenario, _ = _ended("8")
     triggers = _sending(scenario, 24)
     assert [(each.source_player, trigger.enabled) for trigger in triggers for each in trigger.conditions] == [(2, True)]

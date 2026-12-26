@@ -51,9 +51,11 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 No computer player. The animals are the opposition: elephants strike back, and crocodiles wait at the shore.
+
+- **You** (seen): Build nothing but Houses, and make villagers. The owner, 2026-12-26: "the only things you can build are houses and villagers". The limits of the file do that, and a test walks the tree of Return of Rome.
 
 ## 5. Open doubts and known faults
 

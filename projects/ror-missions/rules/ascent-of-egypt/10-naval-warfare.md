@@ -65,7 +65,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Libyan Raiders (2), red, Egyptian
 

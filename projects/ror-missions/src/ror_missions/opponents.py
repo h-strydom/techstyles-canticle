@@ -6,7 +6,6 @@ script waits for. Whoever is not in opponents.json stands still.
 
 from collections.abc import Sequence
 
-from ror_missions.changes import wakes
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
@@ -108,7 +107,10 @@ def _army(rules: Rules, settings: Settings) -> None:
     ready = (
         [
             "or (up-compare-goal gl-villagers >= 6) (town-under-attack)",
-            "goal gl-holding 0" if "keeps_food" in settings["town"] else "or (goal gl-holding 0) (town-under-attack)",
+            # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
+            "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
+            if "keeps_food" in settings["town"]
+            else "or (goal gl-holding 0) (town-under-attack)",
         ]
         if "town" in settings
         else []
@@ -158,18 +160,11 @@ def has_town(player: Player, mission: str) -> bool:
     return "town" in all_settings().get(mission, {}).get(str(player.number), {})
 
 
-def alarm(number: int) -> str:
-    """Return the part of a script that tells a trigger when the person hits this player."""
-    return script("general/alarm").replace("own-number", str(number))
-
-
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
     if settings is None:
-        text = script("still")
-    else:
-        player = original.players[number - 1]
-        stops = way(original, player) if "scouts" in settings else []
-        text = general(settings, leader(original, player, mission), stops)
-    return f"{text}\n{alarm(number)}" if number in wakes(mission) else text
+        return script("still")
+    player = original.players[number - 1]
+    stops = way(original, player) if "scouts" in settings else []
+    return general(settings, leader(original, player, mission), stops)
