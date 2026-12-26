@@ -33,6 +33,7 @@ PIN, LETTER = 260, 24  # The size of a pin, and the width of a letter in its nam
 NAME_BELOW, NAME_ABOVE = -95, -50  # Where the name begins: from the lower edge of the pin, or from the upper one.
 STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. The player reads or listens, and then goes on by himself.
 INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
+TEXT_RECT = (230, 400, 1300, 1350)
 
 type Json = str | int | float | list[Json] | dict[str, Json]
 
@@ -87,9 +88,9 @@ def _text(text: str) -> bytes:
     return struct.pack("<HH", TEXT_MARK, len(content)) + content
 
 
-def campaign_file(name: str, scenarios: list[tuple[str, bytes]]) -> bytes:
+def campaign_file(name: str, scenarios: list[tuple[str, bytes]], data_sets: tuple[int, ...] = DATA_SETS) -> bytes:
     """Write a campaign file: a list of the scenarios, and behind it their files."""
-    head = VERSION + struct.pack(f"<{len(DATA_SETS) + 1}i", len(DATA_SETS), *DATA_SETS)
+    head = VERSION + struct.pack(f"<{len(data_sets) + 1}i", len(data_sets), *data_sets)
     head += name.encode().ljust(NAME_BYTES, b"\0") + struct.pack("<i", len(scenarios))
     names = [_text(title) + _text(f"{title}.aoe2scenario") for title, _ in scenarios]
     start = len(head) + sum(struct.calcsize("<ii") + len(each) for each in names)
@@ -199,21 +200,23 @@ def _sound(slug: str, number: int, which: int) -> str:
     return f"canticle_{slug.replace('-', '_')}_{number}_{'intro' if which == INTRO else 'victory'}"
 
 
-def _slide(pictures: str, sound: str, text: str) -> Json:
-    slide: Json = {
-        "Duration": STAYS,
+def slide(text: str, *, seconds: int = STAYS, rect: tuple[int, int, int, int] = TEXT_RECT) -> dict[str, Json]:
+    """Write one slide of an intro. `rect` is x, y, width and height of the text on a screen of 3840 x 2160."""
+    return {
+        "Duration": seconds,
         "TextFadeDuration": APPEARS,
         "FadeInTime": FADE,
         "FadeOutTime": FADE,
         "String": text,
         "ImageRect": {"x": 0, "y": 0, "width": 3840, "height": 2160},
-        "TextRect": {"x": 230, "y": 400, "width": 1300, "height": 1350},
+        "TextRect": dict(zip(("x", "y", "width", "height"), rect, strict=True)),
     }
-    return {
-        "SequenceItems": [
-            {"Type": "SlideShow", "Data": {"SlideImageSequence": pictures, "Sound": sound, "Slides": [slide]}}
-        ]
-    }
+
+
+def slide_show(pictures: str, sound: str, slides: list[Json]) -> Json:
+    """Put slides one after another. The game puts the number of the slide in the place of %d in `pictures`."""
+    data: Json = {"SlideImageSequence": pictures, "Sound": sound, "Slides": slides}
+    return {"SequenceItems": [{"Type": "SlideShow", "Data": data}]}
 
 
 def _pictures(slug: str, number: int) -> str:
@@ -227,14 +230,14 @@ def intros(campaign: Campaign, texts: Mapping[int, str]) -> dict[str, Json]:
     for mission in campaign.missions:
         messages, pictures = load(mission).messages, _pictures(campaign.slug, mission.number)
         shows = {
-            name: _slide(pictures, _sound(campaign.slug, mission.number, which), texts[messages[which]])
+            name: slide_show(pictures, _sound(campaign.slug, mission.number, which), [slide(texts[messages[which]])])
             for name, which in (("IntroSequence", INTRO), ("OutroSequence", VICTORY))
         }
         scenarios.append(shows)
     return {"Scenarios": scenarios}
 
 
-def _save(path: Path, value: dict[str, Json]) -> None:
+def save_json(path: Path, value: dict[str, Json]) -> None:
     _ = path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -298,8 +301,8 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
         for mission, path in zip(campaign.missions, campaign.scenarios, strict=True)
     ]
     _ = (place / f"{campaign.title}.aoe2campaign").write_bytes(campaign_file(campaign.title, files))
-    _save(place / f"{campaign.title}_layout.json", layout(campaign, screen, size))
-    _save(place / f"{campaign.title}.json", intros(campaign, texts))
+    save_json(place / f"{campaign.title}_layout.json", layout(campaign, screen, size))
+    save_json(place / f"{campaign.title}.json", intros(campaign, texts))
     about = description(campaign.title)
-    _save(mod / "info.json", {"Author": AUTHOR, "CacheStatus": 0, "Description": about, "Title": campaign.title})
+    save_json(mod / "info.json", {"Author": AUTHOR, "CacheStatus": 0, "Description": about, "Title": campaign.title})
     return mod

@@ -128,6 +128,16 @@ def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str
             _show(scenario, goals)
 
 
+def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:
+    """Refuse a place in a repository for a file that holds something of the game.
+
+    Raises:
+        UnreadableError: the place lies in a repository.
+    """
+    if any((parent / ".git").exists() for parent in target.resolve().parents):
+        raise UnreadableError(f"{holds}, so it may not lie in a repository.")
+
+
 def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:
     """Save the scenario of a mission in a folder outside every repository, and return its path.
 
@@ -136,8 +146,7 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
         UnreadableError: the mission cannot be converted, or the folder lies in a repository.
     """
     target = folder.resolve() / f"{short_name(mission)}{ENDING}"
-    if any((parent / ".git").exists() for parent in target.parents):
-        raise UnreadableError("A finished mission holds a map of Microsoft, so it may not lie in a repository.")
+    outside_repositories(target)
     if target.exists():
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)

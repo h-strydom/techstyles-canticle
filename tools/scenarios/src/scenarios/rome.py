@@ -74,6 +74,16 @@ def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]
     header.amount_of_unknown_numbers = len(DATA_SETS)
     scenario.sections["DataHeader"].unknown = UNNAMED
     scenario.variant = ScenarioVariant.ROR
+    set_up(scenario, size, seats, friends)
+    return scenario
+
+
+def set_up(scenario: Scenario, size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]] = ()) -> None:
+    """Give an empty scenario its map size, its players and a victory that only triggers give.
+
+    This part is the same for AoE2 DE and Return of Rome. For AoE2 DE, leave the civilization of a seat empty to keep
+    the one of the empty scenario.
+    """
     scenario.map_manager.map_size = size
     scenario.option_manager.victory_condition = VictoryCondition.CUSTOM
     scenario.option_manager.victory_custom_conditions_required = True
@@ -89,14 +99,14 @@ def for_rome(size: int, seats: Sequence[Seat], friends: Sequence[tuple[int, int]
                 friendly = (number, other) in friends or (other, number) in friends
                 stance = DiplomacyState.ALLY if friendly else DiplomacyState.ENEMY
                 scenario.player_manager.players[number].set_player_diplomacy(other, stance)
-    return scenario
 
 
 def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     player = scenario.player_manager.players[number]
     player.tribe_name = seat.name
-    player.civilization = seat.civilization
-    player.architecture_set = seat.civilization
+    if seat.civilization:
+        player.civilization = seat.civilization
+        player.architecture_set = seat.civilization
     player.human = seat.human
     player.food, player.wood, player.gold, player.stone = seat.food, seat.wood, seat.gold, seat.stone
     player.starting_age = FIRST_AGE + seat.age
