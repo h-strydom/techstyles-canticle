@@ -17,7 +17,7 @@ from ror_missions.documents import campaign_slug
 from ror_missions.ending import HELD_SECONDS, end
 from ror_missions.goals import described
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import DIPLOMACY_HINT, convert, laid_out, triggers_of
+from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
 from ror_missions.originals import CONDITIONS, read
 from scenarios.library import Scenario, Trigger, fields_of, opened
 
@@ -262,17 +262,27 @@ def test_whoever_begins_the_war_himself_still_does() -> None:
     assert len([each for each in triggers if each.name.startswith("you are no ally of")]) == 1
 
 
-def test_the_hint_about_diplomacy_names_no_tool_of_ours() -> None:
-    """The player reads it among the hints of the mission, so it speaks like them."""
-    assert "Canticle" not in DIPLOMACY_HINT
-    assert DIPLOMACY_HINT.startswith("To go to war with them")
+@pytest.mark.parametrize(
+    ("mission", "names"),
+    [
+        ("ascent-of-egypt-7", "the Canaanites"),
+        ("glory-of-greece-6", "the Theban Army"),
+        ("voices-of-babylon-1", "the Sumerians or the Akkadians"),
+        ("voices-of-babylon-5", "the Elamites"),
+    ],
+)
+def test_the_hint_about_diplomacy_names_whom_it_is_about(mission: str, names: str) -> None:
+    """It stands behind hints about other things, and it speaks like the mission, without the name of a tool."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    hint = diplomacy_hint(load(found), mission)
+    assert hint == f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy."
 
 
 def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:
     for campaign, number, told in (("Ascent of Egypt", 7, True), ("Ascent of Egypt", 9, False)):
         (mission,) = (each for each in all_missions(KEPT) if (each.campaign, each.number) == (campaign, number))
         saved_to = convert(mission, tmp_path, Comfort(), {})
-        assert (DIPLOMACY_HINT in opened(saved_to).message_manager.hints) == told
+        assert ("open Diplomacy" in opened(saved_to).message_manager.hints) == told
 
 
 def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> None:
