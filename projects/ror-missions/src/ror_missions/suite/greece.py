@@ -9,9 +9,9 @@ from dataclasses import replace
 from ror_missions.opponents import general
 from ror_missions.settings import Attack, Settings
 from ror_missions.signals import WONDER_FALLEN, signal
-from ror_missions.suite.cell import Cell, Window
+from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, destroyed, owns, there
+from ror_missions.suite.seen import any_of, owns, there
 from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
@@ -99,16 +99,23 @@ def waves_meet(cell: Cell) -> None:
 
     Their scripts look for targets of the person only. So the line shows whether their men walk past each other.
     """
-    men: list[int] = []
     for part, start, goal in ((EASTWARD, 4, 39), (WESTWARD, 39, 4)):
-        his = cell.put(part, CLUBMAN, *((x, y) for x in (start, start + 1) for y in (3, 4)))
-        men += his
+        _ = cell.put(part, CLUBMAN, *((x, y) for x in (start, start + 1) for y in (3, 4)))
         number = cell.number(part)
         wishes = Attack(first=0.25, pause=30, size=[4, 4], at=["farms"])
         cell.runs(part, general(_same_pace(wishes), Leader(number, cell.tile(goal, 3))))
-        middle = cell.area(12, 0, 31, 7)
-        cell.needs(f"the men of {part.seat.name} set off", Window(15, 200), there(number, CLUBMAN, middle)(1))
-    cell.must("one of them falls", Window(15, 240), any_of([destroyed(each) for each in men]))
+        away = cell.area(8, 0, 44, 7) if start < goal else cell.area(0, 0, 36, 7)
+        cell.needs(f"the men of {part.seat.name} set off", Window(15, 90), there(number, CLUBMAN, away)(1))
+    fallen = any_of([_lost_one(cell.number(part)) for part in (EASTWARD, WESTWARD)])
+    cell.note("one of them fell", Window(15, 120), fallen)
+    cell.must("one of them falls", Window(15, 120), fallen)
+
+
+def _lost_one(player: int) -> Step:
+    """Fewer than the 4 Clubmen are left."""
+    return lambda trigger: trigger.new_condition.own_fewer_objects(
+        quantity=3, object_list=CLUBMAN, source_player=player
+    )
 
 
 GREECE = (
