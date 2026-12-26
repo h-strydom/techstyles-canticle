@@ -66,11 +66,6 @@ The three Hittite missions come first, because they are built first.
 
 ### Ascent of Egypt
 
-**3. [Discoveries](ascent-of-egypt/3-discoveries.md)**
-
-- How fast does the red Scout find the Discoveries? Can you hold one that he has also found?
-  - Answer: ____
-
 **6. [Farming](ascent-of-egypt/6-farming.md)**
 
 - In which minute does red have 2000 food? Does it take the Ruins, and how often does it attack?

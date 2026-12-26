@@ -70,21 +70,18 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Libyans (2), red, Egyptian
 
-- **Goal** (shown): Find all five Discoveries before you do. That is their victory.
+- **Goal** (shown): Find all five Discoveries before you do. That is their victory in the file.
 - **Does** (shown): Starts with two Clubmen and one Scout, and no villager and no building.
-- **Does** (assumed): The Scout walks from one Discovery to the next. The Clubmen fight explorers who come near them.
+- **Does** (seen): Only guards. The owner, 2026-12-26: "The AI is completely docile in this mission they just act as guards." Nobody searches for a Discovery, so their victory does not come.
+- **Does** (described, Wiki excerpt): Is set to defensive, and does little harm when you keep away.
 - **You** (shown): Train villagers and explore in a group, because lions, crocodiles and Libyans attack single ones.
-- **Settings** (assumed): first attack none; size 1 to 2; target explorers near them; never your Town Center.
-- **Difficulty** (assumed): It has no economy, so only its pace changes. On Standard the Scout sets off in minute 6 and waits 3 minutes at each Discovery. On Moderate it sets off in minute 4 and waits a minute and a half. On Hard it does not wait. So that you still have a chance, it sets off there in minute 5.
-
-**Watch in the original:** how fast the Scout finds the Discoveries, and in which order. Whether you can hold a Discovery that they have also found.
+- **Settings** (assumed): first attack none; size 1 to 2; target who comes near; never leaves its place for long, and never searches. It has no script of ours, only the defensive stance.
 
 ## 5. Open doubts and known faults
 
 - In the game of 1997 the Libyans had a Town Center and one Scout who mostly stayed near it. The mission of AoE1 DE gives them no Town Center, and asks them to find the Discoveries.
 - One guide says that you also win by defeating the Libyans. The file says no, and the owner agreed that it does not win here, because it would skip the search.
-- Our script knows where the five Discoveries lie, and sends the Scout to the nearest one first. So only its pace leaves you time. Its way is about 120 tiles. By our reckoning it has all five at about 6:30 on Hard, at 11:30 on Moderate, and at about 19:00 on Standard, and then you lose. Nobody has measured it.

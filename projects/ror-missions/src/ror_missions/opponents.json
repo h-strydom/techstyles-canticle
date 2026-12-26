@@ -1,13 +1,4 @@
 {
-  "ascent-of-egypt-3": {
-    "2": {
-      "scouts": {
-        "standard": {"first": 6, "waits": 3},
-        "moderate": {"first": 4, "waits": 1.5},
-        "hard": {"first": 5, "waits": 0}
-      }
-    }
-  },
   "ascent-of-egypt-6": {
     "2": {
       "town": {

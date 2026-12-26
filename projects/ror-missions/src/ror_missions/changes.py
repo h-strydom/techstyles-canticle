@@ -18,9 +18,10 @@ _Changes = TypedDict(
     "_Changes",
     {
         "war from the start": dict[str, list[list[int]]],
-        "war when attacked": dict[str, list[int]],
+        "war when the alliance ends": dict[str, list[int]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "stands still": dict[str, list[int]],
+        "stands guard": dict[str, list[int]],
         "ends otherwise": dict[str, Ends],
     },
 )
@@ -36,8 +37,8 @@ def missions_with_changes() -> set[str]:
 
 
 def wakes(mission: str) -> list[int]:
-    """Give the players who go to war with the person when he attacks them."""
-    return _changes()["war when attacked"].get(mission, [])
+    """Give the players who go to war with the person when he has them no longer as an ally."""
+    return _changes()["war when the alliance ends"].get(mission, [])
 
 
 def peaceful(mission: str) -> set[tuple[int, int]]:
@@ -51,6 +52,11 @@ def peaceful(mission: str) -> set[tuple[int, int]]:
 def still(mission: str) -> list[int]:
     """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
     return _changes()["stands still"].get(mission, [])
+
+
+def guards(mission: str) -> list[int]:
+    """Give the players whose soldiers only guard their places."""
+    return _changes()["stands guard"].get(mission, [])
 
 
 def ends(mission: str) -> Ends:

@@ -309,15 +309,6 @@ def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
     assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
 
 
-def test_an_opponent_who_waits_tells_that_the_person_hit_him() -> None:
-    """A trigger does not see it, so his script does."""
-    anybody = MISSIONS["reign-of-the-hittites-1"]  # The script that stands still does not look at the mission.
-    text = script_for(anybody, "voices-of-babylon-1", 2)
-    assert "(up-compare-goal gl-alarm-player == 1)" in text
-    assert "(set-signal 2)" in text
-    assert "set-signal" not in script_for(anybody, "yamato-5", 2)
-
-
 def test_no_command_holds_a_name_that_the_game_may_not_know() -> None:
     """Return of Rome refused `object-data-distance`, and then the whole script did not run."""
     texts = [script(name) for name in ("breaker", "harasser", "town", "workers")]

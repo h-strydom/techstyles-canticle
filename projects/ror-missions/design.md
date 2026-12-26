@@ -47,10 +47,11 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **A time is what the timer in the game shows**, everywhere in this project, and goes over one to one. That is 1000 seconds for a Wonder, and the minutes that the owner tells. He reads them there. Triggers and scripts count the same seconds, so no speed changes them. On the clock on the wall, 1000 seconds are just under ten minutes at speed 1.7, the normal one of Return of Rome. What we have not checked: that the timer of AoE1 DE also runs faster at its faster speeds, and that a villager gathers as much in a second there as here.
 - **The texts** for what to do, hints, victory, defeat and history are those of the original. What to do shows during the mission. In a campaign it does not show before the start ([F-0004](../../research/findings/F-0004-instructions-do-not-show-in-a-campaign.md)), so the intro of the campaign file will say it.
 - **You lose** when nothing of yours is left. No trigger says so, because the game does. That is not tried yet.
-- **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, and who goes to war when you attack him, declare war on him, or convert one of his men. For the last one you need a Priest at the start, and only those count whom he has at the start. The trigger does not see who attacks him: an elephant would do. So the scripts of these players never hunt elephants.
+- **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, who only guards, and who waits as your ally. War with him begins when you have him no longer as an ally, neutral or enemy: one trigger reads your stance towards him, inverted. A trigger does it and not his script, because it needs no script and sets both stances at once. Teams are not locked, so you can change it.
+- **A stock of food that wins for an opponent** shows as a line on the screen, one for each eighth ([progress.py](src/ror_missions/progress.py)). A variable does not show in a text of Return of Rome.
 - **Colours** follow [the rules](rules/README.md#colours).
 
-A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `neutral and attacked`, `time begins again` and `foundation` of the [suite](tries.md).
+A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `end of an alliance`, `time begins again` and `foundation` of the [suite](tries.md).
 
 ## Limits
 
@@ -107,7 +108,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
 
-**What Ascent of Egypt added.** A scout goes from one Discovery to the next ([scouting.py](src/ror_missions/scouting.py)). An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
+**What Ascent of Egypt added.** A script can lead a scout from one place to the next ([scouting.py](src/ror_missions/scouting.py)), which no mission uses since the Libyans only guard. An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 

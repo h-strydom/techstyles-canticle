@@ -16,7 +16,6 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import ENEMY, FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.maps import DEEP_WATER, WATER, built, planned
-from ror_missions.suite.players import BYSTANDER
 from ror_missions.suite.seen import destroyed, owns
 from scenarios.library import Scenario, Trigger, opened
 
@@ -94,7 +93,7 @@ def test_nobody_wins_and_only_the_person_is_human(number: int) -> None:
     active = [player for player in scenario.player_manager.players[1:] if player.active]
     assert [player.human for player in active] == [True] + [False] * (len(active) - 1)
     with_ai = [player for player in active[1:] if player.ai_type != NO_AI]
-    ours_ = {*(script(name) for name in SCRIPTS), BYSTANDER.seat.script}
+    ours_ = {script(name) for name in SCRIPTS}
     others = {player.ai_script for player in with_ai if player.ai_script not in ours_}
     assert all(str(each).startswith("; The general opponent of the missions.") for each in others)
     effects = {effect.effect_type for trigger in scenario.trigger_manager.triggers for effect in trigger.effects}

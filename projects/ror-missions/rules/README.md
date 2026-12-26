@@ -128,6 +128,10 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 ## What goes for all missions
 
+### Enemies of each other
+
+Every opponent goes for you. Opponents who are enemies of each other do not seek each other out, but fight when they meet. The owner, 2026-12-26: "All enemies focus you, but if they do run into each other they should fight."
+
 ### Answered by the owner
 
 The owner has played every campaign of AoE1 and AoE2. What he remembers comes after the wiki and before the file ([which source decides](#which-source-decides)), and the test suite proves it for Return of Rome.
@@ -140,9 +144,12 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. The owner decided on 2026-12-25 that whoever should live in peace is an ally until war begins. The closest substitute depends on the mission, and its document says which one:
 
 - When the mission is a fight from the start, both sides are enemies from the start.
-- When the player can choose peace, both sides are allies until war begins, and are then at war both ways. War begins when you hit one of them, or when you end the alliance in the window for diplomacy.
-- Where you must be able to convert them, as in Holy Man, they see you as an ally and you see them as neutral. Then none of their soldiers begins a fight, but soldiers of yours who stand near them may.
+- When the player can choose peace, both sides are allies. War begins when you end the alliance in the window for diplomacy, to neutral or to enemy, and you are then enemies both ways. Attacking does not begin it. A trigger sees that you have him no longer as an ally.
 - Computer players who are neutral to each other are allies.
+
+The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them, that is also usually the queue for them to be "they've turned on us" is chaning the diplo". And: "enemy or neutral should trigger it, as neutral you can force attack them".
+
+A war that an opponent begins himself, by his own clock or a missed payment, still begins that way.
 
 Nobody wins by an alliance: our maps count only the goals of the mission. Not known before a test: whether you can order an attack on an ally at all, and what an ally shows you of his land.
 
@@ -313,18 +320,18 @@ Some computer players start with no villager and no Town Center. They stay in th
 
 | | Mission | Facts | Behaviour |
 |---|---|---|---|
-| 1 | [Hunting](ascent-of-egypt/1-hunting.md) | done | proposed |
-| 2 | [Foraging](ascent-of-egypt/2-foraging.md) | done | proposed |
-| 3 | [Discoveries](ascent-of-egypt/3-discoveries.md) | done | proposed |
-| 4 | [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md) | done | proposed |
-| 5 | [Skirmish](ascent-of-egypt/5-skirmish.md) | done | proposed |
-| 6 | [Farming](ascent-of-egypt/6-farming.md) | done | proposed |
-| 7 | [Trade](ascent-of-egypt/7-trade.md) | done | proposed |
-| 8 | [Religion](ascent-of-egypt/8-religion.md) | done | proposed |
-| 9 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | done | proposed |
-| 10 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | done | proposed |
-| 11 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | done | proposed |
-| 12 | [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | done | proposed |
+| 1 | [Hunting](ascent-of-egypt/1-hunting.md) | done | approved |
+| 2 | [Foraging](ascent-of-egypt/2-foraging.md) | done | approved |
+| 3 | [Discoveries](ascent-of-egypt/3-discoveries.md) | done | approved |
+| 4 | [The Dawn of a New Age](ascent-of-egypt/4-the-dawn-of-a-new-age.md) | done | approved |
+| 5 | [Skirmish](ascent-of-egypt/5-skirmish.md) | done | approved |
+| 6 | [Farming](ascent-of-egypt/6-farming.md) | done | approved |
+| 7 | [Trade](ascent-of-egypt/7-trade.md) | done | approved |
+| 8 | [Religion](ascent-of-egypt/8-religion.md) | done | approved |
+| 9 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | done | approved |
+| 10 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | done | approved |
+| 11 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | done | approved |
+| 12 | [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) | done | approved |
 
 ### Glory of Greece
 
