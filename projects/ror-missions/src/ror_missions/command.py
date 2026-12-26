@@ -25,6 +25,7 @@ from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.wording.counts import counts
+from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
 from ror_missions.written import read_written
 
@@ -40,6 +41,8 @@ class _Options(argparse.Namespace):
     game: Path = Path()
     only: str = ""
     test: str = ""
+    recording: Path = Path()
+    times: list[float] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     check: bool = False
 
 
@@ -75,6 +78,11 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
     _ = count.add_argument("game", type=Path, help="the folder of the installed AoE2 DE")
+    listen = commands.add_parser("listen", help="say what the sound did in a recording of the show of three slides")
+    _ = listen.add_argument("recording", type=Path, help="a WAV of the game's sound output, with samples of 16 bits")
+    _ = listen.add_argument(
+        "times", type=float, nargs="*", help="seconds at which slide 2 and 3 appeared, and at which the show was left"
+    )
 
 
 def _options(arguments: Sequence[str] | None) -> _Options:
@@ -230,6 +238,12 @@ def _counts(options: _Options) -> int:
     return 0
 
 
+def _listen(options: _Options) -> int:
+    for line in report(options.recording, options.times):
+        print(line)
+    return 0
+
+
 def _keep(options: _Options) -> int:
     count, weight = keep(options.installation, options.folder)
     print(f"{count} files, {weight / 1e6:.1f} MB")
@@ -255,6 +269,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "campaign": _campaign,
     "wording": _wording,
     "counts": _counts,
+    "listen": _listen,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),

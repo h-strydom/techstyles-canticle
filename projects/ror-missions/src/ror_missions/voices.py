@@ -15,6 +15,7 @@ import miniaudio  # pyright: ignore[reportMissingTypeStubs] it does not say that
 from ror_missions.cursor import UnreadableError
 
 RATE, CHANNELS, SAMPLE_BYTES = 22050, 1, 2  # Enough for one voice, at 2.6 MB for each minute.
+LOWEST, GAP = 330, 1 / 3  # The first tone of `tones` in Hz, and the silent seconds before each tone.
 WITH_EXTENSION, EXTENSION, FRONT_CENTRE = 0xFFFE, 6, 0x4
 
 
@@ -45,12 +46,16 @@ def silence(seconds: int) -> bytes:
     return _wem(bytes(RATE * CHANNELS * SAMPLE_BYTES * seconds))
 
 
+def pitch(tone: int) -> float:
+    """Return the frequency of a tone of `tones`, counted from 0: each is a whole tone above the one before."""
+    return LOWEST * 2 ** (tone / 6)
+
+
 def tones(seconds: int, each: int) -> bytes:
     """Return a sound that goes up a whole tone every `each` seconds, with a short gap before each tone."""
     samples = array("h")
     for number in range(seconds * RATE):
         tone, into = divmod(number, each * RATE)
-        pitch = 330 * 2 ** (tone / 6)
-        loud = 0 if into < RATE // 3 else 8000
-        samples.append(round(loud * math.sin(2 * math.pi * pitch * number / RATE)))
+        loud = 0 if into < GAP * RATE else 8000
+        samples.append(round(loud * math.sin(2 * math.pi * pitch(tone) * number / RATE)))
     return _wem(samples.tobytes())

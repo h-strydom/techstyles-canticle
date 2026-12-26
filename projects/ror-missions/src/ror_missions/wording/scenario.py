@@ -79,6 +79,7 @@ def clean() -> Kind:
     )
     longs = [forms.group(letter) for letter in forms.CLEAN]
     longs += [forms.ruler(1000, "description"), forms.tall(20)]
+    longs += ["+ P1 an objective in the tab that starts with a plus", "- P2 one that starts with a minus"]
     groups = [(letter, forms.group(letter)) for letter in forms.CLEAN]
     return Kind(
         Panels(*(f"== {name} ==\n{forms.clean_sheet()}" for name in _PLACES)),

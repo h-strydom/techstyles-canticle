@@ -6,7 +6,7 @@ from ror_missions.mod import Json, slide
 from ror_missions.wording import forms
 
 LENGTHS = (450, 800, 1500, 2500, 3700)  # Our longest intro has 3680 letters.
-SHOW_SECONDS, SOUND_SECONDS, TONE_SECONDS = 12, 48, 4  # A slide of the show, its sound, and each tone of it.
+SHOW_SECONDS, SOUND_SECONDS, TONE_SECONDS = 10, 48, 4  # A slide of the show, its sound, and each tone of it.
 QUIET, SHOW = "canticle_text_silence", "canticle_text_tones"
 
 

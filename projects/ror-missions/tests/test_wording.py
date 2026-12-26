@@ -48,6 +48,13 @@ COLUMNS: dict[str, tuple[Callable[[str], bool], ...]] = {
 }
 
 
+def _wanted(place: str, column: str) -> tuple[Callable[[str], bool], ...]:
+    """An objective counts as a list only by its own start, because the game may treat that as a mark."""
+    if column == "Lists" and place.startswith("Objective"):
+        return (lambda text: text.startswith("+ "), lambda text: text.startswith("- "))
+    return COLUMNS[column]
+
+
 class _Data(TypedDict):
     SlideImageSequence: str
     Sound: str
@@ -148,7 +155,7 @@ def test_every_cell_of_the_plan_has_a_text(made: Path, game: str) -> None:
         f"{place}: {column}"
         for place in places
         for column in columns
-        if not all(any(holds(text) for text in texts[place]) for holds in COLUMNS[column])
+        if not all(any(holds(text) for text in texts[place]) for holds in _wanted(place, column))
     ]
     assert empty == []
 
