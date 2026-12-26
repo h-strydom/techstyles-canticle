@@ -14,6 +14,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 | [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
 | [substitutes.md](substitutes.md) | What differs from the original, how often, and what is doubtful |
 | [comfort.md](comfort.md) | What we add for comfort |
+| [texts.md](texts.md) | How our missions write their texts |
 | [tries.md](tries.md) | What must be tried in the game first |
 
 ## Use
@@ -26,6 +27,7 @@ You need no AoE1 DE: the missions stand in [borrowed/aoe1-de](../../borrowed/aoe
 | `uv run ror-missions facts hittites 1` | Prints the players, objects, map and victory of one mission |
 | `uv run ror-missions convert FOLDER` | Saves every mission as a scenario of Return of Rome, reads it back and compares it with the original. `--campaign hittites` takes one campaign, `--original` leaves our comfort out. Beside each scenario stands a text with its differences. All 61 take about two and a half minutes |
 | `uv run ror-missions campaign hittites GAME FOLDER` | Makes a mod in FOLDER with the campaign, its screen, and an intro with the narrator's voice for each mission. GAME is the folder of the installed AoE2 DE. Copy the mod into `mods/local` of your user folder, switch it on in the game under Mods, and start the game again. It is then under Single Player, Campaigns, Custom Campaigns. Only Reign of the Hittites has a screen, and [a rehearsal](tries.md#what-the-rehearsal-showed) loaded it |
+| `uv run ror-missions wording GAME FOLDER` | Makes the [test of formatted text](../../research/experiments/EXP-20261226-01-formatted-text-in-the-game/plan.md): a mod with a campaign for Return of Rome, and a scenario of AoE2 DE. GAME is as for `campaign` |
 | `uv run ror-missions compare FOLDER` | Compares scenarios that are there already, with the same names. So a file that the game has saved again can be compared too, as long as its version is 1.59 |
 | `uv run ror-missions rules projects/ror-missions/rules` | Writes these facts into the [rules](rules/README.md). With `--check` it only compares |
 | `uv run ror-missions tree INSTALLATION projects/ror-missions/src/ror_missions/original_tree.json` | Writes the technology tree of the original, which the rules use. With `--check` it only compares |
