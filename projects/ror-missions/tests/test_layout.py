@@ -14,7 +14,7 @@ from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.compare import Comparison
 from ror_missions.compare import compare as compare_all
-from ror_missions.conversion import new_direction, new_object, object_change
+from ror_missions.conversion import left_out, new_direction, new_object, object_change
 from ror_missions.cursor import UnreadableError
 from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
@@ -242,7 +242,7 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
         )
         assert "" not in row.values()
         assert bool(object_change(int(kind))) == ("instead" in row or "left out" in row)
-    assert sum("left out" in row for row in table["objects"].values()) == 2
+    assert sum("left out" in row for row in table["objects"].values()) == 7
 
 
 def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
@@ -301,3 +301,12 @@ def test_boulders_beside_each_other_take_both_shapes_of_their_family() -> None:
         assert set(row) == shapes
         assert min(map(row.count, shapes)) >= 10
         assert row == [new_direction(kind, 0.0, (x + 0.5, 10.5)) for x in range(40)]
+
+
+def test_the_cracks_of_the_terrain_are_left_out_on_purpose() -> None:
+    """The owner saw them in Farming and found them odd (2026-12-26). `compare` counts them as an exception."""
+    cracks = (187, 188, 189, 190, 191)
+    assert all("the owner" in left_out(kind) for kind in cracks)
+    assert [object_change(kind).partition(":")[0] for kind in cracks] == [
+        f"Terrain crack {number} is left out" for number in (2, 3, 4, 5, 1)
+    ]

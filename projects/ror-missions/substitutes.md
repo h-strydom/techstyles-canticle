@@ -9,19 +9,20 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 | Shallows, an object that lies on shallow water | 17,626 | Decoration only. In the original this object has no size, and what makes the ford is the terrain Shallows under it (under 17,623 of them, the other 3 stand on water or beach). That terrain comes over, and both games let feet and ships cross it. Return of Rome has the object too (447), but without a picture, so nothing in it looks like them |
 | Invisible Demon | 1 | No such object. In Glory of Greece 6 |
 | Flare | 3 | Their owner does not take part in the mission. In Ave Caesar 3 |
+| Terrain crack 1 to 5 | 404 | An exception to tile for tile. The owner saw them on our map of Farming: "The cracks seem odd, we can remove them from our maps" (2026-12-26). In 41 missions, and no goal names one |
 
 | Campaign | Exceptions |
 |---|---|
-| Ascent of Egypt | 930 |
-| Glory of Greece | 848 |
-| Voices of Babylon | 3,575 |
-| Yamato, Empire of the Rising Sun | 767 |
-| Reign of the Hittites | 2,038 |
-| The Rise of Rome | 1,412 |
-| Ave Caesar | 3,004 |
-| Imperium Romanum | 3,839 |
-| Enemies of Rome | 710 |
-| The First Punic War | 507 |
+| Ascent of Egypt | 968 |
+| Glory of Greece | 892 |
+| Voices of Babylon | 3,608 |
+| Yamato, Empire of the Rising Sun | 774 |
+| Reign of the Hittites | 2,085 |
+| The Rise of Rome | 1,502 |
+| Ave Caesar | 3,033 |
+| Imperium Romanum | 3,872 |
+| Enemies of Rome | 738 |
+| The First Punic War | 562 |
 
 ## Players
 
@@ -68,7 +69,6 @@ All kinds of one line look the same in Return of Rome. A choice was made by name
 | Beach articles | DRIFTWOOD_GROUND | 896 | **Yes.** All are driftwood now |
 | Desert Patch | GRASS_PATCH_DRY | 830 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK | 545 |  |
-| Terrain crack | CRACKS | 404 | **Yes.** Long dark lines |
 | Stone path | BROKEN_TILES, frame 1 | 108 | **Yes.** Grey tiles |
 | Grass path, Stone | BROKEN_TILES, frame 0 | 434 | **Yes.** Sandy tiles, which look paved |
 | Shrub Dead | PLANT_DEAD | 3 |  |
