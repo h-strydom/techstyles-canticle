@@ -29,6 +29,7 @@ class Played:
     notes: tuple[str, ...]
     records: tuple[Record, ...]
     answered: dict[int, int] = field(default_factory=dict)  # by the mark of a match: what the program outside says
+    computer_orders: int | None = None  # in its recording. None when nobody counted them
 
     @property
     def frozen(self) -> bool:
@@ -111,7 +112,8 @@ def load(folder: Path, store: Path, batches: Sequence[str], outputs: Sequence[Pa
         except FileNotFoundError as error:
             raise EvidenceError(f"The match that started at {line['started']} has lost its raw file.") from error
         speed = cast("dict[str, int]", line["settings"])["speed"]
-        found.append(Played(name, speed, tuple(cast("list[str]", line.get("notes", []))), records, answered))
+        notes = tuple(cast("list[str]", line.get("notes", [])))
+        found.append(Played(name, speed, notes, records, answered, cast("int | None", line.get("computer_orders"))))
     return found
 
 
