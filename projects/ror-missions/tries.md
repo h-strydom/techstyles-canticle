@@ -114,6 +114,8 @@ On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard a
 
 Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Dock by a script.
 
+**Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
