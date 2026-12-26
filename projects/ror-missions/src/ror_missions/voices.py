@@ -4,6 +4,7 @@ The game plays a sound of a mod only as a .wem file, and plain samples of 16 bit
 fact 11). The header is the one of the owner's older tools, which the game played.
 """
 
+import math
 import struct
 from array import array
 from pathlib import Path
@@ -42,3 +43,14 @@ def voice(path: Path) -> bytes:
 def silence(seconds: int) -> bytes:
     """Return a sound of the game in which nobody speaks."""
     return _wem(bytes(RATE * CHANNELS * SAMPLE_BYTES * seconds))
+
+
+def tones(seconds: int, each: int) -> bytes:
+    """Return a sound that goes up a whole tone every `each` seconds, with a short gap before each tone."""
+    samples = array("h")
+    for number in range(seconds * RATE):
+        tone, into = divmod(number, each * RATE)
+        pitch = 330 * 2 ** (tone / 6)
+        loud = 0 if into < RATE // 3 else 8000
+        samples.append(round(loud * math.sin(2 * math.pi * pitch * number / RATE)))
+    return _wem(samples.tobytes())

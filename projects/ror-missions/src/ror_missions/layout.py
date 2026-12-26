@@ -128,14 +128,14 @@ def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str
             _show(scenario, goals)
 
 
-def outside_repositories(target: Path) -> None:
+def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:
     """Refuse a place in a repository for a file that holds something of the game.
 
     Raises:
         UnreadableError: the place lies in a repository.
     """
     if any((parent / ".git").exists() for parent in target.resolve().parents):
-        raise UnreadableError("A finished mission holds a map of Microsoft, so it may not lie in a repository.")
+        raise UnreadableError(f"{holds}, so it may not lie in a repository.")
 
 
 def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:

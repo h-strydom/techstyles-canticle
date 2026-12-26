@@ -86,9 +86,9 @@ def _text(text: str) -> bytes:
     return struct.pack("<HH", TEXT_MARK, len(content)) + content
 
 
-def campaign_file(name: str, scenarios: list[tuple[str, bytes]]) -> bytes:
+def campaign_file(name: str, scenarios: list[tuple[str, bytes]], data_sets: tuple[int, ...] = DATA_SETS) -> bytes:
     """Write a campaign file: a list of the scenarios, and behind it their files."""
-    head = VERSION + struct.pack(f"<{len(DATA_SETS) + 1}i", len(DATA_SETS), *DATA_SETS)
+    head = VERSION + struct.pack(f"<{len(data_sets) + 1}i", len(data_sets), *data_sets)
     head += name.encode().ljust(NAME_BYTES, b"\0") + struct.pack("<i", len(scenarios))
     names = [_text(title) + _text(f"{title}.aoe2scenario") for title, _ in scenarios]
     start = len(head) + sum(struct.calcsize("<ii") + len(each) for each in names)

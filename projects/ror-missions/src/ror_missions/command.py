@@ -24,6 +24,7 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
+from ror_missions.wording.counts import counts
 from ror_missions.wording.mod import make_test
 from ror_missions.written import read_written
 
@@ -72,6 +73,8 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     words = commands.add_parser("wording", help="make the test of what the game shows of formatted text")
     _ = words.add_argument("game", type=Path, help="the folder of the installed AoE2 DE, which has the book")
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
+    _ = count.add_argument("game", type=Path, help="the folder of the installed AoE2 DE")
 
 
 def _options(arguments: Sequence[str] | None) -> _Options:
@@ -221,6 +224,12 @@ def _wording(options: _Options) -> int:
     return 0
 
 
+def _counts(options: _Options) -> int:
+    for line in counts(options.game):
+        print(line)
+    return 0
+
+
 def _keep(options: _Options) -> int:
     count, weight = keep(options.installation, options.folder)
     print(f"{count} files, {weight / 1e6:.1f} MB")
@@ -245,6 +254,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "keep": _keep,
     "campaign": _campaign,
     "wording": _wording,
+    "counts": _counts,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
