@@ -153,3 +153,5 @@ Status: proposed
 
 - The objectives speak of Palmyran and Parthian Stables. In the file all three belong to the Parthians.
 - The last goal lies among the towers and houses of an ally. Does the condition see an Artifact that the ally then holds?
+- **Not built:** the Persian Raiders do not take the first Artifact by an order, and do not follow one that you carry. They only guard.
+- **Not built:** one great attack with nothing as large after it. The Parthian waves grow as all others do.
