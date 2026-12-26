@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from scenarios.library import fields_of, new_line, opened, saved, stored_in
-from scenarios.rome import Seat, Spot, for_rome, lay, place, set_stance
+from scenarios.library import blank, fields_of, new_line, opened, saved, stored_in
+from scenarios.rome import Seat, Spot, for_rome, lay, place, set_stance, set_up
 
 SEATS = [
     Seat("You", "HITTITE-CIV", human=True, food=300),
@@ -93,3 +93,11 @@ def test_two_players_of_one_name_keep_their_own_scripts() -> None:
         ("Babylon", "b"),
     ]
     assert players[2].personality != players[3].personality
+
+
+def test_sets_up_an_empty_scenario_of_aoe2_too() -> None:
+    scenario = blank()
+    set_up(scenario, 48, [Seat("One", "", human=True), Seat("Two", "", without_ai=True)])
+    assert scenario.map_manager.map_size == 48
+    assert scenario.player_manager.active_players == 2
+    assert scenario.player_manager.players[2].tribe_name == "Two"

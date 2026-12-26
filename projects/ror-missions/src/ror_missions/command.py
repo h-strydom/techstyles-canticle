@@ -24,6 +24,7 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
+from ror_missions.wording.mod import make_test
 from ror_missions.written import read_written
 
 
@@ -67,6 +68,12 @@ def _for_documents(commands: "argparse._SubParsersAction[argparse.ArgumentParser
     _ = tree.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
 
 
+def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
+    words = commands.add_parser("wording", help="make the test of what the game shows of formatted text")
+    _ = words.add_argument("game", type=Path, help="the folder of the installed AoE2 DE, which has the book")
+    _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
+
+
 def _options(arguments: Sequence[str] | None) -> _Options:
     parser = argparse.ArgumentParser(prog="ror-missions", description="The missions of AoE1 DE for Return of Rome.")
     commands = parser.add_subparsers(dest="what", required=True)
@@ -90,6 +97,7 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     )
     _ = whole.add_argument("folder", type=Path, help="where the mod is saved, outside every repository")
     _for_documents(commands)
+    _for_wording(commands)
     game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
     _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
     _ = game.add_argument("folder", type=Path, help="the file to write, tree.json")
@@ -207,6 +215,12 @@ def _suite(options: _Options) -> int:
     return 0
 
 
+def _wording(options: _Options) -> int:
+    for path in make_test(options.game, options.folder):
+        print(path)
+    return 0
+
+
 def _keep(options: _Options) -> int:
     count, weight = keep(options.installation, options.folder)
     print(f"{count} files, {weight / 1e6:.1f} MB")
@@ -225,7 +239,13 @@ def _campaign(options: _Options) -> int:
     return 0
 
 
-_DOERS: dict[str, Callable[[_Options], int]] = {"rules": _rules, "suite": _suite, "keep": _keep, "campaign": _campaign}
+_DOERS: dict[str, Callable[[_Options], int]] = {
+    "rules": _rules,
+    "suite": _suite,
+    "keep": _keep,
+    "campaign": _campaign,
+    "wording": _wording,
+}
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
     "game-tree": lambda options: read_game_tree(options.installation),

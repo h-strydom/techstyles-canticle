@@ -37,3 +37,8 @@ def voice(path: Path) -> bytes:
         raise UnreadableError(f"{path.name} is no sound that we can read.") from problem
     samples = cast("array[int]", sound.samples)
     return _wem(samples.tobytes())
+
+
+def silence(seconds: int) -> bytes:
+    """Return a sound of the game in which nobody speaks."""
+    return _wem(bytes(RATE * CHANNELS * SAMPLE_BYTES * seconds))
