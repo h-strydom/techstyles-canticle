@@ -10,8 +10,8 @@ from ror_missions.opponents import general
 from ror_missions.settings import Attack, Settings
 from ror_missions.signals import WONDER_FALLEN, signal
 from ror_missions.suite.cell import Cell, Window
-from ror_missions.suite.entry import Entry, Part, ours
-from ror_missions.suite.seen import any_of, owns, there
+from ror_missions.suite.entry import PERSON, Entry, Part, ours
+from ror_missions.suite.seen import any_of, destroyed, owns, there
 from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
@@ -24,6 +24,7 @@ WONDERER = Part(replace(ours("Wonderer", food=1000, wood=1000).seat, gold=1000, 
 DRILLER = Part(replace(ours("Driller", food=2000, wood=2000).seat, age=1))
 ADMIRAL = Part(replace(ours("Admiral", food=2000, wood=2000).seat, age=IRON_AGE))
 COLUMN = ours("Column")
+EASTWARD, WESTWARD = ours("Eastward"), ours("Westward")
 
 
 def _same_pace(wishes: Attack) -> Settings:
@@ -93,6 +94,23 @@ def nearest_first(cell: Cell) -> None:
     cell.must("the far ones stay", Window(90, 92), there(number, CLUBMAN, cell.area(0, 0, 9, 13))(6))
 
 
+def waves_meet(cell: Cell) -> None:
+    """Two enemies of each other march for the person, as every opponent does, and their ways cross.
+
+    Their scripts look for targets of the person only. So the line shows whether their men walk past each other.
+    """
+    men: list[int] = []
+    for part, start, goal in ((EASTWARD, 4, 39), (WESTWARD, 39, 4)):
+        his = cell.put(part, CLUBMAN, *((x, y) for x in (start, start + 1) for y in (3, 4)))
+        men += his
+        number = cell.number(part)
+        wishes = Attack(first=0.25, pause=30, size=[4, 4], at=["farms"])
+        cell.runs(part, general(_same_pace(wishes), Leader(number, cell.tile(goal, 3))))
+        middle = cell.area(12, 0, 31, 7)
+        cell.needs(f"the men of {part.seat.name} set off", Window(15, 200), there(number, CLUBMAN, middle)(1))
+    cell.must("one of them falls", Window(15, 240), any_of([destroyed(each) for each in men]))
+
+
 GREECE = (
     Entry(
         "Wonder when told",
@@ -121,5 +139,13 @@ GREECE = (
         (44, 14),
         (COLUMN,),
         nearest_first,
+    ),
+    Entry(
+        "waves meet",
+        "Waves of two enemies that run into each other fight",
+        (45, 8),
+        (PERSON, EASTWARD, WESTWARD),
+        waves_meet,
+        ((PERSON, EASTWARD), (PERSON, WESTWARD), (EASTWARD, WESTWARD)),
     ),
 )

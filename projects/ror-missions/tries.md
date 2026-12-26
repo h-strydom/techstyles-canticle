@@ -6,7 +6,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 ## The suite
 
-- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py) and [orders](src/ror_missions/suite/orders.py).
+- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py) and [greece](src/ror_missions/suite/greece.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
 - **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are seven maps with 24, 22, 4, 7, 7, 6 and 1 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
@@ -124,10 +124,11 @@ A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove th
 | 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |
 | 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
 | 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
+| 30 | Do the waves of two enemies fight when they run into each other, though both march for you? | waves meet | A wave looks for the other enemy too |
 
-In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name?
+In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name? In The Conquest of Crete, is the whole town yours when you come to it, and not before? In Raid on Babylon and Colonization of Ionia, the same for the buildings of nobody.
 
-Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 29 came for Glory of Greece. Nobody has run them.
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 30 came for Glory of Greece. [The second look](#the-second-look) says what came out of 19 to 23 and of landing. Of the others no result is written down.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
