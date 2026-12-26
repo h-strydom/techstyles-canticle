@@ -109,6 +109,8 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **What Ascent of Egypt added.** A scout goes from one Discovery to the next ([scouting.py](src/ror_missions/scouting.py)). An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
 
+**What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, until a foe is defeated, or until a Wonder has fallen, after which it builds the next one. It can attack one foe before another, and look at all of them for the nearest. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. None of it has run in the game yet.
+
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
 Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
