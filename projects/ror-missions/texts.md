@@ -9,4 +9,4 @@
 5. No text is longer than the longest of its kind that the makers wrote. A slide has at most about 450 letters. A longer text becomes several slides.
 6. Letters with accents, curly quotes and dashes are fine. Macrons, other scripts and symbols wait for the test.
 
-**Not kept yet.** Our intros put the whole text of the original on one slide, up to 3680 letters with line breaks. Rule 5 is for after the test: the longest intro of Reign of the Hittites [fitted in a rehearsal](tries.md#what-the-rehearsal-showed).
+**Not kept yet.** Our intros put the whole text of the original on one slide, up to 3680 letters with line breaks. Rule 5 is for after the test. The longest intro that [fitted in a rehearsal](tries.md#what-the-rehearsal-showed), of Reign of the Hittites, had 814 letters. Nobody has seen a longer one.
