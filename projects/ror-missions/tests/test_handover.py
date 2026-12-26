@@ -1,6 +1,7 @@
 """Buildings of nobody that the person is meant to get: a trigger hands them over, with their people."""
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions.camps import BUILDINGS, CAPTURED, NATURE, gaia
@@ -12,8 +13,15 @@ from ror_missions.names import object_name
 from scenarios.library import Scenario, Trigger
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
-BUILT = ("reign-of-the-hittites", "ascent-of-egypt", "glory-of-greece")
-CRETE, RAID, IONIA = "glory-of-greece-3", "reign-of-the-hittites-2", "glory-of-greece-5"
+CRETE = "glory-of-greece-3"
+# The missions with a camp of nobody that has a building, and how many such camps each has.
+CAMPS = {
+    **{CRETE: 1, "reign-of-the-hittites-2": 3, "glory-of-greece-5": 1},
+    **{"voices-of-babylon-2": 1, "voices-of-babylon-5": 1, "voices-of-babylon-6": 4},
+    **{"yamato-1": 1, "yamato-3": 2, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
+    **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
+}
+NEAR = 4
 
 
 def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
@@ -28,25 +36,59 @@ def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     return scenario, ids, found
 
 
+def _areas(trigger: Trigger) -> list[set[tuple[int, int]]]:
+    """Give the tiles of each area that a trigger looks at."""
+    return [
+        {(x, y) for x in range(each.area_x1, each.area_x2 + 1) for y in range(each.area_y1, each.area_y2 + 1)}
+        for each in trigger.conditions
+        if each.condition_type == ConditionId.OBJECTS_IN_AREA
+    ]
+
+
 def _given(triggers: list[Trigger]) -> set[int]:
     return {number for trigger in triggers for effect in trigger.effects for number in effect.selected_object_ids}
 
 
-@pytest.mark.parametrize("mission", [name for name in MISSIONS if name.startswith(BUILT)])
-def test_only_the_missions_with_a_town_of_nobody_hand_one_over(mission: str) -> None:
+@pytest.mark.parametrize("mission", MISSIONS)
+def test_only_the_missions_with_a_camp_of_nobody_hand_one_over(mission: str) -> None:
     _, _, triggers = _handed(mission)
-    assert len(triggers) == {CRETE: 1, RAID: 3, IONIA: 1}.get(mission, 0)
+    assert len(triggers) == CAMPS.get(mission, 0)
 
 
-@pytest.mark.parametrize("mission", [CRETE, RAID, IONIA])
+@pytest.mark.parametrize("mission", CAMPS)
 def test_the_person_gets_every_building_of_nobody_and_nothing_else_of_nature(mission: str) -> None:
     _, ids, triggers = _handed(mission)
     neutral = MISSIONS[mission].neutral
     given = _given(triggers)
     assert {ids[thing.id] for thing in neutral if object_name(thing.kind) in BUILDINGS} <= given
     assert given <= {ids[thing.id] for thing in gaia(neutral)[0]}
+    assert sum(len(effect.selected_object_ids) for trigger in triggers for effect in trigger.effects) == len(given)
     names = {object_name(thing.kind) for thing in neutral if ids.get(thing.id) in given}
     assert not names & (NATURE | CAPTURED)
+
+
+@pytest.mark.parametrize("mission", CAMPS)
+def test_a_camp_comes_from_4_tiles_beside_each_of_its_things_and_from_no_farther(mission: str) -> None:
+    """One rectangle round the camp of Crete gave it from 17 tiles away, before the person had found it."""
+    _, ids, triggers = _handed(mission)
+    original = MISSIONS[mission]
+    places = {ids[thing.id]: (int(thing.x), int(thing.y)) for thing in original.neutral if thing.id in ids}
+    for trigger in triggers:
+        (effect,) = trigger.effects
+        camp = [places[number] for number in effect.selected_object_ids]
+        seen: set[tuple[int, int]] = set().union(*_areas(trigger))
+        farthest = max(min(max(abs(x - a), abs(y - b)) for a, b in camp) for x, y in seen)
+        assert farthest == NEAR
+        on_map = range(original.width)
+        near = {
+            (a + x, b + y)
+            for a, b in camp
+            for x in range(-NEAR, NEAR + 1)
+            for y in range(-NEAR, NEAR + 1)
+            if a + x in on_map and b + y in on_map
+        }
+        assert seen == near
+        assert len(_areas(trigger)) <= 16
 
 
 def test_the_town_of_crete_comes_whole() -> None:
@@ -57,19 +99,17 @@ def test_the_town_of_crete_comes_whole() -> None:
     assert {"Town Center", "Villager", "Priest", "Fortified Wall"} <= {object_name(thing.kind) for thing in town}
 
 
-@pytest.mark.parametrize("mission", [CRETE, RAID, IONIA])
+@pytest.mark.parametrize("mission", CAMPS)
 def test_it_waits_for_the_person_to_come_near(mission: str) -> None:
     """It goes only from nobody to the person, and no thing of his stands near enough at the start."""
     _, _, triggers = _handed(mission)
     mine = MISSIONS[mission].players[0].objects
     for trigger in triggers:
-        (near,) = trigger.conditions
-        assert (near.source_player, near.quantity) == (1, 1)
-        assert not [
-            thing
-            for thing in mine
-            if near.area_x1 <= int(thing.x) <= near.area_x2 and near.area_y1 <= int(thing.y) <= near.area_y2
-        ]
+        kinds = [each.condition_type for each in trigger.conditions]
+        assert kinds[::2] == [ConditionId.OBJECTS_IN_AREA] * len(kinds[::2])
+        assert kinds[1::2] == [ConditionId.OR] * len(kinds[1::2])
+        assert {(each.source_player, each.quantity) for each in trigger.conditions[::2]} == {(1, 1)}
+        assert not {(int(thing.x), int(thing.y)) for thing in mine} & set().union(*_areas(trigger))
         assert [(effect.source_player, effect.target_player) for effect in trigger.effects] == [(0, 1)]
 
 
