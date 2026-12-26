@@ -7,6 +7,7 @@ import pytest
 from ror_missions import install
 from ror_missions.campaigns import Mission
 from ror_missions.command import main
+from ror_missions.mod import Screen, screen_of
 
 HITTITES, EGYPT = "Reign of the Hittites", "Ascent of Egypt"
 SOUND = "modes/drs/sounds/canticle_one.wem"
@@ -14,7 +15,7 @@ BUILT = ["info.json", SOUND, "modes/campaign/one.json"]
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Take the game of this PC out of the install: none runs, and the named folder holds all that is needed."""
+    """Take this PC and our own list out: no game runs, the named folder holds all, and one campaign is finished."""
 
     def as_named(named: Path) -> Path:
         return named
@@ -22,6 +23,10 @@ def stand_in(monkeypatch: pytest.MonkeyPatch) -> None:
     def all_there(_campaign: str, _game: Path) -> None:
         pass
 
+    def one_is_finished(campaign: str) -> Screen:
+        return {**screen_of(campaign), "finished": campaign == "reign-of-the-hittites"}
+
+    monkeypatch.setattr(install, "screen_of", one_is_finished)
     monkeypatch.setattr(install, "game_runs", lambda: False)
     monkeypatch.setattr(install, "find_game", as_named)
     monkeypatch.setattr(install, "check", all_there)
