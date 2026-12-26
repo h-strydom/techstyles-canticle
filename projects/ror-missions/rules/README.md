@@ -144,7 +144,7 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 - Where you must be able to convert them, as in Holy Man, they see you as an ally and you see them as neutral. Then none of their soldiers begins a fight, but soldiers of yours who stand near them may.
 - Computer players who are neutral to each other are allies.
 
-Nobody wins by an alliance: our maps count only the goals of the mission. Not known before a test: whether you can order an attack on an ally at all, and what an ally shows you of his land.
+Nobody wins by an alliance: our maps count only the goals of the mission. In [our second look](../tries.md#the-second-look) an order to attack an ally did nothing, so hitting him cannot begin the war. Only the window for diplomacy can. An attack did work where they see you as an ally and you see them as neutral. Whether the missions with a choice of peace should use that instead is a question for the owner. Not known before a test: what an ally shows you of his land.
 
 ### Landings
 

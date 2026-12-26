@@ -65,6 +65,33 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 
 **For the next evening:** exchange a mod only while the game is closed. The game ended with an error when the campaign file changed under it. Its menus want a slow click. On the page of a single scenario, the level and the speed stay as they were, and Reveal Map goes back to Normal with each new map.
 
+### The second look
+
+On 2026-12-26 the Hittites and maps 2, 5 and 6 of the suite ran once more at double speed. One small map more was played by hand, to see what an ally does. **This counts for nothing either.** Map 5 was changed after it, by the repair of the landing below.
+
+**The campaign:** the pins are green, the title stands above the map and above each of the three intros, and all three missions start and show their goals. Nobody watched whether the Hurrians and Hattians live in peace.
+
+**An ally, by hand.** Three Clubmen of ours stood beside those of another player:
+
+| What we did | He and we are allies | He calls us an ally, we call him neutral |
+|---|---|---|
+| Right click on his soldier | Ours walk to him and stand there. **No fight, so no war** | Ours attack and win |
+| Attack Move past him | No fight | Not tried |
+| A Priest sent at his man | Nothing happens | The man is converted |
+| Our side set to Enemy in the window for diplomacy | Ours attack at once and win | Not tried |
+
+So an attack cannot start a war with an ally. Only the window for diplomacy can. What a player with a script of ours does then was not looked at, and neither was whether soldiers of yours attack a neutral player's men without an order.
+
+**The new lines of the suite:**
+
+| Line | What came out |
+|---|---|
+| Stone Thrower converted, stands still, neutral and attacked, fleet, scout | good |
+| landing, again and again | Nobody went aboard. After the repair the ship sailed again and again, see [Landing](#landing) |
+| Dock by a script | FAILED, no Dock stood after 400 seconds. Why is not known. Until it is good, an opponent may not be able to replace a Dock that he lost |
+
+A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove there, and the chest was ours.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
@@ -109,6 +136,8 @@ In the original, computer players do land soldiers, as the owner knows from Nava
 4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
 
 **`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. All nine must get ashore, so it has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
+
+In the [second look](#the-second-look) nobody went aboard at first, for two reasons. The command that makes a group takes its number from a goal, and with goal 103 no group came, while with goals 3 and 37 it did. And the script sees a new group only when it runs again. Both are repaired. Then one ship landed the Stone Thrower and seven of the eight Clubmen in several voyages, and they destroyed the House. One Clubman still stood on the shore at home after 700 seconds, and the line said to the end that the 5 aboard were not seen. **So landing works, and the test is not good yet.**
 
 ### What belongs to nobody
 
