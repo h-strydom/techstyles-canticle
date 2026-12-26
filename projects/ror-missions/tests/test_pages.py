@@ -9,10 +9,10 @@ import pytest
 
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import goals_shown, short_name
+from ror_missions.layout import short_name
 from ror_missions.mod import STAYS, Campaign, intros
 from ror_missions.original_files import kept_texts
-from ror_missions.pages import LIMIT, Page, lines_of, narrated, pages, shares
+from ror_missions.pages import LIMIT, Page, lines_of, narrated, pages, shares, turns
 from ror_missions.voices import seconds
 
 type _Intro = tuple[str, str, float]  # The mission, its text, and the length of the voice.
@@ -90,31 +90,38 @@ def test_the_voice_reads_lines_that_every_mission_has() -> None:
         assert 1.8 < words / length < 3.5, mission  # The pace of somebody who reads aloud.
 
 
-def test_a_campaign_turns_a_slide_only_while_the_voice_has_more_to_say() -> None:
-    texts, turned = kept_texts(KEPT), list[str]()
+def test_a_campaign_turns_a_slide_only_when_it_can_be_read_and_the_voice_is_there() -> None:
+    texts, turned = kept_texts(KEPT), 0
     for mission in all_missions(KEPT):
         campaign = Campaign(mission.campaign, (mission,), ())
         (shown,) = cast("list[dict[str, object]]", intros(campaign, texts, KEPT)["Scenarios"])
-        times = [slide["Duration"] for slide in _slides(shown["IntroSequence"])]
-        made = _split(short_name(mission), texts[load(mission).messages[0]])
-        assert [slide["String"] for slide in _slides(shown["IntroSequence"])] == [page.text for page in made]
-        last = max(number for number, page in enumerate(made) if page.words)
-        length = seconds(KEPT / "voices" / f"{load(mission).messages[0]}.mp3")
-        assert times == [*shares(made, length)[:last], *[STAYS] * (len(made) - last)], mission
+        slides = _slides(shown["IntroSequence"])
+        number = load(mission).messages[0]
+        made = _split(short_name(mission), texts[number])
+        assert [slide["String"] for slide in slides] == [page.text for page in made]
+        last = max(place for place, page in enumerate(made) if page.words)
+        length = seconds(KEPT / "voices" / f"{number}.mp3")
+        times = [cast("int", slide["Duration"]) for slide in slides]
+        assert times[last:] == [STAYS] * (len(made) - last), mission
+        for place in range(last):
+            letters = len(made[place].text)
+            assert times[place] >= letters / 30 + letters / 20, mission  # It appears, and then it is read.
+            assert sum(times[: place + 1]) >= sum(shares(made, length)[: place + 1]), mission  # Never before the voice.
         assert [slide["Duration"] for slide in _slides(shown["OutroSequence"])] == [STAYS]
-        turned += [short_name(mission)] * bool(last)
+        turned += bool(last)
     assert turned
+
+
+def test_a_slide_waits_for_the_voice_where_that_takes_longer() -> None:
+    made = [Page("a" * 60, 90), Page("b", 10)]
+    assert turns(made, 100.0) == [90]
+    assert turns(made, 10.0) == [9]
+    assert turns([Page("a" * 60, 5), Page("b" * 60, 5), Page("c", 90)], 100.0) == [5, 5]
 
 
 def _slides(sequence: object) -> list[dict[str, object]]:
     data = cast("dict[str, list[dict[str, dict[str, list[dict[str, object]]]]]]", sequence)
     return data["SequenceItems"][0]["Data"]["Slides"]
-
-
-def test_the_goals_carry_the_marks_of_the_game() -> None:
-    assert goals_shown("Build a Wonder.") == "+ Build a Wonder."
-    assert goals_shown("Grow to 7.\n• Houses cost wood") == "+ Grow to 7.\n- Houses cost wood"
-    assert goals_shown("• Slay Hector.\n• Slay Paris.") == "+ Slay Hector.\n+ Slay Paris."
 
 
 def test_the_names_of_narrated_are_those_of_the_missions() -> None:

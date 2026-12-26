@@ -16,7 +16,7 @@ STEPS = 8
 
 def _line(scenario: Scenario, text: str) -> Trigger:
     line = new_trigger(scenario, text)
-    line.description = line.short_description = f"- {text}"  # No goal that is needed to win (texts.md).
+    line.description = line.short_description = text
     line.display_on_screen = line.display_as_objective = True
     line.enabled = False
     _ = line.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.

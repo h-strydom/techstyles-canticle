@@ -119,19 +119,6 @@ def goals_in(text: str) -> str:
     return "\n".join(line for line in (first, *points) if line)
 
 
-def goals_shown(goals: str) -> str:
-    """Give the goals the marks of the game, without a change of their words (texts.md).
-
-    The game shows `+ ` at the start of an objective as the mark of a goal that is needed to win. Further down it shows
-    what stands there. The points of the original below a goal become `- `. Where the points are the goals themselves,
-    each of them gets `+ `.
-    """
-    lines = goals.split("\n")
-    mark = "+ " if lines[0].startswith("•") else "- "
-    first, *below = [line.removeprefix("•").strip() for line in lines]
-    return "\n".join([f"+ {first}", *(f"{mark}{line}" for line in below)])
-
-
 def _show(scenario: Scenario, goals: str) -> None:
     """Show the goals on the screen. Without this, the window for them opens with the general settings of the game."""
     shown = new_trigger(scenario, "the goals of the mission")
@@ -148,7 +135,7 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         told.instructions, told.hints, told.victory, told.loss, told.history = said
         told.hints = "\n".join(line for line in (told.hints, diplomacy_hint(original, mission)) if line)
         if goals := goals_in(said[0]):
-            _show(scenario, goals_shown(goals))
+            _show(scenario, goals)
 
 
 def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:

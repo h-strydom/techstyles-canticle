@@ -234,7 +234,7 @@ def test_the_scenario_shows_the_goals_from_its_first_text(raid: Invented, tmp_pa
     raid.people[1].wishes, raid.people[1].objects = [], [(5, 108, 6.5, 6.5)]
     path = convert(_mission(raid), tmp_path / "out", Comfort(), {7: "Long ago.\n\nObjectives:\n• Win.\n\nFOOD\nEat."})
     (shown,) = (each for each in opened(path).trigger_manager.triggers if each.display_as_objective)
-    assert (shown.description, bool(shown.display_on_screen), bool(shown.enabled)) == ("+ Win.", True, True)
+    assert (shown.description, bool(shown.display_on_screen), bool(shown.enabled)) == ("• Win.", True, True)
 
 
 def test_the_scenario_tells_what_the_original_told(raid: Invented, tmp_path: Path) -> None:

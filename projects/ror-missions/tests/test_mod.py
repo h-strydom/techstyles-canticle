@@ -105,7 +105,8 @@ def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None
     for number, shows in enumerate(intro["Scenarios"], start=1):
         slides = json.dumps(shows["IntroSequence"]).count('"String"')
         place = mod / WIDGETS / f"textures/campaign/glory-of-greece/{number}/intro"
-        assert {f"{each}.png" for each in range(1, slides + 1)} <= {path.name for path in place.iterdir()}
+        files = [place / f"{each}.png" for each in range(1, slides + 1)]
+        assert len({path.read_bytes() for path in files}) == 1  # Each slide has the one picture of its mission.
     painted_ones = [str(each["Material"]) for each in screen["UserMaterials"][1:]]
     assert painted_ones
     assert all("IconRed" in name or "Red" in name for name in painted_ones)

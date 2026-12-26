@@ -2,7 +2,8 @@
 
 A slide ends at the end of a paragraph where that is possible, else at the end of a line or of a sentence. No word
 and no line break within a slide is changed. One voice runs over all slides of an intro, and the game turns a slide
-after its `Duration` (EXP-20261226-01). So each slide gets the share of the voice that its narrated words take.
+after its `Duration` (EXP-20261226-01). A slide turns no earlier than the voice's share of its narrated words ends,
+and no earlier than all its letters have appeared and can be read.
 
 The voice does not read a whole intro: only the story, not the place, the goals or the help on how to play.
 narrated.json names the lines that it reads, counted from 0 without the blank ones. They were found by letting a
@@ -15,11 +16,13 @@ from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 from itertools import accumulate, pairwise
+from math import ceil
 from typing import cast
 
 from ror_missions.cursor import UnreadableError
 
 LIMIT = 800  # Letters on a slide, line breaks counted.
+APPEARS_A_SECOND, READ_A_SECOND = 30, 20  # Letters. The first was seen in the game, the second is our choice.
 # What it costs to end a slide: at a paragraph, at a line, between two sentences.
 _PARAGRAPH, _LINE, _SENTENCE = 0, 1, 2
 _SENTENCE_END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"”\u2019)]))[ \t]+")
@@ -133,3 +136,13 @@ def shares(made: list[Page], length: float) -> list[int]:
         return [0 for _ in made]
     marks = [0, *(round(round(length) * done / total) for done in accumulate(page.words for page in made))]
     return [after - before for before, after in pairwise(marks)]
+
+
+def turns(made: list[Page], length: float) -> list[int]:
+    """Give the seconds of each slide that turns by itself. Those are the slides before the last narrated one."""
+    last = max((number for number, page in enumerate(made) if page.words), default=0)
+    times: list[int] = []
+    for page, mark in zip(made[:last], accumulate(shares(made, length)), strict=False):
+        least = ceil(len(page.text) / APPEARS_A_SECOND + len(page.text) / READ_A_SECOND)
+        times.append(max(least, mark - sum(times)))
+    return times

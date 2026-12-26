@@ -6,6 +6,7 @@ stands in research/old-findings.md, facts 6 to 14.
 """
 
 import json
+import shutil
 import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -21,7 +22,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
 from ror_missions.layout import short_name
-from ror_missions.pages import narrated, pages, shares
+from ror_missions.pages import narrated, pages, turns
 from ror_missions.pins import STATES, file_of, paint, painted, pictures
 from ror_missions.spread import Placed, spread
 from ror_missions.voices import seconds, voice
@@ -229,9 +230,9 @@ def _pictures(slug: str, number: int) -> str:
 def _intro(text: str, mission: str, length: float) -> list[Json]:
     """Put a long text on several slides. A slide turns by itself only while the next one holds what the voice says."""
     made = pages(text, narrated(mission))
-    last = max((number for number, page in enumerate(made) if page.words), default=0)
-    times = shares(made, length)
-    return [slide(page.text, seconds=times[number] if number < last else STAYS) for number, page in enumerate(made)]
+    times = turns(made, length)
+    stays = [STAYS] * (len(made) - len(times))
+    return [slide(page.text, seconds=time) for page, time in zip(made, [*times, *stays], strict=True)]
 
 
 def intros(campaign: Campaign, texts: Mapping[int, str], kept: Path) -> dict[str, Json]:
@@ -278,10 +279,11 @@ def _draw(
                 book = mod / RESOURCES / f"{campaign.slug}.dds"
                 in_the_book(chart, game).save(book, pixel_format="DXT1")
             pictures = str(mod / WIDGETS / _pictures(campaign.slug, mission.number))
-            Path(pictures).parent.mkdir(parents=True)
-            drawn = sheet(chart, mission.title, kept / "screen", game)
-            for number in range(1, count + 1):
-                drawn.save(pictures.replace("%d", str(number)))
+            first = Path(pictures.replace("%d", "1"))
+            first.parent.mkdir(parents=True)
+            sheet(chart, mission.title, kept / "screen", game).save(first)
+            for number in range(2, count + 1):
+                _ = shutil.copyfile(first, pictures.replace("%d", str(number)))
     return size
 
 
