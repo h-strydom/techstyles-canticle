@@ -14,6 +14,12 @@ uv run first-tests stepping research/experiments/EXP-20261225-07-stepping-back s
 uv run first-tests stepping-alone research/experiments/EXP-20261225-14-stepping-back-without-other-orders speed-2.json speed-8.json --earlier research/experiments/EXP-20261225-07-stepping-back
 ```
 
+[EXP-20261225-13](../experiments/EXP-20261225-13-stepping-back-from-more-enemies/plan.md) asks what the steps alone give, against 5 and against 8. For a trial, the same command prints the shots of B as a part of those of A:
+
+```
+uv run first-tests steps research/experiments/EXP-20261225-13-stepping-back-from-more-enemies speed-2.json speed-8.json
+```
+
 When a match of an experiment ended with `computer orders`, the verdict is undecided, whatever was played after it.
 
 With the batches of the trials, `stepping` also compares their settings, and marks the best one among those that step back well.
