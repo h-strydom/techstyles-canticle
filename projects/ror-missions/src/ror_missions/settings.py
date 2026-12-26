@@ -35,7 +35,9 @@ class Attack(TypedDict, total=False):
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
-    after: str  # "town": nothing leaves before the person has a Town Center.
+    after: str  # "town": nothing leaves before the person has a Town Center. "war": before the war began, and
+    # then `first` counts from there.
+    rival: int  # He goes for this player until he has seen a building of the person, and from then on for him.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
@@ -67,6 +69,7 @@ class Settings(TypedDict, total=False):
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
+    helps_hard: int  # The same on Hard, where his posts call each other.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
 

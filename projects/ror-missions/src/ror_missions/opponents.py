@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.settings import SAVING_STEPS, SHARES, Settings, Town, all_settings, numbers, rome_id
 from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -20,8 +20,10 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70},
+    **{"Composite Bow": 57, "Broad Sword": 65},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
+TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 RESOURCES = ("food", "wood", "gold", "stone")
 
@@ -104,9 +106,12 @@ def _army(rules: Rules, settings: Settings) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
+    # A town that never has six villagers waits for those that it can have on the easiest level.
+    wanted = settings.get("town", {}).get("villagers", 0)
+    enough = TOWN_FIRST if wanted >= TOWN_FIRST else max(1, round(wanted * SHARES["standard"].villagers))
     ready = (
         [
-            "or (up-compare-goal gl-villagers >= 6) (town-under-attack)",
+            f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",
             # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
             "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
             if "keeps_food" in settings["town"]
@@ -140,6 +145,9 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
     if "helps" in settings:
         far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
         rules.rule(["true"], [far, "disable-self"])
+    if "helps_hard" in settings:
+        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps_hard', 0)}"
+        rules.rule([LEVELS["hard"]], [far, "disable-self"])
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()

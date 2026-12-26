@@ -28,7 +28,9 @@ def diplomacy_hint(original: Original, mission: str) -> str:
 
     The hint is ours: the original never speaks of the window, because there you attack a neutral player as he is.
     """
-    names = " or ".join(f"the {original.players[number - 1].name}" for number in changes.wakes(mission))
+    asks = changes.tribute(mission)
+    waiting = [*changes.wakes(mission), *([asks["player"]] if asks else [])]
+    names = " or ".join(f"the {original.players[number - 1].name}" for number in waiting)
     return f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy." if names else ""
 
 

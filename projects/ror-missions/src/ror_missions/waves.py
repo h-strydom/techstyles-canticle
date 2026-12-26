@@ -11,7 +11,7 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
-from ror_missions.signals import TOWN, signal
+from ror_missions.signals import TOWN, WAR, signal
 
 TARGETS = {
     "towers": ("tower-class",),
@@ -47,6 +47,7 @@ class Leader:
     number: int
     goal: tuple[int, int] = (0, 0)
     hero: int = NOBODY
+    person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -65,9 +66,18 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
         goal = shore(original, player)
     else:
         goal = camp(original)
+    if rival := attack.get("rival"):
+        goal = _seat(original.players[rival - 1])
     if place := attack.get("camp"):
         goal = (place[0], place[1])
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY)
+    home = camp(original) if "rival" in attack else (0, 0)
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, home)
+
+
+def _seat(player: Player) -> tuple[int, int]:
+    """Give the place of the Government Center of a rival, which is what he is after."""
+    (center,) = (thing for thing in player.objects if object_name(thing.kind) == "Government Center")
+    return int(center.x), int(center.y)
 
 
 def _found(settings: Settings, each: str) -> list[str]:
@@ -136,7 +146,7 @@ def _leave(rules: Rules, settings: Settings) -> None:
         ["up-modify-goal gl-wave-size g:= gl-ready"],
     )
     seen = ["goal gl-called 1"] if "follows" in attack else []
-    if attack.get("after") == "town":
+    if "after" in attack:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
         seen = ["up-compare-goal gl-found-others > 0"]
@@ -171,6 +181,43 @@ def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
         rules.constant("gl-begin", 41)
         rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
         rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
+    if attack.get("after") == "war":
+        rules.constant("gl-begin", 41)
+        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+        rules.rule(
+            [f"event-detected trigger {signal(WAR, leads.number)}"],
+            [
+                "set-goal gl-begin 1",
+                "up-modify-goal gl-next-wave g:= gl-time",
+                "up-modify-goal gl-next-wave g:+ gl-first",
+                "up-modify-goal gl-saves-from g:= gl-next-wave",
+                f"up-modify-goal gl-saves-from c:- {SAVES}",
+                "up-modify-goal gl-late g:= gl-next-wave",
+                "up-modify-goal gl-late g:+ gl-pause",
+                "disable-self",
+            ],
+        )
+
+
+def _rival(rules: Rules, leads: Leader, rival: int) -> None:
+    """Go for the rival until a building of the person has been seen."""
+    rules.constant("gl-found-you", 39)
+    rules.rule(["true"], ["set-goal gl-found-you 0", "disable-self"])
+    rules.rule(
+        ["goal gl-found-you 0"],
+        [
+            "set-strategic-number sn-focus-player-number 1",
+            "up-full-reset-search",
+            "up-find-remote c: building-class c: 1",
+            "up-get-search-state gl-found",
+        ],
+    )
+    x, y = leads.person
+    rules.rule(
+        ["goal gl-found-you 0", "up-compare-goal gl-found-others > 0"],
+        ["set-goal gl-found-you 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"],
+    )
+    rules.rule(["goal gl-found-you 0"], [f"set-strategic-number sn-focus-player-number {rival}"])
 
 
 def _call(rules: Rules, thing: str, number: int) -> None:
@@ -281,6 +328,8 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
     _wait(rules, leads, attack)
+    if rival := attack.get("rival"):
+        _rival(rules, leads, rival)
     _leave(rules, settings)
     yield "\n".join(rules.lines)
     yield script("general/wave")
