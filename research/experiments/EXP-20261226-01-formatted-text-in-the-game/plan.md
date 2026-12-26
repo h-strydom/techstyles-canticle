@@ -218,3 +218,4 @@ Written on 2026-12-26, during and after the run.
 7. Deleting the Market declared no loss. R6 ended with Resign, and the loss text was read after Quit Current Game in a later start of the mission.
 8. F4 showed no score list. R11 and R15 were not run: mission 2 was not won, so mission 3 stayed locked. In R12 the names, F4 and Diplomacy were skipped, and R14 was not run.
 9. AoE2 DE: each mission was won in game second 1. The campaign was built again twice with a changed script outside git, once with the two end triggers off and once with a house for each other player. Neither helped. The second was surely loaded (the others scored 10 instead of 5). The tabs were read with Return to Map. A2 and A4 were not run, and the two scenarios on their own were not opened.
+10. After the run, `listen` was changed: the show starts with the first tone held for half a second, so that a short sound before it does not count. With this it says `goes on` for R7c.

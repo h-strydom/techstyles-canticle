@@ -88,6 +88,16 @@ def _began_again(tones: Heard, start: float, change: float, end: float) -> bool:
     return longest * WINDOW >= BACK
 
 
+def _first(tones: Heard) -> int | None:
+    """Give the window in which the show's sound starts: the first tone, held. A click before it does not count."""
+    run = 0
+    for place, tone in enumerate(tones):
+        run = run + 1 if tone == 0 else 0
+        if run * WINDOW >= BACK:
+            return place - run + 1
+    return None
+
+
 def _climbs(tones: Heard, start: float, first: float, end: float) -> bool:
     """Tell whether each tone came at its time, from the first change of slide to the end of the show."""
     judged: list[bool] = []
@@ -104,10 +114,11 @@ def judge(tones: Heard, changes: Sequence[float], end: float) -> str:
     `changes` are the times at which the second and third slide appeared, and `end` is when the show was left, all in
     seconds of the recording.
     """
-    places = [place for place, tone in enumerate(tones[: round(end / WINDOW)]) if tone is not None]
-    if not places or places[0] * WINDOW >= changes[0]:  # The first slide has no tone.
+    first = _first(tones[: round(end / WINDOW)])
+    if first is None or first * WINDOW >= changes[0]:  # The first slide has no tone.
         return UNDECIDED
-    start = max(places[0] * WINDOW - GAP, 0.0)  # Each tone begins with a gap.
+    places = [place for place in range(first, min(round(end / WINDOW), len(tones))) if tones[place] is not None]
+    start = max(first * WINDOW - GAP, 0.0)  # Each tone begins with a gap.
     ends = [*changes, end]
     if any(_began_again(tones, start, change, upto) for change, upto in pairwise(ends)):
         return AGAIN

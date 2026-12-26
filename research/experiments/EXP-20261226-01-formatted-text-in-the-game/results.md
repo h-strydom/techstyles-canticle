@@ -26,10 +26,10 @@ Both games are undecided by the rule of the plan. Return of Rome: both controls 
 | Objective in the panel | letters | letters | letters | letters | yes | letters | yes, `+ ` and `- ` first become marks | yes | yes | yes, but Ἀ is `?` | 1000, scrolls |
 | Objective on the screen | letters | letters | letters | letters | yes | letters | `+ ` and `- ` first become marks | yes | yes | yes | 200, wraps |
 | Trigger message | yes for red and blue; no for yellow and grey (green, with a stray or lost sign) | letters | letters | letters | yes | letters | yes | yes | yes | yes, but Ἀ is `?` | 600, wraps |
-| Chat | as the message | letters | letters | letters | yes | letters | yes | yes | yes | yes, but Ἀ is `?` | 600; the box shows the last 6 lines |
-| Timer | yes for red and aqua | letters | letters | letters | no: what follows is not shown | not read | as written | letters | yes | yes | 100 |
-| Name of a player | letters | letters | letters | not read | breaks on the statistics page, only the first line in Diplomacy | letters | as written | letters | yes | yes | cut by the width of the list, about 20 |
-| Name of an object | letters | letters | letters | not read | no: stays on one line | letters | as written | letters | yes | yes | cut by the width of the panel, about 30 |
+| Chat | as the message | letters | letters | letters | yes | letters | yes | yes | yes | yes, but Ἀ is `?` | 600; the box shows the last 5 lines |
+| Timer | yes for red and aqua | letters | letters | letters | no: what follows is drawn over the next timer | not read | as written | letters | not read (covered) | not read (covered) | 100 |
+| Name of a player | letters | letters | letters | not read | breaks on the statistics page, only the first line in Diplomacy | letters | as written | letters | yes | yes | about 20 seen at once, a longer name moves sideways |
+| Name of an object | letters | letters | letters | not read | no: stays on one line | letters | as written | letters | yes | yes | about 30 seen at once, a longer name moves sideways |
 | Campaign title and mission names | letters | letters | letters | letters | no: the name ends there | not read | not read | not read | yes (title) | not read | 47 |
 | Slide before | letters | letters | letters | letters | yes | letters | yes | letters | yes | yes, but Ἀ is `?` | about 1100 above the buttons, see below |
 | Slide after | not read | letters | letters | letters | yes | letters | yes | letters | yes | yes, but Ἀ is `?` | 300 or more |
@@ -55,7 +55,7 @@ The victory text of the scenario did not appear in the campaign. The loss text a
 | Name of an object | not read | not read | not read | not read | not read | not read | not read | not read | not read | not read | not read |
 | Campaign title and mission names | letters | letters | letters | letters | no: the name ends there | not read | not read | letters (title) | yes (title) | not read | 47 |
 | Slide before | letters | letters | letters | letters | yes | letters | yes | letters | yes | yes, but Ἀ is `?` | not measured |
-| Slide after | letters | letters | letters | letters | not read | not read | not read | not read | not read | not read | not measured |
+| Slide after | letters | letters | letters | letters | yes | not read | not read | not read | not read | not read | not measured |
 
 ### Once
 
@@ -64,10 +64,11 @@ The victory text of the scenario did not appear in the campaign. The loss text a
 | Which tabs does the Objectives window have? | Objectives, Hints and Scouts, in both games. No Instructions, no History |
 | Up to which letter count is each story seen in our box? | 450 whole. 3700: about 1100 above the buttons and about 1400 to the lower edge of the screen. The pictures of 800, 1500 and 2500 were taken before the text had appeared |
 | Moved on by hand, does the sound go on over the slides? | Yes, the tones kept rising and did not start again. The times of the changes are not from the screen (deviation 5) |
-| Moved on by `Duration`, does the sound go on, and do the slides go on by themselves? | Yes and yes. Slides of 10 seconds changed at 12.6 and 22.5 s of the recording, tones 1 to 8 rose every 4 seconds without starting again, and the sound stopped when the show was left. `listen` says `undecided` (deviation 6) |
+| Moved on by `Duration`, does the sound go on, and do the slides go on by themselves? | Yes and yes. Slides of 10 seconds changed at 12.6 and 22.5 s of the recording, tones 1 to 8 rose every 4 seconds without starting again, and the sound stopped when the show was left. `listen` says `goes on` (deviations 6 and 10) |
 | Which markdown, HTML and icon lines did anything? | Not tried |
 | Does one bad tag spoil what stands behind it? | Not tried |
 | Does `Font` colour a slide? | Yes, the whole slide was red |
+| What does a slide show for a tab and for curly quotes? | A tab shows as an empty box (R2-slide08). Curly quotes show as written (R2-slide10) |
 
 ### The slide box
 
@@ -81,7 +82,7 @@ The text is not cut at `TextRect` and no bar to scroll appears. It runs on over 
 
 ## Kept outside git
 
-In the folder of the recordings of the game host, `text-test-4187`. Three raw files of the analysis also lie there, `R5.raw`, `R5.counter.raw` and `R7c.counter.raw`; they can be made again from the recordings.
+In the folder of the recordings of the game host, `text-test-4187`. Three raw files of the analysis were deleted after the run. They can be made again from the recordings.
 
 | File | SHA-256 |
 |---|---|
