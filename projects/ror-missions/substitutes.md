@@ -47,31 +47,55 @@ The Caravan (Voices of Babylon 6) marks players 3, 4 and 5 as human, though only
 
 ## Objects with another name
 
-All kinds of one line look the same in Return of Rome. Every choice was made by name, and no picture was compared yet. **The shrubs come first**, because they are more than half of all objects.
+All kinds of one line look the same in Return of Rome. A choice was made by name, and no picture was compared, unless [rocks on land](#rocks-on-land) or another part says so. **The shrubs come first**, because they are more than half of all objects.
 
 | In AoE1 DE | In Return of Rome | How many | Doubtful |
 |---|---|---|---|
-| Shrub Dead, Shrub Dry | PLANT_SHRUB_DRY | 183,604 | **Yes.** The older version used dry grass |
-| Shrub Green, Shrub Jungle | PLANT_SHRUB_GREEN | 176,883 | **Yes.** The older version used green grass for the first. Both kinds look the same now |
+| Shrub Dry | GRASS_DRY | 183,601 | **Yes.** See [plants, paths and beach](#plants-paths-and-beach) |
+| Shrub Green | PLANT_SHRUB_GREEN | 142,718 | **Yes.** The older version used green grass |
+| Shrub Jungle | PLANT_JUNGLE | 34,165 | **Yes.** Larger than the green shrub |
 | Tree Date Palm, Tree Fan Palm, Tree Fan Palm Group, Tree Palmetto, Tree Sago Palm | TREE_PALM_FOREST | 43,578 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK_FOREST | 43,369 | **Yes.** Maples could be the green Asian maple |
 | Tree Fir Blue, Tree Fir Dead, Tree Fir Green, Tree Fir Red, Tree Fir Yellow, Tree Forest, Tree Spruce Blue, Tree Spruce Dark Blue, Tree Spruce Green, Tree Spruce Red | TREE_PINE_FOREST | 27,652 | **Yes.** Fir Dead could be the dead tree, spruces could be the spruce |
 | Tree Ash Autumn, Tree Elm Autumn, Tree Maple Autumn, Tree Oak Autumn | TREE_OAK_AUTUMN | 21,996 | **Yes.** Maples could be the Asian maple in autumn |
-| Pebbles Grey, Pebbles Sand, Rock (land) | SEA_ROCKS_1 | 10,494 | **Yes.** Every other rock of Return of Rome blocks the way, see [below](#where-one-can-go) |
-| Dead tree | PLANT_DEAD | 649 | **Yes.** Smaller, but its dead tree blocks the way, and the original's does not |
+| Rock (land), the grey kinds | SEA_ROCKS_2, frame 5 | 6,231 | Decided, see [rocks on land](#rocks-on-land) |
+| Rock (land), the desert kinds | SEA_ROCKS_2, frame 0 | 4,249 | Decided, as above |
+| Rock (land), the sharp kind | SEA_ROCKS_2, frame 2 | 6 | Decided, as above |
+| Pebbles Grey, Pebbles Sand | RUBBLE_1_X_1 | 8 | Decided, as above |
+| Dead tree | PLANT_DEAD | 649 | **Yes.** A small plant for a tree, see [below](#plants-paths-and-beach) |
 | Grass Clump | GRASS_PATCH_GREEN | 8,271 |  |
 | Rock (Water) | SEA_ROCKS_1 | 4,998 |  |
-| Beach articles | SEA_ROCKS_2 | 896 | **Yes.** What lies on a beach becomes rocks |
+| Beach articles | DRIFTWOOD_GROUND | 896 | **Yes.** All are driftwood now |
 | Desert Patch | GRASS_PATCH_DRY | 830 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK | 545 |  |
 | Terrain crack | CRACKS | 404 | **Yes.** Long dark lines |
-| Grass path, Stone, Stone path | PATH_1 | 253 | **Yes.** Long trails |
+| Stone path | BROKEN_TILES, frame 1 | 108 | **Yes.** Grey tiles |
+| Grass path, Stone | BROKEN_TILES, frame 0 | 434 | **Yes.** Sandy tiles, which look paved |
+| Shrub Dead | PLANT_DEAD | 3 |  |
 | Bird - Eagle | HAWK | 154 |  |
-| Grass path, Stone, Stone path | PATH_2 | 147 | **Yes.** Long trails |
 | Tree Spruce Blue, Tree Spruce Dark Blue, Tree Spruce Green, Tree Spruce Red | TREE_SPRUCE | 76 |  |
-| Grass path, Stone, Stone path | PATH_3 | 74 | **Yes.** Long trails |
-| Grass path, Stone, Stone path | PATH_4 | 68 | **Yes.** Long trails |
 | Blind Lame Priest | PRIEST | 2 |  |
+
+## Rocks on land
+
+In the original a rock on land has no size and no height, and is drawn flat on the ground, under the units. So feet cross it, and our stand-in must not block. The data file of the original names three families of pictures: desert, grey and sharp. Its pictures are not in the repository.
+
+**The owner decided on 2026-12-26**, who has the original at hand: none of the rocks of Return of Rome looks like it, so we take a nice looking rock and search no further for likeness. The way stays open everywhere.
+
+- **What we take:** the rocks of the beach, `SEA_ROCKS_2`. Of the rocks of Return of Rome that do not block, only they and those of the sea are rocks. The sea rocks were nearly black.
+- **Frames:** there the direction of an object chooses its picture, so the table names a frame for each family. The original rocks have one picture each, and nearly all have direction 0, so nothing of the original is lost. Frames 3 and 4 are nearly black, and are not used.
+- **What was seen:** in a picture of Opening Moves from the game, 2 cracks and 15 shrubs show the frame whose number is their direction. No rock with frame 2 or 5 was seen yet.
+- **Not taken:** the pile of stone looks like a stone mine that has stone to give. Every large rock blocks the way.
+- **A mix is possible:** with a small boulder that blocks (623) on every rock, `reach` finds no new piece cut off or joined. It was left out, because nobody could build or walk there, and `reach` does not see narrow gaps.
+
+## Plants, paths and beach
+
+Chosen by the pictures of Return of Rome on 2026-12-26. The pictures of the original are not in the repository. None of these blocks.
+
+- **Dry shrubs:** the dry shrub of Return of Rome has the picture of the green one. Dry grass is thin and lies under everything, so it hides nothing. The older version used it too.
+- **Paths:** a piece of path of the original fills one tile, and a path of Return of Rome is several tiles long. Broken tiles fill one tile.
+- **Beach articles:** the data names one kind with up to 22 pictures, and does not say what each shows. Driftwood has six, so the numbers are counted round them.
+- **Dead tree:** the dead tree of Return of Rome (1250) would leave every way of `reach` open. It was not taken, because it gives 80 wood: 649 of them would add 51,920 wood to the missions.
 
 ## Where one can go
 

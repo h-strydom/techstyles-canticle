@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from ror_missions.conversion import (
     civilization,
     left_out,
+    new_direction,
     new_object,
     new_terrain,
     object_change,
@@ -56,7 +57,7 @@ def _ground(original: Original, written: Written, found: Comparison) -> None:
 
 
 def _wanted(owner: int, thing: Object, kind: int) -> _Place:
-    return owner, kind, thing.x, thing.y, thing.z, thing.rotation
+    return owner, kind, thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation)
 
 
 def _things(original: Original, written: Written, found: Comparison) -> None:
