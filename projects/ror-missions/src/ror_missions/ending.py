@@ -296,7 +296,8 @@ def _ways(original: Original, reader: _Reader, also: list[int], otherwise: Ends)
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
-    if asks_for_conquest(original) and enemies(original) and not says_the_same(original) and not strict:
+    wanted = asks_for_conquest(original) and "no conquest" not in otherwise
+    if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
     if also:
         yield Way(person, _defeats(player for player in original.players if player.number in also))

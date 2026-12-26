@@ -86,6 +86,7 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 
 - The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
 - You see the Thebans as an enemy, and they see you as neutral. Here you are allies both ways, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They become an enemy when you make them neutral or an enemy in the window for diplomacy. Taking one of the Artifacts from their camp begins it too.
+- **A hint of ours** says how war begins: "Added by Canticle: To go to war with them, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
 

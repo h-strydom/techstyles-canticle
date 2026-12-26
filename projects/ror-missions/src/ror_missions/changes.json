@@ -27,6 +27,7 @@
   "stands still": {"ascent-of-egypt-5": [2]},
   "stands guard": {"ascent-of-egypt-3": [2]},
   "ends otherwise": {
+    "ascent-of-egypt-9": {"no conquest": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},
     "yamato-1": {"lost with": "Xu Fu"},
     "the-rise-of-rome-5": {"lost with": "Scipio"}

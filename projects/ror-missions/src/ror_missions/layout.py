@@ -21,6 +21,8 @@ from scenarios.library import FOREVER, Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
+# Ours, and marked so: the original never speaks of the window, because there you attack a neutral player as he is.
+DIPLOMACY_HINT = "Added by Canticle: To go to war with them, open Diplomacy and set them to Neutral or Enemy."
 
 
 def short_name(mission: Mission) -> str:
@@ -99,7 +101,7 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     scenario = blank()
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
-    _tell(scenario, original.messages, texts or {})
+    _tell(scenario, original.messages, texts or {}, mission)
     return len(scenario.trigger_manager.triggers)
 
 
@@ -118,12 +120,14 @@ def _show(scenario: Scenario, goals: str) -> None:
     _ = shown.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.
 
 
-def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str]) -> None:
+def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str], mission: str) -> None:
     """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
     said = [texts.get(number, "") for number in messages]
     if len(said) == MESSAGES:
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
+        if changes.wakes(mission):
+            told.hints = "\n".join(line for line in (told.hints, DIPLOMACY_HINT) if line)
         if goals := goals_in(said[0]):
             _show(scenario, goals)
 
@@ -143,7 +147,7 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
     end(scenario, original, numbers, name, comfort)
-    _tell(scenario, original.messages, texts or {})
+    _tell(scenario, original.messages, texts or {}, name)
     folder.mkdir(parents=True, exist_ok=True)
     saved(scenario, target)
     return target

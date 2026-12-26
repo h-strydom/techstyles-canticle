@@ -93,6 +93,14 @@ def test_only_farming_shows_a_race_for_food(number: str) -> None:
     assert not [each for each in scenario.trigger_manager.triggers if each.display_on_screen]
 
 
+def test_the_river_outpost_is_not_won_by_destroying_the_nubians() -> None:
+    """The file counts it. The owner does not, because they have next to nothing."""
+    scenario, _ = _ending("9")
+    wins = [each.name for each in scenario.trigger_manager.triggers if " wins: " in each.name]
+    assert wins
+    assert not [name for name in wins if "is defeated" in name]
+
+
 def test_the_raiders_stand_and_nobody_else_does() -> None:
     for number in MISSIONS:
         scenario, _ = _ending(number)
