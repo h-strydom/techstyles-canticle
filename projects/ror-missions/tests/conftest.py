@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from made_mods import build_writes, stand_in
 from made_up import Invented, Person, install, mission_file
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
@@ -22,3 +23,14 @@ def installation(raid: Invented, tmp_path: Path) -> Path:
     peace = Invented([Person("Alone", human=True, civilization=99, objects=[(1, 9999, 2, 2)])], mode=0)
     first, second = mission_file(raid), mission_file(peace)
     return install(tmp_path / "game", {"10 The Late Raids": [second], "2 The Raids": [first, second]})
+
+
+@pytest.fixture
+def profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A folder of a player with one mod of somebody else, and an install whose build is made up."""
+    stand_in(monkeypatch)
+    build_writes(monkeypatch, "first")
+    folder = tmp_path / "Age of Empires 2 DE" / "111"
+    (folder / "mods" / "local" / "Somebody else's").mkdir(parents=True)
+    _ = (folder / "mods" / "local" / "Somebody else's" / "info.json").write_text("theirs", encoding="utf-8")
+    return folder

@@ -14,6 +14,7 @@ from typing import NotRequired, TypedDict, cast
 
 from PIL import Image
 
+from ror_missions.about import AUTHOR, description
 from ror_missions.book import BOOK, FONT, in_the_book, on_page, sheet
 from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
@@ -53,6 +54,7 @@ class Screen(TypedDict):
     map: int
     colour: str
     missions: list[_Pin]
+    finished: NotRequired[bool]  # Seen in the game and ready to play: `install` takes it without being named.
 
 
 @dataclass(frozen=True)
@@ -301,5 +303,6 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     _ = (place / f"{campaign.title}.aoe2campaign").write_bytes(campaign_file(campaign.title, files))
     save_json(place / f"{campaign.title}_layout.json", layout(campaign, screen, size))
     save_json(place / f"{campaign.title}.json", intros(campaign, texts))
-    save_json(mod / "info.json", {"Author": "Canticle", "CacheStatus": 0, "Description": "", "Title": campaign.title})
+    about = description(campaign.title)
+    save_json(mod / "info.json", {"Author": AUTHOR, "CacheStatus": 0, "Description": about, "Title": campaign.title})
     return mod

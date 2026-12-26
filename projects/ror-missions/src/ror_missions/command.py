@@ -8,17 +8,17 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
+from ror_missions.build import build
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
-from ror_missions.compare import compare
+from ror_missions.converted import compared, converted
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
 from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
-from ror_missions.kept import KEPT, all_missions, load, one_campaign, one_mission, sources
-from ror_missions.layout import ENDING, convert, short_name, triggers_of, wanted
-from ror_missions.mod import Campaign, check, make
+from ror_missions.install import InstallError, Wishes, install
+from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -27,7 +27,6 @@ from ror_missions.tree_file import read_tree
 from ror_missions.wording.counts import counts
 from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
-from ror_missions.written import read_written
 
 
 class _Options(argparse.Namespace):
@@ -44,6 +43,21 @@ class _Options(argparse.Namespace):
     recording: Path = Path()
     times: list[float] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     check: bool = False
+    game_folder: Path | None = None
+    profile: str = ""
+    remove: bool = False
+    dry_run: bool = False
+
+
+def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
+    put = commands.add_parser("install", help="put the finished campaigns into the game on this PC")
+    _ = put.add_argument("--only", metavar="CAMPAIGN", default="", help="only this campaign, finished or not")
+    _ = put.add_argument("--remove", action="store_true", help="take our campaigns out of the game again")
+    _ = put.add_argument("--dry-run", action="store_true", help="change nothing, and say what would happen")
+    _ = put.add_argument("--game", dest="game_folder", metavar="FOLDER", type=Path, help="the folder of AoE2 DE")
+    _ = put.add_argument(
+        "--profile", metavar="FOLDER", default="", help="your folder in Games/Age of Empires 2 DE, or its number"
+    )
 
 
 def _from(command: argparse.ArgumentParser) -> None:
@@ -109,6 +123,7 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     _ = whole.add_argument("folder", type=Path, help="where the mod is saved, outside every repository")
     _for_documents(commands)
     _for_wording(commands)
+    _for_players(commands)
     game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
     _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
     _ = game.add_argument("folder", type=Path, help="the file to write, tree.json")
@@ -146,44 +161,6 @@ def _each(installation: Path, campaign: str, work: Callable[[Mission], str]) -> 
             print(f"{name}: {problem}", file=sys.stderr)
     print(f"{done} missions without a problem, {problems} problems")
     return 2 if problems or not done else 0
-
-
-def _compared(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, str]) -> str:
-    """Compare one mission, and keep the list of its differences beside the scenario."""
-    name = short_name(mission)
-    path = folder / f"{name}{ENDING}"
-    original = load(mission)
-    asked = wanted(original, name, comfort)
-    found = compare(asked, read_written(path), triggers_of(original, name, comfort, texts))
-    lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
-    lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
-    lines += [f"note: {note}" for note in found.notes]
-    lines += [
-        f"comfort: player {new.number} has a population limit of {new.population}, and not {old.population}"
-        for old, new in zip(original.players, asked.players, strict=True)
-        if old.population != new.population
-    ]
-    lines += [
-        f"change: player {old.number} {what}"
-        for old, new in zip(original.players, asked.players, strict=True)
-        for what, differs in (
-            (f"sees the others as {new.stances}, and not {old.stances}", old.stances != new.stances),
-            ("may not build a Wonder", old.switched_off != new.switched_off),
-        )
-        if differs
-    ]
-    if name in comfort.conquest:
-        lines.append(f"comfort: the defeat of the players {comfort.conquest[name]} wins")
-    _ = path.with_suffix(".differences.txt").write_text("\n".join([*lines, *found.wrong, ""]), encoding="utf-8")
-    if found.wrong:
-        raise UnreadableError(f"{len(found.wrong)} things are wrong. The first: {found.wrong[0]}")
-    objects = f"{found.kept} objects kept, {found.left_out.total()} exceptions"
-    return f"{mission.campaign} {mission.number}: {found.tiles} tiles, {objects}"
-
-
-def _converted(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, str]) -> str:
-    _ = convert(mission, folder, comfort, texts)
-    return _compared(mission, folder, comfort, texts)
 
 
 def _settle(made: Page, *, check: bool) -> int:
@@ -253,13 +230,14 @@ def _keep(options: _Options) -> int:
 def _campaign(options: _Options) -> int:
     """Make the scenarios beside the mod, and then the mod."""
     missions = one_campaign(all_missions(KEPT), options.campaign)
-    check(missions[0].campaign, options.game)
-    texts, comfort = kept_texts(KEPT), switched_on()
-    for mission in missions:
-        print(_converted(mission, options.folder / "scenarios", comfort, texts))
-    scenarios = tuple(options.folder / "scenarios" / f"{short_name(mission)}{ENDING}" for mission in missions)
-    print(make(Campaign(missions[0].campaign, missions, scenarios), texts, (KEPT, options.game), options.folder))
+    print(build(missions, options.game, options.folder, print))
     return 0
+
+
+def _install(options: _Options) -> int:
+    return install(
+        Wishes(options.game_folder, options.profile, options.only, remove=options.remove, dry_run=options.dry_run)
+    )
 
 
 _DOERS: dict[str, Callable[[_Options], int]] = {
@@ -270,6 +248,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "wording": _wording,
     "counts": _counts,
     "listen": _listen,
+    "install": _install,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
@@ -283,7 +262,7 @@ def _run(options: _Options) -> int:
         return _each(options.installation, "", summary)
     if options.what in {"convert", "compare"}:
         comfort = Comfort() if options.original else switched_on()
-        doer = _converted if options.what == "convert" else _compared
+        doer = converted if options.what == "convert" else compared
         work = partial(doer, folder=options.folder, comfort=comfort, texts=kept_texts(options.installation))
         return _each(options.installation, options.campaign, work)
     if options.what in _WRITERS:
@@ -302,6 +281,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, DamagedDocumentError, TargetExistsError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2
