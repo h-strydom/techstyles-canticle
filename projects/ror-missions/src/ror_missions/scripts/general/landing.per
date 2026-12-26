@@ -4,7 +4,8 @@
 (defconst landing 2)
 (defconst gl-landing-step 101)
 (defconst gl-landing-at 102)
-(defconst gl-landing-size 103)
+; A count for a group must stand in a goal with a low number. With number 103 no group came, and with 37 it did.
+(defconst gl-landing-size 3)
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
 
@@ -20,6 +21,31 @@
 )
 
 ; Step 1 looks for the ship and picks its passengers, the siege weapon first. Without a ship everything waits.
+; In step 2 they get the order to go aboard. The game counts a new group only when the script runs again, so this rule
+; stands in front. When nobody is picked, it begins again at the next turn of the timer.
+(defrule
+    (goal gl-landing-step 2)
+    (up-group-size c: landing > 0)
+=>
+    (up-full-reset-search)
+    (up-find-local c: transport-ship-class c: 1)
+    (up-set-target-object search-local c: 0)
+    (up-reset-search 1 1 0 0)
+    (up-set-group search-local c: landing)
+    (up-target-objects 1 action-garrison -1 -1)
+    (set-goal gl-landing-step 3)
+    (up-modify-goal gl-landing-at g:= gl-time)
+    (up-modify-goal gl-landing-at c:+ landing-boards)
+)
+
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-landing-step >= 1)
+    (up-compare-goal gl-landing-step <= 2)
+=>
+    (set-goal gl-landing-step 0)
+)
+
 (defrule
     (timer-triggered 6)
     (goal gl-landing-step 0)
@@ -44,44 +70,22 @@
     (up-find-local c: infantry-class g: gl-landing-size)
     (up-find-local c: archery-class g: gl-landing-size)
     (up-create-group 0 gl-landing-size c: landing)
-)
-
-(defrule
-    (timer-triggered 6)
-    (goal gl-landing-step 1)
-    (up-group-size c: landing > 0)
-=>
-    (up-full-reset-search)
-    (up-find-local c: transport-ship-class c: 1)
-    (up-set-target-object search-local c: 0)
-    (up-reset-search 1 1 0 0)
-    (up-set-group search-local c: landing)
-    (up-target-objects 1 action-garrison -1 -1)
     (set-goal gl-landing-step 2)
-    (up-modify-goal gl-landing-at g:= gl-time)
-    (up-modify-goal gl-landing-at c:+ landing-boards)
 )
 
+; Step 3 waits until they are aboard, and step 4 sails. The order to unload comes again and again, until time is up.
 (defrule
     (timer-triggered 6)
-    (goal gl-landing-step 1)
-=>
-    (set-goal gl-landing-step 0)
-)
-
-; Step 2 waits until they are aboard, and step 3 sails. The order to unload comes again and again, until time is up.
-(defrule
-    (timer-triggered 6)
-    (goal gl-landing-step 2)
+    (goal gl-landing-step 3)
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
-    (set-goal gl-landing-step 3)
+    (set-goal gl-landing-step 4)
     (up-modify-goal gl-landing-at c:+ landing-sails)
 )
 
 (defrule
     (timer-triggered 6)
-    (goal gl-landing-step 3)
+    (goal gl-landing-step 4)
     (up-compare-goal gl-time g:< gl-landing-at)
 =>
     (up-full-reset-search)
@@ -91,7 +95,7 @@
 
 (defrule
     (timer-triggered 6)
-    (goal gl-landing-step 3)
+    (goal gl-landing-step 4)
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
     (up-full-reset-search)

@@ -187,6 +187,23 @@ def test_a_landing_has_places_of_its_own_in_the_script() -> None:
     assert "(up-target-point gl-beach-x 9 -1 -1)" in text
 
 
+def test_a_group_takes_its_size_from_a_goal_with_a_low_number() -> None:
+    """In the game no group came with goal 103, and one came with 3 and with 37."""
+    ways = [by_sea(Landing((10, 20), (5, 6), first=600, pause=300)), _script("10", 2)]
+    for text in ways:
+        goals = {found[1]: int(found[2]) for found in re.finditer(r"\(defconst (gl-\S+) (\d+)\)", text)}
+        sizes = [found[1] for found in re.finditer(r"\(up-create-group 0 (\S+) ", text)]
+        assert sizes
+        assert all(goals[size] < 41 for size in sizes)
+
+
+def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
+    """The game counts a new group in the next run, so whoever asks for it stands in front of the one who makes it."""
+    text = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
+    assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 ")
+    assert text.count("(up-group-size") == 1
+
+
 def test_nobody_lands_before_the_game_has_shown_it() -> None:
     for number, original in MISSIONS.items():
         for player in original.players[1:]:
