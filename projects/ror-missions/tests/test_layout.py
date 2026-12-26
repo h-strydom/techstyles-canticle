@@ -235,7 +235,7 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
         assert set(row) <= {"name", "becomes", "id", "instead"}
         assert row["id"] in range(134)
     for kind, row in table["objects"].items():
-        assert set(row) - {"frame", "frames"} in (
+        assert set(row) - {"frame", "frames", "spread"} in (
             {"name", "left out"},
             {"name", "becomes", "id"},
             {"name", "becomes", "id", "instead"},
@@ -288,5 +288,16 @@ def test_rocks_on_land_are_the_light_ones_and_stay_open() -> None:
 def test_desert_grey_and_sharp_rocks_do_not_look_alike() -> None:
     """In Return of Rome the direction of a rock chooses its picture. Frames 3 and 4 are nearly black."""
     desert, grey, sharp = (186, 304, 305, 306), (184, 307, 308, 309, 310, 311, 312, 313), (332,)
-    assert [{new_direction(kind, 1.0) for kind in family} for family in (desert, grey, sharp)] == [{0}, {5}, {2}]
+    places = [(x + 0.5, y + 0.5) for x in range(8) for y in range(8)]
+    looks = [{new_direction(kind, 1.0, at) for kind in family for at in places} for family in (desert, grey, sharp)]
+    assert looks == [{0, 1}, {2, 5}, {2}]
     assert new_direction(59, 1.0) == 1.0  # Everything else looks where it looked.
+
+
+def test_boulders_beside_each_other_take_both_shapes_of_their_family() -> None:
+    """In the game nearly every boulder showed one of two pictures. The same place always gets the same one."""
+    for kind, shapes in ((186, {0, 1}), (184, {2, 5})):
+        row = [new_direction(kind, 0.0, (x + 0.5, 10.5)) for x in range(40)]
+        assert set(row) == shapes
+        assert min(map(row.count, shapes)) >= 10
+        assert row == [new_direction(kind, 0.0, (x + 0.5, 10.5)) for x in range(40)]

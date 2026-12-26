@@ -57,7 +57,7 @@ def _ground(original: Original, written: Written, found: Comparison) -> None:
 
 
 def _wanted(owner: int, thing: Object, kind: int) -> _Place:
-    return owner, kind, thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation)
+    return owner, kind, thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation, (thing.x, thing.y))
 
 
 def _things(original: Original, written: Written, found: Comparison) -> None:

@@ -83,7 +83,7 @@ In the original a rock on land has no size and no height, and is drawn flat on t
 **The owner decided on 2026-12-26**, who has the original at hand: none of the rocks of Return of Rome looks like it, so we take a nice looking rock and search no further for likeness. The way stays open everywhere.
 
 - **What we take:** the rocks of the beach, `SEA_ROCKS_2`. Of the rocks of Return of Rome that do not block, only they and those of the sea are rocks. The sea rocks were nearly black.
-- **Frames:** there the direction of an object chooses its picture, so the table names a frame for each family. The original rocks have one picture each, and nearly all have direction 0, so nothing of the original is lost. Frames 3 and 4 are nearly black, and are not used.
+- **Frames:** there the direction of an object chooses its picture, so the table names frames for each family. The desert and the grey rocks have two each, and the place of a rock picks one, so that not all of a family look alike. The original rocks have one picture each, and nearly all have direction 0, so nothing of the original is lost. Frames 3 and 4 are nearly black, and are not used.
 - **What was seen:** in a picture of Opening Moves from the game, 2 cracks and 15 shrubs show the frame whose number is their direction. No rock with frame 2 or 5 was seen yet.
 - **Not taken:** the pile of stone looks like a stone mine that has stone to give. Every large rock blocks the way.
 - **A mix is possible:** with a small boulder that blocks (623) on every rock, `reach` finds no new piece cut off or joined. It was left out, because nobody could build or walk there, and `reach` does not see narrow gaps.
