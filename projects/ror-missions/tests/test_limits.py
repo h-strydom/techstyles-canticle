@@ -1,15 +1,20 @@
 """Walks the tree of Return of Rome with a player of our own."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
+from ror_missions.comfort import switched_on
 from ror_missions.conversion import switched
-from ror_missions.limits import check_limits, reachable
-from ror_missions.written import Taker
+from ror_missions.kept import KEPT, all_missions
+from ror_missions.layout import convert, short_name
+from ror_missions.limits import check_limits, reachable, researched
+from ror_missions.written import Taker, read_written
 
 VILLAGER, TOWN_CENTER, BARRACKS, RANGE, RANGE_IN_BRONZE, BOWMAN = 83, 109, 12, 87, 10, 4
 START = (VILLAGER, TOWN_CENTER)
+HOUSE, GRANARY, STORAGE_PIT, DOCK, FISHING_BOAT = 70, 68, 562, 45, 13
 
 
 def _player(*forbidden: str, age: int = 0) -> Taker:
@@ -133,3 +138,21 @@ def test_an_age_that_a_player_starts_in_cannot_be_forbidden_any_more() -> None:
     found = check_limits(("Tool Age",), _player("Tool Age", "Iron Age", age=2), START)
     assert (found.wrong, found.notes) == ([], ["Tool Age is forbidden, and he starts in it or after it."])
     assert _wrong("Iron Age", _player("Tool Age", age=2)) != ""
+
+
+@pytest.mark.parametrize(
+    ("mission", "made"),
+    [
+        ("ascent-of-egypt-1", {HOUSE, VILLAGER}),
+        ("ascent-of-egypt-2", {DOCK, GRANARY, STORAGE_PIT, HOUSE, VILLAGER, FISHING_BOAT}),
+    ],
+)
+def test_the_first_missions_of_egypt_offer_only_what_the_owner_named(
+    mission: str, made: set[int], tmp_path: Path
+) -> None:
+    """Hunting has houses and villagers. Foraging adds places to bring food and wood, and the Fishing Boat."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    written = read_written(convert(found, tmp_path, switched_on()))
+    you, standing = written.players[0], [thing.kind for thing in written.objects if thing.owner == 1]
+    assert reachable(you, standing) == made
+    assert researched(you, standing) == []
