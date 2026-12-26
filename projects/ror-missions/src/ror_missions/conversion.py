@@ -63,6 +63,11 @@ def new_object(kind: int) -> int:
     return int(_row(_table()["objects"], "object", kind)["id"])
 
 
+def new_direction(kind: int, direction: float) -> float:
+    """Return where an object looks. A row can name a frame: the direction of scenery chooses its picture."""
+    return float(_row(_table()["objects"], "object", kind).get("frame", direction))
+
+
 def civilization(number: int) -> str:
     if not 1 <= number < len(CIVILIZATIONS):
         raise UnreadableError(f"We do not know civilization {number}.")

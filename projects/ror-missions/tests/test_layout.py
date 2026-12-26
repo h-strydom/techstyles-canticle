@@ -14,7 +14,7 @@ from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.compare import Comparison
 from ror_missions.compare import compare as compare_all
-from ror_missions.conversion import new_object, object_change
+from ror_missions.conversion import new_direction, new_object, object_change
 from ror_missions.cursor import UnreadableError
 from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
@@ -52,7 +52,7 @@ def test_every_tile_object_and_player_comes_over(valley: Invented, tmp_path: Pat
     assert (found.tiles, found.kept) == (100, 6)
     assert list(found.left_out) == ["object Shallows is left out: Return of Rome has shallows only as terrain"]
     assert sorted(found.substitutes) == [
-        "object Rock 06 is SEA_ROCKS_1: the rocks of Return of Rome block the way, except those of the sea",
+        "object Rock 06 is SEA_ROCKS_2: rocks of the beach, which lie flat and do not block",
         "object Tree Elm (Forest) is TREE_OAK_FOREST: chosen by its name, no picture compared yet",
     ]
 
@@ -64,7 +64,7 @@ def test_places_and_players_in_plain_numbers(valley: Invented, tmp_path: Path) -
         (0, 59, 4.0, 4.0),
         (0, 59, 4.0, 4.0),
         (0, 411, 8.125, 1.0),
-        (0, 389, pytest.approx(9.99), pytest.approx(9.99)),
+        (0, 396, pytest.approx(9.99), pytest.approx(9.99)),
         (1, 83, 1.5, 2.5),
         (2, new_object(281), 0.25, 9.75),
     ]
@@ -235,7 +235,11 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
         assert set(row) <= {"name", "becomes", "id", "instead"}
         assert row["id"] in range(134)
     for kind, row in table["objects"].items():
-        assert set(row) in ({"name", "left out"}, {"name", "becomes", "id"}, {"name", "becomes", "id", "instead"})
+        assert set(row) - {"frame"} in (
+            {"name", "left out"},
+            {"name", "becomes", "id"},
+            {"name", "becomes", "id", "instead"},
+        )
         assert "" not in row.values()
         assert bool(object_change(int(kind))) == ("instead" in row or "left out" in row)
     assert sum("left out" in row for row in table["objects"].values()) == 2
@@ -247,3 +251,24 @@ def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
     assert new_object(discovery) == 16
     assert {new_object(kind) for kind in dry} == {1363}
     assert {new_object(kind) for kind in green} == {1362}
+
+
+def test_rocks_on_land_are_the_light_ones_and_stay_open() -> None:
+    """The dark rocks of the sea stood on every meadow, and nobody takes them for the rocks of the original."""
+    text = files("ror_missions").joinpath("conversion.json").read_text(encoding="utf-8")
+    table = cast("dict[str, dict[str, dict[str, object]]]", json.loads(text))["objects"]
+    rocks = {int(kind): str(row["name"]) for kind, row in table.items() if str(row["name"]).startswith("Rock ")}
+    wet = {kind for kind, name in rocks.items() if name.endswith("(Water)")}
+    assert {new_object(kind) for kind in wet} == {389}
+    assert {new_object(kind) for kind in set(rocks) - wet} == {396}
+    assert {new_object(416), new_object(417)} == {863}  # Pebbles are small: a heap of small stones.
+    text = files("ror_missions").joinpath("footprints.json").read_text(encoding="utf-8")
+    footprints = cast("dict[str, dict[str, object]]", json.loads(text))
+    assert not {"396", "863"} & set(cast("dict[str, object]", footprints["rome"]["blocks"]))
+
+
+def test_desert_grey_and_sharp_rocks_do_not_look_alike() -> None:
+    """In Return of Rome the direction of a rock chooses its picture. Frames 3 and 4 are nearly black."""
+    desert, grey, sharp = (186, 304, 305, 306), (184, 307, 308, 309, 310, 311, 312, 313), (332,)
+    assert [{new_direction(kind, 1.0) for kind in family} for family in (desert, grey, sharp)] == [{0}, {5}, {2}]
+    assert new_direction(59, 1.0) == 1.0  # Everything else looks where it looked.

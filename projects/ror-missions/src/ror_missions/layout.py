@@ -10,7 +10,7 @@ from pathlib import Path
 from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
-from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
+from ror_missions.conversion import civilization, left_out, new_direction, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import end
@@ -80,7 +80,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
-                spot = Spot(thing.x, thing.y, thing.z, thing.rotation)
+                spot = Spot(thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation))
                 twice.update({thing.id} & numbers.keys())
                 numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
