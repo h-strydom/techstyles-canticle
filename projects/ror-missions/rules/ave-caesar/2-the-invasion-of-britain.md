@@ -133,7 +133,7 @@ Status: proposed
 - **Does** (shown): The strongest tribe, with chariots and Catapults at the coast, and 16 Broad Swordsmen in a walled town.
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
 - **Does** (described, Full guide and Wiki excerpt): Has many Chariots and Priests. The Priests can convert Caesar.
-- **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
+- **Settings** (assumed): first attack minute 1, and not before he has seen you; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
 ### Brigantes (4), brown (here purple), Phoenician
 

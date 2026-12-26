@@ -103,8 +103,12 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
-    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
-    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+    """Read opponents.json, and the files beside it that each hold one campaign, such as opponents-ave-caesar.json."""
+    found: dict[str, dict[str, Settings]] = {}
+    for file in sorted(files("ror_missions").iterdir(), key=lambda each: each.name):
+        if file.name.startswith("opponents") and file.name.endswith(".json"):
+            found |= cast("dict[str, dict[str, Settings]]", json.loads(file.read_text(encoding="utf-8")))
+    return found
 
 
 @cache
