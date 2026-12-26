@@ -47,6 +47,7 @@ class _Options(argparse.Namespace):
     profile: str = ""
     remove: bool = False
     dry_run: bool = False
+    after_take: bool = False
 
 
 def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
@@ -54,6 +55,7 @@ def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = put.add_argument("--only", metavar="CAMPAIGN", default="", help="only this campaign, finished or not")
     _ = put.add_argument("--remove", action="store_true", help="take our campaigns out of the game again")
     _ = put.add_argument("--dry-run", action="store_true", help="change nothing, and say what would happen")
+    _ = put.add_argument("--after-take", action="store_true", help="for after-take.sh: say less, and never fail")
     _ = put.add_argument("--game", dest="game_folder", metavar="FOLDER", type=Path, help="the folder of AoE2 DE")
     _ = put.add_argument(
         "--profile", metavar="FOLDER", default="", help="your folder in Games/Age of Empires 2 DE, or its number"
@@ -235,9 +237,22 @@ def _campaign(options: _Options) -> int:
 
 
 def _install(options: _Options) -> int:
-    return install(
-        Wishes(options.game_folder, options.profile, options.only, remove=options.remove, dry_run=options.dry_run)
+    wishes = Wishes(
+        options.game_folder,
+        options.profile,
+        options.only,
+        remove=options.remove,
+        dry_run=options.dry_run,
+        after_take=options.after_take,
     )
+    try:
+        return install(wishes)
+    except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
+        if not options.after_take:
+            raise
+        # The update itself is done, so this is not a failure of `git take`.
+        print(f"Not installed: {' '.join(str(problem).split())} When that is put right, run `git take` again.")
+        return 0
 
 
 _DOERS: dict[str, Callable[[_Options], int]] = {

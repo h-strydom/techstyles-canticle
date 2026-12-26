@@ -14,7 +14,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 
 | Command | What it does |
 |---|---|
-| `uv run check --setup` | Sets up the commit hooks in this copy. Once for each copy |
+| `uv run check --setup` | Sets up the commit hooks in this copy. Once for each copy. In the owner's copy it also lets `git take` install ([decision 0020](../standards/decisions/0020-git-take-installs.md)) |
 | `uv run check` | Runs everything. This decides |
 | `uv run check --staged` | Runs the quick checks on what is staged, as the hook before a commit does |
 | `uv run check --recheck` | Lists the findings that were not tested on the current build of the game |

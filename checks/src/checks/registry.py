@@ -29,7 +29,7 @@ OPTIONS = {
     "--staged": "only the quick checks, on what is staged. The hook before a commit uses this",
     "--message": "only the message in this file. The hook for the message uses this",
     "--recheck": "list the findings that were not tested on the current build of the game",
-    "--setup": "set up the commit hooks in this copy, once",
+    "--setup": "set up the commit hooks and `git take` in this copy, once",
 }
 
 # No file of these languages is accepted yet, so nothing can break these rules.

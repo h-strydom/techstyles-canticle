@@ -1,6 +1,7 @@
 """The command `ror-missions install`, for somebody who only wants to play.
 
-All mods are built before the first one is changed, so a build that fails leaves the game as it was.
+All mods are built before the first one is changed, so a build that fails leaves the game as it was. A mod that is
+still what a build would give is left as it is.
 """
 
 import os
@@ -12,7 +13,8 @@ from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.game_folder import find_game
-from ror_missions.installed import InstallError, Old, inspect, names_of, write_marker
+from ror_missions.inputs import inputs_of
+from ror_missions.installed import InstallError, Old, inspect, is_current, names_of, write_marker
 from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.mod import check, screen_of
 from ror_missions.profile_folder import find_profile, games_folder
@@ -21,6 +23,8 @@ from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
 
 __all__ = ["InstallError", "Wishes", "install"]
+
+RUNNING = "The game is running. Close Age of Empires II DE, then try again. Nothing was changed."
 
 
 @dataclass(frozen=True)
@@ -32,17 +36,32 @@ class Wishes:
     only: str
     remove: bool
     dry_run: bool
+    after_take: bool = False  # `git take` runs it, so it says less.
+
+
+@dataclass(frozen=True)
+class Wanted:
+    """A campaign that has to be built."""
+
+    missions: tuple[Mission, ...]
+    inputs: str
+
+    @property
+    def title(self) -> str:
+        return self.missions[0].campaign
 
 
 def build(missions: tuple[Mission, ...], game: Path, work: Path) -> Path:
-    """Build a mod, and say in plain words how far it is."""
-    left = iter(missions)
+    """Build a mod, with a dot for each mission so that nobody thinks that it hangs."""
 
     def say(_: str) -> None:
-        print(f"  mission {next(left).number} of {len(missions)} is ready", flush=True)
+        print(".", end="", flush=True)
 
-    print(f"Building {missions[0].campaign}. This can take a few minutes.", flush=True)
-    return build_mod(missions, game, work / "mod", say)
+    print(f"Building {missions[0].campaign}, which can take a few minutes ", end="", flush=True)
+    try:
+        return build_mod(missions, game, work / "mod", say)
+    finally:
+        print()
 
 
 def _chosen(only: str, *, unfinished: bool = False) -> list[tuple[Mission, ...]]:
@@ -54,14 +73,14 @@ def _chosen(only: str, *, unfinished: bool = False) -> list[tuple[Mission, ...]]
     return [one_campaign(missions, name) for name in wanted]
 
 
-def _refuse_running(*, dry_run: bool) -> None:
+def _game_is_running(*, dry_run: bool) -> bool:
+    """Say whether the game is in the way of a change."""
     runs = game_runs()
-    if runs and not dry_run:
-        raise InstallError("The game is running. Close Age of Empires II DE, then try again. Nothing was changed.")
-    if runs:
+    if runs and dry_run:
         print("The game is running. Close it before you run this without --dry-run.")
     if runs is None:
         print("Windows did not say whether the game runs. Make sure that it is closed.")
+    return bool(runs) and not dry_run
 
 
 def _ours_to_remove(only: str, local: Path) -> list[Old]:
@@ -90,23 +109,22 @@ def _remove(wishes: Wishes, mods: Path) -> None:
         print(f"Taken out: {old.folder.name}")
 
 
-def _next_step(mods: Path, title: str) -> str:
-    if is_on(mods, title):
-        how = f"'{title}' is switched on already. Start the game."
-    else:
-        how = (
-            f"To switch on '{title}', once: start the game, click Mods, and switch it on. "
-            "Then close the game and start it again."
-        )
-    return f"{how}\nYou find it under Single Player, Campaigns, Custom Campaigns."
+def _switch_on(mods: Path, titles: list[str]) -> None:
+    off = [title for title in titles if not is_on(mods, title)]
+    if not off:
+        print("All are switched on. Start the game.")
+        return
+    names = ", ".join(f"'{title}'" for title in off)
+    print(f"Still to switch on, once: {names}. Start the game, click Mods, switch on, then start the game again.")
+    print("You find them under Single Player, Campaigns, Custom Campaigns.")
 
 
-def _would_install(missions: tuple[Mission, ...], local: Path) -> None:
-    title = missions[0].campaign
-    ours = inspect(local / title, None)
+def _would_install(wanted: Wanted, local: Path) -> None:
+    ours = inspect(local / wanted.title, None)
     what = "replace our" if ours else "add the"
-    print(f"Would build {title} ({len(missions)} missions) and {what} mod {local / title}")
-    if not ours and os.path.lexists(local / title):
+    count = len(wanted.missions)
+    print(f"Would build {wanted.title} ({count} missions) and {what} mod {local / wanted.title}")
+    if not ours and os.path.lexists(local / wanted.title):
         print("That folder has no mark of ours. It is replaced only if it holds nothing but files of our mod.")
 
 
@@ -117,54 +135,74 @@ def _olds(title: str, local: Path, built: Path) -> list[Old]:
     return [old for old in looked if old]
 
 
-def _put_in(campaigns: list[tuple[Mission, ...]], game: Path, mods: Path) -> None:
+def _put_in(wanted: list[Wanted], game: Path, mods: Path) -> None:
     local = mods / "local"
     local.mkdir(parents=True, exist_ok=True)
     with work_folder(mods) as work:
         try:
-            built = [build(missions, game, work / str(number)) for number, missions in enumerate(campaigns)]
+            built = [build(each.missions, game, work / str(number)) for number, each in enumerate(wanted)]
         except (UnreadableError, OSError) as problem:
             raise InstallError(f"The mod could not be built, so nothing was changed: {problem}") from problem
-        titles = [missions[0].campaign for missions in campaigns]
         # All of them before the first change. What a folder without a mark may hold is known only now.
-        replaced = [_olds(title, local, folder) for title, folder in zip(titles, built, strict=True)]
-        _refuse_running(dry_run=False)  # The build takes so long that the game may have been started.
-        for title, folder, olds in zip(titles, built, replaced, strict=True):
-            write_marker(folder, campaign_slug(title))
+        replaced = [_olds(each.title, local, folder) for each, folder in zip(wanted, built, strict=True)]
+        if _game_is_running(dry_run=False):  # The build takes so long that the game may have been started.
+            raise InstallError(RUNNING)
+        for each, folder, olds in zip(wanted, built, replaced, strict=True):
+            write_marker(folder, campaign_slug(each.title), each.inputs)
             exchange(mods, olds, (folder, local / folder.name), print)
-            print(f"Installed: {local / folder.name}")
+            print(f"{each.title}: {'updated' if olds else 'installed, new'}")
 
 
-def _install(wishes: Wishes, mods: Path) -> None:
+def _current(title: str, local: Path, inputs: str) -> bool:
+    """Say whether nothing is to do. A mod of ours under a former name has to be taken out."""
+    former = any(inspect(local / name, None) for name in names_of(title)[1:])
+    return is_current(local / title, inputs) and not former
+
+
+def _install(wishes: Wishes, mods: Path, *, running: bool) -> None:
     campaigns = _chosen(wishes.only)
+    titles = [missions[0].campaign for missions in campaigns]
     local = mods / "local"
     game = find_game(wishes.game)
-    print(f"The game: {game}")
-    for missions in campaigns:
-        check(missions[0].campaign, game)
-        for name in names_of(missions[0].campaign):
+    if not wishes.after_take:
+        print(f"The game: {game}")
+    for title in titles:
+        check(title, game)
+        for name in names_of(title):
             _ = inspect(local / name, None)  # What has to stay stops the run before the long build.
+    wanted: list[Wanted] = []
+    for missions, inputs in zip(campaigns, inputs_of(titles, game), strict=True):
+        if _current(missions[0].campaign, local, inputs):
+            print(f"{missions[0].campaign}: already up to date")
+        else:
+            wanted.append(Wanted(missions, inputs))
     if wishes.dry_run:
-        for missions in campaigns:
-            _would_install(missions, local)
+        for each in wanted:
+            _would_install(each, local)
         return
-    _put_in(campaigns, game, mods)
-    for missions in campaigns:
-        print(_next_step(mods, missions[0].campaign))
+    if wanted:
+        if running:
+            raise InstallError(RUNNING)
+        _put_in(wanted, game, mods)
+    _switch_on(mods, titles)
 
 
 def install(wishes: Wishes) -> int:
     """Install our mods, or take them out. Returns the exit code."""
     profile, choice = find_profile(games_folder(), wishes.profile)
-    print(f"Your folder: {profile}")
+    if not wishes.after_take:
+        print(f"Your folder: {profile}")
     if choice:
         print(choice)
-    _refuse_running(dry_run=wishes.dry_run)
-    recover(profile / "mods", print, dry_run=wishes.dry_run)
-    if wishes.remove:
-        _remove(wishes, profile / "mods")
+    running = _game_is_running(dry_run=wishes.dry_run)
+    if not running:
+        recover(profile / "mods", print, dry_run=wishes.dry_run)
+    if not wishes.remove:
+        _install(wishes, profile / "mods", running=running)
+    elif running:
+        raise InstallError(RUNNING)
     else:
-        _install(wishes, profile / "mods")
+        _remove(wishes, profile / "mods")
     if wishes.dry_run:
         print("Nothing was changed.")
     return 0
