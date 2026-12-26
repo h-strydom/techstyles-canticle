@@ -206,3 +206,15 @@ Write `yes` (shown as meant), `letters` (the tag or mark stands there), `no` (so
 | Does `Font` colour a slide? | |
 
 ## Deviations
+
+Written on 2026-12-26, during and after the run.
+
+1. The two mods were switched on by writing `mod-status.json`, not under Mods. The game was already in Return of Rome. Afterwards the file was put back and the test files were removed.
+2. The speed was Fast (2.0), not Normal, and the difficulty Hard. Music was not switched off.
+3. A slide appears letter by letter, so 3 seconds is too early for a long one. Some pictures were taken much later, and those of the stories of 800, 1500 and 2500 letters too early.
+4. Time with the game on: about 25 of 28 minutes for Return of Rome, about 10 of 18 for AoE2 DE.
+5. R5: the grab of the whole screen was black, so the changes of slide have no times from the screen. From R7 on the game window was grabbed.
+6. R7: the first click started `1. Clean` (recording R7, its first slide stayed for 55 s), the second missed (R7b), the third is the one read (R7c). `listen` says `undecided` for R7c because of a sound of 50 ms at 1.3 s, before the first tone of the show; the answer in the results is read from its list of tones.
+7. Deleting the Market declared no loss. R6 ended with Resign, and the loss text was read after Quit Current Game in a later start of the mission.
+8. F4 showed no score list. R11 and R15 were not run: mission 2 was not won, so mission 3 stayed locked. In R12 the names, F4 and Diplomacy were skipped, and R14 was not run.
+9. AoE2 DE: each mission was won in game second 1. The campaign was built again twice with a changed script outside git, once with the two end triggers off and once with a house for each other player. Neither helped. The second was surely loaded (the others scored 10 instead of 5). The tabs were read with Return to Map. A2 and A4 were not run, and the two scenarios on their own were not opened.
