@@ -24,4 +24,8 @@
 7. A long text goes into the hints or scouts.
 8. No polytonic Greek and no tab signs.
 
-**Not kept yet.** Our intros put the whole text of the original on one slide, up to 3680 letters with line breaks. Rule 6 asks to split them.
+**Kept.** [pages.py](src/ror_missions/pages.py) splits each intro. A slide ends at a paragraph, and between two sentences where a paragraph does not fit. 23 intros of the original are longer than one slide.
+
+**The times of the slides.** One voice runs over the slides, and the game turns a slide after its `Duration`. The voice reads the story only, not the place, the goals or the help on how to play ([narrated.json](src/ror_missions/narrated.json)). A slide gets the share of the voice that its words take. It turns by itself only while the next slide holds more of the story. That is so in 9 intros. All other slides wait for the player. Against a speech recognition of the voices, the turns came at most 3 seconds off. Nothing of this has run in the game.
+
+**Left as in the original.** The intros of 60 missions list with `• `, against rule 4. The words and signs on a slide are the original's. In the objectives, which we write, the points have the marks of rule 4.

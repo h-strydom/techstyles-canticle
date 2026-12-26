@@ -41,6 +41,11 @@ def voice(path: Path) -> bytes:
     return _wem(samples.tobytes())
 
 
+def seconds(path: Path) -> float:
+    """Return how long an MP3 file sounds."""
+    return miniaudio.mp3_get_file_info(str(path)).duration
+
+
 def silence(seconds: int) -> bytes:
     """Return a sound of the game in which nobody speaks."""
     return _wem(bytes(RATE * CHANNELS * SAMPLE_BYTES * seconds))

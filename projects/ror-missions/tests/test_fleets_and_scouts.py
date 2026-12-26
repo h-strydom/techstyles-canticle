@@ -72,7 +72,7 @@ def test_the_food_of_lower_egypt_shows_in_steps() -> None:
     triggers = scenario.trigger_manager.triggers
     lines = [each for each in triggers if each.display_on_screen]
     assert [each.short_description for each in lines] == [
-        f"Lower Egypt: {low} to {low + 250} of 2000 food" for low in range(0, 2000, 250)
+        f"- Lower Egypt: {low} to {low + 250} of 2000 food" for low in range(0, 2000, 250)
     ]
     watches = [each for each in triggers if each.name.startswith("Lower Egypt (2) has ")]
     assert len(watches) == 8
