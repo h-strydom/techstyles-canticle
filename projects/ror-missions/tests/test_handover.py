@@ -76,7 +76,7 @@ def test_a_camp_comes_from_4_tiles_beside_each_of_its_things_and_from_no_farther
     for trigger in triggers:
         (effect,) = trigger.effects
         camp = [places[number] for number in effect.selected_object_ids]
-        seen: set[tuple[int, int]] = set().union(*_areas(trigger))
+        seen = {tile for area in _areas(trigger) for tile in area}
         farthest = max(min(max(abs(x - a), abs(y - b)) for a, b in camp) for x, y in seen)
         assert farthest == NEAR
         on_map = range(original.width)
