@@ -84,3 +84,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- Tiryns has a Dock and a transport, and nobody tells of ships or landings. The build leaves them alone.
+- Its soldiers go up to 40 tiles to help whoever is hit, so that the houses at the Ruins are not left alone. Whether that is enough, and whether its first wave is the three Scouts, is not seen ([try 27](../../tries.md#what-the-tests-answer)).

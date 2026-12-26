@@ -100,7 +100,7 @@ Status: proposed
 - **Does** (shown): Cannot grow. It has no villager, no building and no resources.
 - **Does** (described, Full guide and Campaign guide): The heroes come out as soon as you are near, so you can draw them into a fight.
 - **You** (shown): Hector and Paris must both fall.
-- **Settings** (assumed): first attack when a ship comes near; size 1 to 2 ships; target your ships; never moves the heroes out of the city.
+- **Settings** (assumed): first attack when a ship comes near; size 1 to 2 ships; target your ships; never moves the heroes out of the city. No script of ours leads them: the game does.
 
 **Watch in the original:** whether Troy lands soldiers, in which minute, and how many. Whether the Trojan ships hunt or wait.
 
@@ -108,3 +108,5 @@ Status: proposed
 
 - You start with Achilles, Ajax and Odysseus. The file calls it no defeat when they fall.
 - Two guides tell of landings here. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **The build lands nobody yet.** Troy sends only its ships. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).
+- Whether the ships of the Trojan Defenders stay where they are, and whether Hector and Paris come out, is left to the game.

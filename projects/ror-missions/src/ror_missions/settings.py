@@ -34,6 +34,10 @@ class Attack(TypedDict, total=False):
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
+    foes: list[list[int]]  # Whom he attacks: the players of the first group, of whom he sees something, then the next.
+    after: str  # "town": nothing leaves before the person has a Town Center.
+    camp: list[int]  # A place on the map. A wave goes there while it sees no target.
+    nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
 
 
 class Town(TypedDict, total=False):
@@ -42,6 +46,7 @@ class Town(TypedDict, total=False):
     builds: dict[str, int]
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
+    wonder: dict[str, float]  # He builds one, "wait" minutes after the Wonder of player "after" has fallen.
 
 
 class Scouting(TypedDict):
@@ -59,6 +64,7 @@ class Settings(TypedDict, total=False):
     researches: list[str]
     guards: int
     attack: Attack
+    helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
 
@@ -149,6 +155,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_saved(town, share.minutes * minute),
+        **({"gl-wonder-wait": round(town["wonder"]["wait"] * share.minutes * minute)} if "wonder" in town else {}),
         **_scouted(settings, level, minute),
     }
 

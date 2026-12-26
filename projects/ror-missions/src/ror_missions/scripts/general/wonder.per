@@ -1,0 +1,99 @@
+; One Wonder, when the trigger says that the one before it has fallen. When it was begun and falls, no second comes. After `gl-wonder-wait` seconds the soldiers get
+; nothing new, the villagers gather for it, and some of them look for the mines. 276 is the Wonder.
+(defconst gl-wonder-told 43)
+(defconst gl-wonder-at 44)
+(defconst gl-wonders 45)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-wonder-told 0)
+    (disable-self)
+)
+
+(defrule
+    (event-detected trigger wonder-signal)
+=>
+    (up-modify-goal gl-wonder-at g:= gl-time)
+    (up-modify-goal gl-wonder-at g:+ gl-wonder-wait)
+    (set-goal gl-wonder-told 1)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-fact building-type-count-total 276 gl-wonders)
+    (set-strategic-number sn-percent-civilian-explorers 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-total-number-explorers 0)
+)
+
+; It is begun, so this is done with.
+(defrule
+    (up-compare-goal gl-wonders >= 1)
+=>
+    (set-goal gl-wonder-told 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-holding 1)
+    (set-strategic-number sn-food-gatherer-percentage 10)
+    (set-strategic-number sn-wood-gatherer-percentage 30)
+    (set-strategic-number sn-gold-gatherer-percentage 30)
+    (set-strategic-number sn-stone-gatherer-percentage 30)
+    (set-strategic-number sn-percent-civilian-explorers 10)
+    (set-strategic-number sn-cap-civilian-explorers 2)
+    (set-strategic-number sn-total-number-explorers 2)
+    (set-strategic-number sn-camp-max-distance 80)
+    (set-strategic-number sn-maximum-stone-drop-distance 30)
+)
+
+; The stone is often far, so its Storage Pit gets a place by name, as the one for gold does.
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-wonders < 1)
+    (dropsite-min-distance stone > 8)
+    (building-type-count-total storage-pit-first < 7)
+    (up-pending-objects c: storage-pit-first < 1)
+    (can-build storage-pit-first)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-home-x)
+    (up-filter-distance c: -1 c: 80)
+    (up-filter-status c: status-resource c: list-active)
+    (up-find-resource c: stone c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (set-goal gl-order 10)
+)
+
+(defrule
+    (goal gl-order 10)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-goal-x)
+    (up-set-target-point gl-goal-x)
+    (up-build place-point 0 c: storage-pit-first)
+)
+
+(defrule
+    (goal gl-order 10)
+=>
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-wonders < 1)
+    (can-build 276)
+=>
+    (build 276)
+)

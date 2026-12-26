@@ -1,7 +1,7 @@
 """Writes the AI script of an opponent: our general opponent, with the settings of his mission in front.
 
-`settings` says what the numbers are on each level, `waves` leads the attacks, and `scouting` a scout. Whoever is not in
-opponents.json stands still.
+`settings` says what the numbers are on each level, `waves` leads the attacks, `scouting` a scout, and `signals` what a
+script waits for. Whoever is not in opponents.json stands still.
 """
 
 from collections.abc import Sequence
@@ -11,6 +11,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -19,6 +20,7 @@ LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": 
 RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
+    **{"Elephant Archers": 61, "War Elephants": 70},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
@@ -89,7 +91,8 @@ def _gather(shares: list[int]) -> list[str]:
 
 def _town(rules: Rules, town: Town) -> None:
     if "keeps_food" not in town:
-        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), "disable-self"])
+        once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
+        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}"], [f"build {kind}"])
@@ -132,11 +135,16 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
         _keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
+    if "helps" in settings:
+        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
+        rules.rule(["true"], [far, "disable-self"])
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+    if "wonder" in settings.get("town", {}):
+        parts.append(wonder(leads.number))
     rules = Rules()
     _army(rules, settings)
     parts.append("\n".join(rules.lines))

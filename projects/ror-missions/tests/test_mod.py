@@ -24,6 +24,10 @@ HITTITE_PINS = ("CampaignIconChariot", "CampaignIconChariotArcherAttack", "Campa
 BLUE, GREEN, SKIN = (20, 40, 220, 255), (20, 220, 20, 255), (200, 150, 110, 255)
 
 
+def _greek_pins() -> set[str]:
+    return {pin.get("icon", "") for pin in screen_of("glory-of-greece")["missions"]} - set(HITTITE_PINS)
+
+
 @pytest.fixture
 def game(tmp_path: Path) -> Path:
     path = tmp_path / "game" / BOOK
@@ -37,7 +41,7 @@ def game(tmp_path: Path) -> Path:
     _ = font.write_bytes(letters.path.getvalue())
     (tmp_path / "game" / MODE).mkdir(parents=True)
     entries: list[str] = []
-    for name in (f"{pin}{state}" for pin in HITTITE_PINS for state in STATES):
+    for name in (f"{pin}{state}" for pin in (*HITTITE_PINS, *_greek_pins()) for state in STATES):
         Image.new("RGBA", (4, 4), BLUE).save(tmp_path / "game" / MODE / f"{name}.png")
         entries.append(f'{{"RefName":  "{name}",\n "FileName":  "{name}.png"}}')
     _ = (tmp_path / "game" / LIST).write_text("[" + ",".join(entries) + "]", encoding="utf-8-sig")
@@ -86,6 +90,19 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
             assert (folder / TITLE / SOUNDS / f"{sound}.wem").is_file()
     assert "Hattusa" in json.dumps(intro) or "Hittite" in json.dumps(intro)
     assert main(["campaign", "hittites", str(game), str(folder)]) == 2
+
+
+def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "made"
+    assert main(["campaign", "greece", str(game), str(folder)]) == 0
+    mod = folder / "Glory of Greece"
+    screen, intro = (_json(mod / RESOURCES / name) for name in ("Glory of Greece_layout.json", "Glory of Greece.json"))
+    assert len(screen["Widgets"]) == 1 + 8
+    assert len(intro["Scenarios"]) == 8
+    painted_ones = [str(each["Material"]) for each in screen["UserMaterials"][1:]]
+    assert painted_ones
+    assert all("IconRed" in name or "Red" in name for name in painted_ones)
+    assert len(list((mod / SOUNDS).glob("canticle_glory_of_greece_*.wem"))) == 16
 
 
 @pytest.mark.parametrize(

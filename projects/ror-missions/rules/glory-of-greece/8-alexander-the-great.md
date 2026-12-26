@@ -109,16 +109,16 @@ Status: proposed
 - **Does** (shown): Four places and a wall between you and Egypt, and few soldiers.
 - **Does** (assumed): General opponent that stays behind its wall for long.
 - **Does** (described, Wiki excerpt): Starts a Wonder too.
-- **Settings** (assumed): first attack minute 20; size 4 to 10; target your forward base; never with its allies together.
+- **Settings** (assumed): first attack minute 24; size 4 to 10; target your forward base; never with its allies together. It begins its Wonder 3 minutes after the one of the Persian Army has fallen.
 
 ### Persian Army (4), brown (here purple), Persian
 
 - **Goal** (shown): Be the strongest army far in the east.
-- **Does** (shown): Trains Scythe Chariots and Elephant Archers from two camps, one behind a strong wall.
+- **Does** (shown): Has Scythe Chariots and Elephant Archers in two camps, one behind a strong wall. Persians cannot train Chariots, so new soldiers are elephants.
 - **Does** (assumed): General opponent that always goes for chariots and elephants, and comes late but strong.
 - **Does** (described, Hints guide): Starts its Wonder in its eastern base, some time after the one of Lydia has fallen.
 - **Does** (described, Forum): Sends waves of Cavalry and Catapults when you come by land. On Hard and below it stops after some time, and on Hardest it goes on.
-- **Settings** (assumed): first attack minute 20; size 6 to 14; target your town; never starts a Wonder as long as the one of Lydia stands.
+- **Settings** (assumed): first attack minute 20; size 6 to 14; target your town; never starts a Wonder as long as the one of Lydia stands. It begins 3 minutes after that one has fallen.
 
 **Watch in the original:** which opponent starts the second Wonder and the third, when, and how long you have for each.
 
@@ -127,3 +127,8 @@ Status: proposed
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. These count for every player, so an opponent also wins by a Wonder. The owner has seen that they try, one after the other.
 - The Wonder of Lydia (2) stands from the start, and its 2000 years run from the first second. The owner confirmed it on 2026-12-25. So Lydia wins at 16:40 on the timer of the game, unless the Wonder has fallen. A trigger of ours counts, and not the game.
 - Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.
+- The order of the Wonders is Lydia, the Persian Army, Eber-Nari, and each begins only one. The 3 minutes are for Moderate: 4.5 on Standard, and 2.25 on Hard. Then the player gets nothing new for his army until the Wonder is begun.
+- **Whether our script can build a Wonder is not seen** ([try 24](../../tries.md#what-the-tests-answer)). It has to gather 1000 wood, gold and stone, if the price is that of AoE1 DE. The nearest stone of the Persian Army is about 50 tiles from its town, on land that it has not seen. So some villagers go to look for it.
+- If the Persian Army never begins its Wonder and is not defeated, Eber-Nari never begins one either.
+- The waves of the three satrapies are kept apart only by their first minutes and pauses. Nothing holds one back while another is out.
+- A guide tells of waves of Cavalry and Catapults from the Persian Army that stop on lower levels. The build does not have them.

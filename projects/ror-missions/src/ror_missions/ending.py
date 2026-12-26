@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import NEUTRAL, Ends, ends, peaceful, still, wakes
+from ror_missions.changes import NEUTRAL, Ends, ends, guards_things, peaceful, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -28,6 +28,7 @@ from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
+from ror_missions.signals import tell
 from ror_missions.sources import last_longer
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -437,6 +438,11 @@ def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             cause = new_trigger(scenario, f"you convert somebody of {label(him)}")
             _ = cause.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
             causes.append(cause)
+        for thing in original.neutral if number in guards_things(mission) else ():
+            if object_name(thing.kind) == "Artifact":
+                cause = new_trigger(scenario, f"you take what {label(him)} guards")
+                _ = cause.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
+                causes.append(cause)
         for cause in causes:
             _ = cause.new_effect.activate_trigger(trigger_id=war.trigger_id)
 
@@ -483,6 +489,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
     _call(scenario, original, numbers, mission)
+    tell(scenario, original, mission)
     _stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):

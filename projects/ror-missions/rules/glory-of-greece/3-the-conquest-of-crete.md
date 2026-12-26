@@ -127,7 +127,7 @@ Status: proposed
 - **Does** (assumed): Hunts you only as far as its own towers. After that it is a general opponent that defends.
 - **Does** (described, Hints guide): Uses many Stone Throwers later on.
 - **You** (shown): Run at once. Come back with the troops who join you.
-- **Settings** (assumed): first attack at the start; size all who see you; target your first soldiers; never leaves the Temple empty.
+- **Settings** (assumed): first attack none; size all who see you; target your first soldiers; never leaves the Temple empty. Their archers fight from the first second, and no wave of theirs leaves.
 
 ### Minoan Scouts (4), brown (here purple), Minoan
 
@@ -143,3 +143,6 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.
+- The Pelasgians send nothing before you have a Town Center, and then not before minute 25. A trigger tells their script.
+- **The town of nobody may not become yours in Return of Rome** ([Gaia](../README.md#gaia)). Then you have no base, and this mission cannot be played as it is meant. The suite test `nobody's building, by trigger` shows the way round it, and no mission trigger does it yet.
+- The Minoans train Stone Throwers from what they gather, but they have far more soldiers than their limit of 50. So the new ones come only after losses. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.

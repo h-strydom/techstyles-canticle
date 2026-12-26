@@ -11,6 +11,7 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
+from ror_missions.signals import FALLEN, TOWN, signal
 
 TARGETS = {
     "towers": ("tower-class",),
@@ -18,6 +19,7 @@ TARGETS = {
     "houses": tuple(str(kind) for kind in (70, 463, 464, 465)),
     "docks": tuple(str(kind) for kind in switched(("Dock",), "buildings")),
     "villagers": ("villager-class",),
+    "farms": ("50",),
     "buildings": ("building-class",),
     "boats": ("trade-boat-class", "fishing-ship-class"),
     "warships": ("warship-class", "transport-ship-class"),
@@ -38,11 +40,15 @@ NOBODY = -1  # No unit has this id.
 
 @dataclass(frozen=True)
 class Leader:
-    """Whose script it is, where his waves go before they have seen anybody, and the hero who stays at home."""
+    """Whose script it is, where his waves go before they have seen anybody, and the hero who stays at home.
+
+    `later` is where they go once the first of his foes is defeated.
+    """
 
     number: int
     goal: tuple[int, int] = (0, 0)
     hero: int = NOBODY
+    later: tuple[int, int] | None = None
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -61,7 +67,18 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
         goal = shore(original, player)
     else:
         goal = camp(original)
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY)
+    later, foes = None, attack.get("foes", [])
+    if place := attack.get("camp"):
+        goal = (place[0], place[1])
+    elif len(foes) > 1:
+        goal, later = _home_of(original, foes[0][0]), goal
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, later)
+
+
+def _home_of(original: Original, number: int) -> tuple[int, int]:
+    """Give the tile of the Town Center of a player."""
+    (home,) = (each for each in original.players[number - 1].objects if object_name(each.kind) == "Town Center")
+    return int(home.x), int(home.y)
 
 
 def _found(settings: Settings, each: str) -> list[str]:
@@ -129,6 +146,8 @@ def _leave(rules: Rules, settings: Settings) -> None:
         ["up-modify-goal gl-wave-size g:= gl-ready"],
     )
     seen = ["goal gl-called 1"] if "follows" in attack else []
+    if attack.get("after") == "town":
+        seen = ["goal gl-begin 1"]
     if attack.get("waits"):
         seen = ["up-compare-goal gl-found-others > 0"]
         rules.rule(["true"], ["up-full-reset-search", *_targets(attack), "up-get-search-state gl-found"])
@@ -142,12 +161,31 @@ def _leave(rules: Rules, settings: Settings) -> None:
         [
             "up-reset-group c: wave",
             *_found(settings, "g: gl-wave-size"),
+            *(_nearest() if attack.get("nearest") else []),
             "up-create-group 0 gl-wave-size c: wave",
             "set-goal gl-order 8",
         ],
     )
     if attack.get("siege_waits"):
         rules.rule(["goal gl-order 8", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
+
+
+def _nearest() -> list[str]:
+    return ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
+
+
+def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
+    """Hear what a trigger tells: the person has a town, or the first foe is defeated."""
+    if attack.get("after") == "town":
+        rules.constant("gl-begin", 41)
+        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+        rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
+    if leads.later:
+        x, y = leads.later
+        rules.rule(
+            [f"event-detected trigger {signal(FALLEN, leads.number)}"],
+            [f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}", "disable-self"],
+        )
 
 
 def _call(rules: Rules, thing: str, number: int) -> None:
@@ -221,8 +259,23 @@ def _targets(attack: Attack) -> list[str]:
     return [f"up-find-remote c: {kind} c: 40" for name in at for kind in TARGETS[name]]
 
 
+def _look_at_foes(rules: Rules, attack: Attack) -> None:
+    """Search the foes group by group. A group after the first one counts only when nothing was seen before it."""
+    now = ["timer-triggered 2", "goal gl-order 1"]
+    rules.rule(now, ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1"])
+    for place, group in enumerate(attack.get("foes", [])):
+        unseen = ["up-compare-goal gl-found-others < 1"] if place else []
+        for number in group:
+            rules.rule([*now, *unseen], [f"set-strategic-number sn-focus-player-number {number}", *_targets(attack)])
+        rules.rule(now, ["set-strategic-number sn-focus-player-number 1", "up-get-search-state gl-found"])
+
+
 def _aim(rules: Rules, attack: Attack) -> None:
-    actions = ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1", *_targets(attack)]
+    if "foes" in attack:
+        _look_at_foes(rules, attack)
+        actions: list[str] = []
+    else:
+        actions = ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1", *_targets(attack)]
     if attack.get("how") == "skirmish":
         actions += ["up-set-target-point gl-tower-x", f"up-remove-objects search-remote object-data-distance < {TOWER}"]
     if attack.get("avoids"):
@@ -257,6 +310,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
+    _wait(rules, leads, attack)
     _leave(rules, settings)
     yield "\n".join(rules.lines)
     yield script("general/wave")
