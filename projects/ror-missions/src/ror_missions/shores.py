@@ -6,7 +6,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import Ground, pieces
 
-WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme"})
+WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Fire Galley"})
 
 
 def camp(original: Original) -> tuple[int, int]:

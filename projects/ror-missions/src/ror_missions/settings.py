@@ -39,6 +39,9 @@ class Attack(TypedDict, total=False):
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
+    foe: int  # The player whose things he looks for. The person without it.
+    tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
+    provoked: bool  # When the person hits him, everybody goes for the person.
 
 
 class Town(TypedDict, total=False):

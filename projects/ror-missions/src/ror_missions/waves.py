@@ -9,6 +9,7 @@ from ror_missions.goals import PERSONS
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
+from ror_missions.roaming import foe, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
 from ror_missions.signals import TOWN, signal
@@ -23,6 +24,8 @@ TARGETS = {
     "buildings": ("building-class",),
     "boats": ("trade-boat-class", "fishing-ship-class"),
     "warships": ("warship-class", "transport-ship-class"),
+    "soldiers": ("infantry-class", "cavalry-class", "archery-class", "cavalry-archer-class", "slinger-class"),
+    "siege": ("siege-weapon-class",),
 }
 # Who leaves for each kind of attack. Priests and heroes stay at home, and so does a Scout, whose class (947) is not
 # here. An attack that takes him names him by his id.
@@ -115,6 +118,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.rule(
             ["true"], [f"set-strategic-number sn-enemy-sighted-response-distance {GUARDS_WITHIN}", "disable-self"]
         )
+    foe(rules, settings.get("attack", {}))
     if settings.get("attack", {}).get("turns"):
         rules.constant("gl-war", 37)
         rules.rule(
@@ -281,7 +285,9 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
     _wait(rules, leads, attack)
+    provoked(rules, attack, leads.goal)
     _leave(rules, settings)
+    tour(rules, attack)
     yield "\n".join(rules.lines)
     yield script("general/wave")
     yield script(FIGHTS[how])
