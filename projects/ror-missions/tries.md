@@ -92,6 +92,28 @@ So an attack cannot start a war with an ally. Only the window for diplomacy can.
 
 A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove there, and the chest was ours.
 
+### The third look
+
+On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard at double speed, one after the other and none to its end. In Trade, Raid on Babylon and The Conquest of Crete a few soldiers of ours were added near the place to look at. **This counts for nothing either.**
+
+| What | What we saw |
+|---|---|
+| The town of nobody in The Conquest of Crete | Good. Buildings, walls and people were ours together. A villager built a House, and the Town Center trained one. The soldiers stood so near that it was handed over at the start |
+| The three camps of nobody in Raid on Babylon | Good. Each became ours when a rider came, and not before |
+| Peace in Trade | Good. Three Axemen stood near the Canaanites for 30 seconds in peace. After Neutral, and in a new start after Enemy, both sides were enemies at once and fought |
+| The hint about diplomacy | It is there, as the last line and without a number. "Them" stands behind five hints about other things, so it does not say who is meant |
+| The food line of Farming | Good. One step shows. With food given and taken by triggers it went from 250 to 750 and back to 0. In the mission itself it stayed at the first step for 9 minutes |
+| Lower Egypt in Farming | It attacked before minute 9 and killed all but one of a player who did nothing, and it had farms. That it saves was not seen |
+| The Libyans in Discoveries | They stood at their places. We watched for 46 seconds |
+| Lydia's Wonder in Alexander the Great | Good. The message comes at the start, and again when 400 years are left |
+| The Wonder of the Persian Army | **Not begun** at 15:11, though it may begin at 10:30 on Hard. They had many farms and at least five Storage Pits near the wood. The script stops at seven of them, so they may leave none for the stone. That is a guess |
+| waves meet | **They fought**, with dead on both sides, and one side was defeated. The line still said "not measured yet" near the end, so the test does not see it. Perhaps they met outside the middle that it watches |
+| Scenery | Grey boulders, dry grass and driftwood look right. A Clubman and a Priest stood in the middle of the boulders, so these do not block. Most boulders are one of two pictures |
+| Paths | No mission of these three campaigns has any. In Ransom at Ctesiphon the sandy tiles between the houses look like worn paving, and not odd. A grass path on open grass was not seen |
+| The campaign maps | The titles of both campaigns show, and the first pin of each: grey for Egypt, red for Greece. The other pins come only when a mission is won |
+
+Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Dock by a script.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
@@ -128,7 +150,7 @@ A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove th
 
 In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name? In The Conquest of Crete, is the whole town yours when you come to it, and not before? In Raid on Babylon and Colonization of Ionia, the same for the buildings of nobody.
 
-Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 30 came for Glory of Greece. [The second look](#the-second-look) says what came out of 19 to 23 and of landing. Of the others no result is written down.
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 30 came for Glory of Greece. [The second look](#the-second-look) says what came out of 19 to 23 and of landing. [The third look](#the-third-look) says what came out of 30, and of a Wonder in a mission. Of the others no result is written down.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
