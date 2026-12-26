@@ -80,7 +80,7 @@ Read from the original with the SHA-256 `b407036e174097b89cb7c75ed8973abd150d361
 
 ### Differences from the original
 
-None known.
+- **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
