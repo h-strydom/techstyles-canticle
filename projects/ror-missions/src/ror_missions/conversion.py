@@ -64,8 +64,15 @@ def new_object(kind: int) -> int:
 
 
 def new_direction(kind: int, direction: float) -> float:
-    """Return where an object looks. A row can name a frame: the direction of scenery chooses its picture."""
-    return float(_row(_table()["objects"], "object", kind).get("frame", direction))
+    """Return where an object looks. The direction of scenery chooses its picture in Return of Rome.
+
+    A row can name one frame for a kind, or how many frames there are, and then the directions of the original are
+    counted round them.
+    """
+    row = _row(_table()["objects"], "object", kind)
+    if "frames" in row:
+        return direction % int(row["frames"])
+    return float(row.get("frame", direction))
 
 
 def civilization(number: int) -> str:

@@ -235,7 +235,7 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
         assert set(row) <= {"name", "becomes", "id", "instead"}
         assert row["id"] in range(134)
     for kind, row in table["objects"].items():
-        assert set(row) - {"frame"} in (
+        assert set(row) - {"frame", "frames"} in (
             {"name", "left out"},
             {"name", "becomes", "id"},
             {"name", "becomes", "id", "instead"},
@@ -246,11 +246,29 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
 
 
 def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
-    """The older version made ruins of discoveries, and grass of shrubs."""
-    discovery, dry, green = 10, (402, 403, 404, 405, 410), (406, 407, 408, 409, 411, 412, 413, 414)
-    assert new_object(discovery) == 16
-    assert {new_object(kind) for kind in dry} == {1363}
+    """The older version made ruins of discoveries."""
+    assert new_object(10) == 16
+
+
+def test_dry_shrubs_are_not_green() -> None:
+    """Shrub Dry of Return of Rome has the picture of the green one, so the dry kinds looked green."""
+    dry, dead, green, jungle = (402, 403, 404, 405), 410, (406, 407, 408, 409), (411, 412, 413, 414)
+    assert {new_object(kind) for kind in dry} == {1359}
+    assert new_object(dead) == 1365
     assert {new_object(kind) for kind in green} == {1362}
+    assert {new_object(kind) for kind in jungle} == {1351}
+
+
+def test_a_piece_of_path_fills_one_tile() -> None:
+    """The paths of Return of Rome are several tiles long, and the pieces of the original one."""
+    grey, sandy = (26, 27, 28, 54, 55, 340), (348, 349, 350, 351, 352, 353, 355, 356, 357, 358, 359)
+    assert {new_object(kind) for kind in grey + sandy} == {1800}
+    assert [{new_direction(kind, 0.0) for kind in family} for family in (grey, sandy)] == [{1}, {0}]
+
+
+def test_things_on_a_beach_are_driftwood_in_all_its_forms() -> None:
+    assert new_object(385) == 2740
+    assert [new_direction(385, float(frame)) for frame in (0, 5, 6, 21)] == [0, 5, 0, 3]
 
 
 def test_rocks_on_land_are_the_light_ones_and_stay_open() -> None:

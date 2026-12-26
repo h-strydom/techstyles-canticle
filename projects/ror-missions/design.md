@@ -23,7 +23,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
 - The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
-- After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit. The one exception: where the table names a frame, the direction is that number, because in Return of Rome it chooses the picture of scenery.
+- After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit. The one exception: where the table names a frame or a number of frames, the direction is made from that, because in Return of Rome it chooses the picture of scenery.
 - Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
 - Not compared: texts, AI scripts, where the view starts, and what the triggers do. Their number must be right.
 
