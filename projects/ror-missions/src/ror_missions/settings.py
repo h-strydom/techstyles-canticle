@@ -1,4 +1,4 @@
-"""What opponents.json says of each opponent, and what the three levels of difficulty make of it.
+"""What opponents.json and its sibling files say of each opponent, and what the three levels of difficulty make of it.
 
 opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
 table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
@@ -18,6 +18,8 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 
 MINUTE = 60
+# One file would be longer than a file may be.
+FILES = ("opponents.json", "opponents-rome-punic.json")
 EVERYBODY = 40  # The largest number for a search.
 
 
@@ -39,6 +41,25 @@ class Attack(TypedDict, total=False):
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
+
+
+class Transport(TypedDict, total=False):
+    """A transport that sets soldiers ashore beside the camp of the person, again and again."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int  # So many go aboard at a time.
+    siege: int  # So many of them are siege weapons.
+    near: int  # Tiles. Only those who are so near to the ship go aboard.
+
+
+class Fleet(TypedDict, total=False):
+    """Warships that leave beside the waves of an army, or beside nothing."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int
+    at: list[str]
 
 
 class Town(TypedDict, total=False):
@@ -69,6 +90,9 @@ class Settings(TypedDict, total=False):
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
+    landing: Transport
+    fleet: Fleet
+    foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.
 
 
 @dataclass(frozen=True)
@@ -100,8 +124,11 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
-    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
-    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+    found: dict[str, dict[str, Settings]] = {}
+    for name in FILES:
+        text = files("ror_missions").joinpath(name).read_text(encoding="utf-8")
+        found |= cast("dict[str, dict[str, Settings]]", json.loads(text))
+    return found
 
 
 @cache
@@ -163,7 +190,19 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
         **_scouted(settings, level, minute),
+        **_shipped(settings, share, minute),
     }
+
+
+def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]:
+    """Give the times and sizes of a transport and of a fleet. Both follow the general table."""
+    found: dict[str, int] = {}
+    for name, his in (("landing", settings.get("landing")), ("fleet", settings.get("fleet"))):
+        if his is not None:
+            found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
+            found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
+            found[f"gl-{name}-holds"] = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
+    return found
 
 
 def _saved(town: Town, minute: float) -> dict[str, int]:

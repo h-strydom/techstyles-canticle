@@ -6,7 +6,8 @@ from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import Ground, pieces
 
-WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme"})
+BEACH = 2  # The ground of the original.
+WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Catapult Trireme"})
 
 
 def camp(original: Original) -> tuple[int, int]:
@@ -53,3 +54,32 @@ def shore(original: Original, player: Player) -> tuple[int, int]:
     if docks:
         x, y = int(docks[0].x), int(docks[0].y)
     return min(_sea(original, player), key=lambda tile: (tile[0] - x) ** 2 + (tile[1] - y) ** 2)
+
+
+def beach(original: Original, player: Player) -> tuple[int, int]:
+    """Give the beach nearest to the camp of the person, on his land, that the ships of a player reach.
+
+    Walls and buildings of the players do not part the land here, because soldiers fight their way through them.
+
+    Raises:
+        UnreadableError: there is no such beach.
+    """
+    x, y = camp(original)
+    size = original.width
+    ground = Ground("original", size, original.terrain, [(each.kind, each.x, each.y) for each in original.neutral])
+    land = pieces(ground, "foot")
+    home = min(
+        (place for place, piece in enumerate(land) if piece >= 0),
+        key=lambda place: (place % size - x) ** 2 + (place // size - y) ** 2,
+    )
+    sea = set(_sea(original, player))
+    found = [
+        (tile_x, tile_y)
+        for place, piece in enumerate(land)
+        if piece == land[home] and original.terrain[place] == BEACH
+        for tile_x, tile_y in ((place % size, place // size),)
+        if sea & {(tile_x - 1, tile_y), (tile_x + 1, tile_y), (tile_x, tile_y - 1), (tile_x, tile_y + 1)}
+    ]
+    if not found:
+        raise UnreadableError(f"{player.name} finds no beach beside the camp of the person.")
+    return min(found, key=lambda tile: (tile[0] - x) ** 2 + (tile[1] - y) ** 2)
