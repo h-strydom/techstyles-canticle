@@ -107,7 +107,7 @@ def test_neither_have_those_of_the_suite() -> None:
         for player in built(tests).scenario.player_manager.players[1:]
         if str(player.ai_script).startswith("; The general opponent")
     ]
-    assert len(texts) == 8
+    assert len(texts) == 10
     for text in texts:
         _has_no_mistake(text)
 
