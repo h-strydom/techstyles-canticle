@@ -41,10 +41,11 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 **For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
 
-Part 3 of a document always tells what the file says, because a command writes it. In four missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
+Part 3 of a document always tells what the file says, because a command writes it. In five missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
 
 | Mission | What counts instead |
 |---|---|
+| [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | To destroy all Nubians does not win: only the two Sentry Towers and the Town Center do |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |

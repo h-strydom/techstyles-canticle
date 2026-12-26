@@ -54,6 +54,10 @@ Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef87
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To destroy all Nubians does not win.** Only the two Sentry Towers and the Town Center on the island do. This is the owner's own choice of 2026-12-26: "defeating the nubians shouldn't count, they have practically nothing." The wiki (excerpt) has it otherwise: it says that AoE1 DE, and only it, is also won that way. The file says so too.
+
 ### Differences from the original
 
 None known.
@@ -75,7 +79,6 @@ Status: approved
 
 ## 5. Open doubts and known faults
 
-- **Two sources disagree, and nothing is changed yet.** The owner, 2026-12-26: "defeating the nubians shouldn't count, they have practically nothing." The wiki (excerpt) says that AoE1 DE, and only it, is also won by destroying all of the Nubians. The wiki ranks above him for how a mission is won, so the build still counts it. His word on just this disagreement decides.
 - A second Town Center needs a Government Center in the original. It must be the same in Return of Rome.
 - The areas for the Town Center and for the towers are not quite the same. The player only hears "on the island".
 - The wiki warns that towers which you improve too far no longer count for the goal. After an upgrade units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)). Whether towers do must be tried.

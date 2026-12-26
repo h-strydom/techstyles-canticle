@@ -13,7 +13,7 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
 ALLY, NEUTRAL, ENEMY = 0, 1, 3
-Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
+Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str, "no conquest": bool}, total=False)
 _Changes = TypedDict(
     "_Changes",
     {
