@@ -21,8 +21,8 @@ from scenarios.library import FOREVER, Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
-# Ours, and marked so: the original never speaks of the window, because there you attack a neutral player as he is.
-DIPLOMACY_HINT = "Added by Canticle: To go to war with them, open Diplomacy and set them to Neutral or Enemy."
+# Ours: the original never speaks of the window, because there you attack a neutral player as he is.
+DIPLOMACY_HINT = "To go to war with them, open Diplomacy and set them to Neutral or Enemy."
 
 
 def short_name(mission: Mission) -> str:

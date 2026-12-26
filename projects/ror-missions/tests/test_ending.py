@@ -262,6 +262,12 @@ def test_whoever_begins_the_war_himself_still_does() -> None:
     assert len([each for each in triggers if each.name.startswith("you are no ally of")]) == 1
 
 
+def test_the_hint_about_diplomacy_names_no_tool_of_ours() -> None:
+    """The player reads it among the hints of the mission, so it speaks like them."""
+    assert "Canticle" not in DIPLOMACY_HINT
+    assert DIPLOMACY_HINT.startswith("To go to war with them")
+
+
 def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:
     for campaign, number, told in (("Ascent of Egypt", 7, True), ("Ascent of Egypt", 9, False)):
         (mission,) = (each for each in all_missions(KEPT) if (each.campaign, each.number) == (campaign, number))

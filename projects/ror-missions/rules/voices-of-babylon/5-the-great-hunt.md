@@ -98,7 +98,7 @@ Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52
 ### Differences from the original
 
 - The first Elamites are neutral. Here you are allies, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They go to war when you make them neutral or an enemy in the window for diplomacy. So a Priest whom you find can convert none of them before that.
-- **A hint of ours** says how war begins: "Added by Canticle: To go to war with them, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
+- **A hint of ours** says how war begins: "To go to war with them, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
 

@@ -76,7 +76,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 ### Differences from the original
 
 - The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you make them neutral or an enemy in the window for diplomacy. They also turn against you themselves: their script begins the war a minute before their first attack leaves, because an ally does not fight. The three others are allies of each other.
-- **A hint of ours** says how war begins: "Added by Canticle: To go to war with them, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
+- **A hint of ours** says how war begins: "To go to war with them, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
 
