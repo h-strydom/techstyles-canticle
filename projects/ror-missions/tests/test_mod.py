@@ -133,7 +133,7 @@ def test_installs_a_real_build_that_says_whose_it_is(
     assert not list((tmp_path / "made").rglob(MARKER))
     mod = profile / "mods" / "local" / TITLE
     _ = shutil.copytree(tmp_path / "made" / TITLE, mod)  # As somebody who unpacks a zip of it by hand.
-    assert main(["install", "--profile", str(profile), "--game", str(game)]) == 0
+    assert main(["install", "--only", "hittites", "--profile", str(profile), "--game", str(game)]) == 0
     assert (mod / MARKER).is_file()
     info = cast("dict[str, str]", json.loads((mod / "info.json").read_text(encoding="utf-8")))
     assert info["Author"] == "techstyles"

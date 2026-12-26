@@ -1,6 +1,6 @@
 {
   "ascent-of-egypt": {
-    "finished": false,
+    "finished": true,
     "map": 7,
     "colour": "grey",
     "missions": [
@@ -19,6 +19,7 @@
     ]
   },
   "glory-of-greece": {
+    "finished": true,
     "map": 1,
     "colour": "red",
     "missions": [
