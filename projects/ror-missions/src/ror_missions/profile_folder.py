@@ -4,16 +4,19 @@ from pathlib import Path
 
 from ror_missions.cursor import UnreadableError
 
+GAME = "Age of Empires 2 DE"
 NOBODY = "0"  # The game keeps a folder for nobody signed in. Mods there are of no use.
 USED = ("profile/*", "savegame/*", "mods/mod-status.json")  # What the game writes while somebody plays.
 
 
 def games_folder() -> Path:
-    return Path.home() / "Games" / "Age of Empires 2 DE"
+    return Path.home() / "Games" / GAME
 
 
 def _is_player(folder: Path) -> bool:
-    return folder.is_dir() and folder.name.isdigit() and folder.name != NOBODY
+    whole = folder.absolute()
+    of_the_game = whole.parent.name.casefold() == GAME.casefold()
+    return whole.is_dir() and whole.name.isdigit() and whole.name != NOBODY and of_the_game
 
 
 def _last_used(folder: Path) -> float:
@@ -29,8 +32,8 @@ def find_profile(base: Path, named: str) -> tuple[Path, str]:
     """
     if named:
         folder = base / named if named.isdigit() else Path(named)
-        if not folder.is_dir() or folder.name == NOBODY:
-            raise UnreadableError(f"{folder} is not the folder of a player. It has a long number as its name.")
+        if not _is_player(folder):
+            raise UnreadableError(f"{folder} is not the folder of a player: a long number inside Games/{GAME}.")
         return folder, ""
     players = [folder for folder in base.glob("*") if _is_player(folder)]
     if not players:

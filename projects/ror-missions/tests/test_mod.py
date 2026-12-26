@@ -106,8 +106,8 @@ def test_installs_a_real_build_that_says_whose_it_is(
     game: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(install, "game_runs", lambda: False)
-    profile = tmp_path / "111"
-    profile.mkdir()
+    profile = tmp_path / "Age of Empires 2 DE" / "111"
+    profile.mkdir(parents=True)
     assert main(["campaign", "hittites", str(game), str(tmp_path / "made")]) == 0
     assert not list((tmp_path / "made").rglob(MARKER))
     mod = profile / "mods" / "local" / TITLE

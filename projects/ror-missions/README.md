@@ -20,7 +20,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 
 On your Windows PC, with Age of Empires II: Definitive Edition, Return of Rome and [uv](https://docs.astral.sh/uv/): close the game, and double-click [install.cmd](install.cmd) here. Or run `uv run ror-missions install` in the top folder of the repository. It needs no AoE1 DE.
 
-It builds the finished campaigns and puts each as a mod into your user folder. So far that is Reign of the Hittites. An earlier version that it installed is replaced, and no other mod is touched. A folder of the same name that you unpacked from a zip by hand is taken over, when it holds nothing but files of our mod. It says how to switch a mod on in the game, which you do once. The first time, uv downloads Python and some libraries.
+It builds the finished campaigns and puts each as a mod into your user folder. So far that is Reign of the Hittites. An earlier version that it installed is replaced, and no other mod is touched, also not a copy of ours under another name. A folder of the same name that you unpacked from a zip by hand is taken over, when it holds nothing but files of our mod. It deletes no work of yours: a folder with a file that you added stays, and the command says which. A mod with a changed file goes to `mods/canticle-kept`. It says how to switch a mod on in the game, which you do once. The first time, uv downloads Python and some libraries.
 
 | To | Add |
 |---|---|
