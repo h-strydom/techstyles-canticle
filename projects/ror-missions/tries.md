@@ -8,7 +8,7 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py) and [orders](src/ror_missions/suite/orders.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are six maps with 24, 22, 4, 7, 7 and 2 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are seven maps with 24, 22, 4, 7, 7, 6 and 1 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -92,8 +92,14 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
 | 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you attack them |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
+| 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
+| 25 | Does a script attack one foe before the next, also a computer player? | one foe first | The Pelasgians go for the person at once |
+| 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
+| 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |
+| 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
+| 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
 
-Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Nobody has run them.
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 to 29 came for Glory of Greece. Nobody has run them.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 

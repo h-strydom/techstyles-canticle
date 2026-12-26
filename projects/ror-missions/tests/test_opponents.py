@@ -20,6 +20,7 @@ from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.settings import Attack, Settings, all_settings, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
+from ror_missions.suite.greece import GREECE
 from ror_missions.suite.maps import built, planned
 from ror_missions.suite.orders import ORDERS
 from ror_missions.suite.sea import FLEETS
@@ -102,11 +103,11 @@ def test_neither_have_those_of_the_suite() -> None:
     """The tests of its last map build scripts from the same parts."""
     texts = [
         str(player.ai_script)
-        for tests in planned((*FLEETS, *ORDERS))
+        for tests in planned((*FLEETS, *ORDERS, *GREECE))
         for player in built(tests).scenario.player_manager.players[1:]
         if str(player.ai_script).startswith("; The general opponent")
     ]
-    assert len(texts) == 4
+    assert len(texts) == 9
     for text in texts:
         _has_no_mistake(text)
 
