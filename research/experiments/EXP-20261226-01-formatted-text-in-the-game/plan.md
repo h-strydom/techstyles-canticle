@@ -8,11 +8,11 @@
 - Fail: for a game, a control does not hold there. Then the test or our way to write the files is wrong, and no cell of that game counts before that is found
 - Undecided: anything else
 - Stop: after the steps below, and at most 28 minutes with the game on for Return of Rome and 18 for AoE2 DE, loading, restarts and the change of mode counted
-- Review: not passed yet. A first look by an independent agent on 2026-12-26, before any reading, stopped it: cells without a text, AoE2 DE half covered, one bad tag able to spoil a panel, no slides for our long intros, one time limit for both games. The plan and the test were changed for each. Nobody has looked again
+- Review: passed on the second look, 2026-12-26, before any reading, by an independent agent that did not write the plan, on condition of three changes, which were made as asked: an objective in the panel starts with `+ ` and one with `- `, a picture of a slide is taken at least 3 seconds after it appears, and the slides of the show are moved on by hand after about 6 seconds. The first look blocked it on five points: cells without a text, AoE2 DE half covered, one bad tag able to spoil a panel, no slides for our long intros, and one time limit for both games. All were changed
 
 ## Method
 
-One person or one runner, on the current build, in English, with sound that the one who looks can hear. Game speed Normal (1.7). No cheats.
+One person or one runner, on the current build, in English. Music off, all other sounds on. Game speed Normal (1.7). No cheats. If a slide show closes by itself, its later slides are not judged.
 
 **Files.** `uv run ror-missions wording GAME FOLDER` makes them, with GAME the folder of the installed AoE2 DE and FOLDER outside every repository. The texts stand in [wording/](../../../projects/ror-missions/src/ror_missions/wording/forms.py). The commit goes into the results. A test checks that every cell of the two tables below has a text in these files.
 
@@ -34,7 +34,20 @@ Each line starts with a label such as `C2 red:`, which holds no tag. So a pictur
 | I | `<cost>` and other tags of unit pages, guessed icon tags, symbols, private glyphs, other forms of variables | risky |
 | U | tags that are not closed | risky, last |
 | story | 450, 800, 1500, 2500 and 3700 letters in our own box for intro text, with a title, paragraphs and a list, as our intros are. AoE2 DE has 450, 1500 and 3700 | slides |
-| show | three slides of 12 seconds over one sound of 48 seconds, which goes up a tone every 4 seconds | slides, Return of Rome |
+| show | three slides of 10 seconds over one sound of 48 seconds, which goes up a tone every 4 seconds | slides, Return of Rome |
+
+**The sound of the show** is recorded, not judged by ear. For R5 and R7, record the monitor of the game's sound output to a WAV, from before the mission starts until the map is there:
+
+`parec --device=<output>.monitor --file-format=wav R5-sound.wav`
+
+Record the screen on the same clock, and take from it, to 0.1 seconds of the sound recording, when slide 2 appeared, when slide 3 appeared and when the show was left. Then `uv run ror-missions listen R5-sound.wav SECOND THIRD LEFT` finds the pitch in windows of 50 ms against the 12 known tones, and says one of:
+
+- **goes on:** the tones keep rising every 4 seconds over the changes of slide.
+- **starts again:** 330 Hz returns after a change.
+- **stops:** no tone for more than 1 second after a change, and none later in the show.
+- **undecided:** the first slide has no tone, or something else is heard.
+
+Before R5, make a short trial recording while the game makes a sound. `uv run ror-missions listen trial.wav` must show a loudest sample above 0. The recordings stay outside git. Their names and SHA-256 go into the results.
 
 ## What we expect
 
@@ -70,7 +83,7 @@ The colour in the middle of a text is the least sure. The [UGC guide](https://ug
 | Greek, Cyrillic, Japanese | right or empty boxes: not known |
 | Emoji, private glyphs | empty boxes |
 | `Font` of a slide | red letters |
-| A slide with `Duration` 12 | goes on by itself |
+| A slide with `Duration` 10 | goes on by itself |
 | One sound over three slides | plays on over the change of the slide, by hand and by itself |
 | A story of 800 letters in our box | all of it |
 | Stories of 1500, 2500 and 3700 letters | cut at the end of the box, somewhere above 1500 |
@@ -96,12 +109,12 @@ In the map, the person has a Barracks, a Stable and a Market in a row, and six h
 |---|---|---|---|
 | R0 | Copy, switch on, restart, change to Return of Rome | none | 3 |
 | R1 | Single Player, Campaigns, Custom Campaigns, the campaign | the screen, each mission name with the mouse on it | 1 |
-| R2 | Start `1. Clean`. Go through the intro | each of the 13 slides, the 5 stories first | 2.5 |
+| R2 | Start `1. Clean`. Go through the intro | each of the 13 slides, the 5 stories first. Take the picture at least 3 seconds after the slide appears | 2.5 |
 | R3 | Open Objectives: the hints, then the instructions, then every other tab | each tab: top, every further page, end | 3 |
 | R4 | Delete the Stable | victory text, the 3 slides after it | 1 |
-| R5 | Start `2. Colour first`. Go on by hand, about each 3 seconds, and listen | 3 slides. Write down what the tone did | 1 |
+| R5 | Make the trial recording. Start the recordings of sound and screen, then `2. Colour first`. Go on by hand after about 6 seconds on each slide. Stop when the map is there | 3 slides, the two recordings | 1.5 |
 | R6 | Its tabs, top and end. Delete the Market | the tabs, the loss text | 2 |
-| R7 | Start `2. Colour first` again. Do not touch the slides, and listen | when each slide goes on, and what the tone did | 1 |
+| R7 | Start the recordings, then `2. Colour first` again. Do not touch the slides. Stop when the map is there | when each slide goes on, the two recordings | 1.5 |
 
 ### Return of Rome: objectives and messages
 
@@ -111,7 +124,7 @@ In the map, the person has a Barracks, a Stable and a Market in a row, and six h
 | R9 | Click H1 to H6 | each name | 0.5 |
 | R10 | Close the score list. Delete the Barracks. 4 messages follow, one each 20 seconds of the game | each message with chat and timers, the chat log at the end | 1.5 |
 | R11 | Delete the Stable | victory text, the slide after mission 2 | 0.5 |
-| R12 | Start `1. Clean` again, skip the slides. Objectives on the screen and in the panel, F4, Diplomacy, H1 to H6 | as above | 2.5 |
+| R12 | Start `1. Clean` again, skip the slides. Objectives on the screen and in the panel, F4, Diplomacy, H1 to H6 | as above | 2 |
 | R13 | Close the score list. Delete the Barracks. 8 messages follow | each message, the chat log at the end | 3 |
 | R14 | Delete the Market | the loss text | 0.5 |
 
@@ -119,20 +132,20 @@ In the map, the person has a Barracks, a Stable and a Market in a row, and six h
 
 | Step | Do | Pictures | Minutes |
 |---|---|---|---|
-| R15 | Start `3. Risky`: the intro, the tabs, the objectives, H1 to H4, F4, then delete the Barracks, 4 messages | the 2 slides, then all as above | 3.5 |
+| R15 | Start `3. Risky`: the intro, the tabs, the objectives, H1 to H4, F4, then delete the Barracks, 4 messages | the 2 slides, then all as above | 3 |
 
 ### AoE2 DE
 
 | Step | Do | Pictures | Minutes |
 |---|---|---|---|
 | A0 | Change to Age of Empires II, Single Player, Campaigns, Custom Campaigns | the screen, each mission name | 2 |
-| A1 | Start `1. Clean`: the 10 slides, hints and instructions, the other tabs | as in R2 and R3 | 4 |
+| A1 | Start `1. Clean`: the 10 slides, hints and instructions, the other tabs | as in R2 and R3. Take the picture at least 3 seconds after the slide appears | 4 |
 | A2 | Objectives, F4, Diplomacy, H1 to H6, then the Barracks and 8 messages | as in R12 and R13 | 4 |
 | A3 | Delete the Market. Start `1. Clean` again, skip the slides, delete the Stable | loss text, victory text, the 3 slides after it | 2 |
 | A4 | Start `2. Colour first`: 2 slides, tabs, objectives, names, the Barracks, 4 messages, then the Market | as above, and the loss text | 4 |
 | A5 | Start `2. Colour first` again, delete the Stable | victory text, the slide after it | 1 |
 
-The steps add up to about 27 minutes for Return of Rome and 17 for AoE2 DE. The part with slides, hints and instructions of Return of Rome takes about 15. If a mission does not load, or a campaign is not listed, that is written under Deviations with what the screen said.
+The steps add up to about 28 minutes for Return of Rome and 17 for AoE2 DE. The part with slides, hints and instructions of Return of Rome takes about 16. If a mission does not load, or a campaign is not listed, that is written under Deviations with what the screen said.
 
 ## Results, to fill
 
