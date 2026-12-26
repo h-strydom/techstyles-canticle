@@ -24,6 +24,7 @@ from ror_missions.goals import (
     says_the_same,
     you,
 )
+from ror_missions.handover import hand_over
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
@@ -503,6 +504,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             _ = _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, reminded(mission))
+    hand_over(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
     show_race(scenario, original)
     _call(scenario, original, numbers, mission)

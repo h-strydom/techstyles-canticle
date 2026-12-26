@@ -107,7 +107,7 @@ Read from the original with the SHA-256 `0b432fcc0dcb62d45cc4fac9bcaed73ccd28275
 
 ### Differences from the original
 
-None known.
+- **The town of nobody comes to you as a whole**, with its walls and people, when something of yours comes within 4 tiles of it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
@@ -144,5 +144,5 @@ Status: proposed
 
 - The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.
 - The Pelasgians send nothing before you have a Town Center, and then not before minute 25. A trigger tells their script.
-- **The town of nobody may not become yours in Return of Rome** ([Gaia](../README.md#gaia)). Then you have no base, and this mission cannot be played as it is meant. The suite test `nobody's building, by trigger` shows the way round it, and no mission trigger does it yet.
+- **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). Nobody has seen it in the game.
 - The Minoans train Stone Throwers from what they gather, but they have far more soldiers than their limit of 50. So the new ones come only after losses. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.

@@ -78,7 +78,7 @@ Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8
 
 ### Differences from the original
 
-None known.
+- **The House and the Priest of nobody** come to you when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
