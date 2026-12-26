@@ -20,6 +20,7 @@ from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.settings import Attack, Settings, all_settings, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
+from ror_missions.suite.greece import GREECE
 from ror_missions.suite.maps import built, planned
 from ror_missions.suite.orders import ORDERS
 from ror_missions.suite.sea import FLEETS
@@ -102,11 +103,11 @@ def test_neither_have_those_of_the_suite() -> None:
     """The tests of its last map build scripts from the same parts."""
     texts = [
         str(player.ai_script)
-        for tests in planned((*FLEETS, *ORDERS))
+        for tests in planned((*FLEETS, *ORDERS, *GREECE))
         for player in built(tests).scenario.player_manager.players[1:]
         if str(player.ai_script).startswith("; The general opponent")
     ]
-    assert len(texts) == 4
+    assert len(texts) == 10
     for text in texts:
         _has_no_mistake(text)
 
@@ -153,9 +154,23 @@ def _name(thing: Object) -> str:
     return object_name(thing.kind)
 
 
+# Whom a wave on land takes. Priests, heroes and siege weapons beyond their number stay, and a Scout is of a class of
+# its own (947), so he leaves only where the settings say so.
+ON_LAND = frozenset(
+    {
+        *("Clubman", "Axeman", "Short Swordsman", "Broad Swordsman", "Long Swordsman", "Hoplite", "Phalanx", "Legion"),
+        *("Centurion", "Slinger", "Bowman", "Improved Bowman", "Composite Bowman", "Chariot Archer", "Horse Archer"),
+        *("Elephant Archer", "Heavy Horse Archer", "Chariot", "Scythe Chariot", "Cavalry", "Heavy Cavalry"),
+        *("Cataphract", "War Elephant", "Armored Elephant", "Camel Rider"),
+    }
+)
+
+
 def _leaves(name: str, attack: Attack) -> bool:
-    """Ships go with ships, and all others by land."""
-    return (name in WARSHIPS) == (attack.get("how") == "ships")
+    """Say whether a wave really takes him. Ships go with ships."""
+    if attack.get("how") == "ships":
+        return name in WARSHIPS
+    return name in ON_LAND or (name == "Scout" and attack.get("takes_scouts", False))
 
 
 @each_opponent
@@ -307,15 +322,6 @@ def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
     (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
     assert "(goal gl-called 0)" in stays
     assert text.count("(set-goal gl-told 0)") == 1  # A second theft counts too.
-
-
-def test_an_opponent_who_waits_tells_that_the_person_hit_him() -> None:
-    """A trigger does not see it, so his script does."""
-    anybody = MISSIONS["reign-of-the-hittites-1"]  # The script that stands still does not look at the mission.
-    text = script_for(anybody, "voices-of-babylon-1", 2)
-    assert "(up-compare-goal gl-alarm-player == 1)" in text
-    assert "(set-signal 2)" in text
-    assert "set-signal" not in script_for(anybody, "yamato-5", 2)
 
 
 def test_no_command_holds_a_name_that_the_game_may_not_know() -> None:

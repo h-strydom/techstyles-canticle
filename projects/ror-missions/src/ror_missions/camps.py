@@ -9,6 +9,13 @@ from ror_missions.originals import Object
 NEAR = 8  # Tiles. Things that are not further apart belong to one camp.
 SHOWN_CAMPS = 10
 WALLS = frozenset({"Small Wall", "Medium Wall", "Fortified Wall"})
+BUILDINGS = frozenset(
+    {
+        *("Town Center", "House", "Granary", "Storage Pit", "Dock", "Barracks", "Market", "Farm", "Archery Range"),
+        *("Stable", "Temple", "Government Center", "Siege Workshop", "Academy", "Wonder", "Trade Workshop"),
+        *("Sentry Tower", "Watch Tower", "Guard Tower", "Ballista Tower"),
+    }
+)
 SCENERY = frozenset({"Flag", "Flare"})
 CAPTURED = frozenset({"Artifact", "Discovery", "Ruins", "War Chest"})
 NATURE = frozenset(

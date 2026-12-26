@@ -13,14 +13,17 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
 ALLY, NEUTRAL, ENEMY = 0, 1, 3
-Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
+Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str, "no conquest": bool}, total=False)
 _Changes = TypedDict(
     "_Changes",
     {
         "war from the start": dict[str, list[list[int]]],
-        "war when attacked": dict[str, list[int]],
+        "war when the alliance ends": dict[str, list[int]],
+        "war when taken": dict[str, list[int]],  # Of those above: taking an Artifact begins it too.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "stands still": dict[str, list[int]],
+        "stands guard": dict[str, list[int]],
+        "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
         "ends otherwise": dict[str, Ends],
     },
 )
@@ -36,8 +39,18 @@ def missions_with_changes() -> set[str]:
 
 
 def wakes(mission: str) -> list[int]:
-    """Give the players who go to war with the person when he attacks them."""
-    return _changes()["war when attacked"].get(mission, [])
+    """Give the players who go to war with the person when he has them no longer as an ally."""
+    return _changes()["war when the alliance ends"].get(mission, [])
+
+
+def guards_things(mission: str) -> list[int]:
+    """Give the players who also go to war when the person takes an Artifact, which stands in their camp."""
+    return _changes()["war when taken"].get(mission, [])
+
+
+def reminded(mission: str) -> list[int]:
+    """Give the players of whose Wonder you hear a second time, shortly before it wins."""
+    return _changes()["reminds of a Wonder"].get(mission, [])
 
 
 def peaceful(mission: str) -> set[tuple[int, int]]:
@@ -51,6 +64,11 @@ def peaceful(mission: str) -> set[tuple[int, int]]:
 def still(mission: str) -> list[int]:
     """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
     return _changes()["stands still"].get(mission, [])
+
+
+def guards(mission: str) -> list[int]:
+    """Give the players whose soldiers only guard their places."""
+    return _changes()["stands guard"].get(mission, [])
 
 
 def ends(mission: str) -> Ends:

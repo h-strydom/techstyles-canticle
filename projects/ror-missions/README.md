@@ -6,7 +6,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 - **Belongs here:** what turns an original mission into one for Return of Rome, and our rules documents, triggers and mission AIs.
 - **Does not belong here:** files of AoE1 DE, which have [their own folder](../../borrowed/aoe1-de/ORIGIN.md), or a finished build.
 
-**Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects, players, goals and texts. Return of Rome has loaded the three of Reign of the Hittites, in a rehearsal. The opponents of Reign of the Hittites and of Ascent of Egypt have scripts of ours, and all others stand still. In Ascent of Egypt nobody lands from ships yet. The first campaign to finish is Reign of the Hittites.
+**Status:** all 61 missions of the ten campaigns can be saved as scenarios of Return of Rome, with the original map, objects, players, goals and texts. Return of Rome has loaded the three of Reign of the Hittites, in a rehearsal. The opponents of Reign of the Hittites, of Ascent of Egypt and of Glory of Greece have scripts of ours where they want something, and all others stand still. In the last two nobody lands from ships yet. The first campaign to finish is Reign of the Hittites.
 
 | File | What is in it |
 |---|---|

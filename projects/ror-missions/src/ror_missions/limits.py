@@ -144,6 +144,14 @@ def reachable(taker: Taker, standing: Collection[int]) -> set[int]:
     return _walk(standing, taker).made
 
 
+def researched(taker: Taker, standing: Collection[int]) -> list[str]:
+    """Return the names of the technologies that a player can come to research at a building."""
+    reach = _walk(standing, taker).reach
+    return sorted(
+        row.name for number, row in _tree().technologies.items() if row.places and number in reach.technologies
+    )
+
+
 def _names(kinds: Iterable[int]) -> str:
     return ", ".join(sorted(_tree().things[kind].name for kind in kinds))
 

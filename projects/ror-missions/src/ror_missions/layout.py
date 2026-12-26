@@ -10,7 +10,7 @@ from pathlib import Path
 from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
-from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
+from ror_missions.conversion import civilization, left_out, new_direction, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import end
@@ -21,6 +21,15 @@ from scenarios.library import FOREVER, Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
+
+
+def diplomacy_hint(original: Original, mission: str) -> str:
+    """Say how a war begins with those who wait for it, or nothing when nobody does.
+
+    The hint is ours: the original never speaks of the window, because there you attack a neutral player as he is.
+    """
+    names = " or ".join(f"the {original.players[number - 1].name}" for number in changes.wakes(mission))
+    return f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy." if names else ""
 
 
 def short_name(mission: Mission) -> str:
@@ -80,7 +89,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
-                spot = Spot(thing.x, thing.y, thing.z, thing.rotation)
+                spot = Spot(thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation, (thing.x, thing.y)))
                 twice.update({thing.id} & numbers.keys())
                 numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
@@ -99,7 +108,7 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     scenario = blank()
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
-    _tell(scenario, original.messages, texts or {})
+    _tell(scenario, original, texts or {}, mission)
     return len(scenario.trigger_manager.triggers)
 
 
@@ -118,12 +127,13 @@ def _show(scenario: Scenario, goals: str) -> None:
     _ = shown.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.
 
 
-def _tell(scenario: Scenario, messages: tuple[int, ...], texts: Mapping[int, str]) -> None:
+def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], mission: str) -> None:
     """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
-    said = [texts.get(number, "") for number in messages]
+    said = [texts.get(number, "") for number in original.messages]
     if len(said) == MESSAGES:
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
+        told.hints = "\n".join(line for line in (told.hints, diplomacy_hint(original, mission)) if line)
         if goals := goals_in(said[0]):
             _show(scenario, goals)
 
@@ -152,7 +162,7 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
     end(scenario, original, numbers, name, comfort)
-    _tell(scenario, original.messages, texts or {})
+    _tell(scenario, original, texts or {}, name)
     folder.mkdir(parents=True, exist_ok=True)
     saved(scenario, target)
     return target

@@ -16,7 +16,6 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import ENEMY, FOE, FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.maps import DEEP_WATER, WATER, built, planned
-from ror_missions.suite.players import BYSTANDER
 from ror_missions.suite.seen import destroyed, owns
 from scenarios.library import Scenario, Trigger, opened
 
@@ -94,7 +93,7 @@ def test_nobody_wins_and_only_the_person_is_human(number: int) -> None:
     active = [player for player in scenario.player_manager.players[1:] if player.active]
     assert [player.human for player in active] == [True] + [False] * (len(active) - 1)
     with_ai = [player for player in active[1:] if player.ai_type != NO_AI]
-    ours_ = {*(script(name) for name in SCRIPTS), BYSTANDER.seat.script}
+    ours_ = {script(name) for name in SCRIPTS}
     others = {player.ai_script for player in with_ai if player.ai_script not in ours_}
     assert all(str(each).startswith("; The general opponent of the missions.") for each in others)
     effects = {effect.effect_type for trigger in scenario.trigger_manager.triggers for effect in trigger.effects}
@@ -273,6 +272,29 @@ def test_only_a_man_who_was_aboard_vanishes_at_the_shore() -> None:
     ]
     assert len(removed) == 16
     assert all(men == looked_at for men, looked_at in removed)
+
+
+def test_waves_that_meet_report_as_soon_as_one_has_fallen() -> None:
+    """In the game they fought, and the line still said that the test was not measured yet."""
+    (entry,) = (each for each in ENTRIES if each.name == "waves meet")
+    scenario = built([entry]).scenario
+
+    def seen(now: int, trigger: Trigger) -> bool:
+        asked = {condition.condition_type for condition in trigger.conditions}
+        if ConditionId.OWN_FEWER_OBJECTS in asked:
+            return now >= 40
+        return "set off" in trigger.name and now >= 30
+
+    assert "one of them fell" in _shown(scenario, seen, end=45)[-1]
+    assert any(line.endswith("waves meet: good") for line in _shown(scenario, seen, end=150))
+    areas = [
+        (each.area_x2 - each.area_x1 + 1)
+        for trigger in scenario.trigger_manager.triggers
+        if "see the men of" in trigger.name
+        for each in trigger.conditions
+    ]
+    assert len(areas) == 2
+    assert min(areas) >= 30  # They may meet anywhere on their way.
 
 
 def test_a_harasser_who_sees_nobody_stays() -> None:

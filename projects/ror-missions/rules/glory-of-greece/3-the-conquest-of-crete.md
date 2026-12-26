@@ -107,7 +107,7 @@ Read from the original with the SHA-256 `0b432fcc0dcb62d45cc4fac9bcaed73ccd28275
 
 ### Differences from the original
 
-None known.
+- **The town of nobody comes to you as a whole**, with its walls and people, when something of yours comes within 4 tiles of it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
@@ -127,7 +127,7 @@ Status: proposed
 - **Does** (assumed): Hunts you only as far as its own towers. After that it is a general opponent that defends.
 - **Does** (described, Hints guide): Uses many Stone Throwers later on.
 - **You** (shown): Run at once. Come back with the troops who join you.
-- **Settings** (assumed): first attack at the start; size all who see you; target your first soldiers; never leaves the Temple empty.
+- **Settings** (assumed): first attack none; size all who see you; target your first soldiers; never leaves the Temple empty. Their archers fight from the first second, and no wave of theirs leaves.
 
 ### Minoan Scouts (4), brown (here purple), Minoan
 
@@ -143,3 +143,6 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.
+- The Pelasgians send nothing before you have a Town Center, and then not before minute 25. A trigger tells their script.
+- **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). Nobody has seen it in the game.
+- The Minoans train Stone Throwers from what they gather, but they have far more soldiers than their limit of 50. So the new ones come only after losses. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.

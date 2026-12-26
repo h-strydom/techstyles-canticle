@@ -66,6 +66,7 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 ### Differences from the original
 
 - The file knows nothing of the tribute, so the original does it in another way. Here triggers do it: they ask, count the time, and make both of you enemies.
+- **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 

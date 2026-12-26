@@ -1,16 +1,16 @@
 """Writes the AI script of an opponent: our general opponent, with the settings of his mission in front.
 
-`settings` says what the numbers are on each level, `waves` leads the attacks, and `scouting` a scout. Whoever is not in
-opponents.json stands still.
+`settings` says what the numbers are on each level, `waves` leads the attacks, `scouting` a scout, and `signals` what a
+script waits for. Whoever is not in opponents.json stands still.
 """
 
 from collections.abc import Sequence
 
-from ror_missions.changes import wakes
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -19,6 +19,7 @@ LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": 
 RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
+    **{"Elephant Archers": 61, "War Elephants": 70},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
@@ -89,7 +90,8 @@ def _gather(shares: list[int]) -> list[str]:
 
 def _town(rules: Rules, town: Town) -> None:
     if "keeps_food" not in town:
-        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), "disable-self"])
+        once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
+        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}"], [f"build {kind}"])
@@ -105,7 +107,10 @@ def _army(rules: Rules, settings: Settings) -> None:
     ready = (
         [
             "or (up-compare-goal gl-villagers >= 6) (town-under-attack)",
-            "goal gl-holding 0" if "keeps_food" in settings["town"] else "or (goal gl-holding 0) (town-under-attack)",
+            # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
+            "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
+            if "keeps_food" in settings["town"]
+            else "or (goal gl-holding 0) (town-under-attack)",
         ]
         if "town" in settings
         else []
@@ -132,11 +137,16 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
         _keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
+    if "helps" in settings:
+        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
+        rules.rule(["true"], [far, "disable-self"])
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+    if "wonder" in settings.get("town", {}):
+        parts.append(wonder(leads.number))
     rules = Rules()
     _army(rules, settings)
     parts.append("\n".join(rules.lines))
@@ -150,18 +160,11 @@ def has_town(player: Player, mission: str) -> bool:
     return "town" in all_settings().get(mission, {}).get(str(player.number), {})
 
 
-def alarm(number: int) -> str:
-    """Return the part of a script that tells a trigger when the person hits this player."""
-    return script("general/alarm").replace("own-number", str(number))
-
-
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
     if settings is None:
-        text = script("still")
-    else:
-        player = original.players[number - 1]
-        stops = way(original, player) if "scouts" in settings else []
-        text = general(settings, leader(original, player, mission), stops)
-    return f"{text}\n{alarm(number)}" if number in wakes(mission) else text
+        return script("still")
+    player = original.players[number - 1]
+    stops = way(original, player) if "scouts" in settings else []
+    return general(settings, leader(original, player, mission), stops)

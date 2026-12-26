@@ -60,17 +60,18 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Lower Egypt (2), red, Egyptian
 
 - **Goal** (shown): Gather 2000 food before you hold the Ruins and 800 food. That is its victory.
 - **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.
-- **Does** (assumed): General opponent of the Tool Age that puts food first. It lets its food grow instead of spending all of it.
+- **Does** (seen): Splits what it gathers between the race and its attacks. It always pays for the soldiers of its next attack, and saves what is beyond them. The owner, 2026-12-26: "they should also find a split between saving up resources and attacking the player".
 - **Does** (shown): Tries to weaken you, but you need not destroy it.
 - **Does** (described, Hints guide and FAQ): Attacks again and again, with groups of several Axemen.
 - **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
-- **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never spends its food below what the race needs in the later game.
+- **You** (seen): A line on the screen tells how far Lower Egypt is, in steps of 250 food, up and down. The owner, 2026-12-26: "We need a indicator showing how far along they are towards the 2000 food". A live number does not work: a line shows only some stocks of a player, and food is not known to be one of them.
+- **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never saves so much for its goal that it cannot pay for its next attack. It has a farm for each villager who gathers food, so that food is left beside its attacks.
 
 **Watch in the original:** when it reaches 2000 food, whether it takes the Ruins, and how often it attacks.
 
@@ -80,4 +81,5 @@ Status: proposed
 - There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
 - In the owner's playtests of the old version it once stopped farming, and later attacked too little.
 - The wiki calls it an error of the game that the player suddenly loses when the 800 food take too long. That is the victory of Lower Egypt at 2000 food, which nobody announces.
-- In our first draft Lower Egypt saves for its goal from minute 14 on. At 1750 food its villagers go to the wood until minute 40, so it should not be done before that. On Standard that is minute 60, and on Hard minute 30. All these are guesses, and nobody has seen in the game that the villagers leave the food then. It attacks with what it has above its savings, and does not touch them when you attack it.
+- **The pace that we expect**, when nobody disturbs it: it has 2000 food at about minute 60 on Standard, 40 to 45 on Moderate and 30 to 35 on Hard, on the timer of the game. It begins to save at minute 21, 14 and 10:30, and until then it may stand near 0. We take a farmer to bring 19 food a minute, which nobody has measured. With a farm for only a third of its villagers, as before [the third look](../../tries.md#the-third-look), its attacks would have eaten all that came in.
+- In our first draft Lower Egypt saves for its goal from minute 14 on. At 1750 food its villagers go to the wood until minute 40, so it should not be done before that. On Standard that is minute 60, and on Hard minute 30. All these are guesses, and nobody has seen in the game that the villagers leave the food then. It trains up to the size of its next wave whatever it has saved, and more only from what is above its savings.

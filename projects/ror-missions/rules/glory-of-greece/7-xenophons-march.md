@@ -145,3 +145,5 @@ Status: proposed
 - The loss of four villagers loses the mission, and the objectives do not tell the player.
 - The name of Xerxes for this king is the file's.
 - In the original the orange Triremes can destroy your far Government Center, and you cannot prevent it. We leave that out. The owner calls it a good improvement, and it stands in the [comfort list](../../comfort.md).
+- **No opponent has a script.** All four Persians are guards: they fight what comes near, and that the game does by itself. So none of them goes for your villagers first, and the Cavalry follows only as far as the game makes it.
+- Their Triremes never attack the far Government Center, because nothing sends them.

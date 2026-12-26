@@ -1,0 +1,147 @@
+; One Wonder. When the trigger says that the one before it has fallen, it is begun `gl-wonder-wait` seconds later, and
+; in any case at `gl-wonder-latest`. When it was begun and falls, no second comes. Its 1000 wood, gold and stone take
+; minutes to gather, so the villagers go for them `gl-wonder-lead` seconds before that, and 3 minutes before that some
+; of them look for the mines. While they gather, a growing share of the gold is kept, and soldiers are paid from the rest. From its minute on the
+; soldiers get nothing new. 276 is the Wonder.
+(defconst gl-wonder-told 43)
+(defconst gl-wonder-at 44)
+(defconst gl-wonders 45)
+(defconst gl-wonder-sooner 46)
+(defconst gl-wonder-saves 47)
+(defconst gl-wonder-reserve 48)
+(defconst gl-wonder-gold 49)
+(defconst gl-wonder-looks 50)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-wonder-told 1)
+    (up-modify-goal gl-wonder-at g:= gl-wonder-latest)
+    (disable-self)
+)
+
+(defrule
+    (event-detected trigger wonder-signal)
+=>
+    (up-modify-goal gl-wonder-sooner g:= gl-time)
+    (up-modify-goal gl-wonder-sooner g:+ gl-wonder-wait)
+    (up-modify-goal gl-wonder-at g:min gl-wonder-sooner)
+    (disable-self)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-fact building-type-count-total 276 gl-wonders)
+    (set-strategic-number sn-percent-civilian-explorers 0)
+    (set-strategic-number sn-cap-civilian-explorers 0)
+    (set-strategic-number sn-total-number-explorers 0)
+)
+
+(defrule
+    (true)
+=>
+    (up-modify-goal gl-wonder-saves g:= gl-wonder-at)
+    (up-modify-goal gl-wonder-saves g:- gl-wonder-lead)
+    (up-modify-goal gl-wonder-looks g:= gl-wonder-saves)
+    (up-modify-goal gl-wonder-looks c:- 180)
+    (up-modify-goal gl-wonder-reserve g:= gl-time)
+    (up-modify-goal gl-wonder-reserve g:- gl-wonder-saves)
+    (up-modify-goal gl-wonder-reserve c:* 1000)
+    (up-modify-goal gl-wonder-reserve g:/ gl-wonder-lead)
+    (up-get-fact gold-amount 0 gl-wonder-gold)
+)
+
+; It is begun, so this is done with.
+(defrule
+    (up-compare-goal gl-wonders >= 1)
+=>
+    (set-goal gl-wonder-told 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-strategic-number sn-food-gatherer-percentage 10)
+    (set-strategic-number sn-wood-gatherer-percentage 20)
+    (set-strategic-number sn-gold-gatherer-percentage 30)
+    (set-strategic-number sn-stone-gatherer-percentage 40)
+    (set-strategic-number sn-camp-max-distance 80)
+    (set-strategic-number sn-maximum-stone-drop-distance 30)
+)
+
+; The stone may lie on land that nobody has seen, so some villagers look for it before they are needed.
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-looks)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-strategic-number sn-percent-civilian-explorers 10)
+    (set-strategic-number sn-cap-civilian-explorers 2)
+    (set-strategic-number sn-total-number-explorers 2)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
+    (up-compare-goal gl-wonder-gold g:< gl-wonder-reserve)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-holding 1)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-holding 1)
+)
+
+; The stone is often far, so its Storage Pit gets a place by name, as the one for gold does.
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
+    (up-compare-goal gl-wonders < 1)
+    (dropsite-min-distance stone > 8)
+    (building-type-count-total storage-pit-first < 7)
+    (up-pending-objects c: storage-pit-first < 1)
+    (can-build storage-pit-first)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-home-x)
+    (up-filter-distance c: -1 c: 80)
+    (up-filter-status c: status-resource c: list-active)
+    (up-find-resource c: stone c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (set-goal gl-order 10)
+)
+
+(defrule
+    (goal gl-order 10)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-goal-x)
+    (up-set-target-point gl-goal-x)
+    (up-build place-point 0 c: storage-pit-first)
+)
+
+(defrule
+    (goal gl-order 10)
+=>
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-wonders < 1)
+    (can-build 276)
+=>
+    (build 276)
+)

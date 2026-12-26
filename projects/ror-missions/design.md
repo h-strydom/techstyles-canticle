@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. No opponent acts yet, and nothing was loaded in the game.
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt and Glory of Greece have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
@@ -12,18 +12,18 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 ## What the owner decided on 2026-12-25
 
 - **AoE1 DE is the only reference.** We rebuild its campaigns, and do not look at what Return of Rome ships.
-- **Tile for tile.** Every tile and every object stands where it stood. Nothing is moved, thinned out or tidied.
+- **Tile for tile.** Every tile and every object stands where it stood. Nothing is moved, thinned out or tidied. One exception came on 2026-12-26: the owner has the cracks of the terrain left out ([exceptions](substitutes.md#exceptions-not-in-our-maps)).
 - **No balance changes.** Comfort comes on top, as one short list that is the same everywhere: [comfort.md](comfort.md).
 - **No game script (XS).** Only triggers and our own AI scripts.
 - **The computer players are semi competent.** They gather, build and attack, do not sit still and do not get stuck.
 
 ## The layout
 
-`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. Every computer player carries our script that gives no order, so nothing acts yet.
+`convert` makes a scenario from each mission: terrain, heights, objects, players with their age, stocks, limits and stances. A computer player for whom no script is written carries ours that gives no order.
 
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
-- The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares, and it gave a tree in a forest the look of the ground under it.
-- After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit.
+- The table comes from the owner's older converter. Three habits of it are gone: it took stray road tiles out, it left out rocks, paths, cracks and flares (cracks are left out again, by the owner's word), and it gave a tree in a forest the look of the ground under it.
+- After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit. The one exception: where the table names a frame, a number of frames or frames to pick from by the place of the thing, the direction is made from that, because in Return of Rome it chooses the picture of scenery.
 - Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
 - Not compared: texts, AI scripts, where the view starts, and what the triggers do. Their number must be right.
 
@@ -40,17 +40,18 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **Conquest names the players** who are your enemies in the original. Where the file asks for all goals together, only the goals of the player count, as the objectives say (The Battle of Tunis).
 - **A goal that asks for the fall of something not yet built** waits until it was there, begun or finished (The Conquest of Nineveh). "Four villagers are lost" means the four of the start (Xenophon's March).
 - **Sentry Towers and Legions** count by their class, once their technology is known, because things may keep the id that they were made with ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)). So in The Siege of Syracuse no Clubman, Axeman, Hoplite, Phalanx or Centurion of yours may stand beside the ten Legions. Ten that you converted count without the technology.
-- **Ended otherwise than the file says:** three missions, by [the rules](rules/README.md). They stand under "ends otherwise" in [changes.json](src/ror_missions/changes.json).
+- **Ended otherwise than the file says:** four missions, by [the rules](rules/README.md). They stand under "ends otherwise" in [changes.json](src/ror_missions/changes.json).
 - **A building counts when it is finished.** That is a guess about the original.
 - **Discoveries:** each player finds each one for himself, by a unit within 2 tiles. So both can have the same one, as in the original. How near one must come there is not known.
 - **The standard rules** (5 missions): whoever has a finished Wonder, or holds all Ruins or all Artifacts, wins after 1000 seconds of the game. The original says 2000 years. Its own texts give 3,000 years as 25 minutes, which is two years for each second. A Wonder that stands from the start counts from the first second: the owner confirmed it for the one of Lydia in Alexander the Great, so whoever does not destroy it loses at 16:40. When it falls, the time begins again.
 - **A time is what the timer in the game shows**, everywhere in this project, and goes over one to one. That is 1000 seconds for a Wonder, and the minutes that the owner tells. He reads them there. Triggers and scripts count the same seconds, so no speed changes them. On the clock on the wall, 1000 seconds are just under ten minutes at speed 1.7, the normal one of Return of Rome. What we have not checked: that the timer of AoE1 DE also runs faster at its faster speeds, and that a villager gathers as much in a second there as here.
 - **The texts** for what to do, hints, victory, defeat and history are those of the original. What to do shows during the mission. In a campaign it does not show before the start ([F-0004](../../research/findings/F-0004-instructions-do-not-show-in-a-campaign.md)), so the intro of the campaign file will say it.
 - **You lose** when nothing of yours is left. No trigger says so, because the game does. That is not tried yet.
-- **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, and who goes to war when you attack him, declare war on him, or convert one of his men. For the last one you need a Priest at the start, and only those count whom he has at the start. The trigger does not see who attacks him: an elephant would do. So the scripts of these players never hunt elephants.
+- **Stances** that differ stand in [changes.json](src/ror_missions/changes.json): who is at war from the start, who only guards, and who waits as your ally. War with him begins when you have him no longer as an ally, neutral or enemy: one trigger reads your stance towards him, inverted. A trigger does it and not his script, because it needs no script and sets both stances at once. Teams are not locked, so you can change it.
+- **A stock of food that wins for an opponent** shows as a line on the screen, one for each eighth ([progress.py](src/ror_missions/progress.py)). A variable does not show in a text of Return of Rome.
 - **Colours** follow [the rules](rules/README.md#colours).
 
-A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `neutral and attacked`, `time begins again` and `foundation` of the [suite](tries.md).
+A goal that the code does not know stops the mission. What the triggers rely on is tried by the lines `one who loses all`, `end of an alliance`, `time begins again` and `foundation` of the [suite](tries.md).
 
 ## Limits
 
@@ -107,7 +108,9 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
 
-**What Ascent of Egypt added.** A scout goes from one Discovery to the next ([scouting.py](src/ror_missions/scouting.py)). An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
+**What Ascent of Egypt added.** A script can lead a scout from one place to the next ([scouting.py](src/ror_missions/scouting.py)), which no mission uses since the Libyans only guard. An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). In [the second look](tries.md#the-second-look) the scout and a fleet were good in the suite, and in [the third](tries.md#the-third-look) missions of the campaign ran for the first time, none to its end.
+
+**What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, or until a Wonder has fallen, which brings the next one sooner. Every opponent goes for you alone, and fights another only when the two meet. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. In [the third look](tries.md#the-third-look) missions of the campaign ran for the first time, none to its end. Of its suite tests only the result of `waves meet` is written down.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 

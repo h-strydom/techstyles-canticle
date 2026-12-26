@@ -3,8 +3,9 @@
 from ror_missions.suite.fights import FIGHTS
 from ror_missions.suite.gaia import GAIA
 from ror_missions.suite.goods import GOODS
+from ror_missions.suite.greece import GREECE
 from ror_missions.suite.orders import ORDERS
 from ror_missions.suite.players import PLAYERS
 from ror_missions.suite.sea import FLEETS, SEA
 
-ENTRIES = (*FIGHTS, *GAIA, *GOODS, *SEA, *PLAYERS, *FLEETS, *ORDERS)
+ENTRIES = (*FIGHTS, *GAIA, *GOODS, *SEA, *PLAYERS, *FLEETS, *ORDERS, *GREECE)

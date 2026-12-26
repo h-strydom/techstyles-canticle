@@ -55,7 +55,8 @@ Read from the original with the SHA-256 `ff70b3bc6a4a1ca5af816c7ca0e1caa867f5b26
 
 ### Differences from the original
 
-- Everybody is neutral. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So both towns see you as an ally here, and each other too. You see them as neutral, because a Priest cannot convert an ally. A town goes to war with you when you attack it, declare war on it or convert somebody. That the Sumerians begin a war themselves comes with their script, which is not written yet. It must begin the war before their soldiers leave, because an ally does not fight.
+- Everybody is neutral. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So you and both towns are allies here, and the towns are allies of each other. A town goes to war with you when you make it neutral or an enemy in the window for diplomacy. You do that before you convert or attack, because a Priest cannot convert an ally. That the Sumerians begin a war themselves comes with their script, which is not written yet. It must begin the war before their soldiers leave, because an ally does not fight.
+- **A hint of ours** says how war begins: "To go to war with the Sumerians or the Akkadians, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
 

@@ -85,7 +85,8 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 ### Differences from the original
 
 - The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
-- You see the Thebans as an enemy, and they see you as neutral. Here they see you as an ally, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They become an enemy when you attack them first. Whoever takes an Artifact beside them without a fight does not begin the war yet. That comes with their script.
+- You see the Thebans as an enemy, and they see you as neutral. Here you are allies both ways, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They become an enemy when you make them neutral or an enemy in the window for diplomacy. Taking one of the Artifacts from their camp begins it too.
+- **A hint of ours** says how war begins: "To go to war with the Theban Army, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
 
@@ -124,3 +125,6 @@ Status: proposed
 - What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.
 - A player tells of a second army that charges after a pause. That can be the later Spartan groups or the Thebans. We leave the Thebans as guards until somebody has seen it.
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
+- The Spartan Army marches from minute 1. Each wave takes those who are nearest to Athens, 7 the first time and more each time, and the next leaves when the last one is dead or home. So a wave is not exactly one camp. A pause after a wave has died is only what is left of 4 minutes from when it left.
+- Whether soldiers of a script march in that order, and whether the Spartan Navy can still train a Trireme by the id of one, is not seen ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
+- The Thebans have no script. That a taken Artifact begins their war is a trigger that nobody has seen work, and so is whether they take the Artifacts for themselves, standing beside them.

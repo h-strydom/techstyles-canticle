@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import NEUTRAL, Ends, ends, peaceful, still, wakes
+from ror_missions.changes import ALLY, Ends, ends, guards, guards_things, reminded, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -24,10 +24,14 @@ from ror_missions.goals import (
     says_the_same,
     you,
 )
+from ror_missions.handover import hand_over
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
+from ror_missions.progress import show_race
+from ror_missions.settings import all_settings
+from ror_missions.signals import tell
 from ror_missions.sources import last_longer
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -37,11 +41,13 @@ FINISHED = 2  # A building that still goes up has a lower state.
 POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
+SOON_SECONDS = 800  # So late comes the second notice: 400 years are left.
 SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
-STAND_GROUND = 2
+DEFENSIVE, STAND_GROUND = 1, 2
+SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 
 type Step = Callable[[Trigger], object]
 
@@ -291,7 +297,8 @@ def _ways(original: Original, reader: _Reader, also: list[int], otherwise: Ends)
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
-    if asks_for_conquest(original) and enemies(original) and not says_the_same(original) and not strict:
+    wanted = asks_for_conquest(original) and "no conquest" not in otherwise
+    if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
     if also:
         yield Way(person, _defeats(player for player in original.players if player.number in also))
@@ -337,12 +344,13 @@ def _unused(scenario: Scenario) -> int:
     return max(used, default=-1) + 1
 
 
-def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost: list[Step]) -> None:
+def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]) -> int:
     """Let a player win who holds something long enough. When he loses it, the time begins again.
 
     A trigger that waits goes on from where it was when it is switched off and on again. So a variable counts the time,
     and whoever loses the thing begins at 0.
     """
+    held, lost = steps
     time = _unused(scenario)
     begins = new_trigger(scenario, f"{label(player)} holds {what}")
     counts = new_trigger(scenario, f"{label(player)} still holds {what}")
@@ -352,7 +360,7 @@ def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost:
         _ = step(begins)
     _ = begins.new_effect.activate_trigger(trigger_id=counts.trigger_id)
     _ = begins.new_effect.display_instructions(
-        source_player=player.number,
+        source_player=person,
         display_time=20,
         message=f"{player.name}: {what}. In 2000 years this wins.",
     )
@@ -371,9 +379,17 @@ def _hold(scenario: Scenario, player: Player, what: str, held: list[Step], lost:
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
         _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
+    return time
 
 
-def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None:
+def _remind(scenario: Scenario, person: int, player: Player, time: int) -> None:
+    soon = new_trigger(scenario, f"{label(player)} wins soon")
+    _ = soon.new_condition.variable_value(quantity=SOON_SECONDS, variable=time, comparison=LARGER_OR_EQUAL)
+    message = f"{player.name}: in 400 years their Wonder wins."
+    _ = soon.new_effect.display_instructions(source_player=person, display_time=20, message=message)
+
+
+def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> int:
     (wonder,) = switched((WONDER,), "buildings")
     whole = _area((0, 0, original.width - 1, original.height - 1))
 
@@ -387,10 +403,11 @@ def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None
             **whole,
         )
 
-    _hold(scenario, player, "a Wonder", [finished(inverted=False)], [finished(inverted=True)])
+    steps = ([finished(inverted=False)], [finished(inverted=True)])
+    return _hold(scenario, you(original).number, player, "a Wonder", steps)
 
 
-def _standard(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
+def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], soon: list[int]) -> None:
     """Write the standard rules: a Wonder that stands, or all Ruins or all Artifacts, for 2000 years."""
 
     def his(thing: Object, owner: int, *, inverted: bool) -> Step:
@@ -399,46 +416,54 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int]) -
         )
 
     for player in wonder_builders(original):
-        _hold_wonder(scenario, original, player)
+        time = _hold_wonder(scenario, original, player)
+        if player.number in soon:
+            _remind(scenario, you(original).number, player, time)
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     for name, what in (("Ruins", "all Ruins"), ("Artifact", "all Artifacts")):
         found = [thing for thing in things if object_name(thing.kind) == name]
         for player in original.players if found else ():
-            _hold(
+            _ = _hold(
                 scenario,
+                you(original).number,
                 player,
                 what,
-                [his(thing, player.number, inverted=False) for thing in found],
-                [his(thing, player.number, inverted=True) for thing in found],
+                (
+                    [his(thing, player.number, inverted=False) for thing in found],
+                    [his(thing, player.number, inverted=True) for thing in found],
+                ),
             )
 
 
+def _war(trigger: Trigger, person: int, number: int) -> None:
+    for one, other in ((number, person), (person, number)):
+        _ = trigger.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
+
+
+def war_when_left(scenario: Scenario, person: int, number: int, who: str) -> Trigger:
+    """Begin a war as soon as the person has a player no longer as an ally: Neutral or Enemy, either one."""
+    left = new_trigger(scenario, f"you are no ally of {who} any more")
+    _ = left.new_condition.timer(timer=SETTLED)
+    _ = left.new_condition.diplomacy_state(quantity=ALLY, inverted=1, source_player=person, target_player=number)
+    _war(left, person, number)
+    return left
+
+
 def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
-    """Let a neutral player go to war when the person attacks him, declares war or converts one of his units."""
+    """Let a player who waits go to war when the person ends the alliance, or when he begins it himself."""
     person = you(original).number
     for number in wakes(mission):
         him = next(player for player in original.players if player.number == number)
-        war = new_trigger(scenario, f"{label(him)} goes to war with you")
-        war.enabled = False
-        for one, other in ((number, person), (person, number)):
-            _ = war.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
-        _ = war.new_condition.timer(timer=1)
-        attacked = new_trigger(scenario, f"{label(him)} is attacked")
-        _ = attacked.new_condition.ai_signal(ai_signal=number)  # His script sends it. No trigger saw an attack.
-        causes = [attacked]
-        if you(original).stances[number - 1] != ENEMY:  # Where the file calls him your enemy, this is true at once.
-            # Whoever is no ally any more fights on sight, so to end an alliance is to declare war.
-            for stance in (ENEMY, NEUTRAL) if (person, number) in peaceful(mission) else (ENEMY,):
-                declared = new_trigger(scenario, f"you declare war on {label(him)}")
-                _ = declared.new_condition.diplomacy_state(quantity=stance, source_player=person, target_player=number)
-                causes.append(declared)
-        taken = [thing for thing in him.objects if object_name(thing.kind) != "House"]
-        for thing in taken if him.stances[person - 1] != ENEMY and _has_priest(original) else ():
-            cause = new_trigger(scenario, f"you convert somebody of {label(him)}")
-            _ = cause.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
-            causes.append(cause)
-        for cause in causes:
-            _ = cause.new_effect.activate_trigger(trigger_id=war.trigger_id)
+        _ = war_when_left(scenario, person, number, label(him))
+        for thing in original.neutral if number in guards_things(mission) else ():
+            if object_name(thing.kind) == "Artifact":
+                taken = new_trigger(scenario, f"you take what {label(him)} guards")
+                _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
+                _war(taken, person, number)
+        if all_settings().get(mission, {}).get(str(number), {}).get("attack", {}).get("turns"):
+            begins = new_trigger(scenario, f"{label(him)} goes to war with you")
+            _ = begins.new_condition.ai_signal(ai_signal=number)  # His script sends it.
+            _war(begins, person, number)
 
 
 def _call(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
@@ -451,20 +476,23 @@ def _call(scenario: Scenario, original: Original, numbers: dict[int, int], missi
 
 
 def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
-    """Tell all soldiers of a player to stand where they are. They hit whoever comes within their reach."""
-    for player in original.players:
-        if player.number in still(mission):
-            order = new_trigger(scenario, f"{label(player)} stands still")
-            _ = order.new_condition.timer(timer=1)
-            _ = order.new_effect.change_object_stance(
-                source_player=player.number,
-                selected_object_ids=[numbers[thing.id] for thing in player.objects],
-                attack_stance=STAND_GROUND,
-            )
+    """Give the soldiers of a player who is to stay at his places their stance.
 
-
-def _has_priest(original: Original) -> bool:
-    return any("Priest" in object_name(thing.kind) for thing in you(original).objects)
+    One who stands still hits only whoever comes within reach. A guard also goes a little way, and comes back.
+    """
+    for players, stance, says in (
+        (still(mission), STAND_GROUND, "stands still"),
+        (guards(mission), DEFENSIVE, "stands guard"),
+    ):
+        for player in original.players:
+            if player.number in players:
+                order = new_trigger(scenario, f"{label(player)} {says}")
+                _ = order.new_condition.timer(timer=1)
+                _ = order.new_effect.change_object_stance(
+                    source_player=player.number,
+                    selected_object_ids=[numbers[thing.id] for thing in player.objects],
+                    attack_stance=stance,
+                )
 
 
 def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> None:
@@ -478,11 +506,14 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _write(scenario, way)
     for player in original.players:
         if player.number in otherwise.get("a Wonder wins for", []):
-            _hold_wonder(scenario, original, player)
+            _ = _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
-        _standard(scenario, original, numbers)
+        _standard(scenario, original, numbers, reminded(mission))
+    hand_over(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
+    show_race(scenario, original)
     _call(scenario, original, numbers, mission)
+    tell(scenario, original, mission)
     _stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):

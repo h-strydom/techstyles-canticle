@@ -112,7 +112,7 @@ Read from the original with the SHA-256 `6b5e23d29cf10a281c27f424752c1ada014ceaa
 
 ### Differences from the original
 
-None known.
+- **Four camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
@@ -161,3 +161,4 @@ Status: proposed
 - The file marks players 3, 4 and 5 as persons and not as computers. In Return of Rome they must be computer players, or the mission waits for people.
 - Your resources only pay for technologies and healing. You own no building at the start.
 - The file asks each opponent to destroy 0 things of kind 0 that are yours. It means that nothing of yours is left: the owner lost when he had no unit any more. The loss of the Artifact alone is no defeat in the file.
+- **Open:** you lose when you have no unit left. The buildings of nobody that a trigger gives you may keep you in the game after your last unit, because the game may count them. Must the defeat come all the same?

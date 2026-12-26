@@ -54,13 +54,17 @@ Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef87
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To destroy all Nubians does not win.** Only the two Sentry Towers and the Town Center on the island do. This is the owner's own choice of 2026-12-26: "defeating the nubians shouldn't count, they have practically nothing." The wiki (excerpt) has it otherwise: it says that AoE1 DE, and only it, is also won that way. The file says so too.
+
 ### Differences from the original
 
 None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 ### Nubians (2), red, Egyptian
 

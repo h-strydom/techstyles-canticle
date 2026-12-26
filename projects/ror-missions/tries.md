@@ -6,9 +6,9 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 ## The suite
 
-- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py) and [orders](src/ror_missions/suite/orders.py).
+- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py) and [greece](src/ror_missions/suite/greece.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are six maps with 24, 22, 4, 7, 7 and 2 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are seven maps with 24, 22, 4, 7, 7, 6 and 1 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -37,7 +37,7 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 |---|---|---|---|
 | "AI Script Error, ERR2005: Invalid identifier", and the script did not run | Return of Rome does not know `object-data-distance` and `status-resource`, which the public list names | The names that we looked up for commands with `up-` become numbers | Yes, by `wall, by our script` |
 | The guards of Babylon left their city at minute 10 | The game finds a script by its name. Both players are called Babylon, so both ran the same one | The name of a script holds the number of its player | Yes, the guards stayed |
-| No trigger saw that somebody was attacked, by player, by class or by unit | Object Attacked did not become true | The script of the one who is hit sends a signal | Yes, by `neutral and attacked` |
+| No trigger saw that somebody was attacked, by player, by class or by unit | Object Attacked did not become true | The script of the one who is hit sends a signal | Yes, by a test of an attack, which the missions no longer need |
 | The 2000 years went on from where they were | A trigger that waits keeps its time when it is switched off | A variable counts, and is 0 after a loss | Yes, by `time begins again`. Its limits of time were set anew since |
 | Trees and bushes that are left were not counted | The effect that counts into a variable sees nothing of what belongs to nobody, and a bush with berries counts as dead | Conditions ask for each number, and for bushes in that state. Eight villagers work instead of four | Yes, wood, gold and food were good in one run. In the run before it, 24 bushes were left against 14 |
 | Nobody got ashore | The order to go aboard has to be Garrison, and the goal of the order Unload has to be a beach | Both are so in the suite. The maps of the originals have beaches | Yes, by triggers and by orders of our script. No mission does it yet |
@@ -65,6 +65,57 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 
 **For the next evening:** exchange a mod only while the game is closed. The game ended with an error when the campaign file changed under it. Its menus want a slow click. On the page of a single scenario, the level and the speed stay as they were, and Reveal Map goes back to Normal with each new map.
 
+### The second look
+
+On 2026-12-26 the Hittites and maps 2, 5 and 6 of the suite ran once more at double speed. One small map more was played by hand, to see what an ally does. **This counts for nothing either.** Map 5 was changed after it, by the repair of the landing below.
+
+**The campaign:** the pins are green, the title stands above the map and above each of the three intros, and all three missions start and show their goals. Nobody watched whether the Hurrians and Hattians live in peace.
+
+**An ally, by hand.** Three Clubmen of ours stood beside those of another player:
+
+| What we did | He and we are allies | He calls us an ally, we call him neutral |
+|---|---|---|
+| Right click on his soldier | Ours walk to him and stand there. **No fight, so no war** | Ours attack and win |
+| Attack Move past him | No fight | Not tried |
+| A Priest sent at his man | Nothing happens | The man is converted |
+| Our side set to Enemy in the window for diplomacy | Ours attack at once and win | Not tried |
+
+So an attack cannot start a war with an ally. Only the window for diplomacy can. What a player with a script of ours does then was not looked at, and neither was whether soldiers of yours attack a neutral player's men without an order.
+
+**The new lines of the suite:**
+
+| Line | What came out |
+|---|---|
+| Stone Thrower converted, stands still, neutral and attacked, fleet, scout | good |
+| landing, again and again | Nobody went aboard. After the repair the ship sailed again and again, see [Landing](#landing) |
+| Dock by a script | FAILED, no Dock stood after 400 seconds. Why is not known. Until it is good, an opponent may not be able to replace a Dock that he lost |
+
+A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove there, and the chest was ours.
+
+### The third look
+
+On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard at double speed, one after the other and none to its end. In Trade, Raid on Babylon and The Conquest of Crete a few soldiers of ours were added near the place to look at. **This counts for nothing either.**
+
+| What | What we saw |
+|---|---|
+| The town of nobody in The Conquest of Crete | Good. Buildings, walls and people were ours together. A villager built a House, and the Town Center trained one. The soldiers stood so near that it was handed over at the start |
+| The three camps of nobody in Raid on Babylon | Good. Each became ours when a rider came, and not before |
+| Peace in Trade | Good. Three Axemen stood near the Canaanites for 30 seconds in peace. After Neutral, and in a new start after Enemy, both sides were enemies at once and fought |
+| The hint about diplomacy | It is there, as the last line and without a number. "Them" stands behind five hints about other things, so it does not say who is meant |
+| The food line of Farming | Good. One step shows. With food given and taken by triggers it went from 250 to 750 and back to 0. In the mission itself it stayed at the first step for 9 minutes |
+| Lower Egypt in Farming | It attacked before minute 9 and killed all but one of a player who did nothing, and it had farms. That it saves was not seen |
+| The Libyans in Discoveries | They stood at their places. We watched for 46 seconds |
+| Lydia's Wonder in Alexander the Great | Good. The message comes at the start, and again when 400 years are left |
+| The Wonder of the Persian Army | **Not begun** at 15:11, though it may begin at 10:30 on Hard. They had many farms and at least five Storage Pits near the wood. The script stops at seven of them, so they may leave none for the stone. That is a guess |
+| waves meet | **They fought**, with dead on both sides, and one side was defeated. The line still said "not measured yet" near the end, so the test does not see it. Perhaps they met outside the middle that it watches |
+| Scenery | Grey boulders, dry grass and driftwood look right. A Clubman and a Priest stood in the middle of the boulders, so these do not block. Most boulders are one of two pictures |
+| Paths | No mission of these three campaigns has any. In Ransom at Ctesiphon the sandy tiles between the houses look like worn paving, and not odd. A grass path on open grass was not seen |
+| The campaign maps | The titles of both campaigns show, and the first pin of each: grey for Egypt, red for Greece. The other pins come only when a mission is won |
+
+Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Dock by a script.
+
+**Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place, and the cracks of the terrain are left out. A town of nobody is handed over by areas that follow its camp, joined by "or", in place of one rectangle.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
@@ -84,16 +135,24 @@ On 2026-12-25 every map ran once at double speed, and the three missions of the 
 | 13 | Does trade work, by land with an ally and by sea with a neutral player? Do neutral soldiers leave each other alone? Does a ship sail over a beach? | trade (2), neutral players, ship over a beach | The missions name what does not work |
 | 14 | How do soldiers of a computer player get ashore? | [landing](#landing) (5) | The substitute, if it is good |
 | 15 | Does a trigger see that somebody paid what he was asked for, and what does it cost him? | tribute | [Coup](rules/yamato/6-coup.md) asks for something else than gold |
-| 16 | Does a trigger see a defeat when the last man dies, an attack on a neutral player, and whether a building is finished? | one who loses all, neutral and attacked, foundation | Triggers look at every single object, or at the owner's stock |
+| 16 | Does a trigger see a defeat when the last man dies, the end of an alliance (neutral and enemy, and not before), and whether a building is finished? | one who loses all, end of an alliance, foundation | Triggers look at every single object, or at the owner's stock |
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
 | 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
 | 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
-| 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you attack them |
+| 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you end the alliance |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
+| 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Also: does its count of Wonders leave out one that is only ordered? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
+| 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
+| 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |
+| 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
+| 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
+| 30 | Do the waves of two enemies fight when they run into each other, though both march for you? | waves meet | A wave looks for the other enemy too |
 
-Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Nobody has run them.
+In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name? In The Conquest of Crete, is the whole town yours when you come to it, and not before? In Raid on Babylon and Colonization of Ionia, the same for the buildings of nobody.
+
+Tries 19 to 23 and the fifth test of landing came after the rehearsal, for Ascent of Egypt. Tries 24 and 26 to 30 came for Glory of Greece. [The second look](#the-second-look) says what came out of 19 to 23 and of landing. [The third look](#the-third-look) says what came out of 30, and of a Wonder in a mission. Of the others no result is written down.
 
 The owner says from memory that a converted villager can found a Town Center in the Stone Age (try 3), and that any unit left keeps a player in the game (try 2). By the game's data the first is not so: villagers build the Town Center 621, and only the Government Center switches it on. The suite decides.
 
@@ -109,6 +168,8 @@ In the original, computer players do land soldiers, as the owner knows from Nava
 4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
 
 **`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. All nine must get ashore, so it has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
+
+In the [second look](#the-second-look) nobody went aboard at first, for two reasons. The command that makes a group takes its number from a goal, and with goal 103 no group came, while with goals 3 and 37 it did. And the script sees a new group only when it runs again. Both are repaired. Then one ship landed the Stone Thrower and seven of the eight Clubmen in several voyages, and they destroyed the House. One Clubman still stood on the shore at home after 700 seconds, and the line said to the end that the 5 aboard were not seen. **So landing works, and the test is not good yet.**
 
 ### What belongs to nobody
 

@@ -49,7 +49,7 @@ None known.
 
 ## 4. Intended behaviour
 
-Status: proposed
+Status: approved
 
 No computer player. You learn to fish and to reach the Tool Age.
 

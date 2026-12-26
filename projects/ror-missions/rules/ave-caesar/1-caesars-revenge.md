@@ -115,6 +115,7 @@ Read from the original with the SHA-256 `9c562ee717b641dd67ea12c2e9af04453d5bfe0
 ### Differences from the original
 
 - The Flares are left out. Return of Rome has nothing like them.
+- **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 

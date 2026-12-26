@@ -11,6 +11,7 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
+from ror_missions.signals import TOWN, signal
 
 TARGETS = {
     "towers": ("tower-class",),
@@ -18,11 +19,13 @@ TARGETS = {
     "houses": tuple(str(kind) for kind in (70, 463, 464, 465)),
     "docks": tuple(str(kind) for kind in switched(("Dock",), "buildings")),
     "villagers": ("villager-class",),
+    "farms": ("50",),
     "buildings": ("building-class",),
     "boats": ("trade-boat-class", "fishing-ship-class"),
     "warships": ("warship-class", "transport-ship-class"),
 }
-# Who leaves for each kind of attack. Priests, heroes and scouts stay at home.
+# Who leaves for each kind of attack. Priests and heroes stay at home, and so does a Scout, whose class (947) is not
+# here. An attack that takes him names him by his id.
 LEAVERS = {
     "skirmish": ("cavalry-archer-class",),
     "ships": ("warship-class",),
@@ -34,6 +37,7 @@ SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villag
 GUARDS_WITHIN = 12  # So far those go who guard a thing or a place, in tiles. All others go 25.
 WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
+ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
 
 
 @dataclass(frozen=True)
@@ -61,13 +65,16 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
         goal = shore(original, player)
     else:
         goal = camp(original)
+    if place := attack.get("camp"):
+        goal = (place[0], place[1])
     return Leader(player.number, goal, heroes[0] if heroes else NOBODY)
 
 
 def _found(settings: Settings, each: str) -> list[str]:
     """Find our soldiers who may leave."""
     attack = settings.get("attack", {})
-    kinds = (*LEAVERS[attack.get("how", "")], *(("monastery-class",) if "follows" in attack else ()))
+    scouts = (str(rome_id("Scout")),) if attack.get("takes_scouts") else ()
+    kinds = (*scouts, *LEAVERS[attack.get("how", "")], *(("monastery-class",) if "follows" in attack else ()))
     return [
         "up-full-reset-search",
         *(
@@ -129,6 +136,8 @@ def _leave(rules: Rules, settings: Settings) -> None:
         ["up-modify-goal gl-wave-size g:= gl-ready"],
     )
     seen = ["goal gl-called 1"] if "follows" in attack else []
+    if attack.get("after") == "town":
+        seen = ["goal gl-begin 1"]
     if attack.get("waits"):
         seen = ["up-compare-goal gl-found-others > 0"]
         rules.rule(["true"], ["up-full-reset-search", *_targets(attack), "up-get-search-state gl-found"])
@@ -141,13 +150,27 @@ def _leave(rules: Rules, settings: Settings) -> None:
         ],
         [
             "up-reset-group c: wave",
-            *_found(settings, "g: gl-wave-size"),
+            # Whoever sorts by distance needs all of them first: the group takes its size from the front.
+            *_found(settings, f"c: {ALL_OF_OURS}" if attack.get("nearest") else "g: gl-wave-size"),
+            *(_nearest() if attack.get("nearest") else []),
             "up-create-group 0 gl-wave-size c: wave",
             "set-goal gl-order 8",
         ],
     )
     if attack.get("siege_waits"):
         rules.rule(["goal gl-order 8", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
+
+
+def _nearest() -> list[str]:
+    return ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
+
+
+def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
+    """Hear from a trigger that the person has a town."""
+    if attack.get("after") == "town":
+        rules.constant("gl-begin", 41)
+        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+        rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
 
 
 def _call(rules: Rules, thing: str, number: int) -> None:
@@ -257,6 +280,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
+    _wait(rules, leads, attack)
     _leave(rules, settings)
     yield "\n".join(rules.lines)
     yield script("general/wave")

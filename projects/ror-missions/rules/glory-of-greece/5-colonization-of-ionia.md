@@ -78,7 +78,7 @@ Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8
 
 ### Differences from the original
 
-None known.
+- **The House and the Priest of nobody** come to you when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
 
@@ -92,7 +92,7 @@ Status: proposed
 - **Does** (described, Full guide): Lands soldiers in your camp, as long as you do not rule the sea.
 - **Does** (described, Wiki excerpt): Has a huge town and very few soldiers at the start.
 - **You** (shown): Be quick, and land with a strong navy.
-- **Settings** (assumed): first attack minute 18; size 3 to 6; target your coast, by ship; never leaves all three centres empty.
+- **Settings** (assumed): first attack minute 18; size 1 ship; target your coast, by ship; never leaves all three centres empty. They start with 200 food and 200 wood and gather nothing, so they can pay for one Scout Ship and four Clubmen.
 
 ### Aegean Pirates (3), yellow, Greek
 
@@ -117,3 +117,5 @@ Status: proposed
 
 - Three players without villagers can only spend what they start with. How long does their danger last?
 - One guide tells of landings by the Luwians. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **The build lands nobody yet**, so the Luwians are much weaker than the guides say. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).
+- A gift of wood by a trigger would give them more ships. No level gives resources today ([difficulty](../README.md#difficulty)).
