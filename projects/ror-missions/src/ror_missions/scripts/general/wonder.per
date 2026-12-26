@@ -1,10 +1,15 @@
 ; One Wonder. When the trigger says that the one before it has fallen, it is begun `gl-wonder-wait` seconds later, and
-; in any case at `gl-wonder-latest`. When it was begun and falls, no second comes. From then on the soldiers get nothing
-; new, the villagers gather for it, and some of them look for the mines. 276 is the Wonder.
+; in any case at `gl-wonder-latest`. When it was begun and falls, no second comes. Its 1000 wood, gold and stone take
+; minutes to gather, so the villagers go for them `gl-wonder-lead` seconds before that, and some of them look for the
+; mines. In that time a growing share of the gold is kept, and soldiers are paid from the rest. From its minute on the
+; soldiers get nothing new. 276 is the Wonder.
 (defconst gl-wonder-told 43)
 (defconst gl-wonder-at 44)
 (defconst gl-wonders 45)
 (defconst gl-wonder-sooner 46)
+(defconst gl-wonder-saves 47)
+(defconst gl-wonder-reserve 48)
+(defconst gl-wonder-gold 49)
 
 (defrule
     (true)
@@ -32,6 +37,18 @@
     (set-strategic-number sn-total-number-explorers 0)
 )
 
+(defrule
+    (true)
+=>
+    (up-modify-goal gl-wonder-saves g:= gl-wonder-at)
+    (up-modify-goal gl-wonder-saves g:- gl-wonder-lead)
+    (up-modify-goal gl-wonder-reserve g:= gl-time)
+    (up-modify-goal gl-wonder-reserve g:- gl-wonder-saves)
+    (up-modify-goal gl-wonder-reserve c:* 1000)
+    (up-modify-goal gl-wonder-reserve g:/ gl-wonder-lead)
+    (up-get-fact gold-amount 0 gl-wonder-gold)
+)
+
 ; It is begun, so this is done with.
 (defrule
     (up-compare-goal gl-wonders >= 1)
@@ -42,10 +59,9 @@
 
 (defrule
     (goal gl-wonder-told 1)
-    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
     (up-compare-goal gl-wonders < 1)
 =>
-    (set-goal gl-holding 1)
     (set-strategic-number sn-food-gatherer-percentage 10)
     (set-strategic-number sn-wood-gatherer-percentage 30)
     (set-strategic-number sn-gold-gatherer-percentage 30)
@@ -57,9 +73,27 @@
     (set-strategic-number sn-maximum-stone-drop-distance 30)
 )
 
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
+    (up-compare-goal gl-wonder-gold g:< gl-wonder-reserve)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-holding 1)
+)
+
+(defrule
+    (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-at)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-holding 1)
+)
+
 ; The stone is often far, so its Storage Pit gets a place by name, as the one for gold does.
 (defrule
     (goal gl-wonder-told 1)
+    (up-compare-goal gl-time g:>= gl-wonder-saves)
     (up-compare-goal gl-wonders < 1)
     (dropsite-min-distance stone > 8)
     (building-type-count-total storage-pit-first < 7)

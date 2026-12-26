@@ -7,6 +7,7 @@ not name is our own first guess.
 """
 
 import json
+import math
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
@@ -90,6 +91,9 @@ SHARES = {
 # where the war may not begin before minute 15.
 PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
 SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
+# The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
+# guesses. The share of the villagers for stone is that of general/wonder.per.
+WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 30
 
 
 @cache
@@ -141,7 +145,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
     later = share.ages_later + PRESSURE.ages_later
     return {
         "gl-villagers-wanted": villagers,
-        "gl-farms-wanted": villagers // 3,
+        "gl-farms-wanted": _farms(town, villagers),
         **{f"gl-wanted-{place}": number for place, number in enumerate(soldiers, start=1)},
         "gl-first": round(attack.get("first", 0) * minute),
         "gl-pause": round(attack.get("pause", 0) * minute),
@@ -155,7 +159,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_saved(town, share.minutes * minute),
-        **_wonder(town, share.minutes * minute),
+        **_wonder(town, share.minutes * minute, villagers),
         **_scouted(settings, level, minute),
     }
 
@@ -171,10 +175,20 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
     }
 
 
-def _wonder(town: Town, minute: float) -> dict[str, int]:
+def _farms(town: Town, villagers: int) -> int:
+    """Whoever races for food needs a farm for each villager who gathers it, because a farm holds one."""
+    if "keeps_food" in town:
+        return villagers * town.get("gather", [100])[0] // 100
+    return villagers // 3
+
+
+def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
+    """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
-    return {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
+    miners = max(1, villagers * STONE_SHARE // 100)
+    times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
+    return {**times, "gl-wonder-lead": math.ceil(WONDER_PRICE / (miners * A_SECOND)) + WALK}
 
 
 def _scouted(settings: Settings, level: str, minute: float) -> dict[str, int]:
