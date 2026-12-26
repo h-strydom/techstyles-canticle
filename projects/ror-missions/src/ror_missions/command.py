@@ -24,6 +24,9 @@ from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
+from ror_missions.wording.counts import counts
+from ror_missions.wording.listen import report
+from ror_missions.wording.mod import make_test
 
 
 class _Options(argparse.Namespace):
@@ -37,6 +40,8 @@ class _Options(argparse.Namespace):
     game: Path = Path()
     only: str = ""
     test: str = ""
+    recording: Path = Path()
+    times: list[float] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     check: bool = False
     game_folder: Path | None = None
     profile: str = ""
@@ -81,6 +86,19 @@ def _for_documents(commands: "argparse._SubParsersAction[argparse.ArgumentParser
     _ = tree.add_argument("--check", action="store_true", help="write nothing, and fail when the file differs")
 
 
+def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
+    words = commands.add_parser("wording", help="make the test of what the game shows of formatted text")
+    _ = words.add_argument("game", type=Path, help="the folder of the installed AoE2 DE, which has the book")
+    _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
+    _ = count.add_argument("game", type=Path, help="the folder of the installed AoE2 DE")
+    listen = commands.add_parser("listen", help="say what the sound did in a recording of the show of three slides")
+    _ = listen.add_argument("recording", type=Path, help="a WAV of the game's sound output, with samples of 16 bits")
+    _ = listen.add_argument(
+        "times", type=float, nargs="*", help="seconds at which slide 2 and 3 appeared, and at which the show was left"
+    )
+
+
 def _options(arguments: Sequence[str] | None) -> _Options:
     parser = argparse.ArgumentParser(prog="ror-missions", description="The missions of AoE1 DE for Return of Rome.")
     commands = parser.add_subparsers(dest="what", required=True)
@@ -104,6 +122,7 @@ def _options(arguments: Sequence[str] | None) -> _Options:
     )
     _ = whole.add_argument("folder", type=Path, help="where the mod is saved, outside every repository")
     _for_documents(commands)
+    _for_wording(commands)
     _for_players(commands)
     game = commands.add_parser("game-tree", help="write the technology tree of Return of Rome, which the limits use")
     _ = game.add_argument("installation", type=Path, metavar="data", help="empires2_x2_p1.dat of Return of Rome")
@@ -184,6 +203,24 @@ def _suite(options: _Options) -> int:
     return 0
 
 
+def _wording(options: _Options) -> int:
+    for path in make_test(options.game, options.folder):
+        print(path)
+    return 0
+
+
+def _counts(options: _Options) -> int:
+    for line in counts(options.game):
+        print(line)
+    return 0
+
+
+def _listen(options: _Options) -> int:
+    for line in report(options.recording, options.times):
+        print(line)
+    return 0
+
+
 def _keep(options: _Options) -> int:
     count, weight = keep(options.installation, options.folder)
     print(f"{count} files, {weight / 1e6:.1f} MB")
@@ -208,6 +245,9 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "suite": _suite,
     "keep": _keep,
     "campaign": _campaign,
+    "wording": _wording,
+    "counts": _counts,
+    "listen": _listen,
     "install": _install,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {

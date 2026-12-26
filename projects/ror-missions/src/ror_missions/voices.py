@@ -4,6 +4,7 @@ The game plays a sound of a mod only as a .wem file, and plain samples of 16 bit
 fact 11). The header is the one of the owner's older tools, which the game played.
 """
 
+import math
 import struct
 from array import array
 from pathlib import Path
@@ -14,6 +15,7 @@ import miniaudio  # pyright: ignore[reportMissingTypeStubs] it does not say that
 from ror_missions.cursor import UnreadableError
 
 RATE, CHANNELS, SAMPLE_BYTES = 22050, 1, 2  # Enough for one voice, at 2.6 MB for each minute.
+LOWEST, GAP = 330, 1 / 3  # The first tone of `tones` in Hz, and the silent seconds before each tone.
 WITH_EXTENSION, EXTENSION, FRONT_CENTRE = 0xFFFE, 6, 0x4
 
 
@@ -36,4 +38,24 @@ def voice(path: Path) -> bytes:
     except miniaudio.DecodeError as problem:
         raise UnreadableError(f"{path.name} is no sound that we can read.") from problem
     samples = cast("array[int]", sound.samples)
+    return _wem(samples.tobytes())
+
+
+def silence(seconds: int) -> bytes:
+    """Return a sound of the game in which nobody speaks."""
+    return _wem(bytes(RATE * CHANNELS * SAMPLE_BYTES * seconds))
+
+
+def pitch(tone: int) -> float:
+    """Return the frequency of a tone of `tones`, counted from 0: each is a whole tone above the one before."""
+    return LOWEST * 2 ** (tone / 6)
+
+
+def tones(seconds: int, each: int) -> bytes:
+    """Return a sound that goes up a whole tone every `each` seconds, with a short gap before each tone."""
+    samples = array("h")
+    for number in range(seconds * RATE):
+        tone, into = divmod(number, each * RATE)
+        loud = 0 if into < GAP * RATE else 8000
+        samples.append(round(loud * math.sin(2 * math.pi * pitch(tone) * number / RATE)))
     return _wem(samples.tobytes())

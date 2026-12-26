@@ -2,7 +2,7 @@
 
 Reads scenario files with [AoE2ScenarioParser](https://github.com/KSneijders/AoE2ScenarioParser), compares them, and lists what Python can set in them.
 
-- **Supports:** AoE2 DE. `scenarios.rome` starts scenarios for Return of Rome, with the marks that its editor writes. No file from it was played yet. The commands were not tested on files of Return of Rome.
+- **Supports:** AoE2 DE. `scenarios.rome` starts scenarios for Return of Rome, with the marks that its editor writes. Its `set_up` and `place` also serve scenarios of AoE2 DE. The commands were not tested on files of Return of Rome.
 - **Belongs here:** what more than one part needs to read, compare or change scenario files.
 - **Does not belong here:** scenarios of the game, and anything about one mission.
 
