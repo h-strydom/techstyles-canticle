@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
-from scenarios.rome import Spot, place
+from scenarios.rome import Spot, give_script, place
 
 LOOK = 2  # Seconds that a count at one moment takes.
 GOOD, FAILED, VOID, WAITING = "good", "FAILED", "not measured", "not measured yet"
@@ -96,6 +96,11 @@ class Cell:
             tile = self.tile(x, y)
             found.append(place(self.scenario, self.number(player), kind, Spot(tile[0] + 0.5, tile[1] + 0.5)))
         return found
+
+    def runs(self, player: Player, script: str) -> None:
+        """Give a computer player his script here, because it names places, and only the cell knows where it lies."""
+        name = self.scenario.player_manager.players[self.number(player)].tribe_name
+        give_script(self.scenario, self.number(player), name or "", script)
 
     def ground(self, kind: int, area: Area) -> None:
         for y in range(area.y1, area.y2 + 1):

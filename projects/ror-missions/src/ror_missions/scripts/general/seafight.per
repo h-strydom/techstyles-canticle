@@ -1,0 +1,24 @@
+
+; Warships. Whatever swims within 9 tiles comes first.
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+=>
+    (up-filter-distance c: -1 c: 9)
+    (up-find-remote c: warship-class c: 5)
+    (up-find-remote c: transport-ship-class c: 5)
+    (up-find-remote c: trade-boat-class c: 5)
+    (up-find-remote c: fishing-ship-class c: 5)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)

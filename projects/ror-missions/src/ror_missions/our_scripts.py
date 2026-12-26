@@ -1,6 +1,7 @@
 """The AI scripts of our own. No script of another game or person is here."""
 
 import re
+from dataclasses import dataclass, field
 from importlib.resources import files
 
 WITH_FLEEING = ("workers",)  # The test of the suite uses the part that the missions use.
@@ -17,6 +18,7 @@ NUMBERS = {
     **{"archery-class": 900, "building-class": 903, "villager-class": 904, "infantry-class": 906},
     **{"cavalry-class": 912, "siege-weapon-class": 913, "monastery-class": 918, "wall-class": 927},
     **{"cavalry-archer-class": 936, "gate-class": 939, "tower-class": 952},
+    **{"trade-boat-class": 902, "transport-ship-class": 920, "fishing-ship-class": 921, "warship-class": 922},
 }
 
 
@@ -32,3 +34,17 @@ def in_numbers(text: str) -> str:
 def script(name: str) -> str:
     text = files("ror_missions").joinpath("scripts", f"{name}.per").read_text(encoding="utf-8")
     return in_numbers(f"{text}\n{script('general/flee')}" if name in WITH_FLEEING else text)
+
+
+@dataclass
+class Rules:
+    """Rules of a script that Python writes, because a mission or a level decides about them."""
+
+    lines: list[str] = field(default_factory=list)
+
+    def rule(self, facts: list[str], actions: list[str]) -> None:
+        self.lines += ["", "(defrule", *(f"    ({fact})" for fact in facts), "=>"]
+        self.lines += [*(f"    ({action})" for action in actions), ")"]
+
+    def constant(self, name: str, value: int) -> None:
+        self.lines.append(f"(defconst {name} {value})")

@@ -83,3 +83,4 @@ Status: proposed
 
 - To defeat the Libyans does not win. The Artifact must come home.
 - **This mission needs a landing.** The owner saw it in the original. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)), so a way must be found. See [the list](../README.md#landings).
+- **The build lands nobody yet.** The Libyans send only their warships, and their soldiers guard the base. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).

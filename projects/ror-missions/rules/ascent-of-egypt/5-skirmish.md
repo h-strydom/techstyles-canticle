@@ -51,7 +51,7 @@ Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469b
 
 ### Differences from the original
 
-- You and the Raiders are neutral in the file. Both are enemies from the start here, because neutral units do not fight in Return of Rome. The Raiders get the order to stand still, because enemies in Return of Rome would run at you.
+- You and the Raiders are neutral in the file. Both are enemies from the start here, because it is not certain how neutral units behave in Return of Rome. The owner saw that they did not fight here, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) on a map of ours they did. The Raiders get the order to stand their ground, because enemies in Return of Rome would run at you. Whether they obey is a [test of the suite](../../tries.md#what-the-tests-answer), `stands still`.
 
 ## 4. Intended behaviour
 

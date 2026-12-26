@@ -91,6 +91,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 - [opponents.json](src/ror_missions/opponents.json) holds the settings of each opponent for Moderate. A test compares the minute of the first attack with the rules.
 - [opponents.py](src/ror_missions/opponents.py) writes his script: the settings for all levels in front, then the parts of [scripts/general](src/ror_missions/scripts/general/start.per). `convert` puts it into the scenario.
+- **What changes all campaigns at once** stands in one place, [settings.py](src/ror_missions/settings.py). `SHARES` is the general table of the three levels. `PRESSURE` stands above it, and multiplies the times, the sizes and the villagers on every level, also for opponents with numbers of their own. The guards of the War Chest keep out of it, because all of them go. The minutes of the ages are moved and not multiplied.
 - The order of the script: 7 villagers first, then what the soldiers need, and the soldiers of the next wave from 4 minutes before it leaves. Everything else is growth.
 - **The script leads the attacks itself.** Whether soldiers also obey triggers is [try 1](tries.md), and no mission waits for it.
 - **What it asks for by name** are the forms of the first age ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)).
@@ -101,10 +102,12 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | town | Villagers, Houses, places to bring things, farms, and the ages when their minute has come |
 | flee | The second ability below |
 | wave | A wave leaves with those who are not needed at home. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
-| fight, or skirmish | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers |
+| fight, skirmish or seafight | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers. Warships leave as a wave too, and look for ships within 9 tiles first |
 | march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
 
 **A guard who follows what he guards** (Babylon in Raid on Babylon): a trigger tells his script that you have the War Chest, or one of his men sees it with you. Then all of his soldiers and Priests go to it. While nobody sees it, they go to the place where you have to bring it. When they take it back, they stay with it where it stands, until somebody takes it again. They do not carry it home. While it stands at home, they help only within 12 tiles, so that archers cannot draw them away from it.
+
+**What Ascent of Egypt added.** A scout goes from one Discovery to the next ([scouting.py](src/ror_missions/scouting.py)). An opponent in a race keeps more and more of its food, and spends only what is above that. A partner begins the war himself, a minute before his first wave. Siege weapons can stay at home in the first attack. Soldiers of an outpost that is far from the town never leave. Ships go to the water at the Dock of the person ([shores.py](src/ror_missions/shores.py)). None of it has run in the game yet.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
@@ -117,7 +120,7 @@ How to do both comes only from the public description of the script language, an
 
 **Seen once, in [a rehearsal](tries.md#what-the-rehearsal-showed):** the towns of Raid on Babylon work, and their waves arrive. The numbers are first guesses. What is still missing: landings from ships in a mission, and gold for whoever has no mine near.
 
-**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game did not do it by itself. [Try 14](tries.md#landing) looks at four roads.
+**Landing from ships is needed**, because many missions live from it. No order did it in earlier tests ([F-0013](../../research/findings/F-0013-transports-do-not-land-by-order.md)), but in the rehearsal a script of ours did, on a beach. The game did not do it by itself. [Try 14](tries.md#landing) looks at four roads, and at the part that the missions would use.
 
 **Checks without the game.** For each mission a test asks: does every trigger point at something that exists, can every victory condition become true, and does an opponent build all that a condition waits for? The old project had no such test, and in one mission everyone waits for a Wonder that nobody builds.
 
@@ -125,7 +128,7 @@ How to do both comes only from the public description of the script language, an
 
 `campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. What the owner learned about that is in facts 6 to 14 of the [old findings](../../research/old-findings.md). The keys, sizes and places in the files are those of his older tools, which ran in the game. Our own files loaded in a rehearsal, with blue pins and without titles.
 
-- **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). Each campaign has its own colour, as in the owner's older version: green for the Hittites. The pins are those of the installed game, and [pins.py](src/ror_missions/pins.py) paints their blue in that colour while the mod is made. Five missions of other campaigns ask for a picture of AoE1 DE as their pin, and nothing draws those yet. Nor does anything move pins apart that lie on each other.
+- **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). Each campaign has its own colour, as in the owner's older version: green for the Hittites. The pins are those of the installed game, and [pins.py](src/ror_missions/pins.py) paints their blue in that colour while the mod is made. Where pins or names would lie on each other, [spread.py](src/ror_missions/spread.py) moves them apart, as the owner's older tool did. Five missions of other campaigns ask for a picture of AoE1 DE as their pin, and nothing draws those yet.
 - **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. The title of the mission stands in the bar at the top. The form of the game's slides has no place for a title, so it is drawn into the picture, with a font of the installed game. A slide stays until the player goes on. The longest text fitted beside the map in [a rehearsal](tries.md#what-the-rehearsal-showed).
 - **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into a form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). In Ascent of Egypt the voice seems to read only a part of some texts. A defeat has no slide, so its voice is not kept.
 

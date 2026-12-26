@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import NEUTRAL, Ends, ends, peaceful, wakes
+from ror_missions.changes import NEUTRAL, Ends, ends, peaceful, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -26,9 +26,10 @@ from ror_missions.goals import (
 )
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
-from ror_missions.opponents import followed, has_town
+from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from ror_missions.sources import last_longer
+from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
@@ -40,6 +41,7 @@ SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
+STAND_GROUND = 2
 
 type Step = Callable[[Trigger], object]
 
@@ -448,6 +450,19 @@ def _call(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
 
 
+def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Tell all soldiers of a player to stand where they are. They hit whoever comes within their reach."""
+    for player in original.players:
+        if player.number in still(mission):
+            order = new_trigger(scenario, f"{label(player)} stands still")
+            _ = order.new_condition.timer(timer=1)
+            _ = order.new_effect.change_object_stance(
+                source_player=player.number,
+                selected_object_ids=[numbers[thing.id] for thing in player.objects],
+                attack_stance=STAND_GROUND,
+            )
+
+
 def _has_priest(original: Original) -> bool:
     return any("Priest" in object_name(thing.kind) for thing in you(original).objects)
 
@@ -468,6 +483,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
     _call(scenario, original, numbers, mission)
+    _stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):
             last_longer(scenario, player.number, label(player))

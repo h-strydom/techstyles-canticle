@@ -1,0 +1,117 @@
+; Soldiers from a ship. When their minute has come, those who are near the transport go aboard. It sails to a beach of
+; the person, sets them ashore and comes back for the next ones. Whoever is ashore fights his way to the camp of the
+; person. `landing.py` writes the numbers in front. Our orders put soldiers ashore in a rehearsal, and only on a beach.
+(defconst landing 2)
+(defconst gl-landing-step 101)
+(defconst gl-landing-at 102)
+(defconst gl-landing-size 103)
+(defconst gl-landing-siege 104)
+(defconst gl-harbour-x 107)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-landing-step 0)
+    (set-goal gl-landing-size landing-size)
+    (set-goal gl-landing-siege landing-siege)
+    (set-goal gl-landing-at landing-first)
+    (enable-timer 6 10)
+    (disable-self)
+)
+
+; Step 1 looks for the ship and picks its passengers, the siege weapon first. Without a ship everything waits.
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 0)
+    (up-compare-goal gl-time g:>= gl-landing-at)
+=>
+    (set-goal gl-landing-step 1)
+    (up-reset-group c: landing)
+    (up-full-reset-search)
+    (up-find-local c: transport-ship-class c: 1)
+)
+
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 1)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-harbour-x)
+    (up-reset-search 1 1 0 0)
+    (up-set-target-point gl-harbour-x)
+    (up-filter-distance c: -1 c: landing-near)
+    (up-find-local c: siege-weapon-class g: gl-landing-siege)
+    (up-find-local c: infantry-class g: gl-landing-size)
+    (up-find-local c: archery-class g: gl-landing-size)
+    (up-create-group 0 gl-landing-size c: landing)
+)
+
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 1)
+    (up-group-size c: landing > 0)
+=>
+    (up-full-reset-search)
+    (up-find-local c: transport-ship-class c: 1)
+    (up-set-target-object search-local c: 0)
+    (up-reset-search 1 1 0 0)
+    (up-set-group search-local c: landing)
+    (up-target-objects 1 action-garrison -1 -1)
+    (set-goal gl-landing-step 2)
+    (up-modify-goal gl-landing-at g:= gl-time)
+    (up-modify-goal gl-landing-at c:+ landing-boards)
+)
+
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 1)
+=>
+    (set-goal gl-landing-step 0)
+)
+
+; Step 2 waits until they are aboard, and step 3 sails. The order to unload comes again and again, until time is up.
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 2)
+    (up-compare-goal gl-time g:>= gl-landing-at)
+=>
+    (set-goal gl-landing-step 3)
+    (up-modify-goal gl-landing-at c:+ landing-sails)
+)
+
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 3)
+    (up-compare-goal gl-time g:< gl-landing-at)
+=>
+    (up-full-reset-search)
+    (up-find-local c: transport-ship-class c: 1)
+    (up-target-point gl-beach-x action-unload -1 -1)
+)
+
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 3)
+    (up-compare-goal gl-time g:>= gl-landing-at)
+=>
+    (up-full-reset-search)
+    (up-find-local c: transport-ship-class c: 1)
+    (up-target-point gl-harbour-x action-move -1 -1)
+    (set-goal gl-landing-step 0)
+    (up-modify-goal gl-landing-at c:+ landing-pause)
+)
+
+; Whoever stands near the beach is ashore.
+(defrule
+    (timer-triggered 6)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-beach-x)
+    (up-filter-distance c: -1 c: landing-inland)
+    (up-find-local c: siege-weapon-class c: 5)
+    (up-find-local c: infantry-class c: 40)
+    (up-find-local c: archery-class c: 40)
+    (up-target-point gl-inland-x action-attack-move -1 -1)
+    (disable-timer 6)
+    (enable-timer 6 20)
+)

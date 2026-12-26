@@ -78,3 +78,5 @@ Status: proposed
 - In the old version the Stone Thrower could not move until you owned it. The original gives no sign of that.
 - The first soldiers filled the houses of the Libyans in the old version, so that they did not grow. That had to do with the population of Return of Rome.
 - Before, we guessed that the Stone Thrower stays at home. The guides, the objectives and the goal of the Libyans all say that it comes. The minute is still a guess.
+- Whether a Priest of Return of Rome converts a Stone Thrower is a [test of the suite](../../tries.md#what-the-tests-answer), `Stone Thrower converted`. Without that only the defeat of the Libyans wins.
+- The Stone Thrower never leaves alone, but it is slower than the Bowmen. Whether a group keeps one pace in Return of Rome is not known. When the others fall on the way, it walks on alone.

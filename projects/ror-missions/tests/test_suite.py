@@ -94,7 +94,9 @@ def test_nobody_wins_and_only_the_person_is_human(number: int) -> None:
     active = [player for player in scenario.player_manager.players[1:] if player.active]
     assert [player.human for player in active] == [True] + [False] * (len(active) - 1)
     with_ai = [player for player in active[1:] if player.ai_type != NO_AI]
-    assert {player.ai_script for player in with_ai} <= {*(script(name) for name in SCRIPTS), BYSTANDER.seat.script}
+    ours_ = {*(script(name) for name in SCRIPTS), BYSTANDER.seat.script}
+    others = {player.ai_script for player in with_ai if player.ai_script not in ours_}
+    assert all(str(each).startswith("; The general opponent of the missions.") for each in others)
     effects = {effect.effect_type for trigger in scenario.trigger_manager.triggers for effect in trigger.effects}
     assert EffectId.DECLARE_VICTORY not in effects
 

@@ -20,6 +20,7 @@ _Changes = TypedDict(
         "war from the start": dict[str, list[list[int]]],
         "war when attacked": dict[str, list[int]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "stands still": dict[str, list[int]],
         "ends otherwise": dict[str, Ends],
     },
 )
@@ -45,6 +46,11 @@ def peaceful(mission: str) -> set[tuple[int, int]]:
     In Return of Rome soldiers of neutral players fight as soon as they meet. Two allies leave each other alone.
     """
     return {(one, other) for one, other in _changes()["peace until war"].get(mission, [])}
+
+
+def still(mission: str) -> list[int]:
+    """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
+    return _changes()["stands still"].get(mission, [])
 
 
 def ends(mission: str) -> Ends:
