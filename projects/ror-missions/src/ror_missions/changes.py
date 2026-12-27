@@ -46,6 +46,7 @@ _Changes = TypedDict(
         "war when the alliance ends": dict[str, list[int]],
         "war when taken": dict[str, list[int]],  # Of those above: taking an Artifact begins it too.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "stands still": dict[str, list[int]],
         "stands guard": dict[str, list[int]],
         "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
@@ -114,10 +115,14 @@ def reinforcements(mission: str) -> Reinforcements | None:
 
 
 def on_top_of(original: Original, mission: str) -> Original:
-    """Switch the Wonder off for everybody to whom it is of no use, and let fight or live in peace who does it there."""
+    """Switch off what the owner wants nobody to have, and let fight or live in peace who does it there.
+
+    That is the Wonder for everybody to whom it is of no use, and some technologies in single missions.
+    """
     pairs = _changes()["war from the start"].get(mission, [])
     at_war = {(one, other) for one, other in pairs} | {(other, one) for one, other in pairs}
     in_peace = peaceful(mission)
+    without = _changes()["goes without"].get(mission, {})
     builders = {player.number for player in wonder_builders(original)}
     players = [
         replace(
@@ -126,9 +131,11 @@ def on_top_of(original: Original, mission: str) -> Original:
                 ENEMY if (player.number, other) in at_war else ALLY if (player.number, other) in in_peace else stance
                 for other, stance in enumerate(player.stances, start=1)
             ),
-            switched_off=player.switched_off
-            if player.number in builders or WONDER in player.switched_off
-            else (*player.switched_off, WONDER),
+            switched_off=(
+                *player.switched_off,
+                *(() if player.number in builders or WONDER in player.switched_off else (WONDER,)),
+                *without.get(str(player.number), ()),
+            ),
         )
         for player in original.players
     ]
