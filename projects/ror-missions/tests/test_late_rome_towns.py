@@ -89,3 +89,11 @@ def test_the_first_transport_is_there_for_the_first_landing(mission: str, number
     player, his = ours.missions[place].players[number - 1], _his(mission, number)
     ready = transport_ready(player, his, level, ours.script(place, number))
     assert ready <= numbers(level, his)["gl-landing-starts"], ready
+
+
+@pytest.mark.parametrize("level", settings.SHARES)
+def test_crassus_replaces_what_he_loses_and_never_has_more_than_at_the_start(level: str) -> None:
+    """His sheet has him replace losses. On Hard he trained 19 soldiers beyond his start army."""
+    found = numbers(level, _his("enemies-of-rome-3", 2))
+    assert found["gl-wanted-1"] <= 45  # Legions count as swordsmen.
+    assert found["gl-wanted-2"] <= 11  # Heavy Cavalry and Cataphracts count as cavalry.

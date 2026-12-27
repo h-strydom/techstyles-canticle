@@ -86,6 +86,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Crossing the Alps: the Tribesmen with villagers have a Market for their farms.
 - The Third Macedonian War: Larissa builds a lost Archery Range, Siege Workshop or Temple again.
 - Odaenathus: Persia builds a lost Barracks again.
+- The Revolt of Spartacus: on Hard Crassus does not train more soldiers than he starts with. He replaces the ones that he loses.
 
 ### Imperium Romanum
 

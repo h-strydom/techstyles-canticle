@@ -8,6 +8,7 @@ not name is our own first guess.
 
 import json
 import math
+import sys
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from functools import cache
@@ -120,6 +121,7 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
+    most: dict[str, int]  # On no level more of a kind than this: who only replaces what he loses.
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
@@ -223,8 +225,9 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
     if "follows" not in attack:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
     posts = settings.get("posts", {})  # They count against a number, so it grows by them.
+    most = settings.get("most", {})
     soldiers = [
-        _rounded(number * share.size * PRESSURE.size) + posts.get(name, 0)
+        min(_rounded(number * share.size * PRESSURE.size) + posts.get(name, 0), most.get(name, sys.maxsize))
         for name, number in settings.get("trains", {}).items()
     ]
     siege = attack.get("siege", 0)
