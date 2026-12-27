@@ -65,6 +65,7 @@ class Transport(TypedDict, total=False):
     goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
     escort: bool  # The warships go with the transport.
     harbour: list[int]  # Water beside his barracks, where the ship waits, when one of his docks is far from them.
+    moved: list[int]  # He lands only once you have a Town Center here, and are at war if he waits for that.
 
 
 class Fleet(TypedDict, total=False):

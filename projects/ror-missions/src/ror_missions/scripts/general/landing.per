@@ -57,6 +57,7 @@
     (timer-triggered 6)
     (goal gl-landing-step 0)
     (up-compare-goal gl-time g:>= gl-landing-at)
+    ; waits
 =>
     (set-goal gl-landing-step 1)
     (up-reset-group c: landing)
@@ -77,6 +78,7 @@
     (up-find-local c: infantry-class g: gl-landing-size)
     (up-find-local c: archery-class g: gl-landing-size)
     (up-find-local c: cavalry-class g: gl-landing-size)
+    (up-find-local c: cavalry-archer-class g: gl-landing-size)
     ; guards-leave
     (up-create-group 0 gl-landing-size c: landing)
     (set-goal gl-landing-step 2)
@@ -127,6 +129,7 @@
     (up-find-local c: infantry-class c: 40)
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
     (up-target-point gl-inland-x action-attack-move -1 -1)
 )
 

@@ -97,8 +97,9 @@ Status: proposed
 - **Known fault of the old version:** the Soga never ask for tribute.
 - Winning asks the same before and after the break: the Government Center of the Soga at (44, 13) must fall. The file never asks whether you are allies or enemies. In our build only diplomacy starts the war: the first missed payment, or you when you set the Soga to Neutral or Enemy. An attack does not, because nobody can attack an ally.
 - **The build needs a clock.** At minutes 3, 6, 9 and so on it asks for 200 gold more than before, and 30 seconds later it looks whether they came. Return of Rome has a trigger condition for tribute. That it counts gifts to a computer player, and takes a fee of 50 as in the original, must be tried.
-- After a move of yours the Soga must land. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
-- **Not built: the Soga cannot follow you over the water.** Your start and theirs are one land, and the Fujiwara and the empty town are another. Triremes and landings wait for a landing that is shown to work. Until then a town over there is safe.
+- After a move of yours the Soga must land. See [the list](../README.md#landings).
+- **The build's choice:** your start and theirs are one land, and the Fujiwara and the empty town are another. So once you are at war and have a Town Center at (77, 87), a transport of the Soga sails from (45, 52) and lands up to 5 of them at (53, 85). The Soga build a Dock for it, and whether a script of ours gets one built must be seen in the game.
+- **Not built:** Triremes and Catapult Triremes of the Soga.
 - The tribute counts all that you ever sent to the Soga. Whoever sends more at once is paid up for the next times.
 - Until your war the Soga see the Fujiwara as an ally and the Fujiwara see the Soga as an enemy, as in the file. From then on both are enemies.
 - **To look at in the game:** the tribute is read from the stock number 452, "P2 Tribute". A trigger stores it as a resource, and it counts what you sent in every resource and not only gold. The game has no count of gold alone.

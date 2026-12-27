@@ -14,7 +14,8 @@ from ror_missions.our_scripts import script
 from ror_missions.settings import Settings, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
-TOWN, WONDER_FALLEN, WAR = 10, 20, 30  # The number of the player is added.
+TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
+BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 ADD = 2
 CENTER = 109  # The one that stands from the start. Villagers build the others.
@@ -79,6 +80,23 @@ def _wonder(scenario: Scenario, original: Original, before: int, player: Player,
     _send(beaten, signal(WONDER_FALLEN, number))
 
 
+def _moved(scenario: Scenario, person: int, number: int, place: list[int]) -> None:
+    """Tell a player that the person has a Town Center at a place."""
+    x, y = place
+    for form in _centers():
+        there = new_trigger(scenario, f"player {number} hears that you have moved ({form})")
+        _ = there.new_condition.objects_in_area(
+            quantity=1,
+            source_player=person,
+            object_list=form,
+            area_x1=x - BESIDE,
+            area_y1=y - BESIDE,
+            area_x2=x + BESIDE,
+            area_y2=y + BESIDE,
+        )
+        _send(there, signal(MOVED, number))
+
+
 def tell(scenario: Scenario, original: Original, mission: str) -> None:
     """Write the triggers for everything that a script of this mission waits for."""
     mine: dict[str, Settings] = all_settings().get(mission, {})
@@ -89,6 +107,8 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
             _town(scenario, you(original).number, player.number)
         if attack.get("after") == "war" or "war_latest" in attack:
             _war(scenario, you(original).number, player.number)
+        if place := his.get("landing", {}).get("moved"):
+            _moved(scenario, you(original).number, player.number, place)
         if food := his.get("town", {}).get("food"):
             _food(scenario, player.number, food)
         if plan := his.get("town", {}).get("wonder"):

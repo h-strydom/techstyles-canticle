@@ -20,7 +20,7 @@
         "siege_waits": true,
         "nearest": true
       },
-      "levels": {"standard": {"size": [8, 11]}, "hard": {"size": [8, 20]}},
+      "levels": {"standard": {"size": [8, 10]}, "hard": {"size": [8, 20]}},
       "landing": {"first": 8, "pause": 6, "size": 5, "near": 30}
     },
     "4": {

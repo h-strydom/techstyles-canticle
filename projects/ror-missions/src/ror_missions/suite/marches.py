@@ -1,0 +1,155 @@
+"""Tests of what the campaigns ask of opponents and triggers, and what only the game can show."""
+
+from ror_missions.landing import Landing, by_sea
+from ror_missions.opponents import general
+from ror_missions.reinforcements import March, send_soldiers
+from ror_missions.settings import Attack, Settings
+from ror_missions.suite.cell import Cell, Window
+from ror_missions.suite.entry import FRIEND, PERSON, Entry, ours
+from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
+from ror_missions.suite.seen import has, hurt, there
+from ror_missions.waves import Leader
+from scenarios.library import new_trigger
+
+CLUBMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 545, 539, 12, 70
+ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
+ESCORT, SENDER = ours("Escort"), ours("Sender")
+GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
+# A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
+SENT_TO = 450
+
+
+def _settings(pause: float, size: int, at: list[str], attack: Attack) -> Settings:
+    """Give an attack with the same pace on every level."""
+    pace = Attack(first=attack.get("first", 0.2), pause=pause, size=[size, size])
+    return Settings(attack={**attack, **pace, "at": at}, levels={"standard": pace, "hard": pace})
+
+
+def tour(cell: Cell) -> None:
+    """Nobody is to be seen, so each wave takes the next place of the list."""
+    _ = cell.put(ROAMER, CLUBMAN, *((4, y) for y in range(8, 14)))
+    number = cell.number(ROAMER)
+    places = [list(cell.tile(24, 4)), list(cell.tile(24, 17))]
+    wishes = _settings(0.75, 2, ["villagers"], Attack(tour=places))
+    cell.runs(ROAMER, general(wishes, Leader(number, cell.tile(24, 4))))
+    cell.must("2 go to the first place", Window(15, 120), there(number, CLUBMAN, cell.around(24, 4, 4))(2))
+    cell.must("2 go to the second place", Window(50, 240), there(number, CLUBMAN, cell.around(24, 17, 4))(2))
+
+
+def provoked(cell: Cell) -> None:
+    """By the clock nobody would leave for half an hour. One hit on one of them sends all of them."""
+    theirs = cell.put(AVENGER, CLUBMAN, *((6, y) for y in range(7, 13)))
+    (house,) = cell.put(PERSON, HOUSE, (38, 10))
+    hitter = cell.put(PERSON, CLUBMAN, (16, 10))
+    number = cell.number(AVENGER)
+    wishes = _settings(30, 1, ["buildings"], Attack(first=30, provoked=True))
+    wishes["levels"] = {level: Attack(first=30, size=[1, 1]) for level in ("standard", "moderate", "hard")}
+    cell.runs(AVENGER, general(wishes, Leader(number, cell.tile(36, 10))))
+    order = cell.at(30, "hit one of them")
+    _ = order.new_effect.task_object(
+        source_player=cell.number(PERSON), selected_object_ids=hitter, location_object_reference=theirs[2]
+    )
+    cell.spoils("they left before the hit", Window(5, 29), there(number, CLUBMAN, cell.area(24, 0, 41, 19))(1))
+    cell.must("their House is hit", Window(30, 180), hurt(house, HIT))
+
+
+def rival(cell: Cell) -> None:
+    """He goes for his rival until he has seen a building of the person, which a trigger puts up later."""
+    _ = cell.put(SEEKER, CLUBMAN, *((10, y) for y in range(8, 14)))
+    (theirs,) = cell.put(RIVAL, HOUSE, (36, 10))
+    number = cell.number(SEEKER)
+    wishes = _settings(0.5, 2, ["buildings"], Attack(rival=cell.number(RIVAL)))
+    cell.runs(SEEKER, general(wishes, Leader(number, cell.tile(36, 10), person=cell.tile(4, 3))))
+    x, y = cell.tile(4, 3)
+    appears = cell.at(90, "a House of yours appears")
+    _ = appears.new_effect.create_object(
+        object_list_unit_id=HOUSE, source_player=cell.number(PERSON), location_x=x, location_y=y
+    )
+    cell.must("the House of the rival is hit first", Window(10, 89), hurt(theirs, HIT))
+    cell.must("then they come to your House", Window(100, 300), there(number, CLUBMAN, cell.around(4, 3, 3))(2))
+
+
+def escort(cell: Cell) -> None:
+    """The warships sail with the transport to the far shore."""
+    _ = strait(cell)
+    _ = cell.put(ESCORT, CLUBMAN, *SOLDIERS)
+    _ = cell.put(ESCORT, BARRACKS, (4, 9))
+    _ = cell.put(ESCORT, LIGHT_TRANSPORT, SHIP)
+    _ = cell.put(ESCORT, SCOUT_SHIP, (14, 4), (14, 14))
+    number = cell.number(ESCORT)
+    plan = Landing(
+        cell.tile(*ASHORE),
+        goal=cell.tile(36, 9),
+        first=10,
+        pause=20,
+        boards=60,
+        near=14,
+        inland=12,
+        escort=True,
+    )
+    cell.runs(ESCORT, f"{general(Settings(), Leader(number))}\n{by_sea(plan)}")
+    cell.must("4 Clubmen are on the far shore", Window(30, 400), there(number, CLUBMAN, cell.area(26, 0, 41, 19))(4))
+    cell.must(
+        "both warships are off that shore", Window(30, 400), there(number, SCOUT_SHIP, cell.area(19, 0, 27, 19))(2)
+    )
+
+
+def tribute(cell: Cell) -> None:
+    """The count that asks whether you have paid. A trigger sends the gold, so your own click stays to be seen."""
+    person, friend = cell.number(PERSON), cell.number(FRIEND)
+    send = cell.at(10, "send 200 gold")
+    _ = send.new_effect.modify_resource(quantity=300, tribute_list=GOLD, source_player=person, operation=2)
+    _ = send.new_effect.tribute(quantity=200, tribute_list=GOLD_TRIBUTE, source_player=person, target_player=friend)
+    cell.spoils("the count stood there before", Window(2, 9), has(person, SENT_TO + friend, 1))
+    cell.must("the friend has the gold", Window(12, 40), has(friend, GOLD, 150))
+    cell.must("the count says 200 sent", Window(12, 40), has(person, SENT_TO + friend, 200))
+    cell.note("the count says 250, with the fee", Window(12, 40), has(person, SENT_TO + friend, 250))
+
+
+def reinforcements(cell: Cell) -> None:
+    """New soldiers come from a camp and walk to the city, up to two, while the camp stands."""
+    (camp,) = cell.put(SENDER, HOUSE, (5, 5))
+    number = cell.number(SENDER)
+    sent = new_trigger(cell.scenario, "reinforcements: the camp sends soldiers")
+    send_soldiers(sent, number, CLUBMAN, camp, March(at=cell.tile(8, 8), to=cell.tile(30, 8), every=20, most=2))
+    cell.must("one walks to the city", Window(20, 90), there(number, CLUBMAN, cell.around(30, 8, 4))(1))
+    cell.must("a second one follows", Window(40, 140), there(number, CLUBMAN, cell.around(30, 8, 4))(2))
+    cell.never("a third one comes", Window(60, 180), there(number, CLUBMAN, cell.whole)(3))
+
+
+MARCHES = (
+    Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
+    Entry(
+        "provoked",
+        "One hit sends every soldier of our script for the person",
+        (42, 20),
+        (PERSON, AVENGER),
+        provoked,
+        ((PERSON, AVENGER),),
+    ),
+    Entry(
+        "rival",
+        "Our script fights its rival until it has seen a building of the person",
+        (42, 20),
+        (PERSON, SEEKER, RIVAL),
+        rival,
+        ((PERSON, SEEKER), (SEEKER, RIVAL)),
+    ),
+    Entry(
+        "escort", "Warships of our script sail with its transport", SIZE, (PERSON, ESCORT), escort, ((PERSON, ESCORT),)
+    ),
+    Entry(
+        "tribute count",
+        "A trigger counts what the person has sent to a computer player",
+        (10, 10),
+        (PERSON, FRIEND),
+        tribute,
+    ),
+    Entry(
+        "reinforcements",
+        "Triggers send new soldiers from a camp to a city, and no more than asked",
+        (36, 16),
+        (PERSON, SENDER),
+        reinforcements,
+    ),
+)

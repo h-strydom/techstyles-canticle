@@ -19,7 +19,7 @@ SOLDIERS = ((9, 7), (9, 8), (9, 9), (9, 10))
 SHIP, ASHORE = (13, 8), (29, 8)
 
 
-def _strait(cell: Cell) -> int:
+def strait(cell: Cell) -> int:
     """Make two shores with water between them, and return the number of a House on the far one.
 
     Trees keep feet off the rim, so only a ship brings anybody across. The far shore is a beach, as on the maps of the
@@ -60,7 +60,7 @@ def _unload(cell: Cell, ship: int) -> None:
 
 
 def by_triggers(cell: Cell) -> None:
-    _ = _strait(cell)
+    _ = strait(cell)
     far = there(cell.number(FOE), CLUBMAN, cell.area(26, 0, 41, 19))
     soldiers = cell.put(FOE, CLUBMAN, *SOLDIERS)
     (ship,) = cell.put(FOE, LIGHT_TRANSPORT, SHIP)
@@ -74,7 +74,7 @@ def by_triggers(cell: Cell) -> None:
 
 def by_itself(cell: Cell) -> None:
     """Our script only orders an attack. The game must do the rest."""
-    _ = _strait(cell)
+    _ = strait(cell)
     _ = cell.put(LANDER, CLUBMAN, *SOLDIERS)
     _ = cell.put(LANDER, BARRACKS, (4, 9))
     (ship,) = cell.put(LANDER, LIGHT_TRANSPORT, SHIP)
@@ -85,7 +85,7 @@ def by_itself(cell: Cell) -> None:
 
 def again_and_again(cell: Cell) -> None:
     """The part that the missions would use: one ship carries 5, then the next 4 with whom it left behind."""
-    house = _strait(cell)
+    house = strait(cell)
     _ = cell.put(RAIDER, CLUBMAN, *((x, y) for x in (8, 9) for y in range(7, 11)))
     (thrower,) = cell.put(RAIDER, STONE_THROWER, (6, 8))
     (ship,) = cell.put(RAIDER, LIGHT_TRANSPORT, SHIP)
@@ -120,7 +120,7 @@ def fleet(cell: Cell) -> None:
 
 def by_ferry(cell: Cell) -> None:
     """Our script names the ship in its orders: go aboard, sail, unload."""
-    _ = _strait(cell)
+    _ = strait(cell)
     _ = cell.put(FERRY, CLUBMAN, *SOLDIERS)
     (ship,) = cell.put(FERRY, LIGHT_TRANSPORT, SHIP)
     cell.needs("4 are aboard", Window(10, 60), _aboard(ship, 4))
@@ -162,7 +162,7 @@ def _set_ashore(cell: Cell, ship: int, crew: list[int], at: Tile) -> None:
 
 def by_substitute(cell: Cell) -> None:
     """Of the first crew one stays behind. The second ship is sunk on its way."""
-    _ = _strait(cell)
+    _ = strait(cell)
     foe = cell.number(FOE)
     crews = [cell.put(FOE, CLUBMAN, *((9, y + each) for each in range(4))) for y in (4, 12)]
     ships = cell.put(FOE, LIGHT_TRANSPORT, (14, 5), (14, 14))

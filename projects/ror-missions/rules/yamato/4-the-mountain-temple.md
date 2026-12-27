@@ -107,12 +107,12 @@ Status: proposed
 - **Does** (assumed): General opponent within these limits.
 - **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
 - **Does** (described, Wiki excerpt): War Galleys of the brown Kibi patrol the river and attack villagers who build a Dock.
-- **Settings** (assumed): first attack minute 5; size 1 to 3 ships; target your boats and Docks; never lands soldiers.
+- **Settings** (assumed): first attack minute 5; size 1 to 3 ships, and a transport with up to 5 of its soldiers from minute 2; target your boats and Docks, and ashore your camp.
 
 **Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
 
 ## 5. Open doubts and known faults
 
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
-- How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. So either there is a ford, or they land.
+- How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. The map has no ford, so **the build's choice** is that they land: one transport from their Docks, first at minute 2 and then every 6 minutes.
 - Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. So they stay on their mountain, as far as the wiki tells. They have a shore and a Dock, so a landing over the water can follow.

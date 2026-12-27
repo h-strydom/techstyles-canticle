@@ -40,7 +40,8 @@
     },
     "4": {
       "town": {"villagers": 10, "gather": [35, 45, 20, 0], "builds": {}, "ages": {}},
-      "trains": {"Scout Ship": 5, "Bowman": 4},
+      "trains": {"Scout Ship": 5, "Bowman": 4, "Light Transport": 1},
+      "landing": {"first": 2, "pause": 6, "size": 5},
       "guards": 1,
       "attack": {
         "first": 5,
@@ -57,9 +58,20 @@
   },
   "yamato-6": {
     "2": {
-      "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Siege Workshop": 1}, "ages": {}},
+      "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Siege Workshop": 1, "Dock": 1}, "ages": {}},
       "researches": ["Improved Bow", "Composite Bow"],
-      "trains": {"Composite Bowman": 18, "Horse Archer": 6, "Stone Thrower": 4},
+      "trains": {"Composite Bowman": 18, "Horse Archer": 6, "Stone Thrower": 4, "Light Transport": 1},
+      "landing": {
+        "first": 2,
+        "pause": 6,
+        "size": 5,
+        "siege": 1,
+        "near": 40,
+        "harbour": [45, 52],
+        "beach": [53, 85],
+        "goal": [77, 87],
+        "moved": [77, 87]
+      },
       "guards": 4,
       "attack": {
         "first": 1,

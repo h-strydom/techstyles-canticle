@@ -29,6 +29,7 @@ class Landing:
     post: Tile | None = None  # What they guard. Without it, their home.
     escort: bool = False  # The warships go with the ship.
     harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
+    waits: tuple[int, ...] = ()  # The numbers of the triggers that must all have come before the first landing.
 
 
 def by_level() -> str:
@@ -72,7 +73,18 @@ def by_sea(plan: Landing) -> str:
         # In front of the rules that turn the timer.
         head, mark, tail = part.partition("; Whoever stands near the beach is ashore.")
         part = head + _escort() + mark + tail
+    if plan.waits:
+        part = part.replace("    ; waits\n", "    (goal gl-landing-waits 0)\n")
+        _wait_for(rules, plan.waits)
     return in_numbers("\n".join(rules.lines) + "\n\n" + part + (_spare(plan.spare) if plan.spare else ""))
+
+
+def _wait_for(rules: Rules, numbers: tuple[int, ...]) -> None:
+    """Count down the triggers that the landing waits for."""
+    rules.constant("gl-landing-waits", 130)
+    rules.rule(["true"], [f"set-goal gl-landing-waits {len(numbers)}", "disable-self"])
+    for number in numbers:
+        rules.rule([f"event-detected trigger {number}"], ["up-modify-goal gl-landing-waits c:- 1", "disable-self"])
 
 
 def _harbour(tile: Tile) -> str:

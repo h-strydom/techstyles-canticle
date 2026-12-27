@@ -34,7 +34,7 @@ def _rules(text: str) -> list[str]:
 
 
 def _leaves(mission: str, number: int) -> str:
-    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group" in each)
+    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group 0 gl-wave-size" in each)
     return rule
 
 
@@ -107,7 +107,7 @@ def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
 
 def test_the_soga_wait_for_the_war_and_count_their_minute_from_it() -> None:
     assert "(goal gl-begin 1)" in _leaves("6", 2)
-    (begins,) = (rule for rule in _rules(_script("6", 2)) if "(event-detected trigger 32)" in rule)
+    (begins,) = (rule for rule in _rules(_script("6", 2)) if "(set-goal gl-begin 1)" in rule)
     assert "(up-modify-goal gl-next-wave g:+ gl-first)" in begins
     assert "(up-modify-goal gl-late g:+ gl-pause)" in begins
 
@@ -175,3 +175,21 @@ def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
     seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule]
     assert len(seen) == 2  # Whether he leaves, and where to.
     assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)
+
+
+def test_the_brown_kibi_land_beside_your_camp() -> None:
+    text = _script("4", 4)
+    assert "gl-beach-x" in text
+    assert "(goal gl-landing-waits 0)" not in text
+
+
+def test_the_soga_follow_you_over_the_water_once_you_have_moved() -> None:
+    text = _script("6", 2)
+    assert "(defconst gl-landing-waits 130)" in text
+    assert "(set-goal gl-landing-waits 2)" in text
+    for number in (32, 42):
+        assert f"(event-detected trigger {number})" in text
+    _, _, triggers = _ended("6")
+    told = [each for each in triggers if each.name.startswith("player 2 hears that you have moved")]
+    assert told
+    assert all([effect.ai_script_goal for effect in each.effects] == [42] for each in told)

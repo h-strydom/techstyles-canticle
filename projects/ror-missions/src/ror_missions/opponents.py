@@ -15,7 +15,7 @@ from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, beaches, camp, cut_off, shore
-from ror_missions.signals import wonder
+from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -173,12 +173,21 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
             harbour=(haven[0], haven[1]) if (haven := plan.get("harbour")) else None,
+            waits=_waits(player, settings),
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
             near=plan.get("near", 30),
         )
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
+
+
+def _waits(player: Player, settings: Settings) -> tuple[int, ...]:
+    """Give what a transport waits for: the move of the person, and with it the war, when his army waits for one."""
+    if "moved" not in settings.get("landing", {}):
+        return ()
+    war = (signal(WAR, player.number),) if settings.get("attack", {}).get("after") == "war" else ()
+    return (signal(MOVED, player.number), *war)
 
 
 def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[int, int]]:
