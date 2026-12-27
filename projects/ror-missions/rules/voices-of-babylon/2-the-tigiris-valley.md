@@ -124,3 +124,4 @@ Status: proposed
 - Water lies between you and all three, so whoever attacks you on foot must come by ship. A guide tells of Elam leaving its town against towers on its coast: its soldiers do that by themselves when the towers are near.
 - **A Dock by a script failed in [the suite](../../tries.md).** The file has none for Elam, so we add none. If the game does not build it, Elam never crosses. The ways out are those of [I Shall Return](4-i-shall-return.md).
 - **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

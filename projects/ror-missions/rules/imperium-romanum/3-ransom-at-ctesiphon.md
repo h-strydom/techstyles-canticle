@@ -155,3 +155,4 @@ Status: proposed
 - The last goal lies among the towers and houses of an ally. Does the condition see an Artifact that the ally then holds?
 - **The build's choice:** as soon as you hold one of the three Artifacts, all the Raiders go after it.
 - **Not built:** one great attack with nothing as large after it. The Parthian waves grow as all others do.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

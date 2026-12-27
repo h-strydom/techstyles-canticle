@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A town that you find and get is of your architecture and your age. Before, it looked Egyptian and of the first age.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
@@ -43,6 +44,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- The Conquest of Crete: the purple enemy trains villagers, gathers, and replaces the soldiers that it loses. Before, it had one villager and did nothing with it.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
 - Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.

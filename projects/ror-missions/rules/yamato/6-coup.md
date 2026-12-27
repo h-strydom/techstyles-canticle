@@ -103,3 +103,4 @@ Status: proposed
 - The tribute counts all that you ever sent to the Soga. Whoever sends more at once is paid up for the next times.
 - Until your war the Soga see the Fujiwara as an ally and the Fujiwara see the Soga as an enemy, as in the file. From then on both are enemies.
 - **To look at in the game:** the tribute is read from the stock number 452, "P2 Tribute". A trigger stores it as a resource, and it counts what you sent in every resource and not only gold. The game has no count of gold alone.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

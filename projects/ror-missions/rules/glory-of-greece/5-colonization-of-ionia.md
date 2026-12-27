@@ -120,3 +120,4 @@ Status: proposed
 - The Luwians land from a Light Transport. How hard the two are is not seen in the game.
 - The pirates sail Scout Ships all the time. The War Galleys that a guide tells of need upgrades, and they have none yet.
 - **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

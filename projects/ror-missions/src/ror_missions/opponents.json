@@ -234,6 +234,18 @@
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 20, "Stone Thrower": 3},
       "helps": 12
+    },
+    "4": {
+      "town": {
+        "villagers": 12,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Barracks": 1},
+        "ages": {},
+        "food": 400
+      },
+      "researches": ["Improved Bow"],
+      "trains": {"Improved Bowman": 17, "Short Swordsman": 26},
+      "helps": 12
     }
   },
   "glory-of-greece-4": {

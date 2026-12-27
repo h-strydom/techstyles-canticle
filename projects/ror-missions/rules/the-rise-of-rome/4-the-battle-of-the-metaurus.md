@@ -112,3 +112,4 @@ Status: proposed
 - The full guide won by a Wonder in the western corner, and neither brother attacked it.
 - Not built: that Hannibal keeps to another crossing than Hasdrubal. A script names where its soldiers go, and the game picks the way there.
 - Not built: that Hannibal settles again in the north. Only the full guide tells it, and our town part founds no town at a chosen place.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

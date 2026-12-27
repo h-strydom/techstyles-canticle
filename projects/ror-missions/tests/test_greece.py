@@ -82,7 +82,7 @@ def test_everybody_with_a_wish_has_settings() -> None:
     """In Xenophon's March all four Persians are guards, and the game leads them."""
     mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
     named = {name.rpartition("-")[2]: sorted(int(number) for number in players) for name, players in mine.items()}
-    assert named == {"1": [2, 3, 4], "2": [2], "3": [2, 3], "4": [2], "5": [2, 3], "6": [2, 3], "8": [2, 3, 4]}
+    assert named == {"1": [2, 3, 4], "2": [2], "3": [2, 3, 4], "4": [2], "5": [2, 3], "6": [2, 3], "8": [2, 3, 4]}
     assert set(MISSIONS) - set(named) == {"7"}
 
 
