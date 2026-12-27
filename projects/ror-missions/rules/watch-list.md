@@ -45,7 +45,7 @@ The three Hittite missions come first, because they are built first.
 
 **8. [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md)**
 
-- In which minute is the Wonder of Nineveh (red) begun, and when does it stand?
+- When does the Wonder of Nineveh (red) stand, if nobody disturbs it? It is begun at once.
   - Answer: ____
 
 ### Yamato

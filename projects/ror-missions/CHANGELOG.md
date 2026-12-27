@@ -39,7 +39,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The towns of the other missions build a lost Barracks, Archery Range or Stable again.
 - The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
 - The Caravan: you lose with your last unit, also when you have found buildings. A Priest is a unit.
-- The Conquest of Nineveh: Nineveh builds new warships at its Docks. Before, a ship that you sank was not replaced. It never has more than the 12 that stand at the start, and its villagers now cut the wood for them.
+- The Conquest of Nineveh: Nineveh begins its Wonder at once, with two villagers, and runs a town beside it. It replaces the ships that you sink, up to the 12 of the start.
 
 ### Ascent of Egypt
 
