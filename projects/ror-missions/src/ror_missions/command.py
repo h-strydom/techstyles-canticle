@@ -260,8 +260,8 @@ def _install(options: _Options) -> int:
         print(line)
     try:
         done = install(wishes)
-        if options.after_take and done == 0:
-            print(remember_installed())
+        if options.after_take and done == 0 and (now := remember_installed()):
+            print(now)
         return done  # noqa: TRY300 the rest is about what went wrong
     except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
         if not options.after_take:

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from made_mods import BUILT, HITTITES, build_writes, built_from, files_of, run, write
 
-from ror_missions import command, install
+from ror_missions import install
 from ror_missions.installed import MARKER
 
 
@@ -98,14 +98,6 @@ def test_after_a_take_a_problem_is_one_line_and_no_failure(
     assert len(said) == 1
     assert "git take" in said[0]
     assert files_of(mod) == before
-
-
-@pytest.fixture(autouse=True)
-def no_news(monkeypatch: pytest.MonkeyPatch) -> None:
-    """What is new in the changelog has tests of its own, and it would remember this take in our own copy."""
-    monkeypatch.setattr(command, "news", list[str])
-    monkeypatch.setattr(command, "remember_installed", str)
-    monkeypatch.setattr(command, "still_installed", str)
 
 
 @pytest.mark.parametrize("more", [["--after-take"], []])
