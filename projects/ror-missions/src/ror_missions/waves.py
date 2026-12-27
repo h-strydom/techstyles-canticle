@@ -264,8 +264,8 @@ def _rival(rules: Rules, leads: Leader, rival: int, *, finds: bool) -> None:
 
 def _turns(rules: Rules, leads: Leader, rival: int) -> None:
     """Send every third wave to the rival again, once he has found the person. A goal counts each wave once."""
-    rules.constant("gl-turn", 140)
-    rules.constant("gl-turned", 141)
+    rules.constant("gl-turn", 166)
+    rules.constant("gl-turned", 167)
     rules.rule(["true"], ["set-goal gl-turn 0", "set-goal gl-turned 0", "disable-self"])
     fresh = ["goal gl-left 1", "goal gl-turned 0", "goal gl-found-you 1"]
     rules.rule(fresh, ["up-modify-goal gl-turn c:+ 1"])

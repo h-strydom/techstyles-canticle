@@ -271,3 +271,10 @@ def test_the_brown_kibi_keep_the_wood_of_their_transport() -> None:
     ships = [rule for rule in _rules(_script("4", 4)) if "(train 539)" in rule]
     assert ships
     assert all("(wood-amount >= 300)" in rule for rule in ships)
+
+
+def test_the_turns_of_the_waves_leave_the_goals_of_a_search_state_alone() -> None:
+    """The mixed waves keep a search state in the four goals from 140, and counted the turns over it."""
+    goals = {int(found) for found in re.findall(r"\(defconst gl-turn(?:ed)? (\d+)\)", _script("7", 2))}
+    assert goals
+    assert not goals & set(range(140, 144))
