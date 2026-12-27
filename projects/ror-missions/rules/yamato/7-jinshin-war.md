@@ -82,7 +82,7 @@ Status: proposed
 - **Does** (shown): Attacks Asuka from the start.
 - **Does** (described, Wiki excerpt and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
 - **You** (shown): Raid his second town, and help Asuka.
-- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka, and from the moment he has seen a building of yours, you; at the latest from minute 12 (18 on Standard, 9 on Hard) you, seen or not; never both at once.
+- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka, and from the moment he has seen a building of yours, you, and at the latest from minute 12 (18 on Standard, 9 on Hard) you, seen or not; never both at once.
 
 ### Asuka (3), yellow, Choson
 
