@@ -80,6 +80,16 @@ def test_builds_again_when_something_that_it_is_built_from_differs(
     assert f"{HITTITES}: updated" in capsys.readouterr().out
 
 
+def test_a_take_names_the_version_that_is_played_now(
+    profile: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(command, "news", lambda: ["Version 7."])
+    monkeypatch.setattr(command, "remember_installed", lambda: "You play version 7 now.")
+    assert run(profile, "--after-take") == 0
+    said = capsys.readouterr().out.splitlines()
+    assert (said[0], said[-1]) == ("Version 7.", "You play version 7 now.")
+
+
 @pytest.mark.parametrize("problem", ["game", "added file", "no profile"])
 def test_after_a_take_a_problem_is_one_line_and_no_failure(
     problem: str, mod: Path, profile: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -98,12 +108,6 @@ def test_after_a_take_a_problem_is_one_line_and_no_failure(
     assert len(said) == 1
     assert "git take" in said[0]
     assert files_of(mod) == before
-
-
-@pytest.fixture(autouse=True)
-def no_news(monkeypatch: pytest.MonkeyPatch) -> None:
-    """What is new in the changelog has tests of its own, and it would remember this take in our own copy."""
-    monkeypatch.setattr(command, "news", list[str])
 
 
 @pytest.mark.parametrize("more", [["--after-take"], []])

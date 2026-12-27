@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ror_missions.news import CHANGELOG, TAKEN, new_lines, news
+from ror_missions.news import CHANGELOG, TAKEN, new_lines, news, remember_installed, still_installed
 
 OLD = "## Not published yet\n\n### All missions\n\n- Rocks differ.\n\n### Ascent of Egypt\n\n- Trade works.\n"
 NEW = OLD.replace("- Rocks", "- Fish are found.\n- Rocks") + "\n### Glory of Greece\n\n- The Spartans storm.\n"
@@ -51,10 +51,30 @@ def test_the_first_time_it_tells_what_the_merge_brought(root: Path) -> None:
 def test_each_take_tells_only_what_came_after_the_last(root: Path) -> None:
     _ = _git(root, "update-ref", TAKEN, "HEAD")
     _ = _commit(root, NEW)
-    assert news(root)[0] == "New since your last `git take`:"
-    assert news(root) == ["Nothing new since your last `git take`."]
+    assert news(root)[0] == "Version 2. Your last `git take` was version 1. New:"
+    assert news(root) == ["Version 2. Nothing new since your last `git take`."]
     _ = _commit(root, NEW)
-    assert news(root) == ["Nothing new that you notice in the game."]
+    assert news(root) == ["Version 3. Your last `git take` was version 2. Nothing new that you notice in the game."]
+
+
+def test_a_failed_install_names_the_version_that_is_still_played(root: Path) -> None:
+    assert not still_installed(root)
+    assert remember_installed(root).startswith("You play version 1 now.")
+    _ = _commit(root, NEW)
+    assert still_installed(root) == "You still play version 1."
+
+
+def test_a_take_after_work_that_was_thrown_away_names_only_the_version(root: Path) -> None:
+    """The place of the last take is no part of this history, so nobody can say what is new since then."""
+    start = _git(root, "rev-parse", "HEAD")
+    _ = _git(root, "update-ref", TAKEN, _commit(root, NEW))
+    _ = _git(root, "update-ref", "HEAD", start)
+    assert news(root) == ["Version 1."]
+
+
+def test_a_folder_without_git_remembers_nothing(tmp_path: Path) -> None:
+    assert not remember_installed(tmp_path)
+    assert not still_installed(tmp_path)
 
 
 def test_a_copy_that_never_merged_says_nothing(root: Path) -> None:
