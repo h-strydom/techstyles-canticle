@@ -98,7 +98,7 @@ def test_cassivellaunus_waits_until_he_sees_you() -> None:
     [("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("ave-caesar-2", 2), ("imperium-romanum-1", 4)],
 )
 def test_navies_send_only_warships(mission: str, number: int) -> None:
-    (leaves,) = (rule for rule in rules_of(_script(mission, number)) if "up-create-group 0 gl-wave-size" in rule)
+    (leaves,) = (rule for rule in rules_of(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 

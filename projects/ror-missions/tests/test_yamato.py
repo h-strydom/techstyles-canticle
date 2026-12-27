@@ -35,7 +35,7 @@ def _rules(text: str) -> list[str]:
 
 
 def _leaves(mission: str, number: int) -> str:
-    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group 0 gl-wave-size" in each)
+    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group 0 0 c: wave" in each)
     return rule
 
 
