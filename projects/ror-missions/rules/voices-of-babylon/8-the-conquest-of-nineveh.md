@@ -89,7 +89,7 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 ### Differences from the original
 
-None known.
+- **Nineveh gets 200 food at the start.** It has one villager and no food. Without it a dead villager could not be replaced, and the owner saw that they are.
 
 ## 4. Intended behaviour
 
@@ -104,20 +104,20 @@ Status: proposed
 - **Does** (seen): Builds no second Wonder when the first is destroyed.
 - **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 5; size 2 to 6 ships; target your Dock and your coast; never puts a third villager to the Wonder.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 5; target your Dock and your coast; never puts a third villager to the Wonder.
 
 ### Nimrud (3), yellow, Assyrian
 
 - **Goal** (shown): Fight beside Nineveh. It is the grown town nearer to you.
 - **Does** (assumed): General opponent.
-- **Settings** (assumed): first attack minute 10; size 4 to 12; target your town; never builds a Wonder.
+- **Settings** (assumed): first attack minute 10; size 4 to 12; target what of yours it has seen beyond the water; never builds a Wonder.
 
 ### Assyrian Defenders (4), brown (here purple), Assyrian
 
 - **Goal** (shown): Guard the ways to Nineveh with four towers and four Heavy Catapults.
 - **Does** (shown): Cannot grow, because it has no resources.
 - **Does** (assumed): Guard.
-- **Settings** (assumed): first attack none; size 2; target who comes near; never leaves its posts.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never leaves its posts.
 
 **Watch in the original:** in which minute the Wonder is begun, and when it stands.
 
@@ -129,3 +129,5 @@ Status: proposed
 - **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must count the loss of a Wonder or of its foundation only after it was there, and make Nineveh build it.
 - The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
 - The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.
+- Water lies between you and Nimrud, so it attacks on foot only whom it has seen on its own land.
+- The Wonder is begun at (97, 32) inside the walls, in minute 5 on Moderate. Both are guesses.

@@ -111,7 +111,7 @@ Status: proposed
 - **Does** (shown): Four posts behind a wall, with three villagers, 18 soldiers and no resources.
 - **Does** (assumed): Lets you pass as long as you do not fight.
 - **Does** (described, Full guide): Never attacks your camp.
-- **Settings** (assumed): first attack none; size one post; target who attacks it; never starts a fight.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never starts a fight.
 
 ### Elamites (3), yellow, Persian
 
@@ -129,7 +129,7 @@ Status: proposed
 - **Does** (assumed): Guard. The ships attack what crosses the water.
 - **Does** (described, Wiki excerpt): Between the shore and the Artifact stand Ballistas, Heavy Cavalry, Catapults and Guard Towers.
 - **You** (shown): Gather allies on the way. From the shallows, Priests and Catapults can reach the defences.
-- **Settings** (assumed): first attack none; size one post, 1 to 2 ships; target who comes near; never leaves the city.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never leaves the city.
 
 **Watch in the original:** whether the first Elamites really let you pass.
 

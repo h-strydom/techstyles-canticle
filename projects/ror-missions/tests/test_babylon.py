@@ -1,0 +1,144 @@
+"""Reads the scripts and triggers of Voices of Babylon: who waits for a war, who lands, who guards, and the Wonder."""
+
+import pytest
+from mission_reading import campaign_missions, ended, rules, sending
+
+from ror_missions import changes, settings
+from ror_missions.names import object_name
+from ror_missions.opponents import script_for
+from ror_missions.reach import Ground, pieces
+from ror_missions.settings import numbers
+from scenarios.library import Scenario
+
+CAMPAIGN = "voices-of-babylon"
+BEACH = 2  # The ground of the original.
+MISSIONS = campaign_missions(CAMPAIGN)
+LANDINGS = [
+    (name.rpartition("-")[2], int(number))
+    for name, players in settings.all_settings().items()
+    if name.startswith(CAMPAIGN)
+    for number, his in players.items()
+    if "lands" in his
+]
+
+
+def _script(mission: str, number: int) -> str:
+    return script_for(MISSIONS[mission], f"{CAMPAIGN}-{mission}", number)
+
+
+def _ended(mission: str) -> tuple[Scenario, dict[int, int]]:
+    return ended(f"{CAMPAIGN}-{mission}", MISSIONS[mission])
+
+
+def test_everybody_with_a_wish_has_settings() -> None:
+    mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
+    named = {name.rpartition("-")[2]: sorted(int(number) for number in players) for name, players in mine.items()}
+    assert named == {"1": [2, 3], "2": [2, 3, 4], "3": [4], "4": [2], "7": [2, 3], "8": [2, 3]}
+
+
+@pytest.mark.parametrize(("mission", "guards"), [("3", [3]), ("5", [2, 3, 4]), ("6", [2, 3, 4, 5]), ("8", [4])])
+def test_guards_stand_at_their_places(mission: str, guards: list[int]) -> None:
+    assert changes.guards(f"{CAMPAIGN}-{mission}") == guards
+    scenario, _ = _ended(mission)
+    told = [each for each in scenario.trigger_manager.triggers if each.name.endswith("stands guard")]
+    assert [each.effects[0].source_player for each in told] == guards
+
+
+def test_the_sumerians_come_by_themselves_and_sooner_when_you_begin() -> None:
+    text = _script("1", 2)
+    assert "(set-signal 2)" in text
+    assert "(event-detected trigger 32)" in text
+    assert "(up-modify-goal gl-next-wave g:min gl-soon)" in text
+    levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-1"]["2"]) for level in settings.SHARES]
+    assert [each["gl-provoked"] for each in levels] == [450, 300, 225]
+    assert levels[1]["gl-wave-size"] == 1  # A single Axeman comes first.
+    scenario, _ = _ended("1")
+    (told,) = sending(scenario, 32)
+    assert [each.source_player for each in told.conditions if each.source_player > 0] == [1]
+
+
+def test_the_akkadians_attack_only_after_you_begin_the_war() -> None:
+    text = _script("1", 3)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    assert "(goal gl-begin 1)" in leaves
+    (hears,) = (rule for rule in rules(text) if "(event-detected trigger 33)" in rule)
+    assert "(up-modify-goal gl-next-wave g:+ gl-first)" in hears
+    assert "set-signal" not in text
+    scenario, _ = _ended("1")
+    assert len(sending(scenario, 33)) == 1
+
+
+def test_the_elba_raiders_go_for_who_takes_their_artifact() -> None:
+    scenario, ids = _ended("2")
+    (taken,) = (each for each in scenario.trigger_manager.triggers if "hears that you have the Artifact" in each.name)
+    original = MISSIONS["2"]
+    first = original.players[1].objects[0]
+    theirs = min(
+        (thing for thing in original.neutral if object_name(thing.kind) == "Artifact"),
+        key=lambda thing: (thing.x - first.x) ** 2 + (thing.y - first.y) ** 2,
+    )
+    assert (int(theirs.x), int(theirs.y)) == (54, 38)
+    assert [each.unit_object for each in taken.conditions] == [ids[theirs.id]]
+    assert "(goal gl-called 1)" in _script("2", 2)
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDINGS)
+def test_whoever_lands_has_a_ship_and_a_beach_beside_his_water(mission: str, number: int) -> None:
+    original = MISSIONS[mission]
+    his = settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
+    assert "Light Transport" in his.get("trains", {})
+    x, y = his.get("lands", {}).get("beach", [0, 0])
+    width = original.width
+    assert original.terrain[y * width + x] == BEACH
+    things = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
+    ground = Ground("original", width, original.terrain, [(each.kind, each.x, each.y) for each in things])
+    sea = pieces(ground, "ship")
+    largest = max({number for number in sea if number >= 0}, key=sea.count)
+    assert largest in {sea[(y + down) * width + x + right] for right, down in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    text = _script(mission, number)
+    assert f"(set-goal gl-beach-x {x})" in text
+    assert "(up-modify-goal gl-landing-at g:= gl-lands-first)" in text
+
+
+def test_warships_go_with_the_transports_where_the_rules_say_so() -> None:
+    for mission, number in (("4", 2), ("7", 3)):
+        assert "up-find-local c: 922 c: 10" in _script(mission, number)
+    assert "up-find-local c: 922 c: 10" not in _script("2", 4)
+
+
+def test_nineveh_begins_one_wonder_at_its_place_with_two_builders() -> None:
+    text = _script("8", 2)
+    assert "(set-strategic-number sn-cap-civilian-builders 2)" in text
+    assert "(set-goal gl-monument-x 97)" in text
+    assert "(set-goal gl-monument-y 32)" in text
+    (builds,) = (rule for rule in rules(text) if "up-build 3 0 c: 276" in rule)
+    assert "(up-compare-goal gl-wonders < 1)" in builds
+    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
+    assert "(disable-self)" in done  # When the player destroys it, no second one comes.
+    levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["2"]) for level in settings.SHARES]
+    assert [each["gl-monument-at"] for each in levels] == [450, 300, 225]
+    scenario, _ = _ended("8")
+    (gift,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("first villagers"))
+    assert [(each.source_player, each.quantity) for each in gift.effects] == [(2, 200)]
+
+
+def test_the_wonder_has_room_where_nineveh_begins_it() -> None:
+    original = MISSIONS["8"]
+    plan = settings.all_settings()[f"{CAMPAIGN}-8"]["2"].get("town", {}).get("monument", {})
+    things = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
+    ground = Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things])
+    land = pieces(ground, "foot")
+    around = range(-2, 3)
+    under = {land[(plan["y"] + down) * original.width + plan["x"] + right] for right in around for down in around}
+    assert len(under) == 1
+    assert -1 not in under
+
+
+def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
+    text = _script("3", 4)
+    searches = [rule for rule in rules(text) if "up-find-remote c: 904 c: 40" in rule]
+    assert searches
+    assert all("up-remove-objects 2 44 < 45" in rule for rule in searches)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    assert "(up-compare-goal gl-found-others > 0)" in leaves
+    assert "(set-goal gl-camp-x 99)" in text

@@ -71,7 +71,7 @@ Read from the original with the SHA-256 `7be4af70d9c1e420acd5e94398d9b141a500b17
 
 ### Differences from the original
 
-None known.
+- **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, on the river west of your town. In the original the computer may choose.
 
 ## 4. Intended behaviour
 
@@ -92,7 +92,7 @@ Status: proposed
 - **Does** (shown): Towns behind walls, five Axemen, a Siege Workshop, a Dock and two transports.
 - **Does** (described, Full guide): Sends transports full of soldiers over the river. They are the main danger. When you destroy a Dock, it builds another, often in a new place.
 - **You** (shown): Enemies come from all sides, so walls and towers come first. Look for the help that Assyria sent, in the desert and on the river.
-- **Settings** (assumed): first attack minute 15; size 4 to 12; target your town, from the shore; never without a warship beside its transports.
+- **Settings** (assumed): first attack minute 15; size 1 to 3 warships, and a transport with up to 5 soldiers and a Stone Thrower; target your Docks and ships, and your town from the shore; never without its warships beside the transport.
 
 **Watch in the original:** when the first transports of yellow land, and how many soldiers they bring.
 

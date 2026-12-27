@@ -5,15 +5,15 @@ from dataclasses import replace
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from mission_reading import campaign_missions, rules
 
 from ror_missions import settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.ending import DEFENSIVE, STAND_GROUND, end
-from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.landing import Landing, by_sea
-from ror_missions.layout import laid_out, short_name
+from ror_missions.layout import laid_out
 from ror_missions.names import object_name
 from ror_missions.opponents import general, script_for
 from ror_missions.scouting import way
@@ -23,19 +23,11 @@ from ror_missions.waves import Leader
 from scenarios.library import Scenario
 
 CAMPAIGN = "ascent-of-egypt"
-MISSIONS = {
-    short_name(mission).removeprefix(f"{CAMPAIGN}-"): load(mission)
-    for mission in all_missions(KEPT)
-    if short_name(mission).startswith(CAMPAIGN)
-}
+MISSIONS = campaign_missions(CAMPAIGN)
 
 
 def _script(mission: str, number: int) -> str:
     return script_for(MISSIONS[mission], f"{CAMPAIGN}-{mission}", number)
-
-
-def _rules(text: str) -> list[str]:
-    return text.split("(defrule")[1:]
 
 
 def _values(text: str, goal: str) -> list[int]:
@@ -135,7 +127,7 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
 def test_lower_egypt_saves_its_food_for_the_race() -> None:
     """The longer the race, the more it keeps, until it has the 2000 of its goal."""
     text = _script("6", 2)
-    saved = [rule for rule in _rules(text) if "food-amount <" in rule]
+    saved = [rule for rule in rules(text) if "food-amount <" in rule]
     amounts = [int(found[1]) for rule in saved for found in re.finditer(r"food-amount < (\d+)", rule)]
     assert amounts == [250 * step for step in range(1, 9)]
     assert all("(set-goal gl-saving 1)" in rule and "(set-goal gl-holding 1)" in rule for rule in saved)
@@ -147,23 +139,23 @@ def test_lower_egypt_saves_its_food_for_the_race() -> None:
 
 def test_lower_egypt_is_not_done_before_its_time() -> None:
     """With an eighth missing nobody gathers food any more, until the last minute has come."""
-    rules = _rules(_script("6", 2))
-    (brake,) = (rule for rule in rules if "sn-food-gatherer-percentage 0)" in rule)
+    listed = rules(_script("6", 2))
+    (brake,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
     assert "(up-compare-goal gl-time g:< gl-keeps-end)" in brake
     assert "(food-amount >= 1750)" in brake
-    before = rules[rules.index(brake) - 1]
+    before = listed[listed.index(brake) - 1]
     assert "sn-food-gatherer-percentage 60)" in before
     assert "disable-self" not in before
 
 
 def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:
     """The soldiers of the next attack are always paid. What is beyond them waits for the goal."""
-    (trains,) = (rule for rule in _rules(_script("6", 2)) if "(train 281)" in rule)
+    (trains,) = (rule for rule in rules(_script("6", 2)) if "(train 281)" in rule)
     assert "(or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size))" in trains
 
 
 def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
-    (war,) = (rule for rule in _rules(_script("7", 3)) if "gl-time g:>= gl-war" in rule)
+    (war,) = (rule for rule in rules(_script("7", 3)) if "gl-time g:>= gl-war" in rule)
     assert "(set-signal 3)" in war
     assert "(up-modify-goal gl-war c:- 60)" in _script("7", 3)
     assert "gl-war" not in _script("7", 4)
@@ -174,16 +166,16 @@ def test_the_stone_thrower_stays_at_home_in_the_first_attack() -> None:
     text = _script("8", 2)
     assert _values(text, "gl-siege") == [0, 0, 0]
     assert _values(text, "gl-siege-later") == [1, 1, 1]
-    rules = _rules(text)
-    leaves = next(place for place, rule in enumerate(rules) if "up-create-group" in rule)
-    later = next(place for place, rule in enumerate(rules) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
+    listed = rules(text)
+    leaves = next(place for place, rule in enumerate(listed) if "up-create-group" in rule)
+    later = next(place for place, rule in enumerate(listed) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
     assert later == leaves + 1  # The next part takes the sign away that a wave has left.
     assert min(_values(text, "gl-smallest")) > 1  # It never goes alone.
 
 
 def test_ships_leave_and_the_soldiers_stay() -> None:
     for mission, number in (("7", 4), ("9", 2), ("10", 2), ("11", 2)):
-        (leaves,) = (rule for rule in _rules(_script(mission, number)) if "up-create-group" in rule)
+        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group" in rule)
         assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -207,7 +199,7 @@ def test_a_player_without_a_ship_has_no_water() -> None:
 
 def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
-    (leaves,) = (rule for rule in _rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
     assert "(up-filter-distance c: -1 c: 25)" in leaves
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     (home,) = (thing for thing in original.players[1].objects if object_name(thing.kind) == "Town Center")
@@ -266,5 +258,5 @@ def test_nobody_lands_before_the_game_has_shown_it() -> None:
 
 
 def test_the_docks_that_ships_look_for_are_all_forms_of_it() -> None:
-    aims = "".join(rule for rule in _rules(_script("10", 2)) if "up-find-remote" in rule)
+    aims = "".join(rule for rule in rules(_script("10", 2)) if "up-find-remote" in rule)
     assert all(f"up-find-remote c: {form} " in aims for form in switched(("Dock",), "buildings"))

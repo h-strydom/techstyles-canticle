@@ -54,6 +54,7 @@ Read from the original with the SHA-256 `26796758efcbd83ce975c58a7661c92bdef90cb
 ### Differences from the original
 
 - Both sides are neutral in the file. They are enemies from the start here, because neutral units do not fight in Return of Rome, and the whole mission is the attack of the Elamites.
+- **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, on the west shore of the far land, south of the old city. In the original the computer may choose.
 
 ## 4. Intended behaviour
 
@@ -67,9 +68,11 @@ Status: proposed
 - **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
 - **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
-- **Settings** (assumed): first attack on Babylon minute 2 with 25, and on your new town minute 25; size 6 to 14; target the town that it has found; never looks for you across the water before that.
+- **Settings** (assumed): first attack minute 2, with 25 on foot and horse against Babylon; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
 
 ## 5. Open doubts and known faults
 
 - The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.
+- Where you build your new town is your choice, and the landing does not follow it. Is the chosen beach near enough to where one settles?
+- The Elamites have no Dock and no ship at the start. They must build both before they can cross.

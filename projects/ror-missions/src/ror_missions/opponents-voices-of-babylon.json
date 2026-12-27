@@ -1,0 +1,176 @@
+{
+  "voices-of-babylon-1": {
+    "2": {
+      "town": {
+        "villagers": 18,
+        "gather": [50, 30, 20, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1, "Market": 1, "Temple": 1},
+        "ages": {"Tool Age": 6, "Bronze Age": 13}
+      },
+      "researches": ["Battle Axe", "Wheel"],
+      "trains": {"Clubman": 6, "Chariot": 4, "Chariot Archer": 4, "Priest": 3},
+      "guards": 3,
+      "attack": {
+        "first": 12,
+        "pause": 5,
+        "size": [1, 8],
+        "grows": 2,
+        "at": ["villagers", "buildings"],
+        "turns": true,
+        "provoked": 5
+      }
+    },
+    "3": {
+      "town": {
+        "villagers": 10,
+        "gather": [60, 40, 0, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1},
+        "ages": {"Tool Age": 10}
+      },
+      "trains": {"Bowman": 8},
+      "guards": 2,
+      "attack": {"first": 8, "pause": 6, "size": [2, 5], "grows": 1, "at": ["villagers", "buildings"], "after": "war"}
+    }
+  },
+  "voices-of-babylon-2": {
+    "2": {"attack": {"follows": "Artifact"}},
+    "3": {
+      "town": {
+        "villagers": 14,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Market": 1, "Archery Range": 1, "Stable": 1, "Temple": 1},
+        "ages": {"Bronze Age": 15}
+      },
+      "researches": ["Wheel"],
+      "trains": {"Scout Ship": 8, "Light Transport": 1, "Clubman": 6, "Chariot Archer": 4, "Priest": 2},
+      "guards": 1,
+      "attack": {
+        "first": 12,
+        "pause": 6,
+        "size": [2, 6],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      },
+      "lands": {"beach": [96, 31], "first": 22, "pause": 8, "size": 4}
+    },
+    "4": {
+      "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1}, "ages": {}},
+      "trains": {"Scout Ship": 2, "Light Transport": 1, "Clubman": 8, "Bowman": 8},
+      "guards": 4,
+      "lands": {"beach": [96, 31], "first": 15, "pause": 6, "size": 5}
+    }
+  },
+  "voices-of-babylon-3": {
+    "4": {
+      "town": {
+        "villagers": 14,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Dock": 1, "Stable": 1, "Academy": 1, "Market": 1},
+        "ages": {}
+      },
+      "trains": {"Scout Ship": 3, "Bowman": 6, "Hoplite": 5},
+      "guards": 3,
+      "attack": {
+        "first": 25,
+        "pause": 7,
+        "size": [2, 6],
+        "grows": 1,
+        "at": ["villagers", "buildings"],
+        "waits": true,
+        "camp": [99, 72],
+        "avoids": [10, 64, 45]
+      }
+    }
+  },
+  "voices-of-babylon-4": {
+    "2": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1, "Siege Workshop": 1, "Dock": 1, "Market": 1},
+        "ages": {}
+      },
+      "trains": {"Bowman": 14, "Cavalry": 8, "Stone Thrower": 3, "Scout Ship": 4, "Light Transport": 1},
+      "guards": 3,
+      "attack": {
+        "first": 2,
+        "pause": 6,
+        "size": [25, 14],
+        "grows": 1,
+        "at": ["buildings", "villagers"],
+        "siege": 5
+      },
+      "lands": {"beach": [52, 86], "first": 25, "pause": 7, "size": 5, "siege": 1, "escort": true}
+    }
+  },
+  "voices-of-babylon-7": {
+    "2": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Archery Range": 1, "Stable": 1, "Barracks": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Battle Axe", "Wheel"],
+      "trains": {"Clubman": 8, "Cavalry": 4, "Chariot": 4, "Chariot Archer": 4},
+      "guards": 3,
+      "attack": {"first": 8, "pause": 5, "size": [4, 10], "grows": 1, "at": ["villagers", "buildings"]}
+    },
+    "3": {
+      "town": {
+        "villagers": 18,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Siege Workshop": 1, "Dock": 1, "Market": 1},
+        "ages": {"Iron Age": 30}
+      },
+      "trains": {"Scout Ship": 6, "Light Transport": 1, "Clubman": 10, "Bowman": 8, "Stone Thrower": 2},
+      "guards": 1,
+      "attack": {
+        "first": 15,
+        "pause": 6,
+        "size": [1, 3],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      },
+      "lands": {"beach": [60, 71], "first": 15, "pause": 6, "size": 5, "siege": 1, "escort": true}
+    }
+  },
+  "voices-of-babylon-8": {
+    "2": {
+      "town": {
+        "villagers": 4,
+        "gather": [100, 0, 0, 0],
+        "builds": {},
+        "ages": {},
+        "monument": {"latest": 5, "x": 97, "y": 32, "builders": 2},
+        "food": 200
+      },
+      "guards": 4,
+      "attack": {
+        "first": 5,
+        "pause": 5,
+        "size": [2, 6],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      }
+    },
+    "3": {
+      "town": {"villagers": 16, "gather": [45, 30, 25, 0], "builds": {}, "ages": {"Iron Age": 25}},
+      "trains": {"Bowman": 8, "Cavalry": 5, "Short Swordsman": 6},
+      "guards": 3,
+      "attack": {
+        "first": 10,
+        "pause": 6,
+        "size": [4, 12],
+        "grows": 2,
+        "at": ["buildings", "villagers"],
+        "waits": true,
+        "camp": [14, 44],
+        "avoids": [16, 110, 40]
+      }
+    }
+  }
+}

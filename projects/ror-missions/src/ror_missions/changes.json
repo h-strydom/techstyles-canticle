@@ -25,7 +25,13 @@
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
   "stands still": {"ascent-of-egypt-5": [2]},
-  "stands guard": {"ascent-of-egypt-3": [2]},
+  "stands guard": {
+    "ascent-of-egypt-3": [2],
+    "voices-of-babylon-3": [3],
+    "voices-of-babylon-5": [2, 3, 4],
+    "voices-of-babylon-6": [2, 3, 4, 5],
+    "voices-of-babylon-8": [4]
+  },
   "ends otherwise": {
     "ascent-of-egypt-9": {"no conquest": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},

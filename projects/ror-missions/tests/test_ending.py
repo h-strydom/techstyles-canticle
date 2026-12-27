@@ -231,7 +231,7 @@ def test_everybody_finds_a_discovery_for_himself() -> None:
 
 
 def test_a_town_goes_to_war_when_you_are_no_ally_any_more() -> None:
-    """In Holy Man both towns are allies, until you make one neutral or an enemy. Nothing else begins the war."""
+    """In Holy Man both towns are allies, until you make one neutral or an enemy. The Sumerians also begin it."""
     you = Person("You", human=True, neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
     towns = [Person("Town", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
     mission = Invented([you, *towns], mode=CUSTOM, settings=(0,) * 7)
@@ -245,7 +245,9 @@ def test_a_town_goes_to_war_when_you_are_no_ally_any_more() -> None:
         timer, stance = war.conditions
         assert timer.timer >= 1  # Not at second 0, before the stances of the start stand.
         assert (stance.quantity, stance.inverted, stance.source_player, stance.target_player) == (0, 1, 1, town)
-    assert not {"AI_SIGNAL", "CAPTURE_OBJECT"} & {text.partition(" ")[0] for each in triggers for text in _asks(each)}
+    (turns,) = (each for each in triggers if each.name.endswith("goes to war with you"))
+    assert [each.ai_signal for each in turns.conditions] == [2]
+    assert "CAPTURE_OBJECT" not in {text.partition(" ")[0] for each in triggers for text in _asks(each)}
     changed = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-1")
     assert [player.stances[0] for player in changed.players[1:]] == [0, 0]
     assert changed.players[0].stances[1:3] == (0, 0)  # Both ways, so that the war is your step.
