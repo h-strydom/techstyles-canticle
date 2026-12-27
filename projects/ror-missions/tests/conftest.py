@@ -4,7 +4,7 @@ import pytest
 from made_mods import build_writes, stand_in
 from made_up import Invented, Person, install, mission_file
 
-from ror_missions import command
+from ror_missions import command, layout
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 
@@ -41,6 +41,7 @@ def profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture(autouse=True)
 def no_news(monkeypatch: pytest.MonkeyPatch) -> None:
     """What is new in the changelog has tests of its own, and it would remember a made-up take in our own copy."""
+    monkeypatch.setattr(layout, "version", str)  # The number grows with each commit.
     monkeypatch.setattr(command, "news", list[str])
     monkeypatch.setattr(command, "remember_installed", str)
     monkeypatch.setattr(command, "still_installed", str)
