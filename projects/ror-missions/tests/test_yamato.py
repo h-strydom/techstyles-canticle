@@ -275,6 +275,6 @@ def test_the_brown_kibi_keep_the_wood_of_their_transport() -> None:
 
 def test_the_turns_of_the_waves_leave_the_goals_of_a_search_state_alone() -> None:
     """The mixed waves keep a search state in the four goals from 140, and counted the turns over it."""
-    goals = {int(found) for found in re.findall(r"\(defconst gl-turn(?:ed)? (\d+)\)", _script("7", 2))}
+    goals = {int(str(found[1])) for found in re.finditer(r"\(defconst gl-turn(?:ed)? (\d+)\)", _script("7", 2))}
     assert goals
     assert not goals & set(range(140, 144))
