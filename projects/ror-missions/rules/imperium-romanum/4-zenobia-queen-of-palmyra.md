@@ -134,3 +134,4 @@ Status: proposed
 
 - The people of the hint "the weak link" are not named.
 - The objectives call these people Getae and the file calls them Gatae.
+- **The build's choice:** water lies between her and your Town Centers. Her warships attack from minute 12, and her soldiers land beside (89, 136).

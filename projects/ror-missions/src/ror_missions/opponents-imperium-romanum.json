@@ -8,7 +8,7 @@
         "ages": {}
       },
       "researches": ["Broad Sword"],
-      "trains": {"Short Swordsman": 12, "Bowman": 6, "Stone Thrower": 3},
+      "trains": {"Short Swordsman": 12, "Bowman": 6, "Stone Thrower": 3, "Light Transport": 1},
       "guards": 2,
       "attack": {
         "first": 2,
@@ -19,11 +19,12 @@
         "siege": 2,
         "siege_waits": true,
         "nearest": true
-      }
+      },
+      "landing": {"first": 8, "pause": 6, "size": 5, "near": 30}
     },
     "4": {
-      "town": {"villagers": 8, "gather": [30, 50, 20, 0], "builds": {}, "ages": {}},
-      "trains": {"Scout Ship": 6},
+      "town": {"villagers": 8, "gather": [30, 50, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "trains": {"Scout Ship": 6, "Light Transport": 1, "Short Swordsman": 10},
       "guards": 0,
       "attack": {
         "first": 12,
@@ -32,7 +33,8 @@
         "grows": 1,
         "at": ["docks", "boats", "warships"],
         "how": "ships"
-      }
+      },
+      "landing": {"first": 12, "pause": 6, "size": 5, "near": 40}
     }
   },
   "imperium-romanum-2": {
@@ -51,18 +53,14 @@
       }
     },
     "4": {
-      "town": {"villagers": 10, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1, "Archery Range": 1}, "ages": {}},
-      "trains": {"Bowman": 10},
-      "guards": 0,
-      "attack": {
-        "first": 20,
-        "pause": 8,
-        "size": [3, 6],
-        "grows": 1,
-        "at": ["buildings"],
-        "camp": [17, 138],
-        "within": 40
-      }
+      "town": {
+        "villagers": 10,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Dock": 1},
+        "ages": {}
+      },
+      "trains": {"Bowman": 10, "Light Transport": 1},
+      "landing": {"first": 20, "pause": 8, "size": 5, "near": 40, "camp": [17, 138]}
     },
     "5": {
       "town": {"villagers": 14, "gather": [45, 30, 25, 0], "builds": {}, "ages": {}},
@@ -89,7 +87,8 @@
       "trains": {"Short Swordsman": 8, "Bowman": 8},
       "guards": 2,
       "attack": {"first": 7, "pause": 7, "size": [4, 10], "grows": 1, "at": ["houses", "buildings"], "camp": [20, 70]}
-    }
+    },
+    "4": {"attack": {"follows": "Artifact"}}
   },
   "imperium-romanum-4": {
     "2": {
@@ -100,18 +99,24 @@
         "ages": {"Iron Age": 25}
       },
       "researches": ["Cavalry"],
-      "trains": {"Bowman": 10, "Short Swordsman": 6, "Cavalry": 4, "Stone Thrower": 2},
-      "guards": 3,
+      "trains": {
+        "Scout Ship": 6,
+        "Light Transport": 1,
+        "Bowman": 10,
+        "Short Swordsman": 6,
+        "Cavalry": 4,
+        "Stone Thrower": 2
+      },
+      "guards": 0,
       "attack": {
         "first": 12,
         "pause": 6,
-        "size": [5, 15],
-        "grows": 2,
-        "at": ["buildings"],
-        "siege": 2,
-        "camp": [89, 136],
-        "avoids": [14, 105, 40]
-      }
+        "size": [2, 5],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      },
+      "landing": {"first": 12, "pause": 6, "size": 5, "siege": 1, "near": 45, "camp": [89, 136]}
     },
     "3": {
       "researches": ["Cavalry"],
@@ -171,15 +176,15 @@
         "size": [4, 10],
         "grows": 1,
         "at": ["villagers", "buildings"],
-        "foe": 5,
         "camp": [178, 132]
-      }
+      },
+      "foe": 5
     },
     "4": {
       "town": {
         "villagers": 14,
         "gather": [40, 30, 30, 0],
-        "builds": {"Archery Range": 2, "Market": 1},
+        "builds": {"Archery Range": 2, "Market": 1, "Government Center": 1},
         "ages": {"Iron Age": 10}
       },
       "researches": ["Horse Archer"],
@@ -191,9 +196,9 @@
         "size": [4, 10],
         "grows": 1,
         "at": ["villagers", "buildings"],
-        "foe": 2,
         "camp": [122, 154]
-      }
+      },
+      "foe": 2
     },
     "5": {
       "town": {

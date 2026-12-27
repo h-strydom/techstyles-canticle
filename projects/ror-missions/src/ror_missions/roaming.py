@@ -1,6 +1,6 @@
 """Writes the parts of a script for an opponent whose waves do more than march at the person.
 
-He can have another foe, take one place after the other, and turn on the person when the person hits him.
+He can take one place after the other, and turn on the person when the person hits him.
 """
 
 from ror_missions.our_scripts import Rules
@@ -13,12 +13,6 @@ JUST_NOW = 2000  # Milliseconds in which a hit counts.
 
 def _turns_to(number: int) -> list[str]:
     return [f"set-strategic-number sn-{name}-player-number {number}" for name in ("focus", "target")]
-
-
-def foe(rules: Rules, attack: Attack) -> None:
-    """Look for the things of another player than the person, such as those of an ally of his."""
-    if number := attack.get("foe"):
-        rules.rule(["true"], [*_turns_to(number), "disable-self"])
 
 
 def provoked(rules: Rules, attack: Attack, person: tuple[int, int]) -> None:

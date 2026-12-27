@@ -31,7 +31,10 @@
     "imperium-romanum-3": [4],
     "enemies-of-rome-1": [4, 5],
     "enemies-of-rome-2": [6],
-    "ascent-of-egypt-3": [2]
+    "ascent-of-egypt-3": [2],
+    "the-rise-of-rome-3": [3, 4],
+    "the-rise-of-rome-5": [2],
+    "the-first-punic-war-3": [4]
   },
   "ends otherwise": {
     "ascent-of-egypt-9": {"no conquest": true},

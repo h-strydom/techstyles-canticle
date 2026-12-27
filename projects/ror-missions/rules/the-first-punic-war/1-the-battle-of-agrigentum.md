@@ -98,3 +98,4 @@ Status: proposed
 - Your Government Center at (86, 76) is the object with the number 0 in the file. A reader that takes 0 for "none" misses the defeat.
 - On Hardest, eight Hoplites and one War Elephant destroyed both Government Centers in one march, says the full guide. So both are weak for some minutes, and that belongs to the mission.
 - The full guide marched to yellow on foot, and the wiki calls its land an island. If yellow comes over the water, it must land.
+- Yellow stands on the same land as you, by the ground of the file, so it comes on foot. Red sends two warships from minute 14.

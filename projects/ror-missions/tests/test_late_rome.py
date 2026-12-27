@@ -3,37 +3,27 @@
 import re
 
 import pytest
+from campaign import Campaign, goal_values, rules_of
 
 from ror_missions import settings
 from ror_missions.changes import guards, still
-from ror_missions.comfort import Comfort
-from ror_missions.ending import end
-from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import laid_out, short_name
-from ror_missions.opponents import script_for
 from scenarios.library import Scenario
 
 CAMPAIGNS = ("ave-caesar", "imperium-romanum", "enemies-of-rome")
-MISSIONS = {
-    short_name(mission): load(mission) for mission in all_missions(KEPT) if short_name(mission).startswith(CAMPAIGNS)
-}
+OURS = {name: Campaign(name) for name in CAMPAIGNS}
+MISSIONS = {f"{name}-{place}": original for name, his in OURS.items() for place, original in his.missions.items()}
 # Who has no script and no stance, because nothing of his can do anything: an empty city, and two allies who only wait.
 IDLE = {"imperium-romanum-2": {2}, "imperium-romanum-3": {5}, "enemies-of-rome-2": {5}}
 
 
 def _script(mission: str, number: int) -> str:
-    return script_for(MISSIONS[mission], mission, number)
-
-
-def _rules(text: str) -> list[str]:
-    return text.split("(defrule")[1:]
+    campaign, _, place = mission.rpartition("-")
+    return OURS[campaign].script(place, number)
 
 
 def _ended(mission: str) -> Scenario:
-    original = MISSIONS[mission]
-    scenario, ids = laid_out(original, mission)
-    end(scenario, original, ids, mission, Comfort())
-    return scenario
+    campaign, _, place = mission.rpartition("-")
+    return OURS[campaign].ended(place)
 
 
 def test_all_thirteen_missions_are_here() -> None:
@@ -58,7 +48,7 @@ def test_every_mission_can_be_won(mission: str) -> None:
 def test_crassus_marches_from_farm_to_farm_of_the_slaves() -> None:
     text = _script("enemies-of-rome-3", 2)
     assert "(set-strategic-number sn-focus-player-number 3)" in text
-    stops = [rule for rule in _rules(text) if re.search(r"\(goal gl-stop \d\)", rule)]
+    stops = [rule for rule in rules_of(text) if re.search(r"\(goal gl-stop \d\)", rule)]
     assert len(stops) == 7
     for rule in stops:  # A wave counts once, and no more stops come when everybody is after the person.
         assert "(goal gl-stopped 0)" in rule
@@ -66,7 +56,7 @@ def test_crassus_marches_from_farm_to_farm_of_the_slaves() -> None:
 
 
 def test_all_of_crassus_turns_on_the_person_when_he_is_hit() -> None:
-    (turns,) = (rule for rule in _rules(_script("enemies-of-rome-3", 2)) if "(set-goal gl-struck 1)" in rule)
+    (turns,) = (rule for rule in rules_of(_script("enemies-of-rome-3", 2)) if "(set-goal gl-struck 1)" in rule)
     assert "(up-compare-goal gl-struck-player == 1)" in turns
     assert "(set-strategic-number sn-focus-player-number 1)" in turns
     assert "(set-goal gl-wave-size 200)" in turns
@@ -85,8 +75,9 @@ def test_nobody_else_has_another_foe_than_the_person() -> None:
     others = {
         (mission, int(number))
         for mission, players in settings.all_settings().items()
+        if mission.startswith(CAMPAIGNS)
         for number, his in players.items()
-        if "foe" in his.get("attack", {})
+        if "foe" in his
     }
     assert others == {("enemies-of-rome-3", 2), ("imperium-romanum-5", 3), ("imperium-romanum-5", 4)}
 
@@ -98,7 +89,7 @@ def test_persia_goes_to_your_far_camps_before_your_town() -> None:
 
 
 def test_cassivellaunus_waits_until_he_sees_you() -> None:
-    (leaves,) = (rule for rule in _rules(_script("ave-caesar-2", 3)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules_of(_script("ave-caesar-2", 3)) if "up-create-group" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in leaves
 
 
@@ -107,7 +98,7 @@ def test_cassivellaunus_waits_until_he_sees_you() -> None:
     [("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("ave-caesar-2", 2), ("imperium-romanum-1", 4)],
 )
 def test_navies_send_only_warships(mission: str, number: int) -> None:
-    (leaves,) = (rule for rule in _rules(_script(mission, number)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules_of(_script(mission, number)) if "up-create-group 0 gl-wave-size" in rule)
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -122,3 +113,56 @@ def test_whoever_trains_a_unit_that_a_research_unlocks_researches_it(mission: st
     for his in settings.all_settings().get(mission, {}).values():
         wanted = {"Cavalry", "Horse Archer", "Chariot Archer", "Chariot"} & set(his.get("trains", {}))
         assert wanted <= set(his.get("researches", []))
+
+
+def test_the_pirate_fleets_sail_to_your_town() -> None:
+    for number in (2, 3, 4):
+        text = _script("ave-caesar-1", number)
+        x, y = (goal_values(text, f"gl-camp-{axis}")[0] for axis in "xy")
+        assert max(abs(x - 188), abs(y - 31)) <= 15, (number, x, y)
+
+
+@pytest.mark.parametrize(
+    ("mission", "number"),
+    [
+        ("ave-caesar-1", 3),
+        ("imperium-romanum-1", 2),
+        ("imperium-romanum-1", 4),
+        ("imperium-romanum-2", 4),
+        ("imperium-romanum-4", 2),
+    ],
+)
+def test_who_lands(mission: str, number: int) -> None:
+    assert "gl-landing-step" in _script(mission, number)
+    assert settings.all_settings()[mission][str(number)].get("trains", {}).get("Light Transport") == 1
+
+
+@pytest.mark.parametrize(
+    ("mission", "number", "place"),
+    [("ave-caesar-1", 3, (188, 31)), ("imperium-romanum-2", 4, (17, 138)), ("imperium-romanum-4", 2, (89, 136))],
+)
+def test_they_land_beside_what_they_want(mission: str, number: int, place: tuple[int, int]) -> None:
+    text = _script(mission, number)
+    assert f"(set-goal gl-inland-x {place[0]})" in text
+    assert f"(set-goal gl-inland-y {place[1]})" in text
+
+
+def test_larissa_comes_with_ballistas_and_priests() -> None:
+    text = _script("enemies-of-rome-2", 2)
+    (leaves,) = (rule for rule in rules_of(text) if "up-create-group" in rule)
+    assert "up-find-local c: 913 " in leaves  # Siege weapons.
+    assert "up-find-local c: 918 " in leaves  # Priests.
+    assert "(research 58)" in text
+
+
+def test_the_persian_raiders_chase_the_tribute() -> None:
+    text = _script("imperium-romanum-3", 4)
+    (leaves,) = (rule for rule in rules_of(text) if "up-create-group" in rule)
+    assert "(goal gl-called 1)" in leaves
+    scenario = _ended("imperium-romanum-3")
+    told = [each for each in scenario.trigger_manager.triggers if each.name.startswith("Persian Raiders (4) hears")]
+    assert len({trigger.conditions[0].unit_object for trigger in told}) == 3
+
+
+def test_the_cretans_research_their_war_galleys() -> None:
+    assert "(research 5)" in _script("ave-caesar-1", 3)

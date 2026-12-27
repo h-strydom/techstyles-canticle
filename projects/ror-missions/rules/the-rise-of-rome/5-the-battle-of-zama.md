@@ -130,3 +130,4 @@ Status: proposed
 
 - The Heavy Horse Archers at the camps are Gaia in the file, and meant for you. Carthage must not get them.
 - **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. It was right.
+- Not built: new Centurions and Armored Elephants from the north-west. Carthage (3) trains its own.

@@ -165,3 +165,5 @@ Status: proposed
 - Twelve flags need one tower each, and all twelve must stand at once.
 - Six opponents attack one player with a population of 50. A higher limit makes this easier than it was.
 - On Hardest attacks from many sides come very early, says the full guide. So the other minutes here may still be too late.
+- The file holds no Stone Thrower for the Gauls, whatever the wiki excerpt says. The build follows the file.
+- The build sends the Gauls by half on Standard (12) and Moderate (18), and all 36 at once on Hard. Their first raid is at minute 25, which is our guess.

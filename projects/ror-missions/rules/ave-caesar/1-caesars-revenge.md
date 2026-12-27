@@ -155,4 +155,4 @@ Status: proposed
 - One guide tells of landings by the Cretans, and another warns of landings in general. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.
 - The Cilicians have no resources, so every ship that they lose is gone for good.
-- **Not built:** the landings of the Cretans. Their soldiers stay at home, and only their ships attack.
+- **The build's choice:** the fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15.

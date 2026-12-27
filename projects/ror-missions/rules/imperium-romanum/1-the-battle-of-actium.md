@@ -128,4 +128,5 @@ Status: proposed
 - **This mission needs a landing**, or your new camp is safe from soldiers. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - The objectives say that Cleopatra would flee to Egypt. Two guides found the barge in its first place, so it stays there.
 - The wiki tells on one page that Priests can convert the barge, and on another that they cannot.
-- **Not built:** the landings of Antony and the Egyptian Forces. Antony's two Catapult Triremes stay where they are, because a script leads either ships or soldiers.
+- **Antony's ships are left out.** Only guides tell of them. The mission's own text has him cross the gulf, and asks you for a fleet, but names no ship of his.
+- **The build's choice:** both land beside your first camp, because nobody can say where you move it. Antony from minute 8, the Egyptians from minute 12.

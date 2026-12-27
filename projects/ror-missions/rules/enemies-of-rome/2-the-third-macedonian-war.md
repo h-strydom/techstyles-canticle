@@ -149,4 +149,3 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 None known.
-- **Not built:** Ballistas and Priests for Larissa and Rome. Their waves are Cavalry and foot soldiers.

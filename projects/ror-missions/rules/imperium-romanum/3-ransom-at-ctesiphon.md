@@ -138,7 +138,7 @@ Status: proposed
 - **Does** (shown): Five groups of 3 to 7 soldiers, and a little stock that nothing can use, because they have no building.
 - **Does** (assumed): Guard.
 - **Does** (described, Wiki excerpt and Full guide): Takes the first Artifact from your men at the start, and tries to win back an Artifact that you carry.
-- **Settings** (assumed): first attack none; size one group; target who carries an Artifact past them; never two groups together.
+- **Settings** (assumed): first attack none; size one group; target who carries an Artifact; never two groups together, until you have one.
 
 ### Sasanian Empire (5), orange, Persian
 
@@ -153,5 +153,5 @@ Status: proposed
 
 - The objectives speak of Palmyran and Parthian Stables. In the file all three belong to the Parthians.
 - The last goal lies among the towers and houses of an ally. Does the condition see an Artifact that the ally then holds?
-- **Not built:** the Persian Raiders do not take the first Artifact by an order, and do not follow one that you carry. They only guard.
+- **The build's choice:** as soon as you hold one of the three Artifacts, all the Raiders go after it.
 - **Not built:** one great attack with nothing as large after it. The Parthian waves grow as all others do.

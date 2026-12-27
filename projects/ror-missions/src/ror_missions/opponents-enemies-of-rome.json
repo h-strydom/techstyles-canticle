@@ -27,10 +27,18 @@
   "enemies-of-rome-2": {
     "2": {
       "town": {"villagers": 10, "gather": [50, 25, 25, 0], "builds": {"Barracks": 9, "Stable": 4}, "ages": {}},
-      "researches": ["Cavalry"],
-      "trains": {"Cavalry": 14},
+      "researches": ["Cavalry", "Ballista"],
+      "trains": {"Cavalry": 14, "Ballista": 3, "Priest": 3},
       "guards": 4,
-      "attack": {"first": 18, "pause": 7, "size": [3, 8], "grows": 1, "at": ["villagers", "buildings"]}
+      "attack": {
+        "first": 18,
+        "pause": 7,
+        "size": [3, 8],
+        "grows": 1,
+        "at": ["villagers", "buildings"],
+        "siege": 2,
+        "takes_priests": true
+      }
     },
     "3": {
       "town": {"villagers": 10, "gather": [50, 30, 20, 0], "builds": {"Barracks": 4, "Stable": 1}, "ages": {}},
@@ -66,10 +74,10 @@
         "siege": 2,
         "siege_waits": true,
         "nearest": true,
-        "foe": 3,
         "tour": [[140, 111], [153, 71], [184, 40], [153, 40], [99, 74], [96, 40], [143, 176]],
         "provoked": true
-      }
+      },
+      "foe": 3
     },
     "3": {"town": {"villagers": 40, "gather": [100, 0, 0, 0], "builds": {}, "ages": {}}}
   },

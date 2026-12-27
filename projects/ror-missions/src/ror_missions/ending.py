@@ -469,7 +469,7 @@ def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], missi
 def _call(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
     """Tell the script of an opponent that the person took what he guards. His number is the number of the event."""
     for player in original.players:
-        if thing := followed(player, mission):
+        for thing in followed(original, player, mission):
             taken = new_trigger(scenario, f"{label(player)} hears that you have the {object_name(thing.kind)}")
             _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=you(original).number)
             _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
