@@ -11,6 +11,8 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import CLOSED, SMALLEST, Ground, pieces
 
 BEACH = 2  # The ground of the original.
+ASHORE = 40  # So near to its beach stands whoever a transport has brought, in tiles.
+MAKERS = frozenset({"Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy"})
 WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Fire Galley", "Catapult Trireme"})
 
 
@@ -103,6 +105,12 @@ def beaches(
         key=lambda place: (place % size - x) ** 2 + (place // size - y) ** 2,
     )
     sea = set(_sea(original, player, beside))
+    # Waves leave out whoever stands near a beach, so none lies beside what trains his soldiers on that land.
+    trains = [
+        (int(each.x), int(each.y))
+        for each in player.objects
+        if object_name(each.kind) in MAKERS and land[int(each.y) * size + int(each.x)] == land[home]
+    ]
     free = [
         (tile_x, tile_y)
         for place, piece in enumerate(land)
@@ -110,6 +118,7 @@ def beaches(
         for tile_x, tile_y in ((place % size, place // size),)
         if sea & {(tile_x - 1, tile_y), (tile_x + 1, tile_y), (tile_x, tile_y - 1), (tile_x, tile_y + 1)}
         and sum(standing[each] >= 0 for each in _around((tile_x, tile_y), size, 2)) > ROOM
+        and all((tile_x - x) ** 2 + (tile_y - y) ** 2 >= ASHORE**2 for x, y in trains)
     ]
     if not free:
         raise UnreadableError(f"{player.name} finds no free beach beside the camp of the person.")

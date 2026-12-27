@@ -5,6 +5,7 @@ from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
 from ror_missions.originals import Original
+from ror_missions.reach import Ground, pieces
 from scenarios.library import Scenario, Trigger
 
 
@@ -35,3 +36,16 @@ def sending(scenario: Scenario, number: int) -> list[Trigger]:
         for trigger in scenario.trigger_manager.triggers
         if any(effect.ai_script_goal == number for effect in trigger.effects)
     ]
+
+
+def land_of(original: Original) -> list[int]:
+    """Give the pieces of land. Walls and buildings of players do not part them, because soldiers break them."""
+    ground = Ground("original", original.width, original.terrain, [(e.kind, e.x, e.y) for e in original.neutral])
+    return pieces(ground, "foot")
+
+
+def piece_at(original: Original, land: list[int], x: float, y: float) -> int:
+    """Give the piece of the open tile nearest to a place."""
+    width = original.width
+    open_tiles = (place for place, piece in enumerate(land) if piece >= 0)
+    return land[min(open_tiles, key=lambda place: (place % width - x) ** 2 + (place // width - y) ** 2)]

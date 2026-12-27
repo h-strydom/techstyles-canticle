@@ -1,11 +1,12 @@
 """Writes the part of a script that lands soldiers from a transport, again and again.
 
-The Rise of Rome and The First Punic War have it. The game has not yet shown all of it (tries.md, "Landing").
+Every opponent with `landing` in his settings has it. The game has not yet shown all of it (tries.md, "Landing").
 """
 
 from dataclasses import dataclass
 
 from ror_missions.our_scripts import Rules, in_numbers, script
+from ror_missions.shores import ASHORE
 
 type Tile = tuple[int, int]
 
@@ -23,7 +24,7 @@ class Landing:
     boards: int = 40  # So long they may take to go aboard,
     sails: int = 120  # and so long the ship to sail and to unload.
     near: int = 30  # Only those who are so near to the ship go aboard.
-    inland: int = 40  # Whoever is so near to the beach is ashore.
+    inland: int = ASHORE  # Whoever is so near to the beach is ashore.
     spare: Tile | None = None  # Where it goes when the person has built on the beach.
     guards: int = 0  # So many never board: those nearest to what they guard.
     post: Tile | None = None  # What they guard. Without it, their home.
@@ -88,11 +89,14 @@ def _wait_for(rules: Rules, numbers: tuple[int, ...]) -> None:
 
 
 def _harbour(tile: Tile) -> str:
-    """Return the rule that sends the ship to where its passengers are, while it has none."""
+    """Return the rule that sends the ship to where its passengers are, while it has none.
+
+    It also holds after the minute of a landing has come, because a Dock and its ship can be built later than that.
+    """
     rules = Rules()
     rules.constant("gl-harbour-y", 108)
     rules.rule(
-        ["timer-triggered 6", "goal gl-landing-step 0", "up-compare-goal gl-time g:< gl-landing-at"],
+        ["timer-triggered 6", "goal gl-landing-step 0"],
         [
             f"set-goal gl-harbour-x {tile[0]}",
             f"set-goal gl-harbour-y {tile[1]}",

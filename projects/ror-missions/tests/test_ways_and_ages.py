@@ -4,12 +4,12 @@ Walls and buildings of the players do not part the land here, because soldiers f
 """
 
 import pytest
+from mission_reading import land_of, piece_at
 
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.originals import AGES, Original, Player
-from ror_missions.reach import Ground, pieces
 from ror_missions.settings import Settings, all_settings
 from ror_missions.shores import beaches, camp
 from ror_missions.waves import leader
@@ -24,18 +24,6 @@ OPENS = {
     "Bronze Age": {"Market", "Archery Range", "Stable"},
     "Iron Age": {"Government Center", "Temple", "Siege Workshop", "Academy"},
 }
-
-
-def _land(original: Original) -> list[int]:
-    ground = Ground("original", original.width, original.terrain, [(e.kind, e.x, e.y) for e in original.neutral])
-    return pieces(ground, "foot")
-
-
-def _piece(original: Original, land: list[int], x: float, y: float) -> int:
-    """Give the piece of land of the tile with land that is nearest to a place."""
-    width = original.width
-    open_tiles = (place for place, piece in enumerate(land) if piece >= 0)
-    return land[min(open_tiles, key=lambda place: (place % width - x) ** 2 + (place // width - y) ** 2)]
 
 
 def _starts(player: Player, settings: Settings) -> list[tuple[float, float]]:
@@ -69,11 +57,11 @@ def test_an_attack_on_foot_has_a_way_on_foot(mission: str, number: int) -> None:
     player = original.players[number - 1]
     tour = [(x, y) for x, y in attack.get("tour", [])]
     targets = tour or [leader(original, player, mission).goal]
-    land = _land(original)
-    mine = {_piece(original, land, x, y) for x, y in _starts(player, settings)}
+    land = land_of(original)
+    mine = {piece_at(original, land, x, y) for x, y in _starts(player, settings)}
     for target in targets:
         if tour or "camp" in attack or not _starts_aboard(original):  # He lands where he likes.
-            assert _piece(original, land, *target) in mine, f"no way on foot to {target}"
+            assert piece_at(original, land, *target) in mine, f"no way on foot to {target}"
 
 
 @pytest.mark.parametrize(("mission", "number"), OPPONENTS)
@@ -86,8 +74,8 @@ def test_a_landing_is_on_the_land_that_it_is_meant_for(mission: str, number: int
     named = plan.get("beach")
     player = original.players[number - 1]
     shore = named or beaches(original, player, plan.get("goal"))[0]
-    land = _land(original)
-    assert _piece(original, land, *shore) == _piece(original, land, home[0], home[1])
+    land = land_of(original)
+    assert piece_at(original, land, *shore) == piece_at(original, land, home[0], home[1])
 
 
 @pytest.mark.parametrize(("mission", "number"), OPPONENTS)

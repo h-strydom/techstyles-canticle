@@ -200,7 +200,8 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         "gl-pause": round(attack.get("pause", 0) * minute),
         "gl-wave-size": first,
         "gl-largest": largest,
-        "gl-smallest": 1 if "follows" in attack else attack.get("smallest", first),
+        # With a first wave larger than all later ones, `smallest` is that of the later ones (waves.py).
+        "gl-smallest": 1 if "follows" in attack else first if first > largest else attack.get("smallest", first),
         "gl-siege": 0 if attack.get("siege_waits") else siege,
         **({"gl-siege-later": siege} if attack.get("siege_waits") else {}),
         **{

@@ -57,7 +57,7 @@
     "4": {
       "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1}, "ages": {}},
       "trains": {"Scout Ship": 2, "Light Transport": 1, "Clubman": 8, "Bowman": 8},
-      "landing": {"beach": [96, 31], "first": 15, "pause": 6, "size": 5}
+      "landing": {"beach": [96, 31], "harbour": [29, 50], "guards": 4, "first": 15, "pause": 6, "size": 5}
     }
   },
   "voices-of-babylon-3": {
@@ -95,13 +95,13 @@
       "attack": {
         "first": 4,
         "pause": 6,
-        "size": [22, 14],
+        "size": [22, 14], "smallest": 6,
         "grows": 1,
         "at": ["buildings", "villagers"],
         "siege": 5
       },
       "levels": {"hard": {"size": [22, 19]}},
-      "landing": {"beach": [52, 86], "goal": [80, 80], "first": 25, "pause": 7, "size": 5, "siege": 1, "escort": true}
+      "landing": {"beach": [52, 86], "harbour": [57, 22], "goal": [80, 80], "first": 25, "pause": 7, "size": 5, "siege": 1, "escort": true}
     }
   },
   "voices-of-babylon-7": {

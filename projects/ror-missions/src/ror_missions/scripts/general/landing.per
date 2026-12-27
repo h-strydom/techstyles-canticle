@@ -91,6 +91,8 @@
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
     (set-goal gl-landing-step 4)
+    ; Also when nobody made it aboard. That keeps nobody back who waits to board, because no beach lies near what
+    ; trains his soldiers (shores.py).
     (set-goal gl-ashore landing-inland)
     (up-modify-goal gl-landing-at c:+ landing-sails)
 )

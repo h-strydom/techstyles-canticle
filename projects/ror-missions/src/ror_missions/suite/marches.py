@@ -13,7 +13,7 @@ from scenarios.library import new_trigger
 
 CLUBMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 545, 539, 12, 70
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
-ESCORT, SENDER = ours("Escort"), ours("Sender")
+ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -94,6 +94,22 @@ def escort(cell: Cell) -> None:
     )
 
 
+def both_ways(cell: Cell) -> None:
+    """Some of his soldiers sail, and those who stay at home still leave on foot afterwards."""
+    _ = strait(cell)
+    (near,) = cell.put(PERSON, HOUSE, (2, 2))
+    _ = cell.put(INVADER, CLUBMAN, *SOLDIERS, (2, 16), (2, 17), (3, 16), (3, 17))
+    _ = cell.put(INVADER, LIGHT_TRANSPORT, SHIP)
+    number = cell.number(INVADER)
+    plan = Landing(cell.tile(*ASHORE), goal=cell.tile(36, 9), first=10, pause=600, boards=60, near=9, inland=12)
+    wishes = _settings(5, 4, ["buildings"], Attack(first=2))
+    far_shore = (*cell.tile(38, 9), 10)  # What lies across the water, so that no wave on foot aims at it.
+    leads = Leader(number, cell.tile(2, 4), beaches=(cell.tile(*ASHORE),), cut=(far_shore,))
+    cell.runs(INVADER, f"{general(wishes, leads)}\n{by_sea(plan)}")
+    cell.must("4 Clubmen are on the far shore", Window(30, 300), there(number, CLUBMAN, cell.area(26, 0, 41, 19))(4))
+    cell.must("then those at home hit your House on foot", Window(120, 400), hurt(near, HIT))
+
+
 def tribute(cell: Cell) -> None:
     """The count that asks whether you have paid. A trigger sends the gold, so your own click stays to be seen."""
     person, friend = cell.number(PERSON), cell.number(FRIEND)
@@ -151,5 +167,13 @@ MARCHES = (
         (36, 16),
         (PERSON, SENDER),
         reinforcements,
+    ),
+    Entry(
+        "landing and land waves",
+        "Our script lands soldiers and then still sends a wave on foot",
+        SIZE,
+        (PERSON, INVADER),
+        both_ways,
+        ((PERSON, INVADER),),
     ),
 )

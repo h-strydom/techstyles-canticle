@@ -3,14 +3,13 @@
 import math
 
 import pytest
+from mission_reading import land_of, piece_at
 from test_opponents import ON_LAND
 
 from ror_missions.comfort import switched_on
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
-from ror_missions.originals import Original
-from ror_missions.reach import Ground, pieces
 from ror_missions.settings import SHARES, Settings, all_settings, numbers
 from ror_missions.shores import WARSHIPS, camp
 
@@ -77,29 +76,13 @@ def test_the_first_wave_can_reach_its_size(mission: str, number: int) -> None:
         assert values["gl-wave-size"] <= can, level
 
 
-def _land(original: Original) -> list[int]:
-    """Give the pieces of land. Walls and buildings of players do not part them, because soldiers break them."""
-    ground = Ground("original", original.width, original.terrain, [(e.kind, e.x, e.y) for e in original.neutral])
-    return pieces(ground, "foot")
-
-
-def _piece(original: Original, land: list[int], x: float, y: float) -> int:
-    """Give the piece of the open tile nearest to a place."""
-    width = original.width
-    place = min(
-        (place for place, piece in enumerate(land) if piece >= 0),
-        key=lambda place: (place % width - x) ** 2 + (place // width - y) ** 2,
-    )
-    return land[place]
-
-
 @pytest.mark.parametrize(("mission", "number"), LANDING)
 def test_those_ashore_can_walk_to_their_goal(mission: str, number: int) -> None:
     original, plan = ALL[mission], _his(mission, number).get("landing", {})
     if "beach" not in plan:
         return  # The beach is then on the land of the goal by the way it is picked.
-    land = _land(original)
-    assert _piece(original, land, *plan.get("goal") or camp(original)) == _piece(original, land, *plan["beach"])
+    land = land_of(original)
+    assert piece_at(original, land, *plan.get("goal") or camp(original)) == piece_at(original, land, *plan["beach"])
 
 
 # He has towns and ships at several shores, and whoever of one town boards is enough.
@@ -113,7 +96,7 @@ def test_whoever_is_trained_for_a_landing_can_board(mission: str, number: int) -
     ships = [(each.x, each.y) for each in objects if object_name(each.kind) in {"Light Transport", "Heavy Transport"}]
     ships = ships or [(each.x, each.y) for each in objects if object_name(each.kind) == "Dock"]
     if harbour := plan.get("harbour"):
-        ships = [(harbour[0], harbour[1])]  # Every ship is sent there before anybody boards.
+        ships = [(harbour[0], harbour[1])]  # Every ship is sent there, also one that is built later.
     boarding = set(settings.get("trains", {}))
     if not plan.get("siege"):
         boarding -= TRAINS["Siege Workshop"]
@@ -122,8 +105,12 @@ def test_whoever_is_trained_for_a_landing_can_board(mission: str, number: int) -
         kind = object_name(maker.kind)
         if TRAINS.get(kind, set[str]()) & boarding:
             far.setdefault(kind, []).append(max((math.dist((maker.x, maker.y), ship) for ship in ships), default=0))
-    if not ships:
-        return  # Without a ship or a Dock there is nothing to measure.
+    assert ships, "nothing to measure from"
+    centers = [(each.x, each.y) for each in objects if object_name(each.kind) == "Town Center"]
+    for kind in settings.get("town", {}).get("builds", {}):
+        if kind not in far and TRAINS.get(kind, set[str]()) & boarding:
+            # His town puts it up around a centre. With several of them, one beside a ship is enough.
+            assert min(math.dist(center, ship) for center in centers for ship in ships) <= plan.get("near", 30), kind
     for kind, away in far.items():
         # With towns and ships at several shores, one maker of a kind beside one of the ships is enough.
         his = [(each.x, each.y) for each in objects if object_name(each.kind) == kind]
