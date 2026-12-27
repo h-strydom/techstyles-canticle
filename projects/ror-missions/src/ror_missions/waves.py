@@ -7,10 +7,12 @@ from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import PERSONS
+from ror_missions.mixing import Picking, goals
+from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
-from ror_missions.roaming import provoked, tour
+from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
@@ -89,27 +91,63 @@ def _seat(player: Player) -> tuple[int, int]:
     return int(center.x), int(center.y)
 
 
+def _near(settings: Settings) -> list[str]:
+    """Let a search find only who is near enough to home, when the settings ask for that."""
+    far = settings.get("attack", {}).get("within")
+    centre = _centre(settings.get("attack", {}))
+    return [f"up-set-target-point {centre}", f"up-filter-distance c: -1 c: {far}"] if far else []
+
+
+def _first(settings: Settings, each: str) -> list[str]:
+    """Find the siege weapons of a wave, and the Scouts who leave with it."""
+    attack = settings.get("attack", {})
+    return [
+        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
+        *([f"up-find-local c: {rome_id('Scout')} {each}"] if attack.get("takes_scouts") else []),
+    ]
+
+
+def _kinds(attack: Attack) -> tuple[str, ...]:
+    """Name the kinds that leave, in the order in which they get their places.
+
+    Raises:
+        UnreadableError: the settings name a kind that never leaves anyway.
+    """
+    priests = ("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()
+    kinds = (*LEAVERS[attack.get("how", "")], *priests)
+    stays = {f"{name}-class" for name in attack.get("stays", [])}
+    leads = f"{attack.get('leads')}-class" if "leads" in attack else kinds[0]
+    if unknown := (stays | {leads}) - set(kinds):
+        raise UnreadableError(f"opponents.json names the kind `{', '.join(sorted(unknown))}`, which no wave takes.")
+    return (leads, *(kind for kind in kinds if kind != leads and kind not in stays))
+
+
+def _boards(settings: Settings) -> bool:
+    """Say whether soldiers on foot can be on their way aboard when a wave is picked."""
+    return "landing" in settings and settings.get("attack", {}).get("how") != "ships"
+
+
+def _stays(settings: Settings, leads: Leader) -> list[str]:
+    """Take out of a search who does not leave."""
+    # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
+    boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
+
+
 def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
     """Find our soldiers who may leave."""
-    attack = settings.get("attack", {})
-    scouts = (str(rome_id("Scout")),) if attack.get("takes_scouts") else ()
-    kinds = (
-        *scouts,
-        *LEAVERS[attack.get("how", "")],
-        *(("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()),
-    )
     return [
         "up-full-reset-search",
-        *(
-            [f"up-set-target-point {_centre(attack)}", f"up-filter-distance c: -1 c: {far}"]
-            if (far := attack.get("within"))
-            else []
-        ),
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
-        *(f"up-find-local c: {kind} {each}" for kind in kinds),
-        "up-remove-objects search-local object-data-type == hero",
-        *_ashore(settings, leads),
+        *_near(settings),
+        *_first(settings, each),
+        *(f"up-find-local c: {kind} {each}" for kind in _kinds(settings.get("attack", {}))),
+        *_stays(settings, leads),
     ]
+
+
+def _mixes(attack: Attack) -> bool:
+    """Say whether a wave shares its places among kinds. Nearest first and everybody need no share."""
+    return attack.get("how", "") == "" and not attack.get("nearest") and "follows" not in attack
 
 
 def _centre(attack: Attack) -> str:
@@ -118,7 +156,7 @@ def _centre(attack: Attack) -> str:
 
 def _ashore(settings: Settings, leads: Leader) -> list[str]:
     """Leave out whoever a transport has set ashore, because a wave by land could not take him along."""
-    if "landing" not in settings or settings.get("attack", {}).get("how") == "ships":
+    if not _boards(settings):
         return []
     return [
         action
@@ -144,15 +182,30 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
     guards = 0 if settings.get("attack", {}).get("how") == "skirmish" else settings.get("guards", 0)
-    rules.rule(
-        ["true"],
-        [
-            *_found(settings, leads, "c: 40"),
-            "up-get-search-state gl-found",
-            "up-modify-goal gl-ready g:= gl-found",
-            f"up-modify-goal gl-ready c:- {guards}",
-        ],
-    )
+    kept = settings.get("attack", {}).get("stays", [])
+    if kept and guards:  # Whoever never leaves is a guard, so so many fewer of the others stay.
+        rules.constant("gl-hold", 90)
+        rules.rule(
+            ["true"],
+            [
+                "up-full-reset-search",
+                *(f"up-find-local c: {name}-class c: 40" for name in kept),
+                "up-get-search-state gl-found",
+                f"set-goal gl-hold {guards}",
+                "up-modify-goal gl-hold g:- gl-found",
+                "up-modify-goal gl-hold c:max 0",
+            ],
+        )
+    found = _found(settings, leads, "c: 40")
+    counts = [
+        "up-get-search-state gl-found",
+        "up-modify-goal gl-ready g:= gl-found",
+        "up-modify-goal gl-ready g:- gl-hold" if kept and guards else f"up-modify-goal gl-ready c:- {guards}",
+    ]
+    # Too long for one rule on a map with beaches. What the search found stays for the next.
+    one = len(found) + len(counts) < LONGEST
+    for actions in [[*found, *counts]] if one else [found, counts]:
+        rules.rule(["true"], actions)
     rules.rule(["true"], ["up-modify-goal gl-next-wave g:= gl-first", "disable-self"])
     rules.rule(
         ["true"],
@@ -202,16 +255,23 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
         "goal gl-left 0" if skirmish else "up-group-size c: wave < 1",
         "up-compare-goal gl-ready g:>= gl-wave-size",
+        # In the pass in which the passengers are picked, their group and its flag do not count yet.
+        *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
     ]
-    picks = [
-        "up-reset-group c: wave",
-        # All of them, and cut to the size last. A search for so many found those whom a ship had set ashore, they were
-        # left out again, and nobody left on foot.
-        *_found(settings, leads, f"c: {ALL_OF_OURS}"),
-        *(_nearest() if attack.get("nearest") else []),
-        "up-remove-objects search-local object-data-index g:>= gl-wave-size",
-    ]
+    if _mixes(attack):
+        kinds = _kinds(attack)
+        for name, value in goals(kinds).items():
+            rules.constant(name, value)
+        first = _first(settings, f"c: {ALL_OF_OURS}")
+        picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
+        picks = ["up-reset-group c: wave", *mixed(picking)]
+    else:
+        picks = ["up-reset-group c: wave", *_found(settings, leads, f"c: {ALL_OF_OURS}")]
+        picks += _nearest() if attack.get("nearest") else []
+    # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
+    # they were left out again, and nobody left on foot.
+    picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + 2 > LONGEST:
         room = LONGEST - len(when)
@@ -426,7 +486,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         rules.constant("gl-off-x", 125)
         rules.constant("gl-off-y", 126)
     away = attack.get("avoids", [0, 0, 0])
-    places = {"gl-camp-x": x, "gl-camp-y": y, "gl-avoid-x": away[0], "gl-avoid-y": away[1]}
+    places = {"gl-camp-x": x, "gl-camp-y": y, "gl-avoid-x": away[0], "gl-avoid-y": away[1], "gl-tower-distance": 99}
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
@@ -446,6 +506,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _stay(rules)
     _aim(rules, leads, attack)
+    onward(rules, attack)
     if follows:
         _reach(rules)
     yield "\n".join(rules.lines)

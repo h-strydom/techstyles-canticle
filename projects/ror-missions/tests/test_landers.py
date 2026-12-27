@@ -1,4 +1,4 @@
-"""Asks of every opponent who lands from ships whether that leaves the rest of his army as it should be."""
+"""Asks of every opponent with ships whether they leave the rest of his army alone, and whether he can build a Dock."""
 
 import math
 import re
@@ -11,7 +11,7 @@ from ror_missions.camps import BUILDINGS
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.landing import Landing
 from ror_missions.layout import short_name
-from ror_missions.names import object_name
+from ror_missions.names import object_name, terrain_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings, numbers
 from ror_missions.shores import WARSHIPS
@@ -106,6 +106,31 @@ def test_a_late_wave_can_be_smaller_than_the_one_before(mission: str, number: in
 
 def test_the_elam_raiders_keep_guards_beside_their_artifact() -> None:
     assert any("gl-guarded" in rule for rule in _rules("voices-of-babylon-2", 4))
+
+
+@pytest.mark.parametrize(
+    ("mission", "number"),
+    [
+        (mission, int(number))
+        for mission, players in all_settings().items()
+        for number, his in players.items()
+        if "Dock" in his.get("town", {}).get("builds", {})
+    ],
+)
+def test_whoever_has_to_build_a_dock_sees_a_beach(mission: str, number: int) -> None:
+    """In the game a Dock came only at a beach that the computer player had seen. A Clubman sees 4 tiles far."""
+    original = ALL[mission]
+    names = [terrain_name(kind) for kind in original.terrain]
+    spots = [divmod(place, original.width)[::-1] for place in range(len(names))]
+    water = {spot for spot, name in zip(spots, names, strict=True) if "water" in name.lower()}
+    beside = [(across, down) for across in (-1, 0, 1) for down in (-1, 0, 1)]
+    beaches = [
+        (x, y)
+        for (x, y), name in zip(spots, names, strict=True)
+        if "beach" in name.lower() and any((x + across, y + down) in water for across, down in beside)
+    ]
+    his = original.players[number - 1].objects
+    assert any(math.hypot(thing.x - x, thing.y - y) <= 4 for thing in his for x, y in beaches)
 
 
 TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport in the data of Return of Rome.

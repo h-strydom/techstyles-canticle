@@ -196,10 +196,11 @@ def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
         each
         for each in triggers
         if each.name.endswith(": is so")
-        and [condition.condition_type for condition in each.conditions] == [ConditionId.OWN_FEWER_OBJECTS] * 3
+        and [condition.condition_type for condition in each.conditions]
+        == [ConditionId.OWN_FEWER_OBJECTS] * 3 + [ConditionId.VARIABLE_VALUE] * 2
     ]
     assert gone
-    assert {condition.source_player for condition in gone[0].conditions} == {2, 3, 4}
+    assert {condition.source_player for condition in gone[0].conditions[:3]} == {2, 3, 4}
 
 
 def test_a_counter_of_what_is_destroyed_says_so() -> None:

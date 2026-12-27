@@ -11,11 +11,12 @@ from ror_missions.settings import Attack, Settings
 from ror_missions.signals import WONDER_FALLEN, signal
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, owns, there
+from ror_missions.suite.seen import any_of, lacks, owns, there
 from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
 HOUSE, TOWN_CENTER, BARRACKS, DOCK, STONE_MINE, WONDER = 70, 109, 12, 45, 102, 276
+OAK, GOLD = 411, 3
 WATER, IRON_AGE = 1, 3
 BATTLE_AXE, WAR_SHIPS, TRIREMES = 63, 5, 7  # Technologies of the game's data.
 LEVELS = ("standard", "moderate", "hard")
@@ -37,9 +38,13 @@ def wonder_when_told(cell: Cell) -> None:
 
     It also settles what the script counts. It gives up once it counts a Wonder. Should that count one that is only
     ordered and not yet placed, he stops saving too early, and the line that asks for a begun Wonder can fail.
+
+    A trigger counts a building only when it is finished, and a Wonder takes longer than the test. But he pays for it
+    when he begins, and nothing else here costs gold.
     """
     _ = cell.put(WONDERER, TOWN_CENTER, (6, 6))
     _ = cell.put(WONDERER, VILLAGER, *((x, 10) for x in range(3, 13)))
+    _ = cell.put(None, OAK, *((x, y) for x in range(2, 14) for y in (1, 2)))  # Houses and farms take his wood.
     _ = cell.put(None, STONE_MINE, *((x, y) for x in (40, 41) for y in (22, 23, 24)))
     number = cell.number(WONDERER)
     plan = Settings(
@@ -48,8 +53,8 @@ def wonder_when_told(cell: Cell) -> None:
     cell.runs(WONDERER, general(plan, Leader(number)))
     told = cell.at(60, "the Wonder before his has fallen")
     _ = told.new_effect.ai_script_goal(ai_script_goal=signal(WONDER_FALLEN, number))
-    cell.never("he builds before he is told", Window(2, 60), owns(number, WONDER))
-    cell.must("his Wonder is begun", Window(60, 900), owns(number, WONDER))
+    cell.never("he builds before he is told", Window(2, 60), lacks(number, GOLD, 1000))
+    cell.must("his Wonder is begun", Window(60, 900), lacks(number, GOLD, 1000))
 
 
 def trains_after_an_upgrade(cell: Cell) -> None:
@@ -64,7 +69,10 @@ def trains_after_an_upgrade(cell: Cell) -> None:
 
 
 def trains_a_trireme(cell: Cell) -> None:
-    """In The Siege of Athens the Spartans have every technology, and ask for a Trireme by its own id."""
+    """In The Siege of Athens the Spartans have every technology. A script gets a Trireme by asking for the Scout Ship.
+
+    By its own id none came: the Dock stood idle for 5 minutes.
+    """
     cell.ground(WATER, cell.area(10, 0, 21, 13))
     _ = cell.put(ADMIRAL, TOWN_CENTER, (4, 6))
     _ = cell.put(ADMIRAL, DOCK, (12, 6))
@@ -72,7 +80,7 @@ def trains_a_trireme(cell: Cell) -> None:
     for technology in (WAR_SHIPS, TRIREMES):
         research = cell.at(1 + technology, f"technology {technology}")
         _ = research.new_effect.research_technology(source_player=number, technology=technology)
-    cell.runs(ADMIRAL, general(Settings(trains={"Trireme": 1}), Leader(number)))
+    cell.runs(ADMIRAL, general(Settings(trains={"Scout Ship": 1}), Leader(number)))
     cell.must("a Trireme swims", Window(15, 300), owns(number, TRIREME))
 
 

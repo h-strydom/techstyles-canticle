@@ -37,6 +37,7 @@
     (up-set-target-object search-local c: 0)
     (up-reset-search 1 1 0 0)
     (up-set-group search-local c: landing)
+    (up-modify-group-flag 1 c: landing)
     (up-target-objects 1 action-garrison -1 -1)
     (set-goal gl-landing-step 3)
     (up-modify-goal gl-landing-at g:= gl-time)
@@ -115,6 +116,8 @@
     (up-full-reset-search)
     (up-find-local c: transport-ship-class c: 1)
     (up-target-point gl-harbour-x action-move -1 -1)
+    ; They are ashore, or never got aboard, or the ship was sunk. A wave may take them again.
+    (up-modify-group-flag 0 c: landing)
     (set-goal gl-landing-step 0)
     (up-modify-goal gl-landing-at g:+ gl-landing-pause)
 )

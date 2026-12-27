@@ -4,7 +4,7 @@ import re
 from functools import cache
 
 import pytest
-from mission_reading import campaign_missions, ended, rules, sending
+from mission_reading import campaign_missions, ended, picking, rules, sending
 
 from ror_missions import settings
 from ror_missions.changes import ENEMY, guards, on_top_of, storm
@@ -65,10 +65,8 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
-    (leaves,) = (rule for rule in rules(_script("2", 2)) if "up-create-group" in rule)
-    assert re.findall(r"up-find-local c: (\d+)", leaves)[0] == "448"
-    (others,) = (rule for rule in rules(_script("1", 2)) if "up-create-group" in rule)
-    assert "up-find-local c: 448 " not in others
+    assert re.findall(r"up-find-local c: (\d+)", picking(_script("2", 2)))[0] == "448"
+    assert "up-find-local c: 448 " not in picking(_script("1", 2))
 
 
 def test_everybody_with_a_wish_has_settings() -> None:
@@ -103,8 +101,8 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
     assert "(event-detected trigger 24)" in text
     (builds,) = (rule for rule in rules(text) if "(build 276)" in rule)
     assert "(goal gl-wonder-told 1)" in builds
-    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
-    assert "(set-goal gl-wonder-told 0)" in done  # When the player destroys it, no second one comes.
+    (done,) = (rule for rule in rules(text) if "(set-goal gl-wonder-told 0)" in rule)
+    assert "(up-compare-goal gl-wonder-state >= 1)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
     assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
     assert [each["gl-wonder-latest"] for each in levels] == [1260, 840, 630]
@@ -117,11 +115,8 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
 
 def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet() -> None:
     scenario, _ = _ended("8")
-    triggers = scenario.trigger_manager.triggers
     gone, beaten = sending(scenario, 23)
-    assert not gone.enabled  # Without a Wonder at the start, that would be true at once.
-    (begun,) = (each for each in triggers if any(one.trigger_id == gone.trigger_id for one in each.effects))
-    assert [each.source_player for each in begun.conditions] == [4]
+    assert [each.ai_signal for each in gone.conditions] == [64]  # The script of the Persians tells of its fall.
     assert [each.source_player for each in beaten.conditions] == [4, 2]  # And Lydia's Wonder is gone.
 
 

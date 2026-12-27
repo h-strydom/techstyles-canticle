@@ -26,7 +26,7 @@ COMPARE: dict[str, Callable[[int, int], bool]] = {
     **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
 }
 CHANGE: dict[str, Callable[[int, int], int]] = {
-    **{"=": lambda _, by: by, "+": operator.add, "-": operator.sub},
+    **{"=": lambda _, by: by, "+": operator.add, "-": operator.sub, "/": lambda value, by: value // by},
     **{"*": operator.mul, "min": min, "max": max},
 }
 # What a builder of the town waits for, before he looks for a place far away.

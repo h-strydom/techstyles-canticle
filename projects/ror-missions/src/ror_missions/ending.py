@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import ALLY, Ends, counts_wonders_itself, ends, guards, held_back, still, wakes
+from ror_missions.changes import ALLY, Ends, counts_wonders_itself, ends, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.countdown import show_years
@@ -37,8 +37,9 @@ from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.seeing import CIVILIAN, MILITARY, show
 from ror_missions.settings import all_settings
-from ror_missions.signals import tell
+from ror_missions.signals import heard_lost, tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
+from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
@@ -53,8 +54,8 @@ RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
+EQUAL = 0
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
-DEFENSIVE, STAND_GROUND = 1, 2
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 
 type Step = Callable[[Trigger], object]
@@ -89,7 +90,6 @@ class Goal:
     says: str
     steps: tuple[Step, ...]
     forms: tuple[int, ...] = ()
-    first: Step | None = None  # This must have been true before.
 
 
 @dataclass(frozen=True)
@@ -140,13 +140,18 @@ class Reader:
 
         return step
 
-    def no_wonder(self, numbers: list[int]) -> Step:
-        """See that none of these players has a Wonder, finished or not."""
+    def no_wonder(self, numbers: list[int], begun: list[int]) -> Step:
+        """See that none of these players has a Wonder, finished or not.
+
+        A trigger counts the finished ones only. `begun` are the variables that are 1 while one is being built.
+        """
         (form,) = switched((WONDER,), "buildings")
 
         def step(trigger: Trigger) -> None:
             for number in numbers:
                 _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=number)
+            for variable in begun:
+                _ = trigger.new_condition.variable_value(quantity=0, variable=variable, comparison=EQUAL)
 
         return step
 
@@ -295,13 +300,24 @@ class Reader:
             return Goal(says, (all_gone,))
         if there or condition.number != 1:
             raise UnreadableError(f"We cannot count how many are lost for: {says}.")
-        (form,) = _first_of(condition.object_kind)
+        if object_name(condition.object_kind) != WONDER:
+            raise UnreadableError(f"We cannot count how many are lost for: {says}.")
+        # His script tells when it is lost, a half built one too. A defeated player's script is silent, so his
+        # defeat counts, and a finished one that is gone.
+        return Goal(says, (heard_lost(owner), self.beaten(owner), self._stood_and_gone(owner, condition.object_kind)))
 
-        def begun(trigger: Trigger) -> None:
-            """See one that is finished or only begun, because he never begins a second one."""
-            _ = trigger.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
+    def _stood_and_gone(self, owner: int, kind: int) -> Step:
+        (form,) = _first_of(kind)
+        stood = self.variable()
+        finished = new_trigger(self._scenario, f"{label(self._original.players[owner - 1])} has finished a Wonder")
+        _ = finished.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
+        _ = finished.new_effect.change_variable(quantity=1, operation=SET, variable=stood)
 
-        return Goal(says, (lambda trigger: _none_left(trigger, owner, condition.object_kind),), first=begun)
+        def step(trigger: Trigger) -> None:
+            _ = trigger.new_condition.variable_value(quantity=1, variable=stood, comparison=EQUAL)
+            _none_left(trigger, owner, kind)
+
+        return step
 
 
 def _seen_of(line: Line, player: int, amount: int, area: tuple[int, ...]) -> Step:
@@ -397,20 +413,11 @@ def _choices(goals: tuple[Goal, ...]) -> Iterator[list[Step]]:
 
 def _write(scenario: Scenario, way: Way) -> None:
     says = f"{label(way.winner)} wins: {'; '.join(goal.says for goal in way.goals)}"
-    ends: list[Trigger] = []
     for steps in _choices(way.goals):
         end = new_trigger(scenario, says)
         for step in steps:
             _ = step(end)
         _ = end.new_effect.declare_victory(source_player=way.winner.number, enabled=1)
-        ends.append(end)
-    for goal in way.goals:
-        if goal.first:
-            before = new_trigger(scenario, f"it stands, and can fall now: {goal.says}")
-            _ = goal.first(before)
-            for end in ends:
-                end.enabled = False
-                _ = before.new_effect.activate_trigger(trigger_id=end.trigger_id)
 
 
 def _unused(scenario: Scenario) -> int:
@@ -541,31 +548,6 @@ def _call(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
 
 
-def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
-    """Give the soldiers of a player who is to stay at his places their stance.
-
-    One who stands still hits only whoever comes within reach. A guard also goes a little way, and comes back.
-    """
-
-    def order(player: Player, things: Iterable[Object], stance: int, says: str) -> None:
-        trigger = new_trigger(scenario, f"{label(player)} {says}")
-        _ = trigger.new_condition.timer(timer=1)
-        _ = trigger.new_effect.change_object_stance(
-            source_player=player.number,
-            selected_object_ids=[numbers[thing.id] for thing in things],
-            attack_stance=stance,
-        )
-
-    for player in original.players:
-        if player.number in still(mission):
-            order(player, player.objects, STAND_GROUND, "stands still")
-        if player.number in guards(mission):
-            order(player, player.objects, DEFENSIVE, "stands guard")
-        for name in held_back(mission, player.number):
-            things = [thing for thing in player.objects if object_name(thing.kind) == name]
-            order(player, things, STAND_GROUND, f"holds back a {name}")
-
-
 def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> Reader:
     """Write how a mission ends. `original` is the bare original, because its stances say who counts as an enemy.
 
@@ -594,7 +576,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
-    _stand(scenario, original, numbers, mission)
+    stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):
             last_longer(scenario, player.number, label(player))
