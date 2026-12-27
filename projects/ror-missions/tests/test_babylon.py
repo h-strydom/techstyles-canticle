@@ -6,6 +6,7 @@ import pytest
 from mission_reading import campaign_missions, ended, rules, sending
 
 from ror_missions import changes, settings
+from ror_missions.changes import on_top_of
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
@@ -145,3 +146,20 @@ def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
     (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in leaves
     assert "(set-goal gl-camp-x 99)" in text
+
+
+def test_the_great_hunt_starts_at_your_soldiers_and_not_at_a_flag() -> None:
+    """The camera takes the first thing of yours, which was a flag about 100 tiles from your eight soldiers."""
+    mission = MISSIONS["5"]
+    first, *_ = on_top_of(mission, f"{CAMPAIGN}-5").players[0].objects
+    assert object_name(first.kind) == "Composite Bowman"
+
+
+def test_the_caravan_is_lost_with_your_last_unit_although_a_camp_is_yours() -> None:
+    """The buildings that a camp of nobody gives you would keep you in the game."""
+    scenario, _ = _ended("6")
+    found = [each for each in scenario.trigger_manager.triggers if "you have no unit left" in each.name]
+    assert found
+    conditions = found[0].conditions
+    assert {each.source_player for each in conditions} == {1}
+    assert {each.object_type for each in conditions} >= {3, 4}  # Civilians and soldiers.

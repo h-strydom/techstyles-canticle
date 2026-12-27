@@ -34,7 +34,7 @@ from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Ori
 from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.scouting import SEEN_FROM
-from ror_missions.seeing import show
+from ror_missions.seeing import CIVILIAN, MILITARY, show
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
@@ -341,6 +341,18 @@ def _known_better(original: Original, reader: Reader, otherwise: Ends) -> Iterat
         name = otherwise["lost with"]
         (dear,) = (thing for thing in you(original).objects if object_name(thing.kind) == name)
         yield Way(original.players[1], (reader.lost(f"{name} is dead", dear),))
+    if otherwise.get("lost without units"):
+        yield Way(original.players[1], (Goal("you have no unit left", (_no_unit(you(original).number),)),))
+
+
+def _no_unit(number: int) -> Step:
+    """See that a player has no civilian and no soldier. The game counts his buildings too, which may be a camp."""
+
+    def step(trigger: Trigger) -> None:
+        for kind in (CIVILIAN, MILITARY):
+            _ = trigger.new_condition.own_fewer_objects(quantity=0, object_type=kind, source_player=number)
+
+    return step
 
 
 def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) -> Iterator[Way]:

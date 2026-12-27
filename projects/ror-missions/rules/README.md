@@ -41,7 +41,7 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 **For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
 
-Part 3 of a document always tells what the file says, because a command writes it. In ten missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
+Part 3 of a document always tells what the file says, because a command writes it. In eleven missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
 
 | Mission | What counts instead |
 |---|---|
@@ -49,6 +49,7 @@ Part 3 of a document always tells what the file says, because a command writes i
 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | To defeat all enemies does not win: only the Farms do, five of yours and none of the Pelasgians |
 | [Acropolis](glory-of-greece/2-acropolis.md) | To defeat Tiryns does not win: only the two Sentry Towers and the Ruins do |
 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | To defeat all enemies does not win: only a Wonder does |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | You lose with your last unit, also while the buildings of a camp are yours |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |

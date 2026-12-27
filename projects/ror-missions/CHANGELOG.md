@@ -32,6 +32,11 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Each goal has its own line with a tick, and a count where there is something to count.
 - Nobody can change how a shared mission is won.
 
+### Voices of Babylon
+
+- The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
+- The Caravan: you lose with your last unit, also when you have found buildings.
+
 ### Ascent of Egypt
 
 - Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
