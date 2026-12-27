@@ -204,7 +204,7 @@ def test_whoever_boards_is_kept_back_until_the_ship_has_unloaded(mission: str, n
     """The flag comes off at the end of step 4, by the clock alone, so that a sunk ship takes it off as well."""
     text = script_for(MISSIONS[mission], mission, number)
     ((facts, actions),) = (
-        (facts, actions) for facts, actions in _rules(text) if "up-modify-group-flag 0 " in str(actions)
+        (facts, actions) for facts, actions in _rules(text) if "up-modify-group-flag 0 c: landing" in str(actions)
     )
     assert "goal gl-landing-step 4" in facts
     assert "up-compare-goal gl-time g:>= gl-landing-at" in facts
