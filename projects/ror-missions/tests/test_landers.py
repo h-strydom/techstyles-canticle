@@ -7,12 +7,14 @@ from functools import cache
 import pytest
 from mission_reading import land_of, piece_at
 
+from ror_missions.camps import BUILDINGS
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.landing import Landing
 from ror_missions.layout import short_name
 from ror_missions.names import object_name, terrain_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings, numbers
+from ror_missions.shores import WARSHIPS
 
 ALL = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 LANDERS = [
@@ -23,6 +25,8 @@ LANDERS = [
 ]
 ASHORE = Landing((0, 0), (0, 0), 0, 0).inland  # So near to a beach counts as landed.
 MAKERS = ("Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy")
+NARROWEST = 12  # A smaller circle may miss whoever has just come ashore.
+TO_UNLOAD = 30  # Seconds beside the way itself.
 
 
 @cache
@@ -127,3 +131,65 @@ def test_whoever_has_to_build_a_dock_sees_a_beach(mission: str, number: int) -> 
     ]
     his = original.players[number - 1].objects
     assert any(math.hypot(thing.x - x, thing.y - y) <= 4 for thing in his for x, y in beaches)
+
+
+TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport in the data of Return of Rome.
+NOT_SOLDIERS = (BUILDINGS - set(MAKERS)) | WARSHIPS | {"Light Transport", "Heavy Transport"}
+
+
+def _value(mission: str, number: int, name: str) -> int:
+    found: list[str] = re.findall(rf"\(defconst {name} (\d+)\)", _script(mission, number))
+    assert len(found) == 1
+    return int(found[0])
+
+
+def _ship_starts(mission: str, number: int) -> tuple[float, float] | None:
+    """Give where the passengers board: the harbour, or else where the ship or its Dock stands."""
+    if haven := all_settings()[mission][str(number)].get("landing", {}).get("harbour"):
+        return haven[0], haven[1]
+    standing = ALL[mission].players[number - 1].objects
+    for kind in ("Light Transport", "Heavy Transport", "Dock"):
+        for each in standing:
+            if object_name(each.kind) == kind:
+                return each.x, each.y
+    return None
+
+
+def _from_the_way(point: tuple[float, float], one: tuple[float, float], other: tuple[float, float]) -> float:
+    (x, y), (ax, ay), (bx, by) = point, one, other
+    across, down = bx - ax, by - ay
+    length = across**2 + down**2
+    share = max(0, min(1, ((x - ax) * across + (y - ay) * down) / length)) if length else 0
+    return math.dist(point, (ax + share * across, ay + share * down))
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_who_is_on_his_way_aboard_is_not_taken_for_landed(mission: str, number: int) -> None:
+    """Whoever is in the circle of a beach is sent to fight, again and again. So it holds no way to the ship."""
+    original, start = ALL[mission], _ship_starts(mission, number)
+    if start is None:
+        return
+    circle = _value(mission, number, "landing-inland")
+    assert circle >= NARROWEST
+    land = land_of(original)
+    theirs = [
+        (each.x, each.y)
+        for each in original.players[number - 1].objects
+        if object_name(each.kind) not in NOT_SOLDIERS and piece_at(original, land, each.x, each.y) >= 0
+    ]
+    for beach in _beaches(mission, number):
+        inside = [
+            (round(x), round(y))
+            for x, y in theirs
+            if piece_at(original, land, x, y) != piece_at(original, land, *beach)
+            and _from_the_way(beach, (x, y), start) <= circle
+        ]
+        assert not inside, f"beach {beach}, circle {circle}"
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_the_ship_has_the_time_to_reach_the_beach(mission: str, number: int) -> None:
+    if (start := _ship_starts(mission, number)) is None:
+        return
+    farthest = max(math.dist(start, beach) for beach in _beaches(mission, number))
+    assert _value(mission, number, "landing-sails") >= farthest / TRANSPORT_SPEED + TO_UNLOAD

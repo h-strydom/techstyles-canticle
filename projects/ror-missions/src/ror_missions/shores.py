@@ -1,5 +1,6 @@
 """Reads the water and the land around a person's camp: where ships go and land, and what feet do not reach."""
 
+import heapq
 import math
 from collections import Counter
 from collections.abc import Iterator
@@ -62,6 +63,8 @@ def shore(original: Original, player: Player) -> tuple[int, int]:
 
 
 APART = 10  # Tiles between the two beaches, so that one building does not take both.
+TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport (545) in the data of Return of Rome.
+SPARE = 60  # Seconds of a voyage beside the way itself: to set off, to unload, and because orders come every 20.
 ROOM = 8  # So many free tiles around a beach take the men of one ship.
 CIRCLES = 12  # So many circles at most say what lies across the water.
 CENTRES = 3  # Every so many tiles a circle is tried.
@@ -126,6 +129,68 @@ def beaches(
     first = free[0]
     others = [tile for tile in free if max(abs(tile[0] - first[0]), abs(tile[1] - first[1])) >= APART]
     return [first, *others[:1]]
+
+
+def _from_the_way(point: tuple[int, int], one: tuple[int, int], other: tuple[int, int]) -> float:
+    """Give how far a place is from the straight way between two others."""
+    (x, y), (ax, ay), (bx, by) = point, one, other
+    across, down = bx - ax, by - ay
+    length = across**2 + down**2
+    share = max(0, min(1, ((x - ax) * across + (y - ay) * down) / length)) if length else 0
+    return math.hypot(ax + share * across - x, ay + share * down - y)
+
+
+def boarding(player: Player, harbour: tuple[int, int] | None) -> tuple[int, int] | None:
+    """Give where the passengers go aboard: the harbour, or else where his transport or his Dock stands."""
+    if harbour:
+        return harbour
+    for name in ("Light Transport", "Heavy Transport", "Dock"):
+        for each in player.objects:
+            if object_name(each.kind) == name:
+                return int(each.x), int(each.y)
+    return None
+
+
+def circle(original: Original, player: Player, shores: list[tuple[int, int]], start: tuple[int, int]) -> int:
+    """Say how near to a beach counts as ashore, so that no way to the ship lies in that circle.
+
+    Whoever stands in it is sent to fight again and again, also when he is on his way aboard.
+    """
+    size, land = original.width, _land(original)
+
+    def piece(x: int, y: int) -> int:
+        return land[y * size + x]
+
+    theirs = [
+        (int(each.x), int(each.y))
+        for each in player.objects
+        if object_name(each.kind) not in BUILDINGS - MAKERS and piece(int(each.x), int(each.y)) >= 0
+    ]
+    clear = [_from_the_way(shore, each, start) for shore in shores for each in theirs if piece(*each) != piece(*shore)]
+    return min(ASHORE, int(min(clear, default=ASHORE + 1)) - 1)
+
+
+def voyage(original: Original, player: Player, start: tuple[int, int], end: tuple[int, int]) -> int:
+    """Give the seconds that a transport may take from one place to another, by the shortest way over water."""
+    sea = set(_sea(original, player, start))
+
+    def wet(place: tuple[int, int]) -> tuple[int, int]:
+        return min(sea, key=lambda tile: (tile[0] - place[0]) ** 2 + (tile[1] - place[1]) ** 2)
+
+    first, last = wet(start), wet(end)
+    far = {first: 0.0}
+    waiting = [(0.0, first)]
+    while waiting:
+        length, (x, y) = heapq.heappop(waiting)
+        if (x, y) == last:
+            return math.ceil(length / TRANSPORT_SPEED) + SPARE
+        for across, down in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            step = (x + across, y + down)
+            found = length + math.hypot(across, down)
+            if step in sea and found < far.get(step, math.inf):
+                far[step] = found
+                heapq.heappush(waiting, (found, step))
+    raise UnreadableError(f"{player.name} finds no way over water from {start} to {end}.")
 
 
 def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:

@@ -249,7 +249,7 @@
     "365": {"name": "Tree Elm (Forest)", "becomes": "TREE_OAK_FOREST", "id": 411, "instead": "chosen by its name, no picture compared yet"},
     "366": {"name": "Tree Dead (Forest)", "becomes": "TREE_DEAD", "id": 1250},
     "367": {"name": "Tree Maple Autumn (Forest)", "becomes": "TREE_OAK_AUTUMN", "id": 1248, "instead": "chosen by its name, no picture compared yet"},
-    "370": {"name": "Fish - Whale", "becomes": "WHALE", "id": 2625},
+    "370": {"name": "Fish - Whale", "becomes": "GREAT_FISH_MARLIN", "id": 450, "instead": "a big fish with 350 food, because the whale of Return of Rome gives gold, and only to an Oystering Boat"},
     "375": {"name": "Hero Hannibal", "becomes": "HERO_HANNIBAL", "id": 138},
     "376": {"name": "Hero Caesar", "becomes": "HERO_CAESAR", "id": 135},
     "377": {"name": "Cleopatra's Barge", "becomes": "CLEOPATRA_S_BARGE", "id": 136},

@@ -35,7 +35,7 @@ from ror_missions.reinforcements import reinforce
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
 from ror_missions.signals import heard_lost, tell
-from ror_missions.sources import fast_wonder, last_longer
+from ror_missions.sources import fast_wonder, find_fish, last_longer
 from ror_missions.stances import stand
 from ror_missions.tribute import ask
 from ror_missions.waves import followed
@@ -580,4 +580,5 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         if has_town(player, mission):
             last_longer(scenario, player.number, label(player))
     fast_wonder(scenario, mission)
+    find_fish(scenario, original)
     return reader

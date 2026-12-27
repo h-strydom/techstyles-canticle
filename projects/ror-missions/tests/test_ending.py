@@ -22,6 +22,7 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
 from ror_missions.names import object_name
 from ror_missions.originals import CONDITIONS, read
+from ror_missions.sources import SEARCH_RADIUS
 from scenarios.library import Scenario, Trigger, fields_of, opened
 
 RULES = Path(__file__).parents[1] / "rules"
@@ -489,3 +490,19 @@ def test_nothing_of_yours_waits_beside_a_town_of_nobody(mission: Mission) -> Non
                 for down in range(-BESIDE, BESIDE + 1)
             }
             assert not yours & around
+
+
+@pytest.mark.parametrize("mission", ["ascent-of-egypt-4", "glory-of-greece-5"])
+def test_every_fishing_boat_looks_far_for_the_next_fish(mission: str) -> None:
+    """The owner, 2026-12-27: "enable/fix the ability for fishing ships in RoR to automatically go to different fix"."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    scenario, numbers = laid_out(original)
+    _ = end(scenario, original, numbers, mission, Comfort())
+    looks = {
+        (effect.source_player, effect.object_list_unit_id): effect.quantity
+        for each in scenario.trigger_manager.triggers
+        for effect in each.effects
+        if effect.object_attributes == SEARCH_RADIUS
+    }
+    assert looks == {(player.number, boat): 30 for player in original.players for boat in (13, 15, 2171, 2174)}

@@ -18,6 +18,7 @@ from ror_missions.opponents import script_for
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 # Ships of Naval Warfare, soldiers of Siege in Canaan, and the soldiers who take turns at the farms of the slaves.
 SENDERS = [("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("enemies-of-rome-3", 2)]
+BUILDERS = SENDERS[:2]  # The third has no builder who writes while a wave leaves.
 LATE, PAUSE_AT_LEAST = 3000, 60  # A time after every first wave, and less than every pause.
 MODERATE = 2
 COMPARE: dict[str, Callable[[int, int], bool]] = {
@@ -146,7 +147,7 @@ def test_a_wave_stays_out_when_nothing_else_happens(mission: str, number: int) -
     _stays_out(_picks(_begun(mission, number)))
 
 
-@pytest.mark.parametrize(("mission", "number"), SENDERS)
+@pytest.mark.parametrize(("mission", "number"), BUILDERS)
 def test_a_wave_stays_out_when_a_builder_is_busy_in_the_next_pass(mission: str, number: int) -> None:
     """The one who puts a Storage Pit beside far gold used the goal by which a wave says that it has left."""
     _stays_out(_picks(_begun(mission, number)), builds=True)
@@ -155,3 +156,8 @@ def test_a_wave_stays_out_when_a_builder_is_busy_in_the_next_pass(mission: str, 
 @pytest.mark.parametrize(("mission", "number"), SENDERS)
 def test_a_wave_stays_out_when_the_timer_of_the_orders_runs_out_as_it_leaves(mission: str, number: int) -> None:
     _stays_out(_picks(_begun(mission, number), timer=True))
+
+
+def test_mounted_archers_are_counted_before_new_ones_join_them() -> None:
+    """They may be joined while they are out. Picked again in every pass, they were never counted, and got no order."""
+    _stays_out(_picks(_begun("reign-of-the-hittites-2", 4)))
