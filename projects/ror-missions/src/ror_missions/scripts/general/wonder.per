@@ -50,9 +50,9 @@
     (up-get-fact gold-amount 0 gl-wonder-gold)
 )
 
-; It is begun, so this is done with.
+; It is begun, so this is done with. An order that is dropped again is not begun (wonder-watch.per), and is given again.
 (defrule
-    (up-compare-goal gl-wonders >= 1)
+    (up-compare-goal gl-wonder-state >= 1)
 =>
     (set-goal gl-wonder-told 0)
     (disable-self)

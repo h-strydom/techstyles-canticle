@@ -102,7 +102,7 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
     (builds,) = (rule for rule in rules(text) if "(build 276)" in rule)
     assert "(goal gl-wonder-told 1)" in builds
     (done,) = (rule for rule in rules(text) if "(set-goal gl-wonder-told 0)" in rule)
-    assert "(up-compare-goal gl-wonders >= 1)" in done  # When the player destroys it, no second one comes.
+    assert "(up-compare-goal gl-wonder-state >= 1)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
     assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
     assert [each["gl-wonder-latest"] for each in levels] == [1260, 840, 630]

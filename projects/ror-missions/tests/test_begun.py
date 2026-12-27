@@ -251,3 +251,16 @@ def test_no_wonders_is_not_ticked_while_one_is_being_built() -> None:
             if not trigger.enabled
             for each in trigger.conditions
         )
+
+
+def _waiting() -> list[tuple[str, int]]:
+    """Give those of the builders whose script waits for its Wonder with `wonder.per`."""
+    return [each for each in SCRIPTS[:-1] if "gl-wonder-told" in _script(*each)]
+
+
+@pytest.mark.parametrize(("mission", "number"), _waiting())
+def test_a_dropped_order_is_given_again_and_a_lost_wonder_is_not_built_twice(mission: str, number: int) -> None:
+    """The order for the Wonder waits, and is dropped after 30 seconds. Before, he never tried again."""
+    text = _script(mission, number)
+    assert _run(text, [0, 0, 1, 0, 0, 0], 0)[1] == [0, 1, 3, 4, 5]
+    assert _run(text, [0, 1, 1, 0, 0, 0], 0)[1] == [0]
