@@ -32,6 +32,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Skirmish: the Raiders do not stand their ground any more.
 - Religion: the Libyans keep their Stone Thrower at home, so that you can convert it there.
 - Naval Warfare: the enemy lands soldiers, and sends its ships.
+- A Wonder of the World: the only objective is to build a Wonder. The Iron Age and the 1000 wood, stone and gold are in the hints.
 - A Wonder of the World: the enemy lands soldiers, and your Wonder goes up about four times as fast.
 - Siege in Canaan: the enemy's army gets better with time.
 - Siege in Canaan: the better army does not stop coming any more, when its first soldiers have fallen. Its upgrades never hold back a wave.
