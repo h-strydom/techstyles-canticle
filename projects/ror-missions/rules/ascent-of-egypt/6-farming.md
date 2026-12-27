@@ -71,6 +71,7 @@ Status: approved
 - **Does** (seen): Splits what it gathers between the race and its attacks. It always pays for the soldiers of its next attack, and saves what is beyond them. The owner, 2026-12-26: "they should also find a split between saving up resources and attacking the player".
 - **Does** (shown): Tries to weaken you, but you need not destroy it.
 - **Does** (described, Hints guide and FAQ): Attacks again and again, with groups of several Axemen.
+- **Does** (assumed): Its army does not get better with time, as that of [other enemies](../README.md#general-opponent) does: this mission teaches the race for food. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
 - **You** (seen): A line on the screen tells how far Lower Egypt is, in steps of 250 food, up and down. The owner, 2026-12-26: "We need a indicator showing how far along they are towards the 2000 food". A live number does not work: a line shows only some stocks of a player, and food is not known to be one of them.
 - **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never saves so much for its goal that it cannot pay for its next attack. It has a farm for each villager who gathers food, so that food is left beside its attacks.

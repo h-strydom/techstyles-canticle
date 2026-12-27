@@ -174,6 +174,18 @@ def _ids() -> dict[str, int]:
     return {object_name(kind): new_object(kind) for kind in reversed(kinds()) if not left_out(kind)}
 
 
+# These have names of their own, because the originals do not hold them on every map.
+RESEARCHES = {
+    **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
+    **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
+    **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
+    **{"Leather Armor for Cavalry": 42, "Scale Armor for Cavalry": 45, "Iron Shield": 117, "Heavy Cavalry": 71},
+    **{"Metalworking": 51, "Bronze Shield": 47, "Phalanx": 73, "Trireme": 7, "Catapult": 54},
+    **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
+}
+
+
 def rome_id(name: str) -> int:
     if name not in _ids():
         raise UnreadableError(f"opponents.json names `{name}`, and we do not know it.")

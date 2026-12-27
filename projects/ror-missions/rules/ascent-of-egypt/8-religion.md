@@ -67,6 +67,7 @@ Status: approved
 - **Goal** (seen): Keep the Stone Thrower, and wear Heliopolis down with small attacks. The objectives say that they want to bring it against the walls.
 - **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.
 - **Does** (seen): Attacks your town with Bowmen, and the Stone Thrower stays where it stands. It shoots at whoever comes within its reach, and you fetch it from there.
+- **Does** (assumed): Gets better only a little, as this mission teaches: Leather Armor for archers from minute 22. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): Convert the guards one by one, or kill them with Slingers and then convert the Stone Thrower. Protect it on the way home.
 - **Settings** (assumed): first attack minute 6; size 3 to 7; target the walls of Heliopolis; never sends the Stone Thrower.
 

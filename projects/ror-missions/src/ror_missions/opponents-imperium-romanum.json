@@ -40,6 +40,7 @@
   },
   "imperium-romanum-2": {
     "3": {
+      "army": [],
       "town": {"villagers": 12, "gather": [45, 35, 20, 0], "builds": {"Barracks": 2, "Archery Range": 1}, "ages": {}},
       "trains": {"Short Swordsman": 10, "Bowman": 6},
       "guards": 2,
