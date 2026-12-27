@@ -49,6 +49,7 @@ _Goal = TypedDict(
         "count": NotRequired[list[str]],  # One name: one counter over them.
         "each": NotRequired[list[str | None]],  # A counter for each condition.
         "fallen": NotRequired[list[int]],
+        "or no wonders": NotRequired[bool],  # Of those who are to fall: it is also met while none of them has one.
         "owns": NotRequired[str],
         "kinds": NotRequired[list[str]],
         "at least": NotRequired[int],
@@ -258,6 +259,8 @@ class _Writer:
             for name, condition in zip(goal.get("each", []), conditions, strict=False)
             if name
         ]
+        if goal.get("or no wonders"):
+            parts = [Part((self.reader.all_beaten(fallen), self.reader.no_wonder(fallen)))]
         if "holds" in goal:
             parts = [Part((self.reader.holds(self.conditions[goal["holds"]].moved),))]
         if "owns" in goal:

@@ -7,6 +7,7 @@ import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from ror_missions import scouting
 from ror_missions.comfort import switched_on
 from ror_missions.command import main
 from ror_missions.conversion import left_out, new_object, new_terrain
@@ -172,3 +173,29 @@ def test_makes_the_test_of_the_forms(tmp_path: Path) -> None:
         shown = [each.short_description for each in opened(path).trigger_manager.triggers if each.display_as_objective]
         assert {"+ A plus", "+ I two Houses", "+ J Houses: <Houses> of 3", "- L 0 of 3 Houses"} <= set(shown)
     assert main(["goals", str(tmp_path / "made")]) == 2
+
+
+@pytest.mark.parametrize("name", _names())
+def test_no_two_variables_of_a_mission_have_one_name(name: str) -> None:
+    names = [each.name for each in _built(name).trigger_manager.variables]
+    assert len(names) == len(set(names)), names
+
+
+def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
+    triggers = _built("glory-of-greece-8").trigger_manager.triggers
+    gone = [
+        each
+        for each in triggers
+        if each.name.endswith(": is so")
+        and [condition.condition_type for condition in each.conditions] == [ConditionId.OWN_FEWER_OBJECTS] * 3
+    ]
+    assert gone
+    assert {condition.source_player for condition in gone[0].conditions} == {2, 3, 4}
+
+
+def test_a_counter_of_what_is_destroyed_says_so() -> None:
+    assert "Government Centers destroyed: <" in _objectives("glory-of-greece-5")[0].description
+
+
+def test_the_scout_comes_as_near_as_the_trigger_sees() -> None:
+    assert scouting.SEEN_FROM == SEEN_FROM

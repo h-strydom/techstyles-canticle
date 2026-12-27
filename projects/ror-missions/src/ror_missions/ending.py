@@ -30,6 +30,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from ror_missions.progress import show_race
+from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import last_longer
@@ -42,7 +43,6 @@ POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each pl
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
 SOON_SECONDS = 800  # So late comes the second notice: 400 years are left.
-SEEN_FROM = 3  # Tiles from the middle of a Discovery. Its ruins fill up to 2 of them on a side.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
@@ -124,6 +124,23 @@ class Reader:
 
     def beaten(self, number: int) -> Step:
         return lambda trigger: trigger.new_condition.player_defeated(source_player=number)
+
+    def all_beaten(self, numbers: list[int]) -> Step:
+        def step(trigger: Trigger) -> None:
+            for number in numbers:
+                self.beaten(number)(trigger)
+
+        return step
+
+    def no_wonder(self, numbers: list[int]) -> Step:
+        """See that none of these players has a Wonder, finished or not."""
+        (form,) = switched((WONDER,), "buildings")
+
+        def step(trigger: Trigger) -> None:
+            for number in numbers:
+                _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=number)
+
+        return step
 
     def holds(self, thing: int) -> Step:
         number, person = self._number(thing), you(self._original).number
