@@ -158,9 +158,6 @@ SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then tw
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
 WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 40
-# The largest town that a script may build in, in tiles around its Town Center. 0 leaves the game's own, which is 20.
-# Not set until the game shows that a larger one gives more places (F-0049).
-TOWN_SIZE = 0
 VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 
