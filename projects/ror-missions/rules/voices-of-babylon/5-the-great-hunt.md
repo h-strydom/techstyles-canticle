@@ -136,3 +136,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - Villagers, Cavalry, siege weapons, ships and a Priest are Gaia and join you. The Elamites must not kill or take them before.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.

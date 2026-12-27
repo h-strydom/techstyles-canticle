@@ -50,6 +50,7 @@ class Attack(TypedDict, total=False):
     smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
     tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
     provoked: bool  # When the person hits him, everybody goes for the person.
+    sees: list[int]  # A second place of the person that his ships know (seeing.py).
 
 
 class Transport(TypedDict, total=False):
@@ -90,6 +91,7 @@ class Town(TypedDict, total=False):
     # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
+    wood: int  # A gift at the start, for a town that would have no ships without it.
 
 
 class Scouting(TypedDict):
@@ -116,6 +118,7 @@ class Settings(TypedDict, total=False):
 
     town: Town
     trains: dict[str, int]
+    guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.

@@ -11,7 +11,7 @@ from ror_missions.goals import label, you
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import script
-from ror_missions.settings import Settings, all_settings
+from ror_missions.settings import Settings, Town, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
 TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
@@ -58,10 +58,16 @@ def _war(scenario: Scenario, person: int, number: int) -> None:
     _send(war, signal(WAR, number))
 
 
-def _food(scenario: Scenario, number: int, amount: int) -> None:
-    gift = new_trigger(scenario, f"player {number} has food for his first villagers")
-    _ = gift.new_condition.timer(timer=SETTLED)
-    _ = gift.new_effect.modify_resource(quantity=amount, tribute_list=0, source_player=number, operation=ADD)
+def _gift(scenario: Scenario, number: int, town: Town) -> None:
+    """Give what a town could not begin without: food for its first villagers, or wood for its ships."""
+    food = ("food for his first villagers", 0, town.get("food", 0))
+    for what, resource, amount in (food, ("wood for his ships", 1, town.get("wood", 0))):
+        if amount:
+            gift = new_trigger(scenario, f"player {number} has {what}")
+            _ = gift.new_condition.timer(timer=SETTLED)
+            _ = gift.new_effect.modify_resource(
+                quantity=amount, tribute_list=resource, source_player=number, operation=ADD
+            )
 
 
 def _wonder(scenario: Scenario, original: Original, before: int, player: Player, earlier: int | None) -> None:
@@ -114,8 +120,7 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
             _war(scenario, you(original).number, player.number)
         if place := his.get("landing", {}).get("moved"):
             _moved(scenario, you(original).number, player.number, place)
-        if food := his.get("town", {}).get("food"):
-            _food(scenario, player.number, food)
+        _gift(scenario, player.number, his.get("town", {}))
         if plan := his.get("town", {}).get("wonder"):
             before = int(plan["after"])
             waited = mine.get(str(before), {}).get("town", {}).get("wonder")

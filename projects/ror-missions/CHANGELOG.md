@@ -9,6 +9,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### All missions
 
 - Enemies train as many ships and soldiers as they should. Before, those whose kinds have better forms, such as ships or swordsmen, stopped at a half, a third or a quarter of their number.
+- Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
 - Each mission says its version in the first seconds, and in the last line of the hints.
 - The line that counts down the years of a Wonder shows its number. In version 513 it showed a name in its place.
@@ -33,6 +34,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
 - Trade: the Libyans build new warships as long as their Dock stands.
 - The River Outpost: the Nubians build new warships, more slowly with each building that falls.
 - A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings, and their landings go on for the whole mission.
@@ -51,6 +53,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
 - The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
 - Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.

@@ -117,6 +117,10 @@ It enters piece by piece, rewritten to the standards and without its history ([B
 
 All of it is one package in this folder, also the AoE1 reader, because no other project needs it ([LAY-5](../../standards/layout.md#lay-5)). [tools/scenarios](../../tools/scenarios/README.md) stays the only place that opens and saves scenarios of AoE2. It grows by what the build needs: header and data set for Return of Rome, players, units and triggers.
 
+## Who comes over the sea
+
+A ship goes for what somebody of its owner has seen, and nobody of an opponent explores. So whoever comes for you with ships of war gets a Map Revealer by a trigger ([seeing.py](src/ror_missions/seeing.py)). Where his ships leave as waves, it lies where the waves go: the camp that the settings name, or else the tile of his sea nearest to your Dock or your camp. A fleet beside an army has it at that water. It sees 4 tiles for him alone, costs no room and cannot be attacked. `sees` in the settings names a second place, which only Zenobia has. It goes when he has no soldier, no villager and no Dock left, so that he can still be defeated, and stays while his Dock can give him new ships. One of his warships also sails there a minute before his first wave, but only one that neither his guards nor that wave need. Landings on foot need none of this, because their beach and their goal are places in the script.
+
 ## How a mission AI works
 
 One general mission AI of ours, with a few settings for each opponent: its goal, its first attack, the size and time of its waves, and what it never does. Economy, size and rhythm of the waves, and habits follow the difficulty of the game, through one general table in [the rules](rules/README.md). Map, stocks and goals are the same on every level. The settings come from the rules document of the mission. 149 single AIs would be too many to keep right.

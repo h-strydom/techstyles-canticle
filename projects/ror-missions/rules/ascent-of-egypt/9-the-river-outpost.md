@@ -82,4 +82,5 @@ Status: approved
 - A second Town Center needs a Government Center in the original. It must be the same in Return of Rome.
 - The areas for the Town Center and for the towers are not quite the same. The player only hears "on the island".
 - The wiki warns that towers which you improve too far no longer count for the goal. After an upgrade units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)). Whether towers do must be tried.
+- **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
 - **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Nubians get 54 wood a minute on Moderate from their 7 standing buildings, 27 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

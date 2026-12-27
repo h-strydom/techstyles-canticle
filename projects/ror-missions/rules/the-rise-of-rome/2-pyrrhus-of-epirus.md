@@ -96,3 +96,4 @@ Status: proposed
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - **This mission needs a landing.** Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - His waves by land aim only at what they reach on foot. The build lands on the free beach nearest to your largest town, 8 men at a time on Moderate. How many a Heavy Transport holds in Return of Rome, and whether a script unloads it, is to be seen.
+- **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)).

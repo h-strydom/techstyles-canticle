@@ -115,4 +115,4 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-None known.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.
