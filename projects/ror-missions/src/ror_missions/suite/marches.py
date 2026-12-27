@@ -1,19 +1,24 @@
 """Tests of what the campaigns ask of opponents and triggers, and what only the game can show."""
 
+from dataclasses import replace
+
 from ror_missions.landing import Landing, by_sea
 from ror_missions.opponents import Shipping, general
 from ror_missions.reinforcements import March, send_soldiers
 from ror_missions.settings import Attack, Settings, Transport
 from ror_missions.suite.cell import Cell, Window
-from ror_missions.suite.entry import FRIEND, PERSON, Entry, ours
+from ror_missions.suite.entry import FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
-from ror_missions.suite.seen import has, hurt, there
+from ror_missions.suite.seen import any_of, destroyed, has, hurt, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
 CLUBMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 545, 539, 12, 70
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
 ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
+# A town with ships, as the Libyans of Naval Warfare have.
+ADMIRALTY = Part(replace(ours("Admiralty", food=2000, wood=2000).seat, gold=500, age=1))
+TOWN_CENTER, VILLAGER, DOCK, GOLD_MINE, OAK, FISHING_BOAT, WATER = 109, 83, 45, 66, 348, 13, 1
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -135,6 +140,36 @@ def reinforcements(cell: Cell) -> None:
     cell.never("a third one comes", Window(60, 180), there(number, CLUBMAN, cell.whole)(3))
 
 
+def naval_war(cell: Cell) -> None:
+    """In Naval Warfare the enemy built many ships and never attacked.
+
+    His two first ships lie far from the Dock that he builds, and the target is across the sea. Gold lies on an island,
+    near enough that he wants a Storage Pit there and can never build it. That made his script call each wave home.
+    """
+    cell.ground(WATER, cell.area(20, 0, 59, 23))
+    cell.ground(0, cell.area(23, 10, 26, 13))  # The island with the gold, which no villager reaches.
+    _ = cell.put(ADMIRALTY, TOWN_CENTER, (12, 12))
+    _ = cell.put(ADMIRALTY, HOUSE, (17, 9), (17, 15))
+    _ = cell.put(ADMIRALTY, VILLAGER, *((x, 17) for x in range(8, 16)))
+    _ = cell.put(None, OAK, *((x, y) for x in range(2, 8) for y in range(2, 8)))
+    _ = cell.put(None, GOLD_MINE, (24, 11), (24, 12))
+    _ = cell.put(ADMIRALTY, SCOUT_SHIP, (52, 2), (55, 3))
+    boats = cell.put(PERSON, FISHING_BOAT, (54, 20), (56, 21))
+    number = cell.number(ADMIRALTY)
+    pace = Attack(first=2, pause=2, size=[2, 2])  # The same on every level.
+    wishes = Settings(
+        town={"villagers": 10, "gather": [30, 60, 10, 0], "builds": {"Dock": 1}},
+        trains={"Scout Ship": 4},
+        guards=1,
+        attack={**pace, "at": ["boats"], "how": "ships"},
+        levels={"standard": pace, "hard": pace},
+    )
+    water = cell.tile(52, 20)
+    cell.runs(ADMIRALTY, general(wishes, Leader(number, water), ships=Shipping(water=water)))
+    cell.note("2 ships reach your coast", Window(120, 900), there(number, SCOUT_SHIP, cell.area(40, 14, 59, 23))(2))
+    cell.must("a Fishing Boat sinks", Window(120, 900), any_of([destroyed(each) for each in boats]))
+
+
 MARCHES = (
     Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
     Entry(
@@ -177,5 +212,13 @@ MARCHES = (
         (PERSON, INVADER),
         both_ways,
         ((PERSON, INVADER),),
+    ),
+    Entry(
+        "naval war",
+        "A town with ships sends them across the sea, also while gold lies where it cannot build",
+        (60, 24),
+        (PERSON, ADMIRALTY),
+        naval_war,
+        ((PERSON, ADMIRALTY),),
     ),
 )

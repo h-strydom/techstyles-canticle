@@ -19,6 +19,7 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 7 | 2 (8 min) | `tribute count` | `good`: the game counts 200 gold that was sent. A line about 250 says that the fee counts too. A trigger sends it, so the Soga must also be paid by hand once | The tribute in Yamato 6 |
 | 8 | 6 (15 min) | `tour` | Two of them go to one place, the next two to the other | Crassus, and the other tours |
 | 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
+| 10 | 8 | `naval war` | Two ships far from the town cross the sea, and a Fishing Boat of yours sinks. A town with a Dock builds it, and gold lies on an island | Naval Warfare, where the enemy built many ships and never attacked, and every town that sends ships |
 
 What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
 
@@ -28,7 +29,7 @@ In a mission, look as well: Yamato 4, the brown Kibi land beside your camp from 
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py), [greece](src/ror_missions/suite/greece.py) and [marches](src/ror_missions/suite/marches.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are eight maps with 24, 23, 4, 7, 7, 7, 5 and 1 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are eight maps with 24, 23, 4, 7, 7, 7, 5 and 2 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
@@ -187,7 +188,7 @@ In the original, computer players do land soldiers, as the owner knows from Nava
 3. **Our script does it,** with the same orders ([ferry.per](src/ror_missions/scripts/ferry.per)). It is the one that the missions can use, because a script knows who is ready.
 4. **A substitute that looks the same.** The ship arrives with its soldiers. Triggers make as many soldiers on the shore as are aboard, and take the passengers away. In the test one man of the first crew stays behind, so 3 must come. The second ship is sunk on the way, so nobody must come from it. What it loses: the new soldiers have all their hit points. How the game counts a passenger who is on no tile is not known, so triggers look for both ways, and the test shows whether the man who stayed at home is still there.
 
-**`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. All nine must get ashore, so it has to come back and sail again, and whoever is ashore has to attack. When it is good, Naval Warfare and A Wonder of the World get it. Until then nobody lands there.
+**`landing, again and again`** asks for all that a mission needs of road 3, with the part that the missions would use ([landing.per](src/ror_missions/scripts/general/landing.per)). Eight Clubmen and a Stone Thrower wait for one Light Transport, which holds 5 by the game's data. All nine must get ashore, so it has to come back and sail again, and whoever is ashore has to attack. Naval Warfare and A Wonder of the World have it since 2026-12-27.
 
 In the [second look](#the-second-look) nobody went aboard at first, for two reasons. The command that makes a group takes its number from a goal, and with goal 103 no group came, while with goals 3 and 37 it did. And the script sees a new group only when it runs again. Both are repaired. Then one ship landed the Stone Thrower and seven of the eight Clubmen in several voyages, and they destroyed the House. One Clubman still stood on the shore at home after 700 seconds, and the line said to the end that the 5 aboard were not seen. **So landing works, and the test is not good yet.**
 

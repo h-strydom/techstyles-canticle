@@ -81,6 +81,8 @@ Status: approved
 
 ## 5. Open doubts and known faults
 
-- To defeat the Libyans does not win. The Artifact must come home.
+- To defeat the Libyans does not win in the original. With us it does, as [comfort](../README.md#comfort): nobody can stop the Artifact any more. The owner played it on 2026-12-27: "defeating them also wins the missions (nice touch, like it)".
 - **This mission needs a landing.** The owner saw it in the original. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)), so a way must be found. See [the list](../README.md#landings).
-- **The build lands nobody yet.** The Libyans send only their warships, and their soldiers guard the base. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).
+- **The build lands since 2026-12-27**, after the owner played it: "the enemy build a lot of ships but never attacks". The test `landing, again and again` was [good in the game](../../tries.md#landing) that morning. The landing in this mission is not seen.
+- **Why the ships never attacked is not known.** One fault of the script would do it, a wave that is called home as soon as it has left, and it is repaired. Whether it was at work here is not shown.
+- **In the build** the Libyans land from minute 16 on Moderate (24 on Standard, 12 on Hard), up to 5 soldiers on each voyage, again as long as it can pay. Its 4 soldiers nearest to the town never board.
