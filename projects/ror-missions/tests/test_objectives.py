@@ -88,7 +88,7 @@ def test_points_that_are_no_goals_stand_first_in_the_hints() -> None:
 
 def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
     assert [each.short_description for each in _objectives("ascent-of-egypt-1")] == [
-        "+ Grow your tribe to 7 villagers.\nVillagers: <Villagers> of 7"
+        "+ <Villagers>/7 villagers trained"
     ]
     assert len(_objectives("ascent-of-egypt-4")) == 3
 
@@ -201,8 +201,22 @@ def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
 
 
 def test_a_counter_of_what_is_destroyed_says_so() -> None:
-    assert "Government Centers destroyed: <" in _objectives("glory-of-greece-5")[0].description
+    assert (
+        "+ <Government Centers destroyed>/3 Luwian Government Centers destroyed\n"
+        in _objectives("glory-of-greece-5")[0].description
+    )
 
 
 def test_the_scout_comes_as_near_as_the_trigger_sees() -> None:
     assert scouting.SEEN_FROM == SEEN_FROM
+
+
+def test_a_number_stands_first_and_every_counter_has_its_place() -> None:
+    """The owner, 2026-12-27: "having the number first makes checking progress easier"."""
+    for mission, entry in table().items():
+        for goal in entry["goals"]:
+            counters = len(goal.get("count", [])) + len([name for name in goal.get("each", []) if name])
+            counters += len(goal.get("stocks", {})) + ("kinds" in goal)
+            says = goal.get("says", "")
+            assert says.count("{}") == counters, mission
+            assert says.startswith("{}") == bool(counters), mission
