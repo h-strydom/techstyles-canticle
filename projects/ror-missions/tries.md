@@ -151,7 +151,7 @@ On 2026-12-27, build 101.103.57257, level Hard. Maps 5, 8, 7, 2 and 6 of the sui
 | tour | The first two stayed at the first place. A wave that sees nobody for about 20 seconds goes on now |
 | train a Trireme | None came by its own id. Asked for the Scout Ship, the Dock builds one |
 | Dock by a script | None came on a shore of grass that nobody of his saw. At a beach that he sees, a Dock and a warship come in the Tool, the Bronze and the Iron Age |
-| Wonder when told | FAILED: not begun after 14 minutes. The test had no trees, and houses and farms took the wood of the Wonder. With trees he pays for it in minute 7 |
+| Wonder when told | FAILED at first. The test had no trees, and houses and farms took the wood. With trees he begins it in minute 7. The line still failed, because a trigger counts a building only when it is finished. It looks at his gold now |
 | escort, reinforcements, waves meet, tribute count, scout, nearest first, train after upgrade | good |
 | nobody's soldier, two at once | FAILED: the person did not get him. The line for the other sides is good, so who comes first seems to matter. We have no earlier result of this line |
 | Objectives | Good. Each has a checkbox, it is ticked and unticked, and counters follow ([PT-20261227-01](../../research/playtests/PT-20261227-01.md)) |

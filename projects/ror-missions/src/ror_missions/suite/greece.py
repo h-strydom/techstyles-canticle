@@ -11,12 +11,12 @@ from ror_missions.settings import Attack, Settings
 from ror_missions.signals import WONDER_FALLEN, signal
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import PERSON, Entry, Part, ours
-from ror_missions.suite.seen import any_of, owns, there
+from ror_missions.suite.seen import any_of, lacks, owns, there
 from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
 HOUSE, TOWN_CENTER, BARRACKS, DOCK, STONE_MINE, WONDER = 70, 109, 12, 45, 102, 276
-OAK = 411
+OAK, GOLD = 411, 3
 WATER, IRON_AGE = 1, 3
 BATTLE_AXE, WAR_SHIPS, TRIREMES = 63, 5, 7  # Technologies of the game's data.
 LEVELS = ("standard", "moderate", "hard")
@@ -38,6 +38,9 @@ def wonder_when_told(cell: Cell) -> None:
 
     It also settles what the script counts. It gives up once it counts a Wonder. Should that count one that is only
     ordered and not yet placed, he stops saving too early, and the line that asks for a begun Wonder can fail.
+
+    A trigger counts a building only when it is finished, and a Wonder takes longer than the test. But he pays for it
+    when he begins, and nothing else here costs gold.
     """
     _ = cell.put(WONDERER, TOWN_CENTER, (6, 6))
     _ = cell.put(WONDERER, VILLAGER, *((x, 10) for x in range(3, 13)))
@@ -50,8 +53,8 @@ def wonder_when_told(cell: Cell) -> None:
     cell.runs(WONDERER, general(plan, Leader(number)))
     told = cell.at(60, "the Wonder before his has fallen")
     _ = told.new_effect.ai_script_goal(ai_script_goal=signal(WONDER_FALLEN, number))
-    cell.never("he builds before he is told", Window(2, 60), owns(number, WONDER))
-    cell.must("his Wonder is begun", Window(60, 900), owns(number, WONDER))
+    cell.never("he builds before he is told", Window(2, 60), lacks(number, GOLD, 1000))
+    cell.must("his Wonder is begun", Window(60, 900), lacks(number, GOLD, 1000))
 
 
 def trains_after_an_upgrade(cell: Cell) -> None:

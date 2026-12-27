@@ -75,3 +75,10 @@ def has(player: int, resource: int, amount: int) -> Step:
     return lambda trigger: trigger.new_condition.accumulate_attribute(
         quantity=amount, attribute=resource, source_player=player
     )
+
+
+def lacks(player: int, resource: int, amount: int) -> Step:
+    """A player has less than this of a resource."""
+    return lambda trigger: trigger.new_condition.accumulate_attribute(
+        quantity=amount, attribute=resource, source_player=player, inverted=1
+    )
