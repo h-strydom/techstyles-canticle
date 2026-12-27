@@ -141,8 +141,13 @@ def count(rules: Rules, settings: Settings) -> None:
         rules.rule(["true"], [f"up-modify-goal gl-count-{places[old]} g:+ gl-count-{places[new]}"])
 
 
-def train(rules: Rules, settings: Settings, ready: list[str], levels: Mapping[str, str]) -> None:
-    """Write the rules that train, for an opponent whose army grows. `ready` holds what stands before every soldier."""
+def train(
+    rules: Rules, settings: Settings, ready: list[str], levels: Mapping[str, str], waits: Mapping[str, list[str]]
+) -> None:
+    """Write the rules that train, for an opponent whose army grows.
+
+    `ready` holds what stands before every soldier, and `waits` what stands before one of a kind.
+    """
     places, replaced = _places(settings), _replaced(settings)
     newer = {old: (new, number) for new, (old, number) in replaced.items()}
     for name, place in places.items():
@@ -155,4 +160,4 @@ def train(rules: Rules, settings: Settings, ready: list[str], levels: Mapping[st
             new, number = newer[name]
             facts.append(f"or (up-compare-goal gl-step c:< {number}) (not (can-train {rome_id(new)}))")
         for spare in _spare(name, settings, levels) if name in _on_top(settings) else [[]]:
-            rules.rule([*facts, *spare, f"can-train {kind}"], [f"train {kind}"])
+            rules.rule([*facts, *spare, f"can-train {kind}", *waits.get(name, [])], [f"train {kind}"])

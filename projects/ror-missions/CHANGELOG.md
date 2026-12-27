@@ -10,6 +10,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - A town that you find and get is of your architecture and your age. Before, it looked Egyptian and of the first age.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
+- An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
+- Each mission says its version in the first seconds, and in the last line of the hints.
+- While somebody holds a Wonder, all Ruins or all Artifacts, a line on the screen counts down the 2000 years.
+- Enemies with a town who attack get better with time, from minute 15 on Moderate: new weapons, armour and shields that their people have, better swordsmen and bowmen, ships and siege weapons. Their waves keep their times, sizes and targets. Some stay as they were. In Trade and Religion, which teach, the enemy gets one armour.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
 - Goals that count show the number first, such as "3/7 villagers trained".
@@ -29,6 +33,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Ascent of Egypt
 
 - Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
+- Trade: the Libyans build new warships as long as their Dock stands.
+- The River Outpost: the Nubians build new warships, more slowly with each building that falls.
+- A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings, and their landings go on for the whole mission.
 - Discoveries: the places to find are ruins, and the goal counts them.
 - The Dawn of a New Age and Farming: no walls and towers. In Farming, no mining of gold and stone either.
 - Skirmish: the Raiders do not stand their ground any more.
@@ -44,7 +51,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
-- The Conquest of Crete: the purple enemy trains villagers, gathers, and replaces the soldiers that it loses. Before, it had one villager and did nothing with it.
+- The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
+- The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
 - Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.
@@ -55,7 +63,28 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Acropolis: the upgrades of the enemy never make a wave later or smaller. With little income it does without them.
 - Acropolis: a correction. The enemy does not go without upgrades any more: it gets each one at its time, for free, while it has the building for it.
 - Acropolis: the first wave of the enemy is 4, not 3. If he cannot raise them in time, 3 still come.
+- Acropolis: a correction. The enemy does not get Broad Sword, which Greeks do not have. It gets Bronze Shield at its place.
 
 ### Reign of the Hittites
 
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
+
+### Ave Caesar
+
+- Caesar's Revenge: both pirate fleets build new warships from their buildings.
+
+### Enemies of Rome
+
+- The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
+
+### Imperium Romanum
+
+- Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
+
+### The Rise of Rome
+
+- The Siege of Syracuse: Syracuse builds new warships from its buildings.
+
+### Yamato
+
+- The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.

@@ -30,6 +30,7 @@
       "landing": {"first": 15, "pause": 6, "size": 5, "near": 30, "goal": [188, 31]}
     },
     "4": {
+      "trains": {"Scout Ship": 5},
       "guards": 0,
       "attack": {
         "first": 20,

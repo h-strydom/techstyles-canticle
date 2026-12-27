@@ -29,6 +29,7 @@ type _Place = tuple[int, int, float, float, float, float]
 
 # What the marks of scenarios.rome say: custom, with a goal that nobody reaches. Triggers end the mission.
 NO_VICTORY = (0, 10, 0, 0, 0, 0, 1, 4, 900, 9000)
+WONDERS_COUNT = (0, 10, 0, 0, 0, 0, 1, 0, 900, 9000)  # The game counts a Wonder that stands, and triggers do the rest.
 STATE = 2  # The library says that 7 and more hide an object, so every object gets the usual one.
 
 
@@ -140,12 +141,12 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
             yield f"Player {player.number}: the stance to player {other + 1} is not the original's."
 
 
-def _rest(written: Written, triggers: int) -> Iterator[str]:
+def _rest(written: Written, triggers: int, victory: tuple[int, ...]) -> Iterator[str]:
     """Compare what the original does not have with what we always write."""
     if written.layers.strip(b"\xff"):
         yield "Some tiles have a second terrain on top."
-    if written.victory != NO_VICTORY:
-        yield f"The victory is {written.victory}, and should be {NO_VICTORY}."
+    if written.victory != victory:
+        yield f"The victory is {written.victory}, and should be {victory}."
     if written.triggers != triggers:
         yield f"There are {written.triggers} triggers, and should be {triggers}."
 
@@ -162,7 +163,9 @@ def _owned(written: Written, player: int) -> set[int]:
     return {each.kind for each in written.objects if each.owner == player}
 
 
-def compare(original: Original, written: Written, triggers: int = 0) -> Comparison:
+def compare(
+    original: Original, written: Written, triggers: int = 0, victory: tuple[int, ...] = NO_VICTORY
+) -> Comparison:
     """Compare every tile, object and player, and count the triggers.
 
     Not compared: what the triggers do, texts, the AI scripts, and where the view starts.
@@ -173,7 +176,7 @@ def compare(original: Original, written: Written, triggers: int = 0) -> Comparis
         return found
     _ground(original, written, found)
     _things(original, written, found)
-    found.wrong += _rest(written, triggers)
+    found.wrong += _rest(written, triggers, victory)
     for line in _ways(original, written):
         # Ships of Return of Rome sail over a beach. That is the game, and no mistake of ours.
         (found.notes if line.startswith("joined by ship") else found.wrong).append(line)

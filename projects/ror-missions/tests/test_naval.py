@@ -27,7 +27,7 @@ UNITS = {
     "Clubman": (50, 0, 26, "Barracks"),
 }
 SHIPS_AT_THE_START, BOWMEN_AT_THE_START, VILLAGERS_AT_THE_START = 2, 5, 3
-SHIPS_OF_THE_SETTINGS = 7
+SHIPS_BY_MINUTE_20 = {"standard": 5, "moderate": 7, "hard": 7}  # Hard wants 9.
 ROOM_AT_THE_START, A_HOUSE = 20, 4  # The Town Center and four Houses.
 
 
@@ -149,10 +149,14 @@ def test_the_first_wave_of_ships_leaves_at_its_minute(level: str) -> None:
 
 
 @pytest.mark.parametrize("level", SHARES)
-def test_the_fleet_grows_to_the_ships_of_the_settings(level: str) -> None:
-    """By minute 20: the 7 of the settings, or all that the level wants when that is fewer."""
+def test_the_fleet_grows_by_minute_20(level: str) -> None:
     have, _ = _play(level, 20 * MINUTE)
-    assert have["Scout Ship"] >= min(numbers(level, _his())["gl-wanted-2"], SHIPS_OF_THE_SETTINGS)
+    assert have["Scout Ship"] >= SHIPS_BY_MINUTE_20[level]
+    assert numbers(level, _his())["gl-wanted-2"] >= SHIPS_BY_MINUTE_20[level]
+
+
+def test_no_first_wave_is_a_single_ship() -> None:
+    assert min(numbers(level, _his())["gl-wave-size"] for level in SHARES) == 2
 
 
 @pytest.mark.parametrize("level", SHARES)

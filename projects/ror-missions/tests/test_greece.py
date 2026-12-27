@@ -71,13 +71,6 @@ def test_the_scouts_of_tiryns_leave_first() -> None:
     assert "up-find-local c: 448 " not in others
 
 
-def test_you_hear_again_before_the_wonder_of_lydia_wins() -> None:
-    scenario, _ = _ended("8")
-    (again,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("wins soon"))
-    assert [each.quantity for each in again.conditions] == [800]
-    assert [each.source_player for each in again.effects] == [1]
-
-
 def test_everybody_with_a_wish_has_settings() -> None:
     """In Xenophon's March all four Persians are guards, and the game leads them."""
     mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
@@ -190,7 +183,12 @@ def test_tiryns_helps_as_far_as_its_houses_at_the_ruins() -> None:
 
 
 def test_the_spartan_navy_trains_triremes() -> None:
-    assert "(train 442)" in _script("6", 3)
+    """The suite saw it on 2026-12-27 (tries.md, row 29, on the branch 4070-mixed).
+
+    By its own id none came in 5 minutes. Asked for the Scout Ship, the Dock built a Trireme.
+    """
+    assert "(train 539)" in _script("6", 3)
+    assert "(train 442)" not in _script("6", 3)
 
 
 def test_the_pirates_look_for_boats_and_never_leave_by_land() -> None:

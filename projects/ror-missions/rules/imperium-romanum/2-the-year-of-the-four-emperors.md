@@ -137,6 +137,7 @@ Status: proposed
 - **Does** (shown): Seven Long Swordsmen stand close to your Wonder at the start. Two towns grow far away.
 - **Does** (assumed): General opponent.
 - **Does** (described, Campaign guide): Mostly passive. That goes for all opponents here.
+- **Does** (assumed): Its army does not get better with time, because it is mostly passive.
 - **Settings** (assumed): first attack minute 2 with the seven; size 7 to 8; target your Wonder; never his allies.
 
 ### Otho (4), brown (here purple), Roman

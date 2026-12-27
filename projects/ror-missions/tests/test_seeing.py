@@ -11,11 +11,13 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 from mission_reading import ended, rules
 
 from ror_missions.comfort import switched_on
+from ror_missions.conversion import switched
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
-from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings
+from ror_missions.shores import shore
+from ror_missions.waves import leader
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 REVEALER, SIGHT = 837, 4  # The Map Revealer of Return of Rome sees so many tiles.
@@ -41,11 +43,19 @@ def _given(mission: str, number: int) -> list[tuple[int, int]]:
 
 
 @pytest.mark.parametrize(("mission", "number"), BY_SEA)
-def test_whoever_comes_over_the_sea_sees_a_spot_of_your_water(mission: str, number: int) -> None:
-    ((x, y),) = _given(mission, number)
-    docks = [thing for thing in MISSIONS[mission].players[0].objects if object_name(thing.kind) == "Dock"]
-    if docks:
-        assert any(math.dist((x, y), (each.x, each.y)) <= SIGHT + 1 for each in docks)
+def test_whoever_comes_over_the_sea_sees_where_his_ships_go(mission: str, number: int) -> None:
+    original, his = MISSIONS[mission], all_settings()[mission][str(number)]
+    player = original.players[number - 1]
+    ships = his.get("attack", {}).get("how") == "ships"
+    goal = leader(original, player, mission).goal if ships else shore(original, player)
+    spot, *others = _given(mission, number)
+    assert math.dist(spot, goal) <= SIGHT
+    assert others == ([tuple(his.get("attack", {}).get("sees", []))] if "sees" in his.get("attack", {}) else [])
+
+
+def test_zenobia_also_sees_the_harbour_of_your_largest_town() -> None:
+    (_, second) = _given("imperium-romanum-4", 2)
+    assert math.dist(second, (89, 150)) <= SIGHT
 
 
 def test_the_libyans_see_your_dock_and_your_beach() -> None:
@@ -64,7 +74,10 @@ def test_the_spot_goes_when_he_has_nobody_left(mission: str, number: int) -> Non
         if any(e.effect_type == EffectId.REMOVE_OBJECT and e.object_list_unit_id == REVEALER for e in trigger.effects)
         and all(e.source_player == number for e in trigger.effects)
     )
-    assert [(each.quantity, each.source_player) for each in gone.conditions] == [(0, number), (0, number)]
+    assert {(each.quantity, each.source_player) for each in gone.conditions} == {(0, number)}
+    # With a Dock he can train ships again, from the resources of his buildings or of his town.
+    docks = {each.object_list for each in gone.conditions if each.object_type < 0}
+    assert docks == set(switched(("Dock",), "buildings"))
 
 
 def test_nobody_by_land_sees_anything() -> None:
@@ -77,3 +90,6 @@ def test_one_ship_looks_there_before_the_first_wave(mission: str, number: int) -
     text = script_for(wanted(MISSIONS[mission], mission, switched_on()), mission, number)
     looks = [rule for rule in rules(text) if "gl-peek" in rule and "up-target-point gl-camp-x" in rule]
     assert len(looks) == (1 if his.get("attack", {}).get("how") == "ships" else 0)
+    for rule in looks:  # Only a ship that neither the guards nor the first wave need.
+        assert "(up-compare-goal gl-found g:> gl-wave-size)" in rule
+        assert "(up-compare-goal gl-time g:< gl-first)" in rule

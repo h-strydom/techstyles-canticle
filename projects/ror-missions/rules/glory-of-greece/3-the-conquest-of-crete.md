@@ -137,7 +137,7 @@ Status: proposed
 - **Does** (assumed): Guard at every post.
 - **Does** (described, Full guide): Defends its corner with a few towers and soldiers only, and falls to your first army.
 - **You** (shown): Pass or beat one post at a time.
-- **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together. The town trains villagers, and replaces the soldiers that its posts lose.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never two posts together. The town trains villagers, and keeps 3 Improved Bowmen around it, as many as stand there at the start, the same on every level. The other posts are never replaced.
 - **Difficulty** (assumed): it starts with 400 food more than the file says, on every level. No berries grow near it, and without that gift it had too few villagers to begin a farm.
 
 **Watch in the original:** how the escape works. The hint speaks of helpers who are not on the first screen. Who chases you, and how far?
@@ -149,3 +149,4 @@ Status: proposed
 - **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). It was seen in the game, and too early, because of the flag. That it waits now has not been seen.
 - The Minoans train Stone Throwers from what they gather, and everybody may have 200 in our build. So their army can grow beyond that of the original. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.
 - **The owner, 2026-12-27:** the town that you find was Egyptian and of the wrong age, and purple had not enough to start and hold an economy. Since then the town is Greek and of the Bronze Age ([Gaia](../README.md#gaia)), and purple has a town with a gift. Neither is seen in the game.
+- To defeat all three enemies does not win in the original. With us it does, as [comfort](../README.md#comfort), so purple's town and villagers count with the rest.

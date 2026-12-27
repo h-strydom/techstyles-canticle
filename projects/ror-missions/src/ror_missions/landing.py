@@ -30,7 +30,6 @@ class Landing:
     post: Tile | None = None  # What they guard. Without it, their home.
     escort: bool = False  # The warships go with the ship.
     harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
-    counted: bool = False  # Whether it sails only so often as `gl-landing-times` says.
     waits: tuple[int, ...] = ()  # The numbers of the triggers that must all have come before the first landing.
 
 
@@ -75,27 +74,10 @@ def by_sea(plan: Landing) -> str:
         # In front of the rules that turn the timer.
         head, mark, tail = part.partition("; Whoever stands near the beach is ashore.")
         part = head + _escort() + mark + tail
-    if plan.counted:
-        part = part.replace("    ; waits\n", "    (up-compare-goal gl-landing-left > 0)\n    ; waits\n")
-        # In front of the rule that lets the ship sail.
-        head, mark, tail = part.partition("; Step 3 waits until")
-        part = head + _count(rules) + mark + tail
     if plan.waits:
         part = part.replace("    ; waits\n", "    (goal gl-landing-waits 0)\n")
         _wait_for(rules, plan.waits)
     return in_numbers("\n".join(rules.lines) + "\n\n" + part + (_spare(plan.spare) if plan.spare else ""))
-
-
-def _count(rules: Rules) -> str:
-    """Count down the voyages: set the count in front, and return the rule that lowers it."""
-    rules.constant("gl-landing-left", 99)  # The training asks for it too (opponents.py), further down the script.
-    rules.rule(["true"], ["up-modify-goal gl-landing-left g:= gl-landing-times", "disable-self"])
-    lower = Rules()
-    lower.rule(
-        ["timer-triggered 6", "goal gl-landing-step 3", "up-compare-goal gl-time g:>= gl-landing-at"],
-        ["up-modify-goal gl-landing-left c:- 1"],
-    )
-    return "\n".join(lower.lines) + "\n\n"
 
 
 def _wait_for(rules: Rules, numbers: tuple[int, ...]) -> None:

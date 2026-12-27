@@ -50,6 +50,7 @@ class Attack(TypedDict, total=False):
     smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
     tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
     provoked: bool  # When the person hits him, everybody goes for the person.
+    sees: list[int]  # A second place of the person that his ships know (seeing.py).
 
 
 class Transport(TypedDict, total=False):
@@ -58,7 +59,6 @@ class Transport(TypedDict, total=False):
     first: float  # Minutes.
     pause: float
     size: int  # So many go aboard at a time.
-    times: int  # So many voyages with soldiers, and then no more. It grows with the level. Without it, no end.
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     wood: int  # While a landing still needs wood, a warship is trained only with this much (opponents.py).
@@ -118,8 +118,10 @@ class Settings(TypedDict, total=False):
 
     town: Town
     trains: dict[str, int]
+    guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
     army: list[Step]
+    gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack
@@ -173,6 +175,18 @@ def all_settings() -> dict[str, dict[str, Settings]]:
 def _ids() -> dict[str, int]:
     """Say which id a thing of the original has in Return of Rome. A building has that of its first form."""
     return {object_name(kind): new_object(kind) for kind in reversed(kinds()) if not left_out(kind)}
+
+
+# These have names of their own, because the originals do not hold them on every map.
+RESEARCHES = {
+    **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
+    **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
+    **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
+    **{"Leather Armor for Cavalry": 42, "Scale Armor for Cavalry": 45, "Iron Shield": 117, "Heavy Cavalry": 71},
+    **{"Metalworking": 51, "Bronze Shield": 47, "Phalanx": 73, "Trireme": 7, "Catapult": 54},
+    **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
+}
 
 
 def rome_id(name: str) -> int:
@@ -250,8 +264,6 @@ def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]
             found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
             holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
             found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
-            if name == "landing" and "times" in his:
-                found["gl-landing-times"] = _rounded(his.get("times", 0) * share.size * PRESSURE.size)
     return found
 
 

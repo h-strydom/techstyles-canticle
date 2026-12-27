@@ -3,8 +3,9 @@
 from pathlib import Path
 
 from ror_missions.campaigns import Mission
+from ror_missions.changes import counts_wonders_itself
 from ror_missions.comfort import Comfort
-from ror_missions.compare import compare
+from ror_missions.compare import NO_VICTORY, WONDERS_COUNT, compare
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import load
 from ror_missions.layout import ENDING, convert, short_name, triggers_of, wanted
@@ -17,7 +18,8 @@ def compared(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, 
     path = folder / f"{name}{ENDING}"
     original = load(mission)
     asked = wanted(original, name, comfort)
-    found = compare(asked, read_written(path), triggers_of(original, name, comfort, texts))
+    victory = WONDERS_COUNT if counts_wonders_itself(name) else NO_VICTORY
+    found = compare(asked, read_written(path), triggers_of(original, name, comfort, texts), victory)
     lines = [f"exception: {count} x {change}" for change, count in sorted(found.left_out.items())]
     lines += [f"substitute: {count} x {change}" for change, count in sorted(found.substitutes.items())]
     lines += [f"note: {note}" for note in found.notes]

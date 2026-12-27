@@ -5,6 +5,7 @@ prices of the data and the incomes that the other models assume.
 """
 
 import math
+from collections import Counter
 
 import pytest
 from mission_reading import ended, rules
@@ -13,7 +14,7 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
-from ror_missions.settings import SHARES, all_settings, numbers
+from ror_missions.settings import SHARES, all_settings, numbers, rome_id
 
 MISSION = "glory-of-greece-3"
 ORIGINAL = next(load(each) for each in all_missions(KEPT) if short_name(each) == MISSION)
@@ -21,6 +22,8 @@ SCOUTS = 4  # The Minoan Scouts, who are shown purple.
 VILLAGER = 50  # Food.
 RESEARCH = 140  # Food of Improved Bow.
 FOR_FARMS = 8  # Villagers, before the script builds its first farm.
+TOWN, NEAR = (10, 43), 15  # His Town Center, and how far its guard stands from it.
+SOLDIERS = frozenset({"Improved Bowman", "Short Swordsman"})
 
 
 def _his():
@@ -32,7 +35,7 @@ def _food() -> int:
 
 
 def test_no_food_grows_near_the_purple_town() -> None:
-    near = [thing for thing in ORIGINAL.neutral if math.dist((thing.x, thing.y), (10, 43)) <= 30]
+    near = [thing for thing in ORIGINAL.neutral if math.dist((thing.x, thing.y), TOWN) <= 30]
     assert not [thing for thing in near if object_name(thing.kind) in {"Berry Bush", "Gazelle"}]
 
 
@@ -46,15 +49,24 @@ def test_the_purple_town_can_begin_and_does_not_stall(level: str) -> None:
     assert _food() >= (FOR_FARMS - villagers) * VILLAGER + RESEARCH
 
 
-def test_the_purple_posts_stay_and_only_their_losses_are_replaced() -> None:
+def test_only_the_guard_of_the_purple_town_is_replaced() -> None:
+    """As many as stand near it now, the same on every level. A post that falls stays gone."""
     his = _his()
     assert "attack" not in his
+    assert "trains" not in his
     assert his.get("helps", 25) <= 12  # Never two posts together.
-    there = [object_name(thing.kind) for thing in ORIGINAL.players[SCOUTS - 1].objects]
-    for name, count in his.get("trains", {}).items():
-        assert count == there.count(name)
+    there = ORIGINAL.players[SCOUTS - 1].objects
+    near = Counter(object_name(thing.kind) for thing in there if math.dist((thing.x, thing.y), TOWN) <= NEAR)
+    guard = his.get("guard", {})
+    assert guard == {name: count for name, count in near.items() if name in SOLDIERS}
+    assert sum(guard.values()) <= 12
     text = script_for(ORIGINAL, MISSION, SCOUTS)
     assert any("(train villager-male)" in rule for rule in rules(text))
+    for name, count in guard.items():
+        (trains,) = (rule for rule in rules(text) if f"(train {rome_id(name)})" in rule)
+        assert f"(up-compare-goal gl-found < {count})" in trains  # A number of the script, not one of a level.
+        assert f"(up-pending-objects c: {rome_id(name)} < 1)" in trains
+    assert f"(up-filter-distance c: -1 c: {NEAR})" in text
 
 
 def test_the_purple_town_gets_its_food_by_a_trigger() -> None:

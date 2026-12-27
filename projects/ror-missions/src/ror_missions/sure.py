@@ -9,11 +9,11 @@ it asks for. Without one of them it waits.
 from collections.abc import Collection
 
 from ror_missions.allowed import AGE_NAMES
+from ror_missions.army_defaults import with_army
 from ror_missions.goals import label
 from ror_missions.limits import later_forms, needed, researched_at
-from ror_missions.opponents import RESEARCHES
 from ror_missions.originals import AGES, Original, Player
-from ror_missions.settings import all_settings
+from ror_missions.settings import RESEARCHES, all_settings
 from ror_missions.signals import step_signal
 from scenarios.library import Scenario, new_trigger
 
@@ -56,8 +56,9 @@ def _give(scenario: Scenario, player: Player, where: _Where, technologies: list[
 
 def grant(scenario: Scenario, original: Original, mission: str) -> None:
     for player in original.players:
-        steps = all_settings().get(mission, {}).get(str(player.number), {}).get("army", [])
-        for number, step in enumerate(steps, start=1):
+        if not (settings := all_settings().get(mission, {}).get(str(player.number))):
+            continue
+        for number, step in enumerate(with_army(settings, player).get("army", []), start=1):
             if not (groups := _groups(step.get("researches", []), player)):
                 continue
             heard = new_trigger(scenario, f"{label(player)} reaches step {number} of the army")

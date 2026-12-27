@@ -13,15 +13,17 @@ from ror_missions.conversion import civilization, left_out, new_object, new_terr
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import Reader, end
+from ror_missions.goals import you
 from ror_missions.grid import on_grid
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import load
+from ror_missions.news import version
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
-from scenarios.library import Scenario, blank, saved
-from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
+from scenarios.library import Scenario, blank, new_trigger, saved
+from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
 
@@ -126,8 +128,14 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
         first = "\n".join(points(mission, said[0]))
-        told.hints = "\n".join(line for line in (first, told.hints, diplomacy_hint(original, mission)) if line)
+        now = f"Version {number}" if (number := version()) else ""
+        parts = (first, told.hints, diplomacy_hint(original, mission), now)
+        told.hints = "\n".join(line for line in parts if line)
         write(scenario, reader, original, mission, said[0])
+        if now:  # So that a report names the version that was really played.
+            shown = new_trigger(scenario, "Says the version")
+            _ = shown.new_condition.timer(timer=3)
+            _ = shown.new_effect.display_instructions(source_player=you(original).number, display_time=10, message=now)
 
 
 def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:
@@ -153,6 +161,8 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
+    if changes.counts_wonders_itself(name):
+        count_wonders(scenario)
     reader = end(scenario, original, numbers, name, comfort)
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)

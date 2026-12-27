@@ -1,15 +1,18 @@
 """Lets whoever comes over the sea know where the person is, without having met him.
 
-His ships go for what somebody of his has seen. So a trigger gives him a Map Revealer at the water of the person, which
-shows that spot to him alone, costs no room, and cannot be attacked. It goes when he has no soldier and no villager
-left, so that it never keeps him from being defeated. One of his ships also sails there a minute before his first wave.
+His ships go for what somebody of his has seen. So a trigger gives him a Map Revealer where his waves of ships go, or
+at the water of the person, which shows that spot to him alone, costs no room, and cannot be attacked. It goes when he
+has no soldier, no villager and no Dock left, so that it never keeps him from being defeated. One of his ships also
+sails there a minute before his first wave, when neither the guards nor that wave need it.
 """
 
+from ror_missions.conversion import switched
 from ror_missions.names import object_name
-from ror_missions.originals import Original
+from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import MINUTE, Settings, all_settings
 from ror_missions.shores import WARSHIPS, shore
+from ror_missions.waves import leader
 from scenarios.library import Scenario, new_trigger
 
 REVEALER = 837  # Map Revealer of Return of Rome. It sees 4 tiles.
@@ -25,28 +28,46 @@ def by_sea(settings: Settings) -> bool:
     return ships and settings.get("foe", PERSON) == PERSON
 
 
+def _spots(original: Original, mission: str, player: Player, settings: Settings) -> list[tuple[int, int]]:
+    """Give where his waves of ships go, or else your water, and a second place when the settings name one."""
+    attack = settings.get("attack", {})
+    first = leader(original, player, mission).goal if attack.get("how") == "ships" else shore(original, player)
+    return [first, *([(more[0], more[1])] if (more := attack.get("sees")) else [])]
+
+
+def _gone(scenario: Scenario, number: int) -> None:
+    """Take his sight when he has nobody, and no Dock that could give him a ship again."""
+    gone = new_trigger(scenario, f"player {number} has nobody left who could go there")
+    for kind in (CIVILIAN, MILITARY):
+        _ = gone.new_condition.own_fewer_objects(quantity=0, object_type=kind, source_player=number)
+    for dock in switched(("Dock",), "buildings"):
+        _ = gone.new_condition.own_fewer_objects(quantity=0, object_list=dock, source_player=number)
+    _ = gone.new_effect.remove_object(object_list_unit_id=REVEALER, source_player=number)
+
+
 def show(scenario: Scenario, original: Original, mission: str) -> None:
-    """Give each opponent who comes over the sea his sight of the water of the person."""
+    """Give each opponent who comes over the sea his sight of the person."""
     for player in original.players:
         number = player.number
+        settings = all_settings().get(mission, {}).get(str(number), {})
         # Without a ship or a Dock on the map we do not know his water. Each of ours has one.
         afloat = any(object_name(thing.kind) in WARSHIPS | {"Dock"} for thing in player.objects)
-        if not (afloat and by_sea(all_settings().get(mission, {}).get(str(number), {}))):
+        if not (afloat and by_sea(settings)):
             continue
-        x, y = shore(original, player)
-        seen = new_trigger(scenario, f"player {number} knows where your water is")
+        seen = new_trigger(scenario, f"player {number} knows where you are")
         _ = seen.new_condition.timer(timer=SETTLED)
-        _ = seen.new_effect.create_object(
-            object_list_unit_id=REVEALER, source_player=number, location_x=x, location_y=y
-        )
-        gone = new_trigger(scenario, f"player {number} has nobody left who could go there")
-        for kind in (CIVILIAN, MILITARY):
-            _ = gone.new_condition.own_fewer_objects(quantity=0, object_type=kind, source_player=number)
-        _ = gone.new_effect.remove_object(object_list_unit_id=REVEALER, source_player=number)
+        for x, y in _spots(original, mission, player, settings):
+            _ = seen.new_effect.create_object(
+                object_list_unit_id=REVEALER, source_player=number, location_x=x, location_y=y
+            )
+        _gone(scenario, number)
 
 
 def peek(settings: Settings) -> str:
-    """Return the part of a script that sends one warship to look, beside its guards. It stands behind the waves."""
+    """Return the part of a script that sends one warship to look. It stands behind the waves.
+
+    Only one that neither the guards nor the first wave need, so a ship that he cannot replace makes no wave late.
+    """
     attack = settings.get("attack", {})
     if attack.get("how") != "ships" or not by_sea(settings):
         return ""
@@ -55,10 +76,18 @@ def peek(settings: Settings) -> str:
     rules.rule(
         ["true"], ["up-modify-goal gl-peek g:= gl-first", f"up-modify-goal gl-peek c:- {MINUTE}", "disable-self"]
     )
-    due = "up-compare-goal gl-time g:>= gl-peek"
-    rules.rule([due], ["up-full-reset-search", "up-find-local c: warship-class c: 40"])
+    due = ["up-compare-goal gl-time g:>= gl-peek", "up-compare-goal gl-time g:< gl-first"]
     rules.rule(
-        [due, f"up-set-target-object search-local c: {settings.get('guards', 0)}"],
+        due,
+        [
+            "up-full-reset-search",
+            "up-find-local c: warship-class c: 40",
+            "up-get-search-state gl-found",
+            f"up-modify-goal gl-found c:- {settings.get('guards', 0)}",
+        ],
+    )
+    rules.rule(
+        [*due, "up-compare-goal gl-found g:> gl-wave-size"],
         [
             "up-full-reset-search",
             "up-find-local c: warship-class c: 1",
