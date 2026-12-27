@@ -64,7 +64,10 @@ def trains_after_an_upgrade(cell: Cell) -> None:
 
 
 def trains_a_trireme(cell: Cell) -> None:
-    """In The Siege of Athens the Spartans have every technology, and ask for a Trireme by its own id."""
+    """In The Siege of Athens the Spartans have every technology. A script gets a Trireme by asking for the Scout Ship.
+
+    By its own id none came: the Dock stood idle for 5 minutes.
+    """
     cell.ground(WATER, cell.area(10, 0, 21, 13))
     _ = cell.put(ADMIRAL, TOWN_CENTER, (4, 6))
     _ = cell.put(ADMIRAL, DOCK, (12, 6))
@@ -72,7 +75,7 @@ def trains_a_trireme(cell: Cell) -> None:
     for technology in (WAR_SHIPS, TRIREMES):
         research = cell.at(1 + technology, f"technology {technology}")
         _ = research.new_effect.research_technology(source_player=number, technology=technology)
-    cell.runs(ADMIRAL, general(Settings(trains={"Trireme": 1}), Leader(number)))
+    cell.runs(ADMIRAL, general(Settings(trains={"Scout Ship": 1}), Leader(number)))
     cell.must("a Trireme swims", Window(15, 300), owns(number, TRIREME))
 
 

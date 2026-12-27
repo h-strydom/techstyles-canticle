@@ -240,7 +240,7 @@
       }
     },
     "3": {
-      "trains": {"Trireme": 5},
+      "trains": {"Scout Ship": 5},
       "attack": {
         "first": 5,
         "pause": 5,
