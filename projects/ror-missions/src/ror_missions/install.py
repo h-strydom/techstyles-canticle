@@ -18,6 +18,7 @@ from ror_missions.installed import InstallError, Old, inspect, is_current, names
 from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.mod import check, screen_of
 from ror_missions.profile_folder import find_profile, games_folder
+from ror_missions.removed import keep_out, let_in, taken_out
 from ror_missions.running import game_runs
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
@@ -96,6 +97,12 @@ def _ours_to_remove(only: str, local: Path) -> list[Old]:
 
 
 def _remove(wishes: Wishes, mods: Path) -> None:
+    _take_out(wishes, mods)
+    if not wishes.dry_run:
+        keep_out(mods, (campaign_slug(each[0].campaign) for each in _chosen(wishes.only, unfinished=True)))
+
+
+def _take_out(wishes: Wishes, mods: Path) -> None:
     found = _ours_to_remove(wishes.only, mods / "local")
     if not found:
         print("There is nothing of ours to take out.")
@@ -159,17 +166,35 @@ def _current(title: str, local: Path, inputs: str) -> bool:
     return is_current(local / title, inputs) and not former
 
 
-def _install(wishes: Wishes, mods: Path, *, running: bool) -> None:
+def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
+    """Return the campaigns to install. After a take, what somebody took out stays out."""
     campaigns = _chosen(wishes.only)
+    if not wishes.after_take:
+        return campaigns
+    out = taken_out(mods)
+    staying = [each[0].campaign for each in campaigns if campaign_slug(each[0].campaign) in out]
+    if staying:
+        print(f"{', '.join(staying)}: taken out by you, install.cmd brings it back.")
+    return [each for each in campaigns if each[0].campaign not in staying]
+
+
+def _look_first(titles: list[str], game: Path, local: Path) -> None:
+    for title in titles:
+        check(title, game)
+        for name in names_of(title):
+            _ = inspect(local / name, None)  # What has to stay stops the run before the long build.
+
+
+def _install(wishes: Wishes, mods: Path, *, running: bool) -> None:
+    campaigns = _wished(wishes, mods)
+    if not campaigns:
+        return
     titles = [missions[0].campaign for missions in campaigns]
     local = mods / "local"
     game = find_game(wishes.game)
     if not wishes.after_take:
         print(f"The game: {game}")
-    for title in titles:
-        check(title, game)
-        for name in names_of(title):
-            _ = inspect(local / name, None)  # What has to stay stops the run before the long build.
+    _look_first(titles, game, local)
     wanted: list[Wanted] = []
     for missions, inputs in zip(campaigns, inputs_of(titles, game), strict=True):
         if _current(missions[0].campaign, local, inputs):
@@ -184,6 +209,8 @@ def _install(wishes: Wishes, mods: Path, *, running: bool) -> None:
         if running:
             raise InstallError(RUNNING)
         _put_in(wanted, game, mods)
+    if not wishes.after_take:  # By hand, so whatever was taken out is wanted again.
+        let_in(mods, map(campaign_slug, titles) if wishes.only else None)
     _switch_on(mods, titles)
 
 

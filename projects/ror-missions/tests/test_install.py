@@ -85,7 +85,8 @@ def test_takes_ours_out_again(profile: Path) -> None:
     local = profile / "mods" / "local"
     assert sorted(path.name for path in local.iterdir()) == [HITTITES, "Somebody else's"]
     assert run(profile, "--remove") == 0
-    assert files_of(profile / "mods") == ["local", "local/Somebody else's", "local/Somebody else's/info.json"]
+    left = ["canticle-removed.json", "local", "local/Somebody else's", "local/Somebody else's/info.json"]
+    assert files_of(profile / "mods") == left
 
 
 @pytest.mark.parametrize("more", [["--dry-run"], ["--dry-run", "--remove"]])
