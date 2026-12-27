@@ -55,6 +55,7 @@ FACTS = {
     ),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
     "up-set-target-object": 3,
+    "up-pending-placement": 2,
 }
 ACTIONS = {
     **dict.fromkeys(("disable-self", "up-full-reset-search"), 0),
@@ -69,6 +70,7 @@ ACTIONS = {
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,
+    "up-reset-placement": 2,
 }
 OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")
 
