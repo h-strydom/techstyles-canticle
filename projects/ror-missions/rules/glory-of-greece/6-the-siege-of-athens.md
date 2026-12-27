@@ -85,8 +85,7 @@ Read from the original with the SHA-256 `f49e23706a5ee2713af401470aa6227f75d35ea
 ### Differences from the original
 
 - The Invisible Demon of the Spartan Army is left out. Return of Rome has nothing like it.
-- You see the Thebans as an enemy, and they see you as neutral. Here you are allies both ways, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They become an enemy when you make them neutral or an enemy in the window for diplomacy. Taking one of the Artifacts from their camp begins it too.
-- **A hint of ours** says how war begins: "To go to war with the Theban Army, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
+- You see the Thebans as an enemy, and they see you as neutral. Here you are enemies both ways from the start, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They guard their camp and go only a little way from it. For a while they were your ally, and the owner took that out on 2026-12-27: "theban army is also your ally, which shouldn't happen".
 
 ## 4. Intended behaviour
 
@@ -100,7 +99,7 @@ Status: proposed
 - **Does** (described, Campaign guide): Charges to the last man. Then there is a pause, until a second army does the same.
 - **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good.
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
-- **Settings** (assumed): first attack minute 1; size 7 to 16, one group after the other; target the walls and those outside; never takes the last guard from the supplies.
+- **Settings** (assumed): first attack minute 1; size all 54, on every level; target your fields north of the wall, and from minute 3:30 the city; never stops before all have fallen.
 
 ### Spartan Navy (3), yellow, Greek
 
@@ -124,7 +123,7 @@ Status: proposed
 - An Artifact changes hands when somebody comes near. You must hold all four in the same moment. The file says so, and the owner confirmed it from play.
 - What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.
 - A player tells of a second army that charges after a pause. That can be the later Spartan groups or the Thebans. We leave the Thebans as guards until somebody has seen it.
+- The owner on 2026-12-27: "the spartans should attack with all they have forcing you away, but they idle". Why they stood idle is not known. Their script was to send 7 to 16 of them at a time. Triggers send them now, and the script leads as many as one group can hold beside that. The way into the city is the gap in the wall at (81, 29), and the order comes again every minute. Nobody has seen it in the game yet.
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
-- The Spartan Army marches from minute 1. Each wave takes those who are nearest to Athens, 7 the first time and more each time, and the next leaves when the last one is dead or home. So a wave is not exactly one camp. A pause after a wave has died is only what is left of 4 minutes from when it left.
 - Whether soldiers of a script march in that order, and whether the Spartan Navy can still train a Trireme by the id of one, is not seen ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
-- The Thebans have no script. That a taken Artifact begins their war is a trigger that nobody has seen work, and so is whether they take the Artifacts for themselves, standing beside them.
+- The Thebans have no script. Whether they take the Artifacts for themselves, standing beside them, nobody has seen.
