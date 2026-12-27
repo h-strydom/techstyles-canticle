@@ -222,7 +222,7 @@ def test_a_match_of_another_experiment_is_not_touched(table: MakeTable):
         _ = one.run()
     folder = one.path.parent.with_name("EXP-20260101-02-other")
     folder.mkdir()
-    _ = (folder / "plan.md").write_text(PLAN.replace("0101-01", "0101-02"), encoding="utf-8")
+    _ = (folder / "plan.md").write_text(PLAN.replace("0101-01", "0101-02"), encoding="utf-8", newline="\n")
     _ = (folder / one.path.name).write_bytes(one.path.read_bytes())
     commit(folder)
     one.path = folder / one.path.name

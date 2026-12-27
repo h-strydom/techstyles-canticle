@@ -48,11 +48,12 @@ def make_batch(tmp_path: Path) -> Callable[..., Path]:
             "speed": 8,
             "time_limit": 900,
         } | changes
-        _ = (folder / "plan.md").write_text(plan, encoding="utf-8")
+        # As in the real repository, whose files have the same line ends on Windows.
+        _ = (folder / "plan.md").write_text(plan, encoding="utf-8", newline="\n")
         for name, text in (own or {}).items():
             file = repository / name
             file.parent.mkdir(parents=True, exist_ok=True)
-            _ = file.write_text(text, encoding="utf-8")
+            _ = file.write_text(text, encoding="utf-8", newline="\n")
         path = folder / "batch.json"
         _ = path.write_text(json.dumps({name: value for name, value in content.items() if value is not None}))
         commit(repository)
