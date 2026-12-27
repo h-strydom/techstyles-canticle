@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- `git take` names the version that you play.
 - Whales are marlins now: a big fish with 350 food. The whale of Return of Rome gives gold, and only to an Oystering Boat.
 - Fishing boats look 30 tiles around themselves for their next fish, and not 8, so they go on to another kind too.
 - On Hard, the resources of an enemy with a town last 50% longer, at the same income.

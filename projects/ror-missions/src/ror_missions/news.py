@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 TAKEN = "refs/canticle/taken"  # Where the last take ended. Only this copy has it.
+INSTALLED = "refs/canticle/installed"  # What the last install that worked was built from.
 CHANGELOG = "projects/ror-missions/CHANGELOG.md"
 ROOT = Path(__file__).parents[4]
 
@@ -35,6 +36,25 @@ def new_lines(before: str, now: str) -> list[str]:
     return [said for part, lines in parts.items() for said in ("", part, *lines)]
 
 
+def version(root: Path = ROOT, of: str = "HEAD") -> str | None:
+    """Return the number of a version: how many commits it holds. So it grows by itself with every update."""
+    count = _git(root, "rev-list", "--count", of, "--")
+    return count.strip() if count else None
+
+
+def remember_installed(root: Path = ROOT) -> str:
+    """Remember that this version is in the game now, and say so."""
+    if (number := version(root)) is None or _git(root, "update-ref", INSTALLED, "HEAD") is None:
+        return ""
+    return f"You play version {number} now. Name it when you report something."
+
+
+def still_installed(root: Path = ROOT) -> str:
+    """Say which version stays in the game when an install did not work."""
+    number = version(root, INSTALLED)
+    return f"You still play version {number}." if number else ""
+
+
 def news(root: Path = ROOT) -> list[str]:
     """Return what is new since the last take, and remember that it was told.
 
@@ -44,15 +64,16 @@ def news(root: Path = ROOT) -> list[str]:
     before = _git(root, "rev-parse", "--verify", "--quiet", TAKEN) or _git(root, "rev-parse", "--verify", "ORIG_HEAD")
     if head is None or before is None:
         return []
-    old, new = before.strip(), head.strip()
-    if old == new or _git(root, "merge-base", "--is-ancestor", old, new) is None:
-        told = ["Nothing new since your last `git take`."] if old == new else []
+    old, new, number = before.strip(), head.strip(), version(root)
+    if old == new:
+        told = [f"Version {number}. Nothing new since your last `git take`."]
+    elif _git(root, "merge-base", "--is-ancestor", old, new) is None:
+        told = [f"Version {number}."]
     else:
         lines = new_lines(
             _git(root, "show", f"{old}:{CHANGELOG}") or "", _git(root, "show", f"{new}:{CHANGELOG}") or ""
         )
-        told = (
-            ["New since your last `git take`:", *lines, ""] if lines else ["Nothing new that you notice in the game."]
-        )
+        steps = f"Version {number}. Your last `git take` was version {version(root, old)}."
+        told = [f"{steps} New:", *lines, ""] if lines else [f"{steps} Nothing new that you notice in the game."]
     _ = _git(root, "update-ref", TAKEN, new)
     return told
