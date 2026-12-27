@@ -187,3 +187,10 @@ def test_farms_leave_the_wood_that_ships_wait_for() -> None:
     text = script_for(load(MISSIONS[CANAAN]), CANAAN, 2)
     (farms,) = (rule for rule in rules(text) if "gl-farms-short" in rule.partition("=>")[0])
     assert "(wood-amount >= 300)" in farms
+
+
+def test_food_that_he_saves_for_an_age_or_a_dearer_kind_keeps_its_villagers() -> None:
+    """In the model he lost his food gatherers at 800 food, on the way to the 1000 that the Iron Age costs."""
+    town = Town()
+    _hour(town, {"food": 1130, "wood": 40, "gold": 40})
+    assert town.share["food"] == 45

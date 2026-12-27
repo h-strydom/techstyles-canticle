@@ -12,6 +12,7 @@ from ror_missions.settings import Settings
 
 SHORT = 100  # So little of one resource.
 PLENTY = 800  # And so much of another.
+FOOD_PLENTY = 1500  # Of food more: an age costs 1000, and the dearest kind on top waits for 1130 on Hard (army.py).
 ENOUGH = 500  # They come back when so much of the short one is there,
 LOW = 300  # or so little of the one that they left.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
@@ -76,7 +77,7 @@ def balance(waits: list[str]) -> str:
                 *(f"goal {each} 0" for each in chain),
                 due,
                 f"{short}-amount < {SHORT}",
-                f"{source}-amount > {PLENTY}",
+                f"{source}-amount > {FOOD_PLENTY if source == 'food' else PLENTY}",
                 f"strategic-number {theirs} >= {PART}",
                 f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
                 *_there(short),
