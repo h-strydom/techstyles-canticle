@@ -9,6 +9,7 @@ the last byte.
 """
 
 import zlib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from ror_missions.cursor import Cursor, UnreadableError
@@ -113,7 +114,7 @@ class Original:
     height: int
     terrain: bytes  # One for each tile, row by row from (0, 0).
     heights: bytes
-    victory: dict[str, int]
+    victory: Mapping[str, int]  # Read-only when the mission is kept: its callers share it.
     players: tuple[Player, ...]
     neutral: tuple[Object, ...]
     ownerless: tuple[Object, ...] = ()  # Their owner does not take part.
