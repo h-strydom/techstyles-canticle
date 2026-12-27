@@ -32,7 +32,16 @@ FACTS = {
     **dict.fromkeys(("true", "town-under-attack"), 0),
     **dict.fromkeys(("can-build", "can-research", "can-train", "timer-triggered"), 1),
     **dict.fromkeys(
-        ("difficulty", "event-detected", "food-amount", "goal", "housing-headroom", "population-headroom"), 2
+        (
+            "difficulty",
+            "event-detected",
+            "food-amount",
+            "wood-amount",
+            "goal",
+            "housing-headroom",
+            "population-headroom",
+        ),
+        2,
     ),
     **dict.fromkeys(("building-type-count-total", "dropsite-min-distance", "up-compare-goal", "up-timer-status"), 3),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
@@ -268,8 +277,12 @@ def test_the_gutians_wait_for_the_captives_and_yamhad_stays_out_of_their_land() 
     assert home not in babylon
     assert "(up-set-target-point gl-avoid-x)" in yamhad
     assert "(up-set-target-point gl-avoid-x)" not in babylon
-    assert "(up-group-size c: wave < 1)" in babylon
-    assert "(up-group-size c: wave < 1)" not in yamhad
+    leaves = [
+        next(rule for rule in text.split("(defrule") if "up-create-group 0 0 c: wave" in rule)
+        for text in (babylon, yamhad)
+    ]
+    assert "(up-group-size c: wave < 1)" in leaves[0]
+    assert "(up-group-size c: wave < 1)" not in leaves[1]  # His mounted archers are joined while they are out.
 
 
 def test_the_first_research_holds_the_soldiers_back() -> None:
