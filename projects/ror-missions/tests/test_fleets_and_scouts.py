@@ -21,6 +21,7 @@ from ror_missions.opponents import general, script_for
 from ror_missions.scouting import way
 from ror_missions.settings import Scouting, Settings, numbers
 from ror_missions.shores import shore
+from ror_missions.sources import TRAIN_TIME
 from ror_missions.waves import Leader
 from scenarios.library import Scenario
 
@@ -312,3 +313,17 @@ def test_the_stone_thrower_of_religion_is_held_back() -> None:
     assert (int(thrower.x), int(thrower.y), thrower.player) == (14, 36, 2)
     script = script_for(MISSIONS["8"], "ascent-of-egypt-8", 2)
     assert "siege-weapon-class" not in script
+
+
+def test_your_wonder_goes_up_fast_in_the_mission_about_it_and_nowhere_else() -> None:
+    """The owner, 2026-12-27: they "made the wonder, only on this missions, build a lot faster"."""
+    fast = {
+        number: [
+            (effect.object_list_unit_id, effect.source_player, effect.quantity)
+            for each in _ending(number)[0].trigger_manager.triggers
+            for effect in each.effects
+            if effect.object_attributes == TRAIN_TIME
+        ]
+        for number in MISSIONS
+    }
+    assert {number: found for number, found in fast.items() if found} == {"11": [(276, 1, 875)]}
