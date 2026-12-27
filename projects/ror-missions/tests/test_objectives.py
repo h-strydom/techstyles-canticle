@@ -14,6 +14,7 @@ from ror_missions.command import main
 from ror_missions.conversion import left_out, new_object, new_terrain
 from ror_missions.ending import end
 from ror_missions.goals import you
+from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.objectives import goal_lines, short, table
@@ -134,7 +135,7 @@ def test_the_ruins_of_a_discovery_cut_no_way_and_can_be_reached_from_every_side(
     rome = [(new_object(thing.kind), thing.x, thing.y) for thing in things if not left_out(thing.kind)]
     # footprints.json does not count the Ruins, so a thing of the same size stands for each (45 fills 3 x 3 tiles).
     rome += [(AS_LARGE, thing.x, thing.y) for thing in found]
-    ground = bytes(new_terrain(kind) for kind in original.terrain)
+    ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, original.width))
     before = Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things])
     after = Ground("rome", original.width, ground, rome)
     assert not [line for line in changed_ways(before, after) if line.startswith("cut off")]

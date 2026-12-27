@@ -46,6 +46,8 @@ The Caravan (Voices of Babylon 6) marks players 3, 4 and 5 as human, though only
 | Forest Edge | FOREST_OAK | 435 |  |
 | Jungle Edge | UNDERBRUSH | 31 |  |
 
+Small spots of road, fewer than 8 tiles that touch, take the ground around them: 262 tiles of Road Stone and 41 of Road Sand, in 24 missions. It is an exception to tile for tile that the owner asked for (2026-12-27, Egypt 4). Real roads stay.
+
 ## Objects with another name
 
 All kinds of one line look the same in Return of Rome. A choice was made by name, and no picture was compared, unless [rocks on land](#rocks-on-land) or another part says so. **The shrubs come first**, because they are more than half of all objects.
