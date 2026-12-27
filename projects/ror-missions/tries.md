@@ -223,7 +223,7 @@ So the income is 90%. Both belong to the player and not to the source. So what i
 
 That such a factor makes a source last longer was seen in Return of Rome before ([old findings](../../research/old-findings.md), fact 24). Whether a trigger had set it, the note does not say.
 
-**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level. It is not proved, but all three tests were good once in the rehearsal. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
+**The missions have it already** ([sources.py](src/ror_missions/sources.py)): every opponent who runs a town in opponents.json gets it from the start, on every level, and more of it on Hard, which no test measures yet. It is not proved, but all three tests were good once in the rehearsal. **If only the speed changes and not what a source gives, the trigger goes out again**, because it would only weaken him. What no test looks at: farms, hunting, stone and fish. They use the same factors in the data.
 
 ### A harasser
 

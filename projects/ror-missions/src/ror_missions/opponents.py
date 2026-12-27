@@ -17,7 +17,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
-from ror_missions.shores import APART, beaches, camp, cut_off, shore
+from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.sources import HARD
 from ror_missions.waves import Leader, leader, ready, waves
@@ -117,6 +117,7 @@ def _army(rules: Rules, settings: Settings) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
+    waits = _wood_of_the_landings(settings)
     # A town that never has six villagers waits for those that it can have on the easiest level.
     enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
     ready = (
@@ -139,9 +140,24 @@ def _army(rules: Rules, settings: Settings) -> None:
         kind = rome_id(name)
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
         rules.rule(["true"], [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"])
-        rules.rule(
-            [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"], [f"train {kind}"]
-        )
+        due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
+        rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
+
+
+def _wood_of_the_landings(settings: Settings) -> list[str]:
+    """Give what a warship waits for, so that the wood of a landing is not spent on it.
+
+    Where the voyages are counted, the wood is kept until the last one has sailed. Without a count it is kept while he
+    has no transport.
+    """
+    landing = settings.get("landing", {})
+    if "wood" not in landing:
+        return []
+    if "times" in landing:
+        done = "goal gl-landing-left 0"
+    else:
+        done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
+    return [f"or ({done}) (wood-amount >= {landing['wood']})"]
 
 
 def _monument(plan: dict[str, int]) -> str:
@@ -176,6 +192,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
         goal = plan.get("goal")
         first, *others = _beaches(original, player, plan)
         chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
+        harbour = (haven[0], haven[1]) if (haven := plan.get("harbour")) else None
         landing = Landing(
             beach=first,
             spare=others[0] if others else None,
@@ -183,7 +200,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             post=(int(chests[0].x), int(chests[0].y)) if chests else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
-            harbour=(haven[0], haven[1]) if (haven := plan.get("harbour")) else None,
+            harbour=harbour,
             waits=_waits(player, settings),
             first=0,  # The level sets the times and the size.
             pause=0,
@@ -191,6 +208,13 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             counted="times" in plan,
             near=plan.get("near", 30),
         )
+        if start := boarding(player, harbour):
+            shores = [first, *others[:1]]
+            landing = replace(
+                landing,
+                inland=circle(original, player, shores, start),
+                sails=max(landing.sails, *(voyage(original, player, start, each) for each in shores)),
+            )
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 
 
