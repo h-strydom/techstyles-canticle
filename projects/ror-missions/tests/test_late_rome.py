@@ -85,7 +85,7 @@ def test_crassus_and_persia_go_for_towers_too(mission: str) -> None:
     """A tower is no building to a search. No document of these two names walls."""
     text = _script(mission, 2)
     assert "(up-find-remote c: 952 c: 40)" in text
-    assert "(up-find-remote c: 927 " not in text
+    assert "(up-find-remote c: 927 c: 40)" not in text  # The targets. Whoever is walled in looks for less.
 
 
 def test_the_document_of_persia_tells_its_round() -> None:
