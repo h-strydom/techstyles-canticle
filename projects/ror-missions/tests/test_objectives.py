@@ -11,13 +11,14 @@ from ror_missions import scouting
 from ror_missions.comfort import switched_on
 from ror_missions.command import main
 from ror_missions.conversion import left_out, new_object, new_terrain
-from ror_missions.ending import SEEN_FROM, end
+from ror_missions.ending import end
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.objectives import goal_lines, short, table
 from ror_missions.original_files import kept_texts
 from ror_missions.reach import Ground, changed_ways, pieces
+from ror_missions.scouting import SEEN_FROM
 from scenarios.library import Scenario, Trigger, blank, opened
 
 DISCOVERY, AS_LARGE = 10, 45
