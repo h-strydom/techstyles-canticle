@@ -42,7 +42,12 @@
       "attack": {"first": 4, "pause": 4, "size": [3, 7], "grows": 1, "at": ["villagers"]}
     },
     "4": {
-      "town": {"villagers": 10, "gather": [35, 45, 20, 0], "builds": {}, "ages": {}},
+      "town": {
+        "villagers": 10,
+        "gather": [35, 45, 20, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Dock": 1},
+        "ages": {}
+      },
       "trains": {"Scout Ship": 5, "Bowman": 4, "Light Transport": 1},
       "landing": {"first": 2, "pause": 6, "size": 5},
       "guards": 1,
@@ -61,9 +66,15 @@
   },
   "yamato-6": {
     "2": {
-      "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Siege Workshop": 1, "Dock": 1}, "ages": {}},
+      "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Barracks": 1, "Archery Range": 1, "Siege Workshop": 1, "Dock": 1}, "ages": {}},
       "researches": ["Improved Bow", "Composite Bow"],
-      "trains": {"Composite Bowman": 18, "Horse Archer": 6, "Stone Thrower": 4, "Light Transport": 1},
+      "trains": {
+        "Composite Bowman": 18,
+        "Horse Archer": 6,
+        "Stone Thrower": 4,
+        "Light Transport": 1,
+        "Scout Ship": 3
+      },
       "landing": {
         "first": 2,
         "pause": 6,
@@ -73,7 +84,9 @@
         "harbour": [45, 52],
         "beach": [53, 85],
         "goal": [77, 87],
-        "moved": [77, 87]
+        "moved": [77, 87],
+        "escort": true,
+        "wood": 300
       },
       "guards": 4,
       "attack": {
@@ -99,7 +112,12 @@
   },
   "yamato-7": {
     "2": {
-      "town": {"villagers": 18, "gather": [40, 30, 30, 0], "builds": {}, "ages": {}},
+      "town": {
+        "villagers": 18,
+        "gather": [40, 30, 30, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1, "Siege Workshop": 1},
+        "ages": {}
+      },
       "trains": {"Horse Archer": 14, "Cavalry": 8, "Stone Thrower": 3},
       "guards": 4,
       "attack": {
@@ -110,7 +128,8 @@
         "at": ["buildings"],
         "siege": 2,
         "nearest": true,
-        "rival": 3
+        "rival": 3,
+        "finds": 12
       }
     },
     "3": {

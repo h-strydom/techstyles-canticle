@@ -99,7 +99,8 @@ Status: proposed
 - **The build needs a clock.** At minutes 3, 6, 9 and so on it asks for 200 gold more than before, and 30 seconds later it looks whether they came. Return of Rome has a trigger condition for tribute. That it counts gifts to a computer player, and takes a fee of 50 as in the original, must be tried.
 - After a move of yours the Soga must land. See [the list](../README.md#landings).
 - **The build's choice:** your start and theirs are one land, and the Fujiwara and the empty town are another. So once you are at war and have a Town Center at (77, 87), a transport of the Soga sails from (45, 52) and lands up to 5 of them at (53, 85). The Soga have no Dock at the start and must build one, and whether a script of ours gets one built must be seen in the game. Their ship goes to (45, 52) as soon as it exists, however late that is. Without a Dock nobody lands: the mission stays winnable, because the Government Center of the Soga stands on the land of your start, but a town across the water is then safe from them.
-- **Not built:** Triremes and Catapult Triremes of the Soga.
+- **The fleet of the Soga** (assumed): they train 3 Scout Ships at their Dock, which sail beside the transport. War Galleys come from minute 20 and Triremes from minute 30, with the steps of their army. While they have no transport, a ship is trained only with 300 wood. **Not built:** Catapult Triremes.
+- The Soga build a lost Barracks or Archery Range again, as a general opponent does.
 - The tribute counts all that you ever sent to the Soga. Whoever sends more at once is paid up for the next times.
 - Until your war the Soga see the Fujiwara as an ally and the Fujiwara see the Soga as an enemy, as in the file. From then on both are enemies.
 - **To look at in the game:** the tribute is read from the stock number 452, "P2 Tribute". A trigger stores it as a resource, and it counts what you sent in every resource and not only gold. The game has no count of gold alone.

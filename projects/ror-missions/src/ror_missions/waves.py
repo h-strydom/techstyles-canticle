@@ -239,10 +239,15 @@ def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
         rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
 
 
-def _rival(rules: Rules, leads: Leader, rival: int) -> None:
-    """Go for the rival until a building of the person has been seen."""
+def _rival(rules: Rules, leads: Leader, rival: int, *, finds: bool) -> None:
+    """Go for the rival until a building of the person has been seen, or until the minute of `finds`."""
     rules.constant("gl-found-you", 40)
     rules.rule(["true"], ["set-goal gl-found-you 0", "disable-self"])
+    x, y = leads.person
+    found = ["set-goal gl-found-you 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"]
+    if finds:
+        his = "set-strategic-number sn-focus-player-number 1"
+        rules.rule(["goal gl-found-you 0", "up-compare-goal gl-time g:>= gl-finds-at"], [*found, his])
     rules.rule(
         ["goal gl-found-you 0"],
         [
@@ -252,11 +257,7 @@ def _rival(rules: Rules, leads: Leader, rival: int) -> None:
             "up-get-search-state gl-found",
         ],
     )
-    x, y = leads.person
-    rules.rule(
-        ["goal gl-found-you 0", "up-compare-goal gl-found-others > 0"],
-        ["set-goal gl-found-you 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"],
-    )
+    rules.rule(["goal gl-found-you 0", "up-compare-goal gl-found-others > 0"], found)
     rules.rule(["goal gl-found-you 0"], [f"set-strategic-number sn-focus-player-number {rival}"])
 
 
@@ -434,7 +435,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     provoked(rules, attack, leads.goal)
     _war(rules, leads, attack)
     if rival := attack.get("rival"):
-        _rival(rules, leads, rival)
+        _rival(rules, leads, rival, finds="finds" in attack)
     _leave(rules, leads, settings)
     tour(rules, attack)
     yield "\n".join(rules.lines)

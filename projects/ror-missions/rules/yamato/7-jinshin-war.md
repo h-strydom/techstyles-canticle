@@ -82,7 +82,7 @@ Status: proposed
 - **Does** (shown): Attacks Asuka from the start.
 - **Does** (described, Wiki excerpt and Full guide): Rides around with Horse Archers. As soon as they have found you, most attacks go to you, with Horse Archers and Catapults.
 - **You** (shown): Raid his second town, and help Asuka.
-- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka, and from the moment he has seen a building of yours, you; never both at once.
+- **Settings** (assumed): first attack minute 2 with the two groups; size 4 to 12; target Asuka, and from the moment he has seen a building of yours, you; at the latest from minute 12 (18 on Standard, 9 on Hard) you, seen or not; never both at once.
 
 ### Asuka (3), yellow, Choson
 
@@ -96,5 +96,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
+- His waves ride to Asuka, more than 100 tiles from your town, and he sends no scout. So he might never see you. The minute in which he knows you all the same is our choice.
+- The Emperor builds a lost Barracks, Archery Range, Stable or Siege Workshop again, as a general opponent does.
 - The Emperor loses his victory when he cannot reach the centre of Asuka behind its wall. Is there an opening ([try 5](../../tries.md))?
 - The hint of the mission says that Asuka can grow strong and help you. The guides saw it only wander about. Before, we had it attack the second town of the Emperor from minute 20 on.

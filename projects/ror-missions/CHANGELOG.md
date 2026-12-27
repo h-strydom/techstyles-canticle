@@ -90,3 +90,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Yamato
 
 - The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
+- The Mountain Temple: the brown Kibi build a lost Barracks, Archery Range or Dock again.
+- Coup: warships of the Soga sail beside their transport, and become War Galleys and Triremes. Before, they had none.
+- Coup: the Soga build a lost Barracks or Archery Range again.
+- Jinshin War: the Emperor comes for you from minute 12 on Moderate at the latest. Before, he might never have found you.
+- Jinshin War: the Emperor builds his military buildings again.
