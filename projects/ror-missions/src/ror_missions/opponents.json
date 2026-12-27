@@ -79,7 +79,7 @@
         "ages": {"Iron Age": 30}
       },
       "researches": ["Woodworking"],
-      "trains": {"Scout Ship": 7, "Bowman": 8, "Clubman": 4},
+      "trains": {"Scout Ship": 7, "Bowman": 10, "Clubman": 6, "Light Transport": 1},
       "guards": 1,
       "attack": {
         "first": 10,
@@ -88,12 +88,13 @@
         "grows": 1,
         "at": ["docks", "boats", "warships"],
         "how": "ships"
-      }
+      },
+      "landing": {"harbour": [52, 29], "guards": 4, "first": 16, "pause": 6, "size": 5}
     }
   },
   "ascent-of-egypt-11": {
     "2": {
-      "trains": {"Scout Ship": 4},
+      "trains": {"Scout Ship": 4, "Light Transport": 1, "Short Swordsman": 8, "Bowman": 8, "Stone Thrower": 2},
       "attack": {
         "first": 6,
         "pause": 6,
@@ -101,7 +102,8 @@
         "grows": 1,
         "at": ["docks", "boats", "warships"],
         "how": "ships"
-      }
+      },
+      "landing": {"harbour": [24, 23], "first": 6, "pause": 4, "size": 5, "siege": 1, "times": 6}
     }
   },
   "ascent-of-egypt-12": {

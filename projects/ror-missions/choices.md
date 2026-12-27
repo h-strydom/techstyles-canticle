@@ -11,8 +11,8 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 6 Farming | Lower Egypt saves for its goal from minute 14, and goes to the wood at 1750 food until minute 40 |
 | 7 Trade | The Minoans neither fish nor trade |
 | 8 Religion | The minute in which the Stone Thrower comes |
-| 10 Naval Warfare | The Libyans build a Government Center and a Temple, so that they reach the Iron Age. Nobody lands yet |
-| 11 A Wonder of the World | Nobody lands yet |
+| 10 Naval Warfare | The Libyans build a Government Center and a Temple, so that they reach the Iron Age. They land from minute 16, as long as they can pay, and 4 soldiers stay at home |
+| 11 A Wonder of the World | The Canaanites land from minute 6, on Moderate 6 voyages of 5, one of them a Stone Thrower, and then only ships |
 | 12 Siege in Canaan | The Canaanites build a Temple, so that they reach the Iron Age |
 
 ## Glory of Greece
