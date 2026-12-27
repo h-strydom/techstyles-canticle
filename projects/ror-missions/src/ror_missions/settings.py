@@ -8,6 +8,7 @@ not name is our own first guess.
 
 import json
 import math
+import sys
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from functools import cache
@@ -66,6 +67,7 @@ class Transport(TypedDict, total=False):
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     wood: int  # While a landing still needs wood, a warship is trained only with this much (opponents.py).
+    keeps_yards: bool  # His Market, Siege Workshop and farms wait for that wood too, where it would come late.
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
     beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.
@@ -124,6 +126,8 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
+    knows: list[str]  # He has these from the start, as his soldiers on the map show (sure.py).
+    most: dict[str, int]  # On no level more of a kind than this: who only replaces what he loses.
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
@@ -227,8 +231,12 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
     if "follows" not in attack:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
     posts = settings.get("posts", {})  # They count against a number, so it grows by them.
+    most = settings.get("most", {})
     soldiers = [
-        (_rounded(number * share.size * PRESSURE.size) if number else 0) + posts.get(name, 0)  # 0: only replaced.
+        min(
+            (_rounded(number * share.size * PRESSURE.size) if number else 0) + posts.get(name, 0),  # 0: only replaced.
+            most.get(name, sys.maxsize),
+        )
         for name, number in settings.get("trains", {}).items()
     ]
     siege = attack.get("siege", 0)

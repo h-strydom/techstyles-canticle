@@ -17,6 +17,8 @@ from ror_missions.settings import RESEARCHES, all_settings
 from ror_missions.signals import step_signal
 from scenarios.library import Scenario, new_trigger
 
+SETTLED = 2  # Seconds, as for all that a trigger does at the start.
+
 type _Where = tuple[int, tuple[int, ...]]  # The building, and the ages that he must still reach.
 
 
@@ -54,10 +56,22 @@ def _give(scenario: Scenario, player: Player, where: _Where, technologies: list[
     return [trigger.trigger_id for trigger in triggers]
 
 
+def _know(scenario: Scenario, player: Player, names: list[str]) -> None:
+    """Give him at the start what his soldiers on the map show that he has."""
+    if not (groups := _groups(names, player)):
+        return
+    start = new_trigger(scenario, f"{label(player)} knows {', '.join(names)}")
+    _ = start.new_condition.timer(timer=SETTLED)
+    for where, technologies in groups.items():
+        for trigger in _give(scenario, player, where, technologies):
+            _ = start.new_effect.activate_trigger(trigger_id=trigger)
+
+
 def grant(scenario: Scenario, original: Original, mission: str) -> None:
     for player in original.players:
         if not (settings := all_settings().get(mission, {}).get(str(player.number))):
             continue
+        _know(scenario, player, settings.get("knows", []))
         for number, step in enumerate(with_army(settings, player).get("army", []), start=1):
             if not (groups := _groups(step.get("researches", []), player)):
                 continue

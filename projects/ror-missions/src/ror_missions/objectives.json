@@ -213,7 +213,7 @@
   "the-first-punic-war-2": {
     "goals": [
       {"line": 0, "conditions": [0, 1], "count": ["War Chests"], "says": "{} War Chests in the blue flagged area"},
-      {"line": 1, "fallen": [2, 3], "mark": ""}
+      {"line": 1, "fallen": [2, 3], "mark": "", "count": ["Enemies defeated"], "says": "{} enemies eliminated: the Romans and the Syracusans"}
     ]
   },
   "the-first-punic-war-3": {

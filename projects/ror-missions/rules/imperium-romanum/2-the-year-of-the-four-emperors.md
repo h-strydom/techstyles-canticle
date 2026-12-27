@@ -165,3 +165,5 @@ Status: proposed
 - The Campaign guide on Hardest says that nobody harasses you after the first fight. So the opponents are quieter now than we guessed before. A landing by Otho rests on the wiki alone. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - **The build's choice:** Otho has no way on foot to your Wonder, so he only lands beside it.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
+- Vitellius and Otho build a Market, so that they can farm. Galba builds a lost Barracks or Stable again.
+- Otho can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.

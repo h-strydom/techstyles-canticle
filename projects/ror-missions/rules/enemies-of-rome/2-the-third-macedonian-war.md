@@ -149,3 +149,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 None known.
+- Larissa builds a lost Archery Range or Siege Workshop again, and a lost Temple for its Priests.
+- Larissa and the Roman Armies can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
