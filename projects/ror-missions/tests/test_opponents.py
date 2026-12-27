@@ -17,7 +17,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, script_for
 from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
-from ror_missions.settings import Attack, Settings, all_settings, numbers, rome_id
+from ror_missions.settings import SHARES, Attack, Settings, all_settings, numbers, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
 from ror_missions.suite.greece import GREECE
@@ -381,3 +381,14 @@ def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
             text = script_for(MISSIONS[mission], mission, number)
             waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
             assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
+
+
+def test_a_poor_opponent_sends_fewer_on_the_lowest_level_too() -> None:
+    """With a first wave of 9 and 6 on Standard, four or five free soldiers would wait for ever."""
+    his = all_settings()["glory-of-greece-8"]["4"]
+    found = {level: numbers(level, his) for level in SHARES}
+    assert {level: (each["gl-wave-size"], each["gl-smallest"]) for level, each in found.items()} == {
+        "standard": (6, 4),
+        "moderate": (9, 6),
+        "hard": (12, 6),
+    }

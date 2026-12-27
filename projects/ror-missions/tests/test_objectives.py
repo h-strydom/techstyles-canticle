@@ -216,6 +216,7 @@ def test_the_scout_comes_as_near_as_the_trigger_sees() -> None:
 def test_a_number_stands_first_and_every_counter_has_its_place() -> None:
     """The owner, 2026-12-27: "having the number first makes checking progress easier"."""
     for mission, entry in table().items():
+        assert entry.get("counter", {}).get("says", "{}").startswith("{}"), mission
         for goal in entry["goals"]:
             counters = len(goal.get("count", [])) + len([name for name in goal.get("each", []) if name])
             counters += len(goal.get("stocks", {})) + ("kinds" in goal)
