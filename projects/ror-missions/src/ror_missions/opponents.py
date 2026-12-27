@@ -301,7 +301,7 @@ def general(
         parts += [*waves(leads, settings), peek(settings)]
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
-    parts.append(going_home(homes, settings.get("helps", 0)))
+    parts.append(going_home(homes, settings.get("helps", 0), leads.beaches if "landing" in settings else ()))
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
     return "\n".join(part for part in (text, clearing(text)) if part)
 
