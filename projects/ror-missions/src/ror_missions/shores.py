@@ -11,6 +11,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import CLOSED, SMALLEST, Ground, pieces
 
+NEAR = 8  # Tiles around the middle of a camp.
 BEACH = 2  # The ground of the original.
 ASHORE = 40  # So near to its beach stands whoever a transport has brought, in tiles.
 MAKERS = frozenset({"Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy"})
@@ -25,6 +26,24 @@ def camp(original: Original) -> tuple[int, int]:
         key=lambda thing: sum(abs(thing.x - other.x) + abs(thing.y - other.y) for other in things),
     )
     return int(middle.x), int(middle.y)
+
+
+def beside(original: Original, player: Player, place: tuple[int, int]) -> tuple[int, int]:
+    """Give the tile nearest to a place where a soldier can stand, and where those of this player get on foot if any is.
+
+    The middle of a camp is often a building, and nobody can walk there.
+    """
+    everything = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
+    things = [(thing.kind, thing.x, thing.y) for thing in everything]
+    numbers = pieces(Ground("original", original.width, original.terrain, things), "foot")
+    size = original.width
+    his = {numbers[int(thing.y) * size + int(thing.x)] for thing in player.objects} - {CLOSED}
+    near = [each for each in _around(place, size, NEAR) if numbers[each] >= 0]
+    if not near:
+        return place
+    x, y = place
+    best = min(near, key=lambda each: (numbers[each] not in his, (each % size - x) ** 2 + (each // size - y) ** 2))
+    return best % size, best // size
 
 
 def _sea(original: Original, player: Player, beside: tuple[int, int] | None = None) -> list[tuple[int, int]]:

@@ -277,7 +277,7 @@
         "size": [36, 36],
         "smallest": 1,
         "grows": 0,
-        "at": ["villagers", "buildings"],
+        "at": ["villagers"],
         "siege": 2,
         "nearest": true
       },
