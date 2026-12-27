@@ -45,6 +45,8 @@ class Attack(TypedDict, total=False):
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     takes_priests: bool  # Priests leave with a wave.
+    stays: list[str]  # Kinds that never leave, such as "slinger": they guard what is at home.
+    leads: str  # The kind that gets a place first, when a wave has fewer places than there are kinds.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
     smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
     # Places on the map. Each wave takes the next one, goes there while it sees no target, and then on to the next.

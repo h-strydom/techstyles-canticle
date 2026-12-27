@@ -45,7 +45,9 @@ ACTIONS = {
     ),
     **dict.fromkeys(("enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
-    **dict.fromkeys(("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact"), 3),
+    **dict.fromkeys(
+        ("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact", "up-modify-group-flag"), 3
+    ),
     **dict.fromkeys(("up-modify-goal", "up-set-target-object"), 3),
     **dict.fromkeys(("up-build", "up-create-group", "up-filter-distance", "up-filter-status"), 4),
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
@@ -168,6 +170,8 @@ ON_LAND = frozenset(
 
 def _leaves(name: str, attack: Attack) -> bool:
     """Say whether a wave really takes him. Ships go with ships."""
+    if name.lower() in attack.get("stays", []):
+        return False
     if attack.get("how") == "ships":
         return name in WARSHIPS
     return name in ON_LAND or (name == "Scout" and attack.get("takes_scouts", False))
