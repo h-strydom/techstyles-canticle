@@ -30,13 +30,17 @@ class Campaign:
             for mission in all_missions(KEPT)
             if short_name(mission).startswith(name)
         }
+        self._ended: dict[str, Scenario] = {}
 
     def script(self, mission: str, number: int) -> str:
         return script_for(self.missions[mission], f"{self.name}-{mission}", number)
 
     def ended(self, mission: str) -> Scenario:
-        """Give the mission as we convert it, with the triggers that end it."""
+        """Give the mission as we convert it, with the triggers that end it. Every caller gets the same one."""
+        if mission in self._ended:
+            return self._ended[mission]
         name, original = f"{self.name}-{mission}", self.missions[mission]
         scenario, ids = laid_out(changes.on_top_of(original, name), name)
         _ = end(scenario, original, ids, name, Comfort())
+        self._ended[mission] = scenario
         return scenario

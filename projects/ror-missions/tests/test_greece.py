@@ -1,6 +1,7 @@
 """Reads the scripts and triggers of Glory of Greece: whom they attack, what they wait for, and who stays."""
 
 import re
+from functools import cache
 
 import pytest
 from mission_reading import campaign_missions, ended, rules, sending
@@ -19,6 +20,7 @@ def _script(mission: str, number: int) -> str:
     return script_for(MISSIONS[mission], f"{CAMPAIGN}-{mission}", number)
 
 
+@cache
 def _ended(mission: str) -> tuple[Scenario, dict[int, int]]:
     return ended(f"{CAMPAIGN}-{mission}", MISSIONS[mission])
 

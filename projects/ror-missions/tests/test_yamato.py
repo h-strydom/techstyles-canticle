@@ -1,6 +1,7 @@
 """Reads the scripts and triggers of Yamato: the tribute of the Soga, the two foes of the Emperor, and who stays."""
 
 import re
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -38,6 +39,7 @@ def _leaves(mission: str, number: int) -> str:
     return rule
 
 
+@cache
 def _ended(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     name = f"{CAMPAIGN}-{mission}"
     original = wanted(MISSIONS[mission], name, switched_on())

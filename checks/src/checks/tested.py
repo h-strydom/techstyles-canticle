@@ -12,11 +12,14 @@ from typing import TypedDict, cast
 from checks.commands import ToolFailedError, attempt_in, git, run, run_to_file, tool
 from checks.context import Context
 from checks.dependencies import package_folders
+from checks.machine import process_limit
+from checks.peak import PEAK
 from checks.problem import Problem
-from checks.settings import MIN_CHANGED_LINES_TESTED
+from checks.settings import MIN_CHANGED_LINES_TESTED, TEST_PROCESS_MEMORY
 
 RULE = "TST-3"
 FAILED = re.compile(r"^(?:FAILED|ERROR) (?P<path>.+?\.py)(?:::(?P<name>.+?))?(?: - .*)?$", re.MULTILINE)
+TEST_FILE = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py$")  # The names by which pytest finds tests.
 NO_TESTS_FOUND = 5
 SHOWN_LINES = 10
 
@@ -83,19 +86,39 @@ def _environment(data: Path) -> dict[str, str]:
     settings.touch()
     clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     own = {"PYTHONUTF8": "1", "COVERAGE_FILE": str(data), "PYTEST_ADDOPTS": ""}
+    # This way of measuring finds the same lines, and the tests take about half as long with it.
+    own["COVERAGE_CORE"] = "sysmon"
     return clean | own | {"GIT_CONFIG_GLOBAL": str(settings), "GIT_CONFIG_NOSYSTEM": "1"}
 
 
-def _run_tests(context: Context, package: str, coverage: list[str], data: Path) -> list[Problem]:
-    """Run the tests of one package. Each has its own run, so that two packages may use the same file names."""
-    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", package]
+def _targets(context: Context, package: str) -> list[str]:
+    """Give what each run of pytest gets: one test file, or the whole package when it has none."""
+    files = [path for path in context.tree.files if path.startswith(f"{package}/") and TEST_FILE.search(path)]
+    return files or [package]
+
+
+def _too_large(target: str, data: Path) -> list[Problem]:
+    peak = data.with_name(PEAK)
+    took = int(peak.read_text(encoding="utf-8")) if peak.is_file() else 0
+    if took <= TEST_PROCESS_MEMORY:
+        return []
+    text = f"The process of these tests took {took // 1024**2} MB, and {TEST_PROCESS_MEMORY // 1024**2} MB is the most."
+    return [Problem(target, 1, RULE, f"{text} Keep less at once, or split the file.")]
+
+
+def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -> list[Problem]:
+    """Run some tests. Each file has its own run, so that they can run at the same time."""
+    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", "-p", "checks.peak", target]
     command = [sys.executable, "-m", "coverage", "run", *coverage, "-m", *pytest]
     code, printed, errors = attempt_in(_environment(data), command, context.repository)
     if code in {0, NO_TESTS_FOUND}:
-        return []
+        # Coverage writes its file when the process ends as it should. A test can end it before, also with code 0.
+        if not data.is_file():
+            raise ToolFailedError(f"pytest left {target} before it was done, with code {code}:\n{printed}{errors}")
+        return _too_large(target, data)
     failed = list(FAILED.finditer(printed))
     if not failed:
-        raise ToolFailedError(f"pytest stopped with code {code} in {package}:\n{printed}{errors}")
+        raise ToolFailedError(f"pytest stopped with code {code} in {target}:\n{printed}{errors}")
     text = "This test fails: {}. Run: uv run pytest {}"
     return [
         Problem(match["path"], 1, RULE, text.format(match["name"] or "the file does not load", match["path"]))
@@ -103,22 +126,22 @@ def _run_tests(context: Context, package: str, coverage: list[str], data: Path) 
     ]
 
 
-def _run_all(context: Context, packages: list[str], coverage: list[str], folder: Path) -> list[Problem]:
-    """Run the packages at the same time, each with its own file for the coverage. All of them run to their end."""
-    files = [folder / str(number) / "data" for number in range(len(packages))]
+def _run_all(context: Context, targets: list[str], coverage: list[str], folder: Path) -> list[Problem]:
+    """Run the targets in several processes, each with its own file for the coverage. All of them run to their end."""
+    files = [folder / str(number) / "data" for number in range(len(targets))]
     for file in files:
         file.parent.mkdir()
-    with ThreadPoolExecutor(len(packages)) as pool:
-        runs = [
-            pool.submit(_run_tests, context, package, coverage, file)
-            for package, file in zip(packages, files, strict=True)
-        ]
+    # A large file usually takes long, so it starts early and does not run alone at the end.
+    largest_first = sorted(range(len(targets)), key=lambda n: -(context.repository / targets[n]).stat().st_size)
+    with ThreadPoolExecutor(process_limit()) as pool:
+        started = {n: pool.submit(_run_tests, context, targets[n], coverage, files[n]) for n in largest_first}
+    runs = [started[n] for n in range(len(targets))]
     broken = [str(error) for each in runs if (error := each.exception())]
     failures = [failure for each in runs if not each.exception() for failure in each.result()]
     if broken:
         raise ToolFailedError("\n".join([*broken, *(f"{one.path}: {one.message}" for one in failures)]))
     if not failures:
-        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, filter(Path.exists, files))]
+        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, files)]
         _ = run(together, context.repository, COVERAGE_FILE=str(folder / "data"))
     return failures
 
@@ -133,7 +156,8 @@ def check(context: Context) -> Iterator[Problem]:
     coverage = [settings, f"--source={','.join(f'{package}/src' for package in packages)}"]
     with tempfile.TemporaryDirectory() as folder:
         data, report = Path(folder) / "data", Path(folder) / "coverage.xml"
-        failures = _run_all(context, packages, coverage, Path(folder))
+        targets = [target for package in packages for target in _targets(context, package)]
+        failures = _run_all(context, targets, coverage, Path(folder))
         yield from failures
         if not failures:
             command = [sys.executable, "-m", "coverage", "xml", settings, "-o", str(report)]

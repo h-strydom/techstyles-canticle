@@ -1,7 +1,8 @@
 """Writes one objective for each goal of a mission, with its watchers and counters."""
 
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
+from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -24,7 +25,7 @@ from scenarios.library import Scenario, Trigger, blank, opened
 DISCOVERY, AS_LARGE = 10, 45
 
 
-@cache
+@lru_cache(maxsize=4)  # A scenario takes more than 10 MB, so not all of them stay.
 def _built(name: str) -> Scenario:
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     original, comfort = load(mission), switched_on()
@@ -158,7 +159,12 @@ def test_the_ruins_of_a_discovery_cut_no_way_and_can_be_reached_from_every_side(
         assert lost == [], (name, at)
 
 
-@pytest.mark.parametrize("name", _names())
+@pytest.fixture(scope="module", name="name", params=_names())
+def _each_mission(request: pytest.FixtureRequest) -> str:
+    """Name each mission once: pytest then runs its tests one after the other, while its scenario is still there."""
+    return cast("str", request.param)
+
+
 def test_every_objective_has_something_that_completes_it(name: str) -> None:
     assert _objectives(name), name
     for each in _objectives(name):
@@ -176,7 +182,6 @@ def test_makes_the_test_of_the_forms(tmp_path: Path) -> None:
     assert main(["goals", str(tmp_path / "made")]) == 2
 
 
-@pytest.mark.parametrize("name", _names())
 def test_no_two_variables_of_a_mission_have_one_name(name: str) -> None:
     names = [each.name for each in _built(name).trigger_manager.variables]
     assert len(names) == len(set(names)), names
