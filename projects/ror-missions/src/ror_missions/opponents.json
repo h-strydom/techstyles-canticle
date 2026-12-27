@@ -320,7 +320,7 @@
       },
       "researches": ["Woodworking"],
       "trains": {"Cavalry": 6, "Stone Thrower": 2, "Slinger": 3},
-      "guards": 0,
+      "guards": 2,
       "attack": {
         "first": 15,
         "pause": 5,

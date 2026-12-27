@@ -211,6 +211,28 @@ def test_the_slingers_of_babylon_stay_with_its_farms() -> None:
     assert wave == {"912": 2, "913": 1}
 
 
+def _ready(text: str, home: list[Man]) -> int:
+    """Run the rules that count who can leave, and give their number."""
+    script = _Script(home, {"gl-siege": 2})
+    for facts, actions in _rules(text):
+        counts = any(word in line for line in actions for word in ("gl-ready", "up-find-local", "gl-hold"))
+        if facts == ["true"] and counts:
+            for action in actions:
+                script.run(action)
+    return script.goals["gl-ready"]
+
+
+@pytest.mark.parametrize("slingers", [0, 1, 2, 3])
+def test_babylon_never_leaves_its_farms_without_a_guard(slingers: int) -> None:
+    """Who stays is 2, less the Slingers at home: cavalry or a thrower stands in for each one that is missing."""
+    mission, number = "reign-of-the-hittites-2", 3
+    text = script_for(MISSIONS[mission], mission, number)
+    home = [*[Man("913")] * 2, *[Man("912")] * 6, *[Man("slinger-class")] * slingers]
+    ready = _ready(text, home)
+    wave = _wave(text, home, ready, siege=2)
+    assert len(home) - slingers - len(wave) == max(2 - slingers, 0)
+
+
 def test_the_sumerians_send_a_single_axeman_first() -> None:
     mission, number = "voices-of-babylon-1", 2
     text = script_for(MISSIONS[mission], mission, number)

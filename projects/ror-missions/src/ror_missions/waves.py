@@ -171,11 +171,25 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
     guards = 0 if settings.get("attack", {}).get("how") == "skirmish" else settings.get("guards", 0)
+    kept = settings.get("attack", {}).get("stays", [])
+    if kept and guards:  # Whoever never leaves is a guard, so so many fewer of the others stay.
+        rules.constant("gl-hold", 90)
+        rules.rule(
+            ["true"],
+            [
+                "up-full-reset-search",
+                *(f"up-find-local c: {name}-class c: 40" for name in kept),
+                "up-get-search-state gl-found",
+                f"set-goal gl-hold {guards}",
+                "up-modify-goal gl-hold g:- gl-found",
+                "up-modify-goal gl-hold c:max 0",
+            ],
+        )
     found = _found(settings, leads, "c: 40")
     counts = [
         "up-get-search-state gl-found",
         "up-modify-goal gl-ready g:= gl-found",
-        f"up-modify-goal gl-ready c:- {guards}",
+        "up-modify-goal gl-ready g:- gl-hold" if kept and guards else f"up-modify-goal gl-ready c:- {guards}",
     ]
     # Too long for one rule on a map with beaches. What the search found stays for the next.
     one = len(found) + len(counts) < LONGEST

@@ -194,7 +194,13 @@ def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> Non
         rule = text.partition(f"    ({fact})")[2].partition("(defrule")[0]
         values = {found[1]: int(found[2]) for found in re.finditer(r"set-goal (\S+) (\d+)", rule)}
         soldiers = sum(values[f"gl-wanted-{place}"] for place in places)
-        assert soldiers >= values["gl-largest"] + settings.get("guards", 0)
+        # Whoever never leaves stands guard already.
+        kept = sum(
+            values[f"gl-wanted-{place}"]
+            for place, name in enumerate(settings.get("trains", {}), start=1)
+            if name.lower() in attack.get("stays", [])
+        )
+        assert soldiers >= values["gl-largest"] + max(settings.get("guards", 0) - kept, 0)
 
 
 @each_opponent
