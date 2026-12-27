@@ -35,7 +35,7 @@ from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
-from ror_missions.seeing import CIVILIAN, MILITARY, show
+from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP, show
 from ror_missions.settings import all_settings
 from ror_missions.signals import heard_lost, tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
@@ -47,7 +47,6 @@ from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
-PRIEST_GROUP = 18  # The class of a Priest.
 FINISHED = 2  # A building that still goes up has a lower state.
 POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
@@ -565,7 +564,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, mission)
-    hand_over(scenario, original, numbers)
+    hand_over(scenario, original, numbers, mission)
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)
     trickle(scenario, original, numbers, mission)

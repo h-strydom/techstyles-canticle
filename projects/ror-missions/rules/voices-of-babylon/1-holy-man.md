@@ -89,3 +89,4 @@ Status: proposed
 - You start with a single Priest. When he dies before the first villager, nothing is left and you are defeated.
 - The Akkadians train Bowmen from the Tool Age on, so that they have no soldier in the Stone Age (Wiki excerpt).
 - Not built: that the Akkadians come at your Priest together when you convert, and give up when enough of their villagers are yours. A script cannot see either. What their villagers do then is what the game does.
+- **Seen in the game on 2026-12-27:** the war came at 11:15.

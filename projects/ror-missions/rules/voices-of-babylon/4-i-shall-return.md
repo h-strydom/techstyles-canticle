@@ -68,14 +68,15 @@ Status: proposed
 - **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
 - **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
-- **Settings** (assumed): first attack minute 4, with 22 on foot and horse against Babylon; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
+- **Settings** (assumed): first attack minute 4, which is the first wave of the script, with 22 on foot and horse against Babylon, while the armies on the map fight from the first seconds; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
 
 ## 5. Open doubts and known faults
 
-- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
+- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which has been seen in a copy of this mission and not yet in the mission itself. See [the list](../README.md#landings).
 - Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.
 - Where you build your new town is your choice, and the landing does not follow it. Is the chosen beach near enough to where one settles?
 - The Elamites have no Dock and no ship at the start. They must build both before they can cross.
 - **The build's choice:** the Elamites' ship goes to (57, 22), beside their town, as soon as their Dock has built it.
-- **Our choice:** minute 4 (6 on Standard, 3 on Hard), so that you can get your people to the ships. The guides say that red attacks at the very start.
+- **Our choice:** the first wave of the script leaves in minute 4 (6 on Standard, 3 on Hard). It does not give you that long: the armies meet in the first seconds, as the guides say that red attacks at the very start. Seen on 2026-12-27 when nobody gives an order: of your 18 soldiers 9 live after 25 seconds, 5 after 1:45 and 1 after 4:03. So the people who are to flee must go at once.
 - The file has no Dock for the Elamites, so their script builds one. It first failed in [the suite](../../tries.md), and a later test on 2026-12-27 showed why: a computer player builds a Dock only on a beach that somebody of his has seen. The Elamites start beside one. In a mission it is not seen yet.
+- **Seen in the game on 2026-12-27:** the armies fight early, and in a copy of the mission the landing came off.

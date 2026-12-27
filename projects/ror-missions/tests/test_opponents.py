@@ -50,6 +50,7 @@ FACTS = {
             "dropsite-min-distance",
             "up-compare-goal",
             "up-timer-status",
+            "unit-type-count-total",
         ),
         3,
     ),

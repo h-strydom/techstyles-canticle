@@ -1,12 +1,19 @@
 """Reads the scripts and triggers of Voices of Babylon: who waits for a war, who lands, who guards, and the Wonder."""
 
+import math
 from functools import cache
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import campaign_missions, ended, land_of, piece_at, rules, sending
 
 from ror_missions import changes, settings
-from ror_missions.changes import on_top_of
+from ror_missions.changes import ALLY, ENEMY, on_top_of
+from ror_missions.comfort import Comfort
+from ror_missions.ending import end
+from ror_missions.goals import you
+from ror_missions.layout import laid_out, wanted
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
@@ -196,3 +203,72 @@ def test_the_caravan_is_lost_with_your_last_unit_although_a_camp_is_yours() -> N
     assert {each.source_player for each in conditions} == {1}
     assert {each.object_type for each in conditions} >= {3, 4}  # Civilians and soldiers.
     assert PRIEST_GROUP in {each.object_group for each in conditions}  # Two living Priests are not nobody.
+
+
+def test_vengeance_starts_at_your_villagers_and_not_in_the_ruined_city() -> None:
+    """The view opened in the southern corner, a hundred tiles from your town to be."""
+    scenario, _ = laid_out(wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort()), f"{CAMPAIGN}-3")
+    him = scenario.player_manager.players[1]
+    assert math.dist((him.initial_player_view_x or 0, him.initial_player_view_y or 0), (12, 27)) < 8
+
+
+def test_your_archers_in_the_city_wait_until_you_find_them() -> None:
+    """They died at 0:23 beside the Looters. You begin with four (the wiki), and the others are found."""
+    mine = wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort())
+    yours = [each for each in you(mine).objects if object_name(each.kind) == "Composite Bowman"]
+    assert len(yours) == 4
+    assert all(each.y < 60 for each in yours)
+    waiting = [each for each in mine.neutral if object_name(each.kind) == "Composite Bowman" and each.y > 60]
+    assert len(waiting) == 6  # None is lost, and none comes twice.
+
+
+def test_the_looters_leave_the_villages_of_your_ally_alone() -> None:
+    """ "Babylon defeated" stood on the screen at 1:06. In Return of Rome only allies leave each other alone."""
+    players = wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort()).players
+    assert players[2].stances[1] == ALLY
+    assert players[1].stances[2] == ALLY
+    assert players[2].stances[0] == ENEMY  # Yours they stay.
+
+
+def test_a_trigger_gives_you_each_group_of_your_archers_when_you_come() -> None:
+    """The game may not give them: each stands near a Looter, and a computer player was there first."""
+    mine = wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort())
+    waiting = [each for each in mine.neutral if object_name(each.kind) == "Composite Bowman" and each.y > 60]
+    scenario, numbers = laid_out(mine, f"{CAMPAIGN}-3")
+    _ = end(scenario, MISSIONS["3"], numbers, f"{CAMPAIGN}-3", Comfort())
+    given = [
+        (trigger, effect)
+        for trigger in scenario.trigger_manager.triggers
+        for effect in trigger.effects
+        if effect.effect_type == EffectId.CHANGE_OWNERSHIP
+        and set(effect.selected_object_ids) & {numbers[each.id] for each in waiting}
+    ]
+    assert sorted(one for _, effect in given for one in effect.selected_object_ids) == sorted(
+        numbers[each.id] for each in waiting
+    )
+    assert len(given) == 2  # One for each group.
+    for trigger, effect in given:
+        assert (effect.source_player, effect.target_player) == (0, 1)
+        assert not trigger.looping
+        assert {(each.condition_type, each.source_player) for each in trigger.conditions} >= {
+            (ConditionId.OBJECTS_IN_AREA, 1)
+        }
+        for member in (each for each in waiting if numbers[each.id] in effect.selected_object_ids):
+            x, y = int(member.x) + 4, int(member.y)  # Somebody of yours, 4 tiles beside it.
+            assert any(
+                area.area_x1 <= x <= area.area_x2 and area.area_y1 <= y <= area.area_y2
+                for area in trigger.conditions
+                if area.condition_type == ConditionId.OBJECTS_IN_AREA
+            )
+
+
+def test_babylon_stays_your_ally_and_the_looters_your_enemy() -> None:
+    you_, babylon, looters = wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort()).players[:3]
+    assert (you_.stances[1], babylon.stances[0]) == (ALLY, ALLY)
+    assert (you_.stances[2], looters.stances[0]) == (ENEMY, ENEMY)
+
+
+def test_i_shall_return_starts_at_your_villagers() -> None:
+    scenario, _ = laid_out(wanted(MISSIONS["4"], f"{CAMPAIGN}-4", Comfort()), f"{CAMPAIGN}-4")
+    him = scenario.player_manager.players[1]
+    assert (him.initial_player_view_x, him.initial_player_view_y) == (19, 57)

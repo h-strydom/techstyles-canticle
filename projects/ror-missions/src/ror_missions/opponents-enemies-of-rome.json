@@ -1,7 +1,7 @@
 {
   "enemies-of-rome-1": {
     "2": {
-      "town": {"villagers": 10, "gather": [60, 40, 0, 0], "builds": {"Barracks": 2}, "ages": {}},
+      "town": {"villagers": 10, "gather": [60, 40, 0, 0], "builds": {"Barracks": 2, "Market": 1}, "ages": {}},
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 12},
       "guards": 4,
@@ -20,13 +20,13 @@
       "attack": {"first": 15, "pause": 7, "size": [4, 12], "grows": 2, "at": ["soldiers"], "waits": true}
     },
     "4": {
-      "town": {"villagers": 6, "gather": [50, 30, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"villagers": 6, "gather": [50, 30, 20, 0], "builds": {"Barracks": 1, "Market": 1}, "ages": {}},
       "trains": {"Short Swordsman": 8}
     }
   },
   "enemies-of-rome-2": {
     "2": {
-      "town": {"villagers": 10, "gather": [50, 25, 25, 0], "builds": {"Barracks": 9, "Stable": 4}, "ages": {}},
+      "town": {"villagers": 10, "gather": [50, 25, 25, 0], "builds": {"Barracks": 9, "Stable": 4, "Archery Range": 1, "Siege Workshop": 1, "Temple": 1}, "ages": {}},
       "researches": ["Cavalry", "Ballista"],
       "trains": {"Cavalry": 14, "Ballista": 3, "Priest": 3},
       "guards": 4,
@@ -65,6 +65,7 @@
   "enemies-of-rome-3": {
     "2": {
       "trains": {"Short Swordsman": 45, "Cavalry": 11}, "researches": ["Cavalry"], "gifts": 0.5,
+      "most": {"Short Swordsman": 45, "Cavalry": 11},
       "guards": 0,
       "attack": {
         "first": 4,
@@ -87,7 +88,7 @@
       "town": {
         "villagers": 20,
         "gather": [40, 25, 30, 5],
-        "builds": {"Stable": 2, "Archery Range": 2, "Market": 2},
+        "builds": {"Stable": 2, "Archery Range": 2, "Market": 2, "Barracks": 1},
         "ages": {}
       },
       "researches": ["Cavalry", "Horse Archer"],
