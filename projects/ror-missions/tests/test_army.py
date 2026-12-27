@@ -13,6 +13,7 @@ import pytest
 from mission_reading import rules
 from test_trainable import taker
 
+from ror_missions.army import BUSY
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.limits import studied, trainable
@@ -217,7 +218,7 @@ def test_the_waves_are_neither_later_nor_smaller(mission: str, number: int) -> N
         marks = ("(up-create-group", "(up-find-remote", "gl-next-wave", "(up-modify-goal gl-wave-size")
         found = (rule for rule in rules(text) if any(mark in rule for mark in marks) and "gl-step" not in rule)
         kept = (re.sub(r"\n[^\n]*g: gl-siege\)", "", rule.partition("\n;")[0]).strip() for rule in found)
-        return [rule for rule in kept if "(set-goal gl-holding" not in rule]
+        return [rule for rule in kept if "gl-until-next" not in rule and "(set-goal gl-reach" not in rule]
 
     assert waves(with_steps) == waves(plain)
 
@@ -227,11 +228,18 @@ def test_upgrades_and_new_kinds_take_only_what_the_next_wave_leaves(mission: str
     listed, his = rules(_text(mission, number)), _his(mission, number)
     upgrades = [rule for rule in listed if "gl-step c:>=" in rule and "(research " in rule]
     assert upgrades
-    assert all(SPARE in rule and "(goal gl-aging 0)" in rule for rule in upgrades)
+    paid = ("(up-group-size c: wave < 1)", "(food-amount >= ")
+    for rule in upgrades:
+        assert all(each in rule for each in paid), rule
+        assert "(goal gl-aging 0)" in rule
+    for name, (_, seconds) in BUSY.items():
+        for rule in (rule for rule in upgrades if f"(research {RESEARCHES.get(name)})" in rule):
+            assert f"(up-compare-goal gl-until-next c:>= {seconds})" in rule, name
     for step in his.get("army", []):
         for name in step.get("trains", {}):
-            (train,) = (rule for rule in listed if f"(train {rome_id(name)})" in rule)
-            assert SPARE in train, name
+            for train in (rule for rule in listed if f"(train {rome_id(name)})" in rule):
+                assert all(each in train for each in (*paid, SPARE)), name
+    assert not [rule for rule in listed if "gl-step" in rule and "(set-goal gl-holding 1)" in rule]
 
 
 @each_army

@@ -144,7 +144,7 @@
         {"minute": 40, "researches": ["Long Sword"]}
       ],
       "guards": 8,
-      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 30}
+      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 39, "around": [90, 30]}
     }
   },
   "glory-of-greece-1": {

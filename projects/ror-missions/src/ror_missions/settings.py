@@ -34,6 +34,7 @@ class Attack(TypedDict, total=False):
     siege: int
     siege_waits: bool  # The siege weapons stay at home in the first wave.
     within: int  # Tiles. Who stands farther from home than this is a guard of his place, and never leaves.
+    around: list[int]  # A place on the map. `within` counts from it, and not from home.
     turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
@@ -117,6 +118,7 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     researches: list[str]
     army: list[Step]
+    posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
@@ -202,7 +204,11 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
     first, largest = attack.get("size", [1, 1])
     if "follows" not in attack:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
-    soldiers = [_rounded(number * share.size * PRESSURE.size) for number in settings.get("trains", {}).values()]
+    posts = settings.get("posts", {})  # They count against a number, so it grows by them.
+    soldiers = [
+        _rounded(number * share.size * PRESSURE.size) + posts.get(name, 0)
+        for name, number in settings.get("trains", {}).items()
+    ]
     siege = attack.get("siege", 0)
     minute = MINUTE * PRESSURE.minutes
     later = share.ages_later + PRESSURE.ages_later
