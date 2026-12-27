@@ -21,7 +21,6 @@ STEP = 170
 WANTED = 176  # One number for each kind from here on, that no earlier step knows.
 ACTIONS = 15  # So many of a step go into one rule.
 COUNTS = 50  # The numbers of the goals that count each kind, from 51 on.
-FORM = 96  # The goal for the count of one later form.
 SOLDIER = 60  # Food of a Clubman, and a fifth to spare. With less, the model in the tests has a late wave.
 # A kind that shares a building with soldiers of the start waits until a second one stands, which its step builds.
 SECOND = {"Chariot Archer": "Archery Range"}
@@ -123,22 +122,24 @@ def _places(settings: Settings) -> dict[str, int]:
     return {name: place for place, name in enumerate(kinds(settings), start=1)}
 
 
+def counted(kind: int, place: int) -> str:
+    """Return the action that counts what he has of a kind, by the id of its first form alone.
+
+    The game counts the whole line by each of its ids (F-0048). With each later form added, 3 Scout Ships counted as
+    9, and no more were trained.
+    """
+    return f"up-get-fact unit-type-count-total {kind} gl-count-{place}"
+
+
 def count(rules: Rules, settings: Settings) -> None:
-    """Count each kind in all its forms, and a newer kind with the older one too. This stands before the steps."""
-    rules.constant("gl-form", FORM)
+    """Count each kind, and a newer kind with the older one too. This stands before the steps."""
     places = _places(settings)
     for name, place in places.items():
-        kind = rome_id(name)
         rules.constant(f"gl-count-{place}", COUNTS + place)
-        facts = [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"]
-        for form in sorted(later_forms(kind)):  # What he has upgraded counts against the number as well.
-            facts += [
-                f"up-get-fact unit-type-count-total {form} gl-form",
-                f"up-modify-goal gl-count-{place} g:+ gl-form",
-            ]
-        rules.rule(["true"], facts)
+        rules.rule(["true"], [counted(rome_id(name), place)])
     for new, (old, _) in _replaced(settings).items():
-        rules.rule(["true"], [f"up-modify-goal gl-count-{places[old]} g:+ gl-count-{places[new]}"])
+        if rome_id(new) not in later_forms(rome_id(old)):  # Of one line, the older id counts it already.
+            rules.rule(["true"], [f"up-modify-goal gl-count-{places[old]} g:+ gl-count-{places[new]}"])
 
 
 def train(

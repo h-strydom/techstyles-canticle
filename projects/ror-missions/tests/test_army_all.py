@@ -14,6 +14,7 @@ from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import load
+from ror_missions.limits import later_forms
 from ror_missions.names import civilization_name
 from ror_missions.opponents import general, outposts, script_for
 from ror_missions.originals import AGES
@@ -135,7 +136,8 @@ def _script_counts(text: str, place: int) -> set[int]:
             re.search(rf"\(up-modify-goal gl-count-{each} |unit-type-count-total \d+ gl-count-{each}\)", rule)
             for each in places
         ):
-            found |= {int(str(match[1])) for match in re.finditer(r"unit-type-count-total (\d+) ", rule)}
+            for first in (int(str(match[1])) for match in re.finditer(r"unit-type-count-total (\d+) ", rule)):
+                found |= {first, *later_forms(first)}  # The game counts the line by its first id.
     return found
 
 
