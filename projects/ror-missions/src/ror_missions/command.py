@@ -20,6 +20,7 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.install import InstallError, Wishes, install
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
+from ror_missions.news import news
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -255,6 +256,8 @@ def _install(options: _Options) -> int:
         dry_run=options.dry_run,
         after_take=options.after_take,
     )
+    for line in news() if options.after_take else ():
+        print(line)
     try:
         return install(wishes)
     except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
