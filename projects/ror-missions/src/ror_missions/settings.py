@@ -63,6 +63,7 @@ class Transport(TypedDict, total=False):
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     wood: int  # While a landing still needs wood, a warship is trained only with this much (opponents.py).
+    keeps_yards: bool  # His Market, Siege Workshop and farms wait for that wood too, where it would come late.
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
     beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.

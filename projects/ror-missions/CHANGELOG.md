@@ -74,6 +74,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ave Caesar
 
+- Small towns farm: a farm needs only as many villagers as the town wants, where that is under 8. This also holds in Imperium Romanum, Enemies of Rome and The Conquest of Nineveh.
 - Caesar's Revenge: both pirate fleets build new warships from their buildings.
 - The Invasion of Britain: the Veneti and the Picts have a Market for their farms, and three tribes build a lost Barracks again.
 - The Siege of Alesia: the red Gauls build a lost Barracks or Stable again, and a Market for their farms.
@@ -84,10 +85,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Enemies of Rome
 
 - The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
-- Crossing the Alps: the Tribesmen with villagers have a Market for their farms.
+- Crossing the Alps: the Tribesmen and the Roman Army have a Market for their farms.
 - The Third Macedonian War: Larissa builds a lost Archery Range, Siege Workshop or Temple again.
 - Odaenathus: Persia builds a lost Barracks again.
-- The Revolt of Spartacus: on Hard Crassus does not train more soldiers than he starts with. He replaces the ones that he loses.
+- The Revolt of Spartacus: on Hard Crassus no longer asks for more soldiers than he starts with. He replaces the ones that he loses.
 
 ### Imperium Romanum
 

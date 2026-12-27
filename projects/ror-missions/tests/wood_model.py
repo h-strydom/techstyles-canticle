@@ -79,7 +79,10 @@ def transport_ready(player: Player, his: settings.Settings, level: str, text: st
     """Give the second in which his first transport is there."""
     values, gather = numbers(level, his), his.get("town", {}).get("gather", [0, 0])
     villagers = float(sum(object_name(thing.kind) == "Villager" for thing in player.objects))
-    wood, needed = float(player.wood), price(rome_id("Light Transport"))[1] + spent_first(player, his, level, text)
+    wood, needed = (
+        float(player.wood + his.get("wood", 0)),
+        price(rome_id("Light Transport"))[1] + spent_first(player, his, level, text),
+    )
     second = 0
     while wood < needed:
         second += 1

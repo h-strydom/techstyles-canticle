@@ -160,4 +160,5 @@ Status: proposed
 - The three target areas are not quite the same size in the file.
 - Your four villagers stand far away at (126, 184), behind a Roman wall.
 - **Guards or hunters?** A player says that after an update all opponents chased him over the whole map. The full guide met only those on its way. We build guards until somebody has seen the hunt.
-- Both towns of the Tribesmen that have villagers build a Market, so that they can farm.
+- The Tribesmen (2) and the Roman Army (4) build a Market, so that they can farm.
+- The Tribesmen (2) and the Roman Army (4) can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.

@@ -132,3 +132,4 @@ Status: proposed
 - Water lies between you and Nimrud, so it attacks on foot only whom it has seen on its own land.
 - **Our choice:** the Wonder is begun at (97, 32) inside the walls, in minute 10 (15 on Standard, 7.5 on Hard), so that a normal player can reach it before its countdown ends. Whether that is so must be played.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- Nineveh can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.

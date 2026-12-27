@@ -159,7 +159,7 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
 def _until_the_transport(settings: Settings) -> list[str]:
     """Give what a Market, a Siege Workshop and the farms wait for, so that the first transport is built before them."""
     landing = settings.get("landing", {})
-    if "wood" not in landing:
+    if "wood" not in landing or not landing.get("keeps_yards"):
         return []
     return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
 
