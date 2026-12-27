@@ -43,6 +43,7 @@ class Attack(TypedDict, total=False):
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
     war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
+    finds: float  # Of who has a rival: at the latest at this minute he goes for the person, seen or not.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     takes_priests: bool  # Priests leave with a wave.
@@ -253,6 +254,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         **_wonder(town, share.minutes * minute, villagers),
         **_monument(town, share.minutes * minute),
         **_war_latest(settings, share.minutes * minute),
+        **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
         **_shipped(settings, share, minute),
     }
@@ -306,6 +308,11 @@ def _monument(town: Town, minute: float) -> dict[str, int]:
 def _war_latest(settings: Settings, minute: float) -> dict[str, int]:
     attack = settings.get("attack", {})
     return {"gl-war-latest": round(attack.get("war_latest", 0) * minute)} if "war_latest" in attack else {}
+
+
+def _finds(settings: Settings, minute: float) -> dict[str, int]:
+    attack = settings.get("attack", {})
+    return {"gl-finds-at": round(attack.get("finds", 0) * minute)} if "finds" in attack else {}
 
 
 def _lead(minute: int, has: int, wanted: int) -> int:

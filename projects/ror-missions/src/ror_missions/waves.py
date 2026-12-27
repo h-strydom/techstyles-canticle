@@ -46,6 +46,7 @@ SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villag
 GUARDS_WITHIN = 12  # So far those go who guard a thing or a place, in tiles. All others go 25.
 WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
+PERSONS_NUMBER = 1  # The player whom a person leads.
 ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
 
 
@@ -299,10 +300,15 @@ def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
         rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
 
 
-def _rival(rules: Rules, leads: Leader, rival: int) -> None:
-    """Go for the rival until a building of the person has been seen."""
+def _rival(rules: Rules, leads: Leader, rival: int, *, finds: bool) -> None:
+    """Go for the rival until a building of the person has been seen, or until the minute of `finds`."""
     rules.constant("gl-found-you", 40)
     rules.rule(["true"], ["set-goal gl-found-you 0", "disable-self"])
+    x, y = leads.person
+    found = ["set-goal gl-found-you 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"]
+    if finds:
+        his = "set-strategic-number sn-focus-player-number 1"
+        rules.rule(["goal gl-found-you 0", "up-compare-goal gl-time g:>= gl-finds-at"], [*found, his])
     rules.rule(
         ["goal gl-found-you 0"],
         [
@@ -312,12 +318,30 @@ def _rival(rules: Rules, leads: Leader, rival: int) -> None:
             "up-get-search-state gl-found",
         ],
     )
-    x, y = leads.person
-    rules.rule(
-        ["goal gl-found-you 0", "up-compare-goal gl-found-others > 0"],
-        ["set-goal gl-found-you 1", f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"],
-    )
+    rules.rule(["goal gl-found-you 0", "up-compare-goal gl-found-others > 0"], found)
     rules.rule(["goal gl-found-you 0"], [f"set-strategic-number sn-focus-player-number {rival}"])
+
+
+def _turns(rules: Rules, leads: Leader, rival: int) -> None:
+    """Send every third wave to the rival again, once he has found the person. A goal counts each wave once."""
+    rules.constant("gl-turn", 166)
+    rules.constant("gl-turned", 167)
+    rules.rule(["true"], ["set-goal gl-turn 0", "set-goal gl-turned 0", "disable-self"])
+    fresh = ["goal gl-left 1", "goal gl-turned 0", "goal gl-found-you 1"]
+    rules.rule(fresh, ["up-modify-goal gl-turn c:+ 1"])
+    for number, (x, y), when in (
+        (PERSONS_NUMBER, leads.person, "up-compare-goal gl-turn < 3"),
+        (rival, leads.goal, "up-compare-goal gl-turn >= 3"),
+    ):
+        actions = [
+            f"set-strategic-number sn-focus-player-number {number}",
+            f"set-goal gl-camp-x {x}",
+            f"set-goal gl-camp-y {y}",
+            *(["set-goal gl-turn 0"] if number == rival else []),
+        ]
+        rules.rule([*fresh, when], actions)
+    rules.rule(["goal gl-left 1"], ["set-goal gl-turned 1"])
+    rules.rule(["up-compare-goal gl-left != 1"], ["set-goal gl-turned 0"])
 
 
 def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
@@ -494,8 +518,10 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     provoked(rules, attack, leads.goal)
     _war(rules, leads, attack)
     if rival := attack.get("rival"):
-        _rival(rules, leads, rival)
+        _rival(rules, leads, rival, finds="finds" in attack)
     _leave(rules, leads, settings)
+    if rival := attack.get("rival"):
+        _turns(rules, leads, rival)
     tour(rules, attack)
     yield "\n".join(rules.lines)
     yield script("general/wave")

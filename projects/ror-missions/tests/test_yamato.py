@@ -8,7 +8,7 @@ import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions import settings
+from ror_missions import objectives, settings
 from ror_missions.comfort import switched_on
 from ror_missions.converted import converted
 from ror_missions.ending import end
@@ -96,9 +96,9 @@ def test_the_brown_kibi_come_by_water_alone() -> None:
 
 def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
     rules = _rules(_script("7", 2))
-    (there,) = (rule for rule in rules if "sn-focus-player-number 3" in rule)
+    (there,) = (each for each in rules if "sn-focus-player-number 3" in each and "gl-turn" not in each)
     assert "(goal gl-found-you 0)" in there
-    (seen,) = (rule for rule in rules if "(set-goal gl-found-you 1)" in rule)
+    (seen,) = (each for each in rules if "(set-goal gl-found-you 1)" in each and "gl-found-others" in each)
     assert "(up-compare-goal gl-found-others > 0)" in seen
     assert "(set-goal gl-camp-x 60)" in "".join(rules)  # Beside the Government Center of Asuka.
     assert "(set-goal gl-camp-x 60)" not in seen
@@ -194,3 +194,87 @@ def test_the_soga_follow_you_over_the_water_once_you_have_moved() -> None:
     told = [each for each in triggers if each.name.startswith("player 2 hears that you have moved")]
     assert told
     assert all([effect.ai_script_goal for effect in each.effects] == [42] for each in told)
+
+
+def _his(mission: str, number: int) -> settings.Settings:
+    return settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
+
+
+# The buildings that train each kind.
+MADE_IN = {
+    "Barracks": {"Clubman", "Broad Swordsman"},
+    "Archery Range": {"Bowman", "Composite Bowman", "Horse Archer", "Chariot Archer"},
+    "Stable": {"Cavalry"},
+    "Siege Workshop": {"Stone Thrower"},
+    "Dock": {"Scout Ship", "Light Transport"},
+}
+
+
+@pytest.mark.parametrize(("mission", "number"), [("4", 4), ("6", 2), ("7", 2), ("8", 2)])
+def test_an_enemy_with_a_town_builds_again_what_trains_his_men(mission: str, number: int) -> None:
+    """A general opponent rebuilds what it loses (rules/README.md). The Kibi may not build a Stable."""
+    his = _his(mission, number)
+    builds = set(his.get("town", {}).get("builds", {}))
+    needed = {building for building, kinds in MADE_IN.items() if kinds & set(his.get("trains", {}))}
+    if (mission, number) == ("8", 2):
+        needed -= {"Dock"}  # He may not build one.
+    assert needed <= builds
+
+
+def test_the_emperor_finds_you_in_the_end_although_his_riders_never_pass() -> None:
+    """His waves ride to Asuka, more than 100 tiles from your town, so he saw nothing of yours and never came."""
+    rules = _rules(_script("7", 2))
+    (found,) = (rule for rule in rules if "g:>= gl-finds-at" in rule)
+    assert "(goal gl-found-you 0)" in found
+    assert "(set-goal gl-found-you 1)" in found
+    assert "(set-strategic-number sn-focus-player-number 1)" in found
+    assert "(set-goal gl-camp-x 60)" not in found
+    levels = [settings.numbers(level, _his("7", 2))["gl-finds-at"] for level in settings.SHARES]
+    assert levels == [1080, 720, 540]
+
+
+def test_the_soga_cross_the_water_with_warships_beside_their_transport() -> None:
+    """The guides see them follow you with Triremes, and they trained no warship at all."""
+    text = _script("6", 2)
+    ships = [rule for rule in _rules(text) if "(train 539)" in rule]
+    assert ships
+    assert all("(wood-amount >= 300)" in rule for rule in ships)
+    assert "up-find-local c: 922 c: 10" in text
+
+
+def test_the_revolt_counts_the_kinds_of_buildings_that_are_gone() -> None:
+    goal = next(iter(objectives.table()["yamato-8"]["goals"]))
+    assert goal.get("count") == ["Revolt buildings destroyed"]
+    says = goal.get("says", "").format("<x>/6")
+    assert says.startswith("<x>/6")
+    for name in ("Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Dock"):
+        assert name in goal.get("full", "")
+
+
+def test_every_third_wave_of_the_emperor_goes_to_asuka_again() -> None:
+    """After minute 12 no wave aimed at the Government Center of Asuka, so to keep it was no goal any more."""
+    rules = _rules(_script("7", 2))
+    (counted,) = (rule for rule in rules if "(up-modify-goal gl-turn c:+ 1)" in rule)
+    assert "(goal gl-found-you 1)" in counted
+    assert "(goal gl-left 1)" in counted
+    (third,) = (rule for rule in rules if "(up-compare-goal gl-turn >= 3)" in rule)
+    assert "(set-strategic-number sn-focus-player-number 3)" in third
+    assert "(set-goal gl-camp-x 60)" in third
+    assert "(set-goal gl-turn 0)" in third
+    (others,) = (rule for rule in rules if "(up-compare-goal gl-turn < 3)" in rule)
+    assert "(set-strategic-number sn-focus-player-number 1)" in others
+    assert "(set-goal gl-camp-x 60)" not in others
+    assert rules.index(counted) < rules.index(third)
+
+
+def test_the_brown_kibi_keep_the_wood_of_their_transport() -> None:
+    ships = [rule for rule in _rules(_script("4", 4)) if "(train 539)" in rule]
+    assert ships
+    assert all("(wood-amount >= 300)" in rule for rule in ships)
+
+
+def test_the_turns_of_the_waves_leave_the_goals_of_a_search_state_alone() -> None:
+    """The mixed waves keep a search state in the four goals from 140, and counted the turns over it."""
+    goals = {int(found) for found in re.findall(r"\(defconst gl-turn(?:ed)? (\d+)\)", _script("7", 2))}
+    assert goals
+    assert not goals & set(range(140, 144))
