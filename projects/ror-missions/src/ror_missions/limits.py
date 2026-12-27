@@ -125,6 +125,11 @@ def researched_at(technology: int) -> int:
     return place.thing
 
 
+def needed(technology: int) -> tuple[int, ...]:
+    """Give what a technology asks for before it can be researched."""
+    return tuple(_tree().technologies[technology].needs)
+
+
 @dataclass(frozen=True)
 class _Walk:
     """Everything that a player can come to have, when time and resources do not matter."""

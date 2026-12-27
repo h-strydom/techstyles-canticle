@@ -23,6 +23,8 @@ ACTIONS = 15  # So many of a step go into one rule.
 COUNTS = 50  # The numbers of the goals that count each kind, from 51 on.
 FORM = 96  # The goal for the count of one later form.
 SOLDIER = 60  # Food of a Clubman, and a fifth to spare. With less, the model in the tests has a late wave.
+# A kind that shares a building with soldiers of the start waits until a second one stands, which its step builds.
+SECOND = {"Chariot Archer": "Archery Range"}
 # Food of each kind that comes on top, by the game's data.
 PRICES = {"Chariot": 40, "Chariot Archer": 40, "War Elephant": 170, "Stone Thrower": 0, "Hoplite": 60}
 
@@ -77,8 +79,10 @@ def price(name: str, level: str, settings: Settings) -> int:
 
 def _spare(name: str, settings: Settings, levels: Mapping[str, str]) -> list[list[str]]:
     """Give for each level the facts before a kind on top."""
-    one = f"up-pending-objects c: {rome_id(name)} < 1"
-    return [[one, fact, f"food-amount >= {price(name, level, settings)}"] for level, fact in levels.items()]
+    one = [f"up-pending-objects c: {rome_id(name)} < 1"]
+    if name in SECOND:
+        one.append(f"building-type-count {rome_id(SECOND[name])} > 1")
+    return [[*one, fact, f"food-amount >= {price(name, level, settings)}"] for level, fact in levels.items()]
 
 
 def grow(rules: Rules, settings: Settings, levels: Mapping[str, str], player: int) -> None:

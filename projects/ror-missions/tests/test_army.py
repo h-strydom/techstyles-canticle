@@ -15,13 +15,15 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 from mission_reading import rules
 from test_trainable import taker
 
+from ror_missions.allowed import AGE_NAMES
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
-from ror_missions.limits import later_forms, researched_at, studied, trainable
+from ror_missions.limits import later_forms, needed, researched_at, studied, trainable
 from ror_missions.names import object_name
 from ror_missions.opponents import RESEARCHES, general, script_for
+from ror_missions.originals import AGES
 from ror_missions.settings import SHARES, Settings, all_settings, numbers, rome_id
 from ror_missions.signals import step_signal
 from ror_missions.waves import leader
@@ -54,6 +56,7 @@ COMPARE: dict[str, Callable[[int, int], bool]] = {
 }
 AI_SIGNAL, OWN_OBJECTS = int(ConditionId.AI_SIGNAL), int(ConditionId.OWN_OBJECTS)
 RESEARCH = int(EffectId.RESEARCH_TECHNOLOGY)
+RESEARCHED = int(ConditionId.RESEARCH_TECHNOLOGY)
 TREE = cast(
     "dict[str, dict[str, dict[str, object]]]",
     json.loads(files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")),
@@ -266,24 +269,47 @@ def test_each_step_comes_at_its_minute_whatever_he_has(mission: str, number: int
 
 @each_army
 def test_a_trigger_gives_each_technology_while_he_owns_its_building(mission: str, number: int) -> None:
+    """One trigger hears the step, and switches on one trigger for each form of each building."""
     original = load(MISSIONS[mission])
     scenario, numbered = laid_out(original, mission)
     _ = end(scenario, original, numbered, mission, Comfort())
+    triggers = {trigger.trigger_id: trigger for trigger in scenario.trigger_manager.triggers}
+    later = {RESEARCHES[age] for age in AGE_NAMES[AGES.index(original.players[number - 1].age) + 1 :]}
     for place, step in enumerate(_his(mission, number).get("army", []), start=1):
+        heard = [
+            trigger
+            for trigger in triggers.values()
+            if [each.ai_signal for each in trigger.conditions if each.condition_type == AI_SIGNAL]
+            == [step_signal(place, number)]
+        ]
+        assert len(heard) == bool(step.get("researches")), step
         given = dict[int, set[int]]()  # The forms of the building for each technology.
-        for trigger in scenario.trigger_manager.triggers:
-            signals = [each.ai_signal for each in trigger.conditions if each.condition_type == AI_SIGNAL]
-            if signals != [step_signal(place, number)]:
-                continue
+        for trigger in (triggers[effect.trigger_id] for one in heard for effect in one.effects):
+            assert not trigger.enabled
             (owns,) = (each for each in trigger.conditions if each.condition_type == OWN_OBJECTS)
             assert (owns.source_player, owns.quantity) == (number, 1)
+            ages = {each.technology for each in trigger.conditions if each.condition_type == RESEARCHED}
             for effect in (each for each in trigger.effects if each.effect_type == RESEARCH):
                 assert (effect.source_player, effect.force_research_technology) == (number, 1)
+                assert ages == later.intersection(needed(effect.technology))
                 given.setdefault(effect.technology, set()).add(owns.object_list)
         assert set(given) == {RESEARCHES[name] for name in step.get("researches", [])}
         for technology, forms in given.items():
             first = researched_at(technology)
             assert forms == {first, *later_forms(first)}
+
+
+def test_long_sword_waits_for_the_iron_age() -> None:
+    assert RESEARCHES["Iron Age"] in needed(RESEARCHES["Long Sword"])
+
+
+def test_no_chariot_archer_before_a_second_archery_range() -> None:
+    """With one Range it would stand in the way of the Bowmen of the next wave."""
+    listed, built = rules(_text("ascent-of-egypt-12", 2)), rome_id("Archery Range")
+    assert any(f"(build {built})" in rule and f"(building-type-count-total {built} < 2)" in rule for rule in listed)
+    trained = [rule for rule in listed if f"(train {rome_id('Chariot Archer')})" in rule]
+    assert trained
+    assert all(f"(building-type-count {built} > 1)" in rule for rule in trained)
 
 
 @each_army

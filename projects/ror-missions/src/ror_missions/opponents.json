@@ -132,7 +132,8 @@
           "minute": 22,
           "researches": ["Broad Sword", "Scale Armor for Infantry"],
           "instead": {"Short Swordsman": "Clubman"},
-          "trains": {"Chariot Archer": 6}
+          "trains": {"Chariot Archer": 6},
+          "builds": {"Archery Range": 2}
         },
         {
           "minute": 27,

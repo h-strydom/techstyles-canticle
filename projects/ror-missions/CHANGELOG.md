@@ -32,6 +32,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Siege in Canaan: the better army does not stop coming any more, when its first soldiers have fallen. Its upgrades never hold back a wave.
 - Siege in Canaan: the enemy now surely gets each upgrade at its time, for free, while it has the building for it. The last one comes at minute 45 on Standard, not 60.
 - Siege in Canaan: the first wave of the enemy is 6 soldiers, not 4. If he cannot raise them in time, 4 still come.
+- Siege in Canaan: the enemy builds a second Archery Range before its Chariot Archers, and gets Long Sword only once it is in the Iron Age.
 
 ### Glory of Greece
 
