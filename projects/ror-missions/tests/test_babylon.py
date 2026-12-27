@@ -66,7 +66,7 @@ def test_the_akkadians_attack_only_after_you_begin_the_war() -> None:
     assert "(goal gl-begin 1)" in leaves
     (hears,) = (rule for rule in rules(text) if "(event-detected trigger 33)" in rule)
     assert "(up-modify-goal gl-next-wave g:+ gl-first)" in hears
-    assert "set-signal" not in text
+    assert "(set-signal 3)" not in text  # That one would begin the war by itself.
     scenario, _ = _ended("1")
     assert len(sending(scenario, 33)) == 1
 
