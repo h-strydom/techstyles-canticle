@@ -15,7 +15,7 @@ from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, beaches, camp, cut_off, shore
-from ror_missions.signals import MOVED, WAR, signal, wonder
+from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -136,13 +136,11 @@ def _army(rules: Rules, settings: Settings) -> None:
 def _monument(plan: dict[str, int]) -> str:
     """Return the part of a script that begins one Wonder at its place."""
     rules = Rules()
-    for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
+    for name, value in {"gl-monument-x": 85, "gl-monument-y": 86}.items():
         rules.constant(name, value)
     place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
     rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
-    rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
-    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
-    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
+    due = ["up-compare-goal gl-time g:>= gl-monument-at", "goal gl-wonder-state 0"]  # Never a second one.
     rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
     rules.rule(
         [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
@@ -249,6 +247,8 @@ def general(
         rules = Rules()
         _town(rules, settings["town"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+    if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
+        parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
     if plan := settings.get("town", {}).get("monument"):

@@ -156,12 +156,12 @@ def test_goals_of_two_kinds_look_at_every_pair() -> None:
 
 
 def test_a_wonder_must_stand_before_its_fall_counts() -> None:
-    """The first version of the owner's older mission was won in the first second."""
-    triggers = _ended(_mission(_wish("destroy several", thing=WONDER, player=FOE, number=1)))
-    stood, won = sorted(triggers, key=lambda trigger: not trigger.enabled)
-    assert (stood.enabled, won.enabled) == (1, 0)
-    assert [effect.trigger_id for effect in stood.effects] == [won.trigger_id]
-    assert _asks(stood) == {"OWN_OBJECTS source_player=2 object_list=276 quantity=1"}  # Also one that is only begun.
+    """The first version of the owner's older mission was won in the first second.
+
+    The script of the builder says when it is lost, and that only after it was begun, finished or not.
+    """
+    (won,) = _ended(_mission(_wish("destroy several", thing=WONDER, player=FOE, number=1)))
+    assert [condition.ai_signal for condition in won.conditions] == [62]
 
 
 def test_all_goals_count_together_and_conquest_is_a_way_of_its_own() -> None:
@@ -331,7 +331,7 @@ def test_the_wonder_of_nineveh_wins_when_it_falls_and_loses_when_it_stands() -> 
     mission = _mission(_wish("destroy several", thing=WONDER, player=FOE, number=1))
     triggers = _ended(mission, "voices-of-babylon-8")
     (falls,) = (each for each in triggers if _wins([each], YOU))
-    assert falls.enabled == 0
+    assert [condition.ai_signal for condition in falls.conditions] == [62]
     (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
     assert _wins([held], FOE)
 

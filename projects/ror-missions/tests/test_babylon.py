@@ -115,9 +115,7 @@ def test_nineveh_begins_one_wonder_at_its_place_with_two_builders() -> None:
     assert "(set-goal gl-monument-x 97)" in text
     assert "(set-goal gl-monument-y 32)" in text
     (builds,) = (rule for rule in rules(text) if "up-build 3 0 c: 276" in rule)
-    assert "(up-compare-goal gl-wonders < 1)" in builds
-    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
-    assert "(disable-self)" in done  # When the player destroys it, no second one comes.
+    assert "(goal gl-wonder-state 0)" in builds  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["2"]) for level in settings.SHARES]
     assert [each["gl-monument-at"] for each in levels] == [900, 600, 450]
     scenario, _ = _ended("8")

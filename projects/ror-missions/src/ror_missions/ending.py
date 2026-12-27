@@ -33,7 +33,7 @@ from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
-from ror_missions.signals import tell
+from ror_missions.signals import heard_lost, tell
 from ror_missions.sources import last_longer
 from ror_missions.tribute import ask
 from ror_missions.waves import followed
@@ -47,6 +47,7 @@ HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(
 SOON_SECONDS = 800  # So late comes the second notice: 400 years are left.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
+EQUAL = 0
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
 DEFENSIVE, STAND_GROUND = 1, 2
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
@@ -83,7 +84,6 @@ class Goal:
     says: str
     steps: tuple[Step, ...]
     forms: tuple[int, ...] = ()
-    first: Step | None = None  # This must have been true before.
 
 
 @dataclass(frozen=True)
@@ -134,13 +134,18 @@ class Reader:
 
         return step
 
-    def no_wonder(self, numbers: list[int]) -> Step:
-        """See that none of these players has a Wonder, finished or not."""
+    def no_wonder(self, numbers: list[int], begun: list[int]) -> Step:
+        """See that none of these players has a Wonder, finished or not.
+
+        A trigger counts the finished ones only. `begun` are the variables that are 1 while one is being built.
+        """
         (form,) = switched((WONDER,), "buildings")
 
         def step(trigger: Trigger) -> None:
             for number in numbers:
                 _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=number)
+            for variable in begun:
+                _ = trigger.new_condition.variable_value(quantity=0, variable=variable, comparison=EQUAL)
 
         return step
 
@@ -299,13 +304,9 @@ class Reader:
             return Goal(says, (all_gone,))
         if there or condition.number != 1:
             raise UnreadableError(f"We cannot count how many are lost for: {says}.")
-        (form,) = _first_of(condition.object_kind)
-
-        def begun(trigger: Trigger) -> None:
-            """See one that is finished or only begun, because he never begins a second one."""
-            _ = trigger.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
-
-        return Goal(says, (lambda trigger: _none_left(trigger, owner, condition.object_kind),), first=begun)
+        if object_name(condition.object_kind) != WONDER:
+            raise UnreadableError(f"We cannot count how many are lost for: {says}.")
+        return Goal(says, (heard_lost(owner),))  # His script sends it, when a half built one is lost too.
 
 
 def _seen_of(line: Line, player: int, amount: int, area: tuple[int, ...]) -> Step:
@@ -385,20 +386,11 @@ def _choices(goals: tuple[Goal, ...]) -> Iterator[list[Step]]:
 
 def _write(scenario: Scenario, way: Way) -> None:
     says = f"{label(way.winner)} wins: {'; '.join(goal.says for goal in way.goals)}"
-    ends: list[Trigger] = []
     for steps in _choices(way.goals):
         end = new_trigger(scenario, says)
         for step in steps:
             _ = step(end)
         _ = end.new_effect.declare_victory(source_player=way.winner.number, enabled=1)
-        ends.append(end)
-    for goal in way.goals:
-        if goal.first:
-            before = new_trigger(scenario, f"it stands, and can fall now: {goal.says}")
-            _ = goal.first(before)
-            for end in ends:
-                end.enabled = False
-                _ = before.new_effect.activate_trigger(trigger_id=end.trigger_id)
 
 
 def _unused(scenario: Scenario) -> int:

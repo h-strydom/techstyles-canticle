@@ -1,0 +1,26 @@
+; Tells the triggers when a Wonder is begun, and when it is lost after that. A trigger counts no unfinished building,
+; and this count has them. 276 is the Wonder. `gl-wonder-state`: 0 none yet, 1 begun, 2 lost.
+(defconst gl-wonders 45)
+(defconst gl-wonder-state 57)
+
+(defrule
+    (true)
+=>
+    (up-get-fact building-type-count-total 276 gl-wonders)
+)
+
+(defrule
+    (goal gl-wonder-state 0)
+    (up-compare-goal gl-wonders >= 1)
+=>
+    (set-goal gl-wonder-state 1)
+    (set-signal begun-signal)
+)
+
+(defrule
+    (goal gl-wonder-state 1)
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-wonder-state 2)
+    (set-signal lost-signal)
+)

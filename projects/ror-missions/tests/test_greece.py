@@ -104,8 +104,8 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
     assert "(event-detected trigger 24)" in text
     (builds,) = (rule for rule in rules(text) if "(build 276)" in rule)
     assert "(goal gl-wonder-told 1)" in builds
-    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
-    assert "(set-goal gl-wonder-told 0)" in done  # When the player destroys it, no second one comes.
+    (done,) = (rule for rule in rules(text) if "(set-goal gl-wonder-told 0)" in rule)
+    assert "(up-compare-goal gl-wonders >= 1)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
     assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
     assert [each["gl-wonder-latest"] for each in levels] == [1260, 840, 630]
@@ -118,11 +118,8 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
 
 def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet() -> None:
     scenario, _ = _ended("8")
-    triggers = scenario.trigger_manager.triggers
     gone, beaten = sending(scenario, 23)
-    assert not gone.enabled  # Without a Wonder at the start, that would be true at once.
-    (begun,) = (each for each in triggers if any(one.trigger_id == gone.trigger_id for one in each.effects))
-    assert [each.source_player for each in begun.conditions] == [4]
+    assert [each.ai_signal for each in gone.conditions] == [64]  # The script of the Persians tells of its fall.
     assert [each.source_player for each in beaten.conditions] == [4, 2]  # And Lydia's Wonder is gone.
 
 

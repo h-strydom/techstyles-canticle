@@ -1,13 +1,16 @@
 """Tests of what the campaigns ask of opponents and triggers, and what only the game can show."""
 
+from dataclasses import replace
+
 from ror_missions.landing import Landing, by_sea
 from ror_missions.opponents import Shipping, general
 from ror_missions.reinforcements import March, send_soldiers
 from ror_missions.settings import Attack, Settings, Transport
+from ror_missions.signals import heard_begun, heard_lost
 from ror_missions.suite.cell import Cell, Window
-from ror_missions.suite.entry import FRIEND, PERSON, Entry, ours
+from ror_missions.suite.entry import FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
-from ror_missions.suite.seen import has, hurt, there
+from ror_missions.suite.seen import has, hurt, owns, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
@@ -15,6 +18,8 @@ CLUBMAN, BOWMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 4, 545, 539
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
 ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
 BAND = ours("Band")
+RAISER = Part(replace(ours("Raiser", food=1000, wood=1000).seat, gold=1000, stone=1000, age=3))  # The Iron Age.
+TOWN_CENTER, VILLAGER, OAK, WONDER = 109, 83, 348, 276
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -155,6 +160,27 @@ def mixed(cell: Cell) -> None:
     cell.never("all 4 Bowmen leave", Window(15, 200), there(number, BOWMAN, goal)(4))
 
 
+def half_built(cell: Cell) -> None:
+    """In The Conquest of Nineveh the Wonder can be destroyed while it is built, and a trigger must hear of it.
+
+    A trigger counts no unfinished building, so the script sends a signal when it is begun and when it is lost.
+    """
+    _ = cell.put(RAISER, TOWN_CENTER, (6, 6))
+    _ = cell.put(RAISER, VILLAGER, *((x, 10) for x in range(3, 13)))
+    _ = cell.put(None, OAK, *((x, y) for x in range(2, 14) for y in (1, 2)))
+    number = cell.number(RAISER)
+    plan = Settings(
+        town={"villagers": 10, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.25, "latest": 0.25}}
+    )
+    cell.runs(RAISER, general(plan, Leader(number)))
+    begun = cell.when("his Wonder is begun", heard_begun(number))
+    _ = begun.new_condition.timer(timer=10)
+    _ = begun.new_effect.kill_object(source_player=number, object_list_unit_id=WONDER, **cell.whole.fields())
+    cell.note("a trigger counts the half built one", Window(5, 400), owns(number, WONDER))
+    cell.must("the trigger hears that it is begun", Window(5, 400), heard_begun(number))
+    cell.must("the trigger hears that it is lost", Window(10, 600), heard_lost(number))
+
+
 MARCHES = (
     Entry("tour", "A wave that sees nobody goes from one place to the next", (30, 22), (PERSON, ROAMER), tour),
     Entry(
@@ -199,4 +225,11 @@ MARCHES = (
         ((PERSON, INVADER),),
     ),
     Entry("mixed wave", "A wave of a mixed army holds each kind", (44, 14), (PERSON, BAND), mixed, ((PERSON, BAND),)),
+    Entry(
+        "Wonder lost half built",
+        "A script tells the triggers that its Wonder is begun, and that the half built one fell",
+        (44, 28),
+        (RAISER,),
+        half_built,
+    ),
 )
