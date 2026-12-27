@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.
 - Enemies train as many ships and soldiers as they should. Before, those whose kinds have better forms, such as ships or swordsmen, stopped at a half, a third or a quarter of their number.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
