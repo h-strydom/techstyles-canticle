@@ -145,7 +145,7 @@ def storm(mission: str) -> Storm | None:
 
 def _as_saved(value: float) -> float:
     """Give a place as a scenario holds it, which has fewer digits. So the built one compares equal."""
-    return cast("float", struct.unpack("<f", struct.pack("<f", value))[0])
+    return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
 def _placed(original: Original, mission: str) -> Original:
