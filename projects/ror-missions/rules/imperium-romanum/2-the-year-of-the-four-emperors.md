@@ -137,7 +137,7 @@ Status: proposed
 - **Does** (shown): Seven Long Swordsmen stand close to your Wonder at the start. Two towns grow far away.
 - **Does** (assumed): General opponent.
 - **Does** (described, Campaign guide): Mostly passive. That goes for all opponents here.
-- **Settings** (assumed): first attack minute 2 with the seven; size 4 to 8; target your Wonder; never his allies.
+- **Settings** (assumed): first attack minute 2 with the seven; size 7 to 8; target your Wonder; never his allies.
 
 ### Otho (4), brown (here purple), Roman
 
@@ -146,7 +146,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Does** (described, Campaign guide): Comes out of Rome when you shoot at his tower.
 - **Does** (described, Wiki excerpt): Ships some Archers over from his town in the west, against your Wonder.
-- **Settings** (assumed): first attack minute 20; size 3 to 6 Archers from a transport; target your Wonder; never his allies.
+- **Settings** (assumed): first attack minute 20, by ship; size about 5 Archers; target your Wonder; never his allies.
 
 ### Galba (5), orange, Roman
 
@@ -161,4 +161,5 @@ Status: proposed
 - You start without villagers. Eight of Gaia stand on the map for you.
 - To destroy a Wonder needs time. The place for the new one must be free of ruins.
 - You see Rome as an ally, and it sees you as neutral. Nobody of Rome can fight, so nothing is changed.
-- The Campaign guide on Hardest says that nobody harasses you after the first fight. So the opponents are quieter now than we guessed before. A landing by Otho rests on the wiki alone. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- The Campaign guide on Hardest says that nobody harasses you after the first fight. So the opponents are quieter now than we guessed before. A landing by Otho rests on the wiki alone. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
+- **The build's choice:** Otho has no way on foot to your Wonder, so he only lands beside it.

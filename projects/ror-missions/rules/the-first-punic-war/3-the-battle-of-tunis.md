@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b131346a3a2befa7 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c517ff5956eeef04 -->
 
 ## 1. Factions
 
@@ -65,9 +65,7 @@ Gaia, meant for you and for no computer player:
 
 [A Wonder](../README.md#wonders) may be built by: **You**, Carthaginians (1).
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -91,7 +89,7 @@ Read from the original with the SHA-256 `26b64926d8463728bc5f764627c94aeefd46894
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 
 ## 4. Intended behaviour
 
@@ -128,5 +126,6 @@ Status: proposed
 - **Known fault of the old version:** with both goals reached, the mission did not end, because its trigger also asked that you yourself are defeated. The repair was never published. By its code, the repaired version still asks that every Roman is defeated.
 - The hired soldiers are Gaia at the start, and meant for you.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
-- **This mission needs a landing.** The wiki gives even its minutes. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **This mission needs a landing.** The wiki gives even its minutes. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - The guides do not agree on the hour of the first attack from the sea: about minute 13, or soon after the start on Hardest. We take minute 13 for Moderate.
+- The build sends 2, 3 or 5 warships by level, and a transport of 5 with a siege weapon, from minute 13.

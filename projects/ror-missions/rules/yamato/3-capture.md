@@ -120,13 +120,13 @@ Status: proposed
 - **Does** (assumed): Guard.
 - **Does** (described, Wiki excerpt): The largest group, with all the Chariots, guards the eastern Barracks. The first Axemen walk on after a moment, so convert them at once.
 - **You** (shown): Two Priests can take a group one by one. Chariots are hard to convert, so send converted soldiers against them.
-- **Settings** (assumed): first attack none; size one group; target who comes near; never two groups together.
+- **Settings** (assumed): first attack none; size none, all stand guard; target who comes near; never marches.
 
 ### Izumo (4), brown (here purple), Shang
 
 - **Goal** (shown): Own the four Barracks that you must destroy.
-- **Does** (assumed): Trains a soldier now and then, as long as its Barracks stands and its 200 food last.
-- **Settings** (assumed): first attack none; size 1 to 2; target who attacks a Barracks; never leaves a Barracks far behind.
+- **Does** (assumed): Nothing. It has no House and no Town Center, so it has room for no new unit, whatever food it has.
+- **Settings** (assumed): first attack none; size none; target none; never trains.
 
 **Watch in the original:** whether the Barracks train anybody, and whether groups help each other.
 

@@ -5,12 +5,17 @@ script waits for. Whoever is not in opponents.json stands still.
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass, replace
 
+from ror_missions.fleet import fleet
+from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
-from ror_missions.signals import wonder
+from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
+from ror_missions.shores import APART, beaches, camp, cut_off, shore
+from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -19,9 +24,11 @@ LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": 
 RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
-    **{"Elephant Archers": 61, "War Elephants": 70},
+    **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
+TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 RESOURCES = ("food", "wood", "gold", "stone")
 
@@ -104,9 +111,11 @@ def _army(rules: Rules, settings: Settings) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
+    # A town that never has six villagers waits for those that it can have on the easiest level.
+    enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
     ready = (
         [
-            "or (up-compare-goal gl-villagers >= 6) (town-under-attack)",
+            f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",
             # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
             "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
             if "keeps_food" in settings["town"]
@@ -124,11 +133,108 @@ def _army(rules: Rules, settings: Settings) -> None:
         )
 
 
-def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = ()) -> str:
+def _monument(plan: dict[str, int]) -> str:
+    """Return the part of a script that begins one Wonder at its place."""
+    rules = Rules()
+    for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
+        rules.constant(name, value)
+    place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
+    rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
+    rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
+    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
+    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
+    rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
+    rules.rule(
+        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
+        ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
+    )
+    return in_numbers("\n".join(rules.lines))
+
+
+@dataclass(frozen=True)
+class Shipping:
+    """Where a transport lands and a fleet goes. The map tells it, and only who has one of them needs it."""
+
+    landing: Landing | None = None
+    water: tuple[int, int] = (0, 0)
+
+
+def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
+    plan, landing = settings.get("landing"), None
+    if plan is not None:
+        goal = plan.get("goal")
+        first, *others = _beaches(original, player, plan)
+        chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
+        landing = Landing(
+            beach=first,
+            spare=others[0] if others else None,
+            guards=plan.get("guards", 0),
+            post=(int(chests[0].x), int(chests[0].y)) if chests else None,
+            goal=(goal[0], goal[1]) if goal else camp(original),
+            escort=plan.get("escort", False),
+            harbour=(haven[0], haven[1]) if (haven := plan.get("harbour")) else None,
+            waits=_waits(player, settings),
+            first=0,  # The level sets the times and the size.
+            pause=0,
+            siege=plan.get("siege", 0),
+            near=plan.get("near", 30),
+        )
+    return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
+
+
+def _waits(player: Player, settings: Settings) -> tuple[int, ...]:
+    """Give what a transport waits for: the move of the person, and with it the war, when his army waits for one."""
+    if "moved" not in settings.get("landing", {}):
+        return ()
+    war = (signal(WAR, player.number),) if settings.get("attack", {}).get("after") == "war" else ()
+    return (signal(MOVED, player.number), *war)
+
+
+def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[int, int]]:
+    """Give where he lands, and the beach for when the person has built there.
+
+    The settings may name the first, and the place that those who are ashore go to. Without a name, both beaches lie
+    nearest to that place, or else to the camp of the person.
+    """
+    named = plan.get("beach")
+    first = (named[0], named[1]) if named else None
+    found = beaches(original, player, plan.get("goal"), first)  # A named beach also says whose water it is.
+    if first is None:
+        return found
+    return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
+
+
+def _first(settings: Settings, ships: Shipping | None) -> list[str]:
+    """Return what stands before the waves: whom he goes for, and the transport."""
+    parts: list[str] = []
+    if "foe" in settings:
+        rules = Rules()
+        his = [f"set-strategic-number sn-{each}-player-number {settings.get('foe', 1)}" for each in ("focus", "target")]
+        rules.rule(["true"], [*his, "disable-self"])
+        parts.append("\n".join(rules.lines))
+    if ships and ships.landing:
+        parts += [by_sea(ships.landing), by_level()]
+    return parts
+
+
+def _helps(rules: Rules, settings: Settings) -> None:
+    """Say how far his soldiers go to help each other."""
+    if "helps" in settings:
+        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
+        rules.rule(["true"], [far, "disable-self"])
+    if "helps_hard" in settings:
+        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps_hard', 0)}"
+        rules.rule([LEVELS["hard"]], [far, "disable-self"])
+
+
+def general(
+    settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = (), ships: Shipping | None = None
+) -> str:
     """Return the script of our general opponent with these settings. `stops` are the places that a scout looks for."""
     rules = Rules()
     _by_level(rules, settings)
     parts = [script("general/start"), "\n".join(rules.lines)]
+    parts += _first(settings, ships)
     rules = Rules()
     if "attack" in settings:
         ready(rules, leads, settings)
@@ -137,9 +243,7 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
         _keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
-    if "helps" in settings:
-        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
-        rules.rule(["true"], [far, "disable-self"])
+    _helps(rules, settings)
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
@@ -147,11 +251,15 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
+    if plan := settings.get("town", {}).get("monument"):
+        parts.append(_monument(plan))
     rules = Rules()
     _army(rules, settings)
     parts.append("\n".join(rules.lines))
     if "attack" in settings:
         parts += waves(leads, settings)
+    if ships and (plan := settings.get("fleet")):
+        parts.append(fleet(plan, ships.water))
     return in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
 
 
@@ -167,4 +275,11 @@ def script_for(original: Original, mission: str, number: int) -> str:
         return script("still")
     player = original.players[number - 1]
     stops = way(original, player) if "scouts" in settings else []
-    return general(settings, leader(original, player, mission), stops)
+    ships = _shipping(original, player, settings)
+    leads = leader(original, player, mission)
+    if ships.landing:
+        spare = (ships.landing.spare,) if ships.landing.spare else ()
+        by_land = settings.get("attack", {}).get("how") != "ships"
+        cut = tuple(cut_off(original, player)) if by_land else ()
+        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut)
+    return general(settings, leads, stops, ships)

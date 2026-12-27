@@ -77,7 +77,7 @@
       "town": {
         "villagers": 22,
         "gather": [45, 35, 20, 0],
-        "builds": {"Dock": 1, "Archery Range": 1, "Market": 1},
+        "builds": {"Dock": 1, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
         "ages": {"Iron Age": 30}
       },
       "researches": ["Woodworking"],
@@ -111,7 +111,7 @@
       "town": {
         "villagers": 18,
         "gather": [45, 35, 20, 0],
-        "builds": {"Market": 1},
+        "builds": {"Market": 1, "Temple": 1},
         "ages": {"Iron Age": 30}
       },
       "researches": ["Woodworking"],

@@ -64,6 +64,8 @@ KNOWN_FILES = frozenset(
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
         # A player double-clicks it on Windows. It only starts the install command; `private` and `secrets` read it.
         "projects/ror-missions/install.cmd",
+        # `git take` runs it with git's own sh. It only starts the install command (decision 0020).
+        "after-take.sh",
     }
 )
 

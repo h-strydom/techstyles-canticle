@@ -32,6 +32,13 @@ def stand_in(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(install, "check", all_there)
 
 
+def built_from(monkeypatch: pytest.MonkeyPatch, content: str) -> None:
+    def inputs(titles: list[str], _game: Path) -> list[str]:
+        return [content] * len(titles)
+
+    monkeypatch.setattr(install, "inputs_of", inputs)
+
+
 def write(mod: Path, files: list[str], content: str) -> None:
     for name in files:
         (mod / name).parent.mkdir(parents=True, exist_ok=True)
@@ -46,6 +53,7 @@ def build_writes(monkeypatch: pytest.MonkeyPatch, content: str, files: list[str]
         return work / "mod" / missions[0].campaign
 
     monkeypatch.setattr(install, "build", build)
+    built_from(monkeypatch, content)
 
 
 def run(profile: Path, *more: str) -> int:

@@ -17,7 +17,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, script_for
 from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
-from ror_missions.settings import Attack, Settings, all_settings, rome_id
+from ror_missions.settings import Attack, Settings, all_settings, numbers, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
 from ror_missions.suite.greece import GREECE
@@ -202,8 +202,10 @@ def test_the_settings_are_those_of_the_rules(mission: str, number: int) -> None:
     _, _, his = text.partition(f" ({number}), ")
     told = re.search(r"\*\*Settings\*\*[^\n]*first attack (none|minute (\d+))", his)
     assert told
-    attack = all_settings()[mission][str(number)].get("attack", {})
-    assert attack.get("first") == (int(told[2]) if told[2] else None)
+    his = all_settings()[mission][str(number)]
+    # Whoever only comes by ship has the minute of his first landing.
+    first = his.get("attack", {}).get("first", his.get("landing", {}).get("first"))
+    assert first == (int(told[2]) if told[2] else None)
 
 
 def _values(text: str, goal: str) -> list[int]:
@@ -286,7 +288,7 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     assert "(train" not in text
     assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
     scenario, numbers = laid_out(original, mission)
-    end(scenario, original, numbers, mission, Comfort())
+    _ = end(scenario, original, numbers, mission, Comfort())
     (told,) = (each for each in scenario.trigger_manager.triggers if each.name.startswith("Babylon (2) hears"))
     assert [each.ai_script_goal for each in told.effects] == [2]
     (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
@@ -296,7 +298,7 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
 def test_the_sources_of_a_town_give_half_as_much_again_at_a_smaller_income() -> None:
     mission = "reign-of-the-hittites-2"
     scenario, numbers = laid_out(MISSIONS[mission], mission)
-    end(scenario, MISSIONS[mission], numbers, mission, Comfort())
+    _ = end(scenario, MISSIONS[mission], numbers, mission, Comfort())
     changes = [each for each in scenario.trigger_manager.triggers if each.name.endswith("sources last longer")]
     assert [each.name.partition(" (")[2][0] for each in changes] == ["3", "4", "5"]  # The guards of 2 gather nothing.
     more, slower = 1.0, 1.0
@@ -336,3 +338,13 @@ def test_no_command_holds_a_name_that_the_game_may_not_know() -> None:
         words = {word for command in commands for word in command.split()[1:]}
         assert not words & NUMBERS.keys()
         assert not {word for word in words if word.startswith(unknown)}
+
+
+def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
+    """The Danaans of Claiming Territory wanted 5 on Standard and trained from 6 on, so only when attacked."""
+    for mission, number in OPPONENTS:
+        his = all_settings()[mission][str(number)]
+        if "town" in his and "trains" in his:
+            text = script_for(MISSIONS[mission], mission, number)
+            waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
+            assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)

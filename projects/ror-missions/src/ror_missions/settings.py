@@ -1,6 +1,6 @@
-"""What opponents.json says of each opponent, and what the three levels of difficulty make of it.
+"""What opponents.json and its sibling files say of each opponent, and what the three levels of difficulty make of it.
 
-opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
+opponents*.json hold the settings for Moderate, from the rules documents. The other levels follow the general
 table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
 that: one change there reaches every opponent of every campaign, on every level. Every number that the documents do
 not name is our own first guess.
@@ -9,6 +9,7 @@ not name is our own first guess.
 import json
 import math
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from functools import cache
 from importlib.resources import files
 from typing import TypedDict, cast
@@ -19,6 +20,8 @@ from ror_missions.names import object_name
 
 MINUTE = 60
 EVERYBODY = 40  # The largest number for a search.
+LIGHT = 5  # So many a Light Transport holds.
+FILES = "opponents*.json"  # One file would be longer than a file may be.
 
 
 class Attack(TypedDict, total=False):
@@ -34,11 +37,44 @@ class Attack(TypedDict, total=False):
     turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
+    follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
-    after: str  # "town": nothing leaves before the person has a Town Center.
+    after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
+    war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
+    rival: int  # He goes for this player until he has seen a building of the person, then for him.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
+    takes_priests: bool  # Priests leave with a wave.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
+    smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
+    tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
+    provoked: bool  # When the person hits him, everybody goes for the person.
+
+
+class Transport(TypedDict, total=False):
+    """A transport that sets soldiers ashore beside the camp of the person, again and again."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int  # So many go aboard at a time.
+    siege: int  # So many of them are siege weapons.
+    near: int  # Tiles. Only those who are so near to the ship go aboard.
+    room: int  # So many the ship holds: 5 for a Light Transport.
+    guards: int  # So many never board: those nearest to what they guard.
+    beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.
+    goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
+    escort: bool  # The warships go with the transport.
+    harbour: list[int]  # Water beside his barracks, where the ship waits, when one of his docks is far from them.
+    moved: list[int]  # He lands only once you have a Town Center here, and are at war if he waits for that.
+
+
+class Fleet(TypedDict, total=False):
+    """Warships that leave beside the waves of an army, or beside nothing."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int
+    at: list[str]
 
 
 class Town(TypedDict, total=False):
@@ -49,6 +85,9 @@ class Town(TypedDict, total=False):
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
     wonder: dict[str, float]
+    # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
+    monument: dict[str, int]
+    food: int  # A gift at the start, for a town that could not train its first villager without it.
 
 
 class Scouting(TypedDict):
@@ -67,8 +106,12 @@ class Settings(TypedDict, total=False):
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
+    helps_hard: int  # The same on Hard, where his posts call each other.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
+    landing: Transport
+    fleet: Fleet
+    foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.
 
 
 @dataclass(frozen=True)
@@ -100,8 +143,12 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
-    text = files("ror_missions").joinpath("opponents.json").read_text(encoding="utf-8")
-    return cast("dict[str, dict[str, Settings]]", json.loads(text))
+    found: dict[str, dict[str, Settings]] = {}
+    named = (each for each in files("ror_missions").iterdir() if fnmatchcase(each.name, FILES))
+    for each in sorted(named, key=lambda each: each.name):
+        text = each.read_text(encoding="utf-8")
+        found |= cast("dict[str, dict[str, Settings]]", json.loads(text))
+    return found
 
 
 @cache
@@ -153,7 +200,8 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         "gl-pause": round(attack.get("pause", 0) * minute),
         "gl-wave-size": first,
         "gl-largest": largest,
-        "gl-smallest": 1 if "follows" in attack else first,
+        # With a first wave larger than all later ones, `smallest` is that of the later ones (waves.py).
+        "gl-smallest": 1 if "follows" in attack else first if first > largest else attack.get("smallest", first),
         "gl-siege": 0 if attack.get("siege_waits") else siege,
         **({"gl-siege-later": siege} if attack.get("siege_waits") else {}),
         **{
@@ -162,8 +210,23 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         },
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
+        **_monument(town, share.minutes * minute),
+        **_war_latest(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
+        **_shipped(settings, share, minute),
     }
+
+
+def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]:
+    """Give the times and sizes of a transport and of a fleet. Both follow the general table."""
+    found: dict[str, int] = {}
+    for name, his in (("landing", settings.get("landing")), ("fleet", settings.get("fleet"))):
+        if his is not None:
+            found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
+            found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
+            holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
+            found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
+    return found
 
 
 def _saved(town: Town, minute: float) -> dict[str, int]:
@@ -191,6 +254,17 @@ def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+
+
+def _monument(town: Town, minute: float) -> dict[str, int]:
+    if "monument" not in town:
+        return {}
+    return {"gl-monument-at": round(town["monument"]["latest"] * minute)}
+
+
+def _war_latest(settings: Settings, minute: float) -> dict[str, int]:
+    attack = settings.get("attack", {})
+    return {"gl-war-latest": round(attack.get("war_latest", 0) * minute)} if "war_latest" in attack else {}
 
 
 def _lead(minute: int, has: int, wanted: int) -> int:

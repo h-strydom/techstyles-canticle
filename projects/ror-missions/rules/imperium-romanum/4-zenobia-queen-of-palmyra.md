@@ -110,7 +110,7 @@ Status: proposed
 - **Does** (shown): The strongest, with seven villagers, a strong wall and two Docks. No soldier at the start.
 - **Does** (assumed): General opponent.
 - **Does** (described, Wiki excerpt): Fights with Composite Bowmen, Broad Swordsmen, Hoplites, Cavalry and Stone Throwers together.
-- **Settings** (assumed): first attack minute 12; size 5 to 15; target the Town Center at (89, 136); never the other two.
+- **Settings** (assumed): first attack minute 12; size 2 to 5 ships, and a transport with up to 5 soldiers; target the Town Center at (89, 136); never the other two.
 
 ### Gatae (3), yellow, Palmyran
 
@@ -134,3 +134,4 @@ Status: proposed
 
 - The people of the hint "the weak link" are not named.
 - The objectives call these people Getae and the file calls them Gatae.
+- **The build's choice:** water lies between her and your Town Centers. Her warships attack from minute 12, and her soldiers land beside (89, 136).

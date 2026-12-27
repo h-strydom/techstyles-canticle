@@ -99,7 +99,7 @@ Status: proposed
 - **Does** (assumed): General opponent that always goes for Horse Archers with some Cavalry, and never stops training.
 - **Does** (described, Full guide and Campaign guide): Starts a Wonder after some minutes. That brings your allies into the fight.
 - **You** (shown): Muster a large army quickly. Scythe Chariots and Ballistas are good against them.
-- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never starts its Wonder before minute 10.
+- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never starts its Wonder before minute 10, and in any case at minute 14, which is our choice.
 
 ### Visigoths (3), yellow, Greek
 
@@ -126,6 +126,6 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- This mission plays with large stocks. A limit of 50 is part of how it feels, and 200 gives much larger armies on both sides.
+- This mission plays with large stocks. A limit of 50 is part of how it feels in the original. Our build gives 200 to everybody, so armies grow much larger on both sides.
 - The file holds no change of alliance, and the full guide says that the allies never leave you without a reason of your own. So the hint only frightens, and we build no change of sides.
 - The standard rules count for every player, so the Huns win by a Wonder that stands long enough. Two guides saw them start it. Whether the other three ever do is not known.

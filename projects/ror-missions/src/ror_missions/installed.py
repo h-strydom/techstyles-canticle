@@ -44,29 +44,29 @@ def _files(mod: Path) -> dict[str, Path]:
     return {name: path for name, path in files_in(mod).items() if name != MARKER}
 
 
-def write_marker(mod: Path, campaign: str) -> None:
-    """Mark a built mod as ours, with its name and every file that it has."""
+def write_marker(mod: Path, campaign: str, inputs: str) -> None:
+    """Mark a built mod as ours, with its name, what it was built from, and every file that it has."""
     marker = {
         "installed_by": OURS,
         "campaign": campaign,
         "folder": mod.name,
+        "inputs": inputs,
         "files": {name: fingerprint(path) for name, path in _files(mod).items()},
     }
     _ = (mod / MARKER).write_text(json.dumps(marker, indent=1) + "\n", encoding="utf-8")
 
 
-def _listed(mod: Path) -> dict[str, object] | None:
-    """Return the files that the marker lists, or nothing when this folder has no marker of its own."""
+def _marker(mod: Path) -> dict[str, object] | None:
+    """Return the marker, or nothing when this folder has no marker of its own."""
     try:
         found = cast("object", json.loads((mod / MARKER).read_text(encoding="utf-8")))
     except (FileNotFoundError, ValueError):
         return None
     values = cast("dict[str, object]", found) if isinstance(found, dict) else {}
     named = str(values.get("folder", "")).casefold() == mod.name.casefold()
-    files = values.get("files")
-    if values.get("installed_by") != OURS or not named or not isinstance(files, dict):
+    if values.get("installed_by") != OURS or not named or not isinstance(values.get("files"), dict):
         return None
-    return cast("dict[str, object]", files)
+    return values
 
 
 def _stays(mod: Path, why: str) -> InstallError:
@@ -81,8 +81,9 @@ def _nothing_added(mod: Path, there: dict[str, Path], ours: set[str]) -> None:
 
 def _looked_at(mod: Path, built: Path | None) -> Old | None:
     there = _files(mod)
-    listed = _listed(mod)
-    if listed is not None:
+    marker = _marker(mod)
+    if marker is not None:
+        listed = cast("dict[str, object]", marker["files"])
         _nothing_added(mod, there, set(listed))
         return Old(mod, any(fingerprint(path) != listed[name] for name, path in there.items()))
     if built is None:
@@ -112,3 +113,18 @@ def inspect(mod: Path, built: Path | None) -> Old | None:
         return _looked_at(mod, built)
     except OSError as problem:
         raise _stays(mod, f"It cannot be read: {problem}") from problem
+
+
+def is_current(mod: Path, inputs: str) -> bool:
+    """Say whether this is our mod, built from exactly these inputs, with every file as we made it.
+
+    Raises:
+        InstallError: as `inspect`.
+    """
+    old = inspect(mod, None)
+    if old is None or old.changed:
+        return False
+    marker = _marker(mod)
+    if marker is None or marker.get("inputs") != inputs:
+        return False
+    return set(cast("dict[str, object]", marker["files"])) == set(_files(mod))

@@ -59,4 +59,4 @@ No computer player. The animals are the opposition: elephants strike back, and c
 
 ## 5. Open doubts and known faults
 
-- The population limit is 50, but one Town Center and one House are enough to win.
+- The population limit is 200 in our build, 50 in the original. One Town Center and one House are enough to win.

@@ -18,10 +18,20 @@
 1. Plain text. No `<b>`, `<i>`, markdown or HTML.
 2. A colour tag only at the start of a trigger message, a chat line or a timer: `<RED>`, `<BLUE>` or `<AQUA>`. Not `<YELLOW>` or `<GREY>`.
 3. A new line is a line feed, never `\n`. No line feed in a timer, a mission name or the name of a player or object.
-4. A list uses `- `, or numbers such as `1. `. An objective starts with `+ ` when it is needed to win, and with `- ` when it is not.
+4. A list uses `- `, or numbers such as `1. `. Each goal is an objective of its own, which starts with `+ ` when it is needed to win, and with `- ` when it is not, such as a goal not to lose something.
 5. A variable only in objectives, trigger messages and chat.
 6. A slide has at most 800 letters, blank lines counted, and about 450 is better. A longer text becomes several slides.
 7. A long text goes into the hints or scouts.
 8. No polytonic Greek and no tab signs.
 
-**Not kept yet.** Our intros put the whole text of the original on one slide, up to 3680 letters with line breaks. Rule 6 asks to split them.
+**Kept.** [pages.py](src/ror_missions/pages.py) splits each intro. A slide ends at a paragraph, and between two sentences where a paragraph does not fit. 23 intros of the original are longer than one slide.
+
+**The times of the slides.** One voice runs over the slides, and the game turns a slide after its `Duration`. The voice reads the story only, not the place, the goals or the help on how to play ([narrated.json](src/ror_missions/narrated.json)). A slide turns by itself only while the next slide holds more of the story. That is so in 9 intros. All other slides wait for the player. A slide turns no earlier than the voice's share of its words ends. It also stays at least as long as its letters take to appear, at 30 in a second, and then to be read, at 20 in a second. The 30 was seen, the 20 is our proposal. So the next slide may come after the voice has begun its text. Nothing of this has run in the game.
+
+**Objectives.** Each goal is an objective of its own ([objectives.json](src/ror_missions/objectives.json)). The makers of the game do the same: of 1,629 objectives in the campaign files of AoE2 DE that could be read, 696 start with `+ `, 514 with `- `, 391 are headers and 1,205 stand on the screen (`uv run ror-missions counts GAME`, 2026-12-27). So each goal starts with a mark. A second way to win in place of the first has none. A goal not to lose something starts with `- ` and is never ticked: it holds until the mission is won, and then the game has ended. Points of the original that are no goals stand at the top of the hints.
+
+**Ticks and counters.** A goal is ticked by what it asks for. When it can be undone, such as a treasure that is taken back, a watcher switches its objective on again. What is counted has a variable in its objective, `Discoveries: <Discoveries> of 5`. Whether the game ticks, takes a tick back and counts as we expect is the question of [EXP-20261227-01](../../research/experiments/EXP-20261227-01-forms-of-objectives/plan.md). Nothing of this has run in the game.
+
+**Left as in the original.** The intros of 60 missions list with `• `, against rule 4. The words and signs are the original's, but for the look of a Discovery ([substitutes.md](substitutes.md#where-one-can-go)).
+
+**Open for the game.** Each slide of a mission has its own copy of one picture of 3.2 MB, because the game puts the number of the slide into the name. Whether it takes a name without a number, so that the slides share one file, is not known.

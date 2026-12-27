@@ -5,7 +5,7 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 ## State of the repository
 
 - Run `uv run check --setup` once in a new copy. It sets up the hooks for commits and pushes.
-- The checks cover Python, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). The first project, `projects/ror-missions`, reads the original missions and has a design. No mission is built yet.
+- The checks cover Python, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). The first project, `projects/ror-missions`, reads the original missions and builds them as mods; which campaigns are finished stands in its README.
 - Each rule says in its Check line what guards it. Where that is a reviewer, check the rule yourself, and do not report it as checked.
 - Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
 - Do not create packages, folders or settings for later use ([LAY-5](standards/layout.md#lay-5)).
@@ -52,7 +52,7 @@ Remotes: `exchange` is the only place you push to. `origin` is GitHub, for readi
 2. `uv run check` gives 0 problems, and the review that [REV-1](standards/review.md#rev-1) asks for is done.
 3. Merge into `main` with `--no-ff`, then `git push exchange main`. If the push is refused, start again at step 1.
 
-The owner takes it with `git take`, which only moves forward. It refuses when the owner has commits that you have not merged. Then the owner pushes first, you start again at step 1, and the owner takes it.
+The owner takes it with `git take`, which only moves forward and then installs the finished campaigns ([decision 0020](standards/decisions/0020-git-take-installs.md)). It refuses when the owner has commits that you have not merged. Then the owner pushes first, you start again at step 1, and the owner takes it.
 
 ## When a rule is wrong
 

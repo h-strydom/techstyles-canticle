@@ -97,7 +97,7 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 - **Every level keeps the character of an opponent.** What a document says it *never* does counts on Hard too, and so do the limits of its technology. An opponent that may not build towers builds none.
 - **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
 - **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. No level gives resources today. Some players have no villager, and on Hard they can only come earlier and with more of the soldiers they have. If one of them needs more than that, a gift of resources is the only way. Its line *Difficulty* must then say so openly, with the amount.
-- **The population limit is 50 for an opponent, and on Hard it may become 200.** The owner allows that as soon as our scripts can fill such a town. Until then 50 stands on every level. There more villagers leave less room for soldiers, so a player that stands at the limit sends more often, and not larger groups.
+- **The population limit is 200 for everybody**, on every level ([comfort](../comfort.md)). Many opponents start with more than the original 50, and at their limit they train nobody and replace no villager. How large a wave is stays with *Settings*.
 - **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
 
 #### Sources that last longer
@@ -156,7 +156,7 @@ Nobody wins by an alliance: our maps count only the goals of the mission. In [ou
 
 ### Landings
 
-**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and waits for its [test](../tries.md#landing).
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) is not good yet. Fourteen opponents in twelve missions use it, so that a look in the game shows it: Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
 
 | Mission | Who lands | How we know |
 |---|---|---|

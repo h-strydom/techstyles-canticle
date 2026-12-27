@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt and Glory of Greece have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt, Glory of Greece and Yamato have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
@@ -42,7 +42,8 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **Sentry Towers and Legions** count by their class, once their technology is known, because things may keep the id that they were made with ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)). So in The Siege of Syracuse no Clubman, Axeman, Hoplite, Phalanx or Centurion of yours may stand beside the ten Legions. Ten that you converted count without the technology.
 - **Ended otherwise than the file says:** four missions, by [the rules](rules/README.md). They stand under "ends otherwise" in [changes.json](src/ror_missions/changes.json).
 - **A building counts when it is finished.** That is a guess about the original.
-- **Discoveries:** each player finds each one for himself, by a unit within 2 tiles. So both can have the same one, as in the original. How near one must come there is not known.
+- **Discoveries:** each player finds each one for himself, by a unit within 3 tiles, because its ruins fill the nearest ones. So both can have the same one, as in the original. How near one must come there is not known. It shows as ruins, a stone circle ([substitutes.md](substitutes.md#where-one-can-go)).
+- **Objectives:** one for each goal, ticked by what it asks for, with a counter where something is counted ([texts.md](texts.md), [objectives.json](src/ror_missions/objectives.json)).
 - **The standard rules** (5 missions): whoever has a finished Wonder, or holds all Ruins or all Artifacts, wins after 1000 seconds of the game. The original says 2000 years. Its own texts give 3,000 years as 25 minutes, which is two years for each second. A Wonder that stands from the start counts from the first second: the owner confirmed it for the one of Lydia in Alexander the Great, so whoever does not destroy it loses at 16:40. When it falls, the time begins again.
 - **A time is what the timer in the game shows**, everywhere in this project, and goes over one to one. That is 1000 seconds for a Wonder, and the minutes that the owner tells. He reads them there. Triggers and scripts count the same seconds, so no speed changes them. On the clock on the wall, 1000 seconds are just under ten minutes at speed 1.7, the normal one of Return of Rome. What we have not checked: that the timer of AoE1 DE also runs faster at its faster speeds, and that a villager gathers as much in a second there as here.
 - **The texts** for what to do, hints, victory, defeat and history are those of the original. What to do shows during the mission. In a campaign it does not show before the start ([F-0004](../../research/findings/F-0004-instructions-do-not-show-in-a-campaign.md)), so the intro of the campaign file will say it.
@@ -63,6 +64,35 @@ A limit works at its trunk, as in the original: a building or an age is off, and
 - The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
 - **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
 - In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
+
+## Which technologies come by themselves
+
+Return of Rome puts many unlocks at a building, although nobody researches them there. **A technology that costs nothing, takes no time and has no button happens by itself**, as soon as its requirements hold. [game_tree.py](src/ror_missions/game_tree.py) marks those in tree.json, and [the test of what opponents train](tests/test_trainable.py) counts them. Read from the game's data on 2026-12-27. Food, wood and gold are F, W and G, and the time is in seconds.
+
+| Technology | At | Button | Cost | Time | Needs | By itself |
+|---|---|---|---|---|---|---|
+| 1 Light Transport | Dock | no | none | 0 | Dock, Tool Age | yes |
+| 3 Scout Ship | Dock | no | none | 0 | Dock, Tool Age | yes |
+| 58 Ballista | Siege Workshop | no | none | 0 | Siege Workshop, Iron Age | yes |
+| 59 Chariot Archer | Archery Range | no | none | 0 | Archery Range, Bronze Age, Wheel | yes |
+| 60 Horse Archer | Archery Range | no | none | 0 | Archery Range, Iron Age | yes |
+| 68 Chariot | Stable | no | none | 0 | Stable, Bronze Age, Wheel | yes |
+| 69 Cavalry | Stable | no | none | 0 | Stable, Bronze Age | yes |
+| 70 War Elephant | Stable | no | none | 0 | Stable, Iron Age | yes |
+| 64 Short Swordsman | none | no | none | 0 | Bronze Age | yes |
+| 82, 83 Fishing and Trade Boat | none | no | none | 0 | Dock, and for trade the Bronze Age | yes |
+| 61 Elephant Archer | Archery Range | yes | none | 0 | Archery Range, Iron Age | no |
+| 5 War Galley | Dock | yes | 150 F, 75 W | 128 | Dock, Bronze Age | no |
+| 7 Trireme | Dock | yes | 250 F, 100 W | 200 | War Galley, Iron Age | no |
+| 28 Wheel | Market | yes | 175 F, 75 W | 90 | Market, Bronze Age | no |
+| 56 Improved Bowman | Archery Range | yes | 140 F, 80 W | 45 | Archery Range, Bronze Age | no |
+| 57 Composite Bowman | Archery Range | yes | 180 F, 100 W | 100 | Improved Bowman, Bronze Age | no |
+| 63 Battle Axe | Barracks | yes | 100 F | 40 | Barracks, Tool Age | no |
+| 65 Broad Swordsman | Barracks | yes | 140 F, 50 G | 90 | Short Swordsman, Bronze Age | no |
+
+- **A later start does not stop one that comes by itself:** the ages before the start count as reached. Who starts after the Iron Age has every technology that nothing switches off, the researched ones too.
+- **What stops one:** a requirement that is missing or switched off, such as the Stable for the Cavalry or the Wheel for the Chariot, and a civilization that lacks the technology. Yamato has no Chariot and no Chariot Archer in Return of Rome.
+- **Seen:** in Raid on Babylon the Chariot Archers of Yamhad came, though its script never asks for technology 59 and none stands on its map ([the third look](tries.md#the-third-look)). No training of a Scout Ship or Cavalry is written down as seen.
 
 ## Reading the originals
 
@@ -112,6 +142,8 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, or until a Wonder has fallen, which brings the next one sooner. Every opponent goes for you alone, and fights another only when the two meet. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. In [the third look](tries.md#the-third-look) missions of the campaign ran for the first time, none to its end. Of its suite tests only the result of `waves meet` is written down.
 
+**What The Rise of Rome and The First Punic War added.** An opponent can have a transport that lands on the beach beside your camp ([landing.py](src/ror_missions/landing.py)), and warships that leave beside his army ([fleet.py](src/ror_missions/fleet.py)). An ally of yours can have an enemy of his own. A wave can aim at Government Centers alone, and triggers send new soldiers from camps (reinforcements.py). Neither transport nor fleet has run in a mission.
+
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
 Two abilities belong to it in every mission, and never change what an opponent wants. A guard stays a guard.
@@ -132,8 +164,8 @@ How to do both comes only from the public description of the script language, an
 `campaign` makes a mod, because the game reads the screen and the intros of a campaign only from there. What the owner learned about that is in facts 6 to 14 of the [old findings](../../research/old-findings.md). The keys, sizes and places in the files are those of his older tools, which ran in the game. Our own files loaded in a rehearsal, with blue pins and without titles.
 
 - **The screen** is the blank book of Return of Rome with a map of AoE1 DE drawn on its page in sepia ([book.py](src/ror_missions/book.py)). The book comes from the installed game while the mod is made. Where each mission lies, and its picture, is the owner's own work ([screens.json](src/ror_missions/screens.json)). Each campaign has its own colour, as in the owner's older version: green for the Hittites. The pins are those of the installed game, and [pins.py](src/ror_missions/pins.py) paints their blue in that colour while the mod is made. Where pins or names would lie on each other, [spread.py](src/ror_missions/spread.py) moves them apart, as the owner's older tool did. Five missions of other campaigns ask for a picture of AoE1 DE as their pin, and nothing draws those yet.
-- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. The title of the mission stands in the bar at the top. The form of the game's slides has no place for a title, so it is drawn into the picture, with a font of the installed game. A slide stays until the player goes on. The longest text fitted beside the map in [a rehearsal](tries.md#what-the-rehearsal-showed).
-- **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into a form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). In Ascent of Egypt the voice seems to read only a part of some texts. A defeat has no slide, so its voice is not kept.
+- **An intro** shows the map of the mission in its frame, and beside it what to do. After a victory comes the text for that. The title of the mission stands in the bar at the top. The form of the game's slides has no place for a title, so it is drawn into the picture, with a font of the installed game. A long text stands on several slides, timed by the voice ([texts.md](texts.md)). The longest intro of Reign of the Hittites, then on one slide, fitted beside the map in [a rehearsal](tries.md#what-the-rehearsal-showed).
+- **The voices** of the narrator read the text of the intro and of the victory. While the mod is made, `voices.py` turns them into a form that the game plays ([decision 0019](../../standards/decisions/0019-miniaudio-reads-the-voices.md)). It reads the story of an intro only, so in Ascent of Egypt most of a text is not spoken. A defeat has no slide, so its voice is not kept.
 
 ## Order of the merges
 

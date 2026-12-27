@@ -110,9 +110,9 @@ Status: proposed
 
 - **Goal** (shown): Plunder the land and the city.
 - **Does** (shown): 32 soldiers and siege weapons in nine groups, each at a village or in the ruins of the city. Nothing to train more.
-- **Does** (assumed): Destroys the villages at its places, and fights who comes near.
+- **Does** (assumed): Guard. Each group fights what it can see from its place, the villages too.
 - **You** (shown): Clear one place after the other, and find your own scattered Archers.
-- **Settings** (assumed): first attack none; size one group; target the villages; never all groups together.
+- **Settings** (assumed): first attack none; size one group; target what comes near; never leaves its places.
 
 ### Hittite Army (4), brown (here purple), Hittite
 
@@ -122,7 +122,7 @@ Status: proposed
 - **Does** (described, Wiki excerpt): Has few soldiers. Sentry Towers and Scout Ships guard the camp.
 - **Does** (described, Full guide): Practically never attacks your island. Later it trains Hoplites.
 - **You** (shown): Burn the camp. Win the river first.
-- **Settings** (assumed): first attack minute 25; size 2 to 6; target your base when you have come to its side; never comes to your first island.
+- **Settings** (assumed): first attack minute 25; size 2 to 6; target what of yours it has seen on its side of the river; never comes to your islands.
 
 **Watch in the original:** whether the Looters burn the villages, and whether they come to your camp.
 

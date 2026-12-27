@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0ab94868f879ea67 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 40cf98cb07047213 -->
 
 ## 1. Factions
 
@@ -64,9 +64,7 @@ On the map for Egyptian Forces (4):
 | Cleopatra (3) | Iron Age, with all its technologies | nothing |
 | Egyptian Forces (4) | Iron Age | nothing |
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -87,7 +85,7 @@ Read from the original with the SHA-256 `7620fb236672b63c140d2b2e9e78d4babd74764
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 
 ## 4. Intended behaviour
 
@@ -100,7 +98,7 @@ Status: proposed
 - **Does** (shown): Attacks early, and becomes strong.
 - **Does** (described, Full guide and Campaign guide): Attacks by land with Archers, Long Swordsmen and Catapults, and by sea with Catapult Triremes. Your first camp hardly stands it. When you have moved, his ships look for you, and he lands soldiers.
 - **You** (shown): You may have to move your camp. You need an army and a fleet.
-- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp, also across the water; never leaves his Town Center without a guard.
+- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 8 to 15; target your camp, also across the water; never leaves his Town Center without a guard.
 
 ### Cleopatra (3), yellow, Egyptian
 
@@ -117,7 +115,7 @@ Status: proposed
 - **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.
 - **Does** (assumed): General opponent that builds ships first.
 - **Does** (described, Full guide and Campaign guide): Comes by sea as well, with Juggernauts, and lands soldiers on your new coast.
-- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your coast; never leaves its Town Center without a guard.
+- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, later also up to 5 soldiers at a time from a transport; target your Dock and your coast; never leaves its Town Center without a guard.
 
 **Watch in the original:** when the first soldiers land on the other coast after you have moved, and how many.
 
@@ -125,6 +123,8 @@ Status: proposed
 
 - To defeat everybody does not win by itself, but it includes all three goals.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
-- **This mission needs a landing**, or your new camp is safe from soldiers. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **This mission needs a landing**, or your new camp is safe from soldiers. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - The objectives say that Cleopatra would flee to Egypt. Two guides found the barge in its first place, so it stays there.
 - The wiki tells on one page that Priests can convert the barge, and on another that they cannot.
+- **Antony's ships are left out.** Only guides tell of them. The mission's own text has him cross the gulf, and asks you for a fleet, but names no ship of his.
+- **The build's choice:** both land beside your first camp, because nobody can say where you move it. Antony from minute 8, the Egyptians from minute 12.

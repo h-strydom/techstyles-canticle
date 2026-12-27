@@ -136,9 +136,10 @@ Status: proposed
 
 - **Goal** (shown): Lie before the coast of Pontus with seven Catapult Triremes. They are your ally.
 - **Does** (described, Wiki excerpt): Attacks the buildings of Pontus at the coast.
-- **Settings** (assumed): first attack at the start; size 7 ships; target towers at the coast; never comes to your base.
+- **Settings** (assumed): first attack minute 0, which is the start; size 7 ships; target towers at the coast; never comes to your base.
 
 ## 5. Open doubts and known faults
 
 - Pontus wins nothing by its Wonder in the file, because the mission is set to conquest.
 - The Roman fleet is an ally that fights by itself, says the wiki. No guide commands it, and in the file it belongs to player 5. So it is not yours.
+- The build lets the Roman fleet go for the towers and Docks of Pontus, as a script of its own. Where an opponent goes before he has seen you is a place on the coast, which we chose.

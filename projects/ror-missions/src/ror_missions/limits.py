@@ -9,7 +9,7 @@ A Priest can also convert what others own. That way in is open in the original t
 
 import json
 from collections.abc import Collection, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from importlib.resources import files
 from typing import TypedDict, cast
@@ -41,6 +41,7 @@ class _Technology(TypedDict, total=False):
     at: list[int]
     enables: list[int]
     upgrades: list[list[int]]
+    itself: bool  # It has a place, and nobody researches it: it happens as soon as it can.
 
 
 @dataclass
@@ -77,10 +78,15 @@ def _technology(row: _Technology) -> Technology:
 
 
 @cache
+def _raw() -> dict[str, dict[str, object]]:
+    text = files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")
+    return cast("dict[str, dict[str, object]]", json.loads(text))
+
+
+@cache
 def _tree() -> Tree:
     """Give tree.json in the form of the tool that walks it."""
-    text = files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")
-    raw = cast("dict[str, dict[str, object]]", json.loads(text))
+    raw = _raw()
     return Tree(
         game="return-of-rome",
         source="",
@@ -180,3 +186,28 @@ def check_limits(forbidden: tuple[str, ...], taker: Taker, standing: Collection[
             elif age in walk.reach.technologies:
                 found.wrong.append(f"{name} is forbidden, and he can still reach it.")
     return found
+
+
+def trainable(
+    taker: Taker, standing: Collection[int], builds: Collection[int], researches: Collection[int]
+) -> set[int]:
+    """Return what an opponent of ours can train: with what stands, what he builds and what he researches, no more.
+
+    A technology with a place is done only when his script asks for it, unless it happens by itself. Who starts after
+    the Iron Age has all of them. `check_limits` asks the other way round, what a player could ever reach, and there he
+    researches everything.
+    """
+    tree = _tree()
+    buildings = {number for number, thing in tree.things.items() if thing.group == BUILDING}
+    built = {form for kind in builds for form in (kind, *later_forms(kind))}
+    itself = {int(number) for number, row in _raw()["techs"].items() if cast("_Technology", row).get("itself")}
+    studied = {number for number, each in tree.technologies.items() if each.places} - itself - set(researches)
+    if taker.age >= len(tree.ages):
+        studied = set[int]()
+    bare = replace(
+        taker,
+        without_buildings=(*taker.without_buildings, *(buildings - built - set(standing))),
+        without_technologies=(*taker.without_technologies, *studied),
+    )
+    there = [kind for kind in standing if kind in buildings or kind in VILLAGERS]
+    return set(_walk(there, bare).reach.things)

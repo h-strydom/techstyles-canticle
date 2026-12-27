@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8396bb33b9b88fe6 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2631932ef12aec8c -->
 
 ## 1. Factions
 
@@ -67,9 +67,7 @@ On the map for Olympieum (4):
 | Syracuse (3) | Iron Age, with all its technologies | nothing |
 | Olympieum (4) | Tool Age to Iron Age | nothing |
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -91,7 +89,7 @@ Read from the original with the SHA-256 `e1b2415a74584d71fd4143536aa39c7e947c4c6
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 
 ## 4. Intended behaviour
 
@@ -127,3 +125,4 @@ Status: proposed
 - The objectives name Archimedes as a Priest. He must not be converted or healed away by accident.
 - You need ten Legions in the forum. After an upgrade, units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)), so the count must see all kinds of Legion.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- The build has the riders of Syracuse (2) help anybody of theirs within 45 tiles. No script sees that you have landed.

@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 03888c44c0e00234 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 49bb555afa5b531b -->
 
 ## 1. Factions
 
@@ -86,9 +86,7 @@ The limits are these buildings and ages. By [the tree of the original](../README
 - **You**, Julius Caesar (1): All technologies are given from the start, and whether that opens some of this again is not known. Only this is left. Buildings: House; people, ships, walls and towers: Villager.
 - Cassivellaunus (3): Also gone. Buildings: Farm, Government Center, Temple; people, ships, walls and towers: Chariot Archer, Chariot, Scythe Chariot; technologies: Wheel, Coinage, Plow, Artisanship, Irrigation, Domestication, Woodworking, Gold Mining, Stone Mining, Craftsmanship.
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -114,7 +112,7 @@ Read from the original with the SHA-256 `e9a8ac2ac994d6df80073750d6caa62716454b8
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 
 ## 4. Intended behaviour
 
@@ -133,7 +131,7 @@ Status: proposed
 - **Does** (shown): The strongest tribe, with chariots and Catapults at the coast, and 16 Broad Swordsmen in a walled town.
 - **Does** (assumed): Meets a landing with chariots, which always go in front. Then a general opponent.
 - **Does** (described, Full guide and Wiki excerpt): Has many Chariots and Priests. The Priests can convert Caesar.
-- **Settings** (assumed): first attack when you land; size 4 to 12; target your siege weapons; never gives up the Ruins.
+- **Settings** (assumed): first attack minute 1, and not before he has seen you; size 4 to 12; target your siege weapons; never gives up the Ruins.
 
 ### Brigantes (4), brown (here purple), Phoenician
 

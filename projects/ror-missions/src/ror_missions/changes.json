@@ -24,8 +24,37 @@
     "voices-of-babylon-1": [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]],
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
-  "stands still": {"ascent-of-egypt-5": [2]},
-  "stands guard": {"ascent-of-egypt-3": [2]},
+  "stands still": {"ave-caesar-3": [4], "ascent-of-egypt-5": [2]},
+  "stands guard": {
+    "ave-caesar-1": [2, 4],
+    "imperium-romanum-1": [3],
+    "imperium-romanum-3": [4],
+    "enemies-of-rome-1": [4, 5],
+    "enemies-of-rome-2": [6],
+    "ascent-of-egypt-3": [2],
+    "voices-of-babylon-3": [3],
+    "voices-of-babylon-5": [2, 3, 4],
+    "voices-of-babylon-6": [2, 3, 4, 5],
+    "voices-of-babylon-8": [4],
+    "the-rise-of-rome-3": [3, 4],
+    "the-rise-of-rome-5": [2],
+    "the-first-punic-war-3": [4],
+    "yamato-1": [3],
+    "yamato-2": [2],
+    "yamato-3": [3],
+    "yamato-5": [2]
+  },
+  "reinforcements": {
+    "the-rise-of-rome-5": {
+      "player": 3,
+      "at": [60, 22],
+      "to": [90, 47],
+      "every": 240,
+      "most": 8,
+      "camps": {"Centurion": [55, 24], "Armored Elephant": [35, 74]}
+    }
+  },
+  "asks tribute": {"yamato-6": {"player": 2, "gold": 200, "every": 180, "within": 30, "friends": [3]}},
   "ends otherwise": {
     "ascent-of-egypt-9": {"no conquest": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},

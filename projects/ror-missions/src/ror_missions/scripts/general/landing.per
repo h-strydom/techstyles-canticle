@@ -8,14 +8,20 @@
 (defconst gl-landing-size 3)
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
+(defconst gl-landing-pause 111)
+; So near to the beach stands whoever a ship has brought. It is 0 until the first one has sailed, so that nobody who
+; stood there from the start counts as landed.
+(defconst gl-ashore 129)
 
 (defrule
     (true)
 =>
     (set-goal gl-landing-step 0)
+    (set-goal gl-ashore 0)
     (set-goal gl-landing-size landing-size)
     (set-goal gl-landing-siege landing-siege)
     (set-goal gl-landing-at landing-first)
+    (set-goal gl-landing-pause landing-pause)
     (enable-timer 6 10)
     (disable-self)
 )
@@ -46,10 +52,12 @@
     (set-goal gl-landing-step 0)
 )
 
+; guards-stay
 (defrule
     (timer-triggered 6)
     (goal gl-landing-step 0)
     (up-compare-goal gl-time g:>= gl-landing-at)
+    ; waits
 =>
     (set-goal gl-landing-step 1)
     (up-reset-group c: landing)
@@ -69,6 +77,9 @@
     (up-find-local c: siege-weapon-class g: gl-landing-siege)
     (up-find-local c: infantry-class g: gl-landing-size)
     (up-find-local c: archery-class g: gl-landing-size)
+    (up-find-local c: cavalry-class g: gl-landing-size)
+    (up-find-local c: cavalry-archer-class g: gl-landing-size)
+    ; guards-leave
     (up-create-group 0 gl-landing-size c: landing)
     (set-goal gl-landing-step 2)
 )
@@ -80,6 +91,9 @@
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
     (set-goal gl-landing-step 4)
+    ; Also when nobody made it aboard. That keeps nobody back who waits to board, because no beach lies near what
+    ; trains his soldiers (shores.py).
+    (set-goal gl-ashore landing-inland)
     (up-modify-goal gl-landing-at c:+ landing-sails)
 )
 
@@ -102,12 +116,13 @@
     (up-find-local c: transport-ship-class c: 1)
     (up-target-point gl-harbour-x action-move -1 -1)
     (set-goal gl-landing-step 0)
-    (up-modify-goal gl-landing-at c:+ landing-pause)
+    (up-modify-goal gl-landing-at g:+ gl-landing-pause)
 )
 
 ; Whoever stands near the beach is ashore.
 (defrule
     (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
 =>
     (up-full-reset-search)
     (up-set-target-point gl-beach-x)
@@ -115,7 +130,14 @@
     (up-find-local c: siege-weapon-class c: 5)
     (up-find-local c: infantry-class c: 40)
     (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
     (up-target-point gl-inland-x action-attack-move -1 -1)
+)
+
+(defrule
+    (timer-triggered 6)
+=>
     (disable-timer 6)
     (enable-timer 6 20)
 )

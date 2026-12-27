@@ -1,0 +1,319 @@
+{
+  "the-rise-of-rome-1": {
+    "2": {
+      "town": {"villagers": 12, "gather": [50, 40, 0, 10], "builds": {"Market": 1, "Archery Range": 1}, "ages": {"Bronze Age": 20}},
+      "trains": {"Slinger": 8, "Clubman": 6},
+      "guards": 2,
+      "attack": {
+        "first": 14,
+        "pause": 6,
+        "size": [3, 6],
+        "grows": 1,
+        "at": ["towers", "villagers"],
+        "camp": [116, 118],
+        "avoids": [83, 153, 25]
+      }
+    },
+    "3": {
+      "town": {"villagers": 14, "gather": [50, 35, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
+      "researches": ["Battle Axe"],
+      "trains": {"Clubman": 14},
+      "guards": 2,
+      "attack": {
+        "first": 10,
+        "pause": 6,
+        "size": [3, 8],
+        "grows": 1,
+        "at": ["towers", "villagers"],
+        "camp": [117, 162],
+        "avoids": [83, 153, 25]
+      }
+    },
+    "4": {
+      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
+      "researches": ["Cavalry"],
+      "trains": {"Cavalry": 10, "Scout": 5},
+      "guards": 2,
+      "attack": {
+        "first": 14,
+        "pause": 6,
+        "size": [3, 8],
+        "grows": 1,
+        "at": ["towers", "villagers"],
+        "camp": [124, 135],
+        "avoids": [83, 153, 25],
+        "takes_scouts": true
+      }
+    },
+    "5": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Watch Tower": 6},
+        "ages": {"Iron Age": 30}
+      },
+      "researches": ["Improved Bow"],
+      "trains": {"Improved Bowman": 20},
+      "guards": 3,
+      "attack": {
+        "first": 8,
+        "pause": 6,
+        "size": [4, 12],
+        "grows": 1,
+        "at": ["towers", "villagers"],
+        "camp": [88, 118],
+        "takes_scouts": true
+      }
+    },
+    "6": {
+      "town": {
+        "villagers": 14,
+        "gather": [50, 35, 15, 0],
+        "builds": {"Barracks": 1, "Market": 1},
+        "ages": {"Bronze Age": 22}
+      },
+      "researches": ["Battle Axe"],
+      "trains": {"Clubman": 14},
+      "guards": 3,
+      "attack": {
+        "first": 16,
+        "pause": 6,
+        "size": [3, 8],
+        "grows": 1,
+        "at": ["towers", "villagers"],
+        "camp": [100, 118],
+        "avoids": [83, 153, 25]
+      }
+    },
+    "7": {
+      "attack": {"first": 25, "pause": 2, "size": [18, 18], "grows": 0, "at": ["buildings"]},
+      "levels": {"standard": {"size": [12, 12]}, "hard": {"size": [36, 36]}}
+    }
+  },
+  "the-rise-of-rome-2": {
+    "2": {
+      "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {"Academy": 1}, "ages": {}},
+      "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6},
+      "guards": 4,
+      "attack": {
+        "first": 10,
+        "pause": 7,
+        "size": [4, 12],
+        "grows": 2,
+        "at": ["buildings"],
+        "siege": 2,
+        "camp": [132, 97]
+      },
+      "fleet": {"first": 6, "pause": 5, "size": 3, "at": ["warships", "boats", "docks"]},
+      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4}
+    }
+  },
+  "the-rise-of-rome-3": {
+    "2": {
+      "trains": {"Scout Ship": 6, "Cavalry": 10},
+      "helps": 45,
+      "attack": {
+        "first": 10,
+        "pause": 6,
+        "size": [2, 4],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      }
+    }
+  },
+  "the-rise-of-rome-4": {
+    "2": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Market": 1, "Barracks": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1},
+        "ages": {"Iron Age": 30}
+      },
+      "researches": ["Improved Bow"],
+      "trains": {"Short Swordsman": 12, "Improved Bowman": 8},
+      "guards": 4,
+      "attack": {"first": 14, "pause": 6, "size": [4, 12], "grows": 1, "at": ["buildings"]}
+    },
+    "3": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 25, 30, 0],
+        "builds": {"Market": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1},
+        "ages": {"Iron Age": 22}
+      },
+      "researches": ["Cavalry", "War Elephants"],
+      "trains": {"Cavalry": 8, "Camel Rider": 5, "War Elephant": 4, "Short Swordsman": 6},
+      "guards": 3,
+      "attack": {"first": 1, "pause": 10, "size": [4, 12], "grows": 1, "at": ["buildings"], "nearest": true}
+    }
+  },
+  "the-rise-of-rome-5": {
+    "3": {
+      "town": {"villagers": 16, "gather": [45, 25, 30, 0], "builds": {"Academy": 1}, "ages": {}},
+      "researches": ["War Elephants"],
+      "trains": {"War Elephant": 10, "Hoplite": 12},
+      "guards": 4,
+      "attack": {"first": 9, "pause": 6, "size": [4, 14], "grows": 2, "at": ["buildings"]}
+    }
+  },
+  "the-rise-of-rome-6": {
+    "2": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1},
+        "ages": {"Iron Age": 30}
+      },
+      "researches": ["Cavalry", "Improved Bow"],
+      "trains": {"Short Swordsman": 8, "Improved Bowman": 6, "Cavalry": 4},
+      "guards": 4,
+      "attack": {
+        "first": 10,
+        "pause": 6,
+        "size": [4, 10],
+        "grows": 1,
+        "at": ["buildings"],
+        "camp": [20, 100]
+      }
+    },
+    "3": {
+      "town": {"villagers": 18, "gather": [45, 25, 30, 0], "builds": {}, "ages": {}},
+      "trains": {"Cavalry": 20, "Scout Ship": 6},
+      "guards": 4,
+      "attack": {
+        "first": 14,
+        "pause": 7,
+        "size": [5, 14],
+        "grows": 2,
+        "at": ["buildings"],
+        "camp": [60, 180]
+      },
+      "fleet": {"first": 3, "pause": 4, "size": 4, "at": ["warships"]}
+    },
+    "4": {
+      "town": {
+        "villagers": 20,
+        "gather": [45, 25, 30, 0],
+        "builds": {"Barracks": 1, "Stable": 1, "Archery Range": 1},
+        "ages": {}
+      },
+      "researches": ["Cavalry", "Improved Bow"],
+      "trains": {"Cavalry": 10, "Improved Bowman": 10},
+      "guards": 4,
+      "attack": {
+        "first": 22,
+        "pause": 7,
+        "size": [5, 14],
+        "grows": 2,
+        "at": ["buildings"],
+        "camp": [60, 180]
+      }
+    },
+    "5": {
+      "foe": 3,
+      "attack": {
+        "first": 0,
+        "pause": 5,
+        "size": [7, 7],
+        "smallest": 1,
+        "grows": 0,
+        "at": ["towers", "docks"],
+        "how": "ships",
+        "camp": [160, 75]
+      },
+      "levels": {"standard": {"size": [7, 7]}, "hard": {"size": [7, 7]}}
+    }
+  },
+  "the-first-punic-war-1": {
+    "2": {
+      "town": {"villagers": 14, "gather": [50, 30, 20, 0], "builds": {}, "ages": {"Iron Age": 30}},
+      "trains": {"Short Swordsman": 18, "Scout Ship": 3},
+      "guards": 4,
+      "attack": {
+        "first": 10,
+        "pause": 6,
+        "size": [4, 12],
+        "grows": 1,
+        "at": ["government"],
+        "camp": [86, 76]
+      },
+      "fleet": {"first": 14, "pause": 6, "size": 2, "at": ["warships", "boats", "docks"]}
+    },
+    "3": {
+      "town": {
+        "villagers": 16,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Archery Range": 1, "Siege Workshop": 1},
+        "ages": {"Iron Age": 30}
+      },
+      "trains": {"Short Swordsman": 18, "Stone Thrower": 2},
+      "guards": 4,
+      "attack": {
+        "first": 13,
+        "pause": 6,
+        "size": [4, 12],
+        "grows": 1,
+        "at": ["government"],
+        "camp": [86, 76],
+        "siege": 2,
+        "siege_waits": true
+      }
+    }
+  },
+  "the-first-punic-war-2": {
+    "2": {
+      "town": {"villagers": 16, "gather": [45, 35, 20, 0], "builds": {}, "ages": {}},
+      "trains": {"Scout Ship": 8, "Light Transport": 1, "Short Swordsman": 16},
+      "attack": {
+        "first": 6,
+        "pause": 6,
+        "size": [2, 6],
+        "grows": 1,
+        "at": ["docks", "boats", "warships"],
+        "how": "ships"
+      },
+      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4}
+    },
+    "3": {
+      "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1}, "ages": {"Iron Age": 22}},
+      "trains": {"Scout Ship": 5, "Clubman": 8},
+      "attack": {
+        "first": 9,
+        "pause": 6,
+        "size": [1, 4],
+        "grows": 1,
+        "at": ["boats", "docks", "warships"],
+        "how": "ships"
+      }
+    }
+  },
+  "the-first-punic-war-3": {
+    "2": {
+      "town": {"villagers": 16, "gather": [50, 30, 20, 0], "builds": {"Barracks": 2}, "ages": {}},
+      "researches": ["Broad Sword", "Long Sword"],
+      "trains": {"Short Swordsman": 20},
+      "guards": 4,
+      "attack": {"first": 12, "pause": 6, "size": [5, 14], "grows": 1, "at": ["buildings"]}
+    },
+    "3": {
+      "town": {
+        "villagers": 12,
+        "gather": [40, 35, 25, 0],
+        "builds": {"Barracks": 1, "Siege Workshop": 1},
+        "ages": {}
+      },
+      "trains": {"Scout Ship": 4, "Light Transport": 1, "Short Swordsman": 10, "Ballista": 2},
+      "attack": {
+        "first": 13,
+        "pause": 8,
+        "size": [3, 3],
+        "grows": 0,
+        "at": ["docks", "buildings"],
+        "how": "ships"
+      },
+      "levels": {"standard": {"size": [2, 2]}, "hard": {"size": [5, 5]}},
+      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1}
+    }
+  }
+}

@@ -17,7 +17,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.installed import MARKER
 from ror_missions.kept import KEPT, all_missions, one_mission
-from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, screen_of
+from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, game_files, screen_of
 from ror_missions.pins import HUES, LIST, MODE, STATES, painted, recoloured
 
 BOOK_SIZE = (5120, 2160)
@@ -53,6 +53,12 @@ def game(tmp_path: Path) -> Path:
 
 def _json(path: Path) -> dict[str, list[dict[str, object]]]:
     return cast("dict[str, list[dict[str, object]]]", json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_names_the_files_of_the_game_that_a_build_reads(game: Path) -> None:
+    read = game_files(TITLE, game)
+    pins = [game / MODE / f"{pin}{state}.png" for pin in HITTITE_PINS for state in STATES]
+    assert sorted(read) == sorted([game / BOOK, game / FONT, game / LIST, *pins])
 
 
 def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
@@ -102,6 +108,11 @@ def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None
     screen, intro = (_json(mod / RESOURCES / name) for name in ("Glory of Greece_layout.json", "Glory of Greece.json"))
     assert len(screen["Widgets"]) == 1 + 8
     assert len(intro["Scenarios"]) == 8
+    for number, shows in enumerate(intro["Scenarios"], start=1):
+        slides = json.dumps(shows["IntroSequence"]).count('"String"')
+        place = mod / WIDGETS / f"textures/campaign/glory-of-greece/{number}/intro"
+        files = [place / f"{each}.png" for each in range(1, slides + 1)]
+        assert len({path.read_bytes() for path in files}) == 1  # Each slide has the one picture of its mission.
     painted_ones = [str(each["Material"]) for each in screen["UserMaterials"][1:]]
     assert painted_ones
     assert all("IconRed" in name or "Red" in name for name in painted_ones)

@@ -13,7 +13,32 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.originals import Original
 
 ALLY, NEUTRAL, ENEMY = 0, 1, 3
+
+
+class Reinforcements(TypedDict):
+    """New soldiers for an opponent: where they appear, where they go, and which camp sends which."""
+
+    player: int
+    at: list[int]
+    to: list[int]
+    every: int  # Seconds.
+    most: int  # Of one kind at a time.
+    camps: dict[str, list[int]]  # The soldier, and the place of the Town Center that must stand.
+
+
 Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str, "no conquest": bool}, total=False)
+
+
+class Tribute(TypedDict):
+    """An ally who asks for gold again and again, and becomes an enemy when it does not come."""
+
+    player: int
+    gold: int
+    every: int  # Seconds of the game.
+    within: int
+    friends: list[int]  # Who go to war with him when you do.
+
+
 _Changes = TypedDict(
     "_Changes",
     {
@@ -24,7 +49,9 @@ _Changes = TypedDict(
         "stands still": dict[str, list[int]],
         "stands guard": dict[str, list[int]],
         "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
+        "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
+        "reinforcements": dict[str, Reinforcements],
     },
 )
 
@@ -41,6 +68,11 @@ def missions_with_changes() -> set[str]:
 def wakes(mission: str) -> list[int]:
     """Give the players who go to war with the person when he has them no longer as an ally."""
     return _changes()["war when the alliance ends"].get(mission, [])
+
+
+def tribute(mission: str) -> Tribute | None:
+    """Give the ally who asks the person for gold."""
+    return _changes()["asks tribute"].get(mission)
 
 
 def guards_things(mission: str) -> list[int]:
@@ -74,6 +106,11 @@ def guards(mission: str) -> list[int]:
 def ends(mission: str) -> Ends:
     """Say how a mission is won and lost otherwise than its file says. The rules tell who saw it."""
     return _changes()["ends otherwise"].get(mission, Ends())
+
+
+def reinforcements(mission: str) -> Reinforcements | None:
+    """Say who gets new soldiers in this mission."""
+    return _changes()["reinforcements"].get(mission)
 
 
 def on_top_of(original: Original, mission: str) -> Original:

@@ -4,11 +4,31 @@ Everything that we must know about Return of Rome before the missions can rest o
 
 `uv run ror-missions suite FOLDER` makes the maps, and prints which line of the screen belongs to which claim. `--test "one Priest"` builds one test alone on a small map with the same cell. So a failure can be told from the fault of a neighbour.
 
+## First: what the campaigns now ask of opponents
+
+Five maps of the suite, about an hour at normal speed, in the order of what matters most. `uv run ror-missions suite FOLDER` makes them. Take a picture of the lines after "All tests are over". `--test "escort"` builds one of them alone.
+
+| # | Map | Line | What you should see | What rests on it |
+|---|---|---|---|---|
+| 1 | 5 (19 min) | `landing, again and again` | 5 go aboard, the ship sails to the far shore and unloads, comes back for the rest, and they break your House | The landings of all campaigns that have one |
+| 2 | 8 (7 min) | `landing and land waves` | 4 Clubmen are set ashore on the far side, and after that 4 who stayed at home walk to your House and hit it | Antony's and every other lander's attacks on foot |
+| 3 | 7 (7 min) | `escort` | A transport lands 4 Clubmen, and both Scout Ships sail with it to the far shore | Voices of Babylon 4 and 7 |
+| 4 | 7 | `provoked` | Nobody leaves before your Clubman hits one of them at 0:30, then all six come to your House | Crassus in Enemies of Rome 3 |
+| 5 | 7 | `reinforcements` | A Clubman appears at the camp every 20 seconds and walks to the far place, and there are never three | Zama (The Rise of Rome 5) |
+| 6 | 7 | `rival` | They break the House of the other computer player first. A House of yours appears at 1:30, and they turn to it | The emperor in Yamato 7 |
+| 7 | 2 (8 min) | `tribute count` | `good`: the game counts 200 gold that was sent. A line about 250 says that the fee counts too. A trigger sends it, so the Soga must also be paid by hand once | The tribute in Yamato 6 |
+| 8 | 6 (15 min) | `tour` | Two of them go to one place, the next two to the other | Crassus, and the other tours |
+| 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
+
+What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
+
+In a mission, look as well: Yamato 4, the brown Kibi land beside your camp from minute 2. Yamato 6, after you pay no more and hold the empty town, a ship of the Soga lands there. Actium, the two groups at your walls wait until minute 2, and Antony's ship comes from minute 8.
+
 ## The suite
 
-- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py) and [greece](src/ror_missions/suite/greece.py).
+- **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py), [greece](src/ror_missions/suite/greece.py) and [marches](src/ror_missions/suite/marches.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are seven maps with 24, 22, 4, 7, 7, 6 and 1 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are eight maps with 24, 23, 4, 7, 7, 7, 5 and 1 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 
