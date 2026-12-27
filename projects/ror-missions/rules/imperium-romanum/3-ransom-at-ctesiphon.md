@@ -158,3 +158,4 @@ Status: proposed
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - The Palmyran Bandits build a Market, so that they can farm.
 - The Palmyran Bandits can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
+- **At second 0** (computed from the places in the file, not seen in the game): your four Bowmen and two Scouts at (84, 71) stand 2 tiles from riders of the Brigands, who are far stronger. The first attack of minute 6 is that of their town. The mission says that the enemy plans a surprise attack. We leave the places as the file has them.
