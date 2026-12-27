@@ -2,10 +2,11 @@
 
 import pytest
 from campaign import Campaign, rules_of
+from wood_model import transport_ready
 
 from ror_missions import objectives, settings
 from ror_missions.names import object_name
-from ror_missions.settings import rome_id
+from ror_missions.settings import numbers, rome_id
 
 CAMPAIGNS = {name: Campaign(name) for name in ("the-rise-of-rome", "the-first-punic-war")}
 # The buildings that train each kind, and those that must stand before one of them can be built.
@@ -39,7 +40,10 @@ def test_a_town_builds_again_what_trains_its_men_and_ships(mission: str, number:
     his = _his(mission, number)
     trains = set(his.get("trains", {}))
     needed = {building for building, kinds in MADE_IN.items() if kinds & trains}
-    while more := {NEEDS[building] for building in needed if building in NEEDS} - needed:
+    # What stood before such a building at the start is needed to build it again.
+    campaign, _, place = mission.rpartition("-")
+    standing = {object_name(thing.kind) for thing in CAMPAIGNS[campaign].missions[place].players[number - 1].objects}
+    while more := {NEEDS[each] for each in needed if NEEDS.get(each) in standing} - needed:
         needed |= more
     assert needed <= set(his.get("town", {}).get("builds", {}))
 
@@ -74,3 +78,27 @@ def test_pyrrhus_names_the_count_of_his_transport_before_his_warships_wait_for_i
     text = CAMPAIGNS["the-rise-of-rome"].script("2", 2)
     place = list(_his("the-rise-of-rome-2", 2).get("trains", {})).index("Light Transport") + 1
     assert text.index(f"(defconst gl-count-{place} ") < text.index(f"(up-compare-goal gl-count-{place} >= 1)")
+
+
+@pytest.mark.parametrize("level", settings.SHARES)
+@pytest.mark.parametrize(("mission", "number"), [("the-first-punic-war-2", 2), ("the-first-punic-war-3", 3)])
+def test_the_first_transport_is_there_for_the_first_landing(mission: str, number: int, level: str) -> None:
+    """His Market and farms came first, so the landing of Tunis would have come late."""
+    campaign, _, place = mission.rpartition("-")
+    ours = CAMPAIGNS[campaign]
+    player, his = ours.missions[place].players[number - 1], _his(mission, number)
+    ready = transport_ready(player, his, level, ours.script(place, number))
+    assert ready <= numbers(level, his)["gl-landing-starts"], ready
+
+
+def test_the_ballistas_of_tunis_leave_the_transport_its_wood() -> None:
+    text = CAMPAIGNS["the-first-punic-war"].script("3", 3)
+    siege = [rule for rule in rules_of(text) if f"(train {rome_id('Ballista')})" in rule]
+    assert siege
+    assert all("(wood-amount >= 300)" in rule for rule in siege)
+
+
+@pytest.mark.parametrize("number", [4, 5])
+def test_nobody_builds_a_barracks_that_he_never_had(number: int) -> None:
+    """Neither the Campanians nor the Etruscans have one at the start, and none of their soldiers comes from one."""
+    assert "Barracks" not in _his("the-rise-of-rome-1", number).get("town", {}).get("builds", {})

@@ -90,6 +90,7 @@
 )
 
 (defrule
+    ; waits-for-transport
     (up-compare-goal gl-farms g:< gl-farms-wanted)
     (up-compare-goal gl-villagers >= 8)
     (up-pending-objects c: farm-first < 2)

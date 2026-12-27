@@ -30,7 +30,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Barracks": 1, "Stable": 1}, "ages": {"Iron Age": 35}},
+      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Stable": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Cavalry"],
       "trains": {"Cavalry": 10, "Scout": 5},
       "guards": 2,
@@ -49,7 +49,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 35, 20, 0],
-        "builds": {"Watch Tower": 6, "Barracks": 1, "Archery Range": 1},
+        "builds": {"Watch Tower": 6, "Archery Range": 1},
         "ages": {"Iron Age": 30}
       },
       "researches": ["Improved Bow"],
