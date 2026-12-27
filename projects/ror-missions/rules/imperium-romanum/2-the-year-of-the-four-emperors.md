@@ -167,3 +167,4 @@ Status: proposed
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - Vitellius and Otho build a Market, so that they can farm. Galba builds a lost Barracks or Stable again.
 - Otho can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
+- **At second 0** (computed from the places in the file, not seen in the game): four Long Swordsmen of Vitellius stand a tile from your four Legions at the Wonder, so they fight at once, and not from minute 2. We leave the places as the file has them.

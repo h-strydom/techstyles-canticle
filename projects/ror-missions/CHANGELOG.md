@@ -150,6 +150,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
+- Capture: the Light Transport of nobody near the guards of the Izumo comes to you surely.
 - Coup: soldiers who are going aboard a transport are not called away by a wave.
 - The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
 - Island Hopping: the enemy builds new War Galleys. Before, it could not.

@@ -29,7 +29,7 @@ CRETE = "glory-of-greece-3"
 CAMPS = {
     **{CRETE: 1, "reign-of-the-hittites-2": 4, "glory-of-greece-5": 1},
     **{"voices-of-babylon-2": 1, "voices-of-babylon-5": 1, "voices-of-babylon-6": 5},
-    **{"yamato-1": 1, "yamato-3": 3, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
+    **{"yamato-1": 1, "yamato-3": 4, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
 WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
@@ -355,3 +355,10 @@ def test_a_camp_that_a_computer_player_stands_near_comes_by_a_trigger(
     }
     assert len(there) >= members
     assert there <= set(_named(scenario, triggers, EffectId.CHANGE_OWNERSHIP))
+
+
+def test_the_light_transport_beside_the_izumo_comes_by_a_trigger() -> None:
+    """A guard of the Izumo stands 6.6 tiles from it, as near as the one from the Heavy Transport that has a trigger."""
+    scenario, ids, camps = _handed("yamato-3")
+    (ship,) = (each for each in MISSIONS["yamato-3"].neutral if object_name(each.kind) == "Light Transport")
+    assert ids[ship.id] in _given(scenario, camps)
