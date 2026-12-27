@@ -15,9 +15,13 @@ it changes with his ages (measured in the game, 2026-12-27). People and goods ch
 A Dock comes anew only with a beach among its nine tiles: the one of Crete did, one on water alone was removed and none
 came. Every Dock of these camps has a beach (test_handover.py).
 
-What the game has given him before is made anew as well, and one stands after it (measured). A creation also succeeds
-where a soldier stands, and shuts him in. Nobody can stand inside a building, and none of the file stands on the ground
-of one, so that does not happen here (test_handover.py).
+Each building has a trigger of its own, which the camp's trigger switches on. It acts only while the building stands, so
+that one destroyed from afar does not come back, and while no opponent has it, so that his is not taken or doubled. One
+that the game has given the person already is made anew as well, at the price of what it was doing: a building that
+changed hands keeps the look of nobody for ever, and one stands after it (measured).
+
+A creation also succeeds where a soldier stands, and shuts him in. Nobody can stand inside a building, and none of the
+file stands on the ground of one, so that does not happen here (test_handover.py).
 """
 
 from collections import defaultdict
@@ -113,22 +117,31 @@ def _make(trigger: Trigger, person: int, building: _Standing) -> None:
     )
 
 
-def _give(scenario: Scenario, found: Trigger, person: int, there: list[Object], numbers: dict[int, int]) -> None:
-    """Make the buildings of a camp anew for the person, and give him everything else in it."""
+def _anew(scenario: Scenario, person: int, others: list[int], building: _Standing) -> Trigger:
+    """Write the trigger that takes a building of nobody away and makes it for the person, off at first."""
+    trigger = new_trigger(scenario, f"the building at ({int(building.x)}, {int(building.y)}) is made anew")
+    trigger.enabled = False
+    _ = trigger.new_condition.destroy_object(unit_object=building.reference_id, inverted=1)
+    for other in others:
+        _ = trigger.new_condition.capture_object(unit_object=building.reference_id, source_player=other, inverted=1)
+    _ = trigger.new_effect.remove_object(source_player=NOBODY, selected_object_ids=[building.reference_id])
+    _make(trigger, person, building)
+    return trigger
+
+
+def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Object], numbers: dict[int, int]) -> None:
+    """Give the person what is in a camp, and switch on the triggers that make its buildings anew."""
+    person = you(original).number
+    others = [player.number for player in original.players if player.number != person]
     anew = {numbers[thing.id] for thing in there if object_name(thing.kind) in BUILDINGS - CHANGES_HANDS}
     if rest := [numbers[thing.id] for thing in there if numbers[thing.id] not in anew]:
         _ = found.new_effect.change_ownership(
             source_player=NOBODY, target_player=person, selected_object_ids=rest, flash_object=0
         )
-    if not anew:
-        return
     placed: Sequence[_Standing] = scenario.unit_manager.units[NOBODY]
     standing = [each for each in placed if each.reference_id in anew]
-    buildings = sorted(standing, key=lambda each: each.unit_const != CENTER)
-    gone = [each.reference_id for each in buildings]
-    _ = found.new_effect.remove_object(source_player=NOBODY, selected_object_ids=gone)
-    for building in buildings:
-        _make(found, person, building)
+    for building in sorted(standing, key=lambda each: each.unit_const != CENTER):
+        _ = found.new_effect.activate_trigger(trigger_id=_anew(scenario, person, others, building).trigger_id)
 
 
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
@@ -146,4 +159,4 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -
             _ = found.new_condition.objects_in_area(
                 quantity=1, source_player=person, area_x1=x1, area_y1=y1, area_x2=x2, area_y2=y2
             )
-        _give(scenario, found, person, there, numbers)
+        _give(scenario, original, found, there, numbers)
