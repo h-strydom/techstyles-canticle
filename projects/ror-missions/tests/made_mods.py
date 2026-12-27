@@ -7,7 +7,7 @@ import pytest
 from ror_missions import install
 from ror_missions.campaigns import Mission
 from ror_missions.command import main
-from ror_missions.mod import Screen, screen_of
+from ror_missions.screens import Screen, screen_of
 
 HITTITES, EGYPT = "Reign of the Hittites", "Ascent of Egypt"
 SOUND = "modes/drs/sounds/canticle_one.wem"

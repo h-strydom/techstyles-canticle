@@ -17,8 +17,9 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.installed import MARKER
 from ror_missions.kept import KEPT, all_missions, one_mission
-from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, game_files, screen_of
+from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, game_files
 from ror_missions.pins import HUES, LIST, MODE, STATES, painted, recoloured
+from ror_missions.screens import screen_of
 
 BOOK_SIZE = (5120, 2160)
 TITLE = "Reign of the Hittites"
@@ -27,8 +28,10 @@ HITTITE_PINS = ("CampaignIconChariot", "CampaignIconChariotArcherAttack", "Campa
 BLUE, GREEN, SKIN = (20, 40, 220, 255), (20, 220, 20, 255), (200, 150, 110, 255)
 
 
-def _greek_pins() -> set[str]:
-    return {pin.get("icon", "") for pin in screen_of("glory-of-greece")["missions"]} - set(HITTITE_PINS)
+def _other_pins() -> set[str]:
+    """Name the game's pins of the other campaigns that the tests make."""
+    pins = (pin for slug in ("glory-of-greece", "ave-caesar") for pin in screen_of(slug)["missions"])
+    return {pin["icon"] for pin in pins if "icon" in pin} - set(HITTITE_PINS)
 
 
 @pytest.fixture
@@ -44,7 +47,7 @@ def game(tmp_path: Path) -> Path:
     _ = font.write_bytes(letters.path.getvalue())
     (tmp_path / "game" / MODE).mkdir(parents=True)
     entries: list[str] = []
-    for name in (f"{pin}{state}" for pin in (*HITTITE_PINS, *_greek_pins()) for state in STATES):
+    for name in (f"{pin}{state}" for pin in (*HITTITE_PINS, *_other_pins()) for state in STATES):
         Image.new("RGBA", (4, 4), BLUE).save(tmp_path / "game" / MODE / f"{name}.png")
         entries.append(f'{{"RefName":  "{name}",\n "FileName":  "{name}.png"}}')
     _ = (tmp_path / "game" / LIST).write_text("[" + ",".join(entries) + "]", encoding="utf-8-sig")
@@ -101,6 +104,18 @@ def test_makes_the_campaign_of_the_hittites(game: Path, tmp_path: Path) -> None:
     assert main(["campaign", "hittites", str(game), str(folder)]) == 2
 
 
+def test_makes_a_campaign_with_pins_of_our_own(game: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "made"
+    assert main(["campaign", "caesar", str(game), str(folder)]) == 0
+    place = folder / "Ave Caesar" / RESOURCES
+    screen = _json(place / "Ave Caesar_layout.json")
+    materials = {str(each["Material"]): str(each["FileName"]) for each in screen["UserMaterials"][1:]}
+    ours = {f"CanticlePinUAllTrireme4Purple{state}" for state in STATES}
+    assert ours <= set(materials)
+    assert all((place / materials[name]).is_file() for name in materials)
+    assert all(f'"Material": "{name}"' in json.dumps(screen["Widgets"]) for name in ours)
+
+
 def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None:
     folder = tmp_path / "made"
     assert main(["campaign", "greece", str(game), str(folder)]) == 0
@@ -120,7 +135,7 @@ def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize(
-    ("campaign", "says"), [("hittites", "There is no widgetui"), ("yamato", "a picture of AoE1 DE")]
+    ("campaign", "says"), [("hittites", "There is no widgetui"), ("yamato", "There is no widgetui")]
 )
 def test_writes_nothing_when_something_is_missing(
     campaign: str, says: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]

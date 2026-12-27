@@ -113,7 +113,7 @@ MISSION_FILES = "borrowed/aoe1-de/"
 # BOR-7: everything that may be there. A mission is text in our own form, so no scenario with an AI in it can come.
 MISSION_FILES_ALLOWED = re.compile(
     r"ORIGIN\.md|LICENSE\.md|campaigns\.json|texts\.json"
-    + r"|missions/[a-z0-9-]+\.json|(maps|campaigns|victories|screen)/[a-z0-9-]+\.webp|voices/\d+\.mp3"
+    + r"|missions/[a-z0-9-]+\.json|(maps|campaigns|victories|screen|pins)/[a-z0-9-]+\.webp|voices/\d+\.mp3"
 )
 MISSION_WORDS = frozenset(
     {

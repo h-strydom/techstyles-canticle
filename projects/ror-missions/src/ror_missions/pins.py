@@ -1,5 +1,7 @@
-"""Paints the pins of a campaign in its colour. They are the blue pins of the installed game, and stay out of git.
+"""Makes the pins of a campaign in its colour, and none of them stays in git.
 
+Most are the blue pins of the installed game, painted. Where the game has none that shows the unit, the pin is drawn
+from a figure of AoE1 DE that the repository keeps, in the same size and place as the game's own.
 The way to do it, the limits and the colours are those of the owner's older tool (`campaign_maps.py` in
 aoe2-de-ror-reimagined), whose screens ran in the game.
 """
@@ -8,7 +10,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageEnhance
 
 from ror_missions.cursor import UnreadableError
 
@@ -20,6 +22,11 @@ GAME_COLOUR, GREY = "blue", "grey"
 HUES = {"red": 0, "orange": 28, "yellow": 52, "green": 120, "cyan": 180, "purple": 280}  # In degrees.
 BLUE_FROM, BLUE_TO, STRONG = 138, 181, 76  # What is blue in a pin: its hue between these, and stronger than that.
 FULL = 255
+# A pin of our own: its size, where the middle of the figure's feet stands, and how bright each state is. The game's
+# pins show these measures. The disabled one is grey instead.
+DRAWN, FEET = 400, (190, 262)
+BRIGHTNESS = {"Normal": 1.0, "Hover": 1.45, "Pressed": 0.7}
+GREYED, SUNK = 0.75, 2  # How dark the grey one is, and how far down the pressed one moves.
 
 
 def painted(name: str, colour: str) -> str:
@@ -80,3 +87,31 @@ def paint(found: dict[tuple[str, str], Path], colour: str, folder: Path) -> None
     for (name, state), path in found.items():
         with Image.open(path) as picture:
             recoloured(picture, colour).save(folder / file_of(painted(name, colour), state))
+
+
+def _state(pin: Image.Image, state: str) -> Image.Image:
+    """Give a pin the look that the game's pins have in this state."""
+    brightness = BRIGHTNESS.get(state)
+    if brightness is None:
+        grey = pin.convert("L").point(lambda value: int(value * GREYED))  # pyright: ignore[reportUnknownMemberType] as above
+        made = grey.convert("RGB")
+    else:
+        made = ImageEnhance.Brightness(pin.convert("RGB")).enhance(brightness)
+    made.putalpha(pin.getchannel("A"))
+    if state != "Pressed":
+        return made
+    sunk = Image.new("RGBA", made.size, (0, 0, 0, 0))
+    sunk.alpha_composite(made, (0, SUNK))
+    return sunk
+
+
+def draw(figure: Path, scale: float, name: str, folder: Path) -> None:
+    """Save the four states of a pin of our own."""
+    with Image.open(figure) as kept:
+        shown = kept.convert("RGBA")
+    size = (round(shown.width * scale), round(shown.height * scale))
+    shown = shown.resize(size, Image.Resampling.LANCZOS)  # pyright: ignore[reportUnknownMemberType] as above
+    pin = Image.new("RGBA", (DRAWN, DRAWN), (0, 0, 0, 0))
+    pin.alpha_composite(shown, (FEET[0] - shown.width // 2, FEET[1] - shown.height))
+    for state in STATES:
+        _state(pin, state).save(folder / file_of(name, state))
