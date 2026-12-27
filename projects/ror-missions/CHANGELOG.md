@@ -45,6 +45,13 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
 - The Caravan: you lose with your last unit, also when you have found buildings. A Priest is a unit.
 - The Conquest of Nineveh: Nineveh begins its Wonder at once, with two villagers, and runs a town beside it. It replaces the ships that you sink, up to the 12 of the start.
+- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
+- Holy Man: the single wave of the Sumerians is an Axeman.
+- The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
+- The Conquest of Nineveh: you also win when you defeat Nineveh.
+- Vengeance: the view starts at your villagers, and not in the ruined city.
+- Vengeance: you begin with four Composite Bowmen. The six in the city wait there until you come to them. Before, they were dead after half a minute.
+- Vengeance: the Looters leave the villages of your ally alone. Before, "Babylon defeated" stood on the screen after a minute.
 
 ### Ascent of Egypt
 
@@ -150,10 +157,3 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Jinshin War: the Emperor builds his military buildings again.
 - Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
-
-### Voices of Babylon
-
-- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
-- Holy Man: the single wave of the Sumerians is an Axeman.
-- The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
-- The Conquest of Nineveh: you also win when you defeat Nineveh.

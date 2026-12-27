@@ -1,7 +1,8 @@
 """Where the view of a mission starts.
 
 The game takes your Town Center, or without one your first object in the file. That can be a flag far from your army,
-so without a Town Center the hero comes first, or the soldier nearest to the middle of the army.
+so without a Town Center the hero comes first. Then the group that your villagers stand with, because that is where you
+begin, and without villagers the soldier nearest to the middle of the army.
 """
 
 import math
@@ -12,6 +13,7 @@ from ror_missions.originals import Object, Player
 from ror_missions.tree import BUILDINGS, CENTER
 from scenarios.library import Scenario
 
+WITH = 16  # Tiles. So near to the middle of your villagers, a soldier stands with them.
 # Whatever else can be yours at the start, and is no soldier.
 CIVIL = frozenset(
     {
@@ -29,11 +31,19 @@ def looked_at(person: Player) -> Object | None:
     soldiers = [each for each in person.objects if object_name(each.kind) not in CIVIL]
     if heroes := [each for each in soldiers if object_name(each.kind) in PERSONS]:
         return heroes[0]
-    if not soldiers:
-        return None
-    x = sum(each.x for each in soldiers) / len(soldiers)
-    y = sum(each.y for each in soldiers) / len(soldiers)
-    return min(soldiers, key=lambda each: math.dist((each.x, each.y), (x, y)))
+    if villagers := [each for each in person.objects if object_name(each.kind) == "Villager"]:
+        x, y = _middle(villagers)
+        with_them = [each for each in soldiers if math.dist((each.x, each.y), (x, y)) <= WITH]
+        return _nearest(with_them or villagers, (x, y))
+    return _nearest(soldiers, _middle(soldiers)) if soldiers else None
+
+
+def _middle(things: list[Object]) -> tuple[float, float]:
+    return sum(each.x for each in things) / len(things), sum(each.y for each in things) / len(things)
+
+
+def _nearest(things: list[Object], place: tuple[float, float]) -> Object:
+    return min(things, key=lambda each: math.dist((each.x, each.y), place))
 
 
 def in_order(person: Player) -> tuple[Object, ...]:

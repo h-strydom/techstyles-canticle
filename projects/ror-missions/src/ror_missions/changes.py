@@ -57,6 +57,7 @@ _Changes = TypedDict(
         "war from the start": dict[str, list[list[int]]],
         "war when the alliance ends": dict[str, list[int]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
         "your flags are nobody's": list[str],  # Because one stands beside a town that waits for you.
@@ -157,6 +158,24 @@ def _placed(original: Original, mission: str) -> Original:
     return replace(original, players=tuple(players))
 
 
+def _waiting(original: Original, mission: str) -> Original:
+    """Give to nobody what the person is to find, though the file has it as his from the start.
+
+    The game gives him single soldiers of nobody when he comes to them, and an opponent does not.
+    """
+    if not (found := _changes()["found, not yours at the start"].get(mission)):
+        return original
+    person, *others = original.players
+    lost = tuple(
+        thing
+        for thing in person.objects
+        for kind, (row,) in found.items()
+        if object_name(thing.kind) == kind and thing.y >= row
+    )
+    mine = replace(person, objects=tuple(thing for thing in person.objects if thing not in lost))
+    return replace(original, players=(mine, *others), neutral=(*original.neutral, *lost))
+
+
 def on_top_of(original: Original, mission: str) -> Original:
     """Switch off what the owner wants nobody to have, and let fight or live in peace who does it there.
 
@@ -167,7 +186,7 @@ def on_top_of(original: Original, mission: str) -> Original:
     in_peace = peaceful(mission)
     without = _changes()["goes without"].get(mission, {})
     builders = {player.number for player in wonder_builders(original)}
-    original = _placed(original, mission)
+    original = _waiting(_placed(original, mission), mission)
     players = [
         replace(
             player,
