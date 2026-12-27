@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import PERSONS
@@ -104,7 +105,7 @@ def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
             if (far := attack.get("within"))
             else []
         ),
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") else []),
+        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
         *(f"up-find-local c: {kind} {each}" for kind in kinds),
         "up-remove-objects search-local object-data-type == hero",
         *_ashore(settings, leads),

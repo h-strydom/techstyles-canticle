@@ -7,6 +7,7 @@ script waits for. Whoever is not in opponents.json stands still.
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from ror_missions.army import grow, train
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
 from ror_missions.names import object_name
@@ -25,6 +26,8 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
+    **{"Metalworking": 51, "Bronze Shield": 47},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
@@ -124,6 +127,10 @@ def _army(rules: Rules, settings: Settings) -> None:
         if "town" in settings
         else []
     )
+    if "army" in settings:
+        grow(rules, settings, LEVELS, RESEARCHES)
+        train(rules, settings, ready)
+        return
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)

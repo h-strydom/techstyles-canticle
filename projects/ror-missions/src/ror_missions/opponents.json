@@ -116,8 +116,35 @@
       },
       "researches": ["Woodworking"],
       "trains": {"Bowman": 24, "Clubman": 14},
+      "army": [
+        {
+          "minute": 13,
+          "researches": ["Battle Axe", "Toolworking", "Wheel", "Gold Mining", "Domestication"],
+          "gather": [45, 30, 25, 0]
+        },
+        {
+          "minute": 17,
+          "researches": ["Improved Bow", "Leather Armor for Infantry", "Leather Armor for Archers"],
+          "instead": {"Improved Bowman": "Bowman"},
+          "trains": {"Chariot": 6}
+        },
+        {
+          "minute": 22,
+          "researches": ["Broad Sword", "Scale Armor for Infantry"],
+          "instead": {"Short Swordsman": "Clubman"},
+          "trains": {"Chariot Archer": 6}
+        },
+        {
+          "minute": 33,
+          "researches": ["Composite Bow", "Metalworking", "Scale Armor for Archers"],
+          "builds": {"Siege Workshop": 1},
+          "trains": {"War Elephant": 4, "Stone Thrower": 2},
+          "siege": 2
+        },
+        {"minute": 40, "researches": ["Long Sword"]}
+      ],
       "guards": 8,
-      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 25}
+      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 30}
     }
   },
   "glory-of-greece-1": {
@@ -158,6 +185,17 @@
       "town": {"villagers": 16, "gather": [50, 30, 20, 0], "builds": {}, "ages": {}},
       "researches": ["Battle Axe"],
       "trains": {"Scout": 3, "Clubman": 16},
+      "army": [
+        {"minute": 14, "researches": ["Toolworking", "Leather Armor for Infantry"]},
+        {"minute": 20, "instead": {"Short Swordsman": "Clubman"}},
+        {"minute": 26, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
+        {
+          "minute": 33,
+          "researches": ["Metalworking", "Bronze Shield"],
+          "builds": {"Academy": 1},
+          "trains": {"Hoplite": 6}
+        }
+      ],
       "guards": 4,
       "helps": 40,
       "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}

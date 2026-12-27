@@ -188,26 +188,36 @@ def check_limits(forbidden: tuple[str, ...], taker: Taker, standing: Collection[
     return found
 
 
+def _bare(taker: Taker, standing: Collection[int], builds: Collection[int], researches: Collection[int]) -> _Walk:
+    """Walk the tree as an opponent of ours does: with what stands, what he builds and what he researches, no more."""
+    tree = _tree()
+    buildings = {number for number, thing in tree.things.items() if thing.group == BUILDING}
+    built = {form for kind in builds for form in (kind, *later_forms(kind))}
+    itself = {int(number) for number, row in _raw()["techs"].items() if cast("_Technology", row).get("itself")}
+    unasked = {number for number, each in tree.technologies.items() if each.places} - itself - set(researches)
+    if taker.age >= len(tree.ages):
+        unasked = set[int]()
+    bare = replace(
+        taker,
+        without_buildings=(*taker.without_buildings, *(buildings - built - set(standing))),
+        without_technologies=(*taker.without_technologies, *unasked),
+    )
+    there = [kind for kind in standing if kind in buildings or kind in VILLAGERS]
+    return _walk(there, bare)
+
+
 def trainable(
     taker: Taker, standing: Collection[int], builds: Collection[int], researches: Collection[int]
 ) -> set[int]:
-    """Return what an opponent of ours can train: with what stands, what he builds and what he researches, no more.
+    """Return what an opponent of ours can train.
 
     A technology with a place is done only when his script asks for it, unless it happens by itself. Who starts after
     the Iron Age has all of them. `check_limits` asks the other way round, what a player could ever reach, and there he
     researches everything.
     """
-    tree = _tree()
-    buildings = {number for number, thing in tree.things.items() if thing.group == BUILDING}
-    built = {form for kind in builds for form in (kind, *later_forms(kind))}
-    itself = {int(number) for number, row in _raw()["techs"].items() if cast("_Technology", row).get("itself")}
-    studied = {number for number, each in tree.technologies.items() if each.places} - itself - set(researches)
-    if taker.age >= len(tree.ages):
-        studied = set[int]()
-    bare = replace(
-        taker,
-        without_buildings=(*taker.without_buildings, *(buildings - built - set(standing))),
-        without_technologies=(*taker.without_technologies, *studied),
-    )
-    there = [kind for kind in standing if kind in buildings or kind in VILLAGERS]
-    return set(_walk(there, bare).reach.things)
+    return set(_bare(taker, standing, builds, researches).reach.things)
+
+
+def studied(taker: Taker, standing: Collection[int], builds: Collection[int], researches: Collection[int]) -> set[int]:
+    """Return the technologies that such an opponent comes to have, with those that he asks for and can get."""
+    return set(_bare(taker, standing, builds, researches).reach.technologies)
