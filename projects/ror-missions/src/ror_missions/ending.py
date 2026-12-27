@@ -36,6 +36,7 @@ from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
+from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -595,4 +596,5 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             last_longer(scenario, player.number, label(player))
     fast_wonder(scenario, mission)
     find_fish(scenario, original)
+    grant(scenario, original, mission)
     return reader

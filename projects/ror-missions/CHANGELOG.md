@@ -33,6 +33,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - A Wonder of the World: the enemy lands soldiers, and your Wonder goes up about four times as fast.
 - Siege in Canaan: the enemy's army gets better with time.
 - Siege in Canaan: the better army does not stop coming any more, when its first soldiers have fallen. Its upgrades never hold back a wave.
+- Siege in Canaan: the enemy now surely gets each upgrade at its time, for free, while it has the building for it. The last one comes at minute 45 on Standard, not 60.
+- Siege in Canaan: the first wave of the enemy is 6 soldiers, not 4. If he cannot raise them in time, 4 still come.
+- Siege in Canaan: the enemy builds a second Archery Range before its Chariot Archers, and gets Long Sword only once it is in the Iron Age.
 
 ### Glory of Greece
 
@@ -44,6 +47,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Conquest of Crete: you get the town when you reach it, and not at the start.
 - Acropolis: the enemy's army gets better with time.
 - Acropolis: the upgrades of the enemy never make a wave later or smaller. With little income it does without them.
+- Acropolis: a correction. The enemy does not go without upgrades any more: it gets each one at its time, for free, while it has the building for it.
+- Acropolis: the first wave of the enemy is 4, not 3. If he cannot raise them in time, 3 still come.
 
 ### Reign of the Hittites
 

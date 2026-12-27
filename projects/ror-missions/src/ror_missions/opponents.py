@@ -113,7 +113,7 @@ def _town(rules: Rules, town: Town) -> None:
         rules.rule([when, f"can-research {RESEARCHES[age]}"], [f"research {RESEARCHES[age]}"])
 
 
-def _army(rules: Rules, settings: Settings) -> None:
+def _army(rules: Rules, settings: Settings, number: int) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
@@ -133,7 +133,7 @@ def _army(rules: Rules, settings: Settings) -> None:
     )
     if "army" in settings:
         count(rules, settings)
-        grow(rules, settings, LEVELS, RESEARCHES)
+        grow(rules, settings, LEVELS, number)
         train(rules, settings, ready, LEVELS)
         return
     for place, name in enumerate(settings.get("trains", {}), start=1):
@@ -291,7 +291,7 @@ def general(
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
-    _army(rules, settings)
+    _army(rules, settings, leads.number)
     parts.append("\n".join(rules.lines))
     if "attack" in settings:
         parts += waves(leads, settings)

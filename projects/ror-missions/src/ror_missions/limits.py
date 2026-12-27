@@ -119,6 +119,17 @@ def later_forms(kind: int) -> set[int]:
     return found
 
 
+def researched_at(technology: int) -> int:
+    """Return the building where a technology is researched, in its first form."""
+    (place,) = _tree().technologies[technology].places
+    return place.thing
+
+
+def needed(technology: int) -> tuple[int, ...]:
+    """Give what a technology asks for before it can be researched."""
+    return tuple(_tree().technologies[technology].needs)
+
+
 @dataclass(frozen=True)
 class _Walk:
     """Everything that a player can come to have, when time and resources do not matter."""
