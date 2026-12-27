@@ -67,7 +67,7 @@ def test_the_food_of_lower_egypt_shows_as_a_number() -> None:
     scenario, _ = _ending("6")
     triggers = scenario.trigger_manager.triggers
     (line,) = (each for each in triggers if each.display_on_screen)
-    assert line.short_description == "Lower Egypt: <Lower Egypt food> of 2000 food"
+    assert line.short_description == "Lower Egypt: <Lower Egypt food>/2000 food"
     changes = [
         (each.quantity, each.operation)
         for trigger in triggers
