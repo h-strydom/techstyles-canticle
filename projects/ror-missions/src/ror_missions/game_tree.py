@@ -6,6 +6,7 @@ It has to run again after an update of the game that changes the tree (decision 
 import json
 import struct
 import zlib
+from collections.abc import Collection
 from pathlib import Path
 from typing import cast
 
@@ -32,7 +33,7 @@ def _only_maker(tree: Tree, kind: int) -> int:
     return makers.pop() if makers else NOTHING
 
 
-def _technology(number: int, technology: Technology) -> _Row:
+def _technology(number: int, technology: Technology, *, itself: bool) -> _Row:
     enables = sorted({each.a for each in technology.does if each.kind == ENABLE and each.b == 1})
     upgrades = sorted({(each.a, each.b) for each in technology.does if each.kind == UPGRADE})
     if technology.people != NOTHING and (enables or upgrades):
@@ -44,6 +45,7 @@ def _technology(number: int, technology: Technology) -> _Row:
         "at": [place.thing for place in technology.places],
         "enables": enables,
         "upgrades": [list(pair) for pair in upgrades],
+        "itself": itself,
     }
     return {name: value for name, value in row.items() if value}
 
@@ -74,13 +76,17 @@ def _thing(tree: Tree, kind: int, possible: set[int]) -> _Row | None:
     return row
 
 
-def text_of(tree: Tree) -> str:
+def text_of(tree: Tree, by_itself: Collection[int] = ()) -> str:
     """Return the text of tree.json: one line for each technology and each thing, and only what the walk needs.
+
+    `by_itself` names the technologies that have a place and that nobody researches (`_by_itself`).
 
     Raises:
         UnreadableError: the data has something that the walk does not know.
     """
-    technologies = {number: _technology(number, each) for number, each in tree.technologies.items()}
+    technologies = {
+        number: _technology(number, each, itself=number in by_itself) for number, each in tree.technologies.items()
+    }
     possible = _switched_on(tree)
     things = {kind: row for kind in sorted(tree.things) if (row := _thing(tree, kind, possible))}
     parts = {"techs": technologies, "objects": things}
@@ -105,8 +111,24 @@ def read_data(path: Path) -> DatFile:
         raise UnreadableError(f"The library cannot read {path} ({type(problem).__name__}).") from problem
 
 
+def _by_itself(data: DatFile) -> set[int]:
+    """Give the technologies that have a place and happen as soon as they can.
+
+    They cost nothing, take no time and have no button there, so nobody could click them. Such are the Scout Ship, the
+    Cavalry and the Chariot Archer. The free Elephant Archer has a button, and is researched.
+    """
+    return {
+        number
+        for number, technology in enumerate(data.techs)
+        if (places := [each for each in technology.research_locations if each.location_id >= 0])
+        and not any(cost.type >= 0 and cost.amount for cost in technology.resource_costs)
+        and not any(each.research_time or each.button_id for each in places)
+    }
+
+
 def read_game_tree(path: Path) -> str:
     """Read the tree out of the game's data. The names in it are the makers' own, so it needs no list of texts."""
-    data = cast("game_data.Data", cast("object", read_data(path)))
+    raw = read_data(path)
+    data = cast("game_data.Data", cast("object", raw))
     names = [(str(number), "") for number in range(len(data.civs))]
-    return text_of(game_data.tree_of(data, GAME, names, {}))
+    return text_of(game_data.tree_of(data, GAME, names, {}), _by_itself(raw))

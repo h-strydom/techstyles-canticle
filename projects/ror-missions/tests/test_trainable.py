@@ -1,5 +1,9 @@
 """Every unit that an opponent is told to train, he can train with what he has or is told to get."""
 
+import json
+from importlib.resources import files
+from typing import cast
+
 import pytest
 
 from ror_missions.camps import BUILDINGS
@@ -21,19 +25,6 @@ OPPONENTS = [
     if "trains" in his
 ]
 ANY_TOWN = ("House", "Storage Pit", "Granary", "Farm")  # The general town script builds these.
-# Found and not yet mended, in campaigns that others look after. What is mended has to leave this list.
-KNOWN: dict[tuple[str, int], set[str]] = {
-    ("ascent-of-egypt-10", 2): {"Scout Ship"},
-    ("ascent-of-egypt-11", 2): {"Scout Ship"},
-    ("glory-of-greece-4", 2): {"Scout Ship"},
-    ("glory-of-greece-5", 2): {"Scout Ship"},
-    ("glory-of-greece-5", 3): {"Scout Ship"},
-    ("glory-of-greece-6", 3): {"Trireme"},
-    ("reign-of-the-hittites-2", 3): {"Cavalry"},
-    ("reign-of-the-hittites-2", 4): {"Chariot Archer"},
-    ("reign-of-the-hittites-3", 2): {"Chariot"},
-    ("reign-of-the-hittites-3", 3): {"Chariot"},
-}
 
 
 @pytest.mark.parametrize(("mission", "number"), OPPONENTS)
@@ -58,7 +49,18 @@ def test_he_can_train_what_he_is_told_to(mission: str, number: int) -> None:
     standing = [rome_id(name) for name in _standing(mission, number)]
     can = trainable(taker, standing, builds, [RESEARCHES[name] for name in asked])
     lacking = {name for name in his.get("trains", {}) if rome_id(name) not in can}
-    assert lacking == KNOWN.get((mission, number), set())
+    assert not lacking
+
+
+def test_the_data_say_which_technologies_come_by_themselves() -> None:
+    """No cost, no time and no button: nobody could click them. A script's Chariot Archers came so in the game."""
+    text = files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")
+    techs = cast("dict[str, dict[str, object]]", json.loads(text)["techs"])
+    itself = {int(number) for number, each in techs.items() if each.get("itself")}
+    assert {1, 3, 59, 60, 68, 69, 70} <= itself  # Transport, Scout Ship, Chariot Archer and their like.
+    assert (
+        not {5, 7, 28, 57, 61, 65} & itself
+    )  # War Galley, Trireme, Wheel, and the free Elephant Archer with a button.
 
 
 def _standing(mission: str, number: int) -> set[str]:

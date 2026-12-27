@@ -20,8 +20,7 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70},
-    **{"Composite Bow": 57, "Broad Sword": 65, "Scout Ship": 3, "War Galley": 5},
-    **{"Horse Archer": 60, "Chariot Archer": 59, "Cavalry": 69},
+    **{"Composite Bow": 57, "Broad Sword": 65, "War Galley": 5},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.

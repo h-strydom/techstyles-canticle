@@ -88,6 +88,7 @@ Status: proposed
 - **Does** (shown): A very large, rich land with 32 soldiers, twelve Guard Towers and a wall. It has no villager, and may build neither a Town Center nor a Wonder.
 - **Does** (assumed): Defends, with Composite Bowmen, Ballistas and Cavalry.
 - **You** (shown): Mix your army: Cavalry against Archers and Ballistas, heavy infantry and Stone Throwers for the rest.
+- **Does** (described, Wiki excerpt): The wiki names attacks by the brown and the yellow Kibi, and none by the Izumo.
 - **Settings** (assumed): first attack minute 20; size 4 to 12; target your villagers, once one is seen; never takes the soldiers at the Temple, or more than the army beside its city.
 
 ### Kibi (3), yellow, Shang
@@ -105,6 +106,7 @@ Status: proposed
 - **Does** (shown): Four villagers, six soldiers and two Docks. It may not build a Granary, a Storage Pit or a Stable.
 - **Does** (assumed): General opponent within these limits.
 - **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
+- **Does** (described, Wiki excerpt): War Galleys of the brown Kibi patrol the river and attack villagers who build a Dock.
 - **Settings** (assumed): first attack minute 5; size 1 to 3 ships; target your boats and Docks; never lands soldiers.
 
 **Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
@@ -113,4 +115,4 @@ Status: proposed
 
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
 - How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. So either there is a ford, or they land.
-- Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. A landing over the water comes later.
+- Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. So they stay on their mountain, as far as the wiki tells. They have a shore and a Dock, so a landing over the water can follow.

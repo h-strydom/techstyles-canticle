@@ -5,7 +5,7 @@
   "yamato-2": {
     "2": {
       "town": {"villagers": 3, "gather": [0, 100, 0, 0], "builds": {}, "ages": {}},
-      "researches": ["Scout Ship", "War Galley"],
+      "researches": ["War Galley"],
       "trains": {"War Galley": 3},
       "guards": 1,
       "attack": {
@@ -40,7 +40,6 @@
     },
     "4": {
       "town": {"villagers": 10, "gather": [35, 45, 20, 0], "builds": {}, "ages": {}},
-      "researches": ["Scout Ship"],
       "trains": {"Scout Ship": 5, "Bowman": 4},
       "guards": 1,
       "attack": {
@@ -59,7 +58,7 @@
   "yamato-6": {
     "2": {
       "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Siege Workshop": 1}, "ages": {}},
-      "researches": ["Improved Bow", "Composite Bow", "Horse Archer"],
+      "researches": ["Improved Bow", "Composite Bow"],
       "trains": {"Composite Bowman": 18, "Horse Archer": 6, "Stone Thrower": 4},
       "guards": 4,
       "attack": {
@@ -86,7 +85,6 @@
   "yamato-7": {
     "2": {
       "town": {"villagers": 18, "gather": [40, 30, 30, 0], "builds": {}, "ages": {}},
-      "researches": ["Horse Archer", "Cavalry"],
       "trains": {"Horse Archer": 14, "Cavalry": 8, "Stone Thrower": 3},
       "guards": 4,
       "attack": {
@@ -122,7 +120,7 @@
         },
         "ages": {}
       },
-      "researches": ["Broad Sword", "Wheel", "Chariot Archer", "Cavalry"],
+      "researches": ["Broad Sword", "Wheel"],
       "trains": {"Broad Swordsman": 14, "Chariot Archer": 6, "Cavalry": 6, "Stone Thrower": 2},
       "guards": 4,
       "attack": {
