@@ -7,6 +7,7 @@ from typing import cast
 import pytest
 from PIL import Image
 
+from ror_missions.cursor import UnreadableError
 from ror_missions.figures import figure
 from ror_missions.kept import KEPT
 from ror_missions.mod import check
@@ -39,8 +40,16 @@ def test_the_repository_holds_every_figure_that_a_screen_asks_for(slug: str) -> 
                 assert kept.height <= 220
 
 
-def test_a_missing_figure_is_found_by_the_check(tmp_path: Path) -> None:
-    with pytest.raises(Exception, match="ror-missions keep"):
+@pytest.mark.parametrize("content", [None, b"no picture", b"RIFF\x40\0\0\0WEBPVP8L"], ids=["missing", "other", "cut"])
+def test_a_figure_that_cannot_be_read_is_found_by_the_check(content: bytes | None, tmp_path: Path) -> None:
+    screen = screen_of("ave-caesar")
+    if content is not None:
+        for pin in screen["missions"]:
+            if "sprite" in pin:
+                path = tmp_path / figure_file(pin, screen["colour"])
+                path.parent.mkdir(parents=True)
+                _ = path.write_bytes(content)
+    with pytest.raises(UnreadableError, match="ror-missions keep"):
         check("Ave Caesar", tmp_path, kept=tmp_path)
 
 

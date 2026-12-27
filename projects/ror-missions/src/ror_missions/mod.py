@@ -287,13 +287,17 @@ def check(campaign: str, game: Path, kept: Path = KEPT) -> None:
     """Look for what a mod needs, before anything is written.
 
     Raises:
-        UnreadableError: the game has no book, font or pin, the repository lacks the picture of a pin, or nobody has
-            said how the screen of the campaign looks.
+        UnreadableError: the game has no book, font or pin, the repository's picture of a pin is missing or
+            damaged, or nobody has said how the screen of the campaign looks.
     """
     screen = screen_of(campaign_slug(campaign))
     for figure, _ in _drawn(screen, kept).values():
-        if not figure.is_file():
-            raise UnreadableError(f"There is no {figure}. `ror-missions keep` makes it from an installed AoE1 DE.")
+        try:
+            with Image.open(figure) as kept_picture:
+                _ = kept_picture.load()
+        except (OSError, SyntaxError):  # Pillow says the second for some damaged files.
+            text = f"{figure} is missing or damaged. `ror-missions keep` makes it from an installed AoE1 DE."
+            raise UnreadableError(text) from None
     for needed in (BOOK, FONT):
         if not (game / needed).is_file():
             raise UnreadableError(f"There is no {needed} in {game}. Name the folder of the installed AoE2 DE.")

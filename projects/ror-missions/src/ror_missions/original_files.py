@@ -108,8 +108,14 @@ def _pictures(installation: Path, slug: str, campaign: _Campaign, missions: int)
 
 
 def _figures(installation: Path, slug: str) -> Iterator[Kept]:
-    """Give the figures for the pins that the game of Return of Rome has none for."""
-    screen = screen_of(slug)
+    """Give the figures for the pins that the game of Return of Rome has none for.
+
+    A campaign that screens.json does not list has none.
+    """
+    try:
+        screen = screen_of(slug)
+    except UnreadableError:
+        return
     for pin in screen["missions"]:
         if "sprite" in pin:
             file = BytesIO()
