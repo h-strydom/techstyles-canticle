@@ -20,6 +20,8 @@
   },
   "yamato-4": {
     "2": {
+      "researches": ["Improved Bow", "Composite Bow"],
+      "trains": {"Composite Bowman": 19, "Cavalry": 13},
       "guards": 14,
       "attack": {
         "first": 20,
@@ -28,6 +30,7 @@
         "grows": 2,
         "at": ["villagers"],
         "within": 30,
+        "around": [52, 58],
         "waits": true,
         "avoids": [15, 25, 35]
       }

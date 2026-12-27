@@ -22,7 +22,6 @@ from ror_missions.scouting import search, way
 from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
-from ror_missions.sources import HARD
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -30,6 +29,7 @@ LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": 
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
+FORM = 96  # The goal for the count of one later form.
 RESOURCES = ("food", "wood", "gold", "stone")
 
 
@@ -130,10 +130,18 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         grow(rules, settings, LEVELS, number)
         train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
         return
+    if any(later_forms(rome_id(name)) for name in settings.get("trains", {})):
+        rules.constant("gl-form", FORM)
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
-        rules.rule(["true"], [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"])
+        forms = [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"]
+        for form in sorted(later_forms(kind)):  # What he has upgraded counts against the limit as well.
+            forms += [
+                f"up-get-fact unit-type-count-total {form} gl-form",
+                f"up-modify-goal gl-count-{place} g:+ gl-form",
+            ]
+        rules.rule(["true"], forms)
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
         rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
 
@@ -141,16 +149,12 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
 def _wood_of_the_landings(settings: Settings) -> list[str]:
     """Give what a warship waits for, so that the wood of a landing is not spent on it.
 
-    Where the voyages are counted, the wood is kept until the last one has sailed. Without a count it is kept while he
-    has no transport.
+    It is kept while he has no transport.
     """
     landing = settings.get("landing", {})
     if "wood" not in landing:
         return []
-    if "times" in landing:
-        done = "goal gl-landing-left 0"
-    else:
-        done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
+    done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
     return [f"or ({done}) (wood-amount >= {landing['wood']})"]
 
 
@@ -199,7 +203,6 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
-            counted="times" in plan,
             near=plan.get("near", 30),
         )
         if start := boarding(player, harbour):
@@ -278,7 +281,6 @@ def general(
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
-        rules.rule([LEVELS["hard"]], [f"set-signal {HARD + leads.number}", "disable-self"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))

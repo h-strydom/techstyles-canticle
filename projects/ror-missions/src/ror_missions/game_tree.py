@@ -73,6 +73,8 @@ def _thing(tree: Tree, kind: int, possible: set[int]) -> _Row | None:
             row["on"] = True
     if thing.starts != NOTHING:  # 0 is a technology too: that of the Dock.
         row["starts"] = thing.starts
+    if thing.cost and maker != NOTHING:
+        row["cost"] = [thing.cost.get(resource, 0) for resource in range(4)]
     return row
 
 

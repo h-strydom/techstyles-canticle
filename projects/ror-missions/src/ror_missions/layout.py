@@ -23,7 +23,7 @@ from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
 from scenarios.library import Scenario, blank, new_trigger, saved
-from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
+from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
 
@@ -161,6 +161,8 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
+    if changes.counts_wonders_itself(name):
+        count_wonders(scenario)
     reader = end(scenario, original, numbers, name, comfort)
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)

@@ -58,7 +58,6 @@ class Transport(TypedDict, total=False):
     first: float  # Minutes.
     pause: float
     size: int  # So many go aboard at a time.
-    times: int  # So many voyages with soldiers, and then no more. It grows with the level. Without it, no end.
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     wood: int  # While a landing still needs wood, a warship is trained only with this much (opponents.py).
@@ -119,6 +118,7 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     researches: list[str]
     army: list[Step]
+    gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack
@@ -261,8 +261,6 @@ def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]
             found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
             holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
             found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
-            if name == "landing" and "times" in his:
-                found["gl-landing-times"] = _rounded(his.get("times", 0) * share.size * PRESSURE.size)
     return found
 
 

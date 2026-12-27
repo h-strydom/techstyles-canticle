@@ -26,21 +26,35 @@ SET, MULTIPLY, DIVIDE = 1, 4, 5
 type _Steps = tuple[tuple[int, int], ...]  # Triggers count in whole numbers.
 MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))
 MORE_ON_HARD, SLOWER_ON_HARD = ((3, MULTIPLY), (2, DIVIDE)), ((2, MULTIPLY), (3, DIVIDE))  # On top of those.
-HARD = 70  # The signal of a script on Hard. The number of its player is added.
+# A trigger's condition Difficulty Level counts backwards: 4 is Easiest, then Standard, Moderate, Hard, Hardest and -1
+# for Extreme. Each entry is what one trigger asks, as (number, inverted), so that on each difficulty exactly one entry
+# of all holds. Hard and above are "none of the three below", so no number for Extreme is needed.
+ON_LEVEL: dict[str, tuple[tuple[tuple[int, int], ...], ...]] = {
+    "standard": (((4, 0),), ((3, 0),)),
+    "moderate": (((2, 0),),),
+    "hard": (((4, 1), (3, 1), (2, 1)),),
+}
 
 
 def last_longer(scenario: Scenario, player: int, name: str) -> None:
     """Give a player 150% out of each source, at 60% of the speed, from the second second on.
 
-    On Hard it is 225% at 40%, so a source lasts half as long again at the same income. His script knows the level, and
-    tells it.
+    On Hard it is 225% at 40%, so a source lasts half as long again at the same income.
     """
     always = new_trigger(scenario, f"{name}: sources last longer")
     _ = always.new_condition.timer(timer=1)
     _change(always, player, MORE, SLOWER)
     hard = new_trigger(scenario, f"{name}: sources last even longer on Hard")
-    _ = hard.new_condition.ai_signal(ai_signal=HARD + player)
+    _ = hard.new_condition.timer(timer=1)
+    (asked,) = ON_LEVEL["hard"]
+    ask_level(hard, asked)
     _change(hard, player, MORE_ON_HARD, SLOWER_ON_HARD)
+
+
+def ask_level(trigger: Trigger, asked: tuple[tuple[int, int], ...]) -> None:
+    """Let a trigger run only on the difficulties of one entry of ON_LEVEL."""
+    for quantity, inverted in asked:
+        _ = trigger.new_condition.difficulty_level(quantity=quantity, inverted=inverted)
 
 
 def _change(change: Trigger, player: int, more: _Steps, slower: _Steps) -> None:
