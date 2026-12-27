@@ -279,6 +279,12 @@ def test_things_on_a_beach_are_driftwood_in_all_its_forms() -> None:
     assert [new_direction(385, float(frame)) for frame in (0, 5, 6, 21)] == [0, 5, 0, 3]
 
 
+def test_a_whale_is_a_big_fish_that_gives_food() -> None:
+    """The whale of Return of Rome gives gold, and only to an Oystering Boat. The owner took the marlin (2026-12-27)."""
+    assert new_object(370) == 450
+    assert "gold" in object_change(370)
+
+
 def test_rocks_are_those_of_the_beach_and_stay_open() -> None:
     text = files("ror_missions").joinpath("conversion.json").read_text(encoding="utf-8")
     table = cast("dict[str, dict[str, dict[str, object]]]", json.loads(text))["objects"]

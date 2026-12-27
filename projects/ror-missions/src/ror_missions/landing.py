@@ -88,7 +88,7 @@ def by_sea(plan: Landing) -> str:
 
 def _count(rules: Rules) -> str:
     """Count down the voyages: set the count in front, and return the rule that lowers it."""
-    rules.constant("gl-landing-left", 99)
+    rules.constant("gl-landing-left", 99)  # The training asks for it too (opponents.py), further down the script.
     rules.rule(["true"], ["up-modify-goal gl-landing-left g:= gl-landing-times", "disable-self"])
     lower = Rules()
     lower.rule(

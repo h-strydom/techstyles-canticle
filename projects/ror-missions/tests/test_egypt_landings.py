@@ -9,11 +9,12 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
-from ror_missions.settings import LIGHT, all_settings, numbers
+from ror_missions.settings import LIGHT, all_settings, numbers, rome_id
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 EGYPT = ("ascent-of-egypt-10", "ascent-of-egypt-11")
 TRANSPORTS, WARSHIPS = "920", "922"  # Their classes.
+SCOUT_SHIP = 539
 SOLDIERS = ("Bowman", "Clubman", "Short Swordsman", "Stone Thrower")
 
 
@@ -82,3 +83,30 @@ def test_the_canaanites_land_as_often_as_their_sheet_says_and_more_often_on_a_hi
 
 def test_the_libyans_land_as_long_as_they_can_pay() -> None:
     assert "gl-landing-left" not in _script("ascent-of-egypt-10")
+
+
+@pytest.mark.parametrize("mission", EGYPT)
+def test_the_transport_is_trained_before_the_ships_from_the_same_dock(mission: str) -> None:
+    """What stands first is paid first, so a sunk transport comes back."""
+    assert next(iter(all_settings()[mission]["2"].get("trains", {}))) == "Light Transport"
+
+
+def _training(mission: str, kind: int) -> str:
+    (rule,) = (each for each in _script(mission).split("(defrule")[1:] if f"(train {kind})" in each)
+    return rule
+
+
+def test_the_libyans_keep_the_wood_of_a_transport_while_they_have_none() -> None:
+    rule = _training("ascent-of-egypt-10", SCOUT_SHIP)
+    assert "(or (up-compare-goal gl-count-1 >= 1) (wood-amount >= 300))" in rule
+
+
+def test_the_canaanites_keep_the_wood_of_the_voyages_that_are_left() -> None:
+    """They have no villager. 3000 wood must last for the ships, and the Stone Thrower of each voyage costs 180."""
+    rule = _training("ascent-of-egypt-11", SCOUT_SHIP)
+    assert "(or (goal gl-landing-left 0) (wood-amount >= 1600))" in rule
+    text = _script("ascent-of-egypt-11")
+    assert text.index("(defconst gl-landing-left ") < text.index("(goal gl-landing-left 0)")
+    assert text.count("(defconst gl-landing-left ") == 1
+    for cargo in ("Stone Thrower", "Light Transport"):
+        assert "wood-amount" not in _training("ascent-of-egypt-11", rome_id(cargo))

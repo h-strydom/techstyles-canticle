@@ -19,7 +19,7 @@ GATHERERS = {
     **{"shepherd": (590, 592, 1891, 1892), "boat": (13, 15, 2171, 2174)},
 }
 WORK_RATE = 13
-FISH = frozenset({"Salmon", "Tuna", "Shore Fish"})
+FISH = frozenset({"Salmon", "Tuna", "Shore Fish", "Whale"})
 SEARCH_RADIUS, FAR = 23, 30  # Tiles. A boat of AoE2 looks so far for its next fish, and one of Rome only 8.
 TRAIN_TIME = 101  # Of a building: the seconds that one villager takes for it.
 SET, MULTIPLY, DIVIDE = 1, 4, 5

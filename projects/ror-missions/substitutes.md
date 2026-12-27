@@ -68,6 +68,7 @@ All kinds of one line look the same in Return of Rome. A choice was made by name
 | Dead tree | PLANT_DEAD | 649 | **Yes.** A small plant for a tree, see [below](#plants-paths-and-beach) |
 | Grass Clump | GRASS_PATCH_GREEN | 8,271 |  |
 | Rock (Water) | SEA_ROCKS_2, all six frames | 4,998 | Decided, as above |
+| Whale | GREAT_FISH_MARLIN | 161 | Decided by the owner, 2026-12-27: the whale of Return of Rome gives 1000 gold, and only to an Oystering Boat. The marlin gives 350 food |
 | Beach articles | DRIFTWOOD_GROUND | 896 | **Yes.** All are driftwood now |
 | Desert Patch | GRASS_PATCH_DRY | 830 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK | 545 |  |
