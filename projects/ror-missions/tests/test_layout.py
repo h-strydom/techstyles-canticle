@@ -67,7 +67,7 @@ def test_places_and_players_in_plain_numbers(valley: Invented, tmp_path: Path) -
     assert [(each.owner, each.kind, each.x, each.y) for each in written.objects] == [
         (0, 59, 4.5, 4.5),
         (0, 59, 4.5, 4.5),
-        (0, 411, 8.125, 1.0),
+        (0, 411, 8.5, 1.5),  # A tree goes to the middle of its square. The rock blocks nothing and stays.
         (0, 396, pytest.approx(9.99), pytest.approx(9.99)),
         (1, 83, 1.5, 2.5),
         (2, new_object(281), 0.25, 9.75),
