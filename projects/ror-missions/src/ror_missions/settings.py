@@ -195,6 +195,8 @@ def _attack_on(level: str, settings: Settings) -> Attack:
         pause=attack.get("pause", 5) * share.minutes,
         size=[_rounded(first * share.size), _rounded(last * share.size)],
     )
+    if (few := attack.get("smallest")) is not None:  # Fewer on the lowest level, and never more on the highest.
+        general["smallest"] = min(few, max(1, _rounded(few * share.size)))
     return {**attack, **general, **settings.get("levels", {}).get(level, {})}
 
 

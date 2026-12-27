@@ -12,11 +12,11 @@
       {"line": 2, "conditions": [2]},
       {"line": 3, "conditions": [0]}
     ],
-    "counter": {"label": "Buildings", "conditions": [0, 1, 2], "says": "Collect food and then construct: {} buildings"}
+    "counter": {"label": "Buildings", "conditions": [0, 1, 2], "says": "{} buildings constructed, after collecting food:"}
   },
   "ascent-of-egypt-3": {
     "goals": [
-      {"line": 0, "conditions": [0], "count": ["Discoveries"], "says": "{} Discoveries found"}
+      {"line": 0, "conditions": [0], "count": ["Discoveries"], "says": "{} Discoveries found, before the Libyans find them"}
     ],
     "hints": [1, 2]
   },
@@ -188,7 +188,7 @@
   },
   "imperium-romanum-3": {
     "goals": [
-      {"line": 0, "conditions": [2, 3, 4], "count": ["Wagons delivered"], "says": "{} tribute wagons delivered to the palace"},
+      {"line": 0, "conditions": [2, 3, 4], "count": ["Wagons delivered"], "says": "{} tribute wagons delivered to the palace in Ctesiphon"},
       {"line": 1, "conditions": [0, 1, 5], "count": ["Stables destroyed"], "says": "{} Palmyran and Parthian Stables destroyed"}
     ]
   },
