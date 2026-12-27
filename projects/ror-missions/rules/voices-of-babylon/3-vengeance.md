@@ -94,7 +94,7 @@ Read from the original with the SHA-256 `b154f17cdb254acb519ba059e3d9574ace00dce
 
 ### Differences from the original
 
-- **You begin with four Composite Bowmen.** The file gives you six more in the ruined city, among the Looters, where they died after 23 seconds in Return of Rome. The wiki names the four and your villagers as what you begin with. So the six wait there as nobody's, as the other scattered soldiers of this mission do, and are yours when you come to them. The game gives a soldier of nobody to whoever finds him, but not surely where a Looter stands as near, so a trigger gives you each of the two groups when something of yours is within 4 tiles.
+- **You begin with four Composite Bowmen.** The file gives you six more in the ruined city, among the Looters, where they died after 23 seconds in Return of Rome. The wiki names the four and your villagers as what you begin with. So the six wait there as nobody's, as the other scattered soldiers of this mission do, and are yours when you come to them. The game gives a soldier of nobody to whoever finds him, but not surely where a Looter stands as near, so a trigger gives you each of the two groups when a villager, a soldier or a Priest of yours is within 4 tiles. Your flags there do not count.
 - **The Looters and Babylon leave each other alone.** In the file they are at war, and in Return of Rome they burned the villages: "Babylon defeated" stood on the screen after 66 seconds. No source says how this went in AoE1 DE, so this is our choice. They are your enemy as in the file.
 
 ## 4. Intended behaviour

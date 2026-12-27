@@ -5,6 +5,7 @@ also in the wrong age". A building that changes hands keeps the look of nobody f
 anew for the person looks like his (measured in the game, the same day).
 """
 
+from collections import defaultdict
 from functools import cache
 
 import pytest
@@ -14,8 +15,9 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 from ror_missions.camps import BUILDINGS, CAPTURED, NATURE, WALLS, gaia
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
+from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import laid_out, short_name
+from ror_missions.layout import laid_out, short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.originals import Object
 from ror_missions.reach import footprint
@@ -60,12 +62,13 @@ def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
 
 
 def _areas(trigger: Trigger) -> list[set[tuple[int, int]]]:
-    """Give the tiles of each area that a trigger looks at."""
-    return [
-        {(x, y) for x in range(each.area_x1, each.area_x2 + 1) for y in range(each.area_y1, each.area_y2 + 1)}
+    """Give the tiles of each area that a trigger looks at, once, though it asks each for three kinds of people."""
+    areas = dict.fromkeys(
+        (each.area_x1, each.area_y1, each.area_x2, each.area_y2)
         for each in trigger.conditions
         if each.condition_type == ConditionId.OBJECTS_IN_AREA
-    ]
+    )
+    return [{(x, y) for x in range(x1, x2 + 1) for y in range(y1, y2 + 1)} for x1, y1, x2, y2 in areas]
 
 
 def _started(scenario: Scenario, camp: Trigger) -> list[Trigger]:
@@ -307,3 +310,29 @@ def test_the_town_center_of_crete_is_one_that_the_pelasgians_wait_for() -> None:
         for condition in trigger.conditions
     }
     assert center.unit_const in waited
+
+
+# A civilian, a soldier, or a Priest, who may be neither to a condition. (object_type, object_group)
+PEOPLE = {(3, -1), (4, -1), (-1, 18)}
+
+
+@pytest.mark.parametrize("mission", [*CAMPS, *WAITING])
+def test_only_your_people_hand_a_camp_over(mission: str) -> None:
+    """In Vengeance two flags of yours did: you got your archers among the Looters at 0:00, and they died."""
+    _, _, triggers = _handed(mission)
+    for trigger in triggers:
+        areas = defaultdict[tuple[int, int, int, int], set[tuple[int, int]]](set)
+        for each in trigger.conditions:
+            if each.condition_type == ConditionId.OBJECTS_IN_AREA:
+                areas[each.area_x1, each.area_y1, each.area_x2, each.area_y2].add((each.object_type, each.object_group))
+        assert areas
+        assert all(kinds == PEOPLE for kinds in areas.values()), trigger.name
+
+
+@pytest.mark.parametrize("mission", [*CAMPS, *WAITING])
+def test_nobody_of_yours_stands_where_it_would_hand_a_camp_over_at_once(mission: str) -> None:
+    _, _, triggers = _handed(mission)
+    not_people = BUILDINGS | WALLS | {"Flag"}
+    mine = you(wanted(MISSIONS[mission], mission, Comfort())).objects
+    yours = {(int(each.x), int(each.y)) for each in mine if object_name(each.kind) not in not_people}
+    assert not [trigger.name for trigger in triggers if any(area & yours for area in _areas(trigger))]

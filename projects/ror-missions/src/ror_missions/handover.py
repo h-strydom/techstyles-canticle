@@ -2,8 +2,8 @@
 
 The game gives him single soldiers and villagers of nobody when he finds them, as far as we know, and maybe no
 building (rules/README.md, "Gaia"). So a trigger gives him each camp of nobody with a building, as one whole, when
-something of his comes within 4 tiles of anything in it. A camp is rarely square, so the trigger looks at several
-areas, of which any one is enough.
+a villager, soldier or Priest of his comes within 4 tiles of anything in it. A camp is rarely square, so the trigger
+looks at several areas, of which any one is enough.
 
 A building that changes hands keeps the flat look of nobody for ever, whatever architecture, age or research nobody
 has. So the trigger removes each building and makes it anew for the person, which gives it the look of his people, and
@@ -25,7 +25,7 @@ file stands on the ground of one, so that does not happen here (test_handover.py
 """
 
 from collections import defaultdict
-from itertools import count
+from itertools import count, product
 
 from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
 from ror_missions.changes import found_later
@@ -34,6 +34,7 @@ from ror_missions.goals import you
 from ror_missions.grid import on_grid
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
+from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP
 from scenarios.library import Scenario, Trigger, new_trigger
 
 NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 4 tiles away (suite/gaia.py).
@@ -130,6 +131,24 @@ def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Ob
         _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
 
 
+def _come(found: Trigger, person: int, areas: list[_Area]) -> None:
+    """Let a camp be found by a civilian, a soldier or a Priest of the person, in any of its areas.
+
+    A flag or a building of his is no visit: two flags in Vengeance gave him his archers among the Looters at once.
+    """
+    kinds: tuple[dict[str, int], ...] = (
+        {"object_type": CIVILIAN},
+        {"object_type": MILITARY},
+        {"object_group": PRIEST_GROUP},
+    )
+    for number, ((x1, x2, y1, y2), kind) in enumerate(product(areas, kinds)):
+        if number:
+            _ = found.new_condition.or_()
+        _ = found.new_condition.objects_in_area(
+            quantity=1, source_player=person, area_x1=x1, area_y1=y1, area_x2=x2, area_y2=y2, **kind
+        )
+
+
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
     """Write one trigger for each camp of nobody that has a building, or that we have made wait for the person.
 
@@ -142,10 +161,5 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int], m
     for camp in [*towns, *camps(found_later(original, mission))]:
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
-        for number, (x1, x2, y1, y2) in enumerate(_cover(_near(there, original.width))):
-            if number:
-                _ = found.new_condition.or_()
-            _ = found.new_condition.objects_in_area(
-                quantity=1, source_player=person, area_x1=x1, area_y1=y1, area_x2=x2, area_y2=y2
-            )
+        _come(found, person, _cover(_near(there, original.width)))
         _give(scenario, original, found, there, numbers)

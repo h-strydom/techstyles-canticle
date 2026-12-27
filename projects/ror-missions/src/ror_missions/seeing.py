@@ -18,6 +18,7 @@ from scenarios.library import Scenario, new_trigger
 REVEALER = 837  # Map Revealer of Return of Rome. It sees 4 tiles.
 SETTLED = 2  # Seconds, as for all that a trigger does at the start.
 CIVILIAN, MILITARY = 3, 4  # The types of objects in a condition.
+PRIEST_GROUP = 18  # The class of a Priest, who may be neither to a condition.
 PERSON = 1
 PEEK = 138  # The goal with the second in which the ship leaves.
 
