@@ -7,13 +7,16 @@ import pytest
 from mission_reading import campaign_missions, ended, rules, sending
 
 from ror_missions import settings
+from ror_missions.changes import ENEMY, guards, on_top_of, storm
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
+from ror_missions.reach import Ground, pieces
 from ror_missions.settings import numbers
 from scenarios.library import Scenario
 
 CAMPAIGN = "glory-of-greece"
 MISSIONS = campaign_missions(CAMPAIGN)
+SOLDIERS = {"Phalanx", "Bowman", "Catapult"}
 
 
 def _script(mission: str, number: int) -> str:
@@ -134,12 +137,39 @@ def test_the_spartans_send_the_camp_that_is_nearest_to_athens_first() -> None:
     assert "up-clean-search" not in "".join(rule for rule in rules(_script("5", 2)) if "up-create-group" in rule)
 
 
-def test_the_thebans_go_to_war_when_the_person_takes_an_artifact() -> None:
+def test_the_thebans_are_an_enemy_who_guards_the_camp() -> None:
+    """The owner, 2026-12-27: "theban army is also your ally, which shouldn't happen"."""
+    changed = on_top_of(MISSIONS["6"], "glory-of-greece-6")
+    assert {changed.players[0].stances[3], changed.players[3].stances[0]} == {ENEMY}
+    scenario, _ = _ended("6")
+    assert [each.name for each in scenario.trigger_manager.triggers if "ally" in each.name] == []
+    assert guards("glory-of-greece-6") == [4]
+
+
+def test_all_spartans_storm_athens_from_the_first_minute() -> None:
+    """The owner, 2026-12-27: "the spartans should attack with all they have forcing you away, but they idle"."""
     scenario, ids = _ended("6")
-    artifacts = {ids[thing.id] for thing in MISSIONS["6"].neutral if object_name(thing.kind) == "Artifact"}
-    taken = [each for each in scenario.trigger_manager.triggers if each.name.startswith("you take what")]
-    assert {one.unit_object for each in taken for one in each.conditions} == artifacts
-    assert len(artifacts) == 4
+    storms = [each for each in scenario.trigger_manager.triggers if "storms" in each.name]
+    soldiers = {ids[each.id] for each in MISSIONS["6"].players[1].objects if object_name(each.kind) in SOLDIERS}
+    assert len(soldiers) == 54
+    orders = [one for each in storms for one in each.effects if one.selected_object_ids]
+    assert len(orders) == 2
+    assert all(set(one.selected_object_ids) == soldiers for one in orders)
+    assert [each.conditions[0].timer for each in storms] == [60, 210, 60]
+    assert [bool(each.looping) for each in storms] == [False, False, True]
+    assert [bool(each.enabled) for each in storms] == [True, True, False]
+    assert [one.trigger_id for one in storms[1].effects] == [storms[2].trigger_id]
+
+
+def test_the_storm_goes_where_a_man_can_walk() -> None:
+    plan = storm("glory-of-greece-6")
+    assert plan is not None
+    original = MISSIONS["6"]
+    things = [(thing.kind, thing.x, thing.y) for player in original.players for thing in player.objects]
+    parts = pieces(Ground("original", original.width, original.terrain, things), "foot")
+    camp = original.players[1].objects
+    home = {parts[int(each.y) * original.width + int(each.x)] for each in camp if object_name(each.kind) == "Phalanx"}
+    assert {parts[y * original.width + x] for x, y in (plan["fields"], plan["city"])} == home
 
 
 def test_tiryns_helps_as_far_as_its_houses_at_the_ruins() -> None:

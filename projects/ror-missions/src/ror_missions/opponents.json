@@ -269,13 +269,15 @@
     "2": {
       "attack": {
         "first": 1,
-        "pause": 4,
-        "size": [7, 16],
-        "grows": 3,
-        "at": ["walls", "villagers"],
+        "pause": 1,
+        "size": [36, 36],
+        "smallest": 1,
+        "grows": 0,
+        "at": ["villagers", "buildings"],
         "siege": 2,
         "nearest": true
-      }
+      },
+      "levels": {"standard": {"size": [36, 36]}, "hard": {"size": [36, 36]}}
     },
     "3": {
       "trains": {"Trireme": 5},
