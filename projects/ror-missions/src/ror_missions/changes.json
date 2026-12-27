@@ -29,6 +29,7 @@
     "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]}
   },
   "stands still": {"ave-caesar-3": [4]},
+  "holds back": {"ascent-of-egypt-8": {"2": ["Stone Thrower"]}},
   "stands guard": {
     "ave-caesar-1": [2, 4],
     "imperium-romanum-1": [3],

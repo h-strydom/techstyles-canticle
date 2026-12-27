@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import ALLY, Ends, ends, guards, guards_things, reminded, still, wakes
+from ror_missions.changes import ALLY, Ends, ends, guards, guards_things, held_back, reminded, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -548,19 +548,24 @@ def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], miss
 
     One who stands still hits only whoever comes within reach. A guard also goes a little way, and comes back.
     """
-    for players, stance, says in (
-        (still(mission), STAND_GROUND, "stands still"),
-        (guards(mission), DEFENSIVE, "stands guard"),
-    ):
-        for player in original.players:
-            if player.number in players:
-                order = new_trigger(scenario, f"{label(player)} {says}")
-                _ = order.new_condition.timer(timer=1)
-                _ = order.new_effect.change_object_stance(
-                    source_player=player.number,
-                    selected_object_ids=[numbers[thing.id] for thing in player.objects],
-                    attack_stance=stance,
-                )
+
+    def order(player: Player, things: Iterable[Object], stance: int, says: str) -> None:
+        trigger = new_trigger(scenario, f"{label(player)} {says}")
+        _ = trigger.new_condition.timer(timer=1)
+        _ = trigger.new_effect.change_object_stance(
+            source_player=player.number,
+            selected_object_ids=[numbers[thing.id] for thing in things],
+            attack_stance=stance,
+        )
+
+    for player in original.players:
+        if player.number in still(mission):
+            order(player, player.objects, STAND_GROUND, "stands still")
+        if player.number in guards(mission):
+            order(player, player.objects, DEFENSIVE, "stands guard")
+        for name in held_back(mission, player.number):
+            things = [thing for thing in player.objects if object_name(thing.kind) == name]
+            order(player, things, STAND_GROUND, f"holds back a {name}")
 
 
 def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> Reader:

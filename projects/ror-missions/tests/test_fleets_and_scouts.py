@@ -111,11 +111,12 @@ def test_the_river_outpost_is_not_won_by_destroying_the_nubians() -> None:
     assert not [name for name in wins if "is defeated" in name]
 
 
-def test_nobody_in_egypt_has_the_order_to_stand_still() -> None:
+def test_no_soldier_in_egypt_has_the_order_to_stand_still() -> None:
     """The Raiders of Skirmish had it. The owner, who played it: they "shouldn't be on standground" (2026-12-27)."""
     for number in MISSIONS:
         scenario, _ = _ending(number)
-        effects = [effect for each in scenario.trigger_manager.triggers for effect in each.effects]
+        orders = [each for each in scenario.trigger_manager.triggers if "holds back a Stone Thrower" not in each.name]
+        effects = [effect for each in orders for effect in each.effects]
         assert not [each for each in effects if each.attack_stance == STAND_GROUND]
 
 
@@ -177,10 +178,10 @@ def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
     assert min(_values(_script("7", 3), "gl-first")) - 60 >= 15 * 60  # Never before the first quarter of an hour.
 
 
-def test_the_stone_thrower_stays_at_home_in_the_first_attack() -> None:
-    text = _script("8", 2)
+def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
+    text = script_for(campaign_missions("the-first-punic-war")["1"], "the-first-punic-war-1", 3)
     assert _values(text, "gl-siege") == [0, 0, 0]
-    assert _values(text, "gl-siege-later") == [1, 1, 1]
+    assert min(_values(text, "gl-siege-later")) >= 1
     listed = rules(text)
     leaves = next(place for place, rule in enumerate(listed) if "up-create-group" in rule)
     later = next(place for place, rule in enumerate(listed) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
@@ -298,3 +299,16 @@ def test_nobody_lands_before_the_game_has_shown_it() -> None:
 def test_the_docks_that_ships_look_for_are_all_forms_of_it() -> None:
     aims = "".join(rule for rule in rules(_script("10", 2)) if "up-find-remote" in rule)
     assert all(f"up-find-remote c: {form} " in aims for form in switched(("Dock",), "buildings"))
+
+
+def test_the_stone_thrower_of_religion_is_held_back() -> None:
+    """The owner, 2026-12-27: "hold the stone thrower back, otherwise after the first attack it gets given over"."""
+    scenario, _ = _ending("8")
+    (order,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("holds back a Stone Thrower"))
+    (effect,) = order.effects
+    assert (effect.attack_stance, effect.source_player) == (STAND_GROUND, 2)
+    (held,) = effect.selected_object_ids
+    (thrower,) = (unit for player in scenario.unit_manager.units for unit in player if unit.reference_id == held)
+    assert (int(thrower.x), int(thrower.y), thrower.player) == (14, 36, 2)
+    script = script_for(MISSIONS["8"], "ascent-of-egypt-8", 2)
+    assert "siege-weapon-class" not in script
