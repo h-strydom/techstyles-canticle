@@ -21,9 +21,9 @@ of one, so that does not happen here (test_handover.py).
 """
 
 from collections import defaultdict
+from collections.abc import Sequence
 from itertools import count
-
-from AoE2ScenarioParser.objects.data_objects.unit import Unit  # pyright: ignore[reportMissingTypeStubs] it has none
+from typing import Protocol
 
 from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
 from ror_missions.conversion import left_out
@@ -38,6 +38,15 @@ NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 
 CENTER = 109  # A Town Center comes first, for the room of the people.
 NOBODY = 0
 CHANGES_HANDS = WALLS | {"Farm"}  # Buildings that are not made anew.
+
+
+class _Standing(Protocol):
+    """What is read of a thing in the built scenario."""
+
+    reference_id: int
+    unit_const: int
+    x: float
+    y: float
 
 
 type _Tile = tuple[int, int]
@@ -94,7 +103,7 @@ def _near(camp: list[Object], size: int) -> set[_Tile]:
     }
 
 
-def _make(trigger: Trigger, person: int, building: Unit) -> None:
+def _make(trigger: Trigger, person: int, building: _Standing) -> None:
     """Make a building of the person where one stood. The whole tile at or before its middle gives the same place."""
     _ = trigger.new_effect.create_object(
         source_player=person,
@@ -113,7 +122,8 @@ def _give(scenario: Scenario, found: Trigger, person: int, there: list[Object], 
         )
     if not anew:
         return
-    standing = [each for each in scenario.unit_manager.units[NOBODY] if each.reference_id in anew]
+    placed: Sequence[_Standing] = scenario.unit_manager.units[NOBODY]
+    standing = [each for each in placed if each.reference_id in anew]
     buildings = sorted(standing, key=lambda each: each.unit_const != CENTER)
     gone = [each.reference_id for each in buildings]
     _ = found.new_effect.remove_object(source_player=NOBODY, selected_object_ids=gone)
