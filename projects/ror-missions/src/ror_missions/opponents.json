@@ -320,12 +320,13 @@
       },
       "researches": ["Woodworking"],
       "trains": {"Cavalry": 6, "Stone Thrower": 2, "Slinger": 3},
-      "guards": 2,
+      "guards": 0,
       "attack": {
         "first": 15,
         "pause": 5,
         "size": [3, 6],
         "grows": 1,
+        "stays": ["slinger"],
         "at": ["towers", "houses", "villagers"],
         "siege": 1
       },

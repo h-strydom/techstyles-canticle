@@ -12,7 +12,7 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, script_for
-from ror_missions.settings import Settings, all_settings, numbers
+from ror_missions.settings import Attack, Settings, all_settings, numbers, rome_id
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 OPPONENTS = [(name, int(number)) for name, players in all_settings().items() for number in players]
@@ -25,13 +25,18 @@ CLASSES = {
     **dict.fromkeys(("Chariot", "Scythe Chariot", "Cavalry", "Heavy Cavalry", "Cataphract"), "912"),
     **dict.fromkeys(("War Elephant", "Armored Elephant", "Camel Rider"), "912"),
     "Slinger": "slinger-class",
+    **dict.fromkeys(("Stone Thrower", "Catapult", "Heavy Catapult", "Ballista", "Helepolis"), "913"),
+    "Priest": "918",
+    "Scout": str(rome_id("Scout")),
 }
+BOARDERS = ["906", "900", "912", "936", "913"]  # Whom a transport takes.
 
 
 @dataclass(frozen=True)
 class Man:
-    kind: str  # His class.
+    kind: str  # His class, and the id of a Scout, by which a search names him.
     ashore: bool = False
+    boarding: bool = False  # In the group of a landing, which has its flag.
 
 
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
@@ -72,6 +77,8 @@ class _Script:
                 self.taken = [*self.taken, *new][:limit]
             case "up-remove-objects" if word[2] == "-1":  # By the place in the list.
                 del self.taken[self.value("g:", word[4]) :]
+            case "up-remove-objects" if word[2] == "73":  # Whoever has the flag of the landing's group.
+                self.taken = [at for at in self.taken if not self.home[at].boarding]
             case "up-remove-objects" if word[2] == "44":  # Whoever is near a beach.
                 self.taken = [at for at in self.taken if not self.home[at].ashore]
             case _:
@@ -113,11 +120,23 @@ def _army(mission: str, number: int, settings: Settings, level: str) -> list[Man
     return [Man(CLASSES[name]) for name in there if name in CLASSES]
 
 
+def _attack(mission: str, number: int) -> Attack:
+    return all_settings()[mission][str(number)].get("attack", {})
+
+
+def _leaving(attack: Attack) -> set[str]:
+    """Name the kinds that share a wave."""
+    stays = {f"{name}-class" for name in attack.get("stays", [])}
+    kinds = {"936", "912", "906", "900", "slinger-class"} - ({"slinger-class"} & stays)
+    return kinds | ({"918"} if attack.get("takes_priests") else set())
+
+
 def _mixes(mission: str, number: int) -> bool:
     attack = all_settings()[mission][str(number)].get("attack")
     if attack is None or "how" in attack or "nearest" in attack or "follows" in attack:
         return False
-    return len({man.kind for man in _army(mission, number, all_settings()[mission][str(number)], "moderate")}) > 1
+    home = _army(mission, number, all_settings()[mission][str(number)], "moderate")
+    return len({man.kind for man in home} & _leaving(attack)) > 1
 
 
 MIXED = [each for each in OPPONENTS if _mixes(*each)]
@@ -130,22 +149,73 @@ def test_some_opponents_have_a_mixed_army() -> None:
 
 @pytest.mark.parametrize(("mission", "number"), MIXED)
 def test_a_wave_holds_each_kind_about_as_they_stand_at_home(mission: str, number: int) -> None:
-    settings = all_settings()[mission][str(number)]
+    settings, attack = all_settings()[mission][str(number)], _attack(mission, number)
     text = script_for(MISSIONS[mission], mission, number)
     for level in LEVELS:
         home = _army(mission, number, settings, level)
-        kinds = Counter(man.kind for man in home)
+        at_home = Counter(man.kind for man in home)
+        kinds = {kind: many for kind, many in at_home.items() if kind in _leaving(attack)}
         values = numbers(level, settings)
-        for size in {values["gl-wave-size"], values["gl-largest"]}:
-            wave = Counter(man.kind for man in _wave(text, home, size))
-            assert wave.total() == min(size, len(home))
-            if size < len(kinds):
-                continue
-            assert set(wave) == set(kinds)
-            rest, beyond = wave.total() - len(kinds), len(home) - len(kinds)
-            for kind, many in kinds.items():
-                share = 1 + rest * (many - 1) / max(beyond, 1)
-                assert abs(wave[kind] - share) < 2, (level, size, dict(kinds), dict(wave))
+        scouts = at_home[CLASSES["Scout"]] if attack.get("takes_scouts") else 0
+        for siege in {values["gl-siege"], values.get("gl-siege-later", values["gl-siege"])}:
+            first = min(siege, at_home["913"]) + scouts
+            for size in {values["gl-wave-size"], values["gl-largest"]}:
+                wave = Counter(man.kind for man in _wave(text, home, size, siege))
+                assert wave.total() == min(size, first + sum(kinds.values()))
+                assert set(wave) <= set(kinds) | {"913", CLASSES["Scout"]}
+                assert wave["913"] == min(siege, at_home["913"], size)
+                if size - first < len(kinds):
+                    continue
+                assert set(kinds) <= set(wave), (level, size, kinds, dict(wave))
+                rest, beyond = min(size - first, sum(kinds.values())) - len(kinds), sum(kinds.values()) - len(kinds)
+                for kind, many in kinds.items():
+                    share = 1 + rest * (many - 1) / max(beyond, 1)
+                    assert abs(wave[kind] - share) < 2, (level, size, kinds, dict(wave))
+
+
+LANDERS = [
+    (mission, number)
+    for mission, number in OPPONENTS
+    if "landing" in all_settings()[mission][str(number)]
+    and "attack" in all_settings()[mission][str(number)]
+    and _attack(mission, number).get("how") != "ships"
+]
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_a_wave_leaves_those_who_board_and_those_who_are_ashore(mission: str, number: int) -> None:
+    text = script_for(MISSIONS[mission], mission, number)
+    stay = [Man(kind, boarding=True) for kind in BOARDERS] + [Man(kind, ashore=True) for kind in BOARDERS]
+    there = [Man(kind) for kind in BOARDERS] * 3
+    wave = _wave(text, [*stay, *there], 200, siege=200)
+    assert not [man for man in wave if man.boarding or man.ashore]
+    assert wave
+    # The flag is set when they are told to board, and taken off when the ship sails. No wave is picked in the one
+    # pass between the pick of the passengers and their flag.
+    set_at, taken_off = text.index("(up-modify-group-flag 1 c: landing)"), text.index("(up-modify-group-flag 0 c: ")
+    assert set_at < text.index("(up-create-group 0 0 c: wave)")
+    assert "(goal gl-landing-step 3)" in text[set_at:taken_off]
+    (when,) = (facts for facts, actions in _rules(text) if "up-create-group 0 0 c: wave" in actions)
+    assert "up-compare-goal gl-landing-step != 2" in when
+
+
+def test_some_opponents_land_and_attack_on_foot() -> None:
+    assert LANDERS
+
+
+def test_the_slingers_of_babylon_stay_with_its_farms() -> None:
+    mission, number = "reign-of-the-hittites-2", 3
+    text = script_for(MISSIONS[mission], mission, number)
+    home = [*[Man("913")] * 2, *[Man("912")] * 6, *[Man("slinger-class")] * 3]
+    wave = Counter(man.kind for man in _wave(text, home, 3, siege=1))
+    assert wave == {"912": 2, "913": 1}
+
+
+def test_the_sumerians_send_a_single_axeman_first() -> None:
+    mission, number = "voices-of-babylon-1", 2
+    text = script_for(MISSIONS[mission], mission, number)
+    home = [Man("936"), Man("912"), Man("906"), Man("906")]
+    assert [man.kind for man in _wave(text, home, 1)] == ["906"]
 
 
 def _any_mixed() -> tuple[str, Settings]:

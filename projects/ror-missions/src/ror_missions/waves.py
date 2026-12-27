@@ -106,13 +106,30 @@ def _first(settings: Settings, each: str) -> list[str]:
 
 
 def _kinds(attack: Attack) -> tuple[str, ...]:
+    """Name the kinds that leave, in the order in which they get their places.
+
+    Raises:
+        UnreadableError: the settings name a kind that never leaves anyway.
+    """
     priests = ("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()
-    return (*LEAVERS[attack.get("how", "")], *priests)
+    kinds = (*LEAVERS[attack.get("how", "")], *priests)
+    stays = {f"{name}-class" for name in attack.get("stays", [])}
+    leads = f"{attack.get('leads')}-class" if "leads" in attack else kinds[0]
+    if unknown := (stays | {leads}) - set(kinds):
+        raise UnreadableError(f"opponents.json names the kind `{', '.join(sorted(unknown))}`, which no wave takes.")
+    return (leads, *(kind for kind in kinds if kind != leads and kind not in stays))
+
+
+def _boards(settings: Settings) -> bool:
+    """Say whether soldiers on foot can be on their way aboard when a wave is picked."""
+    return "landing" in settings and settings.get("attack", {}).get("how") != "ships"
 
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
-    return ["up-remove-objects search-local object-data-type == hero", *_ashore(settings, leads)]
+    # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
+    boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
 
 
 def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
@@ -133,7 +150,7 @@ def _mixes(attack: Attack) -> bool:
 
 def _ashore(settings: Settings, leads: Leader) -> list[str]:
     """Leave out whoever a transport has set ashore, because a wave by land could not take him along."""
-    if "landing" not in settings or settings.get("attack", {}).get("how") == "ships":
+    if not _boards(settings):
         return []
     return [
         action
@@ -154,15 +171,16 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
     guards = 0 if settings.get("attack", {}).get("how") == "skirmish" else settings.get("guards", 0)
-    rules.rule(
-        ["true"],
-        [
-            *_found(settings, leads, "c: 40"),
-            "up-get-search-state gl-found",
-            "up-modify-goal gl-ready g:= gl-found",
-            f"up-modify-goal gl-ready c:- {guards}",
-        ],
-    )
+    found = _found(settings, leads, "c: 40")
+    counts = [
+        "up-get-search-state gl-found",
+        "up-modify-goal gl-ready g:= gl-found",
+        f"up-modify-goal gl-ready c:- {guards}",
+    ]
+    # Too long for one rule on a map with beaches. What the search found stays for the next.
+    one = len(found) + len(counts) < LONGEST
+    for actions in [[*found, *counts]] if one else [found, counts]:
+        rules.rule(["true"], actions)
     rules.rule(["true"], ["up-modify-goal gl-next-wave g:= gl-first", "disable-self"])
     rules.rule(
         ["true"],
@@ -208,6 +226,8 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         "up-compare-goal gl-time g:>= gl-next-wave",
         *([] if skirmish else ["up-group-size c: wave < 1"]),
         "up-compare-goal gl-ready g:>= gl-wave-size",
+        # In the pass in which the passengers are picked, their group and its flag do not count yet.
+        *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
     ]
     if _mixes(attack):

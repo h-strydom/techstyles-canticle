@@ -37,6 +37,7 @@
     (up-set-target-object search-local c: 0)
     (up-reset-search 1 1 0 0)
     (up-set-group search-local c: landing)
+    (up-modify-group-flag 1 c: landing)
     (up-target-objects 1 action-garrison -1 -1)
     (set-goal gl-landing-step 3)
     (up-modify-goal gl-landing-at g:= gl-time)
@@ -90,6 +91,8 @@
     (goal gl-landing-step 3)
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
+    ; Whoever did not get aboard may leave with a wave again.
+    (up-modify-group-flag 0 c: landing)
     (set-goal gl-landing-step 4)
     ; Also when nobody made it aboard. That keeps nobody back who waits to board, because no beach lies near what
     ; trains his soldiers (shores.py).
