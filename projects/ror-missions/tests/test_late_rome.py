@@ -1,6 +1,7 @@
 """Reads the scripts and triggers of Ave Caesar, Imperium Romanum and Enemies of Rome."""
 
 import re
+from pathlib import Path
 
 import pytest
 from campaign import Campaign, goal_values, rules_of
@@ -77,6 +78,21 @@ def test_every_goal_that_is_compared_with_0_is_set_to_0_at_the_start(mission: st
     assert len(waits) >= 2
     for goal in waits:
         assert f"(set-goal {goal} 0)" in begins
+
+
+@pytest.mark.parametrize("mission", ["enemies-of-rome-3", "enemies-of-rome-4"])
+def test_crassus_and_persia_go_for_towers_too(mission: str) -> None:
+    """A tower is no building to a search. No document of these two names walls."""
+    text = _script(mission, 2)
+    assert "(up-find-remote c: 952 c: 40)" in text
+    assert "(up-find-remote c: 927 " not in text
+
+
+def test_the_document_of_persia_tells_its_round() -> None:
+    (document,) = (Path(__file__).parents[1] / "rules" / "enemies-of-rome").glob("4-*.md")
+    tour = settings.all_settings()["enemies-of-rome-4"]["2"].get("attack", {}).get("tour", [])
+    round_ = ", then ".join(f"at ({x}, {y})" for x, y in tour)
+    assert round_ in document.read_text(encoding="utf-8")
 
 
 def test_all_of_crassus_turns_on_the_person_when_he_is_hit() -> None:

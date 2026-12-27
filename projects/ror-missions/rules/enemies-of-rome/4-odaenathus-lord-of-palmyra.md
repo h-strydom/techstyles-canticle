@@ -72,6 +72,7 @@ Status: proposed
 - **Does** (shown): Two full cities far apart, each with an Academy, a Siege Workshop and a Stable, 15 soldiers with Bowmen and Horse Archers, and nine villagers.
 - **Does** (assumed): General opponent that uses both cities, with Horse Archers in front.
 - **Does** (described, Wiki excerpt and Full guide): Fights mostly with Cavalry, Horse Archers and Priests, and falls upon miners far from your town.
+- **Does** (assumed): Looks for you at (77, 96), then at (71, 37), then at (36, 14), and goes on to the next when it sees nobody there. It goes for your villagers, buildings and towers.
 - **You** (shown): Protect your remote camps, because the desert is poor. Defend until you have enough soldiers.
 - **Settings** (assumed): first attack minute 10; size 5 to 15; target your remote camps, then your town; never leaves one of its cities empty.
 
