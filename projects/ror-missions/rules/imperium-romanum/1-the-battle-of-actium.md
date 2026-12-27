@@ -100,7 +100,7 @@ Status: proposed
 - **Does** (shown): Attacks early, and becomes strong.
 - **Does** (described, Full guide and Campaign guide): Attacks by land with Archers, Long Swordsmen and Catapults, and by sea with Catapult Triremes. Your first camp hardly stands it. When you have moved, his ships look for you, and he lands soldiers.
 - **You** (shown): You may have to move your camp. You need an army and a fleet.
-- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 4 to 15; target your camp, also across the water; never leaves his Town Center without a guard.
+- **Settings** (assumed): first attack minute 2 with the two groups, then minute 8; size 8 to 15; target your camp, also across the water; never leaves his Town Center without a guard.
 
 ### Cleopatra (3), yellow, Egyptian
 

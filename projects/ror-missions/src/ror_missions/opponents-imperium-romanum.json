@@ -13,13 +13,14 @@
       "attack": {
         "first": 2,
         "pause": 6,
-        "size": [4, 15],
+        "size": [8, 15],
         "grows": 2,
         "at": ["soldiers", "villagers", "buildings"],
         "siege": 2,
         "siege_waits": true,
         "nearest": true
       },
+      "levels": {"standard": {"size": [8, 11]}, "hard": {"size": [8, 20]}},
       "landing": {"first": 8, "pause": 6, "size": 5, "near": 30}
     },
     "4": {

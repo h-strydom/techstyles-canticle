@@ -71,7 +71,7 @@ def test_a_wave_by_land_leaves_those_who_are_ashore() -> None:
     picks = rules[leaves - 1]
     assert "(up-reset-group c: wave)" in picks
     assert "(up-set-target-point gl-shore-x)" in picks
-    assert "up-remove-objects 1 44 < 40" in picks
+    assert "up-remove-objects 1 44 g:< gl-ashore" in picks
 
 
 @pytest.mark.parametrize(("mission", "number"), [("2", 2), ("6", 3)])

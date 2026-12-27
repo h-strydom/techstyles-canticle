@@ -9,11 +9,15 @@
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
 (defconst gl-landing-pause 111)
+; So near to the beach stands whoever a ship has brought. It is 0 until the first one has sailed, so that nobody who
+; stood there from the start counts as landed.
+(defconst gl-ashore 129)
 
 (defrule
     (true)
 =>
     (set-goal gl-landing-step 0)
+    (set-goal gl-ashore 0)
     (set-goal gl-landing-size landing-size)
     (set-goal gl-landing-siege landing-siege)
     (set-goal gl-landing-at landing-first)
@@ -85,6 +89,7 @@
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
     (set-goal gl-landing-step 4)
+    (set-goal gl-ashore landing-inland)
     (up-modify-goal gl-landing-at c:+ landing-sails)
 )
 
@@ -113,6 +118,7 @@
 ; Whoever stands near the beach is ashore.
 (defrule
     (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
 =>
     (up-full-reset-search)
     (up-set-target-point gl-beach-x)
@@ -122,6 +128,11 @@
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
     (up-target-point gl-inland-x action-attack-move -1 -1)
+)
+
+(defrule
+    (timer-triggered 6)
+=>
     (disable-timer 6)
     (enable-timer 6 20)
 )

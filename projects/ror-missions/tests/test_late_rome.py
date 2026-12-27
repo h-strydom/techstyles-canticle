@@ -166,3 +166,17 @@ def test_the_persian_raiders_chase_the_tribute() -> None:
 
 def test_the_cretans_research_their_war_galleys() -> None:
     assert "(research 5)" in _script("ave-caesar-1", 3)
+
+
+def test_antony_keeps_his_two_opening_groups_for_the_second_minute() -> None:
+    """They stand near your camp, where he lands later. Nobody is ashore before his ship has sailed."""
+    text = _script("imperium-romanum-1", 2)
+    assert goal_values(text, "gl-wave-size")[:3] == [8, 8, 8]
+    assert "(set-goal gl-ashore 0)" in text
+    (sails,) = (rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule)
+    assert "(set-goal gl-ashore landing-inland)" in sails
+    (charges,) = (rule for rule in rules_of(text) if "up-target-point gl-inland-x" in rule)
+    assert "(up-compare-goal gl-ashore > 0)" in charges
+    picks = [rule for rule in rules_of(text) if "up-set-target-point gl-shore-x" in rule]
+    assert picks
+    assert all("g:< gl-ashore" in rule for rule in picks)

@@ -37,7 +37,6 @@ LEAVERS = {
     "": ("cavalry-archer-class", "cavalry-class", "infantry-class", "archery-class", "slinger-class"),
 }
 FIGHTS = {"skirmish": "general/skirmish", "ships": "general/seafight", "": "general/fight"}
-ASHORE = 40  # So near to its beach stands whoever a transport has brought, in tiles.
 CIRCLES_A_RULE = 4  # So many fit into one rule.
 TOWER = 10  # Mounted archers want no target so near to a tower, in tiles.
 SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villagers.
@@ -123,7 +122,7 @@ def _ashore(settings: Settings, leads: Leader) -> list[str]:
             f"set-goal gl-shore-x {x}",
             f"set-goal gl-shore-y {y}",
             "up-set-target-point gl-shore-x",
-            f"up-remove-objects search-local object-data-distance < {ASHORE}",
+            "up-remove-objects search-local object-data-distance g:< gl-ashore",
         )
     ]
 
