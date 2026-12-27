@@ -8,7 +8,7 @@ import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions import settings
+from ror_missions import objectives, settings
 from ror_missions.comfort import switched_on
 from ror_missions.converted import converted
 from ror_missions.ending import end
@@ -240,3 +240,12 @@ def test_the_soga_cross_the_water_with_warships_beside_their_transport() -> None
     assert ships
     assert all("(wood-amount >= 300)" in rule for rule in ships)
     assert "up-find-local c: 922 c: 10" in text
+
+
+def test_the_revolt_counts_the_kinds_of_buildings_that_are_gone() -> None:
+    goal = next(iter(objectives.table()["yamato-8"]["goals"]))
+    assert goal.get("count") == ["Revolt buildings destroyed"]
+    says = goal.get("says", "").format("<x>/6")
+    assert says.startswith("<x>/6")
+    for name in ("Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Dock"):
+        assert name in says

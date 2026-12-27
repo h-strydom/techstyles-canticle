@@ -120,7 +120,7 @@
   "yamato-5": {"goals": [{"line": 0, "holds": 0}, {"line": 1, "conditions": [0]}]},
   "yamato-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "yamato-7": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
-  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5]}]},
+  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Revolt buildings destroyed"], "says": "{} kinds destroyed: Town Center, Barracks, Archery Range, Stable, Siege Workshop, Dock"}]},
   "reign-of-the-hittites-1": {
     "goals": [
       {"line": 1, "conditions": [0, 1], "count": ["Enemies defeated"], "says": "{} enemies eliminated: the Hattians and the Hurrians"}

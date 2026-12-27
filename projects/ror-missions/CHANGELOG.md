@@ -95,3 +95,4 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Coup: the Soga build a lost Barracks or Archery Range again.
 - Jinshin War: the Emperor comes for you from minute 12 on Moderate at the latest. Before, he might never have found you.
 - Jinshin War: the Emperor builds his military buildings again.
+- Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and names them.
