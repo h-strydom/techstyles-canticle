@@ -1,6 +1,7 @@
 """Colonization of Ionia: the owner saw that the Luwians and the pirates built no base, and hardly ever attacked."""
 
 import pytest
+from mission_reading import ended
 
 from ror_missions.comfort import switched_on
 from ror_missions.kept import KEPT, all_missions, load
@@ -82,3 +83,20 @@ def test_the_pirates_hunt_your_boats_with_ever_more_ships() -> None:
 def test_no_dock_of_the_pirates_is_built_again() -> None:
     """The sheet: they build War Galleys from their Docks, and none when the Docks are gone."""
     assert "Dock" not in _his(3).get("town", {}).get("builds", {})
+
+
+def test_the_pirates_get_food_for_enough_villagers_to_begin() -> None:
+    """Ships wait for six villagers and farms for eight. No berries grow near their town, and nobody saw them hunt."""
+    food = MISSIONS[MISSION].players[2].food + _his(3).get("town", {}).get("food", 0)
+    assert food >= 8 * A_VILLAGER
+    scenario, _ = ended(MISSION, MISSIONS[MISSION])
+    given = [one for each in scenario.trigger_manager.triggers for one in each.effects if one.quantity == 200]
+    assert [each.source_player for each in given] == [3]
+
+
+@pytest.mark.parametrize("level", SHARES)
+def test_enough_luwians_are_left_beside_the_guards_to_fill_a_ship(level: str) -> None:
+    values = numbers(level, _his(2))
+    place = list(_his(2).get("trains", {})).index("Short Swordsman") + 1
+    guards = _his(2).get("landing", {}).get("guards", 0)
+    assert values[f"gl-wanted-{place}"] - guards >= values["gl-landing-holds"] + 1

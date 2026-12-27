@@ -78,6 +78,7 @@ Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8
 
 ### Differences from the original
 
+- **The Aegean Pirates get 200 food at the start**, by a trigger. Their own 200 pays for four villagers, and no berries grow near their town, so they could stay stuck there. Eight can begin.
 - **The House and the Priest of nobody** come to you when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
@@ -117,4 +118,4 @@ Status: proposed
 
 - **The owner played it on 2026-12-27**: "In the greek missions with the yellow aegean pirates they don't build a base even though they have one, so they flounder, red also never attacks, maybe 1 boat." Since then both have a town. In the original they have no villager, so this is our choice and not the original's.
 - The Luwians land from a Light Transport. How hard the two are is not seen in the game.
-- The War Galleys of the pirates come with the upgrades that every town gets over time. Until then they sail Scout Ships.
+- The pirates sail Scout Ships all the time. The War Galleys that a guide tells of need upgrades, and they have none yet.

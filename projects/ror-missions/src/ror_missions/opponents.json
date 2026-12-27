@@ -251,7 +251,7 @@
   "glory-of-greece-5": {
     "2": {
       "town": {"villagers": 14, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
-      "trains": {"Light Transport": 1, "Scout Ship": 4, "Short Swordsman": 10},
+      "trains": {"Light Transport": 1, "Scout Ship": 4, "Short Swordsman": 14},
       "attack": {
         "first": 15,
         "pause": 6,
@@ -263,7 +263,7 @@
       "landing": {"harbour": [98, 140], "wood": 300, "guards": 5, "first": 18, "pause": 7, "size": 5}
     },
     "3": {
-      "town": {"villagers": 16, "gather": [35, 50, 15, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"villagers": 16, "food": 200, "gather": [35, 50, 15, 0], "builds": {"Barracks": 1}, "ages": {}},
       "trains": {"Scout Ship": 8, "Fishing Boat": 3, "Short Swordsman": 4},
       "guards": 1,
       "attack": {"first": 8, "pause": 5, "size": [2, 6], "grows": 1, "at": ["boats"], "how": "ships"}
