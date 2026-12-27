@@ -132,4 +132,4 @@ Status: proposed
 - Antony builds a lost Barracks or Dock again, and a Market, so that he can farm. The Egyptians build a lost Dock again.
 - While the Egyptians have no transport, a warship is trained only with 300 wood (our choice, so that the transport gets its wood).
 - Antony and the Egyptians can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
-- **At second 0** (computed from the places in the file, not seen in the game): an Improved Bowman of Antony sees your Broad Swordsman at (93, 32), about 8 tiles away, so his two groups may fight you before minute 2. We leave the places as the file has them.
+- **At second 0** (computed from the places in the file, not seen in the game): the men of Antony stand 5.9 tiles from your Sentry Tower at (91, 37), and an Improved Bowman of his about 8 tiles from your Broad Swordsman at (93, 32). So his two groups may fight you before minute 2. We leave the places as the file has them.

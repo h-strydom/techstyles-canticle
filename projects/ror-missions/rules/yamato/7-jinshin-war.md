@@ -100,4 +100,4 @@ Status: proposed
 - The Emperor builds a lost Barracks, Archery Range, Stable or Siege Workshop again, as a general opponent does.
 - The Emperor loses his victory when he cannot reach the centre of Asuka behind its wall. Is there an opening ([try 5](../../tries.md))?
 - The hint of the mission says that Asuka can grow strong and help you. The guides saw it only wander about. Before, we had it attack the second town of the Emperor from minute 20 on.
-- **At second 0** (computed from the places in the file, not seen in the game): three Horse Archers of the Emperor stand within sight of five Broad Swordsmen of Asuka, about 5 tiles away, and nearer to its buildings. So they fight at once, and not from minute 2. The mission says that Asuka is under attack. We leave the places as the file has them.
+- **At second 0** (computed from the places in the file, not seen in the game): Horse Archers of the Emperor stand within 7 tiles of four Broad Swordsmen of Asuka, the nearest 5.3 tiles away, and nearer to its buildings. So they probably fight at once, and not from minute 2. The mission says that Asuka is under attack. We leave the places as the file has them.

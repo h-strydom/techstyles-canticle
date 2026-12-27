@@ -102,7 +102,7 @@ Read from the original with the SHA-256 `3dc04daa9f56a5f2aed871f0806c3e9f20baca8
 ### Differences from the original
 
 - **Two camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
-- **The Light Transport at (59, 16) comes by a trigger too**, when something of yours is within 4 tiles (our choice). A guard of the Izumo stands 7 tiles from it, and the game does not surely give a thing of nobody to you where a computer player is as near.
+- **The Heavy Transport at (77, 91) and the Light Transport at (59, 16) come by a trigger too**, when something of yours is within 4 tiles (our choice). A guard of the Izumo stands 7 tiles from the Light Transport, and the game does not surely give a thing of nobody to you where a computer player is as near.
 
 ## 4. Intended behaviour
 
