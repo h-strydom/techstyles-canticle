@@ -66,6 +66,10 @@ Read from the original with the SHA-256 `0397fb705e9bc08a20e7f69330ecfc96f532b5e
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** Only the Farms do: five of yours, and none of the Pelasgians left. The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". The file counts it.
+
 ### Differences from the original
 
 None known.

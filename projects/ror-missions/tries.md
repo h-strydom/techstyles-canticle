@@ -120,7 +120,7 @@ On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard a
 
 | What | What we saw |
 |---|---|
-| The town of nobody in The Conquest of Crete | Good. Buildings, walls and people were ours together. A villager built a House, and the Town Center trained one. The soldiers stood so near that it was handed over at the start |
+| The town of nobody in The Conquest of Crete | Good. Buildings, walls and people were ours together. A villager built a House, and the Town Center trained one. It was handed over at the start. We took that for our own soldiers near it, and it was a flag of yours beside the wall, as the owner found on 2026-12-27 |
 | The three camps of nobody in Raid on Babylon | Good. Each became ours when a rider came, and not before |
 | Peace in Trade | Good. Three Axemen stood near the Canaanites for 30 seconds in peace. After Neutral, and in a new start after Enemy, both sides were enemies at once and fought |
 | The hint about diplomacy | It is there, as the last line and without a number. "Them" stands behind five hints about other things, so it does not say who is meant |

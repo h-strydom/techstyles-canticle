@@ -10,6 +10,7 @@ from importlib.resources import files
 from typing import TypedDict, cast
 
 from ror_missions.allowed import WONDER, wonder_builders
+from ror_missions.names import object_name
 from ror_missions.originals import Original
 
 ALLY, NEUTRAL, ENEMY = 0, 1, 3
@@ -26,7 +27,7 @@ class Reinforcements(TypedDict):
     camps: dict[str, list[int]]  # The soldier, and the place of the Town Center that must stand.
 
 
-Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str, "no conquest": bool}, total=False)
+Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str}, total=False)
 
 
 class Tribute(TypedDict):
@@ -48,6 +49,7 @@ _Changes = TypedDict(
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
+        "your flags are nobody's": list[str],  # Because one stands beside a town that waits for you.
         "stands still": dict[str, list[int]],
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
@@ -65,7 +67,7 @@ def _changes() -> _Changes:
 
 
 def missions_with_changes() -> set[str]:
-    return {mission for part in _changes().values() for mission in cast("dict[str, object]", part)}
+    return {mission for part in _changes().values() for mission in cast("dict[str, object] | list[str]", part)}
 
 
 def wakes(mission: str) -> list[int]:
@@ -151,4 +153,9 @@ def on_top_of(original: Original, mission: str) -> Original:
         )
         for player in original.players
     ]
+    if mission in _changes()["your flags are nobody's"]:
+        person, *others = players
+        flags = tuple(thing for thing in person.objects if object_name(thing.kind) == "Flag")
+        rest = tuple(thing for thing in person.objects if thing not in flags)
+        return replace(original, players=(replace(person, objects=rest), *others), neutral=(*original.neutral, *flags))
     return replace(original, players=tuple(players))

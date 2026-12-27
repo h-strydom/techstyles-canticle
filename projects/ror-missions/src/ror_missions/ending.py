@@ -21,6 +21,7 @@ from ror_missions.goals import (
     enemies,
     goal_text,
     label,
+    must_build,
     says_the_same,
     you,
 )
@@ -365,7 +366,7 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
-    wanted = asks_for_conquest(original) and "no conquest" not in otherwise
+    wanted = asks_for_conquest(original) and not must_build(original)
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
     if also:
