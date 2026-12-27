@@ -1,4 +1,4 @@
-"""Changes how fast work goes, by triggers alone: sources that last longer, and a Wonder that goes up fast.
+"""Changes how work goes, by triggers alone: sources that last longer, a fast Wonder, and boats that find fish.
 
 For the sources of an opponent see rules/README.md, "Sources that last longer". The work of each villager names a factor
 of his player. It says how much the player gets for what leaves the source. We make it 150%, and the villagers 60% as
@@ -7,6 +7,8 @@ fast, so the income is 90%. The numbers of both are read from the game's data.
 
 from ror_missions.changes import seconds_for_wonder
 from ror_missions.conversion import switched
+from ror_missions.names import object_name
+from ror_missions.originals import Original
 from scenarios.library import Scenario, Trigger, new_trigger
 
 FACTORS = (47, 79, 189, 190, 216, 219)  # Gold, stone, wood, food from bushes, farms and hunting, herds, and fish.
@@ -17,6 +19,8 @@ GATHERERS = {
     **{"shepherd": (590, 592, 1891, 1892), "boat": (13, 15, 2171, 2174)},
 }
 WORK_RATE = 13
+FISH = frozenset({"Salmon", "Tuna", "Shore Fish"})
+SEARCH_RADIUS, FAR = 23, 30  # Tiles. A boat of AoE2 looks so far for its next fish, and one of Rome only 8.
 TRAIN_TIME = 101  # Of a building: the seconds that one villager takes for it.
 SET, MULTIPLY, DIVIDE = 1, 4, 5
 type _Steps = tuple[tuple[int, int], ...]  # Triggers count in whole numbers.
@@ -71,3 +75,23 @@ def wonder_takes(trigger: Trigger, player: int, seconds: int) -> None:
     _ = trigger.new_effect.modify_attribute(
         quantity=seconds, object_list_unit_id=wonder, source_player=player, operation=SET, object_attributes=TRAIN_TIME
     )
+
+
+def find_fish(scenario: Scenario, original: Original) -> None:
+    """Let the fishing boats of everybody go on to the next fish, also when it is of another kind.
+
+    The data lets a boat take every kind that gives food. It stops because it looks only 8 tiles around itself.
+    """
+    if not any(object_name(thing.kind) in FISH for thing in original.neutral):
+        return
+    change = new_trigger(scenario, "Fishing boats look farther for the next fish")
+    _ = change.new_condition.timer(timer=1)
+    for player in original.players:
+        for boat in GATHERERS["boat"]:
+            _ = change.new_effect.modify_attribute(
+                quantity=FAR,
+                object_list_unit_id=boat,
+                source_player=player.number,
+                operation=SET,
+                object_attributes=SEARCH_RADIUS,
+            )
