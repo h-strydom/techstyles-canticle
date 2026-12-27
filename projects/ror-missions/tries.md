@@ -109,7 +109,7 @@ So an attack cannot start a war with an ally. Only the window for diplomacy can.
 |---|---|
 | Stone Thrower converted, stands still, neutral and attacked, fleet, scout | good |
 | landing, again and again | Nobody went aboard. After the repair the ship sailed again and again, see [Landing](#landing) |
-| Dock by a script | FAILED, no Dock stood after 400 seconds. Why is not known. Until it is good, an opponent may not be able to replace a Dock that he lost |
+| Dock by a script | FAILED, no Dock stood after 400 seconds. Since 2026-12-27 we know why: he builds one only at a beach that he has seen, and the test had grass and nobody at the shore. With both, a Dock and a warship came in the Tool, the Bronze and the Iron Age. Every opponent who has to build one owns something within 4 tiles of a beach |
 
 A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove there, and the chest was ours.
 
@@ -160,7 +160,7 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
 | 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
-| 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
+| 20 | Does our script build a Dock and a warship? Yes, at a beach that he has seen | Dock by a script | The Dock stands from the start, and the document says so |
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
 | 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you end the alliance |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
