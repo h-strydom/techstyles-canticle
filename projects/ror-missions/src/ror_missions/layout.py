@@ -121,6 +121,9 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     return len(scenario.trigger_manager.triggers)
 
 
+SAID_FIRST = 25  # Seconds. What a mission says at its start stands for 20 in the same place.
+
+
 def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], mission: str, reader: Reader) -> None:
     """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
     said = [texts.get(number, "") for number in original.messages]
@@ -134,7 +137,7 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         write(scenario, reader, original, mission, said[0])
         if now:  # So that a report names the version that was really played.
             shown = new_trigger(scenario, "Says the version")
-            _ = shown.new_condition.timer(timer=3)
+            _ = shown.new_condition.timer(timer=SAID_FIRST)
             _ = shown.new_effect.display_instructions(source_player=you(original).number, display_time=10, message=now)
 
 

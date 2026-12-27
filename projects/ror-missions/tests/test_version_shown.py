@@ -26,6 +26,7 @@ def test_a_mission_says_its_version_at_the_start_and_in_the_hints(
     (shown,) = (each for each in made.trigger_manager.triggers if each.name == "Says the version")
     assert [(each.message, each.source_player) for each in shown.effects] == [("Version 485", 1)]
     assert not shown.looping
+    assert shown.conditions[0].timer > 20  # The first message about a Wonder stands for 20 seconds in the same place.
     assert made.message_manager.hints.splitlines()[-1] == "Version 485"
 
 
