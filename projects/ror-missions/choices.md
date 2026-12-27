@@ -33,7 +33,7 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 2 The Tigiris Valley | Mari and Elam land at one fixed beach north of where you start, and the Elba Raiders never cross the river. Elam's ship waits at (29, 50), and 4 of his guards never board |
 | 4 I Shall Return | The Elamites first attack at minute 4 (6 on Standard, 3 on Hard), their ship waits at (57, 22), and they land beside your new coast with their warships |
 | 7 Lord of the Euphrates | Where the Western Aramaeans land, and a Government Center so that they reach the Iron Age |
-| 8 The Conquest of Nineveh | Nineveh begins its Wonder at (97, 32) in minute 10 (15 on Standard, 7.5 on Hard), destroying its foundation wins, and Nineveh gets 200 food at the start |
+| 8 The Conquest of Nineveh | Nineveh begins its Wonder at (97, 32) at once on every level, destroying its foundation wins, and Nineveh gets 200 food at the start |
 
 ## Yamato
 

@@ -18,19 +18,28 @@
         "leads": "infantry",
         "at": ["villagers", "buildings"],
         "turns": true,
-        "war_latest": 5
+        "war_latest": 5,
+        "tour": [[4, 88], [72, 72], [45, 55]]
       }
     },
     "3": {
       "town": {
         "villagers": 10,
         "gather": [60, 40, 0, 0],
-        "builds": {"Barracks": 1, "Archery Range": 1},
+        "builds": {"Barracks": 1, "Archery Range": 1, "Market": 1},
         "ages": {"Tool Age": 10}
       },
       "trains": {"Bowman": 8},
       "guards": 2,
-      "attack": {"first": 8, "pause": 6, "size": [2, 5], "grows": 1, "at": ["villagers", "buildings"], "after": "war"}
+      "attack": {
+        "first": 8,
+        "pause": 6,
+        "size": [2, 5],
+        "grows": 1,
+        "at": ["villagers", "buildings"],
+        "after": "war",
+        "tour": [[72, 72], [4, 88], [45, 55]]
+      }
     }
   },
   "voices-of-babylon-2": {
@@ -40,7 +49,7 @@
       "town": {
         "villagers": 14,
         "gather": [45, 35, 20, 0],
-        "builds": {"Market": 1, "Archery Range": 1, "Stable": 1, "Temple": 1},
+        "builds": {"Market": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Temple": 1},
         "ages": {"Bronze Age": 15}
       },
       "researches": ["Wheel"],
@@ -57,7 +66,7 @@
       "landing": {"beach": [96, 31], "first": 22, "pause": 8, "size": 4}
     },
     "4": {
-      "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1}, "ages": {}},
+      "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1, "Barracks": 1, "Archery Range": 1}, "ages": {}},
       "trains": {"Scout Ship": 2, "Light Transport": 1, "Clubman": 8, "Bowman": 8},
       "landing": {"beach": [96, 31], "harbour": [29, 50], "guards": 4, "first": 15, "pause": 6, "size": 5}
     }
@@ -68,7 +77,7 @@
       "town": {
         "villagers": 14,
         "gather": [45, 35, 20, 0],
-        "builds": {"Dock": 1, "Stable": 1, "Academy": 1, "Market": 1},
+        "builds": {"Dock": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Academy": 1, "Market": 1},
         "ages": {}
       },
       "trains": {"Scout Ship": 3, "Bowman": 6, "Hoplite": 5},
@@ -143,13 +152,14 @@
   "voices-of-babylon-8": {
     "2": {
       "town": {
-        "villagers": 4,
-        "gather": [100, 0, 0, 0],
-        "builds": {},
+        "villagers": 16,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Dock": 4},
         "ages": {},
-        "monument": {"latest": 10, "x": 97, "y": 32, "builders": 2},
+        "monument": {"x": 97, "y": 32, "builders": 2},
         "food": 200
       },
+      "trains": {"Scout Ship": 0},
       "guards": 4,
       "attack": {
         "first": 5,
@@ -161,7 +171,12 @@
       }
     },
     "3": {
-      "town": {"villagers": 16, "gather": [45, 30, 25, 0], "builds": {}, "ages": {"Iron Age": 25}},
+      "town": {
+        "villagers": 16,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1},
+        "ages": {"Iron Age": 25}
+      },
       "trains": {"Bowman": 8, "Cavalry": 5, "Short Swordsman": 6},
       "guards": 3,
       "attack": {

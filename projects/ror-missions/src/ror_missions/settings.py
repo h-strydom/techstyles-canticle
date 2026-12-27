@@ -91,7 +91,7 @@ class Town(TypedDict, total=False):
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
     wonder: dict[str, float]
-    # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
+    # Or: he begins it at once at "x", "y" from what he has, and "builders" villagers build it.
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
@@ -227,7 +227,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
     posts = settings.get("posts", {})  # They count against a number, so it grows by them.
     soldiers = [
-        _rounded(number * share.size * PRESSURE.size) + posts.get(name, 0)
+        (_rounded(number * share.size * PRESSURE.size) if number else 0) + posts.get(name, 0)  # 0: only replaced.
         for name, number in settings.get("trains", {}).items()
     ]
     siege = attack.get("siege", 0)
@@ -251,7 +251,6 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         },
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
-        **_monument(town, share.minutes * minute),
         **_war_latest(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
         **_shipped(settings, share, minute),
@@ -295,12 +294,6 @@ def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
-
-
-def _monument(town: Town, minute: float) -> dict[str, int]:
-    if "monument" not in town:
-        return {}
-    return {"gl-monument-at": round(town["monument"]["latest"] * minute)}
 
 
 def _war_latest(settings: Settings, minute: float) -> dict[str, int]:

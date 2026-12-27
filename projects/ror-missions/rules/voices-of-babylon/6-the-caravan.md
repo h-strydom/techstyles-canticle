@@ -110,6 +110,10 @@ Read from the original with the SHA-256 `6b5e23d29cf10a281c27f424752c1ada014ceaa
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- You lose when you have no soldier and no villager left, also while buildings are yours. That is what the file means, and what the owner saw. In Return of Rome the buildings of the four camps would keep you in the game.
+
 ### Differences from the original
 
 - **Four camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
@@ -161,5 +165,5 @@ Status: proposed
 - The file marks players 3, 4 and 5 as persons and not as computers. In Return of Rome they must be computer players, or the mission waits for people.
 - Your resources only pay for technologies and healing. You own no building at the start.
 - The file asks each opponent to destroy 0 things of kind 0 that are yours. It means that nothing of yours is left: the owner lost when he had no unit any more. The loss of the Artifact alone is no defeat in the file.
-- **Open:** you lose when you have no unit left. The buildings of nobody that a trigger gives you may keep you in the game after your last unit, because the game may count them. Must the defeat come all the same?
+- A trigger counts your civilians, soldiers and Priests. That this ends the mission in the game is not seen.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
