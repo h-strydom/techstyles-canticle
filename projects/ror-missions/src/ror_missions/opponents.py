@@ -6,10 +6,12 @@ script waits for. Whoever is not in opponents.json stands still.
 
 from collections.abc import Sequence
 
+from ror_missions.landing import Landing, by_sea
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.settings import MINUTE, SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.shores import camp
 from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -124,7 +126,45 @@ def _army(rules: Rules, settings: Settings) -> None:
         )
 
 
-def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = ()) -> str:
+def _monument(plan: dict[str, int]) -> str:
+    """Return the part of a script that begins one Wonder at its place."""
+    rules = Rules()
+    for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
+        rules.constant(name, value)
+    place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
+    rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
+    rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
+    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
+    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
+    rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
+    rules.rule(
+        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
+        ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
+    )
+    return in_numbers("\n".join(rules.lines))
+
+
+def _landing(settings: Settings, goal: tuple[int, int]) -> str:
+    """Return the part of a script that lands soldiers. The level sets the minute of the first trip."""
+    lands = settings.get("lands", {})
+    x, y = lands.get("beach", [0, 0])
+    plan = Landing(
+        beach=(x, y),
+        goal=goal,
+        first=round(lands.get("first", 0) * MINUTE),
+        pause=round(lands.get("pause", 6) * MINUTE),
+        size=lands.get("size", 5),
+        siege=lands.get("siege", 0),
+        escort=lands.get("escort", False),
+    )
+    rules = Rules()
+    rules.rule(["true"], ["up-modify-goal gl-landing-at g:= gl-lands-first", "disable-self"])
+    return by_sea(plan) + "\n" + in_numbers("\n".join(rules.lines))
+
+
+def general(
+    settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = (), inland: tuple[int, int] = (0, 0)
+) -> str:
     """Return the script of our general opponent with these settings. `stops` are the places that a scout looks for."""
     rules = Rules()
     _by_level(rules, settings)
@@ -147,11 +187,15 @@ def general(settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] 
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
+    if plan := settings.get("town", {}).get("monument"):
+        parts.append(_monument(plan))
     rules = Rules()
     _army(rules, settings)
     parts.append("\n".join(rules.lines))
     if "attack" in settings:
         parts += waves(leads, settings)
+    if "lands" in settings:
+        parts.append(_landing(settings, inland))
     return in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
 
 
@@ -167,4 +211,4 @@ def script_for(original: Original, mission: str, number: int) -> str:
         return script("still")
     player = original.players[number - 1]
     stops = way(original, player) if "scouts" in settings else []
-    return general(settings, leader(original, player, mission), stops)
+    return general(settings, leader(original, player, mission), stops, camp(original))

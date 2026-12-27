@@ -35,7 +35,8 @@ class Attack(TypedDict, total=False):
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
-    after: str  # "town": nothing leaves before the person has a Town Center.
+    after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
+    provoked: float  # At the latest so many minutes after the person began the war, a wave leaves.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
@@ -49,6 +50,20 @@ class Town(TypedDict, total=False):
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
     wonder: dict[str, float]
+    # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
+    monument: dict[str, int]
+    food: int  # A gift at the start, for a town that could not train its first villager without it.
+
+
+class Lands(TypedDict, total=False):
+    """Soldiers who come by ship (landing.py)."""
+
+    beach: list[int]
+    first: float  # Minutes.
+    pause: float
+    size: int
+    siege: int
+    escort: bool  # The warships go with the transport.
 
 
 class Scouting(TypedDict):
@@ -66,6 +81,7 @@ class Settings(TypedDict, total=False):
     researches: list[str]
     guards: int
     attack: Attack
+    lands: Lands
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
@@ -162,6 +178,8 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         },
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
+        **_monument(town, share.minutes * minute),
+        **_war(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
     }
 
@@ -191,6 +209,21 @@ def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+
+
+def _monument(town: Town, minute: float) -> dict[str, int]:
+    if "monument" not in town:
+        return {}
+    return {"gl-monument-at": round(town["monument"]["latest"] * minute)}
+
+
+def _war(settings: Settings, minute: float) -> dict[str, int]:
+    """Give the times that count from a war, and that of the first landing."""
+    attack, lands = settings.get("attack", {}), settings.get("lands", {})
+    return {
+        **({"gl-provoked": round(attack.get("provoked", 0) * minute)} if "provoked" in attack else {}),
+        **({"gl-lands-first": round(lands.get("first", 0) * minute)} if lands else {}),
+    }
 
 
 def _lead(minute: int, has: int, wanted: int) -> int:

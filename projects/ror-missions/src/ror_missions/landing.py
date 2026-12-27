@@ -1,6 +1,6 @@
 """Writes the part of a script that lands soldiers from a transport, again and again.
 
-No mission has it yet. The game must show first that it works (tries.md, "Landing").
+A rehearsal showed that it works, and its test is not good yet (tries.md, "Landing").
 """
 
 from dataclasses import dataclass
@@ -24,6 +24,7 @@ class Landing:
     sails: int = 120  # and so long the ship to sail and to unload.
     near: int = 30  # Only those who are so near to the ship go aboard.
     inland: int = 40  # Whoever is so near to the beach is ashore.
+    escort: bool = False  # The warships go with the ship.
 
 
 def by_sea(plan: Landing) -> str:
@@ -40,4 +41,18 @@ def by_sea(plan: Landing) -> str:
         zip(("gl-beach-x", "gl-beach-y", "gl-inland-x", "gl-inland-y"), (*plan.beach, *plan.goal), strict=True)
     )
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
-    return in_numbers("\n".join(rules.lines) + "\n\n" + script("general/landing"))
+    text = "\n".join(rules.lines) + "\n\n" + script("general/landing")
+    if plan.escort:
+        rules.lines = []
+        rules.rule(
+            ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"],
+            [
+                "up-full-reset-search",
+                "up-find-local c: warship-class c: 10",
+                "up-target-point gl-beach-x action-attack-move -1 -1",
+            ],
+        )
+        # In front of the rules that turn the timer.
+        head, mark, tail = text.partition("; Whoever stands near the beach is ashore.")
+        text = head + "\n".join(rules.lines) + "\n\n" + mark + tail
+    return in_numbers(text)
