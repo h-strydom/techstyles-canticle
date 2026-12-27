@@ -109,6 +109,8 @@ The three Hittite missions come first, because they are built first.
 
 - Do the Luwians (red) land soldiers on your island? When, and how many?
   - Answer: ____
+- In our build: do the red and the yellow train villagers, and how many of their ships come to you?
+  - Answer: ____
 
 **6. [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md)**
 
