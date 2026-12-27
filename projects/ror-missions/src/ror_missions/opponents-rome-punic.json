@@ -93,7 +93,7 @@
   "the-rise-of-rome-2": {
     "2": {
       "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {"Academy": 1, "Barracks": 1, "Stable": 1, "Dock": 1}, "ages": {}},
-      "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6},
+      "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6, "Light Transport": 1},
       "guards": 4,
       "attack": {
         "first": 10,
@@ -105,7 +105,7 @@
         "camp": [132, 97]
       },
       "fleet": {"first": 6, "pause": 5, "size": 3, "at": ["warships", "boats", "docks"]},
-      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4}
+      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4, "wood": 300}
     }
   },
   "the-rise-of-rome-3": {
@@ -273,7 +273,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4}
+      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4, "wood": 300}
     },
     "3": {
       "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1, "Barracks": 1, "Dock": 1}, "ages": {"Iron Age": 22}},
@@ -313,7 +313,7 @@
         "how": "ships"
       },
       "levels": {"standard": {"size": [2, 2]}, "hard": {"size": [5, 5]}},
-      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1}
+      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300}
     }
   }
 }

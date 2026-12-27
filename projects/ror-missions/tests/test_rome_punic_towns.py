@@ -1,10 +1,11 @@
 """The towns of The Rise of Rome and The First Punic War: what they build again, and what they keep wood for."""
 
 import pytest
-from campaign import Campaign
+from campaign import Campaign, rules_of
 
 from ror_missions import settings
 from ror_missions.names import object_name
+from ror_missions.settings import rome_id
 
 CAMPAIGNS = {name: Campaign(name) for name in ("the-rise-of-rome", "the-first-punic-war")}
 # The buildings that train each kind, and those that must stand before one of them can be built.
@@ -24,6 +25,8 @@ TOWNS = [
     for number, his in players.items()
     if "town" in his
 ]
+# Those who land with a transport that their Docks train.
+LANDERS = [("the-rise-of-rome-2", 2), ("the-first-punic-war-2", 2), ("the-first-punic-war-3", 3)]
 
 
 def _his(mission: str, number: int) -> settings.Settings:
@@ -47,3 +50,14 @@ def test_whoever_wants_farms_has_a_market(mission: str, number: int) -> None:
     player = CAMPAIGNS[campaign].missions[place].players[number - 1]
     standing = {object_name(thing.kind) for thing in player.objects}
     assert "Market" in standing | set(_his(mission, number).get("town", {}).get("builds", {}))
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_whoever_lands_can_replace_the_transport_and_keeps_wood_for_it(mission: str, number: int) -> None:
+    """A warship costs less than a transport, so the Docks spent the wood before there was enough for one."""
+    campaign, _, place = mission.rpartition("-")
+    assert _his(mission, number).get("trains", {}).get("Light Transport") == 1
+    text = CAMPAIGNS[campaign].script(place, number)
+    ships = [rule for rule in rules_of(text) if f"(train {rome_id('Scout Ship')})" in rule]
+    assert ships
+    assert all("(wood-amount >= 300)" in rule for rule in ships)
