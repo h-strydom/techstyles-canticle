@@ -28,6 +28,7 @@
     "ascent-of-egypt-4": {"1": ["Walls", "Towers"]},
     "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]}
   },
+  "seconds for a Wonder": {"ascent-of-egypt-11": 875},
   "stands still": {"ave-caesar-3": [4]},
   "holds back": {"ascent-of-egypt-8": {"2": ["Stone Thrower"]}},
   "stands guard": {

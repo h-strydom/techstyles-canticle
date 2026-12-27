@@ -192,6 +192,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
+            counted="times" in plan,
             near=plan.get("near", 30),
         )
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))

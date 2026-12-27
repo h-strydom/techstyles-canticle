@@ -47,6 +47,7 @@ _Changes = TypedDict(
         "war when taken": dict[str, list[int]],  # Of those above: taking an Artifact begins it too.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
+        "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
         "stands still": dict[str, list[int]],
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
@@ -93,6 +94,11 @@ def peaceful(mission: str) -> set[tuple[int, int]]:
     In Return of Rome soldiers of neutral players fight as soon as they meet. Two allies leave each other alone.
     """
     return {(one, other) for one, other in _changes()["peace until war"].get(mission, [])}
+
+
+def seconds_for_wonder(mission: str) -> int | None:
+    """Say how long one villager of the person builds a Wonder, when it is not the time of the game."""
+    return _changes()["seconds for a Wonder"].get(mission)
 
 
 def still(mission: str) -> list[int]:

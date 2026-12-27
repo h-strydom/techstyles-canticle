@@ -12,10 +12,10 @@
 )
 
 (defrule
-    (goal gl-order 8)
+    (goal gl-left 1)
     (up-group-size c: wave > 0)
 =>
-    (set-goal gl-order 0)
+    (set-goal gl-left 0)
     (up-modify-goal gl-next-wave g:= gl-time)
     (up-modify-goal gl-next-wave g:+ gl-pause)
     (up-modify-goal gl-wave-ends g:= gl-time)

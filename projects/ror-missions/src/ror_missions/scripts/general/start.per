@@ -15,6 +15,9 @@
 (defconst gl-next-wave 6)
 (defconst gl-wave-ends 7)
 (defconst gl-order 8)
+; 1 from the pass in which a wave is picked until the game counts it. It has a goal of its own, because the timer of
+; the orders and the builders of the town write `gl-order` in between.
+(defconst gl-left 139)
 (defconst gl-moved 9)
 (defconst gl-distance 10)
 (defconst gl-saving 30)
@@ -45,6 +48,7 @@
     (set-strategic-number sn-focus-player-number 1)
     (set-strategic-number sn-target-player-number 1)
     (up-get-point position-self gl-home-x)
+    (set-goal gl-left 0)
     (disable-self)
 )
 

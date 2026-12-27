@@ -21,6 +21,7 @@ from ror_missions.opponents import general, script_for
 from ror_missions.scouting import way
 from ror_missions.settings import Scouting, Settings, numbers
 from ror_missions.shores import shore
+from ror_missions.sources import TRAIN_TIME
 from ror_missions.waves import Leader
 from scenarios.library import Scenario
 
@@ -191,7 +192,7 @@ def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
 
 def test_ships_leave_and_the_soldiers_stay() -> None:
     for mission, number in (("7", 4), ("9", 2), ("10", 2), ("11", 2)):
-        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group" in rule)
+        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
         assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -290,10 +291,14 @@ def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     assert text.count("(up-group-size") == 1
 
 
-def test_nobody_lands_before_the_game_has_shown_it() -> None:
-    for number, original in MISSIONS.items():
-        for player in original.players[1:]:
-            assert "gl-landing-step" not in _script(number, player.number)
+def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:
+    landing = {
+        (number, player.number)
+        for number, original in MISSIONS.items()
+        for player in original.players[1:]
+        if "gl-landing-step" in _script(number, player.number)
+    }
+    assert landing == {("10", 2), ("11", 2)}
 
 
 def test_the_docks_that_ships_look_for_are_all_forms_of_it() -> None:
@@ -312,3 +317,17 @@ def test_the_stone_thrower_of_religion_is_held_back() -> None:
     assert (int(thrower.x), int(thrower.y), thrower.player) == (14, 36, 2)
     script = script_for(MISSIONS["8"], "ascent-of-egypt-8", 2)
     assert "siege-weapon-class" not in script
+
+
+def test_your_wonder_goes_up_fast_in_the_mission_about_it_and_nowhere_else() -> None:
+    """The owner, 2026-12-27: they "made the wonder, only on this missions, build a lot faster"."""
+    fast = {
+        number: [
+            (effect.object_list_unit_id, effect.source_player, effect.quantity)
+            for each in _ending(number)[0].trigger_manager.triggers
+            for effect in each.effects
+            if effect.object_attributes == TRAIN_TIME
+        ]
+        for number in MISSIONS
+    }
+    assert {number: found for number, found in fast.items() if found} == {"11": [(276, 1, 875)]}

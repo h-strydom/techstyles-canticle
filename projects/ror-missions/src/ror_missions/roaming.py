@@ -57,7 +57,7 @@ def tour(rules: Rules, attack: Attack) -> None:
     rules.constant("gl-stop", 136)
     rules.constant("gl-stopped", 137)
     fresh = [
-        "goal gl-order 8",
+        "goal gl-left 1",
         "goal gl-stopped 0",
         *(["goal gl-struck 0"] if attack.get("provoked") else []),
     ]
@@ -65,5 +65,5 @@ def tour(rules: Rules, attack: Attack) -> None:
     rules.rule([*fresh, f"up-compare-goal gl-stop > {len(places)}"], ["set-goal gl-stop 1"])
     for number, (x, y) in enumerate(places, start=1):
         rules.rule([*fresh, f"goal gl-stop {number}"], [f"set-goal gl-camp-x {x}", f"set-goal gl-camp-y {y}"])
-    rules.rule(["goal gl-order 8"], ["set-goal gl-stopped 1"])
-    rules.rule(["up-compare-goal gl-order != 8"], ["set-goal gl-stopped 0"])
+    rules.rule(["goal gl-left 1"], ["set-goal gl-stopped 1"])
+    rules.rule(["up-compare-goal gl-left != 1"], ["set-goal gl-stopped 0"])
