@@ -19,6 +19,7 @@ from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
+from ror_missions.placement import clearing
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
@@ -287,7 +288,8 @@ def general(
         parts += [*waves(leads, settings), peek(settings)]
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
-    return in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    return "\n".join(part for part in (text, clearing(text)) if part)
 
 
 def has_town(player: Player, mission: str) -> bool:
