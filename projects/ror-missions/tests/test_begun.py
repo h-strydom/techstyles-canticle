@@ -25,6 +25,7 @@ BUILDERS = [("voices-of-babylon-8", 2), ("glory-of-greece-8", 3), ("glory-of-gre
 ROME = campaign_missions("imperium-romanum")
 ORIGINALS = {"voices-of-babylon-8": BABYLON["8"], "glory-of-greece-8": GREECE["8"], "imperium-romanum-5": ROME["5"]}
 MODERATE, LATE = 2, 3000  # The level as a script counts it, and a time after every limit.
+PASS = 10  # So many seconds the clock of the game moves on from one pass to the next.
 CHANGE: dict[str, Callable[[int, int], int]] = {
     **{"=": lambda _, by: by, "+": operator.add, "-": operator.sub, "*": operator.mul},
     **{"/": lambda left, by: left // by, "min": min, "max": max},
@@ -60,6 +61,7 @@ class _Stand:
         self.gone: set[int] = set()
         self.found: tuple[int, int] = (0, 0)
         self.wonders: int = 0
+        self.clock: int = LATE
         self.done: list[str] = []  # What it did in this pass that the tests look for.
 
     def value(self, word: str) -> int:
@@ -93,7 +95,7 @@ class _Stand:
                 if sign in CHANGE:
                     self.goals[self.value(name)] = CHANGE[sign](self.goal(name), by)
             case ["up-get-fact", what, kind, name]:
-                facts = {"game-time": LATE, "building-type-count-total": self.wonders if kind == "276" else 0}
+                facts = {"game-time": self.clock, "building-type-count-total": self.wonders if kind == "276" else 0}
                 self.goals[self.value(name)] = facts.get(what, 0)
             case ["set-signal", number]:
                 self.done.append(number)
@@ -117,6 +119,7 @@ class _Stand:
 
     def turn(self, wonders: int) -> list[str]:
         self.wonders, self.done = wonders, []
+        self.clock += PASS
         for place, (facts, actions) in enumerate(self.rules):
             if place not in self.gone and all(self.holds(fact) for fact in facts):
                 for action in actions:
@@ -162,8 +165,16 @@ def test_his_script_tells_when_his_wonder_is_begun_and_when_it_is_lost(
 ) -> None:
     text, number = _suite_script() if mission == "suite" else (_script(mission, number), number)
     told, _ = _run(text, [0, 0, 0, 1, 1, 0, 0, 1, 0, 0], warships)
-    assert [each for each in told if each[1] < STEPS] == [(3, BEGUN + number), (5, LOST + number)]
+    assert [each for each in told if each[1] < STEPS] == [(4, BEGUN + number), (5, LOST + number)]
     assert not [each for each in _run(text, [0] * 10, warships)[0] if each[1] < STEPS]  # Never begun, never lost.
+
+
+@pytest.mark.parametrize(("mission", "number"), SCRIPTS)
+def test_an_order_that_is_placed_and_dropped_again_is_no_lost_wonder(mission: str, number: int) -> None:
+    """Orders for buildings hang and are reset. Eber-Nari would begin early, and Nineveh would be won at once."""
+    text, number = _suite_script() if mission == "suite" else (_script(mission, number), number)
+    told, _ = _run(text, [0, 1, 0, 1, 0, 1, 0, 0], 0)
+    assert not [each for each in told if each[1] < STEPS]
 
 
 @pytest.mark.parametrize("warships", [0, 1, 19])

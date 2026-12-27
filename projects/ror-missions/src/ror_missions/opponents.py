@@ -158,7 +158,8 @@ def _monument(plan: dict[str, int]) -> str:
         rules.constant(name, value)
     place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
     rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
-    due = ["up-compare-goal gl-time g:>= gl-monument-at", "goal gl-wonder-state 0"]  # Never a second one.
+    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
+    due.append("goal gl-wonder-state 0")  # Never a second one.
     rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
     rules.rule(
         [*due, "up-pending-objects c: 276 < 1", "can-build 276"],

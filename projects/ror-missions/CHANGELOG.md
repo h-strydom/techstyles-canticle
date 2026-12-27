@@ -22,9 +22,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Goals that count show the number first, such as "3/7 villagers trained".
 - First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
 - `git take` names the version that you play.
-- A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time.
+- A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time. In Alexander the Great, the first wave of the Persian Army has about 3 Elephant Archers and 6 War Elephants in place of 9 Elephant Archers.
 - Where you have no Town Center, the view starts at your army, and not at a flag far away.
-- Soldiers who are going aboard a transport are not called away by a wave.
 - Whales are marlins now: a big fish with 350 food. The whale of Return of Rome gives gold, and only to an Oystering Boat.
 - Fishing boats look 30 tiles around themselves for their next fish, and not 8, so they go on to another kind too.
 - On Hard, the resources of an enemy with a town last 50% longer, at the same income.
@@ -89,19 +88,24 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Imperium Romanum
 
+- The Battle of Actium: soldiers who are going aboard a transport are not called away by a wave.
 - Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
 
 ### The Rise of Rome
 
+- Pyrrhus of Epirus: soldiers who are going aboard a transport are not called away by a wave.
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
 
 ### Yamato
 
+- Coup: soldiers who are going aboard a transport are not called away by a wave.
 - The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
 - Island Hopping: the enemy builds new War Galleys. Before, it could not.
 - Coup, Jinshin War and Fujiwara Revolts: the enemy trains new Composite Bowmen or Broad Swordsmen. Before, it could not.
 
 ### Voices of Babylon
 
+- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
 - Holy Man: the single wave of the Sumerians is an Axeman.
 - The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
+- The Conquest of Nineveh: you also win when you defeat Nineveh.

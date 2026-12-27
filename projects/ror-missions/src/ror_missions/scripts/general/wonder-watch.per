@@ -1,13 +1,18 @@
 ; Tells the triggers when a Wonder is begun, and when it is lost after that. A trigger counts no unfinished building,
-; and this count has them. 276 is the Wonder. `gl-wonder-state`: 0 none yet, 1 begun, 2 lost.
+; and this count has them. 276 is the Wonder. `gl-wonder-state`: 0 none yet, 1 begun, 2 lost. It is begun when the
+; count has not been 0 for 10 seconds, so an order that is placed and dropped again is none. `gl-wonder-since` is the
+; second from which it counts, or -1.
 (defconst gl-wonders 45)
 (defconst gl-wonder-state 95)
+(defconst gl-wonder-since 168)
+(defconst gl-wonder-for 169)
 
 ; A goal begins with -1.
 (defrule
     (true)
 =>
     (set-goal gl-wonder-state 0)
+    (set-goal gl-wonder-since -1)
     (disable-self)
 )
 
@@ -18,8 +23,29 @@
 )
 
 (defrule
+    (up-compare-goal gl-wonders < 1)
+=>
+    (set-goal gl-wonder-since -1)
+)
+
+(defrule
+    (up-compare-goal gl-wonders >= 1)
+    (up-compare-goal gl-wonder-since < 0)
+=>
+    (up-get-fact game-time 0 gl-wonder-since)
+)
+
+(defrule
+    (true)
+=>
+    (up-get-fact game-time 0 gl-wonder-for)
+    (up-modify-goal gl-wonder-for g:- gl-wonder-since)
+)
+
+(defrule
     (goal gl-wonder-state 0)
     (up-compare-goal gl-wonders >= 1)
+    (up-compare-goal gl-wonder-for >= 10)
 =>
     (set-goal gl-wonder-state 1)
     (set-signal begun-signal)
