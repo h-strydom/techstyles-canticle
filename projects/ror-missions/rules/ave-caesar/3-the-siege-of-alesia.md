@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 36dc948410bc1c8d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 334edc2f76505727 -->
 
 ## 1. Factions
 
@@ -75,9 +75,7 @@ The limits are these buildings and ages. By [the tree of the original](../README
 
 - **You**, Julius Caesar (1): Also gone. People, ships, walls and towers: Priest, Legion; technologies: Monotheism, Fanaticism, Mysticism, Zealotry, Polytheism, Medicine, Sacrifice.
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -101,7 +99,7 @@ Read from the original with the SHA-256 `158e113d644d3d2e2b768c9fa9c468e6b0e0cbb
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 
 ## 4. Intended behaviour
 

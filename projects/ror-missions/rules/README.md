@@ -156,7 +156,7 @@ Nobody wins by an alliance: our maps count only the goals of the mission. In [ou
 
 ### Landings
 
-**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) is not good yet. Voices of Babylon 2, 4 and 7 use it, so that a look in the game shows it.
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) is not good yet. Fourteen opponents in thirteen missions use it, so that a look in the game shows it: Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
 
 | Mission | Who lands | How we know |
 |---|---|---|

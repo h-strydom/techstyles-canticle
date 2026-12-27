@@ -98,5 +98,5 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- **This mission needs a landing**, because yellow has no other way to you. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **This mission needs a landing**, because yellow has no other way to you. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - A player did not find the help from Assyria. The guide found Chariots and Catapults in the far eastern corner, and won half the mission with them.

@@ -91,6 +91,6 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - How does a War Chest travel on a transport in Return of Rome ([try 4](../../tries.md))? Both must cross the sea.
-- **This mission needs a landing.** The wiki describes it. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- **This mission needs a landing.** The wiki describes it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - Not built: Catapult Triremes of Syracuse, so their warships shoot arrows. They start in the Bronze Age and would need the Iron Age and two technologies, while the full guide, on Hardest, tells of an early attack.
 - The guards of the War Chest never board the transport. A second beach takes the landing when something stands at the first.

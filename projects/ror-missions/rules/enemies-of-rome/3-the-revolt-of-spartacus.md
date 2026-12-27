@@ -103,6 +103,6 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The slaves have 96 villagers and a population limit of 50. Return of Rome must accept that they stand there.
+- The slaves have 96 villagers and, in the original, a population limit of 50. In our build everybody may have 200.
 - The whole pressure of the mission is the clock of Crassus. It needs the most careful watching of this campaign.
 - A player had killed everybody and did not win. The full guide found scattered Barracks, Archery Ranges and Stables of Crassus at the north-eastern edge, which must fall too.

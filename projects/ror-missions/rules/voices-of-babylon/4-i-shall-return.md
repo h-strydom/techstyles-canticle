@@ -72,7 +72,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.
 - Where you build your new town is your choice, and the landing does not follow it. Is the chosen beach near enough to where one settles?
 - The Elamites have no Dock and no ship at the start. They must build both before they can cross.

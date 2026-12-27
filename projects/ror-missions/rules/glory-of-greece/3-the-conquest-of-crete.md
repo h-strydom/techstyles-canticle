@@ -145,4 +145,4 @@ Status: proposed
 - The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.
 - The Pelasgians send nothing before you have a Town Center, and then not before minute 25. A trigger tells their script.
 - **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). Nobody has seen it in the game.
-- The Minoans train Stone Throwers from what they gather, but they have far more soldiers than their limit of 50. So the new ones come only after losses. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.
+- The Minoans train Stone Throwers from what they gather, and everybody may have 200 in our build. So their army can grow beyond that of the original. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.

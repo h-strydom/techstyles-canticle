@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f647d05ffe49ad9e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cfdaf51653918208 -->
 
 ## 1. Factions
 
@@ -82,9 +82,7 @@ The limits are these buildings and ages. By [the tree of the original](../README
 - Cretan Pirates (3): Also gone. Buildings: Farm, Government Center, Market, Temple; people, ships, walls and towers: Ballista Tower, Small Wall, Sentry Tower, Medium Wall, Fortified Wall, Guard Tower, Watch Tower, Priest, Helepolis, Heavy Catapult; technologies: Afterlife, Fanaticism, Mysticism, Astrology, Polytheism, Wheel, Coinage, Plow, Artisanship, Irrigation, Domestication, Woodworking, Gold Mining, Stone Mining, Craftsmanship, Siegecraft, Medicine. Already standing, and counted as working: Storage Pit, Dock, Town Center.
 - Cilician Pirates (4): Already standing, and counted as working: Granary, Storage Pit, Dock.
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
@@ -114,7 +112,7 @@ Read from the original with the SHA-256 `9c562ee717b641dd67ea12c2e9af04453d5bfe0
 
 ### Differences from the original
 
-- The Flares are left out. Return of Rome has nothing like them.
+- The Flares stand where the original has them. Return of Rome has a flare of its own.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
@@ -152,7 +150,7 @@ Status: proposed
 - In the old version the pirates waited until Caesar had found his base. The original gives no sign of that.
 - To lose all eight Docks at once is not needed. Each must fall once, and no pirate may build a new one.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
-- One guide tells of landings by the Cretans, and another warns of landings in general. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- One guide tells of landings by the Cretans, and another warns of landings in general. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.
 - The Cilicians have no resources, so every ship that they lose is gone for good.
 - **The build's choice:** the fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15.

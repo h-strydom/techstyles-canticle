@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1ce9f04ba6a4dbbf -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 135fdc8c5d468d46 -->
 
 ## 1. Factions
 
@@ -41,9 +41,7 @@ Gaia, and owned by whoever captures it:
 | **You**, Mycenaeans (1) | Tool Age to Bronze Age | nothing |
 | Tiryns (2) | Bronze Age | nothing |
 
-No counterpart in Return of Rome:
-
-- The Flares, whose use is not known: left out
+No counterpart in Return of Rome: nothing in this mission alone. See [what goes for all](../README.md#technology).
 
 ## 3. Victory and defeat
 
