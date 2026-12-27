@@ -131,10 +131,12 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         grow(rules, settings, LEVELS, number)
         train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
         return
+    # All are counted first: a warship can wait for the count of the transport, which stands after it.
+    for place, name in enumerate(settings.get("trains", {}), start=1):
+        rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
+        rules.rule(["true"], [counted(rome_id(name), place)])
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
-        rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
-        rules.rule(["true"], [counted(kind, place)])
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
         rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
 

@@ -67,3 +67,10 @@ def test_mylae_counts_the_other_way_to_win() -> None:
     goal = objectives.table()["the-first-punic-war-2"]["goals"][1]
     assert goal.get("count") == ["Enemies defeated"]
     assert goal.get("says", "").format("<x>/2").startswith("<x>/2 ")
+
+
+def test_pyrrhus_names_the_count_of_his_transport_before_his_warships_wait_for_it() -> None:
+    """Return of Rome refuses a whole script that reads a name before it stands there."""
+    text = CAMPAIGNS["the-rise-of-rome"].script("2", 2)
+    place = list(_his("the-rise-of-rome-2", 2).get("trains", {})).index("Light Transport") + 1
+    assert text.index(f"(defconst gl-count-{place} ") < text.index(f"(up-compare-goal gl-count-{place} >= 1)")
