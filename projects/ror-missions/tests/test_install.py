@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from made_mods import BUILT, EGYPT, HITTITES, SOUND, build_writes, files_of, run, write
+from made_mods import BUILT, EGYPT, HITTITES, SOUND, build_writes, built_from, files_of, run, write
 
 from ror_missions import install
 from ror_missions.campaigns import Mission
@@ -54,6 +54,7 @@ def test_a_failed_build_leaves_the_old_mod(
     def build(*_: object) -> Path:
         raise UnreadableError("a voice is broken")
 
+    built_from(monkeypatch, "second")
     monkeypatch.setattr(install, "build", build)
     assert run(profile) == 2
     assert files_of(profile / "mods") == before
@@ -84,7 +85,8 @@ def test_takes_ours_out_again(profile: Path) -> None:
     local = profile / "mods" / "local"
     assert sorted(path.name for path in local.iterdir()) == [HITTITES, "Somebody else's"]
     assert run(profile, "--remove") == 0
-    assert files_of(profile / "mods") == ["local", "local/Somebody else's", "local/Somebody else's/info.json"]
+    left = ["canticle-removed.json", "local", "local/Somebody else's", "local/Somebody else's/info.json"]
+    assert files_of(profile / "mods") == left
 
 
 @pytest.mark.parametrize("more", [["--dry-run"], ["--dry-run", "--remove"]])

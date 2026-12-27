@@ -20,7 +20,7 @@ from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
-from ror_missions.pins import STATES, file_of, paint, painted, pictures
+from ror_missions.pins import LIST, STATES, file_of, paint, painted, pictures
 from ror_missions.spread import Placed, spread
 from ror_missions.voices import voice
 
@@ -264,6 +264,14 @@ def _speak(campaign: Campaign, kept: Path, mod: Path) -> None:
         for which in (INTRO, VICTORY):
             sound = voice(kept / "voices" / f"{load(mission).messages[which]}.mp3")
             _ = (mod / SOUNDS / f"{_sound(campaign.slug, mission.number, which)}.wem").write_bytes(sound)
+
+
+def game_files(campaign: str, game: Path) -> list[Path]:
+    """Return every file of the installed game that the build of this campaign reads."""
+    screen = screen_of(campaign_slug(campaign))
+    painted_pins = pictures(_icons(screen), screen["colour"], game)
+    listed = [game / LIST] if painted_pins else []
+    return [game / BOOK, game / FONT, *listed, *painted_pins.values()]
 
 
 def check(campaign: str, game: Path) -> None:

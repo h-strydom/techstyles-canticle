@@ -15,6 +15,7 @@ from checks.context import Check, Context
 from checks.history import has_commits, read_pending
 from checks.problem import Problem
 from checks.registry import CHECKS, OPTIONS
+from checks.take import set_up_take
 from checks.tree import decode, staged_tree, working_tree
 
 HOOKS = "checks/hooks"
@@ -112,6 +113,9 @@ def main(given: Sequence[str] | None = None) -> int:
         if options.setup:
             set_up(repository)
             print("The commit hooks are set up in this copy.")
+            taken = set_up_take(repository)
+            if taken:
+                print(taken)
             return 0
         if options.recheck:
             print("\n".join(findings.to_recheck(working_tree(repository))) or "No finding needs a recheck.")
