@@ -61,11 +61,9 @@ Status: approved
 
 - **Goal** (shown): Raid the villages behind you.
 - **Does** (shown): Six soldiers in three groups, one behind the other, and no base. The nearest is a single Axeman.
-- **Does** (decided by the owner): Each group waits where it is, and goes for you as soon as it sees you, as soldiers do in Return of Rome. No script leads them.
+- **Does** (seen): Each group waits where it is, and goes for you as soon as it sees you, as soldiers do in Return of Rome. No script leads them. The owner, 2026-12-27: "the enemy has no AI, but their units shouldn't be on standground".
 - **You** (shown): Keep your seven soldiers together, shoot from high ground, and aim at one man at a time.
 - **Settings** (assumed): first attack none; size 1 to 3; target whoever it sees; never looks for you on its own.
-
-**Watch in the original:** whether a man who is hit fights back, and whether his neighbours help him.
 
 ## 5. Open doubts and known faults
 
