@@ -31,11 +31,6 @@ The three Hittite missions come first, because they are built first.
 
 ### Ascent of Egypt
 
-**5. [Skirmish](ascent-of-egypt/5-skirmish.md)**
-
-- Does a man fight back when you hit him, and do his neighbours help?
-  - Answer: ____
-
 ### Glory of Greece
 
 **8. [Alexander the Great](glory-of-greece/8-alexander-the-great.md)**

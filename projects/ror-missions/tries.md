@@ -161,7 +161,7 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
 | 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
-| 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you end the alliance |
+| 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | Nothing in Egypt any more: the owner took the order from the Raiders of Skirmish. It still counts for Ave Caesar 3 |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
 | 24 | Does our script build a Wonder when a trigger tells it, and fetch the stone for it? Also: does its count of Wonders leave out one that is only ordered? Alexander the Great rests on it | Wonder when told | A trigger places the Wonders, one after the other |
 | 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
