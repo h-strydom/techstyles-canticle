@@ -89,7 +89,9 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 ### Differences from the original
 
-- **Nineveh gets 200 food at the start.** It has one villager and no food. Without it a dead villager could not be replaced, and the owner saw that they are.
+- **Nineveh starts with a second villager**, beside the first. The owner saw two go to the Wonder at once, and the file holds one.
+- **Nineveh has room for more people.** It starts with 111, and its 25 Houses and 2 Town Centers hold 108, so that no second villager could be trained. A trigger adds room, and nothing on the map changes. Others who train and start full get the same ([room.py](../../src/ror_missions/room.py)).
+- **Nineveh gets 200 food at the start.** The file gives it one villager, we give it a second one, and it has no food. Without the food a dead villager could not be replaced, and the owner saw that they are.
 
 ## 4. Intended behaviour
 
@@ -104,7 +106,9 @@ Status: proposed
 - **Does** (seen): Builds no second Wonder when the first is destroyed.
 - **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder.
+- **Does** (assumed): Begins the Wonder at once, with two villagers on it, and replaces them. Beside it the town plays as a general opponent does, with 16 villagers on Moderate for food, wood and gold, Houses, Farms and new Docks.
+- **Does** (assumed): Only replaces the ships that you sink: it builds at its Docks while fewer than the 12 that stand at the start are left of its Scout Ships, War Galleys and Triremes, on every level. New ones are Scout Ships, War Galleys from minute 20 and Triremes from minute 30. Lost Catapult Triremes are not replaced.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships; target your Dock and your coast; never puts a third villager to the Wonder.
 
 ### Nimrud (3), yellow, Assyrian
 
@@ -124,11 +128,13 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - A Wonder costs 1000 wood, stone and gold in the original, and Nineveh has 2500 of each. The price in Return of Rome must be compared.
-- Nineveh has one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
+- The file gives Nineveh one villager and no food at the start. To replace villagers it needs food, and it has Farms. A build may have to give it a little food, and that would not change what the player sees.
 - The countdown must be tried: whether Return of Rome gives it to one player only, or whether a trigger has to count.
 - **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must count the loss of a Wonder or of its foundation only after it was there, and make Nineveh build it.
 - The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
 - The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.
+- Nimrud builds a lost Barracks, Archery Range or Stable again, as a general opponent does.
 - Water lies between you and Nimrud, so it attacks on foot only whom it has seen on its own land.
-- **Our choice:** the Wonder is begun at (97, 32) inside the walls, in minute 10 (15 on Standard, 7.5 on Hard), so that a normal player can reach it before its countdown ends. Whether that is so must be played.
+- **The Wonder is begun at once**, at (97, 32) inside the walls. The owner, 2026-12-27: "If I remember the map correctly a wonder is preplaced in nineveh at the start with 2 villagers going to work on it directly, they don't save up for it, they then play a normal economic game but never increase how many villagers help build". The file holds no Wonder and no foundation, one villager, and 2500 of wood, stone and gold, so what he saw is the script beginning it from that stock in the first moments. The second villager stands beside the first from the start.
+- **How long it takes** (calculated, not seen): a Wonder is 3500 seconds of one villager's work. By the rule of AoE2 for more builders, two need three quarters of that, 2625 seconds. With the 1000 seconds that it must then stand, Nineveh wins after about 3625 seconds of the game, a good hour, on every level. With one villager it would be 4500 seconds. Whether this is the pressure of time that the owner knows must be played.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.

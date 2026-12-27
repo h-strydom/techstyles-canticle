@@ -129,5 +129,6 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
+- The Hittite Army builds a lost Barracks or Archery Range again, as a general opponent does.
 - To hold the Ruins means that nobody else came by last. Looters stand close to them.
 - Before, we guessed that the Hittite Army attacks from minute 12 on. The guide on Hardest says that nearly nothing comes, so it stays at home now.
