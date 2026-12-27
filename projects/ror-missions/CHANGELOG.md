@@ -8,7 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
-- Enemy towns go on building. Before, a town could stop for good, mostly at about 40 people, because the game held on to an order for a House that it had not found a place for.
+- An enemy town tries again when the game cannot place a building that it ordered. Before, it asked once and then waited for good. It can still stop early: in Naval Warfare it got to 44 people in place of 40.
 - A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.
 - Enemies train as many ships and soldiers as they should. Before, those whose kinds have better forms, such as ships or swordsmen, stopped at a half, a third or a quarter of their number.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.

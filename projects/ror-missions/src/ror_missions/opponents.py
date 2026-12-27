@@ -22,7 +22,17 @@ from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
-from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
+from ror_missions.settings import (
+    RESEARCHES,
+    SAVING_STEPS,
+    TOWN_SIZE,
+    Settings,
+    Town,
+    Transport,
+    all_settings,
+    numbers,
+    rome_id,
+)
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
@@ -98,6 +108,8 @@ def _gather(shares: list[int]) -> list[str]:
 
 
 def _town(rules: Rules, town: Town) -> None:
+    if TOWN_SIZE:
+        rules.rule(["true"], [f"set-strategic-number sn-maximum-town-size {TOWN_SIZE}", "disable-self"])
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
         rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])

@@ -3,6 +3,8 @@
 It keeps such an order for ever, and `can-build` of that kind is false for as long, so a town gets no further House.
 `up-reset-placement` takes the order away, and the rule that gave it gives it again. Only an order that has waited
 `PATIENCE` seconds in one piece is taken away.
+
+It does not find a place for the building. In the game it gave one House more, and then none again.
 """
 
 import re
