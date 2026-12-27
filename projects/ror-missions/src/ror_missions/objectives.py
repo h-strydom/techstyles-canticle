@@ -55,6 +55,8 @@ _Goal = TypedDict(
         "at least": NotRequired[int],
         "holds": NotRequired[int],
         "says": NotRequired[str],  # What is done, with {} for each counter: the number stands first (the owner).
+        "screen": NotRequired[str],  # Shorter words, when those of the original are too long for the screen.
+        "full": NotRequired[str],  # What the full list says beside the line and the words of the original.
         "keep": NotRequired[bool],  # Not to lose it is the goal. It is never ticked.
         "mark": NotRequired[str],
     },
@@ -299,10 +301,11 @@ def write(scenario: Scenario, reader: Reader, original: Original, mission: str, 
         keep = goal.get("keep", False)
         parts, needed, counters = ([], 0, []) if keep else writer.goal(goal)
         mark = goal.get("mark", NOT_NEEDED if keep else NEEDED)
-        says, shown = _words(line), short(line)
+        says, shown = _words(line), goal.get("screen", short(line))
         if counters:  # The number first, and the sentence of the original below it in the full list.
             shown = goal.get("says", "").format(*counters)
             says = f"{shown}\n{says}"
+        says = "\n".join([says, *([more] if (more := goal.get("full")) else [])])
         made = writer.line(f"{mark}{says}", f"{mark}{shown}")
         if keep:
             _ = made.new_condition.timer(timer=FOREVER)

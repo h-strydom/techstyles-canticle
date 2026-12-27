@@ -49,7 +49,7 @@
         "ages": {}
       },
       "trains": {"Scout Ship": 5, "Bowman": 4, "Light Transport": 1},
-      "landing": {"first": 2, "pause": 6, "size": 5},
+      "landing": {"first": 2, "pause": 6, "size": 5, "wood": 300},
       "guards": 1,
       "attack": {
         "first": 5,

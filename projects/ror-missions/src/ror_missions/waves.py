@@ -44,6 +44,7 @@ SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villag
 GUARDS_WITHIN = 12  # So far those go who guard a thing or a place, in tiles. All others go 25.
 WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
+PERSONS_NUMBER = 1  # The player whom a person leads.
 ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
 
 
@@ -261,6 +262,28 @@ def _rival(rules: Rules, leads: Leader, rival: int, *, finds: bool) -> None:
     rules.rule(["goal gl-found-you 0"], [f"set-strategic-number sn-focus-player-number {rival}"])
 
 
+def _turns(rules: Rules, leads: Leader, rival: int) -> None:
+    """Send every third wave to the rival again, once he has found the person. A goal counts each wave once."""
+    rules.constant("gl-turn", 140)
+    rules.constant("gl-turned", 141)
+    rules.rule(["true"], ["set-goal gl-turn 0", "set-goal gl-turned 0", "disable-self"])
+    fresh = ["goal gl-left 1", "goal gl-turned 0", "goal gl-found-you 1"]
+    rules.rule(fresh, ["up-modify-goal gl-turn c:+ 1"])
+    for number, (x, y), when in (
+        (PERSONS_NUMBER, leads.person, "up-compare-goal gl-turn < 3"),
+        (rival, leads.goal, "up-compare-goal gl-turn >= 3"),
+    ):
+        actions = [
+            f"set-strategic-number sn-focus-player-number {number}",
+            f"set-goal gl-camp-x {x}",
+            f"set-goal gl-camp-y {y}",
+            *(["set-goal gl-turn 0"] if number == rival else []),
+        ]
+        rules.rule([*fresh, when], actions)
+    rules.rule(["goal gl-left 1"], ["set-goal gl-turned 1"])
+    rules.rule(["up-compare-goal gl-left != 1"], ["set-goal gl-turned 0"])
+
+
 def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
     """Hear from a trigger that the person has begun the war."""
     waits, latest = attack.get("after") == "war", "war_latest" in attack
@@ -437,6 +460,8 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if rival := attack.get("rival"):
         _rival(rules, leads, rival, finds="finds" in attack)
     _leave(rules, leads, settings)
+    if rival := attack.get("rival"):
+        _turns(rules, leads, rival)
     tour(rules, attack)
     yield "\n".join(rules.lines)
     yield script("general/wave")

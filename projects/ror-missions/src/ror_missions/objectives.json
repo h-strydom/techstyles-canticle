@@ -49,7 +49,7 @@
     ],
     "hints": [1]
   },
-  "ascent-of-egypt-10": {"goals": [{"line": 0, "conditions": [0, 1]}], "hints": [1, 2, 3]},
+  "ascent-of-egypt-10": {"goals": [{"line": 0, "conditions": [0, 1], "screen": "Bring the stolen Artifact back to your Town Center."}], "hints": [1, 2, 3]},
   "ascent-of-egypt-11": {
     "goals": [{"line": 0, "conditions": [0]}],
     "hints": [1, 2]
@@ -85,7 +85,12 @@
       {"line": 0, "conditions": [0, 1, 2, 3], "count": ["Artifacts"], "says": "{} Artifacts of the Spartan baggage train captured"}
     ]
   },
-  "glory-of-greece-7": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
+  "glory-of-greece-7": {
+    "goals": [
+      {"line": 0, "conditions": [1]},
+      {"line": 1, "conditions": [0], "screen": "Escort the Artifact to your Government Center in the north."}
+    ]
+  },
   "glory-of-greece-8": {
     "goals": [
       {"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- ", "says": "{} enemies defeated, or no Wonder of theirs left"},
@@ -120,7 +125,7 @@
   "yamato-5": {"goals": [{"line": 0, "holds": 0}, {"line": 1, "conditions": [0]}]},
   "yamato-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "yamato-7": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
-  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Revolt buildings destroyed"], "says": "{} kinds destroyed: Town Center, Barracks, Archery Range, Stable, Siege Workshop, Dock"}]},
+  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Revolt buildings destroyed"], "says": "{} kinds of Fujiwara buildings destroyed", "full": "All of these must go: Town Center, Barracks, Archery Range, Stable, Siege Workshop, Dock."}]},
   "reign-of-the-hittites-1": {
     "goals": [
       {"line": 1, "conditions": [0, 1], "count": ["Enemies defeated"], "says": "{} enemies eliminated: the Hattians and the Hurrians"}
@@ -197,7 +202,7 @@
     ]
   },
   "enemies-of-rome-2": {"goals": [{"line": 0, "conditions": [0]}]},
-  "enemies-of-rome-3": {"goals": [{"line": 0, "conditions": [0]}]},
+  "enemies-of-rome-3": {"goals": [{"line": 0, "conditions": [0], "screen": "Destroy the Roman army before it destroys the slaves."}]},
   "enemies-of-rome-4": {"goals": [{"line": 0, "conditions": [0]}]},
   "the-first-punic-war-1": {
     "goals": [
@@ -211,5 +216,10 @@
       {"line": 1, "fallen": [2, 3], "mark": ""}
     ]
   },
-  "the-first-punic-war-3": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1]}]}
+  "the-first-punic-war-3": {
+    "goals": [
+      {"line": 0, "conditions": [0]},
+      {"line": 1, "conditions": [1], "screen": "Build your Wonder in the center of Carthage, in the blue flags."}
+    ]
+  }
 }
