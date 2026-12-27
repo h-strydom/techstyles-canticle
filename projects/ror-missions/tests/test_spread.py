@@ -7,7 +7,8 @@ from PIL import Image
 
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import KEPT, all_missions
-from ror_missions.mod import PIN, Campaign, placed, screen_of
+from ror_missions.mod import PIN, Campaign, placed
+from ror_missions.screens import screen_of
 from ror_missions.spread import FROM_THE_EDGE, Placed, from_the_edge, overlap, spread
 
 MISSIONS = tuple(all_missions(KEPT))

@@ -31,6 +31,11 @@ COPY_LANGUAGES = ("python", "lua")
 # TST-3. The part of the changed lines that must run in the tests, in percent.
 MIN_CHANGED_LINES_TESTED = 90
 
+# The memory that each test process gets, and all of them together. So a computer runs at most 4 at once, and fewer
+# when less memory is free. On Linux, the check reports a test file whose process took more than the first.
+TEST_PROCESS_MEMORY = 1024**3
+TEST_MEMORY = 4 * 1024**3
+
 # WRI-4: "under 200 lines". DEC-2: two pages, at about 500 words a page.
 MAX_AGENTS_FILE_LINES = 199
 MAX_DECISION_WORDS = 1000
@@ -113,7 +118,7 @@ MISSION_FILES = "borrowed/aoe1-de/"
 # BOR-7: everything that may be there. A mission is text in our own form, so no scenario with an AI in it can come.
 MISSION_FILES_ALLOWED = re.compile(
     r"ORIGIN\.md|LICENSE\.md|campaigns\.json|texts\.json"
-    + r"|missions/[a-z0-9-]+\.json|(maps|campaigns|victories|screen)/[a-z0-9-]+\.webp|voices/\d+\.mp3"
+    + r"|missions/[a-z0-9-]+\.json|(maps|campaigns|victories|screen|pins)/[a-z0-9-]+\.webp|voices/\d+\.mp3"
 )
 MISSION_WORDS = frozenset(
     {

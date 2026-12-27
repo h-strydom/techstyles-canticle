@@ -145,7 +145,7 @@ def test_two_packages_with_the_same_test_names(repo: Repo) -> None:
     repo.write("tools/maps/tests/conftest.py", "raise SystemExit(3)\n")
     with pytest.raises(ToolFailedError) as stopped:
         _ = _problems(repo, "tests")
-    assert "in tools/maps:" in str(stopped.value)
+    assert "in tools/maps/" in str(stopped.value)
     assert "tools/scenarios/tests/test_reader.py: This test fails" in str(stopped.value)
 
 

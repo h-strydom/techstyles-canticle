@@ -1,6 +1,7 @@
 """Reads the scripts and triggers of Yamato: the tribute of the Soga, the two foes of the Emperor, and who stays."""
 
 import re
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -34,10 +35,11 @@ def _rules(text: str) -> list[str]:
 
 
 def _leaves(mission: str, number: int) -> str:
-    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group 0 gl-wave-size" in each)
+    (rule,) = (each for each in _rules(_script(mission, number)) if "up-create-group 0 0 c: wave" in each)
     return rule
 
 
+@cache
 def _ended(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     name = f"{CAMPAIGN}-{mission}"
     original = wanted(MISSIONS[mission], name, switched_on())

@@ -111,6 +111,12 @@ def test_a_mission_comes_back_with_everything(raid: Invented) -> None:
     assert "1.1," in text
 
 
+def test_nobody_can_change_a_mission_that_all_callers_share(raid: Invented) -> None:
+    _, original = from_text(as_text(_mission(raid)))
+    with pytest.raises(TypeError):
+        original.victory["mode"] = 1  # pyright: ignore[reportIndexIssue] the point of the test
+
+
 @pytest.mark.parametrize(
     ("old", "new", "problem"),
     [

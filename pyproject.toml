@@ -66,7 +66,7 @@ extraPaths = [
 exclude_lines = ["if TYPE_CHECKING:"]
 
 [tool.pytest.ini_options]
-# The check runs each package apart. These folders are for `uv run pytest` by hand.
+# The check runs each test file apart. These folders are for `uv run pytest` by hand.
 testpaths = ["ai", "checks", "projects", "research", "tools"]
 norecursedirs = [".*"]
 addopts = ["--strict-markers", "--strict-config", "-p", "no:cacheprovider"]

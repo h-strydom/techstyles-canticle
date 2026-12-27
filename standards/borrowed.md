@@ -62,7 +62,7 @@ What we keep of the campaigns of AoE1 DE lives in `borrowed/aoe1-de/` and nowher
 
 - Microsoft's notice as its licence file, and an `ORIGIN.md`. Nothing here is under the GPL.
 - The missions as text in a form of our own: map, objects, players, goals and the numbers of their texts. **Never a scenario file, and never anything of an AI**, because the original files carry the AI in them ([OPP-1](opponents.md#opp-1)).
-- The texts of the campaigns, the maps shown before a mission, the pictures of campaigns and victories, and the voices for intro and victory.
+- The texts of the campaigns, the maps shown before a mission, the pictures of campaigns and victories, the figures of units for campaign pins, and the voices for intro and victory.
 
 - Source: [Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules). They do not clearly allow this: they forbid reverse engineering to get at the assets, and their licence cannot be passed on. The owner chose it knowing that: [decision 0018](decisions/0018-missions-of-aoe1-are-in-the-repository.md).
 - Mark: our own judgement

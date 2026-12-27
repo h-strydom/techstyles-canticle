@@ -11,7 +11,6 @@ import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NotRequired, TypedDict, cast
 
 from PIL import Image
 
@@ -20,10 +19,11 @@ from ror_missions.book import BOOK, FONT, in_the_book, on_page, sheet
 from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
-from ror_missions.kept import load
+from ror_missions.kept import KEPT, load
 from ror_missions.layout import short_name
 from ror_missions.pages import narrated, pages, turns
-from ror_missions.pins import LIST, STATES, file_of, paint, painted, pictures
+from ror_missions.pins import LIST, STATES, draw, file_of, paint, painted, pictures
+from ror_missions.screens import Pin, Screen, figure_file, figure_of, screen_of
 from ror_missions.spread import Placed, spread
 from ror_missions.voices import seconds, voice
 
@@ -41,25 +41,6 @@ TEXT_RECT = (230, 400, 1300, 1350)
 type Json = str | int | float | list[Json] | dict[str, Json]
 
 
-class _Pin(TypedDict):
-    at: list[float]
-    icon: NotRequired[str]  # A pin of Return of Rome, or
-    sprite: NotRequired[str]  # a picture of a unit in AoE1 DE, with
-    frame: NotRequired[int]  # which of its pictures, and
-    scale: NotRequired[float]  # how large it stands in its pin.
-    size: NotRequired[int]
-    label: NotRequired[str]  # Where the name stands: "below", or "above".
-
-
-class Screen(TypedDict):
-    """The mission whose map shows the whole land, the colour of the pins, and where each mission lies on that map."""
-
-    map: int
-    colour: str
-    missions: list[_Pin]
-    finished: NotRequired[bool]  # Seen in the game and ready to play: `install` takes it without being named.
-
-
 @dataclass(frozen=True)
 class Campaign:
     """A campaign with its finished scenarios."""
@@ -72,18 +53,6 @@ class Campaign:
     def slug(self) -> str:
         """Return the name for files."""
         return campaign_slug(self.title)
-
-
-def screen_of(slug: str) -> Screen:
-    """Say how the screen of a campaign looks.
-
-    Raises:
-        UnreadableError: nobody has said it yet.
-    """
-    known = cast("dict[str, Screen]", json.loads(Path(__file__).with_name("screens.json").read_text(encoding="utf-8")))
-    if slug not in known:
-        raise UnreadableError(f"screens.json does not say how the screen of {slug} looks.")
-    return known[slug]
 
 
 def _text(text: str) -> bytes:
@@ -165,14 +134,14 @@ def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[st
             "ChildWidgets": [],
         }
     }
-    colour, icons = screen["colour"], _icons(screen)
+    materials = [_material_of(pin, screen["colour"]) for pin in screen["missions"]]
     buttons = [
-        _button(mission.number, _named(mission), pin, painted(icon, colour))
-        for mission, pin, icon in zip(campaign.missions, placed(campaign, screen, size), icons, strict=True)
+        _button(mission.number, _named(mission), pin, material)
+        for mission, pin, material in zip(campaign.missions, placed(campaign, screen, size), materials, strict=True)
     ]
     own: list[Json] = [
         {"Material": f"{name}{state}", "FileName": file_of(name, state), "Blend": "InverseAlpha"}
-        for name in sorted({painted(icon, colour) for icon in icons} - set(icons))
+        for name in sorted(set(materials) - set(_icons(screen)))
         for state in STATES
     ]
     return {
@@ -183,15 +152,25 @@ def layout(campaign: Campaign, screen: Screen, size: tuple[int, int]) -> dict[st
 
 
 def _icons(screen: Screen) -> list[str]:
-    """Name the pin of each mission.
+    """Name the pins that are the game's own, before they are painted."""
+    return [pin["icon"] for pin in screen["missions"] if "icon" in pin]
 
-    Raises:
-        UnreadableError: a pin is a picture of AoE1 DE, and nothing draws those yet.
-    """
-    icons = [pin.get("icon", "") for pin in screen["missions"]]
-    if "" in icons:
-        raise UnreadableError("screens.json asks for a pin with a picture of AoE1 DE, and we cannot draw one yet.")
-    return icons
+
+def _material_of(pin: Pin, colour: str) -> str:
+    """Name the pin of a mission in the screen's file: the game's, or our own drawing."""
+    if "icon" in pin:
+        return painted(pin["icon"], colour)
+    return "CanticlePin" + "".join(word.title() for word in figure_of(pin, colour).split("-"))
+
+
+def _drawn(screen: Screen, kept: Path) -> dict[str, tuple[Path, float]]:
+    """Give each pin that we draw: the picture it comes from, and how large the figure stands in it."""
+    colour = screen["colour"]
+    return {
+        _material_of(pin, colour): (kept / figure_file(pin, colour), pin.get("scale", 1.0))
+        for pin in screen["missions"]
+        if "icon" not in pin
+    }
 
 
 def _named(mission: Mission) -> str:
@@ -304,18 +283,25 @@ def game_files(campaign: str, game: Path) -> list[Path]:
     return [game / BOOK, game / FONT, *listed, *painted_pins.values()]
 
 
-def check(campaign: str, game: Path) -> None:
+def check(campaign: str, game: Path, kept: Path = KEPT) -> None:
     """Look for what a mod needs, before anything is written.
 
     Raises:
-        UnreadableError: the game has no book, font or pin, or nobody has said how the screen of the campaign looks.
+        UnreadableError: the game has no book, font or pin, the repository's picture of a pin is missing or
+            damaged, or nobody has said how the screen of the campaign looks.
     """
     screen = screen_of(campaign_slug(campaign))
-    icons = _icons(screen)
+    for figure, _ in _drawn(screen, kept).values():
+        try:
+            with Image.open(figure) as kept_picture:
+                _ = kept_picture.load()
+        except (OSError, SyntaxError):  # Pillow says the second for some damaged files.
+            text = f"{figure} is missing or damaged. `ror-missions keep` makes it from an installed AoE1 DE."
+            raise UnreadableError(text) from None
     for needed in (BOOK, FONT):
         if not (game / needed).is_file():
             raise UnreadableError(f"There is no {needed} in {game}. Name the folder of the installed AoE2 DE.")
-    _ = pictures(icons, screen["colour"], game)
+    _ = pictures(_icons(screen), screen["colour"], game)
 
 
 def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path], folder: Path) -> Path:
@@ -334,6 +320,8 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     shows = intros(campaign, texts, sources[0])
     size = _draw(campaign, screen, sources, mod, _slide_counts(campaign, texts))
     paint(pictures(_icons(screen), screen["colour"], sources[1]), screen["colour"], place)
+    for material, (figure, scale) in _drawn(screen, sources[0]).items():
+        draw(figure, scale, material, place)
     _speak(campaign, sources[0], mod)
     files = [
         (_named(mission), path.read_bytes())
