@@ -101,7 +101,7 @@ def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
     return [
         "up-full-reset-search",
         *(
-            ["up-set-target-point gl-home-x", f"up-filter-distance c: -1 c: {far}"]
+            [f"up-set-target-point {_centre(attack)}", f"up-filter-distance c: -1 c: {far}"]
             if (far := attack.get("within"))
             else []
         ),
@@ -110,6 +110,10 @@ def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
         "up-remove-objects search-local object-data-type == hero",
         *_ashore(settings, leads),
     ]
+
+
+def _centre(attack: Attack) -> str:
+    return "gl-reach-x" if "around" in attack else "gl-home-x"
 
 
 def _ashore(settings: Settings, leads: Leader) -> list[str]:
@@ -131,6 +135,11 @@ def _ashore(settings: Settings, leads: Leader) -> list[str]:
 def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     """Count who can leave: all of them but the guards. Mounted archers go alone, and all others are the guards."""
     rules.constant("hero", leads.hero)
+    if around := settings.get("attack", {}).get("around"):
+        for name, value in {"gl-reach-x": 88, "gl-reach-y": 89}.items():
+            rules.constant(name, value)
+        place = [f"set-goal gl-reach-x {around[0]}", f"set-goal gl-reach-y {around[1]}"]
+        rules.rule(["true"], [*place, "disable-self"])
     if _ashore(settings, leads):
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)

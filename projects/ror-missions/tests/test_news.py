@@ -64,6 +64,19 @@ def test_a_failed_install_names_the_version_that_is_still_played(root: Path) -> 
     assert still_installed(root) == "You still play version 1."
 
 
+def test_a_take_after_work_that_was_thrown_away_names_only_the_version(root: Path) -> None:
+    """The place of the last take is no part of this history, so nobody can say what is new since then."""
+    start = _git(root, "rev-parse", "HEAD")
+    _ = _git(root, "update-ref", TAKEN, _commit(root, NEW))
+    _ = _git(root, "update-ref", "HEAD", start)
+    assert news(root) == ["Version 1."]
+
+
+def test_a_folder_without_git_remembers_nothing(tmp_path: Path) -> None:
+    assert not remember_installed(tmp_path)
+    assert not still_installed(tmp_path)
+
+
 def test_a_copy_that_never_merged_says_nothing(root: Path) -> None:
     assert news(root) == []
 

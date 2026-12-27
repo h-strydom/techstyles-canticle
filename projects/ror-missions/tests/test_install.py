@@ -143,7 +143,7 @@ def test_takes_over_our_mod_that_was_unpacked_by_hand(
     assert run(profile) == 0
     assert (mod / MARKER).is_file()
     assert [(mod / name).read_text(encoding="utf-8") for name in BUILT] == ["new"] * len(BUILT)
-    assert not (mod / "MODES").exists()
+    assert "MODES" not in [path.name for path in mod.iterdir()]  # Windows finds `modes` by this name too.
     assert sorted(path.name for path in (profile / "mods").iterdir()) == ["canticle-kept", "local"]
 
 

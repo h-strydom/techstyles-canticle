@@ -29,6 +29,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Naval Warfare: the enemy lands soldiers, and sends its ships.
 - A Wonder of the World: the enemy lands soldiers, and your Wonder goes up about four times as fast.
 - Siege in Canaan: the enemy's army gets better with time.
+- Siege in Canaan: the better army does not stop coming any more, when its first soldiers have fallen. Its upgrades never hold back a wave.
 
 ### Glory of Greece
 
@@ -39,6 +40,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Siege of Athens: the Thebans are your enemy from the start, and guard their camp. They were your ally.
 - The Conquest of Crete: you get the town when you reach it, and not at the start.
 - Acropolis: the enemy's army gets better with time.
+- Acropolis: the upgrades of the enemy never make a wave later or smaller. With little income it does without them.
 
 ### Reign of the Hittites
 

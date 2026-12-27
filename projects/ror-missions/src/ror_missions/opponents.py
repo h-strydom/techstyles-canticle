@@ -4,10 +4,12 @@
 script waits for. Whoever is not in opponents.json stands still.
 """
 
+import math
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from ror_missions.army import grow, train
+from ror_missions.army import count, grow, train
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
 from ror_missions.names import object_name
@@ -130,8 +132,9 @@ def _army(rules: Rules, settings: Settings) -> None:
         else []
     )
     if "army" in settings:
+        count(rules, settings)
         grow(rules, settings, LEVELS, RESEARCHES)
-        train(rules, settings, ready)
+        train(rules, settings, ready, LEVELS)
         return
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
@@ -302,12 +305,31 @@ def has_town(player: Player, mission: str) -> bool:
     return "town" in all_settings().get(mission, {}).get(str(player.number), {})
 
 
+def _posts(player: Player, settings: Settings) -> dict[str, int]:
+    """Count the soldiers on the map who stand too far to ever leave, for an army that grows.
+
+    They count against what he wants of their kind, so he would never replace those who can leave.
+    """
+    attack = settings.get("attack", {})
+    if "army" not in settings or "within" not in attack:
+        return {}
+    centre = attack.get("around")
+    if centre is None:
+        (home,) = (thing for thing in player.objects if object_name(thing.kind) == "Town Center")
+        centre = [int(home.x), int(home.y)]
+    far = [each for each in player.objects if math.dist((each.x, each.y), centre) > attack.get("within", 0)]
+    return dict(Counter(name for each in far if (name := object_name(each.kind)) in settings.get("trains", {})))
+
+
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
     if settings is None:
         return script("still")
     player = original.players[number - 1]
+    if posts := _posts(player, settings):
+        settings = settings.copy()
+        settings["posts"] = posts
     stops = way(original, player) if "scouts" in settings else []
     ships = _shipping(original, player, settings)
     leads = leader(original, player, mission)
