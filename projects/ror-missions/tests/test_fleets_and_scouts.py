@@ -216,11 +216,11 @@ def test_a_player_without_a_ship_has_no_water() -> None:
 def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
     (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
-    assert "(up-filter-distance c: -1 c: 25)" in leaves
+    assert "(up-filter-distance c: -1 c: 30)" in leaves
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     (home,) = (thing for thing in original.players[1].objects if object_name(thing.kind) == "Town Center")
     soldiers = [thing for thing in original.players[1].objects if object_name(thing.kind) in {"Bowman", "Clubman"}]
-    near = [thing for thing in soldiers if (thing.x - home.x) ** 2 + (thing.y - home.y) ** 2 <= 25**2]
+    near = [thing for thing in soldiers if (thing.x - home.x) ** 2 + (thing.y - home.y) ** 2 <= 30**2]
     assert len(near) >= 12 + settings.all_settings()["ascent-of-egypt-12"]["2"].get("guards", 0)
     assert len(soldiers) - len(near) >= 16
 

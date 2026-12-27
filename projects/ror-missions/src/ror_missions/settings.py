@@ -97,12 +97,24 @@ class Scouting(TypedDict):
     waits: float
 
 
+class Step(TypedDict, total=False):
+    """From this minute on his army is better (army.py). `trains` says how many of a kind he wants from then on."""
+
+    minute: float
+    researches: list[str]
+    trains: dict[str, int]
+    builds: dict[str, int]
+    siege: int  # So many siege weapons a wave takes from then on.
+    gather: list[int]  # As in a town, from then on.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
     town: Town
     trains: dict[str, int]
     researches: list[str]
+    army: list[Step]
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
