@@ -43,7 +43,7 @@ def _ended(invented: Invented, mission: str = "", comfort: Comfort | None = None
     invented.size = (10, 10)
     original = read(mission_file(invented))
     scenario, numbers = laid_out(original)
-    end(scenario, original, numbers, mission, comfort or Comfort())
+    _ = end(scenario, original, numbers, mission, comfort or Comfort())
     count = triggers_of(original, mission, comfort or Comfort())
     assert len(scenario.trigger_manager.triggers) == count
     _SCENARIOS.append(scenario)  # The library forgets a scenario that nobody holds.

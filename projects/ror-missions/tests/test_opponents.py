@@ -288,7 +288,7 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     assert "(train" not in text
     assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
     scenario, numbers = laid_out(original, mission)
-    end(scenario, original, numbers, mission, Comfort())
+    _ = end(scenario, original, numbers, mission, Comfort())
     (told,) = (each for each in scenario.trigger_manager.triggers if each.name.startswith("Babylon (2) hears"))
     assert [each.ai_script_goal for each in told.effects] == [2]
     (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
@@ -298,7 +298,7 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
 def test_the_sources_of_a_town_give_half_as_much_again_at_a_smaller_income() -> None:
     mission = "reign-of-the-hittites-2"
     scenario, numbers = laid_out(MISSIONS[mission], mission)
-    end(scenario, MISSIONS[mission], numbers, mission, Comfort())
+    _ = end(scenario, MISSIONS[mission], numbers, mission, Comfort())
     changes = [each for each in scenario.trigger_manager.triggers if each.name.endswith("sources last longer")]
     assert [each.name.partition(" (")[2][0] for each in changes] == ["3", "4", "5"]  # The guards of 2 gather nothing.
     more, slower = 1.0, 1.0

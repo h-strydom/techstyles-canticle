@@ -246,8 +246,13 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
 
 
 def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
-    """The older version made ruins of discoveries."""
-    assert new_object(10) == 16
+    """Berry Bush, House and Town Center have the same number in both games."""
+    assert [new_object(kind) for kind in (59, 70, 109)] == [59, 70, 109]
+
+
+def test_a_discovery_is_no_red_rug() -> None:
+    """The object that Return of Rome calls Discovery, 16, draws as a small rug. The Ruins are a clear landmark."""
+    assert new_object(10) == 52
 
 
 def test_dry_shrubs_are_not_green() -> None:
@@ -276,9 +281,9 @@ def test_rocks_on_land_are_the_light_ones_and_stay_open() -> None:
     text = files("ror_missions").joinpath("conversion.json").read_text(encoding="utf-8")
     table = cast("dict[str, dict[str, dict[str, object]]]", json.loads(text))["objects"]
     rocks = {int(kind): str(row["name"]) for kind, row in table.items() if str(row["name"]).startswith("Rock ")}
-    wet = {kind for kind, name in rocks.items() if name.endswith("(Water)")}
-    assert {new_object(kind) for kind in wet} == {389}
-    assert {new_object(kind) for kind in set(rocks) - wet} == {396}
+    assert {new_object(kind) for kind in rocks} == {396}  # Those in the water too.
+    shown = {new_direction(kind, 0.0, (x, y)) for kind in rocks for x in range(30) for y in range(30)}
+    assert not shown & {3.0, 4.0}  # Those frames are nearly black.
     assert {new_object(416), new_object(417)} == {863}  # Pebbles are small: a heap of small stones.
     text = files("ror_missions").joinpath("footprints.json").read_text(encoding="utf-8")
     footprints = cast("dict[str, dict[str, object]]", json.loads(text))

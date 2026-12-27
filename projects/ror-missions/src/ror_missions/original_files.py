@@ -52,12 +52,31 @@ def texts_in(installation: Path) -> dict[int, str]:
     return {int(match[1]): match[2].replace("\\n", "\n").replace('\\"', '"') for match in found if match}
 
 
+# The texts say what one sees. A Discovery of the original is a white horse on the ground, ours is the ruins of a stone
+# circle (substitutes.md). The narrator still speaks of the horse.
+_FLAG = "The color of the flag corresponds to the color of the unit that captures the Discovery."
+_SEEN = (
+    ("Discoveries are in the shape of a white horse\n", "Discoveries are stone circles, ruins around a pool\n"),
+    ("the shape of a white horse etched into the ground", "the ruins of a stone circle"),
+    ("in the shape of a white horse and can be controlled by", "stone circles and can be controlled by"),
+    ("Walk through the Discovery to capture it", "Walk up to the Discovery to capture it"),
+    ("must walk through or right next to it", "must walk right up to it"),
+    ("a flag will rise above it. " + _FLAG, "you are told of it, and the ruins take your colour."),
+)
+
+
+def _as_seen(text: str) -> str:
+    for said, meant in _SEEN:
+        text = text.replace(said, meant)
+    return text
+
+
 def kept_texts(installation: Path) -> dict[int, str]:
     """Read the texts of the game or of the repository, or nothing when there are none."""
     kept = installation / "texts.json"
     if kept.is_file():
         found = cast("dict[str, str]", json.loads(kept.read_text(encoding="utf-8")))
-        return {int(number): text for number, text in found.items()}
+        return {int(number): _as_seen(text) for number, text in found.items()}
     return texts_in(installation) if (installation / TEXTS).is_file() else {}
 
 

@@ -27,7 +27,7 @@ NEAR = 4
 def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     original = MISSIONS[mission]
     scenario, ids = laid_out(original, mission)
-    end(scenario, original, ids, mission, Comfort())
+    _ = end(scenario, original, ids, mission, Comfort())
     found = [
         trigger
         for trigger in scenario.trigger_manager.triggers

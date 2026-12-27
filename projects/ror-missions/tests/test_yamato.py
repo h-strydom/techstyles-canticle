@@ -42,7 +42,7 @@ def _ended(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     name = f"{CAMPAIGN}-{mission}"
     original = wanted(MISSIONS[mission], name, switched_on())
     scenario, ids = laid_out(original, name)
-    end(scenario, original, ids, name, switched_on())
+    _ = end(scenario, original, ids, name, switched_on())
     return scenario, ids, scenario.trigger_manager.triggers
 
 

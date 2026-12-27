@@ -14,7 +14,7 @@ from ror_missions.settings import rome_id
 
 SCOUT, DISCOVERY = "Scout", "Discovery"
 TIMER, EVERY = 5, 3  # His orders come every few seconds.
-THERE = 2  # Tiles. So near a trigger counts the Discovery as found.
+SEEN_FROM = 3  # Tiles from the middle of a Discovery that a trigger sees. Its ruins fill up to 2 of them on a side.
 
 
 def _far(one: Object, other: Object) -> float:
@@ -65,7 +65,7 @@ def search(rules: Rules, stops: Sequence[tuple[int, int]]) -> None:
         ["up-get-point position-object gl-scout-x", "up-get-point-distance gl-scout-x gl-stop-x gl-away"],
     )
     rules.rule(
-        [*now, f"up-compare-goal gl-away <= {THERE}"],
+        [*now, f"up-compare-goal gl-away <= {SEEN_FROM}"],
         [
             "up-modify-goal gl-leg c:+ 1",
             *("up-modify-goal gl-leaves g:= gl-time", "up-modify-goal gl-leaves g:+ gl-scout-waits"),

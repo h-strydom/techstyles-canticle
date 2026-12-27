@@ -65,7 +65,7 @@ All kinds of one line look the same in Return of Rome. A choice was made by name
 | Pebbles Grey, Pebbles Sand | RUBBLE_1_X_1 | 8 | Decided, as above |
 | Dead tree | PLANT_DEAD | 649 | **Yes.** A small plant for a tree, see [below](#plants-paths-and-beach) |
 | Grass Clump | GRASS_PATCH_GREEN | 8,271 |  |
-| Rock (Water) | SEA_ROCKS_1 | 4,998 |  |
+| Rock (Water) | SEA_ROCKS_2, frames 0, 1 and 5 | 4,998 | Decided, as above |
 | Beach articles | DRIFTWOOD_GROUND | 896 | **Yes.** All are driftwood now |
 | Desert Patch | GRASS_PATCH_DRY | 830 |  |
 | Tree Ash, Tree Elm, Tree Maple | TREE_OAK | 545 |  |
@@ -82,7 +82,7 @@ In the original a rock on land has no size and no height, and is drawn flat on t
 
 **The owner decided on 2026-12-26**, who has the original at hand: none of the rocks of Return of Rome looks like it, so we take a nice looking rock and search no further for likeness. The way stays open everywhere.
 
-- **What we take:** the rocks of the beach, `SEA_ROCKS_2`. Of the rocks of Return of Rome that do not block, only they and those of the sea are rocks. The sea rocks were nearly black.
+- **What we take:** the rocks of the beach, `SEA_ROCKS_2`. Of the rocks of Return of Rome that do not block, only they and those of the sea are rocks. The sea rocks were nearly black, so they are not used in the water either: there the three lightest pictures of the beach rocks stand, 0, 1 and 5. Neither blocks a way, so where ships and feet can go is as before. What is as dark on our maps after this are firs and cypresses, which are trees.
 - **Frames:** there the direction of an object chooses its picture, so the table names frames for each family. The desert and the grey rocks have two each, and the place of a rock picks one, so that not all of a family look alike. The original rocks have one picture each, and nearly all have direction 0, so nothing of the original is lost. Frames 3 and 4 are nearly black, and are not used.
 - **What was seen:** in a picture of Opening Moves from the game, 2 cracks and 15 shrubs show the frame whose number is their direction. No rock with frame 2 or 5 was seen yet.
 - **Not taken:** the pile of stone looks like a stone mine that has stone to give. Every large rock blocks the way.
@@ -106,7 +106,9 @@ Chosen by the pictures of Return of Rome on 2026-12-26. The pictures of the orig
 - **By ship:** the same, but for one place. Ships of Return of Rome sail over a beach. In The Rise of Rome 4 that joins two seas of 1,454 and 1,204 tiles. The build names it. Whether a ship really does that must be seen in the game.
 - **Not covered:** narrow gaps. A single tree fills a tile now and only a part of one in the original, and most units are a little slimmer.
 
-The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. In a playtest of that version its count stayed at 0, so a trigger counts for each player who comes near.
+A Discovery is the Ruins (52), a stone circle with a pool. In the original it is a white horse drawn on the ground. The object of Return of Rome that is called Discovery draws as a small red rug, and neither game has a horse of stone or chalk among its objects. The older version used the Ruins too, and the owner asked for ruins. They block 3 x 3 tiles and more where they stand between tiles, so a trigger sees you from 3 tiles. No way is cut off, and each side that was open can still be reached. They count for no victory, because our scenarios set a victory that no number of Ruins reaches. Whoever comes near may own them, also an opponent, without effect. When you find one, it should take your colour. In Crossing the Alps a real Ruins and a Discovery look the same. Return of Rome counts no Discovery, so a trigger counts for each player who comes near. Nothing of this was seen in the game.
+
+A campaign mod could give one of our own pictures to an object that no mission uses, by shipping a graphics file of that name, without a data mod. That was not tried and not built.
 
 5,727 objects have the state 7 in the original, and not the usual 2. Nearly all are scenery, and one each is a Clubman, a Bowman and a Long Swordsman. We do not know what 7 means. We write 2 for all, because the library says that 7 hides an object.
 

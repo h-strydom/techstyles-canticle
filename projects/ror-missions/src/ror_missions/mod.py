@@ -6,6 +6,7 @@ stands in research/old-findings.md, facts 6 to 14.
 """
 
 import json
+import shutil
 import struct
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -20,9 +21,11 @@ from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.kept import load
+from ror_missions.layout import short_name
+from ror_missions.pages import narrated, pages, turns
 from ror_missions.pins import LIST, STATES, file_of, paint, painted, pictures
 from ror_missions.spread import Placed, spread
-from ror_missions.voices import voice
+from ror_missions.voices import seconds, voice
 
 VERSION, DATA_SETS = b"2.00", (11,)  # Return of Rome is data set 11 (F-0003).
 NAME_BYTES, TEXT_MARK = 256, 0x0A60
@@ -31,7 +34,7 @@ WIDGETS = Path("modes", "Pompeii", "widgetui")
 SOUNDS = Path("modes", "Pompeii", "resources", "_common", "drs", "sounds")
 PIN, LETTER = 260, 24  # The size of a pin, and the width of a letter in its name.
 NAME_BELOW, NAME_ABOVE = -95, -50  # Where the name begins: from the lower edge of the pin, or from the upper one.
-STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. The player reads or listens, and then goes on by himself.
+STAYS, FADE, APPEARS = 600, 0.2, 1.5  # Seconds. A slide stays so long: the player goes on by himself.
 INTRO, VICTORY = 0, 2  # Which of the five texts of a mission.
 TEXT_RECT = (230, 400, 1300, 1350)
 
@@ -224,36 +227,63 @@ def _pictures(slug: str, number: int) -> str:
     return f"textures/campaign/{slug}/{number}/intro/%d.png"
 
 
-def intros(campaign: Campaign, texts: Mapping[int, str]) -> dict[str, Json]:
+def _intro(text: str, mission: str, length: float) -> list[Json]:
+    """Put a long text on several slides. A slide turns by itself only while the next one holds what the voice says."""
+    made = pages(text, narrated(mission))
+    times = turns(made, length)
+    stays = [STAYS] * (len(made) - len(times))
+    return [slide(page.text, seconds=time) for page, time in zip(made, [*times, *stays], strict=True)]
+
+
+def intros(campaign: Campaign, texts: Mapping[int, str], kept: Path) -> dict[str, Json]:
     """Write what the game shows before each mission, and after its victory."""
     scenarios: list[Json] = []
     for mission in campaign.missions:
         messages, pictures = load(mission).messages, _pictures(campaign.slug, mission.number)
+        length = seconds(kept / "voices" / f"{messages[INTRO]}.mp3")
+        before = _intro(texts[messages[INTRO]], short_name(mission), length)
+        won = texts[messages[VICTORY]]
+        after: list[Json] = [slide(page.text) for page in pages(won, frozenset())]
         shows = {
-            name: slide_show(pictures, _sound(campaign.slug, mission.number, which), [slide(texts[messages[which]])])
-            for name, which in (("IntroSequence", INTRO), ("OutroSequence", VICTORY))
+            name: slide_show(pictures, _sound(campaign.slug, mission.number, which), made)
+            for name, which, made in (("IntroSequence", INTRO, before), ("OutroSequence", VICTORY, after))
         }
         scenarios.append(shows)
     return {"Scenarios": scenarios}
+
+
+def _slide_counts(campaign: Campaign, texts: Mapping[int, str]) -> list[int]:
+    """Give for each mission how many slides its intro or its victory has, whichever has more."""
+    counts: list[int] = []
+    for mission in campaign.missions:
+        messages = load(mission).messages
+        before = pages(texts[messages[INTRO]], narrated(short_name(mission)))
+        counts.append(max(len(before), len(pages(texts[messages[VICTORY]], frozenset()))))
+    return counts
 
 
 def save_json(path: Path, value: dict[str, Json]) -> None:
     _ = path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _draw(campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: Path) -> tuple[int, int]:
-    """Save the pictures, and return the size of the map in the book."""
+def _draw(
+    campaign: Campaign, screen: Screen, sources: tuple[Path, Path], mod: Path, counts: list[int]
+) -> tuple[int, int]:
+    """Save the pictures, and return the size of the map in the book. Each slide of a mission has its own copy."""
     kept, game = sources
     size = (0, 0)
-    for mission in campaign.missions:
+    for mission, count in zip(campaign.missions, counts, strict=True):
         with Image.open(kept / "maps" / f"{campaign.slug}-{mission.number}.webp") as chart:
             if mission.number == screen["map"]:
                 size = chart.size
                 book = mod / RESOURCES / f"{campaign.slug}.dds"
                 in_the_book(chart, game).save(book, pixel_format="DXT1")
-            target = mod / WIDGETS / _pictures(campaign.slug, mission.number).replace("%d", "1")
-            target.parent.mkdir(parents=True)
-            sheet(chart, mission.title, kept / "screen", game).save(target)
+            pictures = str(mod / WIDGETS / _pictures(campaign.slug, mission.number))
+            first = Path(pictures.replace("%d", "1"))
+            first.parent.mkdir(parents=True)
+            sheet(chart, mission.title, kept / "screen", game).save(first)
+            for number in range(2, count + 1):
+                _ = shutil.copyfile(first, pictures.replace("%d", str(number)))
     return size
 
 
@@ -301,7 +331,8 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     mod.mkdir(parents=True)
     place = mod / RESOURCES
     place.mkdir(parents=True)
-    size = _draw(campaign, screen, sources, mod)
+    shows = intros(campaign, texts, sources[0])
+    size = _draw(campaign, screen, sources, mod, _slide_counts(campaign, texts))
     paint(pictures(_icons(screen), screen["colour"], sources[1]), screen["colour"], place)
     _speak(campaign, sources[0], mod)
     files = [
@@ -310,7 +341,7 @@ def make(campaign: Campaign, texts: Mapping[int, str], sources: tuple[Path, Path
     ]
     _ = (place / f"{campaign.title}.aoe2campaign").write_bytes(campaign_file(campaign.title, files))
     save_json(place / f"{campaign.title}_layout.json", layout(campaign, screen, size))
-    save_json(place / f"{campaign.title}.json", intros(campaign, texts))
+    save_json(place / f"{campaign.title}.json", shows)
     about = description(campaign.title)
     save_json(mod / "info.json", {"Author": AUTHOR, "CacheStatus": 0, "Description": about, "Title": campaign.title})
     return mod

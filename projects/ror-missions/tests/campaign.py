@@ -38,5 +38,5 @@ class Campaign:
         """Give the mission as we convert it, with the triggers that end it."""
         name, original = f"{self.name}-{mission}", self.missions[mission]
         scenario, ids = laid_out(changes.on_top_of(original, name), name)
-        end(scenario, original, ids, name, Comfort())
+        _ = end(scenario, original, ids, name, Comfort())
         return scenario

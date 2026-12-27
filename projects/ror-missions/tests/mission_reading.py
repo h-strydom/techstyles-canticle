@@ -24,7 +24,7 @@ def rules(text: str) -> list[str]:
 def ended(name: str, original: Original) -> tuple[Scenario, dict[int, int]]:
     """Lay a mission out and write how it ends. The second value gives the new number of each object."""
     scenario, ids = laid_out(original, name)
-    end(scenario, original, ids, name, Comfort())
+    _ = end(scenario, original, ids, name, Comfort())
     return scenario, ids
 
 

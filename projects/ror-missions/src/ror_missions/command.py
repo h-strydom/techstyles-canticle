@@ -26,6 +26,7 @@ from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.wording.counts import counts
+from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
 
@@ -93,6 +94,8 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     words = commands.add_parser("wording", help="make the test of what the game shows of formatted text")
     _ = words.add_argument("game", type=Path, help="the folder of the installed AoE2 DE, which has the book")
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    goals = commands.add_parser("goals", help="make the test of the forms of objectives")
+    _ = goals.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
     _ = count.add_argument("game", type=Path, help="the folder of the installed AoE2 DE")
     listen = commands.add_parser("listen", help="say what the sound did in a recording of the show of three slides")
@@ -206,6 +209,12 @@ def _suite(options: _Options) -> int:
     return 0
 
 
+def _goals(options: _Options) -> int:
+    for path in make_goals(options.folder):
+        print(path)
+    return 0
+
+
 def _wording(options: _Options) -> int:
     for path in make_test(options.game, options.folder):
         print(path)
@@ -265,6 +274,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "keep": _keep,
     "campaign": _campaign,
     "wording": _wording,
+    "goals": _goals,
     "counts": _counts,
     "listen": _listen,
     "install": _install,
