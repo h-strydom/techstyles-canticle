@@ -24,7 +24,7 @@ PAIRS = tuple((source, short) for source in KINDS for short in KINDS if source !
 def balances(settings: Settings) -> bool:
     """Say whether his villagers move. A goal of food and a Wonder have shares of their own."""
     town = settings.get("town")
-    return town is not None and "keeps_food" not in town and "wonder" not in town
+    return town is not None and not any(each in town for each in ("keeps_food", "wonder", "monument"))
 
 
 def forgotten() -> list[str]:

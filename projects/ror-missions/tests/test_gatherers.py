@@ -114,3 +114,7 @@ def test_there_are_farms_for_those_who_come_to_the_food() -> None:
     assert "gl-moved-wood-food" in farms
     assert "(can-build farm-first)" in farms or "(can-build 50)" in farms
     assert "up-modify-goal gl-farms-short c:* 2" in text
+
+
+def test_nobody_leaves_the_wood_where_a_wonder_is_built_again() -> None:
+    assert Town("voices-of-babylon-8", 2).rules == []
