@@ -131,3 +131,4 @@ Status: proposed
 - The Heavy Horse Archers at the camps are Gaia in the file, and meant for you. Carthage must not get them.
 - **Known fault of the old version:** when Scipio died, the mission went on and could not be won. The owner's repair called it a defeat, and was never published. It was right.
 - New Centurions and Armored Elephants come by triggers: one of each every 4 minutes, up to 8 of a kind, at (60, 22). The Centurions stop with the camp at (55, 24), the elephants with that at (35, 74). Times, numbers and places are our guesses.
+- Carthage (3) builds a Barracks or Stable again when none is left, as long as it has villagers.

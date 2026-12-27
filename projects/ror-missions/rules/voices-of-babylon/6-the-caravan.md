@@ -165,5 +165,6 @@ Status: proposed
 - The file marks players 3, 4 and 5 as persons and not as computers. In Return of Rome they must be computer players, or the mission waits for people.
 - Your resources only pay for technologies and healing. You own no building at the start.
 - The file asks each opponent to destroy 0 things of kind 0 that are yours. It means that nothing of yours is left: the owner lost when he had no unit any more. The loss of the Artifact alone is no defeat in the file.
-- A trigger counts your civilians, soldiers and Priests. That this ends the mission in the game is not seen.
+- A trigger counts your civilians, soldiers and Priests.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
+- **Seen in the game on 2026-12-27:** the defeat.

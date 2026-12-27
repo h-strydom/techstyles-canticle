@@ -97,7 +97,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt". A list on the screen would help.
+- To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt", so our objective counts the six kinds that are gone and names them.
 - It can build most of these again as long as a villager lives.
 - The standard rules of the file let an opponent win by a Wonder too, and the table in the [README](../README.md#wonders) lists the Fujiwara for that. The owner says that they never try it. So their AI builds none.
 - His answer can also mean that he won before they began one. No guide tells of a Wonder here either, so we keep it.

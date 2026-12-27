@@ -129,3 +129,6 @@ Status: proposed
 - **Antony's ships are left out.** Only guides tell of them. The mission's own text has him cross the gulf, and asks you for a fleet, but names no ship of his.
 - **The build's choice:** both land beside your first camp, because nobody can say where you move it. Antony from minute 8, the Egyptians from minute 12.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- Antony builds a lost Barracks or Dock again, and a Market, so that he can farm. The Egyptians build a lost Dock again.
+- While the Egyptians have no transport, a warship is trained only with 300 wood (our choice, so that the transport gets its wood).
+- Antony and the Egyptians can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.

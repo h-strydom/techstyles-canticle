@@ -1,7 +1,7 @@
 {
   "the-rise-of-rome-1": {
     "2": {
-      "town": {"villagers": 12, "gather": [50, 40, 0, 10], "builds": {"Market": 1, "Archery Range": 1}, "ages": {"Bronze Age": 20}},
+      "town": {"villagers": 12, "gather": [50, 40, 0, 10], "builds": {"Market": 1, "Archery Range": 1, "Barracks": 1}, "ages": {"Bronze Age": 20}},
       "trains": {"Slinger": 8, "Clubman": 6},
       "guards": 2,
       "attack": {
@@ -15,7 +15,7 @@
       }
     },
     "3": {
-      "town": {"villagers": 14, "gather": [50, 35, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
+      "town": {"villagers": 14, "gather": [50, 35, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Barracks": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 14},
       "guards": 2,
@@ -30,7 +30,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
+      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Stable": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Cavalry"],
       "trains": {"Cavalry": 10, "Scout": 5},
       "guards": 2,
@@ -49,7 +49,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 35, 20, 0],
-        "builds": {"Watch Tower": 6},
+        "builds": {"Watch Tower": 6, "Archery Range": 1},
         "ages": {"Iron Age": 30}
       },
       "researches": ["Improved Bow"],
@@ -92,8 +92,8 @@
   },
   "the-rise-of-rome-2": {
     "2": {
-      "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {"Academy": 1}, "ages": {}},
-      "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6},
+      "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {"Academy": 1, "Barracks": 1, "Stable": 1, "Dock": 1}, "ages": {}},
+      "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6, "Light Transport": 1},
       "guards": 4,
       "attack": {
         "first": 10,
@@ -105,7 +105,7 @@
         "camp": [132, 97]
       },
       "fleet": {"first": 6, "pause": 5, "size": 3, "at": ["warships", "boats", "docks"]},
-      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4}
+      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4, "wood": 300}
     }
   },
   "the-rise-of-rome-3": {
@@ -139,7 +139,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 25, 30, 0],
-        "builds": {"Market": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1},
+        "builds": {"Market": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1, "Barracks": 1, "Stable": 1},
         "ages": {"Iron Age": 22}
       },
       "researches": ["Cavalry", "War Elephants"],
@@ -150,7 +150,7 @@
   },
   "the-rise-of-rome-5": {
     "3": {
-      "town": {"villagers": 16, "gather": [45, 25, 30, 0], "builds": {"Academy": 1}, "ages": {}},
+      "town": {"villagers": 16, "gather": [45, 25, 30, 0], "builds": {"Academy": 1, "Barracks": 1, "Stable": 1}, "ages": {}},
       "researches": ["War Elephants"],
       "trains": {"War Elephant": 10, "Hoplite": 12},
       "guards": 4,
@@ -178,7 +178,7 @@
       }
     },
     "3": {
-      "town": {"villagers": 18, "gather": [45, 25, 30, 0], "builds": {}, "ages": {}},
+      "town": {"villagers": 18, "gather": [45, 25, 30, 0], "builds": {"Barracks": 1, "Stable": 1, "Dock": 1}, "ages": {}},
       "trains": {"Cavalry": 20, "Scout Ship": 6},
       "guards": 4,
       "attack": {
@@ -195,7 +195,7 @@
       "town": {
         "villagers": 20,
         "gather": [45, 25, 30, 0],
-        "builds": {"Barracks": 1, "Stable": 1, "Archery Range": 1},
+        "builds": {"Barracks": 1, "Stable": 1, "Archery Range": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Cavalry", "Improved Bow"],
@@ -227,7 +227,7 @@
   },
   "the-first-punic-war-1": {
     "2": {
-      "town": {"villagers": 14, "gather": [50, 30, 20, 0], "builds": {}, "ages": {"Iron Age": 30}},
+      "town": {"villagers": 14, "gather": [50, 30, 20, 0], "builds": {"Barracks": 1, "Dock": 1}, "ages": {"Iron Age": 30}},
       "trains": {"Short Swordsman": 18, "Scout Ship": 3},
       "guards": 4,
       "attack": {
@@ -244,7 +244,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 30, 25, 0],
-        "builds": {"Archery Range": 1, "Siege Workshop": 1},
+        "builds": {"Archery Range": 1, "Siege Workshop": 1, "Barracks": 1},
         "ages": {"Iron Age": 30}
       },
       "trains": {"Short Swordsman": 18, "Stone Thrower": 2},
@@ -263,7 +263,7 @@
   },
   "the-first-punic-war-2": {
     "2": {
-      "town": {"villagers": 16, "gather": [45, 35, 20, 0], "builds": {}, "ages": {}},
+      "town": {"villagers": 16, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1, "Dock": 1}, "ages": {}},
       "trains": {"Scout Ship": 8, "Light Transport": 1, "Short Swordsman": 16},
       "attack": {
         "first": 6,
@@ -273,10 +273,10 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4}
+      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4, "wood": 300, "keeps_yards": true}
     },
     "3": {
-      "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1}, "ages": {"Iron Age": 22}},
+      "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1, "Barracks": 1, "Dock": 1}, "ages": {"Iron Age": 22}},
       "trains": {"Scout Ship": 5, "Clubman": 8},
       "attack": {
         "first": 9,
@@ -290,7 +290,7 @@
   },
   "the-first-punic-war-3": {
     "2": {
-      "town": {"villagers": 16, "gather": [50, 30, 20, 0], "builds": {"Barracks": 2}, "ages": {}},
+      "town": {"villagers": 16, "gather": [50, 30, 20, 0], "builds": {"Barracks": 2, "Market": 1}, "ages": {}},
       "researches": ["Broad Sword", "Long Sword"],
       "trains": {"Short Swordsman": 20},
       "guards": 4,
@@ -300,7 +300,7 @@
       "town": {
         "villagers": 12,
         "gather": [40, 35, 25, 0],
-        "builds": {"Barracks": 1, "Siege Workshop": 1},
+        "builds": {"Barracks": 1, "Siege Workshop": 1, "Market": 1, "Dock": 1, "Archery Range": 1},
         "ages": {}
       },
       "trains": {"Scout Ship": 4, "Light Transport": 1, "Short Swordsman": 10, "Ballista": 2},
@@ -313,7 +313,7 @@
         "how": "ships"
       },
       "levels": {"standard": {"size": [2, 2]}, "hard": {"size": [5, 5]}},
-      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1}
+      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300, "keeps_yards": true}
     }
   }
 }

@@ -43,6 +43,8 @@ FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 RESOURCES = ("food", "wood", "gold", "stone")
+LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farms wait with them.
+WOODEN = WARSHIPS | {"Ballista"}  # They cost wood, which a transport needs first. A Stone Thrower is cargo.
 
 
 def _by_level(rules: Rules, settings: Settings) -> None:
@@ -107,13 +109,14 @@ def _gather(shares: list[int]) -> list[str]:
     ]
 
 
-def _town(rules: Rules, town: Town) -> None:
+def _town(rules: Rules, town: Town, waits: list[str]) -> None:
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
         rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
-        rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}"], [f"build {kind}"])
+        first = waits if name in LATER else []
+        rules.rule([f"building-type-count-total {kind} < {number}", f"can-build {kind}", *first], [f"build {kind}"])
     for age in town.get("ages", {}):
         when = f"up-compare-goal gl-time g:>= gl-{age.lower().replace(' ', '-')}"
         rules.rule([when, f"can-research {RESEARCHES[age]}"], [f"research {RESEARCHES[age]}"])
@@ -140,18 +143,20 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     if "army" in settings:
         count(rules, settings)
         grow(rules, settings, LEVELS, number)
-        train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
+        train(rules, settings, ready, LEVELS, dict.fromkeys(WOODEN, waits))
         return
+    # All are counted first: a warship can wait for the count of the transport, which stands after it.
+    for place, name in enumerate(settings.get("trains", {}), start=1):
+        rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
+        rules.rule(["true"], [counted(rome_id(name), place)])
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
-        rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
-        rules.rule(["true"], [counted(kind, place)])
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
-        rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
+        rules.rule([*due, *(waits if name in WOODEN else [])], [f"train {kind}"])
 
 
 def _wood_of_the_landings(settings: Settings) -> list[str]:
-    """Give what a warship waits for, so that the wood of a landing is not spent on it.
+    """Give what a warship or a Ballista waits for, so that the wood of a landing is not spent on it.
 
     It is kept while he has no transport.
     """
@@ -160,6 +165,20 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
         return []
     done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
     return [f"or ({done}) (wood-amount >= {landing['wood']})"]
+
+
+def _until_the_transport(settings: Settings) -> list[str]:
+    """Give what a Market, a Siege Workshop and the farms wait for, so that the first transport is built before them."""
+    landing = settings.get("landing", {})
+    if "wood" not in landing or not landing.get("keeps_yards"):
+        return []
+    return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
+
+
+def _town_script(waits: list[str]) -> str:
+    text = script("general/town")
+    mark = "    ; waits-for-transport\n"
+    return text.replace(mark, "".join(f"    ({each})\n" for each in waits)) if waits else text
 
 
 def _monument(plan: dict[str, int]) -> str:
@@ -285,8 +304,9 @@ def general(
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
-        _town(rules, settings["town"])
-        parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+        waits = _until_the_transport(settings)
+        _town(rules, settings["town"], waits)
+        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee")]
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):

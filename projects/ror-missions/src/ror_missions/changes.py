@@ -4,6 +4,7 @@ The document of each mission says why under "Differences from the original". cha
 """
 
 import json
+import struct
 from dataclasses import replace
 from functools import cache
 from importlib.resources import files
@@ -57,6 +58,8 @@ _Changes = TypedDict(
         "war from the start": dict[str, list[list[int]]],
         "war when the alliance ends": dict[str, list[int]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "handed over by a trigger": dict[str, list[list[int]]],  # A place in a camp of nobody without a building.
+        "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
         "your flags are nobody's": list[str],  # Because one stands beside a town that waits for you.
@@ -140,6 +143,11 @@ def storm(mission: str) -> Storm | None:
     return _changes()["storms"].get(mission)
 
 
+def _as_saved(value: float) -> float:
+    """Give a place as a scenario holds it, which has fewer digits. So the built one compares equal."""
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
 def _placed(original: Original, mission: str) -> Original:
     """Put what a player gets beside what the file gives him, with numbers that nothing else has."""
     if not (extra := _changes()["placed at the start"].get(mission)):
@@ -151,10 +159,38 @@ def _placed(original: Original, mission: str) -> Original:
         new = list[Object]()
         for kind, x, y in placed:
             number += 1
-            new.append(Object(number, kind, x, y))
+            new.append(Object(number, kind, _as_saved(x), _as_saved(y)))
         place = int(owner) - 1
         players[place] = replace(players[place], objects=(*players[place].objects, *new))
     return replace(original, players=tuple(players))
+
+
+def handed_over(mission: str) -> list[tuple[int, int]]:
+    """Give a place in each camp of nobody that a trigger hands over though it has no building.
+
+    A computer player stands near these, and what belongs to nobody is for the person (the owner, on Raid on Babylon).
+    """
+    return [(x, y) for x, y in _changes()["handed over by a trigger"].get(mission, [])]
+
+
+def found_later(original: Original, mission: str) -> tuple[Object, ...]:
+    """Give what the person is to find, though the file has it as his from the start."""
+    found = _changes()["found, not yours at the start"].get(mission, {})
+    return tuple(
+        thing
+        for thing in original.players[0].objects
+        for kind, (row,) in found.items()
+        if object_name(thing.kind) == kind and thing.y >= row
+    )
+
+
+def _waiting(original: Original, mission: str) -> Original:
+    """Give it to nobody. A trigger gives it to the person when he comes (handover.py)."""
+    if not (lost := found_later(original, mission)):
+        return original
+    person, *others = original.players
+    mine = replace(person, objects=tuple(thing for thing in person.objects if thing not in lost))
+    return replace(original, players=(mine, *others), neutral=(*original.neutral, *lost))
 
 
 def on_top_of(original: Original, mission: str) -> Original:
@@ -167,7 +203,7 @@ def on_top_of(original: Original, mission: str) -> Original:
     in_peace = peaceful(mission)
     without = _changes()["goes without"].get(mission, {})
     builders = {player.number for player in wonder_builders(original)}
-    original = _placed(original, mission)
+    original = _waiting(_placed(original, mission), mission)
     players = [
         replace(
             player,

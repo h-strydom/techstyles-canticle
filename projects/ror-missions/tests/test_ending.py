@@ -315,14 +315,17 @@ def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> N
 
 
 def test_computer_players_who_are_enemies_of_each_other_stay_so() -> None:
-    """All of them go for you, and fight each other when they meet (the owner, 2026-12-26)."""
+    """All of them go for you, and fight each other when they meet (the owner, 2026-12-26).
+
+    In Vengeance the Looters and Babylon, which is only your ally's houses, leave each other alone.
+    """
+    spared = {"voices-of-babylon-3": {(2, 3), (3, 2)}}
     for mission in all_missions(KEPT):
         name = f"{campaign_slug(mission.campaign)}-{mission.number}"
         before, after = load(mission), changes.on_top_of(load(mission), name)
         for old, new in zip(before.players[1:], after.players[1:], strict=True):
-            assert [old.stances[n] == 3 for n in range(1, len(before.players))] == [
-                new.stances[n] == 3 for n in range(1, len(before.players))
-            ], name
+            others = [n for n in range(1, len(before.players)) if (old.number, n + 1) not in spared.get(name, set())]
+            assert [old.stances[n] == 3 for n in others] == [new.stances[n] == 3 for n in others], name
 
 
 # What is known better than from the file

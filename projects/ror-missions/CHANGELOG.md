@@ -26,7 +26,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
 - `git take` names the version that you play.
 - A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time. In Alexander the Great, the first wave of the Persian Army has about 3 Elephant Archers and 6 War Elephants in place of 9 Elephant Archers.
-- Where you have no Town Center, the view starts at your army, and not at a flag far away.
+- Where you have no Town Center, the view starts at your hero, or else at your villagers and whoever stands with them, or without any at your army. It does not start at a flag far away.
 - Whales are marlins now: a big fish with 350 food. The whale of Return of Rome gives gold, and only to an Oystering Boat.
 - Fishing boats look 30 tiles around themselves for their next fish, and not 8, so they go on to another kind too.
 - On Hard, the resources of an enemy with a town last 50% longer, at the same income.
@@ -40,12 +40,21 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The campaign Voices of Babylon is there to play: all eight missions, and `git take` installs it.
 - Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
 - Holy Man: the Akkadians build a Market, so that they can farm.
 - The towns of the other missions build a lost Barracks, Archery Range or Stable again.
 - The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
 - The Caravan: you lose with your last unit, also when you have found buildings. A Priest is a unit.
 - The Conquest of Nineveh: Nineveh begins its Wonder at once, with two villagers, and runs a town beside it. It replaces the ships that you sink, up to the 12 of the start.
+- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
+- I Shall Return: the view starts at your villagers.
+- Holy Man: the single wave of the Sumerians is an Axeman.
+- The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
+- The Conquest of Nineveh: you also win when you defeat Nineveh.
+- Vengeance: the view starts at your villagers, and not in the ruined city.
+- Vengeance: you begin with four Composite Bowmen. The six in the city wait there until you come to them. Before, they were dead after half a minute.
+- Vengeance: the Looters leave the villages of your ally alone. Before, "Babylon defeated" stood on the screen after a minute.
 
 ### Ascent of Egypt
 
@@ -85,28 +94,59 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
+- Raid on Babylon: the four captive villagers join you when you come to them, also with a guard beside them.
 - Raid on Babylon: the Slingers of Babylon stay at home, and its farms keep a guard.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
 
 ### Ave Caesar
 
+- Small towns farm: a farm needs only as many villagers as the town wants, where that is under 8. This also holds in Imperium Romanum, Enemies of Rome and The Conquest of Nineveh.
 - Caesar's Revenge: both pirate fleets build new warships from their buildings.
+- The Invasion of Britain: the Veneti and the Picts have a Market for their farms, and three tribes build a lost Barracks again.
+- The Siege of Alesia: the red Gauls build a lost Barracks or Stable again, and a Market for their farms.
+- The Battle of Pharsalus: Metellus Scipio builds his lost military buildings again.
+- Caesar's Revenge: the Cretans get a new transport built when theirs are sunk, before their warships take its wood.
+- The Invasion of Britain: Cassivellaunus has Broad Sword from the start, so he replaces his Broad Swordsmen with the same.
 
 ### Enemies of Rome
 
 - The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
 - The Revolt of Spartacus and Odaenathus: Crassus and the Persians attack towers too.
 - The Revolt of Spartacus: Crassus goes on to the next place when he finds nobody, and comes for you when you hit him.
+- Crossing the Alps: the Tribesmen and the Roman Army have a Market for their farms.
+- The Third Macedonian War: Larissa builds a lost Archery Range, Siege Workshop or Temple again.
+- Odaenathus: Persia builds a lost Barracks again.
+- The Revolt of Spartacus: on Hard Crassus no longer asks for more soldiers than he starts with. He replaces the ones that he loses.
 
 ### Imperium Romanum
 
 - The Battle of Actium: soldiers who are going aboard a transport are not called away by a wave.
 - Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
+- The Battle of Actium: Antony builds a lost Barracks or Dock again and has a Market; the Egyptians build a lost Dock again.
+- The Year of the Four Emperors: Vitellius and Otho have a Market, and Galba builds a lost Barracks or Stable again.
+- Ransom at Ctesiphon: the Palmyrans have a Market for their farms.
+- Zenobia: the Queen builds a lost Archery Range, Stable or Dock again, and the Alemanni have a Market.
+- The Battle of Actium: the Egyptians get the transport for their landing built before their warships take its wood.
+- Zenobia: the Queen gets the transport for her landing built. Before, her warships could take its wood first.
 
 ### The Rise of Rome
 
 - Pyrrhus of Epirus: soldiers who are going aboard a transport are not called away by a wave.
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
+- The Birth of Rome: the Umbrians and Samnites build a lost Barracks again, the Campanians a lost Stable and the Etruscans a lost Archery Range.
+- Pyrrhus of Epirus: Pyrrhus builds a lost Barracks, Stable or Dock again, and a new transport when all of his are sunk.
+- The Battle of the Metaurus: Hasdrubal builds a lost Barracks or Stable again.
+- The Battle of Zama: Carthage builds Barracks or Stables again when you have destroyed all of them, as long as it has villagers.
+- Mithridates: Pontus builds a lost Barracks, Stable or Dock again, and Armenia has a Market for its farms.
+
+### The First Punic War
+
+- The Battle of Agrigentum: the Romans build a lost Barracks or Dock again.
+- The Battle of Mylae: the Romans get the transport for their landing built. Before, their warships and farms could take its wood first.
+- The Battle of Mylae: the Romans and Syracusans build a lost Barracks or Dock again.
+- The Battle of Mylae: the objective of the other way to win counts the enemies that are gone.
+- The Battle of Tunis: both Roman towns have a Market for their farms, and the Roman navy's town builds a lost Dock again.
+- The Battle of Tunis: the Romans get the transport for their landing built before their warships, Ballistas, Siege Workshop, Market and farms take its wood.
 
 ### Yamato
 
@@ -114,10 +154,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
 - Island Hopping: the enemy builds new War Galleys. Before, it could not.
 - Coup, Jinshin War and Fujiwara Revolts: the enemy trains new Composite Bowmen or Broad Swordsmen. Before, it could not.
-
-### Voices of Babylon
-
-- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
-- Holy Man: the single wave of the Sumerians is an Axeman.
-- The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
-- The Conquest of Nineveh: you also win when you defeat Nineveh.
+- The Mountain Temple: the brown Kibi build a lost Barracks, Archery Range or Dock again.
+- Coup: warships of the Soga sail beside their transport, and become War Galleys and Triremes. Before, they had none.
+- Coup: the Soga build a lost Barracks or Archery Range again.
+- Jinshin War: the Emperor comes for you from minute 12 on Moderate at the latest, and every third wave of his still goes to Asuka. Before, he might never have found you.
+- Jinshin War: the Emperor builds his military buildings again.
+- Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
+- The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.

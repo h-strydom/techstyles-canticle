@@ -44,6 +44,16 @@ def test_all_missions_are_looked_at() -> None:
     assert len(MISSIONS) == 61
 
 
+def _meant(objects: tuple[Object, ...], soldiers: list[Object]) -> Object:
+    """Give the one to look at: with villagers, the group that they stand with, and otherwise the middle of the army."""
+    if villagers := [each for each in objects if object_name(each.kind) == "Villager"]:
+        middle = _middle(villagers)
+        soldiers = [each for each in soldiers if math.dist((each.x, each.y), middle) <= 16] or villagers
+    else:
+        middle = _middle(soldiers)
+    return min(soldiers, key=lambda each: math.dist((each.x, each.y), middle))
+
+
 def _view_is_right(original: Original, scenario: Scenario) -> None:
     person = you(original)
     first = scenario.unit_manager.units[person.number][0]
@@ -53,8 +63,7 @@ def _view_is_right(original: Original, scenario: Scenario) -> None:
         return
     soldiers = [each for each in person.objects if object_name(each.kind) not in NO_SOLDIERS]
     heroes = [each for each in soldiers if object_name(each.kind) in PERSONS]
-    middle = _middle(soldiers)
-    meant = heroes[0] if heroes else min(soldiers, key=lambda each: math.dist((each.x, each.y), middle))
+    meant = heroes[0] if heroes else _meant(person.objects, soldiers)
     assert (first.x, first.y) == (meant.x, meant.y)
     assert _view(scenario, person.number) == (int(meant.x), int(meant.y))
 

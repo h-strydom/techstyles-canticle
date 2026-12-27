@@ -117,6 +117,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
+- The brown Kibi build a lost Barracks, Archery Range or Dock again, as a general opponent does. The yellow Kibi may build none of them. While the brown Kibi have no transport, a ship of war is trained only with 300 wood.
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
 - How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. The map has no ford, so **the build's choice** is that they land: one transport from their Docks, first at minute 2 and then every 6 minutes.
 - Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. So they stay on their mountain, as far as the wiki tells. They have a shore and a Dock, so a landing over the water can follow.
