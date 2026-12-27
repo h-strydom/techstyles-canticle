@@ -104,6 +104,8 @@ def test_after_a_take_a_problem_is_one_line_and_no_failure(
 def no_news(monkeypatch: pytest.MonkeyPatch) -> None:
     """What is new in the changelog has tests of its own, and it would remember this take in our own copy."""
     monkeypatch.setattr(command, "news", list[str])
+    monkeypatch.setattr(command, "remember_installed", str)
+    monkeypatch.setattr(command, "still_installed", str)
 
 
 @pytest.mark.parametrize("more", [["--after-take"], []])

@@ -20,7 +20,7 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.install import InstallError, Wishes, install
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
-from ror_missions.news import news
+from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -259,12 +259,16 @@ def _install(options: _Options) -> int:
     for line in news() if options.after_take else ():
         print(line)
     try:
-        return install(wishes)
+        done = install(wishes)
+        if options.after_take and done == 0:
+            print(remember_installed())
+        return done  # noqa: TRY300 the rest is about what went wrong
     except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
         if not options.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
-        print(f"Not installed: {' '.join(str(problem).split())} When that is put right, run `git take` again.")
+        why = " ".join(str(problem).split())
+        print(f"Not installed: {why} When that is put right, run `git take` again. {still_installed()}".rstrip())
         return 0
     except Exception as problem:  # noqa: BLE001 a player cannot read a traceback, and the file keeps all of it
         print(logged(problem))
