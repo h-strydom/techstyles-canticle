@@ -13,8 +13,8 @@ from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
-from ror_missions.shores import beaches, camp, cut_off, shore
+from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
+from ror_missions.shores import APART, beaches, camp, cut_off, shore
 from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -130,6 +130,24 @@ def _army(rules: Rules, settings: Settings) -> None:
         )
 
 
+def _monument(plan: dict[str, int]) -> str:
+    """Return the part of a script that begins one Wonder at its place."""
+    rules = Rules()
+    for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
+        rules.constant(name, value)
+    place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
+    rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
+    rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
+    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
+    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
+    rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
+    rules.rule(
+        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
+        ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
+    )
+    return in_numbers("\n".join(rules.lines))
+
+
 @dataclass(frozen=True)
 class Shipping:
     """Where a transport lands and a fleet goes. The map tells it, and only who has one of them needs it."""
@@ -140,17 +158,18 @@ class Shipping:
 
 def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
     plan, landing = settings.get("landing"), None
-    if plan is not None and (home := plan.get("camp")):
-        original = _with_camp(original, home)
     if plan is not None:
-        first, *others = beaches(original, player)
+        goal = plan.get("goal")
+        first, *others = _beaches(original, player, plan)
         chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
         landing = Landing(
             beach=first,
             spare=others[0] if others else None,
             guards=plan.get("guards", 0),
             post=(int(chests[0].x), int(chests[0].y)) if chests else None,
-            goal=camp(original),
+            goal=(goal[0], goal[1]) if goal else camp(original),
+            escort=plan.get("escort", False),
+            harbour=(haven[0], haven[1]) if (haven := plan.get("harbour")) else None,
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
@@ -159,11 +178,18 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 
 
-def _with_camp(original: Original, home: list[int]) -> Original:
-    """Return the mission with the camp of the person at another place, such as a town that he is going to get."""
-    person = original.players[0]
-    moved = replace(person, objects=(replace(person.objects[0], x=home[0], y=home[1]),))
-    return replace(original, players=(moved, *original.players[1:]))
+def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[int, int]]:
+    """Give where he lands, and the beach for when the person has built there.
+
+    The settings may name the first, and the place that those who are ashore go to. Without a name, both beaches lie
+    nearest to that place, or else to the camp of the person.
+    """
+    named = plan.get("beach")
+    first = (named[0], named[1]) if named else None
+    found = beaches(original, player, plan.get("goal"), first)  # A named beach also says whose water it is.
+    if first is None:
+        return found
+    return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
 
 
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:
@@ -205,6 +231,8 @@ def general(
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
+    if plan := settings.get("town", {}).get("monument"):
+        parts.append(_monument(plan))
     rules = Rules()
     _army(rules, settings)
     parts.append("\n".join(rules.lines))

@@ -12,8 +12,9 @@ from ror_missions.our_scripts import Rules, script
 from ror_missions.roaming import provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
-from ror_missions.signals import TOWN, signal
+from ror_missions.signals import TOWN, WAR, signal
 
+LONGEST = 20  # Facts and actions of one rule together.
 TARGETS = {
     "towers": ("tower-class",),
     "walls": ("wall-class", "gate-class"),
@@ -69,12 +70,12 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     attack = all_settings().get(mission, {}).get(str(player.number), {}).get("attack", {})
     if things := followed(original, player, mission):
         goal = _goal_of(original, things[0])
+    elif place := attack.get("camp"):
+        goal = (place[0], place[1])
     elif attack.get("how") == "ships":
         goal = shore(original, player)
     else:
         goal = camp(original)
-    if place := attack.get("camp"):
-        goal = (place[0], place[1])
     return Leader(player.number, goal, heroes[0] if heroes else NOBODY)
 
 
@@ -168,11 +169,12 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         ["up-modify-goal gl-wave-size g:= gl-ready"],
     )
     seen = ["goal gl-called 1"] if "follows" in attack else []
-    if attack.get("after") == "town":
+    if attack.get("after") in {"town", "war"}:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
         seen = ["up-compare-goal gl-found-others > 0"]
-        rules.rule(["true"], ["up-full-reset-search", *_targets(attack), "up-get-search-state gl-found"])
+        look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
+        rules.rule(["true"], look)
     when = [
         "up-compare-goal gl-time g:>= gl-next-wave",
         *([] if skirmish else ["up-group-size c: wave < 1"]),
@@ -185,8 +187,11 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *_found(settings, leads, f"c: {ALL_OF_OURS}" if attack.get("nearest") else "g: gl-wave-size"),
         *(_nearest() if attack.get("nearest") else []),
     ]
-    if _ashore(settings, leads):  # Too long for one rule. What a search found stays for the next.
-        rules.rule(when, picks)
+    # Too long for one rule. What a search found stays for the next.
+    if _ashore(settings, leads) or len(when) + len(picks) + 2 > LONGEST:
+        room = LONGEST - len(when)
+        for start in range(0, len(picks), room):
+            rules.rule(when, picks[start : start + room])
         picks = []
     rules.rule(when, [*picks, "up-create-group 0 gl-wave-size c: wave", "set-goal gl-order 8"])
     if attack.get("siege_waits"):
@@ -203,6 +208,31 @@ def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
         rules.constant("gl-begin", 41)
         rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
         rules.rule([f"event-detected trigger {signal(TOWN, leads.number)}"], ["set-goal gl-begin 1", "disable-self"])
+
+
+def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
+    """Hear from a trigger that the person has begun the war."""
+    waits, latest = attack.get("after") == "war", "war_latest" in attack
+    if not waits and not latest:
+        return
+    war = f"event-detected trigger {signal(WAR, leads.number)}"
+    if waits:
+        rules.constant("gl-begin", 41)
+        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+        later = ["up-modify-goal gl-next-wave g:= gl-time", "up-modify-goal gl-next-wave g:+ gl-first"]
+        rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
+        return
+    rules.constant("gl-soon", 42)
+    sooner = ["up-modify-goal gl-soon g:= gl-time", "up-modify-goal gl-soon g:+ gl-war-latest"]
+    rules.rule([war], [*sooner, "up-modify-goal gl-next-wave g:min gl-soon", "disable-self"])
+
+
+def _away(attack: Attack) -> list[str]:
+    """Drop every target that lies near the place which he avoids."""
+    if not attack.get("avoids"):
+        return []
+    distance = attack.get("avoids", [])[2]
+    return ["up-set-target-point gl-avoid-x", f"up-remove-objects search-remote object-data-distance < {distance}"]
 
 
 def _call(rules: Rules, thing: str, number: int) -> None:
@@ -249,13 +279,22 @@ def _reach(rules: Rules) -> None:
 
 
 def followed(original: Original, player: Player, mission: str) -> list[Object]:
-    """Return the things that an opponent goes after when the person has one: his own, or else those of nobody."""
+    """Return the things that an opponent goes after when the person has one.
+
+    They are his own. When he has none, he guards the one of nobody that lies nearest to where his first man stands, or
+    with `follows_all` every one of them.
+    """
     settings = all_settings().get(mission, {}).get(str(player.number), {})
     name = settings.get("attack", {}).get("follows")
     if name is None:
         return []
-    his = [each for each in player.objects if object_name(each.kind) == name]
-    return his or [each for each in original.neutral if object_name(each.kind) == name]
+    if his := [each for each in player.objects if object_name(each.kind) == name]:
+        return his
+    there = [each for each in original.neutral if object_name(each.kind) == name]
+    if settings.get("attack", {}).get("follows_all"):
+        return there
+    first = player.objects[0]
+    return [min(there, key=lambda each: (each.x - first.x) ** 2 + (each.y - first.y) ** 2)]
 
 
 def _goal_of(original: Original, thing: Object) -> tuple[int, int]:
@@ -284,12 +323,7 @@ def _aim(rules: Rules, leads: Leader, attack: Attack) -> None:
     actions = ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1", *_targets(attack)]
     if attack.get("how") == "skirmish":
         actions += ["up-set-target-point gl-tower-x", f"up-remove-objects search-remote object-data-distance < {TOWER}"]
-    if attack.get("avoids"):
-        distance = attack.get("avoids", [])[2]
-        actions += [
-            "up-set-target-point gl-avoid-x",
-            f"up-remove-objects search-remote object-data-distance < {distance}",
-        ]
+    actions += _away(attack)
     when = ["timer-triggered 2", "goal gl-order 1"]
     if leads.cut and attack.get("how") != "ships":
         rules.rule(when, actions)
@@ -341,6 +375,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         _call(rules, attack.get("follows", ""), leads.number)
     _wait(rules, leads, attack)
     provoked(rules, attack, leads.goal)
+    _war(rules, leads, attack)
     _leave(rules, leads, settings)
     tour(rules, attack)
     yield "\n".join(rules.lines)

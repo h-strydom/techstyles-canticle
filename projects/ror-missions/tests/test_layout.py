@@ -150,7 +150,7 @@ def test_names_what_belongs_to_nobody_who_plays(valley: Invented, tmp_path: Path
 
 def test_comfort_gives_people_room_and_can_be_switched_off(valley: Invented, tmp_path: Path) -> None:
     _, written, _ = _made(valley, tmp_path / "with", Comfort(200))
-    assert [each.population for each in written.players] == [200, 75]
+    assert [each.population for each in written.players] == [200, 200]
     _, written, _ = _made(valley, tmp_path / "kept", Comfort(200, {"the-raids-part-one-2": "a reason"}))
     assert [each.population for each in written.players] == [50, 75]
     assert switched_on().population == 200
@@ -179,7 +179,7 @@ def test_only_the_first_player_is_a_person(valley: Invented, tmp_path: Path) -> 
     valley.people[1].human = True
     original, written, _ = _made(valley, tmp_path, Comfort(200))
     assert [player.human for player in written.players] == [True, False]
-    assert [player.population for player in written.players] == [200, 75]
+    assert [player.population for player in written.players] == [200, 200]
     found = compare(Comfort(200).on_top_of(original, ""), written)
     assert found.wrong == []
     assert "player 2 is a computer player, and not a person: only one person plays" in found.substitutes

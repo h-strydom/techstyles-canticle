@@ -9,6 +9,7 @@ not name is our own first guess.
 import json
 import math
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from functools import cache
 from importlib.resources import files
 from typing import TypedDict, cast
@@ -18,16 +19,9 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 
 MINUTE = 60
-# One file would be longer than a file may be.
-FILES = (
-    "opponents.json",
-    "opponents-rome-punic.json",
-    "opponents-ave-caesar.json",
-    "opponents-imperium-romanum.json",
-    "opponents-enemies-of-rome.json",
-)
 EVERYBODY = 40  # The largest number for a search.
 LIGHT = 5  # So many a Light Transport holds.
+FILES = "opponents*.json"  # One file would be longer than a file may be.
 
 
 class Attack(TypedDict, total=False):
@@ -43,8 +37,10 @@ class Attack(TypedDict, total=False):
     turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
+    follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
-    after: str  # "town": nothing leaves before the person has a Town Center.
+    after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
+    war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     takes_priests: bool  # Priests leave with a wave.
@@ -64,7 +60,10 @@ class Transport(TypedDict, total=False):
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
-    camp: list[int]  # A place on the map that he lands beside, when it is not the camp of the person.
+    beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.
+    goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
+    escort: bool  # The warships go with the transport.
+    harbour: list[int]  # Water beside his barracks, where the ship waits, when one of his docks is far from them.
 
 
 class Fleet(TypedDict, total=False):
@@ -84,6 +83,9 @@ class Town(TypedDict, total=False):
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
     wonder: dict[str, float]
+    # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
+    monument: dict[str, int]
+    food: int  # A gift at the start, for a town that could not train its first villager without it.
 
 
 class Scouting(TypedDict):
@@ -139,8 +141,9 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
     found: dict[str, dict[str, Settings]] = {}
-    for name in FILES:
-        text = files("ror_missions").joinpath(name).read_text(encoding="utf-8")
+    named = (each for each in files("ror_missions").iterdir() if fnmatchcase(each.name, FILES))
+    for each in sorted(named, key=lambda each: each.name):
+        text = each.read_text(encoding="utf-8")
         found |= cast("dict[str, dict[str, Settings]]", json.loads(text))
     return found
 
@@ -203,6 +206,8 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         },
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
+        **_monument(town, share.minutes * minute),
+        **_war_latest(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
         **_shipped(settings, share, minute),
     }
@@ -245,6 +250,17 @@ def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+
+
+def _monument(town: Town, minute: float) -> dict[str, int]:
+    if "monument" not in town:
+        return {}
+    return {"gl-monument-at": round(town["monument"]["latest"] * minute)}
+
+
+def _war_latest(settings: Settings, minute: float) -> dict[str, int]:
+    attack = settings.get("attack", {})
+    return {"gl-war-latest": round(attack.get("war_latest", 0) * minute)} if "war_latest" in attack else {}
 
 
 def _lead(minute: int, has: int, wanted: int) -> int:

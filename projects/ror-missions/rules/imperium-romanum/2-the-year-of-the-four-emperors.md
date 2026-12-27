@@ -146,7 +146,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Does** (described, Campaign guide): Comes out of Rome when you shoot at his tower.
 - **Does** (described, Wiki excerpt): Ships some Archers over from his town in the west, against your Wonder.
-- **Settings** (assumed): first attack none; size about 5 Archers, set ashore by a transport from minute 20; target your Wonder; never his allies.
+- **Settings** (assumed): first attack minute 20, by ship; size about 5 Archers; target your Wonder; never his allies.
 
 ### Galba (5), orange, Roman
 

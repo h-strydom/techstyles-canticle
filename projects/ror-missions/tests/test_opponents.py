@@ -202,8 +202,10 @@ def test_the_settings_are_those_of_the_rules(mission: str, number: int) -> None:
     _, _, his = text.partition(f" ({number}), ")
     told = re.search(r"\*\*Settings\*\*[^\n]*first attack (none|minute (\d+))", his)
     assert told
-    attack = all_settings()[mission][str(number)].get("attack", {})
-    assert attack.get("first") == (int(told[2]) if told[2] else None)
+    his = all_settings()[mission][str(number)]
+    # Whoever only comes by ship has the minute of his first landing.
+    first = his.get("attack", {}).get("first", his.get("landing", {}).get("first"))
+    assert first == (int(told[2]) if told[2] else None)
 
 
 def _values(text: str, goal: str) -> list[int]:

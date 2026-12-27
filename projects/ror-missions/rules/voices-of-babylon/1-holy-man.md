@@ -55,7 +55,7 @@ Read from the original with the SHA-256 `ff70b3bc6a4a1ca5af816c7ca0e1caa867f5b26
 
 ### Differences from the original
 
-- Everybody is neutral. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So you and both towns are allies here, and the towns are allies of each other. A town goes to war with you when you make it neutral or an enemy in the window for diplomacy. You do that before you convert or attack, because a Priest cannot convert an ally. That the Sumerians begin a war themselves comes with their script, which is not written yet. It must begin the war before their soldiers leave, because an ally does not fight.
+- Everybody is neutral. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So you and both towns are allies here, and the towns are allies of each other. A town goes to war with you when you make it neutral or an enemy in the window for diplomacy. You do that before you convert or attack, because a Priest cannot convert an ally. The Sumerians begin it themselves, a minute before their first wave, because an ally does not fight.
 - **A hint of ours** says how war begins: "To go to war with the Sumerians or the Akkadians, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 
 ## 4. Intended behaviour
@@ -70,7 +70,7 @@ Status: proposed
 - **Does** (described, Full guide and Forum): Goes to the Bronze Age early, with Chariots, Chariot Archers and many Priests.
 - **Does** (described, Wiki excerpt): Builds no ships.
 - **You** (shown): Leave it for later.
-- **Settings** (assumed): first attack minute 12, or 5 minutes after you attack it; size 3 to 8; target your new town; never by ship.
+- **Settings** (assumed): first attack minute 12, or 5 minutes after you begin the war when that is sooner; size 1 to 8, so that a single Axeman comes first; target your villagers and buildings; never by ship.
 
 ### Akkadians (3), yellow, Babylonian
 
@@ -79,10 +79,12 @@ Status: proposed
 - **Does** (described, Wiki excerpt and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
 - **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
-- **Settings** (assumed): first attack 8 minutes after you attack it; size 2 to 5; target your Priest and your new town; never before you convert or attack.
+- **Settings** (assumed): first attack minute 8 after you begin the war; size 2 to 5; target your villagers and buildings; never before you begin the war.
 
 **Watch in the original:** in which minute the first Sumerians (red) come, and whether they come although you left them alone.
 
 ## 5. Open doubts and known faults
 
 - You start with a single Priest. When he dies before the first villager, nothing is left and you are defeated.
+- The Akkadians train Bowmen from the Tool Age on, so that they have no soldier in the Stone Age (Wiki excerpt).
+- Not built: that the Akkadians come at your Priest together when you convert, and give up when enough of their villagers are yours. A script cannot see either. What their villagers do then is what the game does.

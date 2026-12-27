@@ -34,7 +34,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 12, "pause": 6, "size": 5, "near": 40}
+      "landing": {"first": 12, "pause": 6, "size": 5, "near": 50}
     }
   },
   "imperium-romanum-2": {
@@ -60,7 +60,7 @@
         "ages": {}
       },
       "trains": {"Bowman": 10, "Light Transport": 1},
-      "landing": {"first": 20, "pause": 8, "size": 5, "near": 40, "camp": [17, 138]}
+      "landing": {"first": 20, "pause": 8, "size": 5, "near": 40, "goal": [17, 138]}
     },
     "5": {
       "town": {"villagers": 14, "gather": [45, 30, 25, 0], "builds": {}, "ages": {}},
@@ -88,7 +88,7 @@
       "guards": 2,
       "attack": {"first": 7, "pause": 7, "size": [4, 10], "grows": 1, "at": ["houses", "buildings"], "camp": [20, 70]}
     },
-    "4": {"attack": {"follows": "Artifact"}}
+    "4": {"attack": {"follows": "Artifact", "follows_all": true}}
   },
   "imperium-romanum-4": {
     "2": {
@@ -116,7 +116,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 12, "pause": 6, "size": 5, "siege": 1, "near": 45, "camp": [89, 136]}
+      "landing": {"first": 12, "pause": 6, "size": 5, "siege": 1, "near": 45, "goal": [89, 136], "harbour": [138, 159]}
     },
     "3": {
       "researches": ["Cavalry"],

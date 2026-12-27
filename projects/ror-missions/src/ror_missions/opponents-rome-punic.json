@@ -105,7 +105,7 @@
         "camp": [132, 97]
       },
       "fleet": {"first": 6, "pause": 5, "size": 3, "at": ["warships", "boats", "docks"]},
-      "landing": {"first": 9, "pause": 7, "size": 8, "near": 45, "room": 10, "guards": 4}
+      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4}
     }
   },
   "the-rise-of-rome-3": {

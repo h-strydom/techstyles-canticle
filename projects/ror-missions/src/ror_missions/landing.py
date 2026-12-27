@@ -27,6 +27,8 @@ class Landing:
     spare: Tile | None = None  # Where it goes when the person has built on the beach.
     guards: int = 0  # So many never board: those nearest to what they guard.
     post: Tile | None = None  # What they guard. Without it, their home.
+    escort: bool = False  # The warships go with the ship.
+    harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
 
 
 def by_level() -> str:
@@ -59,11 +61,49 @@ def by_sea(plan: Landing) -> str:
     )
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     part = script("general/landing")
+    if plan.harbour:
+        head, mark, tail = part.partition("; guards-stay")
+        part = head + _harbour(plan.harbour) + mark + tail
     if plan.guards:
         away = ("up-set-target-point gl-post-x", "up-remove-objects search-local object-data-distance g:<= gl-guarded")
         part = part.replace("; guards-stay\n", _guards(plan))
         part = part.replace("    ; guards-leave\n", "".join(f"    ({action})\n" for action in away))
+    if plan.escort:
+        # In front of the rules that turn the timer.
+        head, mark, tail = part.partition("; Whoever stands near the beach is ashore.")
+        part = head + _escort() + mark + tail
     return in_numbers("\n".join(rules.lines) + "\n\n" + part + (_spare(plan.spare) if plan.spare else ""))
+
+
+def _harbour(tile: Tile) -> str:
+    """Return the rule that sends the ship to where its passengers are, while it has none."""
+    rules = Rules()
+    rules.constant("gl-harbour-y", 108)
+    rules.rule(
+        ["timer-triggered 6", "goal gl-landing-step 0", "up-compare-goal gl-time g:< gl-landing-at"],
+        [
+            f"set-goal gl-harbour-x {tile[0]}",
+            f"set-goal gl-harbour-y {tile[1]}",
+            "up-full-reset-search",
+            "up-find-local c: transport-ship-class c: 1",
+            "up-target-point gl-harbour-x action-move -1 -1",
+        ],
+    )
+    return "\n".join(rules.lines) + "\n\n"
+
+
+def _escort() -> str:
+    """Return the rule that sends the warships with the transport."""
+    rules = Rules()
+    rules.rule(
+        ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"],
+        [
+            "up-full-reset-search",
+            "up-find-local c: warship-class c: 10",
+            "up-target-point gl-beach-x action-attack-move -1 -1",
+        ],
+    )
+    return "\n".join(rules.lines) + "\n\n"
 
 
 def _guards(plan: Landing) -> str:

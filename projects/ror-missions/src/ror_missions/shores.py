@@ -24,12 +24,8 @@ def camp(original: Original) -> tuple[int, int]:
     return int(middle.x), int(middle.y)
 
 
-def _far(tile: tuple[int, int], thing: Object) -> float:
-    return (tile[0] - thing.x) ** 2 + (tile[1] - thing.y) ** 2
-
-
-def _sea(original: Original, player: Player) -> list[tuple[int, int]]:
-    """Give every tile that the ships of a player reach.
+def _sea(original: Original, player: Player, beside: tuple[int, int] | None = None) -> list[tuple[int, int]]:
+    """Give every tile that the ships of a player reach, or those of the water beside a place.
 
     Raises:
         UnreadableError: he has neither a warship nor a Dock on the map.
@@ -44,10 +40,13 @@ def _sea(original: Original, player: Player) -> list[tuple[int, int]]:
         for place, number in enumerate(numbers)
         if number >= 0
     ]
-    his = [thing for thing in player.objects if object_name(thing.kind) in WARSHIPS | {"Dock"}]
-    if not his:
-        raise UnreadableError(f"{player.name} has no ship and no Dock, so we do not know his water.")
-    _, sea = min(water, key=lambda each: _far(each[0], his[0]))
+    if beside is None:
+        his = [thing for thing in player.objects if object_name(thing.kind) in WARSHIPS | {"Dock"}]
+        if not his:
+            raise UnreadableError(f"{player.name} has no ship and no Dock, so we do not know his water.")
+        beside = (int(his[0].x), int(his[0].y))
+    x, y = beside
+    _, sea = min(water, key=lambda each: (each[0][0] - x) ** 2 + (each[0][1] - y) ** 2)
     return [tile for tile, number in water if number == sea]
 
 
@@ -81,8 +80,10 @@ def _around(tile: tuple[int, int], size: int, reach: int) -> Iterator[int]:
             yield down * size + across
 
 
-def beaches(original: Original, player: Player) -> list[tuple[int, int]]:
-    """Give the beach nearest to the camp of the person that is free, and a second one some way off.
+def beaches(
+    original: Original, player: Player, around: list[int] | None = None, beside: tuple[int, int] | None = None
+) -> list[tuple[int, int]]:
+    """Give the beach nearest to a place that is free, and a second one some way off. Without one, the camp.
 
     A beach lies on the land of the camp, the ships of the player reach it, nothing stands on it at the start, and there
     is room beside it.
@@ -90,7 +91,7 @@ def beaches(original: Original, player: Player) -> list[tuple[int, int]]:
     Raises:
         UnreadableError: there is no such beach.
     """
-    x, y = camp(original)
+    x, y = around or camp(original)
     size = original.width
     land = _land(original)
     everything = [*original.neutral, *(each for one in original.players for each in one.objects)]
@@ -101,7 +102,7 @@ def beaches(original: Original, player: Player) -> list[tuple[int, int]]:
         (place for place, piece in enumerate(land) if piece >= 0),
         key=lambda place: (place % size - x) ** 2 + (place // size - y) ** 2,
     )
-    sea = set(_sea(original, player))
+    sea = set(_sea(original, player, beside))
     free = [
         (tile_x, tile_y)
         for place, piece in enumerate(land)

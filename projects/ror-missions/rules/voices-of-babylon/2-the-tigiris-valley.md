@@ -81,6 +81,7 @@ Read from the original with the SHA-256 `b407036e174097b89cb7c75ed8973abd150d361
 ### Differences from the original
 
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
+- **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, north of where you start. In the original the computer may choose.
 
 ## 4. Intended behaviour
 
@@ -91,7 +92,7 @@ Status: proposed
 - **Goal** (shown): Hold the Artifact at (54, 38).
 - **Does** (shown): 21 Clubmen, one of them beside the Artifact and 20 in one place further off. No town and no resources.
 - **Does** (assumed): Guard. The 20 come when the Artifact is taken.
-- **Settings** (assumed): first attack when the Artifact is taken; size 20; target who holds it; never crosses the river before that.
+- **Settings** (assumed): first attack none, but all of them go when you take the Artifact at (54, 38); size all of them; target who holds it; never crosses the river.
 
 ### Mari Raiders (3), yellow, Sumerian
 
@@ -101,7 +102,7 @@ Status: proposed
 - **Does** (described, Full guide): Builds warships and transports from its Dock, and has Chariot Archers and Priests.
 - **Does** (described, Forum): In AoE1 DE it hardly attacks. In 1997 it did.
 - **You** (shown): Most of the fight is on the river, so build a navy.
-- **Settings** (assumed): first attack minute 12; size 2 to 6; target your Dock and ships; never leaves its Dock without a ship.
+- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, and a transport with up to 4 soldiers from minute 22; target your Docks and ships; never leaves its Dock without a ship.
 
 ### Elam Raiders (4), brown (here purple), Assyrian
 
@@ -110,7 +111,7 @@ Status: proposed
 - **Does** (assumed): General opponent.
 - **Does** (described, Forum): Weak in AoE1 DE, although it starts one age ahead.
 - **Does** (described, Campaign guide): Leaves its town to attack towers that you build on its coast.
-- **Settings** (assumed): first attack minute 15; size 4 to 12; target your town; never leaves the Artifact without a guard.
+- **Settings** (assumed): first attack minute 15, by ship; size one transport of up to 5 soldiers; target your town; never leaves the Artifact without a guard.
 
 **Watch in the original:** whether an opponent carries an Artifact up the river. The objectives warn of it.
 
@@ -119,3 +120,5 @@ Status: proposed
 - The two target areas differ by one row. That is a slip of the file, and we keep it.
 - The title has a spelling mistake in the file. We keep the name of the file here, and the player's title is a matter for the texts.
 - One guide says that Mari and Elam build transports, and a player says that hardly anybody attacks. So a landing is possible, and not the heart of the mission. See [the list](../README.md#landings).
+- Water lies between you and all three, so whoever attacks you on foot must come by ship. A guide tells of Elam leaving its town against towers on its coast: its soldiers do that by themselves when the towers are near.
+- **A Dock by a script failed in [the suite](../../tries.md).** The file has none for Elam, so we add none. If the game does not build it, Elam never crosses. The ways out are those of [I Shall Return](4-i-shall-return.md).

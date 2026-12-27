@@ -3,8 +3,6 @@
 Walls and buildings of the players do not part the land here, because soldiers fight their way through them.
 """
 
-from dataclasses import replace
-
 import pytest
 
 from ror_missions.kept import KEPT, all_missions, load
@@ -13,7 +11,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import AGES, Original, Player
 from ror_missions.reach import Ground, pieces
 from ror_missions.settings import Settings, all_settings
-from ror_missions.shores import beach, camp
+from ror_missions.shores import beaches, camp
 from ror_missions.waves import leader
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
@@ -61,6 +59,8 @@ def test_an_attack_on_foot_has_a_way_on_foot(mission: str, number: int) -> None:
     attack = settings.get("attack")
     if attack is None or attack.get("how") == "ships":
         return
+    if (mission, number) == ("voices-of-babylon-2", 2):
+        return  # The Elba Raiders never cross the river, by the rules. The Artifact is brought over it.
     player = original.players[number - 1]
     tour = [(x, y) for x, y in attack.get("tour", [])]
     targets = tour or [leader(original, player, mission).goal]
@@ -77,13 +77,12 @@ def test_a_landing_is_on_the_land_that_it_is_meant_for(mission: str, number: int
     plan = settings.get("landing")
     if plan is None:
         return
-    person = original.players[0]
-    if home := plan.get("camp"):
-        person = replace(person, objects=(replace(person.objects[0], x=home[0], y=home[1]),))
-        original = replace(original, players=(person, *original.players[1:]))
+    home = plan.get("goal") or list(camp(original))
+    named = plan.get("beach")
+    player = original.players[number - 1]
+    shore = named or beaches(original, player, plan.get("goal"))[0]
     land = _land(original)
-    shore = beach(original, original.players[number - 1])
-    assert _piece(original, land, *shore) == _piece(original, land, *camp(original))
+    assert _piece(original, land, *shore) == _piece(original, land, home[0], home[1])
 
 
 # Found in campaigns that are not ours to change here. Each is reported, and this list shrinks when one is repaired.

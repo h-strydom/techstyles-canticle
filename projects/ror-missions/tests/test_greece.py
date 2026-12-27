@@ -3,47 +3,24 @@
 import re
 
 import pytest
+from mission_reading import campaign_missions, ended, rules, sending
 
 from ror_missions import settings
-from ror_missions.comfort import Comfort
-from ror_missions.ending import end
-from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import numbers
-from scenarios.library import Scenario, Trigger
+from scenarios.library import Scenario
 
 CAMPAIGN = "glory-of-greece"
-MISSIONS = {
-    short_name(mission).removeprefix(f"{CAMPAIGN}-"): load(mission)
-    for mission in all_missions(KEPT)
-    if short_name(mission).startswith(CAMPAIGN)
-}
+MISSIONS = campaign_missions(CAMPAIGN)
 
 
 def _script(mission: str, number: int) -> str:
     return script_for(MISSIONS[mission], f"{CAMPAIGN}-{mission}", number)
 
 
-def _rules(text: str) -> list[str]:
-    return text.split("(defrule")[1:]
-
-
 def _ended(mission: str) -> tuple[Scenario, dict[int, int]]:
-    name, original = f"{CAMPAIGN}-{mission}", MISSIONS[mission]
-    scenario, ids = laid_out(original, name)
-    end(scenario, original, ids, name, Comfort())
-    return scenario, ids
-
-
-def _sending(scenario: Scenario, number: int) -> list[Trigger]:
-    """Give the triggers that send a number to the scripts."""
-    return [
-        trigger
-        for trigger in scenario.trigger_manager.triggers
-        if any(effect.ai_script_goal == number for effect in trigger.effects)
-    ]
+    return ended(f"{CAMPAIGN}-{mission}", MISSIONS[mission])
 
 
 def _picked(number: int, mission: str, size: int) -> tuple[list[float], list[float]]:
@@ -52,7 +29,7 @@ def _picked(number: int, mission: str, size: int) -> tuple[list[float], list[flo
     A search gives at most as many of a class as it asks for, in the order of the map.
     """
     text = _script(mission, number)
-    (leaves,) = (rule for rule in _rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
     goal = [_values(text, f"gl-camp-{axis}")[0] for axis in "xy"]
     classes = {906: {"Clubman", "Phalanx"}, 900: {"Bowman", "Improved Bowman"}}
     found: list[float] = []
@@ -82,9 +59,9 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
-    (leaves,) = (rule for rule in _rules(_script("2", 2)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(_script("2", 2)) if "up-create-group" in rule)
     assert re.findall(r"up-find-local c: (\d+)", leaves)[0] == "448"
-    (others,) = (rule for rule in _rules(_script("1", 2)) if "up-create-group" in rule)
+    (others,) = (rule for rule in rules(_script("1", 2)) if "up-create-group" in rule)
     assert "up-find-local c: 448 " not in others
 
 
@@ -112,12 +89,12 @@ def test_everybody_in_claiming_territory_goes_for_the_person(number: int) -> Non
 
 def test_nothing_leaves_before_the_person_has_a_town() -> None:
     text = _script("3", 2)
-    (leaves,) = (rule for rule in _rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
     assert "(goal gl-begin 1)" in leaves
     assert "(event-detected trigger 12)" in text
     assert "(set-goal gl-camp-x 11)" in text
     scenario, _ = _ended("3")
-    told = _sending(scenario, 12)
+    told = sending(scenario, 12)
     assert {each.source_player for trigger in told for each in trigger.conditions} == {1}
     assert 109 in {each.object_list for trigger in told for each in trigger.conditions}
 
@@ -125,9 +102,9 @@ def test_nothing_leaves_before_the_person_has_a_town() -> None:
 def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen() -> None:
     text = _script("8", 4)
     assert "(event-detected trigger 24)" in text
-    (builds,) = (rule for rule in _rules(text) if "(build 276)" in rule)
+    (builds,) = (rule for rule in rules(text) if "(build 276)" in rule)
     assert "(goal gl-wonder-told 1)" in builds
-    (done,) = (rule for rule in _rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
+    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
     assert "(set-goal gl-wonder-told 0)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
     assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
@@ -135,14 +112,14 @@ def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen
     assert "(up-modify-goal gl-wonder-at g:= gl-wonder-latest)" in text  # Even when the one before still stands.
     assert "(up-modify-goal gl-wonder-at g:min gl-wonder-sooner)" in text
     scenario, _ = _ended("8")
-    triggers = _sending(scenario, 24)
+    triggers = sending(scenario, 24)
     assert [(each.source_player, trigger.enabled) for trigger in triggers for each in trigger.conditions] == [(2, True)]
 
 
 def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet() -> None:
     scenario, _ = _ended("8")
     triggers = scenario.trigger_manager.triggers
-    gone, beaten = _sending(scenario, 23)
+    gone, beaten = sending(scenario, 23)
     assert not gone.enabled  # Without a Wonder at the start, that would be true at once.
     (begun,) = (each for each in triggers if any(one.trigger_id == gone.trigger_id for one in each.effects))
     assert [each.source_player for each in begun.conditions] == [4]
@@ -150,9 +127,9 @@ def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet
 
 
 def test_the_spartans_send_the_camp_that_is_nearest_to_athens_first() -> None:
-    (leaves,) = (rule for rule in _rules(_script("6", 2)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(_script("6", 2)) if "up-create-group" in rule)
     assert leaves.index("up-clean-search 1 ") < leaves.index("up-create-group")
-    assert "up-clean-search" not in "".join(rule for rule in _rules(_script("5", 2)) if "up-create-group" in rule)
+    assert "up-clean-search" not in "".join(rule for rule in rules(_script("5", 2)) if "up-create-group" in rule)
 
 
 def test_the_thebans_go_to_war_when_the_person_takes_an_artifact() -> None:
@@ -172,5 +149,5 @@ def test_the_spartan_navy_trains_triremes() -> None:
 
 
 def test_the_pirates_look_for_boats_and_never_leave_by_land() -> None:
-    (leaves,) = (rule for rule in _rules(_script("5", 3)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(_script("5", 3)) if "up-create-group" in rule)
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]

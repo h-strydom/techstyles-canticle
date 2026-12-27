@@ -5,6 +5,7 @@ number reaches every computer player, so it holds the one for whom it is meant.
 """
 
 from ror_missions.allowed import WONDER
+from ror_missions.changes import ALLY
 from ror_missions.conversion import switched
 from ror_missions.goals import label, you
 from ror_missions.names import object_name
@@ -13,7 +14,9 @@ from ror_missions.our_scripts import script
 from ror_missions.settings import Settings, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
-TOWN, WONDER_FALLEN = 10, 20  # The number of the player is added.
+TOWN, WONDER_FALLEN, WAR = 10, 20, 30  # The number of the player is added.
+SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
+ADD = 2
 CENTER = 109  # The one that stands from the start. Villagers build the others.
 
 
@@ -39,6 +42,20 @@ def _town(scenario: Scenario, person: int, number: int) -> None:
         seen = new_trigger(scenario, f"player {number} hears that you have a Town Center ({form})")
         _ = seen.new_condition.own_objects(quantity=1, object_list=form, source_player=person)
         _send(seen, signal(TOWN, number))
+
+
+def _war(scenario: Scenario, person: int, number: int) -> None:
+    """Tell a player that the person has him no longer as an ally."""
+    war = new_trigger(scenario, f"player {number} hears that you are at war")
+    _ = war.new_condition.timer(timer=SETTLED)
+    _ = war.new_condition.diplomacy_state(quantity=ALLY, inverted=1, source_player=person, target_player=number)
+    _send(war, signal(WAR, number))
+
+
+def _food(scenario: Scenario, number: int, amount: int) -> None:
+    gift = new_trigger(scenario, f"player {number} has food for his first villagers")
+    _ = gift.new_condition.timer(timer=SETTLED)
+    _ = gift.new_effect.modify_resource(quantity=amount, tribute_list=0, source_player=number, operation=ADD)
 
 
 def _wonder(scenario: Scenario, original: Original, before: int, player: Player, earlier: int | None) -> None:
@@ -70,6 +87,10 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
         attack = his.get("attack", {})
         if attack.get("after") == "town":
             _town(scenario, you(original).number, player.number)
+        if attack.get("after") == "war" or "war_latest" in attack:
+            _war(scenario, you(original).number, player.number)
+        if food := his.get("town", {}).get("food"):
+            _food(scenario, player.number, food)
         if plan := his.get("town", {}).get("wonder"):
             before = int(plan["after"])
             waited = mine.get(str(before), {}).get("town", {}).get("wonder")
