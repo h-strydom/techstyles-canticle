@@ -65,20 +65,12 @@ def test_the_artifact_of_the_libyans_keeps_a_guard() -> None:
     assert "(up-get-point-distance gl-post-x gl-guard-x gl-guarded)" in _script("ascent-of-egypt-10")
 
 
-def test_the_canaanites_land_as_often_as_their_sheet_says_and_more_often_on_a_higher_level() -> None:
-    """The sheet: 5 to 10 soldiers, three or four times, and after that only ships. One ship holds 5."""
+def test_the_canaanites_land_for_the_whole_mission_and_more_often_on_a_higher_level() -> None:
+    """A Wonder of the World is the owner's example: while their buildings bring resources, they keep coming."""
     voyages = [numbers(level, all_settings()["ascent-of-egypt-11"]["2"]) for level in ("standard", "moderate", "hard")]
-    times = [each["gl-landing-times"] for each in voyages]
-    assert times == sorted(times)
-    assert times[0] < times[-1]
-    assert all(3 <= each <= 4 * 2 for each in times)  # Up to 4 landings of 2 voyages.
     for earlier in ("gl-landing-starts", "gl-landing-rests"):
         assert voyages[0][earlier] > voyages[1][earlier] > voyages[2][earlier]
-    rules = _script("ascent-of-egypt-11").split("(defrule")[1:]
-    (waits,) = (rule for rule in rules if "(set-goal gl-landing-step 1)" in rule)
-    assert "(up-compare-goal gl-landing-left > 0)" in waits
-    (counts,) = (rule for rule in rules if "(up-modify-goal gl-landing-left c:- 1)" in rule)
-    assert "(goal gl-landing-step 3)" in counts  # A voyage counts once, when the ship sails.
+    assert "gl-landing-left" not in _script("ascent-of-egypt-11")
 
 
 def test_the_libyans_land_as_long_as_they_can_pay() -> None:
@@ -101,12 +93,9 @@ def test_the_libyans_keep_the_wood_of_a_transport_while_they_have_none() -> None
     assert "(or (up-compare-goal gl-count-1 >= 1) (wood-amount >= 300))" in rule
 
 
-def test_the_canaanites_keep_the_wood_of_the_voyages_that_are_left() -> None:
-    """They have no villager. 3000 wood must last for the ships, and the Stone Thrower of each voyage costs 180."""
+def test_the_canaanites_build_a_lost_transport_again_before_more_ships() -> None:
     rule = _training("ascent-of-egypt-11", SCOUT_SHIP)
-    assert "(or (goal gl-landing-left 0) (wood-amount >= 1600))" in rule
-    text = _script("ascent-of-egypt-11")
-    assert text.index("(defconst gl-landing-left ") < text.index("(goal gl-landing-left 0)")
-    assert text.count("(defconst gl-landing-left ") == 1
+    assert "(or (up-compare-goal gl-count-1 >= 1) (wood-amount >= 300))" in rule
+    assert "(up-compare-goal gl-count-1 g:< gl-wanted-1)" in _training("ascent-of-egypt-11", rome_id("Light Transport"))
     for cargo in ("Stone Thrower", "Light Transport"):
         assert "wood-amount" not in _training("ascent-of-egypt-11", rome_id(cargo))

@@ -101,7 +101,7 @@ Status: approved
 ### Libyans (4), brown (here purple), Hittite
 
 - **Goal** (shown): Rule the sea. Five Scout Ships lie at five places.
-- **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.
+- **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone. In the build its Dock brings it wood since 2026-12-27, so it builds new ships (section 5).
 - **Does** (described, Wiki excerpt and Hints guide): Hunts trade ships with its own ships.
 - **You** (shown): Warships of your own make the trade safe.
 - **Settings** (assumed): first attack minute 8; size 1 to 3 ships; target trade ships and fishing boats; never all five ships at once.

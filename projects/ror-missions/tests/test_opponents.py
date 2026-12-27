@@ -73,6 +73,7 @@ ACTIONS = {
 OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")
 
 type _Tree = list["str | _Tree"]
+LEVEL = 19  # The condition Difficulty Level.
 
 
 def _missions() -> dict[str, Original]:
@@ -307,6 +308,7 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     leaves = next(rule for rule in text.split("(defrule") if "up-create-group" in rule)
     assert "(goal gl-called 1)" in leaves
     assert "(event-detected trigger 2)" in text
+    assert "(train" not in text
     assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
     scenario, numbers = laid_out(original, mission)
     _ = end(scenario, original, numbers, mission, Comfort())
@@ -341,7 +343,10 @@ def test_on_hard_the_sources_last_half_as_long_again_at_the_same_income() -> Non
     scenario, numbers = laid_out(MISSIONS[mission], mission)
     _ = end(scenario, MISSIONS[mission], numbers, mission, Comfort())
     hard = [each for each in scenario.trigger_manager.triggers if each.name.endswith("even longer on Hard")]
-    assert [[condition.ai_signal for condition in each.conditions] for each in hard] == [[73], [74], [75]]
+    assert len(hard) == 3
+    for each in hard:  # A trigger sees the level itself: not Easiest (4), not Standard (3) and not Moderate (2).
+        asked = [(one.quantity, one.inverted) for one in each.conditions if one.condition_type == LEVEL]
+        assert asked == [(4, 1), (3, 1), (2, 1)]
     more, slower = 1.0, 1.0
     for effect in hard[0].effects:
         factor = float(effect.quantity) if effect.operation == MULTIPLY else 1 / effect.quantity
@@ -349,10 +354,6 @@ def test_on_hard_the_sources_last_half_as_long_again_at_the_same_income() -> Non
         slower *= factor if effect.object_list_unit_id == 123 else 1
     assert more == pytest.approx(1.5)
     assert more * slower == pytest.approx(1)
-    for number in (3, 4, 5):
-        script = script_for(MISSIONS[mission], mission, number)
-        (tells,) = (rule for rule in script.split("(defrule") if f"(set-signal {70 + number})" in rule)
-        assert "(difficulty <= 1)" in tells
 
 
 def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:

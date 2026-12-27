@@ -19,9 +19,7 @@ from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
-from ror_missions.signals import MOVED, WAR, signal, trickle_signal, wonder
-from ror_missions.sources import HARD
-from ror_missions.trickle import gets_resources
+from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -158,16 +156,12 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
 def _wood_of_the_landings(settings: Settings) -> list[str]:
     """Give what a warship waits for, so that the wood of a landing is not spent on it.
 
-    Where the voyages are counted, the wood is kept until the last one has sailed. Without a count it is kept while he
-    has no transport.
+    It is kept while he has no transport.
     """
     landing = settings.get("landing", {})
     if "wood" not in landing:
         return []
-    if "times" in landing:
-        done = "goal gl-landing-left 0"
-    else:
-        done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
+    done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
     return [f"or ({done}) (wood-amount >= {landing['wood']})"]
 
 
@@ -216,7 +210,6 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
-            counted="times" in plan,
             near=plan.get("near", 30),
         )
         if start := boarding(player, harbour):
@@ -274,14 +267,6 @@ def _helps(rules: Rules, settings: Settings) -> None:
         rules.rule([LEVELS["hard"]], [far, "disable-self"])
 
 
-def _tells_its_level(settings: Settings, number: int) -> str:
-    """Return the rules by which the triggers learn what the buildings of a player bring, or nothing."""
-    rules = Rules()
-    for place, fact in enumerate(LEVELS.values()) if gets_resources(settings) else ():
-        rules.rule([fact], [f"set-signal {trickle_signal(place, number)}", "disable-self"])
-    return "\n".join(rules.lines)
-
-
 def general(
     settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = (), ships: Shipping | None = None
 ) -> str:
@@ -303,9 +288,7 @@ def general(
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
-        rules.rule([LEVELS["hard"]], [f"set-signal {HARD + leads.number}", "disable-self"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
-    parts.append(_tells_its_level(settings, leads.number))
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
     if plan := settings.get("town", {}).get("monument"):

@@ -16,7 +16,6 @@ from scenarios.library import Scenario, Trigger, new_trigger
 
 TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
 STEPS = 100  # Ten for each step of an army that grows, and the number of the player.
-TRICKLE = 200  # Ten for each level on which a script runs, and the number of the player.
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 ADD = 2
@@ -29,11 +28,6 @@ def signal(kind: int, number: int) -> int:
 
 def step_signal(step: int, number: int) -> int:
     return STEPS + 10 * step + number
-
-
-def trickle_signal(level: int, number: int) -> int:
-    """Give what a script sends to say on which level it runs, so that triggers give what that level gets."""
-    return TRICKLE + 10 * level + number
 
 
 def wonder(number: int) -> str:

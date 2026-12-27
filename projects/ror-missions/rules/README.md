@@ -111,10 +111,11 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 The owner, 2026-12-27: "In missions where the enemy is expected to attack you, and they have no way to build an economy we should give them a small trickle of resources, the resources should be tied to their buildings, so that destroying a building (even a house or tower) slows down how quickly they can build. For example in the trading missions the enemy dock should give them wood needed for warships, wonder of the world a mix so that they can train new units. A destroyed production build still helps, and any destroyed building slows down the rate. This should also be tied to difficulty, trickle is higher the higher the difficulty. Missions with no production stay the same."
 
-- **Who:** every computer player who attacks, has no town that gathers, and owns a building that trains what he attacks with. His script trains up to his numbers, and his waves are as before.
+- **Who:** every computer player who attacks by himself, has no town that gathers, and owns a building that trains what he attacks with. His script trains up to his numbers, and his waves are as before. Whoever leaves only when you take his thing, as Babylon does for its War Chest, gets none.
 - **What:** the price of what he trains, by the game's data. A fleet gets wood, and soldiers get food, wood and gold.
 - **How much:** every building that stands at the start brings the same share, houses and towers too, walls and gates not. With all of them he gets, in the pause between two waves of a level, the price of one wave of middle size. Waves are larger and come sooner on a higher level, so he gets more there. A player who lands also gets the soldiers of the voyages in that time.
-- **How:** one trigger for each building and level, which gives while the building stands ([trickle.py](../src/ror_missions/trickle.py)). His script says on which level it runs. A building that he adds brings nothing. One that a Priest takes from him still pays him, because it is not destroyed.
+- **Only what he lacks:** he gets a resource only while he has less of it than about one wave costs, and at least as much as the dearest thing that he trains. Without that limit his stock would pay for wave after wave, and a lost building would change nothing. Whoever starts rich gets nothing until he has spent it.
+- **How:** one trigger for each building, level and resource, which gives while the building is his ([trickle.py](../src/ror_missions/trickle.py)). The trigger of the level asks the game for the difficulty. A building that he adds brings nothing, and one that is destroyed or converted brings him nothing more.
 
 Each sheet names the amounts.
 

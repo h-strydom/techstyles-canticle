@@ -3,8 +3,9 @@
 The owner, 2026-12-27: "we should give them a small trickle of resources, the resources should be tied to their
 buildings" (rules/README.md, "Resources from buildings"). Every building that stands at the start brings the same share,
 walls and gates not. With all of them he gets, in the pause between two waves of a level, the price of one wave of
-middle size. So it is more on a higher level, where waves are larger and come sooner. Triggers give it, and his script
-says on which level it runs.
+middle size. So it is more on a higher level, where waves are larger and come sooner. Triggers give it, and only while
+he has less of a resource than about one wave costs. A stock without that limit would pay for wave after wave, and a
+lost building would change nothing.
 """
 
 import math
@@ -17,7 +18,7 @@ from ror_missions.limits import later_forms, price
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.settings import MINUTE, SHARES, Settings, all_settings, numbers, rome_id
-from ror_missions.signals import trickle_signal
+from ror_missions.sources import ON_LEVEL, ask_level
 from scenarios.library import Scenario, new_trigger
 
 ADD = 2  # The operation of a trigger.
@@ -29,8 +30,12 @@ SHARE = 4  # building brings about so many units at a time, where that fits betw
 
 
 def gets_resources(settings: Settings) -> bool:
-    """Say whether an opponent gets them: he attacks, trains, and has no town that gathers."""
-    return "attack" in settings and "town" not in settings and bool(settings.get("trains"))
+    """Say whether an opponent gets them: he attacks by himself, trains, and has no town that gathers.
+
+    Whoever `follows` a thing leaves only when the person takes it.
+    """
+    attack = settings.get("attack")
+    return attack is not None and "follows" not in attack and "town" not in settings and bool(settings.get("trains"))
 
 
 @dataclass(frozen=True)
@@ -41,6 +46,7 @@ class Gift:
     buildings: tuple[int, ...]  # The numbers of the objects in the original.
     seconds: int  # So often they bring it.
     levels: dict[str, tuple[int, int, int, int]]  # Food, wood, stone and gold of all buildings together, each time.
+    limits: dict[str, tuple[int, int, int, int]]  # With so much of a resource in stock, he gets none of it.
 
     def a_minute(self, level: str) -> tuple[float, ...]:
         return tuple(amount * MINUTE / self.seconds for amount in self.levels[level])
@@ -89,15 +95,21 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
     soldiers = [name for name in trains if name not in SHIPS | NO_WARSHIPS]
     leave = ships if attack.get("how") == "ships" else soldiers
     values = numbers(level, settings)
-    if own := settings.get("trickle"):
-        size, pause = own["wave"] * SHARES[level].size, own["pause"] * MINUTE * SHARES[level].minutes
-    else:
-        size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
+    size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
     found = [size * each for each in _of_one(player, trains, leave)]
     if "landing" in settings:
         aboard = values["gl-landing-holds"] * pause / values["gl-landing-rests"]
         found = [one + aboard * each for one, each in zip(found, _of_one(player, trains, soldiers), strict=True)]
     return found, pause
+
+
+def _limit(player: Player, settings: Settings, wave: list[float]) -> tuple[int, int, int, int]:
+    """Give the stock at which the gifts stop: the price of one wave, and at least that of the dearest thing."""
+    prices = [price(_fielded(player, name)) for name in settings.get("trains", {})]
+    food, wood, stone, gold = (
+        max(math.ceil(one), *each) for one, each in zip(wave, zip(*prices, strict=True), strict=True)
+    )
+    return food, wood, stone, gold
 
 
 def gift(player: Player, mission: str) -> Gift | None:
@@ -108,10 +120,11 @@ def gift(player: Player, mission: str) -> Gift | None:
     buildings = tuple(thing.id for thing in player.objects if object_name(thing.kind) in BUILDINGS)
     if not buildings:
         return None
-    rates = dict[str, list[float]]()
+    rates, limits = dict[str, list[float]](), dict[str, tuple[int, int, int, int]]()
     for level in SHARES:
         wave, pause = cost(player, settings, level)
-        rates[level] = [amount / pause for amount in wave]
+        rates[level] = [amount * settings.get("gifts", 1) / pause for amount in wave]
+        limits[level] = _limit(player, settings, wave)
     least = sum(rates["standard"])
     seconds = max(OFTEN, min(SELDOM, SHARE * len(buildings) / least))
     seconds = math.ceil(max(seconds, len(buildings) / least) / 10) * 10  # Every building brings something.
@@ -119,28 +132,42 @@ def gift(player: Player, mission: str) -> Gift | None:
         level: (round(rate[0] * seconds), round(rate[1] * seconds), round(rate[2] * seconds), round(rate[3] * seconds))
         for level, rate in rates.items()
     }
-    return Gift(player, buildings, seconds, levels)
+    return Gift(player, buildings, seconds, levels, limits)
 
 
 def trickle(scenario: Scenario, original: Original, numbers_: dict[int, int], mission: str) -> None:
-    """Write the triggers: one for each building and level, which gives while the building stands.
+    """Write the triggers: for each building, level and resource one, which gives while the building is his.
 
-    They start when the script has told its level.
+    One trigger for each difficulty starts those of its level.
     """
     for player in original.players[1:]:
         if not (given := gift(player, mission)):
             continue
-        for number, level in enumerate(SHARES):
-            start = new_trigger(scenario, f"{label(player)}: the buildings bring what {level} gets")
-            _ = start.new_condition.ai_signal(ai_signal=trickle_signal(number, player.number))
-            for place, building in enumerate(given.buildings):
-                gives = new_trigger(scenario, f"{label(player)}: building {place + 1} brings on {level}")
-                gives.enabled, gives.looping = False, True
-                _ = gives.new_condition.timer(timer=given.seconds)
-                _ = gives.new_condition.destroy_object(unit_object=numbers_[building], inverted=1)
-                for resource, amount in enumerate(given.of_one(level, place)):
-                    if amount:
-                        _ = gives.new_effect.modify_resource(
-                            quantity=amount, tribute_list=resource, source_player=player.number, operation=ADD
-                        )
-                _ = start.new_effect.activate_trigger(trigger_id=gives.trigger_id)
+        for level in SHARES:
+            payers = _payers(scenario, given, numbers_, level)
+            for asked in ON_LEVEL[level]:
+                start = new_trigger(scenario, f"{label(player)}: the buildings bring what {level} gets")
+                ask_level(start, asked)
+                for payer in payers:
+                    _ = start.new_effect.activate_trigger(trigger_id=payer)
+
+
+def _payers(scenario: Scenario, given: Gift, numbers_: dict[int, int], level: str) -> list[int]:
+    """Write the triggers of one level, switched off, and return their numbers."""
+    player, found = given.player, list[int]()
+    for place, building in enumerate(given.buildings):
+        for resource, amount in enumerate(given.of_one(level, place)):
+            if not amount:
+                continue
+            gives = new_trigger(scenario, f"{label(player)}: building {place + 1} brings on {level}")
+            gives.enabled, gives.looping = False, True
+            _ = gives.new_condition.timer(timer=given.seconds)
+            _ = gives.new_condition.capture_object(unit_object=numbers_[building], source_player=player.number)
+            _ = gives.new_condition.accumulate_attribute(
+                quantity=given.limits[level][resource], attribute=resource, source_player=player.number, inverted=1
+            )
+            _ = gives.new_effect.modify_resource(
+                quantity=amount, tribute_list=resource, source_player=player.number, operation=ADD
+            )
+            found.append(gives.trigger_id)
+    return found

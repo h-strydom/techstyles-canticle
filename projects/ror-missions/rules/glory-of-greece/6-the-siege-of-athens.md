@@ -97,7 +97,7 @@ Status: proposed
 - **Does** (shown): 44 Phalanxes in four groups with a few Bowmen and Catapults, and nothing to train more.
 - **Does** (shown): Marches on the city at once. Villagers outside the walls are in danger from the first minute.
 - **Does** (described, Campaign guide): Charges to the last man. Then there is a pause, until a second army does the same.
-- **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good.
+- **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good. The build differs for the Spartan Navy, whose buildings bring it wood for new warships (section 5).
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
 - **Settings** (assumed): first attack minute 1; size all 54, on every level; target your fields north of the wall, and from minute 4:30 the city; never stops before all have fallen.
 

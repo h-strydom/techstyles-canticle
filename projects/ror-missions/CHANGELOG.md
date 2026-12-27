@@ -29,7 +29,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Trade: the Libyans build new warships as long as their Dock stands.
 - The River Outpost: the Nubians build new warships, more slowly with each building that falls.
-- A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings.
+- A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings, and their landings go on for the whole mission.
 - Discoveries: the places to find are ruins, and the goal counts them.
 - The Dawn of a New Age and Farming: no walls and towers. In Farming, no mining of gold and stone either.
 - Skirmish: the Raiders do not stand their ground any more.
@@ -59,5 +59,24 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
-- Raid on Babylon: Babylon trains new soldiers and priests from its buildings.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
+
+### Ave Caesar
+
+- Caesar's Revenge: both pirate fleets build new warships from their buildings.
+
+### Enemies of Rome
+
+- The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
+
+### Imperium Romanum
+
+- Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
+
+### The Rise of Rome
+
+- The Siege of Syracuse: Syracuse builds new warships from its buildings.
+
+### Yamato
+
+- The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.

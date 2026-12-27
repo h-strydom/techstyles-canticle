@@ -269,13 +269,17 @@ The three Hittite missions come first, because they are built first.
 - Does the camp at (35, 32) attack by itself?
   - Answer: ____
 
-## Nothing to watch
-
-Hunting, Foraging and The Dawn of a New Age have no opponent. A mission that is missing here has no open question: its answers came from the owner or from a guide. What an answer changed stands in the document of its mission.
-
 ### Resources from buildings
 
 - In Trade, The River Outpost or A Wonder of the World: do new enemy ships still come after half an hour?
   - Answer: ____
 - Destroy most of their buildings. Do new ships and soldiers then come more slowly, and none when all have fallen?
   - Answer: ____
+- A Wonder of the World: the landings no longer end. Are they still right after half an hour?
+  - Answer: ____
+- The Revolt of Spartacus: Crassus trains new soldiers, at half the rate of the rule. Can you still defeat him and keep the slaves alive?
+  - Answer: ____
+
+## Nothing to watch
+
+Hunting, Foraging and The Dawn of a New Age have no opponent. A mission that is missing here has no open question: its answers came from the owner or from a guide. What an answer changed stands in the document of its mission.

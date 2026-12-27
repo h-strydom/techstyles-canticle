@@ -115,7 +115,7 @@ Status: proposed
 ### Gatae (3), yellow, Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (14, 105).
-- **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone.
+- **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone. In the build its buildings bring it more since 2026-12-27, once it has spent that (section 5).
 - **Does** (assumed): Trains from its stock until it is empty.
 - **Does** (described, Full guide): Attacks from the north, and good towers stop it.
 - **You** (shown): Strike the weakest first, and the attacks slow down.
