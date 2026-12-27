@@ -3,6 +3,8 @@
 Nothing showed the time between the first message and the last one, so the owner saw no countdown (2026-12-27).
 """
 
+import re
+
 from ror_missions.originals import Player
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
 
@@ -19,10 +21,13 @@ def show_years(
 ) -> None:
     """Show a line while he holds it. The triggers are: he has it, a step of time has passed, and he lost it."""
     begins, counts, breaks = triggers
-    name = f"{player.name}, {what}"
+    held = f"{player.name}, {what}"
+    thing = what.removeprefix("all ").removeprefix("a ")
+    # Letters and spaces only: with a comma in it the game showed the name itself, and not its number.
+    name = " ".join(re.sub(r"[^A-Za-z]+", " ", f"{player.name} {thing} years").split())
     _ = scenario.trigger_manager.add_variable(name, variable)
     says = f"<{name}> years left: {player.name} holds {what}"
-    line = new_trigger(scenario, f"{name}: the years on the screen")
+    line = new_trigger(scenario, f"{held}: the years on the screen")
     line.description = line.short_description = says
     line.display_on_screen = line.display_as_objective = True
     line.enabled = False

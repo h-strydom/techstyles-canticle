@@ -9,9 +9,12 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### All missions
 
 - A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.
+- Enemies train as many ships and soldiers as they should. Before, those whose kinds have better forms, such as ships or swordsmen, stopped at a half, a third or a quarter of their number.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
 - Each mission says its version in the first seconds, and in the last line of the hints.
+- The line that counts down the years of a Wonder shows its number. In version 513 it showed a name in its place.
+- The version of a mission stands on the screen after 25 seconds, so that it covers no other message.
 - While somebody holds a Wonder, all Ruins or all Artifacts, a line on the screen counts down the 2000 years.
 - Enemies with a town who attack get better with time, from minute 15 on Moderate: new weapons, armour and shields that their people have, better swordsmen and bowmen, ships and siege weapons. Their waves keep their times, sizes and targets. Some stay as they were. In Trade and Religion, which teach, the enemy gets one armour.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.

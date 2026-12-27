@@ -1,5 +1,6 @@
 """The owner, 2026-12-27, on the last mission of Greece: "no wonder countdown starts"."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -37,9 +38,11 @@ def test_the_years_of_a_wonder_stand_on_the_screen_while_it_stands(who: str) -> 
     manager = _ended("glory-of-greece-8").trigger_manager
     named = {each.name: each for each in manager.triggers}
     line = named[f"{who}, a Wonder: the years on the screen"]
-    assert line.short_description == f"<{who}, a Wonder> years left: {who} holds a Wonder"
+    name = f"{who.replace('-', ' ')} Wonder years"
+    assert re.fullmatch(r"[A-Za-z ]+", name)  # With a comma the game showed the name, and no number (2026-12-27).
+    assert line.short_description == f"<{name}> years left: {who} holds a Wonder"
     assert (line.display_on_screen, line.enabled) == (True, False)
-    (variable,) = (each.variable_id for each in manager.variables if each.name == f"{who}, a Wonder")
+    (variable,) = (each.variable_id for each in manager.variables if each.name == name)
     begins, counts, lost = (
         next(each for name, each in named.items() if name.startswith(f"{who} (") and name.endswith(what))
         for what in (") holds a Wonder", "still holds a Wonder", "loses a Wonder")

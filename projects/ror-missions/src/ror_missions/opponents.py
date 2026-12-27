@@ -9,7 +9,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from ror_missions.army import count, grow, train
+from ror_missions.army import count, counted, grow, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
@@ -31,7 +31,6 @@ LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": 
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
-FORM = 96  # The goal for the count of one later form.
 RESOURCES = ("food", "wood", "gold", "stone")
 
 
@@ -132,18 +131,10 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         grow(rules, settings, LEVELS, number)
         train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
         return
-    if any(later_forms(rome_id(name)) for name in settings.get("trains", {})):
-        rules.constant("gl-form", FORM)
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
-        forms = [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"]
-        for form in sorted(later_forms(kind)):  # What he has upgraded counts against the limit as well.
-            forms += [
-                f"up-get-fact unit-type-count-total {form} gl-form",
-                f"up-modify-goal gl-count-{place} g:+ gl-form",
-            ]
-        rules.rule(["true"], forms)
+        rules.rule(["true"], [counted(kind, place)])
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
         rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
 
