@@ -1,9 +1,9 @@
 """Tests of what the campaigns ask of opponents and triggers, and what only the game can show."""
 
 from ror_missions.landing import Landing, by_sea
-from ror_missions.opponents import general
+from ror_missions.opponents import Shipping, general
 from ror_missions.reinforcements import March, send_soldiers
-from ror_missions.settings import Attack, Settings
+from ror_missions.settings import Attack, Settings, Transport
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FRIEND, PERSON, Entry, ours
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
@@ -101,11 +101,13 @@ def both_ways(cell: Cell) -> None:
     _ = cell.put(INVADER, CLUBMAN, *SOLDIERS, (2, 16), (2, 17), (3, 16), (3, 17))
     _ = cell.put(INVADER, LIGHT_TRANSPORT, SHIP)
     number = cell.number(INVADER)
-    plan = Landing(cell.tile(*ASHORE), goal=cell.tile(36, 9), first=10, pause=600, boards=60, near=9, inland=12)
+    plan = Landing(cell.tile(*ASHORE), goal=cell.tile(36, 9), first=0, pause=0, boards=60, near=9, inland=12)
     wishes = _settings(5, 4, ["buildings"], Attack(first=2))
+    # As in a mission: with it the waves leave out whoever is ashore already.
+    wishes["landing"] = Transport(first=0.2, pause=10, size=8)
     far_shore = (*cell.tile(38, 9), 10)  # What lies across the water, so that no wave on foot aims at it.
     leads = Leader(number, cell.tile(2, 4), beaches=(cell.tile(*ASHORE),), cut=(far_shore,))
-    cell.runs(INVADER, f"{general(wishes, leads)}\n{by_sea(plan)}")
+    cell.runs(INVADER, general(wishes, leads, ships=Shipping(plan)))
     cell.must("4 Clubmen are on the far shore", Window(30, 300), there(number, CLUBMAN, cell.area(26, 0, 41, 19))(4))
     cell.must("then those at home hit your House on foot", Window(120, 400), hurt(near, HIT))
 

@@ -54,7 +54,7 @@ def fleet(plan: Fleet, water: Tile) -> str:
             "up-reset-group c: fleet",
             "up-full-reset-search",
             "up-find-local c: warship-class g: gl-fleet-size",
-            "up-create-group 0 gl-fleet-size c: fleet",
+            "up-create-group 0 0 c: fleet",
             "up-modify-goal gl-fleet-at g:= gl-time",
             "up-modify-goal gl-fleet-at g:+ gl-fleet-pause",
         ],
