@@ -136,7 +136,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     """Count who can leave: all of them but the guards. Mounted archers go alone, and all others are the guards."""
     rules.constant("hero", leads.hero)
     if around := settings.get("attack", {}).get("around"):
-        for name, value in {"gl-reach-x": 100, "gl-reach-y": 101}.items():
+        for name, value in {"gl-reach-x": 88, "gl-reach-y": 89}.items():
             rules.constant(name, value)
         place = [f"set-goal gl-reach-x {around[0]}", f"set-goal gl-reach-y {around[1]}"]
         rules.rule(["true"], [*place, "disable-self"])
