@@ -94,7 +94,8 @@ def _seat(player: Player) -> tuple[int, int]:
 def _near(settings: Settings) -> list[str]:
     """Let a search find only who is near enough to home, when the settings ask for that."""
     far = settings.get("attack", {}).get("within")
-    return ["up-set-target-point gl-home-x", f"up-filter-distance c: -1 c: {far}"] if far else []
+    centre = _centre(settings.get("attack", {}))
+    return [f"up-set-target-point {centre}", f"up-filter-distance c: -1 c: {far}"] if far else []
 
 
 def _first(settings: Settings, each: str) -> list[str]:
@@ -149,6 +150,10 @@ def _mixes(attack: Attack) -> bool:
     return attack.get("how", "") == "" and not attack.get("nearest") and "follows" not in attack
 
 
+def _centre(attack: Attack) -> str:
+    return "gl-reach-x" if "around" in attack else "gl-home-x"
+
+
 def _ashore(settings: Settings, leads: Leader) -> list[str]:
     """Leave out whoever a transport has set ashore, because a wave by land could not take him along."""
     if not _boards(settings):
@@ -168,6 +173,11 @@ def _ashore(settings: Settings, leads: Leader) -> list[str]:
 def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     """Count who can leave: all of them but the guards. Mounted archers go alone, and all others are the guards."""
     rules.constant("hero", leads.hero)
+    if around := settings.get("attack", {}).get("around"):
+        for name, value in {"gl-reach-x": 88, "gl-reach-y": 89}.items():
+            rules.constant(name, value)
+        place = [f"set-goal gl-reach-x {around[0]}", f"set-goal gl-reach-y {around[1]}"]
+        rules.rule(["true"], [*place, "disable-self"])
     if _ashore(settings, leads):
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
