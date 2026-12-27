@@ -62,9 +62,14 @@ def _id(name: str) -> int:
         return -1
 
 
+def _scenery(name: str) -> bool:
+    """Say whether a thing takes no room: a wall, a tower or a flag."""
+    return name in {"Flag", "Flare"} or name.endswith(("Wall", "Tower"))
+
+
 def _houses(villagers: int, standing: list[str]) -> int:
     """Count the Houses that his people need when all villagers that he wants are there."""
-    units = sum(1 for each in standing if each not in BUILDINGS and each not in {"Flag", "Flare", None})
+    units = sum(1 for each in standing if each and each not in BUILDINGS and not _scenery(each))
     units += max(0, villagers - standing.count("Villager"))
     room = 4 * (standing.count("House") + standing.count("Town Center"))
     return max(0, math.ceil((units - room) / 4))

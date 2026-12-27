@@ -100,3 +100,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that you should not provoke Pompey. Two guides had attacks only from Scipio, and he came by himself.
+- Metellus Scipio builds a lost Barracks, Stable, Academy, Archery Range or Siege Workshop again.

@@ -80,3 +80,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - Your own player has no name in the file. The title and the objectives call you Odaenathus.
+- Persia builds a lost Barracks again, as a general opponent does.

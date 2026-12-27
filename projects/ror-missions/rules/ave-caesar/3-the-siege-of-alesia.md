@@ -141,3 +141,4 @@ Status: proposed
 
 - Your ring of 471 wall pieces has gaps. The objectives tell you to finish it. The gaps must be the original's.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- The red Gallic Army builds a lost Barracks or Stable again, and a Market, so that it can farm.

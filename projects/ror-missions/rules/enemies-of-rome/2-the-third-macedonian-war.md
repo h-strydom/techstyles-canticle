@@ -149,3 +149,4 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 None known.
+- Larissa builds a lost Archery Range or Siege Workshop again, and a lost Temple for its Priests.

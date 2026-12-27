@@ -4,7 +4,7 @@
       "town": {
         "villagers": 10,
         "gather": [35, 25, 30, 10],
-        "builds": {"Archery Range": 1, "Siege Workshop": 1},
+        "builds": {"Archery Range": 1, "Siege Workshop": 1, "Barracks": 1, "Dock": 1, "Market": 1},
         "ages": {}
       },
       "researches": ["Broad Sword"],
@@ -24,7 +24,7 @@
       "landing": {"first": 8, "pause": 6, "size": 5, "near": 30}
     },
     "4": {
-      "town": {"villagers": 8, "gather": [30, 50, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"villagers": 8, "gather": [30, 50, 20, 0], "builds": {"Barracks": 1, "Dock": 1}, "ages": {}},
       "trains": {"Scout Ship": 6, "Light Transport": 1, "Short Swordsman": 10},
       "guards": 0,
       "attack": {
@@ -41,7 +41,7 @@
   "imperium-romanum-2": {
     "3": {
       "army": [],
-      "town": {"villagers": 12, "gather": [45, 35, 20, 0], "builds": {"Barracks": 2, "Archery Range": 1}, "ages": {}},
+      "town": {"villagers": 12, "gather": [45, 35, 20, 0], "builds": {"Barracks": 2, "Archery Range": 1, "Market": 1}, "ages": {}},
       "trains": {"Short Swordsman": 10, "Bowman": 6},
       "guards": 2,
       "attack": {
@@ -58,14 +58,14 @@
       "town": {
         "villagers": 10,
         "gather": [45, 35, 20, 0],
-        "builds": {"Barracks": 1, "Archery Range": 1, "Dock": 1},
+        "builds": {"Barracks": 1, "Archery Range": 1, "Dock": 1, "Market": 1},
         "ages": {}
       },
       "trains": {"Bowman": 10, "Light Transport": 1},
       "landing": {"first": 20, "pause": 8, "size": 5, "near": 40, "goal": [17, 138]}
     },
     "5": {
-      "town": {"villagers": 14, "gather": [45, 30, 25, 0], "builds": {}, "ages": {}},
+      "town": {"villagers": 14, "gather": [45, 30, 25, 0], "builds": {"Barracks": 1, "Stable": 1}, "ages": {}},
       "researches": ["Cavalry"],
       "trains": {"Short Swordsman": 8, "Cavalry": 4},
       "helps": 30
@@ -85,7 +85,7 @@
       "attack": {"first": 6, "pause": 8, "size": [4, 10], "grows": 2, "at": ["soldiers", "buildings"]}
     },
     "3": {
-      "town": {"villagers": 10, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1, "Archery Range": 1}, "ages": {}},
+      "town": {"villagers": 10, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1, "Archery Range": 1, "Market": 1}, "ages": {}},
       "trains": {"Short Swordsman": 8, "Bowman": 8},
       "guards": 2,
       "attack": {"first": 7, "pause": 7, "size": [4, 10], "grows": 1, "at": ["houses", "buildings"], "camp": [20, 70]}
@@ -97,7 +97,7 @@
       "town": {
         "villagers": 16,
         "gather": [40, 30, 30, 0],
-        "builds": {"Barracks": 2, "Siege Workshop": 1},
+        "builds": {"Barracks": 2, "Siege Workshop": 1, "Archery Range": 1, "Stable": 1, "Dock": 1},
         "ages": {"Iron Age": 25}
       },
       "researches": ["Cavalry"],
@@ -135,7 +135,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 10, "gather": [55, 25, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"villagers": 10, "gather": [55, 25, 20, 0], "builds": {"Barracks": 1, "Market": 1}, "ages": {}},
       "trains": {"Short Swordsman": 10},
       "guards": 0,
       "attack": {

@@ -75,14 +75,24 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Ave Caesar
 
 - Caesar's Revenge: both pirate fleets build new warships from their buildings.
+- The Invasion of Britain: the Veneti and the Picts have a Market for their farms, and three tribes build a lost Barracks again.
+- The Siege of Alesia: the red Gauls build a lost Barracks or Stable again, and a Market for their farms.
+- The Battle of Pharsalus: Metellus Scipio builds his lost military buildings again.
 
 ### Enemies of Rome
 
 - The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
+- Crossing the Alps: the Tribesmen with villagers have a Market for their farms.
+- The Third Macedonian War: Larissa builds a lost Archery Range, Siege Workshop or Temple again.
+- Odaenathus: Persia builds a lost Barracks again.
 
 ### Imperium Romanum
 
 - Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
+- The Battle of Actium: Antony builds a lost Barracks or Dock again and has a Market; the Egyptians build a lost Dock again.
+- The Year of the Four Emperors: Vitellius and Otho have a Market, and Galba builds a lost Barracks or Stable again.
+- Ransom at Ctesiphon: the Palmyrans have a Market for their farms.
+- Zenobia: the Queen builds a lost Archery Range, Stable or Dock again, and the Alemanni have a Market.
 
 ### The Rise of Rome
 

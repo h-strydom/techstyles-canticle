@@ -160,3 +160,4 @@ Status: proposed
 - The wiki says that the mission ends as soon as all three Ruins are yours at one time. That is what the file says.
 - Is Caesar lost when a Priest converts him? One guide won him back with its own Priest, so it is no defeat.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- The Veneti and the Picts build a Market, so that they can farm. Cassivellaunus, the Brigantes and the Picts build a lost Barracks again. Cassivellaunus may not build a Market.
