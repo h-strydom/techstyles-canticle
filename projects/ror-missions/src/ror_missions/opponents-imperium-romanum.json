@@ -35,7 +35,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 12, "pause": 6, "size": 5, "near": 50}
+      "landing": {"first": 12, "pause": 6, "size": 5, "near": 50, "wood": 300}
     }
   },
   "imperium-romanum-2": {
@@ -118,7 +118,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships", "sees": [92, 149]
       },
-      "landing": {"first": 12, "pause": 6, "size": 5, "siege": 1, "near": 45, "goal": [89, 136], "harbour": [138, 159]}
+      "landing": {"first": 12, "pause": 6, "size": 5, "siege": 1, "near": 45, "goal": [89, 136], "harbour": [138, 159], "wood": 300}
     },
     "3": {
       "researches": ["Cavalry"],

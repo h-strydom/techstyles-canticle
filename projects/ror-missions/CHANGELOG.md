@@ -78,6 +78,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Invasion of Britain: the Veneti and the Picts have a Market for their farms, and three tribes build a lost Barracks again.
 - The Siege of Alesia: the red Gauls build a lost Barracks or Stable again, and a Market for their farms.
 - The Battle of Pharsalus: Metellus Scipio builds his lost military buildings again.
+- Caesar's Revenge: the Cretans get a new transport built when theirs are sunk, before their warships take its wood.
 
 ### Enemies of Rome
 
@@ -93,6 +94,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Year of the Four Emperors: Vitellius and Otho have a Market, and Galba builds a lost Barracks or Stable again.
 - Ransom at Ctesiphon: the Palmyrans have a Market for their farms.
 - Zenobia: the Queen builds a lost Archery Range, Stable or Dock again, and the Alemanni have a Market.
+- The Battle of Actium: the Egyptians get the transport for their landing built before their warships take its wood.
+- Zenobia: the Queen gets the transport for her landing built. Before, her warships could take its wood first.
 
 ### The Rise of Rome
 

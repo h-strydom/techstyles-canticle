@@ -1,11 +1,13 @@
 """The towns of Ave Caesar, Imperium Romanum and Enemies of Rome."""
 
 import pytest
-from campaign import Campaign
+from campaign import Campaign, rules_of
+from wood_model import transport_ready
 
 from ror_missions import settings
 from ror_missions.names import object_name
 from ror_missions.originals import Player
+from ror_missions.settings import numbers, rome_id
 
 CAMPAIGNS = {name: Campaign(name) for name in ("ave-caesar", "imperium-romanum", "enemies-of-rome")}
 # The buildings that train each kind, and what stands before one of them can be built.
@@ -61,3 +63,29 @@ def test_whoever_may_have_a_market_has_one_for_his_farms(mission: str, number: i
         pytest.skip("he may not build one")
     builds = set(_his(mission, number).get("town", {}).get("builds", {}))
     assert "Market" in _standing(mission, number) | builds
+
+
+@pytest.mark.parametrize(
+    ("mission", "number"), [("ave-caesar-1", 3), ("imperium-romanum-1", 4), ("imperium-romanum-4", 2)]
+)
+def test_whoever_lands_keeps_wood_for_his_transport(mission: str, number: int) -> None:
+    """A warship costs less than a transport, so the Docks would spend the wood first."""
+    campaign, _, place = mission.rpartition("-")
+    text = CAMPAIGNS[campaign].script(place, number)
+    ship = "War Galley" if "War Galley" in _his(mission, number).get("trains", {}) else "Scout Ship"
+    ships = [rule for rule in rules_of(text) if f"(train {rome_id(ship)})" in rule]
+    assert ships
+    assert all("(wood-amount >= 300)" in rule for rule in ships)
+
+
+@pytest.mark.parametrize("level", settings.SHARES)
+@pytest.mark.parametrize(
+    ("mission", "number"), [("imperium-romanum-1", 2), ("imperium-romanum-1", 4), ("imperium-romanum-4", 2)]
+)
+def test_the_first_transport_is_there_for_the_first_landing(mission: str, number: int, level: str) -> None:
+    """Those who start without one. By arithmetic with wood in it (wood_model.py)."""
+    campaign, _, place = mission.rpartition("-")
+    ours = CAMPAIGNS[campaign]
+    player, his = ours.missions[place].players[number - 1], _his(mission, number)
+    ready = transport_ready(player, his, level, ours.script(place, number))
+    assert ready <= numbers(level, his)["gl-landing-starts"], ready
