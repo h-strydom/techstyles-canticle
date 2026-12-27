@@ -1,6 +1,7 @@
 {
   "ascent-of-egypt-6": {
     "2": {
+      "army": [],
       "town": {
         "villagers": 16,
         "gather": [60, 40, 0, 0],
@@ -22,6 +23,7 @@
       "guards": 5
     },
     "3": {
+      "army": [{"minute": 30, "researches": ["Leather Armor for Infantry"]}],
       "town": {
         "villagers": 16,
         "gather": [50, 30, 20, 0],
@@ -40,6 +42,7 @@
   },
   "ascent-of-egypt-8": {
     "2": {
+      "army": [{"minute": 22, "researches": ["Leather Armor for Archers"]}],
       "town": {
         "villagers": 14,
         "gather": [50, 35, 15, 0],
@@ -410,6 +413,7 @@
   },
   "reign-of-the-hittites-3": {
     "2": {
+      "army": [],
       "town": {
         "villagers": 18,
         "gather": [45, 35, 20, 0],

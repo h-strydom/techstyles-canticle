@@ -102,6 +102,7 @@ Status: proposed
 - **Does** (assumed): General opponent that builds ships.
 - **Does** (described, Full guide): Builds warships and transports from its Dock, and has Chariot Archers and Priests.
 - **Does** (described, Forum): In AoE1 DE it hardly attacks. In 1997 it did.
+- **Does** (assumed): Its army does not get better with time, because it hardly attacks.
 - **You** (shown): Most of the fight is on the river, so build a navy.
 - **Settings** (assumed): first attack minute 12; size 2 to 6 ships, and a transport with up to 4 soldiers from minute 22; target your Docks and ships; never leaves its Dock without a ship.
 

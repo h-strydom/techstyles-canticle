@@ -14,10 +14,10 @@ from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
-from ror_missions.opponents import LEVELS, RESEARCHES, script_for
+from ror_missions.opponents import LEVELS, script_for
 from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
-from ror_missions.settings import SHARES, Attack, Settings, all_settings, numbers, rome_id
+from ror_missions.settings import RESEARCHES, SHARES, Attack, Settings, all_settings, numbers, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
 from ror_missions.suite.greece import GREECE
