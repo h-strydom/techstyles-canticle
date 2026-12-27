@@ -162,4 +162,4 @@ Status: proposed
 - Your resources only pay for technologies and healing. You own no building at the start.
 - The file asks each opponent to destroy 0 things of kind 0 that are yours. It means that nothing of yours is left: the owner lost when he had no unit any more. The loss of the Artifact alone is no defeat in the file.
 - **Open:** you lose when you have no unit left. The buildings of nobody that a trigger gives you may keep you in the game after your last unit, because the game may count them. Must the defeat come all the same?
-- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.

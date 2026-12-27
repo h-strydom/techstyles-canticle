@@ -150,4 +150,4 @@ Status: approved
 - Does a garrison without villagers fight on our orders ([try 2](../../tries.md))? The owner expects that it works only when we switch the AI off for such a player, so that it gets no AI script. This needs a test.
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.
-- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age ([Gaia](../README.md#gaia)). Not seen in the game.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
