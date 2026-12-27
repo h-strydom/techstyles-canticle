@@ -35,7 +35,7 @@ def _run(folder: Path, uv: str | None) -> subprocess.CompletedProcess[str]:
 def test_runs_the_installer_in_its_own_folder(tmp_path: Path) -> None:
     done = _run(tmp_path, 'echo "$PWD"; echo "$@"')
     assert done.returncode == 0
-    where, asked = done.stdout.splitlines()
+    _, where, asked = done.stdout.splitlines()  # It speaks before uv starts, which can take long.
     assert where.endswith("here")
     assert asked.endswith("ror-missions install --after-take")
 
@@ -45,8 +45,7 @@ def test_runs_the_installer_in_its_own_folder(tmp_path: Path) -> None:
 def test_a_run_that_cannot_install_does_not_fail(uv: str | None, tmp_path: Path) -> None:
     done = _run(tmp_path, uv)
     assert done.returncode == 0
-    assert len(done.stdout.splitlines()) == 1
-    assert "git take again" in done.stdout
+    assert "git take again" in done.stdout.splitlines()[-1]
 
 
 def test_the_script_keeps_its_line_endings_on_windows() -> None:
