@@ -25,13 +25,12 @@ file stands on the ground of one, so that does not happen here (test_handover.py
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
 from itertools import count
-from typing import Protocol
 
 from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
-from ror_missions.conversion import left_out
+from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
+from ror_missions.grid import on_grid
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -42,15 +41,6 @@ NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 
 CENTER = 109  # A Town Center comes first, for the room of the people.
 NOBODY = 0
 CHANGES_HANDS = WALLS | {"Farm"}  # Buildings that are not made anew.
-
-
-class _Standing(Protocol):
-    """What is read of a thing in the built scenario."""
-
-    reference_id: int
-    unit_const: int
-    x: float
-    y: float
 
 
 type _Tile = tuple[int, int]
@@ -107,25 +97,21 @@ def _near(camp: list[Object], size: int) -> set[_Tile]:
     }
 
 
-def _make(trigger: Trigger, person: int, building: _Standing) -> None:
-    """Make a building of the person where one stood. The whole tile at or before its middle gives the same place."""
-    _ = trigger.new_effect.create_object(
-        source_player=person,
-        object_list_unit_id=building.unit_const,
-        location_x=int(building.x),
-        location_y=int(building.y),
-    )
+def _anew(scenario: Scenario, person: int, others: list[int], thing: Object, number: int) -> Trigger:
+    """Write the trigger that takes a building of nobody away and makes it for the person, off at first.
 
-
-def _anew(scenario: Scenario, person: int, others: list[int], building: _Standing) -> Trigger:
-    """Write the trigger that takes a building of nobody away and makes it for the person, off at first."""
-    trigger = new_trigger(scenario, f"the building at ({int(building.x)}, {int(building.y)}) is made anew")
+    It comes where it stood: the whole tile at or before its middle gives the same place. All is read from the original,
+    because the triggers are also counted on a scenario without a map (layout.triggers_of).
+    """
+    kind = new_object(thing.kind)
+    x, y = (int(each) for each in on_grid(kind, thing.x, thing.y))
+    trigger = new_trigger(scenario, f"the building at ({x}, {y}) is made anew")
     trigger.enabled = False
-    _ = trigger.new_condition.destroy_object(unit_object=building.reference_id, inverted=1)
+    _ = trigger.new_condition.destroy_object(unit_object=number, inverted=1)
     for other in others:
-        _ = trigger.new_condition.capture_object(unit_object=building.reference_id, source_player=other, inverted=1)
-    _ = trigger.new_effect.remove_object(source_player=NOBODY, selected_object_ids=[building.reference_id])
-    _make(trigger, person, building)
+        _ = trigger.new_condition.capture_object(unit_object=number, source_player=other, inverted=1)
+    _ = trigger.new_effect.remove_object(source_player=NOBODY, selected_object_ids=[number])
+    _ = trigger.new_effect.create_object(source_player=person, object_list_unit_id=kind, location_x=x, location_y=y)
     return trigger
 
 
@@ -133,15 +119,14 @@ def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Ob
     """Give the person what is in a camp, and switch on the triggers that make its buildings anew."""
     person = you(original).number
     others = [player.number for player in original.players if player.number != person]
-    anew = {numbers[thing.id] for thing in there if object_name(thing.kind) in BUILDINGS - CHANGES_HANDS}
-    if rest := [numbers[thing.id] for thing in there if numbers[thing.id] not in anew]:
+    anew = [thing for thing in there if object_name(thing.kind) in BUILDINGS - CHANGES_HANDS]
+    if rest := [numbers[thing.id] for thing in there if thing not in anew]:
         _ = found.new_effect.change_ownership(
             source_player=NOBODY, target_player=person, selected_object_ids=rest, flash_object=0
         )
-    placed: Sequence[_Standing] = scenario.unit_manager.units[NOBODY]
-    standing = [each for each in placed if each.reference_id in anew]
-    for building in sorted(standing, key=lambda each: each.unit_const != CENTER):
-        _ = found.new_effect.activate_trigger(trigger_id=_anew(scenario, person, others, building).trigger_id)
+    for thing in sorted(anew, key=lambda each: new_object(each.kind) != CENTER):
+        made = _anew(scenario, person, others, thing, numbers[thing.id])
+        _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
 
 
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:

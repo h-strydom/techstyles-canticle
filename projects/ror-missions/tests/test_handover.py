@@ -19,7 +19,7 @@ from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
 from ror_missions.originals import Object
 from ror_missions.reach import footprint
-from scenarios.library import Scenario, Trigger
+from scenarios.library import Scenario, Trigger, blank
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 CRETE = "glory-of-greece-3"
@@ -277,6 +277,20 @@ def test_a_dock_that_is_made_anew_has_a_beach_under_it() -> None:
                 assert BEACH in tiles, (mission, x, y)
                 found.add(mission)
     assert found == DOCKS
+
+
+def test_the_triggers_are_counted_the_same_without_a_map() -> None:
+    """The check of a written mission counts them on an empty scenario (layout.triggers_of)."""
+    original = MISSIONS[CRETE]
+    scenario, _, _ = _handed(CRETE)
+    empty = blank()
+    ids = {
+        thing.id: thing.id for owned in (original.neutral, *(p.objects for p in original.players)) for thing in owned
+    }
+    _ = end(empty, original, ids, CRETE, Comfort())
+    buildings = [each.name for each in scenario.trigger_manager.triggers if each.name.endswith("is made anew")]
+    assert buildings
+    assert [each.name for each in empty.trigger_manager.triggers if each.name.endswith("is made anew")] == buildings
 
 
 def test_the_town_center_of_crete_is_one_that_the_pelasgians_wait_for() -> None:
