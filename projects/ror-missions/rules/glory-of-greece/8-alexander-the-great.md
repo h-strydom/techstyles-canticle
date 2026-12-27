@@ -84,6 +84,10 @@ Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** Only the Wonder in Egypt does, or a Wonder that stands through its countdown. The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". The file counts it.
+
 ### Differences from the original
 
 None known.

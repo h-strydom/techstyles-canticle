@@ -74,6 +74,10 @@ Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** Only your Temple does, in the place of the destroyed one of Izumo. The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". The file counts it.
+
 ### Differences from the original
 
 - **Water lies between you and the brown Kibi** on our map. So the brown Kibi send Scout Ships at your boats and Docks, and a transport lands their soldiers beside your camp ([Landings](../README.md#landings)). No run in the game has shown the landing yet.
