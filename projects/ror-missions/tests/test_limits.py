@@ -177,3 +177,12 @@ def test_walls_and_towers_open_with_trade(name: str, gone: set[str], tmp_path: P
     assert (GRANARY_ROW | PIT_ROW) - have == gone
     walls_and_towers = {72, 79, 117, 155, 234, 235, 236} & reachable(you, (*START, GRANARY, STORAGE_PIT))
     assert bool(walls_and_towers) == (not gone)
+
+
+def test_you_have_no_government_center_in_trade(tmp_path: Path) -> None:
+    """The owner, 2026-12-27: "no government centre in the trading egypt mission". The others keep theirs."""
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "ascent-of-egypt-7")
+    written = read_written(convert(mission, tmp_path, switched_on()))
+    forms = set(switched(("Government Center",), "buildings"))
+    you, *others = (reachable(player, (*START, BARRACKS, GRANARY)) & forms for player in written.players)
+    assert (you, all(others)) == (set(), True)

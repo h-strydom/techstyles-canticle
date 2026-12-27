@@ -77,6 +77,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 - The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you make them neutral or an enemy in the window for diplomacy. They also turn against you themselves: their script begins the war a minute before their first attack leaves, because an ally does not fight. The three others are allies of each other.
 - **A hint of ours** says how war begins: "To go to war with the Canaanites, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
+- **You** go without the Government Center. The owner, 2026-12-27: "no government centre in the trading egypt mission". The file allows it. With it go its technologies, such as Writing and Architecture, and a second Town Center.
 
 ## 4. Intended behaviour
 
