@@ -23,7 +23,7 @@ from ror_missions.reach import Ground, changed_ways, pieces
 from ror_missions.scouting import SEEN_FROM
 from scenarios.library import Scenario, Trigger, blank, opened
 
-DISCOVERY, AS_LARGE = 10, 45
+DISCOVERY = 10
 
 
 @lru_cache(maxsize=4)  # A scenario takes more than 10 MB, so not all of them stay.
@@ -137,8 +137,6 @@ def test_the_ruins_of_a_discovery_cut_no_way_and_can_be_reached_from_every_side(
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     found = [thing for thing in things if thing.kind == DISCOVERY]
     rome = [(new_object(thing.kind), thing.x, thing.y) for thing in things if not left_out(thing.kind)]
-    # footprints.json does not count the Ruins, so a thing of the same size stands for each (45 fills 3 x 3 tiles).
-    rome += [(AS_LARGE, thing.x, thing.y) for thing in found]
     ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, original.width))
     before = Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things])
     after = Ground("rome", original.width, ground, rome)

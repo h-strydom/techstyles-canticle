@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
 - Goals that count show the number first, such as "3/7 villagers trained".
 - First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
