@@ -102,7 +102,7 @@ Status: approved
 ### Libyans (4), brown (here purple), Hittite
 
 - **Goal** (shown): Rule the sea. Five Scout Ships lie at five places.
-- **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone.
+- **Does** (shown): Has only a Dock, two Stone Throwers and two Bowmen, with no resources and no villager. What it loses is gone. In the build its Dock brings it wood since 2026-12-27, so it builds new ships (section 5).
 - **Does** (described, Wiki excerpt and Hints guide): Hunts trade ships with its own ships.
 - **You** (shown): Warships of your own make the trade safe.
 - **Settings** (assumed): first attack minute 8; size 1 to 3 ships; target trade ships and fishing boats; never all five ships at once.
@@ -115,3 +115,4 @@ Status: approved
 - The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.
 - On Hard the first attack of the Canaanites leaves in minute 16 and not in 15, because the war begins a minute before it.
 - The build does not let the Minoans fish or trade yet. They have a town and defend it, and you can trade with their Docks.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Libyans get 54 wood a minute on Moderate from their 1 standing building, 28 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

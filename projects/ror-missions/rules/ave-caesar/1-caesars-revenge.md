@@ -152,5 +152,7 @@ Status: proposed
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - One guide tells of landings by the Cretans, and another warns of landings in general. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
 - You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.
-- The Cilicians have no resources, so every ship that they lose is gone for good.
+- The Cilicians have no villager. In the build their buildings bring them wood since 2026-12-27, so a lost ship comes back while enough of the buildings stand.
 - **The build's choice:** the fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Rhodian Pirates get 45 wood a minute on Moderate from their 22 standing buildings, 22 wood on Standard and 75 wood on Hard. Each building that falls takes its share with it.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Cilician Pirates get 38 wood a minute on Moderate from their 22 standing buildings, 20 wood on Standard and 64 wood on Hard. Each building that falls takes its share with it.

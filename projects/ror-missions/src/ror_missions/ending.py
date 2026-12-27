@@ -39,6 +39,7 @@ from ror_missions.signals import tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
+from ror_missions.trickle import trickle
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
 
@@ -565,6 +566,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers, mission)
     hand_over(scenario, original, numbers)
     reinforce(scenario, original, numbers, mission)
+    trickle(scenario, original, numbers, mission)
     send_all(scenario, original, numbers, mission)
     _wake(scenario, original, mission)
     show_race(scenario, original, reader.variable)
