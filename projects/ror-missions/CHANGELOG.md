@@ -98,6 +98,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Battle of Agrigentum: the Romans build a lost Barracks or Dock again.
 - The Battle of Mylae: the Romans get the transport for their landing built. Before, their warships could take its wood first.
 - The Battle of Mylae: the Romans and Syracusans build a lost Barracks or Dock again.
+- The Battle of Mylae: the objective of the other way to win counts the enemies that are gone.
 - The Battle of Tunis: both Roman towns have a Market for their farms, and the Roman navy's town builds a lost Dock again.
 - The Battle of Tunis: the Romans get the transport for their landing built before their warships take its wood.
 

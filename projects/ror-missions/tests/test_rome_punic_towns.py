@@ -3,7 +3,7 @@
 import pytest
 from campaign import Campaign, rules_of
 
-from ror_missions import settings
+from ror_missions import objectives, settings
 from ror_missions.names import object_name
 from ror_missions.settings import rome_id
 
@@ -61,3 +61,9 @@ def test_whoever_lands_can_replace_the_transport_and_keeps_wood_for_it(mission: 
     ships = [rule for rule in rules_of(text) if f"(train {rome_id('Scout Ship')})" in rule]
     assert ships
     assert all("(wood-amount >= 300)" in rule for rule in ships)
+
+
+def test_mylae_counts_the_other_way_to_win() -> None:
+    goal = objectives.table()["the-first-punic-war-2"]["goals"][1]
+    assert goal.get("count") == ["Enemies defeated"]
+    assert goal.get("says", "").format("<x>/2").startswith("<x>/2 ")
