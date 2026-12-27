@@ -9,8 +9,9 @@ import json
 import struct
 from collections.abc import Callable, Iterable
 from dataclasses import astuple, fields
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
+from types import MappingProxyType
 from typing import cast
 
 from ror_missions.campaigns import Mission, campaign_files, missions_in
@@ -125,6 +126,9 @@ def _player_from(found: dict[str, _Value]) -> Player:
     return Player(**values)  # pyright: ignore[reportArgumentType] as above
 
 
+# A kept mission is read for its name and again for its content, by every caller: parse each text once. So an
+# Original must not be changed in place.
+@cache
 def from_text(text: str) -> tuple[Mission, Original]:
     """Read a mission back. Its content is this text, because the scenario file stays with the game.
 
@@ -143,7 +147,7 @@ def from_text(text: str) -> tuple[Mission, Original]:
     return mission, Original(
         width=cast("int", found["width"]),
         height=cast("int", found["height"]),
-        victory=cast("dict[str, int]", found["victory"]),
+        victory=MappingProxyType(cast("dict[str, int]", found["victory"])),
         players=tuple(_player_from(each) for each in cast("list[dict[str, _Value]]", found["players"])),
         messages=tuple(cast("list[int]", found["messages"])),
         terrain=terrain,

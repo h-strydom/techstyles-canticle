@@ -1,7 +1,7 @@
 """Reads the pictures of AoE1 DE's screens: SLP files of version 4 with four bytes for each point.
 
 The form comes from the owner's older converter, which found it in the campaign pictures of the game. Only the kind of
-picture that the screens use is read here, and not units, which have palettes and colours of players.
+picture that the screens use is read here. Units have palettes and colours of players: `figures.py` reads those.
 """
 
 import struct
@@ -30,7 +30,7 @@ def _numbers(form: str, raw: bytes, place: int) -> tuple[int, ...]:
     return cast("tuple[int, ...]", struct.unpack_from(form, raw, place))
 
 
-def _unpacked(content: bytes) -> bytes:
+def unpacked(content: bytes) -> bytes:
     if content.startswith(PACKED):
         (size,) = _numbers("<I", content, 4)
         unpack = cast("_Unpack", lz4.block.decompress)
@@ -71,7 +71,7 @@ class Sprites:
     """The pictures of one file."""
 
     def __init__(self, content: bytes) -> None:
-        self._raw: bytes = _unpacked(content)
+        self._raw: bytes = unpacked(content)
         self.count: int = _numbers("<H", self._raw, 4)[0]
         self._table: int = _numbers("<I", self._raw, 16)[0]
 

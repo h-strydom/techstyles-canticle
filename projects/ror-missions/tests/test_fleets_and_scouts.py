@@ -2,11 +2,13 @@
 
 import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import campaign_missions, rules
 
+import ror_missions
 from ror_missions import progress, settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
@@ -250,14 +252,37 @@ def test_a_landing_has_places_of_its_own_in_the_script() -> None:
     assert "(up-target-point gl-beach-x 9 -1 -1)" in text
 
 
-def test_a_group_takes_its_size_from_a_goal_with_a_low_number() -> None:
-    """In the game no group came with goal 103, and one came with 3 and with 37."""
-    ways = [by_sea(Landing((10, 20), (5, 6), first=600, pause=300)), _script("10", 2)]
-    for text in ways:
-        goals = {found[1]: int(found[2]) for found in re.finditer(r"\(defconst (gl-\S+) (\d+)\)", text)}
-        sizes = [found[1] for found in re.finditer(r"\(up-create-group 0 (\S+) ", text)]
-        assert sizes
-        assert all(goals[size] < 41 for size in sizes)
+def test_a_list_is_cut_to_its_size_before_it_becomes_a_group() -> None:
+    """The game takes the number of a goal as the count of a group, and not what stands in the goal.
+
+    The goal of the landing has the number 3, so three went aboard and not five. A 0 takes all that are left.
+    """
+    landing = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
+    for text, size in ((landing, "gl-landing-size"), (_script("10", 2), "gl-wave-size")):
+        groups = [found[1] for found in re.finditer(r"\(up-create-group (\S+ \S+) ", text)]
+        assert groups
+        assert set(groups) == {"0 0"}
+        assert re.search(rf"\(up-remove-objects 1 -1 g:>= {size}\)\s+\(up-create-group 0 0 ", text)
+
+
+def test_no_script_of_ours_gives_a_group_its_count() -> None:
+    """Finding F-0046: the game would take the number of the goal. Our scripts are files and lines in Python."""
+    source = Path(ror_missions.__file__).parent
+    asked = {
+        (path.name, found)
+        for path in source.rglob("*")
+        if path.suffix in {".per", ".py"}
+        for found in re.findall(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
+    }
+    assert len(asked) == 3
+    assert {found for _, found in asked} == {"0 0"}
+
+
+def test_a_wave_is_cut_to_its_size_only_when_all_who_stay_are_left_out() -> None:
+    """A search for 4 found the 4 who were ashore already. They were left out, and nobody left on foot."""
+    wave = re.search(r"\(up-reset-group c: wave\)(.*?)\(up-create-group 0 0 c: wave\)", _script("10", 2), re.DOTALL)
+    assert wave
+    assert "g: gl-wave-size" not in wave[1].partition("(up-remove-objects 1 -1 ")[0]
 
 
 def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:

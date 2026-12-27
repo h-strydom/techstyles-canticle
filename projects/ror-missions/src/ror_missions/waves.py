@@ -192,9 +192,11 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     ]
     picks = [
         "up-reset-group c: wave",
-        # Whoever sorts by distance needs all of them first: the group takes its size from the front.
-        *_found(settings, leads, f"c: {ALL_OF_OURS}" if attack.get("nearest") else "g: gl-wave-size"),
+        # All of them, and cut to the size last. A search for so many found those whom a ship had set ashore, they were
+        # left out again, and nobody left on foot.
+        *_found(settings, leads, f"c: {ALL_OF_OURS}"),
         *(_nearest() if attack.get("nearest") else []),
+        "up-remove-objects search-local object-data-index g:>= gl-wave-size",
     ]
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + 2 > LONGEST:
@@ -202,7 +204,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         for start in range(0, len(picks), room):
             rules.rule(when, picks[start : start + room])
         picks = []
-    rules.rule(when, [*picks, "up-create-group 0 gl-wave-size c: wave", "set-goal gl-order 8"])
+    rules.rule(when, [*picks, "up-create-group 0 0 c: wave", "set-goal gl-order 8"])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-order 8", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])

@@ -21,13 +21,13 @@ from ror_missions.mod import (
     WIDGETS,
     Campaign,
     Json,
-    Screen,
     campaign_file,
     layout,
     save_json,
     slide_show,
 )
 from ror_missions.pins import STATES, file_of
+from ror_missions.screens import Screen
 from ror_missions.voices import silence, tones
 from ror_missions.wording import slides
 from ror_missions.wording.scenario import SIZE, Kind, clean, coloured, fill, risky, seats

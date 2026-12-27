@@ -14,7 +14,9 @@ from typing import TypedDict, cast
 from ror_missions.campaigns import Mission, campaign_files, missions_in
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
+from ror_missions.figures import figure
 from ror_missions.kept import as_text, load
+from ror_missions.screens import figure_file, screen_of
 from ror_missions.sprites import Sprites
 
 CAMPAIGNS = Path("Data", "campaigns.json")
@@ -105,6 +107,23 @@ def _pictures(installation: Path, slug: str, campaign: _Campaign, missions: int)
     yield Kept(Path("victories", f"{slug}.webp"), _webp(victory, MIDDLE))
 
 
+def _figures(installation: Path, slug: str) -> Iterator[Kept]:
+    """Give the figures for the pins that the game of Return of Rome has none for.
+
+    A campaign that screens.json does not list has none.
+    """
+    try:
+        screen = screen_of(slug)
+    except UnreadableError:
+        return
+    for pin in screen["missions"]:
+        if "sprite" in pin:
+            file = BytesIO()
+            drawn = figure(installation, pin["sprite"], pin.get("frame", 0), screen["colour"])
+            drawn.save(file, "WEBP", lossless=True, method=6)
+            yield Kept(figure_file(pin, screen["colour"]), file.getvalue())
+
+
 def _screen(installation: Path) -> Iterator[Kept]:
     """Give the paper behind the text of a mission, and the frame around its map."""
     folder = installation / PICTURES / "backdrops"
@@ -150,6 +169,7 @@ def needed(installation: Path) -> Iterator[Kept]:
                 _ = want(number)
             yield from _voices(installation, messages)
         yield from _pictures(installation, slug, campaign, len(missions))
+        yield from _figures(installation, slug)
         yield Kept(Path("campaigns", f"{slug}.webp"), _webp(illustrations, campaign["illustration"] + MIDDLE))
         listed.append(
             {

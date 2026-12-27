@@ -16,10 +16,11 @@ from ror_missions.game_folder import find_game
 from ror_missions.inputs import inputs_of
 from ror_missions.installed import InstallError, Old, inspect, is_current, names_of, write_marker
 from ror_missions.kept import KEPT, all_missions, one_campaign
-from ror_missions.mod import check, screen_of
+from ror_missions.mod import check
 from ror_missions.profile_folder import find_profile, games_folder
 from ror_missions.removed import keep_out, let_in, taken_out
 from ror_missions.running import game_runs
+from ror_missions.screens import screen_of
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
 

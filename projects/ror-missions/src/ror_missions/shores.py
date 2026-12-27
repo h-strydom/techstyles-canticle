@@ -152,26 +152,44 @@ def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
     ]
     theirs = [(place % size, place // size) for place, piece in enumerate(land) if piece in islands]
     built = {(each % size, each // size) for each in buildings if land[each] in islands}
-    return _circles(theirs, built, shore_of_home)
+    return _circles(theirs, built, shore_of_home, size)
+
+
+def _bits(tiles: set[tuple[int, int]] | list[tuple[int, int]], size: int) -> int:
+    return sum(1 << (y * size + x) for x, y in tiles)
+
+
+def _disc(x: int, y: int, far: int, size: int) -> int:
+    """Give the tiles that are nearer to a place than `far`, as one bit for each tile of the map."""
+    tiles = 0
+    for row in range(max(0, y - far + 1), min(size, y + far)):
+        half = math.isqrt(far**2 - 1 - (row - y) ** 2)
+        left, right = max(0, x - half), min(size - 1, x + half)
+        tiles |= ((1 << (right - left + 1)) - 1) << (row * size + left)
+    return tiles
 
 
 def _circles(
-    theirs: list[tuple[int, int]], built: set[tuple[int, int]], home: list[tuple[int, int]]
+    theirs: list[tuple[int, int]], built: set[tuple[int, int]], home: list[tuple[int, int]], size: int
 ) -> list[tuple[int, int, int]]:
     """Cover the tiles of `theirs` with few circles that hold no tile of `home`. A building counts for all the land."""
-    weights = dict.fromkeys(theirs, 1) | dict.fromkeys(built, len(theirs))
     # Not every tile is tried as a centre, because that takes long and finds hardly larger circles.
     centres = {(x, y): 0 for x, y in theirs if (x % CENTRES == 0 and y % CENTRES == 0) or (x, y) in built}
     for x, y in centres:
         centres[x, y] = math.isqrt(min((x - other_x) ** 2 + (y - other_y) ** 2 for other_x, other_y in home))
-    covers = {
-        (x, y): {(a, b) for a, b in weights if (a - x) ** 2 + (b - y) ** 2 < far**2} for (x, y), far in centres.items()
-    }
-    left, found = set(weights), list[tuple[int, int, int]]()
+    # Tiles are bits of a number: a set of them for each centre took gigabytes on the largest maps.
+    left, marked, more = _bits(theirs, size), _bits(built, size), len(theirs) - 1
+    covers = {(x, y): _disc(x, y, far, size) & left for (x, y), far in centres.items()}
+    found = list[tuple[int, int, int]]()
     while left and len(found) < CIRCLES:
-        best = max(covers, key=lambda centre: sum(weights[tile] for tile in covers[centre] & left))
+        best = max(
+            covers,
+            key=lambda centre: (
+                (covers[centre] & left).bit_count() + more * (covers[centre] & left & marked).bit_count()
+            ),
+        )
         if not covers[best] & left:
             break
         found.append((*best, centres[best]))
-        left -= covers[best]
+        left &= ~covers[best]
     return found

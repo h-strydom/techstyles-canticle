@@ -4,7 +4,6 @@
 (defconst landing 2)
 (defconst gl-landing-step 101)
 (defconst gl-landing-at 102)
-; A count for a group must stand in a goal with a low number. With number 103 no group came, and with 37 it did.
 (defconst gl-landing-size 3)
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
@@ -80,7 +79,8 @@
     (up-find-local c: cavalry-class g: gl-landing-size)
     (up-find-local c: cavalry-archer-class g: gl-landing-size)
     ; guards-leave
-    (up-create-group 0 gl-landing-size c: landing)
+    (up-remove-objects search-local object-data-index g:>= gl-landing-size)
+    (up-create-group 0 0 c: landing)
     (set-goal gl-landing-step 2)
 )
 

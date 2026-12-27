@@ -14,3 +14,4 @@ The command `ror-missions keep INSTALLATION borrowed/aoe1-de` of [projects/ror-m
 | `voices/` | The narrator for intro and victory, by the number of the text |
 | `maps/` | The map that the game shows before a mission |
 | `campaigns/`, `victories/`, `screen/` | A picture for each campaign and its victory, the paper behind the text and the frame of the map |
+| `pins/` | The figure of a unit or building for a pin on the campaign screen, where Return of Rome has none that shows it. Added on 2026-12-27 from the same game files |

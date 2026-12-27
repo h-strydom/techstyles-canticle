@@ -1,5 +1,7 @@
 """Reads the scripts and triggers of Voices of Babylon: who waits for a war, who lands, who guards, and the Wonder."""
 
+from functools import cache
+
 import pytest
 from mission_reading import campaign_missions, ended, rules, sending
 
@@ -26,6 +28,7 @@ def _script(mission: str, number: int) -> str:
     return script_for(MISSIONS[mission], f"{CAMPAIGN}-{mission}", number)
 
 
+@cache
 def _ended(mission: str) -> tuple[Scenario, dict[int, int]]:
     return ended(f"{CAMPAIGN}-{mission}", MISSIONS[mission])
 
