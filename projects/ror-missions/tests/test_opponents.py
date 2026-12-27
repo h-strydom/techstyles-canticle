@@ -36,6 +36,7 @@ FACTS = {
             "difficulty",
             "event-detected",
             "food-amount",
+            "gold-amount",
             "wood-amount",
             "goal",
             "housing-headroom",
@@ -50,6 +51,7 @@ FACTS = {
             "dropsite-min-distance",
             "up-compare-goal",
             "up-timer-status",
+            "strategic-number",
             "unit-type-count-total",
         ),
         3,
@@ -74,6 +76,7 @@ ACTIONS = {
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,
     "up-modify-group-flag": 3,
+    "up-modify-sn": 3,
     "up-reset-placement": 2,
 }
 OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")
