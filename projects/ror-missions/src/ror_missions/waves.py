@@ -471,7 +471,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         rules.constant("gl-off-x", 125)
         rules.constant("gl-off-y", 126)
     away = attack.get("avoids", [0, 0, 0])
-    places = {"gl-camp-x": x, "gl-camp-y": y, "gl-avoid-x": away[0], "gl-avoid-y": away[1]}
+    places = {"gl-camp-x": x, "gl-camp-y": y, "gl-avoid-x": away[0], "gl-avoid-y": away[1], "gl-tower-distance": 99}
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)

@@ -10,7 +10,7 @@ from ror_missions.signals import heard_begun, heard_lost
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
-from ror_missions.suite.seen import has, hurt, owns, there
+from ror_missions.suite.seen import group_there, has, hurt, owns, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
@@ -24,7 +24,11 @@ FORGER = Part(replace(ours("Forger", food=2000, wood=2000).seat, gold=2000, age=
 WATER, DOCK, ARCHERY_RANGE = 1, 45, 87
 WAR_GALLEY, COMPOSITE_BOWMAN, BROAD_SWORDSMAN = 21, 492, 75
 IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS = 56, 57, 65, 5  # Technologies of the game's data.
-UPGRADED = (("War Galley", WAR_GALLEY), ("Composite Bowman", COMPOSITE_BOWMAN), ("Broad Swordsman", BROAD_SWORDSMAN))
+UPGRADED = (  # With the class that all forms of its line have.
+    ("War Galley", WAR_GALLEY, 922),
+    ("Composite Bowman", COMPOSITE_BOWMAN, 900),
+    ("Broad Swordsman", BROAD_SWORDSMAN, 906),
+)
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -173,11 +177,16 @@ def half_built(cell: Cell) -> None:
     _ = cell.put(RAISER, TOWN_CENTER, (6, 6))
     _ = cell.put(RAISER, VILLAGER, *((x, 10) for x in range(3, 13)))
     _ = cell.put(None, OAK, *((x, y) for x in range(2, 14) for y in (1, 2)))
+    # His ships make him search for them again and again, as Nineveh does. That once broke the two signals.
+    cell.ground(WATER, cell.area(30, 0, 43, 27))
+    _ = cell.put(RAISER, DOCK, (31, 14))
+    _ = cell.put(RAISER, SCOUT_SHIP, (36, 8), (36, 20))
     number = cell.number(RAISER)
     plan = Settings(
         town={"villagers": 10, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.25, "latest": 0.25}}
     )
-    cell.runs(RAISER, general(plan, Leader(number)))
+    fleet = _settings(0.5, 1, ["warships"], Attack(how="ships", camp=list(cell.tile(40, 14))))
+    cell.runs(RAISER, general({**plan, **fleet}, Leader(number), ships=Shipping(water=cell.tile(36, 14))))
     begun = cell.when("his Wonder is begun", heard_begun(number))
     _ = begun.new_condition.timer(timer=10)
     _ = begun.new_effect.kill_object(source_player=number, object_list_unit_id=WONDER, **cell.whole.fields())
@@ -187,22 +196,26 @@ def half_built(cell: Cell) -> None:
 
 
 def first_forms(cell: Cell) -> None:
-    """In Yamato and Ave Caesar a script asks by the first id for what has been upgraded, and one of each is enough."""
+    """In Yamato and Ave Caesar a script asks by the first id for what has been upgraded, and 4 of each are enough.
+
+    It adds the counts of all forms. Should the game count a unit under both ids, it stops at 2 of the 4.
+    """
     cell.ground(WATER, cell.area(16, 0, 27, 15))
     _ = cell.put(FORGER, TOWN_CENTER, (3, 3))
     _ = cell.put(FORGER, BARRACKS, (3, 11))
     _ = cell.put(FORGER, ARCHERY_RANGE, (10, 11))
     _ = cell.put(FORGER, DOCK, (18, 6))
+    _ = cell.put(FORGER, HOUSE, (7, 2), (10, 2), (13, 2), (7, 6))
     number = cell.number(FORGER)
     for technology in (IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS):
         research = cell.at(1, f"technology {technology}")
         _ = research.new_effect.research_technology(source_player=number, technology=technology)
-    trains = {"Scout Ship": 1, "Improved Bowman": 1, "Short Swordsman": 1}
+    trains = {"Scout Ship": 4, "Improved Bowman": 4, "Short Swordsman": 4}
     cell.runs(FORGER, general(Settings(trains=trains), Leader(number)))
-    for name, form in UPGRADED:
-        cell.note(f"a {name} came", Window(5, 300), owns(number, form))
-        cell.must(f"a {name} comes", Window(5, 300), owns(number, form))
-        cell.never(f"a second {name} comes", Window(5, 360), owns(number, form, 2))
+    for name, form, group in UPGRADED:  # By class, so that every form counts.
+        cell.note(f"a {name} came", Window(5, 600), owns(number, form))
+        cell.must(f"4 of the {name} line come", Window(5, 600), group_there(number, group, cell.whole)(4))
+        cell.never(f"a fifth of the {name} line comes", Window(5, 660), group_there(number, group, cell.whole)(5))
 
 
 MARCHES = (

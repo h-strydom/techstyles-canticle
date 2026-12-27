@@ -306,7 +306,22 @@ class Reader:
             raise UnreadableError(f"We cannot count how many are lost for: {says}.")
         if object_name(condition.object_kind) != WONDER:
             raise UnreadableError(f"We cannot count how many are lost for: {says}.")
-        return Goal(says, (heard_lost(owner),))  # His script sends it, when a half built one is lost too.
+        # His script tells when it is lost, a half built one too. A defeated player's script is silent, so his
+        # defeat counts, and a finished one that is gone.
+        return Goal(says, (heard_lost(owner), self.beaten(owner), self._stood_and_gone(owner, condition.object_kind)))
+
+    def _stood_and_gone(self, owner: int, kind: int) -> Step:
+        (form,) = _first_of(kind)
+        stood = self.variable()
+        finished = new_trigger(self._scenario, f"{label(self._original.players[owner - 1])} has finished a Wonder")
+        _ = finished.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
+        _ = finished.new_effect.change_variable(quantity=1, operation=SET, variable=stood)
+
+        def step(trigger: Trigger) -> None:
+            _ = trigger.new_condition.variable_value(quantity=1, variable=stood, comparison=EQUAL)
+            _none_left(trigger, owner, kind)
+
+        return step
 
 
 def _seen_of(line: Line, player: int, amount: int, area: tuple[int, ...]) -> Step:

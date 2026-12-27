@@ -21,7 +21,7 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
 | 10 | 8 | `mixed wave` | Of 8 Clubmen and 4 Bowmen, 6 walk to your House: 3 or 4 Clubmen and 2 or 3 Bowmen | Every army of several kinds, such as Egypt 7 and 12 and the Hittites 1 and 3 |
 | 11 | 8 | `Wonder lost half built` | A Wonder is begun after some seconds, and falls while it is still being built. `good`: the triggers heard both. No line says that a trigger counted the half built one | The win over Nineveh, Eber-Nari and the tick of Alexander the Great |
-| 12 | 8 | `first forms` | One War Galley, one Composite Bowman and one Broad Swordsman come, and never a second of one of them | Every script that asks for an upgraded unit: Yamato, Ave Caesar 1, the Spartan Navy |
+| 12 | 8 | `first forms` | 4 War Galleys, 4 Composite Bowmen and 4 Broad Swordsmen come, and never a fifth of one kind. Only 2 of a kind means that the script counts a unit under both ids | Every script that asks for an upgraded unit, and every limit of such a kind: Yamato, Ave Caesar 1, the Spartan Navy |
 
 What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
 

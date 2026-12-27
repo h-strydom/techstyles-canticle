@@ -160,8 +160,13 @@ def test_a_wonder_must_stand_before_its_fall_counts() -> None:
 
     The script of the builder says when it is lost, and that only after it was begun, finished or not.
     """
-    (won,) = _ended(_mission(_wish("destroy several", thing=WONDER, player=FOE, number=1)))
-    assert [condition.ai_signal for condition in won.conditions] == [62]
+    finished, *wins = _ended(_mission(_wish("destroy several", thing=WONDER, player=FOE, number=1)))
+    assert _asks(finished) == {"OWN_OBJECTS source_player=2 object_list=276 quantity=1"}
+    signalled, defeated, stood = _wins(wins)
+    assert [condition.ai_signal for condition in wins[0].conditions] == [62]
+    assert signalled == {"AI_SIGNAL"}
+    assert defeated == {"PLAYER_DEFEATED source_player=2"}
+    assert any(each.startswith("VARIABLE_VALUE") for each in stood)  # Not before one stood.
 
 
 def test_all_goals_count_together_and_conquest_is_a_way_of_its_own() -> None:
@@ -330,8 +335,8 @@ def test_you_lose_at_once_when_somebody_dear_dies() -> None:
 def test_the_wonder_of_nineveh_wins_when_it_falls_and_loses_when_it_stands() -> None:
     mission = _mission(_wish("destroy several", thing=WONDER, player=FOE, number=1))
     triggers = _ended(mission, "voices-of-babylon-8")
-    (falls,) = (each for each in triggers if _wins([each], YOU))
-    assert [condition.ai_signal for condition in falls.conditions] == [62]
+    falls = [each for each in triggers if _wins([each], YOU)]
+    assert [condition.ai_signal for condition in falls[0].conditions] == [62]
     (held,) = (each for each in triggers if "holds a Wonder for 2000 years" in each.name)
     assert _wins([held], FOE)
 

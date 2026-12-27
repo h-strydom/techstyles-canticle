@@ -85,6 +85,7 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 - You win when the Wonder of Nineveh is destroyed. That is as the file says, and the wiki and two guides agree.
 - You also win when you destroy it while it is still being built. This is assumed: no source says it. Nineveh never starts a second Wonder, so otherwise nobody could win after that.
+- You also win when Nineveh is defeated, for the same reason. This is assumed too.
 - You lose when the finished Wonder stands until the ordinary countdown for a Wonder has run out. The owner says so, and the file does not name it.
 
 ### Differences from the original

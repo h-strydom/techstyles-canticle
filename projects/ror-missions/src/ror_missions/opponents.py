@@ -31,7 +31,7 @@ RESEARCHES = {
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
-FORM = 94  # The goal for the count of one later form.
+FORM = 96  # The goal for the count of one later form.
 RESOURCES = ("food", "wood", "gold", "stone")
 
 

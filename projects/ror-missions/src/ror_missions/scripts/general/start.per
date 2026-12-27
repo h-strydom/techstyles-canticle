@@ -45,6 +45,12 @@
     (set-strategic-number sn-focus-player-number 1)
     (set-strategic-number sn-target-player-number 1)
     (up-get-point position-self gl-home-x)
+    ; A goal begins with -1. These are read by rules that may run before the one that fills them.
+    (set-goal gl-order 0)
+    (set-goal gl-wave-ends 0)
+    (set-goal gl-moved 0)
+    (set-goal gl-distance 0)
+    (set-goal gl-found-others 0)
     (disable-self)
 )
 
