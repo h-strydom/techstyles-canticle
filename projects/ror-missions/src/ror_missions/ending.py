@@ -33,6 +33,7 @@ from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce, send_all
+from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.seeing import CIVILIAN, MILITARY, show
 from ror_missions.settings import all_settings
@@ -586,6 +587,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)
     trickle(scenario, original, numbers, mission)
+    make_room(scenario, original, mission)
     send_all(scenario, original, numbers, mission)
     _wake(scenario, original, mission)
     show_race(scenario, original, reader.variable)

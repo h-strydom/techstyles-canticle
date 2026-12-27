@@ -11,7 +11,7 @@ from typing import TypedDict, cast
 
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.names import object_name
-from ror_missions.originals import Original
+from ror_missions.originals import Object, Original
 
 ALLY, NEUTRAL, ENEMY = 0, 1, 3
 
@@ -66,6 +66,7 @@ _Changes = TypedDict(
         "Wonder victory of the game": list[str],  # Its own banner and countdown, in place of our triggers.
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
+        "placed at the start": dict[str, dict[str, list[tuple[int, float, float]]]],  # Kind of the original, x, y.
         "reinforcements": dict[str, Reinforcements],
         "storms": dict[str, Storm],
     },
@@ -139,6 +140,23 @@ def storm(mission: str) -> Storm | None:
     return _changes()["storms"].get(mission)
 
 
+def _placed(original: Original, mission: str) -> Original:
+    """Put what a player gets beside what the file gives him, with numbers that nothing else has."""
+    if not (extra := _changes()["placed at the start"].get(mission)):
+        return original
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    number = max(thing.id for thing in things)
+    players = list(original.players)
+    for owner, placed in extra.items():
+        new = list[Object]()
+        for kind, x, y in placed:
+            number += 1
+            new.append(Object(number, kind, x, y))
+        place = int(owner) - 1
+        players[place] = replace(players[place], objects=(*players[place].objects, *new))
+    return replace(original, players=tuple(players))
+
+
 def on_top_of(original: Original, mission: str) -> Original:
     """Switch off what the owner wants nobody to have, and let fight or live in peace who does it there.
 
@@ -149,6 +167,7 @@ def on_top_of(original: Original, mission: str) -> Original:
     in_peace = peaceful(mission)
     without = _changes()["goes without"].get(mission, {})
     builders = {player.number for player in wonder_builders(original)}
+    original = _placed(original, mission)
     players = [
         replace(
             player,

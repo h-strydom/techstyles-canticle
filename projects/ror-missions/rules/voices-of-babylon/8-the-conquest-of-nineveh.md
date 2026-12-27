@@ -89,6 +89,8 @@ Read from the original with the SHA-256 `1a0e3357a7172cecaba394245822aea2a4f45d5
 
 ### Differences from the original
 
+- **Nineveh starts with a second villager**, beside the first. The owner saw two go to the Wonder at once, and the file holds one.
+- **Nineveh has room for more people.** It starts with 111, and its 25 Houses and 2 Town Centers hold 108, so that no second villager could be trained. A trigger adds room, and nothing on the map changes. Others who train and start full get the same ([room.py](../../src/ror_missions/room.py)).
 - **Nineveh gets 200 food at the start.** It has one villager and no food. Without it a dead villager could not be replaced, and the owner saw that they are.
 
 ## 4. Intended behaviour

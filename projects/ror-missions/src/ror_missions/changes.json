@@ -51,6 +51,9 @@
     "yamato-3": [3],
     "yamato-5": [2]
   },
+  "placed at the start": {
+    "voices-of-babylon-8": {"2": [[83, 101.9375, 34.5375]]}
+  },
   "reinforcements": {
     "the-rise-of-rome-5": {
       "player": 3,
