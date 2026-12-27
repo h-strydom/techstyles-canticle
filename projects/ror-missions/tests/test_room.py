@@ -3,6 +3,9 @@
 Nineveh had 111 people and room for 108, so its one villager built its Wonder and no second one could be trained.
 """
 
+from collections import defaultdict
+from functools import cache
+
 import pytest
 from mission_reading import ended
 
@@ -39,6 +42,54 @@ def test_whoever_trains_starts_with_room_for_one_more(mission: str, number: int)
         if effect.tribute_list == ROOM and effect.source_player == number
     )
     assert room + added > people
+
+
+# Who gets room, and how much. A change here changes how large an army can get.
+GIVEN = {
+    ("ascent-of-egypt-7", 4): 17,
+    ("ascent-of-egypt-8", 2): 14,
+    ("ascent-of-egypt-9", 2): 17,
+    ("ascent-of-egypt-11", 2): 28,
+    ("ave-caesar-1", 2): 29,
+    ("ave-caesar-1", 4): 15,
+    ("ave-caesar-2", 2): 25,
+    ("ave-caesar-2", 3): 12,
+    ("ave-caesar-4", 3): 11,
+    ("enemies-of-rome-1", 4): 13,
+    ("enemies-of-rome-3", 2): 165,
+    ("reign-of-the-hittites-3", 2): 27,
+    ("the-rise-of-rome-4", 3): 8,
+    ("the-rise-of-rome-6", 4): 19,
+    ("voices-of-babylon-8", 2): 12,
+}
+ADD = 2  # The operation of a trigger. Another one would set the room, and take away that of his Houses.
+MOST = 200  # The population limit of every player.
+
+
+@cache
+def _given() -> dict[tuple[str, int], list[tuple[bool, int, int]]]:
+    """Give for each who gets room whether the trigger repeats, what its effect does and how much it gives."""
+    found: dict[tuple[str, int], list[tuple[bool, int, int]]] = defaultdict(list)
+    for mission in all_settings():
+        scenario, _ = ended(mission, load(MISSIONS[mission]))
+        for trigger in scenario.trigger_manager.triggers:
+            for effect in trigger.effects:
+                if effect.tribute_list == ROOM:
+                    who = mission, effect.source_player
+                    found[who].append((bool(trigger.looping), effect.operation, int(effect.quantity)))
+    return dict(found)
+
+
+def test_these_and_nobody_else_get_this_much_room_once_and_on_top() -> None:
+    assert _given() == {who: [(False, ADD, amount)] for who, amount in GIVEN.items()}
+
+
+@pytest.mark.parametrize(("mission", "number"), GIVEN)
+def test_nobody_gets_room_beyond_the_limit(mission: str, number: int) -> None:
+    """Some hold more than that in Houses of their own, and they get nothing."""
+    things = wanted(load(MISSIONS[mission]), mission, Comfort()).players[number - 1].objects
+    buildings = sum(object_name(thing.kind) in ("House", "Town Center") for thing in things)
+    assert 4 * buildings + sum(amount for _, _, amount in _given()[mission, number]) <= MOST
 
 
 def test_nineveh_has_two_villagers_side_by_side_from_the_start() -> None:
