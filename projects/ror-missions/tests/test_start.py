@@ -1,0 +1,83 @@
+"""Where the view of a mission starts. The game takes your Town Center, or without one your first object in the file."""
+
+import math
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+import pytest
+
+from ror_missions.comfort import Comfort
+from ror_missions.goals import PERSONS, you
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import laid_out, short_name, wanted
+from ror_missions.names import object_name
+from ror_missions.originals import Object, Original
+from scenarios.library import Scenario, opened, saved
+
+MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
+# What can stand on your side and is no soldier.
+NO_SOLDIERS = frozenset(
+    {
+        *("Flag", "Villager", "House", "Market", "Dock", "Granary", "Storage Pit", "Temple", "Government Center"),
+        *("Trade Workshop", "Guard Tower", "Watch Tower", "Medium Wall", "Fortified Wall", "Wonder"),
+        *("Heavy Transport", "Light Transport"),
+    }
+)
+
+
+@cache
+def _laid_out(name: str) -> tuple[Original, Scenario, dict[int, int]]:
+    original = wanted(load(MISSIONS[name]), name, Comfort())
+    scenario, numbers = laid_out(original, name)
+    return original, scenario, numbers
+
+
+def _view(scenario: Scenario, number: int) -> tuple[int | None, int | None]:
+    him = scenario.player_manager.players[number]
+    return him.initial_player_view_x, him.initial_player_view_y
+
+
+def _middle(soldiers: list[Object]) -> tuple[float, float]:
+    return sum(each.x for each in soldiers) / len(soldiers), sum(each.y for each in soldiers) / len(soldiers)
+
+
+def test_all_missions_are_looked_at() -> None:
+    assert len(MISSIONS) == 61
+
+
+@pytest.mark.parametrize("name", MISSIONS)
+def test_the_view_starts_at_your_town_or_your_army(name: str) -> None:
+    original, scenario, _ = _laid_out(name)
+    person = you(original)
+    first = scenario.unit_manager.units[person.number][0]
+    centers = [each for each in person.objects if object_name(each.kind) == "Town Center"]
+    if centers:
+        assert _view(scenario, person.number) == (int(centers[0].x), int(centers[0].y))
+        return
+    soldiers = [each for each in person.objects if object_name(each.kind) not in NO_SOLDIERS]
+    heroes = [each for each in soldiers if object_name(each.kind) in PERSONS]
+    middle = _middle(soldiers)
+    meant = heroes[0] if heroes else min(soldiers, key=lambda each: math.dist((each.x, each.y), middle))
+    assert (first.x, first.y) == (meant.x, meant.y)
+    assert _view(scenario, person.number) == (int(meant.x), int(meant.y))
+
+
+@pytest.mark.parametrize("name", MISSIONS)
+def test_every_number_still_names_its_object(name: str) -> None:
+    """Triggers name objects by their numbers, so another order must not give them other ones."""
+    original, scenario, numbers = _laid_out(name)
+    places = {unit.reference_id: (unit.x, unit.y) for units in scenario.unit_manager.units for unit in units}
+    everything = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    count = Counter(thing.id for thing in everything)
+    for thing in everything:
+        if thing.id in numbers and count[thing.id] == 1:  # A few numbers stand twice in the originals.
+            assert places[numbers[thing.id]] == (thing.x, thing.y)
+
+
+def test_the_saved_file_holds_the_view(tmp_path: Path) -> None:
+    _, scenario, _ = _laid_out("voices-of-babylon-5")
+    saved(scenario, tmp_path / "it.aoe2scenario")
+    again = opened(tmp_path / "it.aoe2scenario")
+    assert _view(again, 1) == _view(scenario, 1)
+    assert _view(again, 1) != (117, 3)  # The flag.

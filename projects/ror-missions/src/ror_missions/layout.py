@@ -17,6 +17,7 @@ from ror_missions.kept import load
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
+from ror_missions.start import in_order, look_at
 from scenarios.library import Scenario, blank, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
@@ -87,7 +88,11 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
     twice: set[int] = set()
-    owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
+    owners = [(0, original.neutral)]
+    for player in original.players:
+        owners.append((player.number, in_order(player) if player.plays else player.objects))
+        if player.plays:
+            look_at(scenario, player)
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):

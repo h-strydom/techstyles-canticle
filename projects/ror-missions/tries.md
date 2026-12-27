@@ -174,6 +174,8 @@ On 2026-12-27, build 101.103.57257, level Hard, speed Fast. A first look at the 
 
 The camera seems to start at your Town Center, or without one at the first object of yours in the file. By that rule four more missions start far from your army: Enemies of Rome 1, Glory of Greece 3, Imperium Romanum 3 and Yamato 3. None of these four was looked at for it.
 
+**For the next look:** without a Town Center your first object in the file is now your hero, or the soldier nearest to the middle of your army, and the scenario's own start view is set to the same place. Start Voices of Babylon 5, Enemies of Rome 1, Glory of Greece 3 and Imperium Romanum 3: the view should open on your soldiers (in Enemies of Rome 1 on Hannibal). In Yamato 3 your first object was a Priest already and nothing changed, so say where its view opens. Where the original opens is not in what we keep of it, so also say it when a mission now opens somewhere else than you remember, such as Voices of Babylon 4, which opened on the Market.
+
 Left: missions 3, 4 and 8 of Voices of Babylon, every mission of the other six campaigns, when a Dock and its first ship come, and the moments in Yamato 4, Yamato 6 and Actium.
 
 ## What the tests answer
