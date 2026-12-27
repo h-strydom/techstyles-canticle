@@ -69,6 +69,8 @@
     (timer-triggered 6)
     (goal gl-landing-step 1)
     (up-set-target-object search-local c: 0)
+    ; A wave that has just left is marked in the next pass, so nobody is picked before that.
+    (or (goal gl-left 0) (up-group-size c: wave < 1))
 =>
     (up-get-point position-object gl-harbour-x)
     (up-reset-search 1 1 0 0)
@@ -79,6 +81,8 @@
     (up-find-local c: archery-class g: gl-landing-size)
     (up-find-local c: cavalry-class g: gl-landing-size)
     (up-find-local c: cavalry-archer-class g: gl-landing-size)
+    ; Whoever is out with a wave stays with it.
+    (up-remove-objects search-local object-data-group-flag == wave)
     ; guards-leave
     (up-remove-objects search-local object-data-index g:>= gl-landing-size)
     (up-create-group 0 0 c: landing)

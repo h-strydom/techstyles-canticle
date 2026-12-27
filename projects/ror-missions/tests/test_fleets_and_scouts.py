@@ -293,7 +293,7 @@ def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     """The game counts a new group in the next run, so whoever asks for it stands in front of the one who makes it."""
     text = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
     assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 ")
-    assert text.count("(up-group-size") == 1
+    assert text.count("(up-group-size c: landing") == 1
 
 
 def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:

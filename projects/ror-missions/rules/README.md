@@ -88,7 +88,7 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 ### Guard
 
-A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player.
+A guard stands at its places, fights what comes near, and goes back. It has no economy, and does not come to the player. Soldiers of a general opponent who stay at home are guards too: 25 seconds after the last enemy near their post is gone, each goes back to the post nearest to him ([guards_home.py](../src/ror_missions/guards_home.py); seen on the Acropolis from 16 and 20 tiles after 25 seconds, not seen with a landing).
 
 ### Difficulty
 
