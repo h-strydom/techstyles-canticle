@@ -106,9 +106,7 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
 def _limit(player: Player, settings: Settings, wave: list[float]) -> tuple[int, int, int, int]:
     """Give the stock at which the gifts stop: the price of one wave, and at least that of the dearest thing."""
     prices = [price(_fielded(player, name)) for name in settings.get("trains", {})]
-    food, wood, stone, gold = (
-        max(math.ceil(one), *each) for one, each in zip(wave, zip(*prices, strict=True), strict=True)
-    )
+    food, wood, stone, gold = (max(math.ceil(wave[each]), *(one[each] for one in prices)) for each in RESOURCES)
     return food, wood, stone, gold
 
 

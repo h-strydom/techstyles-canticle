@@ -29,7 +29,11 @@ MORE_ON_HARD, SLOWER_ON_HARD = ((3, MULTIPLY), (2, DIVIDE)), ((2, MULTIPLY), (3,
 # A trigger's condition Difficulty Level counts backwards: 4 is Easiest, then Standard, Moderate, Hard, Hardest and -1
 # for Extreme. Each entry is what one trigger asks, as (number, inverted), so that on each difficulty exactly one entry
 # of all holds. Hard and above are "none of the three below", so no number for Extreme is needed.
-ON_LEVEL = {"standard": (((4, 0),), ((3, 0),)), "moderate": (((2, 0),),), "hard": (((4, 1), (3, 1), (2, 1)),)}
+ON_LEVEL: dict[str, tuple[tuple[tuple[int, int], ...], ...]] = {
+    "standard": (((4, 0),), ((3, 0),)),
+    "moderate": (((2, 0),),),
+    "hard": (((4, 1), (3, 1), (2, 1)),),
+}
 
 
 def last_longer(scenario: Scenario, player: int, name: str) -> None:

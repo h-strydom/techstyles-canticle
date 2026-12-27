@@ -140,7 +140,7 @@ def test_his_stock_stops_at_about_one_wave_and_holds_the_dearest_thing(mission: 
     for level in SHARES:
         wave, _ = cost(player, his, level)
         prices = [price(rome_id(name)) for name in his.get("trains", {})]
-        dearest = [max(each) for each in zip(*prices, strict=True)]
+        dearest = [max(one[each] for one in prices) for each in range(4)]
         for resource, limit in enumerate(given.limits[level]):
             assert limit == max(math.ceil(wave[resource]), dearest[resource]), (level, resource)
 
@@ -160,7 +160,7 @@ def test_each_building_has_a_trigger_that_gives_while_it_is_his(mission: str) ->
             for resource in range(4)
             if given.of_one(level, place)[resource]
         ]
-        built = []
+        built = list[tuple[int, int, int, int]]()
         for each in theirs:
             assert not each.enabled
             assert each.looping
@@ -169,7 +169,7 @@ def test_each_building_has_a_trigger_that_gives_while_it_is_his(mission: str) ->
             assert his.source_player == stock.source_player == gives.source_player == number
             assert stock.inverted == 1  # Only while he has less.
             assert stock.attribute == gives.tribute_list
-            built.append((his.unit_object, stock.attribute, gives.quantity, stock.quantity))
+            built.append((his.unit_object, stock.attribute, int(gives.quantity), int(stock.quantity)))
         assert sorted(built) == sorted(owed)
 
 
