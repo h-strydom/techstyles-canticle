@@ -90,7 +90,7 @@ Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253
 
 ### Differences from the original
 
-- **A Wonder stands for 300 years of Return of Rome**, some 25 minutes, and not for 1000 seconds: the game counts it itself.
+None known.
 
 ## 4. Intended behaviour
 
@@ -130,11 +130,11 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The objectives say that enemies try to build Wonders, and that you win by defeating them or by destroying those Wonders. The file asks only for your own Wonder in Egypt, or for the standard rules. These count for every player, so an opponent also wins by a Wonder. The owner has seen that they try, one after the other.
-- The Wonder of Lydia (2) stands from the start, and its 2000 years run from the first second. The owner confirmed it on 2026-12-25. So Lydia wins after some 25 minutes, unless the Wonder has fallen. The game counts, and not a trigger of ours.
+- The Wonder of Lydia (2) stands from the start, and its 2000 years run from the first second. The owner confirmed it on 2026-12-25. So Lydia wins at 16:40 on the timer of the game, unless the Wonder has fallen. A trigger of ours counts, and not the game.
 - Both the Persian Army and Eber-Nari start a Wonder by the guides. Which of them is second is not said. We begin with the Persian Army, because one guide saw it begin after the one of Lydia fell.
 - The order of the Wonders is Lydia, the Persian Army, Eber-Nari, and each begins only one. The minutes are first guesses for Moderate. The 3 are 4.5 on Standard and 2.25 on Hard, minute 14 is 21 and 10.5, and minute 26 is 39 and 19.5. These are the minutes in which it may begin. Its wood, gold and stone take minutes to gather, so before that minute its villagers go for them, and a growing share of its gold is kept: for about 9 minutes on Standard, 6 on Moderate and 5 on Hard, with 40% of them on stone. On Hard the Persian Army has only some 15 villagers by then, so we expect its Wonder to be begun between minute 11 and 13, and not at 10:30. From the minute on the player gets nothing new for his army until the Wonder is begun.
 - **Whether our script can build a Wonder is not seen** ([try 24](../../tries.md#what-the-tests-answer)). It has to gather 1000 wood, gold and stone, if the price is that of AoE1 DE. The nearest stone of the Persian Army is about 50 tiles from its town, on land that it has not seen. So some villagers go to look for it.
 - In [the third look](../../tries.md#the-third-look) the Persian Army had begun none at 15:11 on Hard. Its villagers mined no stone before 10:30, and 900 stone take them some 5 minutes. Its Storage Pits did not stand in the way, because those for wood and gold stop at five and one for stone may come up to seven. Now it gathers before its minute. That this is enough is not seen.
 - The waves of the three satrapies are kept apart only by their first minutes and pauses. Nothing holds one back while another is out.
 - A guide tells of waves of Cavalry and Catapults from the Persian Army that stop on lower levels. The build does not have them.
-- The owner, 2026-12-27: "no wonder countdown starts", "where's the normal wonder victory things?". So the game counts here, with its own banner, also for the Wonder of Lydia that stands from the start. It runs 300 years of 5 seconds each, some 25 minutes, and not the 1000 seconds of the original. Seen in the game that day. To defeat everybody did not win in that try.
+- You hear of the Wonder of Lydia when its time begins, and a line on the screen counts the years down. The owner, 2026-12-27: "no wonder countdown starts", "where's the normal wonder victory things?". The banner of the game itself was tried that day: it counts 300 years of 5 seconds, also for a Wonder that stands from the start, but it came only when the match before had the Standard victory too.
