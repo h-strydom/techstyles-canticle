@@ -3,7 +3,7 @@
 from functools import cache
 
 import pytest
-from mission_reading import campaign_missions, ended, rules, sending
+from mission_reading import campaign_missions, ended, land_of, piece_at, rules, sending
 
 from ror_missions import changes, settings
 from ror_missions.changes import on_top_of
@@ -148,6 +148,65 @@ def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
     assert "(set-goal gl-camp-x 99)" in text
 
 
+def _his(mission: str, number: int) -> settings.Settings:
+    return settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
+
+
+def test_nineveh_replaces_the_ships_that_you_sink() -> None:
+    """Its four Docks and 2500 wood stood idle, so its fleet came once and was gone."""
+    assert f"(train {rome_id('Scout Ship')})" in _script("8", 2)
+
+
+def test_nineveh_keeps_the_wood_of_its_wonder_when_it_builds_ships() -> None:
+    trains = [rule for rule in rules(_script("8", 2)) if f"(train {rome_id('Scout Ship')})" in rule]
+    assert trains
+    kept = "or (building-type-count-total 276 >= 1) (wood-amount >= 1135)"
+    assert all(kept in rule for rule in trains)
+
+
+@pytest.mark.parametrize(("mission", "number"), [("1", 2), ("1", 3)])
+def test_the_towns_of_holy_man_look_for_you_where_you_may_have_settled(mission: str, number: int) -> None:
+    """You start with a Priest and settle far from him. A wave went to his corner and found nobody."""
+    original = MISSIONS[mission]
+    tour = _his(mission, number).get("attack", {}).get("tour", [])
+    priest = original.players[0].objects[0]
+    akkad = original.players[2].objects[0]
+    assert [int(priest.x), int(priest.y)] in tour
+    assert any(max(abs(x - akkad.x), abs(y - akkad.y)) <= 16 for x, y in tour)
+    land = land_of(original)
+    town = original.players[number - 1].objects[0]
+    assert {piece_at(original, land, x, y) for x, y in tour} == {piece_at(original, land, town.x, town.y)}
+
+
+# The buildings that train each kind, and the Market in front of a Farm.
+MADE_IN = {
+    "Barracks": ("Clubman",),
+    "Archery Range": ("Bowman", "Chariot Archer"),
+    "Stable": ("Cavalry", "Chariot"),
+    "Academy": ("Hoplite",),
+    "Siege Workshop": ("Stone Thrower",),
+    "Temple": ("Priest",),
+}
+TOWNS = [("1", 2), ("1", 3), ("2", 3), ("2", 4), ("3", 4), ("4", 2), ("7", 2), ("7", 3), ("8", 3)]
+
+
+@pytest.mark.parametrize(("mission", "number"), TOWNS)
+def test_a_town_builds_again_what_trains_its_soldiers(mission: str, number: int) -> None:
+    """A general opponent rebuilds what it loses (rules/README.md)."""
+    his = _his(mission, number)
+    builds = his.get("town", {}).get("builds", {})
+    needed = {building for building, kinds in MADE_IN.items() if set(kinds) & set(his.get("trains", {}))}
+    assert needed <= set(builds)
+
+
+@pytest.mark.parametrize(("mission", "number"), TOWNS)
+def test_whoever_wants_farms_has_a_market(mission: str, number: int) -> None:
+    """The Akkadians wanted farms and had no Market, so they lived from berries and gazelles alone."""
+    his = _his(mission, number)
+    standing = {object_name(thing.kind) for thing in MISSIONS[mission].players[number - 1].objects}
+    assert "Market" in standing | set(his.get("town", {}).get("builds", {}))
+
+
 def test_the_great_hunt_starts_at_your_soldiers_and_not_at_a_flag() -> None:
     """The camera takes the first thing of yours, which was a flag about 100 tiles from your eight soldiers."""
     mission = MISSIONS["5"]
@@ -163,15 +222,3 @@ def test_the_caravan_is_lost_with_your_last_unit_although_a_camp_is_yours() -> N
     conditions = found[0].conditions
     assert {each.source_player for each in conditions} == {1}
     assert {each.object_type for each in conditions} >= {3, 4}  # Civilians and soldiers.
-
-
-def test_nineveh_replaces_the_ships_that_you_sink() -> None:
-    """Its four Docks and 2500 wood stood idle, so its fleet came once and was gone."""
-    assert f"(train {rome_id('Scout Ship')})" in _script("8", 2)
-
-
-def test_nineveh_keeps_the_wood_of_its_wonder_when_it_builds_ships() -> None:
-    trains = [rule for rule in rules(_script("8", 2)) if f"(train {rome_id('Scout Ship')})" in rule]
-    assert trains
-    kept = "or (building-type-count-total 276 >= 1) (wood-amount >= 1135)"
-    assert all(kept in rule for rule in trains)

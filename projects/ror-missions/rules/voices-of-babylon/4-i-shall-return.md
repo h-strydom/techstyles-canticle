@@ -78,4 +78,4 @@ Status: proposed
 - The Elamites have no Dock and no ship at the start. They must build both before they can cross.
 - **The build's choice:** the Elamites' ship goes to (57, 22), beside their town, as soon as their Dock has built it.
 - **Our choice:** minute 4 (6 on Standard, 3 on Hard), so that you can get your people to the ships. The guides say that red attacks at the very start.
-- **A Dock by a script failed in [the suite](../../tries.md).** The file has none for the Elamites, so we add none. If the game does not build it, nobody crosses. Ways out: find why it fails, or a trigger that sets a Dock down, which departs from the layout and is the owner's call.
+- The file has no Dock for the Elamites, so their script builds one. It first failed in [the suite](../../tries.md), and a later test on 2026-12-27 showed why: a computer player builds a Dock only on a beach that somebody of his has seen. The Elamites start beside one. In a mission it is not seen yet.

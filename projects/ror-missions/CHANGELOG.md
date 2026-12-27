@@ -34,6 +34,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
+- Holy Man: the Akkadians build a Market, so that they can farm.
+- The towns of the other missions build a lost Barracks, Archery Range or Stable again.
 - The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
 - The Caravan: you lose with your last unit, also when you have found buildings.
 - The Conquest of Nineveh: Nineveh builds new warships at its Docks. Before, a ship that you sank was not replaced.
