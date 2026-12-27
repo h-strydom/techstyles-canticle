@@ -101,7 +101,7 @@ Status: proposed
 - **Does** (shown): A town, and small groups of soldiers near you and at the villages beyond the rivers.
 - **Does** (described, Wiki excerpt and Full guide): Attacks your town at once with the soldiers who stand near it. Later it trains Cavalry, Camel Riders and War Elephants.
 - **You** (shown): Hold the shallows. Find the friendly villages.
-- **Settings** (assumed): first attack at the start, then minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
+- **Settings** (assumed): first attack minute 1, then minute 11; size 4 to 12; target your town; never leaves the shallows open for long.
 
 **Watch in the original:** whether the two armies ever attack together, and whether the friendly villages become yours.
 
@@ -110,3 +110,5 @@ Status: proposed
 - The objectives allow a second way: a Wonder of yours that stands long enough. The file has it through its standard rules. How long is that in the original, and in Return of Rome?
 - The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?
 - The full guide won by a Wonder in the western corner, and neither brother attacked it.
+- Not built: that Hannibal keeps to another crossing than Hasdrubal. A script names where its soldiers go, and the game picks the way there.
+- Not built: that Hannibal settles again in the north. Only the full guide tells it, and our town part founds no town at a chosen place.

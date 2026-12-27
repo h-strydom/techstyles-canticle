@@ -89,7 +89,7 @@ Status: proposed
 - **Does** (assumed): Moves slowly, always with elephants and Centurions.
 - **Does** (described, Full guide and Wiki excerpt): Comes by land and by sea. Triremes and Catapult Triremes begin after a few minutes. Heavy Transports land strong soldiers, and one ship full of them can cost you a town.
 - **You** (shown): Defend first and grow. Attack from two sides, so that the slow army walks to the wrong one.
-- **Settings** (assumed): first attack minute 6 by sea and minute 10 by land; size 2 to 5 ships, 4 to 12 soldiers; target the nearer Town Center, then the other; never leaves its slow units behind.
+- **Settings** (assumed): first attack minute 10 by land, warships from minute 6 and a transport from minute 9; size 2 to 5 ships, 4 to 12 soldiers, 8 to a transport; target the nearer Town Center, then the other; never leaves its slow units behind.
 
 **Watch in the original:** which Town Center it attacks first, in which minute the first transport lands, and how many soldiers it brings.
 
@@ -97,3 +97,4 @@ Status: proposed
 
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - **This mission needs a landing.** Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
+- His waves by land aim only at what they reach on foot. The build lands on the free beach nearest to your largest town, 8 men at a time on Moderate. How many a Heavy Transport holds in Return of Rome, and whether a script unloads it, is to be seen.

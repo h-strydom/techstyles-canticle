@@ -1,12 +1,17 @@
-"""Finds the water of a person's camp: the place to which the warships of an opponent go."""
+"""Reads the water and the land around a person's camp: where ships go and land, and what feet do not reach."""
 
-from ror_missions.camps import camps
+import math
+from collections import Counter
+from collections.abc import Iterator
+
+from ror_missions.camps import BUILDINGS, camps
 from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
-from ror_missions.reach import Ground, pieces
+from ror_missions.reach import CLOSED, SMALLEST, Ground, pieces
 
-WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme"})
+BEACH = 2  # The ground of the original.
+WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Catapult Trireme"})
 
 
 def camp(original: Original) -> tuple[int, int]:
@@ -53,3 +58,110 @@ def shore(original: Original, player: Player) -> tuple[int, int]:
     if docks:
         x, y = int(docks[0].x), int(docks[0].y)
     return min(_sea(original, player), key=lambda tile: (tile[0] - x) ** 2 + (tile[1] - y) ** 2)
+
+
+APART = 10  # Tiles between the two beaches, so that one building does not take both.
+ROOM = 8  # So many free tiles around a beach take the men of one ship.
+CIRCLES = 12  # So many circles at most say what lies across the water.
+CENTRES = 3  # Every so many tiles a circle is tried.
+
+
+def _land(original: Original) -> list[int]:
+    """Give the pieces of land of the map. The buildings of the players do not part it: soldiers fight through them."""
+    ground = Ground(
+        "original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in original.neutral]
+    )
+    return pieces(ground, "foot")
+
+
+def _around(tile: tuple[int, int], size: int, reach: int) -> Iterator[int]:
+    x, y = tile
+    for down in range(max(0, y - reach), min(size, y + reach + 1)):
+        for across in range(max(0, x - reach), min(size, x + reach + 1)):
+            yield down * size + across
+
+
+def beaches(original: Original, player: Player) -> list[tuple[int, int]]:
+    """Give the beach nearest to the camp of the person that is free, and a second one some way off.
+
+    A beach lies on the land of the camp, the ships of the player reach it, nothing stands on it at the start, and there
+    is room beside it.
+
+    Raises:
+        UnreadableError: there is no such beach.
+    """
+    x, y = camp(original)
+    size = original.width
+    land = _land(original)
+    everything = [*original.neutral, *(each for one in original.players for each in one.objects)]
+    standing = pieces(
+        Ground("original", size, original.terrain, [(each.kind, each.x, each.y) for each in everything]), "foot"
+    )
+    home = min(
+        (place for place, piece in enumerate(land) if piece >= 0),
+        key=lambda place: (place % size - x) ** 2 + (place // size - y) ** 2,
+    )
+    sea = set(_sea(original, player))
+    free = [
+        (tile_x, tile_y)
+        for place, piece in enumerate(land)
+        if piece == land[home] and original.terrain[place] == BEACH and standing[place] >= 0
+        for tile_x, tile_y in ((place % size, place // size),)
+        if sea & {(tile_x - 1, tile_y), (tile_x + 1, tile_y), (tile_x, tile_y - 1), (tile_x, tile_y + 1)}
+        and sum(standing[each] >= 0 for each in _around((tile_x, tile_y), size, 2)) > ROOM
+    ]
+    if not free:
+        raise UnreadableError(f"{player.name} finds no free beach beside the camp of the person.")
+    free.sort(key=lambda tile: (tile[0] - x) ** 2 + (tile[1] - y) ** 2)
+    first = free[0]
+    others = [tile for tile in free if max(abs(tile[0] - first[0]), abs(tile[1] - first[1])) >= APART]
+    return [first, *others[:1]]
+
+
+def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
+    """Give circles over the land of the person that the soldiers of a player cannot reach on foot.
+
+    Each is a place and a distance: whatever is nearer to the place than that lies across the water.
+    """
+    size = original.width
+    land = _land(original)
+
+    def at(thing: Object) -> int:
+        return int(thing.y) * size + int(thing.x)
+
+    home = Counter(land[at(each)] for each in player.objects if land[at(each)] >= 0).most_common(1)[0][0]
+    buildings = [at(each) for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
+    islands = {land[each] for each in buildings} - {home, CLOSED}
+    islands = {piece for piece in islands if land.count(piece) >= SMALLEST}
+    if not islands:
+        return []
+    shore_of_home = [
+        (place % size, place // size)
+        for place, piece in enumerate(land)
+        if piece == home and any(land[each] != home for each in _around((place % size, place // size), size, 1))
+    ]
+    theirs = [(place % size, place // size) for place, piece in enumerate(land) if piece in islands]
+    built = {(each % size, each // size) for each in buildings if land[each] in islands}
+    return _circles(theirs, built, shore_of_home)
+
+
+def _circles(
+    theirs: list[tuple[int, int]], built: set[tuple[int, int]], home: list[tuple[int, int]]
+) -> list[tuple[int, int, int]]:
+    """Cover the tiles of `theirs` with few circles that hold no tile of `home`. A building counts for all the land."""
+    weights = dict.fromkeys(theirs, 1) | dict.fromkeys(built, len(theirs))
+    # Not every tile is tried as a centre, because that takes long and finds hardly larger circles.
+    centres = {(x, y): 0 for x, y in theirs if (x % CENTRES == 0 and y % CENTRES == 0) or (x, y) in built}
+    for x, y in centres:
+        centres[x, y] = math.isqrt(min((x - other_x) ** 2 + (y - other_y) ** 2 for other_x, other_y in home))
+    covers = {
+        (x, y): {(a, b) for a, b in weights if (a - x) ** 2 + (b - y) ** 2 < far**2} for (x, y), far in centres.items()
+    }
+    left, found = set(weights), list[tuple[int, int, int]]()
+    while left and len(found) < CIRCLES:
+        best = max(covers, key=lambda centre: sum(weights[tile] for tile in covers[centre] & left))
+        if not covers[best] & left:
+            break
+        found.append((*best, centres[best]))
+        left -= covers[best]
+    return found

@@ -130,3 +130,4 @@ Status: proposed
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - **This mission needs a landing.** The wiki gives even its minutes. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - The guides do not agree on the hour of the first attack from the sea: about minute 13, or soon after the start on Hardest. We take minute 13 for Moderate.
+- The build sends 2, 3 or 5 warships by level, and a transport of 5 with a siege weapon, from minute 13.

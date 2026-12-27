@@ -127,3 +127,4 @@ Status: proposed
 - The objectives name Archimedes as a Priest. He must not be converted or healed away by accident.
 - You need ten Legions in the forum. After an upgrade, units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)), so the count must see all kinds of Legion.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
+- The build has the riders of Syracuse (2) help anybody of theirs within 45 tiles. No script sees that you have landed.

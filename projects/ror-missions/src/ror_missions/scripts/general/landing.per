@@ -8,6 +8,7 @@
 (defconst gl-landing-size 3)
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
+(defconst gl-landing-pause 111)
 
 (defrule
     (true)
@@ -16,6 +17,7 @@
     (set-goal gl-landing-size landing-size)
     (set-goal gl-landing-siege landing-siege)
     (set-goal gl-landing-at landing-first)
+    (set-goal gl-landing-pause landing-pause)
     (enable-timer 6 10)
     (disable-self)
 )
@@ -46,6 +48,7 @@
     (set-goal gl-landing-step 0)
 )
 
+; guards-stay
 (defrule
     (timer-triggered 6)
     (goal gl-landing-step 0)
@@ -69,6 +72,8 @@
     (up-find-local c: siege-weapon-class g: gl-landing-siege)
     (up-find-local c: infantry-class g: gl-landing-size)
     (up-find-local c: archery-class g: gl-landing-size)
+    (up-find-local c: cavalry-class g: gl-landing-size)
+    ; guards-leave
     (up-create-group 0 gl-landing-size c: landing)
     (set-goal gl-landing-step 2)
 )
@@ -102,7 +107,7 @@
     (up-find-local c: transport-ship-class c: 1)
     (up-target-point gl-harbour-x action-move -1 -1)
     (set-goal gl-landing-step 0)
-    (up-modify-goal gl-landing-at c:+ landing-pause)
+    (up-modify-goal gl-landing-at g:+ gl-landing-pause)
 )
 
 ; Whoever stands near the beach is ashore.
@@ -115,6 +120,7 @@
     (up-find-local c: siege-weapon-class c: 5)
     (up-find-local c: infantry-class c: 40)
     (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
     (up-target-point gl-inland-x action-attack-move -1 -1)
     (disable-timer 6)
     (enable-timer 6 20)

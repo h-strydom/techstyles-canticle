@@ -1,6 +1,6 @@
 """Writes the part of a script that lands soldiers from a transport, again and again.
 
-No mission has it yet. The game must show first that it works (tries.md, "Landing").
+The Rise of Rome and The First Punic War have it. The game has not yet shown all of it (tries.md, "Landing").
 """
 
 from dataclasses import dataclass
@@ -24,6 +24,24 @@ class Landing:
     sails: int = 120  # and so long the ship to sail and to unload.
     near: int = 30  # Only those who are so near to the ship go aboard.
     inland: int = 40  # Whoever is so near to the beach is ashore.
+    spare: Tile | None = None  # Where it goes when the person has built on the beach.
+    guards: int = 0  # So many never board: those nearest to what they guard.
+    post: Tile | None = None  # What they guard. Without it, their home.
+
+
+def by_level() -> str:
+    """Return the rule of a mission: its times and its size are those of the level, which goals hold."""
+    rules = Rules()
+    rules.rule(
+        ["true"],
+        [
+            "up-modify-goal gl-landing-at g:= gl-landing-starts",
+            "up-modify-goal gl-landing-pause g:= gl-landing-rests",
+            "up-modify-goal gl-landing-size g:= gl-landing-holds",
+            "disable-self",
+        ],
+    )
+    return in_numbers("\n".join(rules.lines))
 
 
 def by_sea(plan: Landing) -> str:
@@ -40,4 +58,59 @@ def by_sea(plan: Landing) -> str:
         zip(("gl-beach-x", "gl-beach-y", "gl-inland-x", "gl-inland-y"), (*plan.beach, *plan.goal), strict=True)
     )
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
-    return in_numbers("\n".join(rules.lines) + "\n\n" + script("general/landing"))
+    part = script("general/landing")
+    if plan.guards:
+        away = ("up-set-target-point gl-post-x", "up-remove-objects search-local object-data-distance g:<= gl-guarded")
+        part = part.replace("; guards-stay\n", _guards(plan))
+        part = part.replace("    ; guards-leave\n", "".join(f"    ({action})\n" for action in away))
+    return in_numbers("\n".join(rules.lines) + "\n\n" + part + (_spare(plan.spare) if plan.spare else ""))
+
+
+def _guards(plan: Landing) -> str:
+    """Return the rules that say how near to their post the guards stand. Nobody so near goes aboard."""
+    rules = Rules()
+    for name, value in {"gl-post-x": 122, "gl-post-y": 123, "gl-guarded": 124, "gl-guard-x": 127}.items():
+        rules.constant(name, value)
+    when = ["timer-triggered 6", "goal gl-landing-step 0", "up-compare-goal gl-time g:>= gl-landing-at"]
+    post = (
+        [f"set-goal gl-post-x {plan.post[0]}", f"set-goal gl-post-y {plan.post[1]}"]
+        if plan.post
+        else ["up-copy-point gl-post-x gl-home-x"]
+    )
+    rules.rule(
+        when,
+        [
+            "up-full-reset-search",
+            *post,
+            "up-set-target-point gl-post-x",
+            *(f"up-find-local c: {kind}-class c: 40" for kind in ("infantry", "archery", "cavalry")),
+            "up-clean-search search-local object-data-distance search-order-asc",
+            "set-goal gl-guarded 999",  # With no more soldiers than guards, nobody boards.
+        ],
+    )
+    rules.rule(
+        [*when, f"up-set-target-object search-local c: {plan.guards - 1}"],
+        ["up-get-point position-object gl-guard-x", "up-get-point-distance gl-post-x gl-guard-x gl-guarded"],
+    )
+    return "\n".join(rules.lines) + "\n\n"
+
+
+def _spare(tile: Tile) -> str:
+    """Return the rules that move the landing to the second beach, when something of the person stands at the first."""
+    rules = Rules()
+    rules.rule(
+        ["goal gl-landing-step 4"],
+        [
+            "up-full-reset-search",
+            "up-set-target-point gl-beach-x",
+            "up-filter-distance c: -1 c: 4",
+            "up-find-remote c: building-class c: 1",
+            "up-find-remote c: wall-class c: 1",
+            "up-get-search-state gl-found",
+        ],
+    )
+    rules.rule(
+        ["goal gl-landing-step 4", "up-compare-goal gl-found-others > 0"],
+        [f"set-goal gl-beach-x {tile[0]}", f"set-goal gl-beach-y {tile[1]}"],
+    )
+    return "\n".join(rules.lines) + "\n"
