@@ -155,7 +155,27 @@ def _resolved(table: Mapping[str, str], number: Node | None, inline: Node | None
     return table.get(str(_value(number))) or (text.rstrip("\0") if isinstance(text, str) else "")
 
 
-def _triggers(table: Mapping[str, str], triggers: Node) -> Found:
+def _objective(trigger: Mapping[str, Node], long: str, short: str, set_to: Counter[str]) -> None:
+    """Count what an objective sets: its flags, its marks, and what completes it."""
+    set_to["objectives"] += 1
+    for name in ("enabled", "looping", "make_header", "display_on_screen", "mute_objectives"):
+        set_to[f"objective: {name}"] += bool(_value(trigger.get(name)))
+    set_to["objective: with an order"] += bool(_value(trigger.get("objective_description_order")))
+    set_to["objective: with a short description"] += bool(short.strip("\0 "))
+    for mark in ("+ ", "- "):
+        set_to[f"objective: starts {mark.strip()}"] += long.lstrip().startswith(mark) or short.lstrip().startswith(mark)
+    for part, kind in (("condition_data", "condition_type"), ("effect_data", "effect_type")):
+        entries = trigger.get(part)
+        kinds = {
+            str(_value(entry.get(kind)))
+            for entry in (entries if isinstance(entries, list) else [])
+            if isinstance(entry, dict)
+        }
+        set_to[f"objective: without {part}"] += not kinds
+        set_to.update(f"objective: {kind} {each}" for each in kinds)
+
+
+def _triggers(table: Mapping[str, str], triggers: Node, set_to: Counter[str]) -> Found:
     data = triggers.get("trigger_data") if isinstance(triggers, dict) else None
     for trigger in data if isinstance(data, list) else []:
         if not isinstance(trigger, dict):
@@ -165,6 +185,7 @@ def _triggers(table: Mapping[str, str], triggers: Node) -> Found:
             short = _resolved(table, trigger.get("short_description_string_table_id"), trigger.get("short_description"))
             yield "objective in the panel", long
             yield "objective, short", short
+            _objective(trigger, long, short, set_to)
         effects = trigger.get("effect_data")
         for effect in effects if isinstance(effects, list) else []:
             if isinstance(effect, dict) and isinstance(kind := _value(effect.get("effect_type")), int):
@@ -172,13 +193,13 @@ def _triggers(table: Mapping[str, str], triggers: Node) -> Found:
                 yield EFFECTS.get(kind, f"effect {kind}"), text
 
 
-def _scenario(table: Mapping[str, str], path: Path) -> Found:
+def _scenario(table: Mapping[str, str], path: Path, set_to: Counter[str]) -> Found:
     tree = stored_in(path).tree
     messages = tree["Messages"]
     if isinstance(messages, dict):
         for name in MESSAGES:
             yield name, _resolved(table, messages.get(name), messages.get(f"ascii_{name}"))
-    yield from _triggers(table, tree["Triggers"])
+    yield from _triggers(table, tree["Triggers"], set_to)
 
 
 def _scenarios(folder: Path, table: Mapping[str, str], read: Counter[str]) -> Found:
@@ -193,7 +214,7 @@ def _scenarios(folder: Path, table: Mapping[str, str], read: Counter[str]) -> Fo
             for content in contents:
                 _ = path.write_bytes(content)
                 try:
-                    found = list(_scenario(table, path))
+                    found = list(_scenario(table, path, read))
                 except (UnreadableScenarioError, KeyError):
                     read["scenarios that could not be read"] += 1
                     continue

@@ -100,7 +100,7 @@ def _first_of(kind: int) -> tuple[int, ...]:
     return tuple(sorted({rome, *built, *later_forms(rome)}))
 
 
-class _Reader:
+class Reader:
     """Turns the goals of an original into what a trigger of Return of Rome can see."""
 
     def __init__(self, scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
@@ -108,13 +108,55 @@ class _Reader:
         self._original: Original = original
         self._numbers: dict[int, int] = numbers
         self._variables: int = 0
+        self._goals: dict[tuple[int, Condition], Goal] = {}
+        self.found: dict[int, int] = {}  # For the number of the Discoveries: the variable that counts the person's.
 
     def _number(self, thing: int) -> int:
         if thing not in self._numbers:
             raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
         return self._numbers[thing]
 
+    def variable(self) -> int:
+        """Give the number of a variable that nothing uses yet."""
+        number = max(self._variables, _unused(self._scenario))
+        self._variables = number + 1
+        return number
+
+    def beaten(self, number: int) -> Step:
+        return lambda trigger: trigger.new_condition.player_defeated(source_player=number)
+
+    def holds(self, thing: int) -> Step:
+        number, person = self._number(thing), you(self._original).number
+        return lambda trigger: trigger.new_condition.capture_object(unit_object=number, source_player=person)
+
+    def owns(self, name: str) -> tuple[Step, ...]:
+        """See that the person has a finished building of this name, in any of its forms."""
+        person = you(self._original).number
+        whole = _area((0, 0, self._original.width - 1, self._original.height - 1))
+
+        def seen(form: int) -> Step:
+            return lambda trigger: trigger.new_condition.objects_in_area(
+                quantity=1, object_list=form, source_player=person, object_state=FINISHED, **whole
+            )
+
+        return tuple(seen(form) for form in switched((name,), "buildings"))
+
+    def reached(self, age: str) -> Step:
+        (technology,) = switched((age,), "technologies")
+        person = you(self._original).number
+        return lambda trigger: trigger.new_condition.research_technology(source_player=person, technology=technology)
+
+    def stock(self, name: str, amount: int) -> Condition:
+        """Give the goal to have so much of a stock, as the originals write it."""
+        number = ("Food", "Wood", "Stone", "Gold").index(name)
+        return Condition("have", -1, you(self._original).number, (0, 0, 0, 0), number, amount, -1, -1)
+
     def goal(self, player: Player, condition: Condition) -> Goal:
+        if (known := self._goals.get((player.number, condition))) is None:
+            known = self._goals[player.number, condition] = self._goal(player, condition)
+        return known
+
+    def _goal(self, player: Player, condition: Condition) -> Goal:
         says = goal_text(self._original, condition)
         if condition.kind in ("create", "create in an area"):
             whole = (0, 0, self._original.width - 1, self._original.height - 1)
@@ -201,8 +243,10 @@ class _Reader:
 
     def _found(self, player: Player, amount: int) -> Step:
         """Count the Discoveries that a player has found. In the original both players can have the same one."""
-        variable = self._variables
-        self._variables += 1
+        variable = self.variable()
+        person = player is you(self._original)
+        if person:
+            self.found[DISCOVERIES] = variable
         for thing in self._original.neutral:
             if object_name(thing.kind) == "Discovery":
                 x, y, last = int(thing.x), int(thing.y), self._original.width - 1
@@ -210,6 +254,12 @@ class _Reader:
                 visit = new_trigger(self._scenario, f"{label(player)} finds the Discovery at ({x}, {y})")
                 _ = visit.new_condition.objects_in_area(quantity=1, source_player=player.number, **_area(tuple(near)))
                 _ = visit.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+                if person:  # He hears it at once, and sees that this one is done.
+                    message = f"Discovery found: <Discoveries> of {amount}."
+                    _ = visit.new_effect.display_instructions(
+                        source_player=player.number, display_time=10, message=message
+                    )
+                    _ = visit.new_effect.remove_object(source_player=0, selected_object_ids=[self._number(thing.id)])
         return lambda trigger: trigger.new_condition.variable_value(
             quantity=amount, variable=variable, comparison=LARGER_OR_EQUAL
         )
@@ -273,7 +323,7 @@ def _defeats(players: Iterable[Player]) -> tuple[Goal, ...]:
     return tuple(Goal(f"{label(player)} is defeated", (fallen(player.number),)) for player in players)
 
 
-def _known_better(original: Original, reader: _Reader, otherwise: Ends) -> Iterator[Way]:
+def _known_better(original: Original, reader: Reader, otherwise: Ends) -> Iterator[Way]:
     """Give the ways that somebody saw in the original, and that its file does not tell."""
     if "lost with" in otherwise:
         name = otherwise["lost with"]
@@ -281,7 +331,7 @@ def _known_better(original: Original, reader: _Reader, otherwise: Ends) -> Itera
         yield Way(original.players[1], (reader.lost(f"{name} is dead", dear),))
 
 
-def _ways(original: Original, reader: _Reader, also: list[int], otherwise: Ends) -> Iterator[Way]:
+def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) -> Iterator[Way]:
     """Give every way to win. `also` names the players whose defeat wins as an item of comfort."""
     yield from _known_better(original, reader, otherwise)
     person = you(original)
@@ -495,14 +545,17 @@ def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], miss
                 )
 
 
-def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> None:
+def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> Reader:
     """Write how a mission ends. `original` is the bare original, because its stances say who counts as an enemy.
+
+    The reader that is returned knows how each goal is seen. The objectives use it.
 
     Raises:
         UnreadableError: a goal cannot be seen by a trigger, or we do not know how.
     """
     otherwise, also = ends(mission), comfort.conquest.get(mission, [])
-    for way in list(_ways(original, _Reader(scenario, original, numbers), also, otherwise)):
+    reader = Reader(scenario, original, numbers)
+    for way in list(_ways(original, reader, also, otherwise)):
         _write(scenario, way)
     for player in original.players:
         if player.number in otherwise.get("a Wonder wins for", []):
@@ -511,10 +564,11 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers, reminded(mission))
     hand_over(scenario, original, numbers)
     _wake(scenario, original, numbers, mission)
-    show_race(scenario, original)
+    show_race(scenario, original, reader.variable)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
     _stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):
             last_longer(scenario, player.number, label(player))
+    return reader

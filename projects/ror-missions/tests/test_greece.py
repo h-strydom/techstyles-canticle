@@ -33,7 +33,7 @@ def _rules(text: str) -> list[str]:
 def _ended(mission: str) -> tuple[Scenario, dict[int, int]]:
     name, original = f"{CAMPAIGN}-{mission}", MISSIONS[mission]
     scenario, ids = laid_out(original, name)
-    end(scenario, original, ids, name, Comfort())
+    _ = end(scenario, original, ids, name, Comfort())
     return scenario, ids
 
 

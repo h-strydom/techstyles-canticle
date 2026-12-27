@@ -18,7 +18,8 @@ from ror_missions.comfort import Comfort, switched_on
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, as_text, checksum, from_text, load, one_mission
-from ror_missions.layout import convert, goals_in, short_name, triggers_of
+from ror_missions.layout import convert, short_name, triggers_of
+from ror_missions.objectives import goal_lines
 from ror_missions.original_files import kept_texts, needed
 from ror_missions.originals import read
 from ror_missions.sprites import Sprites
@@ -222,11 +223,13 @@ def test_names_what_the_game_lacks(game: Path) -> None:
 
 def test_the_goals_of_every_mission_are_on_the_screen() -> None:
     texts = kept_texts(KEPT)
-    found = {short_name(mission): goals_in(texts[load(mission).messages[0]]) for mission in all_missions(KEPT)}
+    found = {
+        short_name(mission): "\n".join(goal_lines(texts[load(mission).messages[0]])) for mission in all_missions(KEPT)
+    }
     assert all(0 < len(goals) < 300 for goals in found.values())
     assert found["reign-of-the-hittites-2"].startswith("• Capture the Babylonian War Chest")
     assert found["ascent-of-egypt-4"].splitlines()[0] == "Advance to the Tool Age. To do this you must:"
-    assert goals_in("A story without any.") == ""  # Nothing to show.
+    assert goal_lines("A story without any.") == []  # Nothing to show.
 
 
 def test_the_scenario_shows_the_goals_from_its_first_text(raid: Invented, tmp_path: Path) -> None:

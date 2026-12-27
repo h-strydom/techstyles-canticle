@@ -4,7 +4,6 @@ Each opponent carries the script that opponents.py writes for him.
 """
 
 from collections.abc import Mapping
-from itertools import takewhile
 from pathlib import Path
 
 from ror_missions import changes
@@ -13,11 +12,12 @@ from ror_missions.comfort import Comfort
 from ror_missions.conversion import civilization, left_out, new_direction, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
-from ror_missions.ending import end
+from ror_missions.ending import Reader, end
 from ror_missions.kept import load
+from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
-from scenarios.library import FOREVER, Scenario, blank, new_trigger, saved
+from scenarios.library import Scenario, blank, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
@@ -107,35 +107,20 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     """Count the triggers that say how a mission ends, and the one that shows its goals."""
     scenario = blank()
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
-    end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
-    _tell(scenario, original, texts or {}, mission)
+    reader = end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
+    _tell(scenario, original, texts or {}, mission, reader)
     return len(scenario.trigger_manager.triggers)
 
 
-def goals_in(text: str) -> str:
-    """Take the goals out of the text that opens a mission: the line that names them, and the points below it."""
-    first, *below = [line.strip() for line in text.partition("Objective")[2].partition(":")[2].splitlines()] or [""]
-    points = takewhile(lambda line: not line or line.startswith("•"), below)
-    return "\n".join(line for line in (first, *points) if line)
-
-
-def _show(scenario: Scenario, goals: str) -> None:
-    """Show the goals on the screen. Without this, the window for them opens with the general settings of the game."""
-    shown = new_trigger(scenario, "the goals of the mission")
-    shown.description = shown.short_description = goals
-    shown.display_on_screen = shown.display_as_objective = True
-    _ = shown.new_condition.timer(timer=FOREVER)  # Without a condition it would be done at once.
-
-
-def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], mission: str) -> None:
+def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], mission: str, reader: Reader) -> None:
     """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
     said = [texts.get(number, "") for number in original.messages]
     if len(said) == MESSAGES:
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
-        told.hints = "\n".join(line for line in (told.hints, diplomacy_hint(original, mission)) if line)
-        if goals := goals_in(said[0]):
-            _show(scenario, goals)
+        first = "\n".join(points(mission, said[0]))
+        told.hints = "\n".join(line for line in (first, told.hints, diplomacy_hint(original, mission)) if line)
+        write(scenario, reader, original, mission, said[0])
 
 
 def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:
@@ -161,8 +146,8 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
-    end(scenario, original, numbers, name, comfort)
-    _tell(scenario, original, texts or {}, name)
+    reader = end(scenario, original, numbers, name, comfort)
+    _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)
     saved(scenario, target)
     return target

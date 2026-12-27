@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions import settings
+from ror_missions import progress, settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
@@ -52,7 +52,7 @@ def test_missions_without_an_opponent_have_no_settings() -> None:
 def _ending(number: str) -> tuple[Scenario, dict[int, int]]:
     original, mission = MISSIONS[number], f"{CAMPAIGN}-{number}"
     scenario, ids = laid_out(original, mission)
-    end(scenario, original, ids, mission, Comfort())
+    _ = end(scenario, original, ids, mission, Comfort())
     return scenario, ids
 
 
@@ -67,7 +67,23 @@ def test_the_libyans_of_the_discoveries_only_guard() -> None:
     assert "attack-groups 0" in _script("3", 2)
 
 
-def test_the_food_of_lower_egypt_shows_in_steps() -> None:
+def test_the_food_of_lower_egypt_shows_as_a_number() -> None:
+    scenario, _ = _ending("6")
+    triggers = scenario.trigger_manager.triggers
+    (line,) = (each for each in triggers if each.display_on_screen)
+    assert line.short_description == "Lower Egypt: <Lower Egypt food> of 2000 food"
+    changes = [
+        (each.quantity, each.operation)
+        for trigger in triggers
+        if trigger.name.startswith("Lower Egypt (2) has ")
+        for each in trigger.effects
+        if each.effect_type == EffectId.CHANGE_VARIABLE
+    ]
+    assert changes == [(100, 2), (100, 3)] * 20
+
+
+def test_the_food_of_lower_egypt_can_show_in_steps(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(progress, "AS_VARIABLE", False)
     scenario, _ = _ending("6")
     triggers = scenario.trigger_manager.triggers
     lines = [each for each in triggers if each.display_on_screen]
