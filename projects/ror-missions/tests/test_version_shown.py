@@ -1,5 +1,6 @@
 """The owner has to know which version he plays, so that a report names the right one."""
 
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -36,9 +37,13 @@ def test_a_copy_without_git_says_nothing(tmp_path: Path, monkeypatch: pytest.Mon
 
 
 def test_a_new_version_is_built_again(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(inputs, "game_files", lambda _title, _game: list[Path]())
+
+    def nothing(_title: str, _game: Path) -> list[Path]:
+        return []
+
+    monkeypatch.setattr(inputs, "game_files", nothing)
     sums = set[str]()
     for number in ("485", "486"):
-        monkeypatch.setattr(inputs, "version", lambda number=number: number)
+        monkeypatch.setattr(inputs, "version", partial(str, number))
         sums.update(inputs.inputs_of(["Ascent of Egypt"], tmp_path))
     assert len(sums) == 2
