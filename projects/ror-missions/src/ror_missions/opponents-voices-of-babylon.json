@@ -57,7 +57,6 @@
     "4": {
       "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1}, "ages": {}},
       "trains": {"Scout Ship": 2, "Light Transport": 1, "Clubman": 8, "Bowman": 8},
-      "guards": 4,
       "landing": {"beach": [96, 31], "first": 15, "pause": 6, "size": 5}
     }
   },
@@ -94,14 +93,15 @@
       "trains": {"Bowman": 14, "Cavalry": 8, "Stone Thrower": 3, "Scout Ship": 4, "Light Transport": 1},
       "guards": 3,
       "attack": {
-        "first": 2,
+        "first": 4,
         "pause": 6,
-        "size": [25, 14],
+        "size": [22, 14],
         "grows": 1,
         "at": ["buildings", "villagers"],
         "siege": 5
       },
-      "landing": {"beach": [52, 86], "first": 25, "pause": 7, "size": 5, "siege": 1, "escort": true}
+      "levels": {"hard": {"size": [22, 19]}},
+      "landing": {"beach": [52, 86], "goal": [80, 80], "first": 25, "pause": 7, "size": 5, "siege": 1, "escort": true}
     }
   },
   "voices-of-babylon-7": {
@@ -134,7 +134,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"beach": [60, 71], "first": 15, "pause": 6, "size": 5, "siege": 1, "escort": true}
+      "landing": {"beach": [60, 71], "near": 50, "first": 15, "pause": 6, "size": 5, "siege": 1, "escort": true}
     }
   },
   "voices-of-babylon-8": {
@@ -144,7 +144,7 @@
         "gather": [100, 0, 0, 0],
         "builds": {},
         "ages": {},
-        "monument": {"latest": 5, "x": 97, "y": 32, "builders": 2},
+        "monument": {"latest": 10, "x": 97, "y": 32, "builders": 2},
         "food": 200
       },
       "guards": 4,

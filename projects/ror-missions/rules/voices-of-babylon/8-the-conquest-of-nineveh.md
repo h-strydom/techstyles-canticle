@@ -104,7 +104,7 @@ Status: proposed
 - **Does** (seen): Builds no second Wonder when the first is destroyed.
 - **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 5; target your Dock and your coast; never puts a third villager to the Wonder.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder.
 
 ### Nimrud (3), yellow, Assyrian
 
@@ -130,4 +130,4 @@ Status: proposed
 - The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
 - The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.
 - Water lies between you and Nimrud, so it attacks on foot only whom it has seen on its own land.
-- The Wonder is begun at (97, 32) inside the walls, in minute 5 on Moderate. Both are guesses.
+- **Our choice:** the Wonder is begun at (97, 32) inside the walls, in minute 10 (15 on Standard, 7.5 on Hard), so that a normal player can reach it before its countdown ends. Whether that is so must be played.

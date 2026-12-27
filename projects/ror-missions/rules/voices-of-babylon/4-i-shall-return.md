@@ -68,7 +68,7 @@ Status: proposed
 - **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
 - **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
-- **Settings** (assumed): first attack minute 2, with 25 on foot and horse against Babylon; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
+- **Settings** (assumed): first attack minute 4, with 22 on foot and horse against Babylon; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
 
 ## 5. Open doubts and known faults
 
@@ -76,3 +76,5 @@ Status: proposed
 - Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.
 - Where you build your new town is your choice, and the landing does not follow it. Is the chosen beach near enough to where one settles?
 - The Elamites have no Dock and no ship at the start. They must build both before they can cross.
+- **Our choice:** minute 4 (6 on Standard, 3 on Hard), so that you can get your people to the ships. The guides say that red attacks at the very start.
+- **A Dock by a script failed in [the suite](../../tries.md).** The file has none for the Elamites, so we add none. If the game does not build it, nobody crosses. Ways out: find why it fails, or a trigger that sets a Dock down, which departs from the layout and is the owner's call.

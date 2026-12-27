@@ -121,3 +121,4 @@ Status: proposed
 - The title has a spelling mistake in the file. We keep the name of the file here, and the player's title is a matter for the texts.
 - One guide says that Mari and Elam build transports, and a player says that hardly anybody attacks. So a landing is possible, and not the heart of the mission. See [the list](../README.md#landings).
 - Water lies between you and all three, so whoever attacks you on foot must come by ship. A guide tells of Elam leaving its town against towers on its coast: its soldiers do that by themselves when the towers are near.
+- **A Dock by a script failed in [the suite](../../tries.md).** The file has none for Elam, so we add none. If the game does not build it, Elam never crosses. The ways out are those of [I Shall Return](4-i-shall-return.md).

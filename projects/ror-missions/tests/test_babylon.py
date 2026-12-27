@@ -116,7 +116,7 @@ def test_nineveh_begins_one_wonder_at_its_place_with_two_builders() -> None:
     (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
     assert "(disable-self)" in done  # When the player destroys it, no second one comes.
     levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["2"]) for level in settings.SHARES]
-    assert [each["gl-monument-at"] for each in levels] == [450, 300, 225]
+    assert [each["gl-monument-at"] for each in levels] == [900, 600, 450]
     scenario, _ = _ended("8")
     (gift,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("first villagers"))
     assert [(each.source_player, each.quantity) for each in gift.effects] == [(2, 200)]
