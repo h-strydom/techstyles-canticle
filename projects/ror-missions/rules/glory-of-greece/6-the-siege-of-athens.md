@@ -99,7 +99,7 @@ Status: proposed
 - **Does** (described, Campaign guide): Charges to the last man. Then there is a pause, until a second army does the same.
 - **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good.
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
-- **Settings** (assumed): first attack minute 1; size all 54, on every level; target your fields north of the wall, and from minute 3:30 the city, through the gap at (81, 29). The order comes again every minute until all have fallen. The Thebans keep the supplies. The owner on 2026-12-27: "the spartans should attack with all they have forcing you away, but they idle".
+- **Settings** (assumed): first attack minute 1; size all 54, on every level; target your fields north of the wall, and from minute 3:30 the city; never stops before all have fallen.
 
 ### Spartan Navy (3), yellow, Greek
 
@@ -123,7 +123,7 @@ Status: proposed
 - An Artifact changes hands when somebody comes near. You must hold all four in the same moment. The file says so, and the owner confirmed it from play.
 - What the Invisible Demon of the Spartan Army does in the original is not known. We guess that it is a helper that nobody sees.
 - A player tells of a second army that charges after a pause. That can be the later Spartan groups or the Thebans. We leave the Thebans as guards until somebody has seen it.
-- Why the Spartans stood idle is not known. Their script was to send 7 to 16 of them at a time. Triggers send them now, and the script leads as many as one group can hold beside that. Nobody has seen it in the game yet.
+- The owner on 2026-12-27: "the spartans should attack with all they have forcing you away, but they idle". Why they stood idle is not known. Their script was to send 7 to 16 of them at a time. Triggers send them now, and the script leads as many as one group can hold beside that. The way into the city is the gap in the wall at (81, 29), and the order comes again every minute. Nobody has seen it in the game yet.
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
 - Whether soldiers of a script march in that order, and whether the Spartan Navy can still train a Trireme by the id of one, is not seen ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
 - The Thebans have no script. Whether they take the Artifacts for themselves, standing beside them, nobody has seen.
