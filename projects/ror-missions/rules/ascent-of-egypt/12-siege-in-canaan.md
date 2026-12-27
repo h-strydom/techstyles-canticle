@@ -71,11 +71,13 @@ Status: approved
 - **Goal** (shown): Hold Megiddo. The Government Center stands in the far corner, behind walls and towers.
 - **Does** (shown): Mans three outposts on the ridges and at the river, with 4 to 6 soldiers each, most under a tower. The city has 28 Bowmen and Clubmen.
 - **Does** (assumed): The outposts are guards. The city is a general opponent.
+- **Does** (seen): The army gets better as the mission goes on. The owner, playing this mission on 2026-12-27: "final missions the enmy should scale up the quality of their army".
+- **Does** (assumed): The steps, in minutes on Moderate. 13: Battle Axe, Toolworking, Wheel, Gold Mining and Domestication, and more villagers go for gold. 17: Improved Bowmen instead of new Bowmen, Leather Armor for soldiers and archers, and Chariots. 22: Short Swordsmen with Broad Sword instead of new Clubmen, their Scale Armor, and Chariot Archers. 33: Composite Bowmen, Metalworking, Scale Armor for archers, War Elephants, and a Siege Workshop with two Stone Throwers for each wave. 40: Long Sword. From 3 minutes before the Iron Age until it is begun, upgrades wait.
 - **Does** (described, FAQ): Small groups come over the river when you attack its towers. It does not fight for the resources on your side.
 - **You** (shown): Build up first. Then clear one ridge after the other, take the gold and stone there, and bring catapults against the towers at the river.
-- **Settings** (assumed): first attack minute 12; size 4 to 12; target your buildings outside the wall; never takes the soldiers of the outposts.
+- **Settings** (assumed): first attack minute 12; size 4 to 12; target your buildings outside the wall; never takes the soldiers of the outposts, who are those farther than 30 tiles from the Town Center.
 
-**Watch in the original:** whether the soldiers of the outposts stay, and whether the city attacks at all before you cross the river.
+**Watch in the original:** whether the soldiers of the outposts stay, whether the city attacks at all before you cross the river, and which soldiers, upgrades and siege weapons the late attacks have.
 
 ## 5. Open doubts and known faults
 

@@ -85,6 +85,8 @@ The three Hittite missions come first, because they are built first.
 
 - Does the city attack before you cross the river? Do the outposts stay where they are?
   - Answer: ____
+- Which soldiers and siege weapons come in the late attacks, and from which minute?
+  - Answer: ____
 
 ### Glory of Greece
 

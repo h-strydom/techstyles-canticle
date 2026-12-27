@@ -73,6 +73,8 @@ StrategyWiki and Age of Empires Heaven refuse automated readers too. A doubt nam
 
 Where a document says "General opponent", nothing in the mission asks for more than this. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest.
 
+Where a document names steps for his army, it gets better as the mission goes on. From the minute of a step he researches its upgrades, trains its kinds, and wants fewer or none of the weak ones. The minutes and numbers follow [the level](#difficulty), and his last age comes before upgrades. The owner asked for it on 2026-12-27 for final missions. So far only [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) has steps.
+
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
 - An army before a closed wall or gate breaks through it.
