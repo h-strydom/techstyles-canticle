@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt and Glory of Greece have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt, Glory of Greece and Yamato have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file
@@ -63,6 +63,35 @@ A limit works at its trunk, as in the original: a building or an age is off, and
 - The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
 - **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
 - In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
+
+## Which technologies come by themselves
+
+Return of Rome puts many unlocks at a building, although nobody researches them there. **A technology that costs nothing, takes no time and has no button happens by itself**, as soon as its requirements hold. [game_tree.py](src/ror_missions/game_tree.py) marks those in tree.json, and [the test of what opponents train](tests/test_trainable.py) counts them. Read from the game's data on 2026-12-27. Food, wood and gold are F, W and G, and the time is in seconds.
+
+| Technology | At | Button | Cost | Time | Needs | By itself |
+|---|---|---|---|---|---|---|
+| 1 Light Transport | Dock | no | none | 0 | Dock, Tool Age | yes |
+| 3 Scout Ship | Dock | no | none | 0 | Dock, Tool Age | yes |
+| 58 Ballista | Siege Workshop | no | none | 0 | Siege Workshop, Iron Age | yes |
+| 59 Chariot Archer | Archery Range | no | none | 0 | Archery Range, Bronze Age, Wheel | yes |
+| 60 Horse Archer | Archery Range | no | none | 0 | Archery Range, Iron Age | yes |
+| 68 Chariot | Stable | no | none | 0 | Stable, Bronze Age, Wheel | yes |
+| 69 Cavalry | Stable | no | none | 0 | Stable, Bronze Age | yes |
+| 70 War Elephant | Stable | no | none | 0 | Stable, Iron Age | yes |
+| 64 Short Swordsman | none | no | none | 0 | Bronze Age | yes |
+| 82, 83 Fishing and Trade Boat | none | no | none | 0 | Dock, and for trade the Bronze Age | yes |
+| 61 Elephant Archer | Archery Range | yes | none | 0 | Archery Range, Iron Age | no |
+| 5 War Galley | Dock | yes | 150 F, 75 W | 128 | Dock, Bronze Age | no |
+| 7 Trireme | Dock | yes | 250 F, 100 W | 200 | War Galley, Iron Age | no |
+| 28 Wheel | Market | yes | 175 F, 75 W | 90 | Market, Bronze Age | no |
+| 56 Improved Bowman | Archery Range | yes | 140 F, 80 W | 45 | Archery Range, Bronze Age | no |
+| 57 Composite Bowman | Archery Range | yes | 180 F, 100 W | 100 | Improved Bowman, Bronze Age | no |
+| 63 Battle Axe | Barracks | yes | 100 F | 40 | Barracks, Tool Age | no |
+| 65 Broad Swordsman | Barracks | yes | 140 F, 50 G | 90 | Short Swordsman, Bronze Age | no |
+
+- **A later start does not stop one that comes by itself:** the ages before the start count as reached. Who starts after the Iron Age has every technology that nothing switches off, the researched ones too.
+- **What stops one:** a requirement that is missing or switched off, such as the Stable for the Cavalry or the Wheel for the Chariot, and a civilization that lacks the technology. Yamato has no Chariot and no Chariot Archer in Return of Rome.
+- **Seen:** in Raid on Babylon the Chariot Archers of Yamhad came, though its script never asks for technology 59 and none stands on its map ([the third look](tries.md#the-third-look)). No training of a Scout Ship or Cavalry is written down as seen.
 
 ## Reading the originals
 

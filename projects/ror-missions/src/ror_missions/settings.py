@@ -1,6 +1,6 @@
 """What opponents.json and its sibling files say of each opponent, and what the three levels of difficulty make of it.
 
-opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
+opponents*.json hold the settings for Moderate, from the rules documents. The other levels follow the general
 table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
 that: one change there reaches every opponent of every campaign, on every level. Every number that the documents do
 not name is our own first guess.
@@ -41,6 +41,7 @@ class Attack(TypedDict, total=False):
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
     war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
+    rival: int  # He goes for this player until he has seen a building of the person, then for him.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     takes_priests: bool  # Priests leave with a wave.
@@ -104,6 +105,7 @@ class Settings(TypedDict, total=False):
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
+    helps_hard: int  # The same on Hard, where his posts call each other.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
     landing: Transport

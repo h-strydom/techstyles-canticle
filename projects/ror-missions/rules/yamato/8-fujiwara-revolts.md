@@ -101,3 +101,4 @@ Status: proposed
 - It can build most of these again as long as a villager lives.
 - The standard rules of the file let an opponent win by a Wonder too, and the table in the [README](../README.md#wonders) lists the Fujiwara for that. The owner says that they never try it. So their AI builds none.
 - His answer can also mean that he won before they began one. No guide tells of a Wonder here either, so we keep it.
+- Your fortress and the main town of the Fujiwara are one land, so their waves walk. They resign nowhere in our build, although the wiki says that they may.

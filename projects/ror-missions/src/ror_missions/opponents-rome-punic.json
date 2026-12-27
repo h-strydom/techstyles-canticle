@@ -1,7 +1,7 @@
 {
   "the-rise-of-rome-1": {
     "2": {
-      "town": {"villagers": 12, "gather": [50, 40, 0, 10], "builds": {}, "ages": {"Bronze Age": 20}},
+      "town": {"villagers": 12, "gather": [50, 40, 0, 10], "builds": {"Market": 1, "Archery Range": 1}, "ages": {"Bronze Age": 20}},
       "trains": {"Slinger": 8, "Clubman": 6},
       "guards": 2,
       "attack": {
@@ -15,7 +15,7 @@
       }
     },
     "3": {
-      "town": {"villagers": 14, "gather": [50, 35, 15, 0], "builds": {}, "ages": {"Iron Age": 35}},
+      "town": {"villagers": 14, "gather": [50, 35, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 14},
       "guards": 2,
@@ -30,7 +30,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {}, "ages": {"Iron Age": 35}},
+      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Cavalry"],
       "trains": {"Cavalry": 10, "Scout": 5},
       "guards": 2,
@@ -69,7 +69,7 @@
       "town": {
         "villagers": 14,
         "gather": [50, 35, 15, 0],
-        "builds": {"Barracks": 1},
+        "builds": {"Barracks": 1, "Market": 1},
         "ages": {"Bronze Age": 22}
       },
       "researches": ["Battle Axe"],
@@ -92,7 +92,7 @@
   },
   "the-rise-of-rome-2": {
     "2": {
-      "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {}, "ages": {}},
+      "town": {"villagers": 20, "gather": [50, 25, 25, 0], "builds": {"Academy": 1}, "ages": {}},
       "trains": {"Hoplite": 12, "War Elephant": 8, "Scout Ship": 6},
       "guards": 4,
       "attack": {
@@ -127,7 +127,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 35, 20, 0],
-        "builds": {"Barracks": 1, "Archery Range": 1},
+        "builds": {"Market": 1, "Barracks": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1},
         "ages": {"Iron Age": 30}
       },
       "researches": ["Improved Bow"],
@@ -139,7 +139,7 @@
       "town": {
         "villagers": 16,
         "gather": [45, 25, 30, 0],
-        "builds": {"Archery Range": 1},
+        "builds": {"Market": 1, "Archery Range": 1, "Government Center": 1, "Temple": 1},
         "ages": {"Iron Age": 22}
       },
       "researches": ["Cavalry", "War Elephants"],
@@ -276,7 +276,7 @@
       "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4}
     },
     "3": {
-      "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {}, "ages": {"Iron Age": 22}},
+      "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1}, "ages": {"Iron Age": 22}},
       "trains": {"Scout Ship": 5, "Clubman": 8},
       "attack": {
         "first": 9,

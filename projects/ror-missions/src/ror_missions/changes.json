@@ -38,7 +38,11 @@
     "voices-of-babylon-8": [4],
     "the-rise-of-rome-3": [3, 4],
     "the-rise-of-rome-5": [2],
-    "the-first-punic-war-3": [4]
+    "the-first-punic-war-3": [4],
+    "yamato-1": [3],
+    "yamato-2": [2],
+    "yamato-3": [3],
+    "yamato-5": [2]
   },
   "reinforcements": {
     "the-rise-of-rome-5": {
@@ -50,6 +54,7 @@
       "camps": {"Centurion": [55, 24], "Armored Elephant": [35, 74]}
     }
   },
+  "asks tribute": {"yamato-6": {"player": 2, "gold": 200, "every": 180, "within": 30, "friends": [3]}},
   "ends otherwise": {
     "ascent-of-egypt-9": {"no conquest": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},

@@ -20,8 +20,8 @@ def provoked(rules: Rules, attack: Attack, person: tuple[int, int]) -> None:
     if not attack.get("provoked"):
         return
     for name, value in {
-        **{"gl-struck-time": 111, "gl-struck-player": 112, "gl-struck-by": 113, "gl-struck-class": 114},
-        "gl-struck": 116,
+        **{"gl-struck-time": 131, "gl-struck-player": 132, "gl-struck-by": 133, "gl-struck-class": 134},
+        "gl-struck": 135,
     }.items():
         rules.constant(name, value)
     rules.rule(["true"], ["up-get-threat-data gl-struck-time gl-struck-player gl-struck-by gl-struck-class"])
@@ -54,8 +54,8 @@ def tour(rules: Rules, attack: Attack) -> None:
     places = attack.get("tour", [])
     if not places:
         return
-    rules.constant("gl-stop", 115)
-    rules.constant("gl-stopped", 117)
+    rules.constant("gl-stop", 136)
+    rules.constant("gl-stopped", 137)
     fresh = [
         "goal gl-order 8",
         "goal gl-stopped 0",

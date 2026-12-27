@@ -22,7 +22,7 @@ OTHERS = frozenset(
     | {"Trade Boat", "Merchant Ship", "Juggernaught"}
 )
 UNITS = ON_LAND | WARSHIPS | SIEGE | OTHERS
-EARLY = 240  # Seconds. Before this hardly anybody is trained, so a first wave is made of those who stand there.
+EACH = 60  # Seconds, and more than that, for one more of a kind.
 TRAINS = {
     "Barracks": {"Clubman", "Short Swordsman", "Broad Swordsman", "Long Swordsman", "Slinger"},
     "Archery Range": {"Bowman", "Improved Bowman"},
@@ -69,8 +69,8 @@ def test_the_first_wave_can_reach_its_size(mission: str, number: int) -> None:
             for place, name in enumerate(settings.get("trains", {}), start=1)
             if name in leaves
         }
-        if values["gl-first"] < EARLY:
-            wanted = {}
+        trained = values["gl-first"] // EACH  # So many of a kind are there in time, over those who stand there.
+        wanted = {name: min(count, standing.count(name) + trained) for name, count in wanted.items()}
         can = sum(max(standing.count(name), wanted.get(name, 0)) for name in leaves)
         can += min(sum(name in SIEGE for name in standing), values["gl-siege"])
         can -= 0 if ships else settings.get("guards", 0)
@@ -122,7 +122,9 @@ def test_whoever_is_trained_for_a_landing_can_board(mission: str, number: int) -
         kind = object_name(maker.kind)
         if TRAINS.get(kind, set[str]()) & boarding:
             far.setdefault(kind, []).append(max((math.dist((maker.x, maker.y), ship) for ship in ships), default=0))
-    for kind, away in far.items() if ships else []:  # Without a ship or a Dock there is nothing to measure.
+    if not ships:
+        return  # Without a ship or a Dock there is nothing to measure.
+    for kind, away in far.items():
         # With towns and ships at several shores, one maker of a kind beside one of the ships is enough.
         his = [(each.x, each.y) for each in objects if object_name(each.kind) == kind]
         nearest = min(math.dist(maker, ship) for maker in his for ship in ships)

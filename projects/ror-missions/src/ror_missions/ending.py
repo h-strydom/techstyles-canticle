@@ -34,6 +34,7 @@ from ror_missions.reinforcements import reinforce
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import last_longer
+from ror_missions.tribute import ask
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
 
@@ -514,6 +515,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     reinforce(scenario, original, numbers, mission)
     _wake(scenario, original, numbers, mission)
     show_race(scenario, original)
+    ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
     _stand(scenario, original, numbers, mission)

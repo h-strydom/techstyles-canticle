@@ -53,14 +53,19 @@ def _starts_aboard(original: Original) -> bool:
     return bool(names & {"Light Transport", "Heavy Transport"}) and not names & {*MAKERS, "House"}
 
 
+# Water or cliffs part them from their target, and the rules keep them where they are: the Elba Raiders never cross the
+# river, and the Izumo only go after villagers on their own side.
+STAYS = {("voices-of-babylon-2", 2), ("yamato-4", 2)}
+
+
 @pytest.mark.parametrize(("mission", "number"), OPPONENTS)
 def test_an_attack_on_foot_has_a_way_on_foot(mission: str, number: int) -> None:
     original, settings = MISSIONS[mission], all_settings()[mission][str(number)]
     attack = settings.get("attack")
     if attack is None or attack.get("how") == "ships":
         return
-    if (mission, number) == ("voices-of-babylon-2", 2):
-        return  # The Elba Raiders never cross the river, by the rules. The Artifact is brought over it.
+    if (mission, number) in STAYS:
+        return
     player = original.players[number - 1]
     tour = [(x, y) for x, y in attack.get("tour", [])]
     targets = tour or [leader(original, player, mission).goal]
@@ -85,19 +90,7 @@ def test_a_landing_is_on_the_land_that_it_is_meant_for(mission: str, number: int
     assert _piece(original, land, *shore) == _piece(original, land, home[0], home[1])
 
 
-# Found in campaigns that are not ours to change here. Each is reported, and this list shrinks when one is repaired.
-KNOWN = {
-    *(("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("the-first-punic-war-2", 3)),
-    *(("the-rise-of-rome-1", number) for number in (2, 3, 4, 6)),
-    *(("the-rise-of-rome-4", number) for number in (2, 3)),
-}
-TOWNS = [
-    pytest.param(*each, marks=pytest.mark.xfail(strict=True)) if each in KNOWN else pytest.param(*each)
-    for each in OPPONENTS
-]
-
-
-@pytest.mark.parametrize(("mission", "number"), TOWNS)
+@pytest.mark.parametrize(("mission", "number"), OPPONENTS)
 def test_he_can_reach_the_ages_that_he_wants(mission: str, number: int) -> None:
     town = all_settings()[mission][str(number)].get("town")
     if town is None:

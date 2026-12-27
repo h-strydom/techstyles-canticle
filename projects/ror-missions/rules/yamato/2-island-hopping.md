@@ -90,7 +90,7 @@ Status: proposed
 - **Does** (assumed): The garrisons are guards. The ships attack who crosses the water.
 - **Does** (described, Full guide): Builds its War Galleys at the Dock in the south. When that Dock is gone, no new ones come.
 - **You** (shown): Shoot from the water or across it with siege weapons, and destroy the Docks quickly.
-- **Settings** (assumed): first attack minute 4; size 1 to 2 ships; target your ships and transports; never lands soldiers.
+- **Settings** (assumed): first attack minute 4; size 1 to 2 ships, one ship stays; target your ships and transports; never lands soldiers.
 
 **Watch in the original:** how often a new ship comes from the Dock in the south.
 
@@ -98,3 +98,5 @@ Status: proposed
 
 - All your forces are 11 units. Without the transports you cannot win, and the file calls that no defeat.
 - Shikoku has no wood at the start, only three villagers. The guide says that it builds ships, so the villagers must bring the wood. StrategyWiki tells the same of the game of 1997.
+- A script cannot say at which Dock a ship is trained. So new ships may come from any of its Docks, and not only the one in the south. They stop when no Dock is left.
+- The garrisons stand guard. Their three villagers go for wood; whether they reach any is to be seen.
