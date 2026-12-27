@@ -11,13 +11,16 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 from made_up import Invented, Person, Wish, mission_file
 
 from ror_missions import changes
+from ror_missions.campaigns import Mission
+from ror_missions.camps import BUILDINGS, camps, gaia
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import HELD_SECONDS, end
-from ror_missions.goals import described
+from ror_missions.goals import described, must_build
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
+from ror_missions.names import object_name
 from ror_missions.originals import CONDITIONS, read
 from scenarios.library import Scenario, Trigger, fields_of, opened
 
@@ -26,6 +29,7 @@ YOU, FOE, PRIEST = 1, 2, 125
 BARRACKS, TOWER, VILLAGER, WONDER, CLUBMAN, ARTIFACT, DISCOVERY = 12, 199, 83, 276, 73, 159, 10
 DOCK, LEGION, SCIPIO, XU_FU = 45, 282, 379, 444
 STANDARD, CONQUEST, CUSTOM = 0, 1, 4
+BESIDE = 7  # Tiles: the 4 at which a town of nobody is handed over, and some to spare.
 FIELDS = (
     *("unit_object", "next_object", "source_player", "object_list"),
     *("object_group", "quantity", "attribute", "technology"),
@@ -400,7 +404,9 @@ def test_every_mission_that_ends_otherwise_stands_in_the_rules() -> None:
         for path in RULES.glob("*/*.md")
         if "### Won and lost otherwise than the file says" in path.read_text(encoding="utf-8")
     }
-    assert {mission for mission in _documents() if changes.ends(mission)} | {"the-first-punic-war-3"} == told
+    # Who has to build something does not win by conquest. In three of those missions the file never counted it.
+    counted = BUILD - {"ascent-of-egypt-2", "ascent-of-egypt-11", "imperium-romanum-2"}
+    assert {mission for mission in _documents() if changes.ends(mission)} | counted == told
 
 
 # What it refuses
@@ -435,3 +441,46 @@ def test_the_person_hears_that_the_time_of_an_opponent_has_begun() -> None:
     ]
     assert told
     assert set(told) == {YOU}
+
+
+BUILD = {
+    *("ascent-of-egypt-2", "ascent-of-egypt-9", "ascent-of-egypt-11", "glory-of-greece-1", "glory-of-greece-2"),
+    *("glory-of-greece-8", "yamato-4", "the-rise-of-rome-1", "imperium-romanum-2", "the-first-punic-war-3"),
+}
+
+
+def test_who_has_to_build_something_does_not_win_by_conquest() -> None:
+    """The owner, 2026-12-27: "a mission that you are required to build something [...] shouldn't be winnable by"."""
+    everything = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
+    assert {name for name, original in everything.items() if must_build(original)} == BUILD
+
+
+@pytest.mark.parametrize("name", [*sorted(BUILD), "the-rise-of-rome-3"])
+def test_only_who_builds_nothing_wins_by_the_defeat_of_all(name: str) -> None:
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    original = load(mission)
+    scenario, numbers = laid_out(original)
+    _ = end(scenario, original, numbers, name, switched_on())
+    ways = _wins(scenario.trigger_manager.triggers)
+    fallen = [way for way in ways if way and all(step.startswith("PLAYER_DEFEATED") for step in way)]
+    assert ways
+    assert bool(fallen) == (name not in BUILD)  # Marcellus needs ten Legions in Syracuse, and those are soldiers.
+
+
+@pytest.mark.parametrize("mission", [*all_missions(KEPT)], ids=short_name)
+def test_nothing_of_yours_waits_beside_a_town_of_nobody(mission: Mission) -> None:
+    """In The Conquest of Crete a flag of yours did, so the town was yours in the first second.
+
+    The owner, 2026-12-27: "you should only get the base when you get there".
+    """
+    original = changes.on_top_of(load(mission), short_name(mission))
+    yours = {(int(thing.x), int(thing.y)) for thing in original.players[0].objects}
+    for camp in camps(gaia(load(mission).neutral)[0]):
+        if any(object_name(thing.kind) in BUILDINGS for thing in camp):
+            around = {
+                (int(thing.x) + across, int(thing.y) + down)
+                for thing in camp
+                for across in range(-BESIDE, BESIDE + 1)
+                for down in range(-BESIDE, BESIDE + 1)
+            }
+            assert not yours & around

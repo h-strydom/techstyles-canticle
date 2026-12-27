@@ -59,6 +59,10 @@ Read from the original with the SHA-256 `f4609d0c183a76f3b89274cefa62ceb2f0dbf0e
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** Only the two Sentry Towers do, together with the Ruins. The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". The file counts it.
+
 ### Differences from the original
 
 None known.
