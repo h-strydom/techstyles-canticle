@@ -126,5 +126,5 @@ Status: proposed
 - A player tells of a second army that charges after a pause. That can be the later Spartan groups or the Thebans. We leave the Thebans as guards until somebody has seen it.
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
 - The Spartan Army marches from minute 1. Each wave takes those who are nearest to Athens, 7 the first time and more each time, and the next leaves when the last one is dead or home. So a wave is not exactly one camp. A pause after a wave has died is only what is left of 4 minutes from when it left.
-- Whether soldiers of a script march in that order, and whether the Spartan Navy can still train a Trireme by the id of one, is not seen ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
+- The Spartan Navy trains Triremes: its script asks for the Scout Ship, and the Dock builds what the technologies made of it. By its own id no Trireme came. Both are seen in a test, and so is that the nearest soldiers leave first ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
 - The Thebans have no script. That a taken Artifact begins their war is a trigger that nobody has seen work, and so is whether they take the Artifacts for themselves, standing beside them.

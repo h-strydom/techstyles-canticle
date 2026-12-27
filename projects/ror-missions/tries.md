@@ -17,7 +17,7 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 5 | 7 | `reinforcements` | A Clubman appears at the camp every 20 seconds and walks to the far place, and there are never three | Zama (The Rise of Rome 5) |
 | 6 | 7 | `rival` | They break the House of the other computer player first. A House of yours appears at 1:30, and they turn to it | The emperor in Yamato 7 |
 | 7 | 2 (8 min) | `tribute count` | `good`: the game counts 200 gold that was sent. A line about 250 says that the fee counts too. A trigger sends it, so the Soga must also be paid by hand once | The tribute in Yamato 6 |
-| 8 | 6 (15 min) | `tour` | Two of them go to one place, the next two to the other | Crassus, and the other tours |
+| 8 | 6 (15 min) | `tour` | Two of them go to one place, stand there for about 20 seconds, go to the other, and back again | Crassus, and the other tours |
 | 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
 | 10 | 8 | `mixed wave` | Of 8 Clubmen and 4 Bowmen, 6 walk to your House: 3 or 4 Clubmen and 2 or 3 Bowmen | Every army of several kinds, such as Egypt 7 and 12 and the Hittites 1 and 3 |
 
@@ -109,7 +109,7 @@ So an attack cannot start a war with an ally. Only the window for diplomacy can.
 |---|---|
 | Stone Thrower converted, stands still, neutral and attacked, fleet, scout | good |
 | landing, again and again | Nobody went aboard. After the repair the ship sailed again and again, see [Landing](#landing) |
-| Dock by a script | FAILED, no Dock stood after 400 seconds. Why is not known. Until it is good, an opponent may not be able to replace a Dock that he lost |
+| Dock by a script | FAILED, no Dock stood after 400 seconds. Since 2026-12-27 we know why: he builds one only at a beach that he has seen, and the test had grass and nobody at the shore. With both, a Dock and a warship came in the Tool, the Bronze and the Iron Age. Every opponent who has to build one owns something within 4 tiles of a beach |
 
 A Stone Thrower that was sent at an enemy's War Chest did not shoot. It drove there, and the chest was ours.
 
@@ -137,6 +137,27 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 
 **Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place, and the cracks of the terrain are left out. A town of nobody is handed over by areas that follow its camp, joined by "or", in place of one rectangle.
 
+### The fourth look
+
+On 2026-12-27, build 101.103.57257, level Hard. Maps 5, 8, 7, 2 and 6 of the suite ran at normal speed. **This counts for nothing either**, but several faults came out of it, and all lines of the table at the top are good after their repair, each in one run.
+
+| What | What we saw |
+|---|---|
+| landing, again and again | On the old state 3 went aboard, not 5. The game takes the number of a goal as the count of a group ([F-0046](../../research/findings/F-0046-a-group-takes-the-number-of-a-goal-as-its-count.md)). For the same reason the first waves of mixed armies were about twice as large as their settings. After the repair 5 sail, then 4 |
+| landing and land waves | Nobody left on foot, because the wave picked those who were ashore already. After the repair the four at home leave at minute 2 |
+| mixed wave | Good. Four Clubmen and two Bowmen came |
+| provoked | Nobody left after the hit. A goal begins with -1, and the script waited for a 0. Repaired |
+| rival | Your House stood where the Clubmen could not see it. The test now has it beside their camp |
+| tour | The first two stayed at the first place. A wave that sees nobody for about 20 seconds goes on now |
+| train a Trireme | None came by its own id. Asked for the Scout Ship, the Dock builds one |
+| Dock by a script | None came on a shore of grass that nobody of his saw. At a beach that he sees, a Dock and a warship come in the Tool, the Bronze and the Iron Age |
+| Wonder when told | FAILED at first. The test had no trees, and houses and farms took the wood. With trees he begins it in minute 7. The line still failed, because a trigger counts a building only when it is finished. It looks at his gold now |
+| escort, reinforcements, waves meet, tribute count, scout, nearest first, train after upgrade | good |
+| nobody's soldier, two at once | FAILED: the person did not get him. The line for the other sides is good, so who comes first seems to matter. We have no earlier result of this line |
+| Objectives | Good. Each has a checkbox, it is ticked and unticked, and counters follow ([PT-20261227-01](../../research/playtests/PT-20261227-01.md)) |
+| Discoveries of Egypt 3 | Good for the one that was tried: the picture of Ruins, found at about 3 tiles, and a count of 5 |
+| The first wave of The Siege of Athens | About 15 Phalanxes before the repair and about 9 after it. The setting for Hard is 9 |
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
@@ -160,7 +181,7 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 | 17 | Which id does a trigger see for towers and swordsmen from before and after their technology ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md))? Does our way to count them work? | better by technology | The goal names every id |
 | 18 | Do the 2000 years of a Wonder run again from the start when it fell in between? | time begins again, which counts by a variable | The missions say that a Wonder may win too early |
 | 19 | Do warships of our script leave as a wave and find a boat? Naval Warfare, Trade, The River Outpost and A Wonder of the World need it | fleet | Triggers send the ships |
-| 20 | Does our script build a Dock and a warship? | Dock by a script | The Dock stands from the start, and the document says so |
+| 20 | Does our script build a Dock and a warship? Yes, at a beach that he has seen | Dock by a script | The Dock stands from the start, and the document says so |
 | 21 | Does a scout of our script go from place to place, and wait? | scout | Triggers lead him |
 | 22 | Does a soldier with the order to stand let a foe pass at 2 tiles, while one without it runs? | stands still | The Raiders of Skirmish become your allies until you end the alliance |
 | 23 | Does a Priest convert a Stone Thrower? | Stone Thrower converted | A trigger gives it to you when your Priest is beside it and no Libyan is |
@@ -168,7 +189,7 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 | 26 | Does a script still train by the first id after an upgrade? | train after upgrade | The script names the later id |
 | 27 | Which soldiers leave first? The Scouts of Tiryns should | none yet | A wave names them |
 | 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
-| 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
+| 29 | Does a script train a Trireme where every technology is known? By its own id none came in 5 minutes, on 2026-12-27. Asked for the Scout Ship, the Dock built a Trireme | train a Trireme | The missions ask for the Scout Ship already |
 | 30 | Do the waves of two enemies fight when they run into each other, though both march for you? | waves meet | A wave looks for the other enemy too |
 
 In the missions, by hand: in Trade, Holy Man, The Great Hunt and The Siege of Athens, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name? In The Conquest of Crete, is the whole town yours when you come to it, and not before? In Raid on Babylon and Colonization of Ionia, the same for the buildings of nobody.

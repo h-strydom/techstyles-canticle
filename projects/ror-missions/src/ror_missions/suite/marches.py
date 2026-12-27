@@ -27,7 +27,7 @@ def _settings(pause: float, size: int, at: list[str], attack: Attack) -> Setting
 
 
 def tour(cell: Cell) -> None:
-    """Nobody is to be seen, so each wave takes the next place of the list."""
+    """Nobody is to be seen, so a wave goes from one place of the list to the next, and back to the first."""
     _ = cell.put(ROAMER, CLUBMAN, *((4, y) for y in range(8, 14)))
     number = cell.number(ROAMER)
     places = [list(cell.tile(24, 4)), list(cell.tile(24, 17))]
@@ -55,19 +55,20 @@ def provoked(cell: Cell) -> None:
 
 
 def rival(cell: Cell) -> None:
-    """He goes for his rival until he has seen a building of the person, which a trigger puts up later."""
+    """He goes for his rival until he sees a building of the person. One beside his camp becomes that of the person."""
     _ = cell.put(SEEKER, CLUBMAN, *((10, y) for y in range(8, 14)))
     (theirs,) = cell.put(RIVAL, HOUSE, (36, 10))
+    yours = cell.put(None, HOUSE, (7, 9))  # Clubmen see 4 tiles far.
     number = cell.number(SEEKER)
     wishes = _settings(0.5, 2, ["buildings"], Attack(rival=cell.number(RIVAL)))
-    cell.runs(SEEKER, general(wishes, Leader(number, cell.tile(36, 10), person=cell.tile(4, 3))))
-    x, y = cell.tile(4, 3)
-    appears = cell.at(90, "a House of yours appears")
-    _ = appears.new_effect.create_object(
-        object_list_unit_id=HOUSE, source_player=cell.number(PERSON), location_x=x, location_y=y
+    cell.runs(SEEKER, general(wishes, Leader(number, cell.tile(36, 10), person=cell.tile(7, 9))))
+    turns = cell.at(90, "a House becomes yours")
+    _ = turns.new_effect.change_ownership(
+        source_player=0, target_player=cell.number(PERSON), selected_object_ids=yours, flash_object=0
     )
     cell.must("the House of the rival is hit first", Window(10, 89), hurt(theirs, HIT))
-    cell.must("then they come to your House", Window(100, 300), there(number, CLUBMAN, cell.around(4, 3, 3))(2))
+    cell.spoils("they hit yours before it was yours", Window(10, 89), hurt(yours[0], HIT))
+    cell.must("then they hit your House", Window(100, 300), hurt(yours[0], HIT))
 
 
 def escort(cell: Cell) -> None:
@@ -155,7 +156,7 @@ def mixed(cell: Cell) -> None:
 
 
 MARCHES = (
-    Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
+    Entry("tour", "A wave that sees nobody goes from one place to the next", (30, 22), (PERSON, ROAMER), tour),
     Entry(
         "provoked",
         "One hit sends every soldier of our script for the person",

@@ -73,7 +73,7 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 1 Crossing the Alps | Where each tribe waits and goes: the first from minute 6 against your army near its valleys, the second from minute 15 once it has seen you |
 | 2 The Third Macedonian War | The three armies attack from minutes 18, 7 and 9, and Priests go with the first |
 | 3 The Revolt of Spartacus | The seven farms that Crassus takes one after the other, their order, and that all of them turn on you when you hit him |
-| 4 Odaenathus | The three camps that Persia takes one after the other, from minute 10 |
+| 4 Odaenathus | The three camps that Persia takes one after the other, from minute 10, and round again. A wave that sees nobody goes on after about 20 seconds |
 
 ## Imperium Romanum
 

@@ -50,10 +50,33 @@ def test_crassus_marches_from_farm_to_farm_of_the_slaves() -> None:
     text = _script("enemies-of-rome-3", 2)
     assert "(set-strategic-number sn-focus-player-number 3)" in text
     stops = [rule for rule in rules_of(text) if re.search(r"\(goal gl-stop \d\)", rule)]
-    assert len(stops) == 7
-    for rule in stops:  # A wave counts once, and no more stops come when everybody is after the person.
-        assert "(goal gl-stopped 0)" in rule
-        assert "(goal gl-struck 0)" in rule
+    new, onward = stops[:7], stops[7:]
+    assert len(onward) == 7
+    assert all("(goal gl-stopped 0)" in rule for rule in new)  # A new wave counts once.
+    assert all("(goal gl-struck 0)" in rule for rule in stops)  # No more stops when everybody is after the person.
+
+
+@pytest.mark.parametrize("mission", ["enemies-of-rome-3", "enemies-of-rome-4"])
+def test_a_wave_that_sees_nobody_at_its_place_goes_on_to_the_next(mission: str) -> None:
+    """In the game the first two stood at the first place for good, and nobody saw the second one."""
+    waits = [rule for rule in rules_of(_script(mission, 2)) if "gl-waited >= 4" in rule]
+    assert "(up-modify-goal gl-stop c:+ 1)" in waits[0]
+    assert "(set-goal gl-stop 1)" in waits[1]  # After the last place comes the first.
+    assert "(up-copy-point gl-goal-x gl-camp-x)" in waits[-1]
+    for rule in waits:
+        assert "(goal gl-order 1)" in rule
+        assert "(up-compare-goal gl-found-others < 1)" in rule  # Whoever sees somebody fights.
+
+
+@pytest.mark.parametrize("mission", ["enemies-of-rome-3", "enemies-of-rome-4"])
+def test_every_goal_that_is_compared_with_0_is_set_to_0_at_the_start(mission: str) -> None:
+    """A goal begins with -1. In the game nobody turned on the person, because the script waited for a 0."""
+    text = _script(mission, 2)
+    begins = "".join(rule for rule in rules_of(text) if "(true)" in rule and "(disable-self)" in rule)
+    waits = set(re.findall(r"\(goal (gl-(?:stop\w*|struck)) 0\)", text)) | {"gl-stop"}  # The one that counts.
+    assert len(waits) >= 2
+    for goal in waits:
+        assert f"(set-goal {goal} 0)" in begins
 
 
 def test_all_of_crassus_turns_on_the_person_when_he_is_hit() -> None:
@@ -86,7 +109,7 @@ def test_nobody_else_has_another_foe_than_the_person() -> None:
 def test_persia_goes_to_your_far_camps_before_your_town() -> None:
     text = _script("enemies-of-rome-4", 2)
     places = re.findall(r"\(goal gl-stop \d\)\n=>\n    \(set-goal gl-camp-x (\d+)\)", text)
-    assert places == ["77", "71", "36"]
+    assert places == ["77", "71", "36"] * 2  # For a new wave, and for one that goes on.
 
 
 def test_cassivellaunus_waits_until_he_sees_you() -> None:
