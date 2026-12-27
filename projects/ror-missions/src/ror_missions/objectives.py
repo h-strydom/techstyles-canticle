@@ -17,8 +17,6 @@ from functools import cache
 from importlib.resources import files
 from typing import NotRequired, TypedDict, cast
 
-from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
-
 from ror_missions.ending import EQUAL, Reader
 from ror_missions.goals import you
 from ror_missions.originals import Condition, Original
@@ -31,6 +29,7 @@ MOST_STEPS = 12  # So many steps at most count one amount: a larger one is count
 ORDER = 100  # The first objective has the highest number.
 # The conditions of the game that can stop being true: capture, bring, own, count, stock.
 CAN_BE_UNDONE = frozenset({1, 2, 3, 4, 5, 7, 8})
+VARIABLE_VALUE = 22  # The condition that looks at a variable.
 
 # Each entry is a thing that is true or not. It holds in any of its forms.
 type Step = Callable[[Trigger], object]
@@ -186,7 +185,7 @@ class _Writer:
         self.scenario.trigger_manager.remove_trigger(probe.trigger_id)
         for place, kind in enumerate(kinds):
             # "None is begun" stops being so as well. A counter that only grows never does.
-            none_begun = kind == ConditionId.VARIABLE_VALUE and probe.conditions[place].comparison == EQUAL
+            none_begun = kind == VARIABLE_VALUE and probe.conditions[place].comparison == EQUAL
             if kind in CAN_BE_UNDONE or none_begun:
                 watcher = new_trigger(self.scenario, says)
                 _ = step(watcher)

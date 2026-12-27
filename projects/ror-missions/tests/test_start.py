@@ -2,7 +2,6 @@
 
 import math
 from collections import Counter
-from functools import cache
 from pathlib import Path
 
 import pytest
@@ -26,7 +25,6 @@ NO_SOLDIERS = frozenset(
 )
 
 
-@cache
 def _laid_out(name: str) -> tuple[Original, Scenario, dict[int, int]]:
     original = wanted(load(MISSIONS[name]), name, Comfort())
     scenario, numbers = laid_out(original, name)
@@ -46,9 +44,7 @@ def test_all_missions_are_looked_at() -> None:
     assert len(MISSIONS) == 61
 
 
-@pytest.mark.parametrize("name", MISSIONS)
-def test_the_view_starts_at_your_town_or_your_army(name: str) -> None:
-    original, scenario, _ = _laid_out(name)
+def _view_is_right(original: Original, scenario: Scenario) -> None:
     person = you(original)
     first = scenario.unit_manager.units[person.number][0]
     centers = [each for each in person.objects if object_name(each.kind) == "Town Center"]
@@ -63,16 +59,21 @@ def test_the_view_starts_at_your_town_or_your_army(name: str) -> None:
     assert _view(scenario, person.number) == (int(meant.x), int(meant.y))
 
 
-@pytest.mark.parametrize("name", MISSIONS)
-def test_every_number_still_names_its_object(name: str) -> None:
+def _numbers_are_right(original: Original, scenario: Scenario, numbers: dict[int, int]) -> None:
     """Triggers name objects by their numbers, so another order must not give them other ones."""
-    original, scenario, numbers = _laid_out(name)
     places = {unit.reference_id: (unit.x, unit.y) for units in scenario.unit_manager.units for unit in units}
     everything = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     count = Counter(thing.id for thing in everything)
     for thing in everything:
         if thing.id in numbers and count[thing.id] == 1:  # A few numbers stand twice in the originals.
             assert places[numbers[thing.id]] == (thing.x, thing.y)
+
+
+@pytest.mark.parametrize("name", MISSIONS)
+def test_the_view_starts_at_your_town_or_your_army(name: str) -> None:
+    original, scenario, numbers = _laid_out(name)  # One at a time: all 61 together take too much memory.
+    _view_is_right(original, scenario)
+    _numbers_are_right(original, scenario, numbers)
 
 
 def test_the_saved_file_holds_the_view(tmp_path: Path) -> None:
