@@ -7,7 +7,7 @@ fast, so the income is 90%. The numbers of both are read from the game's data.
 
 from ror_missions.changes import seconds_for_wonder
 from ror_missions.conversion import switched
-from scenarios.library import Scenario, new_trigger
+from scenarios.library import Scenario, Trigger, new_trigger
 
 FACTORS = (47, 79, 189, 190, 216, 219)  # Gold, stone, wood, food from bushes, farms and hunting, herds, and fish.
 # A villager has another id for each kind of work. The last four are fishing boats.
@@ -46,9 +46,14 @@ def fast_wonder(scenario: Scenario, mission: str) -> None:
     """Let the Wonder of the person go up faster, in a mission that is about it."""
     if not (seconds := seconds_for_wonder(mission)):
         return
-    (wonder,) = switched(("Wonder",), "buildings")
     change = new_trigger(scenario, "The Wonder goes up fast")
     _ = change.new_condition.timer(timer=1)
-    _ = change.new_effect.modify_attribute(
-        quantity=seconds, object_list_unit_id=wonder, source_player=1, operation=SET, object_attributes=TRAIN_TIME
+    wonder_takes(change, 1, seconds)
+
+
+def wonder_takes(trigger: Trigger, player: int, seconds: int) -> None:
+    """Set how long one villager of a player builds a Wonder."""
+    (wonder,) = switched(("Wonder",), "buildings")
+    _ = trigger.new_effect.modify_attribute(
+        quantity=seconds, object_list_unit_id=wonder, source_player=player, operation=SET, object_attributes=TRAIN_TIME
     )

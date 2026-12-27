@@ -2,14 +2,18 @@
 
 from dataclasses import replace
 
+from ror_missions.changes import seconds_for_wonder
 from ror_missions.landing import Landing, by_sea
 from ror_missions.opponents import Shipping, general
 from ror_missions.reinforcements import March, send_soldiers
 from ror_missions.settings import Attack, Settings, Transport
+from ror_missions.signals import WONDER_FALLEN, signal
+from ror_missions.sources import wonder_takes
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FRIEND, PERSON, Entry, Part, ours
+from ror_missions.suite.players import FINISHED
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
-from ror_missions.suite.seen import any_of, destroyed, has, hurt, there
+from ror_missions.suite.seen import any_of, destroyed, has, hurt, owns, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
@@ -19,6 +23,9 @@ ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
 # A town with ships, as the Libyans of Naval Warfare have.
 ADMIRALTY = Part(replace(ours("Admiralty", food=2000, wood=2000).seat, gold=500, age=1))
 TOWN_CENTER, VILLAGER, DOCK, GOLD_MINE, OAK, FISHING_BOAT, WATER = 109, 83, 45, 66, 348, 13, 1
+# A town that can pay for a Wonder at once.
+HASTY = Part(replace(ours("Hasty", food=1000, wood=1500).seat, gold=1500, stone=1500, age=3))
+WONDER = 276
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -170,6 +177,33 @@ def naval_war(cell: Cell) -> None:
     cell.must("a Fishing Boat sinks", Window(120, 900), any_of([destroyed(each) for each in boats]))
 
 
+def quick_wonder(cell: Cell) -> None:
+    """In A Wonder of the World a trigger sets your Wonder to a quarter of its time, before you lay the foundation.
+
+    A computer player stands in for you. His ten builders need about 4 minutes if that works, and 15 if not.
+    """
+    _ = cell.put(HASTY, TOWN_CENTER, (6, 6))
+    _ = cell.put(HASTY, VILLAGER, *((x, 10) for x in range(3, 13)))
+    number = cell.number(HASTY)
+    change = cell.at(1, "set the time of his Wonder")
+    wonder_takes(change, number, seconds_for_wonder("ascent-of-egypt-11") or 0)
+    plan = Settings(
+        town={"villagers": 12, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.5, "latest": 100}}
+    )
+    cell.runs(HASTY, general(plan, Leader(number)))
+    told = cell.at(30, "he may begin")
+    _ = told.new_effect.ai_script_goal(ai_script_goal=signal(WONDER_FALLEN, number))
+    fields = cell.whole.fields()
+    cell.note("his Wonder is begun", Window(30, 600), owns(number, WONDER))
+    cell.must(
+        "his Wonder stands after 9 minutes",
+        Window(30, 570),
+        lambda trigger: trigger.new_condition.objects_in_area(
+            quantity=1, object_list=WONDER, source_player=number, object_state=FINISHED, **fields
+        ),
+    )
+
+
 MARCHES = (
     Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
     Entry(
@@ -220,5 +254,12 @@ MARCHES = (
         (PERSON, ADMIRALTY),
         naval_war,
         ((PERSON, ADMIRALTY),),
+    ),
+    Entry(
+        "quick wonder",
+        "A trigger makes a Wonder go up in a quarter of the time, set before the foundation is laid",
+        (44, 28),
+        (HASTY,),
+        quick_wonder,
     ),
 )
