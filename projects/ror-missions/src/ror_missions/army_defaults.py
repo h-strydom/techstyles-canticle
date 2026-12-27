@@ -101,7 +101,7 @@ def _choice(settings: Settings, player: Player) -> _Choice:
         raise UnreadableError(f"We do not know the people `{people}`.")
     found = reach(people, age, player.switched_off, there)
     buildings = {rome_id(name) for name in there}
-    gold = bool(town.get("gather", [0, 0, 0])[2]) and not ({"wonder", "monument"} & town.keys())
+    gold = bool(town.get("gather", [0, 0, 0])[2]) and "wonder" not in town
     return _Choice(age, {name for kind in found.things for name in kind}, buildings, gold)
 
 

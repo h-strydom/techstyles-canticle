@@ -66,7 +66,7 @@ ACTIONS = {
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
     **dict.fromkeys(("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact"), 3),
     **dict.fromkeys(("up-modify-goal", "up-set-target-object"), 3),
-    **dict.fromkeys(("up-build", "up-create-group", "up-filter-distance", "up-filter-status"), 4),
+    **dict.fromkeys(("up-assign-builders", "up-build", "up-create-group", "up-filter-distance", "up-filter-status"), 4),
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,

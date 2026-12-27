@@ -162,18 +162,15 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
 
 
 def _monument(plan: dict[str, int]) -> str:
-    """Return the part of a script that begins one Wonder at its place."""
+    """Return the part of a script that begins one Wonder at its place, at once, and keeps its builders on it."""
     rules = Rules()
     for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
         rules.constant(name, value)
     place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
-    rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
+    rules.rule(["true"], [*place, f"up-assign-builders c: 276 c: {plan['builders']}", "disable-self"])
     rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
-    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
-    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
-    rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
     rules.rule(
-        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
+        ["up-compare-goal gl-wonders < 1", "up-pending-objects c: 276 < 1", "can-build 276"],
         ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
     )
     return in_numbers("\n".join(rules.lines))

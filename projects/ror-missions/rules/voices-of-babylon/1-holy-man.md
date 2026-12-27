@@ -70,7 +70,7 @@ Status: proposed
 - **Does** (described, Full guide and Forum): Goes to the Bronze Age early, with Chariots, Chariot Archers and many Priests.
 - **Does** (described, Wiki excerpt): Builds no ships.
 - **You** (shown): Leave it for later.
-- **Settings** (assumed): first attack minute 12, or 5 minutes after you begin the war when that is sooner; size 1 to 8, so that a single Axeman comes first; target your villagers and buildings; never by ship.
+- **Settings** (assumed): first attack minute 12, or 5 minutes after you begin the war when that is sooner; size 1 to 8, so that a single Axeman comes first; target your villagers and buildings; never by ship. A wave that sees nobody looks where you may be: each goes to the next of the corner where your Priest starts, the east near the Akkadians, and the ford.
 
 ### Akkadians (3), yellow, Babylonian
 
@@ -79,12 +79,13 @@ Status: proposed
 - **Does** (described, Wiki excerpt and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
 - **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
-- **Settings** (assumed): first attack minute 8 after you begin the war; size 2 to 5; target your villagers and buildings; never before you begin the war.
+- **Settings** (assumed): first attack minute 8 after you begin the war; size 2 to 5; target your villagers and buildings; never before you begin the war. A wave that sees nobody looks near their own town first, then where your Priest starts. They build a Market, so that they can farm.
 
 **Watch in the original:** in which minute the first Sumerians (red) come, and whether they come although you left them alone.
 
 ## 5. Open doubts and known faults
 
+- Where you settle is your choice, and nobody tells the towns. The three places that their waves look at are our choice.
 - You start with a single Priest. When he dies before the first villager, nothing is left and you are defeated.
 - The Akkadians train Bowmen from the Tool Age on, so that they have no soldier in the Stone Age (Wiki excerpt).
 - Not built: that the Akkadians come at your Priest together when you convert, and give up when enough of their villagers are yours. A script cannot see either. What their villagers do then is what the game does.
