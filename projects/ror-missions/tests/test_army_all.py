@@ -1,12 +1,18 @@
 """Asks of every opponent whether his army gets better, and who is left as he is."""
 
+import re
+from typing import cast
+
 import pytest
+from mission_reading import rules
 from test_army import ARMIES, MISSIONS, army, every_army
 
 from ror_missions.army_defaults import with_army
 from ror_missions.kept import load
+from ror_missions.opponents import general
 from ror_missions.originals import AGES
 from ror_missions.settings import Settings, all_settings, numbers
+from ror_missions.waves import leader
 
 # Opponents with a town who attack, and whose army stays as it is, with the reason.
 STAY = {
@@ -54,3 +60,18 @@ def test_the_table_costs_him_no_food_beside_his_soldiers(mission: str, number: i
 @every_army
 def test_what_is_free_after_the_iron_age_is_not_asked_for(mission: str, number: int) -> None:
     assert AGES.index(load(MISSIONS[mission]).players[number - 1].age) < len(AGES) - 1
+
+
+@every_army
+def test_what_training_waited_for_still_holds(mission: str, number: int) -> None:
+    """The steps write the rules that train anew, and whatever held a soldier back before must do so still."""
+    original, his = load(MISSIONS[mission]), _his(mission, number)
+    without = cast("Settings", cast("object", {name: value for name, value in his.items() if name != "army"}))
+    leads = leader(original, original.players[number - 1], mission)
+    after = general(his, leads)
+    for before in rules(general(without, leads)):
+        if not (train := re.search(r"\(train \d+\)", before)):
+            continue
+        (now,) = (rule for rule in rules(after) if train[0] in rule)
+        for fact in before.partition("=>")[0].strip().split("\n"):
+            assert fact.strip() in now, (train[0], fact)

@@ -126,7 +126,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     if "army" in settings:
         count(rules, settings)
         grow(rules, settings, LEVELS, number)
-        train(rules, settings, ready, LEVELS)
+        train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
         return
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
