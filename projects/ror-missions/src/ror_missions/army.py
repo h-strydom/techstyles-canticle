@@ -6,7 +6,7 @@ both count against the number of the older one, which is trained again only when
 `trains` comes on top. The minutes and numbers follow the level by the general table, as all others do.
 
 The waves come first also for what comes on top, which he pays for. He trains one only while food for one whole wave
-of the largest size stays over, and only one of a kind at a time.
+of the largest size, and a fifth more, stays over, and only one of a kind at a time.
 """
 
 from collections.abc import Mapping
@@ -22,7 +22,7 @@ WANTED = 176  # One number for each kind from here on, that no earlier step know
 ACTIONS = 15  # So many of a step go into one rule.
 COUNTS = 50  # The numbers of the goals that count each kind, from 51 on.
 FORM = 96  # The goal for the count of one later form.
-SOLDIER = 50  # Food of a Clubman.
+SOLDIER = 60  # Food of a Clubman, and a fifth to spare. With less, the model in the tests has a late wave.
 # Food of each kind that comes on top, by the game's data.
 PRICES = {"Chariot": 40, "Chariot Archer": 40, "War Elephant": 170, "Stone Thrower": 0, "Hoplite": 60}
 

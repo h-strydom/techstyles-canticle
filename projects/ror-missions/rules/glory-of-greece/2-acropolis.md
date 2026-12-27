@@ -81,7 +81,7 @@ Status: proposed
 - **Does** (seen): The waves stay as they are, and the soldiers get better. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance".
 - **Does** (assumed): The steps, in minutes on Moderate. 14: Toolworking and Leather Armor. 20: Short Swordsmen instead of new Clubmen. 25: Broad Sword and Scale Armor. 30: Metalworking, Bronze Shield, and an Academy with 6 Hoplites on top. Every technology comes by a trigger at its minute, free, while he owns the building for it. The soldiers he pays for himself.
 - **You** (shown): Save your first stone for towers, and hold stone and gold mines. The Ruins lie close to its towers at (58, 1).
-- **Settings** (assumed): first attack minute 5, with its Scouts; size 3, later 6 to 12; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
+- **Settings** (assumed): first attack minute 5, with its Scouts; size 4, later up to 12, and 3 when a wave is late; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
 
 **Watch in the original:** whether it takes the Ruins back.
 
@@ -89,4 +89,4 @@ Status: proposed
 
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - Tiryns has a Dock and a transport, and nobody tells of ships or landings. The build leaves them alone.
-- Its soldiers go up to 40 tiles to help whoever is hit, so that the houses at the Ruins are not left alone. Its Scouts leave with its waves, before all others. Whether that is enough, and whether its first wave is the three Scouts, is not seen ([try 27](../../tries.md#what-the-tests-answer)).
+- Its soldiers go up to 40 tiles to help whoever is hit, so that the houses at the Ruins are not left alone. Its Scouts leave with its waves, before all others. Whether that is enough, and whether its first wave is the three Scouts and one more, is not seen ([try 27](../../tries.md#what-the-tests-answer)).
