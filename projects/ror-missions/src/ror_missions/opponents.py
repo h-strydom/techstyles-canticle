@@ -16,6 +16,7 @@ from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, beaches, camp, cut_off, shore
 from ror_missions.signals import MOVED, WAR, signal, wonder
+from ror_missions.sources import HARD
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -249,6 +250,7 @@ def general(
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
+        rules.rule([LEVELS["hard"]], [f"set-signal {HARD + leads.number}", "disable-self"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))

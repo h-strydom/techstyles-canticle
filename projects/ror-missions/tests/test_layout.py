@@ -1,6 +1,7 @@
 """Converts missions of our own, and reads the files back without the library that wrote them."""
 
 import json
+import math
 import re
 from dataclasses import replace
 from importlib.resources import files
@@ -14,10 +15,12 @@ from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.compare import Comparison
 from ror_missions.compare import compare as compare_all
-from ror_missions.conversion import left_out, new_direction, new_object, object_change
+from ror_missions.conversion import left_out, new_direction, new_object, object_change, pictures
 from ror_missions.cursor import UnreadableError
+from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
+from ror_missions.rocks import looks
 from ror_missions.written import Written, read_written
 from scenarios.library import opened, saved
 
@@ -276,36 +279,35 @@ def test_things_on_a_beach_are_driftwood_in_all_its_forms() -> None:
     assert [new_direction(385, float(frame)) for frame in (0, 5, 6, 21)] == [0, 5, 0, 3]
 
 
-def test_rocks_on_land_are_the_light_ones_and_stay_open() -> None:
-    """The dark rocks of the sea stood on every meadow, and nobody takes them for the rocks of the original."""
+def test_rocks_are_those_of_the_beach_and_stay_open() -> None:
     text = files("ror_missions").joinpath("conversion.json").read_text(encoding="utf-8")
     table = cast("dict[str, dict[str, dict[str, object]]]", json.loads(text))["objects"]
-    rocks = {int(kind): str(row["name"]) for kind, row in table.items() if str(row["name"]).startswith("Rock ")}
+    rocks = {int(kind) for kind, row in table.items() if str(row["name"]).startswith("Rock ")}
     assert {new_object(kind) for kind in rocks} == {396}  # Those in the water too.
-    shown = {new_direction(kind, 0.0, (x, y)) for kind in rocks for x in range(30) for y in range(30)}
-    assert not shown & {3.0, 4.0}  # Those frames are nearly black.
+    assert {pictures(kind) for kind in rocks} == {(0, 1, 2, 3, 4, 5)}
     assert {new_object(416), new_object(417)} == {863}  # Pebbles are small: a heap of small stones.
     text = files("ror_missions").joinpath("footprints.json").read_text(encoding="utf-8")
     footprints = cast("dict[str, dict[str, object]]", json.loads(text))
     assert not {"396", "863"} & set(cast("dict[str, object]", footprints["rome"]["blocks"]))
 
 
-def test_desert_grey_and_sharp_rocks_do_not_look_alike() -> None:
-    """In Return of Rome the direction of a rock chooses its picture. Frames 3 and 4 are nearly black."""
-    desert, grey, sharp = (186, 304, 305, 306), (184, 307, 308, 309, 310, 311, 312, 313), (332,)
-    places = [(x + 0.5, y + 0.5) for x in range(8) for y in range(8)]
-    looks = [{new_direction(kind, 1.0, at) for kind in family for at in places} for family in (desert, grey, sharp)]
-    assert looks == [{0, 1}, {2, 5}, {2}]
-    assert new_direction(59, 1.0) == 1.0  # Everything else looks where it looked.
-
-
-def test_boulders_beside_each_other_take_both_shapes_of_their_family() -> None:
-    """In the game nearly every boulder showed one of two pictures. The same place always gets the same one."""
-    for kind, shapes in ((186, {0, 1}), (184, {2, 5})):
-        row = [new_direction(kind, 0.0, (x + 0.5, 10.5)) for x in range(40)]
-        assert set(row) == shapes
-        assert min(map(row.count, shapes)) >= 10
-        assert row == [new_direction(kind, 0.0, (x + 0.5, 10.5)) for x in range(40)]
+@pytest.mark.parametrize("mission", [*all_missions(KEPT)], ids=short_name)
+def test_no_rock_stands_beside_its_twin(mission: Mission) -> None:
+    """The owner, 2026-12-27: "can we just make sure the same one isn't to close to each other?"."""
+    original = load(mission)
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    shown = looks(things)
+    assert shown == looks(reversed(things))  # Every build picks the same ones.
+    spots = list(shown)
+    twins = [
+        min((math.dist(spot, each) for each in spots if each != spot and shown[each] == shown[spot]), default=99.0)
+        for spot in spots
+    ]
+    # On the fullest maps up to 18 rocks stand within 8 tiles, and there are six pictures.
+    assert min(twins, default=99.0) > 2.5
+    assert sum(twin < 4 for twin in twins) * 50 <= len(twins)
+    if len(spots) > 30:
+        assert set(shown.values()) == {0, 1, 2, 3, 4, 5}
 
 
 def test_the_cracks_of_the_terrain_are_left_out_on_purpose() -> None:

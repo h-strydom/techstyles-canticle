@@ -93,7 +93,7 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 | | Standard | Moderate | Hard |
 |---|---|---|---|
-| How long its sources last | The same on every level, see [below](#sources-that-last-longer) | The same | The same |
+| How long its sources last | See [below](#sources-that-last-longer) | The same as on Standard | Half as long again |
 | Villagers and ages | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
 | How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
 | How large | Two thirds of the soldiers | As the document says | A third more |
@@ -114,6 +114,8 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 | What 100 wood in a tree gives in the end | 100 | 150 |
 | How fast a source gets smaller | 100% | 60% |
 | What a villager brings home in a minute | 100% | 90% |
+
+**On Hard its sources last half as long again**, at the same income: 100 wood in a tree give 225, and the villagers take 40% as fast. The owner, 2026-12-27: "for all hard missions can we make then enemies resources last 50% longer? We should decrease the rate to compensate, just so they don't run out of steam". We read "hard missions" as the level Hard.
 
 **The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
 

@@ -19,20 +19,34 @@ GATHERERS = {
 WORK_RATE = 13
 TRAIN_TIME = 101  # Of a building: the seconds that one villager takes for it.
 SET, MULTIPLY, DIVIDE = 1, 4, 5
-MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))  # Triggers count in whole numbers.
+type _Steps = tuple[tuple[int, int], ...]  # Triggers count in whole numbers.
+MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))
+MORE_ON_HARD, SLOWER_ON_HARD = ((3, MULTIPLY), (2, DIVIDE)), ((2, MULTIPLY), (3, DIVIDE))  # On top of those.
+HARD = 70  # The signal of a script on Hard. The number of its player is added.
 
 
 def last_longer(scenario: Scenario, player: int, name: str) -> None:
-    """Give a player 150% out of each source, at 60% of the speed, from the second second on."""
-    change = new_trigger(scenario, f"{name}: sources last longer")
-    _ = change.new_condition.timer(timer=1)
+    """Give a player 150% out of each source, at 60% of the speed, from the second second on.
+
+    On Hard it is 225% at 40%, so a source lasts half as long again at the same income. His script knows the level, and
+    tells it.
+    """
+    always = new_trigger(scenario, f"{name}: sources last longer")
+    _ = always.new_condition.timer(timer=1)
+    _change(always, player, MORE, SLOWER)
+    hard = new_trigger(scenario, f"{name}: sources last even longer on Hard")
+    _ = hard.new_condition.ai_signal(ai_signal=HARD + player)
+    _change(hard, player, MORE_ON_HARD, SLOWER_ON_HARD)
+
+
+def _change(change: Trigger, player: int, more: _Steps, slower: _Steps) -> None:
     for factor in FACTORS:
-        for quantity, operation in MORE:
+        for quantity, operation in more:
             _ = change.new_effect.modify_resource(
                 quantity=quantity, tribute_list=factor, source_player=player, operation=operation
             )
     for kind in (each for kinds in GATHERERS.values() for each in kinds):
-        for quantity, operation in SLOWER:
+        for quantity, operation in slower:
             _ = change.new_effect.modify_attribute(
                 quantity=quantity,
                 object_list_unit_id=kind,

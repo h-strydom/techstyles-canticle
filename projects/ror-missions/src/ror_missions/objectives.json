@@ -53,7 +53,7 @@
   "glory-of-greece-6": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3], "count": ["Artifacts"]}]},
   "glory-of-greece-7": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "glory-of-greece-8": {
-    "goals": [{"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"]}, {"line": 1, "conditions": [0]}]
+    "goals": [{"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- "}, {"line": 1, "conditions": [0]}]
   },
   "voices-of-babylon-1": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "voices-of-babylon-2": {
