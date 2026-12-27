@@ -14,7 +14,7 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
 from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
-from ror_missions.shores import camp, shore
+from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
 
 LONGEST = 20  # Facts and actions of one rule together.
@@ -76,12 +76,12 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     elif place := attack.get("camp"):
         goal = (place[0], place[1])
     elif rival := attack.get("rival"):
-        goal = _seat(original.players[rival - 1])
+        goal = beside(original, player, _seat(original.players[rival - 1]))
     elif attack.get("how") == "ships":
         goal = shore(original, player)
     else:
-        goal = camp(original)
-    home = camp(original) if "rival" in attack else (0, 0)
+        goal = beside(original, player, camp(original))
+    home = beside(original, player, camp(original)) if "rival" in attack else (0, 0)
     return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home)
 
 

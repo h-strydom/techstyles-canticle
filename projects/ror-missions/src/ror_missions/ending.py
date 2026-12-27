@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import ALLY, Ends, ends, guards_things, reminded, wakes
+from ror_missions.changes import ALLY, Ends, ends, reminded, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -31,7 +31,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from ror_missions.progress import show_race
-from ror_missions.reinforcements import reinforce
+from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
 from ror_missions.signals import heard_lost, tell
@@ -525,17 +525,12 @@ def war_when_left(scenario: Scenario, person: int, number: int, who: str) -> Tri
     return left
 
 
-def _wake(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+def _wake(scenario: Scenario, original: Original, mission: str) -> None:
     """Let a player who waits go to war when the person ends the alliance, or when he begins it himself."""
     person = you(original).number
     for number in wakes(mission):
         him = next(player for player in original.players if player.number == number)
         _ = war_when_left(scenario, person, number, label(him))
-        for thing in original.neutral if number in guards_things(mission) else ():
-            if object_name(thing.kind) == "Artifact":
-                taken = new_trigger(scenario, f"you take what {label(him)} guards")
-                _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
-                _war(taken, person, number)
         if all_settings().get(mission, {}).get(str(number), {}).get("attack", {}).get("turns"):
             begins = new_trigger(scenario, f"{label(him)} goes to war with you")
             _ = begins.new_condition.ai_signal(ai_signal=number)  # His script sends it.
@@ -570,7 +565,8 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
         _standard(scenario, original, numbers, reminded(mission))
     hand_over(scenario, original, numbers)
     reinforce(scenario, original, numbers, mission)
-    _wake(scenario, original, numbers, mission)
+    send_all(scenario, original, numbers, mission)
+    _wake(scenario, original, mission)
     show_race(scenario, original, reader.variable)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)

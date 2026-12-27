@@ -100,8 +100,8 @@ def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
     assert "(goal gl-found-you 0)" in there
     (seen,) = (rule for rule in rules if "(set-goal gl-found-you 1)" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in seen
-    assert "(set-goal gl-camp-x 62)" in "".join(rules)  # The Government Center of Asuka.
-    assert "(set-goal gl-camp-x 62)" not in seen
+    assert "(set-goal gl-camp-x 60)" in "".join(rules)  # Beside the Government Center of Asuka.
+    assert "(set-goal gl-camp-x 60)" not in seen
     assert rules.index(seen) < rules.index(there) < rules.index(_leaves("7", 2)[:])
     others = _script("6", 2)
     assert "gl-found-you" not in others

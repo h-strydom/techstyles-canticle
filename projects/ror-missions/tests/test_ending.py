@@ -278,7 +278,6 @@ def test_whoever_begins_the_war_himself_still_does() -> None:
     ("mission", "names"),
     [
         ("ascent-of-egypt-7", "the Canaanites"),
-        ("glory-of-greece-6", "the Theban Army"),
         ("voices-of-babylon-1", "the Sumerians or the Akkadians"),
         ("voices-of-babylon-5", "the Elamites"),
     ],
@@ -310,7 +309,7 @@ def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> N
         for number in changes.wakes(name):
             assert (players[0].stances[number - 1], players[number - 1].stances[0]) == (0, 0), name
             found += 1
-    assert found == 5
+    assert found == 4
 
 
 def test_computer_players_who_are_enemies_of_each_other_stay_so() -> None:

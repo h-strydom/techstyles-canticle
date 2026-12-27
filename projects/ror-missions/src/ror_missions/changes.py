@@ -40,12 +40,22 @@ class Tribute(TypedDict):
     friends: list[int]  # Who go to war with him when you do.
 
 
+class Storm(TypedDict):
+    """An army that all goes at once: first over the fields of the person, and then into his city again and again."""
+
+    player: int
+    first: int  # Seconds of the game.
+    fields: tuple[int, int]
+    then: int
+    city: tuple[int, int]
+    every: int
+
+
 _Changes = TypedDict(
     "_Changes",
     {
         "war from the start": dict[str, list[list[int]]],
         "war when the alliance ends": dict[str, list[int]],
-        "war when taken": dict[str, list[int]],  # Of those above: taking an Artifact begins it too.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
@@ -57,6 +67,7 @@ _Changes = TypedDict(
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
         "reinforcements": dict[str, Reinforcements],
+        "storms": dict[str, Storm],
     },
 )
 
@@ -78,11 +89,6 @@ def wakes(mission: str) -> list[int]:
 def tribute(mission: str) -> Tribute | None:
     """Give the ally who asks the person for gold."""
     return _changes()["asks tribute"].get(mission)
-
-
-def guards_things(mission: str) -> list[int]:
-    """Give the players who also go to war when the person takes an Artifact, which stands in their camp."""
-    return _changes()["war when taken"].get(mission, [])
 
 
 def reminded(mission: str) -> list[int]:
@@ -126,6 +132,11 @@ def ends(mission: str) -> Ends:
 def reinforcements(mission: str) -> Reinforcements | None:
     """Say who gets new soldiers in this mission."""
     return _changes()["reinforcements"].get(mission)
+
+
+def storm(mission: str) -> Storm | None:
+    """Say whose whole army storms the city of the person in this mission."""
+    return _changes()["storms"].get(mission)
 
 
 def on_top_of(original: Original, mission: str) -> Original:

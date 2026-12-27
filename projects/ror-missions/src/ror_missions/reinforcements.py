@@ -1,8 +1,8 @@
-"""Sends new soldiers from the camps of an opponent to his city, by triggers, as long as each camp stands."""
+"""Sends soldiers by triggers: new ones from the camps of an opponent to his city, or a whole army at the person."""
 
 from dataclasses import dataclass
 
-from ror_missions.changes import reinforcements
+from ror_missions.changes import reinforcements, storm
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import label
 from ror_missions.names import object_name
@@ -10,6 +10,7 @@ from ror_missions.originals import Original
 from ror_missions.settings import rome_id
 from scenarios.library import Scenario, Trigger, new_trigger
 
+FIGHTERS = frozenset({"Phalanx", "Bowman", "Catapult"})
 MOVE = 1  # The order of an effect.
 BESIDE = 3  # Tiles around the place where they appear.
 
@@ -67,3 +68,28 @@ def send_soldiers(sent: Trigger, player: int, kind: int, camp: int, march: March
         location_y=city_y,
         action_type=MOVE,
     )
+
+
+def send_all(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Send the whole army of an opponent at once: over the fields first, and then into the city until all have fallen.
+
+    His script alone was seen to leave them idle, and its group holds 40 men at the most. An order that comes again
+    also moves those who lost their way or have nobody left to fight.
+    """
+    plan = storm(mission)
+    player = next((each for each in original.players if plan and each.number == plan["player"]), None)
+    if plan is None or player is None:
+        return
+    army = [numbers[each.id] for each in player.objects if object_name(each.kind) in FIGHTERS]
+    fields = new_trigger(scenario, f"{label(player)} storms the fields")
+    later = new_trigger(scenario, f"{label(player)} storms the city from now on")
+    city = new_trigger(scenario, f"{label(player)} storms the city")
+    city.enabled, city.looping = False, True
+    _ = fields.new_condition.timer(timer=plan["first"])
+    _ = later.new_condition.timer(timer=plan["then"])
+    _ = later.new_effect.activate_trigger(trigger_id=city.trigger_id)
+    _ = city.new_condition.timer(timer=plan["every"])
+    for trigger, (x, y) in ((fields, plan["fields"]), (city, plan["city"])):
+        _ = trigger.new_effect.attack_move(
+            source_player=player.number, selected_object_ids=army, location_x=x, location_y=y
+        )
