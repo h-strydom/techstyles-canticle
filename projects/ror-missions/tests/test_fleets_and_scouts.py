@@ -111,15 +111,12 @@ def test_the_river_outpost_is_not_won_by_destroying_the_nubians() -> None:
     assert not [name for name in wins if "is defeated" in name]
 
 
-def test_the_raiders_stand_and_nobody_else_does() -> None:
+def test_nobody_in_egypt_has_the_order_to_stand_still() -> None:
+    """The Raiders of Skirmish had it. The owner, who played it: they "shouldn't be on standground" (2026-12-27)."""
     for number in MISSIONS:
         scenario, _ = _ending(number)
-        orders = [each for each in scenario.trigger_manager.triggers if each.name.endswith("stands still")]
-        assert len(orders) == (number == "5")
-        for order in orders:
-            (effect,) = order.effects
-            assert effect.attack_stance == STAND_GROUND
-            assert len(effect.selected_object_ids) == 6
+        effects = [effect for each in scenario.trigger_manager.triggers for effect in each.effects]
+        assert not [each for each in effects if each.attack_stance == STAND_GROUND]
 
 
 def test_the_scout_goes_to_the_nearest_discovery_first_and_to_all() -> None:

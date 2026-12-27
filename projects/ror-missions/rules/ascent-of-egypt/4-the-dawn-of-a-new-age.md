@@ -45,7 +45,7 @@ Read from the original with the SHA-256 `4dcbb9e957477ec21c5f218285d17ddec73a5cc
 
 ### Differences from the original
 
-None known.
+- **You** go without walls and towers: the Granary offers neither. The owner, 2026-12-27: "No walls/tower upgrades in farming missions". The file allows both, and the older version left them out too, so that they open with [Trade](7-trade.md).
 
 ## 4. Intended behaviour
 
@@ -56,4 +56,3 @@ No computer player. You learn to fish and to reach the Tool Age.
 ## 5. Open doubts and known faults
 
 - The Barracks is switched off, but the Archery Range and the Stable, which need one in the original, are not. In the old version they could be built.
-- Walls and towers are allowed here by the file. The owner took them out of the old version.

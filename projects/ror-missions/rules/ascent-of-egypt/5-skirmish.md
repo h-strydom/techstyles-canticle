@@ -51,7 +51,7 @@ Read from the original with the SHA-256 `de6fdcc09f0e0e1b4491b8354d53772f0af469b
 
 ### Differences from the original
 
-- You and the Raiders are neutral in the file. Both are enemies from the start here, because it is not certain how neutral units behave in Return of Rome. The owner saw that they did not fight here, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) on a map of ours they did. The Raiders get the order to stand their ground, because enemies in Return of Rome would run at you. Whether they obey is a [test of the suite](../../tries.md#what-the-tests-answer), `stands still`.
+- You and the Raiders are neutral in the file. Both are enemies from the start here, because it is not certain how neutral units behave in Return of Rome. The owner saw that they did not fight here, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) on a map of ours they did. The Raiders had the order to stand their ground, as in the original. The owner played it and took it back: "the enemy has no AI, but their units shouldn't be on standground" (2026-12-27).
 
 ## 4. Intended behaviour
 
@@ -61,13 +61,10 @@ Status: approved
 
 - **Goal** (shown): Raid the villages behind you.
 - **Does** (shown): Six soldiers in three groups, one behind the other, and no base. The nearest is a single Axeman.
-- **Does** (seen): Does not move at all. Each group stands where it is, and waits.
-- **Does** (assumed): Hits back when somebody attacks it.
+- **Does** (seen): Each group waits where it is, and goes for you as soon as it sees you, as soldiers do in Return of Rome. No script leads them. The owner, 2026-12-27: "the enemy has no AI, but their units shouldn't be on standground".
 - **You** (shown): Keep your seven soldiers together, shoot from high ground, and aim at one man at a time.
-- **Settings** (assumed): first attack none; size 1 to 3; target who hits it; never takes a step towards you.
-
-**Watch in the original:** whether a man who is hit fights back, and whether his neighbours help him.
+- **Settings** (assumed): first attack none; size 1 to 3; target whoever it sees; never looks for you on its own.
 
 ## 5. Open doubts and known faults
 
-- That the Raiders stand still rests on the owner's play of AoE1 DE. It fits the file, where both sides are neutral. Before, we guessed that they attack who comes near.
+- In AoE1 DE the owner saw the Raiders stand still. Here they do not, by the owner's word.

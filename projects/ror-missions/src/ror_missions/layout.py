@@ -13,6 +13,7 @@ from ror_missions.conversion import civilization, left_out, new_direction, new_o
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import Reader, end
+from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import load
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
@@ -83,7 +84,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     for player in original.players:
         set_colour(scenario, player.number, colour_in_rome(player, original.players))
         scenario.player_manager.players[player.number].allied_victory = player.wins_with_allies
-    ground = bytes(new_terrain(kind) for kind in original.terrain)
+    ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, size))
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
     twice: set[int] = set()

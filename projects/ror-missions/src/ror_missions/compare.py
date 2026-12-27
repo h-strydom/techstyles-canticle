@@ -18,6 +18,7 @@ from ror_missions.conversion import (
     switched,
     terrain_change,
 )
+from ror_missions.ground import without_spots_of_road
 from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
 from ror_missions.reach import Ground, changed_ways
@@ -43,8 +44,13 @@ class Comparison:
 
 
 def _ground(original: Original, written: Written, found: Comparison) -> None:
-    for tile, (old, new) in enumerate(zip(original.terrain, written.terrain, strict=True)):
+    wanted = without_spots_of_road(original.terrain, original.width)
+    for tile, (old, new) in enumerate(zip(wanted, written.terrain, strict=True)):
         found.tiles += 1
+        if old != original.terrain[tile]:
+            found.substitutes[
+                "terrain Road Stone is the ground around it: a small spot of it would show as clear paving"
+            ] += 1
         place = f"({tile % original.width}, {tile // original.width})"
         change = terrain_change(old)
         if new == new_terrain(old):
