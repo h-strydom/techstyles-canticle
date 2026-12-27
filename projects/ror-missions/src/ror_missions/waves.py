@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import PERSONS
+from ror_missions.mixing import Picking, goals
+from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
@@ -88,27 +90,45 @@ def _seat(player: Player) -> tuple[int, int]:
     return int(center.x), int(center.y)
 
 
+def _near(settings: Settings) -> list[str]:
+    """Let a search find only who is near enough to home, when the settings ask for that."""
+    far = settings.get("attack", {}).get("within")
+    return ["up-set-target-point gl-home-x", f"up-filter-distance c: -1 c: {far}"] if far else []
+
+
+def _first(settings: Settings, each: str) -> list[str]:
+    """Find the siege weapons of a wave, and the Scouts who leave with it."""
+    attack = settings.get("attack", {})
+    return [
+        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") else []),
+        *([f"up-find-local c: {rome_id('Scout')} {each}"] if attack.get("takes_scouts") else []),
+    ]
+
+
+def _kinds(attack: Attack) -> tuple[str, ...]:
+    priests = ("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()
+    return (*LEAVERS[attack.get("how", "")], *priests)
+
+
+def _stays(settings: Settings, leads: Leader) -> list[str]:
+    """Take out of a search who does not leave."""
+    return ["up-remove-objects search-local object-data-type == hero", *_ashore(settings, leads)]
+
+
 def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
     """Find our soldiers who may leave."""
-    attack = settings.get("attack", {})
-    scouts = (str(rome_id("Scout")),) if attack.get("takes_scouts") else ()
-    kinds = (
-        *scouts,
-        *LEAVERS[attack.get("how", "")],
-        *(("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()),
-    )
     return [
         "up-full-reset-search",
-        *(
-            ["up-set-target-point gl-home-x", f"up-filter-distance c: -1 c: {far}"]
-            if (far := attack.get("within"))
-            else []
-        ),
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") else []),
-        *(f"up-find-local c: {kind} {each}" for kind in kinds),
-        "up-remove-objects search-local object-data-type == hero",
-        *_ashore(settings, leads),
+        *_near(settings),
+        *_first(settings, each),
+        *(f"up-find-local c: {kind} {each}" for kind in _kinds(settings.get("attack", {}))),
+        *_stays(settings, leads),
     ]
+
+
+def _mixes(attack: Attack) -> bool:
+    """Say whether a wave shares its places among kinds. Nearest first and everybody need no share."""
+    return attack.get("how", "") == "" and not attack.get("nearest") and "follows" not in attack
 
 
 def _ashore(settings: Settings, leads: Leader) -> list[str]:
@@ -190,14 +210,19 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         "up-compare-goal gl-ready g:>= gl-wave-size",
         *seen,
     ]
-    picks = [
-        "up-reset-group c: wave",
-        # All of them, and cut to the size last. A search for so many found those whom a ship had set ashore, they were
-        # left out again, and nobody left on foot.
-        *_found(settings, leads, f"c: {ALL_OF_OURS}"),
-        *(_nearest() if attack.get("nearest") else []),
-        "up-remove-objects search-local object-data-index g:>= gl-wave-size",
-    ]
+    if _mixes(attack):
+        kinds = _kinds(attack)
+        for name, value in goals(kinds).items():
+            rules.constant(name, value)
+        first = _first(settings, f"c: {ALL_OF_OURS}")
+        picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
+        picks = ["up-reset-group c: wave", *mixed(picking)]
+    else:
+        picks = ["up-reset-group c: wave", *_found(settings, leads, f"c: {ALL_OF_OURS}")]
+        picks += _nearest() if attack.get("nearest") else []
+    # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
+    # they were left out again, and nobody left on foot.
+    picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + 2 > LONGEST:
         room = LONGEST - len(when)

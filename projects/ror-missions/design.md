@@ -132,7 +132,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | start | Never takes what belongs to nobody. Soldiers at home help whoever is hit within 25 tiles |
 | town | Villagers, Houses, places to bring things, farms, and the ages when their minute has come |
 | flee | The second ability below |
-| wave | A wave leaves with those who are not needed at home. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
+| wave | A wave leaves with those who are not needed at home, of each kind about as many as stand there ([mixing.py](src/ror_missions/mixing.py)). One that takes the nearest first takes them by distance alone. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
 | fight, skirmish or seafight | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers. Warships leave as a wave too, and look for ships within 9 tiles first |
 | march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
 
