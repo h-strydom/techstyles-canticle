@@ -26,8 +26,7 @@
   },
   "goes without": {
     "ascent-of-egypt-4": {"1": ["Walls", "Towers"]},
-    "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]},
-    "ascent-of-egypt-7": {"1": ["Government Center"]}
+    "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]}
   },
   "stands still": {"ave-caesar-3": [4]},
   "stands guard": {
