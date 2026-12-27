@@ -9,7 +9,7 @@ import json
 import struct
 from collections.abc import Callable, Iterable
 from dataclasses import astuple, fields
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import cast
 
@@ -125,6 +125,9 @@ def _player_from(found: dict[str, _Value]) -> Player:
     return Player(**values)  # pyright: ignore[reportArgumentType] as above
 
 
+# A kept mission is read for its name and again for its content, by every caller: parse each text once. Nothing
+# changes an Original in place.
+@cache
 def from_text(text: str) -> tuple[Mission, Original]:
     """Read a mission back. Its content is this text, because the scenario file stays with the game.
 

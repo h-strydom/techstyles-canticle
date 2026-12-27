@@ -91,7 +91,7 @@ def made(tmp_path_factory: pytest.TempPathFactory) -> Path:
     folder = tmp_path_factory.mktemp("wording")
     book = folder / "game" / BOOK
     book.parent.mkdir(parents=True)
-    Image.new("RGB", (5120, 2160), (200, 180, 150)).save(book)
+    Image.new("RGB", (5120, 2160), (200, 180, 150)).save(book, pixel_format="DXT1")
     assert main(["wording", str(folder / "game"), str(folder / "made")]) == 0
     return folder / "made"
 

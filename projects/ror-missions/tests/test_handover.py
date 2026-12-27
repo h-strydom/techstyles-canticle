@@ -1,5 +1,7 @@
 """Buildings of nobody that the person is meant to get: a trigger hands them over, with their people."""
 
+from functools import cache
+
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -24,7 +26,7 @@ CAMPS = {
 NEAR = 4
 
 
-def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
+def _made(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
     original = MISSIONS[mission]
     scenario, ids = laid_out(original, mission)
     _ = end(scenario, original, ids, mission, Comfort())
@@ -34,6 +36,14 @@ def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
         if any(effect.effect_type == EffectId.CHANGE_OWNERSHIP for effect in trigger.effects)
     ]
     return scenario, ids, found
+
+
+_camp = cache(_made)
+
+
+def _handed(mission: str) -> tuple[Scenario, dict[int, int], list[Trigger]]:
+    """Share the missions that several tests read. All of them together would take more than 1 GB."""
+    return _camp(mission) if mission in CAMPS else _made(mission)
 
 
 def _areas(trigger: Trigger) -> list[set[tuple[int, int]]]:

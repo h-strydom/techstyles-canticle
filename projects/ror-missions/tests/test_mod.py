@@ -35,7 +35,7 @@ def _greek_pins() -> set[str]:
 def game(tmp_path: Path) -> Path:
     path = tmp_path / "game" / BOOK
     path.parent.mkdir(parents=True)
-    Image.new("RGB", BOOK_SIZE, (200, 180, 150)).save(path)
+    Image.new("RGB", BOOK_SIZE, (200, 180, 150)).save(path, pixel_format="DXT1")
     letters = ImageFont.load_default(LETTERS_OF_ANY_SIZE)
     assert isinstance(letters, ImageFont.FreeTypeFont)
     assert isinstance(letters.path, BytesIO)
