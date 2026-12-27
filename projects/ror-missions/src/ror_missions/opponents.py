@@ -7,10 +7,9 @@ script waits for. Whoever is not in opponents.json stands still.
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from ror_missions.army import grow, kinds
+from ror_missions.army import grow, train
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
-from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
@@ -28,13 +27,12 @@ RESEARCHES = {
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
     **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
-    **{"Metalworking": 51},
+    **{"Metalworking": 51, "Bronze Shield": 47},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
-FORM = 96  # The goal for the count of one later form.
 RESOURCES = ("food", "wood", "gold", "stone")
 
 
@@ -129,20 +127,14 @@ def _army(rules: Rules, settings: Settings) -> None:
         if "town" in settings
         else []
     )
-    grow(rules, settings, LEVELS, RESEARCHES)
-    grows = "army" in settings  # Then what he has upgraded counts against the limit as well.
-    if grows:
-        rules.constant("gl-form", FORM)
-    for place, name in enumerate(kinds(settings), start=1):
+    if "army" in settings:
+        grow(rules, settings, LEVELS, RESEARCHES)
+        train(rules, settings, ready)
+        return
+    for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
-        count = [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"]
-        for form in sorted(later_forms(kind)) if grows else []:
-            count += [
-                f"up-get-fact unit-type-count-total {form} gl-form",
-                f"up-modify-goal gl-count-{place} g:+ gl-form",
-            ]
-        rules.rule(["true"], count)
+        rules.rule(["true"], [f"up-get-fact unit-type-count-total {kind} gl-count-{place}"])
         rules.rule(
             [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"], [f"train {kind}"]
         )

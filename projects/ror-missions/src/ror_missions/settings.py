@@ -103,7 +103,8 @@ class Step(TypedDict, total=False):
 
     minute: float
     researches: list[str]
-    trains: dict[str, int]
+    instead: dict[str, str]  # A newer kind in place of an older one.
+    trains: dict[str, int]  # Kinds on top of those of the start.
     builds: dict[str, int]
     siege: int  # So many siege weapons a wave takes from then on.
     gather: list[int]  # As in a town, from then on.

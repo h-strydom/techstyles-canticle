@@ -120,17 +120,19 @@
         {
           "minute": 13,
           "researches": ["Battle Axe", "Toolworking", "Wheel", "Gold Mining", "Domestication"],
-          "gather": [40, 35, 25, 0]
+          "gather": [45, 30, 25, 0]
         },
         {
           "minute": 17,
           "researches": ["Improved Bow", "Leather Armor for Infantry", "Leather Armor for Archers"],
-          "trains": {"Improved Bowman": 16, "Bowman": 0, "Chariot": 6}
+          "instead": {"Improved Bowman": "Bowman"},
+          "trains": {"Chariot": 6}
         },
         {
           "minute": 22,
           "researches": ["Broad Sword", "Scale Armor for Infantry"],
-          "trains": {"Short Swordsman": 10, "Chariot Archer": 6, "Clubman": 0}
+          "instead": {"Short Swordsman": "Clubman"},
+          "trains": {"Chariot Archer": 6}
         },
         {
           "minute": 33,
@@ -183,6 +185,17 @@
       "town": {"villagers": 16, "gather": [50, 30, 20, 0], "builds": {}, "ages": {}},
       "researches": ["Battle Axe"],
       "trains": {"Scout": 3, "Clubman": 16},
+      "army": [
+        {"minute": 14, "researches": ["Toolworking", "Leather Armor for Infantry"]},
+        {"minute": 20, "instead": {"Short Swordsman": "Clubman"}},
+        {"minute": 26, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
+        {
+          "minute": 33,
+          "researches": ["Metalworking", "Bronze Shield"],
+          "builds": {"Academy": 1},
+          "trains": {"Hoplite": 6}
+        }
+      ],
       "guards": 4,
       "helps": 40,
       "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
