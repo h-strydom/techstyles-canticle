@@ -87,6 +87,17 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### The Rise of Rome
 
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
+- The Birth of Rome: the Umbrians, Samnites, Campanians and Etruscans build a lost Barracks, Stable or Archery Range again.
+- Pyrrhus of Epirus: Pyrrhus builds a lost Barracks, Stable or Dock again.
+- The Battle of the Metaurus: Hasdrubal builds a lost Barracks or Stable again.
+- The Battle of Zama: Carthage builds Barracks or Stables again when you have destroyed all of them, as long as it has villagers.
+- Mithridates: Pontus builds a lost Barracks, Stable or Dock again, and Armenia has a Market for its farms.
+
+### The First Punic War
+
+- The Battle of Agrigentum: the Romans build a lost Barracks or Dock again.
+- The Battle of Mylae: the Romans and Syracusans build a lost Barracks or Dock again.
+- The Battle of Tunis: both Roman towns have a Market for their farms, and the Roman navy's town builds a lost Dock again.
 
 ### Yamato
 

@@ -113,3 +113,4 @@ Status: proposed
 - Not built: that Hannibal keeps to another crossing than Hasdrubal. A script names where its soldiers go, and the game picks the way there.
 - Not built: that Hannibal settles again in the north. Only the full guide tells it, and our town part founds no town at a chosen place.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
+- Hasdrubal builds a lost Barracks or Stable again, as a general opponent does.

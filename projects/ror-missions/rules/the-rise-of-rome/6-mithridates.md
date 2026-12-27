@@ -144,3 +144,4 @@ Status: proposed
 - The Roman fleet is an ally that fights by itself, says the wiki. No guide commands it, and in the file it belongs to player 5. So it is not yours.
 - The build lets the Roman fleet go for the towers and Docks of Pontus, as a script of its own. Where an opponent goes before he has seen you is a place on the coast, which we chose.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)).
+- Pontus builds a lost Barracks, Stable or Dock again. Armenia builds a Market, so that it can farm.

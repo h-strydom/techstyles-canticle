@@ -95,3 +95,4 @@ Status: proposed
 - Not built: Catapult Triremes of Syracuse, so their warships shoot arrows. They start in the Bronze Age and would need the Iron Age and two technologies, while the full guide, on Hardest, tells of an early attack.
 - The guards of the War Chest never board the transport. A second beach takes the landing when something stands at the first.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- Both towns build a lost Barracks or Dock again.

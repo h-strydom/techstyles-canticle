@@ -130,3 +130,4 @@ Status: proposed
 - The guides do not agree on the hour of the first attack from the sea: about minute 13, or soon after the start on Hardest. We take minute 13 for Moderate.
 - The build sends 2, 3 or 5 warships by level, and a transport of 5 with a siege weapon, from minute 13.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- Regulus and the Roman fleet build a Market, so that they can farm. The fleet's town builds a lost Dock or Archery Range again.
