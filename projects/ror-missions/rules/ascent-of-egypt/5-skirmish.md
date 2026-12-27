@@ -63,7 +63,7 @@ Status: approved
 - **Does** (shown): Six soldiers in three groups, one behind the other, and no base. The nearest is a single Axeman.
 - **Does** (decided by the owner): Each group waits where it is, and goes for you as soon as it sees you, as soldiers do in Return of Rome. No script leads them.
 - **You** (shown): Keep your seven soldiers together, shoot from high ground, and aim at one man at a time.
-- **Settings** (assumed): first attack none; size 1 to 3; target who hits it; never looks for you on its own.
+- **Settings** (assumed): first attack none; size 1 to 3; target whoever it sees; never looks for you on its own.
 
 **Watch in the original:** whether a man who is hit fights back, and whether his neighbours help him.
 

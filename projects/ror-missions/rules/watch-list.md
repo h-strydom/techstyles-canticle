@@ -29,8 +29,6 @@ The three Hittite missions come first, because they are built first.
 - Do siege weapons come to the walls of Kadesh, and when? Does the hero Ramesses march with them?
   - Answer: ____
 
-### Ascent of Egypt
-
 ### Glory of Greece
 
 **8. [Alexander the Great](glory-of-greece/8-alexander-the-great.md)**
