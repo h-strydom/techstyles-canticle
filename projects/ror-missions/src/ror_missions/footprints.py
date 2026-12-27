@@ -27,6 +27,7 @@ FIRST_OWNER = TEXT_MARK + b"\x04\x00Gaia"  # The objects of nobody come first. B
 NEAREST, FARTHEST = OBJECT.size, 420  # Bytes from the front of an object to its name.
 STANDING = {10, 80, 90}  # Scenery, buildings and trees. The rest moves, flies, or lies dead.
 LARGEST = 20  # Tiles. A larger object is none.
+SOLID = 2  # Fills its square, whatever type it has. The Ruins have the type of a unit, and fill 3 by 3 tiles.
 WHOLE_TILE = 0.5  # Half the size of an object that fills a tile.
 
 type _Blocks = dict[int, tuple[float, float]]
@@ -86,11 +87,9 @@ def _rome(path: Path) -> dict[str, object]:
         thing = nobody[kind] or somebody[kind]
         if thing is None:
             raise UnreadableError(f"Return of Rome has no object {kind}, and the table names it.")
-        if (
-            thing.type in STANDING
-            and thing.obstruction_type
-            and max(thing.collision_size_x, thing.collision_size_y) >= WHOLE_TILE
-        ):
+        if (thing.obstruction_type == SOLID or (thing.type in STANDING and thing.obstruction_type)) and max(
+            thing.collision_size_x, thing.collision_size_y
+        ) >= WHOLE_TILE:
             blocks[kind] = (round(thing.collision_size_x, 2), round(thing.collision_size_y, 2))
     return {"foot": ground(ON_FOOT), "ship": ground(SHIP_OF_ROME), "blocks": blocks}
 

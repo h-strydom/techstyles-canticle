@@ -326,7 +326,9 @@ def test_the_cracks_of_the_terrain_are_left_out_on_purpose() -> None:
     ]
 
 
-@pytest.mark.parametrize("name", ["ascent-of-egypt-1", "glory-of-greece-3", "reign-of-the-hittites-2"])
+@pytest.mark.parametrize(
+    "name", ["ascent-of-egypt-3", "glory-of-greece-3", "reign-of-the-hittites-2", "enemies-of-rome-1"]
+)
 def test_what_blocks_the_way_stands_on_the_grid_in_its_own_square(name: str) -> None:
     """The owner, 2026-12-27: a tree beside the middle of its square blocks up to four, and units get stuck in it."""
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
