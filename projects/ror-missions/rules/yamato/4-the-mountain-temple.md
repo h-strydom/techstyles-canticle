@@ -107,7 +107,7 @@ Status: proposed
 - **Does** (assumed): General opponent within these limits.
 - **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
 - **Does** (described, Wiki excerpt): War Galleys of the brown Kibi patrol the river and attack villagers who build a Dock.
-- **Settings** (assumed): first attack minute 5; size 1 to 3 ships, and a transport with up to 5 of its soldiers from minute 2; target your boats and Docks, and ashore your camp.
+- **Settings** (assumed): first attack minute 5; size 1 to 3 ships, and a transport with up to 5 of its soldiers from minute 2; target your boats and Docks, and ashore your camp; never leaves its town without a guard.
 
 **Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
 

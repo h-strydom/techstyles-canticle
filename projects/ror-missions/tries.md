@@ -19,6 +19,8 @@ Four maps of the suite, about 50 minutes at normal speed, in the order of what m
 | 7 | 6 (15 min) | `tour` | Two of them go to one place, the next two to the other | Crassus, and the other tours |
 | 8 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
 
+What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
+
 In a mission, look as well: Yamato 4, the brown Kibi land beside your camp from minute 2. Yamato 6, after you pay no more and hold the empty town, a ship of the Soga lands there. Actium, the two groups at your walls wait until minute 2, and Antony's ship comes from minute 8.
 
 ## The suite
