@@ -114,7 +114,7 @@ The owner, 2026-12-27: "In missions where the enemy is expected to attack you, a
 - **Who:** every computer player who attacks, has no town that gathers, and owns a building that trains what he attacks with. His script trains up to his numbers, and his waves are as before.
 - **What:** the price of what he trains, by the game's data. A fleet gets wood, and soldiers get food, wood and gold.
 - **How much:** every building that stands at the start brings the same share, houses and towers too, walls and gates not. With all of them he gets, in the pause between two waves of a level, the price of one wave of middle size. Waves are larger and come sooner on a higher level, so he gets more there. A player who lands also gets the soldiers of the voyages in that time.
-- **How:** one trigger for each building and level, which gives while the building stands ([trickle.py](../src/ror_missions/trickle.py)). His script says on which level it runs. A building that he adds brings nothing, and neither does one that a Priest takes from him, which keeps its old share.
+- **How:** one trigger for each building and level, which gives while the building stands ([trickle.py](../src/ror_missions/trickle.py)). His script says on which level it runs. A building that he adds brings nothing. One that a Priest takes from him still pays him, because it is not destroyed.
 
 Each sheet names the amounts.
 
