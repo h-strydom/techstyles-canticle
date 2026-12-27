@@ -11,9 +11,9 @@ from typing import final
 
 import pytest
 from mission_reading import rules
+from test_gatherers import Town as Movers
 
 from ror_missions.army import PRICES, on_level, price
-from ror_missions.gatherers import ENOUGH, EVERY, PART, SHORT
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
@@ -31,7 +31,8 @@ INCOMES = (0.4, 0.7, 1.0, 1.5, 2.5)  # So much of that.
 # What the game showed in Siege in Canaan on Hard: under 100 food until minute 21, and the first Chariot at 32:15. The
 # model says so at this income, with a wave that lives 150 seconds.
 SHOWN = 0.7
-SPARE_FROM = 8 * 60  # From about here wood and gold pile up, which the model does not count.
+# Wood and gold the model does not earn or spend. The game showed 3000 of each at minute 21, so they grow to that.
+SPARE, SPARE_AT = 3000, 21 * 60
 LIVES = (60, 150, 400)  # So long a wave lives.
 HOUR = 3600
 
@@ -59,7 +60,7 @@ class Play:
     life: int
     grows: bool = True
     start: int | None = None  # So many soldiers stand at home, and without it those of the map.
-    moves: bool = False  # His villagers go to the food while it is short (gatherers.py), with farms for all of them.
+    moves: bool = False  # His villagers change over as the rules of his script say, and find farms enough.
 
 
 @dataclass
@@ -93,7 +94,12 @@ class _Player:
         self.largest, self.pause, self.smallest = found["gl-largest"], found["gl-pause"], found["gl-smallest"]
         share = self.his.get("town", {}).get("gather", [100])[0]
         self.per_second = found["gl-villagers-wanted"] * share / 100 * FOOD_A_MINUTE / 60 * play.income
-        self.more, self.moved = (share + 2 * PART) / share, False
+        self.movers = Movers(mission, number) if play.moves else None
+        gather = self.his.get("town", {}).get("gather", [100, 0, 0, 0])
+        self.sheets = {0: gather} | {
+            on_level(level, step)[0]: step["gather"] for step in self.his.get("army", []) if "gather" in step
+        }
+        self.food_share = share
         self.steps = [
             (second, name, count)
             for step in self.his.get("army", [])
@@ -101,10 +107,21 @@ class _Player:
             for name, count in wanted.items()
         ]
 
+    def move(self, second: int) -> float:
+        """Run the rules that move villagers. Give the food gathered now against that of his first share."""
+        movers = self.movers
+        if movers is None:
+            return 1
+        if gather := self.sheets.get(second):  # New shares of the sheet forget what was moved (army.py).
+            movers.share = dict[str, int](zip(("food", "wood", "gold", "stone"), gather, strict=True))
+            movers.goals = {name: 0 if "moved" in name else value for name, value in movers.goals.items()}
+        spare = min(SPARE, 200 + (SPARE - 200) * second // SPARE_AT)
+        movers.store = {"food": int(self.town.food), "wood": spare, "gold": spare}
+        movers.run(second)
+        return movers.share["food"] / self.food_share
+
     def step(self, second: int) -> None:
-        if self.play.moves and second >= SPARE_FROM and not second % EVERY:
-            self.moved = self.town.food < (ENOUGH if self.moved else SHORT)
-        self.town.food += self.per_second * (self.more if self.moved else 1)
+        self.town.food += self.per_second * self.move(second)
         self.town.away = [each for each in self.town.away if each[0] > second]
         self.train(second)
         self.pay(second)

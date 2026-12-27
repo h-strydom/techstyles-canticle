@@ -4,9 +4,11 @@ In Siege in Canaan on Hard the game showed under 100 food until minute 21, while
 """
 
 import itertools
+import random
 import re
 from typing import final
 
+import pytest
 from mission_reading import rules
 
 from ror_missions.kept import KEPT, all_missions, load
@@ -30,6 +32,8 @@ class Town:
         self.share = {"food": 45, "wood": 30, "gold": 25, "stone": 0}
         self.store = {"food": 0, "wood": 0, "gold": 0}
         self.goals = dict[str, int]()
+        # How far the nearest source lies from where it is brought to, and -1 without one. So the game gives it.
+        self.distance = {"food": 3, "wood": 3, "gold": 3}
         self.changes = list[int]()
 
     def _holds(self, fact: str) -> bool:
@@ -41,6 +45,9 @@ class Town:
             case [amount, how, value] if amount.endswith("-amount"):
                 have = self.store[amount.removesuffix("-amount")]
                 return have < int(value) if how == "<" else have > int(value)
+            case ["dropsite-min-distance", kind, how, value]:
+                away = self.distance[kind]
+                return {"<": away < int(value), ">": away > int(value), ">=": away >= int(value)}[how]
             case ["strategic-number", name, _, value]:
                 return self.share[name.split("-")[1]] >= int(value)
             case _:
@@ -118,3 +125,65 @@ def test_there_are_farms_for_those_who_come_to_the_food() -> None:
 
 def test_nobody_leaves_the_wood_where_a_wonder_is_built_again() -> None:
     assert Town("voices-of-babylon-8", 2).rules == []
+
+
+def _hour(town: Town, store: dict[str, int], start: int = 0, seconds: int = 600) -> None:
+    town.store = store
+    for second in range(start, start + seconds):
+        town.run(second)
+
+
+@pytest.mark.parametrize("away", [-1, 43, 90])
+def test_nobody_moves_to_gold_that_is_not_there(away: int) -> None:
+    """The nearest mine of the second of Egypt 7 lies 90 tiles from his town."""
+    town = Town("ascent-of-egypt-7")
+    town.distance["gold"] = away
+    start = dict(town.share)
+    _hour(town, {"food": 850, "wood": 850, "gold": 0})
+    _hour(town, {"food": 350, "wood": 350, "gold": 350}, 600, 3000)
+    assert town.share == start
+
+
+def test_they_come_back_when_the_gold_runs_out() -> None:
+    town = Town()
+    start = dict(town.share)
+    _hour(town, {"food": 900, "wood": 900, "gold": 0})
+    assert town.share["gold"] > start["gold"]
+    town.distance["gold"] = -1
+    _hour(town, {"food": 350, "wood": 350, "gold": 0}, 600)
+    assert town.share == start
+
+
+def test_nobody_moves_to_food_without_a_source_or_wood_for_a_farm() -> None:
+    town = Town()
+    town.distance["food"] = -1
+    _hour(town, {"food": 0, "wood": 150, "gold": 3000})
+    assert town.changes == []
+
+
+def test_a_gold_share_of_a_fifth_can_be_left() -> None:
+    town = Town("ascent-of-egypt-10")
+    town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
+    _hour(town, {"food": 40, "wood": 200, "gold": 3000})
+    assert town.share == {"food": 60, "wood": 35, "gold": 5, "stone": 0}
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_no_share_goes_below_nothing(seed: int) -> None:
+    town, chance = Town(), random.Random(seed)
+    for turn in range(200):
+        town.store = {kind: chance.choice((0, 350, 900)) for kind in ("food", "wood", "gold")}
+        town.distance["gold"] = chance.choice((-1, 3))
+        for second in range(turn * 60, turn * 60 + 60):
+            town.run(second)
+        assert min(town.share.values()) >= 0, town.share
+        assert sum(town.share.values()) == 100
+        # Nobody passes on what was passed to him, so each can give back all that he got.
+        moved = [name.split("-")[2:] for name, value in town.goals.items() if "moved" in name and value]
+        assert not {source for source, _ in moved} & {short for _, short in moved}, moved
+
+
+def test_farms_leave_the_wood_that_ships_wait_for() -> None:
+    text = script_for(load(MISSIONS[CANAAN]), CANAAN, 2)
+    (farms,) = (rule for rule in rules(text) if "gl-farms-short" in rule.partition("=>")[0])
+    assert "(wood-amount >= 300)" in farms
