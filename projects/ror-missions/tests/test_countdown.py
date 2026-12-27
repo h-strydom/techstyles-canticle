@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from ror_missions import changes, ending
+from ror_missions import converted as converted_by
 from ror_missions.comfort import switched_on
-from ror_missions.converted import converted
 from ror_missions.countdown import SET, SUBTRACT, YEARS
 from ror_missions.ending import HELD_SECONDS, end
 from ror_missions.kept import KEPT, all_missions, load
@@ -31,9 +32,9 @@ def _changes(trigger: Trigger, variable: int) -> list[tuple[int, int]]:
     ]
 
 
-@pytest.mark.parametrize("who", ["Romans", "Hannibal", "Hasdrubal"])
+@pytest.mark.parametrize("who", ["Macedonians", "Satrapy of Lydia", "Satrapy of Eber-Nari", "Persian Army"])
 def test_the_years_of_a_wonder_stand_on_the_screen_while_it_stands(who: str) -> None:
-    manager = _ended("the-rise-of-rome-4").trigger_manager
+    manager = _ended("glory-of-greece-8").trigger_manager
     named = {each.name: each for each in manager.triggers}
     line = named[f"{who}, a Wonder: the years on the screen"]
     assert line.short_description == f"<{who}, a Wonder> years left: {who} holds a Wonder"
@@ -52,21 +53,24 @@ def test_the_years_of_a_wonder_stand_on_the_screen_while_it_stands(who: str) -> 
 
 
 def test_no_two_counters_share_a_variable() -> None:
-    manager = _ended("the-rise-of-rome-4").trigger_manager
+    manager = _ended("glory-of-greece-8").trigger_manager
     numbers = [each.variable_id for each in manager.variables]
     assert len(numbers) == len(set(numbers))
     seconds = {
         each.conditions[0].variable for each in manager.triggers if each.name.endswith("holds a Wonder for 2000 years")
     }
-    assert len(seconds) == 3
+    assert len(seconds) == 4
     assert not seconds & set(numbers)
 
 
-def test_the_last_mission_of_greece_has_the_wonder_victory_of_the_game(tmp_path: Path) -> None:
-    """The owner: "where's the normal wonder victory things?". The banner of the game was seen there (2026-12-27)."""
+def test_a_mission_can_have_the_wonder_victory_of_the_game(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No mission has it yet: its banner came only when the match before had the same victory (2026-12-27)."""
+    assert not changes.counts_wonders_itself("glory-of-greece-8")
+    for module in (changes, ending, converted_by):
+        monkeypatch.setattr(module, "counts_wonders_itself", "glory-of-greece-8".__eq__)
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "glory-of-greece-8")
     made = opened(convert(mission, tmp_path, switched_on(), kept_texts(KEPT)))
     assert int(made.option_manager.victory_condition) == 0  # Standard.
-    _ = converted(mission, tmp_path / "again", switched_on(), kept_texts(KEPT))  # And nothing is wrong with the file.
+    _ = converted_by.converted(mission, tmp_path / "again", switched_on(), kept_texts(KEPT))  # The file is right too.
     assert [each.name for each in made.trigger_manager.triggers if "holds a Wonder" in each.name] == []
     assert [each.name for each in made.trigger_manager.triggers if "own 1 Wonder inside" in each.name]
