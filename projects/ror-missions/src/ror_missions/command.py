@@ -12,6 +12,7 @@ from ror_missions.build import build
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.converted import compared, converted
+from ror_missions.crash import logged
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, index, page
 from ror_missions.facts import facts, summary
@@ -253,6 +254,9 @@ def _install(options: _Options) -> int:
         # The update itself is done, so this is not a failure of `git take`.
         print(f"Not installed: {' '.join(str(problem).split())} When that is put right, run `git take` again.")
         return 0
+    except Exception as problem:  # noqa: BLE001 a player cannot read a traceback, and the file keeps all of it
+        print(logged(problem))
+        return 0 if options.after_take else 2
 
 
 _DOERS: dict[str, Callable[[_Options], int]] = {

@@ -98,3 +98,26 @@ def test_after_a_take_a_problem_is_one_line_and_no_failure(
     assert len(said) == 1
     assert "git take" in said[0]
     assert files_of(mod) == before
+
+
+@pytest.mark.parametrize("more", [["--after-take"], []])
+def test_a_bug_is_one_line_and_its_traceback_is_in_a_log(
+    more: list[str],
+    profile: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def broken(*_: object) -> list[str]:
+        raise KeyError("lost word")
+
+    monkeypatch.setattr(install, "inputs_of", broken)
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    assert run(profile, *more) == (0 if more else 2)
+    printed = capsys.readouterr()
+    told = [line for line in (printed.out + printed.err).splitlines() if "lost word" in line]
+    assert len(told) == 1
+    assert "Traceback" not in printed.out + printed.err
+    (log,) = tmp_path.glob("*.log")
+    assert str(log) in told[0]
+    assert "Traceback" in log.read_text(encoding="utf-8")
