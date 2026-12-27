@@ -13,7 +13,7 @@ from ror_missions import progress, settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
-from ror_missions.ending import DEFENSIVE, STAND_GROUND, end
+from ror_missions.ending import end
 from ror_missions.landing import Landing, by_sea
 from ror_missions.layout import laid_out
 from ror_missions.names import object_name
@@ -21,6 +21,8 @@ from ror_missions.opponents import general, script_for
 from ror_missions.scouting import way
 from ror_missions.settings import Scouting, Settings, numbers
 from ror_missions.shores import shore
+from ror_missions.sources import TRAIN_TIME
+from ror_missions.stances import DEFENSIVE, STAND_GROUND
 from ror_missions.waves import Leader
 from scenarios.library import Scenario
 
@@ -111,11 +113,12 @@ def test_the_river_outpost_is_not_won_by_destroying_the_nubians() -> None:
     assert not [name for name in wins if "is defeated" in name]
 
 
-def test_nobody_in_egypt_has_the_order_to_stand_still() -> None:
+def test_no_soldier_in_egypt_has_the_order_to_stand_still() -> None:
     """The Raiders of Skirmish had it. The owner, who played it: they "shouldn't be on standground" (2026-12-27)."""
     for number in MISSIONS:
         scenario, _ = _ending(number)
-        effects = [effect for each in scenario.trigger_manager.triggers for effect in each.effects]
+        orders = [each for each in scenario.trigger_manager.triggers if "holds back a Stone Thrower" not in each.name]
+        effects = [effect for each in orders for effect in each.effects]
         assert not [each for each in effects if each.attack_stance == STAND_GROUND]
 
 
@@ -177,10 +180,10 @@ def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
     assert min(_values(_script("7", 3), "gl-first")) - 60 >= 15 * 60  # Never before the first quarter of an hour.
 
 
-def test_the_stone_thrower_stays_at_home_in_the_first_attack() -> None:
-    text = _script("8", 2)
+def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
+    text = script_for(campaign_missions("the-first-punic-war")["1"], "the-first-punic-war-1", 3)
     assert _values(text, "gl-siege") == [0, 0, 0]
-    assert _values(text, "gl-siege-later") == [1, 1, 1]
+    assert min(_values(text, "gl-siege-later")) >= 1
     listed = rules(text)
     leaves = next(place for place, rule in enumerate(listed) if "up-create-group" in rule)
     later = next(place for place, rule in enumerate(listed) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
@@ -190,7 +193,7 @@ def test_the_stone_thrower_stays_at_home_in_the_first_attack() -> None:
 
 def test_ships_leave_and_the_soldiers_stay() -> None:
     for mission, number in (("7", 4), ("9", 2), ("10", 2), ("11", 2)):
-        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group" in rule)
+        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
         assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -216,11 +219,11 @@ def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
     searches = picking(text).split("(up-full-reset-search)")[1:]
     assert searches
-    assert all("(up-filter-distance c: -1 c: 25)" in search.partition("(up-find-local ")[0] for search in searches)
+    assert all("(up-filter-distance c: -1 c: 30)" in search.partition("(up-find-local ")[0] for search in searches)
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     (home,) = (thing for thing in original.players[1].objects if object_name(thing.kind) == "Town Center")
     soldiers = [thing for thing in original.players[1].objects if object_name(thing.kind) in {"Bowman", "Clubman"}]
-    near = [thing for thing in soldiers if (thing.x - home.x) ** 2 + (thing.y - home.y) ** 2 <= 25**2]
+    near = [thing for thing in soldiers if (thing.x - home.x) ** 2 + (thing.y - home.y) ** 2 <= 30**2]
     assert len(near) >= 12 + settings.all_settings()["ascent-of-egypt-12"]["2"].get("guards", 0)
     assert len(soldiers) - len(near) >= 16
 
@@ -290,12 +293,43 @@ def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     assert text.count("(up-group-size") == 1
 
 
-def test_nobody_lands_before_the_game_has_shown_it() -> None:
-    for number, original in MISSIONS.items():
-        for player in original.players[1:]:
-            assert "gl-landing-step" not in _script(number, player.number)
+def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:
+    landing = {
+        (number, player.number)
+        for number, original in MISSIONS.items()
+        for player in original.players[1:]
+        if "gl-landing-step" in _script(number, player.number)
+    }
+    assert landing == {("10", 2), ("11", 2)}
 
 
 def test_the_docks_that_ships_look_for_are_all_forms_of_it() -> None:
     aims = "".join(rule for rule in rules(_script("10", 2)) if "up-find-remote" in rule)
     assert all(f"up-find-remote c: {form} " in aims for form in switched(("Dock",), "buildings"))
+
+
+def test_the_stone_thrower_of_religion_is_held_back() -> None:
+    """The owner, 2026-12-27: "hold the stone thrower back, otherwise after the first attack it gets given over"."""
+    scenario, _ = _ending("8")
+    (order,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("holds back a Stone Thrower"))
+    (effect,) = order.effects
+    assert (effect.attack_stance, effect.source_player) == (STAND_GROUND, 2)
+    (held,) = effect.selected_object_ids
+    (thrower,) = (unit for player in scenario.unit_manager.units for unit in player if unit.reference_id == held)
+    assert (int(thrower.x), int(thrower.y), thrower.player) == (14, 36, 2)
+    script = script_for(MISSIONS["8"], "ascent-of-egypt-8", 2)
+    assert "siege-weapon-class" not in script
+
+
+def test_your_wonder_goes_up_fast_in_the_mission_about_it_and_nowhere_else() -> None:
+    """The owner, 2026-12-27: they "made the wonder, only on this missions, build a lot faster"."""
+    fast = {
+        number: [
+            (effect.object_list_unit_id, effect.source_player, effect.quantity)
+            for each in _ending(number)[0].trigger_manager.triggers
+            for effect in each.effects
+            if effect.object_attributes == TRAIN_TIME
+        ]
+        for number in MISSIONS
+    }
+    assert {number: found for number, found in fast.items() if found} == {"11": [(276, 1, 875)]}

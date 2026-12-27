@@ -27,13 +27,10 @@ OPPONENTS = [
 ANY_TOWN = ("House", "Storage Pit", "Granary", "Farm")  # The general town script builds these.
 
 
-def _can(mission: str, number: int) -> set[int]:
-    """Give what he can come to train and build, with what stands, what he builds and what he researches."""
-    player, his = load(MISSIONS[mission]).players[number - 1], all_settings()[mission][str(number)]
-    town = his.get("town", {})
-    builds = [rome_id(name) for name in (*town.get("builds", {}), *(ANY_TOWN if "town" in his else ()))]
-    asked = [*his.get("researches", []), *town.get("ages", {})]
-    taker = Taker(
+def taker(mission: str, number: int) -> Taker:
+    """Give what the file says of an opponent, for a walk through the tree."""
+    player = load(MISSIONS[mission]).players[number - 1]
+    return Taker(
         name=player.name,
         human=False,
         civilization=civilization(player.civilization),
@@ -46,8 +43,16 @@ def _can(mission: str, number: int) -> set[int]:
         without_buildings=switched(player.switched_off, "buildings"),
         without_technologies=switched(player.switched_off, "technologies"),
     )
+
+
+def _can(mission: str, number: int) -> set[int]:
+    """Give what he can come to train and build, with what stands, what he builds and what he researches."""
+    his = all_settings()[mission][str(number)]
+    town = his.get("town", {})
+    builds = [rome_id(name) for name in (*town.get("builds", {}), *(ANY_TOWN if "town" in his else ()))]
+    asked = [*his.get("researches", []), *town.get("ages", {})]
     standing = [rome_id(name) for name in _standing(mission, number)]
-    return trainable(taker, standing, builds, [RESEARCHES[name] for name in asked])
+    return trainable(taker(mission, number), standing, builds, [RESEARCHES[name] for name in asked])
 
 
 @pytest.mark.parametrize(("mission", "number"), OPPONENTS)

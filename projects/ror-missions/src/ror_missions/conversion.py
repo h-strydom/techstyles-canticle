@@ -63,17 +63,19 @@ def new_object(kind: int) -> int:
     return int(_row(_table()["objects"], "object", kind)["id"])
 
 
-def new_direction(kind: int, direction: float, at: tuple[float, float] = (0.0, 0.0)) -> float:
+def pictures(kind: int) -> tuple[float, ...]:
+    """Return the frames that a kind of scenery can show, when `rocks.py` picks one of them for each place."""
+    row = _row(_table()["objects"], "object", kind)
+    return tuple(float(shape) for shape in cast("list[int]", cast("object", row.get("spread", []))))
+
+
+def new_direction(kind: int, direction: float) -> float:
     """Return where an object looks. The direction of scenery chooses its picture in Return of Rome.
 
     A row can name one frame for a kind, or how many frames there are, and then the directions of the original are
-    counted round them. It can also name several frames to `spread`, and then the place `at` picks one of them.
+    counted round them.
     """
     row = _row(_table()["objects"], "object", kind)
-    if "spread" in row:
-        shapes = cast("list[int]", cast("object", row["spread"]))
-        x, y = (int(each) for each in at)
-        return float(shapes[((x * 73856093) ^ (y * 19349663)) // 16 % len(shapes)])
     if "frames" in row:
         return direction % int(row["frames"])
     return float(row.get("frame", direction))

@@ -66,7 +66,7 @@ Read from the original with the SHA-256 `fa1c38f5250d9dbea8bfb34098bf416b09965b5
 
 ### Differences from the original
 
-None known.
+- **You** build the Wonder in a quarter of the time of Return of Rome: 875 seconds of one villager's work, and not 3500. AoE1 DE made it faster in this mission only, as the owner knows (2026-12-27: "only on this missions, build a lot faster"). Its file does not show by how much: the game's own number is 8000 everywhere. So the quarter is a guess.
 
 ## 4. Intended behaviour
 
@@ -93,9 +93,12 @@ Status: approved
 - **Goal** (shown): The same as the allied Canaanites: a harbour for your trade.
 - **Settings** (assumed): first attack none; size none; target none; never fights.
 
+**Watch in the original:** in which minute the first soldiers land, how many and where, and how often they come again.
+
 ## 5. Open doubts and known faults
 
 - The Canaanites (2) are allies of both harbours, which are allies of you.
 - **This mission needs a landing.** The owner saw it, and without it the mission loses its main danger. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
 - In the game of 1997 the Canaanites had villagers and kept coming. In AoE1 DE they have none, as the file shows too.
-- **The build lands nobody yet.** The Canaanites (2) send only their warships, and their soldiers guard the base. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).
+- **The build lands since 2026-12-27**, after the owner played it: "wonder egypt missions also doesn't land troops". The owner's earlier word on these landings is that they are "one of the most oppresive parts of the mission", so they come again and again. They are not seen in this mission.
+- **In the build** a voyage of the Canaanites takes up to 5 soldiers, one of them a Stone Thrower. On Moderate the first is in minute 6, and 6 voyages in all. On Standard minute 9 and 4 voyages of 3, on Hard minute 4.5 and 8 voyages with shorter pauses. Four landings of 10 are the most that *Settings* allows, and Hard reaches that.

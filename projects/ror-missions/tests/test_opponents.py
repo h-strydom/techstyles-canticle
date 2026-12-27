@@ -324,6 +324,26 @@ def test_the_sources_of_a_town_give_half_as_much_again_at_a_smaller_income() -> 
     assert more * slower == pytest.approx(0.9)
 
 
+def test_on_hard_the_sources_last_half_as_long_again_at_the_same_income() -> None:
+    """The owner, 2026-12-27: "make then enemies resources last 50% longer? We should decrease the rate"."""
+    mission = "reign-of-the-hittites-2"
+    scenario, numbers = laid_out(MISSIONS[mission], mission)
+    _ = end(scenario, MISSIONS[mission], numbers, mission, Comfort())
+    hard = [each for each in scenario.trigger_manager.triggers if each.name.endswith("even longer on Hard")]
+    assert [[condition.ai_signal for condition in each.conditions] for each in hard] == [[73], [74], [75]]
+    more, slower = 1.0, 1.0
+    for effect in hard[0].effects:
+        factor = float(effect.quantity) if effect.operation == MULTIPLY else 1 / effect.quantity
+        more *= factor if effect.tribute_list == 189 else 1
+        slower *= factor if effect.object_list_unit_id == 123 else 1
+    assert more == pytest.approx(1.5)
+    assert more * slower == pytest.approx(1)
+    for number in (3, 4, 5):
+        script = script_for(MISSIONS[mission], mission, number)
+        (tells,) = (rule for rule in script.split("(defrule") if f"(set-signal {70 + number})" in rule)
+        assert "(difficulty <= 1)" in tells
+
+
 def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
     text = script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2)
     rules = [rule for rule in text.split("(defrule") if rule]

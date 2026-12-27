@@ -1,10 +1,13 @@
-"""Makes the sources of an opponent last longer, by triggers alone (rules/README.md, "Sources that last longer").
+"""Changes how fast work goes, by triggers alone: sources that last longer, and a Wonder that goes up fast.
 
-The work of each villager names a factor of his player. It says how much the player gets for what leaves the source. We
-make it 150%, and the villagers 60% as fast, so the income is 90%. The numbers of both are read from the game's data.
+For the sources of an opponent see rules/README.md, "Sources that last longer". The work of each villager names a factor
+of his player. It says how much the player gets for what leaves the source. We make it 150%, and the villagers 60% as
+fast, so the income is 90%. The numbers of both are read from the game's data.
 """
 
-from scenarios.library import Scenario, new_trigger
+from ror_missions.changes import seconds_for_wonder
+from ror_missions.conversion import switched
+from scenarios.library import Scenario, Trigger, new_trigger
 
 FACTORS = (47, 79, 189, 190, 216, 219)  # Gold, stone, wood, food from bushes, farms and hunting, herds, and fish.
 # A villager has another id for each kind of work. The last four are fishing boats.
@@ -14,21 +17,36 @@ GATHERERS = {
     **{"shepherd": (590, 592, 1891, 1892), "boat": (13, 15, 2171, 2174)},
 }
 WORK_RATE = 13
-MULTIPLY, DIVIDE = 4, 5
-MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))  # Triggers count in whole numbers.
+TRAIN_TIME = 101  # Of a building: the seconds that one villager takes for it.
+SET, MULTIPLY, DIVIDE = 1, 4, 5
+type _Steps = tuple[tuple[int, int], ...]  # Triggers count in whole numbers.
+MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))
+MORE_ON_HARD, SLOWER_ON_HARD = ((3, MULTIPLY), (2, DIVIDE)), ((2, MULTIPLY), (3, DIVIDE))  # On top of those.
+HARD = 70  # The signal of a script on Hard. The number of its player is added.
 
 
 def last_longer(scenario: Scenario, player: int, name: str) -> None:
-    """Give a player 150% out of each source, at 60% of the speed, from the second second on."""
-    change = new_trigger(scenario, f"{name}: sources last longer")
-    _ = change.new_condition.timer(timer=1)
+    """Give a player 150% out of each source, at 60% of the speed, from the second second on.
+
+    On Hard it is 225% at 40%, so a source lasts half as long again at the same income. His script knows the level, and
+    tells it.
+    """
+    always = new_trigger(scenario, f"{name}: sources last longer")
+    _ = always.new_condition.timer(timer=1)
+    _change(always, player, MORE, SLOWER)
+    hard = new_trigger(scenario, f"{name}: sources last even longer on Hard")
+    _ = hard.new_condition.ai_signal(ai_signal=HARD + player)
+    _change(hard, player, MORE_ON_HARD, SLOWER_ON_HARD)
+
+
+def _change(change: Trigger, player: int, more: _Steps, slower: _Steps) -> None:
     for factor in FACTORS:
-        for quantity, operation in MORE:
+        for quantity, operation in more:
             _ = change.new_effect.modify_resource(
                 quantity=quantity, tribute_list=factor, source_player=player, operation=operation
             )
     for kind in (each for kinds in GATHERERS.values() for each in kinds):
-        for quantity, operation in SLOWER:
+        for quantity, operation in slower:
             _ = change.new_effect.modify_attribute(
                 quantity=quantity,
                 object_list_unit_id=kind,
@@ -36,3 +54,20 @@ def last_longer(scenario: Scenario, player: int, name: str) -> None:
                 operation=operation,
                 object_attributes=WORK_RATE,
             )
+
+
+def fast_wonder(scenario: Scenario, mission: str) -> None:
+    """Let the Wonder of the person go up faster, in a mission that is about it."""
+    if not (seconds := seconds_for_wonder(mission)):
+        return
+    change = new_trigger(scenario, "The Wonder goes up fast")
+    _ = change.new_condition.timer(timer=1)
+    wonder_takes(change, 1, seconds)
+
+
+def wonder_takes(trigger: Trigger, player: int, seconds: int) -> None:
+    """Set how long one villager of a player builds a Wonder."""
+    (wonder,) = switched(("Wonder",), "buildings")
+    _ = trigger.new_effect.modify_attribute(
+        quantity=seconds, object_list_unit_id=wonder, source_player=player, operation=SET, object_attributes=TRAIN_TIME
+    )

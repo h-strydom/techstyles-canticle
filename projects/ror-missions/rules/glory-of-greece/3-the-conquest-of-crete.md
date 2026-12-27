@@ -107,7 +107,8 @@ Read from the original with the SHA-256 `0b432fcc0dcb62d45cc4fac9bcaed73ccd28275
 
 ### Differences from the original
 
-- **The town of nobody comes to you as a whole**, with its walls and people, when something of yours comes within 4 tiles of it. A trigger does it ([Gaia](../README.md#gaia)).
+- **The town of nobody comes to you as a whole**, with its walls and people, when something of yours comes within 4 tiles of it. A trigger does it ([Gaia](../README.md#gaia)). The owner, 2026-12-27: "you should only get the base when you get there, you needs to actually run your units back".
+- **Your flag beside that town, at (9, 90), belongs to nobody here.** The town was yours in the first second, probably because of it: it stands one tile outside the areas of our trigger, and nothing else of yours is near.
 
 ## 4. Intended behaviour
 
@@ -144,5 +145,5 @@ Status: proposed
 
 - The first nine soldiers are the only ones you own. Ten villagers, four Priests, four Cavalry and a Town Center are Gaia and wait for you.
 - The Pelasgians send nothing before you have a Town Center, and then not before minute 25. A trigger tells their script.
-- **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). Nobody has seen it in the game.
+- **The town of nobody** is yours by a trigger, if the game does not give it to you itself ([Gaia](../README.md#gaia)). It was seen in the game, and too early, because of the flag. That it waits now has not been seen.
 - The Minoans train Stone Throwers from what they gather, and everybody may have 200 in our build. So their army can grow beyond that of the original. Nothing holds their soldiers to their towers but a short way of 12 tiles to help each other.

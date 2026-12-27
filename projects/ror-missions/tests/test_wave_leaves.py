@@ -1,0 +1,157 @@
+"""A wave that has just left stays out, whatever else the script does in the passes around it.
+
+The rules of the script run in order, as in the game. A goal begins with -1, and the game counts a new group only when
+the script runs again.
+"""
+
+import operator
+import re
+from collections.abc import Callable
+
+import pytest
+
+from ror_missions.comfort import switched_on
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import short_name, wanted
+from ror_missions.opponents import script_for
+
+MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
+# Ships of Naval Warfare, soldiers of Siege in Canaan, and the soldiers who take turns at the farms of the slaves.
+SENDERS = [("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("enemies-of-rome-3", 2)]
+LATE, PAUSE_AT_LEAST = 3000, 60  # A time after every first wave, and less than every pause.
+MODERATE = 2
+COMPARE: dict[str, Callable[[int, int], bool]] = {
+    **{"==": operator.eq, "!=": operator.ne, ">=": operator.ge},
+    **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
+}
+CHANGE: dict[str, Callable[[int, int], int]] = {
+    **{"=": lambda _, by: by, "+": operator.add, "-": operator.sub, "/": lambda value, by: value // by},
+    **{"*": operator.mul, "min": min, "max": max},
+}
+# What a builder of the town waits for, before he looks for a place far away.
+BUILDER = ("dropsite-min-distance", "building-type-count-total", "up-pending-objects", "can-build")
+
+
+def _lines(part: str) -> list[list[str]]:
+    return [str(found[1]).split() for found in re.finditer(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)]
+
+
+class _Stand:
+    def __init__(self, text: str) -> None:
+        plain = "\n".join(line.partition(";")[0] for line in text.splitlines())
+        self.names: dict[str, int] = {
+            str(found[1]): int(found[2]) for found in re.finditer(r"\(defconst (\S+) (-?\d+)\)", plain)
+        }
+        self.rules: list[tuple[list[list[str]], list[list[str]]]] = [
+            (_lines(facts), _lines(actions))
+            for facts, _, actions in (rule.partition("=>") for rule in plain.split("(defrule")[1:])
+        ]
+        self.goals: dict[int, int] = {}
+        self.gone: set[int] = set()
+        self.group: int = 0
+        self.picked: int = 0  # Those whom the game counts from the next pass on.
+        self.home: int = 0  # How often the wave was sent home.
+        self.timer: bool = False
+        self.builds: bool = False  # Whether a builder of the town finds his reason.
+        self.time: int = 0
+
+    def value(self, word: str) -> int:
+        return self.names.get(word, int(word) if word.lstrip("-").isdigit() else 0)
+
+    def goal(self, word: str) -> int:
+        return self.goals.get(self.value(word), -1)
+
+    def holds(self, fact: list[str]) -> bool:
+        match fact:
+            case ["true"]:
+                found = True
+            case ["difficulty", how, level]:
+                found = COMPARE[how](MODERATE, int(level))
+            case ["goal", name, other]:
+                found = self.goal(name) == self.value(other)
+            case ["up-compare-goal", name, how, other]:
+                by = self.goal(other) if how.startswith("g:") else self.value(other)
+                found = COMPARE[how.removeprefix("g:").removeprefix("c:")](self.goal(name), by)
+            case ["timer-triggered", "2"]:
+                found = self.timer
+            case ["up-group-size", "c:", "wave", how, size]:
+                found = COMPARE[how](self.group, int(size))
+            case [word, *_]:
+                found = self.builds and word in BUILDER
+            case _:
+                found = False
+        return found
+
+    def do(self, action: list[str]) -> None:
+        match action:
+            case ["set-goal", name, value]:
+                self.goals[self.value(name)] = self.value(value)
+            case ["up-modify-goal", name, how, other]:
+                kind, _, sign = how.partition(":")
+                by = self.goal(other) if kind == "g" else self.value(other)
+                self.goals[self.value(name)] = CHANGE[sign](self.goal(name), by)
+            case ["up-get-fact", "game-time", _, name]:
+                self.goals[self.value(name)] = self.time
+            case ["up-get-search-state", name]:
+                for place, value in enumerate((30, 30, 0, 0)):  # 30 of our own are there.
+                    self.goals[self.value(name) + place] = value
+            case ["up-create-group", _, _, "c:", "wave"]:
+                self.picked = 3
+            case ["up-reset-group", "c:", "wave"]:
+                self.group = self.picked = 0
+            case ["up-target-point", "gl-home-x", *_] if self.group:
+                self.home += 1
+            case _:
+                pass
+
+    def turn(self, *, timer: bool = False, builds: bool = False) -> None:
+        self.timer, self.builds = timer, builds
+        self.group, self.picked = self.group or self.picked, 0
+        for place, (facts, actions) in enumerate(self.rules):
+            if place not in self.gone and all(self.holds(fact) for fact in facts):
+                for action in actions:
+                    if action == ["disable-self"]:
+                        self.gone.add(place)
+                    else:
+                        self.do(action)
+
+
+def _begun(mission: str, number: int) -> _Stand:
+    """Run a script through its first passes, and then on to a time after every first wave."""
+    stand = _Stand(script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number))
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    return stand
+
+
+def _picks(stand: _Stand, *, timer: bool = False) -> _Stand:
+    for _ in range(4):
+        stand.turn(timer=timer)
+        if stand.picked:
+            return stand
+    raise AssertionError("No wave was picked.")
+
+
+def _stays_out(stand: _Stand, *, timer: bool = False, builds: bool = False) -> None:
+    for _ in range(3):
+        stand.turn(timer=timer, builds=builds)
+    assert stand.group
+    assert not stand.home
+    assert stand.goal("gl-next-wave") >= LATE + PAUSE_AT_LEAST  # The pause counts, so the next one is not at once.
+
+
+@pytest.mark.parametrize(("mission", "number"), SENDERS)
+def test_a_wave_stays_out_when_nothing_else_happens(mission: str, number: int) -> None:
+    _stays_out(_picks(_begun(mission, number)))
+
+
+@pytest.mark.parametrize(("mission", "number"), SENDERS)
+def test_a_wave_stays_out_when_a_builder_is_busy_in_the_next_pass(mission: str, number: int) -> None:
+    """The one who puts a Storage Pit beside far gold used the goal by which a wave says that it has left."""
+    _stays_out(_picks(_begun(mission, number)), builds=True)
+
+
+@pytest.mark.parametrize(("mission", "number"), SENDERS)
+def test_a_wave_stays_out_when_the_timer_of_the_orders_runs_out_as_it_leaves(mission: str, number: int) -> None:
+    _stays_out(_picks(_begun(mission, number), timer=True))

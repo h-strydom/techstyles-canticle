@@ -95,7 +95,7 @@ def test_a_late_wave_can_be_smaller_than_the_one_before(mission: str, number: in
         values = numbers(level, settings)
         if values["gl-smallest"] <= values["gl-largest"]:
             continue
-        (after,) = (rule for rule in _rules(mission, number) if "set-goal gl-smallest" in rule and "gl-order 8" in rule)
+        (after,) = (rule for rule in _rules(mission, number) if "set-goal gl-smallest" in rule and "gl-left 1" in rule)
         (fewest,) = re.finditer(r"set-goal gl-smallest (\d+)", after)
         assert int(str(fewest[1])) < values["gl-largest"], level
 

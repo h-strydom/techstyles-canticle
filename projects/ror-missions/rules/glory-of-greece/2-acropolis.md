@@ -59,6 +59,10 @@ Read from the original with the SHA-256 `f4609d0c183a76f3b89274cefa62ceb2f0dbf0e
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** Only the two Sentry Towers do, together with the Ruins. The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". The file counts it.
+
 ### Differences from the original
 
 None known.
@@ -74,6 +78,8 @@ Status: proposed
 - **Does** (assumed): General opponent that goes for the mines first.
 - **Does** (described, Forum): At the release in 2018 it came with 3 or 4 Scouts within five minutes, and then with 10 to 15 Axemen.
 - **Does** (described, Full guide): Stays in the Tool Age for a very long time, with many soldiers.
+- **Does** (seen): The waves stay as they are, and the soldiers get better. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance".
+- **Does** (assumed): The steps, in minutes on Moderate. 14: Toolworking and Leather Armor. 20: Short Swordsmen instead of new Clubmen. 26: Broad Sword and Scale Armor. 33: Metalworking, Bronze Shield, and an Academy with 6 Hoplites on top.
 - **You** (shown): Save your first stone for towers, and hold stone and gold mines. The Ruins lie close to its towers at (58, 1).
 - **Settings** (assumed): first attack minute 5, with its Scouts; size 3, later 6 to 12; target your miners and your nearest tower; never gives up the houses at the Ruins without a fight.
 

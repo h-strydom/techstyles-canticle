@@ -7,6 +7,7 @@ script waits for. Whoever is not in opponents.json stands still.
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from ror_missions.army import grow, train
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
 from ror_missions.limits import later_forms
@@ -17,6 +18,7 @@ from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, beaches, camp, cut_off, shore
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
+from ror_missions.sources import HARD
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -26,6 +28,8 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
+    **{"Metalworking": 51, "Bronze Shield": 47},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
@@ -126,6 +130,10 @@ def _army(rules: Rules, settings: Settings) -> None:
         if "town" in settings
         else []
     )
+    if "army" in settings:
+        grow(rules, settings, LEVELS, RESEARCHES)
+        train(rules, settings, ready)
+        return
     if any(later_forms(rome_id(name)) for name in settings.get("trains", {})):
         rules.constant("gl-form", FORM)
     for place, name in enumerate(settings.get("trains", {}), start=1):
@@ -185,6 +193,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             first=0,  # The level sets the times and the size.
             pause=0,
             siege=plan.get("siege", 0),
+            counted="times" in plan,
             near=plan.get("near", 30),
         )
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
@@ -256,6 +265,7 @@ def general(
     if "town" in settings:
         rules = Rules()
         _town(rules, settings["town"])
+        rules.rule([LEVELS["hard"]], [f"set-signal {HARD + leads.number}", "disable-self"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))

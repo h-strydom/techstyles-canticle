@@ -41,13 +41,18 @@ Each line has a mark. **Shown**: the mission itself shows it, by its units, plac
 
 **For what stands on the map, the file is the only source:** places, units, the starting stock, civilizations and ages, and what is switched off.
 
-Part 3 of a document always tells what the file says, because a command writes it. In five missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
+Part 3 of a document always tells what the file says, because a command writes it. In ten missions that is not how they are won or lost. There the heading *Won and lost otherwise than the file says* stands right below, and a build follows it.
 
 | Mission | What counts instead |
 |---|---|
 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | To destroy all Nubians does not win: only the two Sentry Towers and the Town Center do |
+| [Claiming Territory](glory-of-greece/1-claiming-territory.md) | To defeat all enemies does not win: only the Farms do, five of yours and none of the Pelasgians |
+| [Acropolis](glory-of-greece/2-acropolis.md) | To defeat Tiryns does not win: only the two Sentry Towers and the Ruins do |
+| [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | To defeat all enemies does not win: only a Wonder does |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
+| [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |
+| [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | To defeat all enemies does not win: only the twelve Sentry Towers do |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | You win with both Wonder goals, also when Romans still live |
 
@@ -73,6 +78,8 @@ StrategyWiki and Age of Empires Heaven refuse automated readers too. A doubt nam
 
 Where a document says "General opponent", nothing in the mission asks for more than this. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest.
 
+Where a document names steps for his army, it gets better as the mission goes on. From the minute of a step he researches its upgrades, trains its kinds, trains better kinds in place of weak ones, and may add kinds on top. The minutes and numbers follow [the level](#difficulty). **The waves come first:** he researches only while the next wave stands ready, so no wave is later or smaller for it, and his last age comes before upgrades. The owner asked for it on 2026-12-27. So far [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) and [Acropolis](glory-of-greece/2-acropolis.md) have steps.
+
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
 - An army before a closed wall or gate breaks through it.
@@ -88,7 +95,7 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 | | Standard | Moderate | Hard |
 |---|---|---|---|
-| How long its sources last | The same on every level, see [below](#sources-that-last-longer) | The same | The same |
+| How long its sources last | See [below](#sources-that-last-longer) | The same as on Standard | Half as long again |
 | Villagers and ages | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
 | How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
 | How large | Two thirds of the soldiers | As the document says | A third more |
@@ -109,6 +116,8 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 | What 100 wood in a tree gives in the end | 100 | 150 |
 | How fast a source gets smaller | 100% | 60% |
 | What a villager brings home in a minute | 100% | 90% |
+
+**On Hard its sources last half as long again**, at the same income: 100 wood in a tree give 225, and the villagers take 40% as fast. The owner, 2026-12-27: "for all hard missions can we make then enemies resources last 50% longer? We should decrease the rate to compensate, just so they don't run out of steam". We read "hard missions" as the level Hard.
 
 **The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
 
@@ -156,7 +165,7 @@ Nobody wins by an alliance: our maps count only the goals of the mission. In [ou
 
 ### Landings
 
-**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) is not good yet. Fourteen opponents in twelve missions use it, so that a look in the game shows it: Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) was good on 2026-12-27. Sixteen opponents in fourteen missions use it, so that a look in the game shows it: Ascent of Egypt 10 and 11, Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
 
 | Mission | Who lands | How we know |
 |---|---|---|
@@ -279,6 +288,8 @@ The table shows who could build one by the file. The Fujiwara (2) never do, as t
 ### Comfort
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
+
+**Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
 
 **To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 

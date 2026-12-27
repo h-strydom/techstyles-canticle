@@ -64,11 +64,6 @@ The three Hittite missions come first, because they are built first.
 - In which minute does red have 2000 food? Does it take the Ruins, and how often does it attack?
   - Answer: ____
 
-**8. [Religion](ascent-of-egypt/8-religion.md)**
-
-- In which minute does the Stone Thrower come to your city, and who walks with it?
-  - Answer: ____
-
 **9. [The River Outpost](ascent-of-egypt/9-the-river-outpost.md)**
 
 - Does red build new ships?
@@ -81,9 +76,16 @@ The three Hittite missions come first, because they are built first.
 - Do they take the Artifact back?
   - Answer: ____
 
+**11. [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md)**
+
+- When do the first red soldiers land, how many, where, and how often do they come again?
+  - Answer: ____
+
 **12. [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md)**
 
 - Does the city attack before you cross the river? Do the outposts stay where they are?
+  - Answer: ____
+- Which soldiers and siege weapons come in the late attacks, and from which minute?
   - Answer: ____
 
 ### Glory of Greece

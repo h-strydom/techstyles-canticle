@@ -68,9 +68,9 @@ def tour(rules: Rules, attack: Attack) -> None:
     for name, value in {"gl-stop": 136, "gl-stopped": 137, "gl-waited": 138}.items():
         rules.constant(name, value)
     rules.rule(["true"], ["set-goal gl-stop 0", "set-goal gl-stopped 0", "set-goal gl-waited 0", "disable-self"])
-    _stops(rules, ["goal gl-order 8", "goal gl-stopped 0", *_unprovoked(attack)], places)
-    rules.rule(["goal gl-order 8"], ["set-goal gl-stopped 1"])
-    rules.rule(["up-compare-goal gl-order != 8"], ["set-goal gl-stopped 0"])
+    _stops(rules, ["goal gl-left 1", "goal gl-stopped 0", *_unprovoked(attack)], places)
+    rules.rule(["goal gl-left 1"], ["set-goal gl-stopped 1"])
+    rules.rule(["up-compare-goal gl-left != 1"], ["set-goal gl-stopped 0"])
 
 
 def onward(rules: Rules, attack: Attack) -> None:

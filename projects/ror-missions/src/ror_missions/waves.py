@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import PERSONS
@@ -100,7 +101,7 @@ def _first(settings: Settings, each: str) -> list[str]:
     """Find the siege weapons of a wave, and the Scouts who leave with it."""
     attack = settings.get("attack", {})
     return [
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") else []),
+        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
         *([f"up-find-local c: {rome_id('Scout')} {each}"] if attack.get("takes_scouts") else []),
     ]
 
@@ -263,13 +264,13 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         for start in range(0, len(picks), room):
             rules.rule(when, picks[start : start + room])
         picks = []
-    rules.rule(when, [*picks, "up-create-group 0 0 c: wave", "set-goal gl-order 8"])
+    rules.rule(when, [*picks, "up-create-group 0 0 c: wave", "set-goal gl-left 1"])
     if attack.get("siege_waits"):
-        rules.rule(["goal gl-order 8", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
+        rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])
     if first > largest:
         later = attack.get("smallest", 1)
-        rules.rule(["goal gl-order 8", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
+        rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
 
 
 def _nearest() -> list[str]:

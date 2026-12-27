@@ -60,6 +60,7 @@ class Transport(TypedDict, total=False):
     first: float  # Minutes.
     pause: float
     size: int  # So many go aboard at a time.
+    times: int  # So many voyages with soldiers, and then no more. It grows with the level. Without it, no end.
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     room: int  # So many the ship holds: 5 for a Light Transport.
@@ -100,12 +101,25 @@ class Scouting(TypedDict):
     waits: float
 
 
+class Step(TypedDict, total=False):
+    """From this minute on his army is better (army.py). `trains` says how many of a kind he wants from then on."""
+
+    minute: float
+    researches: list[str]
+    instead: dict[str, str]  # A newer kind in place of an older one.
+    trains: dict[str, int]  # Kinds on top of those of the start.
+    builds: dict[str, int]
+    siege: int  # So many siege weapons a wave takes from then on.
+    gather: list[int]  # As in a town, from then on.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
     town: Town
     trains: dict[str, int]
     researches: list[str]
+    army: list[Step]
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
@@ -229,6 +243,8 @@ def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]
             found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
             holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
             found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
+            if name == "landing" and "times" in his:
+                found["gl-landing-times"] = _rounded(his.get("times", 0) * share.size * PRESSURE.size)
     return found
 
 

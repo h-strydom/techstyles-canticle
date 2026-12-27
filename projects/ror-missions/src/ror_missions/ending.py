@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import ALLY, Ends, ends, guards, guards_things, reminded, still, wakes
+from ror_missions.changes import ALLY, Ends, ends, guards_things, reminded, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
@@ -21,6 +21,7 @@ from ror_missions.goals import (
     enemies,
     goal_text,
     label,
+    must_build,
     says_the_same,
     you,
 )
@@ -34,7 +35,8 @@ from ror_missions.reinforcements import reinforce
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.settings import all_settings
 from ror_missions.signals import heard_lost, tell
-from ror_missions.sources import last_longer
+from ror_missions.sources import fast_wonder, last_longer
+from ror_missions.stances import stand
 from ror_missions.tribute import ask
 from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -49,7 +51,6 @@ COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 EQUAL = 0
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
-DEFENSIVE, STAND_GROUND = 1, 2
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 
 type Step = Callable[[Trigger], object]
@@ -381,7 +382,7 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
-    wanted = asks_for_conquest(original) and "no conquest" not in otherwise
+    wanted = asks_for_conquest(original) and not must_build(original)
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
     if also:
@@ -550,26 +551,6 @@ def _call(scenario: Scenario, original: Original, numbers: dict[int, int], missi
             _ = taken.new_effect.ai_script_goal(ai_script_goal=player.number)
 
 
-def _stand(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
-    """Give the soldiers of a player who is to stay at his places their stance.
-
-    One who stands still hits only whoever comes within reach. A guard also goes a little way, and comes back.
-    """
-    for players, stance, says in (
-        (still(mission), STAND_GROUND, "stands still"),
-        (guards(mission), DEFENSIVE, "stands guard"),
-    ):
-        for player in original.players:
-            if player.number in players:
-                order = new_trigger(scenario, f"{label(player)} {says}")
-                _ = order.new_condition.timer(timer=1)
-                _ = order.new_effect.change_object_stance(
-                    source_player=player.number,
-                    selected_object_ids=[numbers[thing.id] for thing in player.objects],
-                    attack_stance=stance,
-                )
-
-
 def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, comfort: Comfort) -> Reader:
     """Write how a mission ends. `original` is the bare original, because its stances say who counts as an enemy.
 
@@ -594,8 +575,9 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
-    _stand(scenario, original, numbers, mission)
+    stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):
             last_longer(scenario, player.number, label(player))
+    fast_wonder(scenario, mission)
     return reader

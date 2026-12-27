@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Iterator
 
 from ror_missions.allowed import wonder_builders
-from ror_missions.camps import place
+from ror_missions.camps import BUILDINGS, place
 from ror_missions.names import object_name
 from ror_missions.originals import AGES, MODES, SETTINGS, Condition, Object, Original, Player
 
@@ -95,6 +95,14 @@ def asks_for_conquest(original: Original) -> bool:
         return False
     mode = original.victory["mode"]
     return mode in (MODES.index("standard"), MODES.index("conquest")) or original.victory["conquest"] > 0
+
+
+def must_build(original: Original) -> bool:
+    """Tell whether a goal of the person is a building of their own. Then the defeat of all others does not win."""
+    return any(
+        condition.kind.startswith("create") and object_name(condition.object_kind) in BUILDINGS
+        for condition in you(original).conditions
+    )
 
 
 def _held_long(original: Original) -> str:

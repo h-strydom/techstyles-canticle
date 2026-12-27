@@ -3,9 +3,9 @@
 from dataclasses import replace
 
 from ror_missions.conversion import switched
-from ror_missions.ending import STAND_GROUND
 from ror_missions.opponents import general
 from ror_missions.settings import Scouting, Settings
+from ror_missions.stances import STAND_GROUND
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FOE, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, owns, there
