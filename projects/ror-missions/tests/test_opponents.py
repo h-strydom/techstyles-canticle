@@ -17,7 +17,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import LEVELS, RESEARCHES, script_for
 from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
-from ror_missions.settings import Attack, Settings, all_settings, rome_id
+from ror_missions.settings import Attack, Settings, all_settings, numbers, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
 from ror_missions.suite.greece import GREECE
@@ -336,3 +336,13 @@ def test_no_command_holds_a_name_that_the_game_may_not_know() -> None:
         words = {word for command in commands for word in command.split()[1:]}
         assert not words & NUMBERS.keys()
         assert not {word for word in words if word.startswith(unknown)}
+
+
+def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
+    """The Danaans of Claiming Territory wanted 5 on Standard and trained from 6 on, so only when attacked."""
+    for mission, number in OPPONENTS:
+        his = all_settings()[mission][str(number)]
+        if "town" in his and "trains" in his:
+            text = script_for(MISSIONS[mission], mission, number)
+            waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
+            assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)

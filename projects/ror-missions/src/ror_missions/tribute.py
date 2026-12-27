@@ -10,7 +10,9 @@ from ror_missions.originals import Original
 from ror_missions.signals import WAR, signal
 from scenarios.library import Scenario, Trigger, new_trigger
 
-SENT_TO = 450  # A player's stock with this number plus that of another holds what he has sent to him.
+# A player's stock with this number plus that of another holds what he has sent to him, in every resource. The game has
+# no such count for gold alone, and whether a trigger reads it here must be seen in the game.
+SENT_TO = 450
 ASKS = 40  # Two hours of asking, at every 3 minutes.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 

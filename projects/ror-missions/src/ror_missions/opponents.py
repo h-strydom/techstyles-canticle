@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, SHARES, Settings, Town, all_settings, numbers, rome_id
+from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
 from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -20,7 +20,8 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70},
-    **{"Composite Bow": 57, "Broad Sword": 65},
+    **{"Composite Bow": 57, "Broad Sword": 65, "Scout Ship": 3, "War Galley": 5},
+    **{"Horse Archer": 60, "Chariot Archer": 59, "Cavalry": 69},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
@@ -107,8 +108,7 @@ def _army(rules: Rules, settings: Settings) -> None:
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
     # A town that never has six villagers waits for those that it can have on the easiest level.
-    wanted = settings.get("town", {}).get("villagers", 0)
-    enough = TOWN_FIRST if wanted >= TOWN_FIRST else max(1, round(wanted * SHARES["standard"].villagers))
+    enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
     ready = (
         [
             f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",

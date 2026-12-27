@@ -150,7 +150,8 @@ def _leave(rules: Rules, settings: Settings) -> None:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
         seen = ["up-compare-goal gl-found-others > 0"]
-        rules.rule(["true"], ["up-full-reset-search", *_targets(attack), "up-get-search-state gl-found"])
+        sought = [*_targets(attack), *_left_out(attack)]
+        rules.rule(["true"], ["up-full-reset-search", *sought, "up-get-search-state gl-found"])
     rules.rule(
         [
             "up-compare-goal gl-time g:>= gl-next-wave",
@@ -291,17 +292,20 @@ def _targets(attack: Attack) -> list[str]:
     return [f"up-find-remote c: {kind} c: 40" for name in at for kind in TARGETS[name]]
 
 
+def _left_out(attack: Attack) -> list[str]:
+    """Take out what was found at a place that he keeps away from."""
+    if not attack.get("avoids"):
+        return []
+    distance = attack.get("avoids", [])[2]
+    return ["up-set-target-point gl-avoid-x", f"up-remove-objects search-remote object-data-distance < {distance}"]
+
+
 def _aim(rules: Rules, attack: Attack) -> None:
     actions = ["up-reset-search 0 0 1 1", "up-filter-distance c: -1 c: -1", *_targets(attack)]
     if attack.get("how") == "skirmish":
         actions += ["up-set-target-point gl-tower-x", f"up-remove-objects search-remote object-data-distance < {TOWER}"]
-    if attack.get("avoids"):
-        distance = attack.get("avoids", [])[2]
-        actions += [
-            "up-set-target-point gl-avoid-x",
-            f"up-remove-objects search-remote object-data-distance < {distance}",
-        ]
     actions += [
+        *_left_out(attack),
         "up-set-target-point gl-own-x",
         "up-clean-search search-remote object-data-distance search-order-asc",
         "up-get-search-state gl-found",

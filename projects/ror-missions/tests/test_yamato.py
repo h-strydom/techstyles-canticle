@@ -15,6 +15,7 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import diplomacy_hint, laid_out, short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
+from ror_missions.reach import Ground, pieces
 from scenarios.library import Scenario, Trigger
 
 CAMPAIGN = "yamato"
@@ -150,3 +151,26 @@ def test_the_temple_of_the_izumo_keeps_its_soldiers() -> None:
     assert "(train" not in text
     temple = [t for t in MISSIONS["4"].players[1].objects if t.x > 100 and t.y < 40 and object_name(t.kind) == "Temple"]
     assert temple
+
+
+def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
+    """Cliffs part their land from the start of the person, and a wave that marches there stands at them for ever."""
+    original = MISSIONS["4"]
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    standing = [(thing.kind, thing.x, thing.y) for thing in things]
+    size = original.width
+    land = pieces(Ground("original", size, original.terrain, standing), "foot")
+    his, yours = land[87 * size + 56], land[14 * size + 25]
+    assert his != yours
+    away = settings.all_settings()["yamato-4"]["2"].get("attack", {}).get("avoids", [0, 0, 0])
+    near = {
+        land[y * size + x]
+        for y in range(size)
+        for x in range(size)
+        if (x - away[0]) ** 2 + (y - away[1]) ** 2 < away[2] ** 2
+    }
+    assert yours in near
+    assert his not in near
+    seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule]
+    assert len(seen) == 2  # Whether he leaves, and where to.
+    assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)

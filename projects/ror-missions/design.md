@@ -1,6 +1,6 @@
 # How the missions are made
 
-Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt and Glory of Greece have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
+Status: accepted for the points of [decision 0015](../../standards/decisions/0015-the-missions-are-a-faithful-reconstruction.md). All 61 missions are built with their layout, and with triggers that say how they end. The opponents of Reign of the Hittites, Ascent of Egypt, Glory of Greece and Yamato have scripts where they want something, and all others stand still. Return of Rome has loaded the three of Reign of the Hittites, in [a rehearsal](tries.md#what-the-rehearsal-showed).
 
 ```
 AoE1 DE  ->  read  ->  layout  ->  victory and triggers  ->  an AI for each computer player  ->  campaign file

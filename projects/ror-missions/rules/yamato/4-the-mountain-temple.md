@@ -113,4 +113,4 @@ Status: proposed
 
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
 - How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. So either there is a ford, or they land.
-- Forests and water part the Izumo from your start. Whether their army finds a way to mines that you take is to be seen. It leaves only when it has seen a villager of yours.
+- Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. A landing over the water comes later.
