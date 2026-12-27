@@ -320,6 +320,10 @@
     "Wonder": {"buildings": [276]},
     "Tool Age": {"technologies": [101]},
     "Bronze Age": {"technologies": [102]},
-    "Iron Age": {"technologies": [103]}
+    "Iron Age": {"technologies": [103]},
+    "Walls": {"technologies": [11]},
+    "Towers": {"technologies": [16]},
+    "Gold Mining": {"technologies": [108]},
+    "Stone Mining": {"technologies": [109]}
   }
 }

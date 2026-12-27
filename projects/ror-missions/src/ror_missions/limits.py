@@ -181,7 +181,7 @@ def check_limits(forbidden: tuple[str, ...], taker: Taker, standing: Collection[
         elif reached:
             found.wrong.append(f"{name} is forbidden, and he can still make {_names(reached)}.")
         for age in switched((name,), "technologies"):
-            if age <= STONE_AGE + taker.age:
+            if STONE_AGE <= age <= STONE_AGE + taker.age:
                 found.notes.append(f"{name} is forbidden, and he starts in it or after it.")
             elif age in walk.reach.technologies:
                 found.wrong.append(f"{name} is forbidden, and he can still reach it.")

@@ -156,3 +156,32 @@ def test_the_first_missions_of_egypt_offer_only_what_the_owner_named(
     you, standing = written.players[0], [thing.kind for thing in written.objects if thing.owner == 1]
     assert reachable(you, standing) == made
     assert researched(you, standing) == []
+
+
+GRANARY_ROW, PIT_ROW = {"Stone Wall", "Watch Tower"}, {"Gold Mining", "Stone Mining"}
+
+
+@pytest.mark.parametrize(
+    ("name", "gone"),
+    [
+        ("ascent-of-egypt-4", GRANARY_ROW),
+        ("ascent-of-egypt-6", GRANARY_ROW | PIT_ROW),
+        ("ascent-of-egypt-7", set[str]()),
+    ],
+)
+def test_walls_and_towers_open_with_trade(name: str, gone: set[str], tmp_path: Path) -> None:
+    """The owner, 2026-12-27: "No walls/tower upgrades in farming missions". So it was in the older version too."""
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    you = read_written(convert(mission, tmp_path, switched_on())).players[0]
+    have = set(researched(you, (*START, GRANARY, STORAGE_PIT)))
+    assert (GRANARY_ROW | PIT_ROW) - have == gone
+    walls_and_towers = {72, 79, 117, 155, 234, 235, 236} & reachable(you, (*START, GRANARY, STORAGE_PIT))
+    assert bool(walls_and_towers) == (not gone)
+
+
+def test_everybody_may_have_a_government_center_in_trade(tmp_path: Path) -> None:
+    """The owner, 2026-12-27: "if the original allows it then keep it"."""
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "ascent-of-egypt-7")
+    written = read_written(convert(mission, tmp_path, switched_on()))
+    forms = set(switched(("Government Center",), "buildings"))
+    assert all(reachable(player, (*START, BARRACKS, GRANARY)) & forms for player in written.players)

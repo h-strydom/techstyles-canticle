@@ -24,7 +24,11 @@
     "voices-of-babylon-1": [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]],
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
-  "stands still": {"ave-caesar-3": [4], "ascent-of-egypt-5": [2]},
+  "goes without": {
+    "ascent-of-egypt-4": {"1": ["Walls", "Towers"]},
+    "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]}
+  },
+  "stands still": {"ave-caesar-3": [4]},
   "stands guard": {
     "ave-caesar-1": [2, 4],
     "imperium-romanum-1": [3],

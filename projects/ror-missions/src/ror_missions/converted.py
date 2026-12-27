@@ -31,7 +31,10 @@ def compared(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, 
         for old, new in zip(original.players, asked.players, strict=True)
         for what, differs in (
             (f"sees the others as {new.stances}, and not {old.stances}", old.stances != new.stances),
-            ("may not build a Wonder", old.switched_off != new.switched_off),
+            (
+                f"goes without {', '.join(new.switched_off[len(old.switched_off) :])}",
+                old.switched_off != new.switched_off,
+            ),
         )
         if differs
     ]
