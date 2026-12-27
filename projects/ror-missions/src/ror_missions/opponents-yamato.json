@@ -20,6 +20,7 @@
   },
   "yamato-4": {
     "2": {
+      "trains": {"Bowman": 19, "Cavalry": 13},
       "guards": 14,
       "attack": {
         "first": 20,

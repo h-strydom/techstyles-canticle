@@ -190,7 +190,9 @@ def test_tiryns_helps_as_far_as_its_houses_at_the_ruins() -> None:
 
 
 def test_the_spartan_navy_trains_triremes() -> None:
-    assert "(train 442)" in _script("6", 3)
+    """By its own id the game built none. Asked for the Scout Ship, its Dock builds a Trireme."""
+    assert "(train 539)" in _script("6", 3)
+    assert "(train 442)" not in _script("6", 3)
 
 
 def test_the_pirates_look_for_boats_and_never_leave_by_land() -> None:

@@ -103,9 +103,20 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 - **Every level keeps the character of an opponent.** What a document says it *never* does counts on Hard too, and so do the limits of its technology. An opponent that may not build towers builds none.
 - **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
-- **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. No level gives resources today. Some players have no villager, and on Hard they can only come earlier and with more of the soldiers they have. If one of them needs more than that, a gift of resources is the only way. Its line *Difficulty* must then say so openly, with the amount.
+- **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. Whoever has a town gets no resources from us. Whoever attacks and has none gets them [from his buildings](#resources-from-buildings).
 - **The population limit is 200 for everybody**, on every level ([comfort](../comfort.md)). Many opponents start with more than the original 50, and at their limit they train nobody and replace no villager. How large a wave is stays with *Settings*.
 - **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
+
+#### Resources from buildings
+
+The owner, 2026-12-27: "In missions where the enemy is expected to attack you, and they have no way to build an economy we should give them a small trickle of resources, the resources should be tied to their buildings, so that destroying a building (even a house or tower) slows down how quickly they can build. For example in the trading missions the enemy dock should give them wood needed for warships, wonder of the world a mix so that they can train new units. A destroyed production build still helps, and any destroyed building slows down the rate. This should also be tied to difficulty, trickle is higher the higher the difficulty. Missions with no production stay the same."
+
+- **Who:** every computer player who attacks, has no town that gathers, and owns a building that trains what he attacks with. His script trains up to his numbers, and his waves are as before.
+- **What:** the price of what he trains, by the game's data. A fleet gets wood, and soldiers get food, wood and gold.
+- **How much:** every building that stands at the start brings the same share, houses and towers too, walls and gates not. With all of them he gets, in the pause between two waves of a level, the price of one wave of middle size. Waves are larger and come sooner on a higher level, so he gets more there. A player who lands also gets the soldiers of the voyages in that time.
+- **How:** one trigger for each building and level, which gives while the building stands ([trickle.py](../src/ror_missions/trickle.py)). His script says on which level it runs. A building that he adds brings nothing, and neither does one that a Priest takes from him, which keeps its old share.
+
+Each sheet names the amounts.
 
 #### Sources that last longer
 

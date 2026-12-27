@@ -135,3 +135,4 @@ Status: proposed
 - The people of the hint "the weak link" are not named.
 - The objectives call these people Getae and the file calls them Gatae.
 - **The build's choice:** water lies between her and your Town Centers. Her warships attack from minute 12, and her soldiers land beside (89, 136).
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Gatae get 59 food and 51 gold a minute on Moderate from their 20 standing buildings, 28 food and 25 gold on Standard and 101 food and 88 gold on Hard. Each building that falls takes its share with it.

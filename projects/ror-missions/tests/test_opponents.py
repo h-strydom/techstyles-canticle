@@ -307,7 +307,6 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     leaves = next(rule for rule in text.split("(defrule") if "up-create-group" in rule)
     assert "(goal gl-called 1)" in leaves
     assert "(event-detected trigger 2)" in text
-    assert "(train" not in text
     assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
     scenario, numbers = laid_out(original, mission)
     _ = end(scenario, original, numbers, mission, Comfort())

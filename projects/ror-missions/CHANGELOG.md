@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
 - Goals that count show the number first, such as "3/7 villagers trained".
@@ -26,6 +27,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Trade: the Libyans build new warships as long as their Dock stands.
+- The River Outpost: the Nubians build new warships, more slowly with each building that falls.
+- A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings.
 - Discoveries: the places to find are ruins, and the goal counts them.
 - The Dawn of a New Age and Farming: no walls and towers. In Farming, no mining of gold and stone either.
 - Skirmish: the Raiders do not stand their ground any more.
@@ -40,6 +44,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
 - Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.
@@ -53,4 +58,5 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
+- Raid on Babylon: Babylon trains new soldiers and priests from its buildings.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.

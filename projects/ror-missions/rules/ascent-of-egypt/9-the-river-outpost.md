@@ -82,3 +82,4 @@ Status: approved
 - A second Town Center needs a Government Center in the original. It must be the same in Return of Rome.
 - The areas for the Town Center and for the towers are not quite the same. The player only hears "on the island".
 - The wiki warns that towers which you improve too far no longer count for the goal. After an upgrade units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)). Whether towers do must be tried.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Nubians get 54 wood a minute on Moderate from their 7 standing buildings, 27 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

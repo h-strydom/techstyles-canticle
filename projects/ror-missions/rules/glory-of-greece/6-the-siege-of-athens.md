@@ -127,3 +127,4 @@ Status: proposed
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
 - Whether soldiers of a script march in that order, and whether the Spartan Navy can still train a Trireme by the id of one, is not seen ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
 - The Thebans have no script. Whether they take the Artifacts for themselves, standing beside them, nobody has seen.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Spartan Navy get 54 wood a minute on Moderate from their 16 standing buildings, 27 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

@@ -114,3 +114,4 @@ Status: approved
 - The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.
 - On Hard the first attack of the Canaanites leaves in minute 16 and not in 15, because the war begins a minute before it.
 - The build does not let the Minoans fish or trade yet. They have a town and defend it, and you can trade with their Docks.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Libyans get 54 wood a minute on Moderate from their 1 standing building, 28 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

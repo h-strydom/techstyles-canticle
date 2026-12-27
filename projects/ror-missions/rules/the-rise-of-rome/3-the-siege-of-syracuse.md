@@ -126,3 +126,4 @@ Status: proposed
 - You need ten Legions in the forum. After an upgrade, units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)), so the count must see all kinds of Legion.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - The build has the riders of Syracuse (2) help anybody of theirs within 45 tiles. No script sees that you have landed.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Syracuse get 68 wood a minute on Moderate from their 19 standing buildings, 30 wood on Standard and 120 wood on Hard. Each building that falls takes its share with it.

@@ -119,6 +119,9 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     researches: list[str]
     army: list[Step]
+    # For one who goes after a thing and so has no size of his own: how many soldiers, in how many minutes, the
+    # resources of his buildings pay for (trickle.py).
+    trickle: dict[str, int]
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack

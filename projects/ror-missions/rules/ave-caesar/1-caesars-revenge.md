@@ -154,3 +154,5 @@ Status: proposed
 - You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.
 - The Cilicians have no resources, so every ship that they lose is gone for good.
 - **The build's choice:** the fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Rhodian Pirates get 45 wood a minute on Moderate from their 22 standing buildings, 22 wood on Standard and 75 wood on Hard. Each building that falls takes its share with it.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Cilician Pirates get 38 wood a minute on Moderate from their 22 standing buildings, 20 wood on Standard and 64 wood on Hard. Each building that falls takes its share with it.
