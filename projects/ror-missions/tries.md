@@ -138,6 +138,35 @@ On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard a
 
 Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Dock by a script.
 
+### The sixth look
+
+In the afternoon of 2026-12-27, build 101.103.57257, mostly on Moderate at Fast. The fourth and the fifth look are on another branch. Some missions were copies in which the opponents said in the chat what they had, or in which a trigger set our soldiers somewhere. **This counts for nothing either.**
+
+| What | What we saw |
+|---|---|
+| The Siege of Athens, alone and in the campaign, on Hard | Good. Thebes is an enemy on both sides, the Spartans leave at 1:00, and your outer houses burn at 1:33. How many of the 54 arrive was not counted |
+| Alexander the Great with the game's own countdown for a Wonder (victory mode Standard) | **It comes only when the match before had the same mode**, 6 runs of 6, also in the campaign after mission 7. When it comes, a red banner counts 300 years of about 5 seconds, goes away when the Wonder falls, and your own Wonder in Egypt wins. To defeat all three did not win within 35 seconds |
+| Our own line of the years | It showed the name of the variable and no number, because **a comma in a variable's name stops the game from putting the number in**. Six other names were good, with spaces, a hyphen or 47 letters. After the repair it counted 1840, 1820. It goes when the Wonder falls |
+| Display Timer and Clear Timer | The timer shows as a small line under the objectives, in any color, not as a banner. A year of it lasts about 5 seconds. Clear Timer was not seen |
+| Capture Object for a trickle of goods | It holds while the building stands and is his, and stops when the building is destroyed, given away or converted by a Priest |
+| The condition Difficulty Level | On Hard and on Moderate only the trigger of that level ran |
+| Naval Warfare | Good: his ships come by themselves at 9:42 and 10:40, sink your Dock by 16:52, and soldiers land at 17:03. The Map Revealer is not seen, and does not keep him from being defeated |
+| How many he trains | **One id counts its whole line of upgrades** ([F-0048](../../research/findings/F-0048-a-count-of-one-unit-id-counts-its-whole-line.md)), so he stopped at 3 ships of 7. After the repair he had 7 by minute 5 |
+| The Libyans at 40 people | **He never gets beyond 40**, from minute 11 to 22. Nine Houses and a Town Center stand, and no tenth House comes, with wood enough. `can-build` for a House is false then, though he can pay, none is begun and none is ordered. The limit of the map is 200 and is not the reason, and a town size of 40 did not help in 3 minutes. Why is not known |
+| The town in The Conquest of Crete | It becomes yours as a whole when you come near, and its Town Center, Barracks and Dock train. Purple grows to 12 villagers in 5 minutes and saves food. The town looked Egyptian first, see below. Made anew by triggers it is Greek at once, changes with the Iron Age, and nobody is shut in |
+| Alexander the Great after the repair of the count | Lydia has 22 Hoplites at 14:00, and Eber-Nari 18 Improved Bowmen from 8:00 on. The Persians have 2 War Elephants of 12 at 11:00. The line counts down to 20 years at 16:30, and at 16:40 you are defeated |
+
+**Which way a building of nobody becomes yours.** One map, a Greek person in the Bronze Age, a House and a Barracks each, and the Iron Age later. In all ways the hit points are full and the Barracks trains.
+
+| Way | Look now | Look after the next age |
+|---|---|---|
+| Change Ownership from nobody, also with your architecture and age given to nobody | Egyptian | does not change |
+| Replace Object, from nobody or after the change | Egyptian | does not change |
+| Change Ownership from a Greek computer player | right | does not change |
+| Remove Object and Create Object, in one trigger or a second apart | right | right |
+
+What else that last way does: a Town Center with Houses around it comes back on the same tiles, and a House that was yours already does not become two. **Somebody who stands on the place is shut in for good**, so move him first. The Dock of Crete came back and trained a boat. On our own map a Dock was taken away and did **not** come back, 4 times of 4. There all nine of its tiles were water, and in Crete one is beach. That this is the reason is a guess.
+
 **Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place, and the cracks of the terrain are left out. A town of nobody is handed over by areas that follow its camp, joined by "or", in place of one rectangle.
 
 ## What the tests answer
