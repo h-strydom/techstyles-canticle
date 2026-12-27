@@ -7,11 +7,12 @@ changes. An entry `army` in opponents.json takes the place of this table, and an
 
 from dataclasses import dataclass
 
+from ror_missions.cursor import UnreadableError
 from ror_missions.limits import later_forms, researched_at
 from ror_missions.names import civilization_name, object_name
 from ror_missions.originals import AGES, Player
 from ror_missions.settings import RESEARCHES, Settings, Step, rome_id
-from ror_missions.tree import reach
+from ror_missions.tree import our_tree, reach
 
 MINUTES = (15, 20, 25, 30)  # Of each step on Moderate. On Standard the last one is at minute 45.
 APART = 2  # Minutes between two steps of an opponent whose first wave is late.
@@ -95,7 +96,10 @@ def _choice(settings: Settings, player: Player) -> _Choice:
     makers = {"Barracks", "Archery Range", "Stable", "Storage Pit", "Siege Workshop", "Academy", "Dock"}
     there = {object_name(thing.kind) for thing in player.objects} & makers  # Also one that he may not build.
     there |= set(town.get("builds", {})) | ({"Storage Pit"} - set(player.switched_off))  # His town builds those.
-    found = reach(civilization_name(player.civilization), age, player.switched_off, there)
+    people = civilization_name(player.civilization)
+    if people not in our_tree().lacking:  # A name in another spelling would lack nothing.
+        raise UnreadableError(f"We do not know the people `{people}`.")
+    found = reach(people, age, player.switched_off, there)
     buildings = {rome_id(name) for name in there}
     gold = bool(town.get("gather", [0, 0, 0])[2]) and not ({"wonder", "monument"} & town.keys())
     return _Choice(age, {name for kind in found.things for name in kind}, buildings, gold)

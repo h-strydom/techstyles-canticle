@@ -2,6 +2,7 @@
 
 import re
 from collections import Counter
+from dataclasses import replace
 from typing import cast
 
 import pytest
@@ -112,8 +113,10 @@ def test_nothing_is_asked_for_that_his_people_lack(mission: str, number: int) ->
 
 
 def test_a_people_that_we_do_not_know_is_refused() -> None:
+    """Asked for by another spelling, a people would lack nothing."""
+    player = replace(load(MISSIONS["ascent-of-egypt-10"]).players[1], civilization=99)
     with pytest.raises(UnreadableError):
-        _ = reach("GREEK-CIV", 0)
+        _ = with_army(all_settings()["ascent-of-egypt-10"]["2"], player)
 
 
 def _script_wants(text: str, level: str, place: int) -> int:
