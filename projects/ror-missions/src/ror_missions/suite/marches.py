@@ -20,6 +20,11 @@ ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
 BAND = ours("Band")
 RAISER = Part(replace(ours("Raiser", food=1000, wood=1000).seat, gold=1000, stone=1000, age=3))  # The Iron Age.
 TOWN_CENTER, VILLAGER, OAK, WONDER = 109, 83, 348, 276
+FORGER = Part(replace(ours("Forger", food=2000, wood=2000).seat, gold=2000, age=3))
+WATER, DOCK, ARCHERY_RANGE = 1, 45, 87
+WAR_GALLEY, COMPOSITE_BOWMAN, BROAD_SWORDSMAN = 21, 492, 75
+IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS = 56, 57, 65, 5  # Technologies of the game's data.
+UPGRADED = (("War Galley", WAR_GALLEY), ("Composite Bowman", COMPOSITE_BOWMAN), ("Broad Swordsman", BROAD_SWORDSMAN))
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -181,6 +186,25 @@ def half_built(cell: Cell) -> None:
     cell.must("the trigger hears that it is lost", Window(10, 600), heard_lost(number))
 
 
+def first_forms(cell: Cell) -> None:
+    """In Yamato and Ave Caesar a script asks by the first id for what has been upgraded, and one of each is enough."""
+    cell.ground(WATER, cell.area(16, 0, 27, 15))
+    _ = cell.put(FORGER, TOWN_CENTER, (3, 3))
+    _ = cell.put(FORGER, BARRACKS, (3, 11))
+    _ = cell.put(FORGER, ARCHERY_RANGE, (10, 11))
+    _ = cell.put(FORGER, DOCK, (18, 6))
+    number = cell.number(FORGER)
+    for technology in (IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS):
+        research = cell.at(1, f"technology {technology}")
+        _ = research.new_effect.research_technology(source_player=number, technology=technology)
+    trains = {"Scout Ship": 1, "Improved Bowman": 1, "Short Swordsman": 1}
+    cell.runs(FORGER, general(Settings(trains=trains), Leader(number)))
+    for name, form in UPGRADED:
+        cell.note(f"a {name} came", Window(5, 300), owns(number, form))
+        cell.must(f"a {name} comes", Window(5, 300), owns(number, form))
+        cell.never(f"a second {name} comes", Window(5, 360), owns(number, form, 2))
+
+
 MARCHES = (
     Entry("tour", "A wave that sees nobody goes from one place to the next", (30, 22), (PERSON, ROAMER), tour),
     Entry(
@@ -231,5 +255,12 @@ MARCHES = (
         (44, 28),
         (RAISER,),
         half_built,
+    ),
+    Entry(
+        "first forms",
+        "Our script gets the upgraded unit by the first id, and counts it against its limit",
+        (28, 16),
+        (FORGER,),
+        first_forms,
     ),
 )

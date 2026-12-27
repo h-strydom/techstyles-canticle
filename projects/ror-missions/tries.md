@@ -21,6 +21,7 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
 | 10 | 8 | `mixed wave` | Of 8 Clubmen and 4 Bowmen, 6 walk to your House: 3 or 4 Clubmen and 2 or 3 Bowmen | Every army of several kinds, such as Egypt 7 and 12 and the Hittites 1 and 3 |
 | 11 | 8 | `Wonder lost half built` | A Wonder is begun after some seconds, and falls while it is still being built. `good`: the triggers heard both. No line says that a trigger counted the half built one | The win over Nineveh, Eber-Nari and the tick of Alexander the Great |
+| 12 | 8 | `first forms` | One War Galley, one Composite Bowman and one Broad Swordsman come, and never a second of one of them | Every script that asks for an upgraded unit: Yamato, Ave Caesar 1, the Spartan Navy |
 
 What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
 
@@ -30,7 +31,7 @@ In a mission, look as well: Yamato 4, the brown Kibi land beside your camp from 
 
 - **A test is one entry in a list:** its name, a claim, the size of its cell, its players, and a function that puts things there and says what counts as good and by when. A new test needs nothing else. The lists are [fights](src/ror_missions/suite/fights.py), [players](src/ror_missions/suite/players.py), [gaia](src/ror_missions/suite/gaia.py), [goods](src/ror_missions/suite/goods.py), [sea](src/ror_missions/suite/sea.py), [orders](src/ror_missions/suite/orders.py), [greece](src/ror_missions/suite/greece.py) and [marches](src/ror_missions/suite/marches.py).
 - **Each cell is an island** in 20 tiles of deep water. That is wider than the longest range in the game's data (16). Where a cell has water of its own, land or trees close it, so no ship leaves it. A wall that may be broken stands inside its cell.
-- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are eight maps with 24, 23, 4, 7, 7, 7, 5 and 3 tests, and the longest takes 18.5 minutes.
+- **A script runs a whole player**, so each script needs a player of its own. Tests that only need triggers share the person, a foe and a friend. When the 8 players run out, the next map begins. Today there are eight maps with 24, 23, 4, 7, 7, 7, 5 and 4 tests, and the longest takes 18.5 minutes.
 - **Nobody can end a map.** No trigger declares a winner, conquest is off, and the shared players own a Town Center far from everything. Two players who do not meet in a test are neutral.
 - **Two tests have to fail:** `wall, no order` demands that a wall falls that nobody attacks, and `soldier who stands` forbids a soldier who is there. When one of them says anything but FAILED, the suite is worth nothing.
 

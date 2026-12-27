@@ -15,7 +15,7 @@
     },
     "3": {
       "town": {"villagers": 6, "gather": [20, 50, 30, 0], "builds": {}, "ages": {}},
-      "trains": {"War Galley": 7, "Light Transport": 1},
+      "trains": {"Scout Ship": 7, "Light Transport": 1},
       "guards": 1,
       "attack": {
         "first": 15,

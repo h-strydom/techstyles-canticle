@@ -85,7 +85,7 @@ def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
 def test_a_town_of_three_villagers_still_trains_its_ships() -> None:
     """It waited for six villagers, whom Shikoku never has."""
     text = _script("2", 2)
-    (ships,) = (rule for rule in _rules(text) if "(train 21)" in rule)
+    (ships,) = (rule for rule in _rules(text) if "(train 539)" in rule)
     assert "(up-compare-goal gl-villagers >= 2)" in ships
     assert "(up-find-local c: 922" in _leaves("2", 2)
 
