@@ -21,6 +21,7 @@ MINUTE = 60
 # One file would be longer than a file may be.
 FILES = ("opponents.json", "opponents-rome-punic.json")
 EVERYBODY = 40  # The largest number for a search.
+LIGHT = 5  # So many a Light Transport holds.
 
 
 class Attack(TypedDict, total=False):
@@ -41,6 +42,7 @@ class Attack(TypedDict, total=False):
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
+    smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
 
 
 class Transport(TypedDict, total=False):
@@ -51,6 +53,8 @@ class Transport(TypedDict, total=False):
     size: int  # So many go aboard at a time.
     siege: int  # So many of them are siege weapons.
     near: int  # Tiles. Only those who are so near to the ship go aboard.
+    room: int  # So many the ship holds: 5 for a Light Transport.
+    guards: int  # So many never board: those nearest to what they guard.
 
 
 class Fleet(TypedDict, total=False):
@@ -180,7 +184,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         "gl-pause": round(attack.get("pause", 0) * minute),
         "gl-wave-size": first,
         "gl-largest": largest,
-        "gl-smallest": 1 if "follows" in attack else first,
+        "gl-smallest": 1 if "follows" in attack else attack.get("smallest", first),
         "gl-siege": 0 if attack.get("siege_waits") else siege,
         **({"gl-siege-later": siege} if attack.get("siege_waits") else {}),
         **{
@@ -201,7 +205,8 @@ def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]
         if his is not None:
             found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
             found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
-            found[f"gl-{name}-holds"] = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
+            holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
+            found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
     return found
 
 

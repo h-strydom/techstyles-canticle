@@ -30,6 +30,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
 from ror_missions.progress import show_race
+from ror_missions.reinforcements import reinforce
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import last_longer
@@ -510,6 +511,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, reminded(mission))
     hand_over(scenario, original, numbers)
+    reinforce(scenario, original, numbers, mission)
     _wake(scenario, original, numbers, mission)
     show_race(scenario, original)
     _call(scenario, original, numbers, mission)

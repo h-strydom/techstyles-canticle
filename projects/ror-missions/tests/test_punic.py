@@ -4,7 +4,10 @@ import pytest
 from campaign import Campaign
 
 from ror_missions import settings
-from ror_missions.shores import beach
+from ror_missions.camps import BUILDINGS
+from ror_missions.names import object_name
+from ror_missions.settings import numbers
+from ror_missions.shores import beaches
 
 CAMPAIGN = "the-first-punic-war"
 OURS = Campaign(CAMPAIGN)
@@ -40,7 +43,7 @@ def test_the_romans_of_mylae_and_of_tunis_land_and_nobody_else() -> None:
 @pytest.mark.parametrize(("mission", "number"), [("2", 2), ("3", 3)])
 def test_whoever_lands_has_a_transport_and_a_beach(mission: str, number: int) -> None:
     original = MISSIONS[mission]
-    x, y = beach(original, original.players[number - 1])
+    x, y = beaches(original, original.players[number - 1])[0]
     assert original.terrain[y * original.width + x] == 2
     assert f"(set-goal gl-beach-x {x})" in OURS.script(mission, number)
     trains = settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)].get("trains", {})
@@ -55,3 +58,57 @@ def test_tunis_is_won_by_the_two_wonders_while_romans_live() -> None:
     ]
     assert wins
     assert all("is defeated" not in each.name for each in wins)
+
+
+@pytest.mark.parametrize(("mission", "number"), [("2", 2), ("3", 3)])
+def test_the_beaches_are_free_of_all_that_stands_and_there_is_a_second_one(mission: str, number: int) -> None:
+    original = MISSIONS[mission]
+    found = beaches(original, original.players[number - 1])
+    assert len(found) == 2
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    for x, y in found:
+        assert original.terrain[y * original.width + x] == 2
+        assert not [
+            thing
+            for thing in things
+            if object_name(thing.kind) in BUILDINGS and abs(thing.x - x - 0.5) < 1.5 and abs(thing.y - y - 0.5) < 1.5
+        ]
+    (first_x, first_y), (other_x, other_y) = found
+    assert max(abs(first_x - other_x), abs(first_y - other_y)) >= 10
+    text = OURS.script(mission, number)
+    assert f"(set-goal gl-beach-x {other_x})" in text
+
+
+def test_the_guard_of_the_war_chest_of_mylae_never_boards() -> None:
+    original, text = MISSIONS["2"], OURS.script("2", 2)
+    (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
+    assert f"(set-goal gl-post-x {int(chest.x)})" in text
+    (boards,) = (rule for rule in text.split("(defrule") if "c: landing)" in rule and "up-create-group" in rule)
+    assert boards.index("up-remove-objects 1 44 g:<= gl-guarded") < boards.index("up-create-group")
+
+
+def test_mylae_trains_enough_swordsmen_beside_those_who_cannot_reach_the_ship() -> None:
+    original, his = MISSIONS["2"], settings.all_settings()[f"{CAMPAIGN}-2"]["2"]
+    island = [
+        each for each in original.players[1].objects if object_name(each.kind) == "Short Swordsman" and each.x < 60
+    ]
+    assert len(island) == 4
+    for level in settings.SHARES:
+        values = numbers(level, his)
+        place = list(his.get("trains", {})).index("Short Swordsman") + 1
+        assert values[f"gl-wanted-{place}"] >= len(island) + his.get("guards", 0) + min(values["gl-landing-holds"], 3)
+    assert numbers("moderate", his)["gl-wanted-3"] >= len(island) + his.get("guards", 0) + 5
+
+
+def test_the_romans_of_tunis_have_room_for_their_men_on_hard() -> None:
+    his = settings.all_settings()[f"{CAMPAIGN}-3"]["3"]
+    values = numbers("hard", his)
+    standing = [
+        each
+        for each in MISSIONS["3"].players[2].objects
+        if object_name(each.kind) in {"Fishing Boat", "Trireme", "Catapult Trireme"}
+    ]
+    ships = [values[f"gl-wanted-{place}"] for place, name in enumerate(his.get("trains", {}), 1) if "Ship" in name]
+    taken = values["gl-villagers-wanted"] + len(standing) + sum(ships) + 1
+    assert values["gl-landing-holds"] == 5
+    assert taken + values["gl-landing-holds"] <= 50

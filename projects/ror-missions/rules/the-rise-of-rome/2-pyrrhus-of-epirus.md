@@ -97,4 +97,4 @@ Status: proposed
 
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - **This mission needs a landing.** Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
-- The build lands on the beach nearest to your largest town, 8 men at a time on Moderate. How many a Heavy Transport holds in Return of Rome, and whether a script unloads it, is to be seen.
+- His waves by land aim only at what they reach on foot. The build lands on the free beach nearest to your largest town, 8 men at a time on Moderate. How many a Heavy Transport holds in Return of Rome, and whether a script unloads it, is to be seen.

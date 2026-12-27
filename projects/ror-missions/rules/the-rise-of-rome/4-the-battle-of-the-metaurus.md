@@ -110,4 +110,5 @@ Status: proposed
 - The objectives allow a second way: a Wonder of yours that stands long enough. The file has it through its standard rules. How long is that in the original, and in Return of Rome?
 - The standard rules count for every player, so an opponent wins by a Wonder that stands long enough. Does an opponent ever try that in the original?
 - The full guide won by a Wonder in the western corner, and neither brother attacked it.
-- Not built: that Hannibal keeps to another crossing than Hasdrubal, and that he settles again in the north.
+- Not built: that Hannibal keeps to another crossing than Hasdrubal. A script names where its soldiers go, and the game picks the way there.
+- Not built: that Hannibal settles again in the north. Only the full guide tells it, and our town part founds no town at a chosen place.

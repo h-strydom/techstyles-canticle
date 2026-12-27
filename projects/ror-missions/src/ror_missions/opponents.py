@@ -9,11 +9,12 @@ from dataclasses import dataclass, replace
 
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.settings import SAVING_STEPS, Settings, Town, all_settings, numbers, rome_id
-from ror_missions.shores import beach, camp, shore
+from ror_missions.shores import beaches, camp, cut_off, shore
 from ror_missions.signals import wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -139,8 +140,13 @@ class Shipping:
 def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
     plan, landing = settings.get("landing"), None
     if plan is not None:
+        first, *others = beaches(original, player)
+        chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
         landing = Landing(
-            beach=beach(original, player),
+            beach=first,
+            spare=others[0] if others else None,
+            guards=plan.get("guards", 0),
+            post=(int(chests[0].x), int(chests[0].y)) if chests else None,
             goal=camp(original),
             first=0,  # The level sets the times and the size.
             pause=0,
@@ -214,5 +220,8 @@ def script_for(original: Original, mission: str, number: int) -> str:
     ships = _shipping(original, player, settings)
     leads = leader(original, player, mission)
     if ships.landing:
-        leads = replace(leads, beach=ships.landing.beach)
+        spare = (ships.landing.spare,) if ships.landing.spare else ()
+        by_land = settings.get("attack", {}).get("how") != "ships"
+        cut = tuple(cut_off(original, player)) if by_land else ()
+        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut)
     return general(settings, leads, stops, ships)

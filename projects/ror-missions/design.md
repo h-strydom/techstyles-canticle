@@ -112,7 +112,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 
 **What Glory of Greece added.** A script can wait for a trigger ([signals.py](src/ror_missions/signals.py)): until you have a town, or until a Wonder has fallen, which brings the next one sooner. Every opponent goes for you alone, and fights another only when the two meet. A wave can take those who are nearest to where it goes. Soldiers can go farther to help, or less far. Guards also go to war when you take an Artifact from their camp. In [the third look](tries.md#the-third-look) missions of the campaign ran for the first time, none to its end. Of its suite tests only the result of `waves meet` is written down.
 
-**What The Rise of Rome and The First Punic War added.** An opponent can have a transport that lands on the beach beside your camp ([landing.py](src/ror_missions/landing.py)), and warships that leave beside his army ([fleet.py](src/ror_missions/fleet.py)). An ally of yours can have an enemy of his own. A wave can aim at Government Centers alone. Neither transport nor fleet has run in a mission.
+**What The Rise of Rome and The First Punic War added.** An opponent can have a transport that lands on the beach beside your camp ([landing.py](src/ror_missions/landing.py)), and warships that leave beside his army ([fleet.py](src/ror_missions/fleet.py)). An ally of yours can have an enemy of his own. A wave can aim at Government Centers alone, and triggers send new soldiers from camps (reinforcements.py). Neither transport nor fleet has run in a mission.
 
 A player who sat still in the original gets a script without orders, and so does everybody whom opponents.json does not name yet.
 
