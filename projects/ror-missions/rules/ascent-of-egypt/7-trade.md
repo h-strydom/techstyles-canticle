@@ -96,7 +96,7 @@ Status: approved
 - **Does** (described, Wiki excerpt): Has a small army and a few buildings in the west, near gold. It is likely to turn against you.
 - **Does** (assumed): Gathers and grows slowly before that.
 - **You** (shown): Trade with them by sea.
-- **Settings** (assumed): first attack minute 20; size 3 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
+- **Settings** (assumed): first attack minute 20; size 5 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 
 ### Libyans (4), brown (here purple), Hittite
 

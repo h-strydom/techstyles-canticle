@@ -111,7 +111,7 @@ Status: approved
 - **Does** (shown): Farms at two places. It starts with one villager, one Scout, two Barracks, a Stable, an Archery Range and a Market, in the Bronze Age.
 - **Does** (shown): Cavalry needs nothing more than the Stable. Stone Throwers need a Siege Workshop, which it does not have. It may build one at once, because the Archery Range that this hangs on stands already.
 - **Does** (assumed): Trains villagers first and sends them to wood and gold. Then come the Siege Workshop, a first pair of Cavalry and a Stone Thrower. The Cavalry walks with the Stone Thrower and guards it.
-- **Settings** (assumed): first attack minute 15; size 2 Cavalry and 1 Stone Thrower, later 4 to 6 with 1 or 2 Stone Throwers; target your towers and houses, and the Cavalry your villagers; never sends a Stone Thrower alone, and never leaves its farms without a guard.
+- **Settings** (assumed): first attack minute 15; size 5, one of them a Stone Thrower, later up to 7 with 1 or 2 Stone Throwers; target your towers and houses, and the Cavalry your villagers; never sends a Stone Thrower alone, and never leaves its farms without a guard.
 - **Difficulty** (assumed): On Hard it first comes in minute 10, together with the larger groups of Yamhad, and later with 6 to 8 and 2 Stone Throwers. On Standard it comes in minute 22, with Cavalry only at first.
 
 ### Yamhad (4), brown (here purple), Assyrian

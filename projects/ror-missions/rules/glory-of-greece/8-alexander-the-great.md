@@ -123,7 +123,7 @@ Status: proposed
 - **Does** (assumed): General opponent that always goes for chariots and elephants, and comes late but strong.
 - **Does** (described, Hints guide): Starts its Wonder in its eastern base, some time after the one of Lydia has fallen.
 - **Does** (described, Forum): Sends waves of Cavalry and Catapults when you come by land. On Hard and below it stops after some time, and on Hardest it goes on.
-- **Settings** (assumed): first attack minute 20; size 6 to 14; target your town; never waits for the fall of the Wonder of Lydia to begin its own. It begins by minute 14, or 3 minutes after that fall when that is sooner.
+- **Settings** (assumed): first attack minute 20; size 9 to 14; target your town; never waits for the fall of the Wonder of Lydia to begin its own. It begins by minute 14, or 3 minutes after that fall when that is sooner.
 
 **Watch in the original:** which opponent starts the second Wonder and the third, when, and how long you have for each.
 
