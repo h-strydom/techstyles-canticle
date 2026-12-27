@@ -125,6 +125,15 @@ def give_script(scenario: Scenario, player: int, name: str, script: str) -> None
     scenario.player_manager.players[player].set_custom_ai(f"{name} {player}", ai_script=script)
 
 
+def count_wonders(scenario: Scenario) -> None:
+    """Let the game itself count a Wonder that stands, with its banner. Triggers can still end the match.
+
+    Seen in Return of Rome on 2026-12-27: it also counts one that stands from the start, for 300 years of 5 seconds. To
+    defeat everybody did not win, as long as `conquest_required` is 0.
+    """
+    scenario.option_manager.victory_condition = VictoryCondition.STANDARD
+
+
 def set_stance(scenario: Scenario, player: int, other: int, stance: int) -> None:
     """Say how one player sees another: 0 is ally, 1 neutral and 3 enemy. The other may see it in another way."""
     scenario.player_manager.players[player].set_player_diplomacy(other, DiplomacyState(stance))

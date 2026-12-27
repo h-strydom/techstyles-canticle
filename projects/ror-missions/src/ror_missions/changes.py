@@ -63,7 +63,7 @@ _Changes = TypedDict(
         "stands still": dict[str, list[int]],
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
-        "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
+        "Wonder victory of the game": list[str],  # Its own banner and countdown, in place of our triggers.
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
         "reinforcements": dict[str, Reinforcements],
@@ -91,9 +91,9 @@ def tribute(mission: str) -> Tribute | None:
     return _changes()["asks tribute"].get(mission)
 
 
-def reminded(mission: str) -> list[int]:
-    """Give the players of whose Wonder you hear a second time, shortly before it wins."""
-    return _changes()["reminds of a Wonder"].get(mission, [])
+def counts_wonders_itself(mission: str) -> bool:
+    """Say whether the game counts a standing Wonder in this mission: 300 of its years, some 25 minutes."""
+    return mission in _changes()["Wonder victory of the game"]
 
 
 def peaceful(mission: str) -> set[tuple[int, int]]:
