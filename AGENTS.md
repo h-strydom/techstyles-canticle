@@ -42,6 +42,7 @@ Search for an existing part before you write a new one, and [search the findings
 - Read [commits](standards/commits.md). Stage files by name.
 - Run `uv run check`. The hook before a commit runs only the quick part. The hook before a push runs everything, and a red result stops it.
 - A fix has a test that you saw fail first ([TST-1](standards/tests.md#tst-1)).
+- A change that a player of the missions notices has a line in [the changelog](projects/ror-missions/CHANGELOG.md). `git take` shows it to the owner.
 - A decision that needs a record has one ([DEC-1](standards/decisions.md#dec-1)).
 
 ## Handing over work

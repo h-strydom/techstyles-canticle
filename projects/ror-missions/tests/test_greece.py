@@ -12,6 +12,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
 from ror_missions.settings import numbers
+from ror_missions.shores import camp
 from scenarios.library import Scenario
 
 CAMPAIGN = "glory-of-greece"
@@ -159,6 +160,18 @@ def test_all_spartans_storm_athens_from_the_first_minute() -> None:
     assert [bool(each.looping) for each in storms] == [False, False, True]
     assert [bool(each.enabled) for each in storms] == [True, True, False]
     assert [one.trigger_id for one in storms[1].effects] == [storms[2].trigger_id]
+
+
+def test_no_wave_marches_for_a_tile_under_a_building() -> None:
+    """The goal of the Spartans was the tile of the Government Center."""
+    text = _script("6", 2)
+    (x,), (y,) = (_values(text, f"gl-camp-{axis}") for axis in "xy")
+    original = MISSIONS["6"]
+    things = [(thing.kind, thing.x, thing.y) for player in original.players for thing in player.objects]
+    parts = pieces(Ground("original", original.width, original.terrain, things), "foot")
+    soldier = original.players[1].objects[0]
+    assert parts[y * original.width + x] == parts[int(soldier.y) * original.width + int(soldier.x)]
+    assert max(abs(x - camp(original)[0]), abs(y - camp(original)[1])) <= 8
 
 
 def test_the_storm_goes_where_a_man_can_walk() -> None:
