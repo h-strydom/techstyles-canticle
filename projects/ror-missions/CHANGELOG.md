@@ -9,6 +9,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### All missions
 
 - Each mission says its version in the first seconds, and in the last line of the hints.
+- While somebody holds a Wonder, all Ruins or all Artifacts, a line on the screen counts down the 2000 years.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
 - Goals that count show the number first, such as "3/7 villagers trained".

@@ -13,6 +13,7 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import ALLY, Ends, ends, guards, held_back, reminded, still, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
+from ror_missions.countdown import show_years
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import (
     ENEMY,
@@ -439,6 +440,7 @@ def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tup
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
         _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
+    show_years(scenario, player, what, _unused(scenario), (begins, counts, breaks))
     return time
 
 
