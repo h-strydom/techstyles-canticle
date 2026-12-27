@@ -137,6 +137,27 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 
 **Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place, and the cracks of the terrain are left out. A town of nobody is handed over by areas that follow its camp, joined by "or", in place of one rectangle.
 
+### The fourth look
+
+On 2026-12-27, build 101.103.57257, level Hard. Maps 5, 8, 7, 2 and 6 of the suite ran at normal speed. **This counts for nothing either**, but several faults came out of it, and all lines of the table at the top are good after their repair, each in one run.
+
+| What | What we saw |
+|---|---|
+| landing, again and again | On the old state 3 went aboard, not 5. The game takes the number of a goal as the count of a group ([F-0046](../../research/findings/F-0046-a-group-takes-the-number-of-a-goal-as-its-count.md)). For the same reason the first waves of mixed armies were about twice as large as their settings. After the repair 5 sail, then 4 |
+| landing and land waves | Nobody left on foot, because the wave picked those who were ashore already. After the repair the four at home leave at minute 2 |
+| mixed wave | Good. Four Clubmen and two Bowmen came |
+| provoked | Nobody left after the hit. A goal begins with -1, and the script waited for a 0. Repaired |
+| rival | Your House stood where the Clubmen could not see it. The test now has it beside their camp |
+| tour | The first two stayed at the first place. A wave that sees nobody for about 20 seconds goes on now |
+| train a Trireme | None came by its own id. Asked for the Scout Ship, the Dock builds one |
+| Dock by a script | None came on a shore of grass that nobody of his saw. At a beach that he sees, a Dock and a warship come in the Tool, the Bronze and the Iron Age |
+| Wonder when told | FAILED: not begun after 14 minutes. The test had no trees, and houses and farms took the wood of the Wonder. It has trees now |
+| escort, reinforcements, waves meet, tribute count, scout, nearest first, train after upgrade | good |
+| nobody's soldier, two at once | FAILED: the person did not get him. The line for the other sides is good, so who comes first seems to matter. We have no earlier result of this line |
+| Objectives | Good. Each has a checkbox, it is ticked and unticked, and counters follow ([PT-20261227-01](../../research/playtests/PT-20261227-01.md)) |
+| Discoveries of Egypt 3 | Good for the one that was tried: the picture of Ruins, found at about 3 tiles, and a count of 5 |
+| The first wave of The Siege of Athens | About 15 Phalanxes before the repair and about 9 after it. The setting for Hard is 9 |
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
