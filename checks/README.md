@@ -20,7 +20,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 | `uv run check --recheck` | Lists the findings that were not tested on the current build of the game |
 | `uv run ruff format` | Puts Python in our format |
 
-The check `tests` runs each test file in a process of its own, several at once, and adds their coverage up. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB.
+The check `tests` runs each test file in a process of its own, several at once, and adds their coverage up. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB, which the check holds you to on Linux.
 
 Each problem is one line: the place, the rule, and what to do. The exit code is 0 when nothing is wrong, 1 for problems, and 2 when a check could not run.
 

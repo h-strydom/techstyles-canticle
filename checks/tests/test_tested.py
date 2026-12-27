@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from checks import machine
+from checks import machine, tested
 from checks.commands import ToolFailedError
 from checks.problem import Problem
 from checks.tested import check
@@ -77,3 +77,21 @@ def test_a_process_for_each_core_as_far_as_the_memory_goes(
 
 def test_this_computer_says_how_many_processes_it_takes() -> None:
     assert 1 <= machine.process_limit() <= (os.process_cpu_count() or 1)
+
+
+def test_a_process_that_leaves_early_and_says_all_is_well_stops_the_check(repo: Repo) -> None:
+    repo.write(f"{TESTS}/test_gone.py", "import os\n\n\ndef test_gone() -> None:\n    os._exit(0)\n")
+    with pytest.raises(ToolFailedError, match="test_gone"):
+        _ = _found(repo)
+
+
+def test_a_test_file_without_tests_is_fine(repo: Repo) -> None:
+    repo.write(f"{TESTS}/test_empty.py", "")
+    assert _found(repo) == []
+
+
+def test_a_process_that_takes_too_much_memory_is_reported(repo: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    if not Path("/proc/self/status").is_file():
+        pytest.skip("Only Linux says how much a process took.")
+    monkeypatch.setattr(tested, "TEST_PROCESS_MEMORY", 1024**2)
+    assert [(problem.path, problem.rule) for problem in _found(repo)] == [(f"{TESTS}/test_reader.py", "TST-3")]

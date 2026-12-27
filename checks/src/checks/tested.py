@@ -13,8 +13,9 @@ from checks.commands import ToolFailedError, attempt_in, git, run, run_to_file, 
 from checks.context import Context
 from checks.dependencies import package_folders
 from checks.machine import process_limit
+from checks.peak import PEAK
 from checks.problem import Problem
-from checks.settings import MIN_CHANGED_LINES_TESTED
+from checks.settings import MIN_CHANGED_LINES_TESTED, TEST_PROCESS_MEMORY
 
 RULE = "TST-3"
 FAILED = re.compile(r"^(?:FAILED|ERROR) (?P<path>.+?\.py)(?:::(?P<name>.+?))?(?: - .*)?$", re.MULTILINE)
@@ -96,13 +97,25 @@ def _targets(context: Context, package: str) -> list[str]:
     return files or [package]
 
 
+def _too_large(target: str, data: Path) -> list[Problem]:
+    peak = data.with_name(PEAK)
+    took = int(peak.read_text(encoding="utf-8")) if peak.is_file() else 0
+    if took <= TEST_PROCESS_MEMORY:
+        return []
+    text = f"The process of these tests took {took // 1024**2} MB, and {TEST_PROCESS_MEMORY // 1024**2} MB is the most."
+    return [Problem(target, 1, RULE, f"{text} Keep less at once, or split the file.")]
+
+
 def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -> list[Problem]:
     """Run some tests. Each file has its own run, so that they can run at the same time."""
-    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", target]
+    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", "-p", "checks.peak", target]
     command = [sys.executable, "-m", "coverage", "run", *coverage, "-m", *pytest]
     code, printed, errors = attempt_in(_environment(data), command, context.repository)
     if code in {0, NO_TESTS_FOUND}:
-        return []
+        # Coverage writes its file when the process ends as it should. A test can end it before, also with code 0.
+        if not data.is_file():
+            raise ToolFailedError(f"pytest left {target} before it was done, with code {code}:\n{printed}{errors}")
+        return _too_large(target, data)
     failed = list(FAILED.finditer(printed))
     if not failed:
         raise ToolFailedError(f"pytest stopped with code {code} in {target}:\n{printed}{errors}")
@@ -128,7 +141,7 @@ def _run_all(context: Context, targets: list[str], coverage: list[str], folder: 
     if broken:
         raise ToolFailedError("\n".join([*broken, *(f"{one.path}: {one.message}" for one in failures)]))
     if not failures:
-        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, filter(Path.exists, files))]
+        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, files)]
         _ = run(together, context.repository, COVERAGE_FILE=str(folder / "data"))
     return failures
 
