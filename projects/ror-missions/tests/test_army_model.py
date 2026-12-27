@@ -1,7 +1,7 @@
 """A model of what an opponent with a growing army gathers, trains and pays, second by second.
 
-It reads the wanted numbers from his script, and follows the rules of the steps: what army.py asks before it pays. The
-incomes and the times of training are our own assumption. Nobody has measured them.
+It reads the wanted numbers from his script, and follows the rules of the steps: what army.py asks before it trains a
+kind on top. The incomes and the times of training are our own assumption. Nobody has measured them.
 """
 
 import re
@@ -12,7 +12,7 @@ from typing import final
 import pytest
 from mission_reading import rules
 
-from ror_missions.army import BUSY, PRICES, price
+from ror_missions.army import PRICES, on_level, price
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
@@ -21,6 +21,8 @@ from ror_missions.settings import SHARES, Settings, all_settings, numbers
 
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 BY_HAND = [("ascent-of-egypt-12", 2), ("glory-of-greece-2", 2)]
+AGE_FOOD = 1000  # Of the Iron Age.
+EXTRA_TIME = 40  # Seconds for one of a kind on top. He has a second building for those that share one with his line.
 TRAINING = 26  # Seconds for one soldier. The model has one building for all of them, which is the worst case.
 SOLDIER = 50  # Food.
 FOOD_A_MINUTE = 19  # What one villager brings from a farm, as test_races.py reckons.
@@ -60,7 +62,8 @@ class Town:
     home: int  # Soldiers who can leave.
     away: list[tuple[int, int]] = field(default_factory=list)  # When they die, and how many.
     waves: list[tuple[int, int]] = field(default_factory=list)  # When each left, and how many.
-    bought: dict[str, int] = field(default_factory=dict)  # The minute of each.
+    bought: dict[str, int] = field(default_factory=dict)  # So many of each kind on top.
+    pending: dict[str, int] = field(default_factory=dict)  # When the one in training is done.
     busy: int = 0
     queued: bool = False
 
@@ -73,6 +76,10 @@ class _Player:
         player = load(MISSIONS[mission]).players[number - 1]
         standing = sum(object_name(thing.kind) in self.his.get("trains", {}) for thing in player.objects)
         self.level, self.play = level, play
+        ages = self.his.get("town", {}).get("ages", {})
+        self.age: int | None = None
+        if ages:
+            self.age = found["gl-iron-age"]
         self.cap = _wanted(mission, number, level) - _posts(mission, number)
         start = standing - _posts(mission, number) if play.start is None else play.start
         self.town = Town(player.food, start)
@@ -81,29 +88,27 @@ class _Player:
         share = self.his.get("town", {}).get("gather", [100])[0]
         self.per_second = found["gl-villagers-wanted"] * share / 100 * FOOD_A_MINUTE / 60 * play.income
         self.steps = [
-            (round(step.get("minute", 0) * 60 * SHARES[level].minutes), name)
+            (second, name, count)
             for step in self.his.get("army", [])
-            for name in (*step.get("researches", []), *step.get("trains", {}))
+            for second, wanted, _ in (on_level(level, step),)
+            for name, count in wanted.items()
         ]
 
     def alive(self) -> int:
         return self.town.home + sum(count for _, count in self.town.away)
 
     def pay(self, second: int) -> None:
-        """Pay for one research or kind on top, when the rules of the script would."""
+        """Pay for one kind on top, when the rules of the script would. Triggers give the technologies for nothing."""
         town = self.town
-        if town.away:
-            return
-        for when, name in self.steps:
-            if second < when or name in town.bought or town.food < price(name, self.level, self.his):
+        if self.age is not None and second >= self.age and town.food >= AGE_FOOD:
+            town.food, self.age = town.food - AGE_FOOD, None
+        for when, name, count in self.steps if self.play.grows else []:
+            if second < when or town.pending.get(name, 0) > second or town.bought.get(name, 0) >= count:
                 continue
-            seconds = BUSY[name][1] if name in BUSY else 0
-            if seconds and (self.alive() < self.cap or self.due - second < seconds or second < town.busy):
-                continue
-            town.food -= PRICES[name]
-            town.bought[name] = second // 60
-            town.busy = max(town.busy, second + seconds)
-            return
+            if town.food >= price(name, self.level, self.his):
+                town.food -= PRICES[name]
+                town.bought[name] = town.bought.get(name, 0) + 1
+                town.pending[name] = second + EXTRA_TIME
 
     def train(self, second: int) -> None:
         town = self.town
@@ -132,32 +137,37 @@ def _play(mission: str, number: int, level: str, play: Play) -> Town:
         player.town.food += player.per_second
         player.town.away = [each for each in player.town.away if each[0] > second]
         player.train(second)
-        if play.grows:
-            player.pay(second)
+        player.pay(second)
         player.attack(second)
     return player.town
 
 
 @pytest.mark.parametrize("level", SHARES)
 @pytest.mark.parametrize(("mission", "number"), BY_HAND)
-def test_the_waves_leave_as_without_the_steps(mission: str, number: int, level: str) -> None:
+def test_no_wave_is_later_or_smaller_for_the_steps(mission: str, number: int, level: str) -> None:
+    """A wave may leave sooner: what he pays for a kind on top can put off his last age, which holds food back too."""
     for income in INCOMES:
         for life in LIVES:
-            without = _play(mission, number, level, Play(income, life, grows=False))
+            without = _play(mission, number, level, Play(income, life, grows=False)).waves
             with_steps = _play(mission, number, level, Play(income, life))
-            assert with_steps.waves == without.waves, (income, life, with_steps.bought)
+            assert len(with_steps.waves) >= len(without), (income, life, with_steps.bought)
+            for before, after in zip(without, with_steps.waves, strict=False):
+                assert after[0] <= before[0], (income, life, before, after, with_steps.bought)
+                assert after[1] >= before[1], (income, life, before, after, with_steps.bought)
 
 
 @pytest.mark.parametrize("level", SHARES)
 @pytest.mark.parametrize(("mission", "number"), BY_HAND)
-def test_with_a_good_income_he_still_gets_better(mission: str, number: int, level: str) -> None:
-    assert len(_play(mission, number, level, Play(1.5, 150)).bought) >= 4
+def test_each_new_kind_comes_from_the_income_we_assume_on(mission: str, number: int, level: str) -> None:
+    """Wood and gold are not in the model. Technologies are not either: triggers give them, whatever he has."""
+    named = {name for step in all_settings()[mission][str(number)].get("army", []) for name in step.get("trains", {})}
+    for income in INCOMES[2:]:
+        for life in LIVES:
+            assert set(_play(mission, number, level, Play(income, life)).bought) == named, (income, life)
 
 
 @pytest.mark.parametrize("level", SHARES)
 @pytest.mark.parametrize(("mission", "number"), BY_HAND)
-def test_waves_and_steps_still_come_when_the_first_army_is_gone(mission: str, number: int, level: str) -> None:
+def test_waves_still_come_when_the_first_army_is_gone(mission: str, number: int, level: str) -> None:
     """The soldiers of the outposts counted against his numbers, so he never replaced those who can leave."""
-    town = _play(mission, number, level, Play(1.5, 60, start=0))
-    assert len(town.waves) >= 3
-    assert len(town.bought) >= 4
+    assert len(_play(mission, number, level, Play(1.5, 60, start=0)).waves) >= 3

@@ -132,19 +132,20 @@
           "minute": 22,
           "researches": ["Broad Sword", "Scale Armor for Infantry"],
           "instead": {"Short Swordsman": "Clubman"},
-          "trains": {"Chariot Archer": 6}
+          "trains": {"Chariot Archer": 6},
+          "builds": {"Archery Range": 2}
         },
         {
-          "minute": 33,
+          "minute": 27,
           "researches": ["Composite Bow", "Metalworking", "Scale Armor for Archers"],
           "builds": {"Siege Workshop": 1},
-          "trains": {"War Elephant": 4, "Stone Thrower": 2},
+          "trains": {"Stone Thrower": 2},
           "siege": 2
         },
-        {"minute": 40, "researches": ["Long Sword"]}
+        {"minute": 30, "researches": ["Long Sword"], "trains": {"War Elephant": 4}}
       ],
       "guards": 8,
-      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 39, "around": [90, 30]}
+      "attack": {"first": 12, "pause": 6, "size": [6, 12], "smallest": 4, "grows": 2, "at": ["buildings"], "within": 42, "around": [90, 30]}
     }
   },
   "glory-of-greece-1": {
@@ -188,9 +189,9 @@
       "army": [
         {"minute": 14, "researches": ["Toolworking", "Leather Armor for Infantry"]},
         {"minute": 20, "instead": {"Short Swordsman": "Clubman"}},
-        {"minute": 26, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
+        {"minute": 25, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
         {
-          "minute": 33,
+          "minute": 30,
           "researches": ["Metalworking", "Bronze Shield"],
           "builds": {"Academy": 1},
           "trains": {"Hoplite": 6}
@@ -198,7 +199,7 @@
       ],
       "guards": 4,
       "helps": 40,
-      "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
+      "attack": {"first": 5, "pause": 5, "size": [4, 12], "smallest": 3, "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
     }
   },
   "glory-of-greece-3": {

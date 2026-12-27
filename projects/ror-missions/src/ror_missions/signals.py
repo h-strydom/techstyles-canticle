@@ -15,6 +15,7 @@ from ror_missions.settings import Settings, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
 TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
+STEPS = 100  # Ten for each step of an army that grows, and the number of the player.
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 ADD = 2
@@ -23,6 +24,10 @@ CENTER = 109  # The one that stands from the start. Villagers build the others.
 
 def signal(kind: int, number: int) -> int:
     return kind + number
+
+
+def step_signal(step: int, number: int) -> int:
+    return STEPS + 10 * step + number
 
 
 def wonder(number: int) -> str:

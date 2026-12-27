@@ -10,16 +10,22 @@ from importlib.resources import files
 from typing import cast
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import rules
 from test_trainable import taker
 
-from ror_missions.army import BUSY
+from ror_missions.allowed import AGE_NAMES
+from ror_missions.comfort import Comfort
+from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name
-from ror_missions.limits import studied, trainable
+from ror_missions.layout import laid_out, short_name
+from ror_missions.limits import later_forms, needed, researched_at, studied, trainable
 from ror_missions.names import object_name
 from ror_missions.opponents import RESEARCHES, general, script_for
+from ror_missions.originals import AGES
 from ror_missions.settings import SHARES, Settings, all_settings, numbers, rome_id
+from ror_missions.signals import step_signal
 from ror_missions.waves import leader
 
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
@@ -48,7 +54,9 @@ COMPARE: dict[str, Callable[[int, int], bool]] = {
     "<=": operator.le,
     "==": operator.eq,
 }
-SPARE = "(up-compare-goal gl-ready g:>= gl-wave-size)"
+AI_SIGNAL, OWN_OBJECTS = int(ConditionId.AI_SIGNAL), int(ConditionId.OWN_OBJECTS)
+RESEARCH = int(EffectId.RESEARCH_TECHNOLOGY)
+RESEARCHED = int(ConditionId.RESEARCH_TECHNOLOGY)
 TREE = cast(
     "dict[str, dict[str, dict[str, object]]]",
     json.loads(files("ror_missions").joinpath("tree.json").read_text(encoding="utf-8")),
@@ -125,17 +133,21 @@ def _pairs(pattern: str, text: str) -> list[tuple[str, str]]:
 
 
 def army(mission: str, number: int, level: str, second: int) -> Army:
-    goals, asked, trained = dict[str, int](), set[int](), set[int]()
+    goals, trained, sent = dict[str, int](), set[int](), set[int]()
     for rule in rules(_text(mission, number)):
         facts, _, actions = rule.partition("=>")
         if not all(_holds(fact, level, second, goals) for fact in _parts(facts)):
             continue
         for name, value in _pairs(r"\(set-goal (gl-[\w-]+) (-?\d+)\)", actions):
             goals[name] = int(value)
-        asked |= {int(str(found[1])) for found in re.finditer(r"\(research (\d+)\)", actions)}
+        sent |= {int(str(found[1])) for found in re.finditer(r"\(set-signal (\d+)\)", actions)}
         trained |= {int(str(found[1])) for found in re.finditer(r"\(train (\d+)\)", actions)}
     kinds = {name for name in _names(mission, number) if rome_id(name) in trained}
-    return Army(kinds, asked - {101, 102, 103}, goals.get("gl-siege", 0))
+    asked = {RESEARCHES[name] for name in _his(mission, number).get("researches", [])}
+    for place, step in enumerate(_his(mission, number).get("army", []), start=1):
+        if step_signal(place, number) in sent:  # The trigger of this step gives them.
+            asked |= {RESEARCHES[name] for name in step.get("researches", [])}
+    return Army(kinds, asked, goals.get("gl-siege", 0))
 
 
 def _minutes(mission: str, number: int, level: str) -> tuple[int, int]:
@@ -224,22 +236,80 @@ def test_the_waves_are_neither_later_nor_smaller(mission: str, number: int) -> N
 
 
 @each_army
-def test_upgrades_and_new_kinds_take_only_what_the_next_wave_leaves(mission: str, number: int) -> None:
+def test_what_comes_on_top_takes_only_what_the_next_wave_leaves(mission: str, number: int) -> None:
     listed, his = rules(_text(mission, number)), _his(mission, number)
-    upgrades = [rule for rule in listed if "gl-step c:>=" in rule and "(research " in rule]
-    assert upgrades
-    paid = ("(up-group-size c: wave < 1)", "(food-amount >= ")
-    for rule in upgrades:
-        assert all(each in rule for each in paid), rule
-        assert "(goal gl-aging 0)" in rule
-    for name, (_, seconds) in BUSY.items():
-        for rule in (rule for rule in upgrades if f"(research {RESEARCHES.get(name)})" in rule):
-            assert f"(up-compare-goal gl-until-next c:>= {seconds})" in rule, name
     for step in his.get("army", []):
         for name in step.get("trains", {}):
             for train in (rule for rule in listed if f"(train {rome_id(name)})" in rule):
-                assert all(each in train for each in (*paid, SPARE)), name
-    assert not [rule for rule in listed if "gl-step" in rule and "(set-goal gl-holding 1)" in rule]
+                assert "(food-amount >= " in train, name
+                assert f"(up-pending-objects c: {rome_id(name)} < 1)" in train, name
+
+
+@each_army
+def test_he_pays_nothing_for_the_technologies_of_a_step(mission: str, number: int) -> None:
+    his, text = _his(mission, number), _text(mission, number)
+    for step in his.get("army", []):
+        for name in step.get("researches", []):
+            assert f"(research {RESEARCHES[name]})" not in text, name
+
+
+@each_army
+@pytest.mark.parametrize("level", SHARES)
+def test_each_step_comes_at_its_minute_whatever_he_has(mission: str, number: int, level: str) -> None:
+    """The rule that sends the signal asks for the level and the time, and for nothing else."""
+    listed = rules(_text(mission, number))
+    for place, step in enumerate(_his(mission, number).get("army", []), start=1):
+        if not step.get("researches"):
+            continue
+        sends = [rule for rule in listed if f"(set-signal {step_signal(place, number)})" in rule]
+        second = round(step.get("minute", 0) * 60 * SHARES[level].minutes)
+        (rule,) = (rule for rule in sends if f"(up-compare-goal gl-time c:>= {second})" in rule)
+        assert rule.partition("=>")[0].strip().count("\n") == 1
+
+
+@each_army
+def test_a_trigger_gives_each_technology_while_he_owns_its_building(mission: str, number: int) -> None:
+    """One trigger hears the step, and switches on one trigger for each form of each building."""
+    original = load(MISSIONS[mission])
+    scenario, numbered = laid_out(original, mission)
+    _ = end(scenario, original, numbered, mission, Comfort())
+    triggers = {trigger.trigger_id: trigger for trigger in scenario.trigger_manager.triggers}
+    later = {RESEARCHES[age] for age in AGE_NAMES[AGES.index(original.players[number - 1].age) + 1 :]}
+    for place, step in enumerate(_his(mission, number).get("army", []), start=1):
+        heard = [
+            trigger
+            for trigger in triggers.values()
+            if [each.ai_signal for each in trigger.conditions if each.condition_type == AI_SIGNAL]
+            == [step_signal(place, number)]
+        ]
+        assert len(heard) == bool(step.get("researches")), step
+        given = dict[int, set[int]]()  # The forms of the building for each technology.
+        for trigger in (triggers[effect.trigger_id] for one in heard for effect in one.effects):
+            assert not trigger.enabled
+            (owns,) = (each for each in trigger.conditions if each.condition_type == OWN_OBJECTS)
+            assert (owns.source_player, owns.quantity) == (number, 1)
+            ages = {each.technology for each in trigger.conditions if each.condition_type == RESEARCHED}
+            for effect in (each for each in trigger.effects if each.effect_type == RESEARCH):
+                assert (effect.source_player, effect.force_research_technology) == (number, 1)
+                assert ages == later.intersection(needed(effect.technology))
+                given.setdefault(effect.technology, set()).add(owns.object_list)
+        assert set(given) == {RESEARCHES[name] for name in step.get("researches", [])}
+        for technology, forms in given.items():
+            first = researched_at(technology)
+            assert forms == {first, *later_forms(first)}
+
+
+def test_long_sword_waits_for_the_iron_age() -> None:
+    assert RESEARCHES["Iron Age"] in needed(RESEARCHES["Long Sword"])
+
+
+def test_no_chariot_archer_before_a_second_archery_range() -> None:
+    """With one Range it would stand in the way of the Bowmen of the next wave."""
+    listed, built = rules(_text("ascent-of-egypt-12", 2)), rome_id("Archery Range")
+    assert any(f"(build {built})" in rule and f"(building-type-count-total {built} < 2)" in rule for rule in listed)
+    trained = [rule for rule in listed if f"(train {rome_id('Chariot Archer')})" in rule]
+    assert trained
+    assert all(f"(building-type-count {built} > 1)" in rule for rule in trained)
 
 
 @each_army
@@ -268,11 +338,6 @@ def test_whoever_leaves_can_have_been_trained(mission: str, number: int) -> None
     for name in _names(mission, number):
         places = [thing for thing in player.objects if object_name(thing.kind) == MAKERS[name]]
         assert MAKERS[name] in built or any(math.dist((each.x, each.y), (home.x, home.y)) <= far for each in places)
-
-
-def test_an_age_comes_before_upgrades() -> None:
-    (waits,) = (rule for rule in rules(_text("ascent-of-egypt-12", 2)) if "(set-goal gl-aging 1)" in rule)
-    assert f"(up-research-status c: {RESEARCHES['Iron Age']} == 1)" in waits
 
 
 def test_the_waves_take_his_siege_weapons() -> None:

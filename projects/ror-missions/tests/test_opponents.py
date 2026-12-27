@@ -43,7 +43,16 @@ FACTS = {
         ),
         2,
     ),
-    **dict.fromkeys(("building-type-count-total", "dropsite-min-distance", "up-compare-goal", "up-timer-status"), 3),
+    **dict.fromkeys(
+        (
+            "building-type-count",
+            "building-type-count-total",
+            "dropsite-min-distance",
+            "up-compare-goal",
+            "up-timer-status",
+        ),
+        3,
+    ),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
     "up-set-target-object": 3,
 }
