@@ -106,7 +106,9 @@ Chosen by the pictures of Return of Rome on 2026-12-26. The pictures of the orig
 - **By ship:** the same, but for one place. Ships of Return of Rome sail over a beach. In The Rise of Rome 4 that joins two seas of 1,454 and 1,204 tiles. The build names it. Whether a ship really does that must be seen in the game.
 - **Not covered:** narrow gaps. A single tree fills a tile now and only a part of one in the original, and most units are a little slimmer.
 
-The Discovery stays a Discovery. The older version used Ruins, because it knew no Discovery in Return of Rome. In a playtest of that version its count stayed at 0, so a trigger counts for each player who comes near.
+A Discovery is a heap of rubble (the ruin of a shrine, 1483). In the original it is a white horse drawn on the ground. The object of Return of Rome that is called Discovery draws as a small red rug, and neither game has a horse of stone or chalk among its objects. The owner allowed ruins. The rubble blocks nothing, belongs to nobody, cannot be selected and stands on no map as scenery. The one other mission with a Discovery, Crossing the Alps, has real Ruins too, which are a ring of standing stones, so the two do not look alike. The Roman ruins (856) look more like a ruin and block 4 tiles. Return of Rome counts no Discovery, so a trigger counts for each player who comes near. When you find one you are told, and it vanishes. The pictures were compared, and nothing was seen in the game.
+
+A campaign mod could give one of our own pictures to an object that no mission uses, by shipping a graphics file of that name, without a data mod. That was not tried and not built.
 
 5,727 objects have the state 7 in the original, and not the usual 2. Nearly all are scenery, and one each is a Clubman, a Bowman and a Long Swordsman. We do not know what 7 means. We write 2 for all, because the library says that 7 hides an object.
 

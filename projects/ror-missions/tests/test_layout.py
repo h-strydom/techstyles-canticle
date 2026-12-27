@@ -246,8 +246,13 @@ def test_every_row_of_the_table_has_a_place_or_a_reason() -> None:
 
 
 def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
-    """The older version made ruins of discoveries."""
-    assert new_object(10) == 16
+    """Berry Bush, House and Town Center have the same number in both games."""
+    assert [new_object(kind) for kind in (59, 70, 109)] == [59, 70, 109]
+
+
+def test_a_discovery_is_no_red_rug() -> None:
+    """The object that Return of Rome calls Discovery, 16, draws as a small rug. Rubble blocks nothing."""
+    assert new_object(10) == 1483
 
 
 def test_dry_shrubs_are_not_green() -> None:
