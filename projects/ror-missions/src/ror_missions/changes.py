@@ -158,20 +158,22 @@ def _placed(original: Original, mission: str) -> Original:
     return replace(original, players=tuple(players))
 
 
-def _waiting(original: Original, mission: str) -> Original:
-    """Give to nobody what the person is to find, though the file has it as his from the start.
-
-    The game gives him single soldiers of nobody when he comes to them, and an opponent does not.
-    """
-    if not (found := _changes()["found, not yours at the start"].get(mission)):
-        return original
-    person, *others = original.players
-    lost = tuple(
+def found_later(original: Original, mission: str) -> tuple[Object, ...]:
+    """Give what the person is to find, though the file has it as his from the start."""
+    found = _changes()["found, not yours at the start"].get(mission, {})
+    return tuple(
         thing
-        for thing in person.objects
+        for thing in original.players[0].objects
         for kind, (row,) in found.items()
         if object_name(thing.kind) == kind and thing.y >= row
     )
+
+
+def _waiting(original: Original, mission: str) -> Original:
+    """Give it to nobody. A trigger gives it to the person when he comes (handover.py)."""
+    if not (lost := found_later(original, mission)):
+        return original
+    person, *others = original.players
     mine = replace(person, objects=tuple(thing for thing in person.objects if thing not in lost))
     return replace(original, players=(mine, *others), neutral=(*original.neutral, *lost))
 

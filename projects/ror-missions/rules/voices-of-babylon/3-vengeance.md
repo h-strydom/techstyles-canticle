@@ -94,7 +94,7 @@ Read from the original with the SHA-256 `b154f17cdb254acb519ba059e3d9574ace00dce
 
 ### Differences from the original
 
-- **You begin with four Composite Bowmen.** The file gives you six more in the ruined city, among the Looters, where they died after 23 seconds in Return of Rome. The wiki names the four and your villagers as what you begin with. So the six wait there as nobody's, as the other scattered soldiers of this mission do, and are yours when you come to them.
+- **You begin with four Composite Bowmen.** The file gives you six more in the ruined city, among the Looters, where they died after 23 seconds in Return of Rome. The wiki names the four and your villagers as what you begin with. So the six wait there as nobody's, as the other scattered soldiers of this mission do, and are yours when you come to them. The game gives a soldier of nobody to whoever finds him, but not surely where a Looter stands as near, so a trigger gives you each of the two groups when something of yours is within 4 tiles.
 - **The Looters and Babylon leave each other alone.** In the file they are at war, and in Return of Rome they burned the villages: "Babylon defeated" stood on the screen after 66 seconds. No source says how this went in AoE1 DE, so this is our choice. They are your enemy as in the file.
 
 ## 4. Intended behaviour
@@ -131,6 +131,6 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The Hittite Army builds a lost Barracks or Archery Range again, as a general opponent does.
-- Seen on 2026-12-27 in Return of Rome: the Looters shot the six Composite Bowmen beside them at once, and burned the villages. Not seen since the change: whether the Looters leave the six alone while they are nobody's, and whether you get them while a Looter stands beside them. In one test of the suite a soldier of nobody did not come to the person when a computer player was there first.
+- Seen on 2026-12-27 in Return of Rome: the Looters shot the six Composite Bowmen beside them at once, and burned the villages. Not seen since the change: whether the Looters leave the six alone while they are nobody's, and whether the trigger gives them to you with Looters beside them.
 - To hold the Ruins means that nobody else came by last. Looters stand close to them.
 - Before, we guessed that the Hittite Army attacks from minute 12 on. The guide on Hardest says that nearly nothing comes, so it stays at home now.

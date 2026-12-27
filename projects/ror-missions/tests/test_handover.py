@@ -30,6 +30,7 @@ CAMPS = {
     **{"yamato-1": 1, "yamato-3": 2, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
+WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
 NEAR = 4
 BEACH = 2  # A terrain.
 DOCK = 45
@@ -100,7 +101,7 @@ def _made_anew(thing: Object) -> bool:
 @pytest.mark.parametrize("mission", MISSIONS)
 def test_only_the_missions_with_a_camp_of_nobody_hand_one_over(mission: str) -> None:
     _, _, triggers = _handed(mission)
-    assert len(triggers) == CAMPS.get(mission, 0)
+    assert len(triggers) == CAMPS.get(mission, WAITING.get(mission, 0))
 
 
 @pytest.mark.parametrize("mission", CAMPS)

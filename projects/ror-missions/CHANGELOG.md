@@ -25,7 +25,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
 - `git take` names the version that you play.
 - A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time. In Alexander the Great, the first wave of the Persian Army has about 3 Elephant Archers and 6 War Elephants in place of 9 Elephant Archers.
-- Where you have no Town Center, the view starts at your army, and not at a flag far away.
+- Where you have no Town Center, the view starts at your hero, or else at your villagers and whoever stands with them, or without any at your army. It does not start at a flag far away.
 - Whales are marlins now: a big fish with 350 food. The whale of Return of Rome gives gold, and only to an Oystering Boat.
 - Fishing boats look 30 tiles around themselves for their next fish, and not 8, so they go on to another kind too.
 - On Hard, the resources of an enemy with a town last 50% longer, at the same income.
@@ -46,6 +46,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Caravan: you lose with your last unit, also when you have found buildings. A Priest is a unit.
 - The Conquest of Nineveh: Nineveh begins its Wonder at once, with two villagers, and runs a town beside it. It replaces the ships that you sink, up to the 12 of the start.
 - I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
+- I Shall Return: the view starts at your villagers.
 - Holy Man: the single wave of the Sumerians is an Axeman.
 - The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
 - The Conquest of Nineveh: you also win when you defeat Nineveh.

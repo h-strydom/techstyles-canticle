@@ -565,7 +565,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, mission)
-    hand_over(scenario, original, numbers)
+    hand_over(scenario, original, numbers, mission)
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)
     trickle(scenario, original, numbers, mission)

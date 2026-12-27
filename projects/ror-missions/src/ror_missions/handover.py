@@ -28,6 +28,7 @@ from collections import defaultdict
 from itertools import count
 
 from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
+from ror_missions.changes import found_later
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
@@ -129,13 +130,16 @@ def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Ob
         _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
 
 
-def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
-    """Write one trigger for each camp of nobody that has a building."""
+def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+    """Write one trigger for each camp of nobody that has a building, or that we have made wait for the person.
+
+    Soldiers of nobody join by themselves, but not surely where a computer player stands as near as they (tries.md).
+    """
     person = you(original).number
     towns = [
         camp for camp in camps(gaia(original.neutral)[0]) if any(object_name(thing.kind) in BUILDINGS for thing in camp)
     ]
-    for camp in towns:
+    for camp in [*towns, *camps(found_later(original, mission))]:
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
         for number, (x1, x2, y1, y2) in enumerate(_cover(_near(there, original.width))):
