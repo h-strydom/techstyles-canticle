@@ -65,10 +65,11 @@ def test_the_times_of_a_landing_follow_the_level() -> None:
 
 
 def test_a_wave_by_land_leaves_those_who_are_ashore() -> None:
-    """The search and the group are in two rules, because one would be too long."""
+    """The search and the group are in several rules, because one would be too long."""
     rules = _rules(OURS.script("2", 2))
-    (leaves,) = (place for place, rule in enumerate(rules) if "up-create-group 0 gl-wave-size" in rule)
-    picks = rules[leaves - 1]
+    (leaves,) = (place for place, rule in enumerate(rules) if "up-create-group 0 0 c: wave" in rule)
+    facts = rules[leaves].partition("=>")[0]
+    picks = "".join(rule.partition("=>")[2] for rule in rules[:leaves] if rule.partition("=>")[0] == facts)
     assert "(up-reset-group c: wave)" in picks
     assert "(up-set-target-point gl-shore-x)" in picks
     assert "up-remove-objects 1 44 g:< gl-ashore" in picks
@@ -77,8 +78,8 @@ def test_a_wave_by_land_leaves_those_who_are_ashore() -> None:
 @pytest.mark.parametrize(("mission", "number"), [("2", 2), ("6", 3)])
 def test_warships_leave_beside_an_army(mission: str, number: int) -> None:
     text = OURS.script(mission, number)
-    assert "(up-create-group 0 gl-fleet-size c: fleet)" in text
-    assert "(up-create-group 0 gl-wave-size c: wave)" in text
+    assert "(up-create-group 0 0 c: fleet)" in text
+    assert "(up-create-group 0 0 c: wave)" in text
 
 
 def test_the_roman_fleet_of_mithridates_goes_for_pontus_and_not_for_the_person() -> None:

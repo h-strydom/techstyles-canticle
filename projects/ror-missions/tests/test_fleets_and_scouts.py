@@ -269,10 +269,10 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
     """Finding F-0046: the game would take the number of the goal. Our scripts are files and lines in Python."""
     source = Path(ror_missions.__file__).parent
     asked = {
-        (path.name, found)
+        (path.name, str(found[1]))
         for path in source.rglob("*")
         if path.suffix in {".per", ".py"}
-        for found in re.findall(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
+        for found in re.finditer(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
     }
     assert len(asked) == 3
     assert {found for _, found in asked} == {"0 0"}
