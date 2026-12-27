@@ -16,6 +16,7 @@ from ror_missions.waves import Leader
 
 CLUBMAN, AXEMAN, BOWMAN, VILLAGER, TRIREME = 281, 531, 4, 83, 442
 HOUSE, TOWN_CENTER, BARRACKS, DOCK, STONE_MINE, WONDER = 70, 109, 12, 45, 102, 276
+OAK = 411
 WATER, IRON_AGE = 1, 3
 BATTLE_AXE, WAR_SHIPS, TRIREMES = 63, 5, 7  # Technologies of the game's data.
 LEVELS = ("standard", "moderate", "hard")
@@ -40,6 +41,7 @@ def wonder_when_told(cell: Cell) -> None:
     """
     _ = cell.put(WONDERER, TOWN_CENTER, (6, 6))
     _ = cell.put(WONDERER, VILLAGER, *((x, 10) for x in range(3, 13)))
+    _ = cell.put(None, OAK, *((x, y) for x in range(2, 14) for y in (1, 2)))  # Houses and farms take his wood.
     _ = cell.put(None, STONE_MINE, *((x, y) for x in (40, 41) for y in (22, 23, 24)))
     number = cell.number(WONDERER)
     plan = Settings(
