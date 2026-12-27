@@ -85,5 +85,5 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win.
+- The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win in the original. With us it does, as [comfort](../README.md#comfort).
 - When Prince Shotoku falls, the file says nothing.

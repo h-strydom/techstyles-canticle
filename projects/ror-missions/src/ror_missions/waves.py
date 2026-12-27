@@ -184,9 +184,13 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         seen = ["up-compare-goal gl-found-others > 0"]
         look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
         rules.rule(["true"], look)
+    if skirmish:
+        # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
+        rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     when = [
         "up-compare-goal gl-time g:>= gl-next-wave",
-        *([] if skirmish else ["up-group-size c: wave < 1"]),
+        # Mounted archers are joined while they are out, but never before the game has counted who just left.
+        "goal gl-left 0" if skirmish else "up-group-size c: wave < 1",
         "up-compare-goal gl-ready g:>= gl-wave-size",
         *seen,
     ]
