@@ -121,6 +121,7 @@ class Settings(TypedDict, total=False):
     trains: dict[str, int]
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
+    knows: list[str]  # He has these from the start, as his soldiers on the map show (sure.py).
     most: dict[str, int]  # On no level more of a kind than this: who only replaces what he loses.
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.

@@ -79,6 +79,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Siege of Alesia: the red Gauls build a lost Barracks or Stable again, and a Market for their farms.
 - The Battle of Pharsalus: Metellus Scipio builds his lost military buildings again.
 - Caesar's Revenge: the Cretans get a new transport built when theirs are sunk, before their warships take its wood.
+- The Invasion of Britain: Cassivellaunus has Broad Sword from the start, so he replaces his Broad Swordsmen with the same.
 
 ### Enemies of Rome
 

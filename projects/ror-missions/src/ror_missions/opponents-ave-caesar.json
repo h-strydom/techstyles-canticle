@@ -52,6 +52,7 @@
     "3": {
       "town": {"villagers": 8, "gather": [50, 25, 25, 0], "builds": {"Barracks": 1}, "ages": {}},
       "researches": ["Broad Sword"],
+      "knows": ["Broad Sword"],
       "trains": {"Short Swordsman": 18},
       "guards": 4,
       "attack": {

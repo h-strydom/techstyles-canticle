@@ -97,3 +97,16 @@ def test_crassus_replaces_what_he_loses_and_never_has_more_than_at_the_start(lev
     found = numbers(level, _his("enemies-of-rome-3", 2))
     assert found["gl-wanted-1"] <= 45  # Legions count as swordsmen.
     assert found["gl-wanted-2"] <= 11  # Heavy Cavalry and Cataphracts count as cavalry.
+
+
+def test_cassivellaunus_knows_the_broad_sword_from_the_start() -> None:
+    """His 16 Broad Swordsmen stand there. A gift makes sure that a lost one does not come back as a Short one."""
+    triggers = CAMPAIGNS["ave-caesar"].ended("2").trigger_manager.triggers
+    gives = [
+        trigger
+        for trigger in triggers
+        if any(effect.technology == 65 and effect.source_player == 3 for effect in trigger.effects)
+    ]
+    assert gives
+    starts = {effect.trigger_id for trigger in triggers for effect in trigger.effects if effect.effect_type == 8}
+    assert {trigger.trigger_id for trigger in gives} <= starts
