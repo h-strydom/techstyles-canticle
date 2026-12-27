@@ -1,6 +1,6 @@
 """Writes the part of a script that lands soldiers from a transport, again and again.
 
-A rehearsal showed that it works, and its test is not good yet (tries.md, "Landing").
+The Rise of Rome and The First Punic War have it. The game has not yet shown all of it (tries.md, "Landing").
 """
 
 from dataclasses import dataclass
@@ -25,6 +25,21 @@ class Landing:
     near: int = 30  # Only those who are so near to the ship go aboard.
     inland: int = 40  # Whoever is so near to the beach is ashore.
     escort: bool = False  # The warships go with the ship.
+
+
+def by_level() -> str:
+    """Return the rule of a mission: its times and its size are those of the level, which goals hold."""
+    rules = Rules()
+    rules.rule(
+        ["true"],
+        [
+            "up-modify-goal gl-landing-at g:= gl-landing-starts",
+            "up-modify-goal gl-landing-pause g:= gl-landing-rests",
+            "up-modify-goal gl-landing-size g:= gl-landing-holds",
+            "disable-self",
+        ],
+    )
+    return in_numbers("\n".join(rules.lines))
 
 
 def by_sea(plan: Landing) -> str:

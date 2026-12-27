@@ -30,7 +30,10 @@
     "voices-of-babylon-3": [3],
     "voices-of-babylon-5": [2, 3, 4],
     "voices-of-babylon-6": [2, 3, 4, 5],
-    "voices-of-babylon-8": [4]
+    "voices-of-babylon-8": [4],
+    "the-rise-of-rome-3": [3, 4],
+    "the-rise-of-rome-5": [2],
+    "the-first-punic-war-3": [4]
   },
   "ends otherwise": {
     "ascent-of-egypt-9": {"no conquest": true},

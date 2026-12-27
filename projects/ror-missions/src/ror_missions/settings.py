@@ -1,7 +1,6 @@
-"""What opponents.json says of each opponent, and what the three levels of difficulty make of it.
+"""What opponents.json and its sibling files say of each opponent, and what the three levels of difficulty make of it.
 
-opponents.json, and a file `opponents-<campaign>.json` beside it, hold the settings for Moderate, taken from the rules
-documents. The other levels follow the general
+opponents.json holds the settings for Moderate, taken from the rules documents. The other levels follow the general
 table there ("Difficulty"), and an opponent may have numbers of his own for a level. `PRESSURE` stands above all of
 that: one change there reaches every opponent of every campaign, on every level. Every number that the documents do
 not name is our own first guess.
@@ -19,6 +18,8 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 
 MINUTE = 60
+# One file would be longer than a file may be.
+FILES = ("opponents.json", "opponents-rome-punic.json", "opponents-voices-of-babylon.json")
 EVERYBODY = 40  # The largest number for a search.
 
 
@@ -43,6 +44,28 @@ class Attack(TypedDict, total=False):
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
 
 
+class Transport(TypedDict, total=False):
+    """A transport that sets soldiers ashore beside the camp of the person, again and again."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int  # So many go aboard at a time.
+    siege: int  # So many of them are siege weapons.
+    near: int  # Tiles. Only those who are so near to the ship go aboard.
+    beach: list[int]  # Where it lands, when not at the beach nearest to the camp of the person.
+    goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
+    escort: bool  # The warships go with the transport.
+
+
+class Fleet(TypedDict, total=False):
+    """Warships that leave beside the waves of an army, or beside nothing."""
+
+    first: float  # Minutes.
+    pause: float
+    size: int
+    at: list[str]
+
+
 class Town(TypedDict, total=False):
     villagers: int
     gather: list[int]  # Percent of the villagers for food, wood, gold and stone.
@@ -54,17 +77,6 @@ class Town(TypedDict, total=False):
     # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
-
-
-class Lands(TypedDict, total=False):
-    """Soldiers who come by ship (landing.py)."""
-
-    beach: list[int]
-    first: float  # Minutes.
-    pause: float
-    size: int
-    siege: int
-    escort: bool  # The warships go with the transport.
 
 
 class Scouting(TypedDict):
@@ -82,10 +94,12 @@ class Settings(TypedDict, total=False):
     researches: list[str]
     guards: int
     attack: Attack
-    lands: Lands
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
+    landing: Transport
+    fleet: Fleet
+    foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.
 
 
 @dataclass(frozen=True)
@@ -118,9 +132,9 @@ VILLAGER_SECONDS = 25  # So long one villager takes to train, as far as we know.
 @cache
 def all_settings() -> dict[str, dict[str, Settings]]:
     found: dict[str, dict[str, Settings]] = {}
-    for path in sorted(files("ror_missions").iterdir(), key=lambda each: each.name):
-        if path.name.startswith("opponents") and path.name.endswith(".json"):
-            found |= cast("dict[str, dict[str, Settings]]", json.loads(path.read_text(encoding="utf-8")))
+    for name in FILES:
+        text = files("ror_missions").joinpath(name).read_text(encoding="utf-8")
+        found |= cast("dict[str, dict[str, Settings]]", json.loads(text))
     return found
 
 
@@ -183,9 +197,21 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         **_saved(town, share.minutes * minute),
         **_wonder(town, share.minutes * minute, villagers),
         **_monument(town, share.minutes * minute),
-        **_war(settings, share.minutes * minute),
+        **_provoked(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
+        **_shipped(settings, share, minute),
     }
+
+
+def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]:
+    """Give the times and sizes of a transport and of a fleet. Both follow the general table."""
+    found: dict[str, int] = {}
+    for name, his in (("landing", settings.get("landing")), ("fleet", settings.get("fleet"))):
+        if his is not None:
+            found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
+            found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
+            found[f"gl-{name}-holds"] = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
+    return found
 
 
 def _saved(town: Town, minute: float) -> dict[str, int]:
@@ -221,13 +247,9 @@ def _monument(town: Town, minute: float) -> dict[str, int]:
     return {"gl-monument-at": round(town["monument"]["latest"] * minute)}
 
 
-def _war(settings: Settings, minute: float) -> dict[str, int]:
-    """Give the times that count from a war, and that of the first landing."""
-    attack, lands = settings.get("attack", {}), settings.get("lands", {})
-    return {
-        **({"gl-provoked": round(attack.get("provoked", 0) * minute)} if "provoked" in attack else {}),
-        **({"gl-lands-first": round(lands.get("first", 0) * minute)} if lands else {}),
-    }
+def _provoked(settings: Settings, minute: float) -> dict[str, int]:
+    attack = settings.get("attack", {})
+    return {"gl-provoked": round(attack.get("provoked", 0) * minute)} if "provoked" in attack else {}
 
 
 def _lead(minute: int, has: int, wanted: int) -> int:

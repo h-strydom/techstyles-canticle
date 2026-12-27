@@ -204,7 +204,7 @@ def test_the_settings_are_those_of_the_rules(mission: str, number: int) -> None:
     assert told
     his = all_settings()[mission][str(number)]
     # Whoever only comes by ship has the minute of his first landing.
-    first = his.get("attack", {}).get("first", his.get("lands", {}).get("first"))
+    first = his.get("attack", {}).get("first", his.get("landing", {}).get("first"))
     assert first == (int(told[2]) if told[2] else None)
 
 

@@ -18,7 +18,7 @@ LANDINGS = [
     for name, players in settings.all_settings().items()
     if name.startswith(CAMPAIGN)
     for number, his in players.items()
-    if "lands" in his
+    if "landing" in his
 ]
 
 
@@ -87,7 +87,7 @@ def test_whoever_lands_has_a_ship_and_a_beach_beside_his_water(mission: str, num
     original = MISSIONS[mission]
     his = settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
     assert "Light Transport" in his.get("trains", {})
-    x, y = his.get("lands", {}).get("beach", [0, 0])
+    x, y = his.get("landing", {}).get("beach", [0, 0])
     width = original.width
     assert original.terrain[y * width + x] == BEACH
     things = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
@@ -97,7 +97,7 @@ def test_whoever_lands_has_a_ship_and_a_beach_beside_his_water(mission: str, num
     assert largest in {sea[(y + down) * width + x + right] for right, down in ((1, 0), (-1, 0), (0, 1), (0, -1))}
     text = _script(mission, number)
     assert f"(set-goal gl-beach-x {x})" in text
-    assert "(up-modify-goal gl-landing-at g:= gl-lands-first)" in text
+    assert "(up-modify-goal gl-landing-at g:= gl-landing-starts)" in text
 
 
 def test_warships_go_with_the_transports_where_the_rules_say_so() -> None:
