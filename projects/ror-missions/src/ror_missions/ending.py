@@ -42,7 +42,7 @@ POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each pl
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
 HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
 SOON_SECONDS = 800  # So late comes the second notice: 400 years are left.
-SEEN_FROM = 2  # Tiles from which somebody finds a Discovery.
+SEEN_FROM = 3  # Tiles from the middle of a Discovery. Its ruins fill up to 2 of them on a side.
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
@@ -254,12 +254,11 @@ class Reader:
                 visit = new_trigger(self._scenario, f"{label(player)} finds the Discovery at ({x}, {y})")
                 _ = visit.new_condition.objects_in_area(quantity=1, source_player=player.number, **_area(tuple(near)))
                 _ = visit.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
-                if person:  # He hears it at once, and sees that this one is done.
+                if person:  # He hears it at once. The ruins are his then, and take his colour.
                     message = f"Discovery found: <Discoveries> of {amount}."
                     _ = visit.new_effect.display_instructions(
                         source_player=player.number, display_time=10, message=message
                     )
-                    _ = visit.new_effect.remove_object(source_player=0, selected_object_ids=[self._number(thing.id)])
         return lambda trigger: trigger.new_condition.variable_value(
             quantity=amount, variable=variable, comparison=LARGER_OR_EQUAL
         )

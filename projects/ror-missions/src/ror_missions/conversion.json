@@ -34,7 +34,7 @@
     "4": {"name": "Bowman", "becomes": "BOWMAN", "id": 4},
     "5": {"name": "Improved Bowman", "becomes": "IMPROVED_BOWMAN", "id": 24},
     "6": {"name": "Composite Bowman", "becomes": "COMPOSITE_BOWMAN", "id": 492},
-    "10": {"name": "Discovery", "becomes": "SHRINE_RUBBLE", "id": 1483, "instead": "the object of that name draws as a small red rug, so a heap of rubble, which blocks nothing"},
+    "10": {"name": "Discovery", "becomes": "RUINS", "id": 52, "instead": "the object called Discovery draws as a small red rug, so the ruins, a stone circle with a pool"},
     "11": {"name": "Ballista", "becomes": "BALLISTA", "id": 279},
     "12": {"name": "Barracks", "becomes": "BARRACKS", "id": 12},
     "13": {"name": "Fishing Boat", "becomes": "FISHING_BOAT", "id": 13},

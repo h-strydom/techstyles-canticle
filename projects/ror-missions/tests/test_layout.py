@@ -251,8 +251,8 @@ def test_a_thing_that_return_of_rome_has_too_stays_itself() -> None:
 
 
 def test_a_discovery_is_no_red_rug() -> None:
-    """The object that Return of Rome calls Discovery, 16, draws as a small rug. Rubble blocks nothing."""
-    assert new_object(10) == 1483
+    """The object that Return of Rome calls Discovery, 16, draws as a small rug. The Ruins are a clear landmark."""
+    assert new_object(10) == 52
 
 
 def test_dry_shrubs_are_not_green() -> None:

@@ -9,13 +9,17 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 
 from ror_missions.comfort import switched_on
 from ror_missions.command import main
-from ror_missions.ending import end
+from ror_missions.conversion import left_out, new_object, new_terrain
+from ror_missions.ending import SEEN_FROM, end
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.objectives import goal_lines, short, table
 from ror_missions.original_files import kept_texts
+from ror_missions.reach import Ground, changed_ways, pieces
 from scenarios.library import Scenario, Trigger, blank, opened
+
+DISCOVERY, AS_LARGE = 10, 45
 
 
 @cache
@@ -110,13 +114,46 @@ def test_a_counter_goes_up_and_down() -> None:
     assert changes == [(1, 2), (1, 3)] * 7
 
 
-def test_a_discovery_is_told_at_once_and_vanishes() -> None:
+def test_a_discovery_is_told_at_once() -> None:
     triggers = _built("ascent-of-egypt-3").trigger_manager.triggers
-    mine = [each for each in triggers if each.name.startswith("Egypt") and "finds the Discovery" in each.name]
-    told = [each for each in triggers if any(e.effect_type == EffectId.REMOVE_OBJECT for e in each.effects)]
-    assert told
-    assert all(any("<Discoveries> of 5" in (e.message or "") for e in each.effects) for each in told)
-    assert len(mine) in (0, len(told))
+    told = [each for each in triggers if any("<Discoveries> of 5" in (e.message or "") for e in each.effects)]
+    assert len(told) == 5
+    # The ruins stay, and take the colour of who finds them.
+    assert not [e for each in triggers for e in each.effects if e.effect_type == EffectId.REMOVE_OBJECT]
+
+
+@pytest.mark.parametrize("name", ["ascent-of-egypt-3", "enemies-of-rome-1"])
+def test_the_ruins_of_a_discovery_cut_no_way_and_can_be_reached_from_every_side(name: str) -> None:
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    original = load(mission)
+    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    found = [thing for thing in things if thing.kind == DISCOVERY]
+    rome = [(new_object(thing.kind), thing.x, thing.y) for thing in things if not left_out(thing.kind)]
+    # footprints.json does not count the Ruins, so a thing of the same size stands for each (45 fills 3 x 3 tiles).
+    rome += [(AS_LARGE, thing.x, thing.y) for thing in found]
+    ground = bytes(new_terrain(kind) for kind in original.terrain)
+    before = Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things])
+    after = Ground("rome", original.width, ground, rome)
+    assert not [line for line in changed_ways(before, after) if line.startswith("cut off")]
+    was, now = pieces(before, "foot"), pieces(after, "foot")
+    for thing in found:
+
+        def stands(opened: list[int], side: tuple[int, int], far: int, at: tuple[int, int]) -> bool:
+            """Say whether feet can stand on one side of the middle, 2 to `far` tiles from it."""
+            places = [
+                (at[0] + side[0] * out + side[1] * along, at[1] + side[1] * out + side[0] * along)
+                for out in range(2, far + 1)
+                for along in range(-far, far + 1)
+            ]
+            return any(
+                0 <= x < original.width and 0 <= y < original.height and opened[y * original.width + x] >= 0
+                for x, y in places
+            )
+
+        at = (int(thing.x), int(thing.y))
+        sides = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        lost = [side for side in sides if stands(was, side, 2, at) and not stands(now, side, SEEN_FROM, at)]
+        assert lost == [], (name, at)
 
 
 @pytest.mark.parametrize("name", _names())
