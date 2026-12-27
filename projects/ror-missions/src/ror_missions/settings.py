@@ -19,7 +19,13 @@ from ror_missions.names import object_name
 
 MINUTE = 60
 # One file would be longer than a file may be.
-FILES = ("opponents.json", "opponents-rome-punic.json")
+FILES = (
+    "opponents.json",
+    "opponents-rome-punic.json",
+    "opponents-ave-caesar.json",
+    "opponents-imperium-romanum.json",
+    "opponents-enemies-of-rome.json",
+)
 EVERYBODY = 40  # The largest number for a search.
 LIGHT = 5  # So many a Light Transport holds.
 
@@ -41,8 +47,11 @@ class Attack(TypedDict, total=False):
     after: str  # "town": nothing leaves before the person has a Town Center.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
     takes_scouts: bool  # Scouts leave with a wave, before all others. Everywhere else they stay at home.
+    takes_priests: bool  # Priests leave with a wave.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
     smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
+    tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
+    provoked: bool  # When the person hits him, everybody goes for the person.
 
 
 class Transport(TypedDict, total=False):
@@ -55,6 +64,7 @@ class Transport(TypedDict, total=False):
     near: int  # Tiles. Only those who are so near to the ship go aboard.
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
+    camp: list[int]  # A place on the map that he lands beside, when it is not the camp of the person.
 
 
 class Fleet(TypedDict, total=False):

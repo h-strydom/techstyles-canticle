@@ -24,8 +24,13 @@
     "voices-of-babylon-1": [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]],
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
-  "stands still": {"ascent-of-egypt-5": [2]},
+  "stands still": {"ave-caesar-3": [4], "ascent-of-egypt-5": [2]},
   "stands guard": {
+    "ave-caesar-1": [2, 4],
+    "imperium-romanum-1": [3],
+    "imperium-romanum-3": [4],
+    "enemies-of-rome-1": [4, 5],
+    "enemies-of-rome-2": [6],
     "ascent-of-egypt-3": [2],
     "the-rise-of-rome-3": [3, 4],
     "the-rise-of-rome-5": [2],

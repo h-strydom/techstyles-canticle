@@ -1,5 +1,7 @@
 """Gives the tests of one campaign its missions and their scripts."""
 
+import re
+
 from ror_missions import changes
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
@@ -8,6 +10,16 @@ from ror_missions.layout import laid_out, short_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from scenarios.library import Scenario
+
+
+def rules_of(text: str) -> list[str]:
+    """Return the rules of a script, one by one."""
+    return text.split("(defrule")[1:]
+
+
+def goal_values(text: str, goal: str) -> list[int]:
+    """Return the numbers that a script gives a goal, in its order."""
+    return [int(found[1]) for found in re.finditer(rf"set-goal {goal} (\d+)", text)]
 
 
 class Campaign:

@@ -99,7 +99,7 @@ Status: proposed
 - **Does** (assumed): General opponent that always goes for Horse Archers with some Cavalry, and never stops training.
 - **Does** (described, Full guide and Campaign guide): Starts a Wonder after some minutes. That brings your allies into the fight.
 - **You** (shown): Muster a large army quickly. Scythe Chariots and Ballistas are good against them.
-- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never starts its Wonder before minute 10.
+- **Settings** (assumed): first attack minute 8; size 6 to 20; target your town, or an ally that is weaker; never starts its Wonder before minute 10, and in any case at minute 14, which is our choice.
 
 ### Visigoths (3), yellow, Greek
 

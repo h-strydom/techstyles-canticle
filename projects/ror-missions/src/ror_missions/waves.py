@@ -9,6 +9,7 @@ from ror_missions.goals import PERSONS
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
+from ror_missions.roaming import provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
 from ror_missions.signals import TOWN, signal
@@ -24,6 +25,8 @@ TARGETS = {
     "buildings": ("building-class",),
     "boats": ("trade-boat-class", "fishing-ship-class"),
     "warships": ("warship-class", "transport-ship-class"),
+    "soldiers": ("infantry-class", "cavalry-class", "archery-class", "cavalry-archer-class", "slinger-class"),
+    "siege": ("siege-weapon-class",),
 }
 # Who leaves for each kind of attack. Priests and heroes stay at home, and so does a Scout, whose class (947) is not
 # here. An attack that takes him names him by his id.
@@ -64,8 +67,8 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     if len(heroes) > 1:
         raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
     attack = all_settings().get(mission, {}).get(str(player.number), {}).get("attack", {})
-    if thing := followed(player, mission):
-        goal = _goal_of(original, thing)
+    if things := followed(original, player, mission):
+        goal = _goal_of(original, things[0])
     elif attack.get("how") == "ships":
         goal = shore(original, player)
     else:
@@ -79,7 +82,11 @@ def _found(settings: Settings, leads: Leader, each: str) -> list[str]:
     """Find our soldiers who may leave."""
     attack = settings.get("attack", {})
     scouts = (str(rome_id("Scout")),) if attack.get("takes_scouts") else ()
-    kinds = (*scouts, *LEAVERS[attack.get("how", "")], *(("monastery-class",) if "follows" in attack else ()))
+    kinds = (
+        *scouts,
+        *LEAVERS[attack.get("how", "")],
+        *(("monastery-class",) if "follows" in attack or attack.get("takes_priests") else ()),
+    )
     return [
         "up-full-reset-search",
         *(
@@ -241,14 +248,14 @@ def _reach(rules: Rules) -> None:
     )
 
 
-def followed(player: Player, mission: str) -> Object | None:
-    """Return the thing that an opponent goes after when the person has it."""
+def followed(original: Original, player: Player, mission: str) -> list[Object]:
+    """Return the things that an opponent goes after when the person has one: his own, or else those of nobody."""
     settings = all_settings().get(mission, {}).get(str(player.number), {})
     name = settings.get("attack", {}).get("follows")
     if name is None:
-        return None
-    (thing,) = (each for each in player.objects if object_name(each.kind) == name)
-    return thing
+        return []
+    his = [each for each in player.objects if object_name(each.kind) == name]
+    return his or [each for each in original.neutral if object_name(each.kind) == name]
 
 
 def _goal_of(original: Original, thing: Object) -> tuple[int, int]:
@@ -333,7 +340,9 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _call(rules, attack.get("follows", ""), leads.number)
     _wait(rules, leads, attack)
+    provoked(rules, attack, leads.goal)
     _leave(rules, leads, settings)
+    tour(rules, attack)
     yield "\n".join(rules.lines)
     yield script("general/wave")
     yield script(FIGHTS[how])

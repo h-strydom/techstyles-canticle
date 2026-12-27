@@ -25,6 +25,7 @@ RESEARCHES = {
     **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
     **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
     **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
+    **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5},
 }
 FIRST_VILLAGERS = 7  # So many come before everything else.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
@@ -139,6 +140,8 @@ class Shipping:
 
 def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
     plan, landing = settings.get("landing"), None
+    if plan is not None and (home := plan.get("camp")):
+        original = _with_camp(original, home)
     if plan is not None:
         first, *others = beaches(original, player)
         chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
@@ -154,6 +157,13 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             near=plan.get("near", 30),
         )
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
+
+
+def _with_camp(original: Original, home: list[int]) -> Original:
+    """Return the mission with the camp of the person at another place, such as a town that he is going to get."""
+    person = original.players[0]
+    moved = replace(person, objects=(replace(person.objects[0], x=home[0], y=home[1]),))
+    return replace(original, players=(moved, *original.players[1:]))
 
 
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:

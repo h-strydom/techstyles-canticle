@@ -11,7 +11,7 @@ from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import CLOSED, SMALLEST, Ground, pieces
 
 BEACH = 2  # The ground of the original.
-WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Catapult Trireme"})
+WARSHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Fire Galley", "Catapult Trireme"})
 
 
 def camp(original: Original) -> tuple[int, int]:
