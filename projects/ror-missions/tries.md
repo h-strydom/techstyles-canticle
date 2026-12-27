@@ -158,6 +158,22 @@ On 2026-12-27, build 101.103.57257, level Hard. Maps 5, 8, 7, 2 and 6 of the sui
 | Discoveries of Egypt 3 | Good for the one that was tried: the picture of Ruins, found at about 3 tiles, and a count of 5 |
 | The first wave of The Siege of Athens | About 15 Phalanxes before the repair and about 9 after it. The setting for Hard is 9 |
 
+### The fifth look
+
+On 2026-12-27, build 101.103.57257, level Hard, speed Fast. A first look at the seven campaigns that nobody had seen in the game: start, objectives, and the first two minutes. It stopped early, so most of it is still to do. **This counts for nothing either.**
+
+| What | What we saw |
+|---|---|
+| The campaign maps of the seven | Good. Each shows its title, its map, and the pin of its first mission |
+| Holy Man, from the campaign | Good. The slide has text and a picture, the Priest stands in the middle, and the loss text comes after leaving |
+| Missions 2, 6 and 7 of Voices of Babylon | Good. No script error, the right colors, objectives with checkboxes, normal rocks |
+| Mission 5 of Voices of Babylon | It starts, but the camera stands at one of your flags, about 100 tiles from your eight soldiers |
+| The first wave of mixed kinds in mission 3 of Reign of the Hittites | Good. It leaves at about 11:15, chariots ahead and men on foot behind |
+
+The camera seems to start at your Town Center, or without one at the first object of yours in the file. By that rule four more missions start far from your army: Enemies of Rome 1, Glory of Greece 3, Imperium Romanum 3 and Yamato 3. None of these four was looked at for it.
+
+Left: missions 3, 4 and 8 of Voices of Babylon, every mission of the other six campaigns, when a Dock and its first ship come, and the moments in Yamato 4, Yamato 6 and Actium.
+
 ## What the tests answer
 
 | Try | Question | Tests | If not |
