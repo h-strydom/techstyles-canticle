@@ -81,5 +81,5 @@ Status: approved
 
 ## 5. Open doubts and known faults
 
-- Only the Government Center counts. To defeat the Canaanites in any other way does not win.
+- In the original only the Government Center counts. With us to defeat the Canaanites wins too, as [comfort](../README.md#comfort): it includes the goal.
 - An excerpt of StrategyWiki about the game of 1997 tells of about 16 soldiers who fall on workers in the woods west of the Town Center. No guide for AoE1 DE tells of that.
