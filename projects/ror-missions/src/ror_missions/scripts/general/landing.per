@@ -91,8 +91,6 @@
     (goal gl-landing-step 3)
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
-    ; Whoever did not get aboard may leave with a wave again.
-    (up-modify-group-flag 0 c: landing)
     (set-goal gl-landing-step 4)
     ; Also when nobody made it aboard. That keeps nobody back who waits to board, because no beach lies near what
     ; trains his soldiers (shores.py).
@@ -118,6 +116,8 @@
     (up-full-reset-search)
     (up-find-local c: transport-ship-class c: 1)
     (up-target-point gl-harbour-x action-move -1 -1)
+    ; They are ashore, or never got aboard, or the ship was sunk. A wave may take them again.
+    (up-modify-group-flag 0 c: landing)
     (set-goal gl-landing-step 0)
     (up-modify-goal gl-landing-at g:+ gl-landing-pause)
 )

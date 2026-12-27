@@ -190,13 +190,26 @@ def test_a_wave_leaves_those_who_board_and_those_who_are_ashore(mission: str, nu
     wave = _wave(text, [*stay, *there], 200, siege=200)
     assert not [man for man in wave if man.boarding or man.ashore]
     assert wave
-    # The flag is set when they are told to board, and taken off when the ship sails. No wave is picked in the one
-    # pass between the pick of the passengers and their flag.
+    # The flag is set when they are told to board. No wave is picked in the one pass between the pick of the
+    # passengers and their flag.
     set_at, taken_off = text.index("(up-modify-group-flag 1 c: landing)"), text.index("(up-modify-group-flag 0 c: ")
     assert set_at < text.index("(up-create-group 0 0 c: wave)")
     assert "(goal gl-landing-step 3)" in text[set_at:taken_off]
     (when,) = (facts for facts, actions in _rules(text) if "up-create-group 0 0 c: wave" in actions)
     assert "up-compare-goal gl-landing-step != 2" in when
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_whoever_boards_is_kept_back_until_the_ship_has_unloaded(mission: str, number: int) -> None:
+    """The flag comes off at the end of step 4, by the clock alone, so that a sunk ship takes it off as well."""
+    text = script_for(MISSIONS[mission], mission, number)
+    ((facts, actions),) = (
+        (facts, actions) for facts, actions in _rules(text) if "up-modify-group-flag 0 " in str(actions)
+    )
+    assert "goal gl-landing-step 4" in facts
+    assert "up-compare-goal gl-time g:>= gl-landing-at" in facts
+    assert "set-goal gl-landing-step 0" in actions
+    assert not [fact for fact in facts if "ship" in fact or "search" in fact or "group" in fact]
 
 
 def test_some_opponents_land_and_attack_on_foot() -> None:
