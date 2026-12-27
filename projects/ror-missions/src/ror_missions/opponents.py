@@ -25,7 +25,6 @@ from ror_missions.seeing import peek
 from ror_missions.settings import (
     RESEARCHES,
     SAVING_STEPS,
-    TOWN_SIZE,
     Settings,
     Town,
     Transport,
@@ -108,8 +107,6 @@ def _gather(shares: list[int]) -> list[str]:
 
 
 def _town(rules: Rules, town: Town) -> None:
-    if TOWN_SIZE:
-        rules.rule(["true"], [f"set-strategic-number sn-maximum-town-size {TOWN_SIZE}", "disable-self"])
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
         rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])

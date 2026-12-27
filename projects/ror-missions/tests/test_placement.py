@@ -9,7 +9,6 @@ import re
 import pytest
 from mission_reading import rules
 
-from ror_missions import opponents
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.opponents import script_for
@@ -77,9 +76,3 @@ def test_an_order_that_hangs_is_cleared_after_30_seconds() -> None:
 def test_it_is_cleared_again_when_it_hangs_again() -> None:
     first, second = _resets([(100, 1000)], 180)[:2]
     assert second - first >= 30
-
-
-def test_the_town_size_is_one_setting_and_is_left_to_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert "sn-maximum-town-size" not in _script("ascent-of-egypt-10", 2)
-    monkeypatch.setattr(opponents, "TOWN_SIZE", 30)
-    assert "(set-strategic-number sn-maximum-town-size 30)" in _script("ascent-of-egypt-10", 2)
