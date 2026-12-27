@@ -149,6 +149,7 @@
         "monument": {"latest": 10, "x": 97, "y": 32, "builders": 2},
         "food": 200
       },
+      "trains": {"Scout Ship": 10},
       "guards": 4,
       "attack": {
         "first": 5,

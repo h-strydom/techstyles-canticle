@@ -10,7 +10,7 @@ from ror_missions.changes import on_top_of
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
-from ror_missions.settings import numbers
+from ror_missions.settings import numbers, rome_id
 from scenarios.library import Scenario
 
 CAMPAIGN = "voices-of-babylon"
@@ -163,3 +163,15 @@ def test_the_caravan_is_lost_with_your_last_unit_although_a_camp_is_yours() -> N
     conditions = found[0].conditions
     assert {each.source_player for each in conditions} == {1}
     assert {each.object_type for each in conditions} >= {3, 4}  # Civilians and soldiers.
+
+
+def test_nineveh_replaces_the_ships_that_you_sink() -> None:
+    """Its four Docks and 2500 wood stood idle, so its fleet came once and was gone."""
+    assert f"(train {rome_id('Scout Ship')})" in _script("8", 2)
+
+
+def test_nineveh_keeps_the_wood_of_its_wonder_when_it_builds_ships() -> None:
+    trains = [rule for rule in rules(_script("8", 2)) if f"(train {rome_id('Scout Ship')})" in rule]
+    assert trains
+    kept = "or (building-type-count-total 276 >= 1) (wood-amount >= 1135)"
+    assert all(kept in rule for rule in trains)

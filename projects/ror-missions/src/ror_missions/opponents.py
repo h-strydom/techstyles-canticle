@@ -21,7 +21,17 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
-from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
+from ror_missions.settings import (
+    RESEARCHES,
+    SAVING_STEPS,
+    WONDER_PRICE,
+    Settings,
+    Town,
+    Transport,
+    all_settings,
+    numbers,
+    rome_id,
+)
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
@@ -32,6 +42,7 @@ FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 RESOURCES = ("food", "wood", "gold", "stone")
+SHIP_WOOD = 135  # Of a ship of war, by the game's data.
 
 
 def _by_level(rules: Rules, settings: Settings) -> None:
@@ -112,7 +123,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-    waits = _wood_of_the_landings(settings)
+    waits = _wood_kept(settings)
     # A town that never has six villagers waits for those that it can have on the easiest level.
     enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
     ready = (
@@ -139,11 +150,13 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
 
 
-def _wood_of_the_landings(settings: Settings) -> list[str]:
-    """Give what a warship waits for, so that the wood of a landing is not spent on it.
+def _wood_kept(settings: Settings) -> list[str]:
+    """Give what a warship waits for, so that the wood of a Wonder or of a landing is not spent on it.
 
-    It is kept while he has no transport.
+    That of the Wonder is kept until it is begun, and that of a landing while he has no transport.
     """
+    if "monument" in settings.get("town", {}):
+        return [f"or (building-type-count-total 276 >= 1) (wood-amount >= {WONDER_PRICE + SHIP_WOOD})"]
     landing = settings.get("landing", {})
     if "wood" not in landing:
         return []

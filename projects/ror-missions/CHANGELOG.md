@@ -36,6 +36,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - The Great Hunt: the view starts at your soldiers, and not about 100 tiles away at a flag. Your flags belong to nobody now.
 - The Caravan: you lose with your last unit, also when you have found buildings.
+- The Conquest of Nineveh: Nineveh builds new warships at its Docks. Before, a ship that you sank was not replaced.
 
 ### Ascent of Egypt
 

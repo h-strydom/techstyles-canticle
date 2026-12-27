@@ -104,7 +104,7 @@ Status: proposed
 - **Does** (seen): Builds no second Wonder when the first is destroyed.
 - **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder. It builds new ships at its Docks while fewer than 10 of its Scout Ships, War Galleys and Triremes are left. Before the Wonder is begun it spends only the wood that is left beside the 1000 of the Wonder. New ones are Scout Ships, War Galleys from minute 20 and Triremes from minute 30. Lost Catapult Triremes are not replaced.
 
 ### Nimrud (3), yellow, Assyrian
 
@@ -129,6 +129,7 @@ Status: proposed
 - **Known fault of the old version:** the first one was won in the first second, because Nineveh owns no Wonder at the start. The next one waited for a Wonder that nobody builds, so that nobody could win. A build must count the loss of a Wonder or of its foundation only after it was there, and make Nineveh build it.
 - The owner first remembered that everybody must be defeated. He then accepted the wiki, because he may win too fast to see such things. To defeat everybody still wins, as [comfort](../README.md#comfort).
 - The wiki also knows a win by converting the only villager before the Wonder is finished. The owner saw that dead villagers are replaced, so we do not build that win.
+- Nimrud builds a lost Barracks, Archery Range or Stable again, as a general opponent does.
 - Water lies between you and Nimrud, so it attacks on foot only whom it has seen on its own land.
 - **Our choice:** the Wonder is begun at (97, 32) inside the walls, in minute 10 (15 on Standard, 7.5 on Hard), so that a normal player can reach it before its countdown ends. Whether that is so must be played.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
