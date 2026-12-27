@@ -8,7 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
-- A town that you find and get is of your architecture and your age. Before, it looked Egyptian and of the first age.
+- A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.
 - Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
 - Each mission says its version in the first seconds, and in the last line of the hints.

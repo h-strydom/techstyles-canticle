@@ -3,28 +3,41 @@
 The game gives him single soldiers and villagers of nobody when he finds them, as far as we know, and maybe no
 building (rules/README.md, "Gaia"). So a trigger gives him each camp of nobody with a building, as one whole, when
 something of his comes within 4 tiles of anything in it. A camp is rarely square, so the trigger looks at several
-areas, of which any one is enough. What the game has given him before is not nobody's any more, and the trigger leaves
-it alone.
+areas, of which any one is enough.
 
-A building keeps its look when it changes hands. So nobody has the person's architecture, and his age from the first
-moment. The age comes by research, which keeps the id of each building: one of a later id has no buttons.
+A building that changes hands keeps the flat look of nobody for ever, whatever architecture, age or research nobody
+has. So the trigger removes each building and makes it anew for the person, which gives it the look of his people, and
+it changes with his ages (measured in the game, 2026-12-27). People and goods change hands. So do:
+
+- Farms, which look the same for everybody,
+- walls.
+
+A Dock comes anew only with a beach among its nine tiles: the one of Crete did, one on water alone was removed and none
+came. Every Dock of these camps has a beach (test_handover.py).
+
+What the game has given him before is made anew as well, and one stands after it (measured). A creation also succeeds
+where a soldier stands, and shuts him in. Nobody can stand inside a building, and none of the file stands on the ground
+of one, so that does not happen here (test_handover.py).
 """
 
 from collections import defaultdict
 from itertools import count
 
-from ror_missions.camps import BUILDINGS, camps, gaia, place
-from ror_missions.conversion import civilization, left_out
+from AoE2ScenarioParser.objects.data_objects.unit import Unit  # pyright: ignore[reportMissingTypeStubs] it has none
+
+from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
+from ror_missions.conversion import left_out
 from ror_missions.goals import you
 from ror_missions.names import object_name
-from ror_missions.originals import AGES, Object, Original
-from scenarios.library import Scenario, new_trigger
+from ror_missions.originals import Object, Original
+from scenarios.library import Scenario, Trigger, new_trigger
 
 NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 4 tiles away (suite/gaia.py).
 
 
-FIRST_AGE = 2  # As the file counts the Stone Age.
-AGE_TECHNOLOGIES = (101, 102, 103)  # Tool, Bronze and Iron Age.
+CENTER = 109  # A Town Center comes first, for the room of the people.
+NOBODY = 0
+CHANGES_HANDS = WALLS | {"Farm"}  # Buildings that are not made anew.
 
 
 type _Tile = tuple[int, int]
@@ -81,18 +94,31 @@ def _near(camp: list[Object], size: int) -> set[_Tile]:
     }
 
 
-def _looks_like_yours(scenario: Scenario, original: Original) -> None:
-    """Give nobody the architecture and the age of the person."""
-    person = you(original)
-    age = AGES.index(person.age)
-    nobody = scenario.player_manager.players[0]
-    nobody.architecture_set = civilization(person.civilization)
-    nobody.starting_age = FIRST_AGE + age
-    if not (technologies := AGE_TECHNOLOGIES[:age]):
+def _make(trigger: Trigger, person: int, building: Unit) -> None:
+    """Make a building of the person where one stood. The whole tile at or before its middle gives the same place."""
+    _ = trigger.new_effect.create_object(
+        source_player=person,
+        object_list_unit_id=building.unit_const,
+        location_x=int(building.x),
+        location_y=int(building.y),
+    )
+
+
+def _give(scenario: Scenario, found: Trigger, person: int, there: list[Object], numbers: dict[int, int]) -> None:
+    """Make the buildings of a camp anew for the person, and give him everything else in it."""
+    anew = {numbers[thing.id] for thing in there if object_name(thing.kind) in BUILDINGS - CHANGES_HANDS}
+    if rest := [numbers[thing.id] for thing in there if numbers[thing.id] not in anew]:
+        _ = found.new_effect.change_ownership(
+            source_player=NOBODY, target_player=person, selected_object_ids=rest, flash_object=0
+        )
+    if not anew:
         return
-    grows = new_trigger(scenario, "what belongs to nobody is of your age")  # Also if the file's field does nothing.
-    for technology in technologies:
-        _ = grows.new_effect.research_technology(source_player=0, technology=technology, force_research_technology=1)
+    standing = [each for each in scenario.unit_manager.units[NOBODY] if each.reference_id in anew]
+    buildings = sorted(standing, key=lambda each: each.unit_const != CENTER)
+    gone = [each.reference_id for each in buildings]
+    _ = found.new_effect.remove_object(source_player=NOBODY, selected_object_ids=gone)
+    for building in buildings:
+        _make(found, person, building)
 
 
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
@@ -101,8 +127,6 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -
     towns = [
         camp for camp in camps(gaia(original.neutral)[0]) if any(object_name(thing.kind) in BUILDINGS for thing in camp)
     ]
-    if towns:
-        _looks_like_yours(scenario, original)  # In front of the triggers that hand them over.
     for camp in towns:
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
@@ -112,9 +136,4 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -
             _ = found.new_condition.objects_in_area(
                 quantity=1, source_player=person, area_x1=x1, area_y1=y1, area_x2=x2, area_y2=y2
             )
-        _ = found.new_effect.change_ownership(
-            source_player=0,
-            target_player=person,
-            selected_object_ids=[numbers[thing.id] for thing in there],
-            flash_object=0,
-        )
+        _give(scenario, found, person, there, numbers)
