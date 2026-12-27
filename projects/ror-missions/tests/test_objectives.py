@@ -1,5 +1,6 @@
 """Writes one objective for each goal of a mission, with its watchers and counters."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import cast
@@ -233,3 +234,15 @@ def test_a_wonder_of_the_world_has_one_goal() -> None:
     told = " ".join(points("ascent-of-egypt-11", texts[load(mission).messages[0]]))
     assert "Iron Age" in told
     assert "1000" in told or "1,000" in told
+
+
+LONGEST_LINE = 65  # Letters of an objective on the screen.
+
+
+@pytest.mark.parametrize("name", _names())
+def test_no_line_on_the_screen_is_too_long(name: str) -> None:
+    """The line of Fujiwara Revolts named six buildings and had 86 letters."""
+    for each in _built(name).trigger_manager.triggers:
+        if each.display_on_screen:
+            shown = re.sub(r"<[^>]*>", "0", each.short_description)
+            assert max(map(len, shown.splitlines() or [""])) <= LONGEST_LINE, shown
