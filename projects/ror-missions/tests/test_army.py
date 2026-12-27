@@ -4,6 +4,7 @@ import json
 import math
 import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib.resources import files
 from typing import cast
@@ -29,6 +30,7 @@ NAMES = (
     "Stone Thrower",
 )
 DIFFICULTY = {"standard": 3, "moderate": 2, "hard": 1}
+COMPARE: dict[str, Callable[[int, int], bool]] = {">=": operator.ge, "<=": operator.le, "==": operator.eq}
 MAKERS = {
     **{"Bowman": "Archery Range", "Improved Bowman": "Archery Range", "Chariot Archer": "Archery Range"},
     **{"Stone Thrower": "Siege Workshop"},
@@ -55,9 +57,13 @@ class Army:
             form = rome_id(name)
             for number in sorted(self.researches):
                 upgrades = cast("list[list[int]]", TREE["techs"][str(number)].get("upgrades", []))
-                form = dict(map(tuple, upgrades)).get(form, form)
+                form = next((new for old, new in upgrades if old == form), form)
             found.add(form)
         return found
+
+
+def _pairs(pattern: str, text: str) -> list[tuple[str, str]]:
+    return [(str(found[1]), str(found[2])) for found in re.finditer(pattern, text)]
 
 
 def _holds(fact: str, level: str, second: int, goals: dict[str, int]) -> bool:
@@ -65,8 +71,7 @@ def _holds(fact: str, level: str, second: int, goals: dict[str, int]) -> bool:
     if words[0] == "true":
         return True
     if words[0] == "difficulty":
-        compare = {">=": operator.ge, "<=": operator.le, "==": operator.eq}[words[1]]
-        return compare(DIFFICULTY[level], int(words[2]))
+        return bool(COMPARE[words[1]](DIFFICULTY[level], int(words[2])))
     if words[:3] == ["up-compare-goal", "gl-time", "c:>="]:
         return second >= int(words[3])
     if words[:2] == ["up-compare-goal", "gl-step"]:
@@ -80,15 +85,15 @@ def army(level: str, second: int) -> Army:
     kinds = {str(rome_id(name)): name for name in NAMES}
     for rule in rules(text):
         facts, _, actions = rule.partition("=>")
-        for kind, place in re.findall(r"unit-type-count-total (\d+) gl-count-(\d+)", actions):
+        for kind, place in _pairs(r"unit-type-count-total (\d+) gl-count-(\d+)", actions):
             if kind in kinds:
                 trains[kinds[kind]] = f"gl-wanted-{place}"
         asks = [line.strip()[1:-1] for line in facts.strip().splitlines()]
         if not all(_holds(fact, level, second, goals) for fact in asks):
             continue
-        for name, value in re.findall(r"\(set-goal (gl-[\w-]+) (-?\d+)\)", actions):
+        for name, value in _pairs(r"\(set-goal (gl-[\w-]+) (-?\d+)\)", actions):
             goals[name] = int(value)
-        asked |= {int(number) for number in re.findall(r"\(research (\d+)\)", actions)}
+        asked |= {int(str(found[1])) for found in re.finditer(r"\(research (\d+)\)", actions)}
     wanted = {name: goals[goal] for name, goal in trains.items() if goals.get(goal, 0) > 0}
     return Army(wanted, asked - {101, 102, 103}, goals.get("gl-siege", 0))
 
