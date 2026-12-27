@@ -13,6 +13,7 @@ from ror_missions.conversion import civilization, left_out, new_object, new_terr
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import Reader, end
+from ror_missions.grid import on_grid
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import load
 from ror_missions.objectives import points, write
@@ -94,9 +95,10 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
-                spot = Spot(thing.x, thing.y, thing.z, direction(thing, shown))
+                kind = new_object(thing.kind)
+                spot = Spot(*on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown))
                 twice.update({thing.id} & numbers.keys())
-                numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
+                numbers[thing.id] = place(scenario, owner, kind, spot)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
     if named & twice:
         raise UnreadableError("A condition names an object whose number stands twice.")

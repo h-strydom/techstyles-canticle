@@ -17,6 +17,7 @@ from ror_missions.conversion import (
     switched,
     terrain_change,
 )
+from ror_missions.grid import on_grid
 from ror_missions.ground import without_spots_of_road
 from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
@@ -63,7 +64,7 @@ def _ground(original: Original, written: Written, found: Comparison) -> None:
 
 
 def _wanted(owner: int, thing: Object, kind: int, shown: Mapping[Spot, float]) -> _Place:
-    return owner, kind, thing.x, thing.y, thing.z, direction(thing, shown)
+    return owner, kind, *on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown)
 
 
 def _things(original: Original, written: Written, found: Comparison) -> None:

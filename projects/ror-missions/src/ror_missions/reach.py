@@ -40,6 +40,12 @@ def _game(name: str) -> _Game:
     return cast("dict[str, _Game]", json.loads(text))[name]
 
 
+def footprint(kind: int) -> tuple[float, float] | None:
+    """Return half the width and half the height of what fills its place in Return of Rome."""
+    size = _game("rome")["blocks"].get(str(kind))
+    return (size[0], size[1]) if size else None
+
+
 def _open(ground: Ground, carries: Collection[int]) -> list[bool]:
     opened = [kind in carries for kind in ground.terrain]
     height = len(opened) // ground.width
