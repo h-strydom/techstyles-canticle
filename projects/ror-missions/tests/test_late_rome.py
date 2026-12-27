@@ -55,6 +55,17 @@ def test_crassus_marches_from_farm_to_farm_of_the_slaves() -> None:
         assert "(goal gl-struck 0)" in rule
 
 
+@pytest.mark.parametrize("mission", ["enemies-of-rome-3", "enemies-of-rome-4"])
+def test_every_goal_that_is_compared_with_0_is_set_to_0_at_the_start(mission: str) -> None:
+    """A goal begins with -1. In the game nobody turned on the person, because the script waited for a 0."""
+    text = _script(mission, 2)
+    begins = "".join(rule for rule in rules_of(text) if "(true)" in rule and "(disable-self)" in rule)
+    waits = set(re.findall(r"\(goal (gl-(?:stop\w*|struck)) 0\)", text)) | {"gl-stop"}  # The one that counts.
+    assert len(waits) >= 2
+    for goal in waits:
+        assert f"(set-goal {goal} 0)" in begins
+
+
 def test_all_of_crassus_turns_on_the_person_when_he_is_hit() -> None:
     (turns,) = (rule for rule in rules_of(_script("enemies-of-rome-3", 2)) if "(set-goal gl-struck 1)" in rule)
     assert "(up-compare-goal gl-struck-player == 1)" in turns

@@ -24,6 +24,7 @@ def provoked(rules: Rules, attack: Attack, person: tuple[int, int]) -> None:
         "gl-struck": 135,
     }.items():
         rules.constant(name, value)
+    rules.rule(["true"], ["set-goal gl-struck 0", "disable-self"])  # A goal begins with -1.
     rules.rule(["true"], ["up-get-threat-data gl-struck-time gl-struck-player gl-struck-by gl-struck-class"])
     x, y = person
     rules.rule(
@@ -56,6 +57,7 @@ def tour(rules: Rules, attack: Attack) -> None:
         return
     rules.constant("gl-stop", 136)
     rules.constant("gl-stopped", 137)
+    rules.rule(["true"], ["set-goal gl-stop 0", "set-goal gl-stopped 0", "disable-self"])
     fresh = [
         "goal gl-order 8",
         "goal gl-stopped 0",
