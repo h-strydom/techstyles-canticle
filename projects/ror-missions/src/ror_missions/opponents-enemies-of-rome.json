@@ -64,7 +64,7 @@
   },
   "enemies-of-rome-3": {
     "2": {
-      "trains": {"Short Swordsman": 45, "Cavalry": 11},
+      "trains": {"Short Swordsman": 45, "Cavalry": 11}, "researches": ["Cavalry"],
       "guards": 0,
       "attack": {
         "first": 4,
