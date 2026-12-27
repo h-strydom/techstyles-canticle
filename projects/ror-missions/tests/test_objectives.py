@@ -1,19 +1,21 @@
 """Writes one objective for each goal of a mission, with its watchers and counters."""
 
 from functools import cache
+from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions.comfort import switched_on
+from ror_missions.command import main
 from ror_missions.ending import end
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.objectives import goal_lines, short, table
 from ror_missions.original_files import kept_texts
-from scenarios.library import Scenario, Trigger, blank
+from scenarios.library import Scenario, Trigger, blank, opened
 
 
 @cache
@@ -124,3 +126,12 @@ def test_every_objective_has_something_that_completes_it(name: str) -> None:
         assert each.conditions, each.name
         unmarked = each.header or "Alternatively" in each.description or "<Lower Egypt food>" in each.description
         assert unmarked or each.description.startswith(("+ ", "- ")), each.description
+
+
+def test_makes_the_test_of_the_forms(tmp_path: Path) -> None:
+    assert main(["goals", str(tmp_path / "made")]) == 0
+    rome, aoe2 = sorted((tmp_path / "made").iterdir(), reverse=True)
+    for path in (rome, aoe2):
+        shown = [each.short_description for each in opened(path).trigger_manager.triggers if each.display_as_objective]
+        assert {"+ A plus", "+ I two Houses", "+ J Houses: <Houses> of 3", "- L 0 of 3 Houses"} <= set(shown)
+    assert main(["goals", str(tmp_path / "made")]) == 2
