@@ -47,7 +47,8 @@ class Attack(TypedDict, total=False):
     takes_priests: bool  # Priests leave with a wave.
     nearest: bool  # A wave takes those who are nearest to where it goes, so that one camp leaves after the other.
     smallest: int  # So few still leave when a wave is late. Without it, as many as the first wave has.
-    tour: list[list[int]]  # Places on the map. Each wave takes the next one, and goes there while it sees no target.
+    # Places on the map. Each wave takes the next one, goes there while it sees no target, and then on to the next.
+    tour: list[list[int]]
     provoked: bool  # When the person hits him, everybody goes for the person.
 
 

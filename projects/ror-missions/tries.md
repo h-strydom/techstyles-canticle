@@ -17,7 +17,7 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 5 | 7 | `reinforcements` | A Clubman appears at the camp every 20 seconds and walks to the far place, and there are never three | Zama (The Rise of Rome 5) |
 | 6 | 7 | `rival` | They break the House of the other computer player first. A House of yours appears at 1:30, and they turn to it | The emperor in Yamato 7 |
 | 7 | 2 (8 min) | `tribute count` | `good`: the game counts 200 gold that was sent. A line about 250 says that the fee counts too. A trigger sends it, so the Soga must also be paid by hand once | The tribute in Yamato 6 |
-| 8 | 6 (15 min) | `tour` | Two of them go to one place, the next two to the other | Crassus, and the other tours |
+| 8 | 6 (15 min) | `tour` | Two of them go to one place, stand there for about 20 seconds, go to the other, and back again | Crassus, and the other tours |
 | 9 | 6 | `Dock by a script` | A Dock stands at the shore | The Soga who follow you over the water, and Elam in Voices of Babylon |
 | 10 | 8 | `mixed wave` | Of 8 Clubmen and 4 Bowmen, 6 walk to your House: 3 or 4 Clubmen and 2 or 3 Bowmen | Every army of several kinds, such as Egypt 7 and 12 and the Hittites 1 and 3 |
 

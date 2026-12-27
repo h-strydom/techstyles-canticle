@@ -27,7 +27,7 @@ def _settings(pause: float, size: int, at: list[str], attack: Attack) -> Setting
 
 
 def tour(cell: Cell) -> None:
-    """Nobody is to be seen, so each wave takes the next place of the list."""
+    """Nobody is to be seen, so a wave goes from one place of the list to the next, and back to the first."""
     _ = cell.put(ROAMER, CLUBMAN, *((4, y) for y in range(8, 14)))
     number = cell.number(ROAMER)
     places = [list(cell.tile(24, 4)), list(cell.tile(24, 17))]
@@ -156,7 +156,7 @@ def mixed(cell: Cell) -> None:
 
 
 MARCHES = (
-    Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
+    Entry("tour", "A wave that sees nobody goes from one place to the next", (30, 22), (PERSON, ROAMER), tour),
     Entry(
         "provoked",
         "One hit sends every soldier of our script for the person",

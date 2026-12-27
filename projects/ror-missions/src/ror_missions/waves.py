@@ -11,7 +11,7 @@ from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
-from ror_missions.roaming import provoked, tour
+from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import camp, shore
 from ror_missions.signals import TOWN, WAR, signal
@@ -457,6 +457,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _stay(rules)
     _aim(rules, leads, attack)
+    onward(rules, attack)
     if follows:
         _reach(rules)
     yield "\n".join(rules.lines)
