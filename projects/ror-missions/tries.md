@@ -141,6 +141,86 @@ On 2026-12-26 the missions of Egypt and Greece ran for the first time, on Hard a
 
 Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Dock by a script.
 
+### The sixth look
+
+In the afternoon of 2026-12-27, build 101.103.57257, mostly on Moderate at Fast. The fourth and the fifth look are on another branch. Some missions were copies in which the opponents said in the chat what they had, or in which a trigger set our soldiers somewhere. **This counts for nothing either.**
+
+| What | What we saw |
+|---|---|
+| The Siege of Athens, alone and in the campaign, on Hard | Good. Thebes is an enemy on both sides, the Spartans leave at 1:00, and your outer houses burn at 1:33. How many of the 54 arrive was not counted |
+| Alexander the Great with the game's own countdown for a Wonder (victory mode Standard) | **It comes only when the match before had the same mode**, 6 runs of 6, also in the campaign after mission 7. When it comes, a red banner counts 300 years of about 5 seconds, goes away when the Wonder falls, and your own Wonder in Egypt wins. To defeat all three did not win within 35 seconds |
+| Our own line of the years | It showed the name of the variable and no number, because **a comma in a variable's name stops the game from putting the number in**. Six other names were good, with spaces, a hyphen or 47 letters. After the repair it counted 1840, 1820. It goes when the Wonder falls |
+| Display Timer and Clear Timer | The timer shows as a small line under the objectives, in any color, not as a banner. A year of it lasts about 5 seconds. Clear Timer was not seen |
+| Capture Object for a trickle of goods | It holds while the building stands and is his, and stops when the building is destroyed, given away or converted by a Priest |
+| The condition Difficulty Level | On Hard and on Moderate only the trigger of that level ran |
+| Naval Warfare | Good: his ships come by themselves at 9:42 and 10:40, sink your Dock by 16:52, and soldiers land at 17:03. The Map Revealer is not seen, and does not keep him from being defeated |
+| How many he trains | **One id counts its whole line of upgrades** ([F-0048](../../research/findings/F-0048-a-count-of-one-unit-id-counts-its-whole-line.md)), so he stopped at 3 ships of 7. After the repair he had 7 by minute 5 |
+| The Libyans at 40 people | **He never gets beyond 40**, from minute 11 to 22. Nine Houses and a Town Center stand, and no tenth House comes, with wood enough. The order for a House waits for a place (`up-pending-placement`), and as long as it waits, `can-build` is false. `up-reset-placement` brought the tenth House, and in one run the eleventh. In another run 25 of them in a row brought nothing more, and his Government Center and his Temple never came in 20 minutes. So the reset is needed, and the deeper reason is that the game finds no place in his town, see below. The limit of the map (200), a town size of 30 and an order without conditions were not it |
+| The town in The Conquest of Crete | It becomes yours as a whole when you come near, and its Town Center, Barracks and Dock train. Purple grows to 12 villagers in 5 minutes and saves food. The town looked Egyptian first, see below. Made anew by triggers it is Greek at once, changes with the Iron Age, and nobody is shut in. Found after the Iron Age it comes in that form, and its towers as Ballista Towers when you have them. The camp in Caesar's Revenge is good too, with its Dock |
+| Alexander the Great after the repair of the count | Lydia has 22 Hoplites at 14:00, and Eber-Nari 18 Improved Bowmen from 8:00 on. The Persians have 2 War Elephants of 12 at 11:00. The line counts down to 20 years at 16:30, and at 16:40 you are defeated |
+
+**Which way a building of nobody becomes yours.** One map, a Greek person in the Bronze Age, a House and a Barracks each, and the Iron Age later. In all ways the hit points are full and the Barracks trains.
+
+| Way | Look now | Look after the next age |
+|---|---|---|
+| Change Ownership from nobody, also with your architecture and age given to nobody | Egyptian | does not change |
+| Replace Object, from nobody or after the change | Egyptian | does not change |
+| Change Ownership from a Greek computer player | right | does not change |
+| Remove Object and Create Object, in one trigger or a second apart | right | right |
+
+What else that last way does: a Town Center with Houses around it comes back on the same tiles, and a House that was yours already does not become two. **Somebody who stands on the place is shut in for good**, so move him first. The Dock of Crete came back and trained a boat. On our own map a Dock was taken away and did **not** come back, 4 times of 4. There all nine of its tiles were water, and in Crete one is beach. That this is the reason is a guess.
+
+**Why a building is not begun.** Seven rich towns side by side on grass, each with a player of its own. Each ordered 12 Houses, a Market, an Archery Range, a Temple, a Government Center, an Academy and a Siege Workshop.
+
+| What the script sets | What stood |
+|---|---|
+| As we ship it: no exploration needed, 10 builders, no scouts | all six after 1:23, and nothing waited |
+| The same with a town size of 30, or with 100 percent of builders | the same |
+| The same, only Houses ordered | Houses at the same pace, so orders of other kinds do not hold them up |
+| Nothing at all, or only "no exploration needed" | two of six after 1:43 |
+| Only "no scouts" | **nothing**, every order waits for ever |
+
+Then Naval Warfare with one thing taken away, two minutes each, one run each. The Government Center and the Temple are ordered from the first second.
+
+| Taken away | Government Center | Temple |
+|---|---|---|
+| nothing | no | no |
+| all nature within 25 tiles (871 objects) | by 1:30 | by 2:02 |
+| only trees, mines and bushes (247) | by 0:58 | by 1:30 |
+| only decoration (624) | by 0:58 | no |
+| his 14 walls | by 0:59 | no |
+| his buildings more than 8 tiles from the Town Center | by 1:21 | no |
+| all but his Town Center | no | by 2:02 |
+
+So he lacks free ground. A villager who walks far does not count as an order that waits: a Storage Pit 55 tiles away had its place within 5 seconds, and stood after 95. Six chosen points for the orders that hung brought nothing.
+
+**Room for more people by a trigger.** The Nubians of Egypt 9 have 9 people and no room. Two of their ships were sunk. Before the change they built none again in 2:40, after it one at about 1:40. The Libyans of Egypt 8 helped themselves with Houses before, and are two villagers ahead now after 5:44. Your own room stays the same.
+
+**How much ground a building needs** stays open. In towns shut in by trees, no Temple found a place in squares of 3 to 12 free tiles, and no House in 2 to 10, by the free order or at a point. Something else in such a town stops it, perhaps ground that nobody has seen.
+
+**Later the same day**, on Moderate, from the branches named here:
+
+| What | What we saw |
+|---|---|
+| Acropolis, mixed waves (4070-mixed) | Good. The first wave leaves at 5:00 with 3 Scouts and an Axeman, and is at your tower by 6:40. Guards kill who comes near |
+| Acropolis, guards go home (4070-guards-home) | Good. Eight guards 16 tiles away walk home after 25 seconds. Others chase Bowmen for 20 tiles and are back half a minute later. After a fight within 6 tiles of a post they stay where they are |
+| Egypt 11, landing (4070-mixed) | Good. Ships leave at 5:00, the transport is loaded by 6:45, and 4 soldiers and a Stone Thrower land before 8:20. After the transport was sunk he built another by 11:00, and it left by 13:29, **without the Stone Thrower**, which came too late |
+| The Conquest of Nineveh | Good. The Wonder is begun at once by two villagers, never more. A dead one is replaced within 17 seconds. The loss of the unfinished Wonder wins. The loss of a finished one and the countdown were not seen |
+| I Shall Return | **The attack comes in the first seconds, not in minute 4**, because the two armies see each other. After 1:45 you have 5 of 18 people, and after 4:03 the city is gone |
+| I Shall Return, landing due at minute 10 instead of 25, and a town of yours on the far land | Good. Four Scout Ships and the transport are at the beach at 13:49, soldiers land at 14:09, and the transport sails home. No land wave left in the same minutes, so whether boarders stay out of one is open |
+| Holy Man, only waiting | Good. War at 11:15, a single Axeman at your Priest at 13:23, and you are defeated by 13:47. Our hint about Diplomacy is on the page of hints |
+| Vengeance | At first the view opened in the ruins, your six Bowmen in the city died in 20 seconds and the Looters burned the villages. **Changed the same day and seen again:** the view is on your villagers, the six belong to nobody and stand unharmed, all six join when your men come, and the northern village still stands at 5:54. A trigger for the joining first fired by itself, because your flags stood in its area. It asks for people now |
+| The Great Hunt | Good. The view is on your soldiers, the villagers join, and the camp becomes yours: in its old look from about 6 tiles, in your own look from 4 |
+| The Caravan | Good. When all your people are dead you lose at once, also with Houses left |
+| The Tigris Valley, only waiting | Good. Elam builds its Dock by 2:00 and a transport by 4:12, loads from 15:15 on, and lands at 17:02. You are defeated by about 18:00. Mari's scout lies at your coast from 12:36 on. The treasures and Mari's landing were not seen |
+| Lord of the Euphrates, only waiting | Good. The first wave of the north is at your Barracks at 9:05, and you are defeated by 14:50, before the west lands |
+| Lord of the Euphrates, landing due at minute 8 instead of 15, and no attack from the north | Good. The transport and a warship leave at 8:50, and at 9:17 five soldiers are ashore while the warship shoots. The transport is back at its Dock at 11:34. The Stone Thrower did not come, and no second landing by 13:51 |
+| Alexander the Great, guards go to the nearest post (4070-guards-home) | Good. Three guards were back within 20 seconds, the game stayed smooth. A man set almost midway between two posts, 10.6 and 12.0 tiles, went to the farther one. Nobody remembers his own post, only the nearest counts |
+| Alexander the Great, what the opponents order | Good, everything stands. Only the Academy of Lydia was missing at the start, and it was built between 6:52 and 7:40. A count of the Greek missions 3 and 5 is still to do. In mission 3 you are defeated after about 1:35 when you only stand still, so give your people a shield for that test |
+| Siege in Canaan on **Hard**, to 33:28 | The upgrades come: better archers by 23:08, swordsmen with shields by 28:34, armoured ones by 33:11, and the Iron Age at 29:50. The second Archery Range stands at 18:04. New kinds are late: Stone Thrower 28:21, Chariot and Chariot Archer 32:15, War Elephant 33:27. He has almost no food until minute 21, while 3000 wood and 3000 gold lie unused, which we take for the reason. In 33 minutes he takes only 10 of your 15 people, with 60 soldiers at home |
+| Siege in Canaan on **Hard**, more Farms (4070-food), to 31:12 | Better. 15 Farms at minute 15 and 18 at minute 18, 905 food at 19:24, and the Iron Age at 22:50. No Chariot at 23:22, five at 28:12, so the first comes at least four minutes sooner. At 31:12 he has 7 Chariots, 6 Chariot Archers, 3 Stone Throwers and 4 War Elephants, but only 13 Bowmen and 12 swordsmen. Two Stables stand from the start, so they were not what the Chariots waited for |
+| A Wonder of the World on **Hard**, to 36:37 | Good. Six voyages leave, at 5:40, 11:15, 16:40, 23:30, 29:35 and 34:50. In 35 minutes he spends 1200 wood and 560 gold, so he can go on for more than an hour. Once the Stone Thrower came 20 seconds too late for its ship. Voyages with fewer buildings, and Moderate, were not seen |
+
 **Changed after this look, and not seen since:** the Persian Army and Eber-Nari gather for their Wonder before its minute. Lower Egypt has a farm for each villager who gathers food. The hint names whom it is about. `waves meet` shows a line when a man has fallen, and is good at 2:00. A rock takes one of two pictures by its place, and the cracks of the terrain are left out. A town of nobody is handed over by areas that follow its camp, joined by "or", in place of one rectangle.
 
 ### The fourth look
