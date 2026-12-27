@@ -33,6 +33,7 @@ from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Ori
 from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.scouting import SEEN_FROM
+from ror_missions.seeing import show
 from ror_missions.settings import all_settings
 from ror_missions.signals import tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
@@ -573,6 +574,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, reminded(mission))
     hand_over(scenario, original, numbers)
+    show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)
     send_all(scenario, original, numbers, mission)
     _wake(scenario, original, mission)

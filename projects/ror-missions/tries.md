@@ -171,6 +171,7 @@ Not looked at: heaps of small stones, Holy Man, the Wonder of Eber-Nari, and Doc
 | 28 | Does a wave take the soldiers who are nearest to its goal? | nearest first | The Spartan camps leave mixed |
 | 29 | Does a script train a Trireme by its own id where every technology is known? | train a Trireme | The script asks for the Scout Ship |
 | 30 | Do the waves of two enemies fight when they run into each other, though both march for you? | waves meet | A wave looks for the other enemy too |
+| 31 | Does a [Map Revealer](design.md#who-comes-over-the-sea) of a trigger show its owner your water while you see nothing of it, and can nothing of yours attack it? Is its owner still defeated when his soldiers and villagers are gone? | none yet. In Naval Warfare: ships of the enemy come to your Dock at minute 10, and more than two of them | One ship scouts, and nothing else shows him your water |
 
 In the missions, by hand: in Trade, Holy Man and The Great Hunt, change your stance in the window for diplomacy, once to neutral and once to enemy. Their soldiers must fight from then on, and not before. In Farming, the line of Lower Egypt's food must show one step, and change both ways. Do the line's steps show in the list of goals, and in which order? In Discoveries, do the Libyans stay at their places? In Hunting and Foraging, does a villager offer anything but what the rules name? In The Conquest of Crete, is the whole town yours when you come to it, and not before? In Raid on Babylon and Colonization of Ionia, the same for the buildings of nobody.
 

@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
 - Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
 - Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
 - Goals that count show the number first, such as "3/7 villagers trained".
@@ -26,6 +27,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
 - Discoveries: the places to find are ruins, and the goal counts them.
 - The Dawn of a New Age and Farming: no walls and towers. In Farming, no mining of gold and stone either.
 - Skirmish: the Raiders do not stand their ground any more.

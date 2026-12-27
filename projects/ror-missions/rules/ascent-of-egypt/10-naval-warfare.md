@@ -76,6 +76,7 @@ Status: approved
 - **Does** (described, Wiki excerpt): Carries them in Light Transports, later in the game. It has the best economy of all opponents in this campaign.
 - **You** (shown): Build a navy quickly, clear the sea, then land chariots, archers and infantry.
 - **Settings** (assumed): first attack minute 10; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your ships, later your town; never leaves the Artifact without a guard.
+- **Difficulty** (assumed): it starts with 200 food and 1600 wood more than the file says, on every level. Without that gift it had no wood for ships.
 
 **Watch in the original:** in which minute the first soldiers land, how many and where. Whether the Libyans take the Artifact back.
 
@@ -86,3 +87,5 @@ Status: approved
 - **The build lands since 2026-12-27**, after the owner played it: "the enemy build a lot of ships but never attacks". The test `landing, again and again` was [good in the game](../../tries.md#landing) that morning. The landing in this mission is not seen.
 - **Why the ships never attacked is not known.** One fault of the script would do it, a wave that is called home as soon as it has left, and it is repaired. Whether it was at work here is not shown.
 - **In the build** the Libyans land from minute 16 on Moderate (24 on Standard, 12 on Hard), up to 5 soldiers on each voyage, again as long as it can pay. Its 4 soldiers nearest to the town never board. A Scout Ship is trained only with 300 wood in stock while they have no transport.
+- **The owner met at most 2 ships and 1 Dock** (2026-12-27). Houses, farms, buildings and soldiers took all the wood: in a model of the town it had still 2 ships at minute 16. Since then it has 3 Docks and the gift, and in the model its ships are there for the first wave on every level, and the 7 of its settings by minute 20 ([test](../../tests/test_naval.py)). Not seen in the game.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

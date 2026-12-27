@@ -91,6 +91,7 @@ class Town(TypedDict, total=False):
     # Or: he holds its price, and begins it at minute "latest" at "x", "y", with no more than "builders" villagers.
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
+    wood: int  # A gift at the start, for a town that would have no ships without it.
 
 
 class Scouting(TypedDict):

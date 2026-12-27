@@ -16,6 +16,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
+from ror_missions.seeing import peek
 from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
@@ -294,7 +295,7 @@ def general(
     _army(rules, settings, leads.number)
     parts.append("\n".join(rules.lines))
     if "attack" in settings:
-        parts += waves(leads, settings)
+        parts += [*waves(leads, settings), peek(settings)]
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
     return in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))

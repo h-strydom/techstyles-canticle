@@ -135,3 +135,4 @@ Status: proposed
 - The people of the hint "the weak link" are not named.
 - The objectives call these people Getae and the file calls them Gatae.
 - **The build's choice:** water lies between her and your Town Centers. Her warships attack from minute 12, and her soldiers land beside (89, 136).
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

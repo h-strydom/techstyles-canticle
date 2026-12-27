@@ -154,3 +154,4 @@ Status: proposed
 - You get your town by walking there, says the full guide: the village and its villagers become yours. The pirates do not wait for that.
 - The Cilicians have no resources, so every ship that they lose is gone for good.
 - **The build's choice:** the fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

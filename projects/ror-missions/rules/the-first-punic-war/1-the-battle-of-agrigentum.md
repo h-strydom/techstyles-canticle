@@ -99,3 +99,4 @@ Status: proposed
 - On Hardest, eight Hoplites and one War Elephant destroyed both Government Centers in one march, says the full guide. So both are weak for some minutes, and that belongs to the mission.
 - The full guide marched to yellow on foot, and the wiki calls its land an island. If yellow comes over the water, it must land.
 - Yellow stands on the same land as you, by the ground of the file, so it comes on foot. Red sends two warships from minute 14.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)).

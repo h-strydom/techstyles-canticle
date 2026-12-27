@@ -114,3 +114,4 @@ Status: approved
 - The owner saw no real attack in his games, but he wins fast. He accepted what the wiki says: the Libyans hunt trade ships, and the Canaanites can turn against you later.
 - On Hard the first attack of the Canaanites leaves in minute 16 and not in 15, because the war begins a minute before it.
 - The build does not let the Minoans fish or trade yet. They have a town and defend it, and you can trade with their Docks.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

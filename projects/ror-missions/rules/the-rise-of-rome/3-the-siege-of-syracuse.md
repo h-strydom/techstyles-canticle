@@ -126,3 +126,4 @@ Status: proposed
 - You need ten Legions in the forum. After an upgrade, units keep their old number in Return of Rome ([F-0010](../../../../research/findings/F-0010-upgraded-units-keep-their-id.md)), so the count must see all kinds of Legion.
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - The build has the riders of Syracuse (2) help anybody of theirs within 45 tiles. No script sees that you have landed.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

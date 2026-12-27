@@ -159,3 +159,4 @@ Status: proposed
 - What the Flares do in the original is not known. We guess that they only mark places. Does a player see them?
 - The wiki says that the mission ends as soon as all three Ruins are yours at one time. That is what the file says.
 - Is Caesar lost when a Priest converts him? One guide won him back with its own Priest, so it is no defeat.
+- **Since 2026-12-27 it knows your water from the start.** A trigger gives it an unseen spot of 4 tiles there ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier and no villager left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave.

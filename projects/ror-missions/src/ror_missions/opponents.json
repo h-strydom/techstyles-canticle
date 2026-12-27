@@ -75,8 +75,10 @@
       "town": {
         "villagers": 22,
         "gather": [45, 35, 20, 0],
-        "builds": {"Dock": 1, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
-        "ages": {"Iron Age": 30}
+        "builds": {"Dock": 3, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
+        "ages": {"Iron Age": 30},
+        "food": 200,
+        "wood": 1600
       },
       "researches": ["Woodworking"],
       "trains": {"Light Transport": 1, "Scout Ship": 7, "Bowman": 10, "Clubman": 6},
