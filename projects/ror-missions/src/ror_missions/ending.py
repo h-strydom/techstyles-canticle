@@ -162,16 +162,6 @@ class Reader:
 
         return tuple(seen(form) for form in switched((name,), "buildings"))
 
-    def reached(self, age: str) -> Step:
-        (technology,) = switched((age,), "technologies")
-        person = you(self._original).number
-        return lambda trigger: trigger.new_condition.research_technology(source_player=person, technology=technology)
-
-    def stock(self, name: str, amount: int) -> Condition:
-        """Give the goal to have so much of a stock, as the originals write it."""
-        number = ("Food", "Wood", "Stone", "Gold").index(name)
-        return Condition("have", -1, you(self._original).number, (0, 0, 0, 0), number, amount, -1, -1)
-
     def goal(self, player: Player, condition: Condition) -> Goal:
         if (known := self._goals.get((player.number, condition))) is None:
             known = self._goals[player.number, condition] = self._goal(player, condition)

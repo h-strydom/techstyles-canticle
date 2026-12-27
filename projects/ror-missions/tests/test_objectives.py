@@ -17,7 +17,7 @@ from ror_missions.goals import you
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
-from ror_missions.objectives import goal_lines, short, table
+from ror_missions.objectives import goal_lines, points, short, table
 from ror_missions.original_files import kept_texts
 from ror_missions.reach import Ground, changed_ways, pieces
 from ror_missions.scouting import SEEN_FROM
@@ -60,7 +60,7 @@ def test_the_table_names_lines_and_conditions_that_every_mission_has() -> None:
         assert all(0 <= line < len(lines) for line in [*goals, *header, *hints]), name
         seen = {number for goal in known["goals"] for number in goal.get("conditions", [])}
         assert seen <= set(range(len(conditions))), name
-        if not any("fallen" in goal or "age" in goal for goal in known["goals"]):
+        if not any("fallen" in goal for goal in known["goals"]):
             assert seen == set(range(len(conditions))), name  # Nothing that wins is left out.
 
 
@@ -217,7 +217,18 @@ def test_a_number_stands_first_and_every_counter_has_its_place() -> None:
         assert entry.get("counter", {}).get("says", "{}").startswith("{}"), mission
         for goal in entry["goals"]:
             counters = len(goal.get("count", [])) + len([name for name in goal.get("each", []) if name])
-            counters += len(goal.get("stocks", {})) + ("kinds" in goal)
+            counters += "kinds" in goal
             says = goal.get("says", "")
             assert says.count("{}") == counters, mission
             assert says.startswith("{}") == bool(counters), mission
+
+
+def test_a_wonder_of_the_world_has_one_goal() -> None:
+    """The owner, 2026-12-27: its objective "should just be 'build a wonder'". The way there is told in the hints."""
+    (goal,) = _objectives("ascent-of-egypt-11")
+    assert goal.short_description.rstrip(".").lower() == "+ build a wonder"
+    texts = kept_texts(KEPT)
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "ascent-of-egypt-11")
+    told = " ".join(points("ascent-of-egypt-11", texts[load(mission).messages[0]]))
+    assert "Iron Age" in told
+    assert "1000" in told or "1,000" in told

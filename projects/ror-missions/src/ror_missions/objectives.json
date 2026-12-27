@@ -51,11 +51,8 @@
   },
   "ascent-of-egypt-10": {"goals": [{"line": 0, "conditions": [0, 1]}], "hints": [1, 2, 3]},
   "ascent-of-egypt-11": {
-    "goals": [
-      {"line": 0, "conditions": [0]},
-      {"line": 1, "age": "Iron Age"},
-      {"line": 2, "stocks": {"Wood": 1000, "Stone": 1000, "Gold": 1000}, "says": "{} wood, {} stone and {} gold stockpiled"}
-    ]
+    "goals": [{"line": 0, "conditions": [0]}],
+    "hints": [1, 2]
   },
   "ascent-of-egypt-12": {"goals": [{"line": 0, "conditions": [0]}]},
   "glory-of-greece-1": {

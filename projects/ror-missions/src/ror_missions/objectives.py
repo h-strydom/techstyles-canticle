@@ -53,8 +53,6 @@ _Goal = TypedDict(
         "owns": NotRequired[str],
         "kinds": NotRequired[list[str]],
         "at least": NotRequired[int],
-        "age": NotRequired[str],
-        "stocks": NotRequired[dict[str, int]],
         "holds": NotRequired[int],
         "says": NotRequired[str],  # What is done, with {} for each counter: the number stands first (the owner).
         "keep": NotRequired[bool],  # Not to lose it is the goal. It is never ticked.
@@ -273,15 +271,6 @@ class _Writer:
             for part in parts:
                 self.follow(part, variable, "Buildings counted")
             counters = [f"<Buildings>/{goal.get('at least', len(parts))}"]
-        if "age" in goal:
-            parts = [Part((self.reader.reached(goal["age"]),))]
-        for name, amount in goal.get("stocks", {}).items():
-            steps = self.counted(self.reader.stock(name, amount))
-            variable = self.variable(name)
-            for part in steps:
-                self.follow(part, variable, f"{name} counted")
-            parts.append(steps[-1])
-            counters.append(f"<{name}>/{amount}")
         return parts, goal.get("at least", len(parts)), counters
 
 
