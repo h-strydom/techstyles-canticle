@@ -95,6 +95,7 @@ Status: approved
 - **Goal** (shown): Grow from the Stone Age. They are a trade partner who may turn.
 - **Does** (described, Wiki excerpt): Has a small army and a few buildings in the west, near gold. It is likely to turn against you.
 - **Does** (assumed): Gathers and grows slowly before that.
+- **Does** (assumed): Gets better only a little, as this mission teaches: Leather Armor for soldiers from minute 30. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): Trade with them by sea.
 - **Settings** (assumed): first attack minute 20; size 5 to 8; target your Dock and your outer buildings; never before the first quarter of an hour.
 

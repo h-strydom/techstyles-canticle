@@ -137,4 +137,4 @@ Status: proposed
 - In [the third look](../../tries.md#the-third-look) the Persian Army had begun none at 15:11 on Hard. Its villagers mined no stone before 10:30, and 900 stone take them some 5 minutes. Its Storage Pits did not stand in the way, because those for wood and gold stop at five and one for stone may come up to seven. Now it gathers before its minute. That this is enough is not seen.
 - The waves of the three satrapies are kept apart only by their first minutes and pauses. Nothing holds one back while another is out.
 - A guide tells of waves of Cavalry and Catapults from the Persian Army that stop on lower levels. The build does not have them.
-- You hear of the Wonder of Lydia when its time begins, and again when 400 years are left.
+- You hear of the Wonder of Lydia when its time begins, and again when 400 years are left. In between a line on the screen counts the years down, since the owner played it: "no wonder countdown starts" (2026-12-27).

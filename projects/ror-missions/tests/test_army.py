@@ -6,6 +6,7 @@ import operator
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cache
 from importlib.resources import files
 from typing import cast
 
@@ -16,15 +17,16 @@ from mission_reading import rules
 from test_trainable import taker
 
 from ror_missions.allowed import AGE_NAMES
+from ror_missions.army_defaults import with_army
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
 from ror_missions.limits import later_forms, needed, researched_at, studied, trainable
 from ror_missions.names import object_name
-from ror_missions.opponents import RESEARCHES, general, script_for
+from ror_missions.opponents import general, script_for
 from ror_missions.originals import AGES
-from ror_missions.settings import SHARES, Settings, all_settings, numbers, rome_id
+from ror_missions.settings import RESEARCHES, SHARES, Settings, all_settings, numbers, rome_id
 from ror_missions.signals import step_signal
 from ror_missions.waves import leader
 
@@ -37,7 +39,7 @@ LATE = {
     },
     "glory-of-greece-2": {"Scout", "Short Swordsman", "Hoplite"},
 }
-UPGRADED = {"ascent-of-egypt-12": {492, 77}, "glory-of-greece-2": {75}}  # Composite Bowman, Long and Broad Swordsman.
+UPGRADED = {"ascent-of-egypt-12": {492, 77}, "glory-of-greece-2": set[int]()}  # Composite Bowman, Long Swordsman.
 ARMOUR = {
     "ascent-of-egypt-12": ("Battle Axe", "Metalworking", "Scale Armor for Infantry", "Scale Armor for Archers"),
     "glory-of-greece-2": ("Toolworking", "Metalworking", "Scale Armor for Infantry", "Bronze Shield"),
@@ -64,8 +66,19 @@ TREE = cast(
 each_army = pytest.mark.parametrize(("mission", "number"), BY_HAND)
 
 
+@cache
 def _his(mission: str, number: int) -> Settings:
-    return all_settings()[mission][str(number)]
+    return with_army(all_settings()[mission][str(number)], load(MISSIONS[mission]).players[number - 1])
+
+
+# Every army that grows, by hand or by the table of army_defaults.py.
+ARMIES = [
+    (mission, int(number))
+    for mission, players in all_settings().items()
+    for number in players
+    if _his(mission, int(number)).get("army")
+]
+every_army = pytest.mark.parametrize(("mission", "number"), ARMIES)
 
 
 def _text(mission: str, number: int) -> str:
@@ -189,7 +202,7 @@ def test_the_army_gets_better_step_by_step(mission: str, number: int, level: str
     assert [each[0] for each in stages] == sorted(each[0] for each in stages)
 
 
-@each_army
+@every_army
 @pytest.mark.parametrize("level", SHARES)
 def test_he_can_train_and_research_each_step_in_time(mission: str, number: int, level: str) -> None:
     player, his = taker(mission, number), _his(mission, number)
@@ -203,10 +216,14 @@ def test_he_can_train_and_research_each_step_in_time(mission: str, number: int, 
         builds |= set(step.get("builds", {}))
         asked |= set(step.get("researches", []))
         ages = [name for name, due in town.get("ages", {}).items() if level == "hard" or _due(level, due) <= second]
-        ids = [RESEARCHES[name] for name in (*asked, *ages)]
         built = [rome_id(name) for name in builds]
-        can = trainable(player, standing, built, ids)
-        assert not {name for name in now.kinds if rome_id(name) not in can}, step
+        can = trainable(player, standing, built, [RESEARCHES[name] for name in (*asked, *ages)])
+        assert not {name for name in now.kinds & set(step.get("trains", {})) if rome_id(name) not in can}, step
+        # A newer kind waits for its age as well, and until then the older one comes.
+        later = trainable(player, standing, built, [RESEARCHES[name] for name in (*asked, *town.get("ages", {}))])
+        assert not {name for name in step.get("instead", {}) if rome_id(name) not in later}, step
+        # A trigger waits for the age that a technology asks for, so for those every age of his town counts.
+        ids = [RESEARCHES[name] for name in (*asked, *town.get("ages", {}))]
         assert set(ids) <= studied(player, standing, built, ids), step
 
 
@@ -214,7 +231,7 @@ def _due(level: str, minute: float) -> int:
     return round((minute + SHARES[level].ages_later) * 60)
 
 
-@each_army
+@every_army
 def test_the_waves_are_neither_later_nor_smaller(mission: str, number: int) -> None:
     """Minutes, sizes and targets are as without the steps, and whoever can leave counts as before."""
     original, his = load(MISSIONS[mission]), _his(mission, number)
@@ -245,7 +262,7 @@ def test_what_comes_on_top_takes_only_what_the_next_wave_leaves(mission: str, nu
                 assert f"(up-pending-objects c: {rome_id(name)} < 1)" in train, name
 
 
-@each_army
+@every_army
 def test_he_pays_nothing_for_the_technologies_of_a_step(mission: str, number: int) -> None:
     his, text = _his(mission, number), _text(mission, number)
     for step in his.get("army", []):
@@ -253,7 +270,7 @@ def test_he_pays_nothing_for_the_technologies_of_a_step(mission: str, number: in
             assert f"(research {RESEARCHES[name]})" not in text, name
 
 
-@each_army
+@every_army
 @pytest.mark.parametrize("level", SHARES)
 def test_each_step_comes_at_its_minute_whatever_he_has(mission: str, number: int, level: str) -> None:
     """The rule that sends the signal asks for the level and the time, and for nothing else."""
@@ -267,7 +284,7 @@ def test_each_step_comes_at_its_minute_whatever_he_has(mission: str, number: int
         assert rule.partition("=>")[0].strip().count("\n") == 1
 
 
-@each_army
+@every_army
 def test_a_trigger_gives_each_technology_while_he_owns_its_building(mission: str, number: int) -> None:
     """One trigger hears the step, and switches on one trigger for each form of each building."""
     original = load(MISSIONS[mission])
@@ -312,7 +329,7 @@ def test_no_chariot_archer_before_a_second_archery_range() -> None:
     assert all(f"(building-type-count {built} > 1)" in rule for rule in trained)
 
 
-@each_army
+@every_army
 def test_a_newer_kind_takes_the_place_of_the_older_one(mission: str, number: int) -> None:
     """Both count against one number. When the newer one cannot be trained, the older one comes as before."""
     listed, his = rules(_text(mission, number)), _his(mission, number)

@@ -10,13 +10,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from ror_missions.army import count, grow, train
+from ror_missions.army_defaults import with_army
+from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
-from ror_missions.settings import SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
+from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.sources import HARD
@@ -24,15 +27,6 @@ from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
-# These have names of their own, because the originals do not hold them on every map.
-RESEARCHES = {
-    **{"Battle Axe": 63, "Wheel": 28, "Woodworking": 107, "Domestication": 81, "Gold Mining": 108, "Toolworking": 46},
-    **{"Tool Age": 101, "Bronze Age": 102, "Iron Age": 103, "Leather Armor for Infantry": 40, "Improved Bow": 56},
-    **{"Elephant Archers": 61, "War Elephants": 70, "Cavalry": 69, "Broad Sword": 65, "Long Sword": 66},
-    **{"Leather Armor for Archers": 41, "Scale Armor for Infantry": 43, "Scale Armor for Archers": 44},
-    **{"Metalworking": 51, "Bronze Shield": 47},
-    **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
-}
 FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
@@ -134,7 +128,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     if "army" in settings:
         count(rules, settings)
         grow(rules, settings, LEVELS, number)
-        train(rules, settings, ready, LEVELS)
+        train(rules, settings, ready, LEVELS, dict.fromkeys(WARSHIPS, waits))
         return
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
@@ -305,7 +299,7 @@ def has_town(player: Player, mission: str) -> bool:
     return "town" in all_settings().get(mission, {}).get(str(player.number), {})
 
 
-def _posts(player: Player, settings: Settings) -> dict[str, int]:
+def outposts(player: Player, settings: Settings) -> dict[str, int]:
     """Count the soldiers on the map who stand too far to ever leave, for an army that grows.
 
     They count against what he wants of their kind, so he would never replace those who can leave.
@@ -321,13 +315,32 @@ def _posts(player: Player, settings: Settings) -> dict[str, int]:
     return dict(Counter(name for each in far if (name := object_name(each.kind)) in settings.get("trains", {})))
 
 
+def _better(player: Player, settings: Settings) -> dict[str, int]:
+    """Count the better soldiers that stand at the start, by the older kind against whose number his army counts them.
+
+    Without them in the number, a camp full of them would keep him from training any.
+    """
+    if not (steps := settings.get("army")):
+        return {}
+    standing = Counter(new_object(thing.kind) for thing in player.objects if not left_out(thing.kind))
+    found = dict[str, int]()
+    for name in settings.get("trains", {}):
+        forms = later_forms(rome_id(name))
+        for new in (new for step in steps for new, old in step.get("instead", {}).items() if old == name):
+            forms |= {rome_id(new), *later_forms(rome_id(new))}
+        if there := sum(standing[form] for form in forms - {rome_id(name)}):
+            found[name] = there
+    return found
+
+
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
     if settings is None:
         return script("still")
     player = original.players[number - 1]
-    if posts := _posts(player, settings):
+    settings = with_army(settings, player)
+    if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
     stops = way(original, player) if "scouts" in settings else []
