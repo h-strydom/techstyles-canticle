@@ -68,8 +68,12 @@ def test_the_table_names_lines_and_conditions_that_every_mission_has() -> None:
 def test_each_goal_is_an_objective_of_its_own_with_the_original_words(name: str) -> None:
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     lines = goal_lines(kept_texts(KEPT)[load(mission).messages[0]])
-    found = [each.short_description.split("\n")[0] for each in _objectives(name)]
-    assert found == [f"+ {short(lines[goal['line']])}" for goal in table()[name]["goals"]]
+    for each, goal in zip(_objectives(name), table()[name]["goals"], strict=True):
+        original = lines[goal["line"]].removeprefix("•").strip()
+        if "says" in goal:  # Its number stands on the screen, and the original below it in the full list.
+            assert each.description == f"{each.short_description}\n{original}"
+        else:
+            assert each.short_description == f"+ {short(original)}"
 
 
 def test_the_screen_has_the_short_words() -> None:
@@ -88,7 +92,7 @@ def test_points_that_are_no_goals_stand_first_in_the_hints() -> None:
 
 def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
     assert [each.short_description for each in _objectives("ascent-of-egypt-1")] == [
-        "+ Grow your tribe to 7 villagers.\nVillagers: <Villagers> of 7"
+        "+ <Villagers>/7 villagers trained"
     ]
     assert len(_objectives("ascent-of-egypt-4")) == 3
 
@@ -120,7 +124,7 @@ def test_a_counter_goes_up_and_down() -> None:
 
 def test_a_discovery_is_told_at_once() -> None:
     triggers = _built("ascent-of-egypt-3").trigger_manager.triggers
-    told = [each for each in triggers if any("<Discoveries> of 5" in (e.message or "") for e in each.effects)]
+    told = [each for each in triggers if any("<Discoveries>/5" in (e.message or "") for e in each.effects)]
     assert len(told) == 5
     # The ruins stay, and take the colour of who finds them.
     assert not [e for each in triggers for e in each.effects if e.effect_type == EffectId.REMOVE_OBJECT]
@@ -201,8 +205,20 @@ def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
 
 
 def test_a_counter_of_what_is_destroyed_says_so() -> None:
-    assert "Government Centers destroyed: <" in _objectives("glory-of-greece-5")[0].description
+    (centers,) = _objectives("glory-of-greece-5")
+    assert centers.short_description == "+ <Government Centers destroyed>/3 Luwian Government Centers destroyed"
 
 
 def test_the_scout_comes_as_near_as_the_trigger_sees() -> None:
     assert scouting.SEEN_FROM == SEEN_FROM
+
+
+def test_a_number_stands_first_and_every_counter_has_its_place() -> None:
+    """The owner, 2026-12-27: "having the number first makes checking progress easier"."""
+    for mission, entry in table().items():
+        for goal in entry["goals"]:
+            counters = len(goal.get("count", [])) + len([name for name in goal.get("each", []) if name])
+            counters += len(goal.get("stocks", {})) + ("kinds" in goal)
+            says = goal.get("says", "")
+            assert says.count("{}") == counters, mission
+            assert says.startswith("{}") == bool(counters), mission

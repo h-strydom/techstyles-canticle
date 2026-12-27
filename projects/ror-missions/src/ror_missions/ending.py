@@ -275,7 +275,7 @@ class Reader:
                 _ = visit.new_condition.objects_in_area(quantity=1, source_player=player.number, **_area(tuple(near)))
                 _ = visit.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
                 if person:  # He hears it at once. The ruins are his then, and take his colour.
-                    message = f"Discovery found: <Discoveries> of {amount}."
+                    message = f"<Discoveries>/{amount} Discoveries found."
                     _ = visit.new_effect.display_instructions(
                         source_player=player.number, display_time=10, message=message
                     )

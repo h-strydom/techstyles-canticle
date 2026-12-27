@@ -30,7 +30,7 @@
       },
       "trains": {"Clubman": 6, "Bowman": 8},
       "guards": 4,
-      "attack": {"first": 20, "pause": 6, "size": [3, 8], "grows": 1, "at": ["buildings"], "turns": true},
+      "attack": {"first": 20, "pause": 6, "size": [5, 8], "smallest": 3, "grows": 1, "at": ["buildings"], "turns": true},
       "levels": {"hard": {"first": 16}}
     },
     "4": {
@@ -331,7 +331,7 @@
       "researches": ["War Elephants", "Elephant Archers"],
       "trains": {"War Elephant": 12, "Elephant Archer": 8},
       "guards": 4,
-      "attack": {"first": 20, "pause": 6, "size": [6, 14], "grows": 2, "at": ["buildings"]}
+      "attack": {"first": 20, "pause": 6, "size": [9, 14], "smallest": 6, "grows": 2, "at": ["buildings"]}
     }
   },
   "reign-of-the-hittites-1": {
@@ -345,7 +345,7 @@
       "researches": ["Battle Axe", "Woodworking"],
       "trains": {"Clubman": 12, "Bowman": 5, "Scout": 1},
       "guards": 3,
-      "attack": {"first": 12, "pause": 5, "size": [4, 12], "grows": 2, "at": ["buildings"]}
+      "attack": {"first": 12, "pause": 5, "size": [6, 12], "smallest": 4, "grows": 2, "at": ["buildings"]}
     },
     "3": {
       "town": {"villagers": 10, "gather": [70, 30, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
@@ -363,19 +363,19 @@
         "ages": {}
       },
       "researches": ["Woodworking"],
-      "trains": {"Cavalry": 6, "Stone Thrower": 2, "Slinger": 3},
+      "trains": {"Cavalry": 7, "Stone Thrower": 2, "Slinger": 3},
       "guards": 2,
       "attack": {
         "first": 15,
         "pause": 5,
-        "size": [3, 6],
+        "size": [5, 7], "smallest": 3,
         "grows": 1,
         "at": ["towers", "houses", "villagers"],
         "siege": 1
       },
       "levels": {
-        "standard": {"first": 22, "size": [2, 4], "siege": 0},
-        "hard": {"first": 10, "size": [3, 8], "siege": 2}
+        "standard": {"first": 22, "size": [3, 5], "siege": 0},
+        "hard": {"first": 10, "size": [5, 8], "siege": 2}
       }
     },
     "4": {
@@ -418,7 +418,7 @@
       "researches": ["Wheel"],
       "trains": {"Chariot": 9, "Bowman": 4},
       "guards": 3,
-      "attack": {"first": 6, "pause": 5, "size": [4, 9], "grows": 1, "at": ["villagers"]}
+      "attack": {"first": 6, "pause": 5, "size": [6, 9], "smallest": 4, "grows": 1, "at": ["villagers"]}
     },
     "3": {
       "town": {
@@ -430,7 +430,7 @@
       "researches": ["Wheel", "Woodworking"],
       "trains": {"Stone Thrower": 2, "Bowman": 10, "Short Swordsman": 8, "Chariot": 6},
       "guards": 5,
-      "attack": {"first": 15, "pause": 6, "size": [6, 16], "grows": 2, "at": ["towers", "buildings"], "siege": 2}
+      "attack": {"first": 15, "pause": 6, "size": [11, 16], "smallest": 6, "grows": 2, "at": ["towers", "buildings"], "siege": 2}
     }
   }
 }

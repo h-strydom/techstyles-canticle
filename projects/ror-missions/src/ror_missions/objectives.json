@@ -1,5 +1,10 @@
 {
-  "ascent-of-egypt-1": {"goals": [{"line": 0, "conditions": [0], "count": ["Villagers"]}], "hints": [1, 3, 4]},
+  "ascent-of-egypt-1": {
+    "goals": [
+      {"line": 0, "conditions": [0], "count": ["Villagers"], "says": "{} villagers trained"}
+    ],
+    "hints": [1, 3, 4]
+  },
   "ascent-of-egypt-2": {
     "header": 0,
     "goals": [
@@ -7,28 +12,40 @@
       {"line": 2, "conditions": [2]},
       {"line": 3, "conditions": [0]}
     ],
-    "counter": {"label": "Buildings", "conditions": [0, 1, 2]}
+    "counter": {"label": "Buildings", "conditions": [0, 1, 2], "says": "Collect food and then construct: {} buildings"}
   },
-  "ascent-of-egypt-3": {"goals": [{"line": 0, "conditions": [0], "count": ["Discoveries"]}], "hints": [1, 2]},
+  "ascent-of-egypt-3": {
+    "goals": [
+      {"line": 0, "conditions": [0], "count": ["Discoveries"], "says": "{} Discoveries found"}
+    ],
+    "hints": [1, 2]
+  },
   "ascent-of-egypt-4": {
     "goals": [
       {"line": 0, "conditions": [0]},
       {"line": 1, "owns": "Town Center"},
-      {"line": 2, "kinds": ["Barracks", "Dock", "Granary", "Storage Pit"], "at least": 2}
+      {"line": 2, "kinds": ["Barracks", "Dock", "Granary", "Storage Pit"], "at least": 2, "says": "{} different Stone Age buildings constructed"}
     ]
   },
   "ascent-of-egypt-5": {"goals": [{"line": 0, "conditions": [0]}], "hints": [1, 2]},
   "ascent-of-egypt-6": {
-    "goals": [{"line": 0, "conditions": [0, 1], "each": [null, "Food"]}],
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "each": [null, "Food"], "says": "{} food stockpiled, with the Ruin under your control"}
+    ],
     "hints": [1, 2]
   },
-  "ascent-of-egypt-7": {"goals": [{"line": 0, "conditions": [0, 1], "each": ["Stone", "Gold"]}], "hints": [1, 2]},
+  "ascent-of-egypt-7": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "each": ["Stone", "Gold"], "says": "{} stone and {} gold stockpiled"}
+    ],
+    "hints": [1, 2]
+  },
   "ascent-of-egypt-8": {"goals": [{"line": 0, "conditions": [0, 1]}], "hints": [2]},
   "ascent-of-egypt-9": {
     "header": 0,
     "goals": [
       {"line": 2, "conditions": [1]},
-      {"line": 3, "conditions": [0], "count": ["Sentry Towers"]}
+      {"line": 3, "conditions": [0], "count": ["Sentry Towers"], "says": "{} Sentry Towers built on the island"}
     ],
     "hints": [1]
   },
@@ -37,27 +54,52 @@
     "goals": [
       {"line": 0, "conditions": [0]},
       {"line": 1, "age": "Iron Age"},
-      {"line": 2, "stocks": {"Wood": 1000, "Stone": 1000, "Gold": 1000}}
+      {"line": 2, "stocks": {"Wood": 1000, "Stone": 1000, "Gold": 1000}, "says": "{} wood, {} stone and {} gold stockpiled"}
     ]
   },
   "ascent-of-egypt-12": {"goals": [{"line": 0, "conditions": [0]}]},
-  "glory-of-greece-1": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1], "count": ["Farms"]}]},
+  "glory-of-greece-1": {
+    "goals": [
+      {"line": 0, "conditions": [0]},
+      {"line": 1, "conditions": [1], "count": ["Farms"], "says": "{} Farms built"}
+    ]
+  },
   "glory-of-greece-2": {
-    "goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0], "count": ["Sentry Towers"]}]
+    "goals": [
+      {"line": 0, "conditions": [1]},
+      {"line": 1, "conditions": [0], "count": ["Sentry Towers"], "says": "{} Sentry Towers constructed beside the Ruins"}
+    ]
   },
   "glory-of-greece-3": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1]}]},
   "glory-of-greece-4": {
-    "goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1]}, {"line": 2, "conditions": [2]}]
+    "goals": [
+      {"line": 0, "conditions": [0]},
+      {"line": 1, "conditions": [1]},
+      {"line": 2, "conditions": [2]}
+    ]
   },
-  "glory-of-greece-5": {"goals": [{"line": 0, "conditions": [0, 1, 2], "count": ["Government Centers destroyed"]}]},
-  "glory-of-greece-6": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3], "count": ["Artifacts"]}]},
+  "glory-of-greece-5": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2], "count": ["Government Centers destroyed"], "says": "{} Luwian Government Centers destroyed"}
+    ]
+  },
+  "glory-of-greece-6": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3], "count": ["Artifacts"], "says": "{} Artifacts of the Spartan baggage train captured"}
+    ]
+  },
   "glory-of-greece-7": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "glory-of-greece-8": {
-    "goals": [{"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- "}, {"line": 1, "conditions": [0]}]
+    "goals": [
+      {"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- ", "says": "{} enemies defeated, or no Wonder of theirs left"},
+      {"line": 1, "conditions": [0]}
+    ]
   },
   "voices-of-babylon-1": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "voices-of-babylon-2": {
-    "goals": [{"line": 0, "conditions": [0, 1, 2, 3], "counted": [0, 1], "count": ["Treasures returned"]}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3], "counted": [0, 1], "count": ["Treasures returned"], "says": "{} missing treasures on your side of the river"}
+    ]
   },
   "voices-of-babylon-3": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "voices-of-babylon-4": {"goals": [{"line": 0, "conditions": [0]}]},
@@ -66,53 +108,111 @@
   "voices-of-babylon-7": {"goals": [{"line": 0, "conditions": [1]}, {"line": 1, "conditions": [0]}]},
   "voices-of-babylon-8": {"goals": [{"line": 0, "conditions": [0]}]},
   "yamato-1": {"goals": [{"line": 0, "conditions": [0]}]},
-  "yamato-2": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Artifacts"]}]},
-  "yamato-3": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3], "count": ["Barracks destroyed"]}, {"line": 1, "conditions": [4]}]},
+  "yamato-2": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Artifacts"], "says": "{} Artifacts captured, each containing a dotaku bell"}
+    ]
+  },
+  "yamato-3": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3], "count": ["Barracks destroyed"], "says": "{} Izumo Barracks destroyed"},
+      {"line": 1, "conditions": [4]}
+    ]
+  },
   "yamato-4": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1]}]},
   "yamato-5": {"goals": [{"line": 0, "holds": 0}, {"line": 1, "conditions": [0]}]},
   "yamato-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "yamato-7": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
   "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5]}]},
-  "reign-of-the-hittites-1": {"goals": [{"line": 1, "conditions": [0, 1], "count": ["Enemies defeated"]}]},
+  "reign-of-the-hittites-1": {
+    "goals": [
+      {"line": 1, "conditions": [0, 1], "count": ["Enemies defeated"], "says": "{} enemies eliminated: the Hattians and the Hurrians"}
+    ]
+  },
   "reign-of-the-hittites-2": {"goals": [{"line": 0, "conditions": [0]}]},
-  "reign-of-the-hittites-3": {"goals": [{"line": 0, "conditions": [0, 1], "count": ["War Chests"]}]},
+  "reign-of-the-hittites-3": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "count": ["War Chests"], "says": "{} War Chests in your city"}
+    ]
+  },
   "the-rise-of-rome-1": {
-    "goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "count": ["Sentry Towers"]}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "count": ["Sentry Towers"], "says": "{} flags with a Sentry Tower next to them"}
+    ]
   },
   "the-rise-of-rome-2": {"goals": [{"line": 0, "conditions": [0]}]},
-  "the-rise-of-rome-3": {"goals": [{"line": 0, "conditions": [0], "count": ["Legions"]}, {"line": 1, "keep": true}]},
-  "the-rise-of-rome-4": {"goals": [{"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"]}]},
+  "the-rise-of-rome-3": {
+    "goals": [
+      {"line": 0, "conditions": [0], "count": ["Legions"], "says": "{} Roman Legion units in the Syracuse forum"},
+      {"line": 1, "keep": true}
+    ]
+  },
+  "the-rise-of-rome-4": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} Carthaginian forces destroyed, or a Wonder that stands"}
+    ]
+  },
   "the-rise-of-rome-5": {
-    "goals": [{"line": 0, "conditions": [0, 1, 2], "count": ["Docks destroyed"]}, {"line": 1, "conditions": [3]}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2], "count": ["Docks destroyed"], "says": "{} Docks in Carthage's harbor destroyed"},
+      {"line": 1, "conditions": [3]}
+    ]
   },
   "the-rise-of-rome-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "ave-caesar-1": {
-    "goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"]}, {"line": 1, "keep": true}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"], "says": "{} enemy Docks destroyed"},
+      {"line": 1, "keep": true}
+    ]
   },
-  "ave-caesar-2": {"goals": [{"line": 0, "conditions": [0, 1, 2], "count": ["Ruins"]}, {"line": 1, "keep": true}]},
+  "ave-caesar-2": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2], "count": ["Ruins"], "says": "{} British centers of power held"},
+      {"line": 1, "keep": true}
+    ]
+  },
   "ave-caesar-3": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
   "ave-caesar-4": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
   "imperium-romanum-1": {
-    "goals": [{"line": 0, "conditions": [1, 2], "count": ["Town Centers destroyed"]}, {"line": 1, "conditions": [0]}]
+    "goals": [
+      {"line": 0, "conditions": [1, 2], "count": ["Town Centers destroyed"], "says": "{} Town Centers of the enemy fortresses destroyed"},
+      {"line": 1, "conditions": [0]}
+    ]
   },
-  "imperium-romanum-2": {"goals": [{"line": 0, "keep": true}, {"line": 1, "conditions": [1]}, {"line": 2, "conditions": [0]}]},
+  "imperium-romanum-2": {
+    "goals": [
+      {"line": 0, "keep": true},
+      {"line": 1, "conditions": [1]},
+      {"line": 2, "conditions": [0]}
+    ]
+  },
   "imperium-romanum-3": {
     "goals": [
-      {"line": 0, "conditions": [2, 3, 4], "count": ["Wagons delivered"]},
-      {"line": 1, "conditions": [0, 1, 5], "count": ["Stables destroyed"]}
+      {"line": 0, "conditions": [2, 3, 4], "count": ["Wagons delivered"], "says": "{} tribute wagons delivered to the palace"},
+      {"line": 1, "conditions": [0, 1, 5], "count": ["Stables destroyed"], "says": "{} Palmyran and Parthian Stables destroyed"}
     ]
   },
   "imperium-romanum-4": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
   "imperium-romanum-5": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
-  "enemies-of-rome-1": {"goals": [{"line": 0, "conditions": [0, 1, 2], "count": ["Past the flags"]}]},
+  "enemies-of-rome-1": {
+    "goals": [
+      {"line": 0, "conditions": [0, 1, 2], "count": ["Past the flags"], "says": "{} past the double flags: Hannibal and both Armored Elephants"}
+    ]
+  },
   "enemies-of-rome-2": {"goals": [{"line": 0, "conditions": [0]}]},
   "enemies-of-rome-3": {"goals": [{"line": 0, "conditions": [0]}]},
   "enemies-of-rome-4": {"goals": [{"line": 0, "conditions": [0]}]},
   "the-first-punic-war-1": {
-    "goals": [{"line": 0, "conditions": [0, 1], "count": ["Government Centers destroyed"]}, {"line": 1, "keep": true}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "count": ["Government Centers destroyed"], "says": "{} Roman Government Centers destroyed"},
+      {"line": 1, "keep": true}
+    ]
   },
   "the-first-punic-war-2": {
-    "goals": [{"line": 0, "conditions": [0, 1], "count": ["War Chests"]}, {"line": 1, "fallen": [2, 3], "mark": ""}]
+    "goals": [
+      {"line": 0, "conditions": [0, 1], "count": ["War Chests"], "says": "{} War Chests in the blue flagged area"},
+      {"line": 1, "fallen": [2, 3], "mark": ""}
+    ]
   },
   "the-first-punic-war-3": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "conditions": [1]}]}
 }
