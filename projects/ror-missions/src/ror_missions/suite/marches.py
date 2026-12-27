@@ -11,9 +11,10 @@ from ror_missions.suite.seen import has, hurt, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
-CLUBMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 545, 539, 12, 70
+CLUBMAN, BOWMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 4, 545, 539, 12, 70
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
 ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
+BAND = ours("Band")
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -135,6 +136,24 @@ def reinforcements(cell: Cell) -> None:
     cell.never("a third one comes", Window(60, 180), there(number, CLUBMAN, cell.whole)(3))
 
 
+def mixed(cell: Cell) -> None:
+    """Twice as many Clubmen as Bowmen stand at home. A wave of 6 takes both, about in that share.
+
+    Before, the Clubmen were searched first, and the wave was full before one Bowman came.
+    """
+    _ = cell.put(PERSON, HOUSE, (38, 7))
+    _ = cell.put(BAND, CLUBMAN, *((x, y) for x in (4, 5) for y in range(5, 9)))
+    _ = cell.put(BAND, BOWMAN, *((7, y) for y in range(5, 9)))
+    number = cell.number(BAND)
+    wishes = _settings(30, 6, ["houses"], Attack(first=0.25))
+    cell.runs(BAND, general(wishes, Leader(number, cell.tile(36, 7))))
+    goal = cell.area(24, 0, 43, 13)
+    cell.must("3 Clubmen leave", Window(15, 200), there(number, CLUBMAN, goal)(3))
+    cell.must("2 Bowmen leave with them", Window(15, 200), there(number, BOWMAN, goal)(2))
+    cell.never("5 Clubmen leave", Window(15, 200), there(number, CLUBMAN, goal)(5))
+    cell.never("all 4 Bowmen leave", Window(15, 200), there(number, BOWMAN, goal)(4))
+
+
 MARCHES = (
     Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
     Entry(
@@ -178,4 +197,5 @@ MARCHES = (
         both_ways,
         ((PERSON, INVADER),),
     ),
+    Entry("mixed wave", "A wave of a mixed army holds each kind", (44, 14), (PERSON, BAND), mixed, ((PERSON, BAND),)),
 )

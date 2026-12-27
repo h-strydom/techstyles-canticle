@@ -4,6 +4,7 @@ import re
 
 import pytest
 from campaign import Campaign, goal_values, rules_of
+from mission_reading import picking
 
 from ror_missions import settings
 from ror_missions.changes import guards, still
@@ -149,7 +150,7 @@ def test_they_land_beside_what_they_want(mission: str, number: int, place: tuple
 
 def test_larissa_comes_with_ballistas_and_priests() -> None:
     text = _script("enemies-of-rome-2", 2)
-    (leaves,) = (rule for rule in rules_of(text) if "up-create-group" in rule)
+    leaves = picking(text)
     assert "up-find-local c: 913 " in leaves  # Siege weapons.
     assert "up-find-local c: 918 " in leaves  # Priests.
     assert "(research 58)" in text

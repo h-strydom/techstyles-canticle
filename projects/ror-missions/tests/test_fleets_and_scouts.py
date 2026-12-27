@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from mission_reading import campaign_missions, rules
+from mission_reading import campaign_missions, picking, rules
 
 import ror_missions
 from ror_missions import progress, settings
@@ -217,8 +217,9 @@ def test_a_player_without_a_ship_has_no_water() -> None:
 
 def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
-    assert "(up-filter-distance c: -1 c: 25)" in leaves
+    searches = picking(text).split("(up-full-reset-search)")[1:]
+    assert searches
+    assert all("(up-filter-distance c: -1 c: 25)" in search.partition("(up-find-local ")[0] for search in searches)
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     (home,) = (thing for thing in original.players[1].objects if object_name(thing.kind) == "Town Center")
     soldiers = [thing for thing in original.players[1].objects if object_name(thing.kind) in {"Bowman", "Clubman"}]

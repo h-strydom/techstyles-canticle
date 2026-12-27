@@ -4,7 +4,7 @@ import re
 from functools import cache
 
 import pytest
-from mission_reading import campaign_missions, ended, rules, sending
+from mission_reading import campaign_missions, ended, picking, rules, sending
 
 from ror_missions import settings
 from ror_missions.names import object_name
@@ -61,10 +61,8 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
-    (leaves,) = (rule for rule in rules(_script("2", 2)) if "up-create-group" in rule)
-    assert re.findall(r"up-find-local c: (\d+)", leaves)[0] == "448"
-    (others,) = (rule for rule in rules(_script("1", 2)) if "up-create-group" in rule)
-    assert "up-find-local c: 448 " not in others
+    assert re.findall(r"up-find-local c: (\d+)", picking(_script("2", 2)))[0] == "448"
+    assert "up-find-local c: 448 " not in picking(_script("1", 2))
 
 
 def test_you_hear_again_before_the_wonder_of_lydia_wins() -> None:
