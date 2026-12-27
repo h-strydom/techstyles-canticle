@@ -391,6 +391,7 @@
         "pause": 5,
         "size": [5, 7], "smallest": 3,
         "grows": 1,
+        "stays": ["slinger"],
         "at": ["towers", "houses", "villagers"],
         "siege": 1
       },

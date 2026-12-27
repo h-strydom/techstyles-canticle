@@ -17,9 +17,10 @@ from functools import cache
 from importlib.resources import files
 from typing import NotRequired, TypedDict, cast
 
-from ror_missions.ending import Reader
+from ror_missions.ending import EQUAL, Reader
 from ror_missions.goals import you
 from ror_missions.originals import Condition, Original
+from ror_missions.signals import builds_wonder, keep_begun
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
 
 NEEDED, NOT_NEEDED = "+ ", "- "  # The marks of an objective at its start (texts.md, rule 4).
@@ -28,6 +29,7 @@ MOST_STEPS = 12  # So many steps at most count one amount: a larger one is count
 ORDER = 100  # The first objective has the highest number.
 # The conditions of the game that can stop being true: capture, bring, own, count, stock.
 CAN_BE_UNDONE = frozenset({1, 2, 3, 4, 5, 7, 8})
+VARIABLE_VALUE = 22  # The condition that looks at a variable.
 
 # Each entry is a thing that is true or not. It holds in any of its forms.
 type Step = Callable[[Trigger], object]
@@ -37,7 +39,6 @@ type Step = Callable[[Trigger], object]
 class Part:
     forms: tuple[Step, ...]
     weight: int = 1  # So much it counts while it is true.
-    first: Step | None = None
 
 
 _Goal = TypedDict(
@@ -116,7 +117,8 @@ def points(mission: str, text: str) -> list[str]:
 
 
 class _Writer:
-    def __init__(self, scenario: Scenario, reader: Reader, original: Original) -> None:
+    def __init__(self, scenario: Scenario, reader: Reader, original: Original, mission: str) -> None:
+        self.mission: str = mission
         self.scenario: Scenario = scenario
         self.reader: Reader = reader
         self.original: Original = original
@@ -126,7 +128,7 @@ class _Writer:
 
     def part(self, condition: Condition, weight: int = 1) -> Part:
         goal = self.reader.goal(you(self.original), condition)
-        return Part(goal.steps, weight, goal.first)
+        return Part(goal.steps, weight)
 
     def counted(self, condition: Condition) -> list[Part]:
         """Split an amount into steps, so that a counter can follow it up and down."""
@@ -142,6 +144,12 @@ class _Writer:
         number = self.reader.variable()
         _ = self.scenario.trigger_manager.add_variable(name, number)
         return number
+
+    def begun(self, number: int) -> int:
+        """Give the variable that is 1 while the Wonder of a player is begun and not lost."""
+        variable = self.variable(f"Wonder of player {number} begun")
+        keep_begun(self.scenario, number, variable)
+        return variable
 
     def follow(self, part: Part, variable: int, says: str) -> None:
         """Add the weight of a part to a variable while it is true, and take it away when it is true no more."""
@@ -160,12 +168,6 @@ class _Writer:
                 self.switch(on, to=[off])
                 _ = off.new_effect.change_variable(quantity=part.weight, operation=SUBTRACT, variable=variable)
                 self.switch(off, to=ons, off=[other for other in watched if other is not off])
-        if part.first:
-            before = new_trigger(self.scenario, f"{says}: can be so now")
-            _ = part.first(before)
-            for on in ons:
-                on.enabled = False
-                _ = before.new_effect.activate_trigger(trigger_id=on.trigger_id)
 
     def switch(self, trigger: Trigger, *, to: Sequence[Trigger] = (), off: Sequence[Trigger] = ()) -> None:
         """Let a trigger switch others on and off."""
@@ -182,7 +184,9 @@ class _Writer:
         kinds = [condition.condition_type for condition in probe.conditions]
         self.scenario.trigger_manager.remove_trigger(probe.trigger_id)
         for place, kind in enumerate(kinds):
-            if kind in CAN_BE_UNDONE:
+            # "None is begun" stops being so as well. A counter that only grows never does.
+            none_begun = kind == VARIABLE_VALUE and probe.conditions[place].comparison == EQUAL
+            if kind in CAN_BE_UNDONE or none_begun:
                 watcher = new_trigger(self.scenario, says)
                 _ = step(watcher)
                 for other in reversed(range(len(kinds))):
@@ -204,7 +208,7 @@ class _Writer:
 
     def tick(self, made: Trigger, parts: list[Part], needed: int) -> None:
         """Let the objective be done when its parts are, and undone when they stop being so."""
-        plain = all(len(part.forms) == 1 and not part.first for part in parts) and needed == len(parts)
+        plain = all(len(part.forms) == 1 for part in parts) and needed == len(parts)
         if plain:
             watched: list[Trigger] = []
             for part in parts:
@@ -260,7 +264,8 @@ class _Writer:
             if name
         ]
         if goal.get("or no wonders"):
-            parts = [Part((self.reader.all_beaten(fallen), self.reader.no_wonder(fallen)))]
+            begun = [self.begun(number) for number in fallen if builds_wonder(self.mission, number)]
+            parts = [Part((self.reader.all_beaten(fallen), self.reader.no_wonder(fallen, begun)))]
         if "holds" in goal:
             parts = [Part((self.reader.holds(self.conditions[goal["holds"]].moved),))]
         if "owns" in goal:
@@ -277,7 +282,7 @@ class _Writer:
 def write(scenario: Scenario, reader: Reader, original: Original, mission: str, text: str) -> None:
     """Add the objectives of a mission. A mission that the table does not know has its goals as one objective."""
     lines = goal_lines(text)
-    writer = _Writer(scenario, reader, original)
+    writer = _Writer(scenario, reader, original, mission)
     if not lines:
         return
     if (known := _entry(mission, lines)) is None:

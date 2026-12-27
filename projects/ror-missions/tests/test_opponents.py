@@ -64,7 +64,9 @@ ACTIONS = {
     ),
     **dict.fromkeys(("enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
-    **dict.fromkeys(("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact"), 3),
+    **dict.fromkeys(
+        ("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact", "up-modify-group-flag"), 3
+    ),
     **dict.fromkeys(("up-modify-goal", "up-set-target-object"), 3),
     **dict.fromkeys(("up-assign-builders", "up-build", "up-create-group", "up-filter-distance", "up-filter-status"), 4),
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
@@ -190,6 +192,8 @@ ON_LAND = frozenset(
 
 def _leaves(name: str, attack: Attack) -> bool:
     """Say whether a wave really takes him. Ships go with ships."""
+    if name.lower() in attack.get("stays", []):
+        return False
     if attack.get("how") == "ships":
         return name in WARSHIPS
     return name in ON_LAND or (name == "Scout" and attack.get("takes_scouts", False))
@@ -212,7 +216,13 @@ def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> Non
         rule = text.partition(f"    ({fact})")[2].partition("(defrule")[0]
         values = {found[1]: int(found[2]) for found in re.finditer(r"set-goal (\S+) (\d+)", rule)}
         soldiers = sum(values[f"gl-wanted-{place}"] for place in places)
-        assert soldiers >= values["gl-largest"] + settings.get("guards", 0)
+        # Whoever never leaves stands guard already.
+        kept = sum(
+            values[f"gl-wanted-{place}"]
+            for place, name in enumerate(settings.get("trains", {}), start=1)
+            if name.lower() in attack.get("stays", [])
+        )
+        assert soldiers >= values["gl-largest"] + max(settings.get("guards", 0) - kept, 0)
 
 
 @each_opponent

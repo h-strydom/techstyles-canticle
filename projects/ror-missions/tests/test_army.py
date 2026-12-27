@@ -13,7 +13,7 @@ from typing import cast
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from mission_reading import rules
+from mission_reading import picking, rules
 from test_trainable import taker
 
 from ror_missions.allowed import AGE_NAMES
@@ -245,9 +245,22 @@ def test_the_waves_are_neither_later_nor_smaller(mission: str, number: int) -> N
     def waves(text: str) -> list[str]:
         """Give the rules that time, size, pick and aim a wave, without the line that finds its siege weapons."""
         marks = ("(up-create-group", "(up-find-remote", "gl-next-wave", "(up-modify-goal gl-wave-size")
-        found = (rule for rule in rules(text) if any(mark in rule for mark in marks) and "gl-step" not in rule)
-        kept = (re.sub(r"\n[^\n]*g: gl-siege\)", "", rule.partition("\n;")[0]).strip() for rule in found)
-        return [rule for rule in kept if "gl-until-next" not in rule and "(set-goal gl-reach" not in rule]
+        listed = [re.sub(r"\n[^\n]*g: gl-siege\)", "", rule.partition("\n;")[0]).strip() for rule in rules(text)]
+        # A long pick stands in several rules with the same facts. Where it is cut depends on the line left out.
+        whole: list[list[str]] = []
+        for rule in listed:
+            facts, _, actions = rule.partition("=>")
+            if whole and whole[-1][0] == facts and "up-" in facts:
+                whole[-1][1] = whole[-1][1].rstrip().removesuffix(")").rstrip() + actions
+            else:
+                whole.append([facts, actions])
+        found = (f"{facts}=>{actions}" for facts, actions in whole)
+        kept = (rule for rule in found if any(mark in rule for mark in marks) and "gl-step" not in rule)
+        return [
+            rule
+            for rule in kept
+            if not any(mark in rule for mark in ("(set-goal gl-holding", "gl-until-next", "(set-goal gl-reach"))
+        ]
 
     assert waves(with_steps) == waves(plain)
 
@@ -358,5 +371,4 @@ def test_whoever_leaves_can_have_been_trained(mission: str, number: int) -> None
 
 
 def test_the_waves_take_his_siege_weapons() -> None:
-    (leaves,) = (rule for rule in rules(_text("ascent-of-egypt-12", 2)) if "up-create-group" in rule)
-    assert "g: gl-siege" in leaves
+    assert "g: gl-siege" in picking(_text("ascent-of-egypt-12", 2))

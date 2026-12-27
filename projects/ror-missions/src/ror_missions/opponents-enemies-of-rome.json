@@ -71,7 +71,7 @@
         "pause": 3,
         "size": [3, 12],
         "grows": 2,
-        "at": ["farms", "villagers", "houses", "buildings"],
+        "at": ["farms", "villagers", "houses", "buildings", "towers"],
         "siege": 2,
         "siege_waits": true,
         "nearest": true,
@@ -98,7 +98,7 @@
         "pause": 5,
         "size": [5, 15],
         "grows": 2,
-        "at": ["villagers", "buildings"],
+        "at": ["villagers", "buildings", "towers"],
         "tour": [[77, 96], [71, 37], [36, 14]]
       }
     }

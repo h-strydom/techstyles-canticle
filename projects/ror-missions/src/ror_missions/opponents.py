@@ -34,7 +34,7 @@ from ror_missions.settings import (
     rome_id,
 )
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
-from ror_missions.signals import MOVED, WAR, signal, wonder
+from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -165,13 +165,13 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
 def _monument(plan: dict[str, int]) -> str:
     """Return the part of a script that begins one Wonder at its place, at once, and keeps its builders on it."""
     rules = Rules()
-    for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
+    for name, value in {"gl-monument-x": 85, "gl-monument-y": 86}.items():
         rules.constant(name, value)
     place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
     rules.rule(["true"], [*place, f"up-assign-builders c: 276 c: {plan['builders']}", "disable-self"])
-    rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
+    due = ["up-compare-goal gl-wonders < 1", "goal gl-wonder-state 0"]  # Never a second one.
     rules.rule(
-        ["up-compare-goal gl-wonders < 1", "up-pending-objects c: 276 < 1", "can-build 276"],
+        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
         ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
     )
     return in_numbers("\n".join(rules.lines))
@@ -287,6 +287,8 @@ def general(
         rules = Rules()
         _town(rules, settings["town"])
         parts += [script("general/town"), "\n".join(rules.lines), script("general/flee")]
+    if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
+        parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
         parts.append(wonder(leads.number))
     if plan := settings.get("town", {}).get("monument"):

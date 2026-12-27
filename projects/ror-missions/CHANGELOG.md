@@ -25,6 +25,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Goals that count show the number first, such as "3/7 villagers trained".
 - First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
 - `git take` names the version that you play.
+- A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time. In Alexander the Great, the first wave of the Persian Army has about 3 Elephant Archers and 6 War Elephants in place of 9 Elephant Archers.
+- Where you have no Town Center, the view starts at your army, and not at a flag far away.
 - Whales are marlins now: a big fish with 350 food. The whale of Return of Rome gives gold, and only to an Oystering Boat.
 - Fishing boats look 30 tiles around themselves for their next fish, and not 8, so they go on to another kind too.
 - On Hard, the resources of an enemy with a town last 50% longer, at the same income.
@@ -70,6 +72,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
 - Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
+- Alexander the Great: a Wonder that is still being built counts, for the goal and for the next one.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.
 - The Siege of Athens: all Spartans attack at minute 1, first your fields and then the city.
 - The Siege of Athens: the Thebans are your enemy from the start, and guard their camp. They were your ally.
@@ -82,6 +85,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
+- Raid on Babylon: the Slingers of Babylon stay at home, and its farms keep a guard.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
 
 ### Ave Caesar
@@ -91,15 +95,29 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Enemies of Rome
 
 - The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
+- The Revolt of Spartacus and Odaenathus: Crassus and the Persians attack towers too.
+- The Revolt of Spartacus: Crassus goes on to the next place when he finds nobody, and comes for you when you hit him.
 
 ### Imperium Romanum
 
+- The Battle of Actium: soldiers who are going aboard a transport are not called away by a wave.
 - Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
 
 ### The Rise of Rome
 
+- Pyrrhus of Epirus: soldiers who are going aboard a transport are not called away by a wave.
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
 
 ### Yamato
 
+- Coup: soldiers who are going aboard a transport are not called away by a wave.
 - The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
+- Island Hopping: the enemy builds new War Galleys. Before, it could not.
+- Coup, Jinshin War and Fujiwara Revolts: the enemy trains new Composite Bowmen or Broad Swordsmen. Before, it could not.
+
+### Voices of Babylon
+
+- I Shall Return: soldiers who are going aboard a transport are not called away by a wave.
+- Holy Man: the single wave of the Sumerians is an Axeman.
+- The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
+- The Conquest of Nineveh: you also win when you defeat Nineveh.

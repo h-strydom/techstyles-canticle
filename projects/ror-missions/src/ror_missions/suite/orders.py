@@ -3,9 +3,9 @@
 from dataclasses import replace
 
 from ror_missions.conversion import switched
-from ror_missions.ending import STAND_GROUND
 from ror_missions.opponents import general
 from ror_missions.settings import Scouting, Settings
+from ror_missions.stances import STAND_GROUND
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FOE, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, owns, there
@@ -13,7 +13,7 @@ from ror_missions.waves import Leader
 
 CLUBMAN, BOWMAN, PRIEST, VILLAGER, SCOUT, STONE_THROWER, SCOUT_SHIP = 281, 4, 125, 83, 448, 280, 539
 TOWN_CENTER, OAK = 109, 411
-WATER, TOOL_AGE = 1, 1
+WATER, BEACH, TOOL_AGE = 1, 2, 1
 NO_ATTACK = 3
 LEVELS = ("standard", "moderate", "hard")
 FINDER = ours("Pathfinder")
@@ -35,10 +35,16 @@ def scout(cell: Cell) -> None:
 
 
 def dock(cell: Cell) -> None:
-    """In Naval Warfare the opponent has two ships and no Dock."""
+    """In Naval Warfare the opponent has two ships and no Dock.
+
+    A computer player builds one only at a beach that he has seen. On a shore of grass none came, and none where nobody
+    of his stood near enough to see it.
+    """
     cell.ground(WATER, cell.area(18, 0, 37, 23))
+    cell.ground(BEACH, cell.area(16, 0, 18, 23))
     _ = cell.put(HARBOUR, TOWN_CENTER, (9, 11))
     _ = cell.put(HARBOUR, VILLAGER, *((13, y) for y in range(8, 14)))
+    _ = cell.put(HARBOUR, CLUBMAN, (16, 5), (16, 12), (16, 19))
     _ = cell.put(None, OAK, *((x, y) for x in range(1, 9) for y in (1, 2)))
     number = cell.number(HARBOUR)
     wishes = Settings(town={"villagers": 8, "gather": [0, 100, 0, 0], "builds": {"Dock": 1}}, trains={"Scout Ship": 2})

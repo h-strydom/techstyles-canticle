@@ -39,7 +39,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 - **Only triggers end a mission.** The scenario itself asks for something that nobody reaches.
 - **One trigger for each way to win.** It sees all goals of the way at once and names the winner. When a building may have the form of any age, there is one trigger for each form. So no trigger needs an "or", and none depends on the order in which the game looks at them.
 - **Conquest names the players** who are your enemies in the original. Where the file asks for all goals together, only the goals of the player count, as the objectives say (The Battle of Tunis).
-- **A goal that asks for the fall of something not yet built** waits until it was there, begun or finished (The Conquest of Nineveh). "Four villagers are lost" means the four of the start (Xenophon's March).
+- **The fall of a Wonder that somebody has to build first** (The Conquest of Nineveh) is told by his script, which counts a half built one too and sends a signal when it is begun and when it is lost ([wonder-watch.per](src/ror_missions/scripts/general/wonder-watch.per)). A trigger counts finished buildings only, and a defeated player's script is silent, so his defeat and a finished Wonder that is gone count as well. "Four villagers are lost" means the four of the start (Xenophon's March).
 - **Sentry Towers and Legions** count by their class, once their technology is known, because things may keep the id that they were made with ([F-0010](../../research/findings/F-0010-upgraded-units-keep-their-id.md)). So in The Siege of Syracuse no Clubman, Axeman, Hoplite, Phalanx or Centurion of yours may stand beside the ten Legions. Ten that you converted count without the technology.
 - **Ended otherwise than the file says:** four missions, by [the rules](rules/README.md). They stand under "ends otherwise" in [changes.json](src/ror_missions/changes.json).
 - **A building counts when it is finished.** That is a guess about the original.
@@ -138,7 +138,7 @@ One general mission AI of ours, with a few settings for each opponent: its goal,
 | start | Never takes what belongs to nobody. Soldiers at home help whoever is hit within 25 tiles |
 | town | Villagers, Houses, places to bring things, farms, and the ages when their minute has come |
 | flee | The second ability below |
-| wave | A wave leaves with those who are not needed at home. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
+| wave | A wave leaves with those who are not needed at home, of each kind about as many as stand there ([mixing.py](src/ror_missions/mixing.py)). One with fewer places than kinds gives one each to the first: the kind that `leads` names, then mounted archers, cavalry, infantry, archers and slingers. The kinds under `stays` never leave, and whoever is going aboard a transport stays until it sails. One that takes the nearest first takes them by distance alone. When it is late by a whole pause, a smaller one leaves. After 15 minutes without an end it goes home. New mounted archers join those who are still out |
 | fight, skirmish or seafight | Whoever is within 7 tiles comes first. Mounted archers shoot, step back, and keep away from towers. Warships leave as a wave too, and look for ships within 9 tiles first |
 | march | The nearest target that somebody has seen, or the camp of the person. The first ability below |
 

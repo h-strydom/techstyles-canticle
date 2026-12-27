@@ -7,25 +7,36 @@ from ror_missions.landing import Landing, by_sea
 from ror_missions.opponents import Shipping, general
 from ror_missions.reinforcements import March, send_soldiers
 from ror_missions.settings import Attack, Settings, Transport
-from ror_missions.signals import WONDER_FALLEN, signal
+from ror_missions.signals import WONDER_FALLEN, heard_begun, heard_lost, signal
 from ror_missions.sources import wonder_takes
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import FRIEND, PERSON, Entry, Part, ours
 from ror_missions.suite.players import FINISHED
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
-from ror_missions.suite.seen import any_of, destroyed, has, hurt, owns, there
+from ror_missions.suite.seen import any_of, destroyed, group_there, has, hurt, owns, there
 from ror_missions.waves import Leader
 from scenarios.library import new_trigger
 
-CLUBMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 545, 539, 12, 70
+CLUBMAN, BOWMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 4, 545, 539, 12, 70
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
 ESCORT, SENDER, INVADER = ours("Escort"), ours("Sender"), ours("Invader")
+BAND = ours("Band")
+RAISER = Part(replace(ours("Raiser", food=1000, wood=1000).seat, gold=1000, stone=1000, age=3))  # The Iron Age.
+TOWN_CENTER, VILLAGER, OAK, WONDER = 109, 83, 348, 276
+FORGER = Part(replace(ours("Forger", food=2000, wood=2000).seat, gold=2000, age=3))
+WATER, DOCK, ARCHERY_RANGE = 1, 45, 87
+WAR_GALLEY, COMPOSITE_BOWMAN, BROAD_SWORDSMAN = 21, 492, 75
+IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS = 56, 57, 65, 5  # Technologies of the game's data.
+UPGRADED = (  # With the class that all forms of its line have.
+    ("War Galley", WAR_GALLEY, 922),
+    ("Composite Bowman", COMPOSITE_BOWMAN, 900),
+    ("Broad Swordsman", BROAD_SWORDSMAN, 906),
+)
 # A town with ships, as the Libyans of Naval Warfare have.
 ADMIRALTY = Part(replace(ours("Admiralty", food=2000, wood=2000).seat, gold=500, age=1))
-TOWN_CENTER, VILLAGER, DOCK, GOLD_MINE, OAK, FISHING_BOAT, WATER = 109, 83, 45, 66, 348, 13, 1
+GOLD_MINE, FISHING_BOAT = 66, 13
 # A town that can pay for a Wonder at once.
 HASTY = Part(replace(ours("Hasty", food=1000, wood=1500).seat, gold=1500, stone=1500, age=3))
-WONDER = 276
 GOLD, GOLD_TRIBUTE, HIT = 3, 3, 74  # The stock of gold, and fewer hit points than a House has at the start.
 # A player's stock with this number plus that of another holds what he has sent to him, as far as the data tell.
 SENT_TO = 450
@@ -38,7 +49,7 @@ def _settings(pause: float, size: int, at: list[str], attack: Attack) -> Setting
 
 
 def tour(cell: Cell) -> None:
-    """Nobody is to be seen, so each wave takes the next place of the list."""
+    """Nobody is to be seen, so a wave goes from one place of the list to the next, and back to the first."""
     _ = cell.put(ROAMER, CLUBMAN, *((4, y) for y in range(8, 14)))
     number = cell.number(ROAMER)
     places = [list(cell.tile(24, 4)), list(cell.tile(24, 17))]
@@ -66,19 +77,20 @@ def provoked(cell: Cell) -> None:
 
 
 def rival(cell: Cell) -> None:
-    """He goes for his rival until he has seen a building of the person, which a trigger puts up later."""
+    """He goes for his rival until he sees a building of the person. One beside his camp becomes that of the person."""
     _ = cell.put(SEEKER, CLUBMAN, *((10, y) for y in range(8, 14)))
     (theirs,) = cell.put(RIVAL, HOUSE, (36, 10))
+    yours = cell.put(None, HOUSE, (7, 9))  # Clubmen see 4 tiles far.
     number = cell.number(SEEKER)
     wishes = _settings(0.5, 2, ["buildings"], Attack(rival=cell.number(RIVAL)))
-    cell.runs(SEEKER, general(wishes, Leader(number, cell.tile(36, 10), person=cell.tile(4, 3))))
-    x, y = cell.tile(4, 3)
-    appears = cell.at(90, "a House of yours appears")
-    _ = appears.new_effect.create_object(
-        object_list_unit_id=HOUSE, source_player=cell.number(PERSON), location_x=x, location_y=y
+    cell.runs(SEEKER, general(wishes, Leader(number, cell.tile(36, 10), person=cell.tile(7, 9))))
+    turns = cell.at(90, "a House becomes yours")
+    _ = turns.new_effect.change_ownership(
+        source_player=0, target_player=cell.number(PERSON), selected_object_ids=yours, flash_object=0
     )
     cell.must("the House of the rival is hit first", Window(10, 89), hurt(theirs, HIT))
-    cell.must("then they come to your House", Window(100, 300), there(number, CLUBMAN, cell.around(4, 3, 3))(2))
+    cell.spoils("they hit yours before it was yours", Window(10, 89), hurt(yours[0], HIT))
+    cell.must("then they hit your House", Window(100, 300), hurt(yours[0], HIT))
 
 
 def escort(cell: Cell) -> None:
@@ -147,6 +159,73 @@ def reinforcements(cell: Cell) -> None:
     cell.never("a third one comes", Window(60, 180), there(number, CLUBMAN, cell.whole)(3))
 
 
+def mixed(cell: Cell) -> None:
+    """Twice as many Clubmen as Bowmen stand at home. A wave of 6 takes both, about in that share.
+
+    Before, the Clubmen were searched first, and the wave was full before one Bowman came.
+    """
+    _ = cell.put(PERSON, HOUSE, (38, 7))
+    _ = cell.put(BAND, CLUBMAN, *((x, y) for x in (4, 5) for y in range(5, 9)))
+    _ = cell.put(BAND, BOWMAN, *((7, y) for y in range(5, 9)))
+    number = cell.number(BAND)
+    wishes = _settings(30, 6, ["houses"], Attack(first=0.25))
+    cell.runs(BAND, general(wishes, Leader(number, cell.tile(36, 7))))
+    goal = cell.area(24, 0, 43, 13)
+    cell.must("3 Clubmen leave", Window(15, 200), there(number, CLUBMAN, goal)(3))
+    cell.must("2 Bowmen leave with them", Window(15, 200), there(number, BOWMAN, goal)(2))
+    cell.never("5 Clubmen leave", Window(15, 200), there(number, CLUBMAN, goal)(5))
+    cell.never("all 4 Bowmen leave", Window(15, 200), there(number, BOWMAN, goal)(4))
+
+
+def half_built(cell: Cell) -> None:
+    """In The Conquest of Nineveh the Wonder can be destroyed while it is built, and a trigger must hear of it.
+
+    A trigger counts no unfinished building, so the script sends a signal when it is begun and when it is lost.
+    """
+    _ = cell.put(RAISER, TOWN_CENTER, (6, 6))
+    _ = cell.put(RAISER, VILLAGER, *((x, 10) for x in range(3, 13)))
+    _ = cell.put(None, OAK, *((x, y) for x in range(2, 14) for y in (1, 2)))
+    # His ships make him search for them again and again, as Nineveh does. That once broke the two signals.
+    cell.ground(WATER, cell.area(30, 0, 43, 27))
+    _ = cell.put(RAISER, DOCK, (31, 14))
+    _ = cell.put(RAISER, SCOUT_SHIP, (36, 8), (36, 20))
+    number = cell.number(RAISER)
+    plan = Settings(
+        town={"villagers": 10, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.25, "latest": 0.25}}
+    )
+    fleet = _settings(0.5, 1, ["warships"], Attack(how="ships", camp=list(cell.tile(40, 14))))
+    cell.runs(RAISER, general({**plan, **fleet}, Leader(number), ships=Shipping(water=cell.tile(36, 14))))
+    begun = cell.when("his Wonder is begun", heard_begun(number))
+    _ = begun.new_condition.timer(timer=10)
+    _ = begun.new_effect.kill_object(source_player=number, object_list_unit_id=WONDER, **cell.whole.fields())
+    cell.note("a trigger counts the half built one", Window(5, 400), owns(number, WONDER))
+    cell.must("the trigger hears that it is begun", Window(5, 400), heard_begun(number))
+    cell.must("the trigger hears that it is lost", Window(10, 600), heard_lost(number))
+
+
+def first_forms(cell: Cell) -> None:
+    """In Yamato and Ave Caesar a script asks by the first id for what has been upgraded, and 4 of each are enough.
+
+    It counts by the first id alone, which counts the whole line (F-0048).
+    """
+    cell.ground(WATER, cell.area(16, 0, 27, 15))
+    _ = cell.put(FORGER, TOWN_CENTER, (3, 3))
+    _ = cell.put(FORGER, BARRACKS, (3, 11))
+    _ = cell.put(FORGER, ARCHERY_RANGE, (10, 11))
+    _ = cell.put(FORGER, DOCK, (18, 6))
+    _ = cell.put(FORGER, HOUSE, (7, 2), (10, 2), (13, 2), (7, 6))
+    number = cell.number(FORGER)
+    for technology in (IMPROVED_BOW, COMPOSITE_BOW, BROAD_SWORD, WAR_GALLEYS):
+        research = cell.at(1, f"technology {technology}")
+        _ = research.new_effect.research_technology(source_player=number, technology=technology)
+    trains = {"Scout Ship": 4, "Improved Bowman": 4, "Short Swordsman": 4}
+    cell.runs(FORGER, general(Settings(trains=trains), Leader(number)))
+    for name, form, group in UPGRADED:  # By class, so that every form counts.
+        cell.note(f"a {name} came", Window(5, 600), owns(number, form))
+        cell.must(f"4 of the {name} line come", Window(5, 600), group_there(number, group, cell.whole)(4))
+        cell.never(f"a fifth of the {name} line comes", Window(5, 660), group_there(number, group, cell.whole)(5))
+
+
 def naval_war(cell: Cell) -> None:
     """In Naval Warfare the enemy built many ships and never attacked.
 
@@ -205,7 +284,7 @@ def quick_wonder(cell: Cell) -> None:
 
 
 MARCHES = (
-    Entry("tour", "Waves that see nobody take one place after the other", (30, 22), (PERSON, ROAMER), tour),
+    Entry("tour", "A wave that sees nobody goes from one place to the next", (30, 22), (PERSON, ROAMER), tour),
     Entry(
         "provoked",
         "One hit sends every soldier of our script for the person",
@@ -246,6 +325,21 @@ MARCHES = (
         (PERSON, INVADER),
         both_ways,
         ((PERSON, INVADER),),
+    ),
+    Entry("mixed wave", "A wave of a mixed army holds each kind", (44, 14), (PERSON, BAND), mixed, ((PERSON, BAND),)),
+    Entry(
+        "Wonder lost half built",
+        "A script tells the triggers that its Wonder is begun, and that the half built one fell",
+        (44, 28),
+        (RAISER,),
+        half_built,
+    ),
+    Entry(
+        "first forms",
+        "Our script gets the upgraded unit by the first id, and counts it against its limit",
+        (28, 16),
+        (FORGER,),
+        first_forms,
     ),
     Entry(
         "naval war",

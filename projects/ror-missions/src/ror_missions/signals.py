@@ -2,7 +2,12 @@
 
 A script cannot see what the person owns, or whose Wonder fell, so a trigger sends a number. The
 number reaches every computer player, so it holds the one for whom it is meant.
+
+The other way round, a trigger cannot see an unfinished building. So a script that builds a Wonder sends a signal when
+it is begun, and one when it is lost.
 """
+
+from collections.abc import Callable
 
 from ror_missions.allowed import WONDER
 from ror_missions.changes import ALLY
@@ -15,10 +20,11 @@ from ror_missions.settings import Settings, Town, all_settings
 from scenarios.library import Scenario, Trigger, new_trigger
 
 TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
+BEGUN, LOST = 50, 60  # Signals that a script sends about its Wonder. The number of the player is added.
 STEPS = 100  # Ten for each step of an army that grows, and the number of the player.
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
-ADD = 2
+SET, ADD = 1, 2
 CENTER = 109  # The one that stands from the start. Villagers build the others.
 
 
@@ -33,6 +39,49 @@ def step_signal(step: int, number: int) -> int:
 def wonder(number: int) -> str:
     """Return the part of a script that builds a Wonder when the one before it has fallen."""
     return script("general/wonder").replace("wonder-signal", str(signal(WONDER_FALLEN, number)))
+
+
+def watch(number: int) -> str:
+    """Return the part of a script that tells when its Wonder is begun, and when it is lost."""
+    text = script("general/wonder-watch").replace("begun-signal", str(signal(BEGUN, number)))
+    return text.replace("lost-signal", str(signal(LOST, number)))
+
+
+def builds_wonder(mission: str, number: int) -> bool:
+    """See whether the script of a player builds a Wonder, and so tells about it."""
+    town = all_settings().get(mission, {}).get(str(number), {}).get("town", {})
+    return "wonder" in town or "monument" in town
+
+
+def heard_begun(number: int) -> Callable[[Trigger], None]:
+    return lambda trigger: _heard(trigger, signal(BEGUN, number))
+
+
+def heard_lost(number: int) -> Callable[[Trigger], None]:
+    return lambda trigger: _heard(trigger, signal(LOST, number))
+
+
+def _heard(trigger: Trigger, number: int) -> None:
+    _ = trigger.new_condition.ai_signal(ai_signal=number)
+
+
+def keep_begun(scenario: Scenario, number: int, variable: int) -> None:
+    """Keep a variable at 1 while the Wonder of a player is begun and not lost."""
+    for says, step, value in (
+        ("has begun a Wonder", heard_begun(number), 1),
+        ("has lost his Wonder", heard_lost(number), 0),
+        ("is defeated, and his Wonder counts no more", _defeated(number), 0),
+    ):
+        heard = new_trigger(scenario, f"player {number} {says}")
+        step(heard)
+        _ = heard.new_effect.change_variable(quantity=value, operation=SET, variable=variable)
+
+
+def _defeated(number: int) -> Callable[[Trigger], None]:
+    def step(trigger: Trigger) -> None:
+        _ = trigger.new_condition.player_defeated(source_player=number)
+
+    return step
 
 
 def _send(trigger: Trigger, number: int) -> None:
@@ -70,20 +119,31 @@ def _gift(scenario: Scenario, number: int, town: Town) -> None:
             )
 
 
-def _wonder(scenario: Scenario, original: Original, before: int, player: Player, earlier: int | None) -> None:
-    """Tell a player that the Wonder of another has fallen, or that the other is defeated before he had one."""
+def _wonder(scenario: Scenario, original: Original, mission: str, player: Player) -> None:
+    """Tell a player that the Wonder of another has fallen, or that the other is defeated before he had one.
+
+    When the other one builds it with his script, a half built one counts as well.
+    """
+    mine: dict[str, Settings] = all_settings()[mission]
+    before = int(mine[str(player.number)].get("town", {}).get("wonder", {})["after"])
+    waited = mine.get(str(before), {}).get("town", {}).get("wonder")
+    earlier, told = int(waited["after"]) if waited else None, builds_wonder(mission, before)
     (form,) = switched((WONDER,), "buildings")
     number, name = player.number, label(player)
     stands = any(object_name(thing.kind) == WONDER for thing in original.players[before - 1].objects)
     gone = new_trigger(scenario, f"{name} hears that the Wonder of player {before} has fallen")
-    _ = gone.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=before)
+    if told and not stands:
+        heard_lost(before)(gone)
+    else:
+        _ = gone.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=before)
     _send(gone, signal(WONDER_FALLEN, number))
     if stands:
         return
-    gone.enabled = False  # At first he has none, and that is no fall.
-    begun = new_trigger(scenario, f"player {before} has begun a Wonder")
-    _ = begun.new_condition.own_objects(quantity=1, object_list=form, source_player=before)
-    _ = begun.new_effect.activate_trigger(trigger_id=gone.trigger_id)
+    if not told:
+        gone.enabled = False  # At first he has none, and that is no fall.
+        begun = new_trigger(scenario, f"player {before} has a Wonder")
+        _ = begun.new_condition.own_objects(quantity=1, object_list=form, source_player=before)
+        _ = begun.new_effect.activate_trigger(trigger_id=gone.trigger_id)
     beaten = new_trigger(scenario, f"{name} hears that player {before} is defeated")
     _ = beaten.new_condition.player_defeated(source_player=before)
     if earlier is not None:  # Nobody is next as long as the Wonder that he waited for stands.
@@ -121,8 +181,5 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
         if place := his.get("landing", {}).get("moved"):
             _moved(scenario, you(original).number, player.number, place)
         _gift(scenario, player.number, his.get("town", {}))
-        if plan := his.get("town", {}).get("wonder"):
-            before = int(plan["after"])
-            waited = mine.get(str(before), {}).get("town", {}).get("wonder")
-            earlier = int(waited["after"]) if waited else None
-            _wonder(scenario, original, before, player, earlier)
+        if "wonder" in his.get("town", {}):
+            _wonder(scenario, original, mission, player)

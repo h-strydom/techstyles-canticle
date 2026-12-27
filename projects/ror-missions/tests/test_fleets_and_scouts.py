@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from mission_reading import campaign_missions, rules
+from mission_reading import campaign_missions, picking, rules
 
 import ror_missions
 from ror_missions import progress, settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
-from ror_missions.ending import DEFENSIVE, STAND_GROUND, end
+from ror_missions.ending import end
 from ror_missions.landing import Landing, by_sea
 from ror_missions.layout import laid_out
 from ror_missions.names import object_name
@@ -23,6 +23,7 @@ from ror_missions.scouting import way
 from ror_missions.settings import Scouting, Settings, numbers
 from ror_missions.shores import shore
 from ror_missions.sources import TRAIN_TIME
+from ror_missions.stances import DEFENSIVE, STAND_GROUND
 from ror_missions.waves import Leader
 from scenarios.library import Scenario
 
@@ -217,8 +218,9 @@ def test_a_player_without_a_ship_has_no_water() -> None:
 
 def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
-    assert "(up-filter-distance c: -1 c: 42)" in leaves
+    searches = picking(text).split("(up-full-reset-search)")[1:]
+    assert searches
+    assert all("(up-filter-distance c: -1 c: 42)" in search.partition("(up-find-local ")[0] for search in searches)
     around = settings.all_settings()["ascent-of-egypt-12"]["2"].get("attack", {}).get("around", [0, 0])
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     soldiers = [thing for thing in original.players[1].objects if object_name(thing.kind) in {"Bowman", "Clubman"}]

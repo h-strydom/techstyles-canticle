@@ -15,6 +15,7 @@
         "pause": 5,
         "size": [1, 8],
         "grows": 2,
+        "leads": "infantry",
         "at": ["villagers", "buildings"],
         "turns": true,
         "war_latest": 5,

@@ -203,7 +203,8 @@ def test_the_izumo_replace_those_who_stand_at_the_start_where_a_wave_takes_them(
     his = all_settings()["yamato-4"]["2"]
     player = MISSIONS["yamato-4"].players[1]
     have = Counter(object_name(each.kind) for each in player.objects)
-    assert his.get("trains", {}) == {"Composite Bowman": have["Composite Bowman"], "Cavalry": have["Cavalry"]}
+    stand = {"Improved Bowman": have["Composite Bowman"], "Cavalry": have["Cavalry"]}  # Asked for by the first form.
+    assert his.get("trains", {}) == stand
     attack = his.get("attack", {})
     centre = attack.get("around", [0, 0])
     for name in his.get("trains", {}):

@@ -22,6 +22,13 @@ def rules(text: str) -> list[str]:
     return text.split("(defrule")[1:]
 
 
+def picking(text: str) -> str:
+    """Return the actions that pick a wave. Several rules with the same facts hold them."""
+    found = [rule.partition("=>") for rule in rules(text)]
+    (facts,) = (facts for facts, _, actions in found if "up-create-group 0 0 c: wave" in actions)
+    return "".join(actions for each, _, actions in found if each == facts)
+
+
 def ended(name: str, original: Original) -> tuple[Scenario, dict[int, int]]:
     """Lay a mission out and write how it ends. The second value gives the new number of each object."""
     scenario, ids = laid_out(original, name)

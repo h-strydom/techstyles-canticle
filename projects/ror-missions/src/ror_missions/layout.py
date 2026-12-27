@@ -22,6 +22,7 @@ from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
+from ror_missions.start import in_order, look_at
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
@@ -91,7 +92,11 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, size))
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
-    owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
+    owners = [(0, original.neutral)]
+    for player in original.players:
+        owners.append((player.number, in_order(player) if player.plays else player.objects))
+        if player.plays:
+            look_at(scenario, player)
     shown = looks(thing for _, things in owners for thing in things)
     twice: set[int] = set()
     for owner, things in owners:
