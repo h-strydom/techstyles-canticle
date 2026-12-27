@@ -192,7 +192,7 @@ def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
 
 def test_ships_leave_and_the_soldiers_stay() -> None:
     for mission, number in (("7", 4), ("9", 2), ("10", 2), ("11", 2)):
-        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group" in rule)
+        (leaves,) = (rule for rule in rules(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
         assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -291,10 +291,14 @@ def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     assert text.count("(up-group-size") == 1
 
 
-def test_nobody_lands_before_the_game_has_shown_it() -> None:
-    for number, original in MISSIONS.items():
-        for player in original.players[1:]:
-            assert "gl-landing-step" not in _script(number, player.number)
+def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:
+    landing = {
+        (number, player.number)
+        for number, original in MISSIONS.items()
+        for player in original.players[1:]
+        if "gl-landing-step" in _script(number, player.number)
+    }
+    assert landing == {("10", 2), ("11", 2)}
 
 
 def test_the_docks_that_ships_look_for_are_all_forms_of_it() -> None:
