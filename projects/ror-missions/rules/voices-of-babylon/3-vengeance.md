@@ -131,6 +131,7 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - The Hittite Army builds a lost Barracks or Archery Range again, as a general opponent does.
-- Seen on 2026-12-27 in Return of Rome: the Looters shot the six Composite Bowmen beside them at once, and burned the villages. Not seen since the change: whether the Looters leave the six alone while they are nobody's, and whether the trigger gives them to you with Looters beside them.
+- Seen on 2026-12-27 in Return of Rome: the Looters shot the six Composite Bowmen beside them at once, and burned the villages.
 - To hold the Ruins means that nobody else came by last. Looters stand close to them.
 - Before, we guessed that the Hittite Army attacks from minute 12 on. The guide on Hardest says that nearly nothing comes, so it stays at home now.
+- **Seen in the game on 2026-12-27:** the Looters leave the six waiting Bowmen and the villages alone; all six join in the second your men arrive.

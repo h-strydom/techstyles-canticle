@@ -72,10 +72,11 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which no run in the game has shown yet. See [the list](../README.md#landings).
+- The way to your new town goes by ship, so this mission needs a landing. Our orders to transports landed nobody in earlier tests ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). The build has a landing all the same, which has been seen in a copy of this mission and not yet in the mission itself. See [the list](../README.md#landings).
 - Who starts the first fight is settled: red attacks Babylon at the very start, as the guides say, and the owner agrees. What he saw stays true for your second town.
 - Where you build your new town is your choice, and the landing does not follow it. Is the chosen beach near enough to where one settles?
 - The Elamites have no Dock and no ship at the start. They must build both before they can cross.
 - **The build's choice:** the Elamites' ship goes to (57, 22), beside their town, as soon as their Dock has built it.
 - **Our choice:** the first wave of the script leaves in minute 4 (6 on Standard, 3 on Hard). It does not give you that long: the armies meet in the first seconds, as the guides say that red attacks at the very start. Seen on 2026-12-27 when nobody gives an order: of your 18 soldiers 9 live after 25 seconds, 5 after 1:45 and 1 after 4:03. So the people who are to flee must go at once.
 - The file has no Dock for the Elamites, so their script builds one. It first failed in [the suite](../../tries.md), and a later test on 2026-12-27 showed why: a computer player builds a Dock only on a beach that somebody of his has seen. The Elamites start beside one. In a mission it is not seen yet.
+- **Seen in the game on 2026-12-27:** the armies fight early, and in a copy of the mission the landing came off.

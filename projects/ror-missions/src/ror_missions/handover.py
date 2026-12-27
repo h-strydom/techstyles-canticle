@@ -28,7 +28,7 @@ from collections import defaultdict
 from itertools import count, product
 
 from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
-from ror_missions.changes import found_later
+from ror_missions.changes import found_later, handed_over
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
@@ -150,13 +150,16 @@ def _come(found: Trigger, person: int, areas: list[_Area]) -> None:
 
 
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
-    """Write one trigger for each camp of nobody that has a building, or that we have made wait for the person.
+    """Write one trigger for each camp of nobody that has a building, or that we name or have made wait for the person.
 
     Soldiers of nobody join by themselves, but not surely where a computer player stands as near as they (tries.md).
     """
     person = you(original).number
+    places = handed_over(mission)
     towns = [
-        camp for camp in camps(gaia(original.neutral)[0]) if any(object_name(thing.kind) in BUILDINGS for thing in camp)
+        camp
+        for camp in camps(gaia(original.neutral)[0])
+        if any(object_name(thing.kind) in BUILDINGS or (int(thing.x), int(thing.y)) in places for thing in camp)
     ]
     for camp in [*towns, *camps(found_later(original, mission))]:
         there = [thing for thing in camp if not left_out(thing.kind)]

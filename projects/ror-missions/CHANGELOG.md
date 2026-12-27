@@ -39,6 +39,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The campaign Voices of Babylon is there to play: all eight missions, and `git take` installs it.
 - Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
 - Holy Man: the Akkadians build a Market, so that they can farm.
 - The towns of the other missions build a lost Barracks, Archery Range or Stable again.
@@ -92,6 +93,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
+- Raid on Babylon: the four captive villagers join you when you come to them, also with a guard beside them.
 - Raid on Babylon: the Slingers of Babylon stay at home, and its farms keep a guard.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
 

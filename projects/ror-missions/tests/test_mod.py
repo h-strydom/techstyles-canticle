@@ -30,7 +30,9 @@ BLUE, GREEN, SKIN = (20, 40, 220, 255), (20, 220, 20, 255), (200, 150, 110, 255)
 
 def _other_pins() -> set[str]:
     """Name the game's pins of the other campaigns that the tests make."""
-    pins = (pin for slug in ("glory-of-greece", "ave-caesar") for pin in screen_of(slug)["missions"])
+    pins = (
+        pin for slug in ("glory-of-greece", "ave-caesar", "voices-of-babylon") for pin in screen_of(slug)["missions"]
+    )
     return {pin["icon"] for pin in pins if "icon" in pin} - set(HITTITE_PINS)
 
 
@@ -132,6 +134,19 @@ def test_makes_the_campaign_of_greece_in_red(game: Path, tmp_path: Path) -> None
     assert painted_ones
     assert all("IconRed" in name or "Red" in name for name in painted_ones)
     assert len(list((mod / SOUNDS).glob("canticle_glory_of_greece_*.wem"))) == 16
+
+
+def test_makes_the_campaign_of_babylon_which_the_install_takes(game: Path, tmp_path: Path) -> None:
+    folder = tmp_path / "made"
+    assert main(["campaign", "babylon", str(game), str(folder)]) == 0
+    intro = _json(folder / "Voices of Babylon" / RESOURCES / "Voices of Babylon.json")
+    assert len(intro["Scenarios"]) == 8
+    finished = {
+        campaign_slug(mission.campaign)
+        for mission in all_missions(KEPT)
+        if screen_of(campaign_slug(mission.campaign)).get("finished", False)
+    }
+    assert finished == {"reign-of-the-hittites", "ascent-of-egypt", "glory-of-greece", "voices-of-babylon"}
 
 
 @pytest.mark.parametrize(
