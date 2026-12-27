@@ -192,10 +192,10 @@
       "army": [
         {"minute": 14, "researches": ["Toolworking", "Leather Armor for Infantry"]},
         {"minute": 20, "instead": {"Short Swordsman": "Clubman"}},
-        {"minute": 25, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
+        {"minute": 25, "researches": ["Scale Armor for Infantry", "Bronze Shield"]},
         {
           "minute": 30,
-          "researches": ["Metalworking", "Bronze Shield"],
+          "researches": ["Metalworking"],
           "builds": {"Academy": 1},
           "trains": {"Hoplite": 6}
         }

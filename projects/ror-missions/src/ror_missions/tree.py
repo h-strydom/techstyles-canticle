@@ -11,6 +11,7 @@ from functools import cache
 from importlib.resources import files
 from typing import TypedDict, cast
 
+from ror_missions.cursor import UnreadableError
 from ror_missions.tree_file import Step, TreeOfTheGame
 
 AGES = ("Stone Age", "Tool Age", "Bronze Age", "Iron Age")
@@ -118,6 +119,8 @@ def _things(done: Iterable[Step], player: _Player) -> Iterator[tuple[int, str]]:
 def reach(people: str, start: int, off: Iterable[str] = (), standing: Iterable[str] = ()) -> Reach:
     """Find out what a player can have. A building that stands already works, also when it is switched off."""
     tree = our_tree()
+    if people and people not in tree.lacking:  # Without this, a name in another spelling would lack nothing.
+        raise UnreadableError(f"We do not know the people `{people}`.")
     steps = {number: step for number, step in tree.steps.items() if number not in tree.lacking.get(people, ())}
     player = _Player(frozenset(off), frozenset(standing), start)
     while able := [number for number, step in steps.items() if player.can(number, step)]:

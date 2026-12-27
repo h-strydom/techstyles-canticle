@@ -22,6 +22,8 @@ Five maps of the suite, about an hour at normal speed, in the order of what matt
 | 10 | 8 | `naval war` | Two ships far from the town cross the sea, and a Fishing Boat of yours sinks. A town with a Dock builds it, and gold lies on an island | Naval Warfare, where the enemy built many ships and never attacked, and every town that sends ships |
 | 11 | 8 | `quick wonder` | A Wonder is begun, and stands about 4 minutes later, not 15 | Your Wonder in A Wonder of the World, where Modify Attribute 101 sets the time |
 
+In Siege in Canaan and Acropolis, look for a step arriving: after its minute (13 and 14 on Moderate), his soldiers show more attack or armour when clicked, or a new kind walks out. Nothing in the suite shows that a trigger researches for a computer player on a signal of its script. Also look whether Canaan gets its second Archery Range.
+
 What the build does without a source is listed in [choices.md](choices.md), one line for each mission.
 
 In a mission, look as well: Yamato 4, the brown Kibi land beside your camp from minute 2. Yamato 6, after you pay no more and hold the empty town, a ship of the Soga lands there. Actium, the two groups at your walls wait until minute 2, and Antony's ship comes from minute 8.

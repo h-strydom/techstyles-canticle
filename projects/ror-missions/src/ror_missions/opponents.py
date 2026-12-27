@@ -11,8 +11,10 @@ from dataclasses import dataclass, replace
 
 from ror_missions.army import count, grow, train
 from ror_missions.army_defaults import with_army
+from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
 from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
@@ -297,7 +299,7 @@ def has_town(player: Player, mission: str) -> bool:
     return "town" in all_settings().get(mission, {}).get(str(player.number), {})
 
 
-def _posts(player: Player, settings: Settings) -> dict[str, int]:
+def outposts(player: Player, settings: Settings) -> dict[str, int]:
     """Count the soldiers on the map who stand too far to ever leave, for an army that grows.
 
     They count against what he wants of their kind, so he would never replace those who can leave.
@@ -313,6 +315,24 @@ def _posts(player: Player, settings: Settings) -> dict[str, int]:
     return dict(Counter(name for each in far if (name := object_name(each.kind)) in settings.get("trains", {})))
 
 
+def _better(player: Player, settings: Settings) -> dict[str, int]:
+    """Count the better soldiers that stand at the start, by the older kind against whose number his army counts them.
+
+    Without them in the number, a camp full of them would keep him from training any.
+    """
+    if not (steps := settings.get("army")):
+        return {}
+    standing = Counter(new_object(thing.kind) for thing in player.objects if not left_out(thing.kind))
+    found = dict[str, int]()
+    for name in settings.get("trains", {}):
+        forms = later_forms(rome_id(name))
+        for new in (new for step in steps for new, old in step.get("instead", {}).items() if old == name):
+            forms |= {rome_id(new), *later_forms(rome_id(new))}
+        if there := sum(standing[form] for form in forms - {rome_id(name)}):
+            found[name] = there
+    return found
+
+
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
@@ -320,7 +340,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
         return script("still")
     player = original.players[number - 1]
     settings = with_army(settings, player)
-    if posts := _posts(player, settings):
+    if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
     stops = way(original, player) if "scouts" in settings else []

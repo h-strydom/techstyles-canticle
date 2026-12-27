@@ -39,7 +39,7 @@ LATE = {
     },
     "glory-of-greece-2": {"Scout", "Short Swordsman", "Hoplite"},
 }
-UPGRADED = {"ascent-of-egypt-12": {492, 77}, "glory-of-greece-2": {75}}  # Composite Bowman, Long and Broad Swordsman.
+UPGRADED = {"ascent-of-egypt-12": {492, 77}, "glory-of-greece-2": set[int]()}  # Composite Bowman, Long Swordsman.
 ARMOUR = {
     "ascent-of-egypt-12": ("Battle Axe", "Metalworking", "Scale Armor for Infantry", "Scale Armor for Archers"),
     "glory-of-greece-2": ("Toolworking", "Metalworking", "Scale Armor for Infantry", "Bronze Shield"),
