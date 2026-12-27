@@ -48,7 +48,9 @@ def _ground(original: Original, written: Written, found: Comparison) -> None:
     for tile, (old, new) in enumerate(zip(wanted, written.terrain, strict=True)):
         found.tiles += 1
         if old != original.terrain[tile]:
-            found.substitutes["terrain of a small spot of road is the ground around it: a clear paving here"] += 1
+            found.substitutes[
+                "terrain Road Stone is the ground around it: a small spot of it would show as clear paving"
+            ] += 1
         place = f"({tile % original.width}, {tile // original.width})"
         change = terrain_change(old)
         if new == new_terrain(old):

@@ -12,7 +12,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 ## What the owner decided on 2026-12-25
 
 - **AoE1 DE is the only reference.** We rebuild its campaigns, and do not look at what Return of Rome ships.
-- **Tile for tile.** Every tile and every object stands where it stood. Nothing is moved, thinned out or tidied. One exception came on 2026-12-26: the owner has the cracks of the terrain left out ([exceptions](substitutes.md#exceptions-not-in-our-maps)).
+- **Tile for tile.** Every tile and every object stands where it stood. Nothing is moved, thinned out or tidied. One exception came on 2026-12-26: the owner has the cracks of the terrain left out ([exceptions](substitutes.md#exceptions-not-in-our-maps)). Another came on 2026-12-27: small spots of paving take the ground around them (below).
 - **No balance changes.** Comfort comes on top, as one short list that is the same everywhere: [comfort.md](comfort.md).
 - **No game script (XS).** Only triggers and our own AI scripts.
 - **The computer players are semi competent.** They gather, build and attack, do not sit still and do not get stuck.
@@ -23,7 +23,7 @@ All ten campaigns go this way. Reign of the Hittites is the first one finished f
 
 - One table, [conversion.json](src/ror_missions/conversion.json), says what each terrain and object becomes. The same thing always becomes the same thing. A thing that the table does not know stops the mission.
 - The table comes from the owner's older converter. Two habits of it are gone: it left out rocks, paths, cracks and flares (cracks are left out again, by the owner's word), and it gave a tree in a forest the look of the ground under it.
-- A spot of road of fewer than 8 tiles that touch takes the open ground around it (`ground.py`). The original blends such spots into pale patches, and Return of Rome draws them as clear paving. We had dropped this rule of the older converter for tile for tile, and the owner missed it in Egypt 4: "roads in place of other terrain" (2026-12-27).
+- A spot of paving of fewer than 8 tiles that touch takes the open ground around it, and gravel first, so that a worn road keeps no hole (`ground.py`). The original blends such spots into pale patches, and Return of Rome draws them as clear paving. We had dropped this rule of the older converter for tile for tile, and the owner missed it in Egypt 4: "roads in place of other terrain" (2026-12-27).
 - After saving, `convert` reads the file back with [a reader of its own](src/ror_missions/written.py), which does not use the library that wrote it. It compares every tile, height, object and player with the original. Position, height and direction must be equal to the last bit. The one exception: where the table names a frame, a number of frames or frames to pick from by the place of the thing, the direction is made from that, because in Return of Rome it chooses the picture of scenery.
 - Each scenario gets a text file beside it with its exceptions, substitutes and comfort. Any other difference is an error.
 - Not compared: texts, AI scripts, where the view starts, and what the triggers do. Their number must be right.
