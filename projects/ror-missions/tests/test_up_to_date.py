@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from made_mods import BUILT, HITTITES, build_writes, built_from, files_of, run, write
 
-from ror_missions import install
+from ror_missions import command, install
 from ror_missions.installed import MARKER
 
 
@@ -78,6 +78,16 @@ def test_builds_again_when_something_that_it_is_built_from_differs(
     _ = capsys.readouterr()
     assert run(profile) == 0
     assert f"{HITTITES}: updated" in capsys.readouterr().out
+
+
+def test_a_take_names_the_version_that_is_played_now(
+    profile: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(command, "news", lambda: ["Version 7."])
+    monkeypatch.setattr(command, "remember_installed", lambda: "You play version 7 now.")
+    assert run(profile, "--after-take") == 0
+    said = capsys.readouterr().out.splitlines()
+    assert (said[0], said[-1]) == ("Version 7.", "You play version 7 now.")
 
 
 @pytest.mark.parametrize("problem", ["game", "added file", "no profile"])
