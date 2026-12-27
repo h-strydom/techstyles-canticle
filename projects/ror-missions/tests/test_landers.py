@@ -36,8 +36,9 @@ def _rules(mission: str, number: int) -> list[str]:
 def _beaches(mission: str, number: int) -> list[tuple[int, int]]:
     """Give every beach that the script names."""
     text = _script(mission, number)
-    across, down = (re.findall(rf"set-goal gl-beach-{each} (\d+)", text) for each in ("x", "y"))
-    return [(int(str(x)), int(str(y))) for x, y in zip(across, down, strict=True)]
+    across: list[str] = re.findall(r"set-goal gl-beach-x (\d+)", text)
+    down: list[str] = re.findall(r"set-goal gl-beach-y (\d+)", text)
+    return [(int(x), int(y)) for x, y in zip(across, down, strict=True)]
 
 
 @pytest.mark.parametrize(("mission", "number"), LANDERS)
