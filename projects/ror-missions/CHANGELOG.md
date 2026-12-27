@@ -34,6 +34,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
+- Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.
 - The Siege of Athens: all Spartans attack at minute 1, first your fields and then the city.
 - The Siege of Athens: the Thebans are your enemy from the start, and guard their camp. They were your ally.

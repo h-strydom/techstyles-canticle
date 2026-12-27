@@ -78,6 +78,7 @@ Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8
 
 ### Differences from the original
 
+- **The Aegean Pirates get 200 food at the start**, by a trigger. Their own 200 pays for four villagers, and no berries grow near their town, so they could stay stuck there. Eight can begin.
 - **The House and the Priest of nobody** come to you when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
@@ -92,7 +93,7 @@ Status: proposed
 - **Does** (described, Full guide): Lands soldiers in your camp, as long as you do not rule the sea.
 - **Does** (described, Wiki excerpt): Has a huge town and very few soldiers at the start.
 - **You** (shown): Be quick, and land with a strong navy.
-- **Settings** (assumed): first attack minute 18; size 1 ship; target your coast, by ship; never leaves all three centres empty. They start with 200 food and 200 wood and gather nothing, so they can pay for one Scout Ship and four Clubmen.
+- **Settings** (assumed): first attack minute 15; size 1 to 3 ships, and 5 Short Swordsmen on each voyage from minute 18; target your Docks and ships, later your camp; never leaves all three centres empty. They train villagers from their Town Center at (124, 111) with the 200 food that they start with, and gather what grows and lies around it.
 
 ### Aegean Pirates (3), yellow, Greek
 
@@ -102,7 +103,7 @@ Status: proposed
 - **Does** (described, Wiki excerpt): A few Short Swordsmen and a Watch Tower guard most of its camps.
 - **Does** (described, Full guide): Builds War Galleys from its Docks, and none when they are gone.
 - **You** (shown): Take the islands for their resources.
-- **Settings** (assumed): first attack minute 8; size 1 to 4 ships; target your fishing and trade boats; never the walls of Athens.
+- **Settings** (assumed): first attack minute 8; size 2 to 6 ships; target your fishing and trade boats; never the walls of Athens. They train villagers from their Town Center at (134, 28) and fishing boats from their Docks. A lost Dock is not built again.
 
 ### Athens (4), brown (here purple), Greek
 
@@ -111,11 +112,10 @@ Status: proposed
 - **Does** (assumed): Defends itself, and does not go to war with you.
 - **Settings** (assumed): first attack none; size none; target none; never leaves its city.
 
-**Watch in the original:** whether the Luwians land soldiers, when, and how many.
+**Watch in the original:** whether the Luwians land soldiers, when, and how many, and whether the Luwians or the pirates train villagers.
 
 ## 5. Open doubts and known faults
 
-- Three players without villagers can only spend what they start with. How long does their danger last?
-- One guide tells of landings by the Luwians. Our orders to transports landed nobody ([F-0013](../../../../research/findings/F-0013-transports-do-not-land-by-order.md)). See [the list](../README.md#landings).
-- **The build lands nobody yet**, so the Luwians are much weaker than the guides say. The part of a script that lands soldiers is written, and comes in when the test `landing, again and again` is [good in the game](../../tries.md#landing).
-- A gift of wood by a trigger would give them more ships. No level gives resources today ([difficulty](../README.md#difficulty)).
+- **The owner played it on 2026-12-27**: "In the greek missions with the yellow aegean pirates they don't build a base even though they have one, so they flounder, red also never attacks, maybe 1 boat." Since then both have a town. In the original they have no villager, so this is our choice and not the original's.
+- The Luwians land from a Light Transport. How hard the two are is not seen in the game.
+- The pirates sail Scout Ships all the time. The War Galleys that a guide tells of need upgrades, and they have none yet.

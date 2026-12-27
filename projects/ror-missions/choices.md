@@ -22,7 +22,7 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 1 Claiming Territory | A town with few villagers trains soldiers once all of them are there, without waiting for six |
 | 3 The Conquest of Crete | Nothing holds the Minoans to their towers but a short way of 12 tiles to help each other |
 | 4 The Trojan War | Nobody lands yet |
-| 5 Colonization of Ionia | Nobody lands yet |
+| 5 Colonization of Ionia | The Luwians and the pirates train villagers, 14 and 16 on Moderate, and gather. The Luwians land from minute 18, 5 Short Swordsmen on a voyage. The pirates build no new Dock |
 | 6 The Siege of Athens | The Invisible Demon is a helper that nobody sees |
 
 ## Voices of Babylon
