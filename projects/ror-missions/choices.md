@@ -29,9 +29,11 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 
 | Mission | Choice |
 |---|---|
-| 2 The Tigiris Valley | Mari and Elam land at one fixed beach north of where you start, and the Elba Raiders never cross the river |
-| 4 I Shall Return | The Elamites land beside your new coast, with their warships |
+| 1 Holy Man | A hint of ours says how war begins. So it does in Trade, The Siege of Athens and The Great Hunt |
+| 2 The Tigiris Valley | Mari and Elam land at one fixed beach north of where you start, and the Elba Raiders never cross the river. Elam's ship waits at (29, 50), and 4 of his guards never board |
+| 4 I Shall Return | The Elamites first attack at minute 4 (6 on Standard, 3 on Hard), their ship waits at (57, 22), and they land beside your new coast with their warships |
 | 7 Lord of the Euphrates | Where the Western Aramaeans land, and a Government Center so that they reach the Iron Age |
+| 8 The Conquest of Nineveh | Nineveh begins its Wonder at (97, 32) in minute 10 (15 on Standard, 7.5 on Hard), destroying its foundation wins, and Nineveh gets 200 food at the start |
 
 ## Yamato
 
@@ -64,6 +66,15 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 |---|---|
 | 1 Caesar's Revenge | The fleets sail to the water beside the town at (188, 31), and the Cretans land there from minute 15 |
 
+## Enemies of Rome
+
+| Mission | Choice |
+|---|---|
+| 1 Crossing the Alps | Where each tribe waits and goes: the first from minute 6 against your army near its valleys, the second from minute 15 once it has seen you |
+| 2 The Third Macedonian War | The three armies attack from minutes 18, 7 and 9, and Priests go with the first |
+| 3 The Revolt of Spartacus | The seven farms that Crassus takes one after the other, their order, and that all of them turn on you when you hit him |
+| 4 Odaenathus | The three camps that Persia takes one after the other, from minute 10 |
+
 ## Imperium Romanum
 
 | Mission | Choice |
@@ -72,3 +83,4 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 2 The Year of the Four Emperors | Otho only lands, beside your Wonder |
 | 3 Ransom at Ctesiphon | All the Raiders go after whichever of the three Artifacts you hold |
 | 4 Zenobia | Her soldiers land beside (89, 136), from a place where the ship waits near her barracks |
+| 5 The Coming of the Huns | The Huns start their Wonder at minute 14 at the latest |

@@ -76,7 +76,7 @@ Status: proposed
 - **Does** (described, Wiki excerpt): Warships come first, and behind them a transport full of soldiers.
 - **Does** (described, Full guide): Finds you by your buildings at the coast. A town further inland stays unseen for long.
 - **You** (shown): Walls and towers at the coast, until your own navy is ready.
-- **Settings** (assumed): first attack minute 6; size 2 to 6 ships, later with 5 to 10 soldiers in a transport; target your Docks and coast; never leaves the War Chest without a guard.
+- **Settings** (assumed): first attack minute 6; size 2 to 6 ships, later with up to 5 soldiers in a transport; target your Docks and coast; never leaves the War Chest without a guard.
 
 ### Syracusans (3), yellow, Greek
 

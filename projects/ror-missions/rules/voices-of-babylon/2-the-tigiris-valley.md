@@ -81,6 +81,7 @@ Read from the original with the SHA-256 `b407036e174097b89cb7c75ed8973abd150d361
 ### Differences from the original
 
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
+- **The build's choice:** Elam's ship goes to (29, 50) as soon as its Dock has built it, and 4 of its soldiers nearest to home never board.
 - **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, north of where you start. In the original the computer may choose.
 
 ## 4. Intended behaviour

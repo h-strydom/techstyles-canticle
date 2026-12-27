@@ -115,7 +115,7 @@ Status: proposed
 - **Does** (shown): Three villagers, two Docks and four Catapult Triremes, with 2000 wood.
 - **Does** (assumed): General opponent that builds ships first.
 - **Does** (described, Full guide and Campaign guide): Comes by sea as well, with Juggernauts, and lands soldiers on your new coast.
-- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, later also 5 to 10 soldiers from transports; target your Dock and your coast; never leaves its Town Center without a guard.
+- **Settings** (assumed): first attack minute 12; size 2 to 6 ships, later also up to 5 soldiers at a time from a transport; target your Dock and your coast; never leaves its Town Center without a guard.
 
 **Watch in the original:** when the first soldiers land on the other coast after you have moved, and how many.
 

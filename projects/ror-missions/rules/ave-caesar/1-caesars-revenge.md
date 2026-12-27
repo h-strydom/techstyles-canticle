@@ -134,7 +134,7 @@ Status: proposed
 - **Goal** (shown): The same. Their strength lies between the two others.
 - **Does** (shown): One real town with six villagers, two Docks, War Galleys and riders.
 - **Does** (described, Wiki excerpt): Attacks with War Galleys, and lands Cavalry, Composite Bowmen and Stone Throwers from Light Transports.
-- **Settings** (assumed): first attack minute 15; size 2 to 5 ships, later also 5 to 10 soldiers from transports; target your ships and Dock, later your town and Caesar; never without ships of war.
+- **Settings** (assumed): first attack minute 15; size 2 to 5 ships, later also up to 5 soldiers at a time from a transport; target your ships and Dock, later your town and Caesar; never without ships of war.
 
 ### Cilician Pirates (4), brown (here purple), Roman
 
