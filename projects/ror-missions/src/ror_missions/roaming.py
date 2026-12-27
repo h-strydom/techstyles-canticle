@@ -41,6 +41,9 @@ def provoked(rules: Rules, attack: Attack, person: tuple[int, int]) -> None:
             f"set-goal gl-largest {EVERYONE}",
             "up-modify-goal gl-next-wave g:= gl-time",
             "set-goal gl-late 0",
+            "up-full-reset-search",
+            "up-set-group search-local c: wave",
+            "up-modify-group-flag 0 c: wave",
             "up-reset-group c: wave",
         ],
     )

@@ -15,6 +15,9 @@
     (goal gl-left 1)
     (up-group-size c: wave > 0)
 =>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-modify-group-flag 1 c: wave)
     (set-goal gl-left 0)
     (up-modify-goal gl-next-wave g:= gl-time)
     (up-modify-goal gl-next-wave g:+ gl-pause)
@@ -32,6 +35,7 @@
     (up-full-reset-search)
     (up-set-group search-local c: wave)
     (up-target-point gl-home-x action-move -1 -1)
+    (up-modify-group-flag 0 c: wave)
     (up-reset-group c: wave)
 )
 

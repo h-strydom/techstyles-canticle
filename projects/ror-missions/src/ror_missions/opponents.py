@@ -13,6 +13,7 @@ from ror_missions.army import count, counted, grow, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
+from ror_missions.guards_home import Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea
 from ror_missions.limits import later_forms
@@ -261,7 +262,11 @@ def _helps(rules: Rules, settings: Settings) -> None:
 
 
 def general(
-    settings: Settings, leads: Leader, stops: Sequence[tuple[int, int]] = (), ships: Shipping | None = None
+    settings: Settings,
+    leads: Leader,
+    stops: Sequence[tuple[int, int]] = (),
+    ships: Shipping | None = None,
+    homes: Sequence[Post] = (),
 ) -> str:
     """Return the script of our general opponent with these settings. `stops` are the places that a scout looks for."""
     rules = Rules()
@@ -294,6 +299,7 @@ def general(
         parts += [*waves(leads, settings), peek(settings)]
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
+    parts.append(going_home(homes, settings.get("helps", 0)))
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
     return "\n".join(part for part in (text, clearing(text)) if part)
 
@@ -355,4 +361,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
         by_land = settings.get("attack", {}).get("how") != "ships"
         cut = tuple(cut_off(original, player)) if by_land else ()
         leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut)
-    return general(settings, leads, stops, ships)
+    # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
+    attack = settings.get("attack", {})
+    stays = "follows" not in attack and attack.get("how") != "skirmish"
+    return general(settings, leads, stops, ships, home_posts(player) if stays else ())

@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Enemy soldiers who guard a place go back to it, about half a minute after you are gone. Before, they stayed where the fight had ended, so you could draw them away.
 - Enemies who started with no room for one more person can train from the start. Before, some could train nothing until they lost men.
 - An enemy town tries again when the game cannot place a building that it ordered. Before, it asked once and then waited for good. It can still stop early: in Naval Warfare it got to 44 people in place of 40.
 - A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.

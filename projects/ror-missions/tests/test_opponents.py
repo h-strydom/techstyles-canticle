@@ -70,6 +70,7 @@ ACTIONS = {
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,
+    "up-modify-group-flag": 3,
     "up-reset-placement": 2,
 }
 OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")

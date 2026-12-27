@@ -11,6 +11,7 @@ WITH_FLEEING = ("workers",)  # The test of the suite uses the part that the miss
 # list. In our files the names stay, because people read them.
 NUMBERS = {
     **{"object-data-index": -1, "object-data-type": 1, "object-data-hitpoints": 10, "object-data-distance": 44},
+    **{"object-data-action": 5, "object-data-group-flag": 73},
     **{"status-ready": 2, "status-resource": 3, "list-active": 0, "timer-running": 2, "research-available": 1},
     **{"search-local": 1, "search-remote": 2, "search-order-asc": 1},
     **{"position-self": 9, "position-object": 12, "place-point": 3},
