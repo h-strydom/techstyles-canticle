@@ -108,7 +108,7 @@ Read from the original with the SHA-256 `0b432fcc0dcb62d45cc4fac9bcaed73ccd28275
 ### Differences from the original
 
 - **The town of nobody comes to you as a whole**, with its walls and people, when something of yours comes within 4 tiles of it. A trigger does it ([Gaia](../README.md#gaia)). The owner, 2026-12-27: "you should only get the base when you get there, you needs to actually run your units back".
-- **Your flag beside that town, at (9, 90), belongs to nobody here.** It counted as something of yours, so the town was yours in the first second.
+- **Your flag beside that town, at (9, 90), belongs to nobody here.** The town was yours in the first second, probably because of it: it stands one tile outside the areas of our trigger, and nothing else of yours is near.
 
 ## 4. Intended behaviour
 

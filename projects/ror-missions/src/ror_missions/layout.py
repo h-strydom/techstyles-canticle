@@ -9,7 +9,7 @@ from pathlib import Path
 from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
-from ror_missions.conversion import civilization, left_out, new_direction, new_object, new_terrain, switched
+from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import Reader, end
@@ -18,6 +18,7 @@ from ror_missions.kept import load
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
+from ror_missions.rocks import direction, looks
 from scenarios.library import Scenario, blank, saved
 from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
 
@@ -87,12 +88,13 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, size))
     lay(scenario, ground, original.heights)
     numbers: dict[int, int] = {}
-    twice: set[int] = set()
     owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
+    shown = looks(thing for _, things in owners for thing in things)
+    twice: set[int] = set()
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
-                spot = Spot(thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation, (thing.x, thing.y)))
+                spot = Spot(thing.x, thing.y, thing.z, direction(thing, shown))
                 twice.update({thing.id} & numbers.keys())
                 numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}

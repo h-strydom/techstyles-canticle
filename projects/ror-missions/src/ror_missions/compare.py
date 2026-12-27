@@ -5,13 +5,12 @@ another converter made.
 """
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 
 from ror_missions.conversion import (
     civilization,
     left_out,
-    new_direction,
     new_object,
     new_terrain,
     object_change,
@@ -22,6 +21,7 @@ from ror_missions.ground import without_spots_of_road
 from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
 from ror_missions.reach import Ground, changed_ways
+from ror_missions.rocks import Spot, direction, looks
 from ror_missions.written import Taker, Written
 
 type _Place = tuple[int, int, float, float, float, float]
@@ -62,8 +62,8 @@ def _ground(original: Original, written: Written, found: Comparison) -> None:
             found.wrong.append(f"Tile {place} has height {written.heights[tile]}, not {original.heights[tile]}.")
 
 
-def _wanted(owner: int, thing: Object, kind: int) -> _Place:
-    return owner, kind, thing.x, thing.y, thing.z, new_direction(thing.kind, thing.rotation, (thing.x, thing.y))
+def _wanted(owner: int, thing: Object, kind: int, shown: Mapping[Spot, float]) -> _Place:
+    return owner, kind, thing.x, thing.y, thing.z, direction(thing, shown)
 
 
 def _things(original: Original, written: Written, found: Comparison) -> None:
@@ -71,6 +71,7 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
         found.left_out[f"object of kind {thing.kind} is left out: its owner does not take part"] += 1
     there = Counter((each.owner, each.kind, each.x, each.y, each.z, each.rotation) for each in written.objects)
     owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
+    shown = looks(thing for _, things in owners for thing in things)
     for owner, things in owners:
         for thing in things:
             change = object_change(thing.kind)
@@ -82,7 +83,7 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
                 found.substitutes[f"{name} has the usual state {STATE}: with 7 the game may hide it"] += 1
             if change:
                 found.substitutes[f"object {change}"] += 1
-            wanted = _wanted(owner, thing, new_object(thing.kind))
+            wanted = _wanted(owner, thing, new_object(thing.kind), shown)
             if there[wanted]:
                 there[wanted] -= 1
                 found.kept += 1
