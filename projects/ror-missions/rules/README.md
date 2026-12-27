@@ -165,7 +165,7 @@ Nobody wins by an alliance: our maps count only the goals of the mission. In [ou
 
 ### Landings
 
-**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) was good on 2026-12-27. Sixteen opponents in fourteen missions use it, so that a look in the game shows it: Ascent of Egypt 10 and 11, Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
+**Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) was good on 2026-12-27. Seventeen opponents in fifteen missions use it, so that a look in the game shows it: Ascent of Egypt 10 and 11, Glory of Greece 5, Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.
 
 | Mission | Who lands | How we know |
 |---|---|---|
@@ -321,6 +321,8 @@ The original limits every player in every mission to a population of 50. The own
 Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
 
 ### Players that never build
+
+In [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) the Luwians and the Aegean Pirates have a Town Center and no villager. They train villagers, which is our choice after the owner played it.
 
 Some computer players start with no villager and no Town Center. They stay in the game as long as a unit lives (see [above](#answered-by-the-owner)). Whether they fight on our orders in Return of Rome is [try 2](../tries.md). The owner expects that this works only when such a player gets no AI script at all.
 
