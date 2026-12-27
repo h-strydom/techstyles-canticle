@@ -66,7 +66,7 @@ Read from the original with the SHA-256 `fa1c38f5250d9dbea8bfb34098bf416b09965b5
 
 ### Differences from the original
 
-None known.
+- **You** build the Wonder in a quarter of the time of Return of Rome: 875 seconds of one villager's work, and not 3500. AoE1 DE made it faster in this mission only, as the owner knows (2026-12-27: "only on this missions, build a lot faster"). Its file does not show by how much: the game's own number is 8000 everywhere. So the quarter is a guess.
 
 ## 4. Intended behaviour
 

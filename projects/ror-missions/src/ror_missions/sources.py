@@ -1,9 +1,12 @@
-"""Makes the sources of an opponent last longer, by triggers alone (rules/README.md, "Sources that last longer").
+"""Changes how fast work goes, by triggers alone: sources that last longer, and a Wonder that goes up fast.
 
-The work of each villager names a factor of his player. It says how much the player gets for what leaves the source. We
-make it 150%, and the villagers 60% as fast, so the income is 90%. The numbers of both are read from the game's data.
+For the sources of an opponent see rules/README.md, "Sources that last longer". The work of each villager names a factor
+of his player. It says how much the player gets for what leaves the source. We make it 150%, and the villagers 60% as
+fast, so the income is 90%. The numbers of both are read from the game's data.
 """
 
+from ror_missions.changes import seconds_for_wonder
+from ror_missions.conversion import switched
 from scenarios.library import Scenario, new_trigger
 
 FACTORS = (47, 79, 189, 190, 216, 219)  # Gold, stone, wood, food from bushes, farms and hunting, herds, and fish.
@@ -14,7 +17,8 @@ GATHERERS = {
     **{"shepherd": (590, 592, 1891, 1892), "boat": (13, 15, 2171, 2174)},
 }
 WORK_RATE = 13
-MULTIPLY, DIVIDE = 4, 5
+TRAIN_TIME = 101  # Of a building: the seconds that one villager takes for it.
+SET, MULTIPLY, DIVIDE = 1, 4, 5
 MORE, SLOWER = ((3, MULTIPLY), (2, DIVIDE)), ((3, MULTIPLY), (5, DIVIDE))  # Triggers count in whole numbers.
 
 
@@ -36,3 +40,15 @@ def last_longer(scenario: Scenario, player: int, name: str) -> None:
                 operation=operation,
                 object_attributes=WORK_RATE,
             )
+
+
+def fast_wonder(scenario: Scenario, mission: str) -> None:
+    """Let the Wonder of the person go up faster, in a mission that is about it."""
+    if not (seconds := seconds_for_wonder(mission)):
+        return
+    (wonder,) = switched(("Wonder",), "buildings")
+    change = new_trigger(scenario, "The Wonder goes up fast")
+    _ = change.new_condition.timer(timer=1)
+    _ = change.new_effect.modify_attribute(
+        quantity=seconds, object_list_unit_id=wonder, source_player=1, operation=SET, object_attributes=TRAIN_TIME
+    )
