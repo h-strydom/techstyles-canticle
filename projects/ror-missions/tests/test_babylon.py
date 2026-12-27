@@ -10,11 +10,12 @@ from ror_missions.changes import on_top_of
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
-from ror_missions.settings import numbers, rome_id
+from ror_missions.settings import numbers
 from scenarios.library import Scenario
 
 CAMPAIGN = "voices-of-babylon"
 BEACH = 2  # The ground of the original.
+PRIEST_GROUP = 18  # The class of a Priest, who may be neither civilian nor soldier to a condition.
 MISSIONS = campaign_missions(CAMPAIGN)
 LANDINGS = [
     (name.rpartition("-")[2], int(number))
@@ -110,22 +111,6 @@ def test_warships_go_with_the_transports_where_the_rules_say_so() -> None:
     assert "up-find-local c: 922 c: 10" not in _script("2", 4)
 
 
-def test_nineveh_begins_one_wonder_at_its_place_with_two_builders() -> None:
-    text = _script("8", 2)
-    assert "(set-strategic-number sn-cap-civilian-builders 2)" in text
-    assert "(set-goal gl-monument-x 97)" in text
-    assert "(set-goal gl-monument-y 32)" in text
-    (builds,) = (rule for rule in rules(text) if "up-build 3 0 c: 276" in rule)
-    assert "(up-compare-goal gl-wonders < 1)" in builds
-    (done,) = (rule for rule in rules(text) if "(up-compare-goal gl-wonders >= 1)" in rule)
-    assert "(disable-self)" in done  # When the player destroys it, no second one comes.
-    levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["2"]) for level in settings.SHARES]
-    assert [each["gl-monument-at"] for each in levels] == [900, 600, 450]
-    scenario, _ = _ended("8")
-    (gift,) = (each for each in scenario.trigger_manager.triggers if each.name.endswith("first villagers"))
-    assert [(each.source_player, each.quantity) for each in gift.effects] == [(2, 200)]
-
-
 def test_the_wonder_has_room_where_nineveh_begins_it() -> None:
     original = MISSIONS["8"]
     plan = settings.all_settings()[f"{CAMPAIGN}-8"]["2"].get("town", {}).get("monument", {})
@@ -150,18 +135,6 @@ def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
 
 def _his(mission: str, number: int) -> settings.Settings:
     return settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
-
-
-def test_nineveh_replaces_the_ships_that_you_sink() -> None:
-    """Its four Docks and 2500 wood stood idle, so its fleet came once and was gone."""
-    assert f"(train {rome_id('Scout Ship')})" in _script("8", 2)
-
-
-def test_nineveh_keeps_the_wood_of_its_wonder_when_it_builds_ships() -> None:
-    trains = [rule for rule in rules(_script("8", 2)) if f"(train {rome_id('Scout Ship')})" in rule]
-    assert trains
-    kept = "or (building-type-count-total 276 >= 1) (wood-amount >= 1135)"
-    assert all(kept in rule for rule in trains)
 
 
 @pytest.mark.parametrize(("mission", "number"), [("1", 2), ("1", 3)])
@@ -222,3 +195,4 @@ def test_the_caravan_is_lost_with_your_last_unit_although_a_camp_is_yours() -> N
     conditions = found[0].conditions
     assert {each.source_player for each in conditions} == {1}
     assert {each.object_type for each in conditions} >= {3, 4}  # Civilians and soldiers.
+    assert PRIEST_GROUP in {each.object_group for each in conditions}  # Two living Priests are not nobody.

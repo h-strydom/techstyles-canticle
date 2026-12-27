@@ -104,7 +104,7 @@ Status: proposed
 - **Does** (seen): Builds no second Wonder when the first is destroyed.
 - **Does** (described, Full guide): Needs very long for the Wonder. Soon after the start it sends Triremes and Catapult Triremes against your coast.
 - **You** (shown): Take resource places early. Use Catapults on the walls, and meet the soldiers that the Medes send.
-- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder. It builds new ships at its Docks while fewer than 10 of its Scout Ships, War Galleys and Triremes are left. Before the Wonder is begun it spends only the wood that is left beside the 1000 of the Wonder. New ones are Scout Ships, War Galleys from minute 20 and Triremes from minute 30. Lost Catapult Triremes are not replaced.
+- **Settings** (assumed): first attack minute 5; size 2 to 6 ships, and the Wonder is begun in minute 10; target your Dock and your coast; never puts a third villager to the Wonder. It only replaces what you sink: it builds at its Docks while fewer than the 12 that stand at the start are left of its Scout Ships, War Galleys and Triremes, on every level. Three of four villagers cut wood, which pays about one ship in two minutes on Moderate, and in four while two of them build the Wonder (less on Standard, more on Hard). Before the Wonder is begun it spends only the wood that is left beside the 1000 of the Wonder, except on a House without which it could not have its villagers. New ones are Scout Ships, War Galleys from minute 20 and Triremes from minute 30. Lost Catapult Triremes are not replaced.
 
 ### Nimrud (3), yellow, Assyrian
 

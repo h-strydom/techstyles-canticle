@@ -45,6 +45,7 @@ from ror_missions.waves import followed
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
+PRIEST_GROUP = 18  # The class of a Priest.
 FINISHED = 2  # A building that still goes up has a lower state.
 POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
@@ -346,11 +347,15 @@ def _known_better(original: Original, reader: Reader, otherwise: Ends) -> Iterat
 
 
 def _no_unit(number: int) -> Step:
-    """See that a player has no civilian and no soldier. The game counts his buildings too, which may be a camp."""
+    """See that a player has no civilian, no soldier and no Priest. His buildings may be a camp, so they do not count.
+
+    Whether the game holds a Priest for a soldier is not known, so his class is counted by itself.
+    """
 
     def step(trigger: Trigger) -> None:
         for kind in (CIVILIAN, MILITARY):
             _ = trigger.new_condition.own_fewer_objects(quantity=0, object_type=kind, source_player=number)
+        _ = trigger.new_condition.own_fewer_objects(quantity=0, object_group=PRIEST_GROUP, source_player=number)
 
     return step
 

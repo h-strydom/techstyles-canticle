@@ -151,14 +151,14 @@
   "voices-of-babylon-8": {
     "2": {
       "town": {
-        "villagers": 4,
-        "gather": [100, 0, 0, 0],
-        "builds": {},
+        "villagers": 16,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Dock": 4},
         "ages": {},
-        "monument": {"latest": 10, "x": 97, "y": 32, "builders": 2},
+        "monument": {"x": 97, "y": 32, "builders": 2},
         "food": 200
       },
-      "trains": {"Scout Ship": 10},
+      "trains": {"Scout Ship": 0},
       "guards": 4,
       "attack": {
         "first": 5,

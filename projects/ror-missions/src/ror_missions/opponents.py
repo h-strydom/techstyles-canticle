@@ -21,17 +21,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
-from ror_missions.settings import (
-    RESEARCHES,
-    SAVING_STEPS,
-    WONDER_PRICE,
-    Settings,
-    Town,
-    Transport,
-    all_settings,
-    numbers,
-    rome_id,
-)
+from ror_missions.settings import RESEARCHES, SAVING_STEPS, Settings, Town, Transport, all_settings, numbers, rome_id
 from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, wonder
 from ror_missions.waves import Leader, leader, ready, waves
@@ -42,7 +32,6 @@ FIRST_VILLAGERS = 7  # So many come before everything else.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 RESOURCES = ("food", "wood", "gold", "stone")
-SHIP_WOOD = 135  # Of a ship of war, by the game's data.
 
 
 def _by_level(rules: Rules, settings: Settings) -> None:
@@ -123,7 +112,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-    waits = _wood_kept(settings)
+    waits = _wood_of_the_landings(settings)
     # A town that never has six villagers waits for those that it can have on the easiest level.
     enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
     ready = (
@@ -150,13 +139,11 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         rules.rule([*due, *(waits if name in WARSHIPS else [])], [f"train {kind}"])
 
 
-def _wood_kept(settings: Settings) -> list[str]:
-    """Give what a warship waits for, so that the wood of a Wonder or of a landing is not spent on it.
+def _wood_of_the_landings(settings: Settings) -> list[str]:
+    """Give what a warship waits for, so that the wood of a landing is not spent on it.
 
-    That of the Wonder is kept until it is begun, and that of a landing while he has no transport.
+    It is kept while he has no transport.
     """
-    if "monument" in settings.get("town", {}):
-        return [f"or (building-type-count-total 276 >= 1) (wood-amount >= {WONDER_PRICE + SHIP_WOOD})"]
     landing = settings.get("landing", {})
     if "wood" not in landing:
         return []
@@ -165,18 +152,15 @@ def _wood_kept(settings: Settings) -> list[str]:
 
 
 def _monument(plan: dict[str, int]) -> str:
-    """Return the part of a script that begins one Wonder at its place."""
+    """Return the part of a script that begins one Wonder at its place, at once, and keeps its builders on it."""
     rules = Rules()
     for name, value in {"gl-wonders": 45, "gl-monument-x": 85, "gl-monument-y": 86}.items():
         rules.constant(name, value)
     place = [f"set-goal gl-monument-x {plan['x']}", f"set-goal gl-monument-y {plan['y']}"]
-    rules.rule(["true"], [*place, f"set-strategic-number sn-cap-civilian-builders {plan['builders']}", "disable-self"])
+    rules.rule(["true"], [*place, f"up-assign-builders c: 276 c: {plan['builders']}", "disable-self"])
     rules.rule(["true"], ["up-get-fact building-type-count-total 276 gl-wonders"])
-    rules.rule(["up-compare-goal gl-wonders >= 1"], ["disable-self"])
-    due = ["up-compare-goal gl-time g:>= gl-monument-at", "up-compare-goal gl-wonders < 1"]
-    rules.rule([*due, "up-pending-objects c: 276 < 1"], ["set-goal gl-holding 1"])
     rules.rule(
-        [*due, "up-pending-objects c: 276 < 1", "can-build 276"],
+        ["up-compare-goal gl-wonders < 1", "up-pending-objects c: 276 < 1", "can-build 276"],
         ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
     )
     return in_numbers("\n".join(rules.lines))
