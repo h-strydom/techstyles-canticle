@@ -56,7 +56,7 @@ Read from the original with the SHA-256 `c19a2787ffa2003531c237e2b3f152f17e89f49
 
 ### Differences from the original
 
-None known.
+- The Stone Thrower stays at the camp of the Libyans. In the original it comes with an attack. The owner, 2026-12-27: "we should hold the stone thrower back, otherwise after the first attack it gets given over effectively". In the older version it could not move either.
 
 ## 4. Intended behaviour
 
@@ -64,19 +64,16 @@ Status: approved
 
 ### Libyan Raiders (2), red, Egyptian
 
-- **Goal** (shown): Bring the Stone Thrower against the walls of Heliopolis.
+- **Goal** (seen): Keep the Stone Thrower, and wear Heliopolis down with small attacks. The objectives say that they want to bring it against the walls.
 - **Does** (shown): Has seven Bowmen around the Stone Thrower, a small town and only two villagers.
-- **Does** (described, Wiki excerpt and Forum): Attacks your town, and the Stone Thrower comes along. Then you can convert it before it falls. At the release in 2018 it already stood in the town after half a minute.
+- **Does** (seen): Attacks your town with Bowmen, and the Stone Thrower stays where it stands. It shoots at whoever comes within its reach, and you fetch it from there.
 - **You** (shown): Convert the guards one by one, or kill them with Slingers and then convert the Stone Thrower. Protect it on the way home.
-- **Settings** (assumed): first attack minute 6; size 3 to 7, with the Stone Thrower from the second attack on; target the walls of Heliopolis; never sends the Stone Thrower alone.
-
-**Watch in the original:** in which minute the Stone Thrower comes to the city, and who walks with it.
+- **Settings** (assumed): first attack minute 6; size 3 to 7; target the walls of Heliopolis; never sends the Stone Thrower.
 
 ## 5. Open doubts and known faults
 
 - When the Stone Thrower is destroyed, one way to win is gone. The other, to defeat the Libyans, is still there. The old version called it a defeat, and the file does not.
-- In the old version the Stone Thrower could not move until you owned it. The original gives no sign of that.
 - The first soldiers filled the houses of the Libyans in the old version, so that they did not grow. That had to do with the population of Return of Rome.
-- Before, we guessed that the Stone Thrower stays at home. The guides, the objectives and the goal of the Libyans all say that it comes. The minute is still a guess.
+- The guides (Wiki excerpt and Forum) say that the Stone Thrower comes along in the original, at the release in 2018 already after half a minute. Ours stays, by the owner's word.
+- It has the order to stand its ground, and no attack takes it. When somebody hits the Libyans near it, the computer may still move it a little inside the camp. That has not been seen in the game.
 - Whether a Priest of Return of Rome converts a Stone Thrower is a [test of the suite](../../tries.md#what-the-tests-answer), `Stone Thrower converted`. Without that only the defeat of the Libyans wins.
-- The Stone Thrower never leaves alone, but it is slower than the Bowmen. Whether a group keeps one pace in Return of Rome is not known. When the others fall on the way, it walks on alone.

@@ -53,9 +53,7 @@
         "pause": 5,
         "size": [3, 7],
         "grows": 1,
-        "at": ["walls"],
-        "siege": 1,
-        "siege_waits": true
+        "at": ["walls"]
       }
     }
   },

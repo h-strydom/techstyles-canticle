@@ -48,6 +48,7 @@ _Changes = TypedDict(
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
         "stands still": dict[str, list[int]],
+        "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
         "reminds of a Wonder": dict[str, list[int]],  # You hear again shortly before it wins.
         "asks tribute": dict[str, Tribute],
@@ -97,6 +98,11 @@ def peaceful(mission: str) -> set[tuple[int, int]]:
 def still(mission: str) -> list[int]:
     """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
     return _changes()["stands still"].get(mission, [])
+
+
+def held_back(mission: str, player: int) -> list[str]:
+    """Give the names of the things that this player keeps where they stand, while his others may leave."""
+    return _changes()["holds back"].get(mission, {}).get(str(player), [])
 
 
 def guards(mission: str) -> list[int]:
