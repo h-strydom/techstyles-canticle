@@ -210,7 +210,8 @@ def test_the_standard_rules_count_for_everybody() -> None:
     by_id = {trigger.trigger_id: trigger for trigger in triggers}
     (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
     woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-    (counts, *breaks) = woken
+    (counts, *breaks, line) = woken
+    assert line.display_on_screen  # The years that are left (test_countdown.py).
     (win,) = (each for each in held.values() if each.name.startswith("You (1) wins: holds all Artifacts"))
     assert (counts.enabled, counts.looping) == (0, 1)
     assert counts.conditions[0].timer == counts.effects[0].quantity
@@ -220,6 +221,7 @@ def test_the_standard_rules_count_for_everybody() -> None:
     for one in breaks:
         effects = [(EffectId(each.effect_type).name, each.trigger_id) for each in one.effects]
         assert ("DEACTIVATE_TRIGGER", counts.trigger_id) in effects
+        assert ("DEACTIVATE_TRIGGER", line.trigger_id) in effects
         assert ("ACTIVATE_TRIGGER", starts.trigger_id) in effects
         (zero,) = (each for each in one.effects if each.effect_type == EffectId.CHANGE_VARIABLE)
         assert (zero.variable, zero.quantity, zero.operation) == (win.conditions[0].variable, 0, 1)

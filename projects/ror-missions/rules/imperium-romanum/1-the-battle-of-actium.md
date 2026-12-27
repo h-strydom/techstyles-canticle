@@ -128,3 +128,4 @@ Status: proposed
 - The wiki tells on one page that Priests can convert the barge, and on another that they cannot.
 - **Antony's ships are left out.** Only guides tell of them. The mission's own text has him cross the gulf, and asks you for a fleet, but names no ship of his.
 - **The build's choice:** both land beside your first camp, because nobody can say where you move it. Antony from minute 8, the Egyptians from minute 12.
+- **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.

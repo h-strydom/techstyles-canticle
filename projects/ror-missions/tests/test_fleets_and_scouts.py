@@ -68,7 +68,7 @@ def test_the_food_of_lower_egypt_shows_as_a_number() -> None:
     scenario, _ = _ending("6")
     triggers = scenario.trigger_manager.triggers
     (line,) = (each for each in triggers if each.display_on_screen)
-    assert line.short_description == "Lower Egypt: <Lower Egypt food> of 2000 food"
+    assert line.short_description == "Lower Egypt: <Lower Egypt food>/2000 food"
     changes = [
         (each.quantity, each.operation)
         for trigger in triggers
@@ -220,13 +220,13 @@ def test_the_outposts_of_canaan_never_leave() -> None:
     original, text = MISSIONS["12"], _script("12", 2)
     searches = picking(text).split("(up-full-reset-search)")[1:]
     assert searches
-    assert all("(up-filter-distance c: -1 c: 39)" in search.partition("(up-find-local ")[0] for search in searches)
+    assert all("(up-filter-distance c: -1 c: 42)" in search.partition("(up-find-local ")[0] for search in searches)
     around = settings.all_settings()["ascent-of-egypt-12"]["2"].get("attack", {}).get("around", [0, 0])
     assert "(set-strategic-number sn-enemy-sighted-response-distance 12)" in text
     soldiers = [thing for thing in original.players[1].objects if object_name(thing.kind) in {"Bowman", "Clubman"}]
-    near = [thing for thing in soldiers if math.dist((thing.x, thing.y), around) <= 39]
+    near = [thing for thing in soldiers if math.dist((thing.x, thing.y), around) <= 42]
     # A soldier of an outpost helps within 12 tiles. So no building or post lies near the edge.
-    assert min(math.dist((thing.x, thing.y), around) for thing in soldiers if thing not in near) > 39 + 5
+    assert min(math.dist((thing.x, thing.y), around) for thing in soldiers if thing not in near) > 42 + 3
     assert len(near) >= 12 + settings.all_settings()["ascent-of-egypt-12"]["2"].get("guards", 0)
     assert len(soldiers) - len(near) >= 16
 

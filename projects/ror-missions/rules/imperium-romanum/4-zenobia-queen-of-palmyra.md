@@ -115,7 +115,7 @@ Status: proposed
 ### Gatae (3), yellow, Palmyran
 
 - **Goal** (shown): Destroy your Town Center at (14, 105).
-- **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone.
+- **Does** (shown): Rich, with 2500 food, 3000 wood and 3000 gold, but without a villager. What it spends is gone. In the build its buildings bring it more since 2026-12-27, once it has spent that (section 5).
 - **Does** (assumed): Trains from its stock until it is empty.
 - **Does** (described, Full guide): Attacks from the north, and good towers stop it.
 - **You** (shown): Strike the weakest first, and the attacks slow down.
@@ -135,3 +135,5 @@ Status: proposed
 - The people of the hint "the weak link" are not named.
 - The objectives call these people Getae and the file calls them Gatae.
 - **The build's choice:** water lies between her and your Town Centers. Her warships attack from minute 12, and her soldiers land beside (89, 136).
+- **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it. A second spot lies at your harbour beside your largest town, at (92, 149).
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Gatae get 59 food and 51 gold a minute on Moderate from their 20 standing buildings, 28 food and 25 gold on Standard and 101 food and 88 gold on Hard. Each building that falls takes its share with it.

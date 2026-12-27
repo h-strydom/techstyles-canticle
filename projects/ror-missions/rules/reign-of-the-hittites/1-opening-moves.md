@@ -71,7 +71,7 @@ Status: approved
 - **Goal** (assumed): Wipe out the Hittites. They are the stronger of the two opponents, and you should expect them at your narrow places.
 - **Does** (assumed): Has two villagers, 50 food and no soldier at the start, so it builds its economy first. It trains from the Barracks, the Archery Ranges and the Stables of both towns, and attacks by land.
 - **You** (shown): Towers and walls at narrow places wear its attacks down, before you go forward.
-- **Settings** (assumed): first attack minute 12; size 4 to 12; target your nearest building; never by ship, and never with its towns left empty.
+- **Settings** (assumed): first attack minute 12; size 6 to 12; target your nearest building; never by ship, and never with its towns left empty.
 
 ### Hattians (3), yellow, Assyrian
 

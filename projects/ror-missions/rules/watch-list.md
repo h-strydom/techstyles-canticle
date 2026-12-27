@@ -109,6 +109,8 @@ The three Hittite missions come first, because they are built first.
 
 - Do the Luwians (red) land soldiers on your island? When, and how many?
   - Answer: ____
+- In our build: do the red and the yellow train villagers, and how many of their ships come to you?
+  - Answer: ____
 
 **6. [The Siege of Athens](glory-of-greece/6-the-siege-of-athens.md)**
 
@@ -265,6 +267,17 @@ The three Hittite missions come first, because they are built first.
 - In which minute do the first Romans land, and how many?
   - Answer: ____
 - Does the camp at (35, 32) attack by itself?
+  - Answer: ____
+
+### Resources from buildings
+
+- In Trade, The River Outpost or A Wonder of the World: do new enemy ships still come after half an hour?
+  - Answer: ____
+- Destroy most of their buildings. Do new ships and soldiers then come more slowly, and none when all have fallen?
+  - Answer: ____
+- A Wonder of the World: the landings no longer end. Are they still right after half an hour?
+  - Answer: ____
+- The Revolt of Spartacus: Crassus trains new soldiers, at half the rate of the rule. Can you still defeat him and keep the slaves alive?
   - Answer: ____
 
 ## Nothing to watch

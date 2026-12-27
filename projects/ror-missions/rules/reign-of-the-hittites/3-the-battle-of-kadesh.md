@@ -73,8 +73,9 @@ Status: approved
 - **Goal** (assumed): Hold its open camp, where its War Chest stands without a wall.
 - **Does** (shown): Starts with 9 Chariots, 10 villagers, and no House, Granary or Storage Pit, so it is strong at once and must build before it grows.
 - **Does** (assumed): General opponent that begins early with the Chariots it has.
+- **Does** (assumed): Its army does not get better with time, because it stays weak. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.
-- **Settings** (assumed): first attack minute 6; size 4 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
+- **Settings** (assumed): first attack minute 6; size 6 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
 
 ### Ramesses (3), yellow, Egyptian
 
@@ -82,7 +83,7 @@ Status: approved
 - **Does** (shown): Has a grown town with 11 Chariot Archers, a Siege Workshop and the hero Ramesses.
 - **Does** (assumed): Attacks the walls of Kadesh with Stone Throwers and an escort.
 - **You** (shown): Archers on your side of the wall hold its troops off. You must still go out for resources.
-- **Settings** (assumed): first attack minute 15; size 6 to 16; target the walls and towers of Kadesh; never sends the hero away.
+- **Settings** (assumed): first attack minute 15; size 11 to 16; target the walls and towers of Kadesh; never sends the hero away.
 
 **Watch in the original:** whether siege weapons come, and when. Whether the hero Ramesses marches with the army.
 

@@ -3,21 +3,44 @@
 The game gives him single soldiers and villagers of nobody when he finds them, as far as we know, and maybe no
 building (rules/README.md, "Gaia"). So a trigger gives him each camp of nobody with a building, as one whole, when
 something of his comes within 4 tiles of anything in it. A camp is rarely square, so the trigger looks at several
-areas, of which any one is enough. What the game has given him before is not nobody's any more, and the trigger leaves
-it alone.
+areas, of which any one is enough.
+
+A building that changes hands keeps the flat look of nobody for ever, whatever architecture, age or research nobody
+has. So the trigger removes each building and makes it anew for the person, which gives it the look of his people, and
+it changes with his ages (measured in the game, 2026-12-27). People and goods change hands. So do:
+
+- Farms, which look the same for everybody,
+- walls.
+
+A Dock comes anew only with a beach among its nine tiles: the one of Crete did, one on water alone was removed and none
+came. Every Dock of these camps has a beach (test_handover.py).
+
+Each building has a trigger of its own, which the camp's trigger switches on. It acts only while the building stands, so
+that one destroyed from afar does not come back, and while no opponent has it, so that his is not taken or doubled. One
+that the game has given the person already is made anew as well, at the price of what it was doing: a building that
+changed hands keeps the look of nobody for ever, and one stands after it (measured).
+
+A creation also succeeds where a soldier stands, and shuts him in. Nobody can stand inside a building, and none of the
+file stands on the ground of one, so that does not happen here (test_handover.py).
 """
 
 from collections import defaultdict
 from itertools import count
 
-from ror_missions.camps import BUILDINGS, camps, gaia, place
-from ror_missions.conversion import left_out
+from ror_missions.camps import BUILDINGS, WALLS, camps, gaia, place
+from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
+from ror_missions.grid import on_grid
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
-from scenarios.library import Scenario, new_trigger
+from scenarios.library import Scenario, Trigger, new_trigger
 
 NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 4 tiles away (suite/gaia.py).
+
+
+CENTER = 109  # A Town Center comes first, for the room of the people.
+NOBODY = 0
+CHANGES_HANDS = WALLS | {"Farm"}  # Buildings that are not made anew.
 
 
 type _Tile = tuple[int, int]
@@ -74,12 +97,45 @@ def _near(camp: list[Object], size: int) -> set[_Tile]:
     }
 
 
+def _anew(scenario: Scenario, person: int, others: list[int], thing: Object, number: int) -> Trigger:
+    """Write the trigger that takes a building of nobody away and makes it for the person, off at first.
+
+    It comes where it stood: the whole tile at or before its middle gives the same place. All is read from the original,
+    because the triggers are also counted on a scenario without a map (layout.triggers_of).
+    """
+    kind = new_object(thing.kind)
+    x, y = (int(each) for each in on_grid(kind, thing.x, thing.y))
+    trigger = new_trigger(scenario, f"the building at ({x}, {y}) is made anew")
+    trigger.enabled = False
+    _ = trigger.new_condition.destroy_object(unit_object=number, inverted=1)
+    for other in others:
+        _ = trigger.new_condition.capture_object(unit_object=number, source_player=other, inverted=1)
+    _ = trigger.new_effect.remove_object(source_player=NOBODY, selected_object_ids=[number])
+    _ = trigger.new_effect.create_object(source_player=person, object_list_unit_id=kind, location_x=x, location_y=y)
+    return trigger
+
+
+def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Object], numbers: dict[int, int]) -> None:
+    """Give the person what is in a camp, and switch on the triggers that make its buildings anew."""
+    person = you(original).number
+    others = [player.number for player in original.players if player.number != person]
+    anew = [thing for thing in there if object_name(thing.kind) in BUILDINGS - CHANGES_HANDS]
+    if rest := [numbers[thing.id] for thing in there if thing not in anew]:
+        _ = found.new_effect.change_ownership(
+            source_player=NOBODY, target_player=person, selected_object_ids=rest, flash_object=0
+        )
+    for thing in sorted(anew, key=lambda each: new_object(each.kind) != CENTER):
+        made = _anew(scenario, person, others, thing, numbers[thing.id])
+        _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
+
+
 def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -> None:
     """Write one trigger for each camp of nobody that has a building."""
     person = you(original).number
-    for camp in camps(gaia(original.neutral)[0]):
-        if not any(object_name(thing.kind) in BUILDINGS for thing in camp):
-            continue
+    towns = [
+        camp for camp in camps(gaia(original.neutral)[0]) if any(object_name(thing.kind) in BUILDINGS for thing in camp)
+    ]
+    for camp in towns:
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
         for number, (x1, x2, y1, y2) in enumerate(_cover(_near(there, original.width))):
@@ -88,9 +144,4 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int]) -
             _ = found.new_condition.objects_in_area(
                 quantity=1, source_player=person, area_x1=x1, area_y1=y1, area_x2=x2, area_y2=y2
             )
-        _ = found.new_effect.change_ownership(
-            source_player=0,
-            target_player=person,
-            selected_object_ids=[numbers[thing.id] for thing in there],
-            flash_object=0,
-        )
+        _give(scenario, original, found, there, numbers)

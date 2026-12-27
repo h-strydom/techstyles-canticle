@@ -48,7 +48,7 @@ def _counted(scenario: Scenario, player: Player, goal: int, number: int) -> None
     """Show one line with a variable, which goes up and down with his food."""
     name = f"{player.name} food"
     _ = scenario.trigger_manager.add_variable(name, number)
-    line = _line(scenario, f"{player.name}: <{name}> of {goal} food")
+    line = _line(scenario, f"{player.name}: <{name}>/{goal} food")
     line.enabled = True
     for mark in range(STEP, goal + 1, STEP):
         up = new_trigger(scenario, f"{label(player)} has {mark} food")

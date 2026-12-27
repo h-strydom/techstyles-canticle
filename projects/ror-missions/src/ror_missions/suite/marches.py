@@ -206,7 +206,7 @@ def half_built(cell: Cell) -> None:
 def first_forms(cell: Cell) -> None:
     """In Yamato and Ave Caesar a script asks by the first id for what has been upgraded, and 4 of each are enough.
 
-    It adds the counts of all forms. Should the game count a unit under both ids, it stops at 2 of the 4.
+    It counts by the first id alone, which counts the whole line (F-0048).
     """
     cell.ground(WATER, cell.area(16, 0, 27, 15))
     _ = cell.put(FORGER, TOWN_CENTER, (3, 3))

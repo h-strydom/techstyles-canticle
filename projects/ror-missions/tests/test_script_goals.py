@@ -35,7 +35,7 @@ def _searched(text: str) -> set[str]:
 
 
 def test_all_scripts_are_looked_at() -> None:
-    assert len(OPPONENTS) == 110
+    assert len(OPPONENTS) == 111
 
 
 @each_script

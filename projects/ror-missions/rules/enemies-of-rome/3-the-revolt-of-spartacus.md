@@ -106,3 +106,4 @@ Status: proposed
 - The slaves have 96 villagers and, in the original, a population limit of 50. In our build everybody may have 200.
 - The whole pressure of the mission is the clock of Crassus. It needs the most careful watching of this campaign.
 - A player had killed everybody and did not win. The full guide found scattered Barracks, Archery Ranges and Stables of Crassus at the north-eastern edge, which must fall too.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Crassus get 52 food and 34 gold a minute on Moderate from their 6 standing buildings, 24 food and 15 gold on Standard and 93 food and 62 gold on Hard. That is half of what the rule gives, because you must defeat him and protect the slaves. Each building that falls takes its share with it.

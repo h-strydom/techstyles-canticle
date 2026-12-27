@@ -66,7 +66,8 @@ def _numbers_are_right(original: Original, scenario: Scenario, numbers: dict[int
     count = Counter(thing.id for thing in everything)
     for thing in everything:
         if thing.id in numbers and count[thing.id] == 1:  # A few numbers stand twice in the originals.
-            assert places[numbers[thing.id]] == (thing.x, thing.y)
+            x, y = places[numbers[thing.id]]  # Trees and ruins move onto their squares.
+            assert math.dist((x, y), (thing.x, thing.y)) < 2
 
 
 @pytest.mark.parametrize("name", MISSIONS)

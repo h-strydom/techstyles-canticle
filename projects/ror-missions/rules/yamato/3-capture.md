@@ -134,3 +134,4 @@ Status: proposed
 
 - The War Chest is Gaia at the start. Can the Izumo take it from you ([try 4](../../tries.md))?
 - When both Priests are dead and nobody is converted, only the Temple and houses are left. The file calls that no defeat.
+- **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.

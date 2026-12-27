@@ -1,6 +1,7 @@
 {
   "ascent-of-egypt-6": {
     "2": {
+      "army": [],
       "town": {
         "villagers": 16,
         "gather": [60, 40, 0, 0],
@@ -22,6 +23,7 @@
       "guards": 5
     },
     "3": {
+      "army": [{"minute": 30, "researches": ["Leather Armor for Infantry"]}],
       "town": {
         "villagers": 16,
         "gather": [50, 30, 20, 0],
@@ -30,16 +32,18 @@
       },
       "trains": {"Clubman": 6, "Bowman": 8},
       "guards": 4,
-      "attack": {"first": 20, "pause": 6, "size": [3, 8], "grows": 1, "at": ["buildings"], "turns": true},
+      "attack": {"first": 20, "pause": 6, "size": [5, 8], "smallest": 3, "grows": 1, "at": ["buildings"], "turns": true},
       "levels": {"hard": {"first": 16}}
     },
     "4": {
+      "trains": {"Scout Ship": 6},
       "guards": 2,
       "attack": {"first": 8, "pause": 5, "size": [1, 3], "grows": 1, "at": ["boats"], "how": "ships"}
     }
   },
   "ascent-of-egypt-8": {
     "2": {
+      "army": [{"minute": 22, "researches": ["Leather Armor for Archers"]}],
       "town": {
         "villagers": 14,
         "gather": [50, 35, 15, 0],
@@ -59,6 +63,7 @@
   },
   "ascent-of-egypt-9": {
     "2": {
+      "trains": {"Scout Ship": 5},
       "guards": 1,
       "attack": {
         "first": 5,
@@ -75,8 +80,10 @@
       "town": {
         "villagers": 22,
         "gather": [45, 35, 20, 0],
-        "builds": {"Dock": 1, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
-        "ages": {"Iron Age": 30}
+        "builds": {"Dock": 3, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
+        "ages": {"Iron Age": 30},
+        "food": 200,
+        "wood": 1600
       },
       "researches": ["Woodworking"],
       "trains": {"Light Transport": 1, "Scout Ship": 7, "Bowman": 10, "Clubman": 6},
@@ -89,6 +96,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
+      "levels": {"standard": {"size": [2, 4]}},
       "landing": {"harbour": [52, 29], "wood": 300, "guards": 4, "first": 16, "pause": 6, "size": 5}
     }
   },
@@ -103,7 +111,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"harbour": [24, 23], "first": 6, "pause": 4, "size": 5, "siege": 1, "times": 6, "wood": 1600}
+      "landing": {"harbour": [24, 23], "first": 6, "pause": 4, "size": 5, "siege": 1, "wood": 300}
     }
   },
   "ascent-of-egypt-12": {
@@ -132,19 +140,20 @@
           "minute": 22,
           "researches": ["Broad Sword", "Scale Armor for Infantry"],
           "instead": {"Short Swordsman": "Clubman"},
-          "trains": {"Chariot Archer": 6}
+          "trains": {"Chariot Archer": 6},
+          "builds": {"Archery Range": 2}
         },
         {
-          "minute": 33,
+          "minute": 27,
           "researches": ["Composite Bow", "Metalworking", "Scale Armor for Archers"],
           "builds": {"Siege Workshop": 1},
-          "trains": {"War Elephant": 4, "Stone Thrower": 2},
+          "trains": {"Stone Thrower": 2},
           "siege": 2
         },
-        {"minute": 40, "researches": ["Long Sword"]}
+        {"minute": 30, "researches": ["Long Sword"], "trains": {"War Elephant": 4}}
       ],
       "guards": 8,
-      "attack": {"first": 12, "pause": 6, "size": [4, 12], "grows": 2, "at": ["buildings"], "within": 39, "around": [90, 30]}
+      "attack": {"first": 12, "pause": 6, "size": [6, 12], "smallest": 4, "grows": 2, "at": ["buildings"], "within": 42, "around": [90, 30]}
     }
   },
   "glory-of-greece-1": {
@@ -188,17 +197,17 @@
       "army": [
         {"minute": 14, "researches": ["Toolworking", "Leather Armor for Infantry"]},
         {"minute": 20, "instead": {"Short Swordsman": "Clubman"}},
-        {"minute": 26, "researches": ["Broad Sword", "Scale Armor for Infantry"]},
+        {"minute": 25, "researches": ["Scale Armor for Infantry", "Bronze Shield"]},
         {
-          "minute": 33,
-          "researches": ["Metalworking", "Bronze Shield"],
+          "minute": 30,
+          "researches": ["Metalworking"],
           "builds": {"Academy": 1},
           "trains": {"Hoplite": 6}
         }
       ],
       "guards": 4,
       "helps": 40,
-      "attack": {"first": 5, "pause": 5, "size": [3, 12], "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
+      "attack": {"first": 5, "pause": 5, "size": [4, 12], "smallest": 3, "grows": 3, "at": ["villagers", "towers"], "takes_scouts": true}
     }
   },
   "glory-of-greece-3": {
@@ -231,6 +240,18 @@
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 20, "Stone Thrower": 3},
       "helps": 12
+    },
+    "4": {
+      "town": {
+        "villagers": 12,
+        "gather": [45, 35, 20, 0],
+        "builds": {},
+        "ages": {},
+        "food": 400
+      },
+      "researches": ["Improved Bow"],
+      "guard": {"Improved Bowman": 3},
+      "helps": 12
     }
   },
   "glory-of-greece-4": {
@@ -250,19 +271,23 @@
   },
   "glory-of-greece-5": {
     "2": {
-      "trains": {"Scout Ship": 1, "Clubman": 4},
+      "town": {"villagers": 14, "gather": [45, 35, 20, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "trains": {"Light Transport": 1, "Scout Ship": 4, "Short Swordsman": 14},
       "attack": {
-        "first": 18,
+        "first": 15,
         "pause": 6,
-        "size": [1, 1],
-        "grows": 0,
+        "size": [1, 3],
+        "grows": 1,
         "at": ["docks", "boats", "warships"],
         "how": "ships"
-      }
+      },
+      "landing": {"harbour": [98, 140], "wood": 300, "guards": 5, "first": 18, "pause": 7, "size": 5}
     },
     "3": {
-      "trains": {"Scout Ship": 5},
-      "attack": {"first": 8, "pause": 5, "size": [1, 4], "grows": 1, "at": ["boats"], "how": "ships"}
+      "town": {"villagers": 16, "food": 200, "gather": [35, 50, 15, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "trains": {"Scout Ship": 8, "Fishing Boat": 3, "Short Swordsman": 4},
+      "guards": 1,
+      "attack": {"first": 8, "pause": 5, "size": [2, 6], "grows": 1, "at": ["boats"], "how": "ships"}
     }
   },
   "glory-of-greece-6": {
@@ -327,7 +352,7 @@
       "researches": ["War Elephants", "Elephant Archers"],
       "trains": {"War Elephant": 12, "Elephant Archer": 8},
       "guards": 4,
-      "attack": {"first": 20, "pause": 6, "size": [6, 14], "grows": 2, "at": ["buildings"]}
+      "attack": {"first": 20, "pause": 6, "size": [9, 14], "smallest": 6, "grows": 2, "at": ["buildings"]}
     }
   },
   "reign-of-the-hittites-1": {
@@ -341,7 +366,7 @@
       "researches": ["Battle Axe", "Woodworking"],
       "trains": {"Clubman": 12, "Bowman": 5, "Scout": 1},
       "guards": 3,
-      "attack": {"first": 12, "pause": 5, "size": [4, 12], "grows": 2, "at": ["buildings"]}
+      "attack": {"first": 12, "pause": 5, "size": [6, 12], "smallest": 4, "grows": 2, "at": ["buildings"]}
     },
     "3": {
       "town": {"villagers": 10, "gather": [70, 30, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
@@ -359,20 +384,20 @@
         "ages": {}
       },
       "researches": ["Woodworking"],
-      "trains": {"Cavalry": 6, "Stone Thrower": 2, "Slinger": 3},
+      "trains": {"Cavalry": 7, "Stone Thrower": 2, "Slinger": 3},
       "guards": 2,
       "attack": {
         "first": 15,
         "pause": 5,
-        "size": [3, 6],
+        "size": [5, 7], "smallest": 3,
         "grows": 1,
         "stays": ["slinger"],
         "at": ["towers", "houses", "villagers"],
         "siege": 1
       },
       "levels": {
-        "standard": {"first": 22, "size": [2, 4], "siege": 0},
-        "hard": {"first": 10, "size": [3, 8], "siege": 2}
+        "standard": {"first": 22, "size": [3, 5], "siege": 0},
+        "hard": {"first": 10, "size": [5, 8], "siege": 2}
       }
     },
     "4": {
@@ -406,6 +431,7 @@
   },
   "reign-of-the-hittites-3": {
     "2": {
+      "army": [],
       "town": {
         "villagers": 18,
         "gather": [45, 35, 20, 0],
@@ -415,7 +441,7 @@
       "researches": ["Wheel"],
       "trains": {"Chariot": 9, "Bowman": 4},
       "guards": 3,
-      "attack": {"first": 6, "pause": 5, "size": [4, 9], "grows": 1, "at": ["villagers"]}
+      "attack": {"first": 6, "pause": 5, "size": [6, 9], "smallest": 4, "grows": 1, "at": ["villagers"]}
     },
     "3": {
       "town": {
@@ -427,7 +453,7 @@
       "researches": ["Wheel", "Woodworking"],
       "trains": {"Stone Thrower": 2, "Bowman": 10, "Short Swordsman": 8, "Chariot": 6},
       "guards": 5,
-      "attack": {"first": 15, "pause": 6, "size": [6, 16], "grows": 2, "at": ["towers", "buildings"], "siege": 2}
+      "attack": {"first": 15, "pause": 6, "size": [11, 16], "smallest": 6, "grows": 2, "at": ["towers", "buildings"], "siege": 2}
     }
   }
 }

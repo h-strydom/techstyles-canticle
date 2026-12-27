@@ -123,7 +123,7 @@ Status: proposed
 - **Does** (assumed): General opponent that always goes for chariots and elephants, and comes late but strong.
 - **Does** (described, Hints guide): Starts its Wonder in its eastern base, some time after the one of Lydia has fallen.
 - **Does** (described, Forum): Sends waves of Cavalry and Catapults when you come by land. On Hard and below it stops after some time, and on Hardest it goes on.
-- **Settings** (assumed): first attack minute 20; size 6 to 14; target your town; never waits for the fall of the Wonder of Lydia to begin its own. It begins by minute 14, or 3 minutes after that fall when that is sooner.
+- **Settings** (assumed): first attack minute 20; size 9 to 14; target your town; never waits for the fall of the Wonder of Lydia to begin its own. It begins by minute 14, or 3 minutes after that fall when that is sooner.
 
 **Watch in the original:** which opponent starts the second Wonder and the third, when, and how long you have for each.
 
@@ -137,4 +137,4 @@ Status: proposed
 - In [the third look](../../tries.md#the-third-look) the Persian Army had begun none at 15:11 on Hard. Its villagers mined no stone before 10:30, and 900 stone take them some 5 minutes. Its Storage Pits did not stand in the way, because those for wood and gold stop at five and one for stone may come up to seven. Now it gathers before its minute. That this is enough is not seen.
 - The waves of the three satrapies are kept apart only by their first minutes and pauses. Nothing holds one back while another is out.
 - A guide tells of waves of Cavalry and Catapults from the Persian Army that stop on lower levels. The build does not have them.
-- You hear of the Wonder of Lydia when its time begins, and again when 400 years are left.
+- You hear of the Wonder of Lydia when its time begins, and a line on the screen counts the years down. The owner, 2026-12-27: "no wonder countdown starts", "where's the normal wonder victory things?". The banner of the game itself was tried that day: it counts 300 years of 5 seconds, also for a Wonder that stands from the start, but it came only when the match before had the Standard victory too.

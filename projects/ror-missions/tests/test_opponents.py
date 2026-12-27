@@ -14,10 +14,10 @@ from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
 from ror_missions.names import object_name
-from ror_missions.opponents import LEVELS, RESEARCHES, script_for
+from ror_missions.opponents import LEVELS, script_for
 from ror_missions.originals import Object, Original
 from ror_missions.our_scripts import NUMBERS, script
-from ror_missions.settings import Attack, Settings, all_settings, numbers, rome_id
+from ror_missions.settings import RESEARCHES, SHARES, Attack, Settings, all_settings, numbers, rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.sources import MULTIPLY, WORK_RATE
 from ror_missions.suite.greece import GREECE
@@ -43,7 +43,16 @@ FACTS = {
         ),
         2,
     ),
-    **dict.fromkeys(("building-type-count-total", "dropsite-min-distance", "up-compare-goal", "up-timer-status"), 3),
+    **dict.fromkeys(
+        (
+            "building-type-count",
+            "building-type-count-total",
+            "dropsite-min-distance",
+            "up-compare-goal",
+            "up-timer-status",
+        ),
+        3,
+    ),
     **dict.fromkeys(("up-group-size", "up-pending-objects", "up-research-status"), 4),
     "up-set-target-object": 3,
 }
@@ -66,6 +75,7 @@ ACTIONS = {
 OURS = ("gl-", "guards", "wave", "siege-in", "seconds-", "hero", "slinger-class", "danger-", "landing")
 
 type _Tree = list["str | _Tree"]
+LEVEL = 19  # The condition Difficulty Level.
 
 
 def _missions() -> dict[str, Original]:
@@ -343,7 +353,10 @@ def test_on_hard_the_sources_last_half_as_long_again_at_the_same_income() -> Non
     scenario, numbers = laid_out(MISSIONS[mission], mission)
     _ = end(scenario, MISSIONS[mission], numbers, mission, Comfort())
     hard = [each for each in scenario.trigger_manager.triggers if each.name.endswith("even longer on Hard")]
-    assert [[condition.ai_signal for condition in each.conditions] for each in hard] == [[73], [74], [75]]
+    assert len(hard) == 3
+    for each in hard:  # A trigger sees the level itself: not Easiest (4), not Standard (3) and not Moderate (2).
+        asked = [(one.quantity, one.inverted) for one in each.conditions if one.condition_type == LEVEL]
+        assert asked == [(4, 1), (3, 1), (2, 1)]
     more, slower = 1.0, 1.0
     for effect in hard[0].effects:
         factor = float(effect.quantity) if effect.operation == MULTIPLY else 1 / effect.quantity
@@ -351,10 +364,6 @@ def test_on_hard_the_sources_last_half_as_long_again_at_the_same_income() -> Non
         slower *= factor if effect.object_list_unit_id == 123 else 1
     assert more == pytest.approx(1.5)
     assert more * slower == pytest.approx(1)
-    for number in (3, 4, 5):
-        script = script_for(MISSIONS[mission], mission, number)
-        (tells,) = (rule for rule in script.split("(defrule") if f"(set-signal {70 + number})" in rule)
-        assert "(difficulty <= 1)" in tells
 
 
 def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
@@ -391,3 +400,14 @@ def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
             text = script_for(MISSIONS[mission], mission, number)
             waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
             assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
+
+
+def test_a_poor_opponent_sends_fewer_on_the_lowest_level_too() -> None:
+    """With a first wave of 9 and 6 on Standard, four or five free soldiers would wait for ever."""
+    his = all_settings()["glory-of-greece-8"]["4"]
+    found = {level: numbers(level, his) for level in SHARES}
+    assert {level: (each["gl-wave-size"], each["gl-smallest"]) for level, each in found.items()} == {
+        "standard": (6, 4),
+        "moderate": (9, 6),
+        "hard": (12, 6),
+    }

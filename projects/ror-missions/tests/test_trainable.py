@@ -12,9 +12,8 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.limits import trainable
 from ror_missions.names import object_name
-from ror_missions.opponents import RESEARCHES
 from ror_missions.originals import AGES
-from ror_missions.settings import all_settings, rome_id
+from ror_missions.settings import RESEARCHES, all_settings, rome_id
 from ror_missions.written import Taker
 
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}

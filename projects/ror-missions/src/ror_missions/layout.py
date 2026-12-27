@@ -13,15 +13,18 @@ from ror_missions.conversion import civilization, left_out, new_object, new_terr
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
 from ror_missions.ending import Reader, end
+from ror_missions.goals import you
+from ror_missions.grid import on_grid
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import load
+from ror_missions.news import version
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
 from ror_missions.start import in_order, look_at
-from scenarios.library import Scenario, blank, saved
-from scenarios.rome import Seat, Spot, for_rome, lay, place, set_colour, set_stance
+from scenarios.library import Scenario, blank, new_trigger, saved
+from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
 ENDING = ".aoe2scenario"
 
@@ -99,9 +102,10 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
     for owner, things in owners:
         for thing in things:
             if not left_out(thing.kind):
-                spot = Spot(thing.x, thing.y, thing.z, direction(thing, shown))
+                kind = new_object(thing.kind)
+                spot = Spot(*on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown))
                 twice.update({thing.id} & numbers.keys())
-                numbers[thing.id] = place(scenario, owner, new_object(thing.kind), spot)
+                numbers[thing.id] = place(scenario, owner, kind, spot)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
     if named & twice:
         raise UnreadableError("A condition names an object whose number stands twice.")
@@ -122,6 +126,9 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     return len(scenario.trigger_manager.triggers)
 
 
+SAID_FIRST = 25  # Seconds. What a mission says at its start stands for 20 in the same place.
+
+
 def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], mission: str, reader: Reader) -> None:
     """Give the scenario the original's texts: what to do, hints, victory, defeat and history."""
     said = [texts.get(number, "") for number in original.messages]
@@ -129,8 +136,14 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         told = scenario.message_manager
         told.instructions, told.hints, told.victory, told.loss, told.history = said
         first = "\n".join(points(mission, said[0]))
-        told.hints = "\n".join(line for line in (first, told.hints, diplomacy_hint(original, mission)) if line)
+        now = f"Version {number}" if (number := version()) else ""
+        parts = (first, told.hints, diplomacy_hint(original, mission), now)
+        told.hints = "\n".join(line for line in parts if line)
         write(scenario, reader, original, mission, said[0])
+        if now:  # So that a report names the version that was really played.
+            shown = new_trigger(scenario, "Says the version")
+            _ = shown.new_condition.timer(timer=SAID_FIRST)
+            _ = shown.new_effect.display_instructions(source_player=you(original).number, display_time=10, message=now)
 
 
 def outside_repositories(target: Path, holds: str = "A finished mission holds a map of Microsoft") -> None:
@@ -156,6 +169,8 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
     scenario, numbers = laid_out(wanted(original, name, comfort), name)
+    if changes.counts_wonders_itself(name):
+        count_wonders(scenario)
     reader = end(scenario, original, numbers, name, comfort)
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)

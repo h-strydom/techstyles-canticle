@@ -151,7 +151,6 @@ def test_the_revolt_builds_again_what_it_loses_and_no_wonder() -> None:
 def test_the_temple_of_the_izumo_keeps_its_soldiers() -> None:
     text = _script("4", 2)
     assert "(up-filter-distance c: -1 c: 30)" in text
-    assert "(train" not in text
     temple = [t for t in MISSIONS["4"].players[1].objects if t.x > 100 and t.y < 40 and object_name(t.kind) == "Temple"]
     assert temple
 

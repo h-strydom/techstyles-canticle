@@ -36,6 +36,7 @@
   "voices-of-babylon-2": {
     "2": {"attack": {"follows": "Artifact"}},
     "3": {
+      "army": [],
       "town": {
         "villagers": 14,
         "gather": [45, 35, 20, 0],
@@ -63,6 +64,7 @@
   },
   "voices-of-babylon-3": {
     "4": {
+      "army": [],
       "town": {
         "villagers": 14,
         "gather": [45, 35, 20, 0],

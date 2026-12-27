@@ -17,13 +17,13 @@ from ror_missions.goals import you
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
-from ror_missions.objectives import goal_lines, short, table
+from ror_missions.objectives import goal_lines, points, short, table
 from ror_missions.original_files import kept_texts
 from ror_missions.reach import Ground, changed_ways, pieces
 from ror_missions.scouting import SEEN_FROM
 from scenarios.library import Scenario, Trigger, blank, opened
 
-DISCOVERY, AS_LARGE = 10, 45
+DISCOVERY = 10
 
 
 @lru_cache(maxsize=4)  # A scenario takes more than 10 MB, so not all of them stay.
@@ -60,7 +60,7 @@ def test_the_table_names_lines_and_conditions_that_every_mission_has() -> None:
         assert all(0 <= line < len(lines) for line in [*goals, *header, *hints]), name
         seen = {number for goal in known["goals"] for number in goal.get("conditions", [])}
         assert seen <= set(range(len(conditions))), name
-        if not any("fallen" in goal or "age" in goal for goal in known["goals"]):
+        if not any("fallen" in goal for goal in known["goals"]):
             assert seen == set(range(len(conditions))), name  # Nothing that wins is left out.
 
 
@@ -68,8 +68,12 @@ def test_the_table_names_lines_and_conditions_that_every_mission_has() -> None:
 def test_each_goal_is_an_objective_of_its_own_with_the_original_words(name: str) -> None:
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     lines = goal_lines(kept_texts(KEPT)[load(mission).messages[0]])
-    found = [each.short_description.split("\n")[0] for each in _objectives(name)]
-    assert found == [f"+ {short(lines[goal['line']])}" for goal in table()[name]["goals"]]
+    for each, goal in zip(_objectives(name), table()[name]["goals"], strict=True):
+        original = lines[goal["line"]].removeprefix("•").strip()
+        if "says" in goal:  # Its number stands on the screen, and the original below it in the full list.
+            assert each.description == f"{each.short_description}\n{original}"
+        else:
+            assert each.short_description == f"+ {short(original)}"
 
 
 def test_the_screen_has_the_short_words() -> None:
@@ -88,7 +92,7 @@ def test_points_that_are_no_goals_stand_first_in_the_hints() -> None:
 
 def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
     assert [each.short_description for each in _objectives("ascent-of-egypt-1")] == [
-        "+ Grow your tribe to 7 villagers.\nVillagers: <Villagers> of 7"
+        "+ <Villagers>/7 villagers trained"
     ]
     assert len(_objectives("ascent-of-egypt-4")) == 3
 
@@ -120,7 +124,7 @@ def test_a_counter_goes_up_and_down() -> None:
 
 def test_a_discovery_is_told_at_once() -> None:
     triggers = _built("ascent-of-egypt-3").trigger_manager.triggers
-    told = [each for each in triggers if any("<Discoveries> of 5" in (e.message or "") for e in each.effects)]
+    told = [each for each in triggers if any("<Discoveries>/5" in (e.message or "") for e in each.effects)]
     assert len(told) == 5
     # The ruins stay, and take the colour of who finds them.
     assert not [e for each in triggers for e in each.effects if e.effect_type == EffectId.REMOVE_OBJECT]
@@ -133,8 +137,6 @@ def test_the_ruins_of_a_discovery_cut_no_way_and_can_be_reached_from_every_side(
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     found = [thing for thing in things if thing.kind == DISCOVERY]
     rome = [(new_object(thing.kind), thing.x, thing.y) for thing in things if not left_out(thing.kind)]
-    # footprints.json does not count the Ruins, so a thing of the same size stands for each (45 fills 3 x 3 tiles).
-    rome += [(AS_LARGE, thing.x, thing.y) for thing in found]
     ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, original.width))
     before = Ground("original", original.width, original.terrain, [(each.kind, each.x, each.y) for each in things])
     after = Ground("rome", original.width, ground, rome)
@@ -202,8 +204,32 @@ def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
 
 
 def test_a_counter_of_what_is_destroyed_says_so() -> None:
-    assert "Government Centers destroyed: <" in _objectives("glory-of-greece-5")[0].description
+    (centers,) = _objectives("glory-of-greece-5")
+    assert centers.short_description == "+ <Government Centers destroyed>/3 Luwian Government Centers destroyed"
 
 
 def test_the_scout_comes_as_near_as_the_trigger_sees() -> None:
     assert scouting.SEEN_FROM == SEEN_FROM
+
+
+def test_a_number_stands_first_and_every_counter_has_its_place() -> None:
+    """The owner, 2026-12-27: "having the number first makes checking progress easier"."""
+    for mission, entry in table().items():
+        assert entry.get("counter", {}).get("says", "{}").startswith("{}"), mission
+        for goal in entry["goals"]:
+            counters = len(goal.get("count", [])) + len([name for name in goal.get("each", []) if name])
+            counters += "kinds" in goal
+            says = goal.get("says", "")
+            assert says.count("{}") == counters, mission
+            assert says.startswith("{}") == bool(counters), mission
+
+
+def test_a_wonder_of_the_world_has_one_goal() -> None:
+    """The owner, 2026-12-27: its objective "should just be 'build a wonder'". The way there is told in the hints."""
+    (goal,) = _objectives("ascent-of-egypt-11")
+    assert goal.short_description.rstrip(".").lower() == "+ build a wonder"
+    texts = kept_texts(KEPT)
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "ascent-of-egypt-11")
+    told = " ".join(points("ascent-of-egypt-11", texts[load(mission).messages[0]]))
+    assert "Iron Age" in told
+    assert "1000" in told or "1,000" in told

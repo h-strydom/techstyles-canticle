@@ -20,6 +20,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
+from ror_missions.reach import footprint
 from ror_missions.rocks import looks
 from ror_missions.written import Written, read_written
 from scenarios.library import opened, saved
@@ -64,9 +65,9 @@ def test_places_and_players_in_plain_numbers(valley: Invented, tmp_path: Path) -
     """Says the result by hand, because the comparison uses the same table as the conversion."""
     _, written, _ = _made(valley, tmp_path)
     assert [(each.owner, each.kind, each.x, each.y) for each in written.objects] == [
-        (0, 59, 4.0, 4.0),
-        (0, 59, 4.0, 4.0),
-        (0, 411, 8.125, 1.0),
+        (0, 59, 4.5, 4.5),
+        (0, 59, 4.5, 4.5),
+        (0, 411, 8.5, 1.5),  # A tree goes to the middle of its square. The rock blocks nothing and stays.
         (0, 396, pytest.approx(9.99), pytest.approx(9.99)),
         (1, 83, 1.5, 2.5),
         (2, new_object(281), 0.25, 9.75),
@@ -323,3 +324,25 @@ def test_the_cracks_of_the_terrain_are_left_out_on_purpose() -> None:
     assert [object_change(kind).partition(":")[0] for kind in cracks] == [
         f"Terrain crack {number} is left out" for number in (2, 3, 4, 5, 1)
     ]
+
+
+@pytest.mark.parametrize(
+    "name", ["ascent-of-egypt-3", "glory-of-greece-3", "reign-of-the-hittites-2", "enemies-of-rome-1"]
+)
+def test_what_blocks_the_way_stands_on_the_grid_in_its_own_square(name: str) -> None:
+    """The owner, 2026-12-27: a tree beside the middle of its square blocks up to four, and units get stuck in it."""
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    original = load(mission)
+    scenario, numbers = laid_out(original)
+    placed = {unit.reference_id: unit for each in scenario.unit_manager.units for unit in each}
+    moved = 0
+    for thing in [*original.neutral, *(each for player in original.players for each in player.objects)]:
+        if left_out(thing.kind) or (size := footprint(new_object(thing.kind))) is None:
+            continue
+        unit = placed[numbers[thing.id]]
+        for at, half in ((unit.x, size[0]), (unit.y, size[1])):
+            assert (at - half) % 1 == 0, (name, thing)
+        if size == (0.5, 0.5):
+            assert (int(unit.x), int(unit.y)) == (int(thing.x), int(thing.y))
+        moved += (unit.x, unit.y) != (thing.x, thing.y)
+    assert moved

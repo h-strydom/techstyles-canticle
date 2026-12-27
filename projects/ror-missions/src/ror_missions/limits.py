@@ -32,6 +32,7 @@ class _Thing(TypedDict, total=False):
     at: int
     starts: int
     on: bool
+    cost: list[int]  # Food, wood, stone and gold.
 
 
 class _Technology(TypedDict, total=False):
@@ -101,6 +102,13 @@ def _tree() -> Tree:
     )
 
 
+def price(kind: int) -> tuple[int, int, int, int]:
+    """Give the food, wood, stone and gold that one of a thing costs, by the game's data."""
+    row = cast("_Thing", _raw()["objects"][str(kind)])
+    food, wood, stone, gold = row.get("cost", [0, 0, 0, 0])
+    return food, wood, stone, gold
+
+
 def later_forms(kind: int) -> set[int]:
     """Give every form that a thing can still grow into, such as the Barracks of a later age."""
     grows = [
@@ -117,6 +125,17 @@ def later_forms(kind: int) -> set[int]:
         found |= new
         todo += new
     return found
+
+
+def researched_at(technology: int) -> int:
+    """Return the building where a technology is researched, in its first form."""
+    (place,) = _tree().technologies[technology].places
+    return place.thing
+
+
+def needed(technology: int) -> tuple[int, ...]:
+    """Give what a technology asks for before it can be researched."""
+    return tuple(_tree().technologies[technology].needs)
 
 
 @dataclass(frozen=True)

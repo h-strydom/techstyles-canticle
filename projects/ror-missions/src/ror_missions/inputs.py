@@ -10,6 +10,7 @@ import scenarios
 import techtree
 from ror_missions.kept import KEPT
 from ror_missions.mod import game_files
+from ror_missions.news import version
 
 LOCK = KEPT.parents[1] / "uv.lock"  # It pins the version of every library.
 
@@ -30,7 +31,7 @@ def inputs_of(titles: Iterable[str], game: Path) -> list[str]:
     """Return one sum for each campaign. Names are relative, so a game that was moved is the same game."""
     packages = (Path(package.__path__[0]) for package in (ror_missions, scenarios, techtree))
     files = [each for folder in (*packages, KEPT) for each in _tree(folder)]
-    ours = _summed([*files, (LOCK.name, LOCK)], sys.version)
+    ours = _summed([*files, (LOCK.name, LOCK)], f"{sys.version} {version()}")  # A mission says its version.
     return [
         _summed(((path.relative_to(game).as_posix(), path) for path in game_files(title, game)), ours)
         for title in titles

@@ -8,6 +8,19 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A town that you find and get is of your architecture and your age, and the chat names each building as built. Its walls keep the old look. Before, the whole town looked Egyptian and of the first age.
+- Enemies train as many ships and soldiers as they should. Before, those whose kinds have better forms, such as ships or swordsmen, stopped at a half, a third or a quarter of their number.
+- Enemies who come with ships of war know where your water is from the start, and one ship looks there before their first wave. Before, they had to run into you first.
+- An enemy who attacks and has no town gets a trickle of resources from his buildings, and trains new ships and soldiers. Each building that you destroy slows him down, and a higher level gives him more.
+- Each mission says its version in the first seconds, and in the last line of the hints.
+- The line that counts down the years of a Wonder shows its number. In version 513 it showed a name in its place.
+- The version of a mission stands on the screen after 25 seconds, so that it covers no other message.
+- While somebody holds a Wonder, all Ruins or all Artifacts, a line on the screen counts down the 2000 years.
+- Enemies with a town who attack get better with time, from minute 15 on Moderate: new weapons, armour and shields that their people have, better swordsmen and bowmen, ships and siege weapons. Their waves keep their times, sizes and targets. Some stay as they were. In Trade and Religion, which teach, the enemy gets one armour.
+- Ruins stand on the grid too. They fill 3 by 3 tiles, and in four missions they blocked 4 by 4.
+- Trees, mines and bushes stand in the middle of their square. Many stood beside it and blocked up to four tiles, so units got stuck.
+- Goals that count show the number first, such as "3/7 villagers trained".
+- First attacks are between the size of the first versions and the smaller one since then: Trade 5, the last mission of Greece 9, the Hittite missions 5 to 11, on Moderate.
 - `git take` names the version that you play.
 - A wave of a mixed army holds each kind of soldier. Before, one kind could stay at home all the time.
 - Where you have no Town Center, the view starts at your army, and not at a flag far away.
@@ -25,18 +38,29 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
+- Trade: the Libyans build new warships as long as their Dock stands.
+- The River Outpost: the Nubians build new warships, more slowly with each building that falls.
+- A Wonder of the World: the Canaanites keep training new ships and soldiers from their buildings, and their landings go on for the whole mission.
 - Discoveries: the places to find are ruins, and the goal counts them.
 - The Dawn of a New Age and Farming: no walls and towers. In Farming, no mining of gold and stone either.
 - Skirmish: the Raiders do not stand their ground any more.
 - Religion: the Libyans keep their Stone Thrower at home, so that you can convert it there.
 - Naval Warfare: the enemy lands soldiers, and sends its ships.
+- A Wonder of the World: the only objective is to build a Wonder. The Iron Age and the 1000 wood, stone and gold are in the hints.
 - A Wonder of the World: the enemy lands soldiers, and your Wonder goes up about four times as fast.
 - Siege in Canaan: the enemy's army gets better with time.
 - Siege in Canaan: the better army does not stop coming any more, when its first soldiers have fallen. Its upgrades never hold back a wave.
+- Siege in Canaan: the enemy now surely gets each upgrade at its time, for free, while it has the building for it. The last one comes at minute 45 on Standard, not 60.
+- Siege in Canaan: the first wave of the enemy is 6 soldiers, not 4. If he cannot raise them in time, 4 still come.
+- Siege in Canaan: the enemy builds a second Archery Range before its Chariot Archers, and gets Long Sword only once it is in the Iron Age.
 
 ### Glory of Greece
 
-- The Siege of Athens: the Spartan Navy builds new ships. Before, its Dock stood idle.
+- The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
+- The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
+- Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
+- Colonization of Ionia: the red Luwians train villagers, send ships from minute 15, and land soldiers in your camp from minute 18. Before, they hardly attacked.
 - Alexander the Great: a Wonder that is still being built counts, for the goal and for the next one.
 - The Siege of Athens: no Spartan stays behind at the small Houses beside their camps.
 - The Siege of Athens: all Spartans attack at minute 1, first your fields and then the city.
@@ -44,14 +68,36 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Conquest of Crete: you get the town when you reach it, and not at the start.
 - Acropolis: the enemy's army gets better with time.
 - Acropolis: the upgrades of the enemy never make a wave later or smaller. With little income it does without them.
+- Acropolis: a correction. The enemy does not go without upgrades any more: it gets each one at its time, for free, while it has the building for it.
+- Acropolis: the first wave of the enemy is 4, not 3. If he cannot raise them in time, 3 still come.
+- Acropolis: a correction. The enemy does not get Broad Sword, which Greeks do not have. It gets Bronze Shield at its place.
 
 ### Reign of the Hittites
 
 - Raid on Babylon: the Slingers of Babylon stay at home, and its farms keep a guard.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
 
+### Ave Caesar
+
+- Caesar's Revenge: both pirate fleets build new warships from their buildings.
+
+### Enemies of Rome
+
+- The Revolt of Spartacus: Crassus trains new soldiers from his buildings.
+- The Revolt of Spartacus and Odaenathus: Crassus and the Persians attack towers too.
+- The Revolt of Spartacus: Crassus goes on to the next place when he finds nobody, and comes for you when you hit him.
+
+### Imperium Romanum
+
+- Zenobia, Queen of Palmyra: the Gatae train new soldiers from their buildings.
+
+### The Rise of Rome
+
+- The Siege of Syracuse: Syracuse builds new warships from its buildings.
+
 ### Yamato
 
+- The Mountain Temple: the Izumo train new Composite Bowmen and Cavalry from their buildings.
 - Island Hopping: the enemy builds new War Galleys. Before, it could not.
 - Coup, Jinshin War and Fujiwara Revolts: the enemy trains new Composite Bowmen or Broad Swordsmen. Before, it could not.
 
@@ -59,12 +105,3 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Holy Man: the single wave of the Sumerians is an Axeman.
 - The Conquest of Nineveh: you also win when you destroy the Wonder while it is being built, and Nineveh does not begin a second one.
-
-### Ave Caesar
-
-- Caesar's Revenge: the Cretan Pirates build new War Galleys. Before, they could not.
-
-### Enemies of Rome
-
-- The Revolt of Spartacus and Odaenathus: Crassus and the Persians attack towers too.
-- The Revolt of Spartacus: Crassus goes on to the next place when he finds nobody, and comes for you when you hit him.

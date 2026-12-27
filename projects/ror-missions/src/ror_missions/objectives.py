@@ -54,9 +54,8 @@ _Goal = TypedDict(
         "owns": NotRequired[str],
         "kinds": NotRequired[list[str]],
         "at least": NotRequired[int],
-        "age": NotRequired[str],
-        "stocks": NotRequired[dict[str, int]],
         "holds": NotRequired[int],
+        "says": NotRequired[str],  # What is done, with {} for each counter: the number stands first (the owner).
         "keep": NotRequired[bool],  # Not to lose it is the goal. It is never ticked.
         "mark": NotRequired[str],
     },
@@ -66,6 +65,7 @@ _Goal = TypedDict(
 class _Counter(TypedDict):
     label: str
     conditions: list[int]
+    says: str
 
 
 class Mission(TypedDict):
@@ -242,13 +242,13 @@ class _Writer:
         only = conditions[0] if len(conditions) == 1 else None
         if only and only.kind == "have" and only.number in self.reader.found:
             _ = self.scenario.trigger_manager.add_variable(name, self.reader.found[only.number])
-            return f"{name}: <{name}> of {only.amount}"
+            return f"<{name}>/{only.amount}"
         parts = [part for condition in conditions for part in self.counted(condition)]
         parts += [Part((self.reader.beaten(number),)) for number in fallen]
         variable = self.variable(name)
         for part in parts:
             self.follow(part, variable, f"{name} counted")
-        return f"{name}: <{name}> of {sum(part.weight for part in parts)}"
+        return f"<{name}>/{sum(part.weight for part in parts)}"
 
     def goal(self, goal: _Goal) -> tuple[list[Part], int, list[str]]:
         """Give what the game must see for a goal, how much of it, and its counters."""
@@ -275,16 +275,7 @@ class _Writer:
             variable = self.variable("Buildings")
             for part in parts:
                 self.follow(part, variable, "Buildings counted")
-            counters = [f"Buildings: <Buildings>, you need {goal.get('at least', len(parts))}"]
-        if "age" in goal:
-            parts = [Part((self.reader.reached(goal["age"]),))]
-        for name, amount in goal.get("stocks", {}).items():
-            steps = self.counted(self.reader.stock(name, amount))
-            variable = self.variable(name)
-            for part in steps:
-                self.follow(part, variable, f"{name} counted")
-            parts.append(steps[-1])
-            counters.append(f"{name}: <{name}> of {amount}")
+            counters = [f"<Buildings>/{goal.get('at least', len(parts))}"]
         return parts, goal.get("at least", len(parts)), counters
 
 
@@ -305,16 +296,19 @@ def write(scenario: Scenario, reader: Reader, original: Original, mission: str, 
         says, shown = _words(line), short(line)
         if counter := known.get("counter"):
             counted = writer.counter(counter["label"], [writer.conditions[n] for n in counter["conditions"]], [])
-            says, shown = f"{says}\n{counted}", f"{shown}\n{counted}"
+            shown = counter["says"].format(counted)
+            says = f"{shown}\n{says}"
         _ = writer.line(says, shown, header=True).new_condition.timer(timer=FOREVER)
     for goal in known["goals"]:
         line = lines[goal["line"]]
         keep = goal.get("keep", False)
         parts, needed, counters = ([], 0, []) if keep else writer.goal(goal)
         mark = goal.get("mark", NOT_NEEDED if keep else NEEDED)
-        made = writer.line(
-            "\n".join([f"{mark}{_words(line)}", *counters]), "\n".join([f"{mark}{short(line)}", *counters])
-        )
+        says, shown = _words(line), short(line)
+        if counters:  # The number first, and the sentence of the original below it in the full list.
+            shown = goal.get("says", "").format(*counters)
+            says = f"{shown}\n{says}"
+        made = writer.line(f"{mark}{says}", f"{mark}{shown}")
         if keep:
             _ = made.new_condition.timer(timer=FOREVER)
         else:

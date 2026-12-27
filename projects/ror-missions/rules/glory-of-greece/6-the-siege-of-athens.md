@@ -97,7 +97,7 @@ Status: proposed
 - **Does** (shown): 44 Phalanxes in four groups with a few Bowmen and Catapults, and nothing to train more.
 - **Does** (shown): Marches on the city at once. Villagers outside the walls are in danger from the first minute.
 - **Does** (described, Campaign guide): Charges to the last man. Then there is a pause, until a second army does the same.
-- **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good.
+- **Does** (described, Full guide): Trains nobody new. That goes for all three opponents, so each fight makes them weaker for good. The build differs for the Spartan Navy, whose buildings bring it wood for new warships (section 5).
 - **You** (shown): Bring your villagers inside, and keep the walls whole.
 - **Settings** (assumed): first attack minute 1; size all 54, on every level; target your fields north of the wall, and from minute 4:30 the city; never stops before all have fallen.
 
@@ -127,3 +127,5 @@ Status: proposed
 - Two guides say that Athens cannot be held, and move the villagers to the islands in the east. A player held it with walls and ships. Nothing in the file asks for the city.
 - The Spartan Navy trains Triremes: its script asks for the Scout Ship, and the Dock builds what the technologies made of it. By its own id no Trireme came. Both are seen in a test, and so is that the nearest soldiers leave first ([tries 28 and 29](../../tries.md#what-the-tests-answer)).
 - The Thebans have no script. Whether they take the Artifacts for themselves, standing beside them, nobody has seen.
+- **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
+- **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Spartan Navy get 54 wood a minute on Moderate from their 16 standing buildings, 27 wood on Standard and 90 wood on Hard. Each building that falls takes its share with it.

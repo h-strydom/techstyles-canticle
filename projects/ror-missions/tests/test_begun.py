@@ -13,6 +13,7 @@ from ror_missions.ending import end
 from ror_missions.layout import laid_out
 from ror_missions.objectives import write
 from ror_missions.opponents import script_for
+from ror_missions.signals import STEPS
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import built
 from scenarios.library import Scenario, Trigger
@@ -161,8 +162,8 @@ def test_his_script_tells_when_his_wonder_is_begun_and_when_it_is_lost(
 ) -> None:
     text, number = _suite_script() if mission == "suite" else (_script(mission, number), number)
     told, _ = _run(text, [0, 0, 0, 1, 1, 0, 0, 1, 0, 0], warships)
-    assert told == [(3, BEGUN + number), (5, LOST + number)]
-    assert not _run(text, [0] * 10, warships)[0]  # Who never began one has lost none.
+    assert [each for each in told if each[1] < STEPS] == [(3, BEGUN + number), (5, LOST + number)]
+    assert not [each for each in _run(text, [0] * 10, warships)[0] if each[1] < STEPS]  # Never begun, never lost.
 
 
 @pytest.mark.parametrize("warships", [0, 1, 19])

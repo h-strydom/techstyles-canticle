@@ -121,6 +121,7 @@ Status: proposed
 - **Does** (assumed): General opponent, the only one that grows.
 - **Does** (described, Wiki excerpt): Has few soldiers. Sentry Towers and Scout Ships guard the camp.
 - **Does** (described, Full guide): Practically never attacks your island. Later it trains Hoplites.
+- **Does** (assumed): Its army does not get better with time, because it has few soldiers.
 - **You** (shown): Burn the camp. Win the river first.
 - **Settings** (assumed): first attack minute 25; size 2 to 6; target what of yours it has seen on its side of the river; never comes to your islands.
 
