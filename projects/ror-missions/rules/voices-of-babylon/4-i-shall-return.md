@@ -68,6 +68,9 @@ Status: proposed
 - **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
 - **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
+- **Does** (assumed): Whoever a ship has landed and has nothing left to do goes on to your nearest building or person on that land. On Hard on 2026-12-28 they stood still once your town there had fallen.
+- **Does** (assumed): A Stone Thrower of theirs that stays still for about a minute with something of yours about 12 tiles away is told to attack it. On Hard on 2026-12-28 the first crew never left its beach, and why is not known.
+- **Does** (assumed): Their warships wait off the beach, so that no hull shuts the landed in. Seen on Hard on 2026-12-28: a War Galley lay across the way out, and they stood.
 - **Settings** (assumed): first attack minute 4, which is the first wave of the script, with 22 on foot and horse against Babylon, while the armies on the map fight from the first seconds; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
 
 ## 5. Open doubts and known faults

@@ -63,6 +63,7 @@ class Leader:
     cut: tuple[tuple[int, int, int], ...] = ()  # Circles over what his soldiers cannot reach on foot.
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
     alone: bool = False  # He starts without a villager.
+    over_water: bool = False  # Whoever his transport sets ashore cannot walk home.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -136,6 +137,9 @@ def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
     # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
     boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
+    if _boards(settings) and leads.over_water:
+        boarding.append("up-remove-objects search-local object-data-group-flag == errand")
     return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
 
 
@@ -233,6 +237,10 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.rule(["up-compare-goal gl-time g:>= gl-war"], [f"set-signal {leads.number}", "disable-self"])
 
 
+# Left out of a group that is made anew, a man keeps its number (tries.md, row 45). So it is taken off first.
+ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
+
+
 def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     """Pick the soldiers of a wave. New mounted archers join those who are still out."""
     attack = settings.get("attack", {})
@@ -272,9 +280,9 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
             rules.constant(name, value)
         first = _first(settings, f"c: {ALL_OF_OURS}")
         picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
-        picks = ["up-reset-group c: wave", *mixed(picking)]
+        picks = [*ANEW, *mixed(picking)]
     else:
-        picks = ["up-reset-group c: wave", *_found(settings, leads, f"c: {ALL_OF_OURS}")]
+        picks = [*ANEW, *_found(settings, leads, f"c: {ALL_OF_OURS}")]
         picks += _nearest() if attack.get("nearest") else []
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
@@ -476,7 +484,7 @@ def _aim(rules: Rules, leads: Leader, attack: Attack) -> None:
     if leads.cut and attack.get("how") != "ships":
         rules.rule(when, actions)
         for place in range(0, len(leads.cut), CIRCLES_A_RULE):
-            rules.rule(when, _across(leads.cut[place : place + CIRCLES_A_RULE]))
+            rules.rule(when, across(leads.cut[place : place + CIRCLES_A_RULE]))
         actions = []
     actions += [
         "up-set-target-point gl-own-x",
@@ -486,15 +494,15 @@ def _aim(rules: Rules, leads: Leader, attack: Attack) -> None:
     rules.rule(when, actions)
 
 
-def _across(circles: tuple[tuple[int, int, int], ...]) -> list[str]:
+def across(circles: tuple[tuple[int, int, int], ...], at: str = "gl-off") -> list[str]:
     """Drop the targets that lie across the water."""
     return [
         action
         for x, y, far in circles
         for action in (
-            f"set-goal gl-off-x {x}",
-            f"set-goal gl-off-y {y}",
-            "up-set-target-point gl-off-x",
+            f"set-goal {at}-x {x}",
+            f"set-goal {at}-y {y}",
+            f"up-set-target-point {at}-x",
             f"up-remove-objects search-remote object-data-distance < {far}",
         )
     ]
