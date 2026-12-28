@@ -279,7 +279,7 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
         if path.suffix in {".per", ".py"}
         for found in re.finditer(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
     }
-    assert len(asked) == 3
+    assert len(asked) == 5
     assert {found for _, found in asked} == {"0 0"}
 
 
