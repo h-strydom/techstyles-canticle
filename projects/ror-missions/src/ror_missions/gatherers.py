@@ -33,6 +33,10 @@ BOUNDS = {
 }
 SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
+FARM_NOW = 100  # For whoever presses: more never lay there, and his food gatherers stood without a Farm.
+GOLD_AT_LEAST = 500  # Above this gold is plenty, at the lowest, for whoever presses.
+AGE_GOAL = 284  # 1 while the gold is for an age.
+IRON, COMPLETE = 103, 3  # The technology of the Iron Age, and the status of one that is done.
 REACH = 30  # Tiles. The walk with a load that general/town.per allows.
 FARM_WOOD = 300  # So much wood lies there for a further Farm, so that ships and transports are not kept waiting.
 EVERY = 60  # Seconds.
@@ -56,51 +60,72 @@ def forgotten() -> list[str]:
     return [f"set-goal gl-moved-{source}-{short} 0" for source, short in PAIRS]
 
 
-def _there(kind: str) -> list[str]:
+def _there(kind: str, farm: int) -> list[str]:
     """Return what must hold before villagers move to a resource: a place where they can work."""
     if kind == "food":
-        return [f"wood-amount >= {FARM_WOOD}"]
+        return [f"wood-amount >= {farm}"]
     return [f"dropsite-min-distance {kind} > 0", f"dropsite-min-distance {kind} <= {REACH}"]  # -1: there is none.
 
 
-def _gone(kind: str) -> list[str]:
+def _gone(kind: str, farm: int) -> list[str]:
     """Return what holds when those who moved to a resource have no place to work any more."""
     none = f"or (dropsite-min-distance {kind} < 1) (dropsite-min-distance {kind} > {REACH})"
-    return [none, f"wood-amount < {FARM_WOOD}"] if kind == "food" else [none]
+    return [none, f"wood-amount < {farm}"] if kind == "food" else [none]
 
 
-def balance(waits: list[str]) -> str:
-    """Return the rules. `waits` is what a farm waits for."""
+def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> str:
+    """Return the rules. `waits` is what a farm waits for.
+
+    With `gold`, the gold of one of his largest waves, gold is plenty above that already: it lay unused while food and
+    wood held his attacks back (Acropolis, minute 9: 771 of gold, 61 of food). Then half of his `share` of gold goes to
+    each of the two, and a Farm waits for less wood, because it never had more (Canaan: under 60 up to minute 14).
+    While he saves for an age with the gold `age` as its price, gold is plenty only beyond that price and a wave.
+    """
+    farm = FARM_NOW if gold else FARM_WOOD
+    bounds = dict(BOUNDS)
+    if gold:
+        plenty = max(GOLD_AT_LEAST, gold)
+        bounds["gold"] = bounds["gold"]._replace(plenty=plenty, low=plenty // 2)
     rules = Rules()
     for number, (source, short) in enumerate(PAIRS):
         rules.constant(f"gl-moved-{source}-{short}", GOALS + number)
     rules.constant("gl-balance-at", GOALS + len(PAIRS))
     rules.constant("gl-farms-short", GOALS + len(PAIRS) + 1)
     rules.rule(["true"], [*forgotten(), "set-goal gl-balance-at 0", "disable-self"])
+    saves = bool(gold and age)
+    if saves:
+        rules.constant("gl-age-gold", AGE_GOAL)
+        rules.rule(["true"], ["set-goal gl-age-gold 0"])
+        price = age + gold
+        rules.rule([f"up-research-status c: {IRON} < {COMPLETE}", f"gold-amount < {price}"], ["set-goal gl-age-gold 1"])
     due = "up-compare-goal gl-time g:>= gl-balance-at"
     later = ["up-modify-goal gl-balance-at g:= gl-time", f"up-modify-goal gl-balance-at c:+ {EVERY}"]
     for source, short in PAIRS:
         moved = f"gl-moved-{source}-{short}"
+        part = share // 2 if gold and share and source == "gold" else PART
         theirs, his = (f"sn-{each}-gatherer-percentage" for each in (source, short))
-        back = [f"up-modify-sn {theirs} c:+ {PART}", f"up-modify-sn {his} c:- {PART}", f"set-goal {moved} 0", *later]
-        over = f"or ({short}-amount > {BOUNDS[short].enough}) ({source}-amount < {BOUNDS[source].low})"
+        back = [f"up-modify-sn {theirs} c:+ {part}", f"up-modify-sn {his} c:- {part}", f"set-goal {moved} 0", *later]
+        over = f"or ({short}-amount > {bounds[short].enough}) ({source}-amount < {bounds[source].low})"
         rules.rule([f"goal {moved} 1", due, over], back)
-        rules.rule([f"goal {moved} 1", due, *_gone(short)], back)
+        rules.rule([f"goal {moved} 1", due, *_gone(short, farm)], back)
+        if saves and source == "gold":
+            rules.rule([f"goal {moved} 1", due, "goal gl-age-gold 1"], back)
         # So each can give back all that he got, and no share goes below nothing.
-        chain = [f"gl-moved-{other}-{source}" for other in BOUNDS if other != source]
-        chain += [f"gl-moved-{short}-{other}" for other in BOUNDS if other != short]
+        chain = [f"gl-moved-{other}-{source}" for other in bounds if other != source]
+        chain += [f"gl-moved-{short}-{other}" for other in bounds if other != short]
         rules.rule(
             [
                 f"goal {moved} 0",
                 *(f"goal {each} 0" for each in chain),
+                *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
                 due,
-                f"{short}-amount < {BOUNDS[short].short}",
-                f"{source}-amount > {BOUNDS[source].plenty}",
-                f"strategic-number {theirs} >= {PART}",
+                f"{short}-amount < {bounds[short].short}",
+                f"{source}-amount > {bounds[source].plenty}",
+                f"strategic-number {theirs} >= {part}",
                 f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
-                *_there(short),
+                *_there(short, farm),
             ],
-            [f"up-modify-sn {theirs} c:- {PART}", f"up-modify-sn {his} c:+ {PART}", f"set-goal {moved} 1", *later],
+            [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later],
         )
     rules.rule(
         ["true"],
@@ -115,7 +140,7 @@ def balance(waits: list[str]) -> str:
             *waits,
             "or (goal gl-moved-wood-food 1) (goal gl-moved-gold-food 1)",
             "up-compare-goal gl-farms g:< gl-farms-short",
-            f"wood-amount >= {FARM_WOOD}",
+            f"wood-amount >= {farm}",
             "up-pending-objects c: farm-first < 2",
             "can-build farm-first",
         ],
@@ -169,7 +194,7 @@ def feeding(settings: Settings, waits: list[str]) -> str:
         [
             *waits,
             "up-compare-goal gl-farms g:< gl-farms-fed",
-            f"wood-amount >= {FARM_WOOD}",
+            f"wood-amount >= {FARM_NOW}",
             "up-pending-objects c: farm-first < 2",
             "can-build farm-first",
         ],

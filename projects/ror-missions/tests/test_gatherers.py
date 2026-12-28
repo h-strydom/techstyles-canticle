@@ -104,7 +104,7 @@ def test_villagers_leave_what_piles_up_for_the_food_and_come_back() -> None:
     town.store = {"food": 40, "wood": 3000, "gold": 3000}
     for second in range(600):
         town.run(second)
-    assert town.share == {"food": 75, "wood": 15, "gold": 10, "stone": 0}
+    assert town.share == {"food": 70, "wood": 15, "gold": 15, "stone": 0}
     town.store = {"food": 1300, "wood": 3000, "gold": 3000}
     for second in range(600, 1200):
         town.run(second)
@@ -171,15 +171,15 @@ def test_they_come_back_when_the_gold_runs_out() -> None:
 
 def test_nobody_moves_to_the_food_without_wood_for_a_farm() -> None:
     town = Town()
-    _hour(town, {"food": 0, "wood": 150, "gold": 3000})
-    assert town.changes == []
+    _hour(town, {"food": 0, "wood": 90, "gold": 3000})
+    assert town.share["food"] == 45  # Wood is short himself, so gold goes there alone.
 
 
 def test_a_gold_share_of_a_fifth_can_be_left() -> None:
     town = Town("ascent-of-egypt-10")
     town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
     _hour(town, {"food": 40, "wood": 400, "gold": 3000})
-    assert town.share == {"food": 60, "wood": 35, "gold": 5, "stone": 0}
+    assert town.share == {"food": 55, "wood": 45, "gold": 0, "stone": 0}  # His Farms take the wood.
 
 
 @pytest.mark.parametrize("seed", range(20))
@@ -200,7 +200,7 @@ def test_no_share_goes_below_nothing(seed: int) -> None:
 def test_farms_leave_the_wood_that_ships_wait_for() -> None:
     text = script_for(load(MISSIONS[CANAAN]), CANAAN, 2)
     (farms,) = (rule for rule in rules(text) if "gl-farms-short" in rule.partition("=>")[0])
-    assert "(wood-amount >= 300)" in farms
+    assert "(wood-amount >= 100)" in farms  # More never lay there with a town that presses.
 
 
 def test_food_that_he_saves_for_an_age_or_a_dearer_kind_keeps_its_villagers() -> None:
@@ -215,9 +215,9 @@ def test_wood_comes_first_when_food_and_wood_are_short_as_wood_makes_the_farms()
     town = Town()
     town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
     _hour(town, {"food": 40, "wood": 50, "gold": 3000})
-    assert town.share == {"food": 45, "wood": 50, "gold": 5, "stone": 0}
+    assert town.share == {"food": 45, "wood": 45, "gold": 10, "stone": 0}
     _hour(town, {"food": 40, "wood": 600, "gold": 3000}, 600)
-    assert town.share == {"food": 60, "wood": 35, "gold": 5, "stone": 0}
+    assert town.share == {"food": 55, "wood": 45, "gold": 0, "stone": 0}
 
 
 def test_they_leave_the_food_when_there_is_none_to_gather_and_no_wood_for_a_farm() -> None:
@@ -227,7 +227,7 @@ def test_they_leave_the_food_when_there_is_none_to_gather_and_no_wood_for_a_farm
     _hour(town, {"food": 40, "wood": 900, "gold": 900})
     assert town.share["food"] > start["food"]
     town.distance["food"] = -1
-    _hour(town, {"food": 350, "wood": 100, "gold": 350}, 600)
+    _hour(town, {"food": 350, "wood": 90, "gold": 350}, 600)
     assert town.share == start
 
 
@@ -295,3 +295,34 @@ def test_the_sheets_and_the_settings_name_the_same_weak_towns() -> None:
         if his.get("town", {}).get("weak")
     }
     assert said == named
+
+
+def test_gold_that_lies_unused_feeds_the_others() -> None:
+    """Seen on the Acropolis on Hard, minute 9: gold 771, food 61 and wood 91. His waves cost no gold."""
+    town = Town("glory-of-greece-2")
+    town.share = {"food": 50, "wood": 30, "gold": 20, "stone": 0}
+    town.store = {"food": 61, "wood": 91, "gold": 771}
+    town.run(60)
+    assert town.share["gold"] < 20, town.share
+
+
+def test_gold_beyond_the_next_wave_sends_all_its_men_to_wood_and_food() -> None:
+    """Seen in Siege in Canaan on Hard, minute 14: gold 1063, food under 43 and wood under 60.
+
+    A move to the food waited for 300 wood, which never came.
+    """
+    town = Town()
+    town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
+    town.store = {"food": 20, "wood": 60, "gold": 1063}
+    town.run(0)
+    town.store["wood"] = 150  # More cut wood, so there is some for a Farm.
+    town.run(60)
+    assert town.share == {"food": 55, "wood": 45, "gold": 0, "stone": 0}
+
+
+def test_soldiers_beyond_the_next_wave_wait_for_the_villagers() -> None:
+    """They ate every bit of food: 18 villagers at minute 14, where 33 are wanted."""
+    text = script_for(load(MISSIONS[CANAAN]), CANAAN, 2)
+    wait = "(or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at))"
+    assert [rule for rule in rules(text) if "(train " in rule and wait in rule]
+    assert "(up-modify-goal gl-spare-at g:= gl-villagers-wanted)" in text

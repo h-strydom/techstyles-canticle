@@ -17,22 +17,33 @@ from ror_missions.settings import all_settings
 CANAAN = "ascent-of-egypt-12"
 HARD = "(difficulty <= 1)"
 PICK = "(up-create-group 0 0 c: wave)"
+LAST: dict[int, int] = {}  # By second: the size of the wave before. Without one it was large.
 
 
 def _script(mission: str = CANAAN, number: int = 2) -> str:
     return script_for(load(MISSIONS[mission]), mission, number)
 
 
-def _wave(second: int, size: int, ready: int, largest: int = 16, *, hard: bool = True) -> tuple[int, int]:
+def _wave(second: int, size: int, ready: int, largest: int = 16, *, town: str = "hard") -> tuple[int, int]:
     """Run one pass. Give the size that the picking rules see, and the size that stays for the next pass."""
-    goals = {"gl-time": second, "gl-wave-size": size, "gl-ready": ready, "gl-largest": largest}
+    goals = {
+        "gl-time": second,
+        "gl-wave-size": size,
+        "gl-ready": ready,
+        "gl-largest": largest,
+        "gl-last": LAST.get(second, 40),
+    }
     seen = size
     for rule in rules(_script()):
         facts, _, actions = rule.partition("=>")
         actions = actions.partition("(defconst")[0]  # What stands before the next rule is none of this one.
         if PICK in actions:
             seen = goals["gl-wave-size"]
-        if "gl-extra" not in actions or (HARD in facts and not hard):
+        if (
+            not re.search(r"gl-(extra|fifths)", actions)
+            or (HARD in facts and town == "easier")
+            or ("food-amount" in facts and town != "rich")
+        ):
             continue
         due = re.search(r"up-compare-goal gl-time c:>= (\d+)", facts)
         if due and second < int(str(due[1])):
@@ -80,7 +91,7 @@ def test_nobody_is_added_where_nobody_is_spare() -> None:
 
 
 def test_the_easier_levels_are_as_they_were() -> None:
-    assert _wave(2000, 16, 60, hard=False) == (16, 16)
+    assert _wave(2000, 16, 60, town="easier") == (16, 16)
     added = [rule for rule in rules(_script()) if "gl-extra" in rule.partition("=>")[2].partition("(defconst")[0]]
     assert added
     assert all(HARD in rule.partition("=>")[0] for rule in added)
@@ -110,3 +121,24 @@ def test_who_does_not_press_is_helped_as_before(mission: str, number: int) -> No
     assert "(up-compare-goal gl-time c:>= 1200)" in text
     assert "(up-modify-goal gl-extra c:/ 4)" in text
     assert "gl-extra c:min 40" not in text
+
+
+@pytest.mark.parametrize(("second", "ready", "sent"), [(899, 60, 16), (960, 30, 24), (960, 60, 32)])
+def test_a_rich_town_sends_larger_waves_at_once(second: int, ready: int, sent: int) -> None:
+    """Seen in Siege in Canaan on Hard: 2438 wood and 1592 food lay unused at minute 30."""
+    assert _wave(second, 16, ready, town="rich") == (sent, 16)
+
+
+def test_a_rich_town_researches_what_would_come_later_and_keeps_more_at_home() -> None:
+    mine = rules(_script())
+    rich = [rule for rule in mine if "(food-amount >= 800)" in rule.partition("=>")[0]]
+    assert any("(research " in rule for rule in rich)
+    assert any("(up-modify-goal gl-over c:+ 2)" in rule for rule in rich)
+    assert all(HARD in rule.partition("=>")[0] for rule in rich)
+
+
+@pytest.mark.parametrize(("last", "sent"), [(12, 18), (16, 24), (24, 32)])
+def test_the_riches_grow_a_wave_by_half_at_most(last: int, sent: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """From 15 to 32 at once is a wall out of nowhere."""
+    monkeypatch.setitem(LAST, 970, last)
+    assert _wave(970, 16, 60, town="rich") == (sent, 16)

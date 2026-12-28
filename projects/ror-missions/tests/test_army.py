@@ -284,10 +284,12 @@ def test_what_comes_on_top_takes_only_what_the_next_wave_leaves(mission: str, nu
 
 @every_army
 def test_he_pays_nothing_for_the_technologies_of_a_step(mission: str, number: int) -> None:
+    """Unless he is rich on Hard: what lies unused buys them before their minute (#4286)."""
     his, text = _his(mission, number), _text(mission, number)
     for step in his.get("army", []):
         for name in step.get("researches", []):
-            assert f"(research {RESEARCHES[name]})" not in text, name
+            pays = [rule for rule in rules(text) if f"(research {RESEARCHES[name]})" in rule]
+            assert all("(food-amount >= 800)" in rule for rule in pays), name
 
 
 @every_army

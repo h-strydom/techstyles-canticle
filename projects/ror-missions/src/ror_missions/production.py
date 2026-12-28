@@ -16,6 +16,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import Settings, presses, rome_id
+from ror_missions.surplus import RICH
 
 HARD = "difficulty <= 1"
 TRAINS_AT = {
@@ -127,6 +128,7 @@ def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int)
         some = places[start : start + AT_ONCE]
         rules.rule(["true"], [f"up-modify-goal gl-more-{place} g:= gl-wanted-{place}" for place in some])
     rules.rule([HARD], ["up-modify-goal gl-over g:= gl-target", "up-modify-goal gl-over c:- 2"])
+    rules.rule([HARD, *RICH], ["up-modify-goal gl-over c:+ 2"])  # A rich town keeps half a sheet more.
     # Whoever only replaces what he loses keeps his number.
     most = {*settings.get("most", {}), *settings.get("counted", [])}
     grown = [place for place in places if kinds[place - 1] in GROWS - most]

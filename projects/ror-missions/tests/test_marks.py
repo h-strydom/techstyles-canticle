@@ -65,7 +65,7 @@ def test_a_round_of_waves_and_landings_keeps_each_mark_to_its_own() -> None:
     (board,) = _with("(up-modify-group-flag 1 c: landing)")
     (sail_back,) = (rule for rule in _with("(up-modify-group-flag 0 c: landing)") if "up-target-point" in rule)
     parts = rules(_script())
-    first = next(place for place, rule in enumerate(parts) if "(up-reset-group c: wave)" in rule and "up-find" in rule)
+    first = next(place for place, rule in enumerate(parts) if "g:>= gl-next-wave)" in rule.partition("=>")[0])
     last = next(place for place, rule in enumerate(parts) if "(up-create-group 0 0 c: wave)" in rule)
     leave = parts[first : last + 1]
     (counted,) = _with("(up-modify-group-flag 1 c: wave)")

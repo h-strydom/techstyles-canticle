@@ -7,17 +7,19 @@ budge for villagers."
 import math
 import re
 from functools import cache
+from typing import final
 
 import pytest
-from mission_reading import MISSIONS
+from mission_reading import MISSIONS, rules
 from test_guards_home import called_to
 
+from ror_missions.conversion import new_object
 from ror_missions.guards_home import THERE, home_posts
 from ror_missions.kept import load
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original, Player
-from ror_missions.rally import AWAY, GATHERED, MOST, places
+from ror_missions.rally import AWAY, DOOR_REACH, GATHERED, MOST, doors, places, ring
 from ror_missions.reach import CLOSED, Ground, pieces
 from ror_missions.settings import Settings, all_settings
 from ror_missions.shores import MAKERS, boarding
@@ -153,3 +155,93 @@ def test_the_canaanites_have_room_near_every_building() -> None:
     found = places(original, player, his)
     for maker in ((63.5, 27.5), (86.5, 15.5)):
         assert any(math.dist(place, maker) <= 12 for place in found), maker
+
+
+DOOR = 5  # So far from a building is nobody at its door. A Stable in a corner of Canaan has no room farther off.
+
+
+@final
+class _Walks:
+    """The buildings that train, and where the gather rules of a script send what each of them trains."""
+
+    def __init__(self, player: Player) -> None:
+        self.standing = [(int(t.x), int(t.y), t.kind) for t in player.objects if object_name(t.kind) in MAKERS]
+        self.ids = {new_object(kind): kind for _, _, kind in self.standing}
+        self.goals = dict[str, int]()
+        self.found = dict[tuple[int, int], tuple[int, int]]()
+        self.at, self.near, self.bounds = (0, 0), (0, 0), (0, 0)
+        self.chosen = list[tuple[int, int]]()
+
+    def do(self, words: list[str]) -> None:
+        match words:
+            case ["set-goal", name, value]:
+                self.goals[name] = int(value)
+            case ["up-set-target-point", name]:
+                self.at = (self.goals[name], self.goals[name.replace("-x", "-y")])
+            case ["up-full-reset-search"]:
+                self.chosen, self.bounds = [], (0, 999)
+            case ["up-filter-distance", "c:", low, "c:", high]:
+                self.bounds, self.near = (int(low), int(high)), self.at
+            case ["up-find-local", "c:", kind, "c:", _]:
+                low, high = self.bounds
+                self.chosen += [
+                    (x, y)
+                    for x, y, his in self.standing
+                    if self.ids.get(int(kind)) == his and low <= math.dist((x, y), self.near) <= high
+                ]
+            case ["up-target-point", name, "11", *_]:  # `action-gather`, written as its number.
+                for building in self.chosen:
+                    self.found[building] = (self.goals[name], self.goals[name.replace("-x", "-y")])
+            case _:
+                pass
+
+
+def _gather_points(mission: str, number: int) -> dict[tuple[int, int], tuple[int, int]]:
+    """Run the rules that set gather points. Give for each building that trains where its men then walk to."""
+    original, player, _ = _his(mission, number)
+    walks = _Walks(player)
+    for rule in rules(_script(mission, number)):
+        if "gather" not in rule and "gl-door" not in rule:
+            continue
+        actions = rule.partition("=>")[2].partition("(defconst")[0]
+        for action in re.finditer(r"^\s+\((.*)\)$", actions, re.MULTILINE):
+            walks.do(str(action[1]).split())
+    assert original
+    return walks.found
+
+
+@pytest.mark.parametrize(("mission", "number"), [("glory-of-greece-2", 2), (CANAAN, 2)])
+def test_men_who_are_trained_walk_to_a_place_away_from_every_door(mission: str, number: int) -> None:
+    """Seen on the Acropolis, 2026-12-28: a row along the front of the Barracks, and the place empty.
+
+    Men kept for a wave stood within the ring of the place, five tiles from the Barracks, so nobody called them.
+    """
+    player = _his(mission, number)[1]
+    points = _gather_points(mission, number)
+    makers = [(int(x), int(y)) for x, y in _makers(player)]
+    with_a_place = [
+        maker for maker in makers if any(math.dist(place, maker) <= 22 for place in _posts(mission, number)[0])
+    ]
+    for maker in with_a_place:
+        assert maker in points, maker
+        assert all(math.dist(points[maker], each) >= DOOR for each in makers), points[maker]
+
+
+@pytest.mark.parametrize(("mission", "number"), TOWNS)
+def test_no_door_lies_within_the_ring_of_a_place(mission: str, number: int) -> None:
+    """Seen on the Acropolis: the place lay 5 tiles from the Barracks, and who was 7 near to it had arrived."""
+    original, player, his = _his(mission, number)
+    for place in places(original, player, his):
+        for maker in _makers(player):
+            assert math.dist(place, maker) - DOOR_REACH > ring(place, player) - 1, (place, maker)
+
+
+@pytest.mark.parametrize(("mission", "number"), TOWNS)
+def test_whoever_waits_at_a_door_is_sent_to_its_place(mission: str, number: int) -> None:
+    """Also where a post of guards who start there is near: in Canaan one lies 6 tiles from the Archery Range."""
+    original, player, his = _his(mission, number)
+    found = places(original, player, his)
+    for door in doors(original, player, his, found):
+        (x, y), place = door.spot, door.place
+        for man in ((x + 2, y + 2), (x - 2, y + 2), (x, y + 2.5), (x + 2.5, y)):
+            assert place in called_to(mission, number, man), ((x, y), man)

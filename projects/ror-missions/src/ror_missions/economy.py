@@ -36,7 +36,7 @@ def _shares(settings: Settings) -> list[int]:
     return [food, wood, stone, gold]
 
 
-def _leaving(settings: Settings) -> tuple[list[str], list[str]]:
+def leaving(settings: Settings) -> tuple[list[str], list[str]]:
     """Name the kinds that leave in waves, and those that go aboard a transport."""
     trains = settings.get("trains", {})
     ships = [name for name in trains if name in SHIPS]
@@ -52,7 +52,7 @@ def _price(player: Player, settings: Settings, names: list[str]) -> list[float]:
 def demand(player: Player, settings: Settings, level: str) -> list[float]:
     """Give what his largest waves and his voyages ask in a minute, all of them lost, for each resource."""
     values, attack = numbers(level, settings), settings.get("attack", {})
-    leave, soldiers = _leaving(settings)
+    leave, soldiers = leaving(settings)
     found = [0.0] * len(RESOURCES)
     if attack and "follows" not in attack and leave and values["gl-pause"]:
         for place, each in enumerate(_price(player, settings, leave)):
@@ -130,6 +130,15 @@ def _affords(settings: Settings, level: str) -> int:
     villagers = numbers(level, settings)["gl-villagers-wanted"]
     brought = sum(villagers * share / 100 * A_MINUTE[place] for place, share in enumerate(_shares(settings)))
     return max(2, int(brought // A_BUILDING))
+
+
+def gold_of_a_wave(player: Player, settings: Settings) -> int:
+    """Give the gold that one of his largest waves costs on Hard, and 0 for who does not press."""
+    leave, _ = leaving(settings)
+    if not presses(settings) or not leave:
+        return 0
+    gold = _price(player, settings, leave)[RESOURCES.index("gold")]
+    return max(1, round(numbers("hard", settings)["gl-largest"] * gold))
 
 
 def settle(player: Player, settings: Settings) -> Settings:

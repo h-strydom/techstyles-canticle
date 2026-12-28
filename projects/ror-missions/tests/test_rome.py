@@ -69,7 +69,7 @@ def test_a_wave_by_land_leaves_those_who_are_ashore() -> None:
     rules = _rules(OURS.script("2", 2))
     (leaves,) = (place for place, rule in enumerate(rules) if "up-create-group 0 0 c: wave" in rule)
     facts = rules[leaves].partition("=>")[0]
-    picks = "".join(rule.partition("=>")[2] for rule in rules[:leaves] if rule.partition("=>")[0] == facts)
+    picks = "".join(rule.partition("=>")[2] for rule in rules[: leaves + 1] if rule.partition("=>")[0] == facts)
     assert "(up-reset-group c: wave)" in picks
     assert "(up-set-target-point gl-shore-x)" in picks
     assert "up-remove-objects 1 44 g:< gl-ashore" in picks
