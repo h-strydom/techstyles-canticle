@@ -10,6 +10,7 @@ from crucible.civs.delivery import of_version
 from crucible.civs.load import Catalogue, load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.official import SAME, compare, names_not_in
+from crucible.civs.page import page
 from crucible.civs.words import Words
 from techtree.tree import load as load_tree
 
@@ -46,9 +47,10 @@ def _differences(catalogue: Catalogue, civ: str, tree: Path) -> None:
 
 
 def main(arguments: list[str] | None = None) -> int:
-    """Run one of the three commands."""
+    """Run one of the commands."""
     parser = argparse.ArgumentParser(prog="crucible.civs")
-    _ = parser.add_argument("command", choices=("cards", "ways", "compare"))
+    _ = parser.add_argument("command", choices=("cards", "ways", "compare", "page"))
+    _ = parser.add_argument("--out", type=Path, default=Path("pieces.html"), help="where `page` writes")
     _ = parser.add_argument("civ", nargs="?", default="", help="only this civilization")
     _ = parser.add_argument("--tree", type=Path, default=TREE, help="the file that `techtree make` wrote")
     options = parser.parse_args(arguments)
@@ -56,7 +58,11 @@ def main(arguments: list[str] | None = None) -> int:
     command, civ, tree = str(values["command"]), str(values["civ"]).lower(), Path(str(values["tree"]))
     catalogue = load()
     pieces = [each for each in catalogue.pieces.values() if each.civ.lower().startswith(civ)]
-    if command == "cards":
+    if command == "page":
+        out = Path(str(values["out"]))
+        _ = out.write_text(page(catalogue), encoding="utf-8")
+        _say(f"written: {out}")
+    elif command == "cards":
         _cards(catalogue, pieces)
     elif command == "ways":
         _ways(pieces)

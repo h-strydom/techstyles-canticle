@@ -42,9 +42,10 @@ Where no step fits without being absurd, there is no higher version.
 uv run python -m crucible.civs cards britons
 uv run python -m crucible.civs ways
 uv run python -m crucible.civs compare
+uv run python -m crucible.civs page --out pieces.html
 ```
 
-`compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. Each line has one label:
+`page` writes one file with every card, for reading. `compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. Each line has one label:
 
 | Label | Meaning |
 |---|---|

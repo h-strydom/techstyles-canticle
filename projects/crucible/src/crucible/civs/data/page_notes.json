@@ -1,0 +1,33 @@
+{
+  "questions": [
+    ["Should the heroes (Liu Bei, Cao Cao, Sun Jian) be pieces?", "No. A hero is one unit for a whole match, and a different kind of thing from a unit that can be trained again."],
+    ["Savar, Legionary and Winged Hussar are upgrades of an ordinary line. What happens when a civilization lacks that line?", "Offer them only to a civilization that has the line."],
+    ["The data holds 23% for Slav farmers where the game tells its players 15%. Which number goes on the card?", "Keep the data's 23% until a match has measured what a Farmer brings in."],
+    ["Seven pieces have only a Normal version, because no higher step fits (for example the Folwark, the Donjon and the Imperial Skirmisher). Is that fine?", "Yes, keep them as Normal only."],
+    ["Some Perfect versions are very large: Fortified Bastions heals 1000 a minute, Shinkichon gives 9 and 3 more projectiles, First Crusade gives 10 Serjeants at each Town Center. Too much?", "Leave them for the first matches and lower what spoils one."],
+    ["Lithuanian food comes with each new Town Center, and the data shows no plain command for it. Keep it that way?", "Keep it and test it early. If nothing can do it, give the food at the start."],
+    ["Some team bonuses are researches of their own civilization in the data (Slav room, Tupi room, Wu houses), so the comparison cannot confirm them. Is that enough?", "Treat them as unsure and put one of them into an early test match."],
+    ["The Persian work rate that grows with the ages is stored another way than we write it. Are our steps right?", "Time one Villager from the Town Center in the Dark Age and one in the Imperial Age."],
+    ["Improved and Perfect of the Saracen market ask no fee at all. Is free trading of resources wanted?", "Yes, it is strong but not absurd."],
+    ["Effects that only one piece has got no verb, so some civilizations have only one unique technology here. Add them anyway?", "Not now. Add a verb when a match has shown that the effect can be done."],
+    ["Perfect for the Jurchens means that their own shots never hurt their own side. Keep it?", "Yes."]
+  ],
+  "left_out": {
+    "Jurchens": ["Meat of hunted and herded animals does not rot", "Thunderclap Bombs (units that explode when they die)"],
+    "Khitans": ["Pastures in place of Farms, with their three researches", "Lamellar Armor (sends damage back)", "Ordo Cavalry (heals while fighting)"],
+    "Khmer": ["No buildings needed for the next age or other buildings", "Farmers need no drop-off"],
+    "Lithuanians": ["Relics raise the attack of Knights and Leitis"],
+    "Mapuche": ["Gold for each unit that a mounted unit defeats"],
+    "Mongols": ["Nomads (lost Houses keep their room)"],
+    "Muisca": ["Monks regain faith faster"],
+    "Portuguese": ["Team research is faster", "Circumnavigation also shows the whole map"],
+    "Romans": ["Team Scorpions can shoot closer", "Comitatenses also gives a charged first blow"],
+    "Saracens": ["Bimaristan (Monks heal several at once)"],
+    "Saxons": ["Soldiers cost less for each Town Center and Castle", "Shield Wall"],
+    "Spanish": ["Gold for each research", "Inquisition also converts faster"],
+    "Tatars": ["More damage from higher ground", "Timurid Siegecraft also brings the Flaming Camel"],
+    "Teutons": ["Soldiers inside a Castle shoot arrows"],
+    "Tupi": ["Fallen units give back part of their cost"],
+    "Varangians": ["Gothikon (guards throw axes)", "Varangian Guards earn gold"]
+  }
+}
