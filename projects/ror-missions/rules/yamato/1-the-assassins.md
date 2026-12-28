@@ -117,5 +117,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
-- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you", "A Light Transport has joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Both were seen in the game on 2026-12-28. The Light Transport that a Priest sees from the start is yours at once and gets no message.
 - **Seen in the game on 2026-12-28:** the campaign screen, the slide with its voice before and after, and the view on Xu Fu. Both villages and the Axemen join. No attack came until 14:23. It is won by the Chieftain and lost with Xu Fu, and mission 2 opens after the win.
