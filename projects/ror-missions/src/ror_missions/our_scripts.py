@@ -14,6 +14,7 @@ NUMBERS = {
     **{"object-data-class": 2, "object-data-action": 5, "object-data-group-flag": 73},
     **{"status-ready": 2, "status-resource": 3, "list-active": 0, "timer-running": 2, "research-available": 1},
     **{"search-local": 1, "search-remote": 2, "search-order-asc": 1},
+    "farm-class": 949,
     **{"position-self": 9, "position-object": 12, "place-point": 3},
     **{"action-default": 0, "action-move": 1, "action-garrison": 7, "action-unload": 9, "action-attack-move": 19},
     **{"archery-class": 900, "building-class": 903, "villager-class": 904, "infantry-class": 906},

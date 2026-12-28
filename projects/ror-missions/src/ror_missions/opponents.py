@@ -25,7 +25,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
-from ror_missions.rally import places
+from ror_missions.rally import hears, places
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import (
@@ -469,8 +469,8 @@ def script_for(original: Original, mission: str, number: int) -> str:
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"
-    gathers = places(original, player) if stays and "trains" in settings else []
-    homes = home_posts(player, gathers) if stays else []
+    gathers = places(original, player, settings) if stays and "trains" in settings else []
+    homes = home_posts(player, gathers, hears(settings)) if stays else []
     text = general(settings, replace(leads, gathers=tuple(gathers)), stops, ships, homes)
     if "calls" not in settings:
         return text
