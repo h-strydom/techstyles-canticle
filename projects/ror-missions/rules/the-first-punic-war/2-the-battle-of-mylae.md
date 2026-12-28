@@ -84,6 +84,7 @@ Status: proposed
 - **Does** (shown): A town with three Hoplites, two Docks and one Scout Ship.
 - **Does** (assumed): General opponent, weaker at sea.
 - **Does** (described, Full guide): Attacks early too, with warships that throw stones.
+- **Does** (assumed): Not a weak town in our build: only its fleet is the smaller one. It has a town and attacks.
 - **Settings** (assumed): first attack minute 9; size 1 to 4 ships; target your fishing boats and your coast; never leaves the War Chest without a guard.
 
 **Watch in the original:** in which minute the first Romans land, and how many. Whether the camp at (35, 32) attacks by itself.

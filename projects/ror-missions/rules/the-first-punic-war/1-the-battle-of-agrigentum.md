@@ -80,6 +80,7 @@ Status: proposed
 - **Does** (shown): A walled town with eight Short Swordsmen, three Barracks and five Sentry Towers.
 - **Does** (assumed): General opponent that always goes for swordsmen.
 - **Does** (described, Wiki excerpt): The weaker of the two, in an open town. It also builds ships.
+- **Does** (assumed): Not a weak town in our build: only its town is open. It attacks in waves as large as those of the other.
 - **Settings** (assumed): first attack minute 10; size 4 to 12; target your Government Center; never leaves its own without a guard.
 
 ### Romans (3), yellow, Roman

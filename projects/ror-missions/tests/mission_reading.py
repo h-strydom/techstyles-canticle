@@ -8,6 +8,8 @@ from ror_missions.originals import Original
 from ror_missions.reach import Ground, pieces
 from scenarios.library import Scenario, Trigger
 
+MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}  # By the names of their settings.
+
 
 def campaign_missions(campaign: str) -> dict[str, Original]:
     """Give the missions of a campaign by their numbers."""

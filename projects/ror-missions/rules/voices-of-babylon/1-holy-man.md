@@ -79,6 +79,7 @@ Status: proposed
 - **Does** (described, Wiki excerpt and Forum): Trains no soldiers in the Stone Age. When you convert a villager in sight of others, they come at the Priest together.
 - **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
+- **Does** (assumed): Weak town. It keeps the shares of its settings.
 - **Settings** (assumed): first attack minute 8 after you begin the war; size 2 to 5; target your villagers and buildings; never before you begin the war. A wave that sees nobody looks near their own town first, then where your Priest starts. They build a Market, so that they can farm.
 
 **Watch in the original:** in which minute the first Sumerians (red) come, and whether they come although you left them alone.

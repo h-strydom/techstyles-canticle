@@ -132,6 +132,7 @@ Status: approved
 - **Does** (shown): Holds three small towns. Five Axemen stand at the first, close to the captives.
 - **Does** (assumed): General opponent of the Tool Age, weaker than the others.
 - **You** (shown): Free the villagers, and you can build a base. Look for the Cavalry that waits for you on the map.
+- **Does** (assumed): Weak town. It keeps the shares of its settings.
 - **Settings** (assumed): first attack minute 12; size 3 to 6; target the freed villagers; never far from its towns before that.
 
 **Watch in the original:** in which minute Babylon (3), yellow, first comes with Cavalry and Stone Throwers on Hard, and how many villagers it has then.
