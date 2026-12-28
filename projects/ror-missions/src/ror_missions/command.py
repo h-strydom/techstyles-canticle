@@ -195,7 +195,8 @@ def _rules(options: _Options) -> int:
 
 
 def _suite(options: _Options) -> int:
-    chosen = [entry for entry in ENTRIES if options.test in ("", entry.name)]
+    # A name before a colon stands for all tests that begin with it.
+    chosen = [entry for entry in ENTRIES if options.test in ("", entry.name, entry.name.partition(":")[0])]
     if not chosen:
         raise UnreadableError(
             f"No test is called {options.test}. The names: {', '.join(each.name for each in ENTRIES)}."

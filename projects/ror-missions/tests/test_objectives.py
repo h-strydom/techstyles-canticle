@@ -246,3 +246,15 @@ def test_no_line_on_the_screen_is_too_long(name: str) -> None:
         if each.display_on_screen:
             shown = re.sub(r"<[^>]*>", "0", each.short_description)
             assert max(map(len, shown.splitlines() or [""])) <= LONGEST_LINE, shown
+
+
+@pytest.mark.parametrize("name", _names())
+def test_no_trigger_says_own_fewer_with_the_flag_not(name: str) -> None:
+    """The game reads that condition as if the flag were not there (F-0050), so "0/6 destroyed" was taken back."""
+    said = [
+        trigger.name
+        for trigger in _built(name).trigger_manager.triggers
+        for condition in trigger.conditions
+        if condition.condition_type == ConditionId.OWN_FEWER_OBJECTS and condition.inverted == 1
+    ]
+    assert said == []
