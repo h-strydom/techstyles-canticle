@@ -1,0 +1,81 @@
+{
+  "civ": "Magyars",
+  "proposed": true,
+  "pieces": [
+    {"id": "magyar_huszar", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Magyar Huszar", "Elite Magyar Huszar"]}
+      ]
+     }},
+    {"id": "wolf_killers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "wild animals", "on": ["Villager (Male)", "Villager (Female)"], "value": 100}
+      ]
+     }},
+    {"id": "cheap_scouts", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@scout_line"], "value": 0.85, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@scout_line"], "value": 0.85}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@scout_line"], "value": 0.7}
+      ]
+     }},
+    {"id": "free_forging", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades", "@infantry_armor_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "quick_mounted_archers", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@mounted_archers"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@mounted_archers"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@mounted_archers", "@scout_line"], "value": 1.5}
+      ]
+     }},
+    {"id": "corvinian_army", "slot": "technology", "technology": "Corvinian Army", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 0}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar", "@knight_line"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar", "@knight_line", "@cavalry_archer_line"], "value": 0}
+      ]
+     }},
+    {"id": "recurve_bow", "slot": "technology", "technology": "Recurve Bow", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@mounted_archers"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@mounted_archers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@mounted_archers", "@foot_archers"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@mounted_archers", "@foot_archers"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@mounted_archers", "@foot_archers"], "value": 2},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@mounted_archers", "@foot_archers"], "value": 2}
+      ]
+     }}
+  ]
+}

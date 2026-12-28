@@ -1,0 +1,104 @@
+{
+  "civ": "Malay",
+  "proposed": true,
+  "pieces": [
+    {"id": "karambit_warrior", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Karambit Warrior", "Elite Karambit Warrior"]}
+      ]
+     }},
+    {"id": "quick_ages", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_time", "technologies": ["@age_ups"], "value": 0.6}
+      ],
+      "improved": [
+        {"do": "techs_time", "technologies": ["@age_ups"], "value": 0.4}
+      ],
+      "perfect": [
+        {"do": "techs_time", "technologies": ["@age_ups"], "value": 0.4},
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.85}
+      ]
+     }},
+    {"id": "free_infantry_armour", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@infantry_armor_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@infantry_armor_upgrades", "@melee_attack_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@infantry_armor_upgrades", "@melee_attack_upgrades", "@archer_armor_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "cheap_elephants", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@battle_elephant_line"], "value": 0.75, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["@battle_elephant_line"], "value": 0.75, "from_age": "castle"},
+        {"do": "times", "stat": "food_cost", "on": ["@battle_elephant_line"], "value": 0.8667, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["@battle_elephant_line"], "value": 0.8667, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@battle_elephant_line"], "value": 0.65},
+        {"do": "times", "stat": "gold_cost", "on": ["@battle_elephant_line"], "value": 0.65}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@elephants"], "value": 0.65},
+        {"do": "times", "stat": "gold_cost", "on": ["@elephants"], "value": 0.65}
+      ]
+     }},
+    {"id": "fish_traps", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fish Trap"], "value": 0.6667},
+        {"do": "food_held", "on": ["Fish Trap"], "value": 3}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fish Trap"], "value": 0.6667},
+        {"do": "food_held", "on": ["Fish Trap"], "value": 3},
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fish Trap"], "value": 0.3333},
+        {"do": "food_held", "on": ["Fish Trap"], "value": 5},
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.1}
+      ]
+     }},
+    {"id": "dock_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Dock"], "value": 6}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Dock"], "value": 12}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Dock", "@towers"], "value": 12}
+      ]
+     }},
+    {"id": "thalassocracy", "slot": "technology", "technology": "Thalassocracy", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Harbor"]}
+      ]
+     }},
+    {"id": "forced_levy", "slot": "technology", "technology": "Forced Levy", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["@militia_line"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["@militia_line"], "value": 20}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["@militia_line"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["@militia_line"], "value": 15}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["@militia_line"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["@militia_line"], "value": 10}
+      ]
+     }}
+  ]
+}

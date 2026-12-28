@@ -1,0 +1,73 @@
+{
+  "civ": "Mongols",
+  "proposed": true,
+  "pieces": [
+    {"id": "mangudai", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Mangudai", "Elite Mangudai"]}
+      ]
+     }},
+    {"id": "hunters", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Hunter"], "value": 1.4}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Hunter", "Shepherd"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Hunter", "Shepherd"], "value": 1.8}
+      ]
+     }},
+    {"id": "quick_cavalry_archers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers", "@foot_archers"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers", "@foot_archers"], "value": 1.5}
+      ]
+     }},
+    {"id": "tough_scouts", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@scout_line", "@steppe_lancer_line"], "value": 1.2, "from_age": "castle"},
+        {"do": "times", "stat": "hit_points", "on": ["@scout_line", "@steppe_lancer_line"], "value": 1.084, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@scout_line", "@steppe_lancer_line"], "value": 1.3008}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@scout_line", "@steppe_lancer_line", "@camel_line"], "value": 1.3008}
+      ]
+     }},
+    {"id": "scout_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@scout_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@scout_line", "@melee_cavalry"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@scout_line", "@melee_cavalry"], "value": 4}
+      ]
+     }},
+    {"id": "drill", "slot": "technology", "technology": "Drill", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 2}
+      ]
+     }}
+  ]
+}

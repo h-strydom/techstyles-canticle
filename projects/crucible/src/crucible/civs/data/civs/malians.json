@@ -1,0 +1,90 @@
+{
+  "civ": "Malians",
+  "proposed": true,
+  "pieces": [
+    {"id": "gbeto", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Gbeto", "Elite Gbeto"]}
+      ]
+     }},
+    {"id": "cheap_buildings", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.85, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]},
+        {"do": "faster", "stat": "train_time", "on": ["@all_buildings"], "value": 1.5, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+      ]
+     }},
+    {"id": "more_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "dropoff_mul", "on": ["Gold Miner"], "resources": ["gold"], "value": 1.1}
+      ],
+      "improved": [
+        {"do": "dropoff_mul", "on": ["Gold Miner"], "resources": ["gold"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "dropoff_mul", "on": ["@miners"], "resources": ["gold", "stone"], "value": 1.2}
+      ]
+     }},
+    {"id": "barracks_armour", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@barracks_units"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@barracks_units"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@barracks_units"], "value": 1, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@barracks_units"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@barracks_units", "@archers"], "value": 3}
+      ]
+     }},
+    {"id": "university_work", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["University"], "value": 1.8}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["University"], "value": 2.6}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["University", "Blacksmith"], "value": 2.6}
+      ]
+     }},
+    {"id": "tigui", "slot": "technology", "technology": "Tigui", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "projectiles", "on": ["Town Center"], "value": 8},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center"], "value": 8}
+      ],
+      "improved": [
+        {"do": "add", "stat": "projectiles", "on": ["Town Center", "@towers"], "value": 8},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center", "@towers"], "value": 8}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "projectiles", "on": ["Town Center", "@towers", "@castles"], "value": 8},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center", "@towers", "@castles"], "value": 8}
+      ]
+     }},
+    {"id": "farimba", "slot": "technology", "technology": "Farimba", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_cavalry"], "value": 5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@cavalry"], "value": 5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@cavalry", "@infantry"], "value": 5}
+      ]
+     }}
+  ]
+}

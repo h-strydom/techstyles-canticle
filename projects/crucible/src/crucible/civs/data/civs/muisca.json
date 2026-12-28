@@ -1,0 +1,111 @@
+{
+  "civ": "Muisca",
+  "proposed": true,
+  "pieces": [
+    {"id": "guecha_warrior", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Guecha Warrior", "Elite Guecha Warrior"]}
+      ]
+     }},
+    {"id": "temple_guard", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Temple Guard", "Elite Temple Guard"]}
+      ]
+     }},
+    {"id": "cheap_age_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["gold"], "technologies": ["@age_ups"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.25}
+      ]
+     }},
+    {"id": "healing_settlements", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Settlement"], "value": 0.67},
+        {"do": "castle_heal", "on": ["@all_military"], "by": ["@settlements"], "value": 1}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Settlement"], "value": 0.5},
+        {"do": "castle_heal", "on": ["@all_military"], "by": ["@settlements"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Settlement"], "value": 0.5},
+        {"do": "castle_heal", "on": ["@all_military"], "by": ["@settlements", "Town Center"], "value": 1}
+      ]
+     }},
+    {"id": "armoured_shooters", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@barracks_units", "@archery_range_units"], "value": 3}
+      ]
+     }},
+    {"id": "free_trade_techs", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking", "@economic_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "long_gold", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3}
+      ],
+      "perfect": [
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3},
+        {"do": "times", "stat": "work_rate", "on": ["Market"], "value": 1.2}
+      ]
+     }},
+    {"id": "herbalism", "slot": "technology", "technology": "Herbalism", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@archers", "@militia_line"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@archers", "@barracks_units"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@archers", "@barracks_units"], "value": 1.3}
+      ]
+     }},
+    {"id": "huaracas", "slot": "technology", "technology": "Huaracas", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Slinger"], "value": 1},
+        {"do": "faster", "stat": "train_time", "on": ["Slinger"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["Slinger", "@skirmishers"], "value": 1},
+        {"do": "faster", "stat": "train_time", "on": ["Slinger", "@skirmishers"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["Slinger", "@skirmishers"], "value": 2},
+        {"do": "faster", "stat": "train_time", "on": ["Slinger", "@skirmishers"], "value": 1.5}
+      ]
+     }}
+  ]
+}
