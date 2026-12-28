@@ -26,6 +26,7 @@ from ror_missions.limits import later_forms, needed, researched_at, studied, tra
 from ror_missions.names import object_name
 from ror_missions.opponents import general, script_for
 from ror_missions.originals import AGES
+from ror_missions.our_scripts import script
 from ror_missions.settings import RESEARCHES, SHARES, Settings, all_settings, numbers, rome_id
 from ror_missions.signals import step_signal
 from ror_missions.waves import leader
@@ -245,7 +246,10 @@ def test_the_waves_are_neither_later_nor_smaller(mission: str, number: int) -> N
     def waves(text: str) -> list[str]:
         """Give the rules that time, size, pick and aim a wave, without the line that finds its siege weapons."""
         marks = ("(up-create-group", "(up-find-remote", "gl-next-wave", "(up-modify-goal gl-wave-size")
+        # Siege weapons that do nothing before a wall have a part of their own (test_stuck.py).
+        own = {rule.partition("\n;")[0].strip() for rule in rules(script("general/siege-walls"))}
         listed = [re.sub(r"\n[^\n]*g: gl-siege\)", "", rule.partition("\n;")[0]).strip() for rule in rules(text)]
+        listed = [rule for rule in listed if rule not in own]
         # A long pick stands in several rules with the same facts. Where it is cut depends on the line left out.
         whole: list[list[str]] = []
         for rule in listed:

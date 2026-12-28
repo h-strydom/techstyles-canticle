@@ -496,6 +496,12 @@ def _across(circles: tuple[tuple[int, int, int], ...]) -> list[str]:
     ]
 
 
+def march(attack: Attack, *, siege: bool) -> str:
+    """Give the orders of a wave on the way. Only one by land with siege weapons has a part for them."""
+    part = script("general/siege-walls") + "\n" if siege and not attack.get("how") else ""
+    return script("general/march").replace("; siege-at-walls\n", part)
+
+
 def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     """Give the parts of a script that send the waves, one after the other."""
     attack = settings.get("attack", {})
@@ -539,4 +545,4 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         _reach(rules)
     yield "\n".join(rules.lines)
-    yield script("general/march")
+    yield march(attack, siege=bool(attack.get("siege")) or brings_siege(settings))

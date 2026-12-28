@@ -45,7 +45,7 @@ Read from the original with the SHA-256 `4dcbb9e957477ec21c5f218285d17ddec73a5cc
 
 ### Differences from the original
 
-- **You** may build walls and towers as far as the original allows them, which in the Tool Age is Small Wall and Watch Tower. The owner, 2026-12-28: "Allow them, as in the original". This is newer than his words of the day before, "No walls/tower upgrades in farming missions".
+- **You** may build walls and towers as far as the original allows them, which in the Tool Age is Small Wall and Watch Tower. It changes nothing in play: both need the Tool Age, and reaching it wins the mission. The owner, 2026-12-28: "Allow them, as in the original". This is newer than his words of the day before, "No walls/tower upgrades in farming missions".
 
 ## 4. Intended behaviour
 
