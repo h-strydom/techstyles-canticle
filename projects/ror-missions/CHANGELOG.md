@@ -8,6 +8,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, half on Hard and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.
+- A few survivors of an attack who stand about no longer hold up the next one for a quarter of an hour: it leaves two minutes after its time at the latest.
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.
 - Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
 - Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
@@ -23,7 +25,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.
 - Farming: you may build Small Walls again, as the original allows, as far as your 100 stone goes. A Watch Tower is allowed too, but costs 150, and the map has no stone. The Dawn of a New Age allows both too, but it is won before you can build one.
-- On Hard, the attacks of an enemy with a town grow a little with every wave after minute 20, out of the soldiers who would only stand at home. For most enemies that is up to 3 more. The most is half as large again, as in Siege in Canaan: 24 in place of 16. Attacks by sea, weak enemies and the easier levels stay as they were.
+- On Hard, the attacks of an enemy with a town grow from minute 15 by about one soldier for every minute, up to twice their largest size, out of the soldiers who would only stand at home. Two in five of them stay. Attacks by sea, weak enemies, Trade, Coup, Holy Man and the easier levels stay as they were.
 - When something joins you, a message in the middle of the screen says what: a town or village that you find, and men and ships who were waiting for you. A group says it once, and two lines come one after the other. What is yours from the start gets none.
 - A Stone Thrower or Catapult of an enemy attack that does nothing while a wall or gate of yours is within 14 tiles is told to attack it. Before, two could stand 10 tiles from your wall once their riders were dead.
 - An enemy with a town who attacks now sends some villagers over when he is short of food, wood or gold while another lies unused, and back later. He moves none to a mine or wood that is not near, or to the food without wood for a Farm. Those who never attack stay as they were, and so do weak enemies and those who save for food or build a Wonder: Lower Egypt, Eber-Nari, the Persian Army, Nineveh and the Huns of The Coming of the Huns.

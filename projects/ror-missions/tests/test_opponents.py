@@ -308,8 +308,8 @@ def test_the_gutians_wait_for_the_captives_and_yamhad_stays_out_of_their_land() 
         next(rule for rule in text.split("(defrule") if "up-create-group 0 0 c: wave" in rule)
         for text in (babylon, yamhad)
     ]
-    assert "(up-group-size c: wave < 1)" in leaves[0]
-    assert "(up-group-size c: wave < 1)" not in leaves[1]  # His mounted archers are joined while they are out.
+    assert "(goal gl-free 1)" in leaves[0]  # The last wave is over, or has had its time.
+    assert "(goal gl-free 1)" not in leaves[1]  # His mounted archers are joined while they are out.
 
 
 def test_the_first_research_holds_the_soldiers_back() -> None:

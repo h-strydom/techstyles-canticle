@@ -98,7 +98,7 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 |---|---|---|---|
 | How long its sources last | See [below](#sources-that-last-longer) | The same as on Standard | Half as long again |
 | Villagers and ages | Two thirds of the villagers. Waits a few minutes before each new age | As the document says | Half as many villagers again. Advances as soon as it can |
-| How often it attacks | First attack after 1.5 times the minutes, and longer pauses | As the document says | First attack after three quarters of the minutes, and shorter pauses |
+| How often it attacks | First attack after 1.5 times the minutes, and pauses 1.2 times the minutes | First attack as the document says, and pauses two thirds of the minutes where a town [attacks](#attacks-come-more-often) | First attack after three quarters of the minutes, and pauses half the minutes |
 | How large | Two thirds of the soldiers | As the document says | A third more |
 | Better habits | None beyond the general opponent | It rebuilds lost villagers first, and calls soldiers home when its town is attacked | Also builds towers beside its mines and woods, and sends small raids against villagers who work outside |
 
@@ -106,8 +106,14 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 - **The two abilities of the general opponent are on every level.** They are repairs and no difficulty.
 - **More villagers and better habits come before gifts.** A player pays for its soldiers with what it gathers. Whoever has a town gets no trickle from us, and whoever attacks and has none gets one [from his buildings](#resources-from-buildings). A gift once at the start is the last resort, the same on every level: the Libyans of [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) get wood and food for their ships, the Minoan Scouts of [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) food for their first villagers, and the pirates of [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) food. Its line *Difficulty* says so openly, with the amount.
 - **The population limit is 200 for everybody**, on every level ([comfort](../comfort.md)). Many opponents start with more than the original 50, and at their limit they train nobody and replace no villager. How large a wave is stays with *Settings*.
-- **Late on Hard the waves are larger.** From minute 20 a wave of a town that attacks by land takes a quarter of its soldiers beyond its size and its guards, up to half of its largest wave on top. Not for weak towns, attacks by sea or an army that goes after a stolen thing. The owner, 2026-12-28: only on Hard and after minute 20 ([surplus.py](../src/ror_missions/surplus.py)).
+- **Late on Hard the waves are larger.** From minute 15 a wave of a town that attacks by land takes one soldier more for every minute, up to twice its largest wave, and never more than three in five of those who may leave, so the others stay with the guards. A group of the game holds 40. Not for whoever keeps his times under [Attacks come more often](#attacks-come-more-often), nor for attacks by sea. The owner, 2026-12-28: only on Hard and late, and after playing it "Still too easy" ([surplus.py](../src/ror_missions/surplus.py)).
 - **A guard stays the same on every level.** A mission with only guards, such as [The Caravan](voices-of-babylon/6-the-caravan.md), has no difficulty of its own today.
+
+#### Attacks come more often
+
+Where a town stands behind the attacks, the pause between two of them is shorter than the document says (2026-12-28, after most of an army stood at home in Siege in Canaan): 0.8 times the pause of the level on Standard, two thirds of it on Moderate and half on Hard, and never under two and a half minutes unless the document says less. It counts for waves, landings and fleets, and stands in [settings.py](../src/ror_missions/settings.py) alone. First attacks and the sizes of the waves stay. A wave still grows by so much with each wave, so it reaches its largest size earlier. The larger waves late on Hard grow by the minute. **As before:** a weak town, a town that saves for a goal of its own (Farming, a Wonder), an enemy who is at first no enemy (the trade of Trade, the tribute of Coup, Holy Man) and everybody without a town.
+
+**Survivors** of a wave hold the next one up for two minutes past its time, and no longer. Nobody calls them home: the next wave may take them along.
 
 #### Resources from buildings
 

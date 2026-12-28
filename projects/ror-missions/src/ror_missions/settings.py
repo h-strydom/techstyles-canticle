@@ -172,6 +172,10 @@ SHARES = {
 # goes as a whole, and on Hard the ages come as early as they can. Less than 1 for the minutes needs a look at Trade,
 # where the war may not begin before minute 15.
 PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
+# Where a town stands behind the attacks, they come more often than the sheets say: the pause times this (#4285). It is
+# never brought under `SHORTEST` minutes, and Easy keeps more of it. First attacks and sizes stay.
+SOONER = {"standard": 0.8, "moderate": 2 / 3, "hard": 1 / 2}
+SHORTEST = 2.5
 SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
@@ -230,7 +234,25 @@ def _attack_on(level: str, settings: Settings) -> Attack:
     )
     if (few := attack.get("smallest")) is not None:  # Fewer on the lowest level, and never more on the highest.
         general["smallest"] = min(few, max(1, _rounded(few * share.size)))
-    return {**attack, **general, **settings.get("levels", {}).get(level, {})}
+    his: Attack = {**attack, **general, **settings.get("levels", {}).get(level, {})}
+    return {**his, "pause": _sooner(level, settings, his.get("pause", 0))}
+
+
+def presses(settings: Settings) -> bool:
+    """Say whether his attacks come more often than his sheet says, and grow late on Hard.
+
+    Only where a town stands behind them. A weak town stays as it was, and so does who saves for a goal of his own, or
+    is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen thing.
+    """
+    town, attack = settings.get("town"), settings.get("attack", {})
+    if town is None or town.get("weak") or "keeps_food" in town or "wonder" in town:
+        return False
+    return not ("follows" in attack or attack.get("turns") or attack.get("after") == "war")
+
+
+def _sooner(level: str, settings: Settings, pause: float) -> float:
+    """Shorten a pause in minutes."""
+    return max(pause * SOONER[level], min(pause, SHORTEST)) if presses(settings) else pause
 
 
 def numbers(level: str, settings: Settings) -> dict[str, int]:
@@ -273,17 +295,18 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
         **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
-        **_shipped(settings, share, minute),
+        **_shipped(settings, level, minute),
     }
 
 
-def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]:
+def _shipped(settings: Settings, level: str, minute: float) -> dict[str, int]:
     """Give the times and sizes of a transport and of a fleet. Both follow the general table."""
     found: dict[str, int] = {}
+    share = SHARES[level]
     for name, his in (("landing", settings.get("landing")), ("fleet", settings.get("fleet"))):
         if his is not None:
             found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
-            found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
+            found[f"gl-{name}-rests"] = round(_sooner(level, settings, his.get("pause", 5) * share.minutes) * minute)
             holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
             found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
     return found

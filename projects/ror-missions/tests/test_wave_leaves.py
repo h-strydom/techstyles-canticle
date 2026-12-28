@@ -161,3 +161,18 @@ def test_a_wave_stays_out_when_the_timer_of_the_orders_runs_out_as_it_leaves(mis
 def test_mounted_archers_are_counted_before_new_ones_join_them() -> None:
     """They may be joined while they are out. Picked again in every pass, they were never counted, and got no order."""
     _stays_out(_picks(_begun("reign-of-the-hittites-2", 4)))
+
+
+def test_survivors_do_not_hold_up_the_next_wave_for_long() -> None:
+    """One wave left 15 minutes after the last, because a few of that one stood in the town of the person."""
+    stand = _picks(_begun("ascent-of-egypt-12", 2))
+    _stays_out(stand)
+    due = stand.goal("gl-next-wave")
+    for stand.time in (due, due + 60):  # They may still be fighting, so the next one waits a little.
+        stand.turn()
+        stand.turn()
+        assert not stand.picked, stand.time
+    stand.time = due + 180
+    _ = _picks(stand)
+    assert not stand.home  # Nobody was called back from a fight.
+    _stays_out(stand)
