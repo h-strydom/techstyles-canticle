@@ -112,6 +112,7 @@
     "2": {
       "trains": {"Scout Ship": 6, "Cavalry": 10},
       "helps": 45,
+      "calls": {"reach": 45},
       "attack": {
         "first": 10,
         "pause": 6,

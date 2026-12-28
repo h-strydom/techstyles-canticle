@@ -19,6 +19,7 @@ from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
+from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
@@ -277,9 +278,6 @@ def _helps(rules: Rules, settings: Settings) -> None:
     if "helps" in settings:
         far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
         rules.rule(["true"], [far, "disable-self"])
-    if "helps_hard" in settings:
-        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps_hard', 0)}"
-        rules.rule([LEVELS["hard"]], [far, "disable-self"])
 
 
 def general(
@@ -389,4 +387,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"
-    return general(settings, leads, stops, ships, home_posts(player) if stays else ())
+    text = general(settings, leads, stops, ships, home_posts(player) if stays else ())
+    if "calls" not in settings:
+        return text
+    return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

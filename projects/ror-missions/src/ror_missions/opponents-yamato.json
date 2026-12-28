@@ -62,7 +62,7 @@
     }
   },
   "yamato-5": {
-    "2": {"helps": 8, "helps_hard": 40}
+    "2": {"helps": 8, "calls": {"reach": 20, "on": "hard", "keeps": [[44, 16], [28, 87]], "returns": true}}
   },
   "yamato-6": {
     "2": {
