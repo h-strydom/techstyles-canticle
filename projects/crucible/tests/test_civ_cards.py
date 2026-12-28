@@ -82,3 +82,12 @@ def test_attacks_against_buildings_name_the_class_of_the_game() -> None:
 
 def test_ethiopian_foot_archers_leave_the_skirmishers_out() -> None:
     assert CATALOGUE.piece("ethiopians/archer_rate").versions["normal"][0].but == ("@skirmishers",)
+
+
+def test_what_lasts_longer_is_gathered_as_much_slower() -> None:
+    # The game lowers the work rate so that the income per minute stays the same.
+    for piece in CATALOGUE.pieces.values():
+        for effects in piece.versions.values():
+            for each in (e for e in effects if e.do == "lasts_longer"):
+                assert each.times == pytest.approx(1 / (each.value or 1), abs=0.005)
+    assert "gathered more slowly" in Words(CATALOGUE).card(CATALOGUE.piece("tatars/long_livestock"), "normal")

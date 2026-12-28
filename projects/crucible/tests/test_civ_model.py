@@ -113,6 +113,9 @@ def test_an_empty_match_is_refused(tmp_path: Path) -> None:
         ({"do": "gather_gold", "on": ["@hunters"]}, Way.UNSURE),
         ({"do": "high_ground_resist", "equal_ground": True}, Way.UNSURE),
         ({"do": "rage"}, Way.UNSURE),
+        ({"do": "also_gathers", "on": ["Forager"], "resources": ["wood"]}, Way.SCRIPT),
+        ({"do": "also_gathers", "on": ["Forager", "@hunters"], "resources": ["wood"]}, Way.UNSURE),
+        ({"do": "strong_together", "stat": "hit_points"}, Way.UNSURE),
     ],
 )
 def test_the_way_of_an_effect(raw: Mapping[str, object], way: Way) -> None:

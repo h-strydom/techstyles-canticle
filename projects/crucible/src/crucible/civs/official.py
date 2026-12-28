@@ -15,6 +15,7 @@ import math
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
+from crucible.civs.delivery import ALSO_GATHERED
 from crucible.civs.load import CLASS, Catalogue
 from crucible.civs.model import Effect, Piece
 from crucible.civs.unsaid import UNSAID, left, normal, spoken
@@ -407,14 +408,6 @@ PLAIN: dict[str, Plain] = {
 }
 # Verbs whose value is only "yes", or in another unit than the command.
 # Where the game keeps what a unit gathers on the side.
-_ALSO = {
-    ("Forager", "wood"): "forager_wood",
-    ("Stone Miner", "gold"): "stone_miner_gold",
-    ("Lumberjack", "food"): "lumberjack_food",
-    ("Lumberjack", "gold"): "lumberjack_gold",
-    ("Shepherd", "gold"): "shepherd_gold",
-    ("@all_military", "food"): "soldier_food",
-}
 _FLAGS = (
     "trample",
     "warwolf",
@@ -424,7 +417,7 @@ _FLAGS = (
     "relic_resources",
     "reveal",
     "ignore_armour",
-    *_ALSO.values(),
+    *ALSO_GATHERED.values(),
 )
 
 
@@ -471,7 +464,7 @@ def _reading(effect: Effect) -> str:
     if effect.do == "lasts_longer":
         return "livestock_lasts" if effect.on else "gold_lasts"
     if effect.do == "also_gathers":
-        return _ALSO.get((effect.on[0], effect.resources[0]), effect.do)
+        return ALSO_GATHERED.get((effect.on[0], effect.resources[0]), effect.do)
     return ""
 
 

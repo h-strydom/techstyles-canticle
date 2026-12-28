@@ -82,6 +82,16 @@ VERBS: dict[str, Delivery] = {
     "no_friendly_fire": _unsure("two earlier observations in Return of Rome disagree about the attribute"),
 }
 
+# Whose side income the game has a resource or a finding for, and what that reading is called in the comparison.
+ALSO_GATHERED = {
+    ("Forager", "wood"): "forager_wood",
+    ("Stone Miner", "gold"): "stone_miner_gold",
+    ("Lumberjack", "food"): "lumberjack_food",
+    ("Lumberjack", "gold"): "lumberjack_gold",
+    ("Shepherd", "gold"): "shepherd_gold",
+    ("@all_military", "food"): "soldier_food",
+}
+_SIDE_UNKNOWN = _unsure("we know no resource of the game that does this for all who are named")
 _EQUAL_GROUND = Delivery(Way.UNSURE, "guess", "the game has a resource for higher ground, none for level ground")
 _GOLD_ON_THE_SIDE = _unsure("the game has the resource for Farmers only")
 
@@ -106,6 +116,9 @@ def of_effect(effect: Effect) -> Delivery:
         return _EQUAL_GROUND
     if effect.do == "gather_gold":
         return _RESOURCE if effect.on == ("@farmers",) else _GOLD_ON_THE_SIDE
+    if effect.do == "also_gathers":
+        known = all((who, what) in ALSO_GATHERED for who in effect.on for what in effect.resources)
+        return VERBS[effect.do] if known else _SIDE_UNKNOWN
     found = _POPULATION if effect.stat == "population" and effect.do == "times" else VERBS[effect.do]
     if effect.stat == "attack" and effect.damage_class not in ("", "melee", "pierce"):
         found = _NEW_CLASS

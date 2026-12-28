@@ -59,7 +59,7 @@ _VERB_ATTRIBUTES: dict[str, tuple[int, ...]] = {
     "tech_effects": (0, 5, 13),
     "tech_effect_mul": (_ARMOUR, _ATTACK),
     "techs_apply_to": (0, 1, 5, 8, 9, 12, 13),
-    "lasts_longer": (13, 101),
+    "lasts_longer": (101,),
     "damage_taken": (_ARMOUR,),
     "no_houses": (0, 1),
     "gather_mul": (13,),
@@ -142,7 +142,9 @@ def spoken(catalogue: Catalogue, tree: Tree, effects: Iterable[Effect]) -> Spoke
             numbers = set(tree.things)
         if effect.do == "no_houses":
             numbers = {n for n, thing in tree.things.items() if thing.name == "House"}
-        things |= {(n, attribute) for n in numbers for attribute in _attributes(effect)}
+        # What lasts longer is gathered more slowly, and only an effect that says so covers the work rate.
+        slowed = (13,) if effect.do == "lasts_longer" and effect.times else ()
+        things |= {(n, attribute) for n in numbers for attribute in (*_attributes(effect), *slowed)}
         resources |= set(_VERB_RESOURCES.get(effect.do, ()))
         if effect.do in ("give", "player_times"):
             resources |= set(_STARTING.get(effect.stat, _PLAYER.get(effect.stat, ())))

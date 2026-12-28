@@ -261,7 +261,9 @@ def _built(_words: Words, effect: Effect, who: str) -> str:
     return f"{who}: each one that you build brings {_number(_value(effect))} {_resources(effect)}"
 
 
-def _lasts(_words: Words, effect: Effect, who: str) -> str:
+def _lasts(words: Words, effect: Effect, who: str) -> str:
+    if effect.times:
+        return f"{_lasts(words, replace(effect, times=None), who)}, and are gathered more slowly to match"
     if who:
         return f"{who}: last {_pct(_value(effect))} longer"
     what = "resources" if len(effect.resources) > 1 else f"{_resources(effect)} sources"

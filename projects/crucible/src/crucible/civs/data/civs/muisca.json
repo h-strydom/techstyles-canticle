@@ -70,13 +70,13 @@
     {"id": "long_gold", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "lasts_longer", "resources": ["gold"], "value": 1.15}
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.15, "times": 0.87}
       ],
       "improved": [
-        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3}
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3, "times": 0.769}
       ],
       "perfect": [
-        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3},
+        {"do": "lasts_longer", "resources": ["gold"], "value": 1.3, "times": 0.769},
         {"do": "times", "stat": "work_rate", "on": ["Market"], "value": 1.2}
       ]
      }},

@@ -17,13 +17,13 @@
     {"id": "long_livestock", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "lasts_longer", "on": ["Livestock"], "value": 1.57}
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 1.57, "times": 0.637}
       ],
       "improved": [
-        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14}
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14, "times": 0.467}
       ],
       "perfect": [
-        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14},
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14, "times": 0.467},
         {"do": "times", "stat": "work_rate", "on": ["Shepherd"], "value": 1.15}
       ]
      }},
