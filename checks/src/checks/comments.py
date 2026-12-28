@@ -5,6 +5,8 @@ import re
 import tokenize
 from pathlib import PurePosixPath
 
+from checks.source import SCRIPTS, STYLES, pieces
+
 LINE_COMMENT = {
     **dict.fromkeys((".toml", ".yml", ".yaml", ".gitignore", ".gitattributes", ".editorconfig"), "#"),
     **dict.fromkeys((".lua",), "--"),
@@ -22,12 +24,23 @@ def _python_comments(text: str) -> dict[int, str]:
     return {token.start[0]: token.string for token in tokens if token.type == tokenize.COMMENT}
 
 
+def _piece_comments(path: str, text: str) -> dict[int, str]:
+    found: dict[int, str] = {}
+    for piece in pieces(path, text):
+        if piece.kind == "comment":
+            for number, line in enumerate(piece.text.split("\n"), start=piece.line):
+                found[number] = line
+    return found
+
+
 def comments(path: str, text: str) -> dict[int, str]:
     """Return the comment on each line that has one."""
     file = PurePosixPath(path)
     ending = file.suffix or file.name
     if ending == ".py":
         return _python_comments(text)
+    if ending in SCRIPTS + STYLES:
+        return _piece_comments(path, text)
     lines = enumerate(text.splitlines(), start=1)
     if ending in BLOCK_COMMENT:
         found = ((number, BLOCK_COMMENT[ending].search(line)) for number, line in lines)

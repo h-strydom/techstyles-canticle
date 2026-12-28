@@ -9,7 +9,8 @@ from typing import cast
 from checks.comments import comments
 from checks.context import Context
 from checks.problem import Problem
-from checks.settings import MAY_BE_EXCEPTED
+from checks.settings import MAY_BE_EXCEPTED, NEVER_DISABLED
+from checks.source import SCRIPTS, STYLES
 from checks.tree import Tree
 
 RULE = "CHK-4"
@@ -23,6 +24,15 @@ SWITCH = re.compile(
     re.IGNORECASE,
 )
 PACKAGE_TOOLS = {"uv"}
+
+# Words by which a comment switches a tool for TypeScript or CSS. They are looked for on every line, also inside
+# strings: a mistake then refuses too much, never too little.
+SCRIPT_SWITCH = re.compile(
+    r"oxlint-(?:disable|enable)|eslint-(?:disable|enable|env)|(?://|/\*)\s*eslint\b|@ts-[a-z]|biome-ignore"
+    + r"|prettier-ignore|(?:v8|c8|istanbul|node:coverage)\s+(?:ignore|disable)|@(?:public|beta|alias)\b"
+)
+OXLINT = re.compile(r"^\s*(?://|\{?/\*)\s*oxlint-disable-next-line\s+(?P<rule>[\w./-]+)\s+--\s+(?P<reason>.*)$")
+EXPECTED = re.compile(r"^\s*(?://|\{?/\*)\s*@ts-expect-error\s+TS\d+:(?P<reason>.*)$")
 
 
 @dataclass(frozen=True)
@@ -52,6 +62,34 @@ def _tool_exception(comment: str) -> str | None:
         if not _has_reason(match["reason"]):
             return "Write the reason behind this exception, on the same line."
     return None
+
+
+def _script_exception(line: str) -> str | None:
+    """Return what is wrong with a line that switches a tool for TypeScript or CSS."""
+    switches = SCRIPT_SWITCH.findall(line)
+    if not switches:
+        return None
+    match = OXLINT.match(line) or EXPECTED.match(line)
+    if match is None or len(switches) != 1:
+        return (
+            "This switches a tool. Only `// oxlint-disable-next-line rule -- reason` and"
+            " `// @ts-expect-error TS1234: reason` may do that."
+        )
+    if match.re is OXLINT and match["rule"].rpartition("/")[2] in NEVER_DISABLED:
+        return f"The rule {match['rule']} has no exception. Repair the problem."
+    if not _has_reason(match["reason"]):
+        return "Write the reason behind this exception, on the same line."
+    return None
+
+
+def _tool_exceptions(path: str, text: str) -> Iterator[tuple[int, str]]:
+    if path.endswith(SCRIPTS + STYLES):
+        found = ((number, _script_exception(line)) for number, line in enumerate(text.splitlines(), start=1))
+    else:
+        found = ((number, _tool_exception(comment)) for number, comment in comments(path, text).items())
+    for number, wrong in found:
+        if wrong:
+            yield number, wrong
 
 
 def _own_exceptions(tree: Tree) -> Iterator[tuple[Allowed, bool]]:
@@ -90,10 +128,8 @@ def check(context: Context) -> Iterator[Problem]:
             text = f"Only these have an exception: {', '.join(sorted(MAY_BE_EXCEPTED))}. Repair the problem."
             yield Problem(allowed.path, allowed.line, RULE, text)
     for path, text in context.tree.ours():
-        for line, comment in comments(path, text).items():
-            wrong = _tool_exception(comment)
-            if wrong:
-                yield Problem(path, line, RULE, wrong)
+        for line, wrong in _tool_exceptions(path, text):
+            yield Problem(path, line, RULE, wrong)
     yield from _package_settings(context)
 
 

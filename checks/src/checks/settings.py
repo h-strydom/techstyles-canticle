@@ -18,6 +18,7 @@ NO_SIZE_LIMIT = (
     "*.rms",
     "*.lua",
     "research/experiments/*.jsonl",
+    "package-lock.json",
     "LICENSE",  # the text of the GPL
     "tools/scenarios/records.json",
 )
@@ -26,7 +27,24 @@ NO_SIZE_LIMIT = (
 COPY_MIN_TOKENS = 50
 COPY_MIN_LINES = 5
 COPY_REFUSED_PLACES = 3
-COPY_LANGUAGES = ("python", "lua")
+COPY_LANGUAGES = ("python", "lua", "typescript", "tsx", "css")
+
+# UI-3. The one file of named colours and sizes.
+TOKENS = "tools/interface/src/tokens.css"
+
+# CHK-4. Rules of the linter for TypeScript that guard a border: a comment cannot switch them off.
+NEVER_DISABLED = frozenset(
+    {
+        *("forbid-elements", "no-restricted-globals", "no-restricted-properties", "no-restricted-imports"),
+        *("no-cycle", "no-disabled-tests", "no-focused-tests"),
+    }
+)
+
+# CHK-4. Files that would change a check for TypeScript. The ones at the root stand in the list of known files.
+SETTINGS_FILES = re.compile(
+    r"(?:tsconfig|jsconfig)[\w.-]*\.json|biome\.jsonc?|knip\.(?:jsonc?|ts)|oxlintrc\.json|package-lock\.json"
+    + r"|npm-shrinkwrap\.json|(?:vite|vitest)\.(?:config|workspace)\.[\w.]+"
+)
 
 # TST-3. The part of the changed lines that must run in the tests, in percent.
 MIN_CHANGED_LINES_TESTED = 90
@@ -60,11 +78,15 @@ MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
 # The kinds of files that we have. A new kind needs a check that reads it, or a reason why none has to.
 # A .bib file lists literature. It is plain text, so `private`, `secrets` and `size` read it. A reviewer opens links.
 # An .ai file is empty: the game lists a computer player by its name. The .per file beside it holds the rules.
-KNOWN_ENDINGS = frozenset({".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
-KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
+KNOWN_ENDINGS = frozenset(
+    {".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua", ".ts", ".tsx", ".css"}
+)
+KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed", "package.json"})
 KNOWN_FILES = frozenset(
     {
         *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
+        # The settings for TypeScript, one of each, at the root.
+        *("package-lock.json", "tsconfig.json", "biome.json", ".oxlintrc.json", ".npmrc"),
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
         # A player double-clicks it on Windows. It only starts the install command; `private` and `secrets` read it.
@@ -78,12 +100,9 @@ KNOWN_FILES = frozenset(
 # The package that brings the language adds its checks, and moves the ending to the list above.
 LOCKED_LANGUAGES = {
     "Rust": ((".rs", "cargo.toml", "cargo.lock"), "RS-1", "standards/rust.md"),
-    "an interface or TypeScript": (
-        (
-            *(".tsx", ".jsx", ".html", ".css", ".scss", ".vue", ".svelte"),
-            *(".ts", ".mts", ".cts", ".js", ".mjs", ".cjs", "package.json"),
-        ),
-        "UI-1",
+    "JavaScript, a web page or another kind of style sheet": (
+        (".jsx", ".html", ".scss", ".vue", ".svelte", ".mts", ".cts", ".js", ".mjs", ".cjs"),
+        "UI-7",
         "standards/react.md",
     ),
     "a Python notebook": ((".ipynb",), "PY-1", "standards/python.md"),

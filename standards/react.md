@@ -1,12 +1,14 @@
 # React, TypeScript and interface parts
 
+The settings stand at the root: [tsconfig.json](../tsconfig.json), [.oxlintrc.json](../.oxlintrc.json) and [biome.json](../biome.json). Why these programs: [decision 0023](decisions/0023-typescript-with-react.md).
+
 ### UI-1
 
-Buttons, menus, inputs and other controls come from the shared interface library in `tools/`. They are shared the first time, not the third. The raw elements are refused everywhere else.
+Buttons, menus, inputs and other controls come from the shared parts in `tools/interface/src/`. They are shared the first time, not the third. The raw elements are refused everywhere else, and so is a block that reacts to a click.
 
-- Source: [forbid-elements](https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/forbid-elements.md) for the method
+- Source: [forbid-elements](https://oxc.rs/docs/guide/usage/linter/rules/react/forbid-elements.html) for the method
 - Mark: our own judgement
-- Check: locked (`languages`). The later check may miss a clickable `div`, so a reviewer looks for those.
+- Check: in place (`ts-lint`). A reviewer looks for a control that is built in code, such as with `document.createElement`.
 
 ### UI-2
 
@@ -14,15 +16,15 @@ Every shared interface part has a page in the visible catalogue. A page that doe
 
 - Source: [Storybook, writing tests](https://storybook.js.org/docs/writing-tests)
 - Mark: our own judgement
-- Check: locked (`languages`)
+- Check: reviewer, until the first shared parts bring the catalogue and its check
 
 ### UI-3
 
-Colours and spacing come from one shared file of named values.
+Colours and sizes come from one file of named values, `tools/interface/src/tokens.css`. Nothing else writes a colour or a length with a unit, and a screen sets no `style` on an element. Shares such as `%` and `fr` are free.
 
 - Source: [Tailwind theme](https://tailwindcss.com/docs/theme) for one method
 - Mark: our own judgement
-- Check: locked (`languages`)
+- Check: in place (`tokens`, `ts-lint`). A reviewer looks for a style that is set in code, such as `element.style`.
 
 ### UI-4
 
@@ -30,12 +32,36 @@ Calculate a value while rendering when you can, and do not store it. Use an effe
 
 - Source: [You might not need an effect](https://react.dev/learn/you-might-not-need-an-effect), [Rules of React](https://react.dev/reference/rules)
 - Mark: common practice
-- Check: locked (`languages`). [The React hooks rules](https://react.dev/reference/eslint-plugin-react-hooks) will catch a part of it.
+- Check: in place (`ts-lint`) for state that an effect sets and for the rules of hooks. A reviewer judges the rest.
 
 ### UI-5
 
-TypeScript runs in `strict` mode with `noUncheckedIndexedAccess`.
+TypeScript runs in `strict` mode with `noUncheckedIndexedAccess`. There is no `any`, and no value is claimed to have a type that was not checked.
 
 - Source: [TypeScript options](https://www.typescriptlang.org/tsconfig/)
 - Mark: common practice
-- Check: locked (`languages`)
+- Check: in place (`typescript`, `ts-lint`)
+
+### UI-6
+
+A screen holds no rules of the game. It gets everything from the core through one typed file, `src/door.ts` of its package. Outside that file there is no call to the core or the network, nothing is kept in the browser, and no data file is imported.
+
+- Source: none. The plan of Crucible asks for it.
+- Mark: our own judgement
+- Check: in place (`ts-lint`) for the ways out of a screen and the data files. A reviewer looks for rules that are calculated in a screen.
+
+### UI-7
+
+All TypeScript and CSS has one format and passes the linters. JavaScript and other kinds of interface files are refused.
+
+- Source: [oxlint](https://oxc.rs/docs/guide/usage/linter), [Biome formatter](https://biomejs.dev/formatter/)
+- Mark: common practice
+- Check: in place (`ts-style`, `ts-lint`, `languages`)
+
+### UI-8
+
+No file and no export lies unused.
+
+- Source: [knip](https://knip.dev/)
+- Mark: our own judgement
+- Check: in place (`ts-dependencies`)
