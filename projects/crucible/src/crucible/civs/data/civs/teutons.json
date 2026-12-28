@@ -1,0 +1,118 @@
+{
+  "civ": "Teutons",
+  "proposed": true,
+  "pieces": [
+    {"id": "teutonic_knight", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Teutonic Knight", "Elite Teutonic Knight"]}
+      ]
+     }},
+    {"id": "cheap_farms", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Farm"], "value": 0.6}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Farm", "Fish Trap"], "value": 0.6}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Farm", "Fish Trap"], "value": 0.4}
+      ]
+     }},
+    {"id": "roomy_defences", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 10},
+        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 20},
+        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 10}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 20},
+        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 10},
+        {"do": "add", "stat": "garrison", "on": ["@castles"], "value": 20}
+      ]
+     }},
+    {"id": "armoured_soldiers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "@mounted_units"], "value": 1, "from_age": "castle", "but": ["Hand Cannoneer"]},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "@mounted_units"], "value": 1, "from_age": "imperial", "but": ["Hand Cannoneer"]}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "@mounted_units"], "value": 2, "but": ["Hand Cannoneer"]}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "@mounted_units"], "value": 4, "but": ["Hand Cannoneer"]}
+      ]
+     }},
+    {"id": "far_healing", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "heal_range", "on": ["@monks"], "value": 2}
+      ],
+      "improved": [
+        {"do": "heal_range", "on": ["@monks"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "heal_range", "on": ["@monks"], "value": 3},
+        {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 1.5}
+      ]
+     }},
+    {"id": "free_murder_holes", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["stone"], "technologies": ["Murder Holes"], "value": 0},
+        {"do": "techs_cost", "technologies": ["Herbal Medicine"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot", "Masonry", "Architecture"], "value": 0}
+      ]
+     }},
+    {"id": "hard_to_convert", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
+      ],
+      "improved": [
+        {"do": "conversion_resist", "on": ["@all_units"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "conversion_resist", "on": ["@all_units"], "value": 2}
+      ]
+     }},
+    {"id": "crenellations", "slot": "technology", "technology": "Crenellations", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Castle"], "value": 3},
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["Castle", "@towers"], "value": 3},
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["Castle", "@towers"], "value": 4},
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 4}
+      ]
+     }},
+    {"id": "ironclad", "slot": "technology", "technology": "Ironclad", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@siege"], "value": 4, "but": ["Petard", "Flaming Camel"]}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@siege", "@siege_ships"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@siege", "@siege_ships"], "value": 6}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "civ": "Varangians",
+  "proposed": true,
+  "pieces": [
+    {"id": "jarl", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Jarl", "Elite Jarl"]}
+      ]
+     }},
+    {"id": "catch_brings_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "also_gathers", "on": ["Shepherd", "Fisherman", "Fishing Ship", "Hunter"], "resources": ["gold"], "value": 1}
+      ],
+      "improved": [
+        {"do": "also_gathers", "on": ["Shepherd", "Fisherman", "Fishing Ship", "Hunter", "@foragers"], "resources": ["gold"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "also_gathers", "on": ["Shepherd", "Fisherman", "Fishing Ship", "Hunter", "@foragers", "@farmers"], "resources": ["gold"], "value": 1}
+      ]
+     }},
+    {"id": "strong_bloodlines", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "tech_effects", "technologies": ["Bloodlines", "Caravan"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "tech_effects", "technologies": ["Bloodlines", "Caravan"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "tech_effects", "technologies": ["Bloodlines", "Caravan"], "value": 2},
+        {"do": "techs_cost", "technologies": ["Bloodlines", "Caravan"], "value": 0}
+      ]
+     }},
+    {"id": "quick_guards", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["Varangian Guard", "Elite Varangian Guard"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@shock_infantry", "Varangian Guard", "Elite Varangian Guard"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@shock_infantry", "Varangian Guard", "Elite Varangian Guard"], "value": 1.5}
+      ]
+     }},
+    {"id": "quick_ships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@longships", "Catapult Galleon"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@warships"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@warships"], "value": 1.3}
+      ]
+     }},
+    {"id": "knights_vs_infantry", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["@knight_line"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["@knight_line"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["@melee_cavalry"], "value": 2}
+      ]
+     }},
+    {"id": "vendel_legacy", "slot": "technology", "technology": "Vendel Legacy", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "blast_width", "on": ["@knight_line"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "blast_width", "on": ["@melee_cavalry"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "blast_width", "on": ["@melee_cavalry"], "value": 1}
+      ]
+     }}
+  ]
+}

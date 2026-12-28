@@ -1,0 +1,88 @@
+{
+  "civ": "Wei",
+  "proposed": true,
+  "pieces": [
+    {"id": "tiger_cavalry", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Tiger Cavalry", "Elite Tiger Cavalry"]}
+      ]
+     }},
+    {"id": "xianbei_raider", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Xianbei Raider"]}
+      ]
+     }},
+    {"id": "villagers_for_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 1}
+      ],
+      "improved": [
+        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 3}
+      ]
+     }},
+    {"id": "tough_riders", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@hei_guang", "Xianbei Raider"], "value": 1.2, "from_age": "castle"},
+        {"do": "times", "stat": "hit_points", "on": ["@hei_guang", "Xianbei Raider"], "value": 1.0833, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@hei_guang", "Xianbei Raider"], "value": 1.3}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@hei_guang", "Xianbei Raider"], "value": 1.6}
+      ]
+     }},
+    {"id": "cheap_trebuchets", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Traction Trebuchet", "Lou Chuan"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["Traction Trebuchet", "Lou Chuan"], "value": 0.75}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 0.5}
+      ]
+     }},
+    {"id": "cavalry_vs_siege", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@cavalry"], "value": 4}
+      ]
+     }},
+    {"id": "tuntian", "slot": "technology", "technology": "Tuntian", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "also_gathers", "on": ["@all_military"], "resources": ["food"], "value": 1}
+      ]
+     }},
+    {"id": "ming_guang_armor", "slot": "technology", "technology": "Ming Guang Armor", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units"], "value": 4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege"], "value": 6}
+      ]
+     }}
+  ]
+}
