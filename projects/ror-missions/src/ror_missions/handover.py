@@ -182,8 +182,10 @@ def _others_say(
 ) -> None:
     """Name the men and ships of nobody who are in no camp with a building, when they become the person's."""
     inside = {thing.id for camp in towns if _built(camp) for thing in camp}
-    nobodys = (*gaia(original.neutral)[0], *found_later(original, mission))
+    later = found_later(original, mission)
+    nobodys = (*gaia(original.neutral)[0], *later)
     loose = {thing.id: thing for thing in nobodys if thing.id not in inside and not left_out(thing.kind)}
-    seen = seen_at_the_start(list(loose.values()), you(original).objects)
+    yours = [thing for thing in you(original).objects if thing not in later]  # The file has those as his.
+    seen = seen_at_the_start(list(loose.values()), yours)
     for group in groups(list(loose.values())):
         _ = screen.say(lines(tuple(group), mission), numbers, handed=False, seen=seen)
