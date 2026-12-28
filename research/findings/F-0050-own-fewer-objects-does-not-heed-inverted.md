@@ -18,6 +18,6 @@ Older observations point the same way for objects in area ([PT-20261227-01](../p
 
 ## Limits
 
-One mission, one build. Only the number 0 was seen. The new form, "own objects, 1", was not seen in the game yet, in a mission or on the map, also not whether it counts a foundation. The other three missions that wrote the condition were not looked at in the game. AoE2 DE was not looked at.
+One mission, one build. Only the number 0 was seen. The new form, "own objects, 1", was seen in two missions on 2026-12-28, same build: in Yamato 8 the count stayed at 1 of 6 and went back to 0 with a new Stable, in Greece 1 the box stayed ticked, opened with a new Farm and closed again. Whether it counts a foundation was not seen. The fault itself was seen in Yamato 8 only. Greece 8 and Voices of Babylon 8 were not looked at. AoE2 DE was not looked at.
 
 ## Rechecks

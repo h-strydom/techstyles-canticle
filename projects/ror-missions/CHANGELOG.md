@@ -79,8 +79,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
-- Claiming Territory: the box "Destroy all Pelasgian Farms" is now unticked only when they have a Farm again. The old triggers took the tick back at once. Nobody has looked at this in the game.
-- Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is now taken back only when an enemy has a Wonder again. The old triggers took it back at once. Nobody has looked at this in the game.
+- Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked, and opens again only when they have a Farm again. Before, the tick was taken back at once.
+- Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is taken back only when an enemy has a Wonder again. Before, it was taken back at once.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
 - The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.
