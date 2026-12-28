@@ -19,6 +19,7 @@ from typing import NotRequired, TypedDict, cast
 
 from ror_missions.ending import EQUAL, Reader
 from ror_missions.goals import you
+from ror_missions.opposite import turn_around
 from ror_missions.originals import Condition, Original
 from ror_missions.signals import builds_wonder, keep_begun
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
@@ -194,7 +195,7 @@ class _Writer:
                 for other in reversed(range(len(kinds))):
                     if other != place:
                         watcher.remove_condition(condition_index=other)
-                watcher.conditions[0].inverted = int(watcher.conditions[0].inverted != 1)
+                turn_around(watcher)
                 watcher.enabled = False
                 made.append(watcher)
         return made
