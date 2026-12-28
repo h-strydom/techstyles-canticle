@@ -8,6 +8,9 @@ least 20 food and 25 wood for each villager that he wants on Moderate.
 import math
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from mission_reading import ended
 
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
@@ -161,3 +164,30 @@ def test_what_is_added_keeps_away_from_what_wins_or_loses(mission: str) -> None:
             assert math.dist((thing.x, thing.y), (things[number].x, things[number].y)) >= CLEAR, (thing.x, thing.y)
         for left, bottom, right, top in (each.area for each in conditions if any(each.area)):
             assert not (left - CLEAR <= thing.x <= right + CLEAR and bottom - CLEAR <= thing.y <= top + CLEAR)
+
+
+# What difficulty_level asks: 4 is Easiest, 3 is Easy, 2 is Moderate, and Hard is none of them.
+EASY, NOT_EASY = (4, 3), (2, 1, 0)
+
+
+def _removed(mission: str, number: int, difficulty: int) -> int:
+    """Count what triggers take from him at the start on a difficulty."""
+    scenario, _ = ended(mission, load(MISSIONS[mission]))
+    found = 0
+    for trigger in scenario.trigger_manager.triggers:
+        asked = [c for c in trigger.conditions if c.condition_type == ConditionId.DIFFICULTY_LEVEL]
+        if asked and all((difficulty == c.quantity) != (c.inverted == 1) for c in asked):
+            for effect in trigger.effects:
+                if effect.effect_type == EffectId.REMOVE_OBJECT and effect.source_player == number:
+                    found += len(effect.selected_object_ids)
+    return found
+
+
+@pytest.mark.parametrize(("mission", "number"), THEIRS)
+def test_on_easy_nobody_starts_with_all_the_villagers_that_he_wants(mission: str, number: int) -> None:
+    easy = _wants(mission, number, "standard")["gl-villagers-wanted"]
+    start = _names(_built(mission).players[number - 1]).count("Villager")
+    for difficulty in EASY:
+        left = start - _removed(mission, number, difficulty)
+        assert left == (easy * 2 // 3 if start >= easy else start)
+    assert not any(_removed(mission, number, difficulty) for difficulty in NOT_EASY)

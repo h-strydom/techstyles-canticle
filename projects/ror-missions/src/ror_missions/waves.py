@@ -63,7 +63,6 @@ class Leader:
     beaches: tuple[tuple[int, int], ...] = ()  # Where his transport lands, when he has one.
     cut: tuple[tuple[int, int, int], ...] = ()  # Circles over what his soldiers cannot reach on foot.
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
-    alone: bool = False  # He starts without a villager.
     over_water: bool = False  # Whoever his transport sets ashore cannot walk home.
     gathers: tuple[tuple[int, int], ...] = ()  # Places with room for those who stand at home (rally.py).
 
@@ -89,8 +88,7 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     else:
         goal = beside(original, player, camp(original))
     home = beside(original, player, camp(original)) if "rival" in attack else (0, 0)
-    alone = not any(object_name(thing.kind) == "Villager" for thing in player.objects)
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home, alone=alone)
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home)
 
 
 def _seat(player: Player) -> tuple[int, int]:

@@ -93,6 +93,7 @@ class Town(TypedDict, total=False):
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
+    # "lead_on_hard" says outright how many seconds before "latest" he begins to save there.
     wonder: dict[str, float]
     # Or: he begins it at once at "x", "y" from what he has, and "builders" villagers build it.
     monument: dict[str, int]
@@ -305,7 +306,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_saved(town, share.minutes * minute),
-        **_wonder(town, share.minutes * minute, villagers),
+        **_wonder(town, level, share.minutes * minute, villagers),
         **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
@@ -344,13 +345,16 @@ def _farms(town: Town, villagers: int) -> int:
     return villagers // 3
 
 
-def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
+def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, int]:
     """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
-    return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+    lead = _lead(times["gl-wonder-latest"], has, villagers)
+    if level == "hard":  # Where more villagers at the start would bring it sooner than its approved time (#4287).
+        lead = int(town["wonder"].get("lead_on_hard", lead))
+    return {**times, "gl-wonder-lead": lead}
 
 
 def _war_latest(settings: Settings, minute: float) -> dict[str, int]:

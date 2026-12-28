@@ -15,6 +15,7 @@ from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.countdown import HELD_SECONDS, show_counter
 from ror_missions.cursor import UnreadableError
+from ror_missions.gentle import go_easy
 from ror_missions.goals import (
     ENEMY,
     asks_for_conquest,
@@ -578,6 +579,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     reinforce(scenario, original, numbers, mission)
     trickle(scenario, original, numbers, mission)
     make_room(scenario, original, mission)
+    go_easy(scenario, original, numbers, mission)
     send_all(scenario, original, numbers, mission)
     _wake(scenario, original, mission)
     show_race(scenario, original, reader.variable)

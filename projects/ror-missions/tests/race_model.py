@@ -7,6 +7,7 @@ of it is our assumption, and nobody has measured it.
 
 from dataclasses import dataclass, field
 
+from ror_missions.opponents import FIRST_VILLAGERS
 from ror_missions.settings import SAVING_STEPS, Settings, numbers
 
 FOOD, WOOD, FARM_WOOD_A_FOOD = 19 / 60, 18 / 60, 75 / 250
@@ -50,7 +51,7 @@ class _Town:
     def keep(self) -> None:
         """Say whether he saves: an eighth of the food of his goal more with each step of time."""
         start, step = self.found["gl-keeps-from"], self.found["gl-keeps-step"]
-        self.saving = len(self.villagers) >= 4 and any(
+        self.saving = len(self.villagers) >= FIRST_VILLAGERS and any(
             self.second >= start + part * step and self.food < self.amount * (part + 1) // SAVING_STEPS
             for part in range(SAVING_STEPS)
         )
