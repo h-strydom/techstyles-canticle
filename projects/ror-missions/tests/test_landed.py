@@ -95,7 +95,7 @@ class Shore:
             if (
                 facts == ["true"]
                 and "disable-self" in actions
-                and re.search(r"gl-(inland|beach|errand|ashore)", actions)
+                and re.search(r"gl-(inland|beach|errand|ashore|round)", actions)
             ):
                 self._act(actions)
         self.goals["gl-ashore"] = 40

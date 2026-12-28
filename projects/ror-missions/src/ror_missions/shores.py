@@ -85,7 +85,11 @@ APART = 10  # Tiles between the two beaches, so that one building does not take 
 # So far from a beach a ship of his waits. A hull is about 3 tiles long, so half of it reaches 2 tiles; 2 more are
 # where the men stand, and 2 more the first of their way inland. A War Galley shoots 6 tiles, so it reaches the beach.
 CLEAR = 6
-OPEN = 2  # So many tiles of water around the place of a waiting ship, so that its hull lies over no land.
+OPEN = 2  # So many tiles of water around the place of a waiting ship, when there is such water near.
+FAR = 9  # Tiles from its beach at most where a ship waits.
+COAST = 24  # So far from a beach the water lies from which the escort goes for what it knows.
+BETWEEN = 4  # Tiles at least between two such places,
+PLACES = 24  # and so many at most. A hull there is still clear of where the men stand.
 # Where the landed look when they see nothing of the person: around the goal, one place after the other.
 ROUND = ((0, 0), (12, 0), (0, -12), (-12, 0), (0, 12), (18, -18), (-18, -18), (-18, 18), (18, 18))
 TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport (545) in the data of Return of Rome.
@@ -224,25 +228,50 @@ def _home(land: list[int], size: int, player: Player) -> int:
     return Counter(land[place] for place in places if land[place] >= 0).most_common(1)[0][0]
 
 
+def _waters(
+    original: Original, player: Player, beaches: list[tuple[int, int]], open_by: int, clear: int = CLEAR
+) -> list[tuple[int, int]]:
+    """Give the water beside the first beach that is off every beach, with so many tiles of water all around."""
+    size = original.width
+    sea = set(_sea(original, player, beaches[0]))
+    return [
+        (x, y)
+        for x, y in sea
+        if all(math.dist((x, y), beach) >= clear for beach in beaches)
+        and all((each % size, each // size) in sea for each in _around((x, y), size, open_by))
+    ]
+
+
 def offshore(
     original: Original, player: Player, beaches: list[tuple[int, int]], near: tuple[int, int]
 ) -> tuple[int, int]:
-    """Give the open water nearest to a place, so far from every beach that a ship there is in nobody's way.
+    """Give where ships wait off a beach: in open water, or with one tile around them when none is near.
 
     Raises:
-        UnreadableError: there is no such water.
+        UnreadableError: there is no water so near.
     """
-    size = original.width
-    sea = set(_sea(original, player, near))
-    found = [
-        (x, y)
-        for x, y in sea
-        if all(math.dist((x, y), beach) >= CLEAR for beach in beaches)
-        and all((each % size, each // size) in sea for each in _around((x, y), size, OPEN))
-    ]
-    if not found:
-        raise UnreadableError(f"{player.name} finds no open water off the beach at {near}.")
-    return min(found, key=lambda tile: (math.dist(tile, near), tile))
+    for open_by in (OPEN, OPEN - 1):
+        found = [each for each in _waters(original, player, beaches, open_by) if math.dist(each, near) <= FAR]
+        if found:
+            return min(found, key=lambda tile: (math.dist(tile, near), tile))
+    raise UnreadableError(f"{player.name} finds no water off the beach at {near}.")
+
+
+def firing(original: Original, player: Player, beaches: list[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
+    """Give places of water near the beaches from which ships go for what they know of the person, the nearest first."""
+
+    def away(tile: tuple[int, int]) -> float:
+        return min(math.dist(tile, beach) for beach in beaches)
+
+    # Any water will do, also right along the shore: that is nearest to what stands on land.
+    waters = _waters(original, player, beaches, 0, CLEAR - 1)
+    land, size = _land(original), original.width
+    shore_line = {each for each in waters if any(land[near] >= 0 for near in _around(each, size, 1))}
+    found = list[tuple[int, int]]()
+    for tile in sorted(shore_line, key=lambda each: (away(each), each)):
+        if away(tile) <= COAST and all(math.dist(tile, other) >= BETWEEN for other in found):
+            found.append(tile)
+    return tuple(found[:PLACES])
 
 
 def looks(original: Original, goal: tuple[int, int]) -> tuple[tuple[int, int], ...]:

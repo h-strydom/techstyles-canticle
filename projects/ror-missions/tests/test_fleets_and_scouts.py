@@ -279,7 +279,9 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
         if path.suffix in {".per", ".py"}
         for found in re.finditer(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
     }
-    assert len(asked) == 6
+    # The files are named, not counted, so that two branches which each add a group do not collide on a number.
+    places = {"fleet.py", "landing.per", "landing.py", "mark.per", "mark.py", "neighbours.py", "waves.py"}
+    assert {name for name, _ in asked} >= places
     assert {found for _, found in asked} == {"0 0"}
 
 

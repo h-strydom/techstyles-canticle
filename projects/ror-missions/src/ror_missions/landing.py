@@ -7,10 +7,11 @@ import math
 from dataclasses import dataclass
 
 from ror_missions.our_scripts import Rules, in_numbers, script
-from ror_missions.shores import ASHORE, CLEAR
+from ror_missions.shores import ASHORE, CLEAR, COAST
 from ror_missions.waves import CIRCLES_A_RULE, across
 
 type Tile = tuple[int, int]
+SHIP_REACH = 14  # Tiles from the water to what a ship there goes for. It saw your Town Center from so far.
 SIEGE_WALKS = 0.6  # Tiles in a second of the game: a Stone Thrower, the slowest who boards.
 
 
@@ -38,6 +39,7 @@ class Landing:
     ships_only: bool = False  # Nothing of his stands near the goal at the start, and only a ship brings him there.
     waiting: tuple[Tile, ...] = ()  # The water where ships of his wait: off the beach, and off the spare one.
     looks: tuple[Tile, ...] = ()  # Where the landed look around when they see nothing of the person.
+    firing: tuple[Tile, ...] = ()  # Water from which the escort goes for what it knows of the person.
 
 
 def by_level() -> str:
@@ -79,7 +81,7 @@ def by_sea(plan: Landing) -> str:
         part = _into(part, "; guards-stay\n", _guards(plan))
         part = _into(part, "    ; guards-leave\n", "".join(f"    ({action})\n" for action in away))
     # In front of the rules that turn the timer.
-    part = _into(part, "; escort\n", _escort() + _clears() if plan.escort else "")
+    part = _into(part, "; escort\n", _escort(plan.firing) + _clears() if plan.escort else "")
     if plan.waits:
         part = _into(part, "    ; waits\n", "    (goal gl-landing-waits 0)\n")
         _wait_for(rules, plan.waits)
@@ -157,15 +159,23 @@ def _stragglers() -> str:
 
 
 def _round(places: tuple[Tile, ...]) -> str:
-    """Return the rules that name the next place where the landed look, for an errand that found nobody."""
+    """Return the rules that name the place where the landed look, for an errand that found nobody."""
     rules = Rules()
-    rules.constant("gl-round", 229)
+    for name, value in {"gl-round": 229, "gl-round-until": 245, "gl-round-x": 246, "gl-round-y": 247}.items():
+        rules.constant(name, value)
     rules.constant("round-places", len(places))
-    rules.rule(["true"], ["set-goal gl-round 0", "disable-self"])
+    first = [f"set-goal gl-round {len(places) - 1}", "set-goal gl-round-until 0"]
+    rules.rule(
+        ["true"], [*first, f"set-goal gl-round-x {places[0][0]}", f"set-goal gl-round-y {places[0][1]}", "disable-self"]
+    )
+    due = ["goal gl-errand 3", "up-compare-goal gl-time g:>= gl-round-until"]
+    rules.rule(
+        due,
+        ["up-modify-goal gl-round c:+ 1", "up-modify-goal gl-round c:mod round-places"],
+    )
     for number, (x, y) in enumerate(places):
-        rules.rule(
-            ["goal gl-errand 3", f"goal gl-round {number}"], [f"set-goal gl-errand-x {x}", f"set-goal gl-errand-y {y}"]
-        )
+        rules.rule([*due, f"goal gl-round {number}"], [f"set-goal gl-round-x {x}", f"set-goal gl-round-y {y}"])
+    rules.rule(due, ["up-modify-goal gl-round-until g:= gl-time", "up-modify-goal gl-round-until c:+ 60"])
     return "\n".join(rules.lines) + "\n\n"
 
 
@@ -226,18 +236,88 @@ def _harbour(tile: Tile) -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _escort() -> str:
-    """Return the rule that sends the warships with the transport. They wait off the beach, never on it."""
+def _escort(coast: tuple[Tile, ...]) -> str:
+    """Return the rules that send the warships with the transport.
+
+    They wait off the beach, never on it. Once something of the person is known within their reach from the water
+    near the landing, they attack-move to the water nearest to it. Each place is ordered once, because an order that
+    comes again pulls a ship from what it shoots, to and fro.
+    """
     rules = Rules()
+    for name, value in {
+        **{"gl-aim": 232, "gl-aim-x": 233, "gl-aim-y": 234, "gl-sent-x": 235, "gl-sent-y": 236},
+        **{"gl-dest-x": 237, "gl-dest-y": 238, "gl-aim-at-x": 239, "gl-aim-at-y": 240},
+        **{"gl-aim-far": 241, "gl-aim-best": 242, "gl-aim-place-x": 243, "gl-aim-place-y": 244},
+        **{"ship-reach": SHIP_REACH, "ship-misses": SHIP_REACH + 1},
+    }.items():
+        rules.constant(name, value)
+    first = ["set-goal gl-aim 0", "set-goal gl-sent-x -1", "set-goal gl-sent-y -1"]
+    first += ["set-goal gl-dest-x -1", "set-goal gl-dest-y -1"]
+    rules.rule(["true"], [*first, "set-goal gl-aim-far 0", "set-goal gl-aim-best 0", "disable-self"])
+    # Before the next voyage everything is forgotten, so that its escort is ordered anew.
     rules.rule(
-        ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"],
+        ["timer-triggered 6", "up-compare-goal gl-landing-step != 4"],
+        ["set-goal gl-aim 0", "set-goal gl-sent-x -1"],
+    )
+    sails = ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"]
+    if coast:
+        _aim_at(rules, sails, coast)
+    rules.rule(
+        [*sails, "goal gl-aim 0"],
+        ["up-modify-goal gl-dest-x g:= gl-water-x", "up-modify-goal gl-dest-y g:= gl-water-y"],
+    )
+    rules.rule(
+        [*sails, "goal gl-aim 1"],
+        ["up-modify-goal gl-dest-x g:= gl-aim-x", "up-modify-goal gl-dest-y g:= gl-aim-y"],
+    )
+    moved = "(up-compare-goal gl-dest-{0} g:!= gl-sent-{0})"
+    rules.rule(
+        [*sails, f"or {moved.format('x')} {moved.format('y')}"],
         [
             "up-full-reset-search",
             "up-find-local c: warship-class c: 10",
-            "up-target-point gl-water-x action-attack-move -1 -1",
+            "up-target-point gl-dest-x action-attack-move -1 -1",
+            "up-copy-point gl-sent-x gl-dest-x",
         ],
     )
     return "\n".join(rules.lines) + "\n\n"
+
+
+def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
+    """Choose, once a voyage, the water nearest to what is known of the person near the beach."""
+    looking = [*sails, "goal gl-aim 0"]
+    rules.rule(
+        looking,
+        [
+            "up-full-reset-search",
+            "up-set-target-point gl-beach-x",
+            f"up-filter-distance c: -1 c: {COAST + SHIP_REACH}",
+            *(f"up-find-remote c: {kind}-class c: 8" for kind in ("building", "villager", "infantry", "archery")),
+            "up-find-remote c: cavalry-class c: 8",
+            "up-clean-search search-remote object-data-distance search-order-asc",
+            "up-get-search-state gl-found",
+            "set-goal gl-aim-best ship-misses",
+        ],
+    )
+    found = [*looking, "up-compare-goal gl-found-others > 0"]
+    rules.rule([*found, "up-set-target-object search-remote c: 0"], ["up-get-point position-object gl-aim-at-x"])
+    for x, y in coast:
+        rules.rule(
+            found,
+            [
+                f"set-goal gl-aim-place-x {x}",
+                f"set-goal gl-aim-place-y {y}",
+                "up-get-point-distance gl-aim-at-x gl-aim-place-x gl-aim-far",
+            ],
+        )
+        rules.rule(
+            [*found, "up-compare-goal gl-aim-far g:< gl-aim-best"],
+            [
+                "up-modify-goal gl-aim-best g:= gl-aim-far",
+                "up-copy-point gl-aim-x gl-aim-place-x",
+            ],
+        )
+    rules.rule([*found, "up-compare-goal gl-aim-best c:<= ship-reach"], ["set-goal gl-aim 1"])
 
 
 def _guards(plan: Landing) -> str:

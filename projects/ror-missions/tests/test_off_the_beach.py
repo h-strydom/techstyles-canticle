@@ -16,7 +16,9 @@ from ror_missions.kept import load
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
 from ror_missions.settings import all_settings
+from ror_missions.waves import leader
 
+FAR = 9  # Tiles from a beach at most for the escort.
 CLEAR = 6  # Tiles from a beach: half a hull of 3, the 2 tiles where men stand, and the first 2 of their way inland.
 MOVING = 600  # What `object-data-action` says of one who walks.
 ESCORTS = [(m, n) for m, n in LANDINGS if all_settings()[m][str(n)].get("landing", {}).get("escort")]
@@ -30,7 +32,7 @@ def _places(text: str, name: str) -> list[Place]:
     return list(zip(across, down, strict=True))
 
 
-def _clear(mission: str, number: int, name: str, *, open_water: bool = True) -> None:
+def _clear(mission: str, number: int, name: str) -> None:
     original = load(MISSIONS[mission])
     text = script_for(original, mission, number)
     size = original.width
@@ -41,10 +43,7 @@ def _clear(mission: str, number: int, name: str, *, open_water: bool = True) -> 
     for x, y in found:
         assert min(math.dist((x, y), beach) for beach in _places(text, "gl-beach")) >= CLEAR
         # Water all around it, so that no hull there reaches over land.
-        if open_water:
-            assert all(
-                water[down * size + across] >= 0 for down in range(y - 2, y + 3) for across in range(x - 2, x + 3)
-            )
+        assert all(water[down * size + across] >= 0 for down in range(y - 1, y + 2) for across in range(x - 1, x + 2))
 
 
 @pytest.mark.parametrize(("mission", "number"), ESCORTS)
@@ -52,12 +51,23 @@ def test_the_escort_has_its_place_off_the_beach(mission: str, number: int) -> No
     _clear(mission, number, "gl-water")
     text = script_for(load(MISSIONS[mission]), mission, number)
     assert "(up-target-point gl-beach-x 19 " not in text  # No attack-move to the beach itself.
-    assert "(up-target-point gl-water-x 19 " in text
+    assert "(up-target-point gl-dest-x 19 " in text
 
 
 @pytest.mark.parametrize(("mission", "number"), SEAFARERS)
-def test_waves_of_ships_do_not_wait_at_a_beach_of_theirs(mission: str, number: int) -> None:
-    _clear(mission, number, "gl-camp", open_water=False)
+def test_waves_of_ships_wait_where_they_did(mission: str, number: int) -> None:
+    """Nobody has seen a barred beach there, and farther out they would notice the person later."""
+    original = load(MISSIONS[mission])
+    player = original.players[number - 1]
+    assert _places(script_for(original, mission, number), "gl-camp") == [leader(original, player, mission).goal]
+
+
+@pytest.mark.parametrize(("mission", "number"), ESCORTS)
+def test_the_escort_waits_near_its_beach(mission: str, number: int) -> None:
+    """In Coup it waited 25 tiles away, where it guards nothing."""
+    text = script_for(load(MISSIONS[mission]), mission, number)
+    for beach, place in zip(_places(text, "gl-beach"), _places(text, "gl-water"), strict=True):
+        assert math.dist(beach, place) <= FAR
 
 
 @pytest.mark.parametrize(("mission", "number"), ESCORTS)
@@ -124,3 +134,26 @@ def test_one_who_is_still_on_his_way_keeps_the_order_to_the_goal() -> None:
     shore.yours = {BUILDING: [(69, 82)]}
     assert shore.turn()[0] == [(80, 80)]
     assert man.flag != ERRAND
+
+
+def test_the_crew_walks_to_one_place_together() -> None:
+    """Sent to another place each time somebody stood, they went off in ones and twos."""
+    first, second = Man((80, 80)), Man((80, 80), action=MOVING, flag=ERRAND)
+    shore = Shore(first, second, mission=BABYLON)
+    place = shore.turn()[0][-1]
+    first.action = MOVING
+    first.at = (75, 80)  # On his way.
+    second.action = IDLE
+    second.at = (70, 70)
+    assert shore.turn()[1][-1] == place
+    first.at, second.action = place, MOVING
+    first.action = IDLE
+    assert shore.turn()[0][-1] != place  # Reached: on to the next.
+
+
+def test_a_place_that_nobody_reaches_is_given_up_after_a_minute() -> None:
+    man = Man((80, 90), flag=ERRAND)
+    shore = Shore(man, mission=BABYLON)
+    places = [shore.turn()[0][-1] for _ in range(4)]
+    assert places[:3] == [places[0]] * 3
+    assert places[3] != places[0]

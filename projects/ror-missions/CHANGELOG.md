@@ -16,6 +16,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Enemy warships that go with a transport wait in open water off the beach, and no longer lie on it, where one could shut their own soldiers in. A ship that does nothing there while nothing of yours is near moves off.
 - Enemy soldiers who have reached the place they were sent to after landing go on to your nearest building or person. Before, some stepped to and fro there for minutes beside your Town Center.
 - When landed enemy soldiers see nothing of yours, they walk around that land and look, in place of standing where they arrived.
+- The warships that go with an enemy transport go for your buildings and people near the landing once they know of them, and stay at it. They wait no farther than 9 tiles from the beach.
+- Landed enemy soldiers who look around for you walk as one group to each place.
 - Coup: while you have no building left on the side of the water where you start, the Soga no longer send soldiers who stand at the river. A town on each side brings them by land as before.
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.

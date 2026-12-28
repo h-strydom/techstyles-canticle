@@ -19,7 +19,7 @@
 ; So near to the goal somebody has arrived: a group of five stands so wide. From there on nobody orders him to the goal,
 ; because an order that comes again keeps him from ever reading idle.
 (defconst landed-there 4)
-(defconst walking 600)
+(defconst busy 600)
 ; Siege weapons with nothing to do. They are looked at one at a time.
 (defconst thrower 6)
 (defconst gl-mark-landed 216)
@@ -117,15 +117,14 @@
 )
 
 ; round
-; Nothing of the person is in sight. The idle ones walk to the next place and take up what they see on the way. The mark
-; of an errand keeps the order of the landing off them.
+; Nothing of the person is in sight. The idle ones walk to the place of the round, all to the same one, and take up what
+; they see on the way. The next place is due when somebody has reached it, or after a minute. The mark of an errand keeps
+; the order of the landing off them.
 (defrule
     (goal gl-errand 3)
 =>
     (up-modify-group-flag 1 c: errand)
-    (up-target-point gl-errand-x action-attack-move -1 -1)
-    (up-modify-goal gl-round c:+ 1)
-    (up-modify-goal gl-round c:mod round-places)
+    (up-target-point gl-round-x action-attack-move -1 -1)
 )
 
 (defrule
@@ -356,6 +355,31 @@
 )
 
 ; escort
+; Whoever of them stands at the place of the round has reached it.
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
+=>
+    (up-full-reset-search)
+    (up-set-target-point gl-round-x)
+    (up-filter-distance c: -1 c: landed-there)
+    (up-find-local c: siege-weapon-class c: 5)
+    (up-find-local c: infantry-class c: 40)
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
+    (up-remove-objects search-local object-data-group-flag != errand)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
+    (up-compare-goal gl-found > 0)
+=>
+    (set-goal gl-round-until 0)
+)
+
 ; Who has arrived may still read as walking, for minutes. He is as free as an idle one.
 (defrule
     (timer-triggered 6)
@@ -367,7 +391,7 @@
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
     (up-remove-objects search-local object-data-group-flag != landed)
-    (up-remove-objects search-local object-data-action != walking)
+    (up-remove-objects search-local object-data-action != busy)
     (up-set-target-point gl-inland-x)
     (up-remove-objects search-local object-data-distance c:> landed-there)
     (up-get-search-state gl-found)
