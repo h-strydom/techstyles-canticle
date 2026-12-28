@@ -54,6 +54,7 @@ uv run python -m crucible.civs page --out pieces.html
 | no such command found | There is no command of the kind that we look for. The game may do it another way |
 | also in the game | The data gives the same change to a thing that we do not name |
 | not compared | We have no reading for the verb, or there is nothing to compare |
+| in the game only | A command of the civilization or of its technology that none of our effects speaks of |
 
 "same" covers only the effects that we list. It does not say that the game's bonus has no other part.
 

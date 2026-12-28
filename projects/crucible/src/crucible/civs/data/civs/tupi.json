@@ -50,13 +50,13 @@
     {"id": "cheap_shooting_upgrades", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "resources": ["food"], "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.5}
+        {"do": "techs_cost", "resources": ["food"], "technologies": ["@archery_range_upgrades", "@barracks_upgrades", "Elite Elephant Archer", "Elite Genitour", "Elite Ibirapema Warrior", "Imperial Skirmisher"], "value": 0.5}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.5}
+        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades", "Elite Elephant Archer", "Elite Genitour", "Elite Ibirapema Warrior", "Imperial Skirmisher"], "value": 0.5}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.25}
+        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades", "Elite Elephant Archer", "Elite Genitour", "Elite Ibirapema Warrior", "Imperial Skirmisher"], "value": 0.25}
       ]
      }},
     {"id": "fortress_room", "slot": "team",
@@ -77,13 +77,13 @@
     {"id": "caciques", "slot": "technology", "technology": "Caciques", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["Champi Warrior", "Elite Champi Warrior", "Slinger"], "value": 1.25}
+        {"do": "faster", "stat": "reload_time", "on": ["Champi Warrior", "Elite Champi Warrior", "Slinger", "Champi Runner", "Champi Scout"], "value": 1.25}
       ],
       "improved": [
-        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger"], "value": 1.25}
+        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger", "Champi Runner", "Champi Scout"], "value": 1.25}
       ],
       "perfect": [
-        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger"], "value": 1.5}
+        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger", "Champi Runner", "Champi Scout"], "value": 1.5}
       ]
      }},
     {"id": "curare", "slot": "technology", "technology": "Curare", "age": "imperial",

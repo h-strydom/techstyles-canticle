@@ -15,12 +15,12 @@
         {"do": "build_bonus", "on": ["@drop_sites"], "resources": ["stone"], "value": 10}
       ],
       "improved": [
-        {"do": "build_bonus", "on": ["@drop_sites"], "resources": ["food"], "value": 70},
-        {"do": "build_bonus", "on": ["@drop_sites"], "resources": ["stone"], "value": 20}
+        {"do": "build_bonus", "on": ["@drop_sites"], "value": 70, "resources": ["food"]},
+        {"do": "build_bonus", "on": ["@drop_sites"], "value": 20, "resources": ["stone"]}
       ],
       "perfect": [
-        {"do": "build_bonus", "on": ["@drop_sites", "House"], "resources": ["food"], "value": 70},
-        {"do": "build_bonus", "on": ["@drop_sites", "House"], "resources": ["stone"], "value": 20}
+        {"do": "build_bonus", "on": ["@drop_sites", "Town Center"], "value": 70, "resources": ["food"]},
+        {"do": "build_bonus", "on": ["@drop_sites", "Town Center"], "value": 20, "resources": ["stone"]}
       ]
      }},
     {"id": "more_arrows", "slot": "bonus",

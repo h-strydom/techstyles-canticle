@@ -20,10 +20,12 @@
         {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 1}
       ],
       "improved": [
-        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 2}
+        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 1},
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0.75}
       ],
       "perfect": [
-        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 3}
+        {"do": "comes_free", "on": ["@villagers"], "technologies": ["@economic_upgrades"], "value": 1},
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0.5}
       ]
      }},
     {"id": "tough_riders", "slot": "bonus",
@@ -57,13 +59,13 @@
     {"id": "cavalry_vs_siege", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry", "Flaming Camel"], "value": 2}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry"], "value": 4}
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@melee_cavalry", "Flaming Camel"], "value": 4}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@cavalry"], "value": 4}
+        {"do": "add", "stat": "attack", "class": "siege weapons", "on": ["@cavalry", "Flaming Camel"], "value": 4}
       ]
      }},
     {"id": "tuntian", "slot": "technology", "technology": "Tuntian", "age": "castle",
@@ -75,13 +77,13 @@
     {"id": "ming_guang_armor", "slot": "technology", "technology": "Ming Guang Armor", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units"], "value": 4}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "Missionary", "Flaming Camel"], "value": 4}
       ],
       "improved": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege"], "value": 4}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege", "Missionary", "Flaming Camel"], "value": 4}
       ],
       "perfect": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege"], "value": 6}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units", "@siege", "Missionary", "Flaming Camel"], "value": 6}
       ]
      }}
   ]

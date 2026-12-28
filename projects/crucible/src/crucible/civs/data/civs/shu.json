@@ -41,20 +41,20 @@
     {"id": "fast_siege", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.1, "from_age": "castle"},
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.0454, "from_age": "imperial"}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Petard", "Trebuchet", "Trebuchet (Packed)", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.1, "from_age": "castle"},
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Petard", "Trebuchet", "Trebuchet (Packed)", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.0454, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.1499}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Petard", "Trebuchet", "Trebuchet (Packed)", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.1499}
       ],
       "perfect": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.2998}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Petard", "Trebuchet", "Trebuchet (Packed)", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.2998}
       ]
      }},
     {"id": "archer_sight", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "line_of_sight", "on": ["@foot_archers"], "value": 2}
+        {"do": "add", "stat": "line_of_sight", "on": ["@foot_archers"], "value": 2, "but": ["@skirmisher_line"]}
       ],
       "improved": [
         {"do": "add", "stat": "line_of_sight", "on": ["@archers"], "value": 2}
@@ -69,19 +69,22 @@
         {"do": "add", "stat": "projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)"], "value": 2},
         {"do": "add", "stat": "max_projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)"], "value": 2},
         {"do": "add", "stat": "projectiles", "on": ["War Chariot (Barrage)"], "value": 3},
-        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 3}
+        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 3},
+        {"do": "add", "stat": "max_projectiles", "on": ["Lou Chuan"], "value": 3}
       ],
       "improved": [
         {"do": "add", "stat": "projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)", "@cavalry_archer_line"], "value": 2},
         {"do": "add", "stat": "max_projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)", "@cavalry_archer_line"], "value": 2},
         {"do": "add", "stat": "projectiles", "on": ["War Chariot (Barrage)"], "value": 3},
-        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 3}
+        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 3},
+        {"do": "add", "stat": "max_projectiles", "on": ["Lou Chuan"], "value": 3}
       ],
       "perfect": [
         {"do": "add", "stat": "projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)", "@cavalry_archer_line"], "value": 4},
         {"do": "add", "stat": "max_projectiles", "on": ["Archer", "Crossbowman", "Arbalester", "War Chariot (Focus Fire)", "@cavalry_archer_line"], "value": 4},
         {"do": "add", "stat": "projectiles", "on": ["War Chariot (Barrage)"], "value": 6},
-        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 6}
+        {"do": "add", "stat": "max_projectiles", "on": ["War Chariot (Barrage)"], "value": 6},
+        {"do": "add", "stat": "max_projectiles", "on": ["Lou Chuan"], "value": 6}
       ]
      }},
     {"id": "coiled_serpent_array", "slot": "technology", "technology": "Coiled Serpent Array", "age": "castle",

@@ -60,13 +60,13 @@
     {"id": "drill", "slot": "technology", "technology": "Drill", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units"], "value": 1.5}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 1.5}
       ],
       "improved": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 1.5}
       ],
       "perfect": [
-        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships"], "value": 2}
+        {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 2}
       ]
      }}
   ]

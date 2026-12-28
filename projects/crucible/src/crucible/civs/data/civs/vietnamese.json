@@ -65,13 +65,13 @@
     {"id": "chatras", "slot": "technology", "technology": "Chatras", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "hit_points", "on": ["@battle_elephant_line"], "value": 100}
+        {"do": "add", "stat": "hit_points", "on": ["@battle_elephant_line", "War Elephant", "Elite War Elephant"], "value": 100}
       ],
       "improved": [
-        {"do": "add", "stat": "hit_points", "on": ["@elephants"], "value": 100}
+        {"do": "add", "stat": "hit_points", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 100}
       ],
       "perfect": [
-        {"do": "add", "stat": "hit_points", "on": ["@elephants"], "value": 150}
+        {"do": "add", "stat": "hit_points", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 150}
       ]
      }},
     {"id": "paper_money", "slot": "technology", "technology": "Paper Money", "age": "imperial",

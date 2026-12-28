@@ -17,6 +17,7 @@ from dataclasses import dataclass, replace
 
 from crucible.civs.load import CLASS, Catalogue
 from crucible.civs.model import Effect, Piece
+from crucible.civs.unsaid import UNSAID, left, normal, spoken
 from techtree.prices import ALLIED, Prices
 from techtree.rules import Game
 from techtree.tree import BUILDING, Command, People, Tree
@@ -84,6 +85,8 @@ _COSTS = ("food_cost", "wood_cost", "gold_cost", "stone_cost")
 _NEAR = 0.006
 _ROUNDED = 0.03  # Prices and times are whole numbers in the game.
 _VILLAGERS = 4  # The game's class.
+# Heroes, and things of the map that nobody makes.
+_HEROES = ("Liu Bei", "Cao Cao", "Sun Jian", "Broken Fence A", "Broken Fence B", "Town Center (Packed)")
 RESOURCE_NUMBERS = {"food": 0, "wood": 1, "stone": 2, "gold": 3}
 
 
@@ -110,6 +113,8 @@ class Official:
         reach = Player(tree, Game(civ)).reach()
         self.reach: frozenset[int] = reach.things
         self.researched: frozenset[int] = reach.technologies
+        self.playable: frozenset[int] = frozenset()  # What some civilization can have.
+        self.hidden: frozenset[int] = frozenset(n for n, t in tree.things.items() if t.name in _HEROES)
 
     def commands(self, piece: Piece) -> list[Command]:
         """Give the commands where this piece would stand in the data."""
@@ -129,7 +134,8 @@ class Official:
                 group = self.catalogue.groups[target[1:]]
                 found.update({name: self.catalogue.things[name] for name in group.things})
                 if group.every:
-                    found.update(self._every(group.every))
+                    every = self._every(group.every)
+                    found.update({name: (*found.get(name, ()), *n) for name, n in every.items()})
             elif not target.startswith(CLASS):
                 found[target] = self.catalogue.things[target]
         return found
@@ -138,7 +144,8 @@ class Official:
         """Give all buildings, or all that is not one, as far as somebody can make it."""
         found: dict[str, list[int]] = {}
         for number, thing in self.tree.things.items():
-            if thing.name and thing.places and (thing.group == BUILDING) == (what == "building"):
+            seen = number not in self.hidden and (thing.group == BUILDING) == (what == "building")
+            if thing.name and thing.places and seen:
                 found.setdefault(thing.name, []).append(number)
         return {name: tuple(numbers) for name, numbers in found.items()}
 
@@ -169,12 +176,15 @@ def _expected(effect: Effect) -> tuple[int, tuple[int, ...], float]:
 
 
 def _targets(official: Official, effect: Effect) -> dict[str, tuple[int, ...]]:
-    """Give what the effect names and the civilization can have. Only that can differ."""
+    """Give what the effect names and somebody can have.
+
+    Also what this civilization lacks: the piece may go to one that has it.
+    """
     skipped = official.numbers(effect.but)
     return {
         name: numbers
         for name, numbers in official.numbers(effect.on).items()
-        if name not in skipped and official.has(numbers)
+        if name not in skipped and (official.has(numbers) or official.playable & set(numbers))
     }
 
 
@@ -499,15 +509,37 @@ def compare(tree: Tree, catalogue: Catalogue) -> list[Difference]:
     """Compare every Normal version with its civilization in this tree."""
     found: list[Difference] = []
     civs: dict[str, Official] = {}
-    # What some civilization can have. The data also holds the heroes of the campaigns.
-    playable = frozenset(n for name in tree.peoples for n in Player(tree, Game(name)).reach().things)
+    # What a civilization of ours can have. The data also holds the heroes, and civilizations of other times.
+    ours = {each.civ for each in catalogue.pieces.values()}
+    playable = frozenset(n for name in ours for n in Player(tree, Game(name)).reach().things)
+    playable -= {n for n, thing in tree.things.items() if thing.name in _HEROES}
     for piece in catalogue.pieces.values():
         official = civs.setdefault(piece.civ, Official(tree, catalogue, piece.civ))
+        official.playable = playable
         if piece.slot == "technology" and piece.technology not in official.unique:
             found.append(Difference(piece.key, MISSING, f"no unique technology {piece.technology}"))
             continue
         found += _piece(official, piece, playable)
-    return list(dict.fromkeys(found))
+    return list(dict.fromkeys([*found, *_forgotten(catalogue, civs, playable)]))
+
+
+def _forgotten(catalogue: Catalogue, civs: dict[str, Official], playable: frozenset[int]) -> Iterator[Difference]:
+    for civ, official in civs.items():
+        pieces = [each for each in catalogue.pieces.values() if each.civ == civ]
+        shared = [each for each in pieces if each.slot != "technology"]
+        if shared:
+            commands = [c for each in ("bonus", "team") for c in official.commands(Piece(civ, "", each, {}))]
+            said = spoken(catalogue, official.tree, normal(shared))
+            # A research or a resource that any piece of his speaks of is not forgotten.
+            all_of_his = spoken(catalogue, official.tree, normal(pieces))
+            said = replace(said, resources=all_of_his.resources, technologies=all_of_his.technologies)
+            for text in left(official.tree, commands, said, playable):
+                yield Difference(f"{civ.lower()}/(bonuses)", UNSAID, text)
+        for piece in pieces:
+            if piece.slot == "technology":
+                said = spoken(catalogue, official.tree, normal([piece]))
+                for text in left(official.tree, official.commands(piece), said, playable):
+                    yield Difference(piece.key, UNSAID, text)
 
 
 def names_not_in(tree: Tree, catalogue: Catalogue) -> list[str]:

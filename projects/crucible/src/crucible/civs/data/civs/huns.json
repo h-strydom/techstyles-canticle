@@ -17,20 +17,18 @@
     {"id": "cheap_cavalry_archers", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "wood_cost", "on": ["@cavalry_archer_line"], "value": 0.9, "from_age": "castle"},
-        {"do": "times", "stat": "gold_cost", "on": ["@cavalry_archer_line"], "value": 0.9, "from_age": "castle"},
-        {"do": "times", "stat": "wood_cost", "on": ["@cavalry_archer_line"], "value": 0.889, "from_age": "imperial"},
-        {"do": "times", "stat": "gold_cost", "on": ["@cavalry_archer_line"], "value": 0.889, "from_age": "imperial"}
-      ],
-      "improved": [
         {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "value": 0.9, "from_age": "castle"},
         {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.9, "from_age": "castle"},
         {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "value": 0.889, "from_age": "imperial"},
         {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.889, "from_age": "imperial"}
       ],
-      "perfect": [
+      "improved": [
         {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.8}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.7}
       ]
      }},
     {"id": "accurate_trebuchets", "slot": "bonus",

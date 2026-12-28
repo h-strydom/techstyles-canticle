@@ -24,16 +24,22 @@
      "versions": {
       "normal": [
         {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 10},
-        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 5}
+        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 5},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center"], "value": 5},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers"], "value": 4}
       ],
       "improved": [
         {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 20},
-        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 10}
+        {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 10},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center"], "value": 10},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers"], "value": 8}
       ],
       "perfect": [
         {"do": "add", "stat": "garrison", "on": ["Town Center"], "value": 20},
         {"do": "add", "stat": "garrison", "on": ["@towers"], "value": 10},
-        {"do": "add", "stat": "garrison", "on": ["@castles"], "value": 20}
+        {"do": "add", "stat": "garrison", "on": ["@castles"], "value": 20},
+        {"do": "add", "stat": "max_projectiles", "on": ["Town Center"], "value": 10},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers"], "value": 8}
       ]
      }},
     {"id": "armoured_soldiers", "slot": "bonus",

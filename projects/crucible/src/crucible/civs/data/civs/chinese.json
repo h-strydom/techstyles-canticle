@@ -102,16 +102,28 @@
     {"id": "rocketry", "slot": "technology", "technology": "Rocketry", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "attack_mul", "on": ["@scorpions", "Rocket Cart", "Heavy Rocket Cart", "Lou Chuan"], "value": 1.25},
+        {"do": "attack_mul", "on": ["@scorpions", "Rocket Cart", "Heavy Rocket Cart", "Lou Chuan", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.25},
         {"do": "fires_rockets", "on": ["Lou Chuan"], "value": 1}
       ],
       "improved": [
-        {"do": "attack_mul", "on": ["@scorpions", "@mangonel_line", "@siege_ships"], "value": 1.25},
+        {"do": "attack_mul", "on": ["@scorpions", "@mangonel_line", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.25},
         {"do": "fires_rockets", "on": ["Lou Chuan"], "value": 1}
       ],
       "perfect": [
-        {"do": "attack_mul", "on": ["@scorpions", "@mangonel_line", "@siege_ships"], "value": 1.5},
+        {"do": "attack_mul", "on": ["@scorpions", "@mangonel_line", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.5},
         {"do": "fires_rockets", "on": ["Lou Chuan"], "value": 1}
+      ]
+     }},
+    {"id": "tough_demolition_ships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@demolition_ships"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@demolition_ships", "@fire_ships"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@demolition_ships", "@fire_ships"], "value": 2}
       ]
      }}
   ]

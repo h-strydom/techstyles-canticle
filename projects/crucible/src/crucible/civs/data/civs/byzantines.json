@@ -27,9 +27,9 @@
     {"id": "cheap_trash", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line"], "value": 0.75},
-        {"do": "times", "stat": "wood_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line"], "value": 0.75},
-        {"do": "times", "stat": "gold_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line"], "value": 0.75}
+        {"do": "times", "stat": "food_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75}
       ],
       "improved": [
         {"do": "times", "stat": "food_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line"], "value": 0.75},

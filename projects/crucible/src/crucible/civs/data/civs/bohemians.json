@@ -47,7 +47,7 @@
         {"do": "bonus_damage", "on": ["@barracks_units"], "value": 1.25}
       ],
       "perfect": [
-        {"do": "bonus_damage", "on": ["@melee_infantry"], "value": 1.25}
+        {"do": "bonus_damage", "on": ["@infantry"], "value": 1.25}
       ]
      }},
     {"id": "villager_faith", "slot": "bonus",

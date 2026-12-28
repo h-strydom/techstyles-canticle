@@ -35,16 +35,16 @@
     {"id": "infantry_speed", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.05, "from_age": "dark"},
-        {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.0476, "from_age": "feudal"},
-        {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.0455, "from_age": "castle"},
-        {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.0435, "from_age": "imperial"}
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.05, "from_age": "dark"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0476, "from_age": "feudal"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0455, "from_age": "castle"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0435, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.2}
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.2}
       ],
       "perfect": [
-        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.2}
+        {"do": "times", "stat": "speed", "on": ["@infantry", "@ranged_infantry"], "value": 1.2}
       ]
      }},
     {"id": "siege_rate", "slot": "bonus",

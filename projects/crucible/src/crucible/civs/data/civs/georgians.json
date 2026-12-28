@@ -74,15 +74,15 @@
     {"id": "svan_towers", "slot": "technology", "technology": "Svan Towers", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles"], "value": 2},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles", "Town Center"], "value": 2},
         {"do": "pass_through", "on": ["@towers"], "value": 1}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles"], "value": 2},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles", "Town Center"], "value": 2},
         {"do": "pass_through", "on": ["@towers", "@castles"], "value": 1}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles"], "value": 4},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles", "Town Center"], "value": 4},
         {"do": "pass_through", "on": ["@towers", "@castles"], "value": 1}
       ]
      }},

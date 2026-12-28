@@ -35,8 +35,8 @@
     {"id": "archer_range", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmishers"], "value": 1, "from_age": "castle"},
-        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmishers"], "value": 1, "from_age": "imperial"}
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmisher_line"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmisher_line"], "value": 1, "from_age": "imperial"}
       ],
       "improved": [
         {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 1, "from_age": "castle"},
@@ -79,13 +79,13 @@
     {"id": "warwolf", "slot": "technology", "technology": "Warwolf", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "warwolf", "on": ["@trebuchets"], "value": 1}
+        {"do": "warwolf", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1}
       ],
       "improved": [
-        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege"], "value": 1}
+        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1}
       ],
       "perfect": [
-        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege", "@siege_ships"], "value": 1}
+        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege", "@siege_ships", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1}
       ]
      }}
   ]

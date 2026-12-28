@@ -79,13 +79,13 @@
     {"id": "infantry_sight", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "line_of_sight", "on": ["@melee_infantry"], "value": 2}
-      ],
-      "improved": [
         {"do": "add", "stat": "line_of_sight", "on": ["@infantry"], "value": 2}
       ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@infantry", "@ranged_infantry"], "value": 2}
+      ],
       "perfect": [
-        {"do": "add", "stat": "line_of_sight", "on": ["@infantry"], "value": 4}
+        {"do": "add", "stat": "line_of_sight", "on": ["@infantry", "@ranged_infantry"], "value": 4}
       ]
      }},
     {"id": "cilician_fleet", "slot": "technology", "technology": "Cilician Fleet", "age": "castle",
@@ -106,15 +106,15 @@
     {"id": "fereters", "slot": "technology", "technology": "Fereters", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "hit_points", "on": ["@melee_infantry"], "but": ["@spear_line"], "value": 30},
+        {"do": "add", "stat": "hit_points", "on": ["@infantry"], "but": ["@spear_line"], "value": 30},
         {"do": "times", "stat": "work_rate", "on": ["Warrior Priest"], "value": 2}
       ],
       "improved": [
-        {"do": "add", "stat": "hit_points", "on": ["@melee_infantry"], "but": ["@spear_line"], "value": 30},
+        {"do": "add", "stat": "hit_points", "on": ["@infantry"], "but": ["@spear_line"], "value": 30},
         {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 2}
       ],
       "perfect": [
-        {"do": "add", "stat": "hit_points", "on": ["@melee_infantry"], "value": 30},
+        {"do": "add", "stat": "hit_points", "on": ["@infantry"], "value": 30},
         {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 2}
       ]
      }}

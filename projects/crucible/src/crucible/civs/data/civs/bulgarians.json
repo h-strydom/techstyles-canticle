@@ -81,11 +81,11 @@
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@militia_line"], "value": 5}
       ],
       "improved": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_infantry"], "value": 5}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry"], "value": 5}
       ],
       "perfect": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_infantry"], "value": 5},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@melee_infantry"], "value": 2}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry"], "value": 5},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry"], "value": 2}
       ]
      }}
   ]

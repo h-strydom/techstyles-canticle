@@ -71,28 +71,28 @@
     {"id": "hamask", "slot": "technology", "technology": "Hamask", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "rage", "on": ["@melee_infantry"], "value": 1}
-      ],
-      "improved": [
         {"do": "rage", "on": ["@infantry"], "value": 1}
       ],
+      "improved": [
+        {"do": "rage", "on": ["@infantry", "@ranged_infantry"], "value": 1}
+      ],
       "perfect": [
-        {"do": "rage", "on": ["@infantry"], "value": 2}
+        {"do": "rage", "on": ["@infantry", "@ranged_infantry"], "value": 2}
       ]
      }},
     {"id": "northmens_fury", "slot": "technology", "technology": "Northmen's Fury", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["@mangonel_line", "Catapult Galleon"], "value": 1},
-        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships"], "value": 1.4}
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.4}
       ],
       "improved": [
         {"do": "add", "stat": "range", "on": ["@mangonel_line", "@siege_ships"], "value": 1},
-        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships"], "value": 1.4}
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.4}
       ],
       "perfect": [
         {"do": "add", "stat": "range", "on": ["@mangonel_line", "@siege_ships"], "value": 1},
-        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships"], "value": 1.8}
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.8}
       ]
      }}
   ]

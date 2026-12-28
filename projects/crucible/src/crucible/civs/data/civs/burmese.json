@@ -22,15 +22,15 @@
     {"id": "infantry_attack", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 1, "from_age": "feudal"},
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 1, "from_age": "castle"},
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 1, "from_age": "imperial"}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 1, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 3},
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 3},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 3}
       ]
      }},
@@ -88,16 +88,16 @@
     {"id": "howdah", "slot": "technology", "technology": "Howdah", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@battle_elephant_line"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@battle_elephant_line"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@battle_elephant_line", "War Elephant", "Elite War Elephant"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@battle_elephant_line", "War Elephant", "Elite War Elephant"], "value": 1}
       ],
       "improved": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@elephants", "@support_cavalry"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@elephants", "@support_cavalry"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@elephants", "@support_cavalry", "War Elephant", "Elite War Elephant"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@elephants", "@support_cavalry", "War Elephant", "Elite War Elephant"], "value": 1}
       ],
       "perfect": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@elephants", "@stable_units"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@elephants", "@stable_units"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@elephants", "@stable_units", "War Elephant", "Elite War Elephant"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@elephants", "@stable_units", "War Elephant", "Elite War Elephant"], "value": 1}
       ]
      }}
   ]

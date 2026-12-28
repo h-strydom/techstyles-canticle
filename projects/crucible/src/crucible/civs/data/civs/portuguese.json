@@ -58,7 +58,7 @@
         {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.2047}
       ],
       "perfect": [
-        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.4094}
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.4}
       ]
      }},
     {"id": "arquebus", "slot": "technology", "technology": "Arquebus", "age": "imperial",
@@ -78,13 +78,13 @@
     {"id": "circumnavigation", "slot": "technology", "technology": "Circumnavigation", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships"], "value": 1.33}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.33}
       ],
       "improved": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships"], "value": 1.66}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.66}
       ],
       "perfect": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.66}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 2}
       ]
      }}
   ]

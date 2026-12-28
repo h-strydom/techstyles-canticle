@@ -88,9 +88,9 @@
     {"id": "butalmapu", "slot": "technology", "technology": "Butalmapu", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true},
-        {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true},
-        {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true}
+        {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]},
+        {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]},
+        {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]}
       ],
       "improved": [
         {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.75, "team": true},

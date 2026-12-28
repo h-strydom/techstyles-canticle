@@ -11,7 +11,8 @@
     {"id": "winged_hussar", "slot": "unit",
      "versions": {
       "normal": [
-        {"do": "train", "on": ["Winged Hussar"]}
+        {"do": "train", "on": ["Winged Hussar"]},
+        {"do": "techs_cost", "technologies": ["Winged Hussar"], "value": 0}
       ]
      }},
     {"id": "town_center_food", "slot": "bonus",
@@ -20,10 +21,11 @@
         {"do": "build_bonus", "on": ["Town Center"], "resources": ["food"], "value": 100}
       ],
       "improved": [
-        {"do": "build_bonus", "on": ["Town Center", "Mill"], "resources": ["food"], "value": 100}
+        {"do": "build_bonus", "on": ["Town Center", "Mill"], "value": 100, "resources": ["food"]}
       ],
       "perfect": [
-        {"do": "build_bonus", "on": ["Town Center", "Mill"], "resources": ["food"], "value": 200}
+        {"do": "build_bonus", "on": ["Town Center"], "value": 200, "resources": ["food"]},
+        {"do": "build_bonus", "on": ["Mill"], "value": 100, "resources": ["food"]}
       ]
      }},
     {"id": "fast_spears", "slot": "bonus",

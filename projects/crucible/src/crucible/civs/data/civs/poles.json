@@ -11,13 +11,16 @@
     {"id": "winged_hussar", "slot": "unit",
      "versions": {
       "normal": [
-        {"do": "train", "on": ["Winged Hussar"]}
+        {"do": "train", "on": ["Winged Hussar"]},
+        {"do": "techs_cost", "technologies": ["Winged Hussar"], "value": 0}
       ]
      }},
     {"id": "folwark", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "buildings_available", "on": ["Folwark"]}
+        {"do": "buildings_available", "on": ["Folwark"]},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Folwark", "Mill"], "value": 1, "from_age": "imperial"},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["Folwark", "Mill"], "value": 1, "from_age": "imperial"}
       ]
      }},
     {"id": "villagers_regenerate", "slot": "bonus",

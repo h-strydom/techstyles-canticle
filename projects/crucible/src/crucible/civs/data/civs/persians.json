@@ -110,12 +110,13 @@
         {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 25}
       ],
       "improved": [
-        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "@cavalry_archer_line"], "value": 0},
-        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 25}
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 0},
+        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 10}
       ],
       "perfect": [
         {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 0},
-        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 10}
+        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 10},
+        {"do": "faster", "stat": "train_time", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 1.25}
       ]
      }}
   ]

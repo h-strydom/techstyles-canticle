@@ -53,13 +53,19 @@
     {"id": "corvinian_army", "slot": "technology", "technology": "Corvinian Army", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 0}
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 45}
       ],
       "improved": [
-        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar", "@knight_line"], "value": 0}
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 45},
+        {"do": "faster", "stat": "train_time", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 1.25}
       ],
       "perfect": [
-        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar", "@knight_line", "@cavalry_archer_line"], "value": 0}
+        {"do": "times", "stat": "gold_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 0},
+        {"do": "add", "stat": "food_cost", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 45},
+        {"do": "faster", "stat": "train_time", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 1.25},
+        {"do": "times", "stat": "hit_points", "on": ["Magyar Huszar", "Elite Magyar Huszar"], "value": 1.1}
       ]
      }},
     {"id": "recurve_bow", "slot": "technology", "technology": "Recurve Bow", "age": "imperial",

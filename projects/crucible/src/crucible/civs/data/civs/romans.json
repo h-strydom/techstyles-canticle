@@ -17,13 +17,13 @@
     {"id": "busy_villagers", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "work_rate", "on": ["@villagers"], "value": 1.05}
+        {"do": "times", "stat": "work_rate", "on": ["@villagers", "Farm"], "value": 1.05}
       ],
       "improved": [
-        {"do": "times", "stat": "work_rate", "on": ["@villagers"], "value": 1.1}
+        {"do": "times", "stat": "work_rate", "on": ["@villagers", "Farm"], "value": 1.1}
       ],
       "perfect": [
-        {"do": "times", "stat": "work_rate", "on": ["@all_economy"], "value": 1.1}
+        {"do": "times", "stat": "work_rate", "on": ["@all_economy", "Farm"], "value": 1.1}
       ]
      }},
     {"id": "strong_armour_upgrades", "slot": "bonus",
@@ -68,15 +68,15 @@
     {"id": "ballistas", "slot": "technology", "technology": "Ballistas", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["@scorpions"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 2}
       ],
       "improved": [
-        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 2}
       ],
       "perfect": [
-        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 4}
       ]
      }},

@@ -20,10 +20,10 @@
         {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "resources": ["food"], "value": 55}
       ],
       "improved": [
-        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "resources": ["food"], "value": 110}
+        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "value": 110, "resources": ["food"]}
       ],
       "perfect": [
-        {"do": "build_bonus", "on": ["@military_buildings", "@docks", "House"], "resources": ["food"], "value": 110}
+        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "value": 140, "resources": ["food"]}
       ]
      }},
     {"id": "infantry_regenerates", "slot": "bonus",
@@ -91,8 +91,8 @@
     {"id": "sitting_tiger", "slot": "technology", "technology": "Sitting Tiger", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "projectiles", "on": ["Traction Trebuchet"], "value": 2},
-        {"do": "add", "stat": "max_projectiles", "on": ["Traction Trebuchet"], "value": 2},
+        {"do": "add", "stat": "projectiles", "on": ["Traction Trebuchet", "@trebuchets"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["Traction Trebuchet", "@trebuchets"], "value": 2},
         {"do": "add", "stat": "projectiles", "on": ["Lou Chuan"], "value": 2}
       ],
       "improved": [

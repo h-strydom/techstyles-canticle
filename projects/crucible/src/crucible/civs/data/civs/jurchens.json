@@ -84,10 +84,12 @@
         {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 500}
       ],
       "improved": [
-        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 750}
+        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 500},
+        {"do": "times", "stat": "hit_points", "on": ["@castles"], "value": 1.1}
       ],
       "perfect": [
-        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 1000}
+        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 750},
+        {"do": "times", "stat": "hit_points", "on": ["@castles"], "value": 1.1}
       ]
      }}
   ]

@@ -102,11 +102,11 @@
         {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
       ],
       "improved": [
-        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 8},
+        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 6},
         {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
       ],
       "perfect": [
-        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 10},
+        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 8},
         {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
       ]
      }}

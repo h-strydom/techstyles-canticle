@@ -9,6 +9,7 @@ from crucible.civs import __main__ as command
 from crucible.civs.load import Catalogue, effect
 from crucible.civs.model import Effect, Group, Piece
 from crucible.civs.official import MISSING, SAME, UNREAD, VALUE, WIDER, compare, names_not_in
+from crucible.civs.unsaid import UNSAID
 from techtree.tree import BUILDING, Age, Command, People, Place, Technology, Thing, Tree
 
 KNIGHT, ARCHER, FARMER, STABLE, CHIVALRY, LOOM = 38, 4, 590, 101, 500, 22
@@ -68,7 +69,8 @@ def catalogue(*effects: Mapping[str, object], slot: str = "bonus", technology: s
 
 
 def found(*effects: Mapping[str, object], slot: str = "bonus", technology: str = "") -> list[str]:
-    return [each.what for each in compare(tree(), catalogue(*effects, slot=slot, technology=technology))]
+    compared = compare(tree(), catalogue(*effects, slot=slot, technology=technology))
+    return [each.what for each in compared if each.what != UNSAID]
 
 
 def times(stat: str, value: float, *on: str) -> dict[str, object]:

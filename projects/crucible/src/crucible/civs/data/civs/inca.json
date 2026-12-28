@@ -91,16 +91,16 @@
     {"id": "fabric_shields", "slot": "technology", "technology": "Fabric Shields", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior", "Champi Runner", "Champi Scout"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior", "Champi Runner", "Champi Scout"], "value": 1}
       ],
       "improved": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 1}
       ],
       "perfect": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry"], "value": 2},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry"], "value": 2}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 2}
       ]
      }}
   ]

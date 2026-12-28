@@ -35,15 +35,18 @@
     {"id": "mill_livestock", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food"], "value": 1}
+        {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food"], "value": 1},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
       ],
       "improved": [
         {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food"], "value": 1},
-        {"do": "start_units", "on": ["Sheep"], "value": 4}
+        {"do": "start_units", "on": ["Sheep"], "value": 4},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
       ],
       "perfect": [
         {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food", "gold"], "value": 1},
-        {"do": "start_units", "on": ["Sheep"], "value": 4}
+        {"do": "start_units", "on": ["Sheep"], "value": 4},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
       ]
      }},
     {"id": "mounted_bonus_damage", "slot": "bonus",

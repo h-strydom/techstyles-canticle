@@ -42,7 +42,7 @@
     {"id": "skirmisher_rate", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["@skirmisher_line", "Elephant Archer", "Elite Elephant Archer"], "value": 1.25}
+        {"do": "faster", "stat": "reload_time", "on": ["@skirmisher_line", "Elephant Archer", "Elite Elephant Archer", "Genitour", "Elite Genitour"], "value": 1.25}
       ],
       "improved": [
         {"do": "faster", "stat": "reload_time", "on": ["@skirmishers", "@mounted_archers"], "value": 1.25}
@@ -79,14 +79,14 @@
     {"id": "dock_housing", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "housing", "on": ["Dock"], "value": 5}
+        {"do": "housing", "on": ["@docks"], "value": 5}
       ],
       "improved": [
-        {"do": "housing", "on": ["Dock"], "value": 10}
+        {"do": "housing", "on": ["@docks"], "value": 10}
       ],
       "perfect": [
-        {"do": "housing", "on": ["Dock"], "value": 10},
-        {"do": "faster", "stat": "train_time", "on": ["Dock"], "value": 1.5}
+        {"do": "housing", "on": ["@docks"], "value": 10},
+        {"do": "faster", "stat": "train_time", "on": ["@docks"], "value": 1.5}
       ]
      }},
     {"id": "medical_corps", "slot": "technology", "technology": "Medical Corps", "age": "castle",
@@ -104,13 +104,13 @@
     {"id": "wootz_steel", "slot": "technology", "technology": "Wootz Steel", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "ignore_armour", "on": ["@melee_infantry", "@melee_cavalry"], "value": 1}
-      ],
-      "improved": [
         {"do": "ignore_armour", "on": ["@infantry", "@melee_cavalry"], "value": 1}
       ],
+      "improved": [
+        {"do": "ignore_armour", "on": ["@infantry", "@ranged_infantry", "@melee_cavalry"], "value": 1}
+      ],
       "perfect": [
-        {"do": "ignore_armour", "on": ["@infantry", "@cavalry"], "value": 1}
+        {"do": "ignore_armour", "on": ["@infantry", "@ranged_infantry", "@cavalry"], "value": 1}
       ]
      }}
   ]

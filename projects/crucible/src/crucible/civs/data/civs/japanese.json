@@ -26,25 +26,25 @@
     {"id": "infantry_rate", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["@melee_infantry"], "value": 1.33, "from_age": "feudal"}
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry"], "value": 1.33, "from_age": "feudal"}
       ],
       "improved": [
-        {"do": "faster", "stat": "reload_time", "on": ["@melee_infantry"], "value": 1.33}
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry"], "value": 1.33}
       ],
       "perfect": [
-        {"do": "faster", "stat": "reload_time", "on": ["@infantry"], "value": 1.33}
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry", "@ranged_infantry"], "value": 1.33}
       ]
      }},
     {"id": "cavalry_archer_vs_archers", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "archers", "on": ["@cavalry_archer_line"], "but": ["@skirmishers"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 2}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "but": ["@skirmishers"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 4}
       ]
      }},
     {"id": "fishing_ships", "slot": "bonus",
@@ -96,15 +96,15 @@
     {"id": "kataparuto", "slot": "technology", "technology": "Kataparuto", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
         {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
       ],
       "improved": [
-        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets", "@long_range_siege"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
         {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
       ],
       "perfect": [
-        {"do": "faster", "stat": "reload_time", "on": ["@siege"], "value": 1.33},
+        {"do": "faster", "stat": "reload_time", "on": ["@siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
         {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
       ]
      }}

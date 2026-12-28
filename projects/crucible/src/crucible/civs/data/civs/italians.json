@@ -59,21 +59,24 @@
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
-        {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.8}
+        {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ],
       "improved": [
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.8},
-        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.8}
+        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.8},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ],
       "perfect": [
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.6},
-        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.6}
+        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.6},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ]
      }},
     {"id": "cheap_fishing_ships", "slot": "bonus",

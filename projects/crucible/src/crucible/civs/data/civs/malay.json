@@ -70,13 +70,13 @@
     {"id": "dock_sight", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "line_of_sight", "on": ["Dock"], "value": 6}
+        {"do": "add", "stat": "line_of_sight", "on": ["@docks"], "value": 6}
       ],
       "improved": [
-        {"do": "add", "stat": "line_of_sight", "on": ["Dock"], "value": 12}
+        {"do": "add", "stat": "line_of_sight", "on": ["@docks"], "value": 12}
       ],
       "perfect": [
-        {"do": "add", "stat": "line_of_sight", "on": ["Dock", "@towers"], "value": 12}
+        {"do": "add", "stat": "line_of_sight", "on": ["@docks", "@towers"], "value": 12}
       ]
      }},
     {"id": "thalassocracy", "slot": "technology", "technology": "Thalassocracy", "age": "castle",

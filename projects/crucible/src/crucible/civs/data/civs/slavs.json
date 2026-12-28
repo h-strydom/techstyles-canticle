@@ -11,13 +11,16 @@
     {"id": "busy_farmers", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "work_rate", "on": ["Farmer"], "value": 1.23}
+        {"do": "times", "stat": "work_rate", "on": ["Farmer"], "value": 1.23},
+        {"do": "times", "stat": "work_rate", "on": ["Farm"], "value": 1.15}
       ],
       "improved": [
-        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.23}
+        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.23},
+        {"do": "times", "stat": "work_rate", "on": ["Farm"], "value": 1.15}
       ],
       "perfect": [
-        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.46}
+        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.46},
+        {"do": "times", "stat": "work_rate", "on": ["Farm"], "value": 1.15}
       ]
      }},
     {"id": "free_barracks_extras", "slot": "bonus",
@@ -35,19 +38,19 @@
     {"id": "cheap_siege", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units"], "value": 0.85},
-        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units"], "value": 0.85},
-        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units"], "value": 0.85}
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85}
       ],
       "improved": [
-        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85},
-        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85},
-        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85}
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.85}
       ],
       "perfect": [
-        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7},
-        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7},
-        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7}
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 0.7}
       ]
      }},
     {"id": "fast_monks", "slot": "bonus",
@@ -86,13 +89,13 @@
     {"id": "druzhina", "slot": "technology", "technology": "Druzhina", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry"], "value": 0.5}
+        {"do": "add", "stat": "blast_width", "on": ["@infantry"], "value": 0.5}
       ],
       "improved": [
-        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry", "@scout_line"], "value": 0.5}
+        {"do": "add", "stat": "blast_width", "on": ["@infantry", "@scout_line"], "value": 0.5}
       ],
       "perfect": [
-        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry", "@scout_line"], "value": 1}
+        {"do": "add", "stat": "blast_width", "on": ["@infantry", "@scout_line"], "value": 1}
       ]
      }}
   ]

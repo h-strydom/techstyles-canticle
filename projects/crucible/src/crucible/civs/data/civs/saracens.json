@@ -29,10 +29,12 @@
         {"do": "times", "stat": "hit_points", "on": ["@camels"], "value": 1.25}
       ],
       "improved": [
-        {"do": "times", "stat": "hit_points", "on": ["@camels", "Mounted Trebuchet"], "value": 1.25}
+        {"do": "times", "stat": "hit_points", "on": ["@camels"], "value": 1.25},
+        {"do": "times", "stat": "speed", "on": ["@camels"], "value": 1.1}
       ],
       "perfect": [
-        {"do": "times", "stat": "hit_points", "on": ["@camels", "Mounted Trebuchet"], "value": 1.5}
+        {"do": "times", "stat": "hit_points", "on": ["@camels"], "value": 1.5},
+        {"do": "times", "stat": "speed", "on": ["@camels"], "value": 1.1}
       ]
      }},
     {"id": "quick_galleys", "slot": "bonus",
@@ -78,13 +80,13 @@
     {"id": "counterweights", "slot": "technology", "technology": "Counterweights", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "attack_mul", "on": ["@trebuchets", "@mangonel_line"], "value": 1.15}
+        {"do": "attack_mul", "on": ["@trebuchets", "@mangonel_line", "Lou Chuan", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.15}
       ],
       "improved": [
-        {"do": "attack_mul", "on": ["@siege"], "value": 1.15}
+        {"do": "attack_mul", "on": ["@siege", "Lou Chuan", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.15}
       ],
       "perfect": [
-        {"do": "attack_mul", "on": ["@siege"], "value": 1.3}
+        {"do": "attack_mul", "on": ["@siege", "Lou Chuan", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.3}
       ]
      }}
   ]

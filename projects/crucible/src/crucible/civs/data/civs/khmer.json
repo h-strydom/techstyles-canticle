@@ -47,13 +47,13 @@
     {"id": "tusk_swords", "slot": "technology", "technology": "Tusk Swords", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@battle_elephant_line"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@battle_elephant_line", "War Elephant", "Elite War Elephant"], "value": 3}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@elephants"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@elephants"], "value": 6}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 6}
       ]
      }},
     {"id": "double_crossbow", "slot": "technology", "technology": "Double Crossbow", "age": "imperial",

@@ -11,14 +11,14 @@
     {"id": "cheap_buildings", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.85, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.85, "but": ["Farm", "Fish Trap", "Rice Farm", "Pasture"]}
       ],
       "improved": [
-        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Farm", "Fish Trap", "Rice Farm", "Pasture"]}
       ],
       "perfect": [
-        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]},
-        {"do": "faster", "stat": "train_time", "on": ["@all_buildings"], "value": 1.5, "but": ["Town Center", "Farm", "Fish Trap", "Rice Farm", "Pasture"]}
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7, "but": ["Farm", "Fish Trap", "Rice Farm", "Pasture"]},
+        {"do": "faster", "stat": "train_time", "on": ["@all_buildings"], "value": 1.5, "but": ["Farm", "Fish Trap", "Rice Farm", "Pasture"]}
       ]
      }},
     {"id": "more_gold", "slot": "bonus",

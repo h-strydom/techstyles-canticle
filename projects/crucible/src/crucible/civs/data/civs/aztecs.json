@@ -86,14 +86,14 @@
     {"id": "garland_wars", "slot": "technology", "technology": "Garland Wars", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 4}
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 4}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 4},
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 4},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 4}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 8},
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 8},
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 8}
       ]
      }}

@@ -81,13 +81,13 @@
     {"id": "timurid_siegecraft", "slot": "technology", "technology": "Timurid Siegecraft", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets"], "value": 2}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
       ],
       "improved": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege"], "value": 2}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
       ],
       "perfect": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege"], "value": 3}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 3}
       ]
      }}
   ]

@@ -69,7 +69,7 @@
     {"id": "royal_heirs", "slot": "technology", "technology": "Royal Heirs", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "damage_taken", "on": ["Shotel Warrior", "Elite Shotel Warrior", "@camel_line"], "from": ["@mounted_units"], "value": -3}
+        {"do": "damage_taken", "on": ["Shotel Warrior", "Elite Shotel Warrior", "@camels"], "from": ["@mounted_units"], "value": -3}
       ],
       "improved": [
         {"do": "damage_taken", "on": ["@unique_castle_melee_infantry", "@camels"], "from": ["@mounted_units"], "value": -3}

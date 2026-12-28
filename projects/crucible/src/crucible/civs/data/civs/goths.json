@@ -39,42 +39,42 @@
     {"id": "cheap_infantry", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.85, "from_age": "dark"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_infantry"], "value": 0.85, "from_age": "dark"},
-        {"do": "times", "stat": "gold_cost", "on": ["@melee_infantry"], "value": 0.85, "from_age": "dark"},
-        {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.941, "from_age": "feudal"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_infantry"], "value": 0.941, "from_age": "feudal"},
-        {"do": "times", "stat": "gold_cost", "on": ["@melee_infantry"], "value": 0.941, "from_age": "feudal"},
-        {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.9375, "from_age": "castle"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_infantry"], "value": 0.9375, "from_age": "castle"},
-        {"do": "times", "stat": "gold_cost", "on": ["@melee_infantry"], "value": 0.9375, "from_age": "castle"},
-        {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.9333, "from_age": "imperial"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_infantry"], "value": 0.9333, "from_age": "imperial"},
-        {"do": "times", "stat": "gold_cost", "on": ["@melee_infantry"], "value": 0.9333, "from_age": "imperial"}
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.7},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_infantry"], "value": 0.7},
-        {"do": "times", "stat": "gold_cost", "on": ["@melee_infantry"], "value": 0.7}
-      ],
-      "perfect": [
         {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.7},
         {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.7},
         {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.7}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7}
       ]
      }},
     {"id": "infantry_vs_buildings", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "feudal"},
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "castle"},
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "imperial"}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry", "@ranged_infantry"], "value": 3}
       ]
      }},
     {"id": "extra_population", "slot": "bonus",

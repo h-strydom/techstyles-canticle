@@ -43,8 +43,8 @@
     {"id": "gunpowder_armour", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@gunpowder"], "value": 1},
-        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@gunpowder"], "value": 1}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Bombard Cannon", "Cannon Galleon", "Elite Cannon Galleon", "Elite Fire Lancer", "Fire Lancer", "Grenadier", "Hand Cannoneer", "Heavy Rocket Cart", "Houfnice", "Rocket Cart"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["Bombard Cannon", "Cannon Galleon", "Elite Cannon Galleon", "Elite Fire Lancer", "Fire Lancer", "Grenadier", "Hand Cannoneer", "Heavy Rocket Cart", "Houfnice", "Rocket Cart"], "value": 1}
       ],
       "improved": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@gunpowder"], "value": 2},
@@ -65,13 +65,13 @@
     {"id": "raider_vs_buildings", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camel_line"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camels"], "value": 2}
       ],
       "improved": [
         {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camels", "@support_cavalry"], "value": 2}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@camels", "@stable_units"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camels", "@support_cavalry"], "value": 4}
       ]
      }},
     {"id": "grand_trunk_road", "slot": "technology", "technology": "Grand Trunk Road", "age": "castle",

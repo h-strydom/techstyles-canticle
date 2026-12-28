@@ -44,15 +44,15 @@
     {"id": "armoured_shooters", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "feudal"},
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "castle"},
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 1, "from_age": "imperial"}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archers", "Champi Runner", "Champi Scout", "@ranged_infantry"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archers", "Champi Runner", "Champi Scout", "@ranged_infantry"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archers", "Champi Runner", "Champi Scout", "@ranged_infantry"], "value": 1, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archery_range_units"], "value": 3}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Champi Warrior", "Elite Champi Warrior", "@archers", "Champi Runner", "Champi Scout", "@ranged_infantry"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "armor", "class": "melee", "on": ["@barracks_units", "@archery_range_units"], "value": 3}
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@barracks_units", "@archers", "Champi Runner", "Champi Scout", "@ranged_infantry"], "value": 3}
       ]
      }},
     {"id": "free_trade_techs", "slot": "bonus",
@@ -83,7 +83,7 @@
     {"id": "herbalism", "slot": "technology", "technology": "Herbalism", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "speed", "on": ["@archers", "@militia_line"], "value": 1.15}
+        {"do": "times", "stat": "speed", "on": ["@archers", "@militia_line"], "value": 1.15, "but": ["@skirmishers", "Slinger"]}
       ],
       "improved": [
         {"do": "times", "stat": "speed", "on": ["@archers", "@barracks_units"], "value": 1.15}
