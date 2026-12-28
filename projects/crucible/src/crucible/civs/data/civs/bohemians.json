@@ -1,19 +1,19 @@
 {
   "civ": "Bohemians",
   "pieces": [
-    {"id": "hussite_wagon", "slot": "unit", "kind": "siege",
+    {"id": "hussite_wagon", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Hussite Wagon", "Elite Hussite Wagon"]}
       ]
      }},
-    {"id": "houfnice", "slot": "unit", "kind": "siege",
+    {"id": "houfnice", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Houfnice"]}
       ]
      }},
-    {"id": "free_mining", "slot": "bonus", "kind": "economy",
+    {"id": "free_mining", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@mining_camp_upgrades"], "value": 0}
@@ -25,7 +25,7 @@
         {"do": "techs_cost", "technologies": ["@drop_site_upgrades", "@economic_upgrades"], "value": 0}
       ]
      }},
-    {"id": "cheap_blacksmith", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_blacksmith", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "wood_cost", "on": ["Blacksmith", "University"], "value": -100}
@@ -38,7 +38,7 @@
         {"do": "faster", "stat": "train_time", "on": ["Blacksmith", "University", "Monastery", "Fortified Church", "Market"], "value": 1.25}
       ]
      }},
-    {"id": "spear_bonus", "slot": "bonus", "kind": "infantry",
+    {"id": "spear_bonus", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "bonus_damage", "on": ["@spear_line"], "value": 1.25}
@@ -50,7 +50,7 @@
         {"do": "bonus_damage", "on": ["@melee_infantry"], "value": 1.25}
       ]
      }},
-    {"id": "villager_faith", "slot": "bonus", "kind": "economy",
+    {"id": "villager_faith", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_apply_to", "on": ["@villagers"], "technologies": ["Fervor", "Sanctity"], "value": 1}
@@ -62,7 +62,7 @@
         {"do": "techs_apply_to", "on": ["@all_economy"], "technologies": ["Fervor", "Sanctity"], "value": 2}
       ]
      }},
-    {"id": "early_gunpowder", "slot": "bonus", "kind": "gunpowder",
+    {"id": "early_gunpowder", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "upgrades_earlier", "technologies": ["Chemistry"], "value": 1},
@@ -74,10 +74,10 @@
       ],
       "perfect": [
         {"do": "upgrades_earlier", "technologies": ["Chemistry"], "value": 1},
-        {"do": "units_earlier", "on": ["@gunpowder"], "value": 1}
+        {"do": "units_earlier", "on": ["@gunpowder", "@support_ranged"], "value": 1}
       ]
      }},
-    {"id": "market_work", "slot": "team", "kind": "economy",
+    {"id": "market_work", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Market"], "value": 1.8}
@@ -90,7 +90,7 @@
         {"do": "market_fee", "times": 0.5}
       ]
      }},
-    {"id": "wagenburg_tactics", "slot": "technology", "kind": "gunpowder", "technology": "Wagenburg Tactics", "age": "castle",
+    {"id": "wagenburg_tactics", "slot": "technology", "technology": "Wagenburg Tactics", "age": "castle",
      "versions": {
       "normal": [
         {"do": "times", "stat": "speed", "on": ["@gunpowder"], "value": 1.1}
@@ -103,7 +103,7 @@
         {"do": "faster", "stat": "train_time", "on": ["@gunpowder"], "value": 1.2}
       ]
      }},
-    {"id": "hussite_reforms", "slot": "technology", "kind": "monk", "technology": "Hussite Reforms", "age": "imperial",
+    {"id": "hussite_reforms", "slot": "technology", "technology": "Hussite Reforms", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "gold_to_food", "on": ["@monks"], "technologies": ["@monastery_upgrades"], "value": 1}

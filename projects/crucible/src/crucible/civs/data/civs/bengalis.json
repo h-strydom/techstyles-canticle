@@ -1,13 +1,13 @@
 {
   "civ": "Bengalis",
   "pieces": [
-    {"id": "ratha", "slot": "unit", "kind": "cavalry_archer",
+    {"id": "ratha", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Ratha (Ranged)", "Elite Ratha (Ranged)", "Ratha (Melee)", "Elite Ratha (Melee)"]}
       ]
      }},
-    {"id": "age_up_villagers", "slot": "bonus", "kind": "economy",
+    {"id": "age_up_villagers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "age_up_villagers", "value": 2}
@@ -19,7 +19,7 @@
         {"do": "age_up_villagers", "value": 8}
       ]
      }},
-    {"id": "cavalry_vs_skirmishers", "slot": "bonus", "kind": "cavalry",
+    {"id": "cavalry_vs_skirmishers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "attack", "class": "skirmishers", "on": ["@melee_cavalry"], "value": 2}
@@ -31,7 +31,7 @@
         {"do": "add", "stat": "attack", "class": "skirmishers", "on": ["@mounted_units"], "value": 4}
       ]
      }},
-    {"id": "elephant_resist", "slot": "bonus", "kind": "cavalry",
+    {"id": "elephant_resist", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "bonus_damage_resistance", "on": ["@elephants"], "value": 0.25},
@@ -46,7 +46,7 @@
         {"do": "conversion_resist", "on": ["@elephants", "@stable_units"], "value": 1}
       ]
      }},
-    {"id": "monk_armour", "slot": "bonus", "kind": "monk",
+    {"id": "monk_armour", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@monks"], "value": 3},
@@ -61,7 +61,7 @@
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@monastery_units"], "value": 6}
       ]
      }},
-    {"id": "ship_regen", "slot": "bonus", "kind": "naval",
+    {"id": "ship_regen", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "regeneration", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 15}
@@ -73,22 +73,22 @@
         {"do": "add", "stat": "regeneration", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 60}
       ]
      }},
-    {"id": "trade_food", "slot": "team", "kind": "economy",
+    {"id": "trade_food", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1}
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1}
       ],
       "improved": [
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1}
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1}
       ],
       "perfect": [
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1},
-        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["stone"], "value": 0.1}
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cog"], "resources": ["stone"], "value": 0.1}
       ]
      }},
-    {"id": "paiks", "slot": "technology", "kind": "cavalry", "technology": "Paiks", "age": "castle",
+    {"id": "paiks", "slot": "technology", "technology": "Paiks", "age": "castle",
      "versions": {
       "normal": [
         {"do": "faster", "stat": "reload_time", "on": ["Ratha (Ranged)", "Elite Ratha (Ranged)", "Ratha (Melee)", "Elite Ratha (Melee)", "@elephants"], "value": 1.2}
@@ -100,7 +100,7 @@
         {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers", "@elephants", "@support_cavalry"], "value": 1.2}
       ]
      }},
-    {"id": "mahayana", "slot": "technology", "kind": "economy", "technology": "Mahayana", "age": "imperial",
+    {"id": "mahayana", "slot": "technology", "technology": "Mahayana", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "times", "stat": "population", "on": ["@villagers", "@monks"], "value": 0.9}

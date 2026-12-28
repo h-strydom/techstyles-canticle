@@ -1,19 +1,19 @@
 {
   "civ": "Armenians",
   "pieces": [
-    {"id": "composite_bowman", "slot": "unit", "kind": "archer",
+    {"id": "composite_bowman", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Composite Bowman", "Elite Composite Bowman"]}
       ]
      }},
-    {"id": "warrior_priest", "slot": "unit", "kind": "infantry",
+    {"id": "warrior_priest", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Warrior Priest"]}
       ]
      }},
-    {"id": "cheap_mule_carts", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_mule_carts", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "wood_cost", "on": ["Mule Cart"], "value": 0.75}
@@ -25,7 +25,7 @@
         {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5}
       ]
      }},
-    {"id": "mule_cart_techs", "slot": "bonus", "kind": "economy",
+    {"id": "mule_cart_techs", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "tech_effects", "technologies": ["@mule_cart_upgrades"], "value": 1.4}
@@ -37,7 +37,7 @@
         {"do": "tech_effects", "technologies": ["@drop_site_upgrades"], "value": 1.8}
       ]
      }},
-    {"id": "early_infantry", "slot": "bonus", "kind": "infantry",
+    {"id": "early_infantry", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "upgrades_earlier", "technologies": ["@militia_line_upgrades", "@spear_line_upgrades"], "but_technologies": ["Man-at-Arms"], "value": 1}
@@ -49,7 +49,7 @@
         {"do": "upgrades_earlier", "technologies": ["@barracks_unit_upgrades"], "value": 1}
       ]
      }},
-    {"id": "church_relic", "slot": "bonus", "kind": "monk",
+    {"id": "church_relic", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "free_relics", "on": ["Fortified Church"], "value": 1}
@@ -61,7 +61,7 @@
         {"do": "free_relics", "on": ["@monasteries"], "value": 2}
       ]
      }},
-    {"id": "galley_projectile", "slot": "bonus", "kind": "naval",
+    {"id": "galley_projectile", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "projectiles", "on": ["@galley_line", "Dromon"], "value": 1},
@@ -76,7 +76,7 @@
         {"do": "add", "stat": "max_projectiles", "on": ["@galley_line", "@siege_ships", "@support_warships"], "value": 1}
       ]
      }},
-    {"id": "infantry_sight", "slot": "team", "kind": "infantry",
+    {"id": "infantry_sight", "slot": "team",
      "versions": {
       "normal": [
         {"do": "add", "stat": "line_of_sight", "on": ["@melee_infantry"], "value": 2}
@@ -88,7 +88,7 @@
         {"do": "add", "stat": "line_of_sight", "on": ["@infantry"], "value": 4}
       ]
      }},
-    {"id": "cilician_fleet", "slot": "technology", "kind": "naval", "technology": "Cilician Fleet", "age": "castle",
+    {"id": "cilician_fleet", "slot": "technology", "technology": "Cilician Fleet", "age": "castle",
      "versions": {
       "normal": [
         {"do": "times", "stat": "blast_width", "on": ["@demolition_ships"], "value": 1.2},
@@ -103,7 +103,7 @@
         {"do": "add", "stat": "range", "on": ["@galley_line", "@siege_ships", "@support_warships"], "value": 1}
       ]
      }},
-    {"id": "fereters", "slot": "technology", "kind": "infantry", "technology": "Fereters", "age": "imperial",
+    {"id": "fereters", "slot": "technology", "technology": "Fereters", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "add", "stat": "hit_points", "on": ["@melee_infantry"], "but": ["@spear_line"], "value": 30},

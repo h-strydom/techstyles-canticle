@@ -1,19 +1,19 @@
 {
   "civ": "Burgundians",
   "pieces": [
-    {"id": "coustillier", "slot": "unit", "kind": "cavalry",
+    {"id": "coustillier", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Coustillier", "Elite Coustillier"]}
       ]
      }},
-    {"id": "flemish_militia", "slot": "unit", "kind": "infantry",
+    {"id": "flemish_militia", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Flemish Militia", "Flemish Militia (Male)", "Flemish Militia (Female)"]}
       ]
      }},
-    {"id": "early_economy", "slot": "bonus", "kind": "economy",
+    {"id": "early_economy", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "upgrades_earlier", "technologies": ["@economic_upgrades"], "value": 1},
@@ -28,7 +28,7 @@
         {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0.2}
       ]
      }},
-    {"id": "cheap_stable_techs", "slot": "bonus", "kind": "cavalry",
+    {"id": "cheap_stable_techs", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@stable_upgrades"], "value": 0.5}
@@ -40,7 +40,7 @@
         {"do": "techs_cost", "technologies": ["@stable_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
       ]
      }},
-    {"id": "early_cavalier", "slot": "bonus", "kind": "cavalry",
+    {"id": "early_cavalier", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "upgrades_earlier", "technologies": ["Cavalier"], "value": 1}
@@ -52,7 +52,7 @@
         {"do": "upgrades_earlier", "technologies": ["@stable_unit_upgrades"], "value": 1}
       ]
      }},
-    {"id": "gunpowder_attack", "slot": "bonus", "kind": "gunpowder",
+    {"id": "gunpowder_attack", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "attack_mul", "on": ["@gunpowder"], "value": 1.25}
@@ -65,7 +65,7 @@
         {"do": "accuracy", "on": ["@gunpowder"], "value": 1.2}
       ]
      }},
-    {"id": "relic_food", "slot": "team", "kind": "monk",
+    {"id": "relic_food", "slot": "team",
      "versions": {
       "normal": [
         {"do": "relic_resources", "resources": ["food"], "value": 1}
@@ -77,7 +77,7 @@
         {"do": "relic_resources", "resources": ["food", "wood", "stone"], "value": 1}
       ]
      }},
-    {"id": "burgundian_vineyards", "slot": "technology", "kind": "economy", "technology": "Burgundian Vineyards", "age": "castle",
+    {"id": "burgundian_vineyards", "slot": "technology", "technology": "Burgundian Vineyards", "age": "castle",
      "versions": {
       "normal": [
         {"do": "gather_gold", "on": ["@farmers"], "value": 1}
@@ -89,7 +89,7 @@
         {"do": "gather_gold", "on": ["@villagers"], "value": 1}
       ]
      }},
-    {"id": "flemish_revolution", "slot": "technology", "kind": "infantry", "technology": "Flemish Revolution", "age": "imperial",
+    {"id": "flemish_revolution", "slot": "technology", "technology": "Flemish Revolution", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "villagers_to_units", "on": ["Flemish Militia"], "value": 1}

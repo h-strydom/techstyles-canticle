@@ -1,13 +1,13 @@
 {
   "civ": "Goths",
   "pieces": [
-    {"id": "huskarl", "slot": "unit", "kind": "infantry",
+    {"id": "huskarl", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Huskarl", "Elite Huskarl"]}
       ]
      }},
-    {"id": "instant_loom", "slot": "bonus", "kind": "economy",
+    {"id": "instant_loom", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_time", "technologies": ["Loom"], "value": 0}
@@ -21,7 +21,7 @@
         {"do": "tech_effect_mul", "technologies": ["Loom"], "value": 2}
       ]
      }},
-    {"id": "hunters", "slot": "bonus", "kind": "economy",
+    {"id": "hunters", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "carry_capacity", "on": ["@hunters"], "value": 15},
@@ -36,7 +36,7 @@
         {"do": "times", "stat": "first_storage", "on": ["class:prey animal", "class:predator animal", "class:livestock"], "value": 1.4}
       ]
      }},
-    {"id": "cheap_infantry", "slot": "bonus", "kind": "infantry",
+    {"id": "cheap_infantry", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@melee_infantry"], "value": 0.85, "from_age": "dark"},
@@ -63,21 +63,21 @@
         {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.7}
       ]
      }},
-    {"id": "infantry_vs_buildings", "slot": "bonus", "kind": "infantry",
+    {"id": "infantry_vs_buildings", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "feudal"},
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "castle"},
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "imperial"}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 1, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@melee_infantry"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@melee_infantry"], "value": 3}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@infantry"], "value": 3}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 3}
       ]
      }},
-    {"id": "extra_population", "slot": "bonus", "kind": "economy",
+    {"id": "extra_population", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "give", "stat": "population_cap", "value": 10, "from_age": "imperial"}
@@ -89,7 +89,7 @@
         {"do": "give", "stat": "population_cap", "value": 50}
       ]
      }},
-    {"id": "barracks_work", "slot": "team", "kind": "infantry",
+    {"id": "barracks_work", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 1.2}
@@ -102,13 +102,13 @@
         {"do": "faster", "stat": "train_time", "on": ["Barracks"], "value": 1.5}
       ]
      }},
-    {"id": "anarchy", "slot": "technology", "kind": "infantry", "technology": "Anarchy", "age": "castle",
+    {"id": "anarchy", "slot": "technology", "technology": "Anarchy", "age": "castle",
      "versions": {
       "normal": [
         {"do": "train_at", "on": ["@unique_castle_infantry"], "at": ["Barracks"], "value": 1}
       ]
      }},
-    {"id": "perfusion", "slot": "technology", "kind": "infantry", "technology": "Perfusion", "age": "imperial",
+    {"id": "perfusion", "slot": "technology", "technology": "Perfusion", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 2}

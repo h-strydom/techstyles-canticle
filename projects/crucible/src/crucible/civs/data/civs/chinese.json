@@ -1,19 +1,19 @@
 {
   "civ": "Chinese",
   "pieces": [
-    {"id": "chu_ko_nu", "slot": "unit", "kind": "archer",
+    {"id": "chu_ko_nu", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Chu Ko Nu", "Elite Chu Ko Nu"]}
       ]
      }},
-    {"id": "dragon_ship", "slot": "unit", "kind": "naval",
+    {"id": "dragon_ship", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Dragon Ship"]}
       ]
      }},
-    {"id": "extra_villagers", "slot": "bonus", "kind": "economy",
+    {"id": "extra_villagers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "start_units", "on": ["@villagers"], "value": 3},
@@ -27,21 +27,21 @@
         {"do": "start_units", "on": ["@villagers"], "value": 6}
       ]
      }},
-    {"id": "cheap_techs", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_techs", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost_all", "value": 0.95, "from_age": "feudal"},
-        {"do": "techs_cost_all", "value": 0.9, "from_age": "castle"},
-        {"do": "techs_cost_all", "value": 0.85, "from_age": "imperial"}
+        {"do": "techs_cost_all", "from_age": "feudal", "sets": 0.95},
+        {"do": "techs_cost_all", "from_age": "castle", "sets": 0.9},
+        {"do": "techs_cost_all", "from_age": "imperial", "sets": 0.85}
       ],
       "improved": [
-        {"do": "techs_cost_all", "value": 0.85}
+        {"do": "techs_cost_all", "sets": 0.85}
       ],
       "perfect": [
-        {"do": "techs_cost_all", "value": 0.7}
+        {"do": "techs_cost_all", "sets": 0.7}
       ]
      }},
-    {"id": "town_center_sight", "slot": "bonus", "kind": "economy",
+    {"id": "town_center_sight", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "line_of_sight", "on": ["Town Center"], "value": 7},
@@ -57,7 +57,7 @@
         {"do": "housing", "on": ["Town Center", "@castles"], "value": 30, "total": true}
       ]
      }},
-    {"id": "fire_speed", "slot": "bonus", "kind": "naval",
+    {"id": "fire_speed", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "speed", "on": ["@fire_lancers", "@fire_ships"], "value": 1.05, "from_age": "castle"},
@@ -71,7 +71,7 @@
         {"do": "times", "stat": "speed", "on": ["@shock_infantry", "@fire_ships"], "value": 1.1}
       ]
      }},
-    {"id": "farm_food", "slot": "team", "kind": "economy",
+    {"id": "farm_food", "slot": "team",
      "versions": {
       "normal": [
         {"do": "player_times", "stat": "farm_food", "value": 1.1}
@@ -85,7 +85,7 @@
         {"do": "food_held", "on": ["Fish Trap"], "value": 1.2}
       ]
      }},
-    {"id": "great_wall", "slot": "technology", "kind": "defensive", "technology": "Great Wall", "age": "castle",
+    {"id": "great_wall", "slot": "technology", "technology": "Great Wall", "age": "castle",
      "versions": {
       "normal": [
         {"do": "times", "stat": "hit_points", "on": ["@walls", "@towers"], "value": 1.3}
@@ -99,7 +99,7 @@
         {"do": "add", "stat": "armor", "class": "stone defenses", "on": ["@walls", "@towers", "@castles"], "value": 5}
       ]
      }},
-    {"id": "rocketry", "slot": "technology", "kind": "siege", "technology": "Rocketry", "age": "imperial",
+    {"id": "rocketry", "slot": "technology", "technology": "Rocketry", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "attack_mul", "on": ["@scorpions", "Rocket Cart", "Heavy Rocket Cart", "Lou Chuan"], "value": 1.25},

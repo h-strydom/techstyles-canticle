@@ -5,7 +5,7 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 ## The form
 
 ```json
-{"id": "cheap_town_centers", "slot": "bonus", "kind": "economy",
+{"id": "cheap_town_centers", "slot": "bonus",
  "versions": {
   "normal": [{"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5, "from_age": "castle"}],
   "improved": [{"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5}]
@@ -15,7 +15,12 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 - **do** is the verb. `times`, `add`, `faster`, `give` and `player_times` change a number. The others name one thing that the game can do, such as `trample`.
 - **on** names units and buildings as [the technology tree](../../../../../tools/techtree/README.md) names them, from `things.json`. `@name` is a list of ours from `groups.json`, and `class:name` is a class of the game.
 - **The card** is made from these fields by `words.py`. No text of the game or of a wiki is kept, so a card cannot say something else than the effect does.
-- **proofs** names, for each version, a written result and the match in it. A version without one is never offered (`offer.py`). Today no version has one.
+- **sets** and **times** replace **value** where the game sets a number or multiplies one.
+- **team** says that the whole team gets the effect. A piece in the `team` slot says it on its card without that.
+- **age** of a unique technology is printed on its card.
+- **proofs** names, for each version, a result file, the match in it and the digest of the effects that the match showed. A version is offered only if the file is there, names the match and the effects are still the same (`offer.py`). Today no version has a proof.
+
+A higher version is at least as strong as the one below it, takes nothing away and has another card. `ladder.py` checks this for all pieces.
 
 ## Commands
 
@@ -25,7 +30,17 @@ uv run python -m crucible.civs ways
 uv run python -m crucible.civs compare
 ```
 
-`compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. A verb that the game does in another way than by a plain command is listed as not compared.
+`compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. Each line has one label:
+
+| Label | Meaning |
+|---|---|
+| same | For each target that we name, the data has a command of this kind with our value |
+| other value | The data has such a command for a target, with another value |
+| no such command found | There is no command of the kind that we look for. The game may do it another way |
+| also in the game | The data gives the same change to a thing that we do not name |
+| not compared | We have no reading for the verb, or there is nothing to compare |
+
+"same" covers only the effects that we list. It does not say that the game's bonus has no other part.
 
 ## Where the data came from
 
@@ -46,12 +61,52 @@ The owner's older Crucible had effects for 25 of the 56 civilizations. All its p
 "read" rests on these:
 
 - [Functions](https://ugc.aoe2.rocks/general/xs/functions/functions/) and [constants](https://ugc.aoe2.rocks/general/xs/constants/constants/) of the UGC guide: `xsEffectAmount` with `cSetAttribute`, `cAddAttribute`, `cMulAttribute`, `cModResource`, `cEnableObject`, `cUpgradeUnit` and `cModifyTech`, and `xsResearchTechnology`.
-- [Known faults](https://ugc.aoe2.rocks/general/xs/bugs/Task/): the older commands for the price and time of a technology do nothing, and `cModifyTech` is the one to use. Researching a technology twice by script crashes the game.
+- [Known faults](https://ugc.aoe2.rocks/general/xs/bugs/Important/): the older commands for the price and time of a technology do nothing, and `cModifyTech` is the one to use. Researching a technology twice by script crashes the game.
 - The game's own data, which gives most bonuses as the same kind of command.
 
 Limits that the first test matches should look at:
 
+- For the population that something takes, only setting a negative value is known to work ([F-0012](../../../../../research/findings/F-0012-triggers-cannot-halve-population.md)). Our pieces multiply, so they are UNSURE.
+- A unit without an attack class cannot be given attack against it until attribute 161 adds the class ([F-0011](../../../../../research/findings/F-0011-attack-class-needs-attribute-161.md)). Manipur Cavalry needs that, so such pieces are TRIGGER.
 - A script changes the unit that it names. After an upgrade a unit can keep its old number, so every number of a line is needed ([F-0010](../../../../../research/findings/F-0010-upgraded-units-keep-their-id.md), seen in Return of Rome only).
 - A technology that a script switches on skips what it requires ([F-0007](../../../../../research/findings/F-0007-enabling-a-technology-skips-requirements.md), Return of Rome only).
 - A unique technology of another civilization has no button. Its effects can be given at its age. Whether `cModifyTech` can put the real button into the Castle is not tried.
 - Whether `xsResearchTechnology` can research a bonus technology of another civilization is not tried. If it can, a Normal version is the game's own bonus.
+
+## First pieces to try
+
+They are fun, their route is the best known one and one short match shows each. "Trigger" marks those that a trigger or a script rule has to give.
+
+| Piece | Why |
+|---|---|
+| `britons/longbowman` | The best known unit swap. One enable command, and the unit and its range show at once. |
+| `franks/throwing_axeman` | Gives a civilization without ranged infantry one. Same single command to test. |
+| `goths/huskarl` | Turns a weak matchup against archers around. Same single command to test. |
+| `japanese/samurai` | A duelist against other unique units. Same single command to test. |
+| `inca/kamayuk` | Pikes with reach, which looks different in a fight. Same single command to test. |
+| `celts/woad_raider` | Very fast infantry, plain to see. Same single command to test. |
+| `italians/genoese_crossbowman` | Archers against horses. Same single command to test. |
+| `britons/shepherds` | A plain opening choice. A script reads the work rate back. |
+| `franks/foragers` | Changes how a player opens. A script reads the work rate back. |
+| `celts/lumberjacks` | Wood pays for everything, so it mixes with anything. A script reads it back. |
+| `aztecs/villager_carry` | Helps every economy. One number on a Villager that shows in his panel. |
+| `inca/cheap_stone` | More Castles is a wild change. The price shows on every button. |
+| `italians/cheap_age_up` | Everybody feels it, three times a match. The price shows on the button. |
+| `huns/no_houses` | Changes how a whole match is built. Seen in the first second. |
+| `chinese/extra_villagers` | Trigger. The wildest opening. A trigger creates Villagers, and our missions create units already. |
+| `huns/scouting_horse` | Trigger. A second scout from the first second. A trigger creates it, and it is seen at once. |
+| `gurjaras/start_bushes` | Trigger. A small gift on the map that is seen at once. A trigger places the bushes. |
+| `byzantines/cheap_trash` | Cheap counter units for any army. The prices show on the buttons. |
+| `celts/furor_celtica` | Siege that does not die easily. The hit points show in the panel. |
+| `aztecs/garland_wars` | Plain extra attack on all melee infantry. It shows in the panel. |
+| `hindustanis/shatagni` | Range that nobody expects on gunpowder. It shows in the panel. |
+| `japanese/yasama` | Towers that shoot several arrows. Seen at once when a tower shoots. |
+| `burmese/manipur_cavalry` | Trigger. Makes Knights eat archers. The attack shows in the panel. |
+| `byzantines/logistica` | Trample on a cavalry unit changes every fight. Seen when a group is hit. |
+| `cumans/steppe_husbandry` | A flood of light cavalry. The training time is seen at the Stable. |
+| `gurjaras/camel_elephant_train` | Makes the slow expensive units practical. Seen at the training bar. |
+| `bulgarians/stirrups` | Cavalry that hits faster goes with every cavalry piece. It shows in the panel. |
+| `franks/chivalry` | Faster Stables, one number on one building. Seen at the training bar. |
+| `japanese/kataparuto` | Trebuchets that move and shoot quickly. Seen with one Trebuchet. |
+| `dravidians/medical_corps` | Elephants that heal themselves. Seen on one hurt elephant. |
+| `ethiopians/torsion_engines` | Mangonels and rams that hit a wider area. Seen with one shot. |

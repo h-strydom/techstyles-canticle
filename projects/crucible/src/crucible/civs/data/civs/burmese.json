@@ -1,13 +1,13 @@
 {
   "civ": "Burmese",
   "pieces": [
-    {"id": "arambai", "slot": "unit", "kind": "cavalry",
+    {"id": "arambai", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Arambai", "Elite Arambai"]}
       ]
      }},
-    {"id": "free_lumber", "slot": "bonus", "kind": "economy",
+    {"id": "free_lumber", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@lumber_camp_upgrades"], "value": 0}
@@ -19,7 +19,7 @@
         {"do": "techs_cost", "technologies": ["@drop_site_upgrades", "@economic_upgrades"], "value": 0}
       ]
      }},
-    {"id": "infantry_attack", "slot": "bonus", "kind": "infantry",
+    {"id": "infantry_attack", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "attack", "class": "melee", "on": ["@melee_infantry"], "value": 1, "from_age": "feudal"},
@@ -34,7 +34,7 @@
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 3}
       ]
      }},
-    {"id": "elephant_armour", "slot": "bonus", "kind": "cavalry",
+    {"id": "elephant_armour", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@battle_elephant_line"], "value": 1},
@@ -49,7 +49,7 @@
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@elephants", "@stable_units"], "value": 1}
       ]
      }},
-    {"id": "cheap_monastery", "slot": "bonus", "kind": "monk",
+    {"id": "cheap_monastery", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@monastery_upgrades"], "value": 0.5}
@@ -61,7 +61,7 @@
         {"do": "techs_cost", "technologies": ["@monastery_upgrades", "@university_upgrades"], "value": 0}
       ]
      }},
-    {"id": "relics_visible", "slot": "team", "kind": "monk",
+    {"id": "relics_visible", "slot": "team",
      "versions": {
       "normal": [
         {"do": "reveal", "on": ["class:relic"], "value": 1}
@@ -73,7 +73,7 @@
         {"do": "reveal", "on": ["class:relic", "Gold Mine", "Stone Mine"], "value": 1}
       ]
      }},
-    {"id": "manipur_cavalry", "slot": "technology", "kind": "cavalry", "technology": "Manipur Cavalry", "age": "castle",
+    {"id": "manipur_cavalry", "slot": "technology", "technology": "Manipur Cavalry", "age": "castle",
      "versions": {
       "normal": [
         {"do": "add", "stat": "attack", "class": "archers", "on": ["@melee_cavalry"], "value": 4}
@@ -85,7 +85,7 @@
         {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_units"], "value": 4}
       ]
      }},
-    {"id": "howdah", "slot": "technology", "kind": "cavalry", "technology": "Howdah", "age": "imperial",
+    {"id": "howdah", "slot": "technology", "technology": "Howdah", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@battle_elephant_line"], "value": 1},

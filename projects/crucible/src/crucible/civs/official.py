@@ -1,11 +1,19 @@
 """Compares the Normal version of each piece with the official civilization, as the game's own data has it.
 
-It reads the commands that the technology tree keeps. Ages are not compared, only values and targets. A verb that the
-game does in another way than by a plain command is listed as not compared.
+It reads the commands that the technology tree keeps. Ages are not compared, only values and targets. Each line has
+one of five labels:
+
+- "same": for each target that we name, the data has a command of this kind with our value. It says nothing about what
+  the data does that no effect of ours names.
+- "other value": the data has such a command for a target, with another value.
+- "no such command found": we found no command of the kind that we look for. The game may do it another way.
+- "also in the game": the data gives the same change to a thing that we do not name.
+- "not compared": this tool has no reading for the verb, or there is nothing to compare.
 """
 
+import math
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from crucible.civs.load import CLASS, Catalogue
 from crucible.civs.model import Effect, Piece
@@ -17,7 +25,7 @@ from techtree.walk import Player
 SAME, VALUE, MISSING, WIDER, UNREAD = (
     "same",
     "other value",
-    "not in the game's data",
+    "no such command found",
     "also in the game",
     "not compared",
 )
@@ -166,19 +174,27 @@ def _shown(effect: Effect, value: float) -> str:
 def _attribute(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
     kind, attributes, value = _expected(effect)
     commands = [c for c in official.commands(piece) if c.kind in (kind, kind + ALLIED) and c.c in attributes]
+    sets = [c for c in official.commands(piece) if c.kind in (_SET, _SET + ALLIED) and c.c in attributes]
     targets = _targets(official, effect)
     said = f"{effect.do} {effect.stat} {effect.value:g}"
     if not targets:
         yield Difference(piece.key, UNREAD, f"{said}: nothing of it that the civilization can have")
         return
-    hits: dict[str, list[float]] = {}
-    for name, numbers in targets.items():
-        kinds = {official.tree.things[n].kind for n in numbers if n in official.tree.things}
-        hits[name] = [c.d for c in commands if c.a in numbers or (c.a < 0 and c.b in kinds)]
+    hits = {name: _hits(official, commands, numbers) for name, numbers in targets.items()}
+    # A value that is set can only be compared where the thing has none without it.
+    stored = {name: _hits(official, sets, numbers) for name, numbers in targets.items() if not hits[name]}
+    if effect.stat == "bonus_damage_resistance":
+        hits |= {name: values for name, values in stored.items() if values}
+    elif effect.stat == "population":
+        # A thing takes one place, written as -1. So the value that is set is the share, below nought.
+        hits |= {name: [-value for value in values] for name, values in stored.items() if values}
+    unreadable = sorted(name for name, values in stored.items() if values and not hits[name])
     found = [name for name, values in hits.items() if any(_same(v, value) for v in values)]
     other = {name: values for name, values in hits.items() if values and name not in found}
-    missing = [name for name, values in hits.items() if not values]
-    if found and not other and not missing:
+    missing = [name for name, values in hits.items() if not values and name not in unreadable]
+    if unreadable:
+        yield Difference(piece.key, UNREAD, f"{said}: the data sets a value for {', '.join(unreadable)}")
+    if found and not other and not missing and not unreadable:
         yield Difference(piece.key, SAME, said)
     if other:
         seen = sorted({_shown(effect, v) for values in other.values() for v in values})
@@ -190,14 +206,22 @@ def _attribute(official: Official, piece: Piece, effect: Effect) -> Iterator[Dif
         yield Difference(piece.key, WIDER, f"{said}: the data also gives it to {', '.join(wider)}")
 
 
+def _hits(official: Official, commands: list[Command], numbers: tuple[int, ...]) -> list[float]:
+    """Give the values of the commands that reach one of these numbers, by itself or by its class."""
+    kinds = {official.tree.things[n].kind for n in numbers if n in official.tree.things}
+    return [c.d for c in commands if c.a in numbers or (c.a < 0 and c.b in kinds)]
+
+
 def _wider(official: Official, commands: list[Command], targets: dict[str, tuple[int, ...]]) -> list[str]:
     ours = {n for numbers in targets.values() for n in numbers}
     things = official.tree.things
-    found = {
-        things[c.a].name
+    reached = {
+        number
         for c in commands
-        if c.a in things and c.a not in ours and c.a in official.reach and things[c.a].name
+        for number, thing in things.items()
+        if number == c.a or (c.a < 0 and c.b == thing.kind and thing.places)
     }
+    found = {things[n].name for n in reached - ours if n in official.reach and things[n].name}
     return sorted(found - set(targets))
 
 
@@ -230,6 +254,28 @@ def _price(official: Official, piece: Piece, effects: list[Effect]) -> Iterator[
         yield Difference(piece.key, SAME, said)
     else:
         yield Difference(piece.key, UNREAD, f"{said}: no price to compare")
+
+
+def _cheaper_too(
+    official: Official, piece: Piece, effects: list[Effect], playable: frozenset[int]
+) -> Iterator[Difference]:
+    """Name what the data makes cheaper in the same way, and no effect of the piece names."""
+    named = {name for each in piece.versions["normal"] for name in official.numbers(each.on)}
+    first = effects[0]
+    resource = RESOURCE_NUMBERS[first.stat.removesuffix("_cost")]
+    after = Prices(official.tree)
+    after.apply(official.commands(piece))
+    share = math.prod(each.value or 0.0 for each in effects)
+    found: set[str] = set()
+    for number, thing in official.tree.things.items():
+        old = thing.cost.get(resource)
+        # Also what this civilization cannot have: the piece may go to one that can.
+        if number not in playable or not old or not thing.name or thing.name in named:
+            continue
+        if abs(after.things[number].get(resource, 0.0) - old * share) <= _ROUNDED * old:
+            found.add(thing.name)
+    if found:
+        yield Difference(piece.key, WIDER, f"{first.do} {first.stat} {share:.3g}: also {', '.join(sorted(found))}")
 
 
 def _player(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
@@ -296,8 +342,76 @@ def _train(official: Official, piece: Piece, effect: Effect) -> Iterator[Differe
         yield Difference(piece.key, SAME, f"reaches {', '.join(effect.on)}")
 
 
+@dataclass(frozen=True)
+class Plain:
+    """Where a verb stands in the data: a command on an attribute of its targets, or on a player resource."""
+
+    attribute: int = -1
+    resource: int = -1
+    kinds: tuple[int, ...] = (_SET, _ADD)
+    value: float | None = None  # What the command must hold. None: the value of the effect, if it is an amount.
+
+
+PLAIN: dict[str, Plain] = {
+    "housing": Plain(attribute=21),
+    "monk_heal": Plain(resource=89, kinds=(_RESOURCE,)),
+    "ignore_armour": Plain(attribute=63, value=1),
+    "trample": Plain(attribute=22),
+    "warwolf": Plain(attribute=22),
+    "no_min_range": Plain(attribute=20, value=0),
+    "train_at": Plain(attribute=42),
+    "techs_cost_all": Plain(resource=85, kinds=(_RESOURCE,)),
+    "extra_town_centers": Plain(resource=218, kinds=(_RESOURCE,)),
+    "repair_cost": Plain(resource=271, kinds=(_TIMES_RESOURCE,)),
+    "high_ground_resist": Plain(resource=273, kinds=(_RESOURCE,)),
+    "gather_gold": Plain(resource=236, kinds=(_RESOURCE,)),
+    "relic_resources": Plain(resource=225, kinds=(_RESOURCE,)),
+    "reveal": Plain(resource=210, kinds=(_RESOURCE,)),
+    "enemy_relic_rate": Plain(resource=191, kinds=(_TIMES_RESOURCE + 20,)),
+}
+# Verbs whose value is only "yes", or in another unit than the command.
+_FLAGS = ("trample", "warwolf", "no_min_range", "train_at", "gather_gold", "relic_resources", "reveal", "ignore_armour")
+
+
+def _plain(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
+    where = PLAIN[effect.do]
+    kinds = {kind for base in where.kinds for kind in (base, base + ALLIED)}
+    commands = [c for c in official.commands(piece) if c.kind in kinds]
+    value = where.value
+    if value is None and effect.do not in _FLAGS:
+        value = effect.sets if effect.sets is not None else effect.value
+        if effect.do == "high_ground_resist" and value is not None:
+            value = -value
+    said = f"{effect.do} {'' if value is None else f'{value:g}'}".strip()
+    if where.resource >= 0:
+        hits = {"the player": [c.d for c in commands if c.a == where.resource]}
+    else:
+        targets = _targets(official, effect)
+        if not targets:
+            yield Difference(piece.key, UNREAD, f"{said}: nothing of it that the civilization can have")
+            return
+        attribute = [c for c in commands if c.c == where.attribute]
+        hits = {name: _hits(official, attribute, numbers) for name, numbers in targets.items()}
+    missing = sorted(name for name, values in hits.items() if not values)
+    other = {
+        name: values
+        for name, values in hits.items()
+        if values and value is not None and not any(_same(each, value) for each in values)
+    }
+    if missing:
+        yield Difference(piece.key, MISSING, f"{said}: nothing for {', '.join(missing)}")
+    if other:
+        seen = sorted({f"{v:g}" for values in other.values() for v in values})
+        yield Difference(piece.key, VALUE, f"{said}: the data has {', '.join(seen)} for {', '.join(sorted(other))}")
+    if not missing and not other:
+        yield Difference(piece.key, SAME, said)
+
+
 def _effect(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
-    if effect.do in ("times", "add", "faster"):
+    if effect.stat == "work_rate" and effect.on == ("@monks",):
+        # How fast Monks heal is a resource of the player, not a work rate.
+        yield from _plain(official, piece, replace(effect, do="monk_heal"))
+    elif effect.do in ("times", "add", "faster"):
         yield from _attribute(official, piece, effect)
     elif effect.do in ("give", "player_times"):
         yield from _player(official, piece, effect)
@@ -305,11 +419,13 @@ def _effect(official: Official, piece: Piece, effect: Effect) -> Iterator[Differ
         yield from _research(official, piece, effect)
     elif effect.do == "train":
         yield from _train(official, piece, effect)
+    elif effect.do in PLAIN:
+        yield from _plain(official, piece, effect)
     else:
         yield Difference(piece.key, UNREAD, effect.do)
 
 
-def _piece(official: Official, piece: Piece) -> Iterator[Difference]:
+def _piece(official: Official, piece: Piece, playable: frozenset[int]) -> Iterator[Difference]:
     prices: dict[tuple[str, str, tuple[str, ...], tuple[str, ...]], list[Effect]] = {}
     for effect in piece.versions["normal"]:
         if effect.stat in _COSTS and effect.do in ("times", "add"):
@@ -318,18 +434,22 @@ def _piece(official: Official, piece: Piece) -> Iterator[Difference]:
             yield from _effect(official, piece, effect)
     for effects in prices.values():
         yield from _price(official, piece, effects)
+        if effects[0].do == "times" and effects[0].value != 1:
+            yield from _cheaper_too(official, piece, effects, playable)
 
 
 def compare(tree: Tree, catalogue: Catalogue) -> list[Difference]:
     """Compare every Normal version with its civilization in this tree."""
     found: list[Difference] = []
     civs: dict[str, Official] = {}
+    # What some civilization can have. The data also holds the heroes of the campaigns.
+    playable = frozenset(n for name in tree.peoples for n in Player(tree, Game(name)).reach().things)
     for piece in catalogue.pieces.values():
         official = civs.setdefault(piece.civ, Official(tree, catalogue, piece.civ))
         if piece.slot == "technology" and piece.technology not in official.unique:
             found.append(Difference(piece.key, MISSING, f"no unique technology {piece.technology}"))
             continue
-        found += _piece(official, piece)
+        found += _piece(official, piece, playable)
     return list(dict.fromkeys(found))
 
 

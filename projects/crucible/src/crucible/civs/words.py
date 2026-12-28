@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import replace
 
-from crucible.civs.load import CLASS, Catalogue
+from crucible.civs.load import CLASS, BadDataError, Catalogue
 from crucible.civs.model import AGES, Effect, Piece
 
 STATS = {
@@ -43,7 +43,7 @@ class Words:
 
     def names(self, targets: tuple[str, ...]) -> str:
         """Join targets as a reader would say them."""
-        return _join([self._name(each) for each in targets])
+        return _join(list(dict.fromkeys(self._name(each) for each in targets)))
 
     def _name(self, target: str) -> str:
         if target.startswith("@"):
@@ -53,8 +53,13 @@ class Words:
     def card(self, piece: Piece, version: str) -> str:
         """Give the text of one version of a piece."""
         parts = [self._sentence(effects) for effects in _series(piece.versions[version])]
-        text = "; ".join(_merged(parts))
-        return f"{piece.technology}. {text}" if piece.technology else text
+        text = "; ".join(each[0].upper() + each[1:] for each in _merged(parts))
+        text = text.replace("projectiles and projectiles when full", "projectiles, empty or full,")
+        if any(each.team for each in piece.versions[version]):
+            text = f"For your whole team: {text}"
+        elif piece.slot == "team":
+            text = f"You and your allies: {text}"
+        return f"{piece.technology} ({piece.age.capitalize()} Age). {text}" if piece.technology else text
 
     def _sentence(self, effects: list[Effect]) -> tuple[str, str, str]:
         """Give who, what and the change of one series of effects, one for each age."""
@@ -62,6 +67,12 @@ class Words:
         who = self.names(first.on)
         if first.but:
             who += f" except {self.names(first.but)}"
+        if first.do in _IN_STEPS:
+            return "", "", _IN_STEPS[first.do](effects, who) + _ages(effects)
+        if len(effects) > 1 and first.do not in _NUMBERS:
+            raise BadDataError(f"{first.do} has a value for each age, and no sentence for that.")
+        if said := _other_than_usual(first):
+            return who, said[0], f"{said[1]}{_ages(effects)}"
         if first.do == "faster":
             verb = "attack" if first.stat == "reload_time" else "built or trained"
             return who, verb, f"{_pct(_value(first))} faster{_ages(effects)}"
@@ -71,10 +82,7 @@ class Words:
             return "", "", f"You start with {amount} {more} {STATS[first.stat]}{_ages(effects)}"
         if first.do in _NUMBERS:
             return who, _stat(first), _NUMBERS[first.do](effects) + _ages(effects)
-        text = SPECIAL[first.do](self, first, who)
-        if first.do == "techs_cost_all":
-            text = f"All technologies cost {_percents(effects)} less"
-        return "", "", text + _ages(effects)
+        return "", "", SPECIAL[first.do](self, first, who) + _ages(effects)
 
 
 def _stat(effect: Effect) -> str:
@@ -86,9 +94,9 @@ def _stat(effect: Effect) -> str:
 
 
 def _ages(effects: list[Effect]) -> str:
-    ages = [each.from_age for each in effects if each.from_age]
-    if not ages:
+    if not any(each.from_age for each in effects):
         return ""
+    ages = [each.from_age or AGES[0] for each in effects]
     return f" from the {'/'.join(age.capitalize() for age in ages)} Age"
 
 
@@ -126,6 +134,18 @@ def _add(effects: list[Effect]) -> str:
     return sign + "/".join(_number(abs(total)) for total in totals)
 
 
+def _percents_of(share: float) -> str:
+    return f"{round(share * 100)}%"
+
+
+# The verbs that can have a value for each age.
+_IN_STEPS: dict[str, Callable[[list[Effect], str], str]] = {
+    "bonus_damage": lambda effects, who: f"{who}: bonus damage +{_percents(effects)}",
+    "techs_cost_all": lambda effects, _who: (
+        "All technologies cost " + "/".join(str(round((1 - (each.sets or 1)) * 100)) for each in effects) + "% less"
+    ),
+}
+
 _NUMBERS: dict[str, Callable[[list[Effect]], str]] = {
     "times": _times,
     "player_times": _times,
@@ -141,8 +161,26 @@ def _series(effects: tuple[Effect, ...]) -> list[list[Effect]]:
     """Put the effects together that differ only in their age and value."""
     found: dict[Effect, list[Effect]] = {}
     for each in effects:
-        found.setdefault(replace(each, value=None, from_age=""), []).append(each)
+        found.setdefault(replace(each, value=None, sets=None, from_age=""), []).append(each)
     return [sorted(each, key=lambda e: AGES.index(e.from_age) if e.from_age else 0) for each in found.values()]
+
+
+def _other_than_usual(effect: Effect) -> tuple[str, str] | None:
+    """Give the words for a number that would read badly as "stat: change"."""
+    if effect.do == "times" and effect.stat == "work_rate" and effect.on == ("@monks",):
+        return "heal", f"{_percents_of(_value(effect) - 1)} faster"
+    if effect.stat == "bonus_damage_resistance":
+        return "take", f"{_percents_of(_value(effect))} less bonus damage"
+    return None
+
+
+def _first_of(who: str) -> str:
+    """Say "Monastery" where the list of names says "Monasteries"."""
+    return f"{who.removesuffix('ies')}y" if who.endswith("ies") else who
+
+
+def _yours(who: str) -> str:
+    return f"all your {who.removeprefix('all ')}" if who.startswith("all ") else f"your {who}"
 
 
 def _merged(parts: list[tuple[str, str, str]]) -> list[str]:
@@ -219,10 +257,19 @@ type Sentence = Callable[[Words, Effect, str], str]
 
 # Each verb that is not a plain number. `who` is what `on` names.
 SPECIAL: dict[str, Sentence] = {
+    "dropoff_mul": lambda _w, e, who: f"{who}: deliver {_pct(_value(e))} more {_resources(e) or 'of every resource'}",
+    "rage": lambda _w, e, who: (
+        f"{who}: hit harder as they lose hit points" + ("" if e.value == 1 else ", twice as strongly")
+    ),
+    "extra_town_centers": lambda _w, e, _who: (
+        "You can build as many Town Centers as you like"
+        if e.value is None
+        else f"You can build {_number(e.value)} more Town Center"
+    ),
+    "free_units": lambda _w, e, who: f"Each player trains {_number(_value(e))} free {who} for each Castle",
     "train": lambda _w, _e, who: f"You can train: {who}",
     "techs_cost": _cost,
     "techs_time": _time,
-    "techs_cost_all": _cost,
     "start_units": _start,
     "start_relics": lambda _w, e, _who: f"You start with {_plural(_value(e), 'Relic')}",
     "start_techs": lambda w, e, _who: f"You start with {_technologies(w, e)} researched",
@@ -242,14 +289,13 @@ SPECIAL: dict[str, Sentence] = {
         f"{who}: also gain from {_technologies(w, e)}" + ("" if e.value == 1 else f", {_number(_value(e))} times over")
     ),
     "gold_to_food": lambda w, e, who: f"{who} and {_technologies(w, e)}: food instead of gold",
-    "free_relics": lambda _w, e, who: f"The first of your {who} holds {_plural(_value(e), 'free Relic')}",
+    "free_relics": lambda _w, e, who: f"Your first {_first_of(who)} holds {_plural(_value(e), 'free Relic')}",
     "monk_per_tech": lambda _w, e, who: f"{who}: +{_number(_value(e))} {STATS[e.stat]} for each Monastery technology",
     "conversion_resist": lambda _w, _e, who: f"{who}: harder to convert",
     "trade_extra": lambda _w, e, who: f"{who}: also bring {round(_value(e) * 100)}% as {_resources(e)}",
     "relic_resources": lambda _w, e, _who: f"Your Relics also give {_resources(e)}",
     "gather_gold": lambda _w, _e, who: f"{who}: also earn a little gold as they work",
     "gather_mul": lambda _w, e, _who: f"Your {_resources(e)} comes in {_pct(_value(e))} faster",
-    "dropoff_mul": lambda _w, e, who: f"{who}: deliver {_pct(_value(e))} more {_resources(e)}",
     "food_held": lambda _w, e, who: f"{who}: hold {_pct(_value(e))} more food",
     "market_fee": _market,
     "livestock_safe": lambda _w, e, _who: (
@@ -257,16 +303,13 @@ SPECIAL: dict[str, Sentence] = {
     ),
     "livestock_food": lambda _w, e, _who: f"Your Livestock gives {_pct(_value(e))} more food",
     "livestock_garrison": lambda _w, e, who: f"Livestock inside {who} makes {_resources(e) or 'food'}",
-    "extra_town_centers": lambda _w, e, _who: f"You can build {_number(_value(e))} more Town Center",
     "housing": _housing,
     "no_houses": lambda _w, _e, _who: "You need no Houses",
-    "bonus_damage": lambda _w, e, who: f"{who}: bonus damage +{_pct(_value(e))}",
     "attack_mul": lambda _w, e, who: f"{who}: attack +{_pct(_value(e))}",
     "building_attack_mul": lambda _w, e, who: f"{who}: attack against buildings +{_pct(_value(e))}",
     "accuracy": lambda _w, e, who: (
         f"{who}: aim better at small or moving targets" if e.value == 1 else f"{who}: accuracy +{_pct(_value(e))}"
     ),
-    "blast_radius": lambda _w, e, who: f"{who}: hit everything within {_number(_value(e))} tiles",
     "trample": lambda _w, _e, who: f"{who}: also hurt enemies next to their target",
     "warwolf": lambda _w, _e, who: f"{who}: hit an area and miss less",
     "no_min_range": lambda _w, _e, who: f"{who}: no shortest range",
@@ -281,9 +324,8 @@ SPECIAL: dict[str, Sentence] = {
     "no_friendly_fire": lambda _w, _e, who: f"{who}: never hurt your own side",
     "high_ground_resist": _high_ground,
     "repair_cost": lambda _w, e, who: f"{who}: repairs cost -{_pct(_value(e))}",
-    "castle_heal": lambda w, e, who: f"{w.names(e.by)} heal your {who} nearby",
+    "castle_heal": lambda w, e, who: f"{w.names(e.by)} heal {_yours(who)} nearby",
     "work_aura": lambda _w, e, who: f"Villagers within {e.within} tiles of your {who} work {_pct(_value(e))} faster",
-    "rage": lambda _w, _e, who: f"{who}: hit harder as they lose hit points",
     "loot": lambda _w, e, who: f"You gain {round(_value(e) * 100)}% of the cost of each of these you destroy: {who}",
     "villagers_to_units": lambda _w, _e, who: f"All your Villagers turn into {who}",
     "reveal": lambda _w, _e, who: f"{who}: shown on your map from the start",
@@ -291,7 +333,5 @@ SPECIAL: dict[str, Sentence] = {
         "Enemy Relics give nothing" if e.value == 0 else f"Enemy Relics give {_pct(_value(e))} less"
     ),
     "victory_delay": lambda _w, e, _who: f"Wonder and Relic victories take {_number(_value(e))} years longer",
-    "free_units": lambda _w, e, who: f"Each player of your team trains {_number(_value(e))} free {who} for each Castle",
     "pack_speed": lambda _w, e, who: f"{who}: pack and unpack {_number(_value(e))} times as fast",
-    "team": lambda _w, e, who: f"{who} of your whole team: {STATS[e.stat]} +{_pct(_value(e))}",
 }

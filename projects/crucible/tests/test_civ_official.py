@@ -18,7 +18,7 @@ def tree() -> Tree:
     made = (Place(STABLE, 10),)
     things = {
         KNIGHT: Thing("Knight", kind=12, places=made, cost={0: 60, 3: 75}, on=True),
-        ARCHER: Thing("Archer", kind=0, places=made, cost={1: 25}, on=True),
+        ARCHER: Thing("Archer", kind=0, places=made, cost={0: 20, 1: 25}, on=True),
         FARMER: Thing("Farmer", kind=4),
         STABLE: Thing("Stable", group=BUILDING, kind=3, places=(Place(FARMER, 10),), cost={1: 175}, on=True),
     }
@@ -27,6 +27,14 @@ def tree() -> Tree:
         Command(5, ARCHER, -1, 0, 1.2),
         Command(4, KNIGHT, -1, 9, 15 * 256 + 2),  # attack against archers
         Command(5, KNIGHT, -1, 103, 0.5),  # food cost
+        Command(5, ARCHER, -1, 103, 0.5),  # and of a thing that the piece does not name
+        Command(0, KNIGHT, -1, 110, -0.9),  # the population that it takes, set
+        Command(0, KNIGHT, -1, 24, 0.25),  # resistance to bonus damage, set
+        Command(0, KNIGHT, -1, 63, 1),  # attacks pass through armor
+        Command(0, ARCHER, -1, 5, 2),  # a speed, set
+        Command(1, 85, 0, -1, 0.9),  # the price of every technology
+        Command(1, 89, 0, -1, 2),  # how fast Monks heal
+        Command(1, 273, 1, -1, -0.15),  # damage from below
         Command(1, 92, 1, -1, -50),  # the wood at the start
         Command(101, LOOM, 0, 0, 0),  # Loom costs no food
         Command(103, LOOM, 0, 0, 5),
@@ -46,11 +54,12 @@ def tree() -> Tree:
 
 def catalogue(*effects: Mapping[str, object], slot: str = "bonus", technology: str = "") -> Catalogue:
     read: tuple[Effect, ...] = tuple(effect(each) for each in effects)
-    piece = Piece("Franks", "one", slot, "cavalry", {"normal": read}, technology=technology)
+    piece = Piece("Franks", "one", slot, {"normal": read}, technology=technology)
     things = {"Knight": (KNIGHT,), "Archer": (ARCHER,), "Farmer": (FARMER,), "Stable": (STABLE,), "Gone": (999,)}
     groups = {
         "all": Group("All", every="unit"),
         "cloth": Group("Cloth", technologies=("Loom",)),
+        "monks": Group("Monks", things=("Knight",)),
     }
     return Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Lost": (998,)}, ())
 
@@ -73,7 +82,19 @@ def times(stat: str, value: float, *on: str) -> dict[str, object]:
         (times("speed", 1.5, "Gone"), [UNREAD]),
         ({"do": "add", "stat": "attack", "class": "archers", "on": ["Knight"], "value": 2}, [SAME]),
         ({"do": "add", "stat": "attack", "class": "archers", "on": ["Knight"], "value": 3}, [VALUE]),
-        (times("food_cost", 0.5, "Knight"), [SAME]),
+        (times("food_cost", 0.5, "Knight"), [SAME, WIDER]),
+        (times("population", 0.9, "Knight"), [SAME]),
+        (times("population", 0.5, "Knight"), [VALUE]),
+        ({"do": "add", "stat": "bonus_damage_resistance", "on": ["Knight"], "value": 0.25}, [SAME]),
+        (times("speed", 2, "Archer"), [UNREAD]),
+        ({"do": "ignore_armour", "on": ["Knight"], "value": 1}, [SAME]),
+        ({"do": "ignore_armour", "on": ["Archer"], "value": 1}, [MISSING]),
+        ({"do": "trample", "on": ["Gone"]}, [UNREAD]),
+        ({"do": "techs_cost_all", "sets": 0.9}, [SAME]),
+        ({"do": "techs_cost_all", "sets": 0.8}, [VALUE]),
+        ({"do": "high_ground_resist", "value": 0.15}, [SAME]),
+        ({"do": "extra_town_centers", "value": 1}, [MISSING]),
+        (times("work_rate", 2, "@monks"), [SAME]),
         (times("food_cost", 0.8, "Knight"), [VALUE]),
         (times("food_cost", 0.8, "Stable"), [UNREAD]),
         ({"do": "give", "stat": "wood", "value": -50}, [SAME]),

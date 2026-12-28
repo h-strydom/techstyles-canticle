@@ -1,20 +1,20 @@
 {
   "civ": "Huns",
   "pieces": [
-    {"id": "tarkan", "slot": "unit", "kind": "cavalry",
+    {"id": "tarkan", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Tarkan", "Elite Tarkan"]}
       ]
      }},
-    {"id": "no_houses", "slot": "bonus", "kind": "economy",
+    {"id": "no_houses", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "no_houses", "value": 1},
         {"do": "give", "stat": "wood", "value": -100}
       ]
      }},
-    {"id": "cheap_cavalry_archers", "slot": "bonus", "kind": "cavalry_archer",
+    {"id": "cheap_cavalry_archers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "wood_cost", "on": ["@cavalry_archer_line"], "value": 0.9, "from_age": "castle"},
@@ -33,7 +33,7 @@
         {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.8}
       ]
      }},
-    {"id": "accurate_trebuchets", "slot": "bonus", "kind": "siege",
+    {"id": "accurate_trebuchets", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "accuracy", "on": ["@trebuchets"], "value": 1}
@@ -45,7 +45,7 @@
         {"do": "accuracy", "on": ["@siege"], "value": 1}
       ]
      }},
-    {"id": "scouting_horse", "slot": "bonus", "kind": "economy",
+    {"id": "scouting_horse", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "start_units", "on": ["Scouting Horse"], "value": 1}
@@ -57,7 +57,7 @@
         {"do": "start_units", "on": ["Scout Cavalry"], "value": 5}
       ]
      }},
-    {"id": "stable_work", "slot": "team", "kind": "cavalry",
+    {"id": "stable_work", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Stable"], "value": 1.2}
@@ -70,13 +70,13 @@
         {"do": "faster", "stat": "train_time", "on": ["Stable"], "value": 1.5}
       ]
      }},
-    {"id": "marauders", "slot": "technology", "kind": "cavalry", "technology": "Marauders", "age": "castle",
+    {"id": "marauders", "slot": "technology", "technology": "Marauders", "age": "castle",
      "versions": {
       "normal": [
         {"do": "train_at", "on": ["@unique_castle_cavalry"], "at": ["Stable"], "value": 1}
       ]
      }},
-    {"id": "atheism", "slot": "technology", "kind": "monk", "technology": "Atheism", "age": "imperial",
+    {"id": "atheism", "slot": "technology", "technology": "Atheism", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "enemy_relic_rate", "value": 0.5},

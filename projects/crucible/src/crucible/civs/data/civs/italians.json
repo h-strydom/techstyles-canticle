@@ -1,19 +1,19 @@
 {
   "civ": "Italians",
   "pieces": [
-    {"id": "genoese_crossbowman", "slot": "unit", "kind": "archer",
+    {"id": "genoese_crossbowman", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Genoese Crossbowman", "Elite Genoese Crossbowman"]}
       ]
      }},
-    {"id": "condottiero", "slot": "unit", "kind": "infantry",
+    {"id": "condottiero", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Condottiero"]}
       ]
      }},
-    {"id": "cheap_age_up", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_age_up", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.85}
@@ -26,7 +26,7 @@
         {"do": "techs_time", "technologies": ["@age_ups"], "value": 0.77}
       ]
      }},
-    {"id": "archer_armour", "slot": "bonus", "kind": "archer",
+    {"id": "archer_armour", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@foot_archers", "Condottiero"], "value": 1},
@@ -41,7 +41,7 @@
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@archers", "@shock_infantry"], "value": 1}
       ]
      }},
-    {"id": "cheap_dock_university", "slot": "bonus", "kind": "naval",
+    {"id": "cheap_dock_university", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@dock_upgrades", "@university_upgrades"], "value": 0.75}
@@ -53,7 +53,7 @@
         {"do": "techs_cost", "technologies": ["@dock_upgrades", "@university_upgrades", "@blacksmith_upgrades"], "value": 0.5}
       ]
      }},
-    {"id": "cheap_gunpowder", "slot": "bonus", "kind": "gunpowder",
+    {"id": "cheap_gunpowder", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
@@ -76,7 +76,7 @@
         {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.6}
       ]
      }},
-    {"id": "cheap_fishing_ships", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_fishing_ships", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["Fishing Ship"], "value": 0.85},
@@ -97,35 +97,35 @@
         {"do": "times", "stat": "stone_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7}
       ]
      }},
-    {"id": "condottiero_barracks", "slot": "team", "kind": "infantry",
+    {"id": "condottiero_barracks", "slot": "team",
      "versions": {
       "normal": [
         {"do": "units_available", "on": ["Condottiero"], "at": ["Barracks"], "from_age": "imperial"}
       ]
      }},
-    {"id": "silk_road", "slot": "technology", "kind": "economy", "technology": "Silk Road", "age": "castle",
+    {"id": "silk_road", "slot": "technology", "technology": "Silk Road", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "value": 0.5},
-        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "value": 0.5},
-        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "value": 0.5}
+        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
+        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5}
       ],
       "improved": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5}
+        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5}
       ],
       "perfect": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "faster", "stat": "train_time", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "value": 1.5}
+        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "faster", "stat": "train_time", "on": ["Trade Cart", "Trade Cog"], "value": 1.5}
       ]
      }},
-    {"id": "pirotechnia", "slot": "technology", "kind": "gunpowder", "technology": "Pirotechnia", "age": "imperial",
+    {"id": "pirotechnia", "slot": "technology", "technology": "Pirotechnia", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "pass_through", "on": ["Hand Cannoneer"], "value": 0.15},

@@ -1,25 +1,57 @@
 """Nothing that was not seen working in the game is offered to a player."""
 
+import hashlib
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import cast
+
 from crucible.civs.load import Catalogue
-from crucible.civs.model import Piece
+from crucible.civs.model import Effect, Piece
 
 
 class UnprovenError(Exception):
     """Somebody tried to offer a version that no match has shown."""
 
 
-def require_proof(piece: Piece, version: str) -> None:
-    """Let a version pass to a player only with a proof.
+def digest(effects: tuple[Effect, ...]) -> str:
+    """Name a list of effects by what it does. A changed number gives another name.
+
+    Fields at their default do not count, so that a new field does not take every proof away.
+    """
+    empty = ("", (), None, 0, False)
+    fields = [cast("dict[str, object]", asdict(each)) for each in effects]
+    said = [{key: value for key, value in each.items() if value not in empty} for each in fields]
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def _fault(piece: Piece, version: str, repository: Path) -> str:
+    proof = piece.proofs.get(version)
+    if proof is None:
+        return "was not seen in the game"
+    if proof.effects != digest(piece.versions[version]):
+        return "has other effects than the match showed"
+    results = repository / proof.results
+    if not results.is_file() or proof.match not in results.read_text(encoding="utf-8"):
+        return f"names a result that is not there: {proof.match} in {proof.results}"
+    return ""
+
+
+def require_proof(piece: Piece, version: str, repository: Path) -> None:
+    """Let a version pass to a player only with a proof. `repository` is where the result files are.
 
     Raises:
-        UnprovenError: no written result shows it.
+        UnprovenError: no written result shows these effects.
     """
-    if version not in piece.proofs:
-        raise UnprovenError(f"{piece.key} {version} was not seen in the game, so it cannot be offered.")
+    if fault := _fault(piece, version, repository):
+        raise UnprovenError(f"{piece.key} {version} {fault}, so it cannot be offered.")
 
 
-def offered(catalogue: Catalogue) -> list[tuple[Piece, str]]:
+def offered(catalogue: Catalogue, repository: Path) -> list[tuple[Piece, str]]:
     """Give every version that may be offered. Each pool of pieces is made from this."""
     return [
-        (piece, version) for piece in catalogue.pieces.values() for version in piece.versions if version in piece.proofs
+        (piece, version)
+        for piece in catalogue.pieces.values()
+        for version in piece.versions
+        if not _fault(piece, version, repository)
     ]

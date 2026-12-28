@@ -1,19 +1,19 @@
 {
   "civ": "Berbers",
   "pieces": [
-    {"id": "camel_archer", "slot": "unit", "kind": "cavalry_archer",
+    {"id": "camel_archer", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Camel Archer", "Elite Camel Archer"]}
       ]
      }},
-    {"id": "genitour", "slot": "unit", "kind": "cavalry_archer",
+    {"id": "genitour", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Genitour", "Elite Genitour"]}
       ]
      }},
-    {"id": "villager_speed", "slot": "bonus", "kind": "economy",
+    {"id": "villager_speed", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "speed", "on": ["@villagers"], "value": 1.05},
@@ -27,7 +27,7 @@
         {"do": "times", "stat": "speed", "on": ["@all_economy"], "value": 1.1}
       ]
      }},
-    {"id": "cheap_stable", "slot": "bonus", "kind": "cavalry",
+    {"id": "cheap_stable", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@stable_units"], "value": 0.85, "from_age": "castle"},
@@ -51,7 +51,7 @@
         {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.8}
       ]
      }},
-    {"id": "ship_speed", "slot": "bonus", "kind": "naval",
+    {"id": "ship_speed", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "speed", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.1}
@@ -64,26 +64,26 @@
         {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.2}
       ]
      }},
-    {"id": "genitour_at_range", "slot": "team", "kind": "cavalry_archer",
+    {"id": "genitour_at_range", "slot": "team",
      "versions": {
       "normal": [
         {"do": "genitour_at_range", "from_age": "castle", "on": ["Genitour", "Elite Genitour"], "at": ["Archery Range"]}
       ]
      }},
-    {"id": "kasbah", "slot": "technology", "kind": "economy", "technology": "Kasbah", "age": "castle",
+    {"id": "kasbah", "slot": "technology", "technology": "Kasbah", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "team", "stat": "work_rate", "on": ["Castle"], "value": 1.25}
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.25, "team": true}
       ],
       "improved": [
-        {"do": "team", "stat": "work_rate", "on": ["Castle"], "value": 1.5}
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.5, "team": true}
       ],
       "perfect": [
-        {"do": "team", "stat": "work_rate", "on": ["Castle"], "value": 1.5},
-        {"do": "team", "stat": "train_time", "on": ["Castle"], "value": 1.25}
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.5, "team": true},
+        {"do": "faster", "stat": "train_time", "on": ["Castle"], "value": 1.25, "team": true}
       ]
      }},
-    {"id": "maghrebi_camels", "slot": "technology", "kind": "cavalry", "technology": "Maghrebi Camels", "age": "imperial",
+    {"id": "maghrebi_camels", "slot": "technology", "technology": "Maghrebi Camels", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "add", "stat": "regeneration", "on": ["@camels"], "value": 15}

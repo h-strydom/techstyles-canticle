@@ -1,13 +1,13 @@
 {
   "civ": "Britons",
   "pieces": [
-    {"id": "longbowman", "slot": "unit", "kind": "archer",
+    {"id": "longbowman", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Longbowman", "Elite Longbowman"]}
       ]
      }},
-    {"id": "shepherds", "slot": "bonus", "kind": "economy",
+    {"id": "shepherds", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["@shepherds"], "value": 1.25}
@@ -19,7 +19,7 @@
         {"do": "times", "stat": "work_rate", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen"], "value": 1.25}
       ]
      }},
-    {"id": "cheap_town_centers", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_town_centers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5, "from_age": "castle"}
@@ -32,7 +32,7 @@
         {"do": "faster", "stat": "train_time", "on": ["Town Center"], "value": 1.5}
       ]
      }},
-    {"id": "archer_range", "slot": "bonus", "kind": "archer",
+    {"id": "archer_range", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmishers"], "value": 1, "from_age": "castle"},
@@ -46,7 +46,7 @@
         {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 2}
       ]
      }},
-    {"id": "range_work", "slot": "team", "kind": "archer",
+    {"id": "range_work", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Archery Range"], "value": 1.1}
@@ -61,7 +61,7 @@
         {"do": "times", "stat": "gold_cost", "on": ["@archery_range_units"], "value": 0.9}
       ]
      }},
-    {"id": "yeomen", "slot": "technology", "kind": "archer", "technology": "Yeomen", "age": "castle",
+    {"id": "yeomen", "slot": "technology", "technology": "Yeomen", "age": "castle",
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 1},
@@ -76,7 +76,7 @@
         {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles"], "value": 2}
       ]
      }},
-    {"id": "warwolf", "slot": "technology", "kind": "siege", "technology": "Warwolf", "age": "imperial",
+    {"id": "warwolf", "slot": "technology", "technology": "Warwolf", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "warwolf", "on": ["@trebuchets"], "value": 1}

@@ -42,6 +42,7 @@ class Proof:
 
     results: str  # A path in the repository.
     match: str  # What the results call the match.
+    effects: str  # The digest of the effects that the match showed. Other effects have no proof.
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,6 @@ class Piece:
     civ: str
     id: str
     slot: str
-    kind: str
     versions: Mapping[str, tuple[Effect, ...]]
     technology: str = ""
     age: str = ""

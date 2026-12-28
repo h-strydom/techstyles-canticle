@@ -51,7 +51,7 @@ _ON_RESEARCH = _trigger("a script rule watches for the research and then changes
 
 VERBS: dict[str, Delivery] = {
     **dict.fromkeys(("times", "add", "faster"), _ATTRIBUTE),
-    **dict.fromkeys(("accuracy", "attack_mul", "bonus_damage", "building_attack_mul", "blast_radius"), _ATTRIBUTE),
+    **dict.fromkeys(("accuracy", "attack_mul", "bonus_damage", "building_attack_mul"), _ATTRIBUTE),
     **dict.fromkeys(("trample", "warwolf", "no_min_range", "pass_through", "fires_rockets", "housing"), _ATTRIBUTE),
     **dict.fromkeys(("ignore_armour", "damage_taken", "conversion_resist", "no_houses", "pack_speed"), _ATTRIBUTE),
     **dict.fromkeys(("give", "player_times", "market_fee", "gather_mul", "food_held", "heal_range"), _RESOURCE),
@@ -61,7 +61,6 @@ VERBS: dict[str, Delivery] = {
     **dict.fromkeys(("techs_cost", "techs_time", "techs_cost_all", "gold_to_food"), _TECHNOLOGY),
     **dict.fromkeys(("train", "buildings_available", "units_available", "train_at", "genitour_at_range"), _ENABLE),
     "villagers_to_units": _script("xsEffectAmount with cUpgradeUnit turns one unit into another"),
-    "team": _script("the same attribute command, once for each player of the team"),
     "start_techs": _trigger("a trigger or xsResearchTechnology researches it at the start"),
     "start_units": _START,
     "start_relics": _START,
@@ -87,13 +86,21 @@ _EQUAL_GROUND = Delivery(Way.UNSURE, "guess", "the game has a resource for highe
 _GOLD_ON_THE_SIDE = _unsure("the game has the resource for Farmers only")
 
 
+_POPULATION = _unsure("only setting a negative value is known to work (F-0012), and this multiplies")
+_NEW_CLASS = _trigger("a unit without this attack class needs attribute 161 set by a trigger first (F-0011)")
+
+
 def of_effect(effect: Effect) -> Delivery:
     """Say how one effect can reach a civilization that does not have it."""
     if effect.equal_ground:
         return _EQUAL_GROUND
     if effect.do == "gather_gold":
         return _RESOURCE if effect.on == ("@farmers",) else _GOLD_ON_THE_SIDE
-    found = VERBS[effect.do]
+    found = _POPULATION if effect.stat == "population" and effect.do == "times" else VERBS[effect.do]
+    if effect.stat == "attack" and effect.damage_class not in ("", "melee", "pierce"):
+        found = _NEW_CLASS
+    if effect.team:
+        found = Delivery(found.way, found.basis, f"{found.why}, once for each player of the team")
     if effect.from_age and found.way < Way.TRIGGER and effect.do not in ("buildings_available", "units_available"):
         return _trigger(f"{found.why}, when a rule sees the age")
     return found

@@ -1,13 +1,13 @@
 {
   "civ": "Byzantines",
   "pieces": [
-    {"id": "cataphract", "slot": "unit", "kind": "cavalry",
+    {"id": "cataphract", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Cataphract", "Elite Cataphract"]}
       ]
      }},
-    {"id": "building_hp", "slot": "bonus", "kind": "defensive",
+    {"id": "building_hp", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.1, "from_age": "dark"},
@@ -24,7 +24,7 @@
         {"do": "add", "stat": "armor", "class": "stone defenses", "on": ["@all_buildings"], "value": 5}
       ]
      }},
-    {"id": "cheap_trash", "slot": "bonus", "kind": "military",
+    {"id": "cheap_trash", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line"], "value": 0.75},
@@ -42,7 +42,7 @@
         {"do": "times", "stat": "gold_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line", "@scout_line"], "value": 0.75}
       ]
      }},
-    {"id": "free_town_watch", "slot": "bonus", "kind": "defensive",
+    {"id": "free_town_watch", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["@town_watch_upgrades"], "value": 0}
@@ -54,7 +54,7 @@
         {"do": "techs_cost", "technologies": ["@defensive_upgrades"], "value": 0}
       ]
      }},
-    {"id": "cheap_imperial", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_imperial", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["Imperial Age"], "value": 0.67}
@@ -66,7 +66,7 @@
         {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.34}
       ]
      }},
-    {"id": "fire_ship_rate", "slot": "bonus", "kind": "naval",
+    {"id": "fire_ship_rate", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "faster", "stat": "reload_time", "on": ["@fire_ships", "Dromon"], "value": 1.25}
@@ -78,7 +78,7 @@
         {"do": "faster", "stat": "reload_time", "on": ["@fire_ships", "@siege_ships", "@support_warships"], "value": 1.25}
       ]
      }},
-    {"id": "monk_heal", "slot": "team", "kind": "monk",
+    {"id": "monk_heal", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 2}
@@ -91,22 +91,25 @@
         {"do": "heal_range", "on": ["@monks"], "value": 2}
       ]
      }},
-    {"id": "greek_fire", "slot": "technology", "kind": "naval", "technology": "Greek Fire", "age": "castle",
+    {"id": "greek_fire", "slot": "technology", "technology": "Greek Fire", "age": "castle",
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["@fire_ships"], "value": 1},
-        {"do": "blast_radius", "on": ["Dromon", "Gate (up.)"], "value": 1.5}
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["Dromon"], "value": 0.2}
       ],
       "improved": [
         {"do": "add", "stat": "range", "on": ["@fire_ships"], "value": 1},
-        {"do": "blast_radius", "on": ["@siege_ships", "Gate (up.)"], "value": 1.5}
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.2}
       ],
       "perfect": [
         {"do": "add", "stat": "range", "on": ["@fire_ships", "@support_warships"], "value": 1},
-        {"do": "blast_radius", "on": ["@siege_ships", "Gate (up.)"], "value": 1.5}
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.2}
       ]
      }},
-    {"id": "logistica", "slot": "technology", "kind": "cavalry", "technology": "Logistica", "age": "imperial",
+    {"id": "logistica", "slot": "technology", "technology": "Logistica", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "trample", "on": ["Cataphract", "Elite Cataphract", "Varangian Guard", "Elite Varangian Guard"], "value": 1}

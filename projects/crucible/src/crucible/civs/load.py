@@ -40,7 +40,6 @@ class Catalogue:
 class _Piece(TypedDict):
     id: str
     slot: str
-    kind: str
     versions: dict[str, list[dict[str, object]]]
     technology: NotRequired[str]
     age: NotRequired[str]
@@ -81,6 +80,13 @@ def effect(raw: Mapping[str, object]) -> Effect:
         raise BadDataError(f"{raw} is no effect: {problem}") from problem
 
 
+def _proof(civ: str, raw: dict[str, str]) -> Proof:
+    proof = Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", ""))
+    if not (proof.results and proof.match and proof.effects):
+        raise BadDataError(f"{civ}: a proof names a result file, a match in it and the effects it showed.")
+    return proof
+
+
 def _piece(civ: str, raw: _Piece) -> Piece:
     if raw["slot"] not in SLOTS or not set(raw["versions"]) <= set(VERSIONS) or "normal" not in raw["versions"]:
         raise BadDataError(f"{civ} {raw['id']}: a slot or version that we do not have.")
@@ -88,11 +94,10 @@ def _piece(civ: str, raw: _Piece) -> Piece:
         civ=civ,
         id=raw["id"],
         slot=raw["slot"],
-        kind=raw["kind"],
         versions={name: tuple(effect(each) for each in effects) for name, effects in raw["versions"].items()},
         technology=raw.get("technology", ""),
         age=raw.get("age", ""),
-        proofs={name: Proof(each["results"], each["match"]) for name, each in raw.get("proofs", {}).items()},
+        proofs={name: _proof(civ, each) for name, each in raw.get("proofs", {}).items()},
     )
 
 

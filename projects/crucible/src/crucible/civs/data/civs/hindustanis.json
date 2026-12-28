@@ -1,19 +1,19 @@
 {
   "civ": "Hindustanis",
   "pieces": [
-    {"id": "ghulam", "slot": "unit", "kind": "infantry",
+    {"id": "ghulam", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Ghulam", "Elite Ghulam"]}
       ]
      }},
-    {"id": "imperial_camel_rider", "slot": "unit", "kind": "cavalry",
+    {"id": "imperial_camel_rider", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Imperial Camel Rider"]}
       ]
      }},
-    {"id": "cheap_villagers", "slot": "bonus", "kind": "economy",
+    {"id": "cheap_villagers", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@villagers"], "value": 0.92, "from_age": "dark"},
@@ -28,7 +28,7 @@
         {"do": "times", "stat": "food_cost", "on": ["@villagers"], "value": 0.54}
       ]
      }},
-    {"id": "camel_rate", "slot": "bonus", "kind": "cavalry",
+    {"id": "camel_rate", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "faster", "stat": "reload_time", "on": ["@camel_line"], "value": 1.2}
@@ -40,7 +40,7 @@
         {"do": "faster", "stat": "reload_time", "on": ["@camels", "@stable_units"], "value": 1.2}
       ]
      }},
-    {"id": "gunpowder_armour", "slot": "bonus", "kind": "gunpowder",
+    {"id": "gunpowder_armour", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "melee", "on": ["@gunpowder"], "value": 1},
@@ -56,25 +56,25 @@
         {"do": "accuracy", "on": ["@gunpowder"], "value": 1.2}
       ]
      }},
-    {"id": "caravanserai", "slot": "bonus", "kind": "economy",
+    {"id": "caravanserai", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "buildings_available", "on": ["Caravanserai"], "from_age": "imperial"}
       ]
      }},
-    {"id": "raider_vs_buildings", "slot": "team", "kind": "cavalry",
+    {"id": "raider_vs_buildings", "slot": "team",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@scout_line", "@camel_line"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camel_line"], "value": 2}
       ],
       "improved": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@scout_line", "@camels", "@support_cavalry"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@scout_line", "@camels", "@support_cavalry"], "value": 2}
       ],
       "perfect": [
-        {"do": "add", "stat": "attack", "class": "all buildings", "on": ["@camels", "@stable_units"], "value": 2}
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@camels", "@stable_units"], "value": 2}
       ]
      }},
-    {"id": "grand_trunk_road", "slot": "technology", "kind": "economy", "technology": "Grand Trunk Road", "age": "imperial",
+    {"id": "grand_trunk_road", "slot": "technology", "technology": "Grand Trunk Road", "age": "castle",
      "versions": {
       "normal": [
         {"do": "gather_mul", "resources": ["gold"], "value": 1.1},
@@ -91,7 +91,7 @@
         {"do": "market_fee", "sets": 0.1}
       ]
      }},
-    {"id": "shatagni", "slot": "technology", "kind": "gunpowder", "technology": "Shatagni", "age": "castle",
+    {"id": "shatagni", "slot": "technology", "technology": "Shatagni", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["Hand Cannoneer"], "value": 2}

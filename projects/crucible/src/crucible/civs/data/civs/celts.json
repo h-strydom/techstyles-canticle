@@ -1,13 +1,13 @@
 {
   "civ": "Celts",
   "pieces": [
-    {"id": "woad_raider", "slot": "unit", "kind": "infantry",
+    {"id": "woad_raider", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Woad Raider", "Elite Woad Raider"]}
       ]
      }},
-    {"id": "lumberjacks", "slot": "bonus", "kind": "economy",
+    {"id": "lumberjacks", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["@lumberjacks"], "value": 1.15}
@@ -19,7 +19,7 @@
         {"do": "times", "stat": "work_rate", "on": ["@villagers"], "value": 1.15}
       ]
      }},
-    {"id": "safe_livestock", "slot": "bonus", "kind": "economy",
+    {"id": "safe_livestock", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "livestock_safe", "value": 1}
@@ -32,7 +32,7 @@
         {"do": "livestock_food", "value": 1.25}
       ]
      }},
-    {"id": "infantry_speed", "slot": "bonus", "kind": "infantry",
+    {"id": "infantry_speed", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "times", "stat": "speed", "on": ["@melee_infantry"], "value": 1.05, "from_age": "dark"},
@@ -47,7 +47,7 @@
         {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.2}
       ]
      }},
-    {"id": "siege_rate", "slot": "bonus", "kind": "siege",
+    {"id": "siege_rate", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "faster", "stat": "reload_time", "on": ["@siege"], "value": 1.25}
@@ -60,7 +60,7 @@
         {"do": "times", "stat": "speed", "on": ["@siege", "@siege_ships"], "value": 1.15}
       ]
      }},
-    {"id": "workshop_work", "slot": "team", "kind": "siege",
+    {"id": "workshop_work", "slot": "team",
      "versions": {
       "normal": [
         {"do": "times", "stat": "work_rate", "on": ["Siege Workshop"], "value": 1.2}
@@ -74,7 +74,7 @@
         {"do": "times", "stat": "gold_cost", "on": ["@siege"], "value": 0.9}
       ]
      }},
-    {"id": "stronghold", "slot": "technology", "kind": "defensive", "technology": "Stronghold", "age": "castle",
+    {"id": "stronghold", "slot": "technology", "technology": "Stronghold", "age": "castle",
      "versions": {
       "normal": [
         {"do": "faster", "stat": "reload_time", "on": ["@castles", "@towers"], "value": 1.33},
@@ -89,7 +89,7 @@
         {"do": "castle_heal", "on": ["@all_military"], "by": ["@castles", "@towers"], "value": 1}
       ]
      }},
-    {"id": "furor_celtica", "slot": "technology", "kind": "siege", "technology": "Furor Celtica", "age": "imperial",
+    {"id": "furor_celtica", "slot": "technology", "technology": "Furor Celtica", "age": "imperial",
      "versions": {
       "normal": [
         {"do": "times", "stat": "hit_points", "on": ["@siege"], "value": 1.4}

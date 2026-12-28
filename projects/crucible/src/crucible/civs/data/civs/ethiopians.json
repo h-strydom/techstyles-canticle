@@ -1,13 +1,13 @@
 {
   "civ": "Ethiopians",
   "pieces": [
-    {"id": "shotel_warrior", "slot": "unit", "kind": "infantry",
+    {"id": "shotel_warrior", "slot": "unit",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Shotel Warrior", "Elite Shotel Warrior"]}
       ]
      }},
-    {"id": "age_up_resources", "slot": "bonus", "kind": "economy",
+    {"id": "age_up_resources", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "age_up_resources", "resources": ["gold"], "value": 100},
@@ -26,10 +26,10 @@
         {"do": "age_up_resources", "resources": ["stone"], "value": 200}
       ]
      }},
-    {"id": "archer_rate", "slot": "bonus", "kind": "archer",
+    {"id": "archer_rate", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "reload_time", "on": ["@foot_archers"], "value": 1.18}
+        {"do": "faster", "stat": "reload_time", "on": ["@foot_archers"], "value": 1.18, "but": ["@skirmishers"]}
       ],
       "improved": [
         {"do": "faster", "stat": "reload_time", "on": ["@archers"], "value": 1.18}
@@ -38,7 +38,7 @@
         {"do": "faster", "stat": "reload_time", "on": ["@archers", "@ranged_infantry"], "value": 1.18}
       ]
      }},
-    {"id": "free_pikeman", "slot": "bonus", "kind": "infantry",
+    {"id": "free_pikeman", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["Pikeman"], "value": 0}
@@ -50,7 +50,7 @@
         {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades"], "value": 0}
       ]
      }},
-    {"id": "outposts", "slot": "team", "kind": "defensive",
+    {"id": "outposts", "slot": "team",
      "versions": {
       "normal": [
         {"do": "add", "stat": "line_of_sight", "on": ["Outpost"], "value": 3},
@@ -66,7 +66,7 @@
         {"do": "add", "stat": "range", "on": ["@towers"], "value": 1}
       ]
      }},
-    {"id": "royal_heirs", "slot": "technology", "kind": "infantry", "technology": "Royal Heirs", "age": "castle",
+    {"id": "royal_heirs", "slot": "technology", "technology": "Royal Heirs", "age": "castle",
      "versions": {
       "normal": [
         {"do": "damage_taken", "on": ["Shotel Warrior", "Elite Shotel Warrior", "@camel_line"], "from": ["@mounted_units"], "value": -3}
@@ -78,17 +78,22 @@
         {"do": "damage_taken", "on": ["@unique_castle_melee_infantry", "@camels", "@support_cavalry"], "from": ["@mounted_units"], "value": -3}
       ]
      }},
-    {"id": "torsion_engines", "slot": "technology", "kind": "siege", "technology": "Torsion Engines", "age": "imperial",
+    {"id": "torsion_engines", "slot": "technology", "technology": "Torsion Engines", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "blast_radius", "on": ["@siege_workshop_units"], "value": 1.5}
+        {"do": "add", "stat": "blast_width", "on": ["@siege_class"], "value": 0.45},
+        {"do": "add", "stat": "blast_width", "on": ["@rams_and_rocket_carts"], "value": 0.05}
       ],
       "improved": [
-        {"do": "blast_radius", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5}
+        {"do": "add", "stat": "blast_width", "on": ["@siege_class"], "value": 0.45},
+        {"do": "add", "stat": "blast_width", "on": ["@rams_and_rocket_carts"], "value": 0.05},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.45}
       ],
       "perfect": [
-        {"do": "blast_radius", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5},
-        {"do": "no_friendly_fire", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1}
+        {"do": "add", "stat": "blast_width", "on": ["@siege_class"], "value": 0.45},
+        {"do": "add", "stat": "blast_width", "on": ["@rams_and_rocket_carts"], "value": 0.05},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.45},
+        {"do": "no_friendly_fire", "on": ["@siege_class", "@siege_ships"], "value": 1}
       ]
      }}
   ]
