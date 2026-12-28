@@ -135,3 +135,4 @@ Status: proposed
 - To hold the Ruins means that nobody else came by last. Looters stand close to them.
 - Before, we guessed that the Hittite Army attacks from minute 12 on. The guide on Hardest says that nearly nothing comes, so it stays at home now.
 - **Seen in the game on 2026-12-27:** the Looters leave the six waiting Bowmen and the villages alone; all six join in the second your men arrive.
+- **When something joins you**, a message in the middle of the screen says so: "Composite Bowmen have joined you", "Soldiers have joined you" (2 groups). With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

@@ -43,16 +43,16 @@ def counted(things: Iterable[Object]) -> str:
     return ", ".join(name if number == 1 else f"{number} {name}" for name, number in ordered)
 
 
-def camps(things: Iterable[Object]) -> list[list[Object]]:
+def camps(things: Iterable[Object], near: int = NEAR) -> list[list[Object]]:
     """Put things together that stand near each other, also over others in between. The largest camp comes first."""
     left = list(things)
     found: list[list[Object]] = []
     while left:
         camp = [left.pop(0)]
         for member in camp:  # The camp grows while we go through it.
-            near = [each for each in left if max(abs(each.x - member.x), abs(each.y - member.y)) <= NEAR]
-            camp += near
-            left = [each for each in left if each not in near]
+            close = [each for each in left if max(abs(each.x - member.x), abs(each.y - member.y)) <= near]
+            camp += close
+            left = [each for each in left if each not in close]
         found.append(camp)
     return sorted(found, key=lambda camp: -len(camp))
 

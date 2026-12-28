@@ -102,3 +102,4 @@ Status: proposed
 - Yellow stands on the same land as you, by the ground of the file, so it comes on foot. Red sends two warships from minute 14.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)).
 - Both Roman towns build a lost Barracks again, and the red one also a lost Dock.
+- **When something joins you**, a message in the middle of the screen says so: "Cavalry have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

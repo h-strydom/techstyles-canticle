@@ -159,3 +159,4 @@ Status: proposed
 - The Palmyran Bandits build a Market, so that they can farm.
 - The Palmyran Bandits can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
 - **At second 0** (computed from the places in the file, not seen in the game): your four Bowmen and two Scouts at (84, 71) stand 2 tiles from riders of the Brigands, who are far stronger. The first attack of minute 6 is that of their town. The mission says that the enemy plans a surprise attack. We leave the places as the file has them.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "A Granary has joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
