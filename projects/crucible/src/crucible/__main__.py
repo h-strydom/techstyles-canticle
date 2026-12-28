@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
-from crucible import window
+from crucible import data_folder, only_one, window
 from crucible.game_folder import Profile
 from crucible.session import SCENARIO, Session
 
@@ -38,7 +38,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
     found = parser.parse_args(arguments)
     if cast("bool", found.self_test):
         return self_test()
-    window.show(cast("Path | None", found.profile))
+    try:
+        with only_one.held(data_folder.find()):
+            window.show(cast("Path | None", found.profile))
+    except only_one.AlreadyRunningError as error:
+        window.say(str(error))
+        return 3
     return 0
 
 

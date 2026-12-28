@@ -1,23 +1,18 @@
 """What the screen can ask for. It only shows what comes from here."""
 
 import contextlib
-import secrets
 import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import final
 
 from crucible import game_folder, report, scenario_file
-from crucible.battle import Battle
+from crucible.battle import Battle, new_mark
 from crucible.field_maker import NoMapError
 from crucible.report import Outcome, Report
 
 SCENARIO = "canticle-crucible"  # The old Crucible writes "Crucible", and that file stays as it is.
 FINAL = (Outcome.WON, Outcome.LOST)  # what a later report does not change
-
-
-def _number() -> int:
-    return secrets.randbelow(10**9 - 1) + 1
 
 
 @dataclass(frozen=True)
@@ -49,7 +44,7 @@ class Session:
         """Make a new battle and put it into the game. A battle that had no result yet counts as nothing."""
         with self._lock:
             before = self._view()  # reads the report of the old battle a last time
-            battle = Battle(seed=_number(), mark=_number(), short=short)
+            battle = Battle(seed=new_mark(), mark=new_mark(), short=short)
             try:
                 profile = game_folder.find(self._named)
                 scenario_file.write(battle, profile.scenario(SCENARIO))

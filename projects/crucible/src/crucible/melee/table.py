@@ -28,12 +28,12 @@ class Line:
 
 
 def lines(pool: Pool, prices: Prices, count: int, potential: int, seed: int) -> list[Line]:
-    """Roll battles at every difficulty. A loss is one that was fought, with one enemy left."""
+    """Roll battles at every difficulty. A loss is the best one: one enemy left, all others fell by your doing."""
     rng = random.Random(seed)
     found: list[Line] = []
     for _ in range(count):
         rolled = roll(pool, prices, Setup(rng.randrange(1, 10**9), rng.choice(DIFFICULTIES), potential))
-        loss = lost(rolled, prices, down=len(rolled.enemies) - 1, fought=True)
+        loss = lost(rolled, prices, down=len(rolled.enemies) - 1)
         said = estimate(rolled, prices)
         found.append(Line(rolled, worth(rolled, prices), said.step, tuple(won(rolled, prices)), tuple(loss)))
     return found

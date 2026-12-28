@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from melee_battles import POOL, PRICES
+from melee_battles import LIVE, PRICES
 
 from crucible.melee import progress, save_file
 from crucible.melee.model import Setup
@@ -15,13 +15,13 @@ from crucible.melee.save import Save
 
 
 def rolled(save: Save, seed: int = 1, difficulty: str = "moderate") -> Save:
-    return progress.roll_next(save, POOL, PRICES, Setup(seed, difficulty))
+    return progress.roll_next(save, LIVE, PRICES, Setup(seed, difficulty))
 
 
 def played(save: Save, *, win: bool = True) -> tuple[Save, Result]:
     save = progress.start(rolled(save, seed=save.rolls + 1))
     assert save.playing is not None
-    return save, Result(save.playing.number, won=win, fought=True)
+    return save, Result(save.mark, won=win)
 
 
 def test_the_last_roll_can_be_brought_back() -> None:
@@ -65,7 +65,7 @@ def test_three_wins_open_a_crucible_run_and_a_loss_takes_nothing() -> None:
 
 def test_potential_opens_one_step_at_a_time() -> None:
     with pytest.raises(ValueError, match="not open"):
-        _ = progress.roll_next(Save(), POOL, PRICES, Setup(1, "hard", potential=1))
+        _ = progress.roll_next(Save(), LIVE, PRICES, Setup(1, "hard", potential=1))
     save, result = played(Save())
     save, _ = progress.settle(save, result, PRICES)
     assert save.potential_max == 1

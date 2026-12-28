@@ -6,12 +6,13 @@ another name, and starts anew.
 
 import json
 import os
+import tempfile
 from dataclasses import asdict, dataclass
 from enum import Enum
 from pathlib import Path
 from typing import TypedDict, cast
 
-from crucible.melee.model import Chosen, Enemy, Rolled, Side
+from crucible.melee.model import Chosen, Enemy, Item, Rolled, Side
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
 
@@ -39,12 +40,16 @@ def write(save: Save, path: Path) -> None:
         OSError: the file could not be written. The old one stays.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    fresh = path.with_name(f"{path.name}.new")
-    with fresh.open("w", encoding="utf-8") as file:
-        json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, indent=1)
-        file.flush()
-        os.fsync(file.fileno())
-    _ = fresh.replace(path)
+    number, name = tempfile.mkstemp(prefix=f"{path.name}.", suffix=".new", dir=path.parent)
+    fresh = Path(name)
+    try:
+        with os.fdopen(number, "w", encoding="utf-8") as file:
+            json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, indent=1)
+            file.flush()
+            os.fsync(file.fileno())
+        _ = fresh.replace(path)
+    finally:
+        fresh.unlink(missing_ok=True)
 
 
 class _Chosen(TypedDict):
@@ -57,6 +62,12 @@ class _Chosen(TypedDict):
 class _Enemy(TypedDict):
     civ: str
     curses: list[_Chosen]
+
+
+class _Item(TypedDict):
+    seed: int
+    difficulty: str
+    potential: int
 
 
 class _Rolled(TypedDict):
@@ -76,12 +87,14 @@ class _Save(TypedDict):
     current: _Rolled | None
     previous: _Rolled | None
     playing: _Rolled | None
+    mark: int
     potential_max: int
     won: int
     lost: int
     wins: int
     runs: int
     purse: dict[str, int]
+    items: list[_Item]
 
 
 def _chosen(raw: list[_Chosen]) -> tuple[Chosen, ...]:
@@ -113,12 +126,14 @@ def _save(raw: _Save) -> Save:
         current=_rolled(raw["current"]),
         previous=_rolled(raw["previous"]),
         playing=_rolled(raw["playing"]),
+        mark=int(raw["mark"]),
         potential_max=int(raw["potential_max"]),
         won=int(raw["won"]),
         lost=int(raw["lost"]),
         wins=int(raw["wins"]),
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
+        items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
     )
 
 

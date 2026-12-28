@@ -43,6 +43,7 @@ class Proof:
     results: str  # A path in the repository.
     match: str  # What the results call the match.
     effects: str  # The digest of the effects that the match showed. Other effects have no proof.
+    level: int = 1  # The highest level that the match showed, of what has levels.
 
 
 @dataclass(frozen=True)

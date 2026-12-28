@@ -16,13 +16,14 @@ They are in `src/crucible/melee/`, without a screen. No battle can be played fro
 
 | What | How |
 |---|---|
-| Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides |
+| Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides. The player may say how many play |
 | Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
 | Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
 | Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory for each enemy you brought down, and a little for having fought. Less than the win. Nothing for a battle given up before a fight |
-| Save | One file, put in place as a whole. A result counts once, for the battle as it was started. A file of another version is kept aside, and the player is told |
+| Loss | Glory only for enemies that really fell by your doing. The first ones pay less than their share, and while fewer than half fell it stays under half of a plain duel won on Moderate. So a lost duel pays nothing |
+| Potential | A win on Moderate or above, at the highest step that is open, opens the next |
+| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
 
 The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
 
@@ -31,6 +32,14 @@ uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
 ```
 
 `--potential 5` shows a higher step of the ladder.
+
+To settle from played matches: many weak enemies on Easiest pay a lot. One against seven there pays about as much as one against two on Hard.
+
+### Left for the battle
+
+- The report must say how many enemies fell by your own doing. In a free for all, those that fell to each other do not count.
+- The report carries the mark of the load (`Save.mark`), which `progress.start` draws anew each time.
+- Proofs in the packed file, proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 
 ## Play a battle
 
@@ -55,7 +64,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 
 The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. A quit cannot read as a win as long as the enemy is not defeated. It reads as a loss only if the game itself then holds you as defeated and names the enemy. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win or loss shows as "No result", with what the game said.
 
-The first win or loss of a battle stays, also after "Restart" in the game. The app keeps nothing on disk yet: when you close it during a battle, that battle counts as nothing.
+The first win or loss of a battle stays, also after "Restart" in the game. The app keeps no battle on disk yet: when you close it during a battle, that battle counts as nothing.
 
 ## Make the one file for Windows
 

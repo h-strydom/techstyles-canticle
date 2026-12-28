@@ -25,8 +25,8 @@ class Prices:
     crown_every: int  # points of worth for one Crown
     item_every: int  # points of worth for a sure item, up to item_most
     item_most: float
-    loss_for_fighting: int  # Glory for a lost battle that was fought
-    loss_share: float  # of the Glory of a win, for all enemies brought down
+    loss_share: float  # of the Glory of a win, if all enemies fell; fewer pay less than their part of it
+    potential_from: str  # the easiest difficulty on which a win opens the next step of Potential
     wins_for_a_run: int
     players: Mapping[str, int]  # weights of rolls, as are sides, globals and boons
     sides: Mapping[str, int]

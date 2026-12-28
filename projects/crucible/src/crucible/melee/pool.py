@@ -71,7 +71,10 @@ class _Pool(TypedDict):
 
 
 def _proof(raw: Mapping[str, str]) -> Proof | None:
-    return Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", "")) if raw else None
+    if not raw:
+        return None
+    level = int(raw.get("level", 1))
+    return Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", ""), level)
 
 
 def _modifier(raw: _Modifier) -> Modifier:
@@ -112,12 +115,19 @@ def load(path: Path = FILE) -> Pool:
     return Pool(opponents, modifiers, raw["test"])
 
 
+def _up_to_seen(modifier: Modifier, proof: Proof) -> Modifier:
+    levels = min(modifier.levels, proof.level) if modifier.levels else proof.level
+    return replace(modifier, levels=levels)
+
+
 def offered(pool: Pool, repository: Path) -> Pool:
     """Keep what a written result shows. `repository` is where the result files are."""
     if pool.test:
         return Pool()
     modifiers = tuple(
-        each for each in pool.modifiers if each.effects and not fault(each.proof, each.effects, repository)
+        _up_to_seen(each, each.proof)
+        for each in pool.modifiers
+        if each.effects and each.proof and not fault(each.proof, each.effects, repository)
     )
     known = {each.id: each for each in modifiers}
     opponents = tuple(

@@ -1,6 +1,7 @@
 """The rules of one battle: who plays, with what, and on which map."""
 
 import math
+import secrets
 from dataclasses import dataclass, replace
 
 from crucible.field import ENEMY, YOU, Field, Kind, Thing
@@ -12,6 +13,11 @@ POPULATION = 200
 SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
+
+
+def new_mark() -> int:
+    """Draw the number that tells the report of one load into the game from that of any other."""
+    return secrets.randbelow(10**9 - 1) + 1
 
 
 @dataclass(frozen=True)

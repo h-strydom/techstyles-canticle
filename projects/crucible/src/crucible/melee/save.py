@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from crucible.melee.model import Rolled
+from crucible.melee.model import Item, Rolled
 
 
 @dataclass(frozen=True)
@@ -14,9 +14,11 @@ class Save:
     current: Rolled | None = None
     previous: Rolled | None = None  # the roll before, which can be brought back
     playing: Rolled | None = None  # the battle in the game, as it was started
+    mark: int = 0  # of the load of `playing`; its report carries the same
     potential_max: int = 0  # the highest Potential that is open
     won: int = 0
     lost: int = 0
     wins: int = 0  # toward the next Crucible run
     runs: int = 0  # Crucible runs that wait
     purse: Mapping[str, int] = field(default_factory=dict[str, int])
+    items: tuple[Item, ...] = ()

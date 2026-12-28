@@ -27,7 +27,7 @@ def test_only_a_proof_of_the_same_effects_is_kept(tmp_path: Path) -> None:
     _ = (tmp_path / "results.md").write_text("match one\n", encoding="utf-8")
     seen = Proof("results.md", "match one", "")
     first, second = POOL.modifiers[:2]
-    good = replace(first, proof=Proof("results.md", "match one", digest(first.effects)))
+    good = replace(first, proof=Proof("results.md", "match one", digest(first.effects), level=first.levels))
     stale = replace(second, proof=Proof("results.md", "match one", digest(first.effects)))
     opponents = (
         Opponent("Franks", seen, {good.id: good.proof, stale.id: stale.proof}),

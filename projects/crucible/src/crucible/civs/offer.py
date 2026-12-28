@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from dataclasses import asdict
 from pathlib import Path
 from typing import cast
@@ -25,6 +26,11 @@ def digest(effects: tuple[Effect, ...]) -> str:
     return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def _names(text: str, match: str) -> bool:
+    """Whether a text names a match as a whole: "match 1" is not in "match 10", and an empty name is nowhere."""
+    return bool(match) and re.search(rf"(?<![\w-]){re.escape(match)}(?![\w-]|\.\w)", text) is not None
+
+
 def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: Path) -> str:
     """Say what is wrong with a proof, or nothing. `effects` is None where a match only had to show a player."""
     if proof is None:
@@ -32,7 +38,7 @@ def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: P
     if effects is not None and proof.effects != digest(effects):
         return "has other effects than the match showed"
     results = repository / proof.results
-    if not results.is_file() or proof.match not in results.read_text(encoding="utf-8"):
+    if not results.is_file() or not _names(results.read_text(encoding="utf-8"), proof.match):
         return f"names a result that is not there: {proof.match} in {proof.results}"
     return ""
 

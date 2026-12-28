@@ -1,5 +1,6 @@
 """The window: the web view of the system, through pywebview. It passes on what the page asks."""
 
+import html
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -43,6 +44,16 @@ def _typed(module: object) -> Webview:
 
 def _pywebview() -> Webview:
     return _typed(webview)
+
+
+def say(text: str, load: Callable[[], Webview] = _pywebview) -> None:
+    """Show one message in a window of its own, and wait until it is closed."""
+    webview = load()
+    page = '<!doctype html><meta charset="utf-8"><body style="background:#16181c;color:#e8e6e1;font:16px sans-serif">'
+    _ = webview.create_window(
+        "Crucible", html=page + f"<p>{html.escape(text)}</p>", js_api=object(), width=480, height=160
+    )
+    webview.start()
 
 
 def show(profile: Path | None, load: Callable[[], Webview] = _pywebview) -> None:

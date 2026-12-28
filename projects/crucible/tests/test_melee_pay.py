@@ -83,16 +83,31 @@ def test_rolling_for_a_cheap_battle_earns_no_better_rate() -> None:
     assert amounts(won(dearest, PRICES))["glory"] > 10 * amounts(won(cheapest, PRICES))["glory"]
 
 
-def test_a_loss_pays_a_little_and_always_less_than_the_win() -> None:
+def glory(rewards: list[Reward]) -> int:
+    return amounts(rewards).get("glory", 0)
+
+
+def test_a_loss_pays_more_for_each_enemy_that_fell_and_less_than_the_win() -> None:
     for each in ROLLED:
-        win = amounts(won(each, PRICES))["glory"]
-        fought = amounts(lost(each, PRICES, down=0, fought=True))["glory"]
-        most = amounts(lost(each, PRICES, down=99, fought=True))["glory"]
-        assert 0 < fought <= most < win
+        enemies, win = len(each.enemies), glory(won(each, PRICES))
+        paid = [glory(lost(each, PRICES, down=down)) for down in range(enemies)]
+        assert paid == sorted(paid)
+        assert all(amount < win * down / enemies for down, amount in enumerate(paid) if down)
+        assert glory(lost(each, PRICES, down=99)) == paid[-1]
 
 
-def test_giving_up_without_a_fight_pays_nothing() -> None:
-    assert lost(battle(7), PRICES, down=0, fought=False) == []
+def test_resigning_without_a_fallen_enemy_pays_nothing() -> None:
+    assert lost(battle(7), PRICES, down=0) == []
+
+
+def test_a_few_fallen_enemies_pay_under_half_of_a_plain_duel() -> None:
+    plain = glory(won(battle(1), PRICES))
+    for enemies in range(2, 8):
+        big = battle(enemies, difficulty="extreme")
+        few = [glory(lost(big, PRICES, down=down)) for down in range(1, (enemies + 1) // 2)]
+        assert all(0 < amount < plain / 2 for amount in few)
+        assert few == sorted(set(few))  # each further enemy pays more
+    assert glory(lost(battle(7, difficulty="extreme"), PRICES, down=4)) > plain / 2
 
 
 def test_a_battle_pays_the_same_each_time() -> None:

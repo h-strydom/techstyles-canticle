@@ -1,5 +1,6 @@
 """Battles for the tests of the Grand Melee."""
 
+from dataclasses import replace
 from pathlib import Path
 
 from crucible.melee import pool, prices
@@ -7,6 +8,7 @@ from crucible.melee.model import Chosen, Enemy, Rolled, Side
 
 POOL_FILE = Path(__file__).parent / "data" / "melee_pool.json"
 POOL = pool.load(POOL_FILE)
+LIVE = replace(POOL, test=False)  # the same data, as if a match had shown it
 PRICES = prices.load()
 
 

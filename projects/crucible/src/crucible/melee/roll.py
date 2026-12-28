@@ -3,7 +3,9 @@
 import math
 import random
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 
+from crucible.civs.model import Proof
 from crucible.melee.curses import chosen, spend
 from crucible.melee.model import Enemy, Kind, Rolled, Setup, Side
 from crucible.melee.pool import Modifier, Opponent, Pool
@@ -21,10 +23,12 @@ def _weighed(weights: Mapping[str, int], rng: random.Random) -> str:
     return rng.choices(list(weights), list(weights.values()))[0]
 
 
-def _sides(prices: Prices, opponents: int, rng: random.Random) -> tuple[int, Side]:
-    """Pick how many play and on which sides, no more than there are civilizations for."""
+def _sides(prices: Prices, opponents: int, asked: int, rng: random.Random) -> tuple[int, Side]:
+    """Pick how many play, unless asked for, and on which sides. No more than there are civilizations for."""
     counts = {key: weight for key, weight in prices.players.items() if int(key) <= opponents + 1}
-    players = int(_weighed(counts, rng))
+    if asked and str(asked) not in counts:
+        raise NothingToOfferError(f"No battle of {asked} players can be rolled.")
+    players = asked or int(_weighed(counts, rng))
     fits = {key: weight for key, weight in prices.sides.items() if players >= LEAST[Side(key)]}
     return players, Side(_weighed(fits, rng))
 
@@ -39,10 +43,16 @@ def _curse_points(prices: Prices, potential: int, together: int, rng: random.Ran
     return round(points / math.sqrt(together))
 
 
+def _as_seen(curse: Modifier, seen: Proof | None) -> Modifier:
+    if seen is None or 0 < curse.levels <= seen.level:
+        return curse
+    return replace(curse, levels=seen.level)
+
+
 def _enemies(civs: Sequence[Opponent], pool: Pool, budgets: Sequence[int], rng: random.Random) -> tuple[Enemy, ...]:
     curses = [each for each in pool.modifiers if each.kind is Kind.CURSE]
     return tuple(
-        Enemy(found.civ, spend([c for c in curses if c.id in found.seen], points, rng))
+        Enemy(found.civ, spend([_as_seen(c, found.seen[c.id]) for c in curses if c.id in found.seen], points, rng))
         for found, points in zip(civs, budgets, strict=True)
     )
 
@@ -51,7 +61,7 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
     """Roll one battle.
 
     Raises:
-        NothingToOfferError: the pool has no civilization for an enemy.
+        NothingToOfferError: the pool has no civilization for an enemy, or not enough for the players asked for.
         ValueError: there is no such difficulty or Potential.
     """
     if setup.difficulty not in DIFFICULTIES or setup.potential < 0:
@@ -59,7 +69,7 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
     if not pool.opponents:
         raise NothingToOfferError("No enemy was seen playing yet.")
     rng = random.Random(setup.seed)
-    players, side = _sides(prices, len(pool.opponents), rng)
+    players, side = _sides(prices, len(pool.opponents), setup.players, rng)
     civs = rng.sample(pool.opponents, players - 1)
     ally = civs.pop() if side is Side.ALLY else None
     together = 1 if side is Side.APART else len(civs)

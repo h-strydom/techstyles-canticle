@@ -40,11 +40,30 @@ def test_the_page_names_each_thing_that_the_session_can_say() -> None:
         assert f'"{outcome}":' in PAGE
 
 
+def test_a_message_has_a_window_of_its_own() -> None:
+    pages: list[str] = []
+
+    @final
+    class Saying:
+        def create_window(self, title: str, *, html: str, js_api: object, width: int, height: int) -> object:
+            assert (title, width, height) == ("Crucible", 480, 160)
+            pages.append(html)
+            return js_api
+
+        def start(self) -> None:
+            pages.append("shown")
+
+    window.say("<open already>", load=Saying)
+    assert "&lt;open already&gt;" in pages[0]
+    assert pages[1] == "shown"
+
+
 def test_the_window_library_is_pywebview() -> None:
     assert callable(window._pywebview().create_window)  # pyright: ignore[reportPrivateUsage] no window is opened
 
 
-def test_the_command_opens_the_window_or_tries_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_command_opens_the_window_or_tries_itself(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
     opened: list[Path | None] = []
     monkeypatch.setattr(window, "show", opened.append)
     assert __main__.main(["--profile", "somewhere"]) == 0

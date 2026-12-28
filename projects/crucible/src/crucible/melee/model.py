@@ -43,6 +43,15 @@ class Enemy:
 
 
 @dataclass(frozen=True)
+class Item:
+    """An item that was found. There are no items yet, so it keeps what one will follow from."""
+
+    seed: int
+    difficulty: str
+    potential: int
+
+
+@dataclass(frozen=True)
 class Setup:
     """What a roll is made from: the seed, what the player chose, and the number of the battle."""
 
@@ -50,6 +59,7 @@ class Setup:
     difficulty: str
     potential: int = 0
     number: int = 0
+    players: int = 0  # how many shall play, from 2 to 8; 0 leaves it to the roll
 
 
 @dataclass(frozen=True)
