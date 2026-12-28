@@ -87,11 +87,11 @@ def test_a_seed_without_a_good_map_says_so(monkeypatch: pytest.MonkeyPatch) -> N
         _ = field_maker.make(1)
 
 
-def test_a_short_battle_puts_one_enemy_house_close_to_you() -> None:
+def test_a_short_battle_puts_the_enemy_close_to_you() -> None:
     field = Battle(seed=1, mark=1, short=True).field()
-    house = [t for t in field.things if t.player == ENEMY]
-    assert [t.kind for t in house] == [Kind.HOUSE]
-    assert 8 <= math.dist((house[0].x, house[0].y), (field.start(YOU).x, field.start(YOU).y)) <= 14
-    assert sum(t.kind is Kind.MILITIA for t in field.things) == 5
+    enemy = [t for t in field.things if t.player == ENEMY]
+    assert [t.kind for t in enemy] == [Kind.BARRACKS, Kind.VILLAGER]
+    assert all(8 <= math.dist((t.x, t.y), (field.start(YOU).x, field.start(YOU).y)) <= 16 for t in enemy)
+    assert sum(t.kind is Kind.MILITIA for t in field.things) == 10
     tiles = [tile for thing in field.things for tile in thing.tiles()]
     assert len(tiles) == len(set(tiles))

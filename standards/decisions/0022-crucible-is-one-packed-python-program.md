@@ -1,6 +1,6 @@
 # 0022: Crucible is a Python package, with the system's web view, packed by PyInstaller
 
-Status: accepted
+Status: superseded by 0024
 Date: 2026-12-28
 
 ## Context

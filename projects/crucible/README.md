@@ -8,7 +8,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: today `page.py` only shows what `session.py` says.
 - **May use:** `tools/`. Not another project.
 
-Why it is built this way: [decision 0022](../../standards/decisions/0022-crucible-is-one-packed-python-program.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
 
 ## Play a battle
 
@@ -17,21 +17,23 @@ Why it is built this way: [decision 0022](../../standards/decisions/0022-crucibl
 3. In the game: Single Player, Scenario, choose `canticle-crucible`, start.
 4. Keep the window open. It shows the result.
 
-**Short test battle** is for trying the way there and back: you get five Militia, and the enemy does nothing and owns one house close to you.
+**Short test battle** is for trying the way there and back: you get ten Militia, and the enemy does nothing and owns a Barracks and a Villager close to you. A player with only Houses would be defeated at once ([F-0016](../../research/findings/F-0016-houses-and-walls-do-not-keep-a-player.md)).
 
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second. It holds the number of the battle, who is still in the game, and the winner as the game names it ([F-0019](../../research/findings/F-0019-script-can-read-the-winner.md), [F-0030](../../research/findings/F-0030-script-names-player-2-as-winner.md)).
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second. It holds the number of the battle, who is still in the game, the winner as the game names it, and for each player whether the game's condition "player defeated" holds. The winner alone never decides: until somebody has won, the game names who leads by score.
 
-| What happens | What the app says |
+| What the report shows | What the app says |
 |---|---|
-| The match ends and the game names you | Won |
-| The match ends and the game names the enemy, also because you resigned | Lost |
-| The match ends and the game names nobody | No result |
-| You quit to the menu, the game or the PC crashes, or power fails | Still "in battle". Nothing counts, and Play makes a new battle |
+| Ended, the enemy is defeated and you are not, the game names you | Won |
+| Ended, you are defeated and the enemy is not, the game names the enemy | Lost |
+| Ended in any other way: nobody or both defeated, another winner named, or over before it was seen running | No result |
+| Running, and then nothing more | Still "in battle". Nothing counts, and Play makes a new battle |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
-So a loss is only ever a loss that the game itself reported. The first result of a battle stays, also after "Restart" in the game. The app keeps nothing on disk yet: when you close it during a battle, that battle counts as nothing.
+The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. A quit cannot read as a win as long as the enemy is not defeated. It reads as a loss only if the game itself then holds you as defeated and names the enemy. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win or loss shows as "No result", with what the game said.
+
+The first win or loss of a battle stays, also after "Restart" in the game. The app keeps nothing on disk yet: when you close it during a battle, that battle counts as nothing.
 
 ## Make the one file for Windows
 

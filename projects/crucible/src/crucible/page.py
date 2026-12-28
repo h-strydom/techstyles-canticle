@@ -1,6 +1,6 @@
 """The one page of this first step, as text.
 
-It is a string because files of an interface are refused until their checks exist. The screens in React replace it.
+It is a string because no check read interface files when it was written. The screens in React replace it.
 It holds no rule of the game: it shows what `Session` says.
 """
 
@@ -19,24 +19,35 @@ PAGE = """<!doctype html>
 <div id="result" role="status">Starting</div>
 <p id="state"></p>
 <p id="error" role="alert"></p>
+<p id="folder"></p>
 <script>
   const texts = {
     "ready": ["Ready", "Press Play to make a battle."],
     "not seen": ["Waiting for the game",
-      "In the game: Single Player, Scenario, choose SCENARIO and start it. Nothing counts until it reports."],
+      "In the game: Single Player, Scenario, choose SCENARIO and start it. Nothing counts until it reports. "
+      + "If the match is over and this still says waiting, no report came: press Play."],
     "playing": ["In battle", "Last report at game second SECOND."],
-    "won": ["You won", "Play makes the next battle."],
-    "lost": ["You lost", "Play makes the next battle."],
-    "no winner": ["No result", "The match ended without a winner. Nothing counts."],
+    "won": ["You won", "Play makes the next battle. The game said: SAID."],
+    "lost": ["You lost", "Play makes the next battle. The game said: SAID."],
+    "no winner": ["No result", "Nothing counts. The game said: SAID."],
   };
   const element = id => document.getElementById(id);
   function show(view) {
     const [result, state] = texts[view.outcome];
     element("result").textContent = result;
-    element("state").textContent = state.replace("SCENARIO", view.scenario).replace("SECOND", view.second);
+    element("state").textContent = state.replace("SCENARIO", view.scenario).replace("SECOND", view.second)
+      .replace("SAID", view.said);
+    element("folder").textContent = view.folder;
+  }
+  function failed(error) {
+    element("error").textContent = String(error);
   }
   async function refresh() {
-    if (!element("play").disabled) show(await window.pywebview.api.view());
+    try {
+      if (!element("play").disabled) show(await window.pywebview.api.view());
+    } catch (error) {
+      failed(error);
+    }
     setTimeout(refresh, 1000);
   }
   window.addEventListener("pywebviewready", () => {
@@ -44,10 +55,15 @@ PAGE = """<!doctype html>
     element("play").addEventListener("click", async () => {
       element("play").disabled = true;
       element("result").textContent = "Making the battle";
-      const view = await window.pywebview.api.play(element("short").checked);
-      element("error").textContent = view.error;
-      show(view);
-      element("play").disabled = false;
+      try {
+        const view = await window.pywebview.api.play(element("short").checked);
+        element("error").textContent = view.error;
+        show(view);
+      } catch (error) {
+        failed(error);
+      } finally {
+        element("play").disabled = false;
+      }
     });
     refresh();
   });

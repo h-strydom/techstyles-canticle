@@ -7,18 +7,19 @@ from AoE2ScenarioParser.datasets.object_support import Civilization, StartingAge
 from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.terrains import TerrainId  # pyright: ignore[reportMissingTypeStubs] it has none
-from AoE2ScenarioParser.datasets.trigger_lists import DiplomacyState, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.trigger_lists import DiplomacyState, Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible import report
 from crucible.battle import CIVILIZATIONS, POPULATION, RESOURCES, Battle
 from crucible.field import ENEMY, PLAYERS, YOU, Field, Kind
-from scenarios.library import Scenario, blank, saved
+from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
 
 OBJECTS: dict[Kind, int] = {
     Kind.TOWN_CENTER: BuildingInfo.TOWN_CENTER.ID,
     Kind.HOUSE: BuildingInfo.HOUSE.ID,
+    Kind.BARRACKS: BuildingInfo.BARRACKS.ID,
     Kind.VILLAGER: UnitInfo.VILLAGER_MALE.ID,
     Kind.SCOUT: UnitInfo.SCOUT_CAVALRY.ID,
     Kind.MILITIA: UnitInfo.MILITIA.ID,
@@ -62,6 +63,14 @@ def _players(scenario: Scenario, battle: Battle, field: Field) -> None:
         manager.players[PlayerId(ENEMY)].set_none_ai()
 
 
+def _defeats(scenario: Scenario) -> None:
+    """Let the game's own condition "player defeated" set a variable for each player, which the script reads."""
+    for variable, number in enumerate(PLAYERS):
+        trigger = new_trigger(scenario, f"Crucible: player {number} is defeated")
+        _ = trigger.new_condition.player_defeated(source_player=number)
+        _ = trigger.new_effect.change_variable(quantity=1, operation=Operation.SET, variable=variable)
+
+
 def write(battle: Battle, path: Path) -> None:
     """Save the scenario of a battle. A file that stands there is replaced in one step."""
     field = battle.field()
@@ -75,6 +84,10 @@ def write(battle: Battle, path: Path) -> None:
     scenario.option_manager.lock_teams = True
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
     scenario.xs_manager.add_script(xs_string=report.script(battle.mark))
+    _defeats(scenario)
     part = path.with_name(f"{path.stem}-new{path.suffix}")
-    saved(scenario, part)
-    _ = part.replace(path)
+    try:
+        saved(scenario, part)
+        _ = part.replace(path)
+    finally:
+        part.unlink(missing_ok=True)

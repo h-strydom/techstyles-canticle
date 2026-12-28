@@ -10,31 +10,44 @@ def written(*values: int) -> bytes:
     return report.FORM.pack(*values)
 
 
-def of_the_match(you: int, enemy: int, winner: int, second: int = 700) -> Report:
-    return report.read(written(report.MAGIC, report.VERSION, MARK, second, you, enemy, winner), MARK)
+def of_the_match(you: int, enemy: int, winner: int, defeated: tuple[int, int] = (0, 0)) -> Report:
+    return report.read(written(report.MAGIC, report.VERSION, MARK, 700, you, enemy, winner, *defeated), MARK)
 
 
 @pytest.mark.parametrize(("you", "enemy"), [(1, 1), (1, 0), (0, 1)])
 def test_a_running_match_has_no_winner_even_when_the_game_names_a_leader(you: int, enemy: int) -> None:
-    assert of_the_match(you, enemy, winner=2) == Report(Outcome.PLAYING, 700)
+    assert of_the_match(you, enemy, 2, (0, 1)) == Report(Outcome.PLAYING, 700)
 
 
 @pytest.mark.parametrize(
-    ("winner", "outcome"),
-    [(1, Outcome.WON), (2, Outcome.LOST), (0, Outcome.NO_WINNER), (-1, Outcome.NO_WINNER)],
+    ("winner", "defeated", "outcome"),
+    [
+        (1, (0, 1), Outcome.WON),
+        (2, (1, 0), Outcome.LOST),
+        (1, (0, 0), Outcome.NO_WINNER),
+        (2, (0, 0), Outcome.NO_WINNER),
+        (1, (1, 0), Outcome.NO_WINNER),
+        (2, (0, 1), Outcome.NO_WINNER),
+        (1, (1, 1), Outcome.NO_WINNER),
+        (0, (0, 1), Outcome.NO_WINNER),
+    ],
 )
-def test_an_ended_match_is_won_or_lost_only_by_the_named_winner(winner: int, outcome: Outcome) -> None:
-    assert of_the_match(0, 0, winner) == Report(outcome, 700)
+def test_an_end_is_won_or_lost_only_when_the_defeated_player_and_the_winner_agree(
+    winner: int, defeated: tuple[int, int], outcome: Outcome
+) -> None:
+    found = of_the_match(0, 0, winner, defeated)
+    assert (found.outcome, found.second) == (outcome, 700)
+    assert f"winner {winner}" in found.said
 
 
 @pytest.mark.parametrize(
     "content",
     [
         b"",
-        written(report.MAGIC, report.VERSION, MARK, 1, 0, 0, 1)[:-1],
-        written(report.MAGIC, report.VERSION, MARK + 1, 1, 0, 0, 1),
-        written(report.MAGIC, 1, MARK, 1, 0, 0, 1),
-        written(0, report.VERSION, MARK, 1, 0, 0, 1),
+        written(report.MAGIC, report.VERSION, MARK, 1, 0, 0, 1, 0, 1)[:-1],
+        written(report.MAGIC, report.VERSION, MARK + 1, 1, 0, 0, 1, 0, 1),
+        written(report.MAGIC, 2, MARK, 1, 0, 0, 1, 0, 1),
+        written(0, report.VERSION, MARK, 1, 0, 0, 1, 0, 1),
     ],
     ids=["empty", "half written", "another battle", "another version", "not ours"],
 )

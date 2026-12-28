@@ -16,6 +16,7 @@ class Profile:
     """The folder of one player, and where the files of a battle stand in it."""
 
     folder: Path
+    taken: str = ""  # a line that says which folder it is, and why this one
 
     def scenario(self, name: str) -> Path:
         """Return the file of a scenario, which the game lists under this name."""
@@ -37,13 +38,16 @@ def find(named: Path | None = None, home: Path | None = None) -> Profile:
     Raises:
         NoGameError: there is none, or the named one has no folder for scenarios.
     """
+    taken = ""
     if named is None:
         base = (home or Path.home()) / "Games" / GAME
         players = [p for p in base.glob("*") if p.is_dir() and p.name.isdigit() and p.name != NOBODY]
         if not players:
             raise NoGameError(f"There is no folder of a player in Games/{GAME}. Start the game once, and try again.")
         named = max(players, key=_last_used)
-    profile = Profile(named)
+        if others := ", ".join(sorted(p.name for p in players if p != named)):
+            taken = f" It was used last. Not taken: {others}. For another one, start with --profile FOLDER."
+    profile = Profile(named, f"Player folder: {named.name}.{taken}")
     if not profile.scenario("x").parent.is_dir():
         raise NoGameError(f"{named} has no folder resources/_common/scenario. Is it the folder of a player?")
     return profile
