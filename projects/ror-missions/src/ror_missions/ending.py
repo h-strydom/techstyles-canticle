@@ -45,7 +45,7 @@ from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
 from ror_missions.waves import followed
-from ror_missions.wonder_sight import see_wonder
+from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
@@ -468,11 +468,11 @@ def _hold(
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
         _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
-    show_counter(scenario, player, what, (begins, breaks), mine=player.number == person)
+    show_counter(scenario, player, what, (begins, counts, breaks), mine=player.number == person)
     return begins, breaks
 
 
-def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: Player) -> None:
+def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: Player) -> Sight | None:
     (wonder,) = switched((WONDER,), "buildings")
     whole = _area((0, 0, original.width - 1, original.height - 1))
 
@@ -489,10 +489,10 @@ def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: P
     steps = ([finished(inverted=False)], [finished(inverted=True)])
     person = you(original).number
     held = _hold(scenario, person, player, "a Wonder", steps)
-    see_wonder(scenario, original, mission, player, held)
+    return see_wonder(scenario, original, mission, player, held)
 
 
-def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
     """Write the standard rules: a Wonder that stands, or all Ruins or all Artifacts, for 2000 years."""
 
     def his(thing: Object, owner: int, *, inverted: bool) -> Step:
@@ -500,8 +500,8 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], m
             unit_object=numbers[thing.id], source_player=owner, inverted=int(inverted)
         )
 
-    for player in () if counts_wonders_itself(mission) else wonder_builders(original):
-        _hold_wonder(scenario, original, mission, player)
+    builders = () if counts_wonders_itself(mission) else wonder_builders(original)
+    sights = [_hold_wonder(scenario, original, mission, player) for player in builders]
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     for name, what in (("Ruins", "all Ruins"), ("Artifact", "all Artifacts")):
         found = [thing for thing in things if object_name(thing.kind) == name]
@@ -516,6 +516,7 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], m
                     [his(thing, player.number, inverted=True) for thing in found],
                 ),
             )
+    return sights
 
 
 def _war(trigger: Trigger, person: int, number: int) -> None:
@@ -565,11 +566,13 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     reader = Reader(scenario, original, numbers)
     for way in list(_ways(original, reader, also, otherwise)):
         _write(scenario, way)
-    for player in original.players:
-        if player.number in otherwise.get("a Wonder wins for", []):
-            _hold_wonder(scenario, original, mission, player)
+    winners = otherwise.get("a Wonder wins for", [])
+    sights = [
+        _hold_wonder(scenario, original, mission, player) for player in original.players if player.number in winners
+    ]
     if original.victory["mode"] == MODES.index("standard"):
-        _standard(scenario, original, numbers, mission)
+        sights += _standard(scenario, original, numbers, mission)
+    set_again([sight for sight in sights if sight])
     hand_over(Screen(scenario, you(original).number, reader.variable), scenario, original, numbers, mission)
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)

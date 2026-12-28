@@ -9,7 +9,7 @@ from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignor
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.trigger_lists import TimeUnit  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions import changes, ending
+from ror_missions import changes, countdown, ending
 from ror_missions import converted as converted_by
 from ror_missions.comfort import switched_on
 from ror_missions.countdown import HELD_SECONDS
@@ -56,6 +56,20 @@ def test_the_counter_of_the_game_runs_down_while_a_wonder_stands(who: str) -> No
     assert (shown.display_time, shown.time_unit) == (HELD_SECONDS, TimeUnit.SECONDS)
     assert shown.reset_timer == 1  # A new Wonder begins from the top.
     assert _timer(lost, EffectId.CLEAR_TIMER) == shown.timer
+
+
+def test_the_counter_can_go_without_clear_timer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The way out if the game does nothing with Clear Timer (try 49): the same timer, anew, for 1 second."""
+    assert countdown.CLEAR_TIMER_WORKS
+    monkeypatch.setattr(countdown, "CLEAR_TIMER_WORKS", False)
+    scenario = _ended("glory-of-greece-8")
+    for who in HOLDERS:
+        begins, lost = _hold(scenario, who)
+        (shown,) = (each for each in lost.effects if each.effect_type == EffectId.DISPLAY_TIMER)
+        assert (shown.timer, shown.display_time) == (_timer(begins, EffectId.DISPLAY_TIMER), 1)
+        assert shown.reset_timer == 1
+    kinds = [each.effect_type for trigger in scenario.trigger_manager.triggers for each in trigger.effects]
+    assert EffectId.CLEAR_TIMER not in kinds
 
 
 def test_each_wonder_has_a_counter_of_its_own() -> None:

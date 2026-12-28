@@ -211,7 +211,8 @@ def test_the_standard_rules_count_for_everybody() -> None:
     by_id = {trigger.trigger_id: trigger for trigger in triggers}
     (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
     woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-    (counts, *breaks) = woken
+    (counts, *breaks, right) = woken
+    assert right.name.endswith("the counter set right")
     (timer,) = (each.timer for each in starts.effects if each.effect_type == EffectId.DISPLAY_TIMER)
     (win,) = (each for each in held.values() if each.name.startswith("You (1) wins: holds all Artifacts"))
     assert (counts.enabled, counts.looping) == (0, 1)
