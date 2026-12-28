@@ -78,6 +78,7 @@
   "ascent-of-egypt-10": {
     "2": {
       "town": {
+        "crowded": true,
         "villagers": 22,
         "gather": [45, 35, 20, 0],
         "builds": {"Dock": 3, "Archery Range": 1, "Market": 1, "Government Center": 1, "Temple": 1},
@@ -117,6 +118,7 @@
   "ascent-of-egypt-12": {
     "2": {
       "town": {
+        "crowded": true,
         "villagers": 18,
         "gather": [45, 35, 20, 0],
         "builds": {"Market": 1, "Temple": 1},
@@ -232,6 +234,7 @@
     },
     "3": {
       "town": {
+        "crowded": true,
         "villagers": 12,
         "gather": [45, 35, 20, 0],
         "builds": {"Barracks": 1, "Archery Range": 1, "Siege Workshop": 1},

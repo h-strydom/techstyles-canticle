@@ -48,6 +48,7 @@
     "3": {
       "army": [],
       "town": {
+        "crowded": true,
         "villagers": 14,
         "gather": [45, 35, 20, 0],
         "builds": {"Market": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Temple": 1},
