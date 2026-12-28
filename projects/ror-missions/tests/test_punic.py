@@ -83,7 +83,7 @@ def test_the_guard_of_the_war_chest_of_mylae_never_boards() -> None:
     original, text = MISSIONS["2"], OURS.script("2", 2)
     (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
     assert f"(set-goal gl-post-x {int(chest.x)})" in text
-    (boards,) = (rule for rule in text.split("(defrule") if "c: landing)" in rule and "up-create-group" in rule)
+    (boards,) = (rule for rule in text.split("(defrule") if "up-create-group 0 0 c: landing)" in rule)
     assert boards.index("up-remove-objects 1 44 g:<= gl-guarded") < boards.index("up-create-group")
 
 

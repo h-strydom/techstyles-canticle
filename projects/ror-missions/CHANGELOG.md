@@ -8,6 +8,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
+- Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
 - Coup: while you have no building left on the side of the water where you start, the Soga no longer send soldiers who stand at the river. A town on each side brings them by land as before.
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.

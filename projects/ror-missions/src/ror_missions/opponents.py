@@ -34,7 +34,7 @@ from ror_missions.settings import (
     numbers,
     rome_id,
 )
-from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
+from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, over_water, shore, voyage
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -234,6 +234,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
                 inland=circle(original, player, shores, start),
                 sails=max(landing.sails, *(voyage(original, player, start, each) for each in shores)),
             )
+        landing = replace(landing, off=tuple(cut_off(original, player, first)))
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 
 
@@ -385,7 +386,8 @@ def script_for(original: Original, mission: str, number: int) -> str:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
         by_land = settings.get("attack", {}).get("how") != "ships"
         cut = tuple(cut_off(original, player)) if by_land else ()
-        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut)
+        wet = over_water(original, player, ships.landing.beach)
+        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"

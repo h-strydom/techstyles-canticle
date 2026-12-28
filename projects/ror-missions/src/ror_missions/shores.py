@@ -212,10 +212,23 @@ def voyage(original: Original, player: Player, start: tuple[int, int], end: tupl
     raise UnreadableError(f"{player.name} finds no way over water from {start} to {end}.")
 
 
-def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
+def _home(land: list[int], size: int, player: Player) -> int:
+    """Give the piece of land on which most things of a player stand."""
+    places = (int(each.y) * size + int(each.x) for each in player.objects)
+    return Counter(land[place] for place in places if land[place] >= 0).most_common(1)[0][0]
+
+
+def over_water(original: Original, player: Player, beach: tuple[int, int]) -> bool:
+    """Say whether no way on foot leads from a beach to the home of a player."""
+    land, size = _land(original), original.width
+    return land[beach[1] * size + beach[0]] != _home(land, size, player)
+
+
+def cut_off(original: Original, player: Player, from_tile: tuple[int, int] | None = None) -> list[tuple[int, int, int]]:
     """Give circles over the land of the person that the soldiers of a player cannot reach on foot.
 
-    Each is a place and a distance: whatever is nearer to the place than that lies across the water.
+    They start at home, or at `from_tile`. Each circle is a place and a distance: whatever is nearer to the place than
+    that lies across the water.
     """
     size = original.width
     land = _land(original)
@@ -223,7 +236,7 @@ def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
     def at(thing: Object) -> int:
         return int(thing.y) * size + int(thing.x)
 
-    home = Counter(land[at(each)] for each in player.objects if land[at(each)] >= 0).most_common(1)[0][0]
+    home = land[from_tile[1] * size + from_tile[0]] if from_tile else _home(land, size, player)
     buildings = [at(each) for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
     islands = {land[each] for each in buildings} - {home, CLOSED}
     islands = {piece for piece in islands if land.count(piece) >= SMALLEST}

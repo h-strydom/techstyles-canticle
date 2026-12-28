@@ -63,6 +63,7 @@ class Leader:
     cut: tuple[tuple[int, int, int], ...] = ()  # Circles over what his soldiers cannot reach on foot.
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
     alone: bool = False  # He starts without a villager.
+    over_water: bool = False  # Whoever his transport sets ashore cannot walk home.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -136,6 +137,9 @@ def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
     # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
     boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
+    if _boards(settings) and leads.over_water:
+        boarding.append("up-remove-objects search-local object-data-group-flag == errand")
     return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
 
 
@@ -476,7 +480,7 @@ def _aim(rules: Rules, leads: Leader, attack: Attack) -> None:
     if leads.cut and attack.get("how") != "ships":
         rules.rule(when, actions)
         for place in range(0, len(leads.cut), CIRCLES_A_RULE):
-            rules.rule(when, _across(leads.cut[place : place + CIRCLES_A_RULE]))
+            rules.rule(when, across(leads.cut[place : place + CIRCLES_A_RULE]))
         actions = []
     actions += [
         "up-set-target-point gl-own-x",
@@ -486,15 +490,15 @@ def _aim(rules: Rules, leads: Leader, attack: Attack) -> None:
     rules.rule(when, actions)
 
 
-def _across(circles: tuple[tuple[int, int, int], ...]) -> list[str]:
+def across(circles: tuple[tuple[int, int, int], ...], at: str = "gl-off") -> list[str]:
     """Drop the targets that lie across the water."""
     return [
         action
         for x, y, far in circles
         for action in (
-            f"set-goal gl-off-x {x}",
-            f"set-goal gl-off-y {y}",
-            "up-set-target-point gl-off-x",
+            f"set-goal {at}-x {x}",
+            f"set-goal {at}-y {y}",
+            f"up-set-target-point {at}-x",
             f"up-remove-objects search-remote object-data-distance < {far}",
         )
     ]

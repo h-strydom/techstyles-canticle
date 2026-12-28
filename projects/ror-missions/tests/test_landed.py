@@ -1,0 +1,347 @@
+"""A man who was set ashore and has nothing left to do goes for what is left of you.
+
+Seen in I Shall Return on Hard on 2026-12-28: once your Town Center had fallen, three or four Bowmen who had landed
+stood still, while two of your people lived 10 to 20 tiles away. A first rework of this sent everybody who stands still
+on a round, also a Stone Thrower who shoots from where he stands, so the order of the landing itself stays as it was.
+"""
+
+import math
+import re
+from dataclasses import dataclass
+from typing import final
+
+import pytest
+from mission_reading import MISSIONS, rules
+
+from ror_missions.kept import load
+from ror_missions.landing import _into  # pyright: ignore[reportPrivateUsage] the guard itself is under test
+from ror_missions.names import object_name
+from ror_missions.opponents import script_for
+from ror_missions.settings import all_settings
+
+SOGA = "yamato-6"
+BOWMAN, VILLAGER, BUILDING = "900", "904", "903"  # The classes of the game.
+IDLE, BUSY = -1, 600  # What `object-data-action` says.
+FLAGS = {"wave": 1, "landing": 2, "landed": 4, "errand": 5}  # The numbers of the groups.
+UNFLAGGED = -2
+GOAL, BY_THE_BEACH, HARBOUR = (77, 87), (66, 86), (45, 52)  # Only the second is so near to the beach as ashore.
+LANDED, ERRAND = FLAGS["landed"], FLAGS["errand"]
+type Place = tuple[int, int]
+
+LANDINGS = [
+    (mission, int(number))
+    for mission, players in all_settings().items()
+    for number, his in players.items()
+    if "landing" in his
+]
+
+
+def _script(mission: str = SOGA, number: int = 2) -> str:
+    return script_for(load(MISSIONS[mission]), mission, number)
+
+
+def _parts(text: str) -> list[tuple[list[str], str]]:
+    """Give the facts and the actions of each rule."""
+    parts = (rule.partition("=>") for rule in rules(text))
+    return [
+        (re.findall(r"^\s*\((.*)\)\s*$", facts, re.MULTILINE), actions.partition("(defconst")[0])
+        for facts, _, actions in parts
+    ]
+
+
+@dataclass(eq=False)
+class Man:
+    at: Place
+    flag: int = LANDED
+    action: int = IDLE
+
+
+@final
+class Shore:
+    """The rules of those who are ashore, run on soldiers of the computer player."""
+
+    def __init__(self, *men: Man, mission: str = SOGA, number: int = 2) -> None:
+        self.men = list(men)
+        self.yours: dict[str, list[Place]] = {}  # What he sees of yours, by kind.
+        self.goals: dict[str, int] = {}
+        self.groups: dict[str, list[Man]] = {}
+        self.local: list[Man] = []
+        self.remote: list[Place] = []
+        self.aimed = "1"
+        self.within = 999
+        self.target = (0, 0)
+        self.sent: list[tuple[list[Man], Place]] = []
+        text = _script(mission, number)
+        found = re.finditer(r"\(defconst ([\w-]+) (\d+)\)", text)
+        self.constants = {str(each[1]): int(each[2]) for each in found}
+        parts = _parts(text)
+        words = ("errand", "landed", "gl-ashore > 0")
+        self.rules = [
+            (facts, actions)
+            for facts, actions in parts
+            if any(word in " ".join(facts) + actions for word in words)
+            and "disable-self" not in actions
+            and "up-create-group 0 0 c: landing)" not in actions
+            and "gl-picking" not in actions
+            and "c: wave)" not in actions + " ".join(facts)
+            and "gl-shore-x" not in actions
+            and "action-move -1 -1" not in actions
+        ]
+        for facts, actions in parts:  # What holds from the start.
+            if (
+                facts == ["true"]
+                and "disable-self" in actions
+                and re.search(r"gl-(inland|beach|errand|ashore)", actions)
+            ):
+                self._act(actions)
+        self.goals["gl-ashore"] = 40
+
+    def turn(self) -> dict[int, list[Place]]:
+        """Run one turn of the timer and the passes after it. Give where each man was sent, in order."""
+        self.sent = []
+        for timer in (True, False, False):
+            for facts, actions in self.rules:
+                if all(self._holds(fact, timer=timer) for fact in facts):
+                    self._act(actions)
+        return {place: [there for men, there in self.sent if man in men] for place, man in enumerate(self.men)}
+
+    def _value(self, word: str) -> int:
+        if word.lstrip("-").isdigit():
+            return int(word)
+        return self.goals.get(word, 0 if word.startswith("gl-") else self.constants[word])
+
+    def _point(self, name: str) -> Place:
+        return self._value(name), self._value(name.removesuffix("-x") + "-y")
+
+    def _keep(self, name: str, place: Place) -> None:
+        self.goals[name], self.goals[name.removesuffix("-x") + "-y"] = place
+
+    def _holds(self, fact: str, *, timer: bool) -> bool:
+        match fact.split():
+            case ["true"]:
+                return True
+            case ["timer-triggered", _]:
+                return timer
+            case ["goal", name, value]:
+                return self._value(name) == int(value)
+            case ["up-compare-goal", name, how, value]:
+                left, right = self._value(name), self._value(value)
+                return {"<": left < right, ">": left > right, ">=": left >= right}[how.partition(":")[2] or how]
+            case ["up-group-size", "c:", group, ">", "0"]:
+                return bool(self.groups.get(group))
+            case ["up-set-target-object", search, "c:", _]:
+                self.aimed = search
+                return bool(self.local if search == "1" else self.remote)
+            case _:
+                raise AssertionError(fact)
+
+    def _act(self, actions: str) -> None:
+        for line in re.finditer(r"\(([^()]*)\)", actions):
+            words = str(line[1]).split()
+            if words[0] in {"disable-self", "enable-timer"}:
+                continue
+            if words[0] in {"set-goal", "up-modify-goal"}:
+                self.goals[words[1]] = self._value(words[-1])
+            elif words[0] in {"up-get-point", "up-set-target-point", "up-get-search-state"}:
+                self._place(words)
+            else:
+                self._search(words)
+
+    def _place(self, words: list[str]) -> None:
+        match words:
+            case ["up-get-point", "12", name]:
+                self._keep(name, self.local[0].at if self.aimed == "1" else self.remote[0])
+            case ["up-set-target-point", name]:
+                self.target = self._point(name)
+            case ["up-get-search-state", "gl-found"]:
+                self.goals["gl-found"], self.goals["gl-found-others"] = len(self.local), len(self.remote)
+            case _:
+                raise AssertionError(words)
+
+    def _search(self, words: list[str]) -> None:
+        match words:
+            case ["up-full-reset-search"]:
+                self.local, self.remote, self.within = [], [], 999
+            case ["up-reset-search", "0", "0", "1", "1"]:
+                self.remote, self.within = [], 999
+            case ["up-filter-distance", "c:", "-1", "c:", far]:
+                self.within = self._value(far)
+            case ["up-set-group", "1", "c:", group]:
+                self.local = list(self.groups.get(group, []))
+            case ["up-create-group", _, _, "c:", group]:
+                self.groups[group] = list(self.local)
+            case ["up-modify-group-flag", on, "c:", group]:
+                for man in self.groups.get(group, []):
+                    man.flag = FLAGS[group] if on == "1" else UNFLAGGED
+            case ["up-remove-objects", "1", data, how, value]:
+                self.local = [man for man in self.local if not self._meets(man, data, how, value)]
+            case ["up-remove-objects", "2", "44", "<", far]:
+                self.remote = [each for each in self.remote if math.dist(each, self.target) >= int(far)]
+            case _:
+                self._find(words)
+
+    def _find(self, words: list[str]) -> None:
+        match words:
+            case ["up-find-local", "c:", kind, *_]:
+                self.local += [
+                    man for man in self.men if kind == BOWMAN and math.dist(man.at, self.target) <= self.within
+                ]
+            case ["up-find-remote", "c:", kind, *_]:
+                seen = self.yours.get(kind, [])
+                self.remote += [each for each in seen if math.dist(each, self.target) <= self.within]
+            case ["up-clean-search", "2", "44", _]:
+                self.remote.sort(key=lambda each: math.dist(each, self.target))
+            case ["up-target-point", name, "19", *_]:
+                self.sent.append((list(self.local), self._point(name)))
+            case _:
+                raise AssertionError(words)
+
+    def _meets(self, man: Man, data: str, how: str, value: str) -> bool:
+        have = {"73": man.flag, "5": man.action, "44": int(math.dist(man.at, self.target))}[data]
+        want = FLAGS[value] if value in FLAGS else self._value(value)
+        kind = how.partition(":")[2] or how
+        return {"==": have == want, "!=": have != want, ">": have > want, "<": have < want, "<=": have <= want}[kind]
+
+
+def test_a_shooter_who_stands_10_tiles_from_what_he_shoots_is_left_alone() -> None:
+    shore = Shore(Man((70, 87), action=BUSY))
+    shore.yours = {BUILDING: [(80, 87)], VILLAGER: [(90, 70)]}
+    assert shore.turn() == {0: [GOAL]}  # The order of the landing, as ever, and no other.
+
+
+def test_a_man_in_a_fight_is_left_alone() -> None:
+    shore = Shore(Man(BY_THE_BEACH, action=BUSY))
+    shore.yours = {VILLAGER: [(90, 70)]}
+    assert shore.turn() == {0: [GOAL]}
+
+
+def test_one_who_stands_idle_with_something_of_yours_in_reach_is_left_alone() -> None:
+    shore = Shore(Man(BY_THE_BEACH))
+    shore.yours = {BUILDING: [(70, 86)], VILLAGER: [(90, 70)]}
+    assert shore.turn() == {0: [GOAL]}
+
+
+def test_an_idle_one_goes_for_your_people_and_is_not_called_back() -> None:
+    man = Man(GOAL)
+    shore = Shore(man)
+    shore.yours = {VILLAGER: [(90, 70)]}
+    assert shore.turn()[0][-1] == (90, 70)
+    man.action = BUSY  # He walks, and fights on the way.
+    assert shore.turn() == {0: []}
+
+
+def test_who_has_arrived_and_stands_again_goes_on_to_the_next() -> None:
+    man = Man(GOAL)
+    shore = Shore(man)
+    shore.yours = {VILLAGER: [(90, 70)]}
+    _ = shore.turn()
+    man.at, shore.yours = (90, 70), {VILLAGER: [(60, 90)]}
+    assert shore.turn()[0][-1] == (60, 90)
+    man.at, shore.yours = (60, 90), {}
+    assert shore.turn()[0][-1] == GOAL  # Nothing is left: back to the goal of the landing.
+
+
+def test_what_lies_across_the_water_does_not_make_him_swing() -> None:
+    man = Man(GOAL)
+    shore = Shore(man)
+    shore.yours = {BUILDING: [(62, 23)]}  # Your first town, on his own side of the river.
+    for _ in range(3):
+        assert set(shore.turn()[0]) == {GOAL}
+
+
+def test_nobody_is_taken_who_did_not_come_by_ship() -> None:
+    """The first order of a landing is as it was, and soldiers of the town who stand in the area stay."""
+    shore = Shore(Man(BY_THE_BEACH, flag=UNFLAGGED), Man((60, 85), flag=UNFLAGGED))
+    shore.yours = {VILLAGER: [(95, 60)]}
+    assert shore.turn() == {0: [GOAL], 1: [GOAL]}
+
+
+def test_who_came_by_ship_is_marked_when_the_voyage_is_over() -> None:
+    """Also who has walked to the goal since, and not who was left behind where the ship took the others."""
+    by_the_beach, at_the_goal, left = (Man(at, flag=FLAGS["landing"]) for at in (BY_THE_BEACH, GOAL, HARBOUR))
+    shore = Shore(by_the_beach, at_the_goal, left)
+    shore.groups["landing"] = [by_the_beach, at_the_goal, left]
+    shore.goals["gl-landing-step"], shore.goals["gl-time"], shore.goals["gl-landing-at"] = 4, 100, 100
+    _ = shore.turn()
+    assert by_the_beach.flag == LANDED
+    assert at_the_goal.flag == LANDED
+    assert left.flag != LANDED
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDINGS)
+def test_the_landing_order_leaves_those_alone_who_were_sent_elsewhere(mission: str, number: int) -> None:
+    (order,) = (
+        actions
+        for _, actions in _parts(_script(mission, number))
+        if "up-target-point gl-inland-x" in actions and "up-set-target-point gl-beach-x" in actions
+    )
+    assert order.index("(up-remove-objects 1 73 == errand)") < order.index("(up-target-point")
+
+
+@pytest.mark.parametrize(
+    ("mission", "number", "across"),
+    [(SOGA, 2, True), ("voices-of-babylon-4", 2, True), ("imperium-romanum-1", 2, False)],
+)
+def test_waves_leave_who_cannot_walk_home(mission: str, number: int, *, across: bool) -> None:
+    """A wave is ordered from the place of its first man, so one who is over the water would mislead all."""
+    picks = [rule for rule in rules(_script(mission, number)) if "c: wave)" in rule or "up-find-local" in rule]
+    assert (
+        any("(up-remove-objects 1 73 == errand)" in rule and "up-set-target-point gl-shore-x" in rule for rule in picks)
+        == across
+    )
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDINGS)
+def test_the_escort_sails_before_the_timer_is_turned_off(mission: str, number: int) -> None:
+    text = _script(mission, number)
+    if "warship-class" in text or "up-find-local c: 922 c: 10" in text:
+        assert text.index("up-find-local c: 922 c: 10") < text.index("(disable-timer 6)")
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDINGS)
+def test_a_ship_waits_longer_only_for_a_siege_weapon_that_was_picked(mission: str, number: int) -> None:
+    """Seen in the game: a Stone Thrower came when its ship was gone. It walks 0.6 tiles in a second."""
+    landing = all_settings()[mission][str(number)].get("landing", {})
+    text = _script(mission, number)
+    assert "(defconst landing-boards 40)" in text
+    if not landing.get("siege"):
+        assert "gl-boards-more" not in text
+        return
+    (picked,) = (facts for facts, actions in _parts(text) if re.search(r"set-goal gl-boards-more [1-9]", actions))
+    assert "up-compare-goal gl-found > 0" in picked
+    more = re.search(r"set-goal gl-boards-more ([1-9]\d*)", text)
+    assert more
+    assert 40 + int(str(more[1])) >= landing.get("near", 30) / 0.6
+    (waits,) = (actions for _, actions in _parts(text) if "(set-goal gl-landing-step 3)" in actions)
+    assert "(up-modify-goal gl-landing-at g:+ gl-boards-more)" in waits
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDINGS)
+def test_who_waits_for_a_ship_is_never_taken_for_landed(mission: str, number: int) -> None:
+    """He waits where the ship does, and that is farther from the goal than a landed man may be."""
+    original = load(MISSIONS[mission])
+    player = original.players[number - 1]
+    text = _script(mission, number)
+    reach = re.search(r"\(defconst landed-reach (\d+)\)", text)
+    goal = [re.search(rf"\(set-goal gl-inland-{axis} (\d+)\)", text) for axis in "xy"]
+    start = (
+        re.findall(r"\(set-goal gl-harbour-[xy] (\d+)\)", text)[:2]
+        or [
+            str(int(place))
+            for thing in player.objects
+            if object_name(thing.kind) in {"Light Transport", "Heavy Transport", "Dock"}
+            for place in (thing.x, thing.y)
+        ][:2]
+    )
+    assert reach
+    assert goal[0]
+    assert goal[1]
+    if start:  # Who has neither a ship nor a Dock at the start builds them at home.
+        place = int(str(goal[0][1])), int(str(goal[1][1]))
+        assert math.dist(place, (int(start[0]), int(start[1]))) > int(str(reach[1])) + 10
+
+
+def test_a_mark_that_the_script_has_lost_is_an_error() -> None:
+    """The escort was once put at a comment, which was moved: it then stood behind the timer and never sailed."""
+    with pytest.raises(ValueError, match="escort"):
+        _ = _into("; nothing of the kind\n", "; escort\n", "(defrule)")
