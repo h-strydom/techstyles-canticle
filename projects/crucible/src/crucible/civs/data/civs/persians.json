@@ -1,0 +1,122 @@
+{
+  "civ": "Persians",
+  "proposed": true,
+  "pieces": [
+    {"id": "war_elephant", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["War Elephant", "Elite War Elephant"]}
+      ]
+     }},
+    {"id": "savar", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Savar"]}
+      ]
+     }},
+    {"id": "starting_stock", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "give", "stat": "wood", "value": 50},
+        {"do": "give", "stat": "food", "value": 50}
+      ],
+      "improved": [
+        {"do": "give", "stat": "wood", "value": 100},
+        {"do": "give", "stat": "food", "value": 100}
+      ],
+      "perfect": [
+        {"do": "give", "stat": "wood", "value": 200},
+        {"do": "give", "stat": "food", "value": 200}
+      ]
+     }},
+    {"id": "strong_centres", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["Town Center", "@docks"], "value": 2},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.05, "from_age": "dark"},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.0476, "from_age": "feudal"},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.0455, "from_age": "castle"},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.0435, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["Town Center", "@docks"], "value": 2},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.2001}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["Town Center", "@docks"], "value": 2},
+        {"do": "times", "stat": "work_rate", "on": ["Town Center", "@docks"], "value": 1.4002}
+      ]
+     }},
+    {"id": "early_parthian_tactics", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "upgrades_earlier", "technologies": ["Parthian Tactics"], "value": 1}
+      ],
+      "improved": [
+        {"do": "upgrades_earlier", "technologies": ["Parthian Tactics"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Parthian Tactics"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "upgrades_earlier", "technologies": ["Parthian Tactics"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Parthian Tactics"], "value": 0}
+      ]
+     }},
+    {"id": "caravanserai", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Caravanserai"], "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "buildings_available", "on": ["Caravanserai"], "from_age": "castle"}
+      ]
+     }},
+    {"id": "knights_vs_archers", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@knight_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@melee_cavalry"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@melee_cavalry"], "value": 4}
+      ]
+     }},
+    {"id": "citadels", "slot": "technology", "technology": "Citadels", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["Castle"], "value": 4},
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["Castle"], "value": 3},
+        {"do": "add", "stat": "attack", "class": "rams", "on": ["Castle"], "value": 3},
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["Castle"], "value": 0.25}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["Castle"], "value": 4},
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["Castle"], "value": 3},
+        {"do": "add", "stat": "attack", "class": "rams", "on": ["Castle"], "value": 3},
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["Castle"], "value": 0.4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["Castle"], "value": 8},
+        {"do": "add", "stat": "attack", "class": "infantry", "on": ["Castle"], "value": 6},
+        {"do": "add", "stat": "attack", "class": "rams", "on": ["Castle"], "value": 6},
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["Castle"], "value": 0.5}
+      ]
+     }},
+    {"id": "kamandaran", "slot": "technology", "technology": "Kamandaran", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 0},
+        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "@cavalry_archer_line"], "value": 0},
+        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 25}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 0},
+        {"do": "add", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester"], "value": 10}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "civ": "Poles",
+  "proposed": true,
+  "pieces": [
+    {"id": "obuch", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Obuch", "Elite Obuch"]}
+      ]
+     }},
+    {"id": "winged_hussar", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Winged Hussar"]}
+      ]
+     }},
+    {"id": "folwark", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Folwark"]}
+      ]
+     }},
+    {"id": "villagers_regenerate", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@villagers"], "value": 10, "from_age": "feudal"},
+        {"do": "add", "stat": "regeneration", "on": ["@villagers"], "value": 5, "from_age": "castle"},
+        {"do": "add", "stat": "regeneration", "on": ["@villagers"], "value": 5, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@villagers"], "value": 20}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@villagers"], "value": 40}
+      ]
+     }},
+    {"id": "stone_brings_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "also_gathers", "on": ["Stone Miner"], "resources": ["gold"], "value": 1}
+      ],
+      "improved": [
+        {"do": "also_gathers", "on": ["Stone Miner", "@lumberjacks"], "resources": ["gold"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "also_gathers", "on": ["Stone Miner", "@lumberjacks", "@farmers"], "resources": ["gold"], "value": 1}
+      ]
+     }},
+    {"id": "cheap_scout_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["food"], "technologies": ["Bloodlines", "Light Cavalry"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "resources": ["food"], "technologies": ["Bloodlines", "Light Cavalry", "Husbandry"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "resources": ["food"], "technologies": ["Bloodlines", "Light Cavalry", "Husbandry"], "value": 0}
+      ]
+     }},
+    {"id": "scouts_vs_archers", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@scout_line"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@scout_line"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@scout_line", "@melee_cavalry"], "value": 2}
+      ]
+     }},
+    {"id": "szlachta_privileges", "slot": "technology", "technology": "Szlachta Privileges", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["@knight_line"], "value": 0.4}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["@knight_line", "@camel_line"], "value": 0.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["@knight_line", "@camel_line"], "value": 0.2}
+      ]
+     }},
+    {"id": "lechitic_legacy", "slot": "technology", "technology": "Lechitic Legacy", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "blast_width", "on": ["@scout_line"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "blast_width", "on": ["@scout_line", "@knight_line"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "blast_width", "on": ["@scout_line", "@knight_line"], "value": 1}
+      ]
+     }}
+  ]
+}

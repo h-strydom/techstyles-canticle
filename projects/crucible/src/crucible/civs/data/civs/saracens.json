@@ -1,0 +1,91 @@
+{
+  "civ": "Saracens",
+  "proposed": true,
+  "pieces": [
+    {"id": "mameluke", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Mameluke", "Elite Mameluke"]}
+      ]
+     }},
+    {"id": "cheap_market", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "market_fee", "sets": 0.05},
+        {"do": "add", "stat": "wood_cost", "on": ["Market"], "value": -100}
+      ],
+      "improved": [
+        {"do": "market_fee", "sets": 0.0},
+        {"do": "add", "stat": "wood_cost", "on": ["Market"], "value": -100}
+      ],
+      "perfect": [
+        {"do": "market_fee", "sets": 0.0},
+        {"do": "add", "stat": "wood_cost", "on": ["Market"], "value": -175}
+      ]
+     }},
+    {"id": "tough_camels", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@camels"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@camels", "Mounted Trebuchet"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@camels", "Mounted Trebuchet"], "value": 1.5}
+      ]
+     }},
+    {"id": "quick_galleys", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@galley_line"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@warships"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@warships"], "value": 1.5}
+      ]
+     }},
+    {"id": "strong_transports", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["Transport Ship"], "value": 2},
+        {"do": "times", "stat": "garrison", "on": ["Transport Ship"], "value": 2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["Transport Ship"], "value": 3},
+        {"do": "times", "stat": "garrison", "on": ["Transport Ship"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["Transport Ship"], "value": 3},
+        {"do": "times", "stat": "garrison", "on": ["Transport Ship"], "value": 3},
+        {"do": "times", "stat": "speed", "on": ["Transport Ship"], "value": 1.2}
+      ]
+     }},
+    {"id": "archers_vs_buildings", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@foot_archers"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@foot_archers"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@archers"], "value": 4}
+      ]
+     }},
+    {"id": "counterweights", "slot": "technology", "technology": "Counterweights", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "attack_mul", "on": ["@trebuchets", "@mangonel_line"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "attack_mul", "on": ["@siege"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "attack_mul", "on": ["@siege"], "value": 1.3}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "civ": "Slavs",
+  "proposed": true,
+  "pieces": [
+    {"id": "boyar", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Boyar", "Elite Boyar"]}
+      ]
+     }},
+    {"id": "busy_farmers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Farmer"], "value": 1.23}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.23}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Farmer", "@foragers", "@shepherds"], "value": 1.46}
+      ]
+     }},
+    {"id": "free_barracks_extras", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Arson", "Gambesons"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Arson", "Gambesons", "Squires"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "cheap_siege", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units"], "value": 0.85},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units"], "value": 0.85},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units"], "value": 0.85}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.85}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege_workshop_units", "@siege_ships"], "value": 0.7}
+      ]
+     }},
+    {"id": "fast_monks", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@monks"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@monastery_units"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@monastery_units"], "value": 1.4}
+      ]
+     }},
+    {"id": "barracks_room", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "housing", "on": ["@military_buildings"], "value": 5}
+      ],
+      "improved": [
+        {"do": "housing", "on": ["@military_buildings"], "value": 10}
+      ],
+      "perfect": [
+        {"do": "housing", "on": ["@military_buildings", "@docks"], "value": 10}
+      ]
+     }},
+    {"id": "detinets", "slot": "technology", "technology": "Detinets", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "wood_cost", "on": ["@towers"], "value": 50},
+        {"do": "add", "stat": "stone_cost", "on": ["@towers"], "value": -50},
+        {"do": "add", "stat": "wood_cost", "on": ["Castle"], "value": 260},
+        {"do": "add", "stat": "stone_cost", "on": ["Castle"], "value": -260}
+      ]
+     }},
+    {"id": "druzhina", "slot": "technology", "technology": "Druzhina", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry", "@scout_line"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "blast_width", "on": ["@melee_infantry", "@scout_line"], "value": 1}
+      ]
+     }}
+  ]
+}
