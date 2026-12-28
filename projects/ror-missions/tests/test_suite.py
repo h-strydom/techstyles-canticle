@@ -111,6 +111,7 @@ def test_the_suite_has_tests_that_must_fail() -> None:
     assert [entry.name for entry in ENTRIES if entry.broken] == [
         "wall, no order (must FAIL)",
         "soldier who stands (must FAIL)",
+        "flag: own fewer (must FAIL)",
     ]
 
 

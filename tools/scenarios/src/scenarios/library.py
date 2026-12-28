@@ -56,10 +56,6 @@ def _reading(path: Path) -> Generator[None]:
         raise UnreadableError(f"The library cannot read {path} ({type(problem).__name__}).") from problem
 
 
-class RefusedError(Exception):
-    """A trigger says something that the game does not do as it is written."""
-
-
 class Scenario(AoE2DEScenario):
     """A scenario of AoE2 DE, as the library holds it."""
 
@@ -85,15 +81,7 @@ def opened(path: Path) -> Scenario:
 
 
 def saved(scenario: Scenario, path: Path) -> None:
-    """Save a scenario in a file.
-
-    Raises:
-        RefusedError: a trigger says "own fewer" with the flag "inverted", which the game does not heed (F-0050).
-    """
-    for trigger in scenario.trigger_manager.triggers:
-        for condition in trigger.conditions:
-            if condition.condition_type == OWN_FEWER_OBJECTS and condition.inverted == 1:
-                raise RefusedError(f"{trigger.name}: write own objects in place of own fewer with the flag (F-0050).")
+    """Save a scenario in a file."""
     with contextlib.redirect_stdout(io.StringIO()):
         scenario.write_to_file(str(path))
 

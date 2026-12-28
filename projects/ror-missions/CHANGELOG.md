@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A Stone Thrower or Catapult of an enemy attack that does nothing while a wall or gate of yours is within 14 tiles is told to attack it. Before, two could stand 10 tiles from your wall once their riders were dead.
 - An enemy with a town who attacks now sends some villagers over when he is short of food, wood or gold while another lies unused, and back later. He moves none to a mine or wood that is not near, or to the food without wood for a Farm. Those who never attack stay as they were, and so do weak enemies and those who save for food or build a Wonder: Lower Egypt, Eber-Nari, the Persian Army, Nineveh and the Huns of The Coming of the Huns.
 - Enemy soldiers who guard a place go back to it, about half a minute after you are gone. Before, they stayed where the fight had ended, so you could draw them away.
 - Enemies who started with no room for one more person can train from the start. Before, some could train nothing until they lost men.
@@ -78,8 +79,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
-- Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked once their Farms are gone. Before, the tick was taken back at once, so while you had fewer than 5 Farms of your own the goal never looked done.
-- Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" stays struck through once no enemy has a Wonder. Before, it was taken back at once.
+- Claiming Territory: the box "Destroy all Pelasgian Farms" is now unticked only when they have a Farm again. The old triggers took the tick back at once. Nobody has looked at this in the game.
+- Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is now taken back only when an enemy has a Wonder again. The old triggers took it back at once. Nobody has looked at this in the game.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
 - The Siege of Athens: the Spartan Navy keeps building warships from its buildings. The Spartan Army is as before.
 - Colonization of Ionia: the yellow pirates train villagers, send 2 to 6 ships after your boats again and again, and fish. Before, they were broke after a ship or two.

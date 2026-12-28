@@ -10,17 +10,14 @@ Seen on 2026-12-28 in the mission [Fujiwara Revolts](../../projects/ror-missions
 
 The same was said without the flag as "own objects, 1" after that ([opposite.py](../../projects/ror-missions/src/ror_missions/opposite.py)), and the scenario tool refuses the condition with the flag.
 
-Other kinds of condition may heed the flag. These observations point that way, and none was made to test it:
+The other kinds that our missions write with the flag were asked on a map of the suite on 2026-12-28, build 101.103.57257. After 1:26 all nine lines said good: objects in area, destroy object, capture object, accumulate attribute, variable value (and the comparison "less" without the flag), bring object to area, bring object to object, diplomacy state. **That map had not yet shown a failure**: it had no line that must come out as FAILED. So they are seen good, and not proven by it.
 
-- objects in area: an objective for two Houses was ticked, unticked and ticked again ([PT-20261227-01](../playtests/PT-20261227-01.md)).
-- capture object and destroy object: in The Conquest of Crete every building of the found town was made anew for the player ([try 32](../../projects/ror-missions/tries.md)). The trigger of each asks with the flag that it still stands and that no opponent has it.
-- diplomacy state: in Holy Man, war came at 11:15 and not at the start. The trigger asks with the flag whether you are still an ally.
-- difficulty level: on Hard and on Moderate only the trigger of that level ran ([the sixth look](../../projects/ror-missions/tries.md#the-sixth-look)).
+Older observations point the same way for objects in area ([PT-20261227-01](../playtests/PT-20261227-01.md)), capture and destroy object (the found town of The Conquest of Crete, [try 32](../../projects/ror-missions/tries.md)) and diplomacy state (war in Holy Man at 11:15 and not at the start). For difficulty level, on Hard and on Moderate only the trigger of that level ran ([the sixth look](../../projects/ror-missions/tries.md#the-sixth-look)).
 
-`uv run ror-missions suite <folder> --test flag` makes one map that asks each kind in both ways.
+`uv run ror-missions suite <folder> --test flag` makes the map. It has since got a line that must fail, "own fewer", and lines for difficulty level and for "own objects, 1".
 
 ## Limits
 
-One mission, one build. Only the number 0 was seen. The other three missions that wrote the condition were not looked at in the game. AoE2 DE was not looked at.
+One mission, one build. Only the number 0 was seen. The new form, "own objects, 1", was not seen in the game yet, in a mission or on the map, also not whether it counts a foundation. The other three missions that wrote the condition were not looked at in the game. AoE2 DE was not looked at.
 
 ## Rechecks

@@ -20,6 +20,7 @@ from ror_missions.kept import load
 from ror_missions.news import version
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
+from ror_missions.opposite import refuse_unheeded
 from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
 from ror_missions.start import in_order, look_at
@@ -174,5 +175,6 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     reader = end(scenario, original, numbers, name, comfort)
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)
+    refuse_unheeded(scenario)
     saved(scenario, target)
     return target
