@@ -91,3 +91,8 @@ def test_what_lasts_longer_is_gathered_as_much_slower() -> None:
             for each in (e for e in effects if e.do == "lasts_longer"):
                 assert each.times == pytest.approx(1 / (each.value or 1), abs=0.005)
     assert "gathered more slowly" in Words(CATALOGUE).card(CATALOGUE.piece("tatars/long_livestock"), "normal")
+
+
+def test_soldiers_do_not_work_for_their_food() -> None:
+    card = Words(CATALOGUE).card(CATALOGUE.piece("wei/tuntian"), "normal")
+    assert card.endswith("All military units: bring in a little food over time")

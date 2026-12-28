@@ -261,6 +261,12 @@ def _built(_words: Words, effect: Effect, who: str) -> str:
     return f"{who}: each one that you build brings {_number(_value(effect))} {_resources(effect)}"
 
 
+def _also(_words: Words, effect: Effect, who: str) -> str:
+    if effect.on == ("@all_military",):  # A soldier has no work to do on the side.
+        return f"{who}: bring in a little {_resources(effect)} over time"
+    return f"{who}: also gather a little {_resources(effect)} as they work"
+
+
 def _lasts(words: Words, effect: Effect, who: str) -> str:
     if effect.times:
         return f"{_lasts(words, replace(effect, times=None), who)}, and are gathered more slowly to match"
@@ -338,7 +344,7 @@ SPECIAL: dict[str, Sentence] = {
     "conversion_resist": lambda _w, e, who: f"{who}: harder to convert{_much(e)}",
     "build_bonus": _built,
     "lasts_longer": _lasts,
-    "also_gathers": lambda _w, e, who: f"{who}: also gather a little {_resources(e)} as they work",
+    "also_gathers": _also,
     "comes_free": _comes_free,
     "strong_together": lambda _w, e, who: f"{who}: more {STATS[e.stat]} when they stand together{_much(e)}",
     "lingering_damage": lambda _w, e, who: f"{who}: their hits keep doing harm for a while{_much(e)}",
