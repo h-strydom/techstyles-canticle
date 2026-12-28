@@ -5,9 +5,7 @@ were not there (F-0050). So the opposite is said without the flag: the player ha
 that we have (research/findings/F-0050 says which of them were seen to work).
 """
 
-from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
-
-from scenarios.library import Trigger
+from scenarios.library import OWN_FEWER_OBJECTS, OWN_OBJECTS, Trigger
 
 
 def turn_around(trigger: Trigger, place: int = 0) -> None:
@@ -15,9 +13,9 @@ def turn_around(trigger: Trigger, place: int = 0) -> None:
     condition = trigger.conditions[place]
     plain = condition.inverted != 1
     # "Own fewer" holds up to its number, and "own" from its number on.
-    if plain and condition.condition_type == ConditionId.OWN_FEWER_OBJECTS:
-        condition.condition_type, condition.quantity = ConditionId.OWN_OBJECTS, condition.quantity + 1
-    elif plain and condition.condition_type == ConditionId.OWN_OBJECTS:
-        condition.condition_type, condition.quantity = ConditionId.OWN_FEWER_OBJECTS, condition.quantity - 1
+    if plain and condition.condition_type == OWN_FEWER_OBJECTS:
+        condition.condition_type, condition.quantity = OWN_OBJECTS, condition.quantity + 1
+    elif plain and condition.condition_type == OWN_OBJECTS:
+        condition.condition_type, condition.quantity = OWN_FEWER_OBJECTS, condition.quantity - 1
     else:
         condition.inverted = int(plain)

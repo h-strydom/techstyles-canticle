@@ -31,6 +31,8 @@ AFTER_THE_FIELDS = "(after the last field)"
 AFTER_THE_PACKED_PART = "(after the packed part)"
 
 FOREVER = 1_000_000  # Seconds of the game, about 12 days.
+# The kinds of condition that ask how many objects a player has.
+OWN_OBJECTS, OWN_FEWER_OBJECTS = int(ConditionId.OWN_OBJECTS), int(ConditionId.OWN_FEWER_OBJECTS)
 
 type Trigger = LibraryTrigger
 type Value = int | float | str | bytes | list[Value] | dict[str, Value] | None
@@ -90,7 +92,7 @@ def saved(scenario: Scenario, path: Path) -> None:
     """
     for trigger in scenario.trigger_manager.triggers:
         for condition in trigger.conditions:
-            if condition.condition_type == ConditionId.OWN_FEWER_OBJECTS and condition.inverted == 1:
+            if condition.condition_type == OWN_FEWER_OBJECTS and condition.inverted == 1:
                 raise RefusedError(f"{trigger.name}: write own objects in place of own fewer with the flag (F-0050).")
     with contextlib.redirect_stdout(io.StringIO()):
         scenario.write_to_file(str(path))
