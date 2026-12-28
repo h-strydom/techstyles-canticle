@@ -29,6 +29,13 @@ COPY_MIN_LINES = 5
 COPY_REFUSED_PLACES = 3
 COPY_LANGUAGES = ("python", "lua", "typescript", "tsx", "css")
 
+# UI-1. The one folder where the raw controls may stand. The same names are in .oxlintrc.json.
+SHARED_PARTS = "tools/interface/src/"
+RAW_CONTROLS = (
+    *("a", "button", "details", "dialog", "input", "menu", "meter"),
+    *("optgroup", "option", "progress", "select", "summary", "textarea"),
+)
+
 # UI-3. The one file of named colours and sizes.
 TOKENS = "tools/interface/src/tokens.css"
 
@@ -36,7 +43,7 @@ TOKENS = "tools/interface/src/tokens.css"
 NEVER_DISABLED = frozenset(
     {
         *("forbid-elements", "no-restricted-globals", "no-restricted-properties", "no-restricted-imports"),
-        *("no-cycle", "no-disabled-tests", "no-focused-tests"),
+        *("no-cycle", "no-disabled-tests", "no-focused-tests", "no-explicit-any"),
     }
 )
 

@@ -17,7 +17,7 @@ from checks.machine import process_limit
 from checks.peak import PEAK
 from checks.problem import Problem
 from checks.settings import MIN_CHANGED_LINES_TESTED, TEST_PROCESS_MEMORY
-from checks.ts_tested import run_tests
+from checks.ts_tested import needs_node, run_tests
 
 RULE = "TST-3"
 FAILED = re.compile(r"^(?:FAILED|ERROR) (?P<path>.+?\.py)(?:::(?P<name>.+?))?(?: - .*)?$", re.MULTILINE)
@@ -168,7 +168,7 @@ def _check_python(context: Context) -> Iterator[Problem]:
 
 def check(context: Context) -> Iterator[Problem]:
     """Run all tests once, and look at the changed lines when they pass."""
-    if context.tree.has("package-lock.json"):
+    if context.tree.has("package-lock.json") and needs_node(context, base_of_the_change(context.repository)):
         node.install(context.repository)  # Before the test processes, which would else all install at once.
     yield from _check_python(context)
     with tempfile.TemporaryDirectory() as folder:

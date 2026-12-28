@@ -6,7 +6,6 @@ from collections.abc import Iterator
 from checks.context import Context
 from checks.problem import Problem
 from checks.settings import TOKENS
-from checks.size import is_test
 from checks.source import SCRIPTS, STYLES, line_of, pieces, without_comments
 
 RULE = "UI-3"
@@ -40,7 +39,15 @@ LENGTH = r"(?<![\w#.])(?!0*\.?0+[a-z])(?:\d*\.)?\d+(?:px|rem|em|ex|ch|lh|rlh|cm|
 IN_STYLE = re.compile(rf"{COLOUR}|{FUNCTION}|{LENGTH}|(?<![\w-])(?:{'|'.join(NAMED)})(?![\w-])", re.IGNORECASE)
 IN_SCRIPT = re.compile(rf"{COLOUR}|{FUNCTION}|{LENGTH}")
 # A drawing takes its colour from its surroundings, or from a named value.
-PAINT = re.compile(r"""\b(?:fill|stroke|stopColor)\s*=\s*"(?!(?:none|currentColor)"|url\(|var\()(?P<value>[^"]*)\"""")
+PAINT = re.compile(
+    r"""\b(?:fill|stroke|stopColor)\s*=\s*\{?\s*(?P<quote>["'`])"""
+    + r"""(?!(?:none|currentColor)(?P=quote)|url\(|var\()(?P<value>.*?)(?P=quote)"""
+)
+# Styles that would come in without the `style` that the linter sees.
+AROUND = (
+    (re.compile(r"<style[\s/>]"), "A <style> element writes styles outside the style sheets."),
+    (re.compile(r"\.\.\.\s*\{[^{}]*\bstyle\b"), "This puts a style in a spread. A screen sets no style."),
+)
 
 
 def _message(value: str) -> str:
@@ -62,11 +69,15 @@ def _in_script(path: str, text: str) -> Iterator[Problem]:
                 yield Problem(path, piece.line, RULE, _message(found[0]))
     for found in PAINT.finditer(text):
         yield Problem(path, line_of(text, found.start()), RULE, _message(found["value"]))
+    code = without_comments(path, text)
+    for form, message in AROUND:
+        for found in form.finditer(code):
+            yield Problem(path, line_of(code, found.start()), RULE, message)
 
 
 def check(context: Context) -> Iterator[Problem]:
     """Refuse a colour or size outside the file of named values. Tests may name what they expect."""
     for path, text in context.tree.ours(*SCRIPTS, *STYLES):
-        if path == TOKENS or is_test(path):
+        if path == TOKENS or "/tests/" in path:
             continue
         yield from (_in_style if path.endswith(STYLES) else _in_script)(path, text)

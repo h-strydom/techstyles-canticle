@@ -56,7 +56,7 @@ A package declares every dependency it imports, and none it does not use.
 
 - Source: [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) do not catch this for Python. [deptry](https://deptry.com/) does.
 - Mark: common practice
-- Check: in place (`dependencies`) for Python, with deptry. It looks at `src/`, not at what only the tests import. In place (`ts-dependencies`, `imports`) for TypeScript: each package is a folder with a `package.json`, names exact versions, and is imported by its name.
+- Check: in place (`dependencies`) for Python, with deptry. It looks at `src/`, not at what only the tests import. In place (`ts-dependencies`, `imports`) for TypeScript: each package is a folder with a `package.json`, names exact versions from the npm registry, and is imported by its name.
 
 ### LAY-8
 

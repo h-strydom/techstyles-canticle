@@ -37,7 +37,7 @@ An exception stands next to the code it covers, names one rule and gives a reaso
 | Oxlint | `// oxlint-disable-next-line no-debugger -- the reason` |
 | TypeScript | `// @ts-expect-error TS2322: the reason` |
 
-Nothing else has an exception. A failing test, a secret or a private link is always repaired, and so is a border: the raw controls, the door of a screen, a circle of imports and a test that is switched off. The list is in [settings.py](../checks/src/checks/settings.py).
+Nothing else has an exception. A failing test, a secret or a private link is always repaired, and so is a border: the raw controls, the door of a screen, `any`, a circle of imports and a test that is switched off. The list is in [settings.py](../checks/src/checks/settings.py).
 
 An exception stands on the line itself. For a long file it stands in the first ten lines, and for a copy anywhere in it.
 

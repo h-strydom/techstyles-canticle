@@ -18,7 +18,7 @@ SETTINGS = ".oxlintrc.json"
 RULES = (
     ("SIZ-2", re.compile(r"max-lines-per-function")),
     ("SIZ-3", re.compile(r"complexity")),
-    ("UI-1", re.compile(r"forbid-elements|no-static-element-interactions|click-events-have-key-events")),
+    ("UI-1", re.compile(r"forbid-elements|no-danger|no-static-element-interactions|click-events-have-key-events")),
     ("UI-3", re.compile(r"forbid-dom-props")),
     ("UI-4", re.compile(r"set-state-in-.*|no-deriving-state-in-effects|rules-of-hooks|exhaustive-deps")),
     ("UI-6", re.compile(r"no-restricted-(globals|properties|imports)")),
@@ -42,6 +42,7 @@ class _Finding(TypedDict):
     filename: str
     labels: list[_Label]
     code: NotRequired[str]
+    help: NotRequired[str]
 
 
 class _Report(TypedDict):
@@ -49,9 +50,11 @@ class _Report(TypedDict):
     number_of_files: int
 
 
-def _rule(code: str, message: str) -> str:
+def _rule(code: str, message: str, advice: str) -> str:
     if "disable directive" in message:
         return "CHK-4"
+    if "tools/interface" in advice:  # Our own words for a raw control, on restrictions that the door shares.
+        return "UI-1"
     name = code.partition("(")[2].rstrip(")")
     return next((rule for rule, names in RULES if names.fullmatch(name)), "UI-7")
 
@@ -73,5 +76,7 @@ def check(context: Context) -> Iterator[Problem]:
         code = finding.get("code", "")
         line = finding["labels"][0]["span"]["line"] if finding["labels"] else 1
         message = " ".join(finding["message"].split()).rstrip(".")
-        text = f"{message} (oxlint {code})." if code else f"{message} (oxlint)."
-        yield Problem(finding["filename"].replace("\\", "/"), line, _rule(code, message), text)
+        advice = finding.get("help", "")
+        said = f"{message}. {advice.rstrip('.')}" if "tools/interface" in advice else message
+        text = f"{said} (oxlint {code})." if code else f"{said} (oxlint)."
+        yield Problem(finding["filename"].replace("\\", "/"), line, _rule(code, message, advice), text)

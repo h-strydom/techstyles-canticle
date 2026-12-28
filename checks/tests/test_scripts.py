@@ -1,8 +1,12 @@
 """The accepted example of TypeScript passes every check that reads it."""
 
+from pathlib import Path
+
 import pytest
 
+from checks import node
 from checks.command import check_staged, main, run_checks
+from checks.commands import ToolFailedError
 from checks.registry import CHECKS
 from repo import Repo, everything
 from screens import APP, SCREEN, SCREEN_CODE, add_screens
@@ -61,3 +65,28 @@ def test_the_command_formats_scripts(repo: Repo, monkeypatch: pytest.MonkeyPatch
     monkeypatch.chdir(repo.root)
     assert main(["--format"]) == 0
     assert (repo.root / SCREEN).read_text(encoding="utf-8") == SCREEN_CODE
+
+
+def _installs(repo: Repo, monkeypatch: pytest.MonkeyPatch) -> list[Path]:
+    """Run the check `tests`, and give where it wanted the packages installed."""
+    wanted: list[Path] = []
+    monkeypatch.setattr(node, "install", wanted.append)
+    _ = _refused(repo, "tests")
+    return wanted
+
+
+def test_python_alone_installs_nothing(repo: Repo, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo.write("package.json", "{}\n")
+    repo.write("package-lock.json", "{}\n")
+    repo.commit()
+    repo.write("research/notes.md", "# Notes\n")
+    repo.commit()
+    assert _installs(repo, monkeypatch) == []
+    repo.write("package.json", '{"private": true}\n')
+    assert _installs(repo, monkeypatch) == [repo.root]
+
+
+def test_a_lock_file_from_elsewhere_is_not_installed(repo: Repo) -> None:
+    repo.write("package-lock.json", '{"packages": {"node_modules/a": {"resolved": "git+https://example.org/a"}}}\n')
+    with pytest.raises(ToolFailedError, match="npm registry"):
+        node.install(repo.root)

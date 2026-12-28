@@ -8,7 +8,7 @@ Buttons, menus, inputs and other controls come from the shared parts in `tools/i
 
 - Source: [forbid-elements](https://oxc.rs/docs/guide/usage/linter/rules/react/forbid-elements.html) for the method
 - Mark: our own judgement
-- Check: in place (`ts-lint`). A reviewer looks for a control that is built in code, such as with `document.createElement`.
+- Check: in place (`ts-lint`, `controls`). A reviewer looks for what gets past them, such as a tag that is put together from pieces or handed in from elsewhere, or a part of React reached with `Reflect.get`.
 
 ### UI-2
 
@@ -24,7 +24,7 @@ Colours and sizes come from one file of named values, `tools/interface/src/token
 
 - Source: [Tailwind theme](https://tailwindcss.com/docs/theme) for one method
 - Mark: our own judgement
-- Check: in place (`tokens`, `ts-lint`). A reviewer looks for a style that is set in code, such as `element.style`.
+- Check: in place (`tokens`, `ts-lint`). A reviewer looks for what gets past them, such as `element.style` in code or a spread of a value that holds a `style`.
 
 ### UI-4
 
@@ -48,7 +48,7 @@ A screen holds no rules of the game. It gets everything from the core through on
 
 - Source: none. The plan of Crucible asks for it.
 - Mark: our own judgement
-- Check: in place (`ts-lint`) for the ways out of a screen and the data files. A reviewer looks for rules that are calculated in a screen.
+- Check: in place (`ts-lint`) for the ways out of a screen and the data files. A reviewer looks for rules that are calculated in a screen, and for a way out that is named only while running, such as with `Reflect.get`.
 
 ### UI-7
 

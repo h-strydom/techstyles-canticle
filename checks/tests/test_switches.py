@@ -123,11 +123,20 @@ def test_the_settings_for_scripts_leave_out_nothing() -> None:
     assert lint["ignorePatterns"] == ["borrowed/**", "node_modules/**"]
     rules = cast("dict[str, object]", lint["rules"])
     assert sorted(name for name, value in rules.items() if value == "off") == ["react/react-in-jsx-scope"]
+    assert rules["typescript/no-explicit-any"] == "error"
     overrides = cast("list[dict[str, object]]", lint["overrides"])
-    assert [(each["files"], each["rules"]) for each in overrides] == [
-        (["tools/interface/src/**"], {"react/forbid-elements": "off"}),
+    assert [(each["files"], sorted(cast("dict[str, object]", each["rules"]))) for each in overrides] == [
+        (["tools/interface/src/**"], ["no-restricted-imports", "no-restricted-properties", "react/forbid-elements"]),
         (
             ["projects/*/src/door.ts", "projects/*/*/src/door.ts"],
-            {"no-restricted-globals": "off", "no-restricted-properties": "off"},
+            ["no-restricted-globals", "no-restricted-properties"],
         ),
     ]
+    biome = cast("dict[str, object]", json.loads((ROOT / "biome.json").read_text(encoding="utf-8")))
+    assert biome["files"] == {"includes": ["**/*.ts", "**/*.tsx", "**/*.css", "!**/borrowed", "!**/node_modules"]}
+    assert biome["linter"] == {"enabled": True, "rules": {"preset": "recommended"}}
+    assert cast("dict[str, object]", biome["css"])["linter"] == {"enabled": True}
+    assert "overrides" not in biome
+    packages = cast("dict[str, object]", json.loads((ROOT / "package.json").read_text(encoding="utf-8")))
+    ignored = ["@biomejs/biome", "oxlint", "oxlint-tsgolint", "react", "react-dom"]
+    assert packages["knip"] == {"workspaces": {".": {"ignoreDependencies": ignored}}}

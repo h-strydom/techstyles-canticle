@@ -5,16 +5,26 @@ from pathlib import Path
 from typing import TypedDict, cast
 
 from checks import node
-from checks.commands import ToolFailedError, run_to_file
+from checks.commands import ToolFailedError, git, run_to_file
 from checks.context import Context
 from checks.machine import process_limit
 from checks.problem import Problem
 from checks.script_imports import package_names
-from checks.source import SCRIPTS
+from checks.source import SCRIPTS, STYLES
 
 RULE = "TST-3"
 REPORT = "results.json"
 LINES = "lcov.info"
+PACKAGE_FILES = frozenset({"package.json", "package-lock.json", ".npmrc"})
+
+
+def needs_node(context: Context, base: str) -> bool:
+    """Say whether the tests need the packages: there is TypeScript, or the change touches a package file."""
+    if any(True for _ in context.tree.ours(*SCRIPTS, *STYLES)):
+        return True
+    changed = git(context.repository, "diff", "--name-only", "-z", base).split("\0")
+    new = git(context.repository, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
+    return any(path.rpartition("/")[2] in PACKAGE_FILES for path in (*changed, *new))
 
 
 class _Assertion(TypedDict):

@@ -220,3 +220,114 @@ def settings_of_one_package(repo: Repo) -> None:
 @refused("UI-7", "languages", "JavaScript")
 def script_without_types(repo: Repo) -> None:
     _add(repo, f"{APP}/old.js", "var old = 1;\n")
+
+
+@refused("CHK-4", "exceptions", "This switches a tool")
+def types_switched_off_in_capitals(repo: Repo) -> None:
+    _add(repo, OTHER, "// @TS" + "-NOCHECK\n")
+
+
+@refused("CHK-4", "exceptions", "no-explicit-any has no exception")
+def any_with_an_excuse(repo: Repo) -> None:
+    _add(repo, OTHER, "// oxlint-disable-next-line typescript/no-explicit-any -- quicker so\n")
+
+
+# The next four have no TypeScript: npm installs from these files all the same.
+@refused("LAY-7", "ts-dependencies", "elsewhere than the npm registry")
+def lock_file_from_elsewhere(repo: Repo) -> None:
+    repo.write("package-lock.json", '{"packages": {"node_modules/a": {"resolved": "https://example.org/a.tgz"}}}\n')
+
+
+@refused("LAY-7", "ts-dependencies", "latest. Name one exact version")
+def version_that_is_whatever_is_newest(repo: Repo) -> None:
+    repo.write("research/try/package.json", '{"name": "try", "private": true, "dependencies": {"a": "latest"}}\n')
+
+
+@refused("CHK-4", "ts-dependencies", "The key scripts")
+def package_with_a_script_of_its_own(repo: Repo) -> None:
+    repo.write("research/try/package.json", '{"name": "try", "private": true, "scripts": {"postinstall": "x"}}\n')
+
+
+@refused("LAY-7", "ts-dependencies", "elsewhere than the npm registry")
+def registry_of_its_own(repo: Repo) -> None:
+    repo.write(".npmrc", "ignore-scripts=true\nregistry=https://example.org/\n")
+
+
+@refused("UI-1", "controls", "button")
+def tag_in_a_constant(repo: Repo) -> None:
+    _add(repo, OTHER, 'const Tag = "button";\nexport const go = <Tag />;\n')
+
+
+@refused("UI-1", "controls", "select")
+def tag_in_a_list_of_parts(repo: Repo) -> None:
+    _add(repo, OTHER, 'const parts = { Go: "select" } as const;\nexport const go = <parts.Go />;\n')
+
+
+@refused("UI-1", "ts-lint", "createElement")
+def element_built_under_another_name(repo: Repo) -> None:
+    _add(repo, OTHER, 'import { createElement as h } from "react";\nexport const go = h("button");\n')
+
+
+@refused("UI-1", "ts-lint", "cloneElement")
+def element_copied(repo: Repo) -> None:
+    _add(repo, OTHER, 'import { cloneElement } from "react";\nexport const copy = cloneElement;\n')
+
+
+@refused("UI-1", "ts-lint", "jsx-runtime")
+def element_from_the_runtime(repo: Repo) -> None:
+    _add(repo, OTHER, 'import { jsx } from "react/jsx-runtime";\nexport const go = jsx("button", {});\n')
+
+
+@refused("UI-1", "ts-lint", "createElement")
+def element_built_in_the_page(repo: Repo) -> None:
+    _add(repo, OTHER, 'export const go = (): Element => document.createElement("button");\n')
+
+
+@refused("UI-1", "ts-lint", "no-danger")
+def page_written_as_text(repo: Repo) -> None:
+    _change(repo, SCREEN, "<p>{battle}</p>", "<p dangerouslySetInnerHTML={{ __html: battle }} />")
+
+
+@refused("UI-3", "tokens", "#ff0000 is written out here")
+def style_sheet_named_as_a_test(repo: Repo) -> None:
+    _add(repo, f"{APP}/look_test.css", ".a {\n  color: #ff0000;\n}\n")
+
+
+@refused("UI-3", "tokens", "red is written out here")
+def colour_of_a_drawing_in_braces(repo: Repo) -> None:
+    _add(repo, OTHER, 'export const dot = <circle fill={"red"} />;\n')
+
+
+@refused("UI-3", "tokens", "<style>")
+def style_element(repo: Repo) -> None:
+    _add(repo, OTHER, "export const look = <style>{battle}</style>;\n")
+
+
+@refused("UI-3", "tokens", "style in a spread")
+def style_in_a_spread(repo: Repo) -> None:
+    _add(repo, OTHER, "export const box = <p {...{ style: { margin: 0 } }} />;\n")
+
+
+@refused("UI-6", "ts-lint", "no-restricted-properties")
+def fetch_through_another_window(repo: Repo) -> None:
+    _add(repo, SCREEN, 'export const ask = (): unknown => top?.fetch("core/pay");\n')
+
+
+@refused("UI-6", "ts-lint", "no-restricted-properties")
+def fetch_through_the_view(repo: Repo) -> None:
+    _add(repo, SCREEN, 'export const ask = (): unknown => document.defaultView?.fetch("core/pay");\n')
+
+
+@refused("UI-6", "ts-lint", "no-restricted-properties")
+def fetch_under_another_name(repo: Repo) -> None:
+    _add(repo, SCREEN, 'const all = globalThis;\nexport const ask = (): unknown => all.fetch("core/pay");\n')
+
+
+@refused("UI-6", "ts-lint", "no-restricted-properties")
+def beacon(repo: Repo) -> None:
+    _add(repo, SCREEN, 'export const tell = (): boolean => navigator.sendBeacon("core/pay");\n')
+
+
+@refused("UI-6", "ts-lint", "no-restricted-properties")
+def cookie(repo: Repo) -> None:
+    _add(repo, SCREEN, "export const kept = (): string => document.cookie;\n")

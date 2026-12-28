@@ -29,7 +29,8 @@ PACKAGE_TOOLS = {"uv"}
 # strings: a mistake then refuses too much, never too little.
 SCRIPT_SWITCH = re.compile(
     r"oxlint-(?:disable|enable)|eslint-(?:disable|enable|env)|(?://|/\*)\s*eslint\b|@ts-[a-z]|biome-ignore"
-    + r"|prettier-ignore|(?:v8|c8|istanbul|node:coverage)\s+(?:ignore|disable)|@(?:public|beta|alias)\b"
+    + r"|prettier-ignore|(?:v8|c8|istanbul|node:coverage)\s+(?:ignore|disable)|@(?:public|beta|alias)\b",
+    re.IGNORECASE,  # tsc reads its words in any case.
 )
 OXLINT = re.compile(r"^\s*(?://|\{?/\*)\s*oxlint-disable-next-line\s+(?P<rule>[\w./-]+)\s+--\s+(?P<reason>.*)$")
 EXPECTED = re.compile(r"^\s*(?://|\{?/\*)\s*@ts-expect-error\s+TS\d+:(?P<reason>.*)$")

@@ -21,8 +21,6 @@ PACKAGE_KEYS = frozenset(
 )
 DEPENDENCY_KEYS = ("dependencies", "devDependencies")
 EXACT = re.compile(r"\d+\.\d+\.\d+(?:-[\w.]+)?")
-RESOLVED = re.compile(r'"resolved":\s*"(?P<from>[^"]*)"')
-REGISTRY = "https://registry.npmjs.org/"
 TEST_NAME = re.compile(r"\.(?:test|spec)\.tsx?$")
 # What knip finds, and the rule that speaks about it. Each entry of a finding holds a list for each kind.
 KINDS = {
@@ -72,10 +70,23 @@ def _package_files(context: Context) -> Iterator[Problem]:
     for folder in sorted(set(ours.values()) ^ set(workspaces)):
         text = f"The list of workspaces and the folders with a {PACKAGE_FILE} differ at {folder}."
         yield Problem(PACKAGE_FILE, 1, "LAY-7", text)
-    for number, line in enumerate((context.tree.text("package-lock.json") or "").splitlines(), start=1):
-        found = RESOLVED.search(line)
-        if found and found["from"].startswith(("http", "git", "file")) and not found["from"].startswith(REGISTRY):
-            yield Problem("package-lock.json", number, "LAY-7", "A package comes from elsewhere than the npm registry.")
+    yield from _sources(context)
+
+
+def _sources(context: Context) -> Iterator[Problem]:
+    """Refuse an address that is not the npm registry."""
+    elsewhere = "A package comes from elsewhere than the npm registry"
+    if context.tree.has("package-lock.json"):
+        try:
+            addresses = list(node.from_elsewhere(context.tree.text("package-lock.json") or ""))
+        except json.JSONDecodeError as error:
+            addresses = []
+            yield Problem("package-lock.json", error.lineno, "LAY-7", f"This file cannot be read: {error.msg}.")
+        for address in addresses:
+            yield Problem("package-lock.json", 1, "LAY-7", f"{elsewhere}: {address}")
+    if context.tree.has(".npmrc"):
+        for number, line in node.npmrc_lines(context.tree.text(".npmrc") or ""):
+            yield Problem(".npmrc", number, "LAY-7", f"{elsewhere}, or may: {line}")
 
 
 def _places(context: Context) -> Iterator[Problem]:
@@ -103,11 +114,11 @@ def _knip(context: Context) -> Iterator[Problem]:
 
 
 def check(context: Context) -> Iterator[Problem]:
-    """Check the packages, the places of the files, and what nobody uses."""
-    if not any(True for _ in context.tree.ours(*SCRIPTS, *STYLES)):
-        return
+    """Check the packages always, and the places of the files and what nobody uses when there is TypeScript."""
     broken = list(_package_files(context))
     yield from broken
+    if not any(True for _ in context.tree.ours(*SCRIPTS, *STYLES)):
+        return
     yield from _places(context)
     if not broken:  # npm does not install what these describe wrongly.
         yield from _knip(context)

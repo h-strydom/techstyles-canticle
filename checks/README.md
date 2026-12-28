@@ -10,7 +10,7 @@ Why it is built this way: [decision 0005](../standards/decisions/0005-checks-are
 
 ## Use
 
-You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv. uv installs Python and Node.js on the first run. When there is TypeScript, the command installs the packages that `package-lock.json` names into `node_modules/`, with `npm ci --ignore-scripts`, so that no package runs a script of its own. Both need the network once. Do not install Node.js yourself.
+You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv. uv installs Python and Node.js on the first run. When there is TypeScript, or a change touches a package file, the command installs the packages that `package-lock.json` names into `node_modules/`, with `npm ci --ignore-scripts`, so that no package runs a script of its own. Python needs the network once, and so do these packages. A change of Python alone never needs them: the tests of the checks on TypeScript are then left out, unless the packages are already there. Do not install Node.js yourself.
 
 | Command | What it does |
 |---|---|

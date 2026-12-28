@@ -6,7 +6,13 @@ import sys
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from checks import node
+from checks.context import Context
+from checks.tested import base_of_the_change
+from checks.tree import working_tree
+from checks.ts_tested import needs_node
 from repo import ROOT, Repo
 
 REACT = ("react", "react-dom")
@@ -150,7 +156,14 @@ def _link(target: Path, link: Path) -> None:
 
 
 def add_screens(repo: Repo) -> None:
-    """Add the example, with the settings of the real repository and the packages that are installed there."""
+    """Add the example, with the settings of the real repository and the packages that are installed there.
+
+    A copy that has no TypeScript and changes no package file never needs those packages, so there the tests of
+    TypeScript are left out.
+    """
+    real = Context(ROOT, working_tree(ROOT))
+    if not node.is_installed(ROOT) and not needs_node(real, base_of_the_change(ROOT)):
+        pytest.skip("The packages of npm are not installed, and nothing here needs them.")
     node.install(ROOT)
     for name in SETTINGS:
         repo.write(name, (ROOT / name).read_text(encoding="utf-8"))
