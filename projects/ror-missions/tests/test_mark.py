@@ -26,10 +26,15 @@ def test_each_script_does_its_one_thing_to_the_man() -> None:
 def test_each_script_reads_the_mark_says_it_and_sends_its_own_signals() -> None:
     read = f"(up-get-object-data {NUMBERS['object-data-group-flag']} gl-value)"
     signals = list[str]()
-    for text, expected in zip(_scripts(), (-2, 5, -2, -2), strict=True):
+    for text, expected in zip(_scripts(), (-2, 5, -2, 5), strict=True):
         assert read in text
         assert 'reads %d" g: gl-value)' in text
         assert f"(defconst expected {expected})" not in text  # The number stands in the rules.
         assert f"(up-compare-goal gl-value c:== {expected})" in text
         signals += re.findall(r"\(set-signal (\d+)\)", text)
     assert len(set(signals)) == 8
+
+
+def test_the_map_expects_what_the_game_said() -> None:
+    """One run of the map: left out of his group, made anew, a man still read 5."""
+    assert "(up-compare-goal gl-value c:== 5)" in _scripts()[3]

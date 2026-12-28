@@ -82,6 +82,17 @@ def shore(original: Original, player: Player) -> tuple[int, int]:
 
 
 APART = 10  # Tiles between the two beaches, so that one building does not take both.
+# So far from a beach a ship of his waits. A hull is about 3 tiles long, so half of it reaches 2 tiles; 2 more are
+# where the men stand, and 2 more the first of their way inland. A War Galley shoots 6 tiles, so it reaches the beach.
+CLEAR = 6
+OPEN = 2  # So many tiles of water around the place of a waiting ship, when there is such water near.
+BESIDE = 1.5  # So near to a beach is the water from which a ship unloads there.
+FAR = 9  # Tiles from its beach at most where a ship waits.
+COAST = 24  # So far from a beach the water lies from which the escort goes for what it knows.
+BETWEEN = 4  # Tiles at least between two such places,
+PLACES = 24  # and so many at most. A hull there is still clear of where the men stand.
+# Where the landed look when they see nothing of the person: around the goal, one place after the other.
+ROUND = ((0, 0), (12, 0), (0, -12), (-12, 0), (0, 12), (18, -18), (-18, -18), (-18, 18), (18, 18))
 TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport (545) in the data of Return of Rome.
 SPARE = 60  # Seconds of a voyage beside the way itself: to set off, to unload, and because orders come every 20.
 ROOM = 8  # So many free tiles around a beach take the men of one ship.
@@ -212,10 +223,119 @@ def voyage(original: Original, player: Player, start: tuple[int, int], end: tupl
     raise UnreadableError(f"{player.name} finds no way over water from {start} to {end}.")
 
 
-def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
+def _home(land: list[int], size: int, player: Player) -> int:
+    """Give the piece of land on which most things of a player stand."""
+    places = (int(each.y) * size + int(each.x) for each in player.objects)
+    return Counter(land[place] for place in places if land[place] >= 0).most_common(1)[0][0]
+
+
+def _waters(
+    original: Original, player: Player, beaches: list[tuple[int, int]], open_by: int, clear: int = CLEAR
+) -> list[tuple[int, int]]:
+    """Give the water beside the first beach that is off every beach, with so many tiles of water all around."""
+    size = original.width
+    sea = set(_sea(original, player, beaches[0]))
+    return [
+        (x, y)
+        for x, y in sea
+        if all(math.dist((x, y), beach) >= clear for beach in beaches)
+        and all((each % size, each // size) in sea for each in _around((x, y), size, open_by))
+    ]
+
+
+def _shuts(
+    original: Original,
+    player: Player,
+    place: tuple[int, int],
+    beaches: list[tuple[int, int]],
+    harbour: tuple[int, int] | None,
+) -> bool:
+    """Say whether a ship that rests at a place closes the water between the harbour and a beach."""
+    if harbour is None:
+        return False
+    water = set(_sea(original, player, harbour))
+    hull = {(place[0] + across, place[1] + down) for across in (-1, 0, 1) for down in (-1, 0, 1)}
+    start = min(water, key=lambda tile: math.dist(tile, harbour))
+    seen, todo = {start}, [start]
+    while todo:
+        x, y = todo.pop()
+        for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if step in water and step not in seen and step not in hull:
+                seen.add(step)
+                todo.append(step)
+    return any(all(math.dist(tile, beach) > BESIDE for tile in seen) for beach in beaches)
+
+
+def offshore(
+    original: Original,
+    player: Player,
+    beaches: list[tuple[int, int]],
+    near: tuple[int, int],
+    harbour: tuple[int, int] | None = None,
+) -> tuple[int, int]:
+    """Give where ships wait off a beach: in open water, or with one tile around them when none is near.
+
+    Raises:
+        UnreadableError: there is no water so near.
+    """
+    for open_by in (OPEN, OPEN - 1):
+        found = [each for each in _waters(original, player, beaches, open_by) if math.dist(each, near) <= FAR]
+        for tile in sorted(found, key=lambda tile: (math.dist(tile, near), tile)):
+            # Only its own beach counts: the other one is not in use while it waits there.
+            if not _shuts(original, player, tile, [near], harbour):
+                return tile
+    raise UnreadableError(f"{player.name} finds no water off the beach at {near}.")
+
+
+def firing(
+    original: Original, player: Player, beaches: list[tuple[int, int]], harbour: tuple[int, int] | None = None
+) -> tuple[tuple[int, int], ...]:
+    """Give places of water near the beaches from which ships go for what they know of the person, the nearest first."""
+
+    def away(tile: tuple[int, int]) -> float:
+        return min(math.dist(tile, beach) for beach in beaches)
+
+    # Any water will do, also right along the shore: that is nearest to what stands on land.
+    waters = _waters(original, player, beaches, 0, CLEAR - 1)
+    land, size = _land(original), original.width
+    shore_line = {each for each in waters if any(land[near] >= 0 for near in _around(each, size, 1))}
+    found = list[tuple[int, int]]()
+    for tile in sorted(shore_line, key=lambda each: (away(each), each)):
+        if (
+            away(tile) <= COAST
+            and all(math.dist(tile, other) >= BETWEEN for other in found)
+            and not _shuts(original, player, tile, beaches, harbour)
+        ):
+            found.append(tile)
+    return tuple(found[:PLACES])
+
+
+def looks(original: Original, goal: tuple[int, int]) -> tuple[tuple[int, int], ...]:
+    """Give the places of the land of a goal where the landed look around, the goal itself first."""
+    size, land = original.width, _land(original)
+    ground = [(place % size, place // size) for place, piece in enumerate(land) if piece >= 0]
+    home = land[min((math.dist(tile, goal), tile[1] * size + tile[0]) for tile in ground)[1]]
+    mine = [tile for tile in ground if land[tile[1] * size + tile[0]] == home]
+    found = [goal]  # He was sent there before, so a way to it or up to it is known.
+    for across, down in ROUND[1:]:
+        wanted = goal[0] + across, goal[1] + down
+        best = min(mine, key=lambda tile: (math.dist(tile, wanted), tile))
+        if math.dist(best, wanted) <= CLEAR and best not in found:
+            found.append(best)
+    return tuple(found)
+
+
+def over_water(original: Original, player: Player, beach: tuple[int, int]) -> bool:
+    """Say whether no way on foot leads from a beach to the home of a player."""
+    land, size = _land(original), original.width
+    return land[beach[1] * size + beach[0]] != _home(land, size, player)
+
+
+def cut_off(original: Original, player: Player, from_tile: tuple[int, int] | None = None) -> list[tuple[int, int, int]]:
     """Give circles over the land of the person that the soldiers of a player cannot reach on foot.
 
-    Each is a place and a distance: whatever is nearer to the place than that lies across the water.
+    They start at home, or at `from_tile`. Each circle is a place and a distance: whatever is nearer to the place than
+    that lies across the water.
     """
     size = original.width
     land = _land(original)
@@ -223,7 +343,7 @@ def cut_off(original: Original, player: Player) -> list[tuple[int, int, int]]:
     def at(thing: Object) -> int:
         return int(thing.y) * size + int(thing.x)
 
-    home = Counter(land[at(each)] for each in player.objects if land[at(each)] >= 0).most_common(1)[0][0]
+    home = land[from_tile[1] * size + from_tile[0]] if from_tile else _home(land, size, player)
     buildings = [at(each) for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
     islands = {land[each] for each in buildings} - {home, CLOSED}
     islands = {piece for piece in islands if land.count(piece) >= SMALLEST}

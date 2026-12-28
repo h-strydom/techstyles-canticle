@@ -215,7 +215,7 @@ def test_antony_keeps_his_two_opening_groups_for_the_second_minute() -> None:
     assert "(set-goal gl-ashore 0)" in text
     (sails,) = (rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule)
     assert "(set-goal gl-ashore landing-inland)" in sails
-    (charges,) = (rule for rule in rules_of(text) if "up-target-point gl-inland-x" in rule)
+    (charges,) = (rule for rule in rules_of(text) if "up-target-point gl-inland-x" in rule and "gl-ashore" in rule)
     assert "(up-compare-goal gl-ashore > 0)" in charges
     picks = [rule for rule in rules_of(text) if "up-set-target-point gl-shore-x" in rule]
     assert picks

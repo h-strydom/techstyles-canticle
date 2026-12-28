@@ -68,6 +68,10 @@ Status: proposed
 - **Does** (described, Full guide and Campaign guide): Before that it takes Babylon. Its soldiers attack the old city at the start, and nothing you have stops them.
 - **Does** (described, Full guide and Campaign guide): Crosses the water with War Galleys, Triremes and transports full of soldiers.
 - **You** (shown): Save what you can, flee by ship or down the river, build up elsewhere, and come back.
+- **Does** (assumed): Whoever a ship has landed and has nothing left to do goes on to your nearest building or person on that land. On Hard on 2026-12-28 they stood still once your town there had fallen.
+- **Does** (assumed): A Stone Thrower of theirs that stays still for about a minute with something of yours about 12 tiles away is told to attack it. On Hard on 2026-12-28 the first crew never left its beach, and why is not known.
+- **Does** (assumed): Their warships wait off the beach, so that no hull shuts the landed in. Seen on Hard on 2026-12-28: a War Galley lay across the way out, and they stood.
+- **Does** (assumed): Once they know of a building or person of yours near their landing, their warships attack from the water nearest to it that is not the beach.
 - **Settings** (assumed): first attack minute 4, which is the first wave of the script, with 22 on foot and horse against Babylon, while the armies on the map fight from the first seconds; size 6 to 14 after it, and from minute 25 a transport with up to 5 soldiers and its warships; target your buildings and villagers, and the new coast for the transport; never leaves its town without guards.
 
 ## 5. Open doubts and known faults
@@ -80,3 +84,5 @@ Status: proposed
 - **Our choice:** the first wave of the script leaves in minute 4 (6 on Standard, 3 on Hard). It does not give you that long: the armies meet in the first seconds, as the guides say that red attacks at the very start. Seen on 2026-12-27 when nobody gives an order: of your 18 soldiers 9 live after 25 seconds, 5 after 1:45 and 1 after 4:03. So the people who are to flee must go at once.
 - The file has no Dock for the Elamites, so their script builds one. It first failed in [the suite](../../tries.md), and a later test on 2026-12-27 showed why: a computer player builds a Dock only on a beach that somebody of his has seen. The Elamites start beside one. In a mission it is not seen yet.
 - **Seen in the game on 2026-12-27:** the armies fight early, and in a copy of the mission the landing came off.
+- **Seen in the game on 2026-12-28, on Hard:** five men are ashore at about 21:10 and all inland 20 seconds later, no ship in their way. A Town Center at (69, 82) without defence is gone at 23:56, and four villagers 20 tiles from it at 25:07. The ships killed people at the shore, but were not seen to harm that Town Center, which stands 12 tiles inland.
+- **Open:** two landed Stone Throwers stood from 30:50 to 38:12 with nothing of yours near and read action 610, not idle, so no rule freed them.

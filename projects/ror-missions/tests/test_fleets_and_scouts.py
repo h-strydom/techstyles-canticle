@@ -279,7 +279,9 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
         if path.suffix in {".per", ".py"}
         for found in re.finditer(r"up-create-group (\S+ \S+)", path.read_text(encoding="utf-8"))
     }
-    assert len(asked) == 5
+    # The files are named, not counted, so that two branches which each add a group do not collide on a number.
+    places = {"fleet.py", "landing.per", "landing.py", "mark.per", "mark.py", "neighbours.py", "waves.py"}
+    assert {name for name, _ in asked} >= places
     assert {found for _, found in asked} == {"0 0"}
 
 
@@ -293,7 +295,7 @@ def test_a_wave_is_cut_to_its_size_only_when_all_who_stay_are_left_out() -> None
 def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     """The game counts a new group in the next run, so whoever asks for it stands in front of the one who makes it."""
     text = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
-    assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 ")
+    assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 0 c: landing)")
     assert text.count("(up-group-size c: landing") == 1
 
 

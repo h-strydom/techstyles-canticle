@@ -5,10 +5,10 @@ A small stand-in plays the orders of a wave for one round: what each of its peop
 """
 
 import math
-import operator
 import re
-from collections.abc import Callable
 from dataclasses import dataclass, field
+
+from stand_in import COMPARE
 
 from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.ranges import RANGES
@@ -17,10 +17,6 @@ from ror_missions.waves import march
 IDLE, ATTACKS = -1, 600
 THROWER, RIDER = NUMBERS["siege-weapon-class"], NUMBERS["cavalry-class"]
 WALL = (20, 0)
-COMPARE: dict[str, Callable[[float, float], bool]] = {
-    **{"==": operator.eq, "!=": operator.ne, ">=": operator.ge},
-    **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
-}
 
 
 @dataclass

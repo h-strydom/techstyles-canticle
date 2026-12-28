@@ -2,7 +2,8 @@
 
 Our scripts tell by it who is in a wave, and who is in none (guards_home.py). A man who was never marked reads -2 by
 the public list of the commands. What he reads when the mark was taken off again, or when his group was made anew
-without him, is not known. The chat says each value.
+without him, was not known. One run on 2026-12-28 said that taken off he reads -2 again, and that left out of a group
+which is made anew he keeps its number. The chat says each value.
 """
 
 from ror_missions.our_scripts import in_numbers, script
@@ -63,5 +64,5 @@ MARK = (
     _entry(0, "never marked", "a man who was never marked reads -2", ("", ""), UNMARKED),
     _entry(1, "marked", "a marked man reads the number of the group", (ADD, ""), SQUAD),
     _entry(2, "taken off", "a man whose mark was taken off reads -2 again", (ADD, REMOVE), UNMARKED),
-    _entry(3, "group made anew", "a man left out of his group, made anew, reads -2 again", (ADD, ANEW), UNMARKED),
+    _entry(3, "group made anew", "a man left out of his group, made anew, keeps its number", (ADD, ANEW), SQUAD),
 )

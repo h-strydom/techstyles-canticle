@@ -9,6 +9,16 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### All missions
 
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.
+- Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
+- Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
+- A Stone Thrower that came by ship, stands still for a minute and has something of yours about 12 tiles away is told to attack it. Before, it was left there for good.
+- Where only ships take an enemy, his soldiers there are sent on to you, also one whom the end of a voyage had not counted.
+- Enemy warships that go with a transport wait in open water off the beach, and no longer lie on it, where one could shut their own soldiers in. A ship that does nothing there while nothing of yours is near moves off.
+- Enemy soldiers who have reached the place they were sent to after landing go on to your nearest building or person. Before, some stepped to and fro there for minutes beside your Town Center.
+- When landed enemy soldiers see nothing of yours, they walk around that land and look, in place of standing where they arrived.
+- The warships that go with an enemy transport go for your buildings and people near the landing once they know of them, and stay at it. They wait no farther than 9 tiles from the beach.
+- Landed enemy soldiers who look around for you walk as one group to each place.
+- A warship that an enemy builds during a landing joins the others, and Coup no longer has a ship rest where it would close the river to its own transport.
 - Coup: while you have no building left on the side of the water where you start, the Soga no longer send soldiers who stand at the river. A town on each side brings them by land as before.
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.
@@ -142,6 +152,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### The Rise of Rome
 
+- The Siege of Syracuse: when you fight where riders of Syracuse stand, their other idle riders within 45 tiles come, and stay there. Before, they may not have come.
 - Pyrrhus of Epirus: soldiers who are going aboard a transport are not called away by a wave.
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
 - The Birth of Rome: the Umbrians and Samnites build a lost Barracks again, the Campanians a lost Stable and the Etruscans a lost Archery Range.
@@ -161,6 +172,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
+- The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there, and go back to their posts once it is quiet. The guard of the relic and two soldiers at one far post stay. Before, nobody came.
 - The campaign Yamato, Empire of the Rising Sun is there to play: all eight missions, and `git take` installs it.
 - Fujiwara Revolts: the number of kinds of Fujiwara buildings that you destroyed stays. Before, it went up and was taken back at once.
 - Capture: the Light Transport of nobody near the guards of the Izumo comes to you surely.

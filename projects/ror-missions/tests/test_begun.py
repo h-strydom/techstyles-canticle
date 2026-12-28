@@ -7,6 +7,7 @@ from collections.abc import Callable
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import campaign_missions, ended, sending
+from stand_in import COMPARE
 
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
@@ -29,10 +30,6 @@ PASS = 10  # So many seconds the clock of the game moves on from one pass to the
 CHANGE: dict[str, Callable[[int, int], int]] = {
     **{"=": lambda _, by: by, "+": operator.add, "-": operator.sub, "*": operator.mul},
     **{"/": lambda left, by: left // by, "min": min, "max": max},
-}
-COMPARE: dict[str, Callable[[int, int], bool]] = {
-    **{"==": operator.eq, "!=": operator.ne, ">=": operator.ge},
-    **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
 }
 
 

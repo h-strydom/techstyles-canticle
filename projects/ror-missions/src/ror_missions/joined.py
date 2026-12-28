@@ -272,6 +272,9 @@ class Screen:
         """Take out of the lines of a group what is the person's in the first seconds. The rest counts from then on."""
         if not seen.intersection(thing.id for thing in about.there):
             return
+        if len(about.there) == 2 and len({object_name(thing.kind) for thing in about.there}) == 2:  # noqa: PLR2004 A pair.
+            msg = f"a pair of two kinds near the start at {where}: its late line could name the wrong one"
+            raise ValueError(msg)
         watched = list[Trigger]()
         waiting = dict[int, Trigger]()
         for thing in about.there:

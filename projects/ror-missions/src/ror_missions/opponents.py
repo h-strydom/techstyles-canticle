@@ -16,9 +16,10 @@ from ror_missions.fleet import fleet
 from ror_missions.gatherers import balance, balances
 from ror_missions.guards_home import Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
-from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.landing import Landing, by_level, by_sea, reach
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
+from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
@@ -34,7 +35,21 @@ from ror_missions.settings import (
     numbers,
     rome_id,
 )
-from ror_missions.shores import APART, WARSHIPS, beaches, boarding, camp, circle, cut_off, shore, voyage
+from ror_missions.shores import (
+    APART,
+    WARSHIPS,
+    beaches,
+    boarding,
+    camp,
+    circle,
+    cut_off,
+    firing,
+    looks,
+    offshore,
+    over_water,
+    shore,
+    voyage,
+)
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.waves import Leader, leader, ready, waves
 
@@ -220,6 +235,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             post=(int(chests[0].x), int(chests[0].y)) if chests else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
+            looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
             harbour=harbour,
             waits=_waits(player, settings),
             first=0,  # The level sets the times and the size.
@@ -234,6 +250,12 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
                 inland=circle(original, player, shores, start),
                 sails=max(landing.sails, *(voyage(original, player, start, each) for each in shores)),
             )
+        shores = [first, *others[:1]]
+        escorts = landing.escort
+        start = boarding(player, harbour)
+        waiting = tuple(offshore(original, player, shores, each, start) for each in shores) if escorts else ()
+        coast = firing(original, player, shores, start) if escorts else ()
+        landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 
 
@@ -259,6 +281,13 @@ def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[
     return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
 
 
+def _alone(player: Player, landing: Landing, *, wet: bool) -> Landing:
+    """Say in a landing whether only a ship brings him to its goal: over the water, where nothing of his stands."""
+    far = reach(landing)
+    near = any(math.dist((each.x, each.y), landing.goal) <= far for each in player.objects)
+    return replace(landing, ships_only=wet and not near)
+
+
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:
     """Return what stands before the waves: whom he goes for, and the transport."""
     parts: list[str] = []
@@ -277,9 +306,6 @@ def _helps(rules: Rules, settings: Settings) -> None:
     if "helps" in settings:
         far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps', 0)}"
         rules.rule(["true"], [far, "disable-self"])
-    if "helps_hard" in settings:
-        far = f"set-strategic-number sn-enemy-sighted-response-distance {settings.get('helps_hard', 0)}"
-        rules.rule([LEVELS["hard"]], [far, "disable-self"])
 
 
 def general(
@@ -385,8 +411,13 @@ def script_for(original: Original, mission: str, number: int) -> str:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
         by_land = settings.get("attack", {}).get("how") != "ships"
         cut = tuple(cut_off(original, player)) if by_land else ()
-        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut)
+        wet = over_water(original, player, ships.landing.beach)
+        leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
+        ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"
-    return general(settings, leads, stops, ships, home_posts(player) if stays else ())
+    text = general(settings, leads, stops, ships, home_posts(player) if stays else ())
+    if "calls" not in settings:
+        return text
+    return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
