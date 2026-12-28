@@ -16,6 +16,8 @@
 ; Who came by ship and has nothing left to do is sent on an errand: to what is left of the person.
 (defconst landed 4)
 (defconst errand 5)
+; Siege weapons with nothing to do. They are looked at one at a time.
+(defconst thrower 6)
 (defconst gl-mark-landed 216)
 ; 0, or the step of an errand that is on its way through the rules below.
 (defconst gl-errand 217)
@@ -25,6 +27,10 @@
 (defconst gl-errand-own-y 221)
 (defconst gl-errand-off-x 222)
 (defconst gl-errand-off-y 223)
+; 1 while the siege weapons wait to be looked at, 2 while one of them is.
+(defconst gl-thrower-next 225)
+(defconst gl-thrower-turn 226)
+(defconst gl-thrower-pick 227)
 
 ; siege-start
 (defrule
@@ -35,6 +41,8 @@
     (set-goal gl-ashore 0)
     (set-goal gl-mark-landed 0)
     (set-goal gl-errand 0)
+    (set-goal gl-thrower-next 0)
+    (set-goal gl-thrower-turn 0)
     (set-goal gl-found 0)
     (set-goal gl-found-others 0)
     (set-goal gl-landing-size landing-size)
@@ -53,9 +61,8 @@
     (set-goal gl-mark-landed 0)
 )
 
-; Those who stood idle. When something of the person is in reach of the first of them, they are left alone. Else they go
-; for his nearest building or person on their land, and without one to the goal of the landing. They get one order, and
-; the order of the landing does not call them back.
+; Those who stood idle go for the nearest building or person of the person on their land, and without one to the goal of
+; the landing. They get one order, and the order of the landing does not call them back.
 (defrule
     (goal gl-errand 1)
 =>
@@ -69,24 +76,6 @@
     (up-set-target-object search-local c: 0)
 =>
     (up-get-point position-object gl-errand-own-x)
-    (up-set-target-point gl-errand-own-x)
-    (up-filter-distance c: -1 c: 12)
-    (up-find-remote c: building-class c: 1)
-    (up-find-remote c: villager-class c: 1)
-    (up-find-remote c: infantry-class c: 1)
-    (up-find-remote c: archery-class c: 1)
-    (up-find-remote c: cavalry-class c: 1)
-    (up-find-remote c: cavalry-archer-class c: 1)
-    (up-find-remote c: siege-weapon-class c: 1)
-    (up-get-search-state gl-found)
-    (set-goal gl-errand 2)
-)
-
-(defrule
-    (goal gl-errand 2)
-    (up-compare-goal gl-found-others < 1)
-=>
-    (up-reset-search 0 0 1 1)
     (up-find-remote c: building-class c: 40)
     (up-find-remote c: villager-class c: 40)
     (set-goal gl-errand 3)
@@ -122,6 +111,66 @@
     (up-compare-goal gl-errand > 0)
 =>
     (set-goal gl-errand 0)
+)
+
+; A Stone Thrower may read as doing nothing between two shots, so one that has something of the person in reach is left
+; alone. Each turn of the timer looks at another one.
+(defrule
+    (goal gl-errand 0)
+    (goal gl-thrower-next 1)
+=>
+    (set-goal gl-thrower-next 2)
+    (up-full-reset-search)
+    (up-set-group search-local c: thrower)
+    (up-get-search-state gl-found)
+    (up-modify-goal gl-thrower-pick g:= gl-thrower-turn)
+)
+
+(defrule
+    (goal gl-thrower-next 2)
+    (up-compare-goal gl-found > 0)
+=>
+    (up-modify-goal gl-thrower-pick g:mod gl-found)
+    (up-remove-objects search-local object-data-index g:!= gl-thrower-pick)
+)
+
+(defrule
+    (goal gl-thrower-next 2)
+    (up-compare-goal gl-found > 0)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-errand-own-x)
+    (up-set-target-point gl-errand-own-x)
+    (up-filter-distance c: -1 c: 12)
+    (up-find-remote c: building-class c: 1)
+    (up-find-remote c: villager-class c: 1)
+    (up-find-remote c: infantry-class c: 1)
+    (up-find-remote c: archery-class c: 1)
+    (up-find-remote c: cavalry-class c: 1)
+    (up-find-remote c: cavalry-archer-class c: 1)
+    (up-find-remote c: siege-weapon-class c: 1)
+    (set-goal gl-thrower-next 3)
+)
+
+; across-reach
+(defrule
+    (goal gl-thrower-next 3)
+=>
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (goal gl-thrower-next 3)
+    (up-compare-goal gl-found-others < 1)
+=>
+    (up-create-group 0 0 c: errand)
+    (set-goal gl-errand 1)
+)
+
+(defrule
+    (up-compare-goal gl-thrower-next > 1)
+=>
+    (set-goal gl-thrower-next 0)
 )
 
 ; Step 1 looks for the ship and picks its passengers, the siege weapon first. Without a ship everything waits.
@@ -256,23 +305,34 @@
 )
 
 ; escort
-; Who came by ship and does nothing. It reads what they do before the order below is given.
+; Who came by ship and does nothing. It reads what they do before the order below is given. Whoever has no mark of a
+; landed man or of an errand has a lower one.
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
+=>
+    (up-full-reset-search)
+    (up-find-local c: infantry-class c: 40)
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
+    (up-remove-objects search-local object-data-group-flag < landed)
+    (up-remove-objects search-local object-data-action != -1)
+    (up-create-group 0 0 c: errand)
+    (set-goal gl-errand 1)
+)
+
 (defrule
     (timer-triggered 6)
     (up-compare-goal gl-ashore > 0)
 =>
     (up-full-reset-search)
     (up-find-local c: siege-weapon-class c: 40)
-    (up-find-local c: infantry-class c: 40)
-    (up-find-local c: archery-class c: 40)
-    (up-find-local c: cavalry-class c: 40)
-    (up-find-local c: cavalry-archer-class c: 40)
-    (up-remove-objects search-local object-data-group-flag == -2)
-    (up-remove-objects search-local object-data-group-flag == wave)
-    (up-remove-objects search-local object-data-group-flag == landing)
+    (up-remove-objects search-local object-data-group-flag < landed)
     (up-remove-objects search-local object-data-action != -1)
-    (up-create-group 0 0 c: errand)
-    (set-goal gl-errand 1)
+    (up-create-group 0 0 c: thrower)
+    (set-goal gl-thrower-next 1)
+    (up-modify-goal gl-thrower-turn c:+ 1)
 )
 
 ; Whoever stands near the beach is ashore.

@@ -20,10 +20,10 @@ from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings
 
 SOGA = "yamato-6"
-BOWMAN, VILLAGER, BUILDING = "900", "904", "903"  # The classes of the game.
+BOWMAN, VILLAGER, BUILDING, THROWER = "900", "904", "903", "913"  # The classes of the game.
 IDLE, BUSY = -1, 600  # What `object-data-action` says.
 FLAGS = {"wave": 1, "landing": 2, "landed": 4, "errand": 5}  # The numbers of the groups.
-UNFLAGGED = -2
+UNFLAGGED, CLEARED = -2, 0  # Never marked, and the mark taken off again.
 GOAL, BY_THE_BEACH, HARBOUR = (77, 87), (66, 86), (45, 52)  # Only the second is so near to the beach as ashore.
 LANDED, ERRAND = FLAGS["landed"], FLAGS["errand"]
 type Place = tuple[int, int]
@@ -54,6 +54,7 @@ class Man:
     at: Place
     flag: int = LANDED
     action: int = IDLE
+    kind: str = BOWMAN
 
 
 @final
@@ -75,7 +76,7 @@ class Shore:
         found = re.finditer(r"\(defconst ([\w-]+) (\d+)\)", text)
         self.constants = {str(each[1]): int(each[2]) for each in found}
         parts = _parts(text)
-        words = ("errand", "landed", "gl-ashore > 0")
+        words = ("errand", "landed", "thrower", "gl-ashore > 0")
         self.rules = [
             (facts, actions)
             for facts, actions in parts
@@ -99,7 +100,7 @@ class Shore:
     def turn(self) -> dict[int, list[Place]]:
         """Run one turn of the timer and the passes after it. Give where each man was sent, in order."""
         self.sent = []
-        for timer in (True, False, False):
+        for timer in (True, *[False] * 6):
             for facts, actions in self.rules:
                 if all(self._holds(fact, timer=timer) for fact in facts):
                     self._act(actions)
@@ -140,8 +141,12 @@ class Shore:
             words = str(line[1]).split()
             if words[0] in {"disable-self", "enable-timer"}:
                 continue
-            if words[0] in {"set-goal", "up-modify-goal"}:
-                self.goals[words[1]] = self._value(words[-1])
+            if words[0] == "set-goal":
+                self.goals[words[1]] = self._value(words[2])
+            elif words[0] == "up-modify-goal":
+                old, new = self._value(words[1]), self._value(words[3])
+                how = words[2].partition(":")[2]
+                self.goals[words[1]] = new if how == "=" else old + new if how == "+" else old % new
             elif words[0] in {"up-get-point", "up-set-target-point", "up-get-search-state"}:
                 self._place(words)
             else:
@@ -172,9 +177,9 @@ class Shore:
                 self.groups[group] = list(self.local)
             case ["up-modify-group-flag", on, "c:", group]:
                 for man in self.groups.get(group, []):
-                    man.flag = FLAGS[group] if on == "1" else UNFLAGGED
+                    man.flag = FLAGS[group] if on == "1" else CLEARED
             case ["up-remove-objects", "1", data, how, value]:
-                self.local = [man for man in self.local if not self._meets(man, data, how, value)]
+                self.local = [man for man in self.local if not self._meets(man, data, how, value)]  # All places first.
             case ["up-remove-objects", "2", "44", "<", far]:
                 self.remote = [each for each in self.remote if math.dist(each, self.target) >= int(far)]
             case _:
@@ -184,7 +189,7 @@ class Shore:
         match words:
             case ["up-find-local", "c:", kind, *_]:
                 self.local += [
-                    man for man in self.men if kind == BOWMAN and math.dist(man.at, self.target) <= self.within
+                    man for man in self.men if man.kind == kind and math.dist(man.at, self.target) <= self.within
                 ]
             case ["up-find-remote", "c:", kind, *_]:
                 seen = self.yours.get(kind, [])
@@ -197,7 +202,8 @@ class Shore:
                 raise AssertionError(words)
 
     def _meets(self, man: Man, data: str, how: str, value: str) -> bool:
-        have = {"73": man.flag, "5": man.action, "44": int(math.dist(man.at, self.target))}[data]
+        place = self.local.index(man)
+        have = {"73": man.flag, "5": man.action, "44": int(math.dist(man.at, self.target)), "-1": place}[data]
         want = FLAGS[value] if value in FLAGS else self._value(value)
         kind = how.partition(":")[2] or how
         return {"==": have == want, "!=": have != want, ">": have > want, "<": have < want, "<=": have <= want}[kind]
@@ -215,8 +221,9 @@ def test_a_man_in_a_fight_is_left_alone() -> None:
     assert shore.turn() == {0: [GOAL]}
 
 
-def test_one_who_stands_idle_with_something_of_yours_in_reach_is_left_alone() -> None:
-    shore = Shore(Man(BY_THE_BEACH))
+def test_a_thrower_that_reads_as_idle_with_something_of_yours_in_reach_is_left_alone() -> None:
+    """Between two shots it may read as doing nothing."""
+    shore = Shore(Man(BY_THE_BEACH, kind=THROWER))
     shore.yours = {BUILDING: [(70, 86)], VILLAGER: [(90, 70)]}
     assert shore.turn() == {0: [GOAL]}
 
@@ -247,6 +254,41 @@ def test_what_lies_across_the_water_does_not_make_him_swing() -> None:
     shore.yours = {BUILDING: [(62, 23)]}  # Your first town, on his own side of the river.
     for _ in range(3):
         assert set(shore.turn()[0]) == {GOAL}
+
+
+def test_one_who_was_sent_before_goes_on_to_who_stands_10_tiles_away() -> None:
+    """With the mark of an errand the order of the landing leaves him, so he would stand for good."""
+    shore = Shore(Man(GOAL, flag=ERRAND))
+    shore.yours = {VILLAGER: [(87, 87)]}
+    assert shore.turn() == {0: [(87, 87)]}
+
+
+def test_one_who_stands_near_something_holds_nobody_back() -> None:
+    near, far = Man((78, 87), flag=ERRAND), Man((60, 90), flag=ERRAND)
+    shore = Shore(near, far)
+    shore.yours = {BUILDING: [(80, 87)]}
+    assert shore.turn() == {0: [(80, 87)], 1: [(80, 87)]}
+
+
+def test_each_thrower_is_looked_at_by_itself() -> None:
+    busy_place, free = Man((78, 87), flag=ERRAND, kind=THROWER), Man((60, 90), flag=ERRAND, kind=THROWER)
+    shore = Shore(busy_place, free)
+    shore.yours = {BUILDING: [(80, 87)]}
+    sent = [shore.turn() for _ in range(2)]
+    assert [turn[0] for turn in sent] == [[], []]  # It has a building in reach.
+    assert [(80, 87)] in [turn[1] for turn in sent]
+
+
+def test_a_thrower_in_reach_of_nothing_on_its_land_is_sent() -> None:
+    shore = Shore(Man((53, 60), flag=ERRAND, kind=THROWER))
+    shore.yours = {VILLAGER: [(51, 53)], BUILDING: [(90, 90)]}  # The villager is over the river, 7 tiles away.
+    assert shore.turn() == {0: [(90, 90)]}
+
+
+def test_a_soldier_whose_mark_was_taken_off_is_not_taken() -> None:
+    shore = Shore(Man(GOAL, flag=CLEARED))
+    shore.yours = {VILLAGER: [(95, 60)]}
+    assert shore.turn() == {0: []}
 
 
 def test_nobody_is_taken_who_did_not_come_by_ship() -> None:

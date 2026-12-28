@@ -93,11 +93,13 @@ def _into(part: str, mark: str, text: str) -> str:
 
 
 def _errand(plan: Landing, part: str) -> str:
-    """Drop from the targets of an errand what lies across the water."""
-    rules = Rules()
-    for start in range(0, len(plan.off), CIRCLES_A_RULE):
-        rules.rule(["goal gl-errand 3"], across(plan.off[start : start + CIRCLES_A_RULE], "gl-errand-off"))
-    return _into(part, "; across\n", "".join(f"{line}\n" for line in rules.lines))
+    """Drop from the targets of an errand, and from what is in reach, what lies across the water."""
+    for mark, goal in (("; across\n", "goal gl-errand 3"), ("; across-reach\n", "goal gl-thrower-next 3")):
+        rules = Rules()
+        for start in range(0, len(plan.off), CIRCLES_A_RULE):
+            rules.rule([goal], across(plan.off[start : start + CIRCLES_A_RULE], "gl-errand-off"))
+        part = _into(part, mark, "".join(f"{line}\n" for line in rules.lines))
+    return part
 
 
 def _siege(plan: Landing, part: str) -> str:
