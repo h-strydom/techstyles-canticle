@@ -111,6 +111,7 @@ def test_the_suite_has_tests_that_must_fail() -> None:
     assert [entry.name for entry in ENTRIES if entry.broken] == [
         "wall, no order (must FAIL)",
         "soldier who stands (must FAIL)",
+        "flag: own fewer (must FAIL)",
     ]
 
 
@@ -322,3 +323,8 @@ def test_a_landing_begins_with_the_order_to_garrison_and_ends_on_a_beach() -> No
     for name in ("unload", "unload in another way"):
         goal = by_name[name].effects[0]
         assert scenario.map_manager.get_tile(goal.location_x, goal.location_y).terrain_id == beach
+
+
+def test_the_tests_of_the_flag_lie_on_one_small_map(tmp_path: Path) -> None:
+    assert main(["suite", str(tmp_path), "--test", "flag"]) == 0
+    assert [path.name for path in tmp_path.iterdir()] == ["canticle-suite-alone.aoe2scenario"]
