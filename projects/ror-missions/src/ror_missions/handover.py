@@ -32,7 +32,7 @@ from ror_missions.changes import found_later, handed_over
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
-from ror_missions.joined import say
+from ror_missions.joined import groups, lines, say
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP
@@ -127,8 +127,6 @@ def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Ob
         _ = found.new_effect.change_ownership(
             source_player=NOBODY, target_player=person, selected_object_ids=rest, flash_object=0
         )
-    for each in say(scenario, person, there, anew, numbers):
-        _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
     for thing in sorted(anew, key=lambda each: new_object(each.kind) != CENTER):
         made = _anew(scenario, person, others, thing, numbers[thing.id])
         _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
@@ -168,4 +166,23 @@ def hand_over(scenario: Scenario, original: Original, numbers: dict[int, int], m
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
         _come(found, person, _cover(_near(there, original.width)))
+        if _built(there):  # A camp with a building says what it is. The others are named in _others_say.
+            for each in say(scenario, person, lines(tuple(there), mission), numbers, handed=True):
+                _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
         _give(scenario, original, found, there, numbers)
+    _others_say(scenario, original, numbers, mission, towns)
+
+
+def _built(camp: list[Object]) -> bool:
+    return any(object_name(thing.kind) in BUILDINGS for thing in camp)
+
+
+def _others_say(
+    scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, towns: list[list[Object]]
+) -> None:
+    """Name the men and ships of nobody who are in no camp with a building, when they become the person's."""
+    inside = {thing.id for camp in towns if _built(camp) for thing in camp}
+    nobodys = (*gaia(original.neutral)[0], *found_later(original, mission))
+    loose = {thing.id: thing for thing in nobodys if thing.id not in inside and not left_out(thing.kind)}
+    for group in groups(list(loose.values())):
+        _ = say(scenario, you(original).number, lines(tuple(group), mission), numbers, handed=False)

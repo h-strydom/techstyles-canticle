@@ -115,4 +115,4 @@ Status: proposed
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - Hasdrubal builds a lost Barracks or Stable again, as a general opponent does.
 - **At second 0** (computed from the places in the file, not seen in the game): four of your soldiers stand within 3.5 tiles of soldiers of Hasdrubal. The nearest is your Short Swordsman at (29, 75), 1.6 tiles from one of his. So they fight at once, and not from minute 1. The wiki and the full guide say that he attacks at once. We leave the places as the file has them.
-- **When something joins you**, a message in the middle of the screen says so: "A camp has joined you" (3 times) ([Gaia](../README.md#gaia)). Not seen in the game.
+- **When something joins you**, a message in the middle of the screen says so: "A camp has joined you" (3 groups). With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

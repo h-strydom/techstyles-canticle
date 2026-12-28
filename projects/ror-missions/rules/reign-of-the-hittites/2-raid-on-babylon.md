@@ -153,4 +153,4 @@ Status: approved
 - How does the War Chest behave ([try 4](../../tries.md))? An Artifact cannot be destroyed. Whether a War Chest can is not known.
 - The old version called it a defeat when the chest is destroyed. The file does not.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
-- **When something joins you**, a message in the middle of the screen says so: "Four Villagers have joined you", "A camp has joined you" (3 times) ([Gaia](../README.md#gaia)). Not seen in the game.
+- **When something joins you**, a message in the middle of the screen says so: "A camp has joined you" (3 groups), "Villagers have joined you", "Cavalry have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

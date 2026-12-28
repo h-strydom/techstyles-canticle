@@ -147,3 +147,4 @@ Status: proposed
 - In the original the orange Triremes can destroy your far Government Center, and you cannot prevent it. We leave that out. The owner calls it a good improvement, and it stands in the [comfort list](../../comfort.md).
 - **No opponent has a script.** All four Persians are guards: they fight what comes near, and that the game does by itself. So none of them goes for your villagers first, and the Cavalry follows only as far as the game makes it.
 - Their Triremes never attack the far Government Center, because nothing sends them.
+- **When something joins you**, a message in the middle of the screen says so: "Soldiers have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

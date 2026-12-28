@@ -87,3 +87,4 @@ Status: proposed
 
 - The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win in the original. With us it does, as [comfort](../README.md#comfort).
 - When Prince Shotoku falls, the file says nothing.
+- **When something joins you**, a message in the middle of the screen says so: "Soldiers have joined you", "Heavy Transports have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
