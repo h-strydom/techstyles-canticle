@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import cast, override
 
 from AoE2ScenarioParser import settings  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.exceptions.asp_exceptions import AoE2ScenarioParserError  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.helper.incremental_generator import IncrementalGenerator  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.trigger import (  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -30,6 +31,8 @@ AFTER_THE_FIELDS = "(after the last field)"
 AFTER_THE_PACKED_PART = "(after the packed part)"
 
 FOREVER = 1_000_000  # Seconds of the game, about 12 days.
+# The kinds of condition that ask how many objects a player has.
+OWN_OBJECTS, OWN_FEWER_OBJECTS = int(ConditionId.OWN_OBJECTS), int(ConditionId.OWN_FEWER_OBJECTS)
 
 type Trigger = LibraryTrigger
 type Value = int | float | str | bytes | list[Value] | dict[str, Value] | None
