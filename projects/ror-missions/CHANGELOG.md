@@ -8,6 +8,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- While a Wonder counts, the game's own kind of counter stands under the objectives, red for an enemy and blue for yours, with the seconds left out of 1000. It goes when the Wonder falls. It takes the place of the line that counted down 2000 years among the objectives.
+- While the Wonder of an enemy counts, you see it and the ground around it. Before, you had to find it.
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.
 - Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
 - Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
@@ -96,6 +98,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Alexander the Great: Lydia's counter and the sight of its Wonder are there from the first seconds. The Wonders of the Persian Army and of Eber-Nari get both once they are finished, each with its own counter.
 - Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked, and opens again only when they have a Farm again. Before, the tick was taken back at once.
 - Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is taken back only when an enemy has a Wonder again. Before, it was taken back at once.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.

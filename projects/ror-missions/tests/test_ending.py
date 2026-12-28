@@ -14,9 +14,10 @@ from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.camps import BUILDINGS, camps, gaia
 from ror_missions.comfort import Comfort, switched_on
+from ror_missions.countdown import HELD_SECONDS
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
-from ror_missions.ending import HELD_SECONDS, end
+from ror_missions.ending import end
 from ror_missions.goals import described, must_build
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
@@ -210,8 +211,8 @@ def test_the_standard_rules_count_for_everybody() -> None:
     by_id = {trigger.trigger_id: trigger for trigger in triggers}
     (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
     woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-    (counts, *breaks, line) = woken
-    assert line.display_on_screen  # The years that are left (test_countdown.py).
+    (counts, *breaks) = woken
+    (timer,) = (each.timer for each in starts.effects if each.effect_type == EffectId.DISPLAY_TIMER)
     (win,) = (each for each in held.values() if each.name.startswith("You (1) wins: holds all Artifacts"))
     assert (counts.enabled, counts.looping) == (0, 1)
     assert counts.conditions[0].timer == counts.effects[0].quantity
@@ -221,7 +222,8 @@ def test_the_standard_rules_count_for_everybody() -> None:
     for one in breaks:
         effects = [(EffectId(each.effect_type).name, each.trigger_id) for each in one.effects]
         assert ("DEACTIVATE_TRIGGER", counts.trigger_id) in effects
-        assert ("DEACTIVATE_TRIGGER", line.trigger_id) in effects
+        (cleared,) = (each.timer for each in one.effects if each.effect_type == EffectId.CLEAR_TIMER)
+        assert cleared == timer  # The counter on the screen goes too (test_countdown.py).
         assert ("ACTIVATE_TRIGGER", starts.trigger_id) in effects
         (zero,) = (each for each in one.effects if each.effect_type == EffectId.CHANGE_VARIABLE)
         assert (zero.variable, zero.quantity, zero.operation) == (win.conditions[0].variable, 0, 1)

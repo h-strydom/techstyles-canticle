@@ -1,0 +1,137 @@
+"""Lets you see the Wonder of an enemy and the ground around it while it counts.
+
+A Map Revealer is made for you, and taken away when the Wonder is gone. A Wonder that stands from the start, or that is
+built at a set place, gets it there. Where a script builds its Wonder wherever it finds room, no trigger knows the
+place, so triggers search the map for it: first the large squares, then the small ones of the square in which it is.
+
+Nobody gets sight of your Wonder. Ships go for what their owner has seen (seeing.py), so it would change his attacks.
+"""
+
+from itertools import product
+
+from ror_missions.allowed import WONDER
+from ror_missions.conversion import switched
+from ror_missions.goals import label, you
+from ror_missions.names import object_name
+from ror_missions.originals import Original, Player
+from ror_missions.seeing import REVEALER
+from ror_missions.settings import all_settings
+from scenarios.library import Scenario, Trigger, new_trigger
+
+BLOCK, CELL = 40, 10  # Tiles of a side of the squares that are searched.
+OFFSETS = (-6, 0, 6)  # Of the revealers around the middle. Each sees 4 tiles, and a Wonder may lie at an edge.
+SETTLED = 2  # Seconds, as for all that a trigger does at the start.
+FINISHED = 2  # A building that still goes up has a lower state.
+
+type Area = tuple[int, int, int, int]  # From x and y, to x and y.
+
+
+def _spots(original: Original, middle: tuple[int, int]) -> list[tuple[int, int]]:
+    """Give the places of the revealers around a place, all on the map."""
+    xs, ys = (
+        sorted({min(max(at + offset, 0), size - 1) for offset in OFFSETS})
+        for at, size in zip(middle, (original.width, original.height), strict=True)
+    )
+    return list(product(xs, ys))
+
+
+def _squares(area: Area, side: int) -> list[Area]:
+    x1, y1, x2, y2 = area
+    return [
+        (x, y, min(x + side - 1, x2), min(y + side - 1, y2))
+        for x, y in product(range(x1, x2 + 1, side), range(y1, y2 + 1, side))
+    ]
+
+
+def _make(trigger: Trigger, person: int, spots: list[tuple[int, int]]) -> None:
+    for x, y in spots:
+        _ = trigger.new_effect.create_object(
+            object_list_unit_id=REVEALER, source_player=person, location_x=x, location_y=y
+        )
+
+
+def _take(trigger: Trigger, person: int, spots: list[tuple[int, int]]) -> None:
+    xs, ys = [x for x, _ in spots], [y for _, y in spots]
+    _ = trigger.new_effect.remove_object(
+        object_list_unit_id=REVEALER,
+        source_player=person,
+        area_x1=min(xs),
+        area_y1=min(ys),
+        area_x2=max(xs),
+        area_y2=max(ys),
+    )
+
+
+def _disabled(scenario: Scenario, name: str) -> Trigger:
+    trigger = new_trigger(scenario, name)
+    trigger.enabled = False
+    return trigger
+
+
+def _stands(trigger: Trigger, number: int, area: Area, *, gone: bool = False) -> None:
+    """Ask whether his finished Wonder stands in the area, or no longer does."""
+    (wonder,) = switched((WONDER,), "buildings")
+    x1, y1, x2, y2 = area
+    _ = trigger.new_condition.objects_in_area(
+        quantity=1,
+        object_list=wonder,
+        source_player=number,
+        object_state=FINISHED,
+        area_x1=x1,
+        area_y1=y1,
+        area_x2=x2,
+        area_y2=y2,
+        inverted=int(gone),
+    )
+
+
+def _search(scenario: Scenario, original: Original, person: int, player: Player, begins: Trigger) -> None:
+    for block in _squares((0, 0, original.width - 1, original.height - 1), BLOCK):
+        looks = _disabled(scenario, f"sight of {label(player)}: in the square at {block[0]}, {block[1]}?")
+        _stands(looks, player.number, block)
+        _ = begins.new_effect.activate_trigger(trigger_id=looks.trigger_id)
+        for cell in _squares(block, CELL):
+            found = _disabled(scenario, f"sight of {label(player)}: at {cell[0]}, {cell[1]}")
+            gone = _disabled(scenario, f"sight of {label(player)}: gone from {cell[0]}, {cell[1]}")
+            _stands(found, player.number, cell)
+            _stands(gone, player.number, cell, gone=True)
+            spots = _spots(original, (cell[0] + CELL // 2, cell[1] + CELL // 2))
+            _make(found, person, spots)
+            _take(gone, person, spots)
+            _ = found.new_effect.activate_trigger(trigger_id=gone.trigger_id)
+            _ = looks.new_effect.activate_trigger(trigger_id=found.trigger_id)
+
+
+def _known(mission: str, player: Player) -> list[tuple[int, int]]:
+    """Give where his Wonder stands from the start, or where his script begins it."""
+    found = [(int(each.x), int(each.y)) for each in player.objects if object_name(each.kind) == WONDER]
+    town = all_settings().get(mission, {}).get(str(player.number), {}).get("town", {})
+    if monument := town.get("monument"):
+        found.append((monument["x"], monument["y"]))
+    return found
+
+
+def see_wonder(
+    scenario: Scenario,
+    original: Original,
+    mission: str,
+    player: Player,
+    triggers: tuple[Trigger, list[Trigger]],
+) -> None:
+    """Show you his Wonder while it counts. The triggers are: he has it, and each with which he lost it."""
+    begins, breaks = triggers
+    person = you(original).number
+    if player.number == person:
+        return
+    town = all_settings().get(mission, {}).get(str(player.number), {}).get("town", {})
+    if places := _known(mission, player):
+        for place in places:
+            sees = _disabled(scenario, f"sight of {label(player)} at {place[0]}, {place[1]}")
+            _ = sees.new_condition.timer(timer=SETTLED)
+            _make(sees, person, _spots(original, place))
+            _ = begins.new_effect.activate_trigger(trigger_id=sees.trigger_id)
+            for lost in breaks:
+                _ = lost.new_effect.deactivate_trigger(trigger_id=sees.trigger_id)
+                _take(lost, person, _spots(original, place))
+    elif "wonder" in town:
+        _search(scenario, original, person, player, begins)
