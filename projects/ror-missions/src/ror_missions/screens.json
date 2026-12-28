@@ -49,6 +49,7 @@
     ]
   },
   "yamato": {
+    "finished": true,
     "map": 1,
     "colour": "red",
     "missions": [

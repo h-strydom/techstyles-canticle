@@ -32,7 +32,7 @@ from ror_missions.changes import found_later, handed_over
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
-from ror_missions.joined import Screen, groups, lines
+from ror_missions.joined import Screen, groups, lines, seen_at_the_start
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP
@@ -167,7 +167,7 @@ def hand_over(screen: Screen, scenario: Scenario, original: Original, numbers: d
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
         _come(found, person, _cover(_near(there, original.width)))
         if _built(there):  # A camp with a building says what it is. The others are named in _others_say.
-            for each in screen.say(lines(tuple(there), mission), numbers, handed=True):
+            for each in screen.say(lines(tuple(there), mission), numbers, handed=True, seen=frozenset()):
                 _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
         _give(scenario, original, found, there, numbers)
     _others_say(screen, original, numbers, mission, towns)
@@ -184,5 +184,6 @@ def _others_say(
     inside = {thing.id for camp in towns if _built(camp) for thing in camp}
     nobodys = (*gaia(original.neutral)[0], *found_later(original, mission))
     loose = {thing.id: thing for thing in nobodys if thing.id not in inside and not left_out(thing.kind)}
+    seen = seen_at_the_start(list(loose.values()), you(original).objects)
     for group in groups(list(loose.values())):
-        _ = screen.say(lines(tuple(group), mission), numbers, handed=False)
+        _ = screen.say(lines(tuple(group), mission), numbers, handed=False, seen=seen)

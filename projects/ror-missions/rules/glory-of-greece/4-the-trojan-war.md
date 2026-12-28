@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cd31d60bfcda8dfd -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ef75a9b2b6e7b882 -->
 
 ## 1. Factions
 
@@ -65,7 +65,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - Paris of Trojan Defenders (3) at (82, 95) is destroyed
 - hold the Artifact at (80, 95)
 
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. Whether it wins with us is in [the rules](../README.md#comfort).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 

@@ -22,6 +22,7 @@ MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)
 MIDDLE = 1  # The panel of a message, between the top of the screen and its centre.
 SET, ADD, SUBTRACT = 1, 2, 3  # Operations on a variable.
 EQUAL, AT_LEAST = 0, 4  # Comparisons of a variable.
+LATER = 8  # A second after the start of a mission: what joins from then on is news.
 
 
 # For each mission: what each group says when all of it joins at once, and when only one of it does.
@@ -131,7 +132,16 @@ def _triggers(mission: str) -> list[Trigger]:
     return triggers
 
 
-OURS = ("joined: ", "looks for: ", "joining", "counts for joined", "no more: ", "the screen is free again")
+OURS = (
+    "joined: ",
+    "looks for: ",
+    "joining",
+    "counts for joined",
+    "no more: ",
+    "the screen is free again",
+    "yours from the start",
+    "what joins from now on is news",
+)
 CAMP = "you come to what belongs to nobody"
 
 
@@ -292,8 +302,8 @@ def test_each_group_says_one_line_for_all_that_join_and_one_for_one(mission: str
     said = list[tuple[str, str]]()
     for group in _groups(mission):
         started, things = _switched(mission, group), _wanted(mission, group)
-        (together,) = _played(mission, {1: _having(things)}, started)
-        (alone,) = _played(mission, {1: _having(things[:1])}, started)
+        (together,) = _played(mission, {LATER: _having(things)}, started)
+        (alone,) = _played(mission, {LATER: _having(things[:1])}, started)
         said.append((together, alone))
     assert said == LINES.get(mission, [])
 
@@ -304,9 +314,9 @@ def test_those_who_join_one_after_another_are_named_together_and_only_once(missi
         started, things = _switched(mission, group), _wanted(mission, group)
         if len(things) < 2 or started:
             continue
-        one_by_one = {1: _having(things[:1]), 2: _having(things)}
+        one_by_one = {LATER: _having(things[:1]), LATER + 1: _having(things)}
         assert len(_played(mission, one_by_one, started)) == 1
-        later = {1: _having(things[:1]), 10: _having(things)}
+        later = {LATER: _having(things[:1]), LATER + 9: _having(things)}
         assert len(_played(mission, later, started)) == 1
 
 
@@ -351,7 +361,7 @@ def test_a_line_comes_also_when_one_of_its_group_is_dead(mission: str) -> None:
         for lost in things if len(things) < 8 else things[::7]:
             left = [each for each in things if each != lost]
             if left:
-                assert len(_played(mission, {1: _having(left, [lost])}, started)) == 1, lost
+                assert len(_played(mission, {LATER: _having(left, [lost])}, started)) == 1, lost
 
 
 @pytest.mark.parametrize("mission", LINES)
@@ -360,7 +370,7 @@ def test_each_line_waits_until_the_one_before_it_has_gone(mission: str) -> None:
     groups = _groups(mission)
     things = [thing for group in groups for thing in _wanted(mission, group)]
     started = tuple(trigger for group in groups for trigger in _switched(mission, group))
-    seconds = [second for second, _ in _timed(mission, {1: _having(things)}, started)]
+    seconds = [second for second, _ in _timed(mission, {LATER: _having(things)}, started)]
     assert len(seconds) == len(groups)
     assert all(later - earlier >= 10 for earlier, later in pairwise(seconds))
 
@@ -382,3 +392,24 @@ def test_each_branch_of_an_or_is_one_condition(mission: str) -> None:
         if _ours(trigger) and ConditionId.OR in kinds:
             assert kinds[1::2] == [ConditionId.OR] * len(kinds[1::2]), trigger.name
             assert ConditionId.OR not in kinds[::2], trigger.name
+
+
+def _group_of(mission: str, text: str) -> tuple[list[Thing], tuple[Trigger, ...]]:
+    """Give the things of the group of a mission that says the text, and what a camp switches on for it."""
+    group = next(each for each in _groups(mission) if any(line.effects[0].message.startswith(text) for line in each))
+    return _wanted(mission, group), _switched(mission, group)
+
+
+@pytest.mark.parametrize(("mission", "text"), [("yamato-1", "A Light Transport"), ("imperium-romanum-2", "Villagers")])
+def test_what_is_yours_from_the_start_is_not_news(mission: str, text: str) -> None:
+    """The Assassins: a Priest sees the Light Transport from the start, and its line stood there before any move."""
+    things, started = _group_of(mission, text)
+    for second in range(5):
+        assert _played(mission, {second: _having(things)}, started) == []
+
+
+def test_those_who_join_after_one_who_was_yours_at_the_start_are_still_named() -> None:
+    mission = "imperium-romanum-2"  # Villagers near a tower of yours.
+    things, started = _group_of(mission, "Villagers")
+    for rest, said in ((things, "Villagers have joined you"), (things[:2], "A Villager has joined you")):
+        assert _played(mission, {2: _having(things[:1]), 30: _having(rest)}, started) == [said]

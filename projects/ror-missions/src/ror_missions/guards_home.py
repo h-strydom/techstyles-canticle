@@ -122,7 +122,8 @@ def _call(rules: Rules, number: int, places: Sequence[Post], far: int, beaches: 
             f"up-filter-distance c: {low} c: {high}",
             *(f"up-find-local c: {kind} c: 40" for kind in CLASSES),
             "up-remove-objects search-local object-data-action != -1",
-            "up-remove-objects search-local object-data-group-flag != -2",
+            # Without a mark it reads -2. Whether one that was taken off reads so again, or 0, is not known (mark.py).
+            "up-remove-objects search-local object-data-group-flag > 0",
         ]
         for beach in beaches:
             actions += [*_at(beach), "up-remove-objects search-local object-data-distance g:< gl-ashore"]

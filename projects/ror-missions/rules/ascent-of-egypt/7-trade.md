@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 16e82afc8c870ff5 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20f9d5169924ff3e -->
 
 ## 1. Factions
 
@@ -64,7 +64,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - 500 stone at one moment
 - 500 gold at one moment
 
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. Whether it wins with us is in [the rules](../README.md#comfort).
 
 **You lose** when you are defeated.
 

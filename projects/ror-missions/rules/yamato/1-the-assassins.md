@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bcaeeec63d57f654 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7ed559103a9d662 -->
 
 ## 1. Factions
 
@@ -69,7 +69,7 @@ No counterpart in Return of Rome:
 
 - the Chieftain of Jomon Tribes (3) at (53, 9) is destroyed
 
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. Whether it wins with us is in [the rules](../README.md#comfort).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
@@ -86,6 +86,7 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 
 ### Differences from the original
 
+- To defeat both tribes wins, as [comfort](../README.md#comfort). The file names no enemy.
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
 - You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
@@ -116,4 +117,5 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
-- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you", "A Light Transport has joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Both were seen in the game on 2026-12-28. The Light Transport that a Priest sees from the start is yours at once and gets no message.
+- **Seen in the game on 2026-12-28:** the campaign screen, the slide with its voice before and after, and the view on Xu Fu. Both villages and the Axemen join. No attack came until 14:23. It is won by the Chieftain and lost with Xu Fu, and mission 2 opens after the win.
