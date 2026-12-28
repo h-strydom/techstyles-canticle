@@ -17,6 +17,7 @@ from ror_missions.settings import all_settings
 CANAAN = "ascent-of-egypt-12"
 HARD = "(difficulty <= 1)"
 PICK = "(up-create-group 0 0 c: wave)"
+LAST: dict[int, int] = {}  # By second: the size of the wave before. Without one it was large.
 
 
 def _script(mission: str = CANAAN, number: int = 2) -> str:
@@ -25,7 +26,13 @@ def _script(mission: str = CANAAN, number: int = 2) -> str:
 
 def _wave(second: int, size: int, ready: int, largest: int = 16, *, town: str = "hard") -> tuple[int, int]:
     """Run one pass. Give the size that the picking rules see, and the size that stays for the next pass."""
-    goals = {"gl-time": second, "gl-wave-size": size, "gl-ready": ready, "gl-largest": largest}
+    goals = {
+        "gl-time": second,
+        "gl-wave-size": size,
+        "gl-ready": ready,
+        "gl-largest": largest,
+        "gl-last": LAST.get(second, 40),
+    }
     seen = size
     for rule in rules(_script()):
         facts, _, actions = rule.partition("=>")
@@ -128,3 +135,10 @@ def test_a_rich_town_researches_what_would_come_later_and_keeps_more_at_home() -
     assert any("(research " in rule for rule in rich)
     assert any("(up-modify-goal gl-over c:+ 2)" in rule for rule in rich)
     assert all(HARD in rule.partition("=>")[0] for rule in rich)
+
+
+@pytest.mark.parametrize(("last", "sent"), [(12, 18), (16, 24), (24, 32)])
+def test_the_riches_grow_a_wave_by_half_at_most(last: int, sent: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """From 15 to 32 at once is a wall out of nowhere."""
+    monkeypatch.setitem(LAST, 970, last)
+    assert _wave(970, 16, 60, town="rich") == (sent, 16)

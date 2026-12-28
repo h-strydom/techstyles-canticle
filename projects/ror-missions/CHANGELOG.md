@@ -10,7 +10,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
 - Towns that attack often go on training villagers between their waves.
-- On Hard an enemy wave leaves on its minute although some of the last one are still out, and a rich enemy sends larger waves and researches more.
+- On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
+- In every mission, the soldiers whom an enemy trains walk from the door of their building to a place nearby, so no row of them stands in front of it. Guards who start at a door stay there.
 - Enemy towns send fewer villagers to gold that they do not use, and get their villagers sooner.
 - Buildings and soldiers that you must destroy to win are not added to, such as the Barracks in Fujiwara Revolts.
 - Enemy towns have more villagers on Moderate and Hard, and farm more where their berries and animals are not enough.

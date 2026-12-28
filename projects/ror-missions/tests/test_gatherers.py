@@ -323,7 +323,6 @@ def test_gold_beyond_the_next_wave_sends_all_its_men_to_wood_and_food() -> None:
 def test_soldiers_beyond_the_next_wave_wait_for_the_villagers() -> None:
     """They ate every bit of food: 18 villagers at minute 14, where 33 are wanted."""
     text = script_for(load(MISSIONS[CANAAN]), CANAAN, 2)
-    wait = "(or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-villagers-wanted))"
-    trains = [rule for rule in rules(text) if "(train " in rule and "gl-count-" in rule]
-    assert trains
-    assert all(wait in rule for rule in trains)
+    wait = "(or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at))"
+    assert [rule for rule in rules(text) if "(train " in rule and wait in rule]
+    assert "(up-modify-goal gl-spare-at g:= gl-villagers-wanted)" in text

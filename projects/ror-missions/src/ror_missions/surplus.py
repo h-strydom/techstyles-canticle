@@ -47,7 +47,9 @@ def add_the_spare(rules: Rules, settings: Settings) -> None:
     if not presses(settings):
         rules.rule([HARD, f"up-compare-goal gl-time c:>= {CALM_FROM}"], [*_calm(), add])
         return
-    rules.constant("gl-fifths", 279)
+    for name, goal in {"gl-fifths": 279, "gl-last": 282, "gl-noted": 283}.items():
+        rules.constant(name, goal)
+    rules.rule([HARD], [f"set-goal gl-last {GROUP}", "set-goal gl-noted 0", "disable-self"])
     late = f"up-compare-goal gl-time c:>= {FROM}"
     rules.rule(
         [HARD, late],
@@ -60,14 +62,15 @@ def add_the_spare(rules: Rules, settings: Settings) -> None:
             f"up-modify-goal gl-fifths c:* {FIFTHS}",
         ],
     )
-    rules.rule(
-        [HARD, late, *RICH],
-        [
-            f"set-goal gl-extra {GROUP}",
-            "up-modify-goal gl-fifths g:= gl-ready",
-            f"up-modify-goal gl-fifths c:* {RICH_FIFTHS}",
-        ],
-    )
+    if "monument" not in settings.get("town", {}):  # Whoever builds one keeps its wood for it.
+        rules.rule(
+            [HARD, late, *RICH],
+            [
+                f"set-goal gl-extra {GROUP}",
+                "up-modify-goal gl-fifths g:= gl-ready",
+                f"up-modify-goal gl-fifths c:* {RICH_FIFTHS}",
+            ],
+        )
     rules.rule([HARD, late], [*_within(), add])
 
 
@@ -81,6 +84,12 @@ def _within() -> list[str]:
         "up-modify-goal gl-extra-most g:= gl-largest",
         f"up-modify-goal gl-extra-most c:* {TIMES}",
         f"up-modify-goal gl-extra-most c:min {GROUP}",
+        "up-modify-goal gl-extra-most g:- gl-wave-size",
+        "up-modify-goal gl-extra g:min gl-extra-most",
+        # Pay grows, and no wall comes out of nowhere: at most half more than the last wave.
+        "up-modify-goal gl-extra-most g:= gl-last",
+        "up-modify-goal gl-extra-most c:* 3",
+        "up-modify-goal gl-extra-most c:/ 2",
         "up-modify-goal gl-extra-most g:- gl-wave-size",
         "up-modify-goal gl-extra g:min gl-extra-most",
         "up-modify-goal gl-extra c:max 0",
@@ -106,5 +115,11 @@ def _calm() -> list[str]:
 
 def take_the_spare_off(rules: Rules, settings: Settings) -> None:
     """Give the wave its size of the sheet again. This stands after the pick."""
-    if takes_the_spare(settings):
-        rules.rule([HARD], ["up-modify-goal gl-wave-size g:- gl-extra"])
+    if not takes_the_spare(settings):
+        return
+    if presses(settings):
+        # Once for each wave, in the pass of its pick, while the size still holds what was added.
+        left = [HARD, "goal gl-left 1", "goal gl-noted 0"]
+        rules.rule(left, ["up-modify-goal gl-last g:= gl-wave-size", "set-goal gl-noted 1"])
+        rules.rule([HARD, "up-compare-goal gl-left != 1"], ["set-goal gl-noted 0"])
+    rules.rule([HARD], ["up-modify-goal gl-wave-size g:- gl-extra"])

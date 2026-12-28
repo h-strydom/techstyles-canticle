@@ -157,7 +157,7 @@ def test_the_canaanites_have_room_near_every_building() -> None:
         assert any(math.dist(place, maker) <= 12 for place in found), maker
 
 
-DOOR = 6  # So far from the middle of a building is nobody at its door.
+DOOR = 5  # So far from a building is nobody at its door. A Stable in a corner of Canaan has no room farther off.
 
 
 @final
@@ -241,6 +241,7 @@ def test_whoever_waits_at_a_door_is_sent_to_its_place(mission: str, number: int)
     """Also where a post of guards who start there is near: in Canaan one lies 6 tiles from the Archery Range."""
     original, player, his = _his(mission, number)
     found = places(original, player, his)
-    for (x, y), place in doors(original, player, his, found):
+    for door in doors(original, player, his, found):
+        (x, y), place = door.spot, door.place
         for man in ((x + 2, y + 2), (x - 2, y + 2), (x, y + 2.5), (x + 2.5, y)):
             assert place in called_to(mission, number, man), ((x, y), man)

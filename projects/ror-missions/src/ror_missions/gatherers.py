@@ -35,6 +35,8 @@ SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
 FARM_NOW = 100  # For whoever presses: more never lay there, and his food gatherers stood without a Farm.
 GOLD_AT_LEAST = 500  # Above this gold is plenty, at the lowest, for whoever presses.
+AGE_GOAL = 284  # 1 while the gold is for an age.
+IRON, COMPLETE = 103, 3  # The technology of the Iron Age, and the status of one that is done.
 REACH = 30  # Tiles. The walk with a load that general/town.per allows.
 FARM_WOOD = 300  # So much wood lies there for a further Farm, so that ships and transports are not kept waiting.
 EVERY = 60  # Seconds.
@@ -71,12 +73,13 @@ def _gone(kind: str, farm: int) -> list[str]:
     return [none, f"wood-amount < {farm}"] if kind == "food" else [none]
 
 
-def balance(waits: list[str], gold: int = 0, share: int = 0) -> str:
+def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> str:
     """Return the rules. `waits` is what a farm waits for.
 
     With `gold`, the gold of one of his largest waves, gold is plenty above that already: it lay unused while food and
     wood held his attacks back (Acropolis, minute 9: 771 of gold, 61 of food). Then half of his `share` of gold goes to
     each of the two, and a Farm waits for less wood, because it never had more (Canaan: under 60 up to minute 14).
+    While he saves for an age with the gold `age` as its price, gold is plenty only beyond that price and a wave.
     """
     farm = FARM_NOW if gold else FARM_WOOD
     bounds = dict(BOUNDS)
@@ -89,6 +92,12 @@ def balance(waits: list[str], gold: int = 0, share: int = 0) -> str:
     rules.constant("gl-balance-at", GOALS + len(PAIRS))
     rules.constant("gl-farms-short", GOALS + len(PAIRS) + 1)
     rules.rule(["true"], [*forgotten(), "set-goal gl-balance-at 0", "disable-self"])
+    saves = bool(gold and age)
+    if saves:
+        rules.constant("gl-age-gold", AGE_GOAL)
+        rules.rule(["true"], ["set-goal gl-age-gold 0"])
+        price = age + gold
+        rules.rule([f"up-research-status c: {IRON} < {COMPLETE}", f"gold-amount < {price}"], ["set-goal gl-age-gold 1"])
     due = "up-compare-goal gl-time g:>= gl-balance-at"
     later = ["up-modify-goal gl-balance-at g:= gl-time", f"up-modify-goal gl-balance-at c:+ {EVERY}"]
     for source, short in PAIRS:
@@ -99,6 +108,8 @@ def balance(waits: list[str], gold: int = 0, share: int = 0) -> str:
         over = f"or ({short}-amount > {bounds[short].enough}) ({source}-amount < {bounds[source].low})"
         rules.rule([f"goal {moved} 1", due, over], back)
         rules.rule([f"goal {moved} 1", due, *_gone(short, farm)], back)
+        if saves and source == "gold":
+            rules.rule([f"goal {moved} 1", due, "goal gl-age-gold 1"], back)
         # So each can give back all that he got, and no share goes below nothing.
         chain = [f"gl-moved-{other}-{source}" for other in bounds if other != source]
         chain += [f"gl-moved-{short}-{other}" for other in bounds if other != short]
@@ -106,6 +117,7 @@ def balance(waits: list[str], gold: int = 0, share: int = 0) -> str:
             [
                 f"goal {moved} 0",
                 *(f"goal {each} 0" for each in chain),
+                *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
                 due,
                 f"{short}-amount < {bounds[short].short}",
                 f"{source}-amount > {bounds[source].plenty}",
