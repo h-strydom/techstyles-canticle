@@ -128,6 +128,7 @@ Status: proposed
 - **Does** (assumed): General opponent, slow.
 - **Does** (described, Full guide and Wiki excerpt): Falls to your first swordsmen when you go at once for its villagers.
 - **Does** (described, Full guide): Threatens the two eastern Town Centers.
+- **Does** (assumed): Weak town. It keeps the shares of its settings.
 - **Settings** (assumed): first attack minute 16; size 3 to 8; target the Town Center at (147, 96), and sometimes the one at (89, 136); never the one at (14, 105).
 
 ## 5. Open doubts and known faults

@@ -139,6 +139,7 @@ Status: proposed
 - **Does** (shown): A small town with eight Chariot Archers and eight Watch Towers.
 - **Does** (assumed): General opponent that always goes for Chariot Archers.
 - **Does** (described, Full guide): Its town is weak behind its towers.
+- **Does** (assumed): Not a weak town in our build: the town lies behind its towers, and it attacks.
 - **Settings** (assumed): first attack minute 15; size 3 to 8; target who holds the Ruins; never leaves the towers empty.
 
 ### Picts (5), orange, Greek
@@ -147,6 +148,7 @@ Status: proposed
 - **Does** (shown): Few, two ages behind, and very rich: 5000 of everything.
 - **Does** (assumed): Trains without pause, many and weak.
 - **Does** (described, Full guide): The weakest of the four when you come early.
+- **Does** (assumed): Not a weak town in our build: its soldiers are cheap ones, but it trains many and attacks in large waves.
 - **Settings** (assumed): first attack minute 12; size 5 to 15; target who holds the Ruins; never with good weapons.
 
 **Watch in the original:** whether the tribes take the Ruins back.

@@ -75,6 +75,7 @@ Status: approved
 - **Does** (assumed): General opponent that begins early with the Chariots it has.
 - **Does** (assumed): Its army does not get better with time, because it stays weak. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): An early attack with your own Chariots can cripple it, and gives you that part of the map.
+- **Does** (assumed): Weak town. It keeps the shares of its settings.
 - **Settings** (assumed): first attack minute 6; size 6 to 9; target your villagers outside the walls; never leaves the War Chest without a guard.
 
 ### Ramesses (3), yellow, Egyptian

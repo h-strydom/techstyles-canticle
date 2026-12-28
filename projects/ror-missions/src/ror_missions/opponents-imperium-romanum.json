@@ -135,7 +135,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 10, "gather": [55, 25, 20, 0], "builds": {"Barracks": 1, "Market": 1}, "ages": {}},
+      "town": {"weak": true, "villagers": 10, "gather": [55, 25, 20, 0], "builds": {"Barracks": 1, "Market": 1}, "ages": {}},
       "trains": {"Short Swordsman": 10},
       "guards": 0,
       "attack": {

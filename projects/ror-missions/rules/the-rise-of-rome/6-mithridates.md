@@ -114,6 +114,7 @@ Status: proposed
 - **Does** (shown): Two towns, one near your landing place, with 11 villagers. It may not build a Town Center.
 - **Does** (assumed): General opponent, the first you meet.
 - **Does** (described, Full guide): Its western town is weak, and falls to your first army.
+- **Does** (assumed): Not a weak town in our build: only its western town is weak. It attacks.
 - **Settings** (assumed): first attack minute 10; size 4 to 10; target your landing place; never by ship.
 
 ### Pontus (3), yellow, Palmyran

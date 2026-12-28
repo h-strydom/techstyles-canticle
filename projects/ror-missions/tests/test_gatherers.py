@@ -6,17 +6,19 @@ In Siege in Canaan on Hard the game showed under 100 food until minute 21, while
 import itertools
 import random
 import re
+from pathlib import Path
 from typing import final
 
 import pytest
-from mission_reading import rules
+from mission_reading import MISSIONS, rules
 
-from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name
+from ror_missions.kept import load
 from ror_missions.opponents import script_for
+from ror_missions.settings import all_settings
 
-MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 CANAAN = "ascent-of-egypt-12"
+SHEETS = Path(__file__).parent.parent / "rules"
+WEAK = "- **Does** (assumed): Weak town. It keeps the shares of its settings."  # In these words, so that it is read.
 
 
 @final
@@ -236,6 +238,7 @@ LEFT_ALONE = [
     ("glory-of-greece-3", 4),
     ("reign-of-the-hittites-1", 3),
     ("voices-of-babylon-1", 3),
+    ("imperium-romanum-4", 4),
     ("reign-of-the-hittites-2", 5),
     ("reign-of-the-hittites-3", 2),
 ]
@@ -275,3 +278,20 @@ def test_a_town_that_spends_gets_more_food_from_the_gold_that_it_left_lying() ->
     assert town.farms > still.farms
     times = sorted(set(town.changes))
     assert all(later - sooner >= 60 for sooner, later in itertools.pairwise(times))
+
+
+def test_the_sheets_and_the_settings_name_the_same_weak_towns() -> None:
+    said = {
+        (f"{sheet.parent.name}-{sheet.name.partition('-')[0]}", int(player[1]))
+        for sheet in SHEETS.glob("*/[0-9]*.md")
+        for block in sheet.read_text(encoding="utf-8").split("\n### ")[1:]
+        if WEAK in block.partition("\n## ")[0]
+        if (player := re.search(r"\((\d)\)", block.partition("\n")[0]))
+    }
+    named = {
+        (mission, int(number))
+        for mission, players in all_settings().items()
+        for number, his in players.items()
+        if his.get("town", {}).get("weak")
+    }
+    assert said == named
