@@ -72,6 +72,30 @@ def captured(cell: Cell) -> None:
     _both_ways(cell, lambda trigger: trigger.new_condition.capture_object(unit_object=house[0], source_player=foe))
 
 
+def one_of_two_dead(cell: Cell) -> None:
+    """Seen on 2026-12-28: a condition that asks who has a dead object spoils its whole trigger (F-0051)."""
+    person = cell.number(PERSON)
+    dead, alive = cell.put(PERSON, HOUSE, (4, 5), (12, 5))
+    end = cell.at(10, "the first house falls")
+    _ = end.new_effect.kill_object(selected_object_ids=[dead])
+
+    def has(thing: int) -> Step:
+        return lambda trigger: trigger.new_condition.capture_object(unit_object=thing, source_player=person)
+
+    _ = cell.scenario.trigger_manager.add_variable("houses counted", VARIABLE + 2)
+    for thing in (dead, alive):
+        counts = cell.at(20, f"the house {thing} is counted")
+        _ = has(thing)(counts)
+        _ = counts.new_effect.change_variable(quantity=1, operation=ADD, variable=VARIABLE + 2)
+
+    def counted(trigger: Trigger) -> None:
+        _ = trigger.new_condition.variable_value(quantity=1, variable=VARIABLE + 2, comparison=AT_LEAST)
+
+    cell.needs("the house that stands is yours", Window(12, 30), has(alive))
+    cell.never("either of the two is yours, though one is dead", Window(20, 80), any_of([has(dead), has(alive)]))
+    cell.must("a trigger for each counts the one that stands", Window(20, 80), counted)
+
+
 def stock(cell: Cell) -> None:
     payee = cell.number(PAYEE)
     _ = cell.put(PAYEE, HOUSE, (5, 5))
@@ -194,6 +218,7 @@ FLAGS = (
     _entry("objects in area", in_area),
     _entry("destroy object", destroyed_thing),
     _entry("capture object", captured, FOE),
+    _entry("one of two is dead", one_of_two_dead, claim="a condition on a dead object spoils the whole trigger"),
     _entry("accumulate attribute", stock, PAYEE),
     _entry("variable value", variable),
     _entry("variable less, without the flag", variable_less, claim="a variable can be asked whether it is less"),

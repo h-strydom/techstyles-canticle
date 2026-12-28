@@ -10,13 +10,20 @@ are one group, and a group says one line, once: however many join later, it is n
 
 A line names no number, because some of a group may be lost before the person comes. It says more than one only while
 he has two of them, which is why one group can have several triggers, of which the first that holds ends the others.
+
+A condition that asks who has a dead object spoils its whole trigger, also where it stands in one branch of an OR (seen
+on 2026-12-28). So an OR only looks at ground, one condition in each branch because a long list of pairs never came true
+(tries.md), and whoever is counted has a trigger of his own that counts him into a
+variable. So are those of a small camp. A large one says its line only when a building of it comes.
+
+The panel shows one message, so a line waits until the one before it has stood its time: every line asks for a free
+screen and takes it, and one trigger counts the seconds down.
 """
 
 import math
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from itertools import combinations
 
 from ror_missions.camps import BUILDINGS, camps
 from ror_missions.conversion import new_object
@@ -29,10 +36,13 @@ from scenarios.library import Scenario, Trigger, new_trigger
 MIDDLE = 1  # The panel between the top of the screen and its centre.
 SHOWN = 10  # Seconds.
 LATE = 2  # Seconds. So long one line waits for a second one to join, or for a building to be made.
-OVER = 5  # Seconds. After this a camp says nothing any more, so that nothing built later on its ground does.
+OVER = 120  # Seconds. After this a camp says nothing any more, so that nothing built later on its ground does.
+SET, ADD, SUBTRACT = 1, 2, 3  # Operations on a variable.
+EQUAL, AT_LEAST = 0, 4  # Comparisons of a variable.
 TOUCHING = 10  # Tiles. Men who are no further apart are one group: the areas from which they are found touch.
 VILLAGE = 3  # So many Houses without a Town Center are a village.
 FEW = 3  # So many different things are named one by one.
+FARM = (1.5, 1.5)  # Half its size. It blocks nothing, so the table of what blocks has none.
 SHIPS = frozenset(
     {"Scout Ship", "War Galley", "Trireme", "Catapult Trireme", "Juggernaught", "Light Transport", "Heavy Transport"}
 )
@@ -109,8 +119,9 @@ def groups(things: Sequence[Object]) -> list[list[Object]]:
 def _mine(trigger: Trigger, person: int, thing: Object, number: int) -> None:
     """Ask for one thing: by its number what changes hands, and by its ground a building that is made anew."""
     kind = new_object(thing.kind)
-    size = footprint(kind) if object_name(thing.kind) in BUILDINGS else None
-    if size is None:  # A Farm too: it changes hands.
+    name = object_name(thing.kind)
+    size = (footprint(kind) or FARM) if name in BUILDINGS else None
+    if size is None:
         _ = trigger.new_condition.capture_object(unit_object=number, source_player=person)
         return
     x, y = on_grid(kind, thing.x, thing.y)
@@ -125,47 +136,113 @@ def _mine(trigger: Trigger, person: int, thing: Object, number: int) -> None:
     )
 
 
-def _asks(trigger: Trigger, person: int, line: Line, numbers: dict[int, int]) -> None:
-    for place, enough in enumerate(combinations(line.things, line.needs)):
-        if place:
-            _ = trigger.new_condition.or_()
+@dataclass
+class _Group:
+    """What the triggers of the lines of one group ask about."""
+
+    there: tuple[Object, ...]
+    numbers: dict[int, int]
+    handed: bool  # A trigger hands a camp over and starts its lines.
+    count: int = -1  # The variable that holds how many of the group have become the person's, when one is needed.
+
+
+class Screen:
+    """Writes the lines of a mission, which stand on one panel one after the other."""
+
+    def __init__(self, scenario: Scenario, person: int, variable: Callable[[], int]) -> None:
+        self._scenario: Scenario = scenario
+        self._person: int = person
+        self._variable: Callable[[], int] = variable
+        self._taken: int | None = None  # The variable with the seconds for which the line on the screen still stands.
+
+    def say(self, group: list[Line], numbers: dict[int, int], *, handed: bool) -> list[Trigger]:
+        """Write the triggers of the lines of a group, and return those that are to be started.
+
+        With `handed` all are off, for the trigger that hands a camp over, and end a little later. Without it they watch
+        from the start, and a late one is started when the first of the group is the person's.
+        """
+        taken = self._screen()
+        there = group[0].things
+        about = _Group(there, numbers, handed)
+        where = f"({int(there[0].x)}, {int(there[0].y)})"
+        counted = not handed or len(there) <= FEW or any(1 < line.needs < len(there) for line in group)
+        if counted and len(there) > 1:
+            about.count = self._count(about, where)
+        written = [self._write(line, about, where, taken) for line in group]
+        late = [triggers[0] for triggers, line in zip(written, group, strict=True) if line.late]
+        others = list[Trigger]()
+        if late and not handed:
+            watch = new_trigger(self._scenario, f"joining at {where}")
+            _ = watch.new_condition.variable_value(quantity=1, variable=about.count, comparison=AT_LEAST)
+            for trigger in late:
+                _ = watch.new_effect.activate_trigger(trigger_id=trigger.trigger_id)
+            others.append(watch)
+        for triggers, line in zip(written, group, strict=True):
+            triggers[0].enabled = not (handed or line.late)
+        every = [each for triggers in written for each in triggers]
+        for triggers in written:
+            for other in (*every, *others):
+                if other not in triggers:
+                    _ = triggers[-1].new_effect.deactivate_trigger(trigger_id=other.trigger_id)
+        if handed:
+            over = new_trigger(self._scenario, f"no more: {where}")
+            over.enabled = False
+            _ = over.new_condition.timer(timer=OVER)
+            for trigger in every:
+                _ = over.new_effect.deactivate_trigger(trigger_id=trigger.trigger_id)
+            others.append(over)
+        # Those that begin a line: the trigger that shows it, or the one that looks and then starts that.
+        return [*(triggers[0] for triggers in written), *others]
+
+    def _write(self, line: Line, about: _Group, where: str, taken: int) -> list[Trigger]:
+        """Write the trigger that shows a line, and before it one that looks, when any one of several is enough.
+
+        The one that shows asks for a free screen. An OR cannot ask that too, so it has a trigger of its own.
+        """
+        looks = None
+        if line.needs < len(line.things) and about.count < 0:
+            looks = new_trigger(self._scenario, f"looks for: {line.text} {where}")
+            built = (each for each in line.things if object_name(each.kind) in BUILDINGS)
+            for place, thing in enumerate(built):
+                if place:
+                    _ = looks.new_condition.or_()
+                _mine(looks, self._person, thing, about.numbers[thing.id])
+        shows = new_trigger(self._scenario, f"joined: {line.text} {where}")
+        _ = shows.new_condition.variable_value(quantity=0, variable=taken, comparison=EQUAL)
         if line.late:
-            _ = trigger.new_condition.timer(timer=LATE)
-        for thing in enough:
-            _mine(trigger, person, thing, numbers[thing.id])
-
-
-def say(scenario: Scenario, person: int, group: list[Line], numbers: dict[int, int], *, handed: bool) -> list[Trigger]:
-    """Write the triggers of the lines of a group, and return them.
-
-    With `handed` they are off, for the trigger that hands a camp over to start, and end a little later. Without it
-    they watch from the start, and a late one is started when the first of the group is the person's.
-    """
-    there = group[0].things
-    where = f"({int(there[0].x)}, {int(there[0].y)})"
-    said = [new_trigger(scenario, f"joined: {line.text} {where}") for line in group]
-    late = [trigger for trigger, line in zip(said, group, strict=True) if line.late]
-    others = list[Trigger]()
-    if late and not handed:
-        watch = new_trigger(scenario, f"joining at {where}")
-        _asks(watch, person, Line("", there, 1), numbers)
-        for trigger in late:
-            _ = watch.new_effect.activate_trigger(trigger_id=trigger.trigger_id)
-        others.append(watch)
-    for trigger, line in zip(said, group, strict=True):
-        trigger.enabled = not (handed or line.late)
-        _asks(trigger, person, line, numbers)
-        _ = trigger.new_effect.display_instructions(
-            source_player=person, display_time=SHOWN, instruction_panel_position=MIDDLE, message=line.text
+            _ = shows.new_condition.timer(timer=LATE)
+        if looks is not None:
+            shows.enabled = False
+            _ = looks.new_effect.activate_trigger(trigger_id=shows.trigger_id)
+        elif line.needs < len(line.things):
+            _ = shows.new_condition.variable_value(quantity=line.needs, variable=about.count, comparison=AT_LEAST)
+        else:
+            for thing in line.things:
+                _mine(shows, self._person, thing, about.numbers[thing.id])
+        _ = shows.new_effect.display_instructions(
+            source_player=self._person, display_time=SHOWN, instruction_panel_position=MIDDLE, message=line.text
         )
-        for other in (*said, *others):
-            if other is not trigger:
-                _ = trigger.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
-    if handed:
-        over = new_trigger(scenario, f"no more: {where}")
-        over.enabled = False
-        _ = over.new_condition.timer(timer=OVER)
-        for trigger in said:
-            _ = over.new_effect.deactivate_trigger(trigger_id=trigger.trigger_id)
-        others.append(over)
-    return [*said, *others]
+        _ = shows.new_effect.change_variable(quantity=SHOWN, operation=SET, variable=taken)
+        return [shows] if looks is None else [looks, shows]
+
+    def _screen(self) -> int:
+        """Give the variable of the screen, and write the trigger that counts its seconds down before the first line."""
+        if self._taken is None:
+            self._taken = self._variable()
+            _ = self._scenario.trigger_manager.add_variable("Seconds that the line on the screen stands", self._taken)
+            tick = new_trigger(self._scenario, "the screen is free again")
+            tick.looping = True
+            _ = tick.new_condition.timer(timer=1)
+            _ = tick.new_condition.variable_value(quantity=1, variable=self._taken, comparison=AT_LEAST)
+            _ = tick.new_effect.change_variable(quantity=1, operation=SUBTRACT, variable=self._taken)
+        return self._taken
+
+    def _count(self, about: _Group, where: str) -> int:
+        """Write a trigger for each thing of a group that counts it, and return the variable."""
+        count = self._variable()
+        _ = self._scenario.trigger_manager.add_variable(f"Joined at {where}", count)
+        for thing in about.there:
+            trigger = new_trigger(self._scenario, f"counts for joined at {where}")
+            _mine(trigger, self._person, thing, about.numbers[thing.id])
+            _ = trigger.new_effect.change_variable(quantity=1, operation=ADD, variable=count)
+        return count
