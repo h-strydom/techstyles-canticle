@@ -2,13 +2,36 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the first step only, which proves the way to the game and back. One window with a button, one small land map, Britons against Franks and the computer player that the game gives them. It was not yet seen in the game or on Windows.
+**Status:** the first step only, which proves the way to the game and back. One window with a button, a small Arabia, Britons against Franks and the computer player that the game gives them. It was not yet seen in the game or on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: today `page.py` only shows what `session.py` says.
 - **May use:** `tools/`. Not another project.
 
 Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
+
+## Maps
+
+Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. The battle of today uses Arabia with its usual dials for two players; the other kinds, more players and the dials are not yet reached from the window.
+
+An archetype is data ([`archetypes.py`](src/crucible/maps/archetypes.py)):
+
+```python
+GOLDEN_PIT = Archetype(
+    "Golden Pit",
+    (MIDDLE, START, MINES, FOOD, PREY, PONDS),
+    woodlines=3,
+    forests=3,
+    rim=5,
+    pit=0.15,
+)
+```
+
+A map is asked for with `make(Spec(seed, "golden-pit", teams=(1, 1, 2, 2), dials={"middle": "wood"}))`. The same request gives the same map. The dials and the words on the card are in [`dials.py`](src/crucible/maps/dials.py); what stands around a start, with the sources of the numbers, is in [`start.py`](src/crucible/maps/start.py).
+
+Every map passes [`check.py`](src/crucible/maps/check.py) before it is offered. A try that fails is followed by another one from the same seed, up to 20; after that the seed gives no map, and another seed has to be rolled.
+
+**Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about.
 
 ## Play a battle
 

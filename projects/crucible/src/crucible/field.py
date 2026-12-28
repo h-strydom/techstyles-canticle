@@ -5,14 +5,14 @@ A place is counted in tiles. The middle of the tile (x, y) is at (x + 0.5, y + 0
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, IntEnum
 
 NOBODY, YOU, ENEMY = 0, 1, 2
-PLAYERS = (YOU, ENEMY)
+PLAYERS = (YOU, ENEMY)  # of the one battle that goes into the game today
 
 
 class Kind(Enum):
-    """What stands on a map."""
+    """What stands on a map. A gate is four tiles long, along x or along y."""
 
     TOWN_CENTER = "town center"
     HOUSE = "house"
@@ -27,18 +27,43 @@ class Kind(Enum):
     SHEEP = "sheep"
     DEER = "deer"
     BOAR = "boar"
+    PALISADE = "palisade"
+    PALISADE_GATE_X = "palisade gate along x"
+    PALISADE_GATE_Y = "palisade gate along y"
+    WALL = "stone wall"
+    GATE_X = "stone gate along x"
+    GATE_Y = "stone gate along y"
+    TUFT = "tuft of grass"
+    PLANT = "plant"
+    FLOWERS = "flowers"
 
 
-# Half the width of what fills its place. What walks is not in the way.
-BLOCKS = {
-    Kind.TOWN_CENTER: 2.0,
-    Kind.HOUSE: 1.0,
-    Kind.BARRACKS: 1.5,
-    Kind.TREE: 0.5,
-    Kind.GOLD: 0.5,
-    Kind.STONE: 0.5,
-    Kind.BERRIES: 0.5,
+GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
+WALLS = frozenset({Kind.PALISADE, Kind.WALL}) | GATES
+DECORATION = frozenset({Kind.TUFT, Kind.PLANT, Kind.FLOWERS})  # nobody gathers it and it is in nobody's way
+
+# Half the width along x and y of what fills its place. What is not listed walks, or lies flat.
+BLOCKS: dict[Kind, tuple[float, float]] = {
+    Kind.TOWN_CENTER: (2.0, 2.0),
+    Kind.HOUSE: (1.0, 1.0),
+    Kind.BARRACKS: (1.5, 1.5),
+    **dict.fromkeys((Kind.TREE, Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.PALISADE, Kind.WALL), (0.5, 0.5)),
+    **dict.fromkeys((Kind.PALISADE_GATE_X, Kind.GATE_X), (2.0, 0.5)),
+    **dict.fromkeys((Kind.PALISADE_GATE_Y, Kind.GATE_Y), (0.5, 2.0)),
 }
+
+
+class Ground(IntEnum):
+    """What a tile is made of."""
+
+    GRASS = 0
+    GRASS_LUSH = 1
+    GRASS_DRY = 2
+    DIRT = 3
+    EARTH = 4
+    FOREST = 5
+    BEACH = 6
+    WATER = 7
 
 
 @dataclass(frozen=True)
@@ -52,23 +77,34 @@ class Thing:
 
     def tiles(self) -> Iterator[tuple[int, int]]:
         """Give the tiles that it stands on."""
-        half = BLOCKS.get(self.kind, 0.5)
-        for y in range(int(self.y - half + 0.01), int(self.y + half - 0.01) + 1):
-            for x in range(int(self.x - half + 0.01), int(self.x + half - 0.01) + 1):
+        wide, high = BLOCKS.get(self.kind, (0.5, 0.5))
+        for y in range(int(self.y - high + 0.01), int(self.y + high - 0.01) + 1):
+            for x in range(int(self.x - wide + 0.01), int(self.x + wide - 0.01) + 1):
                 yield x, y
 
 
 @dataclass(frozen=True)
 class Field:
-    """A square, flat land map. Under each tree the ground is forest, and everywhere else it is grass."""
+    """A square land map. `ground` and `heights` hold one value per tile, row by row; empty means flat grass."""
 
     size: int
     things: tuple[Thing, ...]
+    ground: bytes = b""
+    heights: bytes = b""
 
     def start(self, player: int) -> Thing:
         """Return the Town Center of a player."""
         return next(thing for thing in self.things if thing.player == player and thing.kind is Kind.TOWN_CENTER)
 
+    def players(self) -> tuple[int, ...]:
+        """Return the numbers of the players who have a Town Center."""
+        return tuple(sorted({thing.player for thing in self.things if thing.kind is Kind.TOWN_CENTER}))
+
+    def water(self) -> set[tuple[int, int]]:
+        """Return the tiles of water."""
+        return {(n % self.size, n // self.size) for n, ground in enumerate(self.ground) if ground == Ground.WATER}
+
     def blocked(self) -> set[tuple[int, int]]:
         """Return the tiles that nobody can walk on or build on."""
-        return {tile for thing in self.things if thing.kind in BLOCKS for tile in thing.tiles()}
+        filled = {tile for thing in self.things if thing.kind in BLOCKS for tile in thing.tiles()}
+        return filled | self.water()

@@ -7,7 +7,7 @@ import pytest
 
 from crucible import game_folder, report, scenario_file
 from crucible.battle import Battle
-from crucible.field import ENEMY, YOU, Kind
+from crucible.field import ENEMY, YOU, Ground, Kind
 from crucible.session import SCENARIO, Session
 from scenarios.library import opened
 
@@ -93,7 +93,11 @@ def test_the_scenario_holds_the_battle(tmp_path: Path) -> None:
     town = field.start(ENEMY)
     (found,) = [u for u in scenario.unit_manager.get_player_units(ENEMY) if u.unit_const == 109]
     assert (found.x, found.y) == (town.x, town.y)
-    tree = next(t for t in field.things if t.kind is Kind.TREE)
+    tree = next(  # one of a forest; a lone tree stands on open ground
+        t
+        for t in field.things
+        if t.kind is Kind.TREE and field.ground[int(t.y) * field.size + int(t.x)] == Ground.FOREST
+    )
     assert scenario.map_manager.get_tile(int(tree.x), int(tree.y)).terrain_id == 10  # oak forest
     players = scenario.player_manager.players
     assert scenario.player_manager.active_players == 2

@@ -12,7 +12,7 @@ from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[report
 
 from crucible import report
 from crucible.battle import CIVILIZATIONS, POPULATION, RESOURCES, Battle
-from crucible.field import ENEMY, PLAYERS, YOU, Field, Kind
+from crucible.field import ENEMY, PLAYERS, YOU, Field, Ground, Kind
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
 
@@ -30,17 +30,33 @@ OBJECTS: dict[Kind, int] = {
     Kind.SHEEP: UnitInfo.SHEEP.ID,
     Kind.DEER: UnitInfo.DEER.ID,
     Kind.BOAR: UnitInfo.WILD_BOAR.ID,
+    Kind.PALISADE: BuildingInfo.PALISADE_WALL.ID,
+    # Which gate lies along which axis was not yet seen in the game.
+    Kind.PALISADE_GATE_X: BuildingInfo.PALISADE_GATE_SOUTHWEST_TO_NORTHEAST.ID,
+    Kind.PALISADE_GATE_Y: BuildingInfo.PALISADE_GATE_NORTHWEST_TO_SOUTHEAST.ID,
+    Kind.WALL: BuildingInfo.STONE_WALL.ID,
+    Kind.GATE_X: BuildingInfo.GATE_SOUTHWEST_TO_NORTHEAST.ID,
+    Kind.GATE_Y: BuildingInfo.GATE_NORTHWEST_TO_SOUTHEAST.ID,
+    Kind.TUFT: OtherInfo.GRASS_GREEN.ID,
+    Kind.PLANT: OtherInfo.PLANT.ID,
+    Kind.FLOWERS: OtherInfo.FLOWERS_1.ID,
+}
+TERRAINS: dict[Ground, int] = {
+    Ground.GRASS: TerrainId.GRASS_1,
+    Ground.GRASS_LUSH: TerrainId.GRASS_2,
+    Ground.GRASS_DRY: TerrainId.GRASS_3,
+    Ground.DIRT: TerrainId.DIRT_1,
+    Ground.EARTH: TerrainId.DIRT_2,
+    Ground.FOREST: TerrainId.FOREST_OAK,
+    Ground.BEACH: TerrainId.BEACH,
+    Ground.WATER: TerrainId.WATER_SHALLOW,
 }
 
 
 def _ground(scenario: Scenario, field: Field) -> None:
-    forest = {(int(thing.x), int(thing.y)) for thing in field.things if thing.kind is Kind.TREE}
-    terrain = [
-        int(TerrainId.FOREST_OAK if (x, y) in forest else TerrainId.GRASS_1)
-        for y in range(field.size)
-        for x in range(field.size)
-    ]
-    lay(scenario, terrain, [0] * len(terrain))
+    tiles = field.size * field.size
+    ground = field.ground or bytes(tiles)
+    lay(scenario, [int(TERRAINS[Ground(each)]) for each in ground], list(field.heights or bytes(tiles)))
 
 
 def _players(scenario: Scenario, battle: Battle, field: Field) -> None:
@@ -79,7 +95,8 @@ def write(battle: Battle, path: Path) -> None:
     _ground(scenario, field)
     _players(scenario, battle, field)
     for thing in field.things:
-        _ = place(scenario, thing.player, OBJECTS[thing.kind], Spot(thing.x, thing.y))
+        height = field.heights[int(thing.y) * field.size + int(thing.x)] if field.heights else 0
+        _ = place(scenario, thing.player, OBJECTS[thing.kind], Spot(thing.x, thing.y, height))
     scenario.option_manager.victory_condition = VictoryCondition.CONQUEST
     scenario.option_manager.lock_teams = True
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
