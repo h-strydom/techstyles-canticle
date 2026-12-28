@@ -5,16 +5,16 @@ in the Canyon of Death nobody came on Hard (seen on 2026-12-28). So when an enem
 whoever does nothing within reach to the place where it saw him, once until the post has had peace.
 
 guards_home.py gives a man to the post nearest to him, and leaves alone who has the number of a group. So where the
-helpers shall go home again, every man who may be called gets at the start the number of his post. Once all posts have
-had peace, each idle man with a number goes back to his post. Nobody is counted, so losses change nothing.
+helpers shall go home again, every man who may be called gets at the start the number of his post. A post has each idle
+man with its number sent back once no alarm holds him: neither its own nor one of the posts that it helps. So an enemy
+who stays at one post keeps away only those who may be there. Nobody is counted, so losses change nothing.
 
-A game has 20 numbers, and the waves, the voyages and the errands take those below 7. Where more posts need one, two
-posts that are far apart share it, and a man of theirs goes back only to the one near him.
+A game has 20 numbers, and the waves, the voyages and the errands take those below 7. So 13 posts can get one, and a
+mission with more names posts whose men never leave.
 """
 
 import math
 from dataclasses import dataclass
-from itertools import combinations
 
 from ror_missions.cursor import UnreadableError
 from ror_missions.guards_home import CLASSES, NO_SOLDIER, THERE, Post, home_posts
@@ -29,9 +29,9 @@ QUIET = 30  # Seconds without him, after which an alarm is over.
 AT_ONCE = 14  # Actions of one rule. A very long rule gives an error.
 MOST_POSTS = 24
 FIRST, LAST = 7, 19  # The numbers of groups that are free for posts.
-# From each of these numbers on one goal for each post: an alarm, and when it is over.
-ALARM, OVER = 413, 437
-CALL, POST, STEP, SINCE, STILL, GO = 461, 463, 465, 466, 467, 468
+# From each of these numbers on one goal for each post: an alarm, when it is over, and when its men may be sent again.
+ALARM, OVER, NEXT = 413, 437, 467
+CALL, POST, STEP, DUE = 461, 463, 465, 466
 
 type Spot = tuple[float, float]
 
@@ -45,7 +45,6 @@ class _Calls:
     helpers: dict[int, list[int]]  # For a post, the other posts whose men may come to it.
     never: dict[int, list[int]]  # For a post, those whose men never do: they are kept, or on other land.
     numbers: dict[int, int]  # The number of each post whose men get one.
-    half: dict[int, int]  # For a post that shares its number, how near to it its own men are looked for.
     reach: int
     only: list[str]  # The fact of the level on which they call, when only on one.
 
@@ -55,7 +54,7 @@ def calling(plan: Calls, original: Original, player: Player, levels: dict[str, s
     calls = _read(plan, original, player, [levels[plan["on"]]] if "on" in plan else [])
     rules = Rules()
     names = {"gl-call-x": CALL, "gl-call-y": CALL + 1, "gl-post-x": POST, "gl-post-y": POST + 1}
-    for name, goal in {**names, "gl-step": STEP, "gl-since": SINCE, "gl-still": STILL, "gl-go": GO}.items():
+    for name, goal in {**names, "gl-step": STEP, "gl-due": DUE}.items():
         rules.constant(name, goal)
     for number in calls.helpers:
         rules.constant(f"gl-alarm-{number}", ALARM + number)
@@ -91,8 +90,12 @@ def _read(plan: Calls, original: Original, player: Player, only: list[str]) -> _
             helpers[number] = found
     goes_home = plan.get("returns", False)
     called = sorted({other for each in helpers.values() for other in each if men[other]}) if goes_home else []
-    numbers, half = _numbers(posts, called, plan["reach"] + NEAR)
-    return _Calls(posts, men, helpers, never, numbers, half, plan["reach"], only)
+    if len(called) > LAST - FIRST + 1:
+        raise UnreadableError(
+            f"{len(called)} posts of {player.name} need a number, and only {LAST - FIRST + 1} are free."
+        )
+    numbers = {number: FIRST + place for place, number in enumerate(called)}
+    return _Calls(posts, men, helpers, never, numbers, plan["reach"], only)
 
 
 def _land(original: Original, posts: list[Post]) -> list[int]:
@@ -104,35 +107,11 @@ def _land(original: Original, posts: list[Post]) -> list[int]:
     return [land[min(open_tiles, key=lambda place: math.dist((place % width, place // width), post))] for post in posts]
 
 
-def _numbers(posts: list[Post], marked: list[int], far: int) -> tuple[dict[int, int], dict[int, int]]:
-    """Deal a number to each post. When there are too few, those farthest apart share one.
-
-    A man of a shared number is looked for only within half the way between its two posts, and that must be farther than
-    any man goes to help.
-    """
-    free = LAST - FIRST + 1
-    shared, half = dict[int, int](), dict[int, int]()
-    pairs = sorted(combinations(marked, 2), key=lambda pair: -math.dist(posts[pair[0]], posts[pair[1]]))
-    for one, other in pairs:
-        if len(marked) - len(shared) <= free:
-            break
-        apart = int(math.dist(posts[one], posts[other]) / 2)
-        if apart >= far and not {one, other} & (shared.keys() | set(shared.values())):
-            shared[other] = one
-            half |= {one: apart, other: apart}
-    if len(marked) - len(shared) > free:
-        raise UnreadableError(f"{len(marked)} posts need a number of their own, and only {free} are free.")
-    own = [number for number in marked if number not in shared]
-    numbers = {number: FIRST + place for place, number in enumerate(own)}
-    return numbers | {second: numbers[first] for second, first in shared.items()}, half
-
-
 def _turns(calls: _Calls) -> list[list[int]]:
     """Put the posts in the order in which their men get their numbers.
 
     The search around a post goes as far as its farthest man, and may hold a man of a neighbour. So the neighbour goes
-    first, and who has a number is left out. Two posts that share a number never go in one turn, because a group is made
-    only once in a pass.
+    first, and who has a number is left out.
     """
     holds = dict[int, set[int]]()
     for number in calls.numbers:
@@ -145,11 +124,7 @@ def _turns(calls: _Calls) -> list[list[int]]:
                 holds[number].add(other)
     turns, done = list[list[int]](), set[int]()
     while len(done) < len(holds):
-        turn, taken = list[int](), set[int]()
-        for number in sorted(holds.keys() - done):
-            if holds[number] <= done and calls.numbers[number] not in taken:
-                turn.append(number)
-                taken.add(calls.numbers[number])
+        turn = sorted(number for number in holds.keys() - done if holds[number] <= done)
         if not turn:
             raise UnreadableError("Men of two posts stand in each other's post, so neither can go first.")
         turns.append(turn)
@@ -206,8 +181,6 @@ def _look(rules: Rules, number: int, calls: _Calls) -> None:
     search = [*_around(calls.posts[number], NEAR, "remote"), "up-get-search-state gl-found"]
     rules.rule([*only, "true"], search)
     seen = [f"up-modify-goal {over} g:= gl-time", f"up-modify-goal {over} c:+ {QUIET}"]
-    if calls.numbers:
-        seen.append("up-modify-goal gl-since g:= gl-time")
     rules.rule([*only, "up-compare-goal gl-found-others > 0"], seen)
     rules.rule([*only, f"up-compare-goal gl-time g:>= {over}"], [f"set-goal gl-alarm-{number} 0"])
 
@@ -230,21 +203,32 @@ def _call(rules: Rules, number: int, calls: _Calls, marked: list[str]) -> None:
 
 
 def _home(rules: Rules, calls: _Calls, marked: list[str]) -> None:
-    """Once all posts have had peace, send whoever does nothing away from his post back to it."""
-    rules.rule(["true"], ["set-goal gl-since 0", "disable-self"])
-    rules.rule(["true"], ["set-goal gl-go 0", "up-modify-goal gl-still g:= gl-time"])
-    rules.rule(["true"], ["up-modify-goal gl-still g:- gl-since"])
-    quiet = [*calls.only, *marked, f"up-compare-goal gl-still c:>= {QUIET}"]
-    rules.rule(quiet, ["set-goal gl-go 1", "up-modify-goal gl-since g:= gl-time"])
+    """Send whoever does nothing away from his post back to it, once no alarm holds its men."""
+    for number in calls.numbers:
+        rules.constant(f"gl-next-{number}", NEXT + number)
+    start = [f"set-goal gl-next-{number} 0" for number in calls.numbers]
+    _rules(rules, ["true"], [*start, "disable-self"])
     for number, group in calls.numbers.items():
-        actions = [
-            "up-full-reset-search",
-            *_at(calls.posts[number]),
-            *(f"up-find-local c: {kind} c: 240" for kind in CLASSES),
-            f"up-remove-objects search-local object-data-group-flag != {group}",
-            "up-remove-objects search-local object-data-action != -1",
-            f"up-remove-objects search-local object-data-distance c:< {THERE}",  # He stands at it.
-        ]
-        if number in calls.half:
-            actions.append(f"up-remove-objects search-local object-data-distance c:> {calls.half[number]}")
-        _rules(rules, [*calls.only, "goal gl-go 1"], [*actions, "up-target-point gl-post-x action-move -1 -1"])
+        alarms = [each for each, helpers in calls.helpers.items() if each == number or number in helpers]
+        rules.rule(
+            [*calls.only, "true"],
+            [
+                f"up-modify-goal gl-due g:= gl-next-{number}",
+                *(f"up-modify-goal gl-due g:max gl-over-{each}" for each in alarms),
+            ],
+        )
+        _rules(
+            rules,
+            [*calls.only, *marked, "up-compare-goal gl-time g:>= gl-due"],
+            [
+                f"up-modify-goal gl-next-{number} g:= gl-time",
+                f"up-modify-goal gl-next-{number} c:+ {QUIET}",
+                "up-full-reset-search",
+                *_at(calls.posts[number]),
+                *(f"up-find-local c: {kind} c: 240" for kind in CLASSES),
+                f"up-remove-objects search-local object-data-group-flag != {group}",
+                "up-remove-objects search-local object-data-action != -1",
+                f"up-remove-objects search-local object-data-distance c:< {THERE}",  # He stands at it.
+                "up-target-point gl-post-x action-move -1 -1",
+            ],
+        )

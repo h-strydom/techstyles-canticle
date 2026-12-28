@@ -22,8 +22,9 @@ MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 IDLE, FIGHTS, UNMARKED = -1, 600, -2
 SIGHT = 6
 NEIGHBOUR, FAR, RELIC = (71, 34), (79, 3), (44, 16)  # Posts of the Mononobe.
+CLEARED, SOUTH = (84, 35), (28, 87)
 VISITS = ((71, 34), (41, 70), (60, 60), (43, 42))
-OURS = ("gl-alarm", "gl-over", "gl-step", "gl-since", "gl-still", "gl-go ", "gl-call", "gl-post")
+OURS = ("gl-alarm", "gl-over", "gl-step", "gl-due", "gl-next", "gl-call", "gl-post")
 
 type Place = tuple[float, float]
 
@@ -117,7 +118,9 @@ class _Canyon:
                 self.goals[self.names[name]] = float(value)
             case ["up-modify-goal", name, how, value]:
                 was, by = self.goals.get(self.names[name], -1), self.value(value)
-                self.goals[self.names[name]] = {"=": by, "-": was - by, "+": was + by}[how.partition(":")[2]]
+                self.goals[self.names[name]] = {"=": by, "-": was - by, "+": was + by, "max": max(was, by)}[
+                    how.partition(":")[2]
+                ]
             case ["up-get-search-state", name]:
                 first = self.names[name]
                 self.goals[first], self.goals[first + 2] = len(self.local), len(self.remote)
@@ -213,10 +216,7 @@ def test_who_may_be_called_gets_a_number_of_his_post_at_the_start() -> None:
     marked = [man for man in canyon.men if man.mark != UNMARKED]
     assert all(7 <= man.mark <= 19 for man in marked)
     assert all(man.mark == UNMARKED for man in _from(canyon, RELIC))
-    homes: dict[int, set[Place]] = {}
-    for man in marked:
-        homes.setdefault(man.mark, set()).add(man.home)
-    assert all(math.dist(a, b) >= 60 for each in homes.values() for a in each for b in each if a != b)
+    assert len({(man.mark, man.home) for man in marked}) == len({man.mark for man in marked})  # One post, one number.
     for home in {man.home for man in marked}:
         assert len({man.mark for man in _from(canyon, home)}) == 1, home
     assert not [man for man in canyon.men if man.ordered]
@@ -261,6 +261,23 @@ def test_losses_never_lead_to_an_order_that_repeats(dead: int) -> None:
     assert [man.ordered for man in canyon.men] == given
 
 
+def test_an_enemy_who_stays_at_one_post_does_not_hold_the_others_away() -> None:
+    canyon = _canyon()
+    canyon.men = [man for man in canyon.men if man.home != CLEARED]
+    stays = (86, 35)
+    canyon.play(45, [(43, 70), stays])
+    canyon.play(200, [stays])
+    # Only who may be at the cleared post is still there.
+    assert {home for home, _ in canyon.strayed()} <= {NEIGHBOUR}
+    assert all(man.ordered == 1 for man in _from(canyon, NEIGHBOUR))  # Not sent home from an enemy.
+
+
+def test_the_two_men_in_the_south_are_never_called() -> None:
+    canyon = _canyon()
+    canyon.play(5, [(31, 76)])
+    assert all(man.mark == UNMARKED and not man.ordered for man in _from(canyon, SOUTH))
+
+
 def test_the_relic_draws_nobody_from_other_land() -> None:
     canyon = _canyon()
     canyon.play(45, [(46, 16)])
@@ -268,4 +285,4 @@ def test_the_relic_draws_nobody_from_other_land() -> None:
 
 
 def test_the_canyon_stays_well_below_the_most_rules() -> None:
-    assert _canyon().text.count("(defrule") < 820
+    assert _canyon().text.count("(defrule") < 850

@@ -162,7 +162,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
-- The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there, and go back to their posts once it is quiet. The guard of the relic stays. Before, nobody came.
+- The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there, and go back to their posts once it is quiet. The guard of the relic and two soldiers at one far post stay. Before, nobody came.
 - The campaign Yamato, Empire of the Rising Sun is there to play: all eight missions, and `git take` installs it.
 - Fujiwara Revolts: the number of kinds of Fujiwara buildings that you destroyed stays. Before, it went up and was taken back at once.
 - Capture: the Light Transport of nobody near the guards of the Izumo comes to you surely.
