@@ -28,8 +28,7 @@
 )
 
 ; The first ability of every opponent. A wave that did not move although its goal is far stands before a wall or a gate
-; (F-0014), and opens it. It looks farther than any weapon reaches: throwers stop where they would shoot, and stood
-; still 10 tiles from a wall in Jinshin War.
+; (F-0014), and opens it.
 (defrule
     (timer-triggered 2)
     (up-compare-goal gl-order >= 1)
@@ -39,7 +38,7 @@
 =>
     (up-reset-search 0 0 1 1)
     (up-set-target-point gl-own-x)
-    (up-filter-distance c: -1 c: 14)
+    (up-filter-distance c: -1 c: 6)
     (up-find-remote c: wall-class c: 20)
     (up-find-remote c: gate-class c: 5)
     (up-clean-search search-remote object-data-distance search-order-asc)
@@ -65,6 +64,7 @@
     (up-target-point gl-goal-x action-attack-move -1 -1)
 )
 
+; siege-at-walls
 (defrule
     (timer-triggered 2)
 =>

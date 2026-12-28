@@ -1,0 +1,40 @@
+; The siege weapons of a wave that do nothing take the nearest wall or gate within 14 tiles, farther than they shoot.
+; Seen in Jinshin War: two Stone Throwers stood 10 tiles from a wall once their riders were dead, where the wave looks
+; only 6 tiles far. Assumed: a thrower stops where it would shoot, and then reads as doing nothing. F-0014 did not test
+; siege weapons. Whoever does something keeps his order, and so does all the rest of the wave.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-remove-objects search-local object-data-class != siege-weapon-class)
+    (up-remove-objects search-local object-data-action != -1)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-found > 0)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-foe-x)
+    (up-set-target-point gl-foe-x)
+    (up-reset-search 0 0 1 1)
+    (up-filter-distance c: -1 c: 14)
+    (up-find-remote c: wall-class c: 20)
+    (up-find-remote c: gate-class c: 5)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-found > 0)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+)
