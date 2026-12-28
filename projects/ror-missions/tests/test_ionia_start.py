@@ -3,6 +3,7 @@
 import math
 
 import pytest
+from wood_model import WOOD_A_MINUTE
 
 from ror_missions.comfort import switched_on
 from ror_missions.conversion import new_object
@@ -12,13 +13,14 @@ from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.originals import Object
 from ror_missions.reach import footprint
-from ror_missions.settings import all_settings, numbers
+from ror_missions.settings import MINUTE, SHARES, all_settings, numbers
 
 MISSION = "glory-of-greece-5"
 ORIGINAL = next(load(mission) for mission in all_missions(KEPT) if short_name(mission) == MISSION)
 BUILT = wanted(ORIGINAL, MISSION, switched_on())
 THEIRS = (2, 3)  # The Luwians and the Aegean Pirates.
 WATER = {1, 22}
+SHIP_WOOD, TRANSPORT_WOOD = 135, 150
 
 
 def _added(number: int) -> list[Object]:
@@ -73,3 +75,34 @@ def _solid(thing: Object, name: str) -> set[tuple[int, int]]:
 def test_the_ships_of_the_luwians_come_in_larger_numbers(level: str, first: int, largest: int) -> None:
     values = numbers(level, all_settings()[MISSION]["2"])
     assert (values["gl-wave-size"], values["gl-largest"]) == (first, largest)
+
+
+@pytest.mark.parametrize("level", SHARES)
+def test_one_ship_of_the_luwians_still_sails(level: str) -> None:
+    """Who has lost docks may never have two or three ships ready again, and sends the one that he has."""
+    assert numbers(level, all_settings()[MISSION]["2"])["gl-smallest"] == 1
+
+
+@pytest.mark.parametrize(("level", "ships"), [("standard", 3), ("moderate", 4), ("hard", 5)])
+def test_what_the_wood_of_the_luwians_pays_between_two_waves(level: str, ships: int) -> None:
+    """With 18 wood a villager a minute, a largest wave is one or two ships short on Moderate and Hard.
+
+    Their transport is counted too. It is 5 ships on Moderate and 7 on Hard that they want to send.
+    """
+    his = all_settings()[MISSION]["2"]
+    values = numbers(level, his)
+    cutting = values["gl-villagers-wanted"] * his.get("town", {}).get("gather", [0, 0])[1] / 100
+    wood = cutting * WOOD_A_MINUTE * values["gl-pause"] / MINUTE
+    assert min(values["gl-largest"], int((wood - TRANSPORT_WOOD) // SHIP_WOOD)) == ships
+
+
+@pytest.mark.parametrize(("mission", "ground"), [(MISSION, 1), ("voices-of-babylon-8", 3)])
+def test_what_is_added_stands_at_the_height_of_its_ground(mission: str, ground: int) -> None:
+    original = next(load(each) for each in all_missions(KEPT) if short_name(each) == mission)
+    before = {thing.id for player in original.players for thing in player.objects}
+    built = wanted(original, mission, switched_on())
+    added = [thing for player in built.players for thing in player.objects if thing.id not in before]
+    assert added
+    for thing in added:
+        assert thing.z == built.heights[int(thing.y) * built.width + int(thing.x)], (thing.x, thing.y)
+    assert ground in {thing.z for thing in added}

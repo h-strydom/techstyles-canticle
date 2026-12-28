@@ -78,7 +78,7 @@ Read from the original with the SHA-256 `6f5f84ecd2459ecc07ebdd50c7447ed54185df8
 
 ### Differences from the original
 
-- **The Aegean Pirates get 200 food at the start**, by a trigger. Their own 200 pays for four villagers, and no berries grow near their town, so they could stay stuck there. Eight can begin.
+- **The Aegean Pirates get 200 food at the start**, by a trigger. Their own 200 pays for four villagers, and no berries grow near their town. With the gift they can train eight more beside those that they now start with.
 - **Both start stronger.** The owner, 2026-12-28: "We should start them with a stronger economy it takes them 15min to get a semi okay one going", and of the Luwians "Attacks are small, give them a stronger starting economy." Each has 8 villagers, a Storage Pit, a Granary and 3 Farms more in his town, and a trigger gives wood: 150 to the pirates, 250 to the Luwians, who also get 100 food. All of it is added on free ground, and nothing of the original moves.
 - **The House and the Priest of nobody** come to you when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 
