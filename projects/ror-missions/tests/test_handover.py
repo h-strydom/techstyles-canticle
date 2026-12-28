@@ -74,7 +74,8 @@ def _areas(trigger: Trigger) -> list[set[tuple[int, int]]]:
 def _started(scenario: Scenario, camp: Trigger) -> list[Trigger]:
     """Give the triggers that the trigger of a camp switches on, in their order."""
     every: list[Trigger] = scenario.trigger_manager.triggers
-    return [every[each.trigger_id] for each in camp.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
+    started = [every[each.trigger_id] for each in camp.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
+    return [each for each in started if each.name.endswith("is made anew")]
 
 
 def _named(scenario: Scenario, camps: list[Trigger], kind: EffectId) -> list[int]:

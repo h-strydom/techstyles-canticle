@@ -168,3 +168,4 @@ Status: proposed
 - A trigger counts your civilians, soldiers and Priests.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - **Seen in the game on 2026-12-27:** the defeat.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Two Catapults have joined you", "A Storage Pit has joined you", "A Market has joined you", "A Temple has joined you" ([Gaia](../README.md#gaia)). Not seen in the game.

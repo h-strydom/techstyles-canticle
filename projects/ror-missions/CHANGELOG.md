@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- When a town, a camp, ships or soldiers join you, a message in the middle of the screen says so.
 - An enemy with a town who attacks now sends some villagers over when he is short of food, wood or gold while another lies unused, and back later. He moves none to a mine or wood that is not near, or to the food without wood for a Farm. Those who never attack stay as they were, and so do weak enemies and those who save for food or build a Wonder: Lower Egypt, Eber-Nari, the Persian Army, Nineveh and the Huns of The Coming of the Huns.
 - Enemy soldiers who guard a place go back to it, about half a minute after you are gone. Before, they stayed where the fight had ended, so you could draw them away.
 - Enemies who started with no room for one more person can train from the start. Before, some could train nothing until they lost men.

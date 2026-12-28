@@ -139,3 +139,4 @@ Status: proposed
 - Villagers, Cavalry, siege weapons, ships and a Priest are Gaia and join you. The Elamites must not kill or take them before.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - **Seen in the game on 2026-12-27:** the camp of nobody came to us, with its five villagers.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you" ([Gaia](../README.md#gaia)). Not seen in the game.
