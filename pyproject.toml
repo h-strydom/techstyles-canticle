@@ -4,6 +4,7 @@
 [tool.uv.workspace]
 members = [
     "checks",
+    "projects/crucible",
     "projects/ror-missions",
     "research/first-tests",
     "tools/matches",
