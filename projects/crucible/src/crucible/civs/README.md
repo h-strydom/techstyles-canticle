@@ -22,6 +22,20 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 
 A higher version is at least as strong as the one below it, takes nothing away and has another card. `ladder.py` checks this for all pieces.
 
+## Proposals
+
+The 31 civilizations of the second round were written from the game's data by us. Their files say `"proposed": true`. A proposal is never offered, proof or not, until the owner has looked through it and the line is taken out.
+
+The higher versions follow the pattern of the first 25:
+
+1. **Unique units** have only Normal.
+2. A bonus that starts in an age or grows with the ages: **Improved** gives its last value from the start. **Perfect** widens who gets it, or doubles it.
+3. Any other bonus: **Improved** widens who gets it to the next larger group (foragers, then all who bring food). If there is no larger group, it doubles the number.
+4. **Perfect** is Improved and one step more: a wider group, double the number, or a small second effect.
+5. Research that is cheaper or free: the list grows, or cheaper becomes free.
+
+Where no step fits without being absurd, there is no higher version.
+
 ## Commands
 
 ```

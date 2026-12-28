@@ -32,6 +32,7 @@ SAME, VALUE, MISSING, WIDER, UNREAD = (
 _SET, _RESOURCE, _ADD, _TIMES, _TIMES_RESOURCE = 0, 1, 4, 5, 6
 ATTRIBUTES = {
     "hit_points": 0,
+    "garrison": 2,
     "line_of_sight": 1,
     "speed": 5,
     "armor": 8,
@@ -54,8 +55,16 @@ ATTRIBUTES = {
     "population": 110,
 }
 # What a player starts with has resources of its own.
-STARTING = {"food": 91, "wood": 92, "gold": 94}
-PLAYER_RESOURCES = {"food": 0, "wood": 1, "gold": 3, "population_cap": 32, "farm_food": 36, "relic_gold_rate": 191}
+STARTING = {"food": 91, "wood": 92, "stone": 93, "gold": 94}
+PLAYER_RESOURCES = {
+    "food": 0,
+    "wood": 1,
+    "stone": 2,
+    "gold": 3,
+    "population_cap": 32,
+    "farm_food": 36,
+    "relic_gold_rate": 191,
+}
 DAMAGE_CLASSES = {
     "pierce": 3,
     "melee": 4,
@@ -64,6 +73,12 @@ DAMAGE_CLASSES = {
     "archers": 15,
     "standard buildings": 21,
     "skirmishers": 38,
+    "infantry": 1,
+    "cavalry": 8,
+    "wild animals": 14,
+    "rams": 17,
+    "siege weapons": 20,
+    "camels": 30,
 }
 _COSTS = ("food_cost", "wood_cost", "gold_cost", "stone_cost")
 _NEAR = 0.006
@@ -367,10 +382,40 @@ PLAIN: dict[str, Plain] = {
     "gather_gold": Plain(resource=236, kinds=(_RESOURCE,)),
     "relic_resources": Plain(resource=225, kinds=(_RESOURCE,)),
     "reveal": Plain(resource=210, kinds=(_RESOURCE,)),
+    "build_food": Plain(attribute=27),
+    "build_stone": Plain(attribute=26),
+    "no_friendly_fire": Plain(attribute=119, kinds=(_TIMES,)),
+    "gold_lasts": Plain(resource=47, kinds=(_TIMES_RESOURCE,)),
+    "livestock_lasts": Plain(resource=216, kinds=(_TIMES_RESOURCE,)),
+    "forager_wood": Plain(resource=267, kinds=(_RESOURCE,)),
+    "stone_miner_gold": Plain(resource=241, kinds=(_RESOURCE,)),
+    "lumberjack_food": Plain(resource=502, kinds=(_RESOURCE,)),
+    "lumberjack_gold": Plain(resource=266, kinds=(_RESOURCE,)),
+    "shepherd_gold": Plain(resource=297, kinds=(_RESOURCE,)),
+    "soldier_food": Plain(resource=287, kinds=(_RESOURCE,)),
     "enemy_relic_rate": Plain(resource=191, kinds=(_TIMES_RESOURCE + 20,)),
 }
 # Verbs whose value is only "yes", or in another unit than the command.
-_FLAGS = ("trample", "warwolf", "no_min_range", "train_at", "gather_gold", "relic_resources", "reveal", "ignore_armour")
+# Where the game keeps what a unit gathers on the side.
+_ALSO = {
+    ("Forager", "wood"): "forager_wood",
+    ("Stone Miner", "gold"): "stone_miner_gold",
+    ("Lumberjack", "food"): "lumberjack_food",
+    ("Lumberjack", "gold"): "lumberjack_gold",
+    ("Shepherd", "gold"): "shepherd_gold",
+    ("@all_military", "food"): "soldier_food",
+}
+_FLAGS = (
+    "trample",
+    "warwolf",
+    "no_min_range",
+    "train_at",
+    "gather_gold",
+    "relic_resources",
+    "reveal",
+    "ignore_armour",
+    *_ALSO.values(),
+)
 
 
 def _plain(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
@@ -407,10 +452,22 @@ def _plain(official: Official, piece: Piece, effect: Effect) -> Iterator[Differe
         yield Difference(piece.key, SAME, said)
 
 
-def _effect(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
+def _reading(effect: Effect) -> str:
+    """Give the name under which the data holds what a verb says for this resource or thing."""
     if effect.stat == "work_rate" and effect.on == ("@monks",):
-        # How fast Monks heal is a resource of the player, not a work rate.
-        yield from _plain(official, piece, replace(effect, do="monk_heal"))
+        return "monk_heal"  # How fast Monks heal is a resource of the player, not a work rate.
+    if effect.do == "build_bonus":
+        return f"build_{effect.resources[0]}"
+    if effect.do == "lasts_longer":
+        return "livestock_lasts" if effect.on else "gold_lasts"
+    if effect.do == "also_gathers":
+        return _ALSO.get((effect.on[0], effect.resources[0]), effect.do)
+    return ""
+
+
+def _effect(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
+    if (reading := _reading(effect)) in PLAIN:
+        yield from _plain(official, piece, replace(effect, do=reading))
     elif effect.do in ("times", "add", "faster"):
         yield from _attribute(official, piece, effect)
     elif effect.do in ("give", "player_times"):

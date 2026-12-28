@@ -1,0 +1,102 @@
+{
+  "civ": "Tupi",
+  "proposed": true,
+  "pieces": [
+    {"id": "blackwood_archer", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Blackwood Archer", "Elite Blackwood Archer"]}
+      ]
+     }},
+    {"id": "ibirapema_warrior", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Ibirapema Warrior", "Elite Ibirapema Warrior"]}
+      ]
+     }},
+    {"id": "starting_stock", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "give", "stat": "food", "value": 25},
+        {"do": "give", "stat": "wood", "value": 25},
+        {"do": "give", "stat": "stone", "value": 25},
+        {"do": "give", "stat": "gold", "value": 25}
+      ],
+      "improved": [
+        {"do": "give", "stat": "food", "value": 50},
+        {"do": "give", "stat": "wood", "value": 50},
+        {"do": "give", "stat": "stone", "value": 50},
+        {"do": "give", "stat": "gold", "value": 50}
+      ],
+      "perfect": [
+        {"do": "give", "stat": "food", "value": 100},
+        {"do": "give", "stat": "wood", "value": 100},
+        {"do": "give", "stat": "stone", "value": 100},
+        {"do": "give", "stat": "gold", "value": 100}
+      ]
+     }},
+    {"id": "sheltering_settlements", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "garrison", "on": ["Settlement"], "value": 5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "garrison", "on": ["Settlement"], "value": 10}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "garrison", "on": ["Settlement", "House"], "value": 10}
+      ]
+     }},
+    {"id": "cheap_shooting_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["food"], "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@archery_range_upgrades", "@barracks_upgrades"], "value": 0.25}
+      ]
+     }},
+    {"id": "fortress_room", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "housing", "on": ["@towers"], "value": 10},
+        {"do": "housing", "on": ["@castles"], "value": 10}
+      ],
+      "improved": [
+        {"do": "housing", "on": ["@towers"], "value": 15},
+        {"do": "housing", "on": ["@castles"], "value": 15}
+      ],
+      "perfect": [
+        {"do": "housing", "on": ["@towers"], "value": 20},
+        {"do": "housing", "on": ["@castles"], "value": 20}
+      ]
+     }},
+    {"id": "caciques", "slot": "technology", "technology": "Caciques", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["Champi Warrior", "Elite Champi Warrior", "Slinger"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@barracks_units", "Slinger"], "value": 1.5}
+      ]
+     }},
+    {"id": "curare", "slot": "technology", "technology": "Curare", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "lingering_damage", "on": ["@foot_archers", "@castles", "@towers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "lingering_damage", "on": ["@archers", "@castles", "@towers"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "lingering_damage", "on": ["@archers", "@castles", "@towers"], "value": 2}
+      ]
+     }}
+  ]
+}

@@ -90,6 +90,16 @@ _POPULATION = _unsure("only setting a negative value is known to work (F-0012), 
 _NEW_CLASS = _trigger("a unit without this attack class needs attribute 161 set by a trigger first (F-0011)")
 
 
+VERBS.update(
+    build_bonus=_script("the same attribute commands as the game's own bonus"),
+    lasts_longer=_script("a multiplier on a resource of the player"),
+    also_gathers=_script("a resource of the player that the game's own bonus sets"),
+    comes_free=_trigger("a trigger has to watch and create the unit"),
+    strong_together=_unsure("the game does it inside an effect function that nothing is known to set"),
+    lingering_damage=_unsure("the game sets attributes that no test has tried from a script"),
+)
+
+
 def of_effect(effect: Effect) -> Delivery:
     """Say how one effect can reach a civilization that does not have it."""
     if effect.equal_ground:

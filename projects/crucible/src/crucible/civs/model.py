@@ -57,6 +57,7 @@ class Piece:
     technology: str = ""
     age: str = ""
     proofs: Mapping[str, Proof] = field(default_factory=dict[str, Proof])
+    proposed: bool = False  # The owner has not taken it yet, so it is never offered.
 
     @property
     def key(self) -> str:

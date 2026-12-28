@@ -1,0 +1,114 @@
+{
+  "civ": "Sicilians",
+  "proposed": true,
+  "pieces": [
+    {"id": "serjeant", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Serjeant", "Elite Serjeant"]}
+      ]
+     }},
+    {"id": "starting_stone", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "give", "stat": "stone", "value": 100}
+      ],
+      "improved": [
+        {"do": "give", "stat": "stone", "value": 200}
+      ],
+      "perfect": [
+        {"do": "give", "stat": "stone", "value": 400}
+      ]
+     }},
+    {"id": "rich_farm_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "tech_effects", "technologies": ["@mill_upgrades"], "value": 2.25}
+      ],
+      "improved": [
+        {"do": "tech_effects", "technologies": ["@mill_upgrades", "@lumber_camp_upgrades"], "value": 2.25}
+      ],
+      "perfect": [
+        {"do": "tech_effects", "technologies": ["@drop_site_upgrades"], "value": 2.25}
+      ]
+     }},
+    {"id": "hardy_soldiers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@archers", "@infantry", "@cavalry", "@gunpowder_infantry", "Petard", "Flaming Camel"], "value": 0.4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@archers", "@infantry", "@cavalry", "@gunpowder_infantry", "Petard", "Flaming Camel"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@archers", "@infantry", "@cavalry", "@gunpowder_infantry", "Petard", "Flaming Camel"], "value": 0.6}
+      ]
+     }},
+    {"id": "early_donjon", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Donjon"], "from_age": "dark"}
+      ]
+     }},
+    {"id": "quick_fortifications", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@walls", "@towers", "@castles"], "value": 1.5},
+        {"do": "faster", "stat": "train_time", "on": ["Town Center"], "value": 2}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@walls", "@towers", "@castles"], "value": 2},
+        {"do": "faster", "stat": "train_time", "on": ["Town Center"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@walls", "@towers", "@castles"], "value": 2},
+        {"do": "faster", "stat": "train_time", "on": ["Town Center"], "value": 3}
+      ]
+     }},
+    {"id": "transports", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Transport Ship"], "value": 5},
+        {"do": "times", "stat": "wood_cost", "on": ["Transport Ship"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Transport Ship"], "value": 10},
+        {"do": "times", "stat": "wood_cost", "on": ["Transport Ship"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Transport Ship"], "value": 10},
+        {"do": "times", "stat": "wood_cost", "on": ["Transport Ship"], "value": 0.3}
+      ]
+     }},
+    {"id": "hauberk", "slot": "technology", "technology": "Hauberk", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@knight_line"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@knight_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_cavalry"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@melee_cavalry"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_cavalry"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@melee_cavalry"], "value": 4}
+      ]
+     }},
+    {"id": "first_crusade", "slot": "technology", "technology": "First Crusade", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 5},
+        {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
+      ],
+      "improved": [
+        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 8},
+        {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 10},
+        {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
+      ]
+     }}
+  ]
+}

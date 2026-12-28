@@ -16,7 +16,16 @@ from crucible.civs.words import Words
 _LESS_IS_MORE = ("food_cost", "wood_cost", "gold_cost", "stone_cost", "reload_time", "train_time", "population")
 # Verbs whose value is a share of what is paid or suffered: 1 is no change.
 _SHARES = ("techs_cost", "techs_time", "techs_cost_all", "market_fee", "enemy_relic_rate", "repair_cost")
-_GAINS = ("gather_mul", "dropoff_mul", "tech_effects", "heal_range", "food_held", "livestock_food", "accuracy")
+_GAINS = (
+    "gather_mul",
+    "dropoff_mul",
+    "tech_effects",
+    "heal_range",
+    "food_held",
+    "livestock_food",
+    "accuracy",
+    "lasts_longer",
+)
 # A choice of one thing for another: a higher version may choose another, and nothing is lost by that.
 _CHOICES = ("villagers_to_units",)
 # What a higher version may give in place of a thing.

@@ -48,6 +48,7 @@ class _Piece(TypedDict):
 
 class _Civ(TypedDict):
     civ: str
+    proposed: NotRequired[bool]
     pieces: list[_Piece]
 
 
@@ -87,11 +88,12 @@ def _proof(civ: str, raw: dict[str, str]) -> Proof:
     return proof
 
 
-def _piece(civ: str, raw: _Piece) -> Piece:
+def _piece(civ: str, raw: _Piece, *, proposed: bool) -> Piece:
     if raw["slot"] not in SLOTS or not set(raw["versions"]) <= set(VERSIONS) or "normal" not in raw["versions"]:
         raise BadDataError(f"{civ} {raw['id']}: a slot or version that we do not have.")
     return Piece(
         civ=civ,
+        proposed=proposed,
         id=raw["id"],
         slot=raw["slot"],
         versions={name: tuple(effect(each) for each in effects) for name, effects in raw["versions"].items()},
@@ -140,7 +142,7 @@ def load(folder: Path = DATA) -> Catalogue:
     for path in sorted((folder / "civs").glob("*.json")):
         civ = cast("_Civ", _read(path))
         for raw in civ["pieces"]:
-            piece = _piece(civ["civ"], raw)
+            piece = _piece(civ["civ"], raw, proposed=civ.get("proposed", False))
             if piece.key in pieces:
                 raise BadDataError(f"{piece.key} stands twice.")
             pieces[piece.key] = piece

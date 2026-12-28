@@ -117,3 +117,15 @@ def test_an_empty_match_is_refused(tmp_path: Path) -> None:
 )
 def test_the_way_of_an_effect(raw: Mapping[str, object], way: Way) -> None:
     assert of_effect(effect(raw)).way is way
+
+
+def test_a_proposal_of_the_owner_is_never_offered(tmp_path: Path) -> None:
+    _ = (tmp_path / "results.md").write_text("In match 1 it was seen.", encoding="utf-8")
+    _ = proven(tmp_path)
+    [path] = (tmp_path / "civs").glob("*.json")
+    text = path.read_text(encoding="utf-8").replace('"pieces"', '"proposed": true, "pieces"', 1)
+    _ = path.write_text(text, encoding="utf-8")
+    catalogue = load(tmp_path)
+    assert offered(catalogue, tmp_path) == []
+    with pytest.raises(UnprovenError, match="proposal"):
+        require_proof(catalogue.piece("franks/one"), "normal", tmp_path)

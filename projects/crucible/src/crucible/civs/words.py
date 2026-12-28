@@ -25,11 +25,13 @@ STATS = {
     "population": "population used",
     "blast_width": "blast radius",
     "bonus_damage_resistance": "resistance to bonus damage",
+    "garrison": "room to garrison",
     "first_storage": "amount held",
     "relic_gold_rate": "gold from Relics",
     "gold": "gold",
     "wood": "wood",
     "food": "food",
+    "stone": "stone",
     "farm_food": "food in Farms",
     "population_cap": "population limit",
 }
@@ -167,6 +169,8 @@ def _series(effects: tuple[Effect, ...]) -> list[list[Effect]]:
 
 def _other_than_usual(effect: Effect) -> tuple[str, str] | None:
     """Give the words for a number that would read badly as "stat: change"."""
+    if effect.do == "times" and effect.value == 0 and effect.stat.endswith("_cost"):
+        return "pay", f"no {effect.stat.removesuffix('_cost')}"
     if effect.do == "times" and effect.stat == "work_rate" and effect.on == ("@monks",):
         return "heal", f"{_percents_of(_value(effect) - 1)} faster"
     if effect.stat == "bonus_damage_resistance":
@@ -249,6 +253,44 @@ def _housing(_words: Words, effect: Effect, who: str) -> str:
     return f"{who}: room for {_number(_value(effect))} {tail}"
 
 
+def _much(effect: Effect) -> str:
+    return "" if effect.value == 1 else ", twice as much"
+
+
+def _built(_words: Words, effect: Effect, who: str) -> str:
+    return f"{who}: each one that you build brings {_number(_value(effect))} {_resources(effect)}"
+
+
+def _lasts(_words: Words, effect: Effect, who: str) -> str:
+    if who:
+        return f"{who}: last {_pct(_value(effect))} longer"
+    what = "resources" if len(effect.resources) > 1 else f"{_resources(effect)} sources"
+    return f"Your {what} last {_pct(_value(effect))} longer"
+
+
+def _comes_free(words: Words, effect: Effect, who: str) -> str:
+    count = _number(_value(effect))
+    if effect.technologies:
+        return f"{who}: you get {count} free for each of the {_technologies(words, effect)}"
+    if effect.stat == "new":
+        return f"{who}: {count} come with each new {words.names(effect.at)}"
+    return f"{who}: {count} appear at each {words.names(effect.at)} that you have"
+
+
+def _friendly_fire(_words: Words, effect: Effect, who: str) -> str:
+    if effect.value == 1:
+        return f"{who}: never hurt your own side"
+    return f"{who}: hurt your own side {_percents_of(_value(effect))} less"
+
+
+_ENEMY = 2  # The value of "reveal" for what is not one's own.
+
+
+def _reveal(_words: Words, effect: Effect, who: str) -> str:
+    whose = "The enemy's " if effect.value == _ENEMY else ""
+    return f"{whose}{who}: shown on your map from the start"
+
+
 def _start(_words: Words, effect: Effect, who: str) -> str:
     return f"You start with {_number(_value(effect))} extra: {who}"
 
@@ -291,7 +333,13 @@ SPECIAL: dict[str, Sentence] = {
     "gold_to_food": lambda w, e, who: f"{who} and {_technologies(w, e)}: food instead of gold",
     "free_relics": lambda _w, e, who: f"Your first {_first_of(who)} holds {_plural(_value(e), 'free Relic')}",
     "monk_per_tech": lambda _w, e, who: f"{who}: +{_number(_value(e))} {STATS[e.stat]} for each Monastery technology",
-    "conversion_resist": lambda _w, _e, who: f"{who}: harder to convert",
+    "conversion_resist": lambda _w, e, who: f"{who}: harder to convert{_much(e)}",
+    "build_bonus": _built,
+    "lasts_longer": _lasts,
+    "also_gathers": lambda _w, e, who: f"{who}: also gather a little {_resources(e)} as they work",
+    "comes_free": _comes_free,
+    "strong_together": lambda _w, e, who: f"{who}: more {STATS[e.stat]} when they stand together{_much(e)}",
+    "lingering_damage": lambda _w, e, who: f"{who}: their hits keep doing harm for a while{_much(e)}",
     "trade_extra": lambda _w, e, who: f"{who}: also bring {round(_value(e) * 100)}% as {_resources(e)}",
     "relic_resources": lambda _w, e, _who: f"Your Relics also give {_resources(e)}",
     "gather_gold": lambda _w, _e, who: f"{who}: also earn a little gold as they work",
@@ -321,14 +369,14 @@ SPECIAL: dict[str, Sentence] = {
     "fires_rockets": lambda _w, _e, who: f"{who}: fire rockets",
     "ignore_armour": lambda _w, _e, who: f"{who}: attacks pass through armor",
     "damage_taken": lambda w, e, who: f"{who}: take {_number(abs(_value(e)))} less damage from {w.names(e.source)}",
-    "no_friendly_fire": lambda _w, _e, who: f"{who}: never hurt your own side",
+    "no_friendly_fire": _friendly_fire,
     "high_ground_resist": _high_ground,
     "repair_cost": lambda _w, e, who: f"{who}: repairs cost -{_pct(_value(e))}",
     "castle_heal": lambda w, e, who: f"{w.names(e.by)} heal {_yours(who)} nearby",
     "work_aura": lambda _w, e, who: f"Villagers within {e.within} tiles of your {who} work {_pct(_value(e))} faster",
     "loot": lambda _w, e, who: f"You gain {round(_value(e) * 100)}% of the cost of each of these you destroy: {who}",
     "villagers_to_units": lambda _w, _e, who: f"All your Villagers turn into {who}",
-    "reveal": lambda _w, _e, who: f"{who}: shown on your map from the start",
+    "reveal": _reveal,
     "enemy_relic_rate": lambda _w, e, _who: (
         "Enemy Relics give nothing" if e.value == 0 else f"Enemy Relics give {_pct(_value(e))} less"
     ),

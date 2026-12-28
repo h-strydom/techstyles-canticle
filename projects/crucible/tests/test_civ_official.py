@@ -34,6 +34,9 @@ def tree() -> Tree:
         Command(0, ARCHER, -1, 5, 2),  # a speed, set
         Command(1, 85, 0, -1, 0.9),  # the price of every technology
         Command(1, 89, 0, -1, 2),  # how fast Monks heal
+        Command(0, STABLE, -1, 27, 55),  # food when it is built
+        Command(6, 47, 0, -1, 1.15),  # how long gold lasts
+        Command(1, 241, 0, -1, 33),  # gold beside the stone
         Command(1, 273, 1, -1, -0.15),  # damage from below
         Command(1, 92, 1, -1, -50),  # the wood at the start
         Command(101, LOOM, 0, 0, 0),  # Loom costs no food
@@ -95,6 +98,10 @@ def times(stat: str, value: float, *on: str) -> dict[str, object]:
         ({"do": "high_ground_resist", "value": 0.15}, [SAME]),
         ({"do": "extra_town_centers", "value": 1}, [MISSING]),
         (times("work_rate", 2, "@monks"), [SAME]),
+        ({"do": "build_bonus", "on": ["Stable"], "resources": ["food"], "value": 55}, [SAME]),
+        ({"do": "lasts_longer", "resources": ["gold"], "value": 1.15}, [SAME]),
+        ({"do": "also_gathers", "on": ["Stone Miner"], "resources": ["gold"], "value": 1}, [SAME]),
+        ({"do": "also_gathers", "on": ["Stone Miner"], "resources": ["wood"], "value": 1}, [UNREAD]),
         (times("food_cost", 0.8, "Knight"), [VALUE]),
         (times("food_cost", 0.8, "Stable"), [UNREAD]),
         ({"do": "give", "stat": "wood", "value": -50}, [SAME]),

@@ -44,6 +44,8 @@ def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: P
 
 
 def _fault(piece: Piece, version: str, repository: Path) -> str:
+    if piece.proposed:
+        return "is a proposal that the owner has not taken"
     return fault(piece.proofs.get(version), piece.versions[version], repository)
 
 
