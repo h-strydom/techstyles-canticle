@@ -7,16 +7,19 @@ The tests play the triggers of the lines second by second, with the things that 
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
-from itertools import pairwise
+from itertools import count, pairwise
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import ended
 
+from ror_missions.joined import Screen, lines
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
-from scenarios.library import Trigger
+from ror_missions.names import object_name
+from ror_missions.originals import Object
+from scenarios.library import Trigger, blank
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 MIDDLE = 1  # The panel of a message, between the top of the screen and its centre.
@@ -413,3 +416,20 @@ def test_those_who_join_after_one_who_was_yours_at_the_start_are_still_named() -
     things, started = _group_of(mission, "Villagers")
     for rest, said in ((things, "Villagers have joined you"), (things[:2], "A Villager has joined you")):
         assert _played(mission, {2: _having(things[:1]), 30: _having(rest)}, started) == [said]
+
+
+def test_men_whom_a_change_makes_wait_do_not_see_themselves() -> None:
+    """Holy Man of Babylon: its Composite Bowmen are the person's in the file only, and are news when found."""
+    names = [each.name for each in _triggers("voices-of-babylon-3")]
+    assert not [name for name in names if name.startswith("yours from the start")]
+
+
+def test_a_pair_of_two_kinds_near_the_start_is_refused() -> None:
+    """Its late line could name the one who was the person's from the start, when the other one comes."""
+    mission = next(each for each in all_missions(KEPT) if short_name(each) == "yamato-1")
+    kinds = {object_name(thing.kind): thing.kind for thing in load(mission).neutral}
+    ship, other = kinds.pop("Light Transport"), next(iter(kinds.values()))
+    pair = (Object(1, ship, 10, 10), Object(2, other, 11, 10))
+    screen = Screen(blank(), 1, count().__next__)
+    with pytest.raises(ValueError, match="pair of two kinds"):
+        _ = screen.say(lines(pair, "yamato-1"), {1: 1, 2: 2}, handed=False, seen=frozenset({1}))
