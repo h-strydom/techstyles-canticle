@@ -12,7 +12,9 @@ import pytest
 from mission_reading import MISSIONS, rules
 
 from ror_missions.kept import load
+from ror_missions.names import object_name
 from ror_missions.opponents import script_for
+from ror_missions.settings import all_settings
 from ror_missions.signals import MOVED, signal
 
 SOGA = "yamato-6"
@@ -114,6 +116,24 @@ def _farms(villagers: int, food: int, farms: int) -> bool:
 def test_a_town_that_is_short_of_food_farms_with_its_first_villagers() -> None:
     assert _farms(villagers=1, food=0, farms=0)
     assert _farms(villagers=4, food=30, farms=1)
+
+
+def test_only_a_town_that_starts_without_a_villager_farms_so_early() -> None:
+    """Read from the maps: a change for every town that begins with a few was not measured."""
+    early = set[tuple[str, int]]()
+    bare = set[tuple[str, int]]()
+    for mission, players in all_settings().items():
+        original = load(MISSIONS[mission])
+        for number, his in players.items():
+            if "town" not in his:
+                continue
+            theirs = original.players[int(number) - 1].objects
+            if not any(object_name(thing.kind) == "Villager" for thing in theirs):
+                bare.add((mission, int(number)))
+            if "(up-compare-goal gl-villagers < 8)" in _script(mission, int(number)):
+                early.add((mission, int(number)))
+    assert early == bare
+    assert (SOGA, 2) in bare
 
 
 def test_the_first_farms_leave_wood_for_the_rest() -> None:
