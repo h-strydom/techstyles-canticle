@@ -83,4 +83,5 @@ def test_whose_transport_is_in_time_anyway_does_not_wait_with_his_farms(mission:
     waiting = [rule for rule in rules_of(_script(mission, number)) if "wood-amount" in rule.partition("=>")[0]]
     assert waiting  # His warships still wait.
     builds = [rule for rule in waiting if "(build " in rule.partition("=>")[2]]
+    builds = [rule for rule in builds if "gl-built" not in rule]  # One more that trains waits too (production.py).
     assert all("gl-farms-short" in rule for rule in builds)  # Only the further Farms of those who move leave wood.

@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- On Hard, a fighting enemy town with a full economy builds up to four or five buildings that train soldiers, a small one fewer and a very large one six, and trains more soldiers in them, as far as its wood, food and population allow. A town by sea does the same with Docks. The easier levels, weak and calm enemies stay as they were.
 - Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, half on Hard and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.
 - A few survivors of an attack who stand about no longer hold up the next one for a quarter of an hour: it leaves two minutes after its time at the latest.
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.

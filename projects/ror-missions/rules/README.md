@@ -115,6 +115,10 @@ Where a town stands behind the attacks, the pause between two of them is shorter
 
 **Survivors** of a wave hold the next one up for two minutes past its time, and no longer. Nobody calls them home: the next wave may take them along.
 
+#### Buildings that train
+
+On Hard a town whose attacks press (above) goes for as many buildings that train as its economy can feed (2026-12-28, after playing: 4 or 5 on a full economy, fewer on a smaller one, more on a larger one). By the villagers who work: up to 10, two; up to 18, three; up to 26, four; up to 34, five; beyond, six. A full economy is that of a sheet on Hard, mostly 21 to 34 villagers. Only kinds that it trains from the start, the ones it uses most first, and Docks alone for who attacks by ship. What stands and what the sheet builds counts, and is the least. One at a time, and only with 300 wood or more, after the wood of a first transport. They train at once, and each number of soldiers grows by a quarter for every building that the town goes for beyond two, as far as the population allows ([production.py](../src/ror_missions/production.py)). Where nothing can be placed, nothing is built. Easy and Moderate are as before. Not seen in the game.
+
 #### Resources from buildings
 
 The owner, 2026-12-27: "In missions where the enemy is expected to attack you, and they have no way to build an economy we should give them a small trickle of resources, the resources should be tied to their buildings, so that destroying a building (even a house or tower) slows down how quickly they can build. For example in the trading missions the enemy dock should give them wood needed for warships, wonder of the world a mix so that they can train new units. A destroyed production build still helps, and any destroyed building slows down the rate. This should also be tied to difficulty, trickle is higher the higher the difficulty. Missions with no production stay the same."

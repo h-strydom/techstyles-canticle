@@ -9,7 +9,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from ror_missions.army import count, counted, grow, train
+from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
@@ -23,6 +23,7 @@ from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
+from ror_missions.production import build, train_more
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import (
@@ -159,16 +160,27 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     if "army" in settings:
         count(rules, settings)
         grow(rules, settings, LEVELS, number)
+        written = len(rules.lines)
         train(rules, settings, ready, LEVELS, dict.fromkeys(WOODEN, waits))
+        train_more(rules, settings, list(kinds(settings)), written)
         return
     # All are counted first: a warship can wait for the count of the transport, which stands after it.
     for place, name in enumerate(settings.get("trains", {}), start=1):
         rules.constant(f"gl-count-{place}", GOALS_OF_COUNTS + place)
         rules.rule(["true"], [counted(rome_id(name), place)])
+    written = len(rules.lines)
     for place, name in enumerate(settings.get("trains", {}), start=1):
         kind = rome_id(name)
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
         rules.rule([*due, *(waits if name in WOODEN else [])], [f"train {kind}"])
+    train_more(rules, settings, list(settings.get("trains", {})), written)
+
+
+def _wood_of_a_transport(settings: Settings) -> list[str]:
+    """Give what one more building that trains waits for, so that the first transport is built before it."""
+    if "wood" not in (landing := settings.get("landing", {})):
+        return []
+    return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
 
 
 def _wood_of_the_landings(settings: Settings) -> list[str]:
@@ -336,6 +348,7 @@ def general(
         _town(rules, settings["town"], waits)
         moving = [balance(waits)] if balances(settings) else []
         parts += [_town_script(waits, alone=leads.alone), "\n".join(rules.lines), script("general/flee"), *moving]
+        parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
