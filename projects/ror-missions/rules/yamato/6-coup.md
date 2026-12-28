@@ -65,6 +65,7 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Soga gets 8 villagers and 3 Farms more, and 120 food and 200 wood by a trigger. The file gives them no villager, and nothing in the mission asks for that. All of it stands on free ground, and nothing of the original moves.
 - To defeat the Soga wins, as [comfort](../README.md#comfort). The file names no enemy.
 - The file knows nothing of the tribute, so the original does it in another way. Here triggers do it: they ask, count the time, and make both of you enemies.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).

@@ -56,6 +56,7 @@ Read from the original with the SHA-256 `c19a2787ffa2003531c237e2b3f152f17e89f49
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Libyan Raiders get 6 villagers, 2 Farms and 3 Houses more, and 180 food and 270 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - The Stone Thrower stays at the camp of the Libyans. In the original it comes with an attack. The owner, 2026-12-27: "we should hold the stone thrower back, otherwise after the first attack it gets given over effectively". In the older version it could not move either.
 
 ## 4. Intended behaviour

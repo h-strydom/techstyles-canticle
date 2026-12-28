@@ -7,8 +7,9 @@ import re
 
 import pytest
 
+from ror_missions.comfort import switched_on
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name
+from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import SHARES, all_settings, numbers
@@ -25,6 +26,12 @@ STONE_A_SECOND = 0.4  # What one villager brings from a mine.
 VILLAGER_SECONDS, WALK = 25, 60  # To train a villager, and to get to the stone.
 FOOD_A_MINUTE = 19  # What one farmer brings in from his farm, with sources that last longer.
 SOLDIER = 50  # Food of a Clubman.
+# The second at which the stone of a Wonder is there, as approved with the villagers of the file: that start was 2 or 3
+# of them, and the stronger one (#4287) must not bring the clock of a Wonder on the player any sooner.
+APPROVED = {
+    "3": {"standard": 2340, "moderate": 1560, "hard": 1169},
+    "4": {"standard": 1260, "moderate": 840, "hard": 777},
+}
 
 
 def _rules(text: str) -> list[str]:
@@ -46,17 +53,20 @@ def test_a_wonder_is_saved_for_by_the_villagers_that_he_can_have_then(mission: s
     """He was reckoned with all the villagers that he wants, and on Hard the Persians have half of them by then."""
     his = all_settings()[mission][number]
     has = int(his.get("town", {}).get("wonder", {})["starts_with"])
-    theirs = MISSIONS[mission].players[int(number) - 1].objects
+    theirs = wanted(MISSIONS[mission], mission, switched_on()).players[int(number) - 1].objects
     assert has == sum(object_name(thing.kind) == "Villager" for thing in theirs)
     found = numbers(level, his)
-    minute, wanted = found["gl-wonder-latest"], found["gl-villagers-wanted"]
+    minute, wished = found["gl-wonder-latest"], found["gl-villagers-wanted"]
     begins = minute - found["gl-wonder-lead"]
     assert begins >= 0
-    there = _there(begins, has, wanted)
-    earliest = min(_there(second, has, wanted) for second in range(minute))
+    there = _there(begins, has, wished)
+    if mission == "glory-of-greece-8":
+        assert abs(there - APPROVED[number][level]) <= 15
+        return
+    earliest = min(_there(second, has, wished) for second in range(minute))
     assert there <= minute or there <= earliest + 1  # On Hard no start is early enough, so he takes the best.
     if there <= minute:
-        assert _there(begins + VILLAGER_SECONDS, has, wanted) > minute  # And he does not begin long before he must.
+        assert _there(begins + VILLAGER_SECONDS, has, wished) > minute  # And he does not begin long before he must.
 
 
 @pytest.mark.parametrize(("mission", "number"), WONDERS)

@@ -283,9 +283,9 @@ def _until_the_transport(settings: Settings) -> list[str]:
     return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
 
 
-def _town_script(waits: list[str], *, alone: bool) -> str:
-    """Return the standing rules of a town, with its first Farms when it starts without a villager (`alone`)."""
-    text = "\n".join(script(name) for name in ["general/town", *(["general/first_farms"] if alone else [])])
+def _town_script(waits: list[str]) -> str:
+    """Return the standing rules of a town."""
+    text = script("general/town")
     mark = "    ; waits-for-transport\n"
     return text.replace(mark, "".join(f"    ({each})\n" for each in waits)) if waits else text
 
@@ -429,7 +429,7 @@ def general(
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
         moving = [balance(waits, leads.gold, _gold_share(settings), age)] if balances(settings) else []
         moving.append(feeding(settings, waits))
-        parts += [_town_script(waits, alone=leads.alone), "\n".join(rules.lines), script("general/flee"), *moving]
+        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))

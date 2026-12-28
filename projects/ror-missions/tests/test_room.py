@@ -48,7 +48,7 @@ def test_whoever_trains_starts_with_room_for_one_more(mission: str, number: int)
 # Who gets room, and how much. A change here changes how large an army can get.
 GIVEN = {
     ("ascent-of-egypt-7", 4): 17,
-    ("ascent-of-egypt-8", 2): 14,
+    ("ascent-of-egypt-8", 2): 8,  # Three Houses that we add hold the rest (#4287).
     ("ascent-of-egypt-9", 2): 17,
     ("ascent-of-egypt-11", 2): 28,
     ("ave-caesar-1", 2): 29,

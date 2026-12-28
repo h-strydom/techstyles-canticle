@@ -80,6 +80,7 @@ Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The yellow Kibi get 2 villagers more, and 50 wood by a trigger. The brown Kibi get 4 villagers and 3 Farms more, and 100 food and 175 wood by a trigger. All of it stands on free ground, and nothing of the original moves. On Easy a trigger takes some of the added villagers away at the start, so that the yellow Kibi begin with 4.
 - **Water lies between you and the brown Kibi** on our map. So the brown Kibi send Scout Ships at your boats and Docks, and a transport lands their soldiers beside your camp ([Landings](../README.md#landings)).
 
 ## 4. Intended behaviour
