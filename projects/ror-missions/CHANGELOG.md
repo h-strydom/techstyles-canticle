@@ -59,6 +59,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The Conquest of Nineveh: the villager that Nineveh gets on top at the start stands on the hill, and no longer sunk in it.
 - The campaign Voices of Babylon is there to play: all eight missions, and `git take` installs it.
 - Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
 - Holy Man: the Akkadians build a Market, so that they can farm.
