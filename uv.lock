@@ -208,6 +208,7 @@ dependencies = [
     { name = "aoe2scenarioparser" },
     { name = "pywebview" },
     { name = "scenarios" },
+    { name = "techtree" },
 ]
 
 [package.dev-dependencies]
@@ -220,6 +221,7 @@ requires-dist = [
     { name = "aoe2scenarioparser", specifier = "==0.9.9" },
     { name = "pywebview", specifier = "==6.2.1" },
     { name = "scenarios", editable = "tools/scenarios" },
+    { name = "techtree", editable = "tools/techtree" },
 ]
 
 [package.metadata.requires-dev]
