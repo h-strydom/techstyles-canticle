@@ -1,0 +1,73 @@
+; Reads the mark that a group left on a man, and says it in the chat (suite/mark.py, which writes what happens to him).
+(defconst gl-step 100)
+(defconst gl-value 101)
+(defconst squad 5)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-step 0)
+    (disable-self)
+)
+
+; The game counts a new group only when the script runs again, so each step waits.
+(defrule
+    (goal gl-step 0)
+    (game-time > 5)
+=>
+    (up-full-reset-search)
+    (up-find-local c: man-kind c: 1)
+    (up-create-group 0 0 c: squad)
+    (set-goal gl-step 1)
+)
+
+(defrule
+    (goal gl-step 1)
+    (game-time > 8)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: squad)
+    ; marks
+    (set-goal gl-step 2)
+)
+
+(defrule
+    (goal gl-step 2)
+    (game-time > 11)
+=>
+    (up-full-reset-search)
+    ; then
+    (set-goal gl-step 3)
+)
+
+(defrule
+    (goal gl-step 3)
+    (game-time > 14)
+=>
+    (up-full-reset-search)
+    (up-find-local c: man-kind c: 1)
+    (set-goal gl-step 4)
+)
+
+(defrule
+    (goal gl-step 4)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-object-data object-data-group-flag gl-value)
+    (up-chat-data-to-all "man-name reads %d" g: gl-value)
+    (set-goal gl-step 5)
+)
+
+(defrule
+    (goal gl-step 5)
+    (up-compare-goal gl-value c:== wanted-value)
+=>
+    (set-signal signal-good)
+)
+
+(defrule
+    (goal gl-step 5)
+    (up-compare-goal gl-value c:!= wanted-value)
+=>
+    (set-signal signal-bad)
+)

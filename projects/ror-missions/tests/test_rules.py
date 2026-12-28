@@ -6,6 +6,7 @@ import pytest
 from made_up import Invented, Person, Placed, install, mission_file
 
 from ror_missions.campaigns import Mission
+from ror_missions.comfort import switched_on
 from ror_missions.command import main
 from ror_missions.documents import (
     BY_HAND,
@@ -347,3 +348,10 @@ def _players(facts: str) -> list[str]:
     """Take the rows of the first table, without its head."""
     rows = [line for line in facts.partition("## 2. ")[0].splitlines() if line.startswith("|")]
     return rows[2:]
+
+
+def test_no_sheet_denies_a_win_by_conquest_that_we_build() -> None:
+    """The sheet of The Assassins said that it is not built, and the mission let you win by it."""
+    named = {f"{path.parent.name}-{path.name.partition('-')[0]}": path for path in _documents()}
+    built = [named[mission] for mission in switched_on().conquest]
+    assert [_short(path) for path in built if "is not built" in path.read_text(encoding="utf-8")] == []

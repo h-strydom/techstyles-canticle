@@ -4,6 +4,7 @@ import math
 import re
 from typing import final
 
+import pytest
 from mission_reading import rules
 
 from ror_missions.guards_home import STRAYED, THERE, going_home, home_posts
@@ -72,15 +73,15 @@ def test_waves_and_whoever_still_fights_are_left_alone() -> None:
     assert "(up-modify-group-flag 1 c: wave)" in text
     action, flag = NUMBERS["object-data-action"], NUMBERS["object-data-group-flag"]
     assert f"(up-remove-objects 1 {action} != -1)" in text
-    assert f"(up-remove-objects 1 {flag} != -2)" in text
+    assert f"(up-remove-objects 1 {flag} > 0)" in text
 
 
 @final
 class Stray:
     """One man, and what the searches of the call rules make of him."""
 
-    def __init__(self, man: tuple[float, float], busy: tuple[int, ...], ashore: int) -> None:
-        self.man, self.busy, self.ashore = man, busy, ashore
+    def __init__(self, man: tuple[float, float], busy: tuple[int, ...], ashore: int, mark: int = -2) -> None:
+        self.man, self.busy, self.ashore, self.mark = man, busy, ashore, mark
         self.goals: dict[str, int] = {}
         self.at: tuple[float, float] = (0.0, 0.0)
         self.near: tuple[float, float] = (0.0, 0.0)
@@ -97,6 +98,9 @@ class Stray:
                 self.bounds, self.near = (int(low), int(high)), self.at
             case ["up-find-local", *_]:
                 self.found = self.bounds[0] < math.dist(self.man, self.near) <= self.bounds[1]
+            case ["up-remove-objects", _, "object-data-group-flag", how, value]:  # The mark of a group.
+                met = {"!=": self.mark != int(value), ">": self.mark > int(value)}[how]
+                self.found = self.found and not met
             case ["up-remove-objects", _, "object-data-distance", how, value]:
                 self.found = self.found and not self._removed(how, value)
             case _:
@@ -111,9 +115,11 @@ class Stray:
         return away <= (16 if int(value.rsplit("-", 1)[1]) in self.busy else 0)
 
 
-def _called(text: str, man: tuple[float, float], busy: tuple[int, ...] = (), ashore: int = 0) -> list[int]:
+def _called(
+    text: str, man: tuple[float, float], busy: tuple[int, ...] = (), ashore: int = 0, mark: int = -2
+) -> list[int]:
     """Give the posts that call a man who stands somewhere, all of them due, by the rules of the search."""
-    stray, called = Stray(man, busy, ashore), list[int]()
+    stray, called = Stray(man, busy, ashore, mark), list[int]()
     for rule in rules(text):
         facts, _, actions = rule.partition("=>")
         due = re.search(r"goal gl-busy-(\d+) 0", facts)
@@ -177,3 +183,10 @@ def test_a_ship_is_no_post_for_soldiers() -> None:
     soldiers = [(t.x, t.y) for t in player.objects if object_name(t.kind) not in WARSHIPS]
     assert posts
     assert all(any(math.dist(post, place) < 2 for place in soldiers) for post in posts)
+
+
+@pytest.mark.parametrize(("mark", "called"), [(-2, True), (0, True), (1, False), (2, False)])
+def test_whoever_was_in_a_wave_once_is_called_back_like_the_others(mark: int, *, called: bool) -> None:
+    """Whether a mark that is taken off reads -2 again or 0 is not known, and both mean that he is in no group."""
+    text = going_home([(20, 20)], 0)
+    assert bool(_called(text, (35, 20), mark=mark)) == called
