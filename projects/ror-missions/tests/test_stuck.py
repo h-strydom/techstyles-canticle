@@ -11,5 +11,5 @@ def test_a_wave_that_stands_looks_for_a_wall_as_far_as_its_weapons_reach() -> No
     rules = script("general/march").split("(defrule")
     (looks,) = (rule for rule in rules if "c: wall-class" in rule or "c: 927" in rule)
     assert "(up-compare-goal gl-moved < 2)" in looks
-    (far,) = (int(each) for each in re.findall(r"up-filter-distance c: -1 c: (\d+)", looks))
+    (far,) = (int(str(each[1])) for each in re.finditer(r"up-filter-distance c: -1 c: (\d+)", looks))
     assert far > max(RANGES.values())
