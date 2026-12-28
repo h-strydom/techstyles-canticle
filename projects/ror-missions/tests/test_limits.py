@@ -164,19 +164,19 @@ GRANARY_ROW, PIT_ROW = {"Stone Wall", "Watch Tower"}, {"Gold Mining", "Stone Min
 @pytest.mark.parametrize(
     ("name", "gone"),
     [
-        ("ascent-of-egypt-4", GRANARY_ROW),
-        ("ascent-of-egypt-6", GRANARY_ROW | PIT_ROW),
+        ("ascent-of-egypt-4", set[str]()),
+        ("ascent-of-egypt-6", PIT_ROW),
         ("ascent-of-egypt-7", set[str]()),
     ],
 )
-def test_walls_and_towers_open_with_trade(name: str, gone: set[str], tmp_path: Path) -> None:
-    """The owner, 2026-12-27: "No walls/tower upgrades in farming missions". So it was in the older version too."""
+def test_walls_and_towers_are_open_where_the_original_allows_them(name: str, gone: set[str], tmp_path: Path) -> None:
+    """The owner, 2026-12-28: "Allow them, as in the original". On the Ruins of Farming lies no gold and no stone."""
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     you = read_written(convert(mission, tmp_path, switched_on())).players[0]
     have = set(researched(you, (*START, GRANARY, STORAGE_PIT)))
     assert (GRANARY_ROW | PIT_ROW) - have == gone
     walls_and_towers = {72, 79, 117, 155, 234, 235, 236} & reachable(you, (*START, GRANARY, STORAGE_PIT))
-    assert bool(walls_and_towers) == (not gone)
+    assert walls_and_towers
 
 
 def test_everybody_may_have_a_government_center_in_trade(tmp_path: Path) -> None:

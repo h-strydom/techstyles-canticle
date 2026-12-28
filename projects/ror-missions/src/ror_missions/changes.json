@@ -26,8 +26,7 @@
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
   "goes without": {
-    "ascent-of-egypt-4": {"1": ["Walls", "Towers"]},
-    "ascent-of-egypt-6": {"1": ["Walls", "Towers", "Gold Mining", "Stone Mining"]}
+    "ascent-of-egypt-6": {"1": ["Gold Mining", "Stone Mining"]}
   },
   "seconds for a Wonder": {"ascent-of-egypt-11": 875},
   "your flags are nobody's": ["glory-of-greece-3", "voices-of-babylon-5"],
