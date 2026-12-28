@@ -62,6 +62,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The Conquest of Nineveh: the villager that Nineveh gets on top at the start stands on the hill, and no longer sunk in it.
 - The campaign Voices of Babylon is there to play: all eight missions, and `git take` installs it.
 - Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
 - Holy Man: the Akkadians build a Market, so that they can farm.
@@ -99,6 +100,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Colonization of Ionia: the yellow pirates and the red Luwians start with 8 villagers each, a Storage Pit, a Granary, 3 Farms and more wood, so they are at work at once. Before, the pirates took 15 minutes to get going.
+- Colonization of Ionia: the ships of the Luwians come 2 to 5 at a time on Moderate, 1 to 3 on Easy and 3 to 7 on Hard. Before, 1 to 3 on Moderate.
 - Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked, and opens again only when they have a Farm again. Before, the tick was taken back at once.
 - Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is taken back only when an enemy has a Wonder again. Before, it was taken back at once.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
