@@ -90,7 +90,7 @@ Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253
 
 ### Differences from the original
 
-None known.
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Satrapy of Lydia gets 7 villagers, a Storage Pit, a Granary and 3 Farms more, and 240 food and 350 wood by a trigger. The Satrapy of Eber-Nari gets 8 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 food and 300 wood by a trigger. The Persian Army gets 7 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 food and 300 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 
 ## 4. Intended behaviour
 

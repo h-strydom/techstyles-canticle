@@ -71,6 +71,7 @@ Read from the original with the SHA-256 `7be4af70d9c1e420acd5e94398d9b141a500b17
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Northern Aramaeans get 6 villagers and 1 Farm more, and 160 food and 250 wood by a trigger. The Western Aramaeans get 10 villagers and 3 Farms more, and 340 food and 475 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, on the river west of your town. In the original the computer may choose.
 
 ## 4. Intended behaviour

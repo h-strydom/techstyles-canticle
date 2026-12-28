@@ -60,6 +60,7 @@ Read from the original with the SHA-256 `670536d9d2cef08fbf518ba93a86b5ddf2ac124
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Hurrians get 8 villagers and 3 Farms more, and 350 food and 250 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - The Hurrians and the Hattians are neutral to each other. Here they are allies, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome.
 
 ## 4. Intended behaviour

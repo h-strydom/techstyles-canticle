@@ -90,6 +90,7 @@ Read from the original with the SHA-256 `b13f5c61911e8aa00ae53a49f342b32552d5242
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". Babylon (3) gets 11 villagers more, and 340 food and 475 wood by a trigger. Yamhad gets 7 villagers more, and 160 food and 250 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - **Three camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 - **The four villagers at (113, 28) come by a trigger as well,** because a soldier of player 5 stands as near to them as you must come. The owner: what belongs to nobody is for the player and not for a computer player.
 

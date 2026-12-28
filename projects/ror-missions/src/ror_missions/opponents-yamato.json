@@ -36,13 +36,15 @@
       }
     },
     "3": {
-      "town": {"villagers": 9, "gather": [70, 30, 0, 0], "builds": {}, "ages": {}},
+      "town": {"wood": 50, "villagers": 9, "gather": [70, 30, 0, 0], "builds": {}, "ages": {}},
       "trains": {"Clubman": 10},
       "guards": 1,
       "attack": {"first": 4, "pause": 4, "size": [3, 7], "grows": 1, "at": ["villagers"]}
     },
     "4": {
       "town": {
+        "food": 100,
+        "wood": 175,
         "villagers": 10,
         "gather": [35, 45, 20, 0],
         "builds": {"Barracks": 1, "Archery Range": 1, "Dock": 1},
@@ -66,7 +68,7 @@
   },
   "yamato-6": {
     "2": {
-      "town": {"villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Barracks": 1, "Archery Range": 1, "Siege Workshop": 1, "Dock": 1}, "ages": {}},
+      "town": {"food": 120, "wood": 200, "villagers": 16, "gather": [40, 30, 30, 0], "builds": {"Barracks": 1, "Archery Range": 1, "Siege Workshop": 1, "Dock": 1}, "ages": {}},
       "researches": ["Improved Bow", "Composite Bow"],
       "trains": {
         "Improved Bowman": 18,

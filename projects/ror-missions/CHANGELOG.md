@@ -201,3 +201,23 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Jinshin War: the Emperor builds his military buildings again.
 - Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
+### Ascent of Egypt
+
+- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt therefore gets to its 2000 food somewhat sooner.
+
+### Glory of Greece
+
+- Alexander the Great: all three enemies start with more villagers, buildings and stock.
+
+### Voices of Babylon
+
+- Holy Man and Lord of the Euphrates: the enemies who started poor have more villagers and stock at the start.
+
+### Reign of the Hittites
+
+- Opening Moves and Raid on Babylon: the Hurrians, Babylon and Yamhad start with more villagers and stock.
+
+### Yamato
+
+- The Mountain Temple and Coup: both Kibi and the Soga start with more villagers, so their towns work at once.
+
