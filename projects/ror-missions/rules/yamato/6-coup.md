@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e1bde3956a532de9 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a309d9e6b3b3c4b -->
 
 ## 1. Factions
 
@@ -54,7 +54,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 
 - the Government Center of Soga (2) at (44, 13) is destroyed
 
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. Whether it wins with us is in [the rules](../README.md#comfort).
 
 **You lose** when you are defeated.
 
@@ -65,6 +65,7 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 
 ### Differences from the original
 
+- To defeat the Soga wins, as [comfort](../README.md#comfort). The file names no enemy.
 - The file knows nothing of the tribute, so the original does it in another way. Here triggers do it: they ask, count the time, and make both of you enemies.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 

@@ -133,8 +133,8 @@ def _conquest(original: Original) -> tuple[str, str]:
     others = [label(player) for player, stance in stances.items() if stance not in (ENEMY, ALLY)]
     if not against:
         return "", (
-            "The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, "
-            + "so this way to win is not built before somebody has seen it in the original."
+            "The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. "
+            + "Whether it wins with us is in [the rules](../README.md#comfort)."
         )
     unclear = (
         f"Whether {' and '.join(others)}, who are neutral to you, must fall as well is not known." if others else ""

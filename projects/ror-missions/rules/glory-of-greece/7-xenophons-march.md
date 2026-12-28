@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4e59fb92e99706ec -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a838162c1e43eb84 -->
 
 ## 1. Factions
 
@@ -88,7 +88,7 @@ No counterpart in Return of Rome: nothing in this mission alone. See [what goes 
 - the Artifact at (68, 81) is brought to the Government Center at (139, 1)
 - hold the Artifact at (68, 81)
 
-The file also counts conquest, but it gives you no enemy. Who would have to fall is not known, so this way to win is not built before somebody has seen it in the original.
+The file also counts conquest, but it gives you no enemy, so it does not say who would have to fall. Whether it wins with us is in [the rules](../README.md#comfort).
 
 **You lose** when you are defeated, or when one of these reaches its goal:
 
