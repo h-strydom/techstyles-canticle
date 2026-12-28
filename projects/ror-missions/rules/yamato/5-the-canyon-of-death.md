@@ -81,7 +81,7 @@ Status: proposed
 - **Does** (described, Wiki excerpt): On easy levels soldiers follow you, each at his own pace, so that you can beat them one by one.
 - **Difficulty** (described, Wiki excerpt): On hard levels an attack calls the neighbours. They walk to the place where they last saw you.
 - **You** (shown): Choose your fights, because you need not beat everybody. Look for friends on the way.
-- **Settings** (assumed): first attack none; size one post; target who comes near; never marches. On Hard the neighbours of a post come to help from 40 tiles, below that from 8.
+- **Settings** (assumed): first attack none; size one post; target who comes near; never marches. On Hard, when somebody of yours comes within 10 tiles of a post, whoever does nothing within 20 tiles of it comes there, once until it has had 30 seconds of peace. The guard of the relic never leaves. Then as many go back as a post is short. Below Hard nobody is called.
 
 ## 5. Open doubts and known faults
 

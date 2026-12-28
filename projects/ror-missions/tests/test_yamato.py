@@ -72,13 +72,11 @@ def test_guards_stand_at_their_places(mission: str, number: int) -> None:
 
 
 def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
+    """The distance to help did not move his guards (test_neighbours.py), so on Hard the script orders them."""
     text = _script("5", 2)
-    far = {
-        "difficulty <= 1" in rule: int(found[1])
-        for rule in _rules(text)
-        if (found := re.search(r"sn-enemy-sighted-response-distance (\d+)", rule)) and int(found[1]) != 25
-    }
-    assert far == {False: 8, True: 40}
+    orders = [rule for rule in _rules(text) if "gl-call-x 19" in rule]
+    assert orders
+    assert all("difficulty <= 1" in rule for rule in orders)
     assert "up-create-group" not in text
 
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from functools import cache
 from importlib.resources import files
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from ror_missions.conversion import kinds, left_out, new_object
 from ror_missions.cursor import UnreadableError
@@ -120,6 +120,14 @@ class Step(TypedDict, total=False):
     gather: list[int]  # As in a town, from then on.
 
 
+class Calls(TypedDict):
+    """His posts call each other when one is attacked (neighbours.py)."""
+
+    reach: int  # Tiles. So far away he who is called may stand.
+    on: NotRequired[str]  # Only on this level of the difficulty.
+    keeps: NotRequired[list[list[int]]]  # Posts whose men never leave.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
@@ -135,7 +143,7 @@ class Settings(TypedDict, total=False):
     guards: int
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
-    helps_hard: int  # The same on Hard, where his posts call each other.
+    calls: Calls
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
     landing: Transport
