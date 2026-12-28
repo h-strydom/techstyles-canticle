@@ -13,7 +13,7 @@ from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import ALLY, Ends, counts_wonders_itself, ends, wakes
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
-from ror_missions.countdown import show_years
+from ror_missions.countdown import HELD_SECONDS, show_counter
 from ror_missions.cursor import UnreadableError
 from ror_missions.goals import (
     ENEMY,
@@ -45,13 +45,13 @@ from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
 from ror_missions.waves import followed
+from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
 FINISHED = 2  # A building that still goes up has a lower state.
 POPULATION, AGE, DISCOVERIES = 11, 6, 13  # What the original counts for each player. Below 4 are the resources.
 RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both games.
-HELD_SECONDS = 1000  # 2000 years: https://ageofempires.fandom.com/wiki/Wonder_(Age_of_Empires)
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 EQUAL = 0
@@ -431,7 +431,9 @@ def _unused(scenario: Scenario) -> int:
     return max(used, default=-1) + 1
 
 
-def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]) -> None:
+def _hold(
+    scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]
+) -> tuple[Trigger, list[Trigger]]:
     """Let a player win who holds something long enough. When he loses it, the time begins again.
 
     A trigger that waits goes on from where it was when it is switched off and on again. So a variable counts the time,
@@ -449,7 +451,7 @@ def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tup
     _ = begins.new_effect.display_instructions(
         source_player=person,
         display_time=20,
-        message=f"{player.name}: {what}. In 2000 years this wins.",
+        message=f"{player.name}: {what}. This wins when the counter runs out.",
     )
     counts.enabled, counts.looping = False, True
     _ = counts.new_condition.timer(timer=COUNTED_IN)
@@ -466,10 +468,11 @@ def _hold(scenario: Scenario, person: int, player: Player, what: str, steps: tup
             if other is not one:
                 _ = one.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
         _ = one.new_effect.activate_trigger(trigger_id=begins.trigger_id)
-    show_years(scenario, player, what, _unused(scenario), (begins, counts, breaks))
+    show_counter(scenario, player, what, (begins, counts, breaks), mine=player.number == person)
+    return begins, breaks
 
 
-def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None:
+def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: Player) -> Sight | None:
     (wonder,) = switched((WONDER,), "buildings")
     whole = _area((0, 0, original.width - 1, original.height - 1))
 
@@ -484,10 +487,12 @@ def _hold_wonder(scenario: Scenario, original: Original, player: Player) -> None
         )
 
     steps = ([finished(inverted=False)], [finished(inverted=True)])
-    _hold(scenario, you(original).number, player, "a Wonder", steps)
+    person = you(original).number
+    held = _hold(scenario, person, player, "a Wonder", steps)
+    return see_wonder(scenario, original, mission, player, held)
 
 
-def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
     """Write the standard rules: a Wonder that stands, or all Ruins or all Artifacts, for 2000 years."""
 
     def his(thing: Object, owner: int, *, inverted: bool) -> Step:
@@ -495,13 +500,13 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], m
             unit_object=numbers[thing.id], source_player=owner, inverted=int(inverted)
         )
 
-    for player in () if counts_wonders_itself(mission) else wonder_builders(original):
-        _hold_wonder(scenario, original, player)
+    builders = () if counts_wonders_itself(mission) else wonder_builders(original)
+    sights = [_hold_wonder(scenario, original, mission, player) for player in builders]
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     for name, what in (("Ruins", "all Ruins"), ("Artifact", "all Artifacts")):
         found = [thing for thing in things if object_name(thing.kind) == name]
         for player in original.players if found else ():
-            _hold(
+            _ = _hold(
                 scenario,
                 you(original).number,
                 player,
@@ -511,6 +516,7 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], m
                     [his(thing, player.number, inverted=True) for thing in found],
                 ),
             )
+    return sights
 
 
 def _war(trigger: Trigger, person: int, number: int) -> None:
@@ -560,11 +566,13 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     reader = Reader(scenario, original, numbers)
     for way in list(_ways(original, reader, also, otherwise)):
         _write(scenario, way)
-    for player in original.players:
-        if player.number in otherwise.get("a Wonder wins for", []):
-            _hold_wonder(scenario, original, player)
+    winners = otherwise.get("a Wonder wins for", [])
+    sights = [
+        _hold_wonder(scenario, original, mission, player) for player in original.players if player.number in winners
+    ]
     if original.victory["mode"] == MODES.index("standard"):
-        _standard(scenario, original, numbers, mission)
+        sights += _standard(scenario, original, numbers, mission)
+    set_again([sight for sight in sights if sight])
     hand_over(Screen(scenario, you(original).number, reader.variable), scenario, original, numbers, mission)
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)

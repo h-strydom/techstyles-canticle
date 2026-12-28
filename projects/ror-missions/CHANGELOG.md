@@ -14,8 +14,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Enemy towns have more villagers on Moderate and Hard, and farm more once their berries and animals are gone.
 - Enemy soldiers who wait at home stand in a few open places and no longer crowd around their Barracks, so their villagers get through.
 - On Hard, a fighting enemy town with a full economy builds up to four or five buildings that train soldiers, a small one fewer and a very large one six, and trains more soldiers in them, as far as its wood, food and population allow. A town by sea does the same with Docks. The easier levels, weak and calm enemies stay as they were.
-- Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, half on Hard and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.
+- Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, two fifths on Hard for most and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.
 - A few survivors of an attack who stand about no longer hold up the next one for a quarter of an hour: it leaves two minutes after its time at the latest.
+- While a Wonder counts, the game's own kind of counter stands under the objectives, red for an enemy and blue for yours, with the seconds left out of 1000. It goes when the Wonder falls. It takes the place of the line that counted down 2000 years among the objectives.
+- While the Wonder of an enemy counts, you see it and the ground around it. Before, you had to find it.
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.
 - Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
 - Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
@@ -107,6 +109,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Colonization of Ionia: the yellow pirates and the red Luwians start with 8 villagers each, a Storage Pit, a Granary, 3 Farms and more wood, so they are at work at once. Before, the pirates took 15 minutes to get going.
 - Colonization of Ionia: the ships of the Luwians come 2 to 5 at a time on Moderate, 1 to 3 on Easy and 3 to 7 on Hard. Before, 1 to 3 on Moderate.
+- Alexander the Great: Lydia's counter and the sight of its Wonder are there from the first seconds. The Wonders of the Persian Army and of Eber-Nari get both once they are finished, each with its own counter.
 - Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked, and opens again only when they have a Farm again. Before, the tick was taken back at once.
 - Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is taken back only when an enemy has a Wonder again. Before, it was taken back at once.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
