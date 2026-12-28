@@ -1,7 +1,9 @@
 """The script that reports from inside the game, and what its file says.
 
-The one rule: a result counts only when the script saw the match end and name a winner. Everything else, also a crash,
-a quit and a missing file, is no result, and never a loss.
+The one rule: a result counts only when the match was seen running and then ended, the game's condition "player
+defeated" holds for exactly one player, and the game names the other one as the winner. Everything else is no result.
+The winner alone is not enough, because until somebody has won the game names who leads. Whether a quit leaves both
+players not defeated was not yet seen in the game.
 """
 
 import re
@@ -13,8 +15,8 @@ from typing import cast
 
 from crucible.field import ENEMY, YOU
 
-MAGIC, VERSION = 7341, 2  # The old Crucible wrote version 1.
-FORM = struct.Struct("<7i")
+MAGIC, VERSION = 7341, 3  # The old Crucible wrote version 1.
+FORM = struct.Struct("<9i")
 
 
 class Outcome(Enum):
@@ -24,15 +26,16 @@ class Outcome(Enum):
     PLAYING = "playing"  # the last report came from a running match
     WON = "won"
     LOST = "lost"  # you were defeated or resigned
-    NO_WINNER = "no winner"  # the match ended, and the game named neither player
+    NO_WINNER = "no winner"  # the match ended, and the game did not clearly say who won it
 
 
 @dataclass(frozen=True)
 class Report:
-    """The outcome, and the last game second that the script saw."""
+    """The outcome, the last game second that was seen (-1 for none), and at an end what the game said."""
 
     outcome: Outcome
     second: int = 0
+    said: str = ""
 
 
 def script(mark: int) -> str:
@@ -54,10 +57,16 @@ def read(content: bytes, mark: int) -> Report:
     """Read a report file. One that is half written, foreign or of another battle says nothing."""
     if len(content) != FORM.size:
         return Report(Outcome.NOT_SEEN)
-    magic, version, its_mark, second, you, enemy, winner = cast("tuple[int, ...]", FORM.unpack(content))
+    numbers = cast("tuple[int, ...]", FORM.unpack(content))
+    magic, version, its_mark, second, you, enemy, winner, you_defeated, enemy_defeated = numbers
     if (magic, version, its_mark) != (MAGIC, VERSION, mark):
         return Report(Outcome.NOT_SEEN)
     if you or enemy:
-        return Report(Outcome.PLAYING, second)  # The winner that the game names here is only who leads.
-    ends = {YOU: Outcome.WON, ENEMY: Outcome.LOST}
-    return Report(ends.get(winner, Outcome.NO_WINNER), second)
+        return Report(Outcome.PLAYING, second)
+    said = f"winner {winner}, you defeated {you_defeated}, enemy defeated {enemy_defeated}, second {second}"
+    outcome = Outcome.NO_WINNER
+    if second >= 0 and bool(you_defeated) != bool(enemy_defeated):
+        named, ending = (ENEMY, Outcome.LOST) if you_defeated else (YOU, Outcome.WON)
+        if winner == named:
+            outcome = ending
+    return Report(outcome, second, said)

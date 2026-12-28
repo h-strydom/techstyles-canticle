@@ -9,8 +9,8 @@ from crucible.field_maker import make
 CIVILIZATIONS = {YOU: "BRITONS", ENEMY: "FRANKS"}  # The names of the library.
 RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
 POPULATION = 200
-SOLDIERS_OF_A_SHORT_BATTLE = 5
-HOUSE_AWAY = 8  # tiles from your Town Center to the enemy's house in a short battle
+SOLDIERS_OF_A_SHORT_BATTLE = 10
+ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
 
 
@@ -18,7 +18,8 @@ SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short bat
 class Battle:
     """One battle. `mark` tells its report from that of any other.
 
-    A short battle is for trying the way there and back: the enemy does nothing, and owns one house close to you.
+    A short battle is for trying the way there and back: the enemy does nothing, and owns a Barracks and a Villager
+    close to you. A player with only Houses is defeated at once (F-0016), so the Barracks has to be there.
     """
 
     seed: int
@@ -33,7 +34,7 @@ class Battle:
 
 def _closest_free(taken: set[tuple[int, int]], size: int, start: Thing, kind: Kind, away: float) -> Thing:
     """Return a new object on free tiles, as close to the start as it goes, and at least `away` from it."""
-    middle = 0.0 if kind is Kind.HOUSE else 0.5  # a house is 2 by 2 tiles, so its middle is a corner of tiles
+    middle = 0.0 if kind is Kind.HOUSE else 0.5  # what is 2 by 2 tiles has its middle on a corner of tiles
     places = (Thing(kind, x + middle, y + middle) for x in range(1, size - 1) for y in range(1, size - 1))
     free = (
         thing
@@ -48,7 +49,8 @@ def _shortened(field: Field) -> Field:
     things = [thing for thing in field.things if thing.player != ENEMY]
     taken = {tile for thing in things for tile in thing.tiles()}
     for kind, player, away, count in (
-        (Kind.HOUSE, ENEMY, HOUSE_AWAY, 1),
+        (Kind.BARRACKS, ENEMY, ENEMY_AWAY, 1),
+        (Kind.VILLAGER, ENEMY, ENEMY_AWAY, 1),
         (Kind.MILITIA, YOU, SOLDIERS_AWAY, SOLDIERS_OF_A_SHORT_BATTLE),
     ):
         for _ in range(count):

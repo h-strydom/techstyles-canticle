@@ -16,6 +16,7 @@ class Kind(Enum):
 
     TOWN_CENTER = "town center"
     HOUSE = "house"
+    BARRACKS = "barracks"
     VILLAGER = "villager"
     SCOUT = "scout"
     MILITIA = "militia"
@@ -32,6 +33,7 @@ class Kind(Enum):
 BLOCKS = {
     Kind.TOWN_CENTER: 2.0,
     Kind.HOUSE: 1.0,
+    Kind.BARRACKS: 1.5,
     Kind.TREE: 0.5,
     Kind.GOLD: 0.5,
     Kind.STONE: 0.5,

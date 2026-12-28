@@ -15,7 +15,10 @@ NAME = "Crucible"
 # What is read as a file at run time, or imported by a name in a string.
 BROUGHT = (
     "--collect-data=crucible",
-    "--collect-all=AoE2ScenarioParser",
+    # Only its data and modules. All of it would also pack two programs that check XS, one of them a foreign .exe.
+    "--collect-data=AoE2ScenarioParser.versions",
+    "--collect-data=AoE2ScenarioParser.datasets",
+    "--collect-submodules=AoE2ScenarioParser",
 )
 
 Run = Callable[[Sequence[str]], int]

@@ -26,9 +26,11 @@ def mark_in(profile: game_folder.Profile) -> int:
 
 
 def game_writes(profile: game_folder.Profile, mark: int, *match: int) -> None:
-    """Write as the script does. `match` is: you in the game, the enemy in the game, the winner, the second."""
-    you, enemy, winner, second = match
-    content = report.FORM.pack(report.MAGIC, report.VERSION, mark, second, you, enemy, winner)
+    """Write as the script does. `match` is: you in the game, the enemy in the game, the winner, the second, you
+    defeated, the enemy defeated.
+    """
+    you, enemy, winner, second, *defeated = match
+    content = report.FORM.pack(report.MAGIC, report.VERSION, mark, second, you, enemy, winner, *defeated)
     _ = profile.report(SCENARIO).write_bytes(content)
 
 
@@ -36,30 +38,28 @@ def test_a_battle_from_play_to_the_result(tmp_path: Path) -> None:
     profile = player_folder(tmp_path)
     session = Session(tmp_path)
     assert session.view().outcome == "ready"
-    game_writes(profile, 1, 0, 0, 1, 9)  # left over from before
+    game_writes(profile, 1, 0, 0, 1, 9, 0, 1)  # left over from before
 
     assert session.play().outcome == "not seen"
     assert not profile.report(SCENARIO).exists()
     mark = mark_in(profile)
-    game_writes(profile, mark, 1, 1, 2, 30)
+    game_writes(profile, mark, 1, 1, 2, 30, 0, 0)
     assert (session.view().outcome, session.view().second) == ("playing", 30)
     _ = profile.report(SCENARIO).write_bytes(b"")  # the game is in the middle of writing
     assert session.view().outcome == "playing"
-    game_writes(profile, mark, 0, 0, 1, 600)
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
     assert session.view().outcome == "won"
-    game_writes(profile, mark, 0, 0, 2, 700)  # "Restart" in the game
+    game_writes(profile, mark, 0, 0, 2, 700, 1, 0)  # "Restart" in the game
     assert session.view().outcome == "won"
 
 
-@pytest.mark.parametrize("last_word", [None, (1, 1)], ids=["no report at all", "stopped while running"])
-def test_a_game_that_crashes_or_is_quit_never_counts_as_a_loss(
-    tmp_path: Path, last_word: tuple[int, int] | None
-) -> None:
+@pytest.mark.parametrize("last_word", [None, (1, 1)], ids=["no report at all", "no end after a running match"])
+def test_a_game_that_stops_reporting_never_counts_as_a_loss(tmp_path: Path, last_word: tuple[int, int] | None) -> None:
     profile = player_folder(tmp_path)
     session = Session(tmp_path)
     _ = session.play()
     if last_word:
-        game_writes(profile, mark_in(profile), *last_word, 2, 50)
+        game_writes(profile, mark_in(profile), *last_word, 2, 50, 0, 0)
     assert session.view().outcome in {"not seen", "playing"}
     assert session.play().outcome == "not seen"
 
@@ -86,6 +86,10 @@ def test_the_scenario_holds_the_battle(tmp_path: Path) -> None:
     assert scenario.map_manager.map_size == field.size
     assert scenario.option_manager.victory_condition == 1  # conquest
     assert len(scenario.unit_manager.get_all_units()) == len(field.things)
+    assert [(t.conditions[0].source_player, t.effects[0].variable) for t in scenario.trigger_manager.triggers[1:]] == [
+        (1, 0),
+        (2, 1),
+    ]
     town = field.start(ENEMY)
     (found,) = [u for u in scenario.unit_manager.get_player_units(ENEMY) if u.unit_const == 109]
     assert (found.x, found.y) == (town.x, town.y)
