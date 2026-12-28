@@ -10,6 +10,28 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
 
+## The rules of the Grand Melee
+
+They are in `src/crucible/melee/`, without a screen. No battle can be played from them yet.
+
+| What | How |
+|---|---|
+| Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides |
+| Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
+| Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
+| Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
+| Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
+| Loss | Glory for each enemy you brought down, and a little for having fought. Less than the win. Nothing for a battle given up before a fight |
+| Save | One file, put in place as a whole. A result counts once, for the battle as it was started. A file of another version is kept aside, and the player is told |
+
+The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
+
+```
+uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
+```
+
+`--potential 5` shows a higher step of the ladder.
+
 ## Play a battle
 
 1. `uv run crucible`, or start the packed file.
