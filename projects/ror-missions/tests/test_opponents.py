@@ -65,7 +65,7 @@ ACTIONS = {
     **dict.fromkeys(
         ("build", "disable-timer", "research", "set-signal", "train", "up-set-target-point", "up-get-search-state"), 1
     ),
-    **dict.fromkeys(("enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
+    **dict.fromkeys(("acknowledge-event", "enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
     **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
     **dict.fromkeys(
         ("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact", "up-modify-group-flag"), 3

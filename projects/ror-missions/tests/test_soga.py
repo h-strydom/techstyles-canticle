@@ -15,7 +15,6 @@ from ror_missions.kept import load
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings
-from ror_missions.signals import MOVED, signal
 
 SOGA = "yamato-6"
 HOME = "(up-target-point gl-home-x"
@@ -73,11 +72,10 @@ def test_the_ship_takes_who_is_free_although_others_of_each_kind_are_out() -> No
     assert [man.kind for man in picked] == [stone, *[bow] * 4]
 
 
-def test_he_comes_by_land_no_more_once_you_have_moved() -> None:
+def test_no_wave_by_land_is_picked_while_the_way_is_cut() -> None:
     parts = _parts(_script())
-    event = f"event-detected trigger {signal(MOVED, 2)}"
-    ((_, stops),) = ((facts, actions) for facts, actions in parts if event in facts and HOME in actions)
-    for wanted in ("(set-goal gl-cut-off 1)", "(up-reset-group c: wave)", "(up-modify-group-flag 0 c: wave)"):
+    ((_, stops),) = ((facts, actions) for facts, actions in parts if "(set-goal gl-cut-off 1)" in actions)
+    for wanted in ("(up-reset-group c: wave)", "(up-modify-group-flag 0 c: wave)"):
         assert wanted in stops
     assert stops.index(HOME) < stops.index("(up-reset-group c: wave)")
     picks = [facts for facts, actions in parts if "(up-create-group 0 0 c: wave)" in actions]

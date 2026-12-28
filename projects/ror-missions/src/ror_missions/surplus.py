@@ -15,7 +15,8 @@ from ror_missions.settings import MINUTE, Settings
 HARD = "difficulty <= 1"
 FROM = 20 * MINUTE
 PART = 4  # A wave takes one in so many of those who are spare,
-MOST = 2  # and never more than the largest wave of the sheet divided by this.
+MOST = 2  # and never more than the largest wave of the sheet divided by this,
+STEP = 2 * MINUTE  # nor more than one for every so long after `FROM`.
 
 
 def takes_the_spare(settings: Settings) -> bool:
@@ -43,6 +44,12 @@ def add_the_spare(rules: Rules, settings: Settings) -> None:
             f"up-modify-goal gl-extra c:/ {PART}",
             "up-modify-goal gl-extra-most g:= gl-largest",
             f"up-modify-goal gl-extra-most c:/ {MOST}",
+            "up-modify-goal gl-extra g:min gl-extra-most",
+            # One more for every so long after the start. The game rounds to the nearest, so half a step comes off.
+            "up-modify-goal gl-extra-most g:= gl-time",
+            f"up-modify-goal gl-extra-most c:- {FROM + STEP // 2}",
+            f"up-modify-goal gl-extra-most c:/ {STEP}",
+            "up-modify-goal gl-extra-most c:max 0",
             "up-modify-goal gl-extra g:min gl-extra-most",
             "up-modify-goal gl-wave-size g:+ gl-extra",
         ],

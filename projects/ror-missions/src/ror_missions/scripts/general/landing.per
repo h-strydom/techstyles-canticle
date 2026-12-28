@@ -90,7 +90,6 @@
 ; Too long for one rule. What a search found stays for this one.
 (defrule
     (goal gl-picking 1)
-    (or (goal gl-left 0) (up-group-size c: wave < 1))
 =>
     (set-goal gl-picking 0)
     (up-find-local c: infantry-class c: 40)

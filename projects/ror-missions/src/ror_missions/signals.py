@@ -13,6 +13,7 @@ from ror_missions.allowed import WONDER
 from ror_missions.changes import ALLY
 from ror_missions.conversion import switched
 from ror_missions.goals import label, you
+from ror_missions.land_side import start_side
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import script
@@ -21,6 +22,8 @@ from scenarios.library import Scenario, Trigger, new_trigger
 
 TOWN, WONDER_FALLEN, WAR, MOVED = 10, 20, 30, 40  # The number of the player is added.
 BEGUN, LOST = 50, 60  # Signals that a script sends about its Wonder. The number of the player is added.
+CUT_OFF, JOINED = 70, 80  # You have no building on the side on which you start, or have one there. Plus the number.
+BUILDING = 2  # The type of objects in a condition.
 STEPS = 100  # Ten for each step of an army that grows, and the number of the player.
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
@@ -168,6 +171,39 @@ def _moved(scenario: Scenario, person: int, number: int, place: list[int]) -> No
         _send(there, signal(MOVED, number))
 
 
+def _sides(scenario: Scenario, original: Original, number: int) -> None:
+    """Tell a player again and again whether the person has a building on the side of the water where he starts."""
+    person = you(original)
+    areas = start_side(original, person)
+    cut = new_trigger(scenario, f"player {number} hears that you have no building on your first side")
+    for x1, y1, x2, y2 in areas:
+        _ = cut.new_condition.own_fewer_objects(
+            quantity=0,
+            object_type=BUILDING,
+            source_player=person.number,
+            area_x1=x1,
+            area_y1=y1,
+            area_x2=x2,
+            area_y2=y2,
+        )
+    _send(cut, signal(CUT_OFF, number))
+    joined = new_trigger(scenario, f"player {number} hears that you have a building on your first side")
+    for place, (x1, y1, x2, y2) in enumerate(areas):
+        if place:
+            _ = joined.new_condition.or_()
+        _ = joined.new_condition.objects_in_area(
+            quantity=1,
+            object_type=BUILDING,
+            source_player=person.number,
+            area_x1=x1,
+            area_y1=y1,
+            area_x2=x2,
+            area_y2=y2,
+        )
+    _send(joined, signal(JOINED, number))
+    cut.looping = joined.looping = True
+
+
 def tell(scenario: Scenario, original: Original, mission: str) -> None:
     """Write the triggers for everything that a script of this mission waits for."""
     mine: dict[str, Settings] = all_settings().get(mission, {})
@@ -180,6 +216,8 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
             _war(scenario, you(original).number, player.number)
         if place := his.get("landing", {}).get("moved"):
             _moved(scenario, you(original).number, player.number, place)
+            if not attack.get("how"):
+                _sides(scenario, original, player.number)
         _gift(scenario, player.number, his.get("town", {}))
         if "wonder" in his.get("town", {}):
             _wonder(scenario, original, mission, player)

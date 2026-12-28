@@ -4,6 +4,7 @@ In Siege in Canaan the waves stopped growing at 16 while 55 to 77 soldiers stood
 only on Hard, and after minute 20.
 """
 
+import math
 import re
 
 import pytest
@@ -44,7 +45,7 @@ def _wave(second: int, size: int, ready: int, largest: int = 16, *, hard: bool =
                 "=": value,
                 "+": old + value,
                 "-": old - value,
-                "/": old // max(value, 1),
+                "/": math.floor(old / max(value, 1) + 0.5),  # The game rounds to the nearest.
                 "min": min(old, value),
                 "max": max(old, value),
             }[how]
@@ -55,9 +56,23 @@ def _wave(second: int, size: int, ready: int, largest: int = 16, *, hard: bool =
 
 @pytest.mark.parametrize(
     ("second", "size", "ready", "sent"),
-    [(1199, 14, 31, 14), (1355, 14, 31, 18), (1625, 16, 39, 21), (2165, 16, 60, 24), (2165, 16, 200, 24)],
+    # In Siege in Canaan on Hard: the waves left at these seconds, and one more soldier for every two minutes.
+    [
+        (1199, 14, 44, 14),
+        (1210, 14, 44, 14),
+        (1319, 14, 44, 14),
+        (1320, 14, 44, 15),
+        (1357, 14, 44, 15),
+        (1625, 16, 60, 19),
+        (1895, 16, 60, 21),
+        (2165, 16, 60, 24),
+        (3000, 16, 200, 24),  # Never more than half of the largest wave on top,
+        (2165, 16, 24, 18),  # and never more than a quarter of those who are spare.
+    ],
 )
-def test_a_wave_takes_a_quarter_of_those_who_would_stand_at_home(second: int, size: int, ready: int, sent: int) -> None:
+def test_a_wave_takes_more_of_those_who_would_stand_at_home_as_time_goes_by(
+    second: int, size: int, ready: int, sent: int
+) -> None:
     assert _wave(second, size, ready) == (sent, size)
 
 

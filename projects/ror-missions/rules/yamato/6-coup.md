@@ -81,7 +81,7 @@ Status: proposed
 - **Does** (seen): Asks for 200 gold at minute 3, and again every 3 minutes, always the same amount. With the fee you pay 250.
 - **Does** (seen): Gives you 30 seconds to pay. The first missed payment makes it your enemy for good, and then you have to fight it.
 - **Does** (described, Full guide): As your enemy it follows you over the water with Triremes and Catapult Triremes, and lands Archers, Horse Archers and Catapults.
-- **Does** (assumed): Once you have moved to the town beside the Fujiwara, it comes by ship only: the river lies between, and a wave by land stood at the water (seen on 2026-12-28, from minute 6 to 30).
+- **Does** (assumed): While you have no building left on the side of the water where you start, it comes by ship only: a wave by land stood at the river (seen on 2026-12-28, from minute 6 to 30). With a building there, also beside one across, it comes by land as well.
 - **You** (shown): Pay, trade for gold with the Fujiwara, or move to the empty town beside them at (77, 87).
 - **Settings** (assumed): first attack minute 1, counted from the start of the war; size 5 to 15; target your town; never as long as you pay.
 
