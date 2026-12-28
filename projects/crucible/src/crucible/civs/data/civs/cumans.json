@@ -1,0 +1,107 @@
+{
+  "civ": "Cumans",
+  "pieces": [
+    {"id": "kipchak", "slot": "unit", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Kipchak", "Elite Kipchak", "Elite Kipchak (mercenary)"]}
+      ]
+     }},
+    {"id": "feudal_town_center", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "extra_town_centers", "value": 1, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "extra_town_centers", "value": 1}
+      ],
+      "perfect": [
+        {"do": "buildings_available", "on": ["Town Center"], "from_age": "dark"}
+      ]
+     }},
+    {"id": "mounted_speed", "slot": "bonus", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@mounted_units"], "value": 1.05, "from_age": "feudal"},
+        {"do": "times", "stat": "speed", "on": ["@mounted_units"], "value": 1.0476, "from_age": "castle"},
+        {"do": "times", "stat": "speed", "on": ["@mounted_units"], "value": 1.0455, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@mounted_units"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@mounted_units"], "value": 1.3}
+      ]
+     }},
+    {"id": "cheap_ranges", "slot": "bonus", "kind": "military",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "wood_cost", "on": ["Archery Range", "Stable"], "value": -75}
+      ],
+      "improved": [
+        {"do": "add", "stat": "wood_cost", "on": ["Barracks", "Archery Range", "Stable", "Siege Workshop"], "value": -75}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "wood_cost", "on": ["Barracks", "Archery Range", "Stable", "Siege Workshop"], "value": -75},
+        {"do": "faster", "stat": "train_time", "on": ["Barracks", "Archery Range", "Stable", "Siege Workshop"], "value": 1.5}
+      ]
+     }},
+    {"id": "early_rams", "slot": "bonus", "kind": "siege",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Siege Workshop"], "from_age": "feudal"},
+        {"do": "units_earlier", "on": ["Battering Ram"], "value": 1},
+        {"do": "upgrades_earlier", "technologies": ["Capped Ram"], "value": 1}
+      ],
+      "improved": [
+        {"do": "buildings_available", "on": ["Siege Workshop"], "from_age": "feudal"},
+        {"do": "units_earlier", "on": ["@ram_line"], "value": 1},
+        {"do": "upgrades_earlier", "technologies": ["@ram_line_upgrades"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "buildings_available", "on": ["Siege Workshop"], "from_age": "feudal"},
+        {"do": "units_earlier", "on": ["@siege_workshop_units"], "value": 1},
+        {"do": "upgrades_earlier", "technologies": ["@siege_workshop_unit_upgrades"], "value": 1}
+      ]
+     }},
+    {"id": "palisade_hp", "slot": "team", "kind": "defensive",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@palisade_walls"], "value": 1.33}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@walls"], "value": 1.33}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@walls"], "value": 1.66},
+        {"do": "add", "stat": "armor", "class": "standard buildings", "on": ["@walls"], "value": 5},
+        {"do": "add", "stat": "armor", "class": "stone defenses", "on": ["@walls"], "value": 5}
+      ]
+     }},
+    {"id": "steppe_husbandry", "slot": "technology", "kind": "cavalry", "technology": "Steppe Husbandry", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@scout_line", "@steppe_lancer_line", "@cavalry_archer_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@scout_line", "@support_cavalry", "@mounted_archers"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@mounted_units"], "value": 2}
+      ]
+     }},
+    {"id": "cuman_mercenaries", "slot": "technology", "kind": "cavalry", "technology": "Cuman Mercenaries", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "free_units", "on": ["Elite Kipchak (mercenary)"], "value": 5, "team": true}
+      ],
+      "improved": [
+        {"do": "free_units", "on": ["Elite Kipchak (mercenary)"], "value": 10, "team": true}
+      ],
+      "perfect": [
+        {"do": "free_units", "on": ["Elite Kipchak (mercenary)"], "value": 10, "team": true},
+        {"do": "times", "stat": "hit_points", "on": ["Kipchak", "Elite Kipchak", "Elite Kipchak (mercenary)"], "value": 1.2}
+      ]
+     }}
+  ]
+}

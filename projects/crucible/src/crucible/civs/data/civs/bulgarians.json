@@ -1,0 +1,92 @@
+{
+  "civ": "Bulgarians",
+  "pieces": [
+    {"id": "konnik", "slot": "unit", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Konnik", "Elite Konnik", "Konnik (Dismounted)", "Elite Konnik (Dismounted)"]}
+      ]
+     }},
+    {"id": "free_militia", "slot": "bonus", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@militia_line_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades", "@melee_infantry_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "smith_food", "slot": "bonus", "kind": "military",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@blacksmith_upgrades", "@siege_workshop_upgrades"], "resources": ["food"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@blacksmith_upgrades", "@siege_workshop_upgrades", "@university_upgrades"], "resources": ["food"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@blacksmith_upgrades", "@siege_workshop_upgrades", "@university_upgrades"], "resources": ["food"], "value": 0.5},
+        {"do": "techs_cost", "technologies": ["@blacksmith_upgrades", "@siege_workshop_upgrades", "@university_upgrades"], "resources": ["gold"], "value": 0.5}
+      ]
+     }},
+    {"id": "cheap_town_centers", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "stone_cost", "on": ["Town Center"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "stone_cost", "on": ["Town Center", "@towers"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "stone_cost", "on": ["Town Center", "@towers"], "value": 0.5},
+        {"do": "faster", "stat": "train_time", "on": ["Town Center", "@towers"], "value": 1.5}
+      ]
+     }},
+    {"id": "krepost", "slot": "bonus", "kind": "building",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Krepost"], "from_age": "castle"}
+      ]
+     }},
+    {"id": "smith_work", "slot": "team", "kind": "military",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Blacksmith"], "value": 1.8}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Blacksmith", "University"], "value": 1.8}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Blacksmith", "University"], "value": 2.6}
+      ]
+     }},
+    {"id": "stirrups", "slot": "technology", "kind": "cavalry", "technology": "Stirrups", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@melee_cavalry"], "value": 1.33}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@cavalry"], "value": 1.33}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_units"], "value": 1.33}
+      ]
+     }},
+    {"id": "bagains", "slot": "technology", "kind": "infantry", "technology": "Bagains", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@militia_line"], "value": 5}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_infantry"], "value": 5}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@melee_infantry"], "value": 5},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@melee_infantry"], "value": 2}
+      ]
+     }}
+  ]
+}

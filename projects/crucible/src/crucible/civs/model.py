@@ -1,0 +1,73 @@
+"""A piece of a civilization. The words on its card and what it does come from the same effects."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+VERSIONS = ("normal", "improved", "perfect")
+AGES = ("dark", "feudal", "castle", "imperial")
+SLOTS = ("unit", "bonus", "team", "technology")
+
+
+@dataclass(frozen=True)
+class Effect:
+    """One thing that a piece does. `do` is the verb; the rest says to whom, how much and from when.
+
+    Targets are names of `things.json`, or "@name" of `groups.json`, or "class:name".
+    """
+
+    do: str
+    stat: str = ""
+    damage_class: str = ""
+    on: tuple[str, ...] = ()
+    but: tuple[str, ...] = ()
+    by: tuple[str, ...] = ()
+    source: tuple[str, ...] = ()
+    at: tuple[str, ...] = ()
+    technologies: tuple[str, ...] = ()
+    but_technologies: tuple[str, ...] = ()
+    resources: tuple[str, ...] = ()
+    value: float | None = None
+    sets: float | None = None
+    times: float | None = None
+    from_age: str = ""
+    within: int = 0
+    total: bool = False
+    equal_ground: bool = False
+    team: bool = False
+
+
+@dataclass(frozen=True)
+class Proof:
+    """Where a result is written that shows this version working in the game."""
+
+    results: str  # A path in the repository.
+    match: str  # What the results call the match.
+
+
+@dataclass(frozen=True)
+class Piece:
+    """A part of a civilization that can be given to another one."""
+
+    civ: str
+    id: str
+    slot: str
+    kind: str
+    versions: Mapping[str, tuple[Effect, ...]]
+    technology: str = ""
+    age: str = ""
+    proofs: Mapping[str, Proof] = field(default_factory=dict[str, Proof])
+
+    @property
+    def key(self) -> str:
+        """The name of this piece among all pieces."""
+        return f"{self.civ.lower()}/{self.id}"
+
+
+@dataclass(frozen=True)
+class Group:
+    """A list of ours, so that an effect can name many things at once."""
+
+    name: str
+    things: tuple[str, ...] = ()
+    technologies: tuple[str, ...] = ()
+    every: str = ""  # "building" or "unit": all of them.

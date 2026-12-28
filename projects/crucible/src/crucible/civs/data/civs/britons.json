@@ -1,0 +1,92 @@
+{
+  "civ": "Britons",
+  "pieces": [
+    {"id": "longbowman", "slot": "unit", "kind": "archer",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Longbowman", "Elite Longbowman"]}
+      ]
+     }},
+    {"id": "shepherds", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@shepherds"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@shepherds", "@hunters"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen"], "value": 1.25}
+      ]
+     }},
+    {"id": "cheap_town_centers", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5, "from_age": "castle"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Town Center"], "value": 0.5},
+        {"do": "faster", "stat": "train_time", "on": ["Town Center"], "value": 1.5}
+      ]
+     }},
+    {"id": "archer_range", "slot": "bonus", "kind": "archer",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmishers"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "but": ["@skirmishers"], "value": 1, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 1, "from_age": "imperial"}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 2}
+      ]
+     }},
+    {"id": "range_work", "slot": "team", "kind": "archer",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Archery Range"], "value": 1.1}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Archery Range"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Archery Range"], "value": 1.2},
+        {"do": "times", "stat": "food_cost", "on": ["@archery_range_units"], "value": 0.9},
+        {"do": "times", "stat": "wood_cost", "on": ["@archery_range_units"], "value": 0.9},
+        {"do": "times", "stat": "gold_cost", "on": ["@archery_range_units"], "value": 0.9}
+      ]
+     }},
+    {"id": "yeomen", "slot": "technology", "kind": "archer", "technology": "Yeomen", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@archers"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@archers"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@towers", "@castles"], "value": 2}
+      ]
+     }},
+    {"id": "warwolf", "slot": "technology", "kind": "siege", "technology": "Warwolf", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "warwolf", "on": ["@trebuchets"], "value": 1}
+      ],
+      "improved": [
+        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "warwolf", "on": ["@trebuchets", "@long_range_siege", "@siege_ships"], "value": 1}
+      ]
+     }}
+  ]
+}

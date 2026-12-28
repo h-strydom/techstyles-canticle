@@ -1,0 +1,116 @@
+{
+  "civ": "Bengalis",
+  "pieces": [
+    {"id": "ratha", "slot": "unit", "kind": "cavalry_archer",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Ratha (Ranged)", "Elite Ratha (Ranged)", "Ratha (Melee)", "Elite Ratha (Melee)"]}
+      ]
+     }},
+    {"id": "age_up_villagers", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "age_up_villagers", "value": 2}
+      ],
+      "improved": [
+        {"do": "age_up_villagers", "value": 4}
+      ],
+      "perfect": [
+        {"do": "age_up_villagers", "value": 8}
+      ]
+     }},
+    {"id": "cavalry_vs_skirmishers", "slot": "bonus", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "skirmishers", "on": ["@melee_cavalry"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "skirmishers", "on": ["@mounted_units"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "skirmishers", "on": ["@mounted_units"], "value": 4}
+      ]
+     }},
+    {"id": "elephant_resist", "slot": "bonus", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@elephants"], "value": 0.25},
+        {"do": "conversion_resist", "on": ["@elephants"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@elephants", "@support_cavalry"], "value": 0.25},
+        {"do": "conversion_resist", "on": ["@elephants", "@support_cavalry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "bonus_damage_resistance", "on": ["@elephants", "@stable_units"], "value": 0.25},
+        {"do": "conversion_resist", "on": ["@elephants", "@stable_units"], "value": 1}
+      ]
+     }},
+    {"id": "monk_armour", "slot": "bonus", "kind": "monk",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@monks"], "value": 3},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@monks"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@monastery_units"], "value": 3},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@monastery_units"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@monastery_units"], "value": 6},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@monastery_units"], "value": 6}
+      ]
+     }},
+    {"id": "ship_regen", "slot": "bonus", "kind": "naval",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 15}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 30}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 60}
+      ]
+     }},
+    {"id": "trade_food", "slot": "team", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1}
+      ],
+      "improved": [
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1}
+      ],
+      "perfect": [
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["food"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["wood"], "value": 0.1},
+        {"do": "trade_extra", "on": ["Trade Cart", "Trade Cart", "Trade Cog"], "resources": ["stone"], "value": 0.1}
+      ]
+     }},
+    {"id": "paiks", "slot": "technology", "kind": "cavalry", "technology": "Paiks", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["Ratha (Ranged)", "Elite Ratha (Ranged)", "Ratha (Melee)", "Elite Ratha (Melee)", "@elephants"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers", "@elephants"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_archers", "@elephants", "@support_cavalry"], "value": 1.2}
+      ]
+     }},
+    {"id": "mahayana", "slot": "technology", "kind": "economy", "technology": "Mahayana", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "population", "on": ["@villagers", "@monks"], "value": 0.9}
+      ],
+      "improved": [
+        {"do": "times", "stat": "population", "on": ["@villagers", "@monastery_units"], "value": 0.9}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "population", "on": ["@all_economy", "@monastery_units"], "value": 0.9}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "civ": "Ethiopians",
+  "pieces": [
+    {"id": "shotel_warrior", "slot": "unit", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Shotel Warrior", "Elite Shotel Warrior"]}
+      ]
+     }},
+    {"id": "age_up_resources", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "age_up_resources", "resources": ["gold"], "value": 100},
+        {"do": "age_up_resources", "resources": ["food"], "value": 100}
+      ],
+      "improved": [
+        {"do": "age_up_resources", "resources": ["gold"], "value": 100},
+        {"do": "age_up_resources", "resources": ["food"], "value": 100},
+        {"do": "age_up_resources", "resources": ["wood"], "value": 100},
+        {"do": "age_up_resources", "resources": ["stone"], "value": 100}
+      ],
+      "perfect": [
+        {"do": "age_up_resources", "resources": ["gold"], "value": 200},
+        {"do": "age_up_resources", "resources": ["food"], "value": 200},
+        {"do": "age_up_resources", "resources": ["wood"], "value": 200},
+        {"do": "age_up_resources", "resources": ["stone"], "value": 200}
+      ]
+     }},
+    {"id": "archer_rate", "slot": "bonus", "kind": "archer",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@foot_archers"], "value": 1.18}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@archers"], "value": 1.18}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@archers", "@ranged_infantry"], "value": 1.18}
+      ]
+     }},
+    {"id": "free_pikeman", "slot": "bonus", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Pikeman"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@spear_line_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "outposts", "slot": "team", "kind": "defensive",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Outpost"], "value": 3},
+        {"do": "times", "stat": "stone_cost", "on": ["Outpost"], "value": 0}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Outpost", "@towers"], "value": 3},
+        {"do": "times", "stat": "stone_cost", "on": ["Outpost"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["Outpost", "@towers"], "value": 3},
+        {"do": "times", "stat": "stone_cost", "on": ["Outpost"], "value": 0},
+        {"do": "add", "stat": "range", "on": ["@towers"], "value": 1}
+      ]
+     }},
+    {"id": "royal_heirs", "slot": "technology", "kind": "infantry", "technology": "Royal Heirs", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "damage_taken", "on": ["Shotel Warrior", "Elite Shotel Warrior", "@camel_line"], "from": ["@mounted_units"], "value": -3}
+      ],
+      "improved": [
+        {"do": "damage_taken", "on": ["@unique_castle_melee_infantry", "@camels"], "from": ["@mounted_units"], "value": -3}
+      ],
+      "perfect": [
+        {"do": "damage_taken", "on": ["@unique_castle_melee_infantry", "@camels", "@support_cavalry"], "from": ["@mounted_units"], "value": -3}
+      ]
+     }},
+    {"id": "torsion_engines", "slot": "technology", "kind": "siege", "technology": "Torsion Engines", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "blast_radius", "on": ["@siege_workshop_units"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "blast_radius", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "blast_radius", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1.5},
+        {"do": "no_friendly_fire", "on": ["@siege_workshop_units", "@siege_ships"], "value": 1}
+      ]
+     }}
+  ]
+}

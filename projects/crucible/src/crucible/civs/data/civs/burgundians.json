@@ -1,0 +1,106 @@
+{
+  "civ": "Burgundians",
+  "pieces": [
+    {"id": "coustillier", "slot": "unit", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Coustillier", "Elite Coustillier"]}
+      ]
+     }},
+    {"id": "flemish_militia", "slot": "unit", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Flemish Militia", "Flemish Militia (Male)", "Flemish Militia (Female)"]}
+      ]
+     }},
+    {"id": "early_economy", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "upgrades_earlier", "technologies": ["@economic_upgrades"], "value": 1},
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "resources": ["food"], "value": 0.6}
+      ],
+      "improved": [
+        {"do": "upgrades_earlier", "technologies": ["@economic_upgrades"], "value": 1},
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0.6}
+      ],
+      "perfect": [
+        {"do": "upgrades_earlier", "technologies": ["@economic_upgrades"], "value": 1},
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0.2}
+      ]
+     }},
+    {"id": "cheap_stable_techs", "slot": "bonus", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@stable_upgrades"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@stable_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@stable_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "early_cavalier", "slot": "bonus", "kind": "cavalry",
+     "versions": {
+      "normal": [
+        {"do": "upgrades_earlier", "technologies": ["Cavalier"], "value": 1}
+      ],
+      "improved": [
+        {"do": "upgrades_earlier", "technologies": ["@knight_line_upgrades"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "upgrades_earlier", "technologies": ["@stable_unit_upgrades"], "value": 1}
+      ]
+     }},
+    {"id": "gunpowder_attack", "slot": "bonus", "kind": "gunpowder",
+     "versions": {
+      "normal": [
+        {"do": "attack_mul", "on": ["@gunpowder"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "attack_mul", "on": ["@gunpowder"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "attack_mul", "on": ["@gunpowder"], "value": 1.5},
+        {"do": "accuracy", "on": ["@gunpowder"], "value": 1.2}
+      ]
+     }},
+    {"id": "relic_food", "slot": "team", "kind": "monk",
+     "versions": {
+      "normal": [
+        {"do": "relic_resources", "resources": ["food"], "value": 1}
+      ],
+      "improved": [
+        {"do": "relic_resources", "resources": ["food", "wood"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "relic_resources", "resources": ["food", "wood", "stone"], "value": 1}
+      ]
+     }},
+    {"id": "burgundian_vineyards", "slot": "technology", "kind": "economy", "technology": "Burgundian Vineyards", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "gather_gold", "on": ["@farmers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "gather_gold", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "gather_gold", "on": ["@villagers"], "value": 1}
+      ]
+     }},
+    {"id": "flemish_revolution", "slot": "technology", "kind": "infantry", "technology": "Flemish Revolution", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "villagers_to_units", "on": ["Flemish Militia"], "value": 1}
+      ],
+      "improved": [
+        {"do": "villagers_to_units", "on": ["@shock_infantry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "villagers_to_units", "on": ["@shock_infantry"], "value": 1},
+        {"do": "times", "stat": "hit_points", "on": ["@shock_infantry"], "value": 1.25}
+      ]
+     }}
+  ]
+}

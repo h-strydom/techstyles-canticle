@@ -1,0 +1,117 @@
+{
+  "civ": "Dravidians",
+  "pieces": [
+    {"id": "urumi_swordsman", "slot": "unit", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Urumi Swordsman", "Elite Urumi Swordsman"]}
+      ]
+     }},
+    {"id": "thirisadai", "slot": "unit", "kind": "naval",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Thirisadai"]}
+      ]
+     }},
+    {"id": "fish_carry", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@fishermen", "Fishing Ship"], "value": 15}
+      ],
+      "improved": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen", "Fishing Ship"], "value": 15}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen", "Fishing Ship"], "value": 30}
+      ]
+     }},
+    {"id": "age_up_wood", "slot": "bonus", "kind": "economy",
+     "versions": {
+      "normal": [
+        {"do": "age_up_resources", "resources": ["wood"], "value": 200}
+      ],
+      "improved": [
+        {"do": "age_up_resources", "resources": ["wood"], "value": 200},
+        {"do": "age_up_resources", "resources": ["food"], "value": 200}
+      ],
+      "perfect": [
+        {"do": "age_up_resources", "resources": ["wood"], "value": 400},
+        {"do": "age_up_resources", "resources": ["food"], "value": 400}
+      ]
+     }},
+    {"id": "skirmisher_rate", "slot": "bonus", "kind": "archer",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@skirmisher_line", "Elephant Archer", "Elite Elephant Archer"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@skirmishers", "@mounted_archers"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@archers"], "value": 1.25}
+      ]
+     }},
+    {"id": "cheap_barracks_techs", "slot": "bonus", "kind": "infantry",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades", "@infantry_blacksmith_upgrades"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades", "@infantry_blacksmith_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "cheap_siege", "slot": "bonus", "kind": "siege",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.67}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@siege", "@siege_ships"], "value": 0.67}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@siege", "@siege_ships"], "value": 0.67},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege", "@siege_ships"], "value": 0.67}
+      ]
+     }},
+    {"id": "dock_housing", "slot": "team", "kind": "naval",
+     "versions": {
+      "normal": [
+        {"do": "housing", "on": ["Dock"], "value": 5}
+      ],
+      "improved": [
+        {"do": "housing", "on": ["Dock"], "value": 10}
+      ],
+      "perfect": [
+        {"do": "housing", "on": ["Dock"], "value": 10},
+        {"do": "faster", "stat": "train_time", "on": ["Dock"], "value": 1.5}
+      ]
+     }},
+    {"id": "medical_corps", "slot": "technology", "kind": "elephant", "technology": "Medical Corps", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@elephants"], "value": 30}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@elephants", "@support_cavalry"], "value": 30}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@elephants", "@stable_units"], "value": 30}
+      ]
+     }},
+    {"id": "wootz_steel", "slot": "technology", "kind": "military", "technology": "Wootz Steel", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "ignore_armour", "on": ["@melee_infantry", "@melee_cavalry"], "value": 1}
+      ],
+      "improved": [
+        {"do": "ignore_armour", "on": ["@infantry", "@melee_cavalry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "ignore_armour", "on": ["@infantry", "@cavalry"], "value": 1}
+      ]
+     }}
+  ]
+}
