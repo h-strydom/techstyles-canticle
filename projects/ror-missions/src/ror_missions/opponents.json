@@ -422,7 +422,7 @@
       "levels": {"standard": {"first": 14, "size": [1, 1]}, "hard": {"first": 5, "pause": 2.5, "size": [2, 5]}}
     },
     "5": {
-      "town": {"villagers": 14, "gather": [60, 40, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"weak": true, "villagers": 14, "gather": [60, 40, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 12},
       "guards": 4,
@@ -433,6 +433,7 @@
     "2": {
       "army": [],
       "town": {
+        "weak": true,
         "villagers": 18,
         "gather": [45, 35, 20, 0],
         "builds": {"Stable": 1, "Archery Range": 1, "Barracks": 1, "Market": 1},

@@ -13,6 +13,7 @@ from ror_missions.army import count, counted, grow, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.fleet import fleet
+from ror_missions.gatherers import balance, balances
 from ror_missions.guards_home import Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea
@@ -306,7 +307,8 @@ def general(
         rules = Rules()
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
-        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee")]
+        moving = [balance(waits)] if balances(settings) else []
+        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee"), *moving]
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):

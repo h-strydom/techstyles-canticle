@@ -1,0 +1,124 @@
+"""Moves villagers to what is short while plenty of another resource lies unused, and back when that is over.
+
+The shares of the sheet are fixed, and what an army costs is not: in Siege in Canaan on Hard he had under 100 food
+until minute 21 while wood and gold grew to 3000 each. He cannot sell at a Market, as nobody could in the original
+game. Every move has one form and one table of bounds. One part moves at a time, once a minute at most, and nobody
+passes on what was passed to him.
+
+Wood comes first when wood and food are short, because wood makes the Farms. Villagers go to a mine or a wood only
+within the walk that general/town.per allows, and to the food only with wood for a Farm: the game counts Farms as
+food when it says how far food lies, so it cannot tell whether there is other food.
+
+Only a town that attacks has this. One that never does, or that its sheet calls weak, keeps its shares.
+"""
+
+from typing import NamedTuple
+
+from ror_missions.our_scripts import Rules
+from ror_missions.settings import Settings
+
+
+class Bounds(NamedTuple):
+    short: int  # Villagers move to it below this,
+    enough: int  # and come back from that move above this.
+    plenty: int  # They leave it above this,
+    low: int  # and come back to it below this.
+
+
+BOUNDS = {
+    # A town saves 1000 food for its age, and up to 1130 for a kind on top (army.py): that is not plenty.
+    "food": Bounds(short=100, enough=1200, plenty=1500, low=300),
+    "wood": Bounds(short=100, enough=500, plenty=800, low=300),
+    "gold": Bounds(short=100, enough=500, plenty=800, low=300),
+}
+SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
+PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
+REACH = 30  # Tiles. The walk with a load that general/town.per allows.
+FARM_WOOD = 300  # So much wood lies there for a further Farm, so that ships and transports are not kept waiting.
+EVERY = 60  # Seconds.
+GOALS = 400  # One goal for each pair from here on, then the time of the next move and the farms.
+PAIRS = tuple((source, short) for short in SHORTEST_FIRST for source in SHORTEST_FIRST if source != short)
+
+
+def balances(settings: Settings) -> bool:
+    """Say whether his villagers move.
+
+    A goal of food and a Wonder have shares of their own.
+    """
+    town = settings.get("town")
+    if town is None or any(each in town for each in ("keeps_food", "wonder", "monument", "weak")):
+        return False
+    return any(each in settings for each in ("attack", "landing", "fleet"))
+
+
+def forgotten() -> list[str]:
+    """Return the actions for when new shares of the sheet replace what was moved."""
+    return [f"set-goal gl-moved-{source}-{short} 0" for source, short in PAIRS]
+
+
+def _there(kind: str) -> list[str]:
+    """Return what must hold before villagers move to a resource: a place where they can work."""
+    if kind == "food":
+        return [f"wood-amount >= {FARM_WOOD}"]
+    return [f"dropsite-min-distance {kind} > 0", f"dropsite-min-distance {kind} <= {REACH}"]  # -1: there is none.
+
+
+def _gone(kind: str) -> list[str]:
+    """Return what holds when those who moved to a resource have no place to work any more."""
+    none = f"or (dropsite-min-distance {kind} < 1) (dropsite-min-distance {kind} > {REACH})"
+    return [none, f"wood-amount < {FARM_WOOD}"] if kind == "food" else [none]
+
+
+def balance(waits: list[str]) -> str:
+    """Return the rules. `waits` is what a farm waits for."""
+    rules = Rules()
+    for number, (source, short) in enumerate(PAIRS):
+        rules.constant(f"gl-moved-{source}-{short}", GOALS + number)
+    rules.constant("gl-balance-at", GOALS + len(PAIRS))
+    rules.constant("gl-farms-short", GOALS + len(PAIRS) + 1)
+    rules.rule(["true"], [*forgotten(), "set-goal gl-balance-at 0", "disable-self"])
+    due = "up-compare-goal gl-time g:>= gl-balance-at"
+    later = ["up-modify-goal gl-balance-at g:= gl-time", f"up-modify-goal gl-balance-at c:+ {EVERY}"]
+    for source, short in PAIRS:
+        moved = f"gl-moved-{source}-{short}"
+        theirs, his = (f"sn-{each}-gatherer-percentage" for each in (source, short))
+        back = [f"up-modify-sn {theirs} c:+ {PART}", f"up-modify-sn {his} c:- {PART}", f"set-goal {moved} 0", *later]
+        over = f"or ({short}-amount > {BOUNDS[short].enough}) ({source}-amount < {BOUNDS[source].low})"
+        rules.rule([f"goal {moved} 1", due, over], back)
+        rules.rule([f"goal {moved} 1", due, *_gone(short)], back)
+        # So each can give back all that he got, and no share goes below nothing.
+        chain = [f"gl-moved-{other}-{source}" for other in BOUNDS if other != source]
+        chain += [f"gl-moved-{short}-{other}" for other in BOUNDS if other != short]
+        rules.rule(
+            [
+                f"goal {moved} 0",
+                *(f"goal {each} 0" for each in chain),
+                due,
+                f"{short}-amount < {BOUNDS[short].short}",
+                f"{source}-amount > {BOUNDS[source].plenty}",
+                f"strategic-number {theirs} >= {PART}",
+                f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
+                *_there(short),
+            ],
+            [f"up-modify-sn {theirs} c:- {PART}", f"up-modify-sn {his} c:+ {PART}", f"set-goal {moved} 1", *later],
+        )
+    rules.rule(
+        ["true"],
+        [
+            "up-modify-goal gl-farms-short g:= gl-villagers-wanted",
+            "up-modify-goal gl-farms-short c:* 2",
+            "up-modify-goal gl-farms-short c:/ 3",
+        ],
+    )
+    rules.rule(
+        [
+            *waits,
+            "or (goal gl-moved-wood-food 1) (goal gl-moved-gold-food 1)",
+            "up-compare-goal gl-farms g:< gl-farms-short",
+            f"wood-amount >= {FARM_WOOD}",
+            "up-pending-objects c: farm-first < 2",
+            "can-build farm-first",
+        ],
+        ["build farm-first"],
+    )
+    return "\n".join(rules.lines).strip("\n")

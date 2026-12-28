@@ -11,6 +11,7 @@ of the largest size, and a fifth more, stays over, and only one of a kind at a t
 
 from collections.abc import Mapping
 
+from ror_missions.gatherers import balances, forgotten
 from ror_missions.limits import later_forms
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import MINUTE, PRESSURE, SHARES, Settings, Step, numbers, rome_id
@@ -65,6 +66,7 @@ def _steps(rules: Rules, settings: Settings, levels: Mapping[str, str], number_o
                 f"set-strategic-number sn-{name}-gatherer-percentage {part}"
                 for name, part in zip(("food", "wood", "gold", "stone"), step.get("gather", []), strict=False)
             ]
+            actions += forgotten() if "gather" in step and balances(settings) else []
             when = [fact, f"up-compare-goal gl-time c:>= {second}"]
             for start in range(0, len(actions), ACTIONS):
                 last = start + ACTIONS >= len(actions)

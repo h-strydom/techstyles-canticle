@@ -51,7 +51,8 @@ def _script(mission: str, number: int) -> str:
 @pytest.mark.parametrize(("mission", "number", "level"), FARMS)
 def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, number: int, level: str) -> None:
     wanted = numbers(level, settings.all_settings()[mission][str(number)])["gl-villagers-wanted"]
-    (rule,) = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
+    farms = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
+    (rule,) = (each for each in farms if "gl-farms-short" not in each)  # More for those who move to the food.
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
         if asked:  # One line is one condition, and its parts are alternatives.
@@ -80,4 +81,5 @@ def test_the_farms_of_a_small_town_leave_it_wood(mission: str, number: int, leve
 def test_whose_transport_is_in_time_anyway_does_not_wait_with_his_farms(mission: str, number: int) -> None:
     waiting = [rule for rule in rules_of(_script(mission, number)) if "wood-amount" in rule.partition("=>")[0]]
     assert waiting  # His warships still wait.
-    assert not [rule for rule in waiting if "(build " in rule.partition("=>")[2]]
+    builds = [rule for rule in waiting if "(build " in rule.partition("=>")[2]]
+    assert all("gl-farms-short" in rule for rule in builds)  # Only the further Farms of those who move leave wood.

@@ -24,6 +24,7 @@
     },
     "3": {
       "town": {
+        "weak": true,
         "villagers": 10,
         "gather": [60, 40, 0, 0],
         "builds": {"Barracks": 1, "Archery Range": 1, "Market": 1},

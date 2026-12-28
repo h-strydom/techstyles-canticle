@@ -98,6 +98,7 @@ class Town(TypedDict, total=False):
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
+    weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
 
 
 class Scouting(TypedDict):

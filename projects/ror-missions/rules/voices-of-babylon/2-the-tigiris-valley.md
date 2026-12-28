@@ -112,6 +112,7 @@ Status: proposed
 - **Does** (shown): The strongest of the three, one age ahead of you, behind a long wall.
 - **Does** (assumed): General opponent.
 - **Does** (described, Forum): Weak in AoE1 DE, although it starts one age ahead.
+- **Does** (assumed): Our build does not treat it as weak, though the Forum does: it is the strongest of the three, has a town of its own and lands soldiers on your coast.
 - **Does** (described, Campaign guide): Leaves its town to attack towers that you build on its coast.
 - **Settings** (assumed): first attack minute 15, by ship; size one transport of up to 5 soldiers; target your town; never leaves the Artifact without a guard.
 
