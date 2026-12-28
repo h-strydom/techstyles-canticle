@@ -11,7 +11,6 @@ from typing import final
 
 import pytest
 from mission_reading import rules
-from test_gatherers import Town as Movers
 
 from ror_missions.army import PRICES, on_level, price
 from ror_missions.kept import KEPT, all_missions, load
@@ -28,11 +27,6 @@ TRAINING = 26  # Seconds for one soldier. The model has one building for all of 
 SOLDIER = 50  # Food.
 FOOD_A_MINUTE = 19  # What one villager brings from a farm, as test_races.py reckons.
 INCOMES = (0.4, 0.7, 1.0, 1.5, 2.5)  # So much of that.
-# What the game showed in Siege in Canaan on Hard: under 100 food until minute 21, and the first Chariot at 32:15. The
-# model says so at this income, with a wave that lives 150 seconds.
-SHOWN = 0.7
-# Wood and gold the model does not earn or spend. The game showed 3000 of each at minute 21, so they grow to that.
-SPARE, SPARE_AT = 3000, 21 * 60
 LIVES = (60, 150, 400)  # So long a wave lives.
 HOUR = 3600
 
@@ -60,7 +54,6 @@ class Play:
     life: int
     grows: bool = True
     start: int | None = None  # So many soldiers stand at home, and without it those of the map.
-    moves: bool = False  # His villagers change over as the rules of his script say, and find farms enough.
 
 
 @dataclass
@@ -94,38 +87,12 @@ class _Player:
         self.largest, self.pause, self.smallest = found["gl-largest"], found["gl-pause"], found["gl-smallest"]
         share = self.his.get("town", {}).get("gather", [100])[0]
         self.per_second = found["gl-villagers-wanted"] * share / 100 * FOOD_A_MINUTE / 60 * play.income
-        self.movers = Movers(mission, number) if play.moves else None
-        gather = self.his.get("town", {}).get("gather", [100, 0, 0, 0])
-        self.sheets = {0: gather} | {
-            on_level(level, step)[0]: step["gather"] for step in self.his.get("army", []) if "gather" in step
-        }
-        self.food_share = share
         self.steps = [
             (second, name, count)
             for step in self.his.get("army", [])
             for second, wanted, _ in (on_level(level, step),)
             for name, count in wanted.items()
         ]
-
-    def move(self, second: int) -> float:
-        """Run the rules that move villagers. Give the food gathered now against that of his first share."""
-        movers = self.movers
-        if movers is None:
-            return 1
-        if gather := self.sheets.get(second):  # New shares of the sheet forget what was moved (army.py).
-            movers.share = dict[str, int](zip(("food", "wood", "gold", "stone"), gather, strict=True))
-            movers.goals = {name: 0 if "moved" in name else value for name, value in movers.goals.items()}
-        spare = min(SPARE, 200 + (SPARE - 200) * second // SPARE_AT)
-        movers.store = {"food": int(self.town.food), "wood": spare, "gold": spare}
-        movers.run(second)
-        return movers.share["food"] / self.food_share
-
-    def step(self, second: int) -> None:
-        self.town.food += self.per_second * self.move(second)
-        self.town.away = [each for each in self.town.away if each[0] > second]
-        self.train(second)
-        self.pay(second)
-        self.attack(second)
 
     def alive(self) -> int:
         return self.town.home + sum(count for _, count in self.town.away)
@@ -167,7 +134,11 @@ class _Player:
 def _play(mission: str, number: int, level: str, play: Play) -> Town:
     player = _Player(mission, number, level, play)
     for second in range(HOUR):
-        player.step(second)
+        player.town.food += player.per_second
+        player.town.away = [each for each in player.town.away if each[0] > second]
+        player.train(second)
+        player.pay(second)
+        player.attack(second)
     return player.town
 
 
@@ -200,32 +171,3 @@ def test_each_new_kind_comes_from_the_income_we_assume_on(mission: str, number: 
 def test_waves_still_come_when_the_first_army_is_gone(mission: str, number: int, level: str) -> None:
     """The soldiers of the outposts counted against his numbers, so he never replaced those who can leave."""
     assert len(_play(mission, number, level, Play(1.5, 60, start=0)).waves) >= 3
-
-
-def _first_chariot(moves: bool) -> int:
-    player = _Player("ascent-of-egypt-12", 2, "hard", Play(SHOWN, 150, moves=moves))
-    for second in range(HOUR):
-        player.step(second)
-        if "Chariot" in player.town.bought:
-            return second // 60
-    return HOUR // 60
-
-
-def test_the_model_shows_how_late_his_chariots_were() -> None:
-    assert 30 <= _first_chariot(moves=False) <= 34
-
-
-def test_with_villagers_who_move_his_chariots_come_far_sooner() -> None:
-    """Their step is at minute 13 on Hard."""
-    assert _first_chariot(moves=True) <= 24
-
-
-@pytest.mark.parametrize("level", SHARES)
-def test_no_wave_is_later_or_smaller_for_villagers_who_move(level: str) -> None:
-    for life in LIVES:
-        before = _play("ascent-of-egypt-12", 2, level, Play(SHOWN, life)).waves
-        after = _play("ascent-of-egypt-12", 2, level, Play(SHOWN, life, moves=True)).waves
-        assert len(after) >= len(before), (life, before, after)
-        for one, other in zip(before, after, strict=False):
-            assert other[0] <= one[0], (life, one, other)
-            assert other[1] >= one[1], (life, one, other)

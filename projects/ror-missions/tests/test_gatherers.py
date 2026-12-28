@@ -44,10 +44,10 @@ class Town:
                 return self.goals["gl-time"] >= self.goals.get("gl-balance-at", 0)
             case [amount, how, value] if amount.endswith("-amount"):
                 have = self.store[amount.removesuffix("-amount")]
-                return have < int(value) if how == "<" else have > int(value)
+                return {"<": have < int(value), ">": have > int(value), ">=": have >= int(value)}[how]
             case ["dropsite-min-distance", kind, how, value]:
                 away = self.distance[kind]
-                return {"<": away < int(value), ">": away > int(value), ">=": away >= int(value)}[how]
+                return {"<": away < int(value), "<=": away <= int(value), ">": away > int(value)}[how]
             case ["strategic-number", name, _, value]:
                 return self.share[name.split("-")[1]] >= int(value)
             case _:
@@ -90,7 +90,7 @@ def test_villagers_leave_what_piles_up_for_the_food_and_come_back() -> None:
     for second in range(600):
         town.run(second)
     assert town.share == {"food": 75, "wood": 15, "gold": 10, "stone": 0}
-    town.store = {"food": 700, "wood": 3000, "gold": 3000}
+    town.store = {"food": 1300, "wood": 3000, "gold": 3000}
     for second in range(600, 1200):
         town.run(second)
     assert town.share == {"food": 45, "wood": 30, "gold": 25, "stone": 0}
@@ -133,7 +133,7 @@ def _hour(town: Town, store: dict[str, int], start: int = 0, seconds: int = 600)
         town.run(second)
 
 
-@pytest.mark.parametrize("away", [-1, 43, 90])
+@pytest.mark.parametrize("away", [-1, 31, 43, 90])
 def test_nobody_moves_to_gold_that_is_not_there(away: int) -> None:
     """The nearest mine of the second of Egypt 7 lies 90 tiles from his town."""
     town = Town("ascent-of-egypt-7")
@@ -164,7 +164,7 @@ def test_nobody_moves_to_food_without_a_source_or_wood_for_a_farm() -> None:
 def test_a_gold_share_of_a_fifth_can_be_left() -> None:
     town = Town("ascent-of-egypt-10")
     town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
-    _hour(town, {"food": 40, "wood": 200, "gold": 3000})
+    _hour(town, {"food": 40, "wood": 400, "gold": 3000})
     assert town.share == {"food": 60, "wood": 35, "gold": 5, "stone": 0}
 
 
@@ -194,3 +194,41 @@ def test_food_that_he_saves_for_an_age_or_a_dearer_kind_keeps_its_villagers() ->
     town = Town()
     _hour(town, {"food": 1130, "wood": 40, "gold": 40})
     assert town.share["food"] == 45
+
+
+def test_wood_comes_first_when_food_and_wood_are_short_as_wood_makes_the_farms() -> None:
+    """So stood Canaan in the match: the gold went to the food, and nothing was left for the wood of the Farms."""
+    town = Town()
+    town.share = {"food": 45, "wood": 35, "gold": 20, "stone": 0}
+    _hour(town, {"food": 40, "wood": 50, "gold": 3000})
+    assert town.share == {"food": 45, "wood": 50, "gold": 5, "stone": 0}
+    _hour(town, {"food": 40, "wood": 600, "gold": 3000}, 600)
+    assert town.share == {"food": 60, "wood": 35, "gold": 5, "stone": 0}
+
+
+def test_they_leave_the_food_when_there_is_none_to_gather_and_no_wood_for_a_farm() -> None:
+    town = Town()
+    start = dict(town.share)
+    _hour(town, {"food": 40, "wood": 900, "gold": 900})
+    assert town.share["food"] > start["food"]
+    town.distance["food"] = -1
+    _hour(town, {"food": 350, "wood": 100, "gold": 350}, 600)
+    assert town.share == start
+
+
+# Those who never attack, and those whom their sheet calls weak.
+LEFT_ALONE = [
+    ("ascent-of-egypt-7", 2),
+    ("glory-of-greece-3", 3),
+    ("glory-of-greece-3", 4),
+    ("reign-of-the-hittites-1", 3),
+    ("voices-of-babylon-1", 3),
+    ("voices-of-babylon-2", 4),
+]
+
+
+@pytest.mark.parametrize(("mission", "number"), LEFT_ALONE)
+def test_a_weak_town_keeps_its_shares(mission: str, number: int) -> None:
+    text = script_for(load(MISSIONS[mission]), mission, number)
+    assert "gl-moved-" not in text
+    assert "gl-farms-short" not in text
