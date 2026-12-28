@@ -8,6 +8,10 @@ A camp with a building that a trigger hands over says it once, started by that t
 ships of nobody say it when they become the person's, by the game's own way or by a trigger. Those who stand together
 are one group, and a group says one line, once: however many join later, it is not said again.
 
+What is the person's in the first seconds is not news, and gets no line, then or later: in The Assassins a Priest sees
+a ship of nobody from the start, and the game gives it to him at once. So the things of a group of nobody that stands
+near anything of his count only after those seconds, and not at all when they are his before.
+
 A line names no number, because some of a group may be lost before the person comes. It says more than one only while
 he has two of them, which is why one group can have several triggers, of which the first that holds ends the others.
 
@@ -21,9 +25,9 @@ screen and takes it, and one trigger counts the seconds down.
 """
 
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ror_missions.camps import BUILDINGS, camps
 from ror_missions.conversion import new_object
@@ -42,6 +46,8 @@ EQUAL, AT_LEAST = 0, 4  # Comparisons of a variable.
 TOUCHING = 10  # Tiles. Men who are no further apart are one group: the areas from which they are found touch.
 VILLAGE = 3  # So many Houses without a Town Center are a village.
 FEW = 3  # So many different things are named one by one.
+SIGHT = 16  # Tiles. Nothing of the person sees farther at the start: a tower sees 10, a Priest 12.
+NEWS = 6  # The second from which on a thing that may be seen at the start counts as having joined.
 FARM = (1.5, 1.5)  # Half its size. It blocks nothing, so the table of what blocks has none.
 SHIPS = frozenset(
     {"Scout Ship", "War Galley", "Trireme", "Catapult Trireme", "Juggernaught", "Light Transport", "Heavy Transport"}
@@ -111,6 +117,14 @@ def lines(there: tuple[Object, ...], mission: str) -> list[Line]:
     return [Line(f"{_plural(name)} have joined you", there, 2), Line(_one(name), there, 1, late=True)]
 
 
+def seen_at_the_start(things: Sequence[Object], yours: Sequence[Object]) -> frozenset[int]:
+    """Give those that something of the person may see before he has done anything. A flag sees nothing for him."""
+    eyes = [each for each in yours if object_name(each.kind) not in {"Flag", "Flare"}]
+    return frozenset(
+        thing.id for thing in things if any(math.dist((thing.x, thing.y), (eye.x, eye.y)) <= SIGHT for eye in eyes)
+    )
+
+
 def groups(things: Sequence[Object]) -> list[list[Object]]:
     """Put together those who stand so near that they are found almost in one go."""
     return camps(things, near=TOUCHING)
@@ -144,6 +158,8 @@ class _Group:
     numbers: dict[int, int]
     handed: bool  # A trigger hands a camp over and starts its lines.
     count: int = -1  # The variable that holds how many of the group have become the person's, when one is needed.
+    # For each number of a thing, the triggers that stop to work when that thing is not there for them.
+    naming: defaultdict[int, list[Trigger]] = field(default_factory=lambda: defaultdict[int, list[Trigger]](list))
 
 
 class Screen:
@@ -155,11 +171,12 @@ class Screen:
         self._variable: Callable[[], int] = variable
         self._taken: int | None = None  # The variable with the seconds for which the line on the screen still stands.
 
-    def say(self, group: list[Line], numbers: dict[int, int], *, handed: bool) -> list[Trigger]:
+    def say(self, group: list[Line], numbers: dict[int, int], *, handed: bool, seen: frozenset[int]) -> list[Trigger]:
         """Write the triggers of the lines of a group, and return those that are to be started.
 
         With `handed` all are off, for the trigger that hands a camp over, and end a little later. Without it they watch
-        from the start, and a late one is started when the first of the group is the person's.
+        from the start, and a late one is started when the first of the group is the person's. `seen` are things of
+        nobody that may be his at once.
         """
         taken = self._screen()
         there = group[0].things
@@ -169,6 +186,7 @@ class Screen:
         if counted and len(there) > 1:
             about.count = self._count(about, where)
         written = [self._write(line, about, where, taken) for line in group]
+        self._old_news(about, seen, where)
         late = [triggers[0] for triggers, line in zip(written, group, strict=True) if line.late]
         others = list[Trigger]()
         if late and not handed:
@@ -219,6 +237,8 @@ class Screen:
         else:
             for thing in line.things:
                 _mine(shows, self._person, thing, about.numbers[thing.id])
+                if not line.late:
+                    about.naming[thing.id].append(shows)
         _ = shows.new_effect.display_instructions(
             source_player=self._person, display_time=SHOWN, instruction_panel_position=MIDDLE, message=line.text
         )
@@ -245,4 +265,25 @@ class Screen:
             trigger = new_trigger(self._scenario, f"counts for joined at {where}")
             _mine(trigger, self._person, thing, about.numbers[thing.id])
             _ = trigger.new_effect.change_variable(quantity=1, operation=ADD, variable=count)
+            about.naming[thing.id].append(trigger)
         return count
+
+    def _old_news(self, about: _Group, seen: frozenset[int], where: str) -> None:
+        """Take out of the lines of a group what is the person's in the first seconds. The rest counts from then on."""
+        if not seen.intersection(thing.id for thing in about.there):
+            return
+        watched = list[Trigger]()
+        waiting = dict[int, Trigger]()
+        for thing in about.there:
+            old = new_trigger(self._scenario, f"yours from the start at {where}")
+            _mine(old, self._person, thing, about.numbers[thing.id])
+            for trigger in about.naming[thing.id]:
+                _ = old.new_effect.deactivate_trigger(trigger_id=trigger.trigger_id)
+                waiting[trigger.trigger_id] = trigger
+            watched.append(old)
+        for trigger in waiting.values():
+            _ = trigger.new_condition.timer(timer=NEWS)
+        over = new_trigger(self._scenario, f"what joins from now on is news at {where}")
+        _ = over.new_condition.timer(timer=NEWS - 1)
+        for old in watched:
+            _ = over.new_effect.deactivate_trigger(trigger_id=old.trigger_id)
