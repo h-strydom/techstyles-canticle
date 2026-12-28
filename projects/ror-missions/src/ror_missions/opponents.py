@@ -252,8 +252,9 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             )
         shores = [first, *others[:1]]
         escorts = landing.escort
-        waiting = tuple(offshore(original, player, shores, each) for each in shores) if escorts else ()
-        coast = firing(original, player, shores) if escorts else ()
+        start = boarding(player, harbour)
+        waiting = tuple(offshore(original, player, shores, each, start) for each in shores) if escorts else ()
+        coast = firing(original, player, shores, start) if escorts else ()
         landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 

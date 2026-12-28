@@ -86,6 +86,7 @@ APART = 10  # Tiles between the two beaches, so that one building does not take 
 # where the men stand, and 2 more the first of their way inland. A War Galley shoots 6 tiles, so it reaches the beach.
 CLEAR = 6
 OPEN = 2  # So many tiles of water around the place of a waiting ship, when there is such water near.
+BESIDE = 1.5  # So near to a beach is the water from which a ship unloads there.
 FAR = 9  # Tiles from its beach at most where a ship waits.
 COAST = 24  # So far from a beach the water lies from which the escort goes for what it knows.
 BETWEEN = 4  # Tiles at least between two such places,
@@ -242,8 +243,35 @@ def _waters(
     ]
 
 
+def _shuts(
+    original: Original,
+    player: Player,
+    place: tuple[int, int],
+    beaches: list[tuple[int, int]],
+    harbour: tuple[int, int] | None,
+) -> bool:
+    """Say whether a ship that rests at a place closes the water between the harbour and a beach."""
+    if harbour is None:
+        return False
+    water = set(_sea(original, player, harbour))
+    hull = {(place[0] + across, place[1] + down) for across in (-1, 0, 1) for down in (-1, 0, 1)}
+    start = min(water, key=lambda tile: math.dist(tile, harbour))
+    seen, todo = {start}, [start]
+    while todo:
+        x, y = todo.pop()
+        for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if step in water and step not in seen and step not in hull:
+                seen.add(step)
+                todo.append(step)
+    return any(all(math.dist(tile, beach) > BESIDE for tile in seen) for beach in beaches)
+
+
 def offshore(
-    original: Original, player: Player, beaches: list[tuple[int, int]], near: tuple[int, int]
+    original: Original,
+    player: Player,
+    beaches: list[tuple[int, int]],
+    near: tuple[int, int],
+    harbour: tuple[int, int] | None = None,
 ) -> tuple[int, int]:
     """Give where ships wait off a beach: in open water, or with one tile around them when none is near.
 
@@ -252,12 +280,16 @@ def offshore(
     """
     for open_by in (OPEN, OPEN - 1):
         found = [each for each in _waters(original, player, beaches, open_by) if math.dist(each, near) <= FAR]
-        if found:
-            return min(found, key=lambda tile: (math.dist(tile, near), tile))
+        for tile in sorted(found, key=lambda tile: (math.dist(tile, near), tile)):
+            # Only its own beach counts: the other one is not in use while it waits there.
+            if not _shuts(original, player, tile, [near], harbour):
+                return tile
     raise UnreadableError(f"{player.name} finds no water off the beach at {near}.")
 
 
-def firing(original: Original, player: Player, beaches: list[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
+def firing(
+    original: Original, player: Player, beaches: list[tuple[int, int]], harbour: tuple[int, int] | None = None
+) -> tuple[tuple[int, int], ...]:
     """Give places of water near the beaches from which ships go for what they know of the person, the nearest first."""
 
     def away(tile: tuple[int, int]) -> float:
@@ -269,7 +301,11 @@ def firing(original: Original, player: Player, beaches: list[tuple[int, int]]) -
     shore_line = {each for each in waters if any(land[near] >= 0 for near in _around(each, size, 1))}
     found = list[tuple[int, int]]()
     for tile in sorted(shore_line, key=lambda each: (away(each), each)):
-        if away(tile) <= COAST and all(math.dist(tile, other) >= BETWEEN for other in found):
+        if (
+            away(tile) <= COAST
+            and all(math.dist(tile, other) >= BETWEEN for other in found)
+            and not _shuts(original, player, tile, beaches, harbour)
+        ):
             found.append(tile)
     return tuple(found[:PLACES])
 

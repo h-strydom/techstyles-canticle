@@ -12,6 +12,7 @@ from ror_missions.waves import CIRCLES_A_RULE, across
 
 type Tile = tuple[int, int]
 SHIP_REACH = 14  # Tiles from the water to what a ship there goes for. It saw your Town Center from so far.
+SHIP_THERE = 10  # So near to its place a ship is there: it shoots from 6 to 7 tiles off what the place was chosen for.
 SIEGE_WALKS = 0.6  # Tiles in a second of the game: a Stone Thrower, the slowest who boards.
 
 
@@ -248,11 +249,12 @@ def _escort(coast: tuple[Tile, ...]) -> str:
         **{"gl-aim": 232, "gl-aim-x": 233, "gl-aim-y": 234, "gl-sent-x": 235, "gl-sent-y": 236},
         **{"gl-dest-x": 237, "gl-dest-y": 238, "gl-aim-at-x": 239, "gl-aim-at-y": 240},
         **{"gl-aim-far": 241, "gl-aim-best": 242, "gl-aim-place-x": 243, "gl-aim-place-y": 244},
+        **{"gl-aim-next": 248, "ship-there": SHIP_THERE},
         **{"ship-reach": SHIP_REACH, "ship-misses": SHIP_REACH + 1},
     }.items():
         rules.constant(name, value)
     first = ["set-goal gl-aim 0", "set-goal gl-sent-x -1", "set-goal gl-sent-y -1"]
-    first += ["set-goal gl-dest-x -1", "set-goal gl-dest-y -1"]
+    first += ["set-goal gl-dest-x -1", "set-goal gl-dest-y -1", "set-goal gl-aim-next 0"]
     rules.rule(["true"], [*first, "set-goal gl-aim-far 0", "set-goal gl-aim-best 0", "disable-self"])
     # Before the next voyage everything is forgotten, so that its escort is ordered anew.
     rules.rule(
@@ -280,11 +282,28 @@ def _escort(coast: tuple[Tile, ...]) -> str:
             "up-copy-point gl-sent-x gl-dest-x",
         ],
     )
+    # A ship that was built since, or that has lain still elsewhere since, goes there too.
+    rules.rule(
+        sails,
+        [
+            "up-full-reset-search",
+            "up-find-local c: warship-class c: 10",
+            "up-set-target-point gl-dest-x",
+            "up-remove-objects search-local object-data-distance c:<= ship-there",
+            "up-remove-objects search-local object-data-action != -1",
+            "up-get-search-state gl-found",
+        ],
+    )
+    rules.rule([*sails, "up-compare-goal gl-found > 0"], ["up-target-point gl-dest-x action-attack-move -1 -1"])
     return "\n".join(rules.lines) + "\n\n"
 
 
 def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
-    """Choose, once a voyage, the water nearest to what is known of the person near the beach."""
+    """Choose, once a voyage, the water nearest to what is known of the person near the beach.
+
+    One thing is tried at each turn, the nearest to the beach first. While no water is within reach of it, the next
+    turn tries the next one.
+    """
     looking = [*sails, "goal gl-aim 0"]
     rules.rule(
         looking,
@@ -300,7 +319,10 @@ def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
         ],
     )
     found = [*looking, "up-compare-goal gl-found-others > 0"]
-    rules.rule([*found, "up-set-target-object search-remote c: 0"], ["up-get-point position-object gl-aim-at-x"])
+    rules.rule([*found, "up-compare-goal gl-aim-next g:>= gl-found-others"], ["set-goal gl-aim-next 0"])
+    rules.rule(
+        [*found, "up-set-target-object search-remote g: gl-aim-next"], ["up-get-point position-object gl-aim-at-x"]
+    )
     for x, y in coast:
         rules.rule(
             found,
@@ -318,6 +340,7 @@ def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
             ],
         )
     rules.rule([*found, "up-compare-goal gl-aim-best c:<= ship-reach"], ["set-goal gl-aim 1"])
+    rules.rule(found, ["up-modify-goal gl-aim-next c:+ 1"])
 
 
 def _guards(plan: Landing) -> str:

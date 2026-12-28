@@ -41,6 +41,10 @@ class Harbour:
         self.goals["gl-landing-step"], self.goals["gl-landing-at"] = 4, 10_000
         self.yours: list[Place] = []
         self.orders: list[Place] = []
+        self.ships: list[tuple[Place, int]] = []  # His warships: where each is, and what it does.
+        self.ordered: list[list[tuple[Place, int]]] = []  # Who got each order.
+        self.local: list[tuple[Place, int]] = []
+        self.picked = 0
         self.remote: list[Place] = []
         self.at: Place = (0, 0)
         self.within = 999
@@ -75,8 +79,9 @@ class Harbour:
                     ">=": left >= right,
                 }
                 return found[kind]
-            case ["up-set-target-object", *_]:
-                return bool(self.remote)
+            case ["up-set-target-object", _, _, index]:
+                self.picked = self._value(index)
+                return self.picked < len(self.remote)
             case _ if fact.startswith("or "):
                 return any(self._holds(str(each[1])) for each in re.finditer(r"\(([^()]*)\)", fact))
             case _:
@@ -92,12 +97,15 @@ class Harbour:
 
     def _keep(self, words: list[str]) -> None:
         match words:
-            case ["set-goal" | "up-modify-goal", name, *_]:
-                self.goals[name] = self._value(words[-1])
+            case ["set-goal", name, value]:
+                self.goals[name] = self._value(value)
+            case ["up-modify-goal", name, how, value]:
+                old, new = self._value(name), self._value(value)
+                self.goals[name] = {"=": new, "+": old + new}[how.partition(":")[2]]
             case ["up-copy-point", name, other]:
                 self.goals[name], self.goals[name[:-1] + "y"] = self._point(other)
             case ["up-get-point", "12", name]:
-                self.goals[name], self.goals[name[:-1] + "y"] = self.remote[0]
+                self.goals[name], self.goals[name[:-1] + "y"] = self.remote[self.picked]
             case ["up-get-point-distance", one, other, out]:
                 self.goals[out] = int(math.dist(self._point(one), self._point(other)))
             case _:
@@ -106,21 +114,37 @@ class Harbour:
     def _point(self, name: str) -> Place:
         return self._value(name), self._value(name[:-1] + "y")
 
+    def _ships(self, words: list[str]) -> None:
+        match words:
+            case ["up-find-local", "c:", "922", *_]:
+                self.local = list(self.ships)
+            case ["up-remove-objects", _, "44", "c:<=", far]:
+                self.local = [each for each in self.local if math.dist(each[0], self.at) > self._value(far)]
+            case ["up-remove-objects", _, "5", "!=", action]:
+                self.local = [each for each in self.local if each[1] == self._value(action)]
+            case _:
+                raise AssertionError(words)
+
     def _search(self, words: list[str]) -> None:
         match words:
             case ["up-full-reset-search"]:
-                self.remote, self.within = [], 999
+                self.remote, self.local, self.within = [], [], 999
             case ["up-set-target-point", name]:
                 self.at = self._point(name)
             case ["up-filter-distance", "c:", "-1", "c:", far]:
                 self.within = self._value(far)
             case ["up-find-remote", "c:", "903", *_]:
                 self.remote += [each for each in self.yours if math.dist(each, self.at) <= self.within]
+            case ["up-clean-search", "2", *_]:
+                self.remote.sort(key=lambda each: math.dist(each, self.at))
+            case ["up-find-local" | "up-remove-objects", *_]:
+                self._ships(words)
             case ["up-get-search-state", _]:
-                self.goals["gl-found"], self.goals["gl-found-others"] = 0, len(self.remote)
+                self.goals["gl-found"], self.goals["gl-found-others"] = len(self.local), len(self.remote)
             case ["up-target-point", name, "19", *_]:
                 self.orders.append(self._point(name))
-            case ["up-find-local" | "up-find-remote" | "up-clean-search" | "disable-self", *_]:
+                self.ordered.append(self.local)
+            case ["up-find-remote" | "up-clean-search" | "disable-self", *_]:
                 pass
             case _:
                 raise AssertionError(words)
