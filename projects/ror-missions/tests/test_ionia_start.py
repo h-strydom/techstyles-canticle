@@ -5,8 +5,10 @@ import math
 import pytest
 from wood_model import WOOD_A_MINUTE
 
+from ror_missions.army_defaults import with_army
 from ror_missions.comfort import switched_on
 from ror_missions.conversion import new_object
+from ror_missions.economy import settle
 from ror_missions.grid import on_grid
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
@@ -85,15 +87,17 @@ def test_one_ship_of_the_luwians_still_sails(level: str) -> None:
 
 @pytest.mark.parametrize(("level", "ships"), [("standard", 3), ("moderate", 4), ("hard", 5)])
 def test_what_the_wood_of_the_luwians_pays_between_two_waves(level: str, ships: int) -> None:
-    """With 18 wood a villager a minute, a largest wave is one or two ships short on Moderate and Hard.
+    """With 18 wood a villager a minute, a largest wave is one or two ships short on Moderate and Hard at the most.
 
-    Their transport is counted too. It is 5 ships on Moderate and 7 on Hard that they want to send.
+    Their transport is counted too. Attacks that come more often do not make it less, since they get the villagers or
+    the pause for it (economy.py).
     """
-    his = all_settings()[MISSION]["2"]
+    player = ORIGINAL.players[1]
+    his = with_army(settle(player, all_settings()[MISSION]["2"]), player)
     values = numbers(level, his)
     cutting = values["gl-villagers-wanted"] * his.get("town", {}).get("gather", [0, 0])[1] / 100
     wood = cutting * WOOD_A_MINUTE * values["gl-pause"] / MINUTE
-    assert min(values["gl-largest"], int((wood - TRANSPORT_WOOD) // SHIP_WOOD)) == ships
+    assert min(values["gl-largest"], int((wood - TRANSPORT_WOOD) // SHIP_WOOD)) >= ships
 
 
 @pytest.mark.parametrize(("mission", "ground"), [(MISSION, 1), ("voices-of-babylon-8", 3)])

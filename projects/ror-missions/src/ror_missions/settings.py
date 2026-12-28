@@ -129,6 +129,14 @@ class Calls(TypedDict):
     returns: NotRequired[bool]  # Who came goes home again.
 
 
+class Paid(TypedDict, total=False):
+    """What a level needs so that he can pay for his attacks (economy.py)."""
+
+    villagers: int  # In place of the number of the sheet.
+    stretch: float  # So many times the shorter pause, and never longer than the sheet's.
+    makers: int  # So many buildings that train can his villagers feed.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
@@ -140,6 +148,8 @@ class Settings(TypedDict, total=False):
     most: dict[str, int]  # On no level more of a kind than this: who only replaces what he loses.
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
+    paid: dict[str, Paid]  # Never written by hand: by level (economy.py).
+    counted: list[str]  # Never written by hand: what a condition of the mission wants razed (production.py).
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack
@@ -252,13 +262,17 @@ def presses(settings: Settings) -> bool:
 
 def _sooner(level: str, settings: Settings, pause: float) -> float:
     """Shorten a pause in minutes."""
-    return max(pause * SOONER[level], min(pause, SHORTEST)) if presses(settings) else pause
+    if not presses(settings):
+        return pause
+    stretch = settings.get("paid", {}).get(level, {}).get("stretch", 1)
+    return min(pause, max(pause * SOONER[level], min(pause, SHORTEST)) * stretch)
 
 
 def numbers(level: str, settings: Settings) -> dict[str, int]:
     """Give every number that a level changes, under the name of its goal in the script."""
     share, town, attack = SHARES[level], settings.get("town", {}), _attack_on(level, settings)
-    villagers = _rounded(town.get("villagers", 0) * share.villagers * PRESSURE.villagers)
+    paid = settings.get("paid", {}).get(level, {})
+    villagers = paid.get("villagers") or _rounded(town.get("villagers", 0) * share.villagers * PRESSURE.villagers)
     first, largest = attack.get("size", [1, 1])
     if "follows" not in attack:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))

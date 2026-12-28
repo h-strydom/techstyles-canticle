@@ -12,6 +12,8 @@ and only where his attacks press (settings.py).
 
 import re
 
+from ror_missions.names import object_name
+from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import Settings, presses, rome_id
 
@@ -32,7 +34,10 @@ ECONOMY = ((0, 2), (11, 3), (19, 4), (27, 5), (35, 6))
 AT_ONCE = 14  # Actions of one rule.
 WANTED = r"g:< gl-wanted-(\d+)"
 SPARE_WOOD = 300  # The dearest of these buildings costs 200, so a Farm or a House can still be paid.
-TARGET, MAKERS, BUILT, PART, OVER, MORE = 500, 501, 502, 503, 504, 510  # Goals. `MORE` is one for each kind.
+# Goals, all under 512: that is the limit of the older game, and nobody has shown more for Return of Rome.
+TARGET, MAKERS, BUILT, PART, OVER, ROOM, RESERVE, MORE = 249, 250, 251, 252, 253, 254, 255, 256  # `MORE` and on.
+# What grows with the buildings. Siege weapons, healers and transports keep the numbers of the sheet.
+GROWS = frozenset(name for building, names in TRAINS_AT.items() if building != "Siege Workshop" for name in names)
 
 
 def _maker(kind: str) -> str | None:
@@ -45,12 +50,24 @@ def weights(settings: Settings) -> dict[str, int]:
     town = settings.get("town")
     if town is None or "monument" in town or not presses(settings) or not (attack or "landing" in settings):
         return {}
-    by_sea = attack.get("how") == "ships"
+    by_sea, razed = attack.get("how") == "ships", settings.get("counted", [])
     found = dict[str, int]()
     for kind, number in settings.get("trains", {}).items():
-        if (building := _maker(kind)) and (building == "Dock") == by_sea:
+        if (building := _maker(kind)) and (building == "Dock") == by_sea and building not in razed:
             found[building] = found.get(building, 0) + max(number, 1)
     return found
+
+
+def razed_by_condition(original: Original, number: int) -> list[str]:
+    """Name the buildings that train and the soldiers that a condition of the mission wants razed or killed."""
+    return sorted(
+        {
+            object_name(condition.object_kind)
+            for player in original.players
+            for condition in player.conditions
+            if condition.player == number and condition.kind in {"destroy all", "destroy several"}
+        }
+    )
 
 
 def order(found: dict[str, int]) -> list[str]:
@@ -69,10 +86,12 @@ def build(settings: Settings, waits: list[str]) -> str:
     for name, goal in {"gl-target": TARGET, "gl-makers": MAKERS, "gl-built": BUILT, "gl-part": PART}.items():
         rules.constant(name, goal)
     rules.rule([HARD], [f"set-goal gl-target {ECONOMY[0][1]}"])
-    for villagers, target in ECONOMY[1:]:
+    feeds = settings.get("paid", {}).get("hard", {}).get("makers", ECONOMY[-1][1])  # What his villagers can feed.
+    for villagers, target in ((least, min(target, feeds)) for least, target in ECONOMY[1:]):
         rules.rule([HARD, f"up-compare-goal gl-villagers c:>= {villagers}"], [f"set-goal gl-target {target}"])
     rules.rule([HARD], ["set-goal gl-makers 0", "set-goal gl-built 0"])
-    for building in found:
+    razed = [each for each in settings.get("counted", []) if each in TRAINS_AT]
+    for building in [*found, *razed]:  # What stands counts, also where no other one is added.
         count = f"up-get-fact building-type-count-total {rome_id(building)} gl-part"
         rules.rule([HARD], [count, "up-modify-goal gl-makers g:+ gl-part"])
     pending = [f"up-pending-objects c: {rome_id(each)} < 1" for each in found]
@@ -91,30 +110,56 @@ def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int)
     """Have the rules that train go up to more with the buildings that he goes for.
 
     `kinds` are those that he trains, in the order of their goals. The rules that train stand from line `written` on.
-    They are written again with numbers that follow those of the sheet, and are larger on Hard.
+    They are written again with numbers that follow those of the sheet, and are larger on Hard. The extra soldiers
+    stop while his free places in the population are no more than what the others still lack, so that siege weapons,
+    healers and transports are not crowded out.
     """
     training = rules.lines[written:]
     places = sorted({int(str(found[1])) for line in training for found in re.finditer(WANTED, line)})
     if not places or not weights(settings):
         return
     del rules.lines[written:]
-    rules.constant("gl-over", OVER)
+    for name, goal in {"gl-over": OVER, "gl-room": ROOM, "gl-reserve": RESERVE}.items():
+        rules.constant(name, goal)
     for place in places:
         rules.constant(f"gl-more-{place}", MORE + place)
     for start in range(0, len(places), AT_ONCE):
         some = places[start : start + AT_ONCE]
         rules.rule(["true"], [f"up-modify-goal gl-more-{place} g:= gl-wanted-{place}" for place in some])
     rules.rule([HARD], ["up-modify-goal gl-over g:= gl-target", "up-modify-goal gl-over c:- 2"])
-    for place in places:
-        # Whoever only replaces what he loses keeps his number, and so does a transport.
-        if _maker(kinds[place - 1]) and kinds[place - 1] not in settings.get("most", {}):
-            rules.rule(
-                [HARD],
-                [
-                    f"up-modify-goal gl-part g:= gl-wanted-{place}",
-                    "up-modify-goal gl-part g:* gl-over",
-                    "up-modify-goal gl-part c:/ 4",
-                    f"up-modify-goal gl-more-{place} g:+ gl-part",
-                ],
-            )
+    # Whoever only replaces what he loses keeps his number.
+    most = {*settings.get("most", {}), *settings.get("counted", [])}
+    grown = [place for place in places if kinds[place - 1] in GROWS - most]
+    _room(rules, [place for place in places if place not in grown])
+    for place in grown:
+        rules.rule(
+            [HARD],
+            [
+                f"up-modify-goal gl-part g:= gl-wanted-{place}",
+                "up-modify-goal gl-part g:* gl-over",
+                "up-modify-goal gl-part c:/ 4",
+                f"up-modify-goal gl-more-{place} g:+ gl-part",
+            ],
+        )
     rules.lines += [re.sub(WANTED, r"g:< gl-more-\1", line) for line in training]
+
+
+def _room(rules: Rules, kept: list[int]) -> None:
+    """Stop the extra soldiers when the free places are only those that the kinds of `kept` still lack."""
+    if not kept:
+        return
+    free = [
+        "up-get-fact population-headroom 0 gl-room",
+        "up-get-fact housing-headroom 0 gl-part",
+        "up-modify-goal gl-room g:+ gl-part",
+        "set-goal gl-reserve 0",
+    ]
+    rules.rule([HARD], free)
+    for place in kept:
+        lacks = [
+            f"up-modify-goal gl-part g:= gl-wanted-{place}",
+            f"up-modify-goal gl-part g:- gl-count-{place}",
+            "up-modify-goal gl-part c:max 0",
+        ]
+        rules.rule([HARD], [*lacks, "up-modify-goal gl-reserve g:+ gl-part"])
+    rules.rule([HARD, "up-compare-goal gl-room g:<= gl-reserve"], ["set-goal gl-over 0"])

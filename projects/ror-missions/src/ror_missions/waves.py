@@ -14,7 +14,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
 from ror_missions.roaming import onward, provoked, tour
-from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
+from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
@@ -242,12 +242,12 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, skirmish: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
     """
-    if skirmish:  # Mounted archers are joined while they are out.
+    if not waits_it_out:
         return
     for name, goal in {"gl-free": 494, "gl-held": 495}.items():
         rules.constant(name, goal)
@@ -280,12 +280,14 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if skirmish:
         # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
         rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
-    _free(rules, skirmish=skirmish)
+    # Only who presses goes on past survivors. Mounted archers are joined while they are out.
+    holds = not skirmish and not presses(settings)
+    _free(rules, waits_it_out=not skirmish and not holds)
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
-        "goal gl-left 0" if skirmish else "goal gl-free 1",
+        "goal gl-left 0" if skirmish else "up-group-size c: wave < 1" if holds else "goal gl-free 1",
         "up-compare-goal gl-ready g:>= gl-wave-size",
         # In the pass in which the passengers are picked, their group and its flag do not count yet.
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),

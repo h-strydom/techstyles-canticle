@@ -94,8 +94,6 @@ LEFT_ALONE = [
     ("yamato-2", 2),
     ("reign-of-the-hittites-2", 4),
     ("voices-of-babylon-2", 2),
-    ("yamato-6", 2),  # The tribute of the Coup.
-    ("ascent-of-egypt-7", 3),  # The trade.
 ]
 
 
@@ -103,3 +101,12 @@ LEFT_ALONE = [
 def test_whose_waves_are_not_made_larger(mission: str, number: int) -> None:
     assert str(number) in all_settings()[mission]
     assert "gl-extra" not in _script(mission, number)
+
+
+@pytest.mark.parametrize(("mission", "number"), [("yamato-6", 2), ("ascent-of-egypt-7", 3)])
+def test_who_does_not_press_is_helped_as_before(mission: str, number: int) -> None:
+    """The Coup and the Trade: from minute 20, a quarter of the spare."""
+    text = _script(mission, number)
+    assert "(up-compare-goal gl-time c:>= 1200)" in text
+    assert "(up-modify-goal gl-extra c:/ 4)" in text
+    assert "gl-extra c:min 40" not in text

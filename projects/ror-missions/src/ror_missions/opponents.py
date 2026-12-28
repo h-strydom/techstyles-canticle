@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
+from ror_missions.economy import settle
 from ror_missions.fleet import fleet
 from ror_missions.gatherers import balance, balances
 from ror_missions.guards_home import Post, going_home, home_posts
@@ -23,7 +24,7 @@ from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
-from ror_missions.production import build, train_more
+from ror_missions.production import build, razed_by_condition, train_more
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import (
@@ -34,6 +35,7 @@ from ror_missions.settings import (
     Transport,
     all_settings,
     numbers,
+    presses,
     rome_id,
 )
 from ror_missions.shores import (
@@ -52,7 +54,7 @@ from ror_missions.shores import (
     voyage,
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
-from ror_missions.waves import Leader, leader, ready, waves
+from ror_missions.waves import SAVES, Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
@@ -82,15 +84,43 @@ def _saving(rules: Rules, settings: Settings) -> None:
             ["set-goal gl-saving 1", "set-goal gl-holding 1"],
         )
     if "attack" in settings:
-        rules.rule(
-            [
-                enough,
-                "up-compare-goal gl-time g:> gl-saves-from",
-                "up-compare-goal gl-time g:<= gl-next-wave",
-                "up-compare-goal gl-ready g:< gl-wave-size",
-            ],
-            ["set-goal gl-saving 1"],
-        )
+        _saves_for_the_wave(rules, settings, enough)
+
+
+def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
+    """Stop the villagers before a wave while its soldiers are missing.
+
+    Attacks that press come so often that the whole pause would be saving. So after the first wave he saves for the
+    last third of a pause only, and never while he has fewer than two thirds of the villagers that he wants (#4286).
+    Whoever does not press keeps to the rules that he had.
+    """
+    if presses(settings):
+        for name, goal in {"gl-sent": 270, "gl-window": 271, "gl-floor": 272}.items():
+            rules.constant(name, goal)
+        rules.rule(["true"], ["set-goal gl-sent 0", f"set-goal gl-floor {FIRST_VILLAGERS}", "disable-self"])
+        rules.rule(["goal gl-left 1"], ["set-goal gl-sent 1"])
+        after = [
+            "up-modify-goal gl-window g:= gl-pause",
+            "up-modify-goal gl-window c:/ 3",
+            f"up-modify-goal gl-window c:min {SAVES}",
+            "up-modify-goal gl-saves-from g:= gl-next-wave",
+            "up-modify-goal gl-saves-from g:- gl-window",
+            "up-modify-goal gl-floor g:= gl-villagers-wanted",
+            "up-modify-goal gl-floor c:* 2",
+            "up-modify-goal gl-floor c:/ 3",
+            f"up-modify-goal gl-floor c:max {FIRST_VILLAGERS}",
+        ]
+        rules.rule(["goal gl-sent 1"], after)
+        enough = "up-compare-goal gl-villagers g:>= gl-floor"
+    rules.rule(
+        [
+            enough,
+            "up-compare-goal gl-time g:> gl-saves-from",
+            "up-compare-goal gl-time g:<= gl-next-wave",
+            "up-compare-goal gl-ready g:< gl-wave-size",
+        ],
+        ["set-goal gl-saving 1"],
+    )
 
 
 def _keep_food(rules: Rules, town: Town) -> None:
@@ -144,8 +174,11 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
     waits = _wood_of_the_landings(settings)
-    # A town that never has six villagers waits for those that it can have on the easiest level.
-    enough = min(TOWN_FIRST, numbers("standard", settings)["gl-villagers-wanted"])
+    # A town that never has six villagers waits for those that it can have on the easiest level, by its sheet: the
+    # villagers that pay for attacks (economy.py) may never come on a small island.
+    sheet = settings.copy()
+    _ = sheet.pop("paid", None)
+    enough = min(TOWN_FIRST, numbers("standard", sheet)["gl-villagers-wanted"])
     ready = (
         [
             f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",
@@ -413,7 +446,10 @@ def script_for(original: Original, mission: str, number: int) -> str:
     if settings is None:
         return script("still")
     player = original.players[number - 1]
-    settings = with_army(settings, player)
+    settings = with_army(settle(player, settings), player)
+    if razed := razed_by_condition(original, number):
+        settings = settings.copy()
+        settings["counted"] = razed
     if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
