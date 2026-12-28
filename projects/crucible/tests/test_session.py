@@ -1,0 +1,112 @@
+import os
+import re
+from pathlib import Path
+from typing import cast
+
+import pytest
+
+from crucible import game_folder, report, scenario_file
+from crucible.battle import Battle
+from crucible.field import ENEMY, YOU, Kind
+from crucible.session import SCENARIO, Session
+from scenarios.library import opened
+
+
+def player_folder(folder: Path) -> game_folder.Profile:
+    profile = game_folder.Profile(folder)
+    profile.scenario(SCENARIO).parent.mkdir(parents=True)
+    profile.report(SCENARIO).parent.mkdir(parents=True)
+    return profile
+
+
+def mark_in(profile: game_folder.Profile) -> int:
+    """Read the number of the battle out of the scenario, as the game would run it."""
+    effects = opened(profile.scenario(SCENARIO)).trigger_manager.triggers[0].effects
+    return int(cast("list[str]", re.findall(r"const int cMark = (\d+);", effects[0].message))[0])
+
+
+def game_writes(profile: game_folder.Profile, mark: int, *match: int) -> None:
+    """Write as the script does. `match` is: you in the game, the enemy in the game, the winner, the second."""
+    you, enemy, winner, second = match
+    content = report.FORM.pack(report.MAGIC, report.VERSION, mark, second, you, enemy, winner)
+    _ = profile.report(SCENARIO).write_bytes(content)
+
+
+def test_a_battle_from_play_to_the_result(tmp_path: Path) -> None:
+    profile = player_folder(tmp_path)
+    session = Session(tmp_path)
+    assert session.view().outcome == "ready"
+    game_writes(profile, 1, 0, 0, 1, 9)  # left over from before
+
+    assert session.play().outcome == "not seen"
+    assert not profile.report(SCENARIO).exists()
+    mark = mark_in(profile)
+    game_writes(profile, mark, 1, 1, 2, 30)
+    assert (session.view().outcome, session.view().second) == ("playing", 30)
+    _ = profile.report(SCENARIO).write_bytes(b"")  # the game is in the middle of writing
+    assert session.view().outcome == "playing"
+    game_writes(profile, mark, 0, 0, 1, 600)
+    assert session.view().outcome == "won"
+    game_writes(profile, mark, 0, 0, 2, 700)  # "Restart" in the game
+    assert session.view().outcome == "won"
+
+
+@pytest.mark.parametrize("last_word", [None, (1, 1)], ids=["no report at all", "stopped while running"])
+def test_a_game_that_crashes_or_is_quit_never_counts_as_a_loss(
+    tmp_path: Path, last_word: tuple[int, int] | None
+) -> None:
+    profile = player_folder(tmp_path)
+    session = Session(tmp_path)
+    _ = session.play()
+    if last_word:
+        game_writes(profile, mark_in(profile), *last_word, 2, 50)
+    assert session.view().outcome in {"not seen", "playing"}
+    assert session.play().outcome == "not seen"
+
+
+def test_a_battle_that_cannot_be_made_says_why_and_keeps_the_old_one(tmp_path: Path) -> None:
+    profile = player_folder(tmp_path / "player")
+    session = Session(profile.folder)
+    _ = session.play()
+    _ = profile.folder.rename(tmp_path / "gone")
+    view = session.play()
+    assert "resources/_common/scenario" in view.error
+    assert view.outcome == "not seen"
+
+
+def test_the_scenario_holds_the_battle(tmp_path: Path) -> None:
+    battle = Battle(seed=1, mark=77)
+    file = tmp_path / "battle.aoe2scenario"
+    scenario_file.write(battle, file)
+    scenario_file.write(battle, file)  # over the one that is there
+    assert list(tmp_path.iterdir()) == [file]
+
+    scenario = opened(file)
+    field = battle.field()
+    assert scenario.map_manager.map_size == field.size
+    assert scenario.option_manager.victory_condition == 1  # conquest
+    assert len(scenario.unit_manager.get_all_units()) == len(field.things)
+    town = field.start(ENEMY)
+    (found,) = [u for u in scenario.unit_manager.get_player_units(ENEMY) if u.unit_const == 109]
+    assert (found.x, found.y) == (town.x, town.y)
+    tree = next(t for t in field.things if t.kind is Kind.TREE)
+    assert scenario.map_manager.get_tile(int(tree.x), int(tree.y)).terrain_id == 10  # oak forest
+    players = scenario.player_manager.players
+    assert scenario.player_manager.active_players == 2
+    assert [players[YOU].human, players[ENEMY].human] == [True, False]
+    assert (players[YOU].food, players[YOU].gold) == (200, 100)
+
+
+def test_the_folder_of_the_player_who_played_last_is_taken(tmp_path: Path) -> None:
+    games = tmp_path / "Games" / game_folder.GAME
+    for name, when in (("0", 3000), ("111", 1000), ("222", 2000), ("notes", 4000)):
+        profile = player_folder(games / name)
+        state = profile.report("Player").with_suffix(".nfp")
+        _ = state.write_bytes(b"")
+        os.utime(state, (when, when))
+    assert game_folder.find(home=tmp_path).folder == games / "222"
+
+
+def test_without_a_folder_of_a_player_the_message_says_what_to_do(tmp_path: Path) -> None:
+    with pytest.raises(game_folder.NoGameError, match="Start the game once"):
+        _ = game_folder.find(home=tmp_path)
