@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import cast
 
 from crucible.civs.load import Catalogue
-from crucible.civs.model import Effect, Piece
+from crucible.civs.model import Effect, Piece, Proof
 
 
 class UnprovenError(Exception):
@@ -25,16 +25,20 @@ def digest(effects: tuple[Effect, ...]) -> str:
     return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def _fault(piece: Piece, version: str, repository: Path) -> str:
-    proof = piece.proofs.get(version)
+def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: Path) -> str:
+    """Say what is wrong with a proof, or nothing. `effects` is None where a match only had to show a player."""
     if proof is None:
         return "was not seen in the game"
-    if proof.effects != digest(piece.versions[version]):
+    if effects is not None and proof.effects != digest(effects):
         return "has other effects than the match showed"
     results = repository / proof.results
     if not results.is_file() or proof.match not in results.read_text(encoding="utf-8"):
         return f"names a result that is not there: {proof.match} in {proof.results}"
     return ""
+
+
+def _fault(piece: Piece, version: str, repository: Path) -> str:
+    return fault(piece.proofs.get(version), piece.versions[version], repository)
 
 
 def require_proof(piece: Piece, version: str, repository: Path) -> None:

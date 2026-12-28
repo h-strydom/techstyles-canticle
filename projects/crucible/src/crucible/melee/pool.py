@@ -1,0 +1,135 @@
+"""What can be rolled. A player is only offered what a match has shown (rules 6 and 9 of the plan).
+
+A pool marked as test data is for tests and for looking at the rules. It is never offered.
+"""
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import NotRequired, TypedDict, cast
+
+from crucible.civs.load import BadDataError, effect
+from crucible.civs.model import Effect, Proof
+from crucible.civs.offer import fault
+from crucible.melee.model import Kind
+
+FILE = Path(__file__).parent / "data" / "pool.json"
+
+
+@dataclass(frozen=True)
+class Modifier:
+    """A Global, Boon or Curse. Each level does its effects once more and costs its points once more."""
+
+    id: str
+    name: str
+    kind: Kind
+    points: int
+    levels: int = 1  # 0: no last level, so that enemies can grow without a limit
+    effects: tuple[Effect, ...] = ()
+    proof: Proof | None = None
+
+
+@dataclass(frozen=True)
+class Opponent:
+    """A civilization that the computer plays, and the modifiers that it was seen playing with."""
+
+    civ: str
+    proof: Proof | None = None
+    seen: Mapping[str, Proof | None] = field(default_factory=dict[str, "Proof | None"])
+
+
+@dataclass(frozen=True)
+class Pool:
+    """Everything that a roll takes from."""
+
+    opponents: tuple[Opponent, ...] = ()
+    modifiers: tuple[Modifier, ...] = ()
+    test: bool = False
+
+
+class _Modifier(TypedDict):
+    id: str
+    name: str
+    kind: str
+    points: int
+    levels: NotRequired[int]
+    effects: NotRequired[list[dict[str, object]]]
+    proof: NotRequired[dict[str, str]]
+
+
+class _Opponent(TypedDict):
+    civ: str
+    proof: NotRequired[dict[str, str]]
+    seen: dict[str, dict[str, str]]
+
+
+class _Pool(TypedDict):
+    test: bool
+    enemies: list[_Opponent]
+    modifiers: list[_Modifier]
+
+
+def _proof(raw: Mapping[str, str]) -> Proof | None:
+    return Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", "")) if raw else None
+
+
+def _modifier(raw: _Modifier) -> Modifier:
+    found = Modifier(
+        id=raw["id"],
+        name=raw["name"],
+        kind=Kind(raw["kind"]),
+        points=raw["points"],
+        levels=raw.get("levels", 1),
+        effects=tuple(effect(each) for each in raw.get("effects", [])),
+        proof=_proof(raw.get("proof", {})),
+    )
+    if found.kind is not Kind.GLOBAL and found.points <= 0:
+        raise BadDataError(f"{found.id}: a Boon helps and a Curse hurts, so its points are above 0.")
+    if found.kind is not Kind.CURSE and found.levels != 1:
+        raise BadDataError(f"{found.id}: only a Curse has levels.")
+    return found
+
+
+def load(path: Path = FILE) -> Pool:
+    """Read a pool file, with what has no proof too.
+
+    Raises:
+        BadDataError: an entry has no meaning.
+    """
+    raw = cast("_Pool", json.loads(path.read_text(encoding="utf-8")))
+    modifiers = tuple(_modifier(each) for each in raw["modifiers"])
+    if len({each.id for each in modifiers}) != len(modifiers):
+        raise BadDataError("A modifier stands twice.")
+    opponents = tuple(
+        Opponent(
+            civ=each["civ"],
+            proof=_proof(each.get("proof", {})),
+            seen={key: _proof(value) for key, value in each["seen"].items()},
+        )
+        for each in raw["enemies"]
+    )
+    return Pool(opponents, modifiers, raw["test"])
+
+
+def offered(pool: Pool, repository: Path) -> Pool:
+    """Keep what a written result shows. `repository` is where the result files are."""
+    if pool.test:
+        return Pool()
+    modifiers = tuple(
+        each for each in pool.modifiers if each.effects and not fault(each.proof, each.effects, repository)
+    )
+    known = {each.id: each for each in modifiers}
+    opponents = tuple(
+        replace(
+            each,
+            seen={
+                key: proof
+                for key, proof in each.seen.items()
+                if key in known and not fault(proof, known[key].effects, repository)
+            },
+        )
+        for each in pool.opponents
+        if not fault(each.proof, None, repository)
+    )
+    return Pool(opponents, modifiers)

@@ -1,0 +1,422 @@
+{
+ "test": true,
+ "enemies": [
+  {
+   "civ": "Britons",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Franks",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Goths",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Teutons",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Japanese",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Chinese",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Byzantines",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Persians",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Turks",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Vikings",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Mongols",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  },
+  {
+   "civ": "Celts",
+   "seen": {
+    "war_drums": {},
+    "cheap_riders": {},
+    "fast_hands": {},
+    "hardy_people": {},
+    "deep_veins": {},
+    "elite_guard": {},
+    "hardened": {},
+    "full_stores": {},
+    "great_cities": {},
+    "cheap_siege": {},
+    "bright_days": {}
+   }
+  }
+ ],
+ "modifiers": [
+  {
+   "id": "war_drums",
+   "name": "War drums",
+   "kind": "curse",
+   "points": 20,
+   "levels": 3,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "train_time",
+     "on": [
+      "class:Infantry"
+     ],
+     "value": 0.8
+    }
+   ]
+  },
+  {
+   "id": "cheap_riders",
+   "name": "Cheap riders",
+   "kind": "curse",
+   "points": 30,
+   "levels": 2,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "food_cost",
+     "on": [
+      "class:Cavalry"
+     ],
+     "value": 0.8
+    }
+   ]
+  },
+  {
+   "id": "fast_hands",
+   "name": "Fast hands",
+   "kind": "curse",
+   "points": 20,
+   "levels": 2,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "work_rate",
+     "on": [
+      "Villager"
+     ],
+     "value": 1.1
+    }
+   ]
+  },
+  {
+   "id": "hardy_people",
+   "name": "Hardy people",
+   "kind": "curse",
+   "points": 10,
+   "levels": 2,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "hit_points",
+     "on": [
+      "Villager"
+     ],
+     "value": 1.25
+    }
+   ]
+  },
+  {
+   "id": "deep_veins",
+   "name": "Deep veins",
+   "kind": "curse",
+   "points": 10,
+   "levels": 3,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "work_rate",
+     "on": [
+      "Villager"
+     ],
+     "value": 1.05
+    }
+   ]
+  },
+  {
+   "id": "elite_guard",
+   "name": "Elite Guard",
+   "kind": "curse",
+   "points": 30,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "hit_points",
+     "on": [
+      "class:Infantry"
+     ],
+     "value": 1.2
+    }
+   ]
+  },
+  {
+   "id": "hardened",
+   "name": "Hardened",
+   "kind": "curse",
+   "points": 10,
+   "levels": 0,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "hit_points",
+     "on": [
+      "class:Infantry"
+     ],
+     "value": 1.05
+    }
+   ]
+  },
+  {
+   "id": "full_stores",
+   "name": "High resources",
+   "kind": "global",
+   "points": -20,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "wood",
+     "value": 500
+    }
+   ]
+  },
+  {
+   "id": "great_cities",
+   "name": "Great cities",
+   "kind": "global",
+   "points": 20,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "population",
+     "on": [
+      "Town Center"
+     ],
+     "value": 1.5
+    }
+   ]
+  },
+  {
+   "id": "cheap_siege",
+   "name": "Cheap siege",
+   "kind": "global",
+   "points": 10,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "wood_cost",
+     "on": [
+      "class:Siege Weapon"
+     ],
+     "value": 0.7
+    }
+   ]
+  },
+  {
+   "id": "bright_days",
+   "name": "Bright days",
+   "kind": "global",
+   "points": 0,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "line_of_sight",
+     "on": [
+      "Villager"
+     ],
+     "value": 1.1
+    }
+   ]
+  },
+  {
+   "id": "deep_pockets",
+   "name": "Deep pockets",
+   "kind": "boon",
+   "points": 20,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "gold",
+     "value": 200
+    }
+   ]
+  },
+  {
+   "id": "head_start",
+   "name": "Head start",
+   "kind": "boon",
+   "points": 30,
+   "effects": [
+    {
+     "do": "start_units",
+     "on": [
+      "Villager"
+     ],
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "quick_masons",
+   "name": "Quick masons",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "build_time",
+     "on": [
+      "Town Center"
+     ],
+     "value": 0.7
+    }
+   ]
+  }
+ ]
+}

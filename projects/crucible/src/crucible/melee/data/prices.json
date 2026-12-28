@@ -1,0 +1,22 @@
+{
+  "guess": "First guesses from the played save of the owner's old Crucible: 49 battles of runs and 5 of its Grand Melee. One against one was won 39 of 41 times, and two battles of one against four were both lost. Settle them from played matches.",
+  "levels": {"easiest": 0.25, "standard": 0.5, "moderate": 0.75, "hard": 1.0, "hardest": 1.5, "extreme": 2.0},
+  "enemy": 50,
+  "next_enemy": {"together": 1.5, "apart": 0.3},
+  "ally": 40,
+  "steps": [70, 140, 280, 480],
+  "glory": 0.8,
+  "shards": 0.1,
+  "crown_every": 100,
+  "item_every": 400,
+  "item_most": 0.75,
+  "loss_for_fighting": 3,
+  "loss_share": 0.5,
+  "wins_for_a_run": 3,
+  "players": {"2": 2, "3": 4, "4": 8, "5": 13, "6": 18, "7": 24, "8": 31},
+  "sides": {"apart": 40, "ally": 40, "alone": 20},
+  "curse_points": 40,
+  "potential_points": 30,
+  "globals": {"0": 1, "1": 3, "2": 1},
+  "boons": {"0": 2, "1": 2, "2": 1}
+}
