@@ -124,31 +124,51 @@ def balance(waits: list[str]) -> str:
     return "\n".join(rules.lines).strip("\n")
 
 
-FED = 273  # A goal: so many Farms his food gatherers need.
+FED = 273  # A goal: so many Farms his gatherers of food need.
+WILD = 40  # So far from home berries and animals still feed them, in tiles,
+MOST_WILD = 40  # and so many of them are counted.
 
 
 def feeding(settings: Settings, waits: list[str]) -> str:
-    """Return the rules that give each gatherer of food a Farm once no wild food is within reach (#4286).
+    """Return the rules that give each gatherer of food a Farm, where no berries or animals are left for him (#4286).
 
-    For towns that pay for attacks: what economy.py counts they can only bring with a place to work.
+    For towns that pay for attacks: what economy.py counts they can only bring with a place to work. Each thing of the
+    map that still holds food feeds one of them. Farms are left out of that search by their class, because the game
+    counts them as food (see the top of this file).
     """
-    if not presses(settings) or "monument" in settings.get("town", {}):  # His wood is for the monument.
+    town = settings.get("town", {})
+    if not presses(settings) or "monument" in town:  # His wood is for the monument.
         return ""
+    share = town.get("gather", [100])[0]
+    for step in settings.get("army", []):
+        share = step.get("gather", [share])[0]
     rules = Rules()
     rules.constant("gl-farms-fed", FED)
+    search = [
+        "up-full-reset-search",
+        "up-set-target-point gl-home-x",
+        f"up-filter-distance c: -1 c: {WILD}",
+        "up-filter-status c: status-resource c: list-active",
+        f"up-find-resource c: food c: {MOST_WILD}",
+        "up-filter-status c: status-ready c: list-active",
+        f"up-find-resource c: food c: {MOST_WILD}",
+        "up-remove-objects search-remote object-data-class == farm-class",
+        "up-get-search-state gl-found",
+    ]
+    rules.rule(["true"], search)
     rules.rule(
         ["true"],
         [
             "up-modify-goal gl-farms-fed g:= gl-villagers",
-            "up-modify-goal gl-farms-fed s:* sn-food-gatherer-percentage",
+            f"up-modify-goal gl-farms-fed c:* {share}",
             "up-modify-goal gl-farms-fed c:/ 100",
+            "up-modify-goal gl-farms-fed g:- gl-found-others",
         ],
     )
     rules.rule(
         [
             *waits,
             "up-compare-goal gl-farms g:< gl-farms-fed",
-            f"or (dropsite-min-distance food < 1) (dropsite-min-distance food > {REACH})",
             f"wood-amount >= {FARM_WOOD}",
             "up-pending-objects c: farm-first < 2",
             "can-build farm-first",

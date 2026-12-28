@@ -1,95 +1,150 @@
 """Finds places with room, where soldiers who stand at home gather in a few groups (#4284).
 
 The owner, 2026-12-28: idle soldiers crowd around the building that trained them, and his villagers do not get through.
-A place is open ground on every side, away from where villagers work and walk (Dock, mines, wood, Farms and the
-buildings that take what they bring), from gates and from the doors of the buildings that train, and on the side from
-which the person comes. guards_home.py calls the soldiers to these places in place of those buildings.
+A place is open ground on every side, away from the Dock, the mines and the buildings that take what villagers bring,
+from gates and from the doors of the buildings that train, and nearer to the person than its building where it can.
+guards_home.py calls the soldiers to these places in place of those buildings.
+
+A place is on land that they reach on foot from the building, and so near to it that they hear when it is attacked.
+Whoever lands keeps them where the transport can take them, and whoever sends only those from near home keeps them
+near home. A building that has no such place stays a post itself.
 
 Read from the map of the mission. What is built later is not known here, and no place was seen in the game yet.
 """
 
 import math
 from collections.abc import Sequence
+from typing import NamedTuple
 
 from ror_missions.camps import BUILDINGS, WALLS
 from ror_missions.conversion import left_out
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import CLOSED, Ground, pieces
-from ror_missions.shores import MAKERS, camp
+from ror_missions.settings import Settings
+from ror_missions.shores import MAKERS, boarding, camp
 
-ROOM = 3  # Tiles to every side that are open, so that a group fits.
 GATHERED = 7  # Tiles. Who is so near to a place stands there.
-NEAR, FAR = 5, 22  # Tiles from a building that trains to its place.
-MOST = 4  # Places of one opponent.
-APART = 12  # Tiles between two places.
+FAR = 22  # Tiles from a building that trains to its place, at the most,
+HEARS = 25  # and never farther than soldiers go to help each other:
+WITHIN = 12  # so far where only those from near home leave (waves.py).
+MOST = 8  # Places of one opponent.
+APART = 8  # Tiles between two places.
 # So many tiles from these: villagers walk there, or a Farm may be built beside them.
 AWAY = {"Dock": 9, "Town Center": 9, "Granary": 9, "Storage Pit": 8, "Farm": 6, "Gold Mine": 7, "Stone Mine": 7}
-FROM_BUILDINGS = 5  # And from every other building and wall, so that its door and its gate stay free.
-FILLED = 0.75  # So much of the square around a place is open.
+
+
+class _Size(NamedTuple):
+    room: int  # Tiles to every side that are open,
+    filled: float  # so much of that square at least,
+    door: int  # and so far from every other building and wall, so that doors and gates stay free.
+    near: int  # So far from the building at least.
+    away: float  # And this part of the tiles of `AWAY` from work at least.
+
+
+# A large place first. Where a town is crowded, a small one still takes its men away from the door.
+SIZES = (_Size(3, 0.75, 5, 5, 1), _Size(2, 0.75, 5, 5, 1), _Size(1, 1.0, 3, 3, 0.5))
 
 type Place = tuple[int, int]
 
 
 def _kept_off(thing: Object) -> int:
-    name = object_name(thing.kind)
-    return AWAY.get(name, FROM_BUILDINGS if name in BUILDINGS | WALLS else 0)
+    return AWAY.get(object_name(thing.kind), 0)
 
 
 class _Map:
     size: int
     pieces: list[int]
-    his: set[int]
     off: list[tuple[float, float, int]]
+    built: list[tuple[float, float]]
+    bounds: list[tuple[list[tuple[float, float]], float]]  # A place is this near to one of the points of each.
 
-    def __init__(self, original: Original, player: Player) -> None:
+    def __init__(self, original: Original, player: Player, settings: Settings) -> None:
         everything = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
         self.size = original.width
         stands = [(thing.kind, thing.x, thing.y) for thing in everything if not left_out(thing.kind)]
         self.pieces = pieces(Ground("original", original.width, original.terrain, stands), "foot")
-        self.his = {self.pieces[int(t.y) * self.size + int(t.x)] for t in player.objects} - {CLOSED}
         self.off = [(thing.x, thing.y, away) for thing in everything if (away := _kept_off(thing))]
+        self.built = [(t.x, t.y) for t in everything if object_name(t.kind) in BUILDINGS | WALLS]
+        self.bounds = _bounds(player, settings)
 
-    def room(self, x: int, y: int) -> bool:
-        around = [(x + i, y + j) for i in range(-ROOM, ROOM + 1) for j in range(-ROOM, ROOM + 1)]
+    def beside(self, spot: tuple[float, float]) -> set[int]:
+        """Give the pieces of land around a building."""
+        x, y = int(spot[0]), int(spot[1])
+        around = [(x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)]
+        return {self.pieces[j * self.size + i] for i, j in around if 0 <= i < self.size and 0 <= j < self.size} - {
+            CLOSED
+        }
+
+    def room(self, x: int, y: int, size: _Size) -> bool:
+        wide = range(-size.room, size.room + 1)
+        around = [(x + i, y + j) for i in wide for j in wide]
         inside = [(i, j) for i, j in around if 0 <= i < self.size and 0 <= j < self.size]
-        opened = [self.pieces[j * self.size + i] for i, j in inside]
         middle = self.pieces[y * self.size + x]
         return (
             middle != CLOSED
-            and (not self.his or middle in self.his)
-            and sum(each == middle for each in opened) >= FILLED * len(around)
-            and all(math.dist((x, y), (i, j)) >= away for i, j, away in self.off)
+            and sum(self.pieces[j * self.size + i] == middle for i, j in inside) >= size.filled * len(around)
+            and all(math.dist((x, y), (i, j)) >= away * size.away for i, j, away in self.off)
+            and all(math.dist((x, y), each) >= size.door for each in self.built)
+            and all(any(math.dist((x, y), point) <= far for point in points) for points, far in self.bounds)
         )
 
 
-def places(original: Original, player: Player) -> list[Place]:
-    """Give the places where his trained soldiers gather, none for who has no building that trains and no room."""
-    makers = [thing for thing in player.objects if object_name(thing.kind) in MAKERS]
-    if not makers:
-        return []
-    ground, person = _Map(original, player), camp(original)
-    found = list[Place]()
-    for maker in makers:
-        here = (maker.x, maker.y)
-        if len(found) < MOST and all(math.dist(here, each) > FAR for each in found):
-            found += _beside(ground, here, person, found)
+def _bounds(player: Player, settings: Settings) -> list[tuple[list[tuple[float, float]], float]]:
+    found = list[tuple[list[tuple[float, float]], float]]()
+    if (landing := settings.get("landing")) is not None:
+        harbour = landing.get("harbour")
+        ship = boarding(player, (harbour[0], harbour[1]) if harbour else None)
+        # Without a ship at the start nobody knows where it will lie, so no place is taken.
+        found.append(([ship] if ship else [], landing.get("near", 30) - GATHERED))
+    attack = settings.get("attack", {})
+    if "within" in attack:
+        centers = [(t.x, t.y) for t in player.objects if object_name(t.kind) == "Town Center"]
+        around = attack.get("around")
+        found.append(([(around[0], around[1])] if around else centers, attack.get("within", 0) - GATHERED))
     return found
 
 
-def _beside(ground: _Map, maker: tuple[float, float], person: Place, taken: Sequence[Place]) -> list[Place]:
-    """Give the best place near a building, on the side of the person, or none."""
-    x, y = int(maker[0]), int(maker[1])
+def hears(settings: Settings) -> float:
+    """Give how far from a building its place may be, in tiles."""
+    return min(FAR, settings.get("helps") or (WITHIN if "within" in settings.get("attack", {}) else HEARS))
+
+
+def places(original: Original, player: Player, settings: Settings) -> list[Place]:
+    """Give the places where his trained soldiers gather, none for who has no building that trains and no room."""
+    makers = [(thing.x, thing.y) for thing in player.objects if object_name(thing.kind) in MAKERS]
+    if not makers:
+        return []
+    ground, person = _Map(original, player, settings), camp(original)
+    reach = hears(settings)
+    found = list[Place]()
+    for maker in makers:
+        if len(found) < MOST and not any(_serves(ground, each, maker, reach) for each in found):
+            found += _beside(ground, maker, person, reach, found)
+    return found
+
+
+def _serves(ground: _Map, place: Place, maker: tuple[float, float], reach: float) -> bool:
+    """Say whether the soldiers of a building can walk to a place and hear from there of an attack on it."""
+    return math.dist(place, maker) <= reach and ground.pieces[place[1] * ground.size + place[0]] in ground.beside(maker)
+
+
+def _beside(
+    ground: _Map, maker: tuple[float, float], person: Place, reach: float, taken: Sequence[Place]
+) -> list[Place]:
+    """Give the best place for the soldiers of a building, or none."""
+    x, y, wide = int(maker[0]), int(maker[1]), int(reach)
     candidates = [
         (i, j)
-        for i in range(max(0, x - FAR), min(ground.size, x + FAR + 1))
-        for j in range(max(0, y - FAR), min(ground.size, y + FAR + 1))
-        if NEAR <= math.dist((i, j), maker) <= FAR
+        for i in range(max(0, x - wide), min(ground.size, x + wide + 1))
+        for j in range(max(0, y - wide), min(ground.size, y + wide + 1))
+        if _serves(ground, (i, j), maker, reach) and all(math.dist((i, j), other) >= APART for other in taken)
     ]
     # Nearer to the person than the building is comes first, and then the shortest way from the building.
     there = math.dist(maker, person)
     candidates.sort(key=lambda each: (math.dist(each, person) >= there, math.dist(each, maker), each))
-    for each in candidates:
-        if all(math.dist(each, other) >= APART for other in taken) and ground.room(*each):
-            return [each]
+    for size in SIZES:
+        for each in candidates:
+            if math.dist(each, maker) >= size.near and ground.room(*each, size):
+                return [each]
     return []

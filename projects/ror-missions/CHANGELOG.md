@@ -11,7 +11,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
 - Towns that attack often go on training villagers between their waves.
 - Buildings and soldiers that you must destroy to win are not added to, such as the Barracks in Fujiwara Revolts.
-- Enemy towns have more villagers on Moderate and Hard, and farm more once their berries and animals are gone.
+- Enemy towns have more villagers on Moderate and Hard, and farm more where their berries and animals are not enough.
 - Enemy soldiers who wait at home stand in a few open places and no longer crowd around their Barracks, so their villagers get through.
 - On Hard, a fighting enemy town with a full economy builds up to four or five buildings that train soldiers, a small one fewer and a very large one six, and trains more soldiers in them, as far as its wood, food and population allow. A town by sea does the same with Docks. The easier levels, weak and calm enemies stay as they were.
 - Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, half on Hard and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.

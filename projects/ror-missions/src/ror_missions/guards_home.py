@@ -24,7 +24,7 @@ from ror_missions.conversion import left_out
 from ror_missions.names import object_name
 from ror_missions.originals import Player
 from ror_missions.our_scripts import Rules
-from ror_missions.rally import GATHERED
+from ror_missions.rally import FAR, GATHERED
 from ror_missions.shores import WARSHIPS
 
 AFTER = 25  # Seconds with no enemy near a post, and between two orders to go back.
@@ -53,16 +53,17 @@ AT_ONCE = 16  # Actions of one rule. A very long rule gives an error.
 type Post = tuple[int, int]
 
 
-def home_posts(player: Player, gathers: Sequence[Post] = ()) -> list[Post]:
+def home_posts(player: Player, gathers: Sequence[Post] = (), reach: float = FAR) -> list[Post]:
     """Give the places where his soldiers stand at the start, and where those gather whom he trains.
 
-    `gathers` are places with room (rally.py). Without them it is the buildings that train.
+    `gathers` are places with room (rally.py). A building that trains and has none of them within `reach` stays a post.
     """
     things = [thing for thing in player.objects if not left_out(thing.kind)]
     soldiers = [thing for thing in things if object_name(thing.kind) not in NO_SOLDIER]
     makers = [thing for thing in things if object_name(thing.kind) in TRAINS]
     found = list[Post]()
-    for thing in soldiers if gathers else (*soldiers, *makers):
+    alone = [t for t in makers if all(math.dist((t.x, t.y), each) > reach for each in gathers)]
+    for thing in (*soldiers, *alone):
         place = int(thing.x), int(thing.y)
         if all(math.dist(place, post) > THERE for post in found):
             found.append(place)
