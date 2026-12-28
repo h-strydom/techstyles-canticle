@@ -27,6 +27,8 @@
 (defconst gl-errand-own-y 221)
 (defconst gl-errand-off-x 222)
 (defconst gl-errand-off-y 223)
+; So many turns a siege weapon has stood still with something of the person in reach.
+(defconst gl-thrower-waits 228)
 ; 1 while the siege weapons wait to be looked at, 2 while one of them is.
 (defconst gl-thrower-next 225)
 (defconst gl-thrower-turn 226)
@@ -43,6 +45,7 @@
     (set-goal gl-errand 0)
     (set-goal gl-thrower-next 0)
     (set-goal gl-thrower-turn 0)
+    (set-goal gl-thrower-waits 0)
     (set-goal gl-found 0)
     (set-goal gl-found-others 0)
     (set-goal gl-landing-size landing-size)
@@ -59,6 +62,14 @@
 =>
     (up-modify-group-flag 1 c: landed)
     (set-goal gl-mark-landed 0)
+)
+
+; A siege weapon that was told to attack is left alone by the order of the landing from now on.
+(defrule
+    (goal gl-errand 5)
+=>
+    (up-modify-group-flag 1 c: errand)
+    (set-goal gl-errand 0)
 )
 
 ; Those who stood idle go for the nearest building or person of the person on their land, and without one to the goal of
@@ -114,7 +125,8 @@
 )
 
 ; A Stone Thrower may read as doing nothing between two shots, so one that has something of the person in reach is left
-; alone. Each turn of the timer looks at another one.
+; alone at first. Each turn of the timer looks at another one. When one has stood still at every turn for a minute, the
+; one looked at is told to attack.
 (defrule
     (goal gl-errand 0)
     (goal gl-thrower-next 1)
@@ -149,6 +161,7 @@
     (up-find-remote c: cavalry-class c: 1)
     (up-find-remote c: cavalry-archer-class c: 1)
     (up-find-remote c: siege-weapon-class c: 1)
+    (up-clean-search search-remote object-data-distance search-order-asc)
     (set-goal gl-thrower-next 3)
 )
 
@@ -157,6 +170,33 @@
     (goal gl-thrower-next 3)
 =>
     (up-get-search-state gl-found)
+)
+
+(defrule
+    (goal gl-thrower-next 3)
+    (up-compare-goal gl-found-others > 0)
+=>
+    (up-modify-goal gl-thrower-waits c:+ 1)
+)
+
+(defrule
+    (goal gl-thrower-next 3)
+    (up-compare-goal gl-thrower-waits >= 4)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-local c: 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (up-create-group 0 0 c: errand)
+    (set-goal gl-errand 5)
+    (set-goal gl-thrower-waits 0)
+)
+
+(defrule
+    (goal gl-thrower-next 2)
+    (up-compare-goal gl-found < 1)
+=>
+    (set-goal gl-thrower-waits 0)
 )
 
 (defrule
@@ -275,6 +315,7 @@
     (up-target-point gl-beach-x action-unload -1 -1)
 )
 
+; stragglers
 ; The voyage is over: its passengers who are by now near the goal of the landing, or no farther from it than the beach
 ; is, have landed. Where they went aboard is farther from it than that.
 (defrule

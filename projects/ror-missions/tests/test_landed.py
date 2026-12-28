@@ -23,7 +23,7 @@ SOGA = "yamato-6"
 BOWMAN, VILLAGER, BUILDING, THROWER = "900", "904", "903", "913"  # The classes of the game.
 IDLE, BUSY = -1, 600  # What `object-data-action` says.
 FLAGS = {"wave": 1, "landing": 2, "landed": 4, "errand": 5}  # The numbers of the groups.
-UNFLAGGED, CLEARED = -2, 0  # Never marked, and the mark taken off again.
+UNFLAGGED = -2  # Never marked, and the mark taken off again reads so too (tries.md, row 45).
 GOAL, BY_THE_BEACH, HARBOUR = (77, 87), (66, 86), (45, 52)  # Only the second is so near to the beach as ashore.
 LANDED, ERRAND = FLAGS["landed"], FLAGS["errand"]
 type Place = tuple[int, int]
@@ -72,6 +72,7 @@ class Shore:
         self.within = 999
         self.target = (0, 0)
         self.sent: list[tuple[list[Man], Place]] = []
+        self.attacked: list[tuple[list[Man], Place]] = []
         text = _script(mission, number)
         found = re.finditer(r"\(defconst ([\w-]+) (\d+)\)", text)
         self.constants = {str(each[1]): int(each[2]) for each in found}
@@ -99,7 +100,8 @@ class Shore:
 
     def turn(self) -> dict[int, list[Place]]:
         """Run one turn of the timer and the passes after it. Give where each man was sent, in order."""
-        self.sent = []
+        self.sent, self.attacked = [], []
+        self.goals["gl-time"] = self.goals.get("gl-time", 0) + 20
         for timer in (True, *[False] * 6):
             for facts, actions in self.rules:
                 if all(self._holds(fact, timer=timer) for fact in facts):
@@ -146,7 +148,7 @@ class Shore:
             elif words[0] == "up-modify-goal":
                 old, new = self._value(words[1]), self._value(words[3])
                 how = words[2].partition(":")[2]
-                self.goals[words[1]] = new if how == "=" else old + new if how == "+" else old % new
+                self.goals[words[1]] = {"=": new, "+": old + new, "-": old - new, "mod": old % max(new, 1)}[how]
             elif words[0] in {"up-get-point", "up-set-target-point", "up-get-search-state"}:
                 self._place(words)
             else:
@@ -177,7 +179,7 @@ class Shore:
                 self.groups[group] = list(self.local)
             case ["up-modify-group-flag", on, "c:", group]:
                 for man in self.groups.get(group, []):
-                    man.flag = FLAGS[group] if on == "1" else CLEARED
+                    man.flag = FLAGS[group] if on == "1" else UNFLAGGED
             case ["up-remove-objects", "1", data, how, value]:
                 self.local = [man for man in self.local if not self._meets(man, data, how, value)]  # All places first.
             case ["up-remove-objects", "2", "44", "<", far]:
@@ -196,6 +198,10 @@ class Shore:
                 self.remote += [each for each in seen if math.dist(each, self.target) <= self.within]
             case ["up-clean-search", "2", "44", _]:
                 self.remote.sort(key=lambda each: math.dist(each, self.target))
+            case ["up-target-objects", *_]:
+                self.attacked.append((list(self.local), self.remote[0]))
+            case ["up-reset-search", "1", "0", "0", "0"]:  # Only where the next search begins.
+                pass
             case ["up-target-point", name, "19", *_]:
                 self.sent.append((list(self.local), self._point(name)))
             case _:
@@ -285,17 +291,22 @@ def test_a_thrower_in_reach_of_nothing_on_its_land_is_sent() -> None:
     assert shore.turn() == {0: [(90, 90)]}
 
 
-def test_a_soldier_whose_mark_was_taken_off_is_not_taken() -> None:
-    shore = Shore(Man(GOAL, flag=CLEARED))
+def test_one_who_is_over_the_water_without_a_mark_gets_one_and_is_sent() -> None:
+    """Only a ship brings anybody there. Whoever the end of a voyage missed stood there for good."""
+    man = Man(GOAL, flag=UNFLAGGED)
+    shore = Shore(man)
     shore.yours = {VILLAGER: [(95, 60)]}
-    assert shore.turn() == {0: []}
+    _ = shore.turn()
+    assert man.flag == LANDED
+    assert shore.turn()[0][-1] == (95, 60)
 
 
-def test_nobody_is_taken_who_did_not_come_by_ship() -> None:
-    """The first order of a landing is as it was, and soldiers of the town who stand in the area stay."""
-    shore = Shore(Man(BY_THE_BEACH, flag=UNFLAGGED), Man((60, 85), flag=UNFLAGGED))
+def test_nobody_at_home_gets_the_mark_of_a_landing() -> None:
+    man = Man(HARBOUR, flag=UNFLAGGED)
+    shore = Shore(man)
     shore.yours = {VILLAGER: [(95, 60)]}
-    assert shore.turn() == {0: [GOAL], 1: [GOAL]}
+    assert [shore.turn() for _ in range(2)] == [{0: []}, {0: []}]
+    assert man.flag == UNFLAGGED
 
 
 def test_who_came_by_ship_is_marked_when_the_voyage_is_over() -> None:
@@ -387,3 +398,66 @@ def test_a_mark_that_the_script_has_lost_is_an_error() -> None:
     """The escort was once put at a comment, which was moved: it then stood behind the timer and never sailed."""
     with pytest.raises(ValueError, match="escort"):
         _ = _into("; nothing of the kind\n", "; escort\n", "(defrule)")
+
+
+BABYLON = "voices-of-babylon-4"
+TOWN, VILLAGERS = (69, 82), [(88, 74), (91, 74)]
+
+
+def test_the_first_voyage_that_stood_by_its_beach_goes_on_with_the_second() -> None:
+    """I Shall Return on Hard, 2026-12-28, from 28:33 to 45:03: the first crew never moved, the second went.
+
+    Why is not known. Here the first has no mark of a landing, which by their places alone they should have.
+    """
+    first = [Man((50, 88), flag=UNFLAGGED, kind=THROWER), *(Man((51, 87), flag=UNFLAGGED) for _ in range(3))]
+    second = [Man((58, 84), kind=THROWER), *(Man((58, 84)) for _ in range(3))]
+    shore = Shore(*first, *second, mission=BABYLON)
+    shore.yours = {BUILDING: [TOWN], VILLAGER: VILLAGERS}
+    sent = _given(shore, turns=8)  # The throwers are looked at in turn, so the second takes longer.
+    assert all(TOWN in places for places in sent)
+    for man in shore.men:
+        man.at = TOWN
+    shore.yours = {VILLAGER: VILLAGERS}
+    assert all(VILLAGERS[0] in places for places in _given(shore, turns=3))
+
+
+def _given(shore: Shore, *, turns: int) -> list[list[Place]]:
+    """Give where each man was sent, or what he was told to attack, in so many turns."""
+    given = [list[Place]() for _ in shore.men]
+    for _ in range(turns):
+        for man, places in shore.turn().items():
+            given[man] += places
+        for men, target in shore.attacked:
+            for man in men:
+                given[shore.men.index(man)].append(target)
+    return given
+
+
+def test_a_thrower_that_stays_idle_with_a_target_in_reach_is_told_to_attack_it() -> None:
+    thrower = Man(BY_THE_BEACH, kind=THROWER)
+    shore = Shore(thrower)
+    shore.yours = {BUILDING: [(70, 86)]}
+    for _ in range(3):
+        _ = shore.turn()
+        assert shore.attacked == []  # So long it may be between two shots.
+    _ = shore.turn()
+    assert shore.attacked == [([thrower], (70, 86))]
+    assert thrower.flag == ERRAND  # So the order of the landing does not take him from it.
+
+
+def test_a_thrower_that_does_something_in_between_starts_its_minute_again() -> None:
+    thrower = Man(BY_THE_BEACH, kind=THROWER)
+    shore = Shore(thrower)
+    shore.yours = {BUILDING: [(70, 86)]}
+    for action in (IDLE, IDLE, BUSY, IDLE, IDLE, IDLE):
+        thrower.action = action
+        _ = shore.turn()
+        assert shore.attacked == []
+
+
+def test_nobody_without_a_mark_is_taken_where_his_own_soldiers_can_walk_to_the_beach() -> None:
+    """In Imperium Romanum 1 soldiers of the town stand in the area."""
+    own = Man((90, 20), flag=UNFLAGGED)
+    shore = Shore(own, mission="imperium-romanum-1")
+    shore.yours = {VILLAGER: [(120, 60)]}
+    assert [place for place in shore.turn()[0] if place == (120, 60)] == []

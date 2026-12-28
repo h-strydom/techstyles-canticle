@@ -16,7 +16,7 @@ from ror_missions.fleet import fleet
 from ror_missions.gatherers import balance, balances
 from ror_missions.guards_home import Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
-from ror_missions.landing import Landing, by_level, by_sea
+from ror_missions.landing import Landing, by_level, by_sea, reach
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
@@ -260,6 +260,13 @@ def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[
     return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
 
 
+def _alone(player: Player, landing: Landing, *, wet: bool) -> Landing:
+    """Say in a landing whether only a ship brings him to its goal: over the water, where nothing of his stands."""
+    far = reach(landing)
+    near = any(math.dist((each.x, each.y), landing.goal) <= far for each in player.objects)
+    return replace(landing, ships_only=wet and not near)
+
+
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:
     """Return what stands before the waves: whom he goes for, and the transport."""
     parts: list[str] = []
@@ -388,6 +395,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
         cut = tuple(cut_off(original, player)) if by_land else ()
         wet = over_water(original, player, ships.landing.beach)
         leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
+        ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"

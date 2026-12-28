@@ -69,7 +69,7 @@ def test_a_round_of_waves_and_landings_keeps_each_mark_to_its_own() -> None:
     last = next(place for place, rule in enumerate(parts) if "(up-create-group 0 0 c: wave)" in rule)
     leave = parts[first : last + 1]
     (counted,) = _with("(up-modify-group-flag 1 c: wave)")
-    (home,) = _with("(up-modify-group-flag 0 c: wave)")[:1]
+    home = next(rule for rule in _with("(up-modify-group-flag 0 c: wave)") if "up-target-point" in rule)
     assert "(up-target-point gl-home-x" in home
     world = World()
 

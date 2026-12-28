@@ -35,6 +35,7 @@ class Landing:
     harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
     waits: tuple[int, ...] = ()  # The numbers of the triggers that must all have come before the first landing.
     off: tuple[tuple[int, int, int], ...] = ()  # Circles over what cannot be reached on foot from the beach.
+    ships_only: bool = False  # Nothing of his stands near the goal at the start, and only a ship brings him there.
 
 
 def by_level() -> str:
@@ -58,7 +59,7 @@ def by_sea(plan: Landing) -> str:
     for name, value in {
         **{"landing-first": plan.first, "landing-pause": plan.pause, "landing-size": plan.size},
         **{"landing-siege": plan.siege, "landing-boards": plan.boards, "landing-sails": plan.sails},
-        **{"landing-near": plan.near, "landing-inland": plan.inland, "landed-reach": _reach(plan)},
+        **{"landing-near": plan.near, "landing-inland": plan.inland, "landed-reach": reach(plan)},
         **{"gl-beach-x": 105, "gl-beach-y": 106, "gl-inland-x": 109, "gl-inland-y": 110},
     }.items():
         rules.constant(name, value)
@@ -67,6 +68,7 @@ def by_sea(plan: Landing) -> str:
     )
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     part = _siege(plan, _errand(plan, script("general/landing")))
+    part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
     if plan.harbour:
         part = _into(part, "; guards-stay\n", _harbour(plan.harbour) + "; guards-stay\n")
     if plan.guards:
@@ -119,10 +121,29 @@ def _siege(plan: Landing, part: str) -> str:
     return _into(part, waits, waits + "    (up-modify-goal gl-landing-at g:+ gl-boards-more)\n")
 
 
-def _reach(plan: Landing) -> int:
+def reach(plan: Landing) -> int:
     """Give how far from the goal a passenger may be when the voyage is over: as far as the beach, and a little more."""
     shores = [plan.beach, *([plan.spare] if plan.spare else [])]
     return max(math.ceil(math.dist(each, plan.goal)) for each in shores) + 8
+
+
+def _stragglers() -> str:
+    """Return the rule that marks whoever is over there without the mark of a landing, whatever he missed it by."""
+    rules = Rules()
+    rules.rule(
+        ["timer-triggered 6", "up-compare-goal gl-ashore > 0"],
+        [
+            "up-full-reset-search",
+            *(f"up-find-local c: {kind}-class c: 40" for kind in ("siege-weapon", "infantry", "archery")),
+            *(f"up-find-local c: {kind}-class c: 40" for kind in ("cavalry", "cavalry-archer")),
+            "up-set-target-point gl-inland-x",
+            "up-remove-objects search-local object-data-distance c:> landed-reach",
+            "up-remove-objects search-local object-data-group-flag c:!= -2",  # Without a mark it reads -2.
+            "up-create-group 0 0 c: landed",
+            "set-goal gl-mark-landed 1",
+        ],
+    )
+    return "\n".join(rules.lines) + "\n\n"
 
 
 def _wait_for(rules: Rules, numbers: tuple[int, ...]) -> None:

@@ -237,6 +237,10 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.rule(["up-compare-goal gl-time g:>= gl-war"], [f"set-signal {leads.number}", "disable-self"])
 
 
+# Left out of a group that is made anew, a man keeps its number (tries.md, row 45). So it is taken off first.
+ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
+
+
 def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     """Pick the soldiers of a wave. New mounted archers join those who are still out."""
     attack = settings.get("attack", {})
@@ -276,9 +280,9 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
             rules.constant(name, value)
         first = _first(settings, f"c: {ALL_OF_OURS}")
         picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
-        picks = ["up-reset-group c: wave", *mixed(picking)]
+        picks = [*ANEW, *mixed(picking)]
     else:
-        picks = ["up-reset-group c: wave", *_found(settings, leads, f"c: {ALL_OF_OURS}")]
+        picks = [*ANEW, *_found(settings, leads, f"c: {ALL_OF_OURS}")]
         picks += _nearest() if attack.get("nearest") else []
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
