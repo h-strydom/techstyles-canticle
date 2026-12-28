@@ -3,7 +3,8 @@
 The waves stop growing at the largest size of the sheet, and a town goes on training: in Siege in Canaan 55 to 77
 soldiers stood at home while waves of 16 left. The owner, 2026-12-28, #4070: larger waves, only on Hard. Then, after
 playing it, "Still too easy" (#4285). So from minute 15 a wave takes one more for every minute, up to twice the largest
-wave of the sheet. It never takes more than three in five of those who may leave, so the others stay with the guards.
+wave of the sheet. It never takes more than three in five of those who may leave, so the others stay with the guards. A
+rich town takes four in five, and as large a wave as that allows at once.
 
 Only a town that attacks by land in waves of its own, and that its sheet does not call weak. Whose attacks do not
 press (settings.py) keeps the smaller help that he had: from minute 20 a quarter of those beyond the size, up to half
@@ -20,6 +21,8 @@ STEP = MINUTE  # One more soldier for every so long after `FROM`,
 TIMES = 2  # up to so often the largest wave of the sheet,
 FIFTHS = 3  # and so many in five of those who may leave at most.
 GROUP = 40  # A group of the game holds no more.
+RICH = ("food-amount >= 800", "wood-amount >= 800")  # So much lies unused with a town that is rich,
+RICH_FIFTHS = 4  # whose waves take so many in five of those who may leave, from the same minute on and at once.
 # Whose attacks do not press: from minute 20, a quarter of the spare, half the largest wave, one for every two minutes.
 CALM_FROM, CALM_STEP, CALM_PART, CALM_MOST = 20 * MINUTE, 2 * MINUTE, 4, 2
 
@@ -40,18 +43,38 @@ def add_the_spare(rules: Rules, settings: Settings) -> None:
     for name, number in {"gl-extra": 410, "gl-extra-most": 411}.items():
         rules.constant(name, number)
     rules.rule([HARD], ["set-goal gl-extra 0"])
-    since, actions = (FROM, _pressing()) if presses(settings) else (CALM_FROM, _calm())
-    rules.rule([HARD, f"up-compare-goal gl-time c:>= {since}"], [*actions, "up-modify-goal gl-wave-size g:+ gl-extra"])
+    add = "up-modify-goal gl-wave-size g:+ gl-extra"
+    if not presses(settings):
+        rules.rule([HARD, f"up-compare-goal gl-time c:>= {CALM_FROM}"], [*_calm(), add])
+        return
+    rules.constant("gl-fifths", 279)
+    late = f"up-compare-goal gl-time c:>= {FROM}"
+    rules.rule(
+        [HARD, late],
+        [
+            # One for every step since the start. The game rounds to the nearest, so half a step comes off.
+            "up-modify-goal gl-extra g:= gl-time",
+            f"up-modify-goal gl-extra c:- {FROM + STEP // 2}",
+            f"up-modify-goal gl-extra c:/ {STEP}",
+            "up-modify-goal gl-fifths g:= gl-ready",
+            f"up-modify-goal gl-fifths c:* {FIFTHS}",
+        ],
+    )
+    rules.rule(
+        [HARD, late, *RICH],
+        [
+            f"set-goal gl-extra {GROUP}",
+            "up-modify-goal gl-fifths g:= gl-ready",
+            f"up-modify-goal gl-fifths c:* {RICH_FIFTHS}",
+        ],
+    )
+    rules.rule([HARD, late], [*_within(), add])
 
 
-def _pressing() -> list[str]:
+def _within() -> list[str]:
+    """Keep the extra soldiers within those who may leave, and within what a wave and a group hold."""
     return [
-        # One for every step since the start. The game rounds to the nearest, so half a step comes off.
-        "up-modify-goal gl-extra g:= gl-time",
-        f"up-modify-goal gl-extra c:- {FROM + STEP // 2}",
-        f"up-modify-goal gl-extra c:/ {STEP}",
-        "up-modify-goal gl-extra-most g:= gl-ready",
-        f"up-modify-goal gl-extra-most c:* {FIFTHS}",
+        "up-modify-goal gl-extra-most g:= gl-fifths",
         "up-modify-goal gl-extra-most c:/ 5",
         "up-modify-goal gl-extra-most g:- gl-wave-size",
         "up-modify-goal gl-extra g:min gl-extra-most",

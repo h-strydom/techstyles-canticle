@@ -20,11 +20,15 @@ from ror_missions.camps import BUILDINGS, WALLS
 from ror_missions.conversion import left_out
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
+from ror_missions.our_scripts import Rules
 from ror_missions.reach import CLOSED, Ground, pieces
-from ror_missions.settings import Settings
+from ror_missions.settings import Settings, rome_id
 from ror_missions.shores import MAKERS, boarding, camp
 
-GATHERED = 7  # Tiles. Who is so near to a place stands there.
+GATHERED = 5  # Tiles. Who is so near to a place stands there. It is less than from a place to any door.
+DOOR_X = 274  # Two goals: the point that new soldiers walk to.
+DOOR_REACH = 3  # Tiles from the middle of a building that trains to its door, at the most.
+AT_DOOR = 4  # So near to the middle of it a man stands at its door.
 FAR = 22  # Tiles from a building that trains to its place, at the most,
 HEARS = 25  # and never farther than soldiers go to help each other:
 WITHIN = 12  # so far where only those from near home leave (waves.py).
@@ -43,7 +47,7 @@ class _Size(NamedTuple):
 
 
 # A large place first. Where a town is crowded, a small one still takes its men away from the door.
-SIZES = (_Size(3, 0.75, 5, 5, 1), _Size(2, 0.75, 5, 5, 1), _Size(1, 1.0, 3, 3, 0.5))
+SIZES = (_Size(3, 0.75, 8, 8, 1), _Size(2, 0.75, 7, 7, 1), _Size(1, 1.0, 4, 5, 0.5))
 
 type Place = tuple[int, int]
 
@@ -148,3 +152,46 @@ def _beside(
             if math.dist(each, maker) >= size.near and ground.room(*each, size):
                 return [each]
     return []
+
+
+def ring(place: Place, player: Player) -> int:
+    """Give the tiles within which a man stands at a place. No door of a building that trains lies so near."""
+    makers = [(thing.x, thing.y) for thing in player.objects if object_name(thing.kind) in MAKERS]
+    return max(1, min(GATHERED, int(min(math.dist(place, each) for each in makers)) - DOOR_REACH))
+
+
+def doors(original: Original, player: Player, settings: Settings, found: Sequence[Place]) -> list[tuple[Place, Place]]:
+    """Give each building that trains and has a place, with the nearest of its places."""
+    ground, reach = _Map(original, player, settings), hears(settings)
+    pairs = list[tuple[Place, Place]]()
+    for thing in player.objects:
+        if object_name(thing.kind) in MAKERS:
+            maker = (thing.x, thing.y)
+            if near := [each for each in found if _serves(ground, each, maker, reach)]:
+                pairs.append(((int(thing.x), int(thing.y)), min(near, key=lambda each: math.dist(each, maker))))
+    return pairs
+
+
+def walking(found: Sequence[Place], reach: float) -> str:
+    """Return the rules that set the gather point of every building that trains to the place near it (#4284).
+
+    So whoever is trained walks there at once, also from a building that he builds later. Seen on the Acropolis: men who
+    waited for a wave stood in a row at the door, near enough to the place that nobody called them.
+    """
+    if not found:
+        return ""
+    rules = Rules()
+    rules.constant("gl-door-x", DOOR_X)
+    rules.constant("gl-door-y", DOOR_X + 1)
+    for x, y in found:
+        actions = [
+            f"set-goal gl-door-x {x}",
+            f"set-goal gl-door-y {y}",
+            "up-full-reset-search",
+            "up-set-target-point gl-door-x",
+            f"up-filter-distance c: -1 c: {round(reach)}",
+            *(f"up-find-local c: {rome_id(name)} c: 40" for name in sorted(MAKERS)),
+            "up-target-point gl-door-x action-gather -1 -1",
+        ]
+        rules.rule(["true"], actions)
+    return "\n".join(rules.lines).strip("\n")

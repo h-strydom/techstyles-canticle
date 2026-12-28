@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
-from ror_missions.economy import settle
+from ror_missions.economy import gold_of_a_wave, settle
 from ror_missions.fleet import fleet
 from ror_missions.gatherers import balance, balances, feeding
 from ror_missions.guards_home import Post, going_home, home_posts
@@ -25,7 +25,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
-from ror_missions.rally import hears, places
+from ror_missions.rally import doors, hears, places, ring, walking
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import (
@@ -55,6 +55,7 @@ from ror_missions.shores import (
     voyage,
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
+from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -191,6 +192,13 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         if "town" in settings
         else []
     )
+    # Soldiers beyond those of the next wave wait for the villagers. They ate every bit of food (#4286).
+    if "attack" in settings and "town" in settings and presses(settings):
+        ready.append(
+            "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-villagers-wanted)"
+        )
+    if presses(settings) and "town" in settings:
+        _upgrades(rules, settings)
     if "army" in settings:
         count(rules, settings)
         grow(rules, settings, LEVELS, number)
@@ -208,6 +216,21 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
         due = [*ready, f"up-compare-goal gl-count-{place} g:< gl-wanted-{place}", f"can-train {kind}"]
         rules.rule([*due, *(waits if name in WOODEN else [])], [f"train {kind}"])
     train_more(rules, settings, list(settings.get("trains", {})), written)
+
+
+def _upgrades(rules: Rules, settings: Settings) -> None:
+    """Have a rich town of Hard research what its army would get later. What it heaps up is of no use to it."""
+    later = [name for step in settings.get("army", []) for name in step.get("researches", [])]
+    for name in later:
+        kind = RESEARCHES[name]
+        rules.rule([LEVELS["hard"], *RICH, f"can-research {kind}"], [f"research {kind}"])
+
+
+def _gold_share(settings: Settings) -> int:
+    """Give the percent of his villagers who dig gold, the least that his town or a step of his army sets."""
+    shares = [settings.get("town", {}).get("gather", [100])]
+    shares += [step["gather"] for step in settings.get("army", []) if "gather" in step]
+    return min((gold for each in shares if (gold := (*each, 0, 0)[2])), default=0)
 
 
 def _wood_of_a_transport(settings: Settings) -> list[str]:
@@ -380,7 +403,7 @@ def general(
         rules = Rules()
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
-        moving = [balance(waits)] if balances(settings) else []
+        moving = [balance(waits, leads.gold, _gold_share(settings))] if balances(settings) else []
         moving.append(feeding(settings, waits))
         parts += [_town_script(waits, alone=leads.alone), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
@@ -399,7 +422,10 @@ def general(
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
     beaches = leads.beaches if "landing" in settings else ()
-    parts.append(going_home(homes, settings.get("helps", 0), beaches, leads.gathers))
+    parts += [
+        walking([place for place, _ in leads.gathers], hears(settings)),
+        going_home(homes, settings.get("helps", 0), beaches, leads.gathers, leads.doors),
+    ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
     return "\n".join(part for part in (text, clearing(text)) if part)
 
@@ -458,7 +484,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
         settings["posts"] = posts
     stops = way(original, player) if "scouts" in settings else []
     ships = _shipping(original, player, settings)
-    leads = leader(original, player, mission)
+    leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
         by_land = settings.get("attack", {}).get("how") != "ships"
@@ -471,7 +497,12 @@ def script_for(original: Original, mission: str, number: int) -> str:
     stays = "follows" not in attack and attack.get("how") != "skirmish"
     gathers = places(original, player, settings) if stays and "trains" in settings else []
     homes = home_posts(player, gathers, hears(settings)) if stays else []
-    text = general(settings, replace(leads, gathers=tuple(gathers)), stops, ships, homes)
+    leads = replace(
+        leads,
+        gathers=tuple((each, ring(each, player)) for each in gathers),
+        doors=tuple(doors(original, player, settings, gathers)),
+    )
+    text = general(settings, leads, stops, ships, homes)
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

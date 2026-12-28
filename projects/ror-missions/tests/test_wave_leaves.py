@@ -20,7 +20,7 @@ MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 SENDERS = [("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("enemies-of-rome-3", 2)]
 BUILDERS = SENDERS[:2]  # The third has no builder who writes while a wave leaves.
 LATE, PAUSE_AT_LEAST = 3000, 60  # A time after every first wave, and less than every pause.
-MODERATE = 2
+MODERATE, HARD = 2, 1
 COMPARE: dict[str, Callable[[int, int], bool]] = {
     **{"==": operator.eq, "!=": operator.ne, ">=": operator.ge},
     **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
@@ -55,6 +55,7 @@ class _Stand:
         self.timer: bool = False
         self.builds: bool = False  # Whether a builder of the town finds his reason.
         self.time: int = 0
+        self.level: int = MODERATE
 
     def value(self, word: str) -> int:
         return self.names.get(word, int(word) if word.lstrip("-").isdigit() else 0)
@@ -67,7 +68,7 @@ class _Stand:
             case ["true"]:
                 found = True
             case ["difficulty", how, level]:
-                found = COMPARE[how](MODERATE, int(level))
+                found = COMPARE[how](self.level, int(level))
             case ["goal", name, other]:
                 found = self.goal(name) == self.value(other)
             case ["up-compare-goal", name, how, other]:
@@ -117,9 +118,13 @@ class _Stand:
                         self.do(action)
 
 
+def _script_of(mission: str, number: int) -> str:
+    return script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number)
+
+
 def _begun(mission: str, number: int) -> _Stand:
     """Run a script through its first passes, and then on to a time after every first wave."""
-    stand = _Stand(script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number))
+    stand = _Stand(_script_of(mission, number))
     for _ in range(3):
         stand.turn()
     stand.time = LATE
@@ -168,11 +173,25 @@ def test_survivors_do_not_hold_up_the_next_wave_for_long() -> None:
     stand = _picks(_begun("ascent-of-egypt-12", 2))
     _stays_out(stand)
     due = stand.goal("gl-next-wave")
-    for stand.time in (due, due + 60):  # They may still be fighting, so the next one waits a little.
+    for stand.time in (due, due + 30):  # They may still be fighting, so the next one waits a little.
         stand.turn()
         stand.turn()
         assert not stand.picked, stand.time
-    stand.time = due + 180
+    stand.time = due + 90
     _ = _picks(stand)
     assert not stand.home  # Nobody was called back from a fight.
     _stays_out(stand)
+
+
+def test_on_hard_the_next_wave_hardly_waits_for_survivors() -> None:
+    """A few who stay in the town of the person are the normal case, and the pause is two and a half minutes."""
+    stand = _Stand(_script_of("ascent-of-egypt-12", 2))
+    stand.level = HARD
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    _stays_out(_picks(stand))
+    due = stand.goal("gl-next-wave")
+    stand.time = due
+    _ = _picks(stand)
+    assert not stand.home

@@ -132,6 +132,15 @@ def _affords(settings: Settings, level: str) -> int:
     return max(2, int(brought // A_BUILDING))
 
 
+def gold_of_a_wave(player: Player, settings: Settings) -> int:
+    """Give the gold that one of his largest waves costs on Hard, and 0 for who does not press."""
+    leave, _ = _leaving(settings)
+    if not presses(settings) or not leave:
+        return 0
+    gold = _price(player, settings, leave)[RESOURCES.index("gold")]
+    return max(1, round(numbers("hard", settings)["gl-largest"] * gold))
+
+
 def settle(player: Player, settings: Settings) -> Settings:
     """Return his settings with what each level needs so that he can pay.
 

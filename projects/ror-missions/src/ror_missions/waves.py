@@ -20,7 +20,10 @@ from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
 
 LONGEST = 20  # Facts and actions of one rule together.
-PATIENCE = 120  # Seconds that the next wave waits for who is left of the last one, after its own time.
+# Seconds that the next wave waits for who is left of the last one, after its own time, by the fact of each level. A few
+# who stay in the town of the person are the normal case, so on Hard it leaves on its minute, whatever is left.
+PATIENCE = 120
+SHORTER = {"difficulty == 2": 60, "difficulty <= 1": 0}
 TARGETS = {
     "towers": ("tower-class",),
     "walls": ("wall-class", "gate-class"),
@@ -65,7 +68,10 @@ class Leader:
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
     alone: bool = False  # He starts without a villager.
     over_water: bool = False  # Whoever his transport sets ashore cannot walk home.
-    gathers: tuple[tuple[int, int], ...] = ()  # Places with room for those who stand at home (rally.py).
+    # Places with room for those who stand at home, each with the tiles within which a man stands at it (rally.py).
+    gathers: tuple[tuple[tuple[int, int], int], ...] = ()
+    doors: tuple[tuple[tuple[int, int], tuple[int, int]], ...] = ()  # Each building that trains, with its place.
+    gold: int = 0  # The gold of one of his largest waves, where his attacks press (gatherers.py).
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -250,13 +256,16 @@ def _free(rules: Rules, *, waits_it_out: bool) -> None:
     """
     if not waits_it_out:
         return
-    for name, goal in {"gl-free": 494, "gl-held": 495}.items():
+    for name, goal in {"gl-free": 494, "gl-held": 495, "gl-patience": 276}.items():
         rules.constant(name, goal)
+    rules.rule(["true"], [f"set-goal gl-patience {PATIENCE}", "disable-self"])
+    for fact, seconds in SHORTER.items():
+        rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
     held = ["up-modify-goal gl-held g:= gl-time", "up-modify-goal gl-held g:- gl-next-wave"]
     rules.rule(["true"], ["set-goal gl-free 0", *held])
     rules.rule(["up-group-size c: wave < 1"], ["set-goal gl-free 1"])
     # In the pass after a wave has left, `gl-next-wave` is still the old one.
-    rules.rule([f"up-compare-goal gl-held c:>= {PATIENCE}", "goal gl-left 0"], ["set-goal gl-free 1"])
+    rules.rule(["up-compare-goal gl-held g:>= gl-patience", "goal gl-left 0"], ["set-goal gl-free 1"])
 
 
 def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
