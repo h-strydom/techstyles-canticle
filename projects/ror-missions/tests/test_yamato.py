@@ -77,7 +77,7 @@ def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
     orders = [rule for rule in _rules(text) if "gl-call-x 19" in rule]
     assert orders
     assert all("difficulty <= 1" in rule for rule in orders)
-    assert "up-create-group" not in text
+    assert all("difficulty <= 1" in rule for rule in _rules(text) if "up-create-group" in rule)
 
 
 def test_a_town_of_three_villagers_still_trains_its_ships() -> None:

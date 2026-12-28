@@ -142,7 +142,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### The Rise of Rome
 
-- The Siege of Syracuse: when you fight where riders of Syracuse stand, their other idle riders within 45 tiles come. Before, they may not have come.
+- The Siege of Syracuse: when you fight where riders of Syracuse stand, their other idle riders within 45 tiles come, and stay there. Before, they may not have come.
 - Pyrrhus of Epirus: soldiers who are going aboard a transport are not called away by a wave.
 - The Siege of Syracuse: Syracuse builds new warships from its buildings.
 - The Birth of Rome: the Umbrians and Samnites build a lost Barracks again, the Campanians a lost Stable and the Etruscans a lost Archery Range.
@@ -162,7 +162,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
-- The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there. The guard of the relic stays. Before, nobody came.
+- The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there, and go back to their posts once it is quiet. The guard of the relic stays. Before, nobody came.
 - The campaign Yamato, Empire of the Rising Sun is there to play: all eight missions, and `git take` installs it.
 - Fujiwara Revolts: the number of kinds of Fujiwara buildings that you destroyed stays. Before, it went up and was taken back at once.
 - Capture: the Light Transport of nobody near the guards of the Izumo comes to you surely.

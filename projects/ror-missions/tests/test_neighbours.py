@@ -1,6 +1,7 @@
 """The posts of an opponent call each other. Seen in the Canyon of Death on Hard: nobody came.
 
-A small stand-in plays the rules of the calls, pass by pass, with his soldiers where the map has them.
+A small stand-in plays the rules of the calls, one pass in a second, with his soldiers where the map has them. They walk
+a tile in a second. As in the game, a group is counted one pass after it is made.
 """
 
 import math
@@ -8,27 +9,33 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+import pytest
 from stand_in import COMPARE
 
-from ror_missions.guards_home import NO_SOLDIER
+from ror_missions.guards_home import NO_SOLDIER, home_posts
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
-IDLE, FIGHTS, ALONE = -1, 600, -2
-ATTACKED, NEIGHBOUR, FAR, RELIC = (84, 35), (71, 34), (79, 3), (44, 16)  # Posts of the Mononobe.
-OURS = ("gl-alarm", "gl-heard", "gl-call", "gl-post", "gl-short", "gl-spare", "gl-gave", "gl-still")
+IDLE, FIGHTS, UNMARKED = -1, 600, -2
+SIGHT = 6
+NEIGHBOUR, FAR, RELIC = (71, 34), (79, 3), (44, 16)  # Posts of the Mononobe.
+VISITS = ((71, 34), (41, 70), (60, 60), (43, 42))
+OURS = ("gl-alarm", "gl-over", "gl-step", "gl-since", "gl-still", "gl-go ", "gl-call", "gl-post")
 
 type Place = tuple[float, float]
 
 
-@dataclass
+@dataclass(eq=False)
 class _Man:
     at: Place
+    home: Place
     does: int = IDLE
     goes: Place | None = None  # Where an order sent him.
+    mark: int = UNMARKED
+    ordered: int = 0
 
 
 @dataclass
@@ -36,13 +43,15 @@ class _Canyon:
     men: list[_Man]
     text: str
     hard: bool
-    start: dict[int, Place]  # Where each man stood at the start.
     foes: list[Place] = field(default_factory=list)
     goals: dict[int, float] = field(default_factory=dict)
     local: list[_Man] = field(default_factory=list)
     remote: list[Place] = field(default_factory=list)
     here: Place = (0, 0)
     reach: float = 999
+    time: int = 0
+    groups: dict[int, list[_Man]] = field(default_factory=dict)
+    made: dict[int, list[_Man]] = field(default_factory=dict)  # Counted in the next pass.
     spent: set[int] = field(default_factory=set)
     names: dict[str, int] = field(init=False)
     rules: list[tuple[list[list[str]], ...]] = field(init=False)
@@ -61,14 +70,11 @@ class _Canyon:
             if any(name in rule for name in OURS)
         ]
 
-    def number(self, name: str) -> int:
-        return self.names[name]
-
     def value(self, word: str) -> float:
         return self.goals.get(self.names[word], -1) if word in self.names else float(word)
 
     def point(self, name: str) -> Place:
-        first = self.number(name)
+        first = self.names[name]
         return self.goals[first], self.goals[first + 1]
 
     def holds(self, words: list[str]) -> bool:
@@ -80,7 +86,7 @@ class _Canyon:
             case ["goal", name, value]:
                 return self.value(name) == float(value)
             case ["up-compare-goal", name, how, value]:
-                return COMPARE[how.removeprefix("c:")](self.value(name), float(value))
+                return COMPARE[how.rpartition(":")[2]](self.value(name), self.value(value))
             case ["up-set-target-object", _, _, _]:
                 return bool(self.remote)
             case _:
@@ -89,23 +95,34 @@ class _Canyon:
     def does(self, words: list[str]) -> None:
         if words[0] in {"set-goal", "up-modify-goal", "up-get-search-state", "up-get-point"}:
             self._note(words)
+        elif words[0] in {"up-create-group", "up-modify-group-flag"}:
+            self._group(words)
         elif words[0] != "disable-self":
             self._search(words)
+
+    def _group(self, words: list[str]) -> None:
+        match words:
+            case ["up-create-group", _, _, _, number]:
+                self.made[int(number)] = list(self.local)
+            case ["up-modify-group-flag", "1", _, number]:
+                for man in self.groups[int(number)]:
+                    man.mark = int(number)
+            case _:
+                raise AssertionError(words)
 
     def _note(self, words: list[str]) -> None:
         """Keep a number in mind."""
         match words:
             case ["set-goal", name, value]:
-                self.goals[self.number(name)] = float(value)
+                self.goals[self.names[name]] = float(value)
             case ["up-modify-goal", name, how, value]:
-                was, by = self.goals.get(self.number(name), -1), self.value(value)
-                made = {"=": by, "-": was - by, "min": min(was, by)}[how.partition(":")[2]]
-                self.goals[self.number(name)] = made
+                was, by = self.goals.get(self.names[name], -1), self.value(value)
+                self.goals[self.names[name]] = {"=": by, "-": was - by, "+": was + by}[how.partition(":")[2]]
             case ["up-get-search-state", name]:
-                first = self.number(name)
+                first = self.names[name]
                 self.goals[first], self.goals[first + 2] = len(self.local), len(self.remote)
             case ["up-get-point", _, name]:
-                first = self.number(name)
+                first = self.names[name]
                 self.goals[first], self.goals[first + 1] = self.remote[0]
             case _:
                 raise AssertionError(words)
@@ -126,7 +143,7 @@ class _Canyon:
                 self._leave_out(data, how, value)
             case ["up-target-point", name, *_]:
                 for man in self.local:
-                    man.goes, man.does = self.point(name), FIGHTS
+                    man.goes, man.ordered = self.point(name), man.ordered + 1
             case _:
                 raise AssertionError(words)
 
@@ -137,84 +154,118 @@ class _Canyon:
             self.remote += [foe for foe in self.foes if math.dist(foe, self.here) <= self.reach]
 
     def _leave_out(self, data: str, how: str, value: str) -> None:
-        kind, _, rest = how.rpartition(":")
-        asked = self.value(value) if kind == "g" else float(value)
-        of: dict[str, Callable[[int, _Man], float]] = {
-            "5": lambda _, man: man.does,
-            "73": lambda _, __: ALONE,
-            "-1": lambda index, _: index,
-            "44": lambda _, man: math.dist(man.at, self.here),
+        compare, asked = COMPARE[how.rpartition(":")[2]], self.value(value)
+        of: dict[str, Callable[[_Man], float]] = {
+            "5": lambda man: man.does,
+            "73": lambda man: man.mark,
+            "44": lambda man: int(math.dist(man.at, self.here)),
         }
-        self.local = [man for index, man in enumerate(self.local) if not COMPARE[rest](of[data](index, man), asked)]
+        self.local = [man for man in self.local if not compare(of[data](man), asked)]
 
-    def passes(self, time: int) -> None:
-        self.goals[self.number("gl-time")] = time
-        for place, (facts, actions) in enumerate(self.rules):
-            if place not in self.spent and all(self.holds(words) for words in facts):
-                for words in actions:
-                    self.does(words)
-                if ["disable-self"] in actions:
-                    self.spent.add(place)
+    def _walk(self) -> None:
+        for man in self.men:
+            if any(math.dist(man.at, foe) <= SIGHT for foe in self.foes):
+                man.does, man.goes = FIGHTS, None
+            elif man.goes is None:
+                man.does = IDLE
+            elif (far := math.dist(man.at, man.goes)) <= 1:
+                man.goes, man.does = None, IDLE
+            else:
+                x, y = man.at
+                man.at, man.does = (x + (man.goes[0] - x) / far, y + (man.goes[1] - y) / far), FIGHTS
 
-    def sent(self, post: Place) -> list[bool]:
-        """Say of the men who started at a post whether an order has sent them somewhere."""
-        return [man.goes is not None for man in self.men if math.dist(self.start[id(man)], post) <= 3]
+    def play(self, seconds: int, foes: list[Place]) -> None:
+        for _ in range(seconds):
+            self.time += 1
+            self.foes = foes
+            self._walk()
+            self.goals[self.names["gl-time"]] = self.time
+            self.groups |= self.made
+            self.made = {}
+            for place, (facts, actions) in enumerate(self.rules):
+                if place not in self.spent and all(self.holds(words) for words in facts):
+                    for words in actions:
+                        self.does(words)
+                    if ["disable-self"] in actions:
+                        self.spent.add(place)
+
+    def strayed(self) -> list[tuple[Place, Place]]:
+        """Give the home and the place of each man who is not at his post."""
+        return [(man.home, man.at) for man in self.men if math.dist(man.at, man.home) > 10]
 
 
 def _canyon(*, hard: bool = True) -> _Canyon:
     mononobe = load(MISSIONS["yamato-5"]).players[1]
-    men = [_Man((thing.x, thing.y)) for thing in mononobe.objects if _a_soldier(thing.kind)]
-    text = script_for(load(MISSIONS["yamato-5"]), "yamato-5", 2)
-    return _Canyon(men, text, hard, {id(man): man.at for man in men})
+    posts = home_posts(mononobe)
+    places = [(thing.x, thing.y) for thing in mononobe.objects if object_name(thing.kind) not in NO_SOLDIER]
+    men = [_Man(at, min(posts, key=lambda post: math.dist(at, post))) for at in places]
+    canyon = _Canyon(men, script_for(load(MISSIONS["yamato-5"]), "yamato-5", 2), hard)
+    canyon.play(20, [])
+    return canyon
 
 
-def _a_soldier(kind: int) -> bool:
-    return object_name(kind) not in NO_SOLDIER
+def _from(canyon: _Canyon, post: Place) -> list[_Man]:
+    return [man for man in canyon.men if man.home == post]
+
+
+def test_who_may_be_called_gets_a_number_of_his_post_at_the_start() -> None:
+    canyon = _canyon()
+    marked = [man for man in canyon.men if man.mark != UNMARKED]
+    assert all(7 <= man.mark <= 19 for man in marked)
+    assert all(man.mark == UNMARKED for man in _from(canyon, RELIC))
+    homes: dict[int, set[Place]] = {}
+    for man in marked:
+        homes.setdefault(man.mark, set()).add(man.home)
+    assert all(math.dist(a, b) >= 60 for each in homes.values() for a in each for b in each if a != b)
+    for home in {man.home for man in marked}:
+        assert len({man.mark for man in _from(canyon, home)}) == 1, home
+    assert not [man for man in canyon.men if man.ordered]
 
 
 def test_an_attack_on_a_post_calls_its_neighbours_once_on_hard() -> None:
     canyon = _canyon()
-    canyon.foes = [(86, 34)]
-    canyon.passes(40)
-    assert canyon.sent(NEIGHBOUR)
-    assert all(canyon.sent(NEIGHBOUR))
-    assert not any(canyon.sent(FAR))
+    canyon.play(1, [(86, 34)])
     called = [man for man in canyon.men if man.goes]
     assert 0 < len(called) <= 20  # Of 75: you still pick your fights.
     assert all(man.goes == (86, 34) for man in called)
-    for man in called:
-        man.goes, man.does = None, IDLE
-    canyon.passes(42)
-    assert not [man for man in canyon.men if man.goes]  # Once for each alarm.
+    assert set(_from(canyon, NEIGHBOUR)) <= set(called)
+    assert not set(_from(canyon, FAR)) & set(called)
+    canyon.play(40, [(86, 34)])
+    assert max(man.ordered for man in canyon.men) == 1  # Once for each alarm.
 
 
 def test_nobody_is_called_below_hard() -> None:
     canyon = _canyon(hard=False)
-    canyon.foes = [(86, 34)]
-    canyon.passes(40)
-    assert not [man for man in canyon.men if man.goes]
+    canyon.play(5, [(86, 34)])
+    assert not [man for man in canyon.men if man.ordered or man.mark != UNMARKED]
 
 
-def test_the_guard_of_the_relic_stays() -> None:
+def test_after_visits_without_a_kill_every_man_is_at_his_post_again() -> None:
     canyon = _canyon()
-    canyon.foes = [(62, 14)]
-    canyon.passes(40)
-    assert not any(canyon.sent(RELIC))
+    for x, y in VISITS:
+        canyon.play(45, [(x + 2, y)])
+        canyon.play(130, [])
+    assert not canyon.strayed()
 
 
-def test_after_the_alarm_as_many_go_back_as_a_post_is_short() -> None:
+@pytest.mark.parametrize("dead", [5, 12, 30])
+def test_losses_never_lead_to_an_order_that_repeats(dead: int) -> None:
     canyon = _canyon()
-    canyon.foes = [(86, 34)]
-    canyon.passes(40)
-    called = [man for man in canyon.men if man.goes]
-    for man in called:  # They have walked to the post that called, and the person is gone.
-        man.at, man.goes, man.does = ATTACKED, None, IDLE
-    canyon.foes = []
-    for time in range(42, 130, 2):
-        canyon.passes(time)
-        for man in canyon.men:
-            if man.goes:
-                man.at, man.goes, man.does = man.goes, None, IDLE
-    at_home = [man for man in canyon.men if math.dist(man.at, NEIGHBOUR) <= 10]
-    before = [man for man in canyon.men if math.dist(canyon.start[id(man)], NEIGHBOUR) <= 10]
-    assert len(at_home) >= len(before)
+    canyon.play(48, [(62, 60)])
+    canyon.men.sort(key=lambda man: math.dist(man.at, (60, 60)))
+    del canyon.men[:dead]
+    canyon.play(350, [])
+    assert not canyon.strayed()
+    given = [man.ordered for man in canyon.men]
+    canyon.play(100, [])
+    assert [man.ordered for man in canyon.men] == given
+
+
+def test_the_relic_draws_nobody_from_other_land() -> None:
+    canyon = _canyon()
+    canyon.play(45, [(46, 16)])
+    assert not [man for man in canyon.men if man.ordered]
+
+
+def test_the_canyon_stays_well_below_the_most_rules() -> None:
+    assert _canyon().text.count("(defrule") < 820

@@ -390,4 +390,4 @@ def script_for(original: Original, mission: str, number: int) -> str:
     text = general(settings, leads, stops, ships, home_posts(player) if stays else ())
     if "calls" not in settings:
         return text
-    return f"{text}\n{in_numbers(calling(settings['calls'], player, LEVELS))}\n"
+    return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

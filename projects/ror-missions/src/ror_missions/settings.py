@@ -126,6 +126,7 @@ class Calls(TypedDict):
     reach: int  # Tiles. So far away he who is called may stand.
     on: NotRequired[str]  # Only on this level of the difficulty.
     keeps: NotRequired[list[list[int]]]  # Posts whose men never leave.
+    returns: NotRequired[bool]  # Who came goes home again.
 
 
 class Settings(TypedDict, total=False):
