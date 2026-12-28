@@ -67,7 +67,7 @@
       "landing": {"beach": [96, 31], "first": 22, "pause": 8, "size": 4}
     },
     "4": {
-      "town": {"weak": true, "villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1, "Barracks": 1, "Archery Range": 1}, "ages": {}},
+      "town": {"villagers": 18, "gather": [50, 30, 20, 0], "builds": {"Dock": 1, "Barracks": 1, "Archery Range": 1}, "ages": {}},
       "trains": {"Scout Ship": 2, "Light Transport": 1, "Clubman": 8, "Bowman": 8},
       "landing": {"beach": [96, 31], "harbour": [29, 50], "guards": 4, "first": 15, "pause": 6, "size": 5}
     }

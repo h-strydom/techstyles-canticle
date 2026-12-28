@@ -35,6 +35,7 @@ class Town:
         # How far the nearest source lies from where it is brought to, and -1 without one. So the game gives it.
         self.distance = {"food": 3, "wood": 3, "gold": 3}
         self.changes = list[int]()
+        self.farms = 9
 
     def _holds(self, fact: str) -> bool:
         match fact.split():
@@ -50,8 +51,17 @@ class Town:
                 return {"<": away < int(value), "<=": away <= int(value), ">": away > int(value)}[how]
             case ["strategic-number", name, _, value]:
                 return self.share[name.split("-")[1]] >= int(value)
+            case words:
+                return self._room_for_a_farm(words)
+
+    def _room_for_a_farm(self, words: list[str]) -> bool:
+        match words:
+            case ["up-compare-goal", "gl-farms", "g:<", "gl-farms-short"]:
+                return self.farms < 18  # Two thirds of the 27 villagers on Hard.
+            case ["up-pending-objects", "c:", "farm-first", "<", _] | ["can-build", "farm-first"]:
+                return True  # A Farm finds a place at once.
             case _:
-                return True
+                raise AssertionError(f"The town of this test does not know the fact `{words}`.")
 
     def run(self, second: int) -> None:
         self.goals["gl-time"] = second
@@ -73,6 +83,9 @@ class Town:
                 self.changes.append(second)
             case ["set-goal", name, value]:
                 self.goals[name] = int(value)
+            case ["build", "farm-first"]:
+                self.farms += 1
+                self.store["wood"] -= 75
             case ["up-modify-goal", "gl-balance-at", how, _]:
                 self.goals["gl-balance-at"] = second + (60 if how == "c:+" else 0)
             case _:
@@ -154,9 +167,8 @@ def test_they_come_back_when_the_gold_runs_out() -> None:
     assert town.share == start
 
 
-def test_nobody_moves_to_food_without_a_source_or_wood_for_a_farm() -> None:
+def test_nobody_moves_to_the_food_without_wood_for_a_farm() -> None:
     town = Town()
-    town.distance["food"] = -1
     _hour(town, {"food": 0, "wood": 150, "gold": 3000})
     assert town.changes == []
 
@@ -208,6 +220,7 @@ def test_wood_comes_first_when_food_and_wood_are_short_as_wood_makes_the_farms()
 
 def test_they_leave_the_food_when_there_is_none_to_gather_and_no_wood_for_a_farm() -> None:
     town = Town()
+    town.farms = 18  # Built already, so that the wood here stays.
     start = dict(town.share)
     _hour(town, {"food": 40, "wood": 900, "gold": 900})
     assert town.share["food"] > start["food"]
@@ -223,7 +236,8 @@ LEFT_ALONE = [
     ("glory-of-greece-3", 4),
     ("reign-of-the-hittites-1", 3),
     ("voices-of-babylon-1", 3),
-    ("voices-of-babylon-2", 4),
+    ("reign-of-the-hittites-2", 5),
+    ("reign-of-the-hittites-3", 2),
 ]
 
 
@@ -232,3 +246,32 @@ def test_a_weak_town_keeps_its_shares(mission: str, number: int) -> None:
     text = script_for(load(MISSIONS[mission]), mission, number)
     assert "gl-moved-" not in text
     assert "gl-farms-short" not in text
+
+
+def _spend(moves: bool) -> tuple[Town, int]:
+    """Let a town of 27 villagers gather and spend for half an hour. Give it, and the food that its army got."""
+    town, army = Town(), 0
+    if not moves:
+        town.rules = []
+    town.store = {"food": 200, "wood": 200, "gold": 200}
+    for second in range(1800):
+        if not second % 60:
+            for kind in town.store:
+                town.store[kind] += 27 * town.share[kind] * 13 // 100  # A minute of work.
+            bought = min(town.store["food"], 250)  # His soldiers eat what there is, up to so much a minute.
+            town.store["food"] -= bought
+            town.store["wood"] -= min(town.store["wood"], 60)
+            army += bought
+        town.run(second)
+        assert min(town.share.values()) >= 0, town.share
+    return town, army
+
+
+def test_a_town_that_spends_gets_more_food_from_the_gold_that_it_left_lying() -> None:
+    town, army = _spend(moves=True)
+    still, without = _spend(moves=False)
+    assert army > without
+    assert town.store["gold"] < still.store["gold"]
+    assert town.farms > still.farms
+    times = sorted(set(town.changes))
+    assert all(later - sooner >= 60 for sooner, later in itertools.pairwise(times))
