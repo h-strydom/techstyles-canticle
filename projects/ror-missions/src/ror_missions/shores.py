@@ -82,6 +82,12 @@ def shore(original: Original, player: Player) -> tuple[int, int]:
 
 
 APART = 10  # Tiles between the two beaches, so that one building does not take both.
+# So far from a beach a ship of his waits. A hull is about 3 tiles long, so half of it reaches 2 tiles; 2 more are
+# where the men stand, and 2 more the first of their way inland. A War Galley shoots 6 tiles, so it reaches the beach.
+CLEAR = 6
+OPEN = 2  # So many tiles of water around the place of a waiting ship, so that its hull lies over no land.
+# Where the landed look when they see nothing of the person: around the goal, one place after the other.
+ROUND = ((0, 0), (12, 0), (0, -12), (-12, 0), (0, 12), (18, -18), (-18, -18), (-18, 18), (18, 18))
 TRANSPORT_SPEED = 1.4  # Tiles in a second of the game: the Light Transport (545) in the data of Return of Rome.
 SPARE = 60  # Seconds of a voyage beside the way itself: to set off, to unload, and because orders come every 20.
 ROOM = 8  # So many free tiles around a beach take the men of one ship.
@@ -216,6 +222,42 @@ def _home(land: list[int], size: int, player: Player) -> int:
     """Give the piece of land on which most things of a player stand."""
     places = (int(each.y) * size + int(each.x) for each in player.objects)
     return Counter(land[place] for place in places if land[place] >= 0).most_common(1)[0][0]
+
+
+def offshore(
+    original: Original, player: Player, beaches: list[tuple[int, int]], near: tuple[int, int]
+) -> tuple[int, int]:
+    """Give the open water nearest to a place, so far from every beach that a ship there is in nobody's way.
+
+    Raises:
+        UnreadableError: there is no such water.
+    """
+    size = original.width
+    sea = set(_sea(original, player, near))
+    found = [
+        (x, y)
+        for x, y in sea
+        if all(math.dist((x, y), beach) >= CLEAR for beach in beaches)
+        and all((each % size, each // size) in sea for each in _around((x, y), size, OPEN))
+    ]
+    if not found:
+        raise UnreadableError(f"{player.name} finds no open water off the beach at {near}.")
+    return min(found, key=lambda tile: (math.dist(tile, near), tile))
+
+
+def looks(original: Original, goal: tuple[int, int]) -> tuple[tuple[int, int], ...]:
+    """Give the places of the land of a goal where the landed look around, the goal itself first."""
+    size, land = original.width, _land(original)
+    ground = [(place % size, place // size) for place, piece in enumerate(land) if piece >= 0]
+    home = land[min((math.dist(tile, goal), tile[1] * size + tile[0]) for tile in ground)[1]]
+    mine = [tile for tile in ground if land[tile[1] * size + tile[0]] == home]
+    found = [goal]  # He was sent there before, so a way to it or up to it is known.
+    for across, down in ROUND[1:]:
+        wanted = goal[0] + across, goal[1] + down
+        best = min(mine, key=lambda tile: (math.dist(tile, wanted), tile))
+        if math.dist(best, wanted) <= CLEAR and best not in found:
+            found.append(best)
+    return tuple(found)
 
 
 def over_water(original: Original, player: Player, beach: tuple[int, int]) -> bool:

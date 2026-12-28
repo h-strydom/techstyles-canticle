@@ -13,6 +13,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
 - A Stone Thrower that came by ship, stands still for a minute and has something of yours about 12 tiles away is told to attack it. Before, it was left there for good.
 - Where only ships take an enemy, his soldiers there are sent on to you, also one whom the end of a voyage had not counted.
+- Enemy warships that go with a transport wait in open water off the beach, and no longer lie on it, where one could shut their own soldiers in. A ship that does nothing there while nothing of yours is near moves off.
+- Enemy soldiers who have reached the place they were sent to after landing go on to your nearest building or person. Before, some stepped to and fro there for minutes beside your Town Center.
+- When landed enemy soldiers see nothing of yours, they walk around that land and look, in place of standing where they arrived.
 - Coup: while you have no building left on the side of the water where you start, the Soga no longer send soldiers who stand at the river. A town on each side brings them by land as before.
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.

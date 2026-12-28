@@ -88,6 +88,8 @@ class Shore:
             and "c: wave)" not in actions + " ".join(facts)
             and "gl-shore-x" not in actions
             and "action-move -1 -1" not in actions
+            and "c: 922" not in actions
+            and "ship-in-the-way" not in actions
         ]
         for facts, actions in parts:  # What holds from the start.
             if (
@@ -259,7 +261,10 @@ def test_what_lies_across_the_water_does_not_make_him_swing() -> None:
     shore = Shore(man)
     shore.yours = {BUILDING: [(62, 23)]}  # Your first town, on his own side of the river.
     for _ in range(3):
-        assert set(shore.turn()[0]) == {GOAL}
+        sent = shore.turn()[0]
+        assert sent  # He looks around on his side.
+        assert all(math.dist(place, GOAL) <= 30 for place in sent)
+        man.at = sent[-1]
 
 
 def test_one_who_was_sent_before_goes_on_to_who_stands_10_tiles_away() -> None:

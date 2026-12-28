@@ -16,6 +16,10 @@
 ; Who came by ship and has nothing left to do is sent on an errand: to what is left of the person.
 (defconst landed 4)
 (defconst errand 5)
+; So near to the goal somebody has arrived: a group of five stands so wide. From there on nobody orders him to the goal,
+; because an order that comes again keeps him from ever reading idle.
+(defconst landed-there 4)
+(defconst walking 600)
 ; Siege weapons with nothing to do. They are looked at one at a time.
 (defconst thrower 6)
 (defconst gl-mark-landed 216)
@@ -112,10 +116,16 @@
     (set-goal gl-errand 0)
 )
 
+; round
+; Nothing of the person is in sight. The idle ones walk to the next place and take up what they see on the way. The mark
+; of an errand keeps the order of the landing off them.
 (defrule
     (goal gl-errand 3)
 =>
-    (up-target-point gl-inland-x action-attack-move -1 -1)
+    (up-modify-group-flag 1 c: errand)
+    (up-target-point gl-errand-x action-attack-move -1 -1)
+    (up-modify-goal gl-round c:+ 1)
+    (up-modify-goal gl-round c:mod round-places)
 )
 
 (defrule
@@ -153,7 +163,7 @@
 =>
     (up-get-point position-object gl-errand-own-x)
     (up-set-target-point gl-errand-own-x)
-    (up-filter-distance c: -1 c: 12)
+    (up-filter-distance c: -1 c: 14)
     (up-find-remote c: building-class c: 1)
     (up-find-remote c: villager-class c: 1)
     (up-find-remote c: infantry-class c: 1)
@@ -346,11 +356,38 @@
 )
 
 ; escort
+; Who has arrived may still read as walking, for minutes. He is as free as an idle one.
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
+=>
+    (up-full-reset-search)
+    (up-find-local c: infantry-class c: 40)
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
+    (up-remove-objects search-local object-data-group-flag != landed)
+    (up-remove-objects search-local object-data-action != walking)
+    (up-set-target-point gl-inland-x)
+    (up-remove-objects search-local object-data-distance c:> landed-there)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 6)
+    (up-compare-goal gl-ashore > 0)
+    (up-compare-goal gl-found > 0)
+=>
+    (up-create-group 0 0 c: errand)
+    (set-goal gl-errand 1)
+)
+
 ; Who came by ship and does nothing. It reads what they do before the order below is given. Whoever has no mark of a
 ; landed man or of an errand has a lower one.
 (defrule
     (timer-triggered 6)
     (up-compare-goal gl-ashore > 0)
+    (goal gl-errand 0)
 =>
     (up-full-reset-search)
     (up-find-local c: infantry-class c: 40)
@@ -390,6 +427,8 @@
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
     (up-remove-objects search-local object-data-group-flag == errand)
+    (up-set-target-point gl-inland-x)
+    (up-remove-objects search-local object-data-distance c:<= landed-there)
     (up-target-point gl-inland-x action-attack-move -1 -1)
 )
 
