@@ -1,13 +1,13 @@
 """What a battle pays, as a list of rewards. A new kind of reward is one more function in `KINDS`.
 
-A win pays by the worth of the battle. A loss pays only for enemies that really fell by your doing, and less than
-the win. Giving up must never be the fastest way to earn: the first enemies pay less than their share of the whole,
-and as long as fewer than half fell it stays under half of what winning a plain duel pays.
+A win pays by the worth of the battle. A loss pays for how far you broke each enemy, and less than the win. Giving
+up must never be the fastest way to earn: next to nothing broken pays nothing, the pay rises faster than what was
+broken, and as long as fewer than half fell it stays under half of what winning a plain duel pays.
 """
 
 import math
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from crucible.melee.model import Item, Rolled
@@ -67,13 +67,18 @@ def _plain_duel(prices: Prices) -> int:
     return math.floor(prices.levels["moderate"] * prices.enemy * prices.glory)
 
 
-def lost(rolled: Rolled, prices: Prices, *, down: int) -> list[Reward]:
-    """Pay a loss. `down` is how many enemies really fell by your doing."""
+def lost(rolled: Rolled, prices: Prices, *, broken: Sequence[float]) -> list[Reward]:
+    """Pay a loss. `broken` says for each enemy how much of him you destroyed, by worth: 0 nothing, 1 he fell."""
     full = _glory(rolled, worth(rolled, prices), prices, random.Random(0))[0].amount
     enemies = len(rolled.enemies)
-    down = max(0, min(down, enemies - 1))  # on a loss, one enemy at least still stands
-    amount = math.floor(full * prices.loss_share * (down / enemies) ** 2)
-    if 2 * down < enemies:
-        first = (enemies + 1) // 2  # how many enemies are half of them
-        amount = min(amount, (_plain_duel(prices) - 1) // 2 * down // first)
+    parts = [min(1.0, max(0.0, part)) for part in broken[:enemies]]  # max first: what is no number counts as 0
+    total = sum(parts)
+    if total < prices.loss_from:
+        return []
+    share = prices.loss_share_duel if enemies == 1 else prices.loss_share
+    amount = math.floor(full * share * (total / enemies) ** 2)
+    if 2 * parts.count(1.0) < enemies:
+        half = (enemies + 1) // 2  # how many enemies are half of them
+        amount = min(amount, math.floor((_plain_duel(prices) - 1) // 2 * min(1.0, total / half)))
+    amount = min(max(1, amount), full - 1)
     return [Reward("glory", amount)] if amount > 0 else []

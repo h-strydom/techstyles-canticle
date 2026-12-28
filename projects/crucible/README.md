@@ -21,7 +21,7 @@ They are in `src/crucible/melee/`, without a screen. No battle can be played fro
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
 | Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
 | Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory only for enemies that really fell by your doing. The first ones pay less than their share, and while fewer than half fell it stays under half of a plain duel won on Moderate. So a lost duel pays nothing |
+| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so a resignation pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell any loss stays under half of a plain duel won on Moderate |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
 
@@ -37,7 +37,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 
 ### Left for the battle
 
-- The report must say how many enemies fell by your own doing. In a free for all, those that fell to each other do not count.
+- Task of #4296: the measure of how far each enemy was broken, from 0 to 1: the worth of his units and buildings that you destroyed, against all he had. XS can count it in the game. A fallen enemy is 1. What enemies destroyed of each other does not count. The report carries it, one number for each enemy, into `Result.broken`.
 - The report carries the mark of the load (`Save.mark`), which `progress.start` draws anew each time.
 - Proofs in the packed file, proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 

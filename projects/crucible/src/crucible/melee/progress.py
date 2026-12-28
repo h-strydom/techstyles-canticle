@@ -18,7 +18,7 @@ class Result:
 
     mark: int
     won: bool
-    down: int = 0  # enemies that really fell, by your own doing: not those that fell to each other
+    broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed: 0 nothing, 1 he fell
 
 
 def roll_next(save: Save, pool: Pool, prices: Prices, setup: Setup) -> Save:
@@ -84,7 +84,7 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
     battle = save.playing
     if battle is None or result.mark != save.mark:
         return save, []
-    rewards = won(battle, prices) if result.won else lost(battle, prices, down=result.down)
+    rewards = won(battle, prices) if result.won else lost(battle, prices, broken=result.broken)
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max

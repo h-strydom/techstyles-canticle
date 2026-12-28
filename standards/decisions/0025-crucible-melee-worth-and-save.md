@@ -1,6 +1,6 @@
 # 0025: One worth for each Grand Melee, and a save that is one file
 
-Status: accepted
+Status: superseded by 0026
 Date: 2026-12-29
 
 ## Context
