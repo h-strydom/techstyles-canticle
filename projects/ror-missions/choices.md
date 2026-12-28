@@ -4,6 +4,18 @@ What no source says, and the build does all the same. One line for each mission,
 
 For all missions: the sizes of waves, the minutes between them, the number of villagers and how the three levels change these are first guesses.
 
+Where the trained soldiers of a town gather is chosen from the map, near the buildings that trained them ([rally.py](src/ror_missions/rally.py)). The Danaans of mission 6 of Glory of Greece have no such place and gather beside their Stable as before.
+
+These keep their pause between attacks on Hard although their town stands behind them:
+
+| Opponent | Why |
+|---|---|
+| Ave Caesar 2, player 5 | The pause is already under two and a half minutes |
+| Yamato 2, player 2 | The same |
+| Reign of the Hittites 2, player 4 | It is two and a half minutes on Hard already |
+| The fleet of The Rise of Rome 2, player 2 | His town pays for attacks of this size only at the pause of the document (food and gold) |
+| The fleet of The Rise of Rome 6, player 3 | The same |
+
 ## Ascent of Egypt
 
 | Mission | Choice |

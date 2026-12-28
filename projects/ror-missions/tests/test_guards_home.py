@@ -134,6 +134,24 @@ def _called(
     return called
 
 
+def called_to(mission: str, number: int, man: tuple[float, float]) -> list[tuple[int, int]]:
+    """Give the posts to which the script of an opponent calls a man who stands somewhere."""
+    text = script_for(load(MISSIONS[mission]), mission, number)
+    own = [rule for rule in rules(text) if BACK in rule or "up-find-local" in rule or "gl-back-x" in rule]
+    stray, found = Stray(man, (), 0), list[tuple[int, int]]()
+    for rule in own:
+        facts, _, actions = rule.partition("=>")
+        if not re.search(r"goal gl-busy-(\d+) 0", facts):
+            continue
+        for action in re.finditer(r"\((up-[^()]*|set-goal gl-back[^()]*)\)", actions.partition("(defconst")[0]):
+            words = str(action[1]).split()
+            if words[0] == "up-target-point" and stray.found:
+                found.append((stray.goals["gl-back-x"], stray.goals["gl-back-y"]))
+                stray.found = False
+            stray.do(words)
+    return found
+
+
 def _all_posts() -> list[tuple[str, list[tuple[int, int]]]]:
     return [
         (f"{name} {number}", posts)

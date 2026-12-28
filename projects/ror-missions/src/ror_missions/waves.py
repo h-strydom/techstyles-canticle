@@ -65,6 +65,7 @@ class Leader:
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
     alone: bool = False  # He starts without a villager.
     over_water: bool = False  # Whoever his transport sets ashore cannot walk home.
+    gathers: tuple[tuple[int, int], ...] = ()  # Places with room for those who stand at home (rally.py).
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:

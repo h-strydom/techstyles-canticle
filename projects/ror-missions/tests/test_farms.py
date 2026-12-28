@@ -53,7 +53,9 @@ def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, numb
     wanted = numbers(level, settings.all_settings()[mission][str(number)])["gl-villagers-wanted"]
     farms = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
     # More come for those who move to the food, and two come early while food is short.
-    (rule,) = (each for each in farms if "gl-farms-short" not in each and "food-amount" not in each)
+    (rule,) = (
+        each for each in farms if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each
+    )
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
         if asked:  # One line is one condition, and its parts are alternatives.
@@ -84,4 +86,4 @@ def test_whose_transport_is_in_time_anyway_does_not_wait_with_his_farms(mission:
     assert waiting  # His warships still wait.
     builds = [rule for rule in waiting if "(build " in rule.partition("=>")[2]]
     builds = [rule for rule in builds if "gl-built" not in rule]  # One more that trains waits too (production.py).
-    assert all("gl-farms-short" in rule for rule in builds)  # Only the further Farms of those who move leave wood.
+    assert all("gl-farms-short" in rule or "gl-farms-fed" in rule for rule in builds)  # Only further Farms leave wood.

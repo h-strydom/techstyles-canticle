@@ -1,9 +1,9 @@
 """Gives a town of Hard as many buildings that train as its economy can feed, and more soldiers with them.
 
 The owner, 2026-12-28, after playing: a combat town with a full economy should push for 4 or 5 buildings that train, a
-smaller one for fewer and a larger one for more (#4286). By the villagers that work: up to 10, two; up to 18, three;
-up to 26, four; up to 34, five; beyond, six. They train at once, and each number of the sheet grows by a quarter for
-every building that he goes for beyond two. What the sheet builds stays the least.
+smaller one for fewer and a larger one for more (#4286). By the villagers that work: up to 15, two; up to 22, three;
+up to 32, four; up to 39, five; from 40, six, which only the largest towns reach. They train at once, and each number
+of the sheet grows by a quarter for every building that he goes for beyond two. What the sheet builds stays the least.
 
 Only kinds that he trains from the start, so that the mission and his age allow them, the ones he uses most first. One
 building at a time, and only with wood to spare, so that villagers, Farms and soldiers are paid first. Only on Hard,
@@ -30,7 +30,7 @@ TRAINS_AT = {
     "Dock": ("Scout Ship", "War Galley", "Trireme", "Fire Galley", "Catapult Trireme"),
 }
 # From so many working villagers on he goes for so many buildings.
-ECONOMY = ((0, 2), (11, 3), (19, 4), (27, 5), (35, 6))
+ECONOMY = ((0, 2), (16, 3), (23, 4), (33, 5), (40, 6))
 AT_ONCE = 14  # Actions of one rule.
 WANTED = r"g:< gl-wanted-(\d+)"
 SPARE_WOOD = 300  # The dearest of these buildings costs 200, so a Farm or a House can still be paid.

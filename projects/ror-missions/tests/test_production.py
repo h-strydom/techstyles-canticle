@@ -10,10 +10,12 @@ import pytest
 from mission_reading import MISSIONS, rules
 from stand_in import COMPARE
 
+from ror_missions.army_defaults import with_army
+from ror_missions.economy import settle
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
-from ror_missions.production import order, weights
-from ror_missions.settings import all_settings, rome_id
+from ror_missions.production import ECONOMY, order, weights
+from ror_missions.settings import all_settings, numbers, rome_id
 
 CANAAN = ("ascent-of-egypt-12", 2)
 BARRACKS, RANGE, STABLE = rome_id("Barracks"), rome_id("Archery Range"), rome_id("Stable")
@@ -93,12 +95,13 @@ def test_the_kinds_he_uses_most_get_their_buildings_first() -> None:
     ("villagers", "standing", "total"),
     [
         (8, {}, 2),
-        (15, {}, 3),
-        (24, {}, 4),
-        (30, {}, 5),
+        (15, {}, 2),
+        (16, {}, 3),
+        (30, {}, 4),
+        (33, {}, 5),
         (40, {}, 6),
         (8, {BARRACKS: 2, RANGE: 1}, 3),  # What stands is kept, and nothing is added.
-        (27, {BARRACKS: 2, RANGE: 1}, 5),
+        (27, {BARRACKS: 2, RANGE: 1}, 4),
     ],
 )
 def test_the_economy_says_how_many_train(villagers: int, standing: dict[int, int], total: int) -> None:
@@ -135,3 +138,22 @@ def test_more_buildings_mean_more_soldiers() -> None:
 
 def test_a_town_by_sea_goes_for_docks_alone() -> None:
     assert set(weights(all_settings()["ascent-of-egypt-10"]["2"])) == {"Dock"}
+
+
+def test_most_towns_of_hard_go_for_four_or_five_and_six_stays_rare() -> None:
+    """The owner: 4 or 5 on a full economy, more only for a larger one."""
+    found = list[int]()
+    for mission, players in all_settings().items():
+        for number, his in players.items():
+            if weights(his) or (his.get("attack", {}).get("how") == "ships" and "town" in his):
+                player = load(MISSIONS[mission]).players[int(number) - 1]
+                settled = with_army(settle(player, his), player)
+                if not weights(settled):
+                    continue
+                villagers = numbers("hard", settled)["gl-villagers-wanted"]
+                target = max(target for least, target in ECONOMY if villagers >= least)
+                found.append(min(target, settled.get("paid", {}).get("hard", {}).get("makers", target)))
+    count = Counter(found)
+    assert count[4] + count[5] > len(found) / 2, count
+    assert count[6] <= len(found) * 0.15, count
+    assert count[2] <= len(found) * 0.15, count

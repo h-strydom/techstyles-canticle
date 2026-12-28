@@ -14,7 +14,7 @@ from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import settle
 from ror_missions.fleet import fleet
-from ror_missions.gatherers import balance, balances
+from ror_missions.gatherers import balance, balances, feeding
 from ror_missions.guards_home import Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -25,6 +25,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
+from ror_missions.rally import places
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
 from ror_missions.settings import (
@@ -380,6 +381,7 @@ def general(
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
         moving = [balance(waits)] if balances(settings) else []
+        moving.append(feeding(settings, waits))
         parts += [_town_script(waits, alone=leads.alone), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
@@ -396,7 +398,8 @@ def general(
         parts += [*waves(leads, settings), peek(settings)]
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
-    parts.append(going_home(homes, settings.get("helps", 0), leads.beaches if "landing" in settings else ()))
+    beaches = leads.beaches if "landing" in settings else ()
+    parts.append(going_home(homes, settings.get("helps", 0), beaches, leads.gathers))
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
     return "\n".join(part for part in (text, clearing(text)) if part)
 
@@ -466,7 +469,9 @@ def script_for(original: Original, mission: str, number: int) -> str:
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = "follows" not in attack and attack.get("how") != "skirmish"
-    text = general(settings, leads, stops, ships, home_posts(player) if stays else ())
+    gathers = places(original, player) if stays and "trains" in settings else []
+    homes = home_posts(player, gathers) if stays else []
+    text = general(settings, replace(leads, gathers=tuple(gathers)), stops, ships, homes)
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

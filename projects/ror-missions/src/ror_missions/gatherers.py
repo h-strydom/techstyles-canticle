@@ -15,7 +15,7 @@ Only a town that attacks has this. One that never does, or that its sheet calls 
 from typing import NamedTuple
 
 from ror_missions.our_scripts import Rules
-from ror_missions.settings import Settings
+from ror_missions.settings import Settings, presses
 
 
 class Bounds(NamedTuple):
@@ -115,6 +115,40 @@ def balance(waits: list[str]) -> str:
             *waits,
             "or (goal gl-moved-wood-food 1) (goal gl-moved-gold-food 1)",
             "up-compare-goal gl-farms g:< gl-farms-short",
+            f"wood-amount >= {FARM_WOOD}",
+            "up-pending-objects c: farm-first < 2",
+            "can-build farm-first",
+        ],
+        ["build farm-first"],
+    )
+    return "\n".join(rules.lines).strip("\n")
+
+
+FED = 273  # A goal: so many Farms his food gatherers need.
+
+
+def feeding(settings: Settings, waits: list[str]) -> str:
+    """Return the rules that give each gatherer of food a Farm once no wild food is within reach (#4286).
+
+    For towns that pay for attacks: what economy.py counts they can only bring with a place to work.
+    """
+    if not presses(settings) or "monument" in settings.get("town", {}):  # His wood is for the monument.
+        return ""
+    rules = Rules()
+    rules.constant("gl-farms-fed", FED)
+    rules.rule(
+        ["true"],
+        [
+            "up-modify-goal gl-farms-fed g:= gl-villagers",
+            "up-modify-goal gl-farms-fed s:* sn-food-gatherer-percentage",
+            "up-modify-goal gl-farms-fed c:/ 100",
+        ],
+    )
+    rules.rule(
+        [
+            *waits,
+            "up-compare-goal gl-farms g:< gl-farms-fed",
+            f"or (dropsite-min-distance food < 1) (dropsite-min-distance food > {REACH})",
             f"wood-amount >= {FARM_WOOD}",
             "up-pending-objects c: farm-first < 2",
             "can-build farm-first",
