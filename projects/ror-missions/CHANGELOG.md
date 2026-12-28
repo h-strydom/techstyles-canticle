@@ -203,7 +203,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
 ### Ascent of Egypt
 
-- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt therefore gets to its 2000 food somewhat sooner.
+- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt is meant to need as long for its 2000 food as before.
 
 ### Glory of Greece
 
