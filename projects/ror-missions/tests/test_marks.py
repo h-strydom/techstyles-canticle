@@ -98,5 +98,5 @@ def test_a_round_of_waves_and_landings_keeps_each_mark_to_its_own() -> None:
 
 def test_a_landing_does_not_pick_before_a_new_wave_is_marked() -> None:
     """The game counts a new group a pass later, and the landing stands in front of the waves."""
-    (pick,) = _with("(up-create-group 0 0 c: landing)")
+    (pick,) = _with("(set-goal gl-picking 1)")
     assert "(or (goal gl-left 0) (up-group-size c: wave < 1))" in pick.partition("=>")[0]

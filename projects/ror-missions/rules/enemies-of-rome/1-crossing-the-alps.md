@@ -162,3 +162,4 @@ Status: proposed
 - **Guards or hunters?** A player says that after an update all opponents chased him over the whole map. The full guide met only those on its way. We build guards until somebody has seen the hunt.
 - The Tribesmen (2) and the Roman Army (4) build a Market, so that they can farm.
 - The Tribesmen (2) and the Roman Army (4) can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
+- **When something joins you**, a message in the middle of the screen says so: "Broad Swordsmen have joined you" (2 groups). With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

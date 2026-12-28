@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
+from ror_missions.cut_off import cut_off_by_water
 from ror_missions.goals import PERSONS
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
@@ -16,6 +17,7 @@ from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
+from ror_missions.surplus import add_the_spare, take_the_spare_off
 
 LONGEST = 20  # Facts and actions of one rule together.
 TARGETS = {
@@ -60,6 +62,7 @@ class Leader:
     beaches: tuple[tuple[int, int], ...] = ()  # Where his transport lands, when he has one.
     cut: tuple[tuple[int, int, int], ...] = ()  # Circles over what his soldiers cannot reach on foot.
     person: tuple[int, int] = (0, 0)  # His camp, for who goes for a rival before that.
+    alone: bool = False  # He starts without a villager.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -83,7 +86,8 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     else:
         goal = beside(original, player, camp(original))
     home = beside(original, player, camp(original)) if "rival" in attack else (0, 0)
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home)
+    alone = not any(object_name(thing.kind) == "Villager" for thing in player.objects)
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home, alone=alone)
 
 
 def _seat(player: Player) -> tuple[int, int]:
@@ -252,6 +256,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
         rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     when = [
+        *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
         "goal gl-left 0" if skirmish else "up-group-size c: wave < 1",
@@ -260,6 +265,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
     ]
+    add_the_spare(rules, settings)
     if _mixes(attack):
         kinds = _kinds(attack)
         for name, value in goals(kinds).items():
@@ -286,6 +292,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if first > largest:
         later = attack.get("smallest", 1)
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
+    take_the_spare_off(rules, settings)
 
 
 def _nearest() -> list[str]:

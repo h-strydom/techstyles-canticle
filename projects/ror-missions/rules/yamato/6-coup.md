@@ -81,6 +81,7 @@ Status: proposed
 - **Does** (seen): Asks for 200 gold at minute 3, and again every 3 minutes, always the same amount. With the fee you pay 250.
 - **Does** (seen): Gives you 30 seconds to pay. The first missed payment makes it your enemy for good, and then you have to fight it.
 - **Does** (described, Full guide): As your enemy it follows you over the water with Triremes and Catapult Triremes, and lands Archers, Horse Archers and Catapults.
+- **Does** (assumed): While you have no building left on the side of the water where you start, it comes by ship only: a wave by land stood at the river (seen on 2026-12-28, from minute 6 to 30). With a building there, also beside one across, it comes by land as well.
 - **You** (shown): Pay, trade for gold with the Fujiwara, or move to the empty town beside them at (77, 87).
 - **Settings** (assumed): first attack minute 1, counted from the start of the war; size 5 to 15; target your town; never as long as you pay.
 
@@ -105,3 +106,4 @@ Status: proposed
 - Until your war the Soga see the Fujiwara as an ally and the Fujiwara see the Soga as an enemy, as in the file. From then on both are enemies.
 - **To look at in the game:** the tribute is read from the stock number 452, "P2 Tribute". A trigger stores it as a resource, and it counts what you sent in every resource and not only gold. The game has no count of gold alone.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
+- **When something joins you**, a message in the middle of the screen says so: "A town has joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.

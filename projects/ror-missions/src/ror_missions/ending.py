@@ -27,6 +27,7 @@ from ror_missions.goals import (
     you,
 )
 from ror_missions.handover import hand_over
+from ror_missions.joined import Screen
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
@@ -564,7 +565,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             _hold_wonder(scenario, original, player)
     if original.victory["mode"] == MODES.index("standard"):
         _standard(scenario, original, numbers, mission)
-    hand_over(scenario, original, numbers, mission)
+    hand_over(Screen(scenario, you(original).number, reader.variable), scenario, original, numbers, mission)
     show(scenario, original, mission)
     reinforce(scenario, original, numbers, mission)
     trickle(scenario, original, numbers, mission)

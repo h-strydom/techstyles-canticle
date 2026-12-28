@@ -169,3 +169,4 @@ Status: proposed
 - Vitellius and Otho build a Market, so that they can farm. Galba builds a lost Barracks or Stable again.
 - Otho can build a farm once as many villagers live as are wanted on the level, where that is under 8. Before, a farm took 8 villagers, so on some levels there was none.
 - **At second 0** (computed from the places in the file, not seen in the game): four Long Swordsmen of Vitellius stand a tile from your four Legions at the Wonder, so they fight at once, and not from minute 2. We leave the places as the file has them.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you" (3 groups), "A camp has joined you", "Houses have joined you", "A House has joined you", "A Storage Pit has joined you", "A Dock has joined you", "Villagers have joined you", "Priests have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
