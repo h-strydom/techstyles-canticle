@@ -41,12 +41,28 @@ def _shape(canvas: Canvas, count: int, *, loose: bool) -> tuple[Tile, ...]:
     return tuple(found)
 
 
+def _disc(canvas: Canvas, count: int) -> tuple[Tile, ...]:
+    """Return the tiles of a round shape with a rough edge."""
+    reach = range(-int(math.sqrt(count)) - 1, int(math.sqrt(count)) + 2)
+    rough = [(math.hypot(x, y) + canvas.random.uniform(0, 1.2), (x, y)) for x in reach for y in reach]
+    return tuple(tile for _, tile in sorted(rough)[:count])
+
+
 def _bounded(group: Group, *, walled: bool, reach: float) -> Group:
     """Keep a group inside the walls or beyond them, and inside what a start has room for."""
     if walled and group.outside:
         return replace(group, near=RADIUS + 4, far=RADIUS + 8)
     limit = min(reach, RADIUS - 3) if walled else reach
     return replace(group, near=min(group.near, limit - 7), far=min(group.far, limit))
+
+
+def _room_behind(canvas: Canvas) -> float:
+    """Return how far behind a start objects can lie, the same for all."""
+    if canvas.rim is None:
+        return EDGE - 3
+    first = canvas.seats[0]
+    ring = math.dist((first.x, first.y), (canvas.size / 2, canvas.size / 2))
+    return min(EDGE - 3, canvas.rim.depth_at(first.angle) - ring - 4)
 
 
 def _placed(canvas: Canvas, groups: Sequence[Group], gap: float) -> list[Design] | None:
@@ -57,11 +73,14 @@ def _placed(canvas: Canvas, groups: Sequence[Group], gap: float) -> list[Design]
         for _ in range(100):
             angle, distance = canvas.random.uniform(0, math.tau), canvas.random.uniform(group.near, group.far)
             at = turned((distance, 0), angle)
-            if -at[0] > EDGE - canvas.edge - 2:  # behind a start the map ends soon
+            if -at[0] > _room_behind(canvas):  # behind a start the map ends soon
                 continue
             apart = (gap / 2 if group.kind is Kind.TREE else gap) + radius
             if all(math.dist(at, o.at) >= apart + math.sqrt(o.group.count) * 0.6 for o in found):
-                found.append(Design(group, at, _shape(canvas, group.count, loose=group.loose)))
+                shape = (
+                    _disc(canvas, group.count) if group.kind is None else _shape(canvas, group.count, loose=group.loose)
+                )
+                found.append(Design(group, at, shape))
                 break
         else:
             return None
@@ -90,8 +109,8 @@ def _quarter(tile: Tile, quarters: int) -> Tile:
     return x, y
 
 
-def _spiral(quarters: int) -> list[Tile]:
-    steps = range(-SEARCH, SEARCH + 1)
+def _spiral(quarters: int, far: int) -> list[Tile]:
+    steps = range(-far, far + 1)
     near = sorted(((x, y) for x in steps for y in steps), key=lambda t: (math.hypot(*t), t))
     return [_quarter(step, quarters) for step in near]
 
@@ -107,11 +126,15 @@ def stamp(canvas: Canvas, seat: Seat, designs: Sequence[Design]) -> None:
         dx, dy = turned(each.at, seat.facing)
         anchor = (math.floor(seat.x + dx), math.floor(seat.y + dy))
         shape = [_quarter(tile, quarters) for tile in each.shape]
-        for sx, sy in _spiral(quarters):
+        fits = canvas.free_for_water if each.group.kind is None else canvas.free
+        for sx, sy in _spiral(quarters, SEARCH * (3 if each.group.kind is None else 1)):
             tiles = [(anchor[0] + sx + x, anchor[1] + sy + y) for x, y in shape]
-            if all(canvas.free(tile) for tile in tiles):
+            if all(fits(tile) for tile in tiles):
                 break
         else:
             raise NoPlaceError
+        if each.group.kind is None:
+            canvas.flood(tiles)
+            continue
         for x, y in tiles:
             canvas.add(each.group.kind, x + 0.5, y + 0.5, margin=2)

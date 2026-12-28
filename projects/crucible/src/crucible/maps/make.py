@@ -6,11 +6,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from crucible.field import Field, Kind
-from crucible.maps import finish, groups, start, terrain, walls
+from crucible.maps import finish, groups, ponds, start, terrain, walls
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import problems
 from crucible.maps.dials import filled
+from crucible.maps.rim import Rim
 from crucible.maps.seats import SIZES, Seat, seats
 
 TRIES = 20
@@ -56,9 +57,10 @@ def attempt(spec: Spec, number: int) -> Field:
     archetype = ARCHETYPES[spec.archetype]
     dials = filled(archetype.dials, spec.dials)
     rng = random.Random(f"{spec.seed}:{number}")
-    # A rim of forest along the border would shut in what stands there.
-    edge = archetype.rim + 4 if archetype.rim else 1
-    canvas = Canvas(rng, SIZES[len(spec.teams)], seats(rng, spec.teams), edge)
+    size = SIZES[len(spec.teams)]
+    canvas = Canvas(rng, size, seats(rng, spec.teams))
+    if archetype.rim:
+        canvas.rim = Rim.of(rng, size, canvas.seats)
     walled = dials["start"] != "open"
     if archetype.closed:
         terrain.close(canvas, walled=walled, ways=int(dials["ways"]))
@@ -69,23 +71,22 @@ def attempt(spec: Spec, number: int) -> Field:
             walls.build(canvas, seat, dials["start"], ring)
     if archetype.closed:
         terrain.pockets(canvas)
-    wanted = start.groups(dials)
-    if walled:  # wood to begin with inside the walls, as nobody wants to open them for it
-        wanted = [start.Group(Kind.TREE, 28, 11, 15), start.Group(Kind.TREE, 24, 11, 15), *wanted]
+    wanted = start.groups(dials, pond=rng.randint(16, 28))
     reach = (terrain.WALLED_CLEARING if walled else terrain.CLEARING) - 4 if archetype.closed else 28.0
     designs = groups.design(canvas, wanted, walled=walled, reach=reach)
+    terrain.dig_pit(canvas, archetype)
     for seat in canvas.seats:
         groups.stamp(canvas, seat, designs)
-    if dials["ponds"] == "ponds":
-        terrain.ponds(canvas, archetype)
     terrain.middle(canvas, archetype, dials)
+    if dials["ponds"] == "ponds":
+        ponds.further_out(canvas, archetype)
     terrain.forests(canvas, archetype)
     heights = finish.heights(canvas, archetype)
-    soil = finish.ground(canvas, archetype)  # lone trees are not in the forest yet, and stand on open ground
+    soil = finish.ground(canvas)  # lone trees are not in the forest yet, and stand on open ground
     for x, y in sorted(canvas.forest):
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
     finish.decorate(canvas)
-    return Field(canvas.size, tuple(canvas.things), soil, heights)
+    return Field(canvas.size, tuple(canvas.things), soil, heights, spec.teams)
 
 
 def make(spec: Spec) -> Field:

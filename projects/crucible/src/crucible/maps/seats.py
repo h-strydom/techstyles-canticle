@@ -35,6 +35,7 @@ def seats(rng: random.Random, teams: Sequence[int]) -> tuple[Seat, ...]:
     found: list[Seat] = []
     for place, number in enumerate(order):
         angle = first + math.tau * place / len(teams)
-        x, y = round(size / 2 + ring * math.cos(angle)), round(size / 2 + ring * math.sin(angle))
+        # Rounded twice, so that the last digit of a sine decides no tile.
+        x, y = (round(round(size / 2 + ring * each, 6)) for each in (math.cos(angle), math.sin(angle)))
         found.append(Seat(number + 1, teams[number], x, y, angle))
     return tuple(found)

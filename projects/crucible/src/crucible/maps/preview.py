@@ -5,9 +5,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from PIL import Image, ImageDraw
+
 from crucible.field import DECORATION, Field, Ground, Kind, Thing
-from crucible.maps import letters
-from crucible.maps.png import Colour, Picture
+
+Colour = tuple[int, int, int]
 
 GROUNDS: dict[int, Colour] = {
     Ground.GRASS: (112, 142, 62),
@@ -59,10 +61,16 @@ class Shown:
 
 
 def _shade(colour: Colour, height: int) -> Colour:
-    return tuple(min(255, value + 9 * height) for value in colour)  # pyright: ignore[reportReturnType] three in, three out
+    red, green, blue = (min(255, value + 9 * height) for value in colour)
+    return red, green, blue
 
 
-def _draw(picture: Picture, field: Field, left: int, top: int, scale: float) -> None:
+def _box(picture: ImageDraw.ImageDraw, corner: tuple[int, int], size: tuple[int, int], colour: Colour) -> None:
+    (left, top), (width, height) = corner, size
+    picture.rectangle((left, top, left + width - 1, top + height - 1), fill=colour)
+
+
+def _draw(picture: ImageDraw.ImageDraw, field: Field, left: int, top: int, scale: float) -> None:
     def at(value: float) -> int:
         return int(value * scale)
 
@@ -72,30 +80,31 @@ def _draw(picture: Picture, field: Field, left: int, top: int, scale: float) -> 
             ground = field.ground[n] if field.ground else Ground.GRASS
             height = field.heights[n] if field.heights else 0
             colour = _shade(GROUNDS[ground], height)
-            picture.box(left + at(x), top + at(y), at(x + 1) - at(x), at(y + 1) - at(y), colour)
+            _box(picture, (left + at(x), top + at(y)), (at(x + 1) - at(x), at(y + 1) - at(y)), colour)
     for thing in sorted(field.things, key=lambda t: (t.kind not in DECORATION, t.player > 0)):
         _thing(picture, thing, left, top, scale)
 
 
-def _thing(picture: Picture, thing: Thing, left: int, top: int, scale: float) -> None:
+def _thing(picture: ImageDraw.ImageDraw, thing: Thing, left: int, top: int, scale: float) -> None:
     colour = OBJECTS.get(thing.kind) or PLAYER_COLOURS[thing.player - 1]
     for x, y in thing.tiles():
         inset = 1 if thing.kind in DECORATION or thing.kind is Kind.TREE else 0
         side = max(1, int((x + 1) * scale) - int(x * scale) - inset)
-        picture.box(left + int(x * scale), top + int(y * scale), side, side, colour)
+        _box(picture, (left + int(x * scale), top + int(y * scale)), (side, side), colour)
 
 
 def sheet(maps: Sequence[Shown], path: Path, *, columns: int = 4, width: int = 480) -> None:
     """Draw maps side by side into one PNG file, each `width` points wide."""
-    gap = 8
-    wrapped = [[part for text in shown.lines for part in textwrap.wrap(text, width // 8)] for shown in maps]
-    head = 12 * max(map(len, wrapped)) + 6
+    gap, line_height = 8, 14
+    wrapped = [[part for text in shown.lines for part in textwrap.wrap(text, width // 7)] for shown in maps]
+    head = line_height * max(map(len, wrapped)) + 6
     rows = (len(maps) + columns - 1) // columns
-    picture = Picture(columns * (width + gap) + gap, rows * (width + head + gap) + gap, BACK)
+    image = Image.new("RGB", (columns * (width + gap) + gap, rows * (width + head + gap) + gap), BACK)
+    picture = ImageDraw.Draw(image)
     for number, (shown, lines) in enumerate(zip(maps, wrapped, strict=True)):
         row, column = divmod(number, columns)
         left, top = gap + column * (width + gap), gap + row * (width + head + gap)
         for line, text in enumerate(lines):
-            letters.write(picture, (left, top + line * 12), text, TEXT)
+            picture.text((left, top + line * line_height), text, fill=TEXT, font_size=12)
         _draw(picture, shown.field, left, top + head, width / shown.field.size)
-    picture.save(path)
+    image.save(path)

@@ -5,13 +5,13 @@ from collections.abc import Sequence
 
 from crucible.field import Kind
 from crucible.maps.archetype import Archetype
-from crucible.maps.canvas import Canvas
+from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.dials import Dials
 from crucible.maps.seats import Seat
 from crucible.maps.shapes import Blob, Point, Tile, turned, way
 
 CLEARING, WALLED_CLEARING = 23, 27  # tiles of radius of a start in a closed map
-ALLY_WIDTH, WAY_WIDTH = 16, 6
+ALLY_WIDTH, WAY_WIDTH = 12, 6
 DUEL = 2  # players: their ways are the only ones, and bend far
 TOWN = 10  # tiles around a Town Center that stay free of forest and water
 MIDDLE_OPEN = 0.14  # part of the size around the middle without wild things: turned copies there form a rosette
@@ -43,7 +43,7 @@ def pit_radius(canvas: Canvas, archetype: Archetype) -> float:
 
 
 def _ring_ways(canvas: Canvas, ways: int) -> list[Blob]:
-    """Return the ways between each two neighbours on the ring. Teammates have one wide way."""
+    """Return the ways between each two neighbours on the ring."""
     seats, middle = canvas.seats, canvas.size / 2
     pairs: Sequence[tuple[Seat, Seat]] = list(zip(seats, (*seats[1:], seats[0]), strict=True))
     if len(seats) == DUEL:
@@ -58,11 +58,11 @@ def _ring_ways(canvas: Canvas, ways: int) -> list[Blob]:
         else:
             length = math.dist(centre, (middle, middle)) or 1.0
             out, far = ((centre[0] - middle) / length, (centre[1] - middle) / length), 22.0
-        for bend in (0.0,) if ally else bends:
+        for bend in bends:
             shift = far * bend
             if len(seats) > DUEL and bend > 0:  # outwards there is only so much map
                 shift = min(far, middle - 6 - math.dist(centre, (middle, middle)))
-            width = ALLY_WIDTH if ally else WAY_WIDTH
+            width = ALLY_WIDTH if ally and not bend else WAY_WIDTH  # between allies the straight way is wide
             found += way(canvas.random, (one.x, one.y), (other.x, other.y), (out[0] * shift, out[1] * shift), width)
     return found
 
@@ -89,33 +89,9 @@ def close(canvas: Canvas, *, walled: bool, ways: int) -> None:
         canvas.keep(opened, 0)
 
 
-def _wild(canvas: Canvas, archetype: Archetype) -> float:
+def wild_from(canvas: Canvas, archetype: Archetype) -> float:
     """Return how far from the middle wild things begin."""
     return max(pit_radius(canvas, archetype) + 6, MIDDLE_OPEN * canvas.size if len(canvas.seats) > DUEL else 0)
-
-
-def ponds(canvas: Canvas, archetype: Archetype) -> None:
-    """Add small ponds near the starts, and on an open map with few players some further out."""
-    further = not archetype.closed and len(canvas.seats) <= MANY
-    for away, inner in ((17.0, 0.0), (32.0, _wild(canvas, archetype))) if further else ((17.0, 0.0),):
-        first = canvas.seats[0]
-        distance, angle = canvas.random.uniform(away, away + 3), canvas.random.uniform(0, math.tau)
-        x, y = turned((distance, 0), angle)
-        if inner:
-            x, y = (
-                value - centre
-                for value, centre in zip(_somewhere(canvas, away, inner=inner), (first.x, first.y), strict=True)
-            )
-        pond = Blob.of(canvas.random, (first.x + x, first.y + y), canvas.random.uniform(2.5, 4))
-        for copy in _copies(canvas, pond):
-            shore = set(copy.tiles(canvas.size, grown=1.5))
-            towns = any(math.dist(tile, (s.x, s.y)) < TOWN for tile in shore for s in canvas.seats)
-            if towns or shore & (canvas.taken | canvas.kept):
-                continue
-            wet = {tile for tile in copy.tiles(canvas.size) if canvas.inside(tile)}
-            canvas.water |= wet
-            canvas.forest -= shore
-            canvas.keep(shore, 0)
 
 
 def _grow(canvas: Canvas, tiles: set[Tile]) -> None:
@@ -137,36 +113,56 @@ def forests(canvas: Canvas, archetype: Archetype) -> None:
             dx, dy = turned((x, y), seat.angle - first.angle)
             turn = Blob(seat.x + dx, seat.y + dy, wood.radius, wood.waves, wood.seed, seat.angle - first.angle)
             _grow(canvas, set(turn.tiles(canvas.size)))
-    inner = _wild(canvas, archetype)
+    inner = wild_from(canvas, archetype)
     for _ in range(archetype.forests):
         wild = Blob.of(canvas.random, _somewhere(canvas, 32, inner=inner), canvas.random.uniform(3, 6.5), rough=0.3)
         for copy in _copies(canvas, wild):
             _grow(canvas, set(copy.tiles(canvas.size)))
-    if archetype.rim:
-        _rim(canvas, archetype.rim)
+    if canvas.rim:
+        span = range(canvas.size)
+        _grow(canvas, {(x, y) for x in span for y in span if canvas.rim.covers((x, y))})
 
 
-def _rim(canvas: Canvas, width: int) -> None:
-    size = canvas.size
-    bumps = [
-        Blob.of(canvas.random, point, canvas.random.uniform(width - 2, width + 2), rough=0.3)
-        for n in range(0, size + 1, 6)
-        for point in ((n, 0), (n, size), (0, n), (size, n))
-    ]
-    for bump in bumps:
-        _grow(canvas, set(bump.tiles(size)))
-
-
-def _piles(canvas: Canvas, kind: Kind, count: int, centre: Point, spread: float) -> None:
-    """Put a pile once per player, turned around the middle. A copy that does not fit ends the try."""
+def _piles(canvas: Canvas, kind: Kind, count: int, centre: Point, spread: float) -> bool:
+    """Put a pile once per player, turned around the middle: all of them, or none where one does not fit."""
+    found: list[list[Tile]] = []
+    used: set[Tile] = set()
     for copy in _copies(canvas, Blob(centre[0], centre[1], spread, (), 0)):
         near = sorted(
-            (t for t in Blob(copy.x, copy.y, spread + 3, (), 0).tiles(canvas.size) if canvas.free(t)),
+            (t for t in Blob(copy.x, copy.y, spread + 3, (), 0).tiles(canvas.size) if canvas.free(t) and t not in used),
             # A little unevenness, so that a pile is no diamond.
-            key=lambda t: (math.dist((t[0] + 0.5, t[1] + 0.5), (copy.x, copy.y)) + (t[0] * 7 + t[1] * 13) % 5 / 4, t),
+            key=lambda t: (
+                round(math.dist((t[0] + 0.5, t[1] + 0.5), (copy.x, copy.y)), 6) + (t[0] * 7 + t[1] * 13) % 5 / 4,
+                t,
+            ),
         )
-        for x, y in near[:count]:
-            canvas.add(kind, x + 0.5, y + 0.5, margin=2)
+        if len(near) < count:
+            return False
+        found.append(near[:count])
+        used |= set(near[:count])
+    for x, y in (tile for pile in found for tile in pile):
+        canvas.add(kind, x + 0.5, y + 0.5, margin=2)
+    return True
+
+
+def _in_the_pit(canvas: Canvas, kind: Kind, count: int, centre: Point, spread: float) -> None:
+    if not _piles(canvas, kind, count, centre, spread):
+        raise NoPlaceError
+
+
+def _stray(canvas: Canvas, archetype: Archetype, kind: Kind) -> None:
+    """Put a small pile per player somewhere in the open."""
+    for _ in range(20):
+        if _piles(canvas, kind, 3, _somewhere(canvas, 34, inner=wild_from(canvas, archetype)), 1.0):
+            return
+    raise NoPlaceError
+
+
+def dig_pit(canvas: Canvas, archetype: Archetype) -> None:
+    """Choose the tiles of the pit in the middle, if the map has one."""
+    radius, centre = pit_radius(canvas, archetype), canvas.size / 2
+    if radius:
+        canvas.pit = set(Blob.of(canvas.random, (centre, centre), radius, rough=0.17).tiles(canvas.size))
 
 
 def middle(canvas: Canvas, archetype: Archetype, dials: Dials) -> None:
@@ -181,20 +177,21 @@ def middle(canvas: Canvas, archetype: Archetype, dials: Dials) -> None:
 
         match dials["middle"]:
             case "gold":
-                _piles(canvas, Kind.GOLD, 7, at(0.3, 0), 1.6)
-                _piles(canvas, Kind.GOLD, 6, at(0.72, math.pi), 1.5)
-                _piles(canvas, Kind.STONE, 4, at(0.7, 0), 1.2)
+                less = 2 if dials["mines"] == "few" else 0
+                _in_the_pit(canvas, Kind.GOLD, 7 - less, at(0.3, 0), 1.6)
+                _in_the_pit(canvas, Kind.GOLD, 6 - less, at(0.72, math.pi), 1.5)
+                _in_the_pit(canvas, Kind.STONE, 4, at(0.7, 0), 1.2)
             case "wood":
                 for copy in _copies(canvas, Blob.of(canvas.random, at(0.55, 0), radius * 0.34, rough=0.3)):
                     _grow(canvas, set(copy.tiles(canvas.size)))
-                _piles(canvas, Kind.GOLD, 4, at(0.82, math.pi), 1.2)
+                _in_the_pit(canvas, Kind.GOLD, 4, at(0.82, math.pi), 1.2)
             case _:
-                _piles(canvas, Kind.DEER, 6, at(0.35, 0), 3)
-                _piles(canvas, Kind.BOAR, 1, at(0.65, math.pi), 0.6)
-                _piles(canvas, Kind.BOAR, 1, at(0.8, 0), 0.6)
+                _in_the_pit(canvas, Kind.DEER, 6, at(0.35, 0), 3)
+                _in_the_pit(canvas, Kind.BOAR, 1, at(0.65, math.pi), 0.6)
+                _in_the_pit(canvas, Kind.BOAR, 1, at(0.8, 0), 0.6)
     for _ in range(archetype.extra_piles):
         for kind in (Kind.GOLD, Kind.STONE):
-            _piles(canvas, kind, 3, _somewhere(canvas, 34, inner=_wild(canvas, archetype)), 1.0)
+            _stray(canvas, archetype, kind)
 
 
 def pockets(canvas: Canvas) -> None:
@@ -205,5 +202,5 @@ def pockets(canvas: Canvas) -> None:
     for copy in _copies(canvas, hole):
         canvas.forest -= set(copy.tiles(canvas.size))
     x, y = halfway
-    _piles(canvas, Kind.GOLD, 4, (x - 3, y - 2), 1.2)
-    _piles(canvas, Kind.STONE, 3, (x + 3, y + 2), 1.0)
+    _ = _piles(canvas, Kind.GOLD, 4, (x - 3, y - 2), 1.2)
+    _ = _piles(canvas, Kind.STONE, 3, (x + 3, y + 2), 1.0)

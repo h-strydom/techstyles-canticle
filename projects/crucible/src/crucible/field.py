@@ -91,6 +91,7 @@ class Field:
     things: tuple[Thing, ...]
     ground: bytes = b""
     heights: bytes = b""
+    teams: tuple[int, ...] = ()  # of player 1, 2 and so on; empty means everyone against everyone
 
     def start(self, player: int) -> Thing:
         """Return the Town Center of a player."""

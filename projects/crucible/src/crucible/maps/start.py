@@ -23,7 +23,7 @@ FOOD_OF = {Kind.SHEEP: 100, Kind.BOAR: 340, Kind.DEER: 140, Kind.BERRIES: 125}
 class Group:
     """Objects of one kind that lie together. `loose` leaves gaps, as animals do."""
 
-    kind: Kind
+    kind: Kind | None  # none is water, a pond
     count: int
     near: float
     far: float
@@ -64,8 +64,11 @@ def _animals(food: str, prey: str, middle: str) -> list[Group]:
     return found
 
 
-def groups(dials: Dials) -> list[Group]:
-    """Return what each player gets near the start."""
+def groups(dials: Dials, *, pond: int) -> list[Group]:
+    """Return what each player gets near the start. `pond` is the number of tiles of water, if the dial asks."""
     middle = dials.get("middle", "")
+    # Wood to begin with inside the walls, as nobody wants to open them for it.
+    inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if dials["start"] != "open" else []
+    water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] == "ponds" else []
     trees = [Group(Kind.TREE, 1, 7, 18)] * 5  # lone trees, for the first wood
-    return [*_mines(dials["mines"], middle), *_animals(dials["food"], dials["prey"], middle), *trees]
+    return [*inside, *water, *_mines(dials["mines"], middle), *_animals(dials["food"], dials["prey"], middle), *trees]

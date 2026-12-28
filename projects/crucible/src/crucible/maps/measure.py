@@ -31,7 +31,8 @@ def near(field: Field, start: Thing, blocked: set[Tile]) -> dict[Kind, Found]:
         tile = (int(thing.x), int(thing.y))
         ways = beside(tile) if thing.kind in BLOCKS else (tile,)
         length = min((reach[way] for way in ways if way in reach), default=math.inf)
-        if length < math.inf:
+        # Wood counts whether or not a Villager can reach that tree today: the forest opens as it is cut.
+        if length < math.inf or thing.kind is Kind.TREE:
             old = found[thing.kind]
             found[thing.kind] = Found(old.count + 1, min(old.nearest, length))
     return found

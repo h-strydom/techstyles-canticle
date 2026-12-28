@@ -206,6 +206,7 @@ version = "0.1.0"
 source = { editable = "projects/crucible" }
 dependencies = [
     { name = "aoe2scenarioparser" },
+    { name = "pillow" },
     { name = "pywebview" },
     { name = "scenarios" },
 ]
@@ -218,6 +219,7 @@ build = [
 [package.metadata]
 requires-dist = [
     { name = "aoe2scenarioparser", specifier = "==0.9.9" },
+    { name = "pillow", specifier = ">=12,<13" },
     { name = "pywebview", specifier = "==6.2.1" },
     { name = "scenarios", editable = "tools/scenarios" },
 ]

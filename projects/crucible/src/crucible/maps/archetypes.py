@@ -16,7 +16,7 @@ GOLDEN_PIT = Archetype(
     (MIDDLE, START, MINES, FOOD, PREY, PONDS),
     woodlines=3,
     forests=3,
-    rim=5,
+    rim=True,
     pit=0.15,
 )
 BLACK_FOREST = Archetype(

@@ -7,7 +7,7 @@ from crucible.field import Ground, Kind
 from crucible.maps.archetype import Archetype
 from crucible.maps.canvas import Canvas
 from crucible.maps.shapes import Blob, Tile
-from crucible.maps.terrain import TOWN, pit_radius
+from crucible.maps.terrain import TOWN
 
 PATCH = 9  # tiles between the points that the mix of the ground is drawn from
 GRASSES = ((0.30, Ground.GRASS_LUSH), (0.62, Ground.GRASS), (0.74, Ground.GRASS_DRY), (1.0, Ground.DIRT))
@@ -31,15 +31,13 @@ def _noise(rng: random.Random, size: int) -> list[float]:
     return found
 
 
-def ground(canvas: Canvas, archetype: Archetype) -> bytes:
+def ground(canvas: Canvas) -> bytes:
     """Return the ground of every tile."""
-    size, centre = canvas.size, canvas.size / 2
+    size = canvas.size
     mix = _noise(canvas.random, size)
     found = bytearray(next((g for limit, g in GRASSES if value <= limit), Ground.DIRT) for value in mix)
-    radius = pit_radius(canvas, archetype)
-    if radius:
-        for x, y in Blob.of(canvas.random, (centre, centre), radius, rough=0.14).tiles(size):
-            found[y * size + x] = Ground.EARTH if mix[y * size + x] < DRY_IN_THE_PIT else Ground.DIRT
+    for x, y in canvas.pit:
+        found[y * size + x] = Ground.EARTH if mix[y * size + x] < DRY_IN_THE_PIT else Ground.DIRT
     for x, y in canvas.water:
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
@@ -74,12 +72,10 @@ def _level(heights: list[int], size: int) -> None:
 def heights(canvas: Canvas, archetype: Archetype) -> bytes:
     """Return the height of every tile: hills on an open map, and a pit that lies lower than the land around it."""
     size, centre = canvas.size, canvas.size / 2
-    radius = pit_radius(canvas, archetype)
-    base = 2 if radius else 0
+    base = 2 if canvas.pit else 0
     found = [base] * (size * size)
-    if radius:
-        for x, y in Blob.of(canvas.random, (centre, centre), radius + 1, rough=0.08).tiles(size):
-            found[y * size + x] = 0
+    for x, y in canvas.pit:
+        found[y * size + x] = 0
     for _ in range(archetype.hills):
         x, y = canvas.random.uniform(6, size - 6), canvas.random.uniform(6, size - 6)
         hill = Blob.of(canvas.random, (x, y), canvas.random.uniform(5, 10))
@@ -90,7 +86,9 @@ def heights(canvas: Canvas, archetype: Archetype) -> bytes:
                     found[b * size + a] = max(found[b * size + a], base + level)
     for x, y in _flat(canvas):
         if 0 <= x < size and 0 <= y < size:
-            found[y * size + x] = base if (x, y) not in canvas.water and not radius else min(found[y * size + x], base)
+            found[y * size + x] = (
+                base if (x, y) not in canvas.water and not canvas.pit else min(found[y * size + x], base)
+            )
     _level(found, size)
     return bytes(found)
 

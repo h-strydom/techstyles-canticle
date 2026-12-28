@@ -15,6 +15,6 @@ class Archetype:
     woodlines: int = 0  # forests of its own near each start
     forests: int = 0  # wild forests per player, further out
     hills: int = 0  # per player
-    rim: int = 0  # width of the forest along the edge of the map
+    rim: bool = False  # forest along the edge of the map
     pit: float = 0  # radius of the round pit in the middle, as a part of the size of the map
     extra_piles: int = 0  # small piles of gold and of stone in the open, per player

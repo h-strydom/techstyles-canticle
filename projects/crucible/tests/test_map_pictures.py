@@ -1,18 +1,14 @@
-import struct
-import zlib
 from pathlib import Path
+
+from PIL import Image
 
 from crucible.maps.__main__ import main
 
 
 def _size(png: Path) -> tuple[int, int]:
-    content = png.read_bytes()
-    assert content.startswith(b"\x89PNG")
-    width, height = struct.unpack(">II", content[16:24])
-    start = content.index(b"IDAT")
-    (length,) = struct.unpack(">I", content[start - 4 : start])
-    assert len(zlib.decompress(content[start + 4 : start + 4 + length])) == height * (width * 3 + 1)
-    return width, height
+    with Image.open(png) as image:
+        assert image.format == "PNG"
+        return image.size
 
 
 def test_one_command_draws_many_maps_into_one_picture(tmp_path: Path) -> None:

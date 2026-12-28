@@ -45,3 +45,25 @@ def distances(size: int, blocked: set[Tile], starts: Iterable[Tile], far: float)
             if inside and tile not in blocked and tile not in found and length + cost <= far:
                 heapq.heappush(todo, (length + cost, tile))
     return found
+
+
+def way_to(size: int, blocked: set[Tile], starts: Iterable[Tile], goals: set[Tile]) -> float:
+    """Return the length of the shortest way from the starts to one of the goals, infinity for none."""
+    seen: set[Tile] = set()
+    todo = [(0.0, tile) for tile in starts if tile not in blocked]
+    heapq.heapify(todo)
+    while todo:
+        length, (x, y) = heapq.heappop(todo)
+        if (x, y) in goals:
+            return length
+        if (x, y) in seen:
+            continue
+        seen.add((x, y))
+        for dx, dy in (*SIDES, *CORNERS):
+            tile = (x + dx, y + dy)
+            if tile in seen or tile in blocked or not (0 <= tile[0] < size and 0 <= tile[1] < size):
+                continue
+            if dx and dy and ((x + dx, y) in blocked or (x, y + dy) in blocked):
+                continue
+            heapq.heappush(todo, (length + (1.4 if dx and dy else 1.0), tile))
+    return float("inf")

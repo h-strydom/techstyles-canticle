@@ -15,10 +15,11 @@ Point = tuple[float, float]
 def turned(point: Point, angle: float) -> Point:
     """Turn a direction by an angle."""
     cos, sin = math.cos(angle), math.sin(angle)
-    return point[0] * cos - point[1] * sin, point[0] * sin + point[1] * cos
+    # Rounded, so that the last digit of a sine, which may differ between systems, decides no tile.
+    return round(point[0] * cos - point[1] * sin, 6), round(point[0] * sin + point[1] * cos, 6)
 
 
-def _jitter(x: float, y: float, seed: int) -> float:
+def jitter(x: float, y: float, seed: int) -> float:
     """Return a value from -0.5 to 0.5 that only the place and the seed decide."""
     mixed = (round(x) * 73856093 ^ round(y) * 19349663 ^ seed * 83492791) & 0xFFFFFFFF
     return ((mixed * 2654435761 >> 16) & 0xFFFF) / 0xFFFF - 0.5
@@ -48,14 +49,23 @@ class Blob:
 
     def tiles(self, size: int, *, grown: float = 0) -> Iterator[Tile]:
         """Give the tiles of the map that it covers."""
-        reach = int(self.radius * 1.6 + grown) + 2
+        bend = sum(abs(strength) for _, strength, _ in self.waves)
+        # Closer than `sure` is inside and further than `most` outside, whatever the edge does there.
+        sure = max(0.0, self.radius * (1 - bend) + grown - 0.8)
+        most = self.radius * (1 + bend) + grown + 0.8
+        reach = int(most) + 2
         for y in range(max(0, int(self.y) - reach), min(size, int(self.y) + reach + 1)):
             for x in range(max(0, int(self.x) - reach), min(size, int(self.x) + reach + 1)):
-                u, v = turned((x + 0.5 - self.x, y + 0.5 - self.y), -self.angle)
-                there = math.atan2(v, u)
-                edge = self.radius * (1 + sum(s * math.sin(n * there + p) for n, s, p in self.waves)) + grown
-                if math.hypot(u, v) <= edge + 1.4 * _jitter(u, v, self.seed):
+                dx, dy = x + 0.5 - self.x, y + 0.5 - self.y
+                away = dx * dx + dy * dy
+                if away < sure * sure or (away <= most * most and self._reaches(dx, dy, grown)):
                     yield x, y
+
+    def _reaches(self, dx: float, dy: float, grown: float) -> bool:
+        u, v = turned((dx, dy), -self.angle)
+        there = round(math.atan2(v, u), 9)
+        edge = self.radius * (1 + sum(s * math.sin(n * there + p) for n, s, p in self.waves)) + grown
+        return round(math.hypot(u, v), 6) <= round(edge + 1.4 * jitter(u, v, self.seed), 6)
 
 
 def way(rng: random.Random, start: Point, end: Point, bend: Point, width: float) -> list[Blob]:
@@ -68,5 +78,7 @@ def way(rng: random.Random, start: Point, end: Point, bend: Point, width: float)
         t = number / steps
         x, y = ((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c for a, b, c in zip(start, middle, end, strict=True))
         aside = sway * math.sin(phase + 9 * t) * math.sin(math.pi * t)
-        found.append(Blob.of(rng, (x + aside, y - aside), width / 2 * rng.uniform(0.8, 1.35), rough=0.15))
+        found.append(
+            Blob.of(rng, (round(x + aside, 6), round(y - aside, 6)), width / 2 * rng.uniform(0.8, 1.35), rough=0.15)
+        )
     return found
