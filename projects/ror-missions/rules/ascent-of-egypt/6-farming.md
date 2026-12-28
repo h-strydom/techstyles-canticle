@@ -57,7 +57,7 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 ### Differences from the original
 
 - You see Lower Egypt as neutral, and they see you as an enemy. Both are enemies here, because it is not certain that your units would fight back in Return of Rome. The owner saw that neutral units did not, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) they did.
-- **You** go without walls and towers: the Granary offers neither. The owner, 2026-12-27: "No walls/tower upgrades in farming missions". The file allows both, and the older version left them out too, so that they open with [Trade](7-trade.md).
+- **You** may build walls and towers as far as the original allows them, which in the Tool Age is Small Wall and Watch Tower. The owner, 2026-12-28: "Allow them, as in the original". This is newer than his words of the day before, "No walls/tower upgrades in farming missions".
 - **You** do not see Gold Mining and Stone Mining at the Storage Pit, as in the older version: this map has no gold and no stone.
 
 ## 4. Intended behaviour

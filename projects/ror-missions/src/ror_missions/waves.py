@@ -16,6 +16,7 @@ from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, rome_id
 from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
+from ror_missions.surplus import add_the_spare, take_the_spare_off
 
 LONGEST = 20  # Facts and actions of one rule together.
 TARGETS = {
@@ -260,6 +261,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
     ]
+    add_the_spare(rules, settings)
     if _mixes(attack):
         kinds = _kinds(attack)
         for name, value in goals(kinds).items():
@@ -280,6 +282,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
             rules.rule(when, picks[start : start + room])
         picks = []
     rules.rule(when, [*picks, "up-create-group 0 0 c: wave", "set-goal gl-left 1"])
+    take_the_spare_off(rules, settings)
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])
