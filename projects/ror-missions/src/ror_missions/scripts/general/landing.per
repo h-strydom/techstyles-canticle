@@ -8,6 +8,8 @@
 (defconst gl-landing-siege 104)
 (defconst gl-harbour-x 107)
 (defconst gl-landing-pause 111)
+; 1 between the two rules that pick the passengers.
+(defconst gl-picking 159)
 ; So near to the beach stands whoever a ship has brought. It is 0 until the first one has sailed, so that nobody who
 ; stood there from the start counts as landed.
 (defconst gl-ashore 129)
@@ -16,6 +18,7 @@
     (true)
 =>
     (set-goal gl-landing-step 0)
+    (set-goal gl-picking 0)
     (set-goal gl-ashore 0)
     (set-goal gl-landing-size landing-size)
     (set-goal gl-landing-siege landing-siege)
@@ -76,12 +79,24 @@
     (up-reset-search 1 1 0 0)
     (up-set-target-point gl-harbour-x)
     (up-filter-distance c: -1 c: landing-near)
-    (up-find-local c: siege-weapon-class g: gl-landing-siege)
-    (up-find-local c: infantry-class g: gl-landing-size)
-    (up-find-local c: archery-class g: gl-landing-size)
-    (up-find-local c: cavalry-class g: gl-landing-size)
-    (up-find-local c: cavalry-archer-class g: gl-landing-size)
-    ; Whoever is out with a wave stays with it.
+    ; Whoever is out with a wave stays with it. He is left out before the places are counted, or those who are out
+    ; take the places of those who could go.
+    (up-find-local c: siege-weapon-class c: 40)
+    (up-remove-objects search-local object-data-group-flag == wave)
+    (up-remove-objects search-local object-data-index g:>= gl-landing-siege)
+    (set-goal gl-picking 1)
+)
+
+; Too long for one rule. What a search found stays for this one.
+(defrule
+    (goal gl-picking 1)
+    (or (goal gl-left 0) (up-group-size c: wave < 1))
+=>
+    (set-goal gl-picking 0)
+    (up-find-local c: infantry-class c: 40)
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
     (up-remove-objects search-local object-data-group-flag == wave)
     ; guards-leave
     (up-remove-objects search-local object-data-index g:>= gl-landing-size)

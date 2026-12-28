@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
+from ror_missions.cut_off import cut_off_by_water
 from ror_missions.goals import PERSONS
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
@@ -252,6 +253,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
         rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     when = [
+        *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
         "goal gl-left 0" if skirmish else "up-group-size c: wave < 1",

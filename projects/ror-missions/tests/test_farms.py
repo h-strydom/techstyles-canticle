@@ -52,7 +52,8 @@ def _script(mission: str, number: int) -> str:
 def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, number: int, level: str) -> None:
     wanted = numbers(level, settings.all_settings()[mission][str(number)])["gl-villagers-wanted"]
     farms = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
-    (rule,) = (each for each in farms if "gl-farms-short" not in each)  # More for those who move to the food.
+    # More come for those who move to the food, and two come early while food is short.
+    (rule,) = (each for each in farms if "gl-farms-short" not in each and "food-amount" not in each)
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
         if asked:  # One line is one condition, and its parts are alternatives.

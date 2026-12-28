@@ -146,7 +146,8 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
 def test_lower_egypt_saves_its_food_for_the_race() -> None:
     """The longer the race, the more it keeps, until it has the 2000 of its goal."""
     text = _script("6", 2)
-    saved = [rule for rule in rules(text) if "food-amount <" in rule]
+    # A town that is short of food also asks about it, before its first Farms.
+    saved = [rule for rule in rules(text) if "food-amount <" in rule and "(build " not in rule]
     amounts = [int(found[1]) for rule in saved for found in re.finditer(r"food-amount < (\d+)", rule)]
     assert amounts == [250 * step for step in range(1, 9)]
     assert all("(set-goal gl-saving 1)" in rule and "(set-goal gl-holding 1)" in rule for rule in saved)
