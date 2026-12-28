@@ -139,7 +139,7 @@ def _holds(fact: str, level: str, second: int, goals: dict[str, int]) -> bool:
     name, how, value = words[1:]
     if name in {"gl-time", "gl-step"} and how.startswith("c:"):
         return COMPARE[how[2:]](second if name == "gl-time" else goals["gl-step"], int(value))
-    return not value.startswith("gl-wanted-") or goals.get(value, 0) > 0
+    return not value.startswith(("gl-wanted-", "gl-more-")) or goals.get(value, 0) > 0
 
 
 def _pairs(pattern: str, text: str) -> list[tuple[str, str]]:
@@ -154,6 +154,9 @@ def army(mission: str, number: int, level: str, second: int) -> Army:
             continue
         for name, value in _pairs(r"\(set-goal (gl-[\w-]+) (-?\d+)\)", actions):
             goals[name] = int(value)
+        # The number that he trains up to follows the one of the sheet (production.py).
+        for name, value in _pairs(r"\(up-modify-goal (gl-more-\d+) g:= (gl-wanted-\d+)\)", actions):
+            goals[name] = goals.get(value, 0)
         sent |= {int(str(found[1])) for found in re.finditer(r"\(set-signal (\d+)\)", actions)}
         trained |= {int(str(found[1])) for found in re.finditer(r"\(train (\d+)\)", actions)}
     kinds = {name for name in _names(mission, number) if rome_id(name) in trained}
@@ -355,7 +358,7 @@ def test_a_newer_kind_takes_the_place_of_the_older_one(mission: str, number: int
             (train,) = (rule for rule in listed if f"(train {rome_id(old)})" in rule)
             assert f"(not (can-train {rome_id(new)}))" in train
             (newer,) = (rule for rule in listed if f"(train {rome_id(new)})" in rule)
-            count = re.search(r"up-compare-goal (gl-count-\d+) g:< (gl-wanted-\d+)", train)
+            count = re.search(r"up-compare-goal (gl-count-\d+) g:< (gl-(?:wanted|more)-\d+)", train)
             assert count
             assert f"up-compare-goal {count[1]} g:< {count[2]}" in newer
             assert any(f"(up-modify-goal {count[1]} g:+ gl-count-" in rule for rule in listed)

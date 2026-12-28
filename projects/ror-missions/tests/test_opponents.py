@@ -10,6 +10,7 @@ from ror_missions import opponents
 from ror_missions.allowed import reached
 from ror_missions.comfort import Comfort
 from ror_missions.cursor import UnreadableError
+from ror_missions.economy import settle
 from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
@@ -308,8 +309,8 @@ def test_the_gutians_wait_for_the_captives_and_yamhad_stays_out_of_their_land() 
         next(rule for rule in text.split("(defrule") if "up-create-group 0 0 c: wave" in rule)
         for text in (babylon, yamhad)
     ]
-    assert "(up-group-size c: wave < 1)" in leaves[0]
-    assert "(up-group-size c: wave < 1)" not in leaves[1]  # His mounted archers are joined while they are out.
+    assert "(goal gl-free 1)" in leaves[0]  # The last wave is over, or has had its time.
+    assert "(goal gl-free 1)" not in leaves[1]  # His mounted archers are joined while they are out.
 
 
 def test_the_first_research_holds_the_soldiers_back() -> None:
@@ -404,6 +405,7 @@ def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
     for mission, number in OPPONENTS:
         his = all_settings()[mission][str(number)]
         if "town" in his and "trains" in his:
+            his = settle(MISSIONS[mission].players[number - 1], his)  # He may want more than the sheet says.
             text = script_for(MISSIONS[mission], mission, number)
             waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
             assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)

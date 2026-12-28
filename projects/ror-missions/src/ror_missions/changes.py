@@ -148,6 +148,13 @@ def _as_saved(value: float) -> float:
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
+def _height(original: Original, x: float, y: float) -> int:
+    """Give the height of the ground, at which a thing has to stand so that it does not stand sunk in a hill."""
+    if x >= original.width or y >= original.height:  # Only a small map that a test made up is left so.
+        return 0
+    return original.heights[int(y) * original.width + int(x)]
+
+
 def _placed(original: Original, mission: str) -> Original:
     """Put what a player gets beside what the file gives him, with numbers that nothing else has."""
     if not (extra := _changes()["placed at the start"].get(mission)):
@@ -159,7 +166,7 @@ def _placed(original: Original, mission: str) -> Original:
         new = list[Object]()
         for kind, x, y in placed:
             number += 1
-            new.append(Object(number, kind, _as_saved(x), _as_saved(y)))
+            new.append(Object(number, kind, _as_saved(x), _as_saved(y), _height(original, x, y)))
         place = int(owner) - 1
         players[place] = replace(players[place], objects=(*players[place].objects, *new))
     return replace(original, players=tuple(players))

@@ -4,6 +4,18 @@ What no source says, and the build does all the same. One line for each mission,
 
 For all missions: the sizes of waves, the minutes between them, the number of villagers and how the three levels change these are first guesses.
 
+Where the trained soldiers of a town gather is chosen from the map, near the buildings that trained them ([rally.py](src/ror_missions/rally.py)). The Danaans of mission 6 of Glory of Greece have no such place and gather beside their Stable as before.
+
+These keep their pause between attacks on Hard although their town stands behind them:
+
+| Opponent | Why |
+|---|---|
+| Ave Caesar 2, player 5 | The pause is already under two and a half minutes |
+| Yamato 2, player 2 | The same |
+| Reign of the Hittites 2, player 4 | It is two and a half minutes on Hard already |
+| The fleet of The Rise of Rome 2, player 2 | His town pays for attacks of this size only at the pause of the document (food and gold) |
+| The fleet of The Rise of Rome 6, player 3 | The same |
+
 ## Ascent of Egypt
 
 | Mission | Choice |
@@ -22,7 +34,7 @@ For all missions: the sizes of waves, the minutes between them, the number of vi
 | 1 Claiming Territory | A town with few villagers trains soldiers once all of them are there, without waiting for six |
 | 3 The Conquest of Crete | Nothing holds the Minoans to their towers but a short way of 12 tiles to help each other |
 | 4 The Trojan War | Nobody lands yet |
-| 5 Colonization of Ionia | The Luwians and the pirates train villagers, 14 and 16 on Moderate, and gather. The Luwians land from minute 18, 5 Short Swordsmen on a voyage. The pirates build no new Dock |
+| 5 Colonization of Ionia | The Luwians and the pirates train villagers, 14 and 16 on Moderate, and gather. Both start with 8 of them, a Storage Pit, a Granary, 3 Farms and more stock. The ships of the Luwians come 2 to 5 at a time. The Luwians land from minute 18, 5 Short Swordsmen on a voyage. The pirates build no new Dock |
 | 6 The Siege of Athens | The Invisible Demon is a helper that nobody sees |
 
 ## Voices of Babylon

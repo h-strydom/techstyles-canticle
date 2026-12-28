@@ -5,6 +5,9 @@ stays, so you could draw guards away from what they guard. The posts are where h
 the buildings that train them. Who is in a wave or a landing is marked and left alone, and so is who still does
 something or stands where a transport sets soldiers ashore.
 
+Trained soldiers do not stay beside the building that trained them: the post for them is a place with room near it
+(rally.py), so that villagers get through (#4284).
+
 A man belongs to the post nearest to him. A script cannot compare two distances, so each post calls in narrow rings,
 and leaves out of a ring whoever is nearer to another post than the ring begins. So only a post that is nearly as near
 as his nearest one calls him.
@@ -21,6 +24,7 @@ from ror_missions.conversion import left_out
 from ror_missions.names import object_name
 from ror_missions.originals import Player
 from ror_missions.our_scripts import Rules
+from ror_missions.rally import GATHERED
 from ror_missions.shores import WARSHIPS
 
 AFTER = 25  # Seconds with no enemy near a post, and between two orders to go back.
@@ -49,20 +53,23 @@ AT_ONCE = 16  # Actions of one rule. A very long rule gives an error.
 type Post = tuple[int, int]
 
 
-def home_posts(player: Player) -> list[Post]:
-    """Give the places where his soldiers stand at the start, and where they are trained."""
+def home_posts(player: Player, gathers: Sequence[Post] = ()) -> list[Post]:
+    """Give the places where his soldiers stand at the start, and where those gather whom he trains.
+
+    `gathers` are places with room (rally.py). Without them it is the buildings that train.
+    """
     things = [thing for thing in player.objects if not left_out(thing.kind)]
     soldiers = [thing for thing in things if object_name(thing.kind) not in NO_SOLDIER]
     makers = [thing for thing in things if object_name(thing.kind) in TRAINS]
     found = list[Post]()
-    for thing in (*soldiers, *makers):
+    for thing in soldiers if gathers else (*soldiers, *makers):
         place = int(thing.x), int(thing.y)
         if all(math.dist(place, post) > THERE for post in found):
             found.append(place)
-    return found
+    return [*found, *gathers]
 
 
-def going_home(places: Sequence[Post], helps: int, beaches: Sequence[Post] = ()) -> str:
+def going_home(places: Sequence[Post], helps: int, beaches: Sequence[Post] = (), gathers: Sequence[Post] = ()) -> str:
     """Return the rules of all posts of one opponent. They need `gl-time`, and with beaches `gl-ashore`."""
     if not places:
         return ""
@@ -77,7 +84,7 @@ def going_home(places: Sequence[Post], helps: int, beaches: Sequence[Post] = ())
     for number, post in enumerate(places):
         _look(rules, number, post)
     for number in range(len(places)):
-        _call(rules, number, places, max(STRAYED, helps), beaches)
+        _call(rules, number, _with_radius(places, gathers), max(STRAYED, helps), beaches)
     return "\n".join(rules.lines).strip("\n")
 
 
@@ -109,12 +116,17 @@ def _look(rules: Rules, number: int, post: Post) -> None:
     rules.rule([f"up-compare-goal gl-quiet c:>= {AFTER}"], [f"set-goal {busy} 0"])
 
 
-def _call(rules: Rules, number: int, places: Sequence[Post], far: int, beaches: Sequence[Post]) -> None:
+def _with_radius(places: Sequence[Post], gathers: Sequence[Post]) -> list[tuple[Post, int]]:
+    """Give each post with the tiles within which a man stands at it."""
+    return [(place, GATHERED if place in gathers else THERE) for place in places]
+
+
+def _call(rules: Rules, number: int, places: Sequence[tuple[Post, int]], far: int, beaches: Sequence[Post]) -> None:
     """Call to one post whoever stands idle and alone, ring by ring."""
-    post, called = places[number], f"gl-called-{number}"
+    (post, radius), called = places[number], f"gl-called-{number}"
     rules.rule(["true"], ["up-modify-goal gl-quiet g:= gl-time", f"up-modify-goal gl-quiet g:- {called}"])
     due = [f"goal gl-busy-{number} 0", f"up-compare-goal gl-quiet c:>= {AFTER}"]
-    for low in range(THERE, far, RING):
+    for low in range(radius, far, RING):
         high = min(low + RING, far)
         actions = [
             "up-full-reset-search",
@@ -127,12 +139,12 @@ def _call(rules: Rules, number: int, places: Sequence[Post], far: int, beaches: 
         ]
         for beach in beaches:
             actions += [*_at(beach), "up-remove-objects search-local object-data-distance g:< gl-ashore"]
-        for other, place in enumerate(places):
+        for other, (place, its) in enumerate(places):
             apart = math.dist(place, post)
             if other != number and apart <= high + max(low, ENEMY_NEAR):
                 actions += [
                     *_at(place),
-                    f"up-remove-objects search-local object-data-distance c:<= {low}",
+                    f"up-remove-objects search-local object-data-distance c:<= {max(low, its)}",
                     f"up-remove-objects search-local object-data-distance g:<= gl-busy-{other}",
                 ]
         actions += [*_at(post), "up-target-point gl-back-x action-move -1 -1"]

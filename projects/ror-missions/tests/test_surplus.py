@@ -1,7 +1,7 @@
-"""On Hard, from minute 20, a wave takes some of the soldiers who would only stand at home.
+"""On Hard, from minute 15, a wave takes some of the soldiers who would only stand at home.
 
 In Siege in Canaan the waves stopped growing at 16 while 55 to 77 soldiers stood at home. The owner, 2026-12-28:
-only on Hard, and after minute 20.
+only on Hard, and late in a mission. The same day, on what that gave: "Still too easy". So from minute 15, and faster.
 """
 
 import math
@@ -45,6 +45,7 @@ def _wave(second: int, size: int, ready: int, largest: int = 16, *, hard: bool =
                 "=": value,
                 "+": old + value,
                 "-": old - value,
+                "*": old * value,
                 "/": math.floor(old / max(value, 1) + 0.5),  # The game rounds to the nearest.
                 "min": min(old, value),
                 "max": max(old, value),
@@ -56,24 +57,22 @@ def _wave(second: int, size: int, ready: int, largest: int = 16, *, hard: bool =
 
 @pytest.mark.parametrize(
     ("second", "size", "ready", "sent"),
-    # In Siege in Canaan on Hard: the waves left at these seconds, and one more soldier for every two minutes.
+    # In Siege in Canaan on Hard, where 52 to 59 stood at home.
     [
-        (1199, 14, 44, 14),
-        (1210, 14, 44, 14),
-        (1319, 14, 44, 14),
-        (1320, 14, 44, 15),
-        (1357, 14, 44, 15),
-        (1625, 16, 60, 19),
-        (1895, 16, 60, 21),
-        (2165, 16, 60, 24),
-        (3000, 16, 200, 24),  # Never more than half of the largest wave on top,
-        (2165, 16, 24, 18),  # and never more than a quarter of those who are spare.
+        (899, 14, 55, 14),
+        (960, 14, 55, 15),  # From minute 15, one more soldier for every minute,
+        (1500, 16, 55, 26),
+        (1800, 16, 55, 31),
+        (2400, 16, 55, 32),  # up to twice the largest wave,
+        (2400, 16, 40, 24),  # and three in five of those who may leave at most. The others stay.
+        (2400, 16, 20, 16),
+        (2400, 30, 100, 40),  # A group of the game holds 40.
     ],
 )
 def test_a_wave_takes_more_of_those_who_would_stand_at_home_as_time_goes_by(
     second: int, size: int, ready: int, sent: int
 ) -> None:
-    assert _wave(second, size, ready) == (sent, size)
+    assert _wave(second, size, ready, largest=16 if size <= 16 else 30) == (sent, size)
 
 
 def test_nobody_is_added_where_nobody_is_spare() -> None:
@@ -102,3 +101,12 @@ LEFT_ALONE = [
 def test_whose_waves_are_not_made_larger(mission: str, number: int) -> None:
     assert str(number) in all_settings()[mission]
     assert "gl-extra" not in _script(mission, number)
+
+
+@pytest.mark.parametrize(("mission", "number"), [("yamato-6", 2), ("ascent-of-egypt-7", 3)])
+def test_who_does_not_press_is_helped_as_before(mission: str, number: int) -> None:
+    """The Coup and the Trade: from minute 20, a quarter of the spare."""
+    text = _script(mission, number)
+    assert "(up-compare-goal gl-time c:>= 1200)" in text
+    assert "(up-modify-goal gl-extra c:/ 4)" in text
+    assert "gl-extra c:min 40" not in text

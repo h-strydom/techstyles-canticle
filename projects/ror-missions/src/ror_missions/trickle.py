@@ -78,7 +78,7 @@ def _id(name: str) -> int:
         return -1
 
 
-def _of_one(player: Player, trains: dict[str, int], names: list[str]) -> list[float]:
+def of_one(player: Player, trains: dict[str, int], names: list[str]) -> list[float]:
     """Give the price of one of them, as they are mixed in what he trains."""
     total = sum(trains[name] for name in names)
     prices = [(trains[name], price(_fielded(player, name))) for name in names]
@@ -96,10 +96,10 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
     leave = ships if attack.get("how") == "ships" else soldiers
     values = numbers(level, settings)
     size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
-    found = [size * each for each in _of_one(player, trains, leave)]
+    found = [size * each for each in of_one(player, trains, leave)]
     if "landing" in settings:
         aboard = values["gl-landing-holds"] * pause / values["gl-landing-rests"]
-        found = [one + aboard * each for one, each in zip(found, _of_one(player, trains, soldiers), strict=True)]
+        found = [one + aboard * each for one, each in zip(found, of_one(player, trains, soldiers), strict=True)]
     return found, pause
 
 
