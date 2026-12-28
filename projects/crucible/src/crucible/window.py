@@ -1,10 +1,11 @@
 """The window: the web view of the system, through pywebview. It passes on what the page asks."""
 
-import importlib
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Protocol, cast, final
+
+import webview
 
 from crucible.page import PAGE
 from crucible.session import Session
@@ -36,8 +37,12 @@ class Bridge:
         return asdict(self._session.view())
 
 
+def _typed(module: object) -> Webview:
+    return cast("Webview", module)
+
+
 def _pywebview() -> Webview:
-    return cast("Webview", cast("object", importlib.import_module("webview")))
+    return _typed(webview)
 
 
 def show(profile: Path | None, load: Callable[[], Webview] = _pywebview) -> None:

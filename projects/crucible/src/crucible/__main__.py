@@ -14,7 +14,7 @@ from crucible.session import SCENARIO, Session
 
 
 def self_test() -> int:
-    """Make a battle in an empty folder, and load the window's library. It opens nothing and needs no game.
+    """Make a battle in an empty folder, and on Windows load the parts of the window. It opens nothing, needs no game.
 
     The packed program runs this to show that it brought all its files. 0 means yes.
     """
@@ -25,7 +25,7 @@ def self_test() -> int:
             return 1
     # On Windows this also loads .NET and the parts of WebView2, which the window is made of.
     windows = ("webview.platforms.winforms",) if sys.platform == "win32" else ()
-    for name in ("webview", *windows):
+    for name in windows:
         _ = importlib.import_module(name)
     return 0
 

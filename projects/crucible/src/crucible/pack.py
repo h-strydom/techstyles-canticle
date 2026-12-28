@@ -16,7 +16,6 @@ NAME = "Crucible"
 BROUGHT = (
     "--collect-data=crucible",
     "--collect-all=AoE2ScenarioParser",
-    "--hidden-import=webview",
 )
 
 Run = Callable[[Sequence[str]], int]

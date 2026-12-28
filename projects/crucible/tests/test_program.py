@@ -1,7 +1,6 @@
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from types import ModuleType
 from typing import final
 
 import pytest
@@ -41,13 +40,16 @@ def test_the_page_names_each_thing_that_the_session_can_say() -> None:
         assert f'"{outcome}":' in PAGE
 
 
+def test_the_window_library_is_pywebview() -> None:
+    assert callable(window._pywebview().create_window)  # pyright: ignore[reportPrivateUsage] no window is opened
+
+
 def test_the_command_opens_the_window_or_tries_itself(monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[Path | None] = []
     monkeypatch.setattr(window, "show", opened.append)
     assert __main__.main(["--profile", "somewhere"]) == 0
     assert opened == [Path("somewhere")]
 
-    monkeypatch.setitem(sys.modules, "webview", ModuleType("webview"))
     assert __main__.main(["--self-test"]) == 0
 
     def broken(_session: Session, *, short: bool = False) -> object:
