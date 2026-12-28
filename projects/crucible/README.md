@@ -31,6 +31,8 @@ A map is asked for with `make(Spec(seed, "golden-pit", teams=(1, 1, 2, 2), dials
 
 Every map passes [`check.py`](src/crucible/maps/check.py) before it is offered. A try that fails is followed by another one from the same seed, up to 20; after that the seed gives no map, and another seed has to be rolled.
 
+To look at many maps at once, seen from above: `uv run python -m crucible.maps maps.png`. `--kind`, `--players`, `--count`, `--seed` and `--dial name=value` choose what is drawn.
+
 **Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about.
 
 ## Play a battle

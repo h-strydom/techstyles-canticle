@@ -1,0 +1,101 @@
+"""Draws maps as seen from above, one square for each tile, to look at many of them at once."""
+
+import textwrap
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from crucible.field import DECORATION, Field, Ground, Kind, Thing
+from crucible.maps import letters
+from crucible.maps.png import Colour, Picture
+
+GROUNDS: dict[int, Colour] = {
+    Ground.GRASS: (112, 142, 62),
+    Ground.GRASS_LUSH: (98, 134, 58),
+    Ground.GRASS_DRY: (138, 148, 72),
+    Ground.DIRT: (158, 138, 88),
+    Ground.EARTH: (176, 148, 96),
+    Ground.FOREST: (52, 82, 38),
+    Ground.BEACH: (196, 178, 128),
+    Ground.WATER: (64, 118, 160),
+}
+OBJECTS: dict[Kind, Colour] = {
+    Kind.TREE: (30, 58, 24),
+    Kind.GOLD: (250, 208, 30),
+    Kind.STONE: (175, 178, 184),
+    Kind.BERRIES: (200, 40, 110),
+    Kind.SHEEP: (245, 245, 235),
+    Kind.DEER: (176, 100, 40),
+    Kind.BOAR: (80, 42, 24),
+    Kind.PALISADE: (120, 82, 40),
+    Kind.PALISADE_GATE_X: (214, 160, 90),
+    Kind.PALISADE_GATE_Y: (214, 160, 90),
+    Kind.WALL: (92, 92, 98),
+    Kind.GATE_X: (222, 222, 228),
+    Kind.GATE_Y: (222, 222, 228),
+    Kind.TUFT: (134, 160, 70),
+    Kind.PLANT: (80, 118, 50),
+    Kind.FLOWERS: (190, 170, 190),
+}
+PLAYER_COLOURS: tuple[Colour, ...] = (
+    (30, 80, 230),
+    (220, 40, 40),
+    (40, 190, 60),
+    (240, 230, 40),
+    (40, 210, 220),
+    (200, 60, 200),
+    (150, 150, 150),
+    (245, 140, 20),
+)
+BACK, TEXT = (24, 24, 26), (230, 230, 230)
+
+
+@dataclass(frozen=True)
+class Shown:
+    """A map with what is written above it."""
+
+    field: Field
+    lines: tuple[str, ...]
+
+
+def _shade(colour: Colour, height: int) -> Colour:
+    return tuple(min(255, value + 9 * height) for value in colour)  # pyright: ignore[reportReturnType] three in, three out
+
+
+def _draw(picture: Picture, field: Field, left: int, top: int, scale: float) -> None:
+    def at(value: float) -> int:
+        return int(value * scale)
+
+    for y in range(field.size):
+        for x in range(field.size):
+            n = y * field.size + x
+            ground = field.ground[n] if field.ground else Ground.GRASS
+            height = field.heights[n] if field.heights else 0
+            colour = _shade(GROUNDS[ground], height)
+            picture.box(left + at(x), top + at(y), at(x + 1) - at(x), at(y + 1) - at(y), colour)
+    for thing in sorted(field.things, key=lambda t: (t.kind not in DECORATION, t.player > 0)):
+        _thing(picture, thing, left, top, scale)
+
+
+def _thing(picture: Picture, thing: Thing, left: int, top: int, scale: float) -> None:
+    colour = OBJECTS.get(thing.kind) or PLAYER_COLOURS[thing.player - 1]
+    for x, y in thing.tiles():
+        inset = 1 if thing.kind in DECORATION or thing.kind is Kind.TREE else 0
+        side = max(1, int((x + 1) * scale) - int(x * scale) - inset)
+        picture.box(left + int(x * scale), top + int(y * scale), side, side, colour)
+
+
+def sheet(maps: Sequence[Shown], path: Path, *, columns: int = 4, width: int = 480) -> None:
+    """Draw maps side by side into one PNG file, each `width` points wide."""
+    gap = 8
+    wrapped = [[part for text in shown.lines for part in textwrap.wrap(text, width // 8)] for shown in maps]
+    head = 12 * max(map(len, wrapped)) + 6
+    rows = (len(maps) + columns - 1) // columns
+    picture = Picture(columns * (width + gap) + gap, rows * (width + head + gap) + gap, BACK)
+    for number, (shown, lines) in enumerate(zip(maps, wrapped, strict=True)):
+        row, column = divmod(number, columns)
+        left, top = gap + column * (width + gap), gap + row * (width + head + gap)
+        for line, text in enumerate(lines):
+            letters.write(picture, (left, top + line * 12), text, TEXT)
+        _draw(picture, shown.field, left, top + head, width / shown.field.size)
+    picture.save(path)
