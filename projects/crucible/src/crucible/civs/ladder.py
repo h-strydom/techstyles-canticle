@@ -63,7 +63,8 @@ def _strength(effect: Effect, before: float) -> float:
     value = effect.value
     sign = -1 if effect.stat in _LESS_IS_MORE and effect.do in ("times", "add", "give") else 1
     if effect.do in ("times", "player_times", "bonus_damage", "attack_mul", "building_attack_mul"):
-        return before + sign * math.log(value or 1)
+        # Times nought is "free": no discount comes near it.
+        return before + sign * (-math.inf if value == 0 else math.log(1 if value is None else value))
     if effect.do in ("add", "give"):
         return before + sign * (value or 0)
     if effect.do in _SHARES:

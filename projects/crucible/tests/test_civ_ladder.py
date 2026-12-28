@@ -35,6 +35,9 @@ def times(value: float, *on: str, stat: str = "hit_points", **more: object) -> d
         ([times(1.2, "Knight")], [times(1.2, "Knight"), times(1.25, "Knight", stat="train_time")], "takes away"),
         ([times(1.2, "@riders")], [times(1.2, "Knight", "Scout")], "same effect"),
         ([times(1.2, "Knight")], [times(1.3, "Knight")], ""),
+        # Times nought of a price is "free", which is more than any discount.
+        ([times(0.8, "Knight", stat="gold_cost")], [times(0, "Knight", stat="gold_cost")], ""),
+        ([times(0, "Knight", stat="gold_cost")], [times(0.5, "Knight", stat="gold_cost")], "weaker"),
         ([times(1.2, "Knight", from_age="castle")], [times(1.2, "Knight")], ""),
     ],
 )
