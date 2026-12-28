@@ -107,3 +107,4 @@ Status: proposed
 - **To look at in the game:** the tribute is read from the stock number 452, "P2 Tribute". A trigger stores it as a resource, and it counts what you sent in every resource and not only gold. The game has no count of gold alone.
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - **When something joins you**, a message in the middle of the screen says so: "A town has joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
+- **Seen in the game on 2026-12-28:** it can be won and lost, without a script error. The Soga land at about minute 21.

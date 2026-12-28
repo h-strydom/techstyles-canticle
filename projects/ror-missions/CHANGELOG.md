@@ -160,6 +160,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
+- The campaign Yamato, Empire of the Rising Sun is there to play: all eight missions, and `git take` installs it.
 - Fujiwara Revolts: the number of kinds of Fujiwara buildings that you destroyed stays. Before, it went up and was taken back at once.
 - Capture: the Light Transport of nobody near the guards of the Izumo comes to you surely.
 - Coup: soldiers who are going aboard a transport are not called away by a wave.
