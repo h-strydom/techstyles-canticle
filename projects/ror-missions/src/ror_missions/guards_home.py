@@ -151,7 +151,9 @@ def _clear_doors(rules: Rules, at_home: AtHome, posts: Sequence[tuple[Post, int]
         rules.constant(name, goal)
     rules.rule(["true"], ["set-goal gl-door-at 0", "set-goal gl-door-foe 0", "disable-self"])
     due = "up-compare-goal gl-time g:>= gl-door-at"
+    places = [post for post, _ in posts]
     for door in at_home.doors:
+        calm = f"goal gl-busy-{places.index(door.place)} 0"  # Nor while an enemy is near the place.
         look = [
             "up-full-reset-search",
             *_at(door.spot),
@@ -181,7 +183,7 @@ def _clear_doors(rules: Rules, at_home: AtHome, posts: Sequence[tuple[Post, int]
             actions += [*_at(beach), "up-remove-objects search-local object-data-distance g:< gl-ashore"]
         actions += [*_at(door.place), "up-target-point gl-back-x action-move -1 -1"]
         for start in range(0, len(actions), AT_ONCE):
-            rules.rule([due, "up-compare-goal gl-door-foe <= 0"], actions[start : start + AT_ONCE])
+            rules.rule([due, "up-compare-goal gl-door-foe <= 0", calm], actions[start : start + AT_ONCE])
     rules.rule([due], ["up-modify-goal gl-door-at g:= gl-time", f"up-modify-goal gl-door-at c:+ {AFTER}"])
 
 

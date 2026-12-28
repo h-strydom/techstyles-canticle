@@ -120,3 +120,11 @@ def test_who_does_not_press_only_gets_his_men_to_make_way(
     without = _script(mission, number)
     assert _others(with_places) == _others(without)
     assert "gl-spare-at" not in with_places
+
+
+def test_nobody_leaves_a_door_while_an_enemy_is_near_it_or_near_his_place() -> None:
+    mine = rules(_script(*CANAAN))
+    sends = [rule for rule in mine if "gl-door-foe <= 0" in rule and "up-target-point gl-back-x" in rule]
+    assert sends
+    for rule in sends:
+        assert re.search(r"\(goal gl-busy-\d+ 0\)", rule.partition("=>")[0]), rule
