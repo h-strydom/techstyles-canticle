@@ -1,4 +1,4 @@
-# F-0053: After a resignation or a quit, a scenario's script sees the enemy named as winner and nobody defeated
+# F-0053: After a quit, or a resignation in a duel, a scenario's script sees an enemy named as winner and nobody defeated
 
 - Status: proposed
 - Confidence: moderate
@@ -20,8 +20,10 @@ The script ran once more after the match had ended. After "Continue" the file di
 
 The script measures what was destroyed only while the match runs. After the full win it still gave 0.22 of the enemy's worth, as his last building fell after the last measurement.
 
+With seven computer players who were also each other's enemies, "resign" read otherwise: the script saw the player defeated and out of the game, winner 7, second 144, while the other seven were still in the game. That is a plain defeat. A likely reason, not proven: in the duel the match ends at once, and here it goes on, so the game's condition "player defeated" still comes to hold while the script sees it.
+
 ## Limits
 
-One map and one enemy. Not seen with allies or several enemies, where the named winner may differ. Not seen for a match that is left through the game's other menus or by closing the game.
+One duel and one battle of eight, a map each. A quit was only seen in the duel. Not seen with allies. Not seen for a match that is left through the game's other menus or by closing the game.
 
 ## Rechecks

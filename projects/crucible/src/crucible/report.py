@@ -4,8 +4,9 @@ The players with your team number are your side. A battle is won when every enem
 A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
 need not name a winner: what it names may be who leads by score. A battle is lost when your whole side is defeated and
 not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy. Everything else is
-no result. After a resignation and after a quit the game names the enemy and holds nobody as defeated (F-0053), so
-both end without a result here, and the player says which it was.
+no result. After a quit, and after a resignation in a duel, the game names an enemy and holds nobody as defeated
+(F-0053), so both end without a result here, and the player says which it was. A resignation while others play on
+reads as a defeat.
 """
 
 import math

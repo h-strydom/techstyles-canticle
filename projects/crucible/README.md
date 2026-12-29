@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-leaving-a-match-names-the-enemy-and-defeats-nobody.md)). Nothing of it was yet seen on Windows.
+**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). Nothing of it was yet seen on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -166,7 +166,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
 | Your whole side is defeated and not every enemy | Lost |
 | Ended, you are defeated, the game names an enemy | Lost |
-| Ended in any other way, or over before it was seen running. **A resignation and a quit end so** | No result, and the player says what happened |
+| Ended in any other way, or over before it was seen running. **A quit ends so, and a resignation in a duel** | No result, and the player says what happened |
 | Running, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
@@ -174,7 +174,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 
 An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts a few seconds after he is out, which was not yet seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
 
-In the game a duel was loaded, won, lost by being destroyed, resigned and quit ([F-0053](../../research/findings/F-0053-leaving-a-match-names-the-enemy-and-defeats-nobody.md)). A win and a defeat are read right. **After a resignation and after a quit the game names the enemy as the winner and holds nobody as defeated**, also when you led. The app cannot tell the two apart and does not guess. Its screens say that the match ended without a winner, and offer two things: **Load it again**, the battle as it was, where a win still counts, or **Take it as a loss**, which counts it as lost and pays what that report shows as broken, by the rules of every loss. Until then Play does not put another battle in its place. More than one enemy and allies were not yet seen.
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit, and a battle of eight was resigned ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win and a defeat are read right. **After a quit, and after a resignation in a duel, the game names an enemy as the winner and holds nobody as defeated**, also when you led. Where the other players fought on, a resignation read as a plain defeat, and is paid by itself. The app cannot tell a quit from a resignation in a duel, and does not guess. Its screens say that the match ended without a winner, and offer two things: **Load it again**, the battle as it was, where a win still counts, or **Take it as a loss**, which counts it as lost and pays what that report shows as broken, by the rules of every loss. Until then Play does not put another battle in its place. Allies were not yet seen.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 

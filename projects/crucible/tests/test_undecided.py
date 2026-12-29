@@ -3,7 +3,16 @@
 from pathlib import Path
 
 import pytest
-from real_reports import DEFEATED, MARK, QUIT_AHEAD, QUIT_BEHIND, RESIGNED, WON
+from real_reports import (
+    DEFEATED,
+    MARK,
+    QUIT_AHEAD,
+    QUIT_BEHIND,
+    RESIGNED,
+    RESIGNED_AMONG_EIGHT,
+    RESIGNED_AMONG_EIGHT_MARK,
+    WON,
+)
 from report_files import written
 from test_screen import DUELS, saved, table
 from test_session import player_folder
@@ -24,6 +33,10 @@ LEFT = [RESIGNED, QUIT_AHEAD, QUIT_BEHIND]
 )
 def test_what_the_game_wrote_is_read(content: bytes, outcome: Outcome) -> None:
     assert report.read(content, MARK).outcome is outcome
+
+
+def test_a_resignation_while_the_others_play_on_is_a_defeat_by_itself() -> None:
+    assert report.read(RESIGNED_AMONG_EIGHT, RESIGNED_AMONG_EIGHT_MARK).outcome is Outcome.LOST
 
 
 def out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[game_folder.Profile, Melee]:

@@ -1,6 +1,8 @@
-"""Report files that the game wrote on 2026-12-29 (F-0053): one short duel, loaded anew for each end.
+"""Report files that the game wrote on 2026-12-29 (F-0053).
 
-They hold only numbers. All have the same number of the battle.
+They are of a short duel, loaded anew for each end, and of one battle of eight.
+
+They hold only numbers. Those of the duel have the same number of the battle.
 """
 
 MARK = 585120466
@@ -36,4 +38,14 @@ DEFEATED = bytes.fromhex(
     "ad1c000004000000d23ae0221300000002000000ffffffff02000000"
     + "0100000000000000010000000000000002000000000000000000000000000000"
     + _REST
+)
+
+# After "resign" with seven computer players who fought each other on
+RESIGNED_AMONG_EIGHT_MARK = 1005
+RESIGNED_AMONG_EIGHT = bytes.fromhex(
+    "ad1c000004000000ed0300009000000008000000020000000700000001000000"
+    + "0000000001000000000000000200000001000000000000000000000003000000"
+    + "0100000000000000000000000400000001000000000000000000000005000000"
+    + "0100000000000000000000000600000001000000000000000000000007000000"
+    + "01000000000000000000000008000000010000000000000000000000"
 )
