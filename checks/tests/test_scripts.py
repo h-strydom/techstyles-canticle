@@ -90,3 +90,10 @@ def test_a_lock_file_from_elsewhere_is_not_installed(repo: Repo) -> None:
     repo.write("package-lock.json", '{"packages": {"node_modules/a": {"resolved": "git+https://example.org/a"}}}\n')
     with pytest.raises(ToolFailedError, match="npm registry"):
         node.install(repo.root)
+
+
+def test_the_style_sheets_of_installed_python_packages_are_left_alone(repo: Repo) -> None:
+    add_screens(repo)
+    repo.write(".gitignore", "node_modules/\n__pycache__/\n.venv/\n")
+    repo.write(".venv/lib/package/style.css", "a{color:red !important}\n")
+    assert _refused(repo, "ts-style") == []
