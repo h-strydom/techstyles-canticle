@@ -133,7 +133,8 @@ def test_the_settings_for_scripts_leave_out_nothing() -> None:
         ),
     ]
     biome = cast("dict[str, object]", json.loads((ROOT / "biome.json").read_text(encoding="utf-8")))
-    assert biome["files"] == {"includes": ["**/*.ts", "**/*.tsx", "**/*.css", "!**/borrowed", "!**/node_modules"]}
+    left_out = ["!**/borrowed", "!**/node_modules", "!**/.venv"]  # .venv holds installed packages, none of them ours
+    assert biome["files"] == {"includes": ["**/*.ts", "**/*.tsx", "**/*.css", *left_out]}
     assert biome["linter"] == {"enabled": True, "rules": {"preset": "recommended"}}
     assert cast("dict[str, object]", biome["css"])["linter"] == {"enabled": True}
     assert "overrides" not in biome
