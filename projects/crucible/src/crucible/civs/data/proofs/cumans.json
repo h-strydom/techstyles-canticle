@@ -9,5 +9,16 @@
    "results": "projects/crucible/proofs/bench-131350212.json",
    "targets": "249625ef21d4dd9f"
   }
+ },
+ "cumans/palisade_hp": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "17e82c2b7d7239a0",
+   "effects": "b445b6e1676bffa5",
+   "game": "101.103.57257",
+   "match": "bench-131350212 cumans/palisade_hp improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "8bdba7f58e25192d"
+  }
  }
 }

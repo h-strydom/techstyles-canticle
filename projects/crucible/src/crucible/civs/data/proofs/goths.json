@@ -1,4 +1,15 @@
 {
+ "goths/cheap_infantry": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "352eec67aa4a8993",
+   "effects": "d2c362f5084f6c22",
+   "game": "101.103.57257",
+   "match": "bench-131350212 goths/cheap_infantry perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "08a0bec130c8f586"
+  }
+ },
  "goths/extra_population": {
   "perfect": {
    "date": "2026-12-29",

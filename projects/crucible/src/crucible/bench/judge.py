@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from crucible.bench.expected import COSTS, applied, grown, whole
 from crucible.bench.group import Chosen, Refused, choose
 from crucible.bench.measures import (
     AGE,
@@ -26,7 +27,6 @@ from crucible.give.sent import Sent, sent
 from crucible.give.take import effects_of
 
 PROVEN, WRONG, NOT_MEASURABLE = "proven", "wrong", "not measurable"
-_COSTS = tuple(ATTRIBUTES[f"{each}_cost"] for each in ("food", "wood", "gold", "stone"))
 _ARMED = (ATTRIBUTES["armor"], ATTRIBUTES["attack"])
 
 
@@ -39,27 +39,15 @@ class Verdict:
     why: str = ""
 
 
-def tolerance(key: Key, expected: float, roundings: int = 1) -> float:
+def tolerance(key: Key, expected: float) -> float:
     """Give how far a reading may be from what is expected. The wider ones are guesses for the first run."""
     if key.kind in (TECH_COST, TECH_TIME):
         return 1.0  # The game gives them as whole numbers.
-    if key.kind == ATTRIBUTE and key.attribute in _COSTS:
-        return 0.5 * max(roundings, 1)  # A price is a whole number, rounded after each multiplication.
+    if whole(key):
+        return 0.001
     if key.kind == HEALED:
         return max(2.0, 0.1 * abs(expected))  # The game heals in steps.
     return max(0.001, 0.001 * abs(expected))
-
-
-def _applied(key: Key, control: float, found: list[Measure], age: int) -> float:
-    value = control
-    for each in found:
-        if each.key == key and each.age <= age:
-            value = {"times": value * each.value, "add": value + each.value, "is": each.value}[each.op]
-    return value
-
-
-def _roundings(key: Key, found: list[Measure], age: int) -> int:
-    return sum(each.key == key and each.op == "times" and each.age <= age for each in found)
 
 
 def _stages(key: Key) -> tuple[int, ...]:
@@ -82,9 +70,25 @@ class _Match:
             return False
         return key.number in self.lacks.get(f"{key.attribute}:{key.damage_class}", [])
 
+    def absent(self, key: Key, control: float) -> bool:
+        """Say whether there is nothing to change. No price is below nought: the game reads -1 for none."""
+        return self.lacking(key) or (key.kind == ATTRIBUTE and key.attribute in COSTS and control < 0)
+
     def value(self, player: int, key: Key, stage: int) -> float | None:
         number = self.at.get(Line(player, key))
         return None if number is None else self.values.get((number, stage))
+
+    def grew(self, subject: Subject, key: Key, found: list[Measure], stage: int) -> tuple[float, float] | None:
+        """Give control and reading of the age before, if no effect came to a whole number since then."""
+        ages = [each.age for each in found if each.key == key]
+        # Only a multiplication rounds. What is added stays the same amount, however the game's own number grows.
+        multiplied = any(each.key == key and each.op == "times" and each.age <= stage - 2 for each in found)
+        if not (whole(key) and multiplied) or stage - 1 in ages:
+            return None
+        control, got = self.value(subject.control, key, stage - 1), self.value(subject.player, key, stage - 1)
+        if control is None or got is None or control <= 0:
+            return None
+        return control, got
 
     def age_fault(self, subject: Subject, stage: int) -> str:
         if stage == WATCH_STAGE:
@@ -115,13 +119,14 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
                 missing.append(f"{key.kind} {key.number}/{key.attribute}: {said}")
                 continue
             # What a unit does not have, the game does not add to.
-            unchanged = stage == 0 or lacking
-            expected = control if unchanged else _applied(key, control, found, stage - 1)
-            roundings = 0 if unchanged else _roundings(key, found, stage - 1)
+            unchanged = stage == 0 or match.absent(key, control)
+            expected = control if unchanged else applied(key, control, found, stage - 1)
+            if not unchanged and (before := match.grew(subject, key, found, stage)):
+                expected = grown(before[1], before[0], control)
             if twist and stage == _stages(key)[-1]:
                 twist = False
-                expected += 1 + 2 * tolerance(key, expected, roundings)
-            if abs(got - expected) <= tolerance(key, expected, roundings):
+                expected += 1 + 2 * tolerance(key, expected)
+            if abs(got - expected) <= tolerance(key, expected):
                 continue
             said = f"{key.kind} {key.number}/{key.attribute} stage {stage}: expected {expected:g}, measured {got:g}"
             (missing if stage == 0 else wrong).append(said)
@@ -133,9 +138,9 @@ def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     for each in effect:
         for stage in _stages(each.key):
             control = match.value(subject.control, each.key, stage)
-            if stage == 0 or control is None or match.lacking(each.key):
+            if stage == 0 or control is None or match.absent(each.key, control):
                 continue
-            with_it = _applied(each.key, control, [each], LAST_STAGE)
+            with_it = applied(each.key, control, [each], LAST_STAGE)
             if abs(with_it - control) > tolerance(each.key, with_it):
                 return True
     return False

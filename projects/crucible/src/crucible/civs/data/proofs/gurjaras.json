@@ -1,4 +1,15 @@
 {
+ "gurjaras/camel_elephant_train": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "2d253bb035ccba7b",
+   "effects": "28f8efc7df695b70",
+   "game": "101.103.57257",
+   "match": "bench-131350212 gurjaras/camel_elephant_train improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "13b6d8013fc20645"
+  }
+ },
  "gurjaras/kshatriyas": {
   "improved": {
    "date": "2026-12-29",

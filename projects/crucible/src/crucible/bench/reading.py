@@ -44,7 +44,7 @@ def _read(line: Line, unit: int) -> list[str]:
     elif key.kind == TECH_TIME:
         call = f"xsGetTechAttribute({p}, {key.number}, cTechResearchTime, 0)"
     elif key.kind == COUNT:
-        call = f"xsGetObjectCount({p}, {key.number})"
+        call = f"crucibleCount{unit}"
     elif key.kind == HEALED:
         call = f"xsGetUnitHitpoints(crucibleHurt{unit})"
     elif key.kind == AVAILABLE:
@@ -92,14 +92,23 @@ def _hurt(found: Plan, starts: dict[int, tuple[int, int]]) -> tuple[list[str], l
     return flags, steps
 
 
+def _counts(found: Plan) -> tuple[list[str], list[str]]:
+    """Count what was given before a hurt unit is made: it would be counted too, and it can kill what is counted."""
+    wanted = [(n, line) for n, line in enumerate(found.lines) if line.key.kind == COUNT]
+    flags = [f"int crucibleCount{n} = 0;" for n, _ in wanted]
+    return flags, [f"crucibleCount{n} = xsGetObjectCount({line.player}, {line.key.number});" for n, line in wanted]
+
+
 def script(found: Plan, players: tuple[int, ...], hurt_at: dict[int, tuple[int, int]]) -> str:
     """Return the script of a match of the bench. `hurt_at` is where each player's hurt units stand."""
-    flags, hurting = _hurt(found, hurt_at)
+    counted, counting = _counts(found)
+    hurt, hurting = _hurt(found, hurt_at)
+    flags = [*counted, *hurt]
     steps: dict[int, list[str]] = {second: [f"crucibleRead({stage});"] for stage, second in enumerate(STAGE_AT)}
     for second, technology in AGE_UP_AT.items():
         steps[second] = [f"xsResearchTechnology({technology}, true, false, {p});" for p in players]
     if found.watched:
-        steps[HEAL_AT] = hurting
+        steps[HEAL_AT] = [*counting, *hurting]
         steps[WATCH_AT] = [f"crucibleWatch({WATCH_STAGE});"]
     text = [*flags, "int crucibleStep = 0;"]
     text += _readers(found, watched=False)

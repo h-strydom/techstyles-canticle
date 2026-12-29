@@ -20,5 +20,16 @@
    "results": "projects/crucible/proofs/bench-830568940.json",
    "targets": "5f9670a39a41d566"
   }
+ },
+ "huns/stable_work": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "a168b820b2cbbc74",
+   "effects": "112dcd99e3c78a34",
+   "game": "101.103.57257",
+   "match": "bench-131350212 huns/stable_work perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "9ae29cf86d776410"
+  }
  }
 }

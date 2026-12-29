@@ -110,9 +110,8 @@ class Stored(TypedDict):
 
 def as_stored(found: Plan) -> dict[str, object]:
     """Give a plan as a file holds it. A subject names its `piece`: a scanner takes a "key" with text for a secret."""
-    subjects = [
-        {"piece" if name == "key" else name: value for name, value in asdict(s).items()} for s in found.subjects
-    ]
+    fields: list[dict[str, object]] = [asdict(each) for each in found.subjects]
+    subjects = [{"piece" if name == "key" else name: value for name, value in each.items()} for each in fields]
     whole: dict[str, object] = dict(asdict(found))
     whole["subjects"] = subjects
     return whole
