@@ -110,3 +110,34 @@ def test_the_gutians_send_their_small_waves(level: str, food: int, villagers: in
     assert sent[0][0] <= first + (3 if food else 10)
     assert len(sent) >= 3
     assert max(size for _, size in sent) <= {"standard": 4, "moderate": 6, "hard": 8}[level]
+
+
+CAMP = 40  # Tiles from a place to bring things. So far town.per looks for a mine and builds a Storage Pit.
+FOREST = frozenset({10, 13, 19, 20, 35, 36, 37})  # The ground on which the trees of a wood stand.
+SINGLE_TREE = 411  # The kind of most trees that stand by themselves.
+
+
+@pytest.mark.parametrize(("mission", "number"), [(m, n) for m, players in all_settings().items() for n in players])
+def test_wood_and_gold_lie_near_whoever_trains_with_them(mission: str, number: str) -> None:
+    his = all_settings()[mission][number]
+    if "town" not in his or not his.get("trains"):
+        return
+    original, built = _built(mission)
+    player = built.players[int(number) - 1]
+    drops = [
+        (thing.x, thing.y)
+        for thing in player.objects
+        if object_name(thing.kind) in ("Town Center", "Granary", "Storage Pit")
+    ]
+
+    def near(x: float, y: float) -> bool:
+        return any(math.dist((x, y), drop) <= CAMP for drop in drops)
+
+    trees = sum(
+        near(place % original.width + 0.5, place // original.width + 0.5)
+        for place, ground in enumerate(original.terrain)
+        if ground in FOREST
+    )
+    assert trees + sum(near(t.x, t.y) for t in original.neutral if t.kind == SINGLE_TREE) >= 20
+    if any(price(rome_id(kind))[3] for kind in his.get("trains", {})):
+        assert any(near(t.x, t.y) for t in original.neutral if object_name(t.kind) == "Gold Mine")
