@@ -41,10 +41,10 @@
  },
  "glory-of-greece-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "voices-of-babylon-2": {
@@ -72,7 +72,7 @@
  },
  "voices-of-babylon-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   }
  },
  "yamato-1": {
@@ -108,10 +108,10 @@
  },
  "yamato-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "reign-of-the-hittites-2": {
@@ -139,7 +139,7 @@
  },
  "the-rise-of-rome-4": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
    "named": "or a Wonder that stands"
@@ -199,10 +199,10 @@
  },
  "imperium-romanum-5": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "enemies-of-rome-1": {

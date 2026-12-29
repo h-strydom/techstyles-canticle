@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
+from ror_missions import gives_up
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, counts_wonders_itself, ends
 from ror_missions.comfort import Comfort
@@ -459,7 +460,8 @@ def _hold(
     _ = begins.new_effect.display_instructions(
         source_player=person,
         display_time=20,
-        message=f"{player.name}: {what}. This wins when the counter runs out.",
+        # The owner, 2026-12-29: "no need to mention how a wonder victory works".
+        message=f"{player.name}: {what}." + ("" if what == "a Wonder" else " This wins when the counter runs out."),
     )
     counts.enabled, counts.looping = False, True
     _ = counts.new_condition.timer(timer=COUNTED_IN)
@@ -496,8 +498,8 @@ def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: P
 
     steps = ([finished(inverted=False)], [finished(inverted=True)])
     person = you(original).number
-    held = _hold(scenario, person, player, "a Wonder", steps)
-    return see_wonder(scenario, original, mission, player, held)
+    _ = _hold(scenario, person, player, "a Wonder", steps)
+    return see_wonder(scenario, original, mission, player)
 
 
 def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
@@ -566,6 +568,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
+    gives_up.tell(scenario, original, mission)
     stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):

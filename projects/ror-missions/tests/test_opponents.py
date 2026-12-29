@@ -41,7 +41,10 @@ FACTS = {
             "gold-amount",
             "wood-amount",
             "stone-amount",
+            "game-time",
             "goal",
+            "military-population",
+            "warboat-count",
             "housing-headroom",
             "population-headroom",
         ),
@@ -64,7 +67,7 @@ FACTS = {
     "up-pending-placement": 2,
 }
 ACTIONS = {
-    **dict.fromkeys(("disable-self", "up-full-reset-search"), 0),
+    **dict.fromkeys(("disable-self", "resign", "up-full-reset-search"), 0),
     **dict.fromkeys(
         ("build", "disable-timer", "research", "set-signal", "train", "up-set-target-point", "up-get-search-state"), 1
     ),
