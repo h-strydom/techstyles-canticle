@@ -136,7 +136,9 @@ def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
     assert searches
     assert all("up-remove-objects 2 44 < 45" in rule for rule in searches)
     (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
-    assert "(up-compare-goal gl-found-others > 0)" in leaves
+    assert "(goal gl-seen 1)" in leaves
+    (saw,) = (rule for rule in rules(text) if "(set-goal gl-seen 1)" in rule)
+    assert "(up-compare-goal gl-found-others > 0)" in saw
     assert "(set-goal gl-camp-x 99)" in text
 
 
