@@ -35,7 +35,7 @@ OURS = Path(__file__).parents[1] / "rules"
 
 
 def _facts(mission: Invented) -> str:
-    return "\n".join(facts_for_rules(Mission("The Raids", 1, "First", mission_file(mission))))
+    return "\n".join(facts_for_rules(Mission("The Raids", 1, "First", mission_file(mission)), "the-raids-1"))
 
 
 def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
@@ -346,8 +346,8 @@ def test_the_rules_list_each_mission_where_the_file_does_not_decide() -> None:
 
 def _players(facts: str) -> list[str]:
     """Take the rows of the first table, without its head."""
-    rows = [line for line in facts.partition("## 2. ")[0].splitlines() if line.startswith("|")]
-    return rows[2:]
+    table = facts[facts.index("\n| Player |") + 1 :].partition("\n\n")[0]
+    return table.splitlines()[2:]
 
 
 def test_no_sheet_denies_a_win_by_conquest_that_we_build() -> None:

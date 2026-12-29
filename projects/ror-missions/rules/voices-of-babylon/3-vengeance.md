@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a3a9fa7b84d74b6b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c7c171fa4e9691b2 -->
 
 ## 1. Factions
 
@@ -18,6 +18,13 @@ Map: 120 x 120 tiles. Places are (x, y).
 - You: ally of Babylon (2); enemy of Hittite Looters (3), Hittite Army (4)
 - Babylon (2): enemy of Hittite Looters (3), Hittite Army (4)
 - Hittite Looters (3): ally of Hittite Army (4)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Babylon (2) | Hittite Looters (3) | enemy | ally | Babylon is only the houses of your ally. It and the Looters leave each other alone. |
+| Hittite Looters (3) | Babylon (2) | enemy | ally | Babylon is only the houses of your ally. It and the Looters leave each other alone. |
 
 On the map for **You**, Babylonians (1):
 

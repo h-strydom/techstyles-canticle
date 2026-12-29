@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 727f902591522403 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9bd6bb457a46e87d -->
 
 ## 1. Factions
 
@@ -16,6 +16,13 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 - You: enemy of Hurrians (2), Hattians (3)
 - Hurrians (2): neutral towards Hattians (3)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Hurrians (2) | Hattians (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Hattians (3) | Hurrians (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
 
 On the map for **You**, Hittites (1):
 

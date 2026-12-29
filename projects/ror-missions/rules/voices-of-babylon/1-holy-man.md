@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 723c7e9b8fc2962e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a2234eb78b8d7e2e -->
 
 ## 1. Factions
 
@@ -16,6 +16,19 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 - You: neutral towards Sumerians (2), Akkadians (3)
 - Sumerians (2): neutral towards Akkadians (3)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Sumerians (2) | **You**, Babylonians (1) | neutral | ally | They see you as their ally until war, so they leave your lone Priest alone. You see them as neutral. |
+| Akkadians (3) | **You**, Babylonians (1) | neutral | ally | They see you as their ally until war, so they leave your lone Priest alone. You see them as neutral. |
+| Sumerians (2) | Akkadians (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Akkadians (3) | Sumerians (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| **You**, Babylonians (1) | Sumerians (2) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| Sumerians (2) | **You**, Babylonians (1) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| **You**, Babylonians (1) | Akkadians (3) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| Akkadians (3) | **You**, Babylonians (1) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
 
 On the map for **You**, Babylonians (1):
 

@@ -3,7 +3,7 @@
 from collections import defaultdict
 from collections.abc import Iterator
 
-from ror_missions import camps, goals, tree
+from ror_missions import alliances, camps, goals, tree
 from ror_missions.allowed import AGE_NAMES, WONDER, limits, reached, wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
@@ -63,7 +63,26 @@ def _relations(original: Original) -> Iterator[str]:
         yield f"- Win together with their allies: {', '.join(together)}"
 
 
-def _factions(original: Original) -> Iterator[str]:
+def _ours(original: Original, name: str) -> Iterator[str]:
+    """Name the stances in which we differ from the original, with the reasons of alliances.json."""
+    named = alliances.lines(name)
+    if not named:
+        return
+    yield ""
+    yield "Here the stances differ from the original:"
+    yield ""
+    yield "| Who | Towards | In the original | Here | Why |"
+    yield "|---|---|---|---|---|"
+    for line, why in named.items():
+        who, _, said = line.partition(" ")
+        one, other = (original.players[int(number) - 1] for number in who.split(">"))
+        before, _, after = said.partition(" ")
+        if before == "later":
+            before, after = _stance(one, other), f"{after} later"
+        yield f"| {_called(one, original)} | {_called(other, original)} | {before} | {after} | {why} |"
+
+
+def _factions(original: Original, name: str) -> Iterator[str]:
     yield f"Map: {original.width} x {original.height} tiles. Places are (x, y)."
     yield ""
     yield from _table(original)
@@ -72,6 +91,7 @@ def _factions(original: Original) -> Iterator[str]:
         yield from _relations(original)
     else:
         yield "Nobody else plays."
+    yield from _ours(original, name)
     for player in original.players:
         yield ""
         yield f"On the map for {_called(player, original)}:"
@@ -163,12 +183,12 @@ def _technology(original: Original) -> Iterator[str]:
         yield f"No counterpart in Return of Rome: nothing in this mission alone. {FOR_ALL}"
 
 
-def facts_for_rules(mission: Mission) -> list[str]:
+def facts_for_rules(mission: Mission, name: str) -> list[str]:
     """Read a mission, and give the lines of parts 1 to 3."""
     original = load(mission)
     digest = checksum(mission)
     return [
-        *("## 1. Factions", "", *_factions(original), ""),
+        *("## 1. Factions", "", *_factions(original, name), ""),
         *("## 2. Technology limits", "", *_technology(original), ""),
         *("## 3. Victory and defeat", "", *goals.described(original), ""),
         f"Read from the original with the SHA-256 `{digest}`.",

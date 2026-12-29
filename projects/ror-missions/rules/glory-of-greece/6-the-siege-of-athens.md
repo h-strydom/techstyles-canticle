@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 34ba7cfcb4c11fb0 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1e64730a171014e3 -->
 
 ## 1. Factions
 
@@ -19,6 +19,12 @@ Map: 144 x 144 tiles. Places are (x, y).
 - Spartan Army (2): ally of Spartan Navy (3), Theban Army (4)
 - Spartan Navy (3): ally of Theban Army (4)
 - **Not the same both ways:** You see Theban Army (4) as enemy, and Theban Army (4) sees you as neutral
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Theban Army (4) | **You**, Athens (1) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Athens (1):
 

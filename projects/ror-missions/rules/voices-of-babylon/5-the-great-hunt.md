@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7d03b1d99368e9cd -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d3dbffb2f0dfdbb1 -->
 
 ## 1. Factions
 
@@ -18,6 +18,15 @@ Map: 144 x 144 tiles. Places are (x, y).
 - You: neutral towards Elamites (2); enemy of Elamites (3), Susa (4)
 - Elamites (2): ally of Elamites (3), Susa (4)
 - Elamites (3): ally of Susa (4)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Babylonians (1) | Elamites (2) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
+| Elamites (2) | **You**, Babylonians (1) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
+| **You**, Babylonians (1) | Elamites (2) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| Elamites (2) | **You**, Babylonians (1) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
 
 On the map for **You**, Babylonians (1):
 

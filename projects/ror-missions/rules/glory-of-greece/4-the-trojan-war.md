@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ef75a9b2b6e7b882 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e8daa35048abc33c -->
 
 ## 1. Factions
 
@@ -17,6 +17,13 @@ Map: 96 x 96 tiles. Places are (x, y).
 - Troy (2): ally of Trojan Defenders (3)
 - **Not the same both ways:** You see Troy (2) as neutral, and Troy (2) sees you as enemy
 - **Not the same both ways:** You see Trojan Defenders (3) as neutral, and Trojan Defenders (3) sees you as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Mycenaeans (1) | Troy (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Mycenaeans (1) | Trojan Defenders (3) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Mycenaeans (1):
 
