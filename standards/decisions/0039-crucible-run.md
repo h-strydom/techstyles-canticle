@@ -14,6 +14,8 @@ A run needs battles that are seen beforehand, rise and can be written to the gam
 - The boss is an enemy with one Curse and one goal, named in the data of a run.
 - One lost battle ends the run. A run is used up when it has ended.
 - A won battle of a run pays part of the Grand Melee's pay for the battle as shown. Its wins open no run, no Potential and no swap.
+- The stored battle stays as shown. What is no longer offered is left out when it is played, and a lapsed civilization gets a stand-in that follows from the seed. A run that cannot be played at all is ended without being used up.
+- One battle is out at a time, of a run or of the Grand Melee, as both share the scenario and its report.
 - Your civilization is taken as it stands when the run starts. Picks change only the run.
 
 ## Consequences

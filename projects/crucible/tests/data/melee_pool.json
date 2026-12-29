@@ -572,7 +572,7 @@
     {
      "do": "forbid",
      "on": [
-      "Castle"
+      "@castles"
      ]
     }
    ]
@@ -617,7 +617,7 @@
     {
      "do": "forbid",
      "on": [
-      "Monastery"
+      "@monasteries"
      ]
     }
    ]
@@ -647,12 +647,7 @@
     {
      "do": "forbid",
      "on": [
-      "Palisade Wall",
-      "Stone Wall",
-      "Fortified Wall",
-      "Palisade Gate",
-      "Gate",
-      "Fortified Gate"
+      "@walls"
      ]
     }
    ]
@@ -708,6 +703,32 @@
      "do": "give",
      "stat": "stone",
      "value": 200
+    }
+   ]
+  },
+  {
+   "id": "heaped_gold",
+   "name": "Heaped gold",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "gold",
+     "value": 100
+    }
+   ]
+  },
+  {
+   "id": "deep_larder",
+   "name": "Deep larder",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "food",
+     "value": 100
     }
    ]
   }

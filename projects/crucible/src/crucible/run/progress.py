@@ -1,7 +1,7 @@
 """What the player does with a run, and what a result changes. Each takes a save and gives the new one.
 
 A run that is due stays due until it has ended. No result, no change: a fault of ours costs neither a battle nor a
-run. One lost battle ends the run, and what was won before stays paid.
+run. Lost battles end the run, as many as `data/run.json` says, and what was won before stays paid.
 """
 
 from dataclasses import replace
@@ -16,6 +16,7 @@ from crucible.melee.save import Save
 from crucible.melee.yours import FIRST, Yours, yours
 from crucible.mixing.model import Mix, Mixing
 from crucible.run.deal import deal
+from crucible.run.lapsed import Changes, LapsedError, adjusted
 from crucible.run.model import Run
 from crucible.run.picks import cards, taken, with_boons
 from crucible.run.rules import Rules
@@ -69,24 +70,50 @@ def play(save: Save) -> Save:
     Each load gets a mark of its own, so an earlier one that is still open counts for nothing.
 
     Raises:
-        ValueError: there is no open run, or a card waits to be picked.
+        ValueError: there is no open run, a card waits to be picked, or a Grand Melee battle is out.
     """
     run = _run(save)
+    if save.playing is not None:
+        raise ValueError("A battle of the Grand Melee is out. Finish or give up that one first.")
     if run.cards:
         raise ValueError("Pick a card first.")
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
     return replace(save, run=replace(run, started=True, mixing=mixing, mark=new_mark()))
 
 
-def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours]:
-    """Give the next battle with what was picked, for `battle_of`. The pay follows the battle as it was shown.
+def drop(save: Save) -> Save:
+    """Give up waiting for the battle that is out, when the game will never say how it ended. It costs nothing."""
+    return replace(save, run=replace(save.run, mark=0)) if save.run else save
+
+
+def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
+    """Give the next battle with what was picked, for `battle_of`, and what of it is not offered any more.
+
+    The pay follows the battle as it was shown.
 
     Raises:
         ValueError: there is no open run.
+        LapsedError: the battle cannot be played any more; `withdraw` ends the run.
     """
     run = _run(save)
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
-    return with_boons(run.battles[run.stage], run), yours(mixing, rules.stock)
+    battle = with_boons(run.battles[run.stage], run)
+    found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}")
+    return found, yours(mixing, rules.stock), changes
+
+
+def withdraw(save: Save, rules: Rules) -> Save:
+    """End a run whose next battle cannot be played any more. It was not the player's doing, so it stays due.
+
+    A run that can be played stays as it is.
+    """
+    if save.run is None:
+        return save
+    try:
+        _ = as_played(save, rules)
+    except LapsedError:
+        return replace(save, run=None)
+    return save
 
 
 def pick(save: Save, stage: int, place: int) -> Save:
@@ -126,11 +153,15 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     if not result.won:
         full = lost(battle, rules.prices, broken=result.broken, defeated=result.defeated)
         rewards = _share(full, rules.run.pay_percent)
-        return _ended(paid_into(save, rewards)), rewards
+        paid = paid_into(save, rewards)
+        if run.lost + 1 >= rules.run.losses_to_end:
+            return _ended(paid), rewards
+        return replace(paid, run=replace(run, lost=run.lost + 1, mark=0)), rewards
     rewards = _share(won(battle, rules.prices), rules.run.pay_percent)
-    after = replace(run, stage=run.stage + 1, mark=0)
+    easiest = min(run.easiest or battle.difficulty, battle.difficulty, key=DIFFICULTIES.index)
+    after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
-        rewards.append(Reward("item", 1, item=Item(run.seed, battle.difficulty, battle.potential)))
+        rewards.append(Reward("item", 1, item=Item(run.seed, easiest, battle.potential)))
         return _ended(paid_into(save, rewards)), rewards
     after = replace(after, cards=cards(rules, after))
     return paid_into(replace(save, run=after), rewards), rewards

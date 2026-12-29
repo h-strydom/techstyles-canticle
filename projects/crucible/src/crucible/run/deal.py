@@ -15,6 +15,7 @@ from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.worth import worth
 from crucible.run.prices import Boss, Rung
 from crucible.run.rules import Rules, fits_boss, missing, possibilities
+from crucible.run.suits import suits
 
 DIFFICULTY = "moderate"  # at which a run is shown first; the player changes it before he starts
 
@@ -24,8 +25,8 @@ def _computers(found: Rolled) -> list[str]:
 
 
 def _ruled(found: Rolled, rules: Sequence[Modifier], seen: dict[str, Opponent], rng: random.Random) -> Rolled | None:
-    """Add one rule that every computer player was seen with, or give None if there is none."""
-    fit = [each for each in rules if all(each.id in seen[civ].seen for civ in _computers(found))]
+    """Add one rule that suits the map and that every computer player was seen with, or give None."""
+    fit = [each for each in rules if suits(each, found) and all(each.id in seen[c].seen for c in _computers(found))]
     if not fit:
         return None
     return replace(found, globals=(*found.globals, chosen(rng.choice(fit))))
@@ -68,6 +69,13 @@ def _candidates(rules: Rules, rung: Rung, number: int, used: set[str], rng: rand
     return found
 
 
+def _unfilled(rung: Rung) -> str:
+    """Say why no roll gave a battle of this kind."""
+    lack = ["an enemy who can be the boss, with every computer player seen with his goal"] if rung.boss else []
+    lack += ["a rule that suits the map and that every computer player was seen with"] if rung.rule else []
+    return f"no roll had {' and '.join(lack)}" if lack else "nothing could be rolled"
+
+
 def deal(rules: Rules, seed: int) -> tuple[tuple[Rolled, ...], str]:
     """Give the battles of a run, the last one with the boss, and the boss.
 
@@ -87,6 +95,8 @@ def deal(rules: Rules, seed: int) -> tuple[tuple[Rolled, ...], str]:
                 for place, (battle, name) in enumerate(_candidates(rules, rung, number, used, rng))
             ),
         )
+        if not fit:
+            raise NothingToOfferError(f"Battle {number} of a run cannot be filled: {_unfilled(rung)}.")
         rising = [each for each in fit if each[0] >= least]
         if not rising:
             raise NothingToOfferError(f"Battle {number} of a run cannot be made to weigh more than the one before.")

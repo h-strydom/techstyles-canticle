@@ -37,6 +37,7 @@ class RunPrices:
     tries: int  # rolls per battle before the run counts as one that cannot be filled
     pay_percent: int  # of what the Grand Melee pays for the same battle
     cards: int  # after a win
+    losses_to_end: int
     bosses: tuple[Boss, ...]
 
 
@@ -60,6 +61,7 @@ class _File(TypedDict):
     tries: int
     pay_percent: int
     cards: int
+    losses_to_end: int
     bosses: list[_Boss]
 
 
@@ -71,4 +73,4 @@ def load(path: Path = FILE) -> RunPrices:
         for each in raw["rungs"]
     )
     bosses = tuple(Boss(**each) for each in raw["bosses"])
-    return RunPrices(rungs, raw["rise"], raw["tries"], raw["pay_percent"], raw["cards"], bosses)
+    return RunPrices(rungs, raw["rise"], raw["tries"], raw["pay_percent"], raw["cards"], raw["losses_to_end"], bosses)

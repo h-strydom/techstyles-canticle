@@ -11,6 +11,7 @@
   "tries": 300,
   "pay_percent": 50,
   "cards": 3,
+  "losses_to_end": 1,
   "bosses": [
     {"id": "horde_king", "name": "The Horde King", "goal": "king", "curse": "horde"}
   ]

@@ -61,10 +61,12 @@ The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, th
 | Open | Five battles are rolled from one seed and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started |
 | Battles | Each weighs at least a tenth more than the one before. From a duel to four players. The second and the fourth take a possibility, the last holds the boss |
 | Boss | The Horde King: kill every enemy King. His army costs much less and is weaker |
-| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls or markets. Each is for everyone, and names the other plan that it asks for |
-| Pick | After each won battle but the last, 1 of 3 Boons and pieces, for this run only. One card is a Boon when there is one |
+| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls or markets. Each is for everyone, and names the other plan that it asks for. No walls is only dealt where nobody starts walled |
+| Pick | After each won battle but the last, 1 of 3 Boons and pieces, for this run only. One card is a Boon when there is one. A Boon that all later battles have is no card |
 | Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
-| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item |
+| Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
+| One at a time | While a battle of the run is out, none of the Grand Melee can be started, and the other way round |
+| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played |
 
 The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
 

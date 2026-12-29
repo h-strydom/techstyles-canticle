@@ -35,7 +35,8 @@ def _pieces(rules: Rules, run: Run, rng: random.Random) -> list[Card]:
         return []
     mix = run.mixing.mixes[run.mixing.current]
     found: list[Card] = []
-    for deal in deal_pieces(rules.stock, rules.mixing, run.mixing, mix, run.stage):
+    # The mixing of a save has one seed for good, so the deals of a run are seeded with the run's own.
+    for deal in deal_pieces(rules.stock, rules.mixing, replace(run.mixing, seed=run.seed), mix, run.stage):
         if base := _base(rules, run.mixing, deal, rng):
             found.append(Card(piece=deal.piece, version=deal.version, base=base))
     return found
@@ -45,8 +46,11 @@ def cards(rules: Rules, run: Run) -> tuple[Card, ...]:
     """Deal the cards after a win. One is a Boon when there is one, as a Boon never takes a piece of yours away."""
     rng = random.Random(f"{run.seed}:cards:{run.stage}")
     had = {card.boon.id for card in run.picks if card.boon}
-    boons = [Card(boon=chosen(m)) for m in rules.pool.modifiers if m.kind is Kind.BOON and m.id not in had]
-    rng.shuffle(boons)
+    later = run.battles[run.stage :]
+    have = {m.id: sum(any(b.id == m.id for b in each.boons) for each in later) for m in rules.pool.modifiers}
+    free = [m for m in rules.pool.modifiers if m.kind is Kind.BOON and m.id not in had and have[m.id] < len(later)]
+    rng.shuffle(free)
+    boons = [Card(boon=chosen(m)) for m in sorted(free, key=lambda m: have[m.id])]
     pieces = _pieces(rules, run, rng)
     rng.shuffle(pieces)
     return tuple((boons[:1] + pieces + boons[1:])[: rules.run.cards])

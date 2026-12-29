@@ -1,7 +1,10 @@
 """What a run is made from in the tests: made-up proofs for the unproven data, by name."""
 
+from dataclasses import replace
+
 from melee_battles import LIVE, PRICES
 
+from crucible.melee import pool
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
 from crucible.mixing import prices as mix_prices
@@ -9,6 +12,11 @@ from crucible.run import prices, progress
 from crucible.run.rules import Rules
 
 RULES = Rules(LIVE, PRICES, prices.load(), mix_prices.load())
+
+
+def shipped(rules: Rules) -> Rules:
+    """Give the shipped modifiers, as if the made-up enemies had been seen with them."""
+    return replace(rules, pool=replace(rules.pool, modifiers=pool.load().modifiers))
 
 
 def due(runs: int = 1) -> Save:

@@ -29,3 +29,5 @@ class Run:
     mixing: Mixing = field(default_factory=Mixing)  # your civilization as it stands in this run
     cards: tuple[Card, ...] = ()  # waiting to be picked from
     picks: tuple[Card, ...] = ()
+    easiest: str = ""  # the lowest difficulty that a battle of this run was won on
+    lost: int = 0

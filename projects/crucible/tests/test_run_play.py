@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 from mixing_proofs import proven
-from run_rules import RULES, opened, won
+from run_rules import RULES, opened, shipped, won
 
-from crucible.melee import pool, save_file
+from crucible.melee import save_file
 from crucible.melee.battle_of import battle_of
 from crucible.melee.pay import won as melee_pay
 from crucible.melee.progress import Result
@@ -20,11 +20,6 @@ from crucible.run.rules import Rules
 @pytest.fixture(scope="module")
 def pieces(tmp_path_factory: pytest.TempPathFactory) -> Rules:
     return replace(RULES, stock=proven(tmp_path_factory.mktemp("repository")))
-
-
-def shipped(rules: Rules) -> Rules:
-    """Give the shipped modifiers, as if the made-up enemies had been seen with them."""
-    return replace(rules, pool=replace(rules.pool, modifiers=pool.load().modifiers))
 
 
 def mark(save: Save) -> int:
@@ -104,7 +99,7 @@ def test_a_picked_boon_goes_into_every_later_battle_once() -> None:
     boon = save.run.picks[0].boon
     assert boon
     for _ in range(3):
-        found, _yours = progress.as_played(save, RULES)
+        found = progress.as_played(save, RULES)[0]
         assert [b.id for b in found.boons].count(boon.id) == 1
         save = won(save)
 
@@ -116,7 +111,7 @@ def test_every_card_and_every_battle_can_be_given_to_the_game(pieces: Rules) -> 
     for seed in range(8):
         save = opened(seed, pieces)
         while save.run:
-            found, mine = progress.as_played(save, pieces)
+            found, mine, _changes = progress.as_played(save, pieces)
             players = battle_of(found, pieces.pool, 1, mine).players
             takes = any(each.id.startswith("no_") for each in found.globals)
             assert all(any(e.do == "forbid" for e in player.effects) is takes for player in players)

@@ -63,10 +63,12 @@ def start(save: Save) -> Save:
     Each load gets a mark of its own, so a match that was loaded before and is still open counts for nothing.
 
     Raises:
-        ValueError: no battle was rolled.
+        ValueError: no battle was rolled, or a battle of the Crucible is out.
     """
     if save.current is None:
         raise ValueError("No battle was rolled.")
+    if save.run and save.run.mark:  # both would be written to one scenario and read from one report
+        raise ValueError("A battle of the Crucible is out. Finish or give up that one first.")
     return replace(save, playing=save.current, mark=new_mark())
 
 
