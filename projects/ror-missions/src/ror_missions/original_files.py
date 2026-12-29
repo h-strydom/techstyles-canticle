@@ -54,12 +54,11 @@ def texts_in(installation: Path) -> dict[int, str]:
     return {int(match[1]): match[2].replace("\\n", "\n").replace('\\"', '"') for match in found if match}
 
 
-# The texts say what one sees. A Discovery of the original is a white horse on the ground, ours is the ruins of a stone
-# circle (substitutes.md). The narrator still speaks of the horse.
+# The goals and the help say what one sees. A Discovery of the original is a white horse on the ground, ours is the
+# ruins of a stone circle (substitutes.md). The story stays, because the narrator reads it, and our_words.json says it.
 _FLAG = "The color of the flag corresponds to the color of the unit that captures the Discovery."
 _SEEN = (
     ("Discoveries are in the shape of a white horse\n", "Discoveries are stone circles, ruins around a pool\n"),
-    ("the shape of a white horse etched into the ground", "the ruins of a stone circle"),
     ("in the shape of a white horse and can be controlled by", "stone circles and can be controlled by"),
     ("Walk through the Discovery to capture it", "Walk up to the Discovery to capture it"),
     ("must walk through or right next to it", "must walk right up to it"),
@@ -67,8 +66,12 @@ _SEEN = (
 )
 
 
+# Plain slips of the original, outside what the narrator reads.
+_SLIPS = (("neutralized or destroyed Upper Egypt", "neutralized or destroyed Lower Egypt"),)
+
+
 def _as_seen(text: str) -> str:
-    for said, meant in _SEEN:
+    for said, meant in (*_SEEN, *_SLIPS):
         text = text.replace(said, meant)
     return text
 

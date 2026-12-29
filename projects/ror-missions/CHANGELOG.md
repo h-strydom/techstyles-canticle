@@ -6,6 +6,24 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Ascent of Egypt
+
+- Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
+- Discoveries: the slides tell of white horses again, as the narrator does. A message and the hints say that here a Discovery is a stone circle.
+- Farming: the last hint says Lower Egypt, the enemy. Before, it said to destroy Upper Egypt, which is you.
+- Religion: a message and the hints say that the Libyans keep the Stone Thrower in their camp. The story says that they bring it to your walls.
+- The River Outpost: a hint says that the island lies west of your town. The story says south.
+
+### Glory of Greece
+
+- Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you.
+- Alexander the Great: a message, the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
+- The Conquest of Crete, The Trojan War and The Siege of Athens: an objective says that defeating all enemies wins too.
+
+### Reign of the Hittites
+
+- Raid on Babylon and The Battle of Kadesh: an objective says that defeating all enemies wins too.
+
 ### Voices of Babylon
 
 - Holy Man: you are no longer allied to the two towns at the start, so your Priest converts at once. War begins with a town when you convert or destroy something of its, or set it to Enemy in the window for diplomacy. Before, you had to make it neutral or an enemy first. Your own soldiers now attack the soldiers of a town still at peace with you when they meet.

@@ -6,7 +6,7 @@ Each opponent carries the script that opponents.py writes for him.
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
-from ror_missions import changes
+from ror_missions import changes, our_words
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
@@ -146,9 +146,10 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         told.instructions, told.hints, told.victory, told.loss, told.history = said
         first = "\n".join(points(mission, said[0]))
         now = f"Version {number}" if (number := version()) else ""
-        parts = (first, told.hints, diplomacy_hint(original, mission), now)
+        parts = (first, told.hints, *our_words.hints(mission), diplomacy_hint(original, mission), now)
         told.hints = "\n".join(line for line in parts if line)
         write(scenario, reader, original, mission, said[0])
+        our_words.write(scenario, reader, original, mission)
         if now:  # So that a report names the version that was really played.
             shown = new_trigger(scenario, "Says the version")
             _ = shown.new_condition.timer(timer=SAID_FIRST)

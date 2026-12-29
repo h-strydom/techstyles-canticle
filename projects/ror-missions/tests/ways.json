@@ -1,0 +1,249 @@
+{
+ "ascent-of-egypt-3": {
+  "lose: hold 5 Discoveries": {
+   "named": "before the Libyans find them"
+  }
+ },
+ "ascent-of-egypt-6": {
+  "lose: 2000 food at one moment": {
+   "named": "/2000 food"
+  },
+  "win: Lower Egypt (2) is defeated": {
+   "named": "Alternatively, defeat Lower Egypt"
+  }
+ },
+ "ascent-of-egypt-8": {
+  "win: Libyan Raiders (2) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "ascent-of-egypt-10": {
+  "win: Libyan Raiders (2) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "glory-of-greece-3": {
+  "win: Pelasgians (2) is defeated; Minoans (3) is defeated; Minoan Scouts (4) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "glory-of-greece-4": {
+  "win: Troy (2) is defeated; Trojan Defenders (3) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "glory-of-greece-6": {
+  "win: Spartan Army (2) is defeated; Spartan Navy (3) is defeated; Theban Army (4) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "glory-of-greece-7": {
+  "lose: 4 Villager of Greek Mercenaries (1) destroyed": {
+   "named": "villagers lost"
+  }
+ },
+ "glory-of-greece-8": {
+  "lose: holds a Wonder for 2000 years": {
+   "named": "An enemy Wonder wins"
+  },
+  "win: holds a Wonder for 2000 years": {
+   "named": "keep any Wonder"
+  }
+ },
+ "voices-of-babylon-2": {
+  "win: Elba Raiders (2) is defeated; Mari Raiders (3) is defeated; Elam Raiders (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "voices-of-babylon-3": {
+  "win: Hittite Looters (3) is defeated; Hittite Army (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "voices-of-babylon-5": {
+  "win: Elamites (3) is defeated; Susa (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "voices-of-babylon-6": {
+  "lose: the file asks for the destruction of 0 things of Babylonians (1), which may mean that nothing is left": {
+   "reason": "The plain defeat: nothing is left that could go on."
+  },
+  "lose: you have no unit left": {
+   "reason": "The plain defeat: nothing is left that could go on."
+  },
+  "win: Elamites (2) is defeated; Elamites (3) is defeated; Elamites (4) is defeated; Elamites (5) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "voices-of-babylon-8": {
+  "lose: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  }
+ },
+ "yamato-1": {
+  "lose: Xu Fu (1) has no Axeman left; Xu Fu (1) has no Slinger left; Xu Fu (1) has no Bowman left; Xu Fu (1) has no Clubman left; Xu Fu at (82, 2) is destroyed": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  },
+  "lose: Xu Fu is dead": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  }
+ },
+ "yamato-2": {
+  "win: Shikoku (2) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "yamato-3": {
+  "win: Izumo (3) is defeated; Izumo (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "yamato-5": {
+  "win: Mononobe (2) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "yamato-7": {
+  "lose: the Government Center of Asuka (3) at (62, 121) is destroyed": {
+   "named": "Protect Asuka Government Center"
+  }
+ },
+ "yamato-8": {
+  "lose: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  },
+  "win: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  }
+ },
+ "reign-of-the-hittites-2": {
+  "win: Babylon (2) is defeated; Babylon (3) is defeated; Yamhad (4) is defeated; Gutians (5) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "reign-of-the-hittites-3": {
+  "win: Re Division (2) is defeated; Ramesses (3) is defeated": {
+   "named": "Alternatively, defeat all enemies."
+  }
+ },
+ "the-rise-of-rome-2": {
+  "lose: the Town Center at (82, 125) is destroyed; the Town Center at (132, 97) is destroyed": {
+   "named": "without losing your two Town Centers"
+  }
+ },
+ "the-rise-of-rome-3": {
+  "lose: Archimedes of Syracuse (3) at (83, 39) is destroyed": {
+   "named": "Do not kill Archimedes"
+  },
+  "win: Syracuse (2) is defeated; Syracuse (3) is defeated; Olympieum (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "the-rise-of-rome-4": {
+  "lose: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  },
+  "win: holds a Wonder for 2000 years": {
+   "named": "or a Wonder that stands"
+  }
+ },
+ "the-rise-of-rome-5": {
+  "lose: Scipio is dead": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  },
+  "win: Carthage (2) is defeated; Carthage (3) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "ave-caesar-1": {
+  "lose: Caesar at (193, 127) is destroyed": {
+   "named": "If Caesar dies"
+  }
+ },
+ "ave-caesar-2": {
+  "lose: Caesar at (12, 130) is destroyed": {
+   "named": "If Caesar dies"
+  },
+  "win: Veneti (2) is defeated; Cassivellaunus (3) is defeated; Brigantes (4) is defeated; Picts (5) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "ave-caesar-3": {
+  "lose: Caesar at (57, 122) is destroyed": {
+   "named": "If Caesar dies"
+  }
+ },
+ "ave-caesar-4": {
+  "lose: Caesar at (132, 101) is destroyed": {
+   "named": "If Caesar dies"
+  },
+  "win: Metellus Scipio (2) is defeated; Pompey (3) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "imperium-romanum-2": {
+  "lose: the Wonder at (17, 138) is destroyed": {
+   "named": "Protect your Wonder"
+  }
+ },
+ "imperium-romanum-3": {
+  "win: Parthian Brigands (2) is defeated; Palmyran Bandits (3) is defeated; Persian Raiders (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "imperium-romanum-4": {
+  "lose: the Town Center at (14, 105) is destroyed": {
+   "named": "None of your Town Centers may be destroyed"
+  },
+  "lose: the Town Center at (147, 96) is destroyed": {
+   "named": "None of your Town Centers may be destroyed"
+  },
+  "lose: the Town Center at (89, 136) is destroyed": {
+   "named": "None of your Town Centers may be destroyed"
+  },
+  "win: Queen Zenobia (2) is defeated; Gatae (3) is defeated; Alemanni (4) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "imperium-romanum-5": {
+  "lose: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  },
+  "win: Huns (2) is defeated; Ostrogoths (5) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  },
+  "win: holds a Wonder for 2000 years": {
+   "reason": "Open: the standard rules of the game. Its counter says whose Wonder it is, when the Wonder stands."
+  }
+ },
+ "enemies-of-rome-1": {
+  "lose: Hannibal at (33, 24) is destroyed": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  },
+  "lose: the Armored Elephant at (27, 12) is destroyed": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  },
+  "lose: the Armored Elephant at (27, 25) is destroyed": {
+   "reason": "Open: no objective says that this loss ends the mission. This campaign was not part of the look."
+  },
+  "win: Tribesmen (2) is defeated; Romans (3) is defeated; Roman Army (4) is defeated; Tribesmen (5) is defeated": {
+   "reason": "Open: no objective offers the defeat of the others yet. This campaign was not part of the look."
+  }
+ },
+ "enemies-of-rome-3": {
+  "lose: Freed Slaves (3) is defeated": {
+   "named": "before it destroys the slaves"
+  }
+ },
+ "the-first-punic-war-1": {
+  "lose: the Government Center at (86, 76) is destroyed": {
+   "named": "Do not allow your Government Center to be destroyed"
+  }
+ },
+ "the-first-punic-war-2": {
+  "win: Romans (2) is defeated; Syracusans (3) is defeated": {
+   "named": "enemies eliminated"
+  }
+ }
+}

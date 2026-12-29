@@ -1,0 +1,34 @@
+{
+  "ascent-of-egypt-3": {
+    "hints": ["The narrator tells of white horses. Here a Discovery is a stone circle."],
+    "message": "The narrator tells of white horses. Here a Discovery is a stone circle."
+  },
+  "ascent-of-egypt-6": {"defeat": "Alternatively, defeat Lower Egypt."},
+  "ascent-of-egypt-8": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "hints": ["The Libyans do not bring the Stone Thrower to your walls. It stays in their camp in the south-west."],
+    "message": "Fetch the Stone Thrower: it stays in the Libyan camp in the south-west."
+  },
+  "ascent-of-egypt-9": {"hints": ["The island lies west of your town on the map, and flags mark it."]},
+  "ascent-of-egypt-10": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-3": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-4": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-6": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-7": {
+    "lost": {
+      "screen": "- {} of your first villagers lost",
+      "full": "When all four are dead, the mission is lost. Villagers whom you train later do not count.",
+      "message": "Your four first villagers are dead. The mission is lost."
+    }
+  },
+  "glory-of-greece-8": {
+    "also": [
+      "Alternatively, keep any Wonder until its counter ends.",
+      "- An enemy Wonder wins when its counter ends."
+    ],
+    "hints": ["Only a Wonder wins: yours in Egypt, or one that stands to the end of its counter. To defeat your enemies does not."],
+    "message": "Only a Wonder wins this. To defeat your enemies does not."
+  },
+  "reign-of-the-hittites-2": {"defeat": "Alternatively, defeat all enemies."},
+  "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."}
+}
