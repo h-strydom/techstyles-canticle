@@ -176,6 +176,9 @@ def _gather(shares: list[int]) -> list[str]:
 
 
 def _town(rules: Rules, town: Town, waits: list[str]) -> None:
+    if town.get("farms_at_once"):
+        farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 2"]
+        rules.rule([*waits, *farm, "can-build farm-first"], ["build farm-first"])
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
         rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])

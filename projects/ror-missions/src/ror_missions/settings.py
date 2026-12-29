@@ -101,6 +101,7 @@ class Town(TypedDict, total=False):
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
+    farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
 
 
