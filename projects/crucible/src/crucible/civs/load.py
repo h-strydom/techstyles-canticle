@@ -27,6 +27,8 @@ class Catalogue:
     rare: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])  # Who has what few have.
     game: str = ""  # The version of the game that a proof has to come from. Raised by hand in `game.json`.
 
+    costs: Mapping[str, Mapping[str, list[str]]] = field(default_factory=dict[str, "Mapping[str, list[str]]"])
+
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
 
@@ -134,6 +136,11 @@ def _game(folder: Path) -> str:
     return cast("dict[str, str]", _read(path))["version"] if path.exists() else ""
 
 
+def _costs(folder: Path) -> dict[str, dict[str, list[str]]]:
+    path = folder / "costs.json"
+    return cast("dict[str, dict[str, list[str]]]", _read(path)) if path.exists() else {}
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -185,6 +192,7 @@ def load(folder: Path = DATA) -> Catalogue:
         pieces=pieces,
         groups=groups,
         game=_game(folder),
+        costs=_costs(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

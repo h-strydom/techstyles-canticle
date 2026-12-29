@@ -10,16 +10,13 @@
     {"id": "cheap_drop_sites", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "wood_cost", "on": ["Mill", "Lumber Camp", "Mining Camp"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Mill", "Lumber Camp", "Mining Camp"], "value": 0.5}
+        {"do": "times", "stat": "wood_cost", "on": ["Mill", "Lumber Camp", "Mining Camp"], "value": 0.5}
       ],
       "improved": [
-        {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["@drop_sites"], "value": 0.5}
+        {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5}
       ],
       "perfect": [
         {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["@drop_sites"], "value": 0.5},
         {"do": "faster", "stat": "train_time", "on": ["@drop_sites"], "value": 1.5}
       ]
      }},

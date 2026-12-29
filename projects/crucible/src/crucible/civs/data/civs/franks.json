@@ -47,17 +47,13 @@
      "versions": {
       "normal": [
         {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.85, "from_age": "castle"},
-        {"do": "times", "stat": "wood_cost", "on": ["@castles"], "value": 0.85, "from_age": "castle"},
-        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.882, "from_age": "imperial"},
-        {"do": "times", "stat": "wood_cost", "on": ["@castles"], "value": 0.882, "from_age": "imperial"}
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.882, "from_age": "imperial"}
       ],
       "improved": [
-        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.75},
-        {"do": "times", "stat": "wood_cost", "on": ["@castles"], "value": 0.75}
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.75}
       ],
       "perfect": [
         {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.75},
-        {"do": "times", "stat": "wood_cost", "on": ["@castles"], "value": 0.75},
         {"do": "faster", "stat": "train_time", "on": ["@castles"], "value": 1.5}
       ]
      }},
