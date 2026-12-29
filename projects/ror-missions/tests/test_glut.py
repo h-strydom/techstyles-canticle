@@ -92,3 +92,37 @@ def test_on_hard_who_moved_to_wood_or_gold_comes_back_only_well_above_it(mission
         (hard,) = (r for r in backs if HARD in r)
         assert f"({short}-amount > 800)" in hard
         assert any("(difficulty >= 2)" in r and f"({short}-amount > 500)" in r for r in backs)
+
+
+@pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
+def test_on_hard_no_more_farms_are_built_than_villagers_go_to_food(mission: str, number: int) -> None:
+    """Naval Warfare: up to 10 Farms with 14 villagers of whom seven cut wood, and no wood for twenty minutes."""
+    mine = _rules(mission, number)
+    for rule in (r for r in mine if "(build farm-first)" in r):
+        assert "(or (up-compare-goal gl-farms g:< gl-farmers) (difficulty >= 2))" in rule, rule
+    assert [r for r in mine if "(up-modify-goal gl-farmers s:* sn-food-gatherer-percentage)" in r]
+
+
+@pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
+def test_on_hard_what_is_gone_is_made_up_from_a_smaller_heap(mission: str, number: int) -> None:
+    """Wood at 0 to 160 while food climbed from 400 to 1000, and nobody moved."""
+    mine = _rules(mission, number)
+    for source, short in (("food", "wood"), ("wood", "food")):
+        facts = (HARD, f"({short}-amount < 150)", f"({source}-amount > 500)")
+        assert [r for r in mine if all(f in r for f in facts) and f"(set-goal gl-moved-{source}-{short} 1)" in r]
+
+
+def test_the_villagers_are_not_stopped_for_good_by_a_research_that_he_cannot_pay() -> None:
+    """Naval Warfare had 14 villagers for seven minutes: they waited for Woodworking, and he had no wood for it."""
+    mine = _rules(*NAVAL)
+    stops = [r for r in mine if "up-research-status" in r and "(set-goal gl-saving 1)" in r]
+    assert stops
+    assert all("(up-compare-goal gl-time g:< gl-save-until)" in r for r in stops)
+
+
+@pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
+def test_on_hard_the_villagers_are_not_stopped_for_a_wave_while_food_lies(mission: str, number: int) -> None:
+    """Naval Warfare: 14 of 22 villagers for seven minutes with 600 food, while the ships waited for wood."""
+    stops = [r for r in _rules(mission, number) if "g:<= gl-next-wave" in r and "(set-goal gl-saving 1)" in r]
+    assert stops
+    assert all("(or (food-amount < 500) (difficulty >= 2))" in r for r in stops)

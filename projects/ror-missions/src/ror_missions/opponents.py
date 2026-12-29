@@ -15,7 +15,7 @@ from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
 from ror_missions.food_race import FIRST_VILLAGERS, gather, keep_food
-from ror_missions.gatherers import NO_FARM, balance, balances, feeding
+from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -79,15 +79,15 @@ def _by_level(rules: Rules, settings: Settings) -> None:
         rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in values[level].items()), "disable-self"])
 
 
+SAVES_UNDER = 500  # Food from which on the villagers are trained on Hard, whatever a wave still lacks.
+
+
 def _saving(rules: Rules, settings: Settings) -> None:
     """Stop the villagers for what cannot wait: what the soldiers need first, and the soldiers of the next wave."""
     enough = f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}"
     for name in settings.get("researches", [])[:1]:
         rules.rule([enough, f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-        rules.rule(
-            [enough, f"up-research-status c: {RESEARCHES[name]} == research-available"],
-            ["set-goal gl-saving 1", "set-goal gl-holding 1"],
-        )
+        waits_a_while(rules, enough, RESEARCHES[name])
     if "attack" in settings:
         _saves_for_the_wave(rules, settings, enough)
 
@@ -117,9 +117,12 @@ def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
         ]
         rules.rule(["goal gl-sent 1"], after)
         enough = "up-compare-goal gl-villagers g:>= gl-floor"
+    # On Hard nothing is gained by stopping them while food lies: what a wave then lacks is not food.
+    lacking = [f"or (food-amount < {SAVES_UNDER}) (difficulty >= 2)"] if presses(settings) else []
     rules.rule(
         [
             enough,
+            *lacking,
             "up-compare-goal gl-time g:> gl-saves-from",
             "up-compare-goal gl-time g:<= gl-next-wave",
             "up-compare-goal gl-ready g:< gl-wave-size",
@@ -394,6 +397,7 @@ def general(
     sentries(rules, settings)
     if "town" in settings:
         _saving(rules, settings)
+        farmers(rules, settings)
         keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
@@ -406,7 +410,7 @@ def general(
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
         farms = [
             *waits,
-            *([NO_FARM] if balances(settings) and presses(settings) else []),
+            *(NO_FARM if balances(settings) and presses(settings) else []),
         ]  # What a further Farm waits for.
         moving = (
             [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]

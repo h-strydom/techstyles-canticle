@@ -57,7 +57,7 @@ def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, numb
     basic = [
         each
         for each in farms
-        if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM, "")
+        if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM[0], "")
     ]
     # Whose Farms do not wait for his villagers has a second such rule, without that condition (#4319).
     assert len(basic) == 1 + settings.all_settings()[mission][str(number)].get("town", {}).get("farms_at_once", False)
