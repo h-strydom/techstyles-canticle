@@ -6,6 +6,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### All missions
+
+- An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
+
 ### Ascent of Egypt
 
 - Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
