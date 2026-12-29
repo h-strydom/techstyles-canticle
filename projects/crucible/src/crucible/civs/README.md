@@ -18,7 +18,7 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 - **sets** and **times** replace **value** where the game sets a number or multiplies one.
 - **team** says that the whole team gets the effect. A piece in the `team` slot says it on its card without that.
 - **age** of a unique technology is printed on its card.
-- **proofs** names, for each version, a result file, the match in it and the digest of the effects that the match showed. A version is offered only if the file is there, names the match and the effects are still the same (`offer.py`). Today no version has a proof.
+- **proofs** names, for each version, a result file, the match in it and the digest of the effects that the match showed. A version is offered only if the file is there, names the match and the effects are still the same (`offer.py`). The test bench writes its proofs into `data/proofs/`, apart from the pieces, with the version of the game and the date ([the bench](../../../README.md#the-test-bench)). Today no version has a proof.
 
 A higher version is at least as strong as the one below it, takes nothing away and has another card. `ladder.py` checks this for all pieces.
 

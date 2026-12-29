@@ -41,6 +41,29 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 - The report carries the mark of the load (`Save.mark`), which `progress.start` draws anew each time.
 - Proofs in the packed file, proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 
+## The test bench
+
+Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0029](../../standards/decisions/0029-crucible-test-bench.md). **It was not yet run in the game.**
+
+```
+uv run python -m crucible.bench make --out FOLDER [britons/shepherds:normal ...]
+uv run python -m crucible.bench read FOLDER/canticle-bench-1.plan.json PROFILE/canticle-bench-1.xsdat --game 101.103.57257
+```
+
+`make` without pieces takes every version. It names what it cannot try, also in `not-measurable.txt`. `--expect-wrong KEY:VERSION` expects a wrong value on purpose, to see that the bench can say no.
+
+To play a match: copy the scenario into `resources/_common/scenario` of the player's folder, start it in Single Player, wait until the chat says that the bench is done (about half a minute of game time, a watching match about a minute and a half), and leave. The result is `profile/<name of the scenario>.xsdat`. `--game` is the version of the program that played it.
+
+| Verdict | Meaning |
+|---|---|
+| proven | Every number was read, before and after and in each age, and is what the effect says |
+| wrong | A number was read and is another one. No proof, and an older one is taken away |
+| not measurable | Nothing gives the effect yet, a reading is missing, or nothing would change |
+
+Each reading is compared with a second player of the same civilization who gets nothing. `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+
+What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+
 ## Play a battle
 
 1. `uv run crucible`, or start the packed file.
