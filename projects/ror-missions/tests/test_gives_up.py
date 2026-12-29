@@ -20,6 +20,8 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.settings import SHARES, all_settings, rome_id
+from ror_missions.suite.goods import GOODS
+from ror_missions.suite.maps import built
 from ror_missions.trickle import SHIPS, gift
 
 MISSIONS: dict[str, Original] = {
@@ -269,5 +271,51 @@ def test_everybody_has_the_rule_or_a_reason_not_to(mission: str, number: int) ->
     assert ("(resign)" in _script(mission, number)) is (reason is None)
 
 
+@pytest.mark.parametrize(
+    ("mission", "number"),
+    [
+        *(("ascent-of-egypt-12", 2), ("glory-of-greece-5", 2), ("yamato-7", 2), ("imperium-romanum-2", 5)),
+        *(("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("yamato-8", 2)),
+        *(("glory-of-greece-1", 2), ("voices-of-babylon-8", 2), ("the-first-punic-war-1", 3)),
+    ],
+)
+def test_a_town_whose_buildings_you_must_destroy_gives_up_too(mission: str, number: int) -> None:
+    """What he leaves stands, so the goal stays to be done, and nobody hunts his Houses."""
+    assert stays(MISSIONS[mission], mission, number) is None
+
+
+@pytest.mark.parametrize(
+    ("mission", "number"),
+    [
+        ("reign-of-the-hittites-3", 3),  # A War Chest to take.
+        ("ascent-of-egypt-8", 2),  # A Stone Thrower to take.
+        ("yamato-7", 3),  # An ally.
+        ("the-rise-of-rome-5", 3),  # Elephants are sent to him.
+    ],
+)
+def test_who_is_needed_stays(mission: str, number: int) -> None:
+    assert stays(MISSIONS[mission], mission, number) is not None
+
+
+@pytest.mark.parametrize("name", ["at war", "at peace"])
+def test_the_suite_shows_our_message_when_one_gives_up(name: str) -> None:
+    (entry,) = (each for each in GOODS if each.name == f"trade with one who gave up, {name}")
+    scenario = built([entry]).scenario
+    said = [
+        (condition.ai_signal, effect.message)
+        for trigger in scenario.trigger_manager.triggers
+        for condition in trigger.conditions
+        for effect in trigger.effects
+        if "gives up" in effect.message
+    ]
+    (number,) = (
+        place
+        for place, player in enumerate(scenario.player_manager.players)
+        if (player.tribe_name or "").startswith("Quitter")
+    )
+    assert said == [(90 + number, f"The Quitter {name} gives up.")]
+    assert f"(set-signal {90 + number})" in str(scenario.player_manager.players[number].ai_script)
+
+
 def test_the_message_names_him() -> None:
-    assert told_as(MISSIONS["glory-of-greece-8"].players[3]) == "The Persian Army gives up."
+    assert told_as(MISSIONS["glory-of-greece-8"].players[3].name) == "The Persian Army gives up."

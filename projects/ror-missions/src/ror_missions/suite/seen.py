@@ -67,6 +67,10 @@ def hurt(thing: int, less_than: int) -> Step:
     return lambda trigger: trigger.new_condition.object_hp(quantity=less_than, unit_object=thing, comparison=LESS)
 
 
+def captured(thing: int, player: int) -> Step:
+    return lambda trigger: trigger.new_condition.capture_object(unit_object=thing, source_player=player)
+
+
 def defeated(player: int) -> Step:
     return lambda trigger: trigger.new_condition.player_defeated(source_player=player)
 
