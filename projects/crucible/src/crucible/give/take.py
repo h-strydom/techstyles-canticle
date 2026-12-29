@@ -6,7 +6,7 @@ so it is undone with the opposite change of each number. Nothing of this was see
 
 from dataclasses import replace
 
-from crucible.civs.model import Effect, Piece
+from crucible.civs.model import AGES, Effect, Piece
 from crucible.give.commands import UndeliverableError
 
 REMOVED = "removed"  # What the bench and a proof call the taking away, beside the versions of a piece.
@@ -41,10 +41,22 @@ def removal(piece: Piece) -> tuple[Effect, ...]:
     return tuple(_opposite(each) for each in piece.versions["normal"])
 
 
+def _from_its_age(piece: Piece, effect: Effect) -> Effect:
+    later = max(effect.from_age or AGES[0], piece.age or AGES[0], key=AGES.index)
+    return replace(effect, from_age=later)
+
+
 def effects_of(piece: Piece, version: str) -> tuple[Effect, ...]:
-    """Give the effects of a version, or of taking the piece away.
+    """Give the effects of a version as another civilization gets them, or of taking the piece away.
+
+    A unique technology has no button there. It comes by itself, in the age that its card names.
 
     Raises:
         UndeliverableError: nothing takes it away yet.
     """
-    return removal(piece) if version == REMOVED else piece.versions.get(version, ())
+    if version == REMOVED:
+        return removal(piece)
+    effects = piece.versions.get(version, ())
+    if piece.slot != "technology":
+        return effects
+    return tuple(_from_its_age(piece, each) for each in effects)

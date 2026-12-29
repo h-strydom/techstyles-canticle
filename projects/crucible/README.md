@@ -55,13 +55,13 @@ The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is t
 | Paying | A won battle earns one swap, which takes any card. Without one a card costs Glory, and shards of its civilization pay a part |
 | Refused | A slot whose own piece cannot be taken away, the team bonus, a second copy, and a piece that gives this civilization nothing |
 | Before a swap | The card of what is lost, the card of what is won, and what adds up or is then left without use |
+| Unique technology | Of another civilization, it comes free and by itself in the age that its card names |
 | Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
 
 Only what a match has shown is offered, so today nothing can be mixed. The numbers are in `mixing/data/prices.json` and are guesses.
 
 **Not handled:**
 
-- A unique technology of another civilization is given free at the start of the battle, although its card names an age.
 - Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
 - What is bought out stays bought out. Glory, shards and swaps then only pile up.
 - Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.

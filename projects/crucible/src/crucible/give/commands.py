@@ -150,7 +150,7 @@ def _units(catalogue: Catalogue, effect: Effect) -> list[Command]:
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):
         raise UndeliverableError("how another civilization gets the Elite form is not decided")
     how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
-    return [Change(0, "cEnableObject", n, how, 0) for each in things.values() for n in each]
+    return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
 def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:

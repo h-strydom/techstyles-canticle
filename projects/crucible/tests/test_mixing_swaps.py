@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from mixing_proofs import PRICES, REAL, proven
 
+from crucible.civs.model import AGES
 from crucible.give.commands import Change
 from crucible.melee import save_file
 from crucible.melee.save import Save
@@ -120,3 +121,22 @@ def test_a_save_from_before_mixing_keeps_its_progress(tmp_path: Path) -> None:
     loaded = save_file.read(path).save
 
     assert loaded == Save(won=3, mixing=Mixing())
+
+
+def test_a_swapped_technology_waits_for_the_age_on_its_card(made_up: Stock) -> None:
+    slot = next(p.key for p in made_up.own("Britons") if p.slot == "technology")
+    save = owning(made_up, "Britons")
+    new = next(
+        key
+        for key, version in sorted(made_up.offered)
+        if version == "normal"
+        and made_up.catalogue.piece(key).slot == "technology"
+        and not preview.preview(made_up, PRICES, save.mixing, slot, Deal(key, version)).refused
+    )
+    swapped = civs.put(owning(made_up, "Britons", new), made_up, PRICES, slot, new)
+    removed_only = 1  # the button of the own technology is switched off from the start
+
+    given = gifts.gifts(made_up, PRICES, swapped.mixing, swapped.mixing.mixes[0])
+
+    age = AGES.index(made_up.catalogue.piece(new).age)
+    assert {c.age for c in given[removed_only:] if isinstance(c, Change)} == {age}
