@@ -46,8 +46,7 @@ SEEN = {
     "quit with an ally": (ALLY_QUIT, ALLY_MARK, Outcome.NO_WINNER),
     "resigned with an ally": (ALLY_RESIGNED, ALLY_MARK, Outcome.NO_WINNER),
     "running with an ally": (ALLY_RUNNING, ALLY_MARK, Outcome.PLAYING),
-    # Nothing says whether anything stood, so it is not taken as lost by itself.
-    "destroyed, in an old report": (DEFEATED, MARK, Outcome.NO_WINNER),
+    "destroyed in a duel": (DEFEATED, MARK, Outcome.LOST),
     "won": (WON, MARK, Outcome.WON),
     "won early": (WON_EARLY, KING_MARK, Outcome.WON),
     "won late": (WON_LATE, KING_MARK, Outcome.WON),
@@ -203,10 +202,10 @@ def ally_report(mark: int, *, you: tuple[int, int], left: float, ally: int = 1) 
         (ally_report(MARK, you=(0, 1), left=400.0), "void"),
         (ally_report(MARK, you=(0, 1), left=0.0, ally=0), "lost"),
         (ally_report(MARK, you=(0, 1), left=400.0, ally=0), "void"),
-        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=30.0), "void"),
+        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=300.0), "lost"),  # the value from before the end
         (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=0.0), "lost"),
     ],
-    ids=["destroyed, ally on", "left, ally on", "destroyed, match over", "left, match over", "a rest", "nothing left"],
+    ids=["destroyed, ally on", "left, ally on", "destroyed, match over", "left, match over", "duel", "nothing left"],
 )
 def test_a_defeat_counts_by_itself_only_with_nothing_left(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes, state: str
@@ -222,3 +221,17 @@ def test_your_ally_can_still_win_it(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert melee.match().watch
     game_leaves(profile, written(MARK, 200, 2, ((1, 0, 1, 0.0), (1, 0, 0, 0.0), (2, 0, 1, 0.3), (2, 0, 1, 0.0))))
     assert melee.match().state == "won"
+
+
+@pytest.mark.parametrize(
+    "players",
+    [((1, 0, 1, 0.0), (2, 0, 0, 0.0), (3, 0, 0, 0.0)), ((1, 0, 1, 0.0), (1, 0, 0, 0.0), (2, 0, 0, 0.0))],
+    ids=["two enemies", "an ally"],
+)
+def test_beyond_a_duel_something_left_still_asks(players: tuple[tuple[int, int, int, float], ...]) -> None:
+    assert report.read(written(MARK, 90, 2, players, left=300.0), MARK).outcome is Outcome.NO_WINNER
+
+
+def test_a_duel_that_still_runs_is_not_lost_with_something_left() -> None:
+    players = ((1, 0, 1, 0.0), (2, 1, 0, 0.0))
+    assert report.read(written(MARK, 90, 2, players, left=300.0), MARK).outcome is Outcome.NO_WINNER

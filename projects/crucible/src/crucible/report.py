@@ -2,13 +2,14 @@
 
 The players with your team number are your side. A battle is won when every enemy is defeated and your side is not.
 A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
-need not name a winner: what it names may be who leads by score. A computer player resigns when he loses (F-0018), so a
-match that was seen running, has ended, names you, who are not defeated, and leaves one enemy not defeated is won too.
+need not name a winner: what it names may be who leads by score.
 
 A battle is never lost by closing or restarting the game, and "defeated" alone does not tell that from being destroyed:
 a quit among players who fight on reads as defeated (F-0053). So the report also says what you still had while you were
-in the game. It is lost by itself only when you are defeated, had nothing left, and no ally fights on. In every other
-end that concerns you, the player says what happened: you loaded it again, or take it as a loss.
+in the game. It is lost by itself when you are defeated, had nothing left, and no ally fights on. A duel that has ended
+with you defeated and the enemy not is lost whatever was left: there only destruction was seen to do that, and the value
+left is often from before the last thing fell. In every other end that concerns you, the player says what happened: you
+loaded it again, or take it as a loss.
 """
 
 import math
@@ -37,7 +38,7 @@ class Outcome(Enum):
     NOT_SEEN = "not seen"  # no report of this battle yet
     PLAYING = "playing"  # the last report came from a running match
     WON = "won"
-    LOST = "lost"  # you were defeated and had nothing left
+    LOST = "lost"  # you were destroyed
     ALLY = "ally plays on"  # you are out with nothing left, and your ally can still win
     NO_WINNER = "no winner"  # for you it has ended, and the game did not clearly say how
 
@@ -123,12 +124,11 @@ def _outcome(second: int, winner: int, players: Sequence[_Player], left: float) 
         return Outcome.PLAYING if running else Outcome.NO_WINNER
     if all(each.defeated for each in theirs) and not all(each.defeated for each in ours):
         return Outcome.WON
+    if len(players) == 2 and not running and you.defeated and not theirs[0].defeated:  # noqa: PLR2004 a duel
+        return Outcome.LOST
     if you.defeated or (running and not you.in_game):
         winner_is_ours = 0 < winner <= len(players) and players[winner - 1].team == you.team
         return _when_out(ours, theirs, winner_is_ours, left)
-    # With more enemies standing, it was not the last of them who gave up. A quit there was never seen.
-    if not running and winner == 1 and sum(not each.defeated for each in theirs) == 1:
-        return Outcome.WON
     return Outcome.PLAYING if running else Outcome.NO_WINNER
 
 

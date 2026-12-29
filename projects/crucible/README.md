@@ -10,7 +10,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
-Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md).
 
 ## The rules of the Grand Melee
 
@@ -101,7 +101,7 @@ To look at many maps at once, seen from above: `uv run python -m crucible.maps m
 
 ## The test bench
 
-Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). Two matches were run in the game, with version 101.103.57257, and four proofs hold.
+Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). Five records of matches in the game, with version 101.103.57257, hold 76 proofs.
 
 ```
 uv run python -m crucible.bench make --out FOLDER [britons/shepherds:normal ...]
@@ -176,7 +176,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | What the report shows | What the app says |
 |---|---|
 | Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
-| Seen running, ended, the game names you, you are not defeated and only one enemy was not: **the last computer player resigned** | Won |
+| A duel that has ended, you are defeated and the enemy is not, whatever was left | Lost |
 | You are defeated, you had nothing left, and no ally fights on | Lost |
 | You are defeated, you had nothing left, and your ally fights on | **Your ally fights on**: a win of the ally still counts. Or load again, or take the loss |
 | You are defeated or out of the match, and something of yours stood, or the report does not say. **A quit and a resignation end so** | **No result**: load it again, or take it as a loss |
@@ -184,7 +184,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | Running, you in it, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
-So a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
+Outside a duel, a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
 
 **How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
 
@@ -192,7 +192,7 @@ So a real defeat that leaves a house or a wall standing, or whose last thing fel
 
 An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts about 3 seconds after he is out, as seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
 
-In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Until a report says that nothing was left, no loss is counted without the player's word.
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 
