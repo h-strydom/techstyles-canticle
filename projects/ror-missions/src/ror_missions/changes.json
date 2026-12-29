@@ -290,6 +290,7 @@
   },
   "asks tribute": {"yamato-6": {"player": 2, "gold": 200, "every": 180, "within": 30, "friends": [3]}},
   "ends otherwise": {
+    "ascent-of-egypt-6": {"no way to win for": [2]},
     "voices-of-babylon-6": {"lost without units": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},
     "yamato-1": {"lost with": "Xu Fu"},

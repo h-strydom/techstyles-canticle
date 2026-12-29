@@ -91,9 +91,9 @@ class Town(TypedDict, total=False):
     gather: list[int]  # Percent of the villagers for food, wood, gold and stone.
     builds: dict[str, int]
     ages: dict[str, float]
-    keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
-    # He builds one at minute "latest". With "after" it is "wait" minutes after that of the player fell, when that
-    # is sooner, and the level changes the minutes. "starts_with" villagers he has.
+    # His villagers farm all mission long: a farm for each, none moves, and his attacks keep to his sheet.
+    farming: bool
+    # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
     # "lead_on_hard" says outright how many seconds before "latest" he begins to save there. With "paid" he is given
     # what he lacks at his minute (wonder_price.py), so it is begun then, and "lead_on_hard" says only when he saves.
     wonder: dict[str, float]
@@ -205,7 +205,6 @@ PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
 # never brought under `SHORTEST` minutes, and Easy keeps more of it. First attacks and sizes stay.
 SOONER = {"standard": 0.8, "moderate": 2 / 3, "hard": 1 / 2}
 SHORTEST = 2.5
-SAVING_STEPS = 8  # Before his last minute, whoever saves food stops gathering it one such part short of his goal.
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
 WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 40
@@ -271,11 +270,12 @@ def _attack_on(level: str, settings: Settings) -> Attack:
 def presses(settings: Settings) -> bool:
     """Say whether his attacks come more often than his sheet says, and grow late on Hard.
 
-    Only where a town stands behind them. A weak town stays as it was, and so does who saves for a goal of his own, or
-    is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen thing.
+    Only where a town stands behind them. A weak town stays as it was, and so does who farms or saves for a goal of
+    his own, or is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen
+    thing.
     """
     town, attack = settings.get("town"), settings.get("attack", {})
-    if town is None or town.get("weak") or "keeps_food" in town or "wonder" in town:
+    if town is None or town.get("weak") or town.get("farming") or "wonder" in town:
         return False
     return not ("follows" in attack or attack.get("turns") or attack.get("after") == "war")
 
@@ -324,7 +324,6 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             f"gl-{age.lower().replace(' ', '-')}": max(0, round((when + later) * MINUTE))
             for age, when in town.get("ages", {}).items()
         },
-        **_saved(town, share.minutes * minute, villagers),
         **_wonder(town, level, share.minutes * minute, villagers),
         **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
@@ -346,21 +345,9 @@ def _shipped(settings: Settings, level: str, minute: float) -> dict[str, int]:
     return found
 
 
-def _saved(town: Town, minute: float, villagers: int) -> dict[str, int]:
-    if "keeps_food" not in town:
-        return {}
-    _, begins, ends = town["keeps_food"]
-    return {
-        "gl-keeps-end": round(ends * minute),
-        "gl-keeps-from": round(begins * minute),
-        "gl-keeps-span": round((ends - begins) * minute),
-        "gl-keeps-step": max(1, round(100 / villagers)),  # The share of one villager.
-    }
-
-
 def _farms(town: Town, villagers: int) -> int:
-    """Whoever races for food needs a farm for each villager who gathers it, because a farm holds one."""
-    if "keeps_food" in town:
+    """Whoever farms needs a farm for each villager who gathers food, because a farm holds one."""
+    if town.get("farming"):
         return villagers * town.get("gather", [100])[0] // 100
     return villagers // 3
 
@@ -369,10 +356,7 @@ def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, 
     """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
-    # Without "after" nobody's Wonder moves his, and his minute is the same on every level.
-    follows = "after" in town["wonder"]
-    whens, long = (("wait", "latest"), minute) if follows else (("latest",), MINUTE)
-    times = {f"gl-wonder-{when}": round(town["wonder"][when] * long) for when in whens}
+    times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     lead = _lead(times["gl-wonder-latest"], has, villagers)
     if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).

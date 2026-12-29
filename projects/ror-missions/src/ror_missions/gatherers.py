@@ -77,7 +77,7 @@ def balances(settings: Settings) -> bool:
     A goal of food and a Wonder have shares of their own.
     """
     town = settings.get("town")
-    if town is None or any(each in town for each in ("keeps_food", "wonder", "monument", "weak")):
+    if town is None or any(each in town for each in ("farming", "wonder", "monument", "weak")):
         return False
     return any(each in settings for each in ("attack", "landing", "fleet"))
 

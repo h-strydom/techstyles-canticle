@@ -1,70 +1,60 @@
-"""Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left.
+"""Farming: Lower Egypt cannot win by its food any more (#4333).
 
-Try 58 (2026-12-29, Moderate, nobody disturbs him): it had 1684 food at 10:38, and then held at about 1750 until minute
-40. The food that the line showed said nothing about the time.
+The owner, 2026-12-29: "just remove that defeat condition". It plays like an enemy with a town, and its farmers farm.
 """
 
 from functools import cache
 
 import pytest
-from race_model import course
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from mission_reading import ended
 
-from ror_missions.comfort import switched_on
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name, wanted
-from ror_missions.names import object_name
+from ror_missions.layout import short_name
 from ror_missions.opponents import script_for
-from ror_missions.originals import Player
-from ror_missions.settings import SHARES, Settings, all_settings, numbers
+from ror_missions.settings import SHARES, all_settings, numbers
+from scenarios.library import Trigger
 
 MISSION = "ascent-of-egypt-6"
 ORIGINAL = next(load(mission) for mission in all_missions(KEPT) if short_name(mission) == MISSION)
-AMOUNT = 2000
-AHEAD = 300  # Food. So far before the pace he may be, a little more than one step of the line.
-BEHIND = 400  # Food. So far behind he may fall with nobody in his way: a wave of soldiers at once.
-# Minutes: as approved, and no more than two sooner (#4333).
-ARRIVES = {"standard": (58, 62.5), "moderate": (38, 42.5), "hard": (28, 32.5)}
-
-
-def start_of(player: Player, his: Settings) -> dict[str, int]:
-    names = [object_name(thing.kind) for thing in player.objects]
-    return {
-        "food": player.food + his.get("town", {}).get("food", 0),
-        "wood": player.wood + his.get("town", {}).get("wood", 0),
-        "villagers": names.count("Villager"),
-        "farms": names.count("Farm"),
-        "markets": names.count("Market"),
-        "soldiers": names.count("Axeman") + names.count("Clubman"),
-    }
+FOOD = 0
 
 
 @cache
-def _course(level: str) -> list[float]:
-    built = wanted(ORIGINAL, MISSION, switched_on())
+def _triggers() -> list[Trigger]:
+    scenario, _ = ended(MISSION, ORIGINAL)
+    triggers: list[Trigger] = scenario.trigger_manager.triggers
+    return triggers
+
+
+def test_nothing_asks_for_the_food_of_lower_egypt() -> None:
+    asked = [
+        trigger.name
+        for trigger in _triggers()
+        for each in trigger.conditions
+        if each.condition_type == ConditionId.ACCUMULATE_ATTRIBUTE and (each.source_player, each.attribute) == (2, FOOD)
+    ]
+    assert not asked
+
+
+def test_lower_egypt_wins_by_no_trigger_of_ours_and_you_still_do() -> None:
+    winners = {
+        each.source_player
+        for trigger in _triggers()
+        for each in trigger.effects
+        if each.effect_type == EffectId.DECLARE_VICTORY
+    }
+    assert winners == {1}
+
+
+@pytest.mark.parametrize("level", SHARES)
+def test_its_farmers_farm_all_mission_long(level: str) -> None:
     his = all_settings()[MISSION]["2"]
-    return course(his, level, start_of(built.players[1], his), script_for(built, MISSION, 2))
-
-
-def _pace(level: str, second: int) -> float:
-    """Give the food that the line should stand at: nothing until he begins to save, then evenly to all of it."""
-    found = numbers(level, all_settings()[MISSION]["2"])
-    begins, ends = found["gl-keeps-from"], found["gl-keeps-end"]
-    return min(AMOUNT, AMOUNT * max(0, second - begins) / (ends - begins))
-
-
-@pytest.mark.parametrize("level", SHARES)
-def test_he_is_never_far_ahead_of_the_pace(level: str) -> None:
-    ahead = max((food - _pace(level, second), second) for second, food in enumerate(_course(level)[:-1]))
-    assert ahead[0] <= AHEAD, f"{ahead[0]:.0f} food ahead at second {ahead[1]}"
-
-
-@pytest.mark.parametrize("level", SHARES)
-def test_left_alone_he_keeps_up_with_the_pace(level: str) -> None:
-    behind = max((_pace(level, second) - food, second) for second, food in enumerate(_course(level)))
-    assert behind[0] <= BEHIND, f"{behind[0]:.0f} food behind at second {behind[1]}"
-
-
-@pytest.mark.parametrize("level", SHARES)
-def test_he_has_all_of_it_at_the_approved_minute(level: str) -> None:
-    soonest, latest = ARRIVES[level]
-    assert soonest <= (len(_course(level)) - 1) / 60 <= latest
+    found = numbers(level, his)
+    share = his.get("town", {}).get("gather", [100])[0]
+    assert found["gl-farms-wanted"] == found["gl-villagers-wanted"] * share // 100
+    script = script_for(ORIGINAL, MISSION, 2)
+    assert f"set-strategic-number sn-food-gatherer-percentage {share}" in script
+    assert "up-modify-sn sn-food-gatherer" not in script
+    assert script.count("set-strategic-number sn-food-gatherer-percentage") == 1

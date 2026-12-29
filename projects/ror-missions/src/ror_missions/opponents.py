@@ -15,7 +15,6 @@ from ror_missions.boat_wood import WAIT, boat_wood, keeps
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
-from ror_missions.food_race import FIRST_VILLAGERS, gather, keep_food
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
@@ -42,6 +41,7 @@ from ror_missions.settings import (
     presses,
     rome_id,
 )
+from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.shores import (
     APART,
     WARSHIPS,
@@ -137,9 +137,8 @@ def _town(rules: Rules, town: Town, waits: list[str]) -> None:
     if town.get("farms_at_once"):  # One at a time: with 2 villagers, two builders left no farmer.
         farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 1", ONE_EACH]
         rules.rule([*waits, *farm, "can-build farm-first"], ["build farm-first"])
-    if "keeps_food" not in town:
-        once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
-        rules.rule(["true"], [*gather(town.get("gather", [100, 0, 0, 0])), *once])
+    once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
+    rules.rule(["true"], [*gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         first = waits if name in LATER else []
@@ -162,17 +161,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     town = settings.get("town", {})
     # Whoever is fed by his buildings trains his soldiers however few villagers are left.
     manned = [] if town.get("trickle") else [f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)"]
-    ready = (
-        [
-            *manned,
-            # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
-            "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
-            if "keeps_food" in settings["town"]
-            else "or (goal gl-holding 0) (town-under-attack)",
-        ]
-        if "town" in settings
-        else []
-    )
+    ready = [*manned, "or (goal gl-holding 0) (town-under-attack)"] if "town" in settings else []
     spared = _spares_food(rules, settings)
     if presses(settings) and "town" in settings and "monument" not in settings["town"]:  # Its wood is for it.
         _upgrades(rules, settings)
@@ -402,7 +391,6 @@ def general(
         _saving(rules, settings)
         farmers(rules, settings)
         boat_wood(rules, settings)
-        keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
     _helps(rules, settings)

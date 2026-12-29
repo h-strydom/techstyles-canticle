@@ -19,7 +19,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
-- Farming: the enemy's farmers stay on their Farms, one more or fewer at a time, and its food rises from the start of the mission. It has fewer villagers and Farms, and still wins at about the same minute. Before, all its farmers left for the wood for minutes at a time.
+- Farming: Lower Egypt can no longer win by its food, and its farmers stay on their Farms. Before, you lost when it had stored 2000.
 - Naval Warfare, on Hard: the enemy keeps no more warships than its waves need, so it no longer fills the sea or leaves its landings without wood.
 - Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
 - Naval Warfare and Siege in Canaan, on Hard: an enemy whose town has no land for Houses no longer stands without room for more people, so his ship waves and soldiers go on.
@@ -31,7 +31,6 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - An enemy with guards and Slingers no longer holds back more soldiers than he has guards (seen in the model: yellow of the Raid lost a wave on the easier levels).
 - Hard: an enemy who is out of wood moves villagers to it from a smaller heap of food, and they stay there for longer than a moment, builds no more Farms than he has farmers, and trains villagers on while food piles up (seen in Naval Warfare: no ships' wood for twenty minutes).
 - The River Outpost: a hint says that the island lies west of your town. The story says south.
-- Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
 
 ### Glory of Greece
 
@@ -192,7 +191,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
-- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt is meant to need as long for its 2000 food as before.
+- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start.
 - Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
 - Trade: the Libyans build new warships as long as their Dock stands.
 - The River Outpost: the Nubians build new warships, more slowly with each building that falls.

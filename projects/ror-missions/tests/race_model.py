@@ -14,7 +14,6 @@ from typing import NamedTuple, final
 
 from mission_reading import rules
 
-from ror_missions.food_race import RICH, SINKS
 from ror_missions.settings import Settings, numbers
 from ror_missions.trickle import FEW
 
@@ -22,7 +21,6 @@ FOOD, WOOD, FARM_WOOD_A_FOOD = 27 / 60, 18 / 60, 75 / 250
 VILLAGER, SOLDIER, FARM, MARKET, GRANARY = 50, 50, 75, 150, 120  # Food, food, and wood for the others.
 RESEARCH = 100  # Food for Battle Axe, which the Gutians ask for at once.
 VILLAGER_SECONDS, SOLDIER_SECONDS, BUILD_SECONDS, WALK = 25, 26, 40, 30
-HOUSE, BARRACKS = 30, 125  # Wood.
 BY_HAND, THERE = 2, 600.0  # Who works at what grows beside the town, and the food that lies there.
 
 
@@ -65,8 +63,6 @@ class Saving:
 
     def _holds(self, words: list[str], food: float) -> bool:
         match words:
-            case ["or", *rest]:
-                return any(self._holds(str(each).split(), food) for each in re.findall(r"\(([^()]*)\)", " ".join(rest)))
             case ["true"]:
                 return True
             case ["goal", name, value]:
@@ -74,8 +70,6 @@ class Saving:
             case ["up-compare-goal", name, how, value]:
                 against = self._value(how, value)
                 return _COMPARE[how.removeprefix("g:").removeprefix("c:")](self.goals.get(name, 0), against)
-            case ["strategic-number", name, how, value]:
-                return _COMPARE[how](self.share[0 if "food" in name else 1], int(value))
             case ["food-amount", how, value]:
                 return _COMPARE[how](int(food), int(value))
             case _:
@@ -90,9 +84,6 @@ class Saving:
             case ["up-modify-goal", name, how, value]:
                 change = _CHANGE[how.partition(":")[2]]
                 self.goals[name] = change(self.goals.get(name, 0), self._value(how, value))
-            case ["up-modify-sn", name, how, value]:
-                side = 0 if "food" in name else 1
-                self.share[side] = _CHANGE[how.partition(":")[2]](self.share[side], self._value(how, value))
             case ["set-strategic-number", name, value] if "food" in name or "wood" in name:
                 self.share[0 if "food" in name else 1] = int(value)
             case ["set-strategic-number", _, _]:
@@ -135,7 +126,6 @@ class _Town:
     raid: tuple[int, int, int] | None = None  # From and to which second a player is at his town, and how many live.
     had: list[tuple[float, int, int]] = field(default_factory=list[tuple[float, int, int]])  # Food, villagers, Farms.
     farms_at_once: bool = False  # His Farms do not wait for 8 villagers.
-    sinks: list[int] = field(default_factory=list[int])  # Wood for what he builds when he is rich (food_race.py).
     sent: list[tuple[float, int]] = field(default_factory=list[tuple[float, int]])
     villager_at: int = 0
     soldier_at: int = 0
@@ -169,8 +159,6 @@ class _Town:
             self.soldier_at = self.second + SOLDIER_SECONDS
 
     def build(self) -> None:
-        if self.sinks and self.wood > RICH:
-            self.wood -= self.sinks.pop()
         kinds = [kind for _, kind in self.building]
         if not self.granaries and "granary" not in kinds and self.wood >= GRANARY:  # town.per builds one by itself,
             self.wood -= GRANARY  # and no Market can be built without it.
@@ -215,45 +203,6 @@ class _Town:
         if self.food < self.trickle[1] and len(self.villagers) <= FEW:
             self.food += self.trickle[0]
         self.wood = max(0.0, self.wood + working * share[1] / 100 * WOOD - farmed * FARM_WOOD_A_FOOD)
-
-
-def course(his: Settings, level: str, start: dict[str, int], script: str) -> list[float]:
-    """Give the food that he has at each second, from what stands and is in store at the start until he has it all."""
-    return course_and_shares(his, level, start, script)[0]
-
-
-def course_and_shares(
-    his: Settings, level: str, start: dict[str, int], script: str
-) -> tuple[list[float], list[int], list[float]]:
-    """Give with the food of `course` the share of his villagers on food, and his wood, at each second."""
-    found, town = numbers(level, his), his.get("town", {})
-    model = _Town(
-        found,
-        Saving(script, found),
-        town.get("keeps_food", [0.0])[0],
-        start["food"],
-        start["wood"],
-        [-WALK] * start["villagers"],
-        start["farms"],
-        start["markets"],
-        start["soldiers"],
-        found["gl-wave-size"],
-        found["gl-first"],
-    )
-    model.sinks = [HOUSE] * (SINKS["House"] - 3) + [BARRACKS] * (SINKS["Barracks"] - 1)  # What stands at the start.
-    had, shares, wood = [model.food], [model.script.share[0]], [model.wood]
-    while model.food < model.amount and model.second < 7200:
-        model.second += 1
-        model.finish()
-        model.keep()
-        model.train()
-        model.build()
-        model.attack()
-        model.gather_in()
-        had.append(model.food)
-        shares.append(model.script.share[0])
-        wood.append(model.wood)
-    return had, shares, wood
 
 
 MINUTES = 40  # So long a town is played.
