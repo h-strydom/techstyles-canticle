@@ -16,6 +16,8 @@ NUMBERS = ("times", "add", "faster")
 COSTS = ("Food", "Wood", "Stone", "Gold")  # In the order of the game's resource numbers.
 _DAMAGE_PER_CLASS = 256  # The game's data packs a class and an amount into one value.
 _ARMED = ("melee", "pierce")  # For others a unit may first need the class (F-0011).
+# Player resources that have a value without any bonus. The bonus to the population limit is 0 for all but Goths.
+_HAS_A_VALUE = ("farm_food", "relic_gold_rate")
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}
 
 
@@ -126,6 +128,8 @@ def _resource(effect: Effect) -> list[Command]:
     if effect.stat not in PLAYER_RESOURCES:
         raise UndeliverableError(f"we know no player resource for {effect.stat}")
     number = PLAYER_RESOURCES[effect.stat]
+    if effect.do == "player_times" and effect.stat not in _HAS_A_VALUE:
+        raise UndeliverableError(f"{effect.stat} is nothing until something is added, so a factor does nothing")
     how, what = ("cModResource", "cAttributeAdd") if effect.do == "give" else ("cMulResource", "0")
     return [Change(age_of(effect), how, number, what, effect.value or 0.0)]
 

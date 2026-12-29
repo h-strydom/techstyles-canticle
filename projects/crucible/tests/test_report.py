@@ -17,7 +17,7 @@ def duel(you: int, enemy: int, winner: int, defeated: tuple[int, int] = (0, 0)) 
 
 @pytest.mark.parametrize(("you", "enemy"), [(1, 1), (1, 0), (0, 1)])
 def test_a_running_match_is_not_won_even_when_the_game_names_a_leader(you: int, enemy: int) -> None:
-    assert duel(you, enemy, 2, (0, 1)).outcome is Outcome.PLAYING
+    assert duel(you, enemy, 1).outcome is Outcome.PLAYING
 
 
 @pytest.mark.parametrize(
@@ -28,17 +28,20 @@ def test_a_running_match_is_not_won_even_when_the_game_names_a_leader(you: int, 
         (1, (0, 0), Outcome.NO_WINNER),
         (2, (0, 0), Outcome.NO_WINNER),
         (1, (1, 0), Outcome.NO_WINNER),
-        (2, (0, 1), Outcome.NO_WINNER),
         (1, (1, 1), Outcome.NO_WINNER),
-        (0, (0, 1), Outcome.NO_WINNER),
     ],
 )
-def test_an_end_is_won_or_lost_only_when_the_defeated_players_and_the_winner_agree(
-    winner: int, defeated: tuple[int, int], outcome: Outcome
-) -> None:
+def test_an_end_is_won_or_lost_by_who_is_defeated(winner: int, defeated: tuple[int, int], outcome: Outcome) -> None:
     found = duel(0, 0, winner, defeated)
     assert (found.outcome, found.second) == (outcome, 700)
     assert f"winner {winner}" in found.said
+
+
+@pytest.mark.parametrize("winner", [0, 2])
+@pytest.mark.parametrize("running", [(0, 0), (1, 0)], ids=["ended", "still running"])
+def test_a_goal_that_was_reached_wins_whoever_the_game_names(winner: int, running: tuple[int, int]) -> None:
+    """In a match that runs, or one that ends, the game may name who leads by score."""
+    assert duel(*running, winner, (0, 1)).outcome is Outcome.WON
 
 
 def test_your_side_wins_when_the_game_names_your_ally() -> None:
@@ -58,15 +61,10 @@ def test_when_your_whole_side_has_fallen_it_is_lost_though_the_others_still_figh
     assert read(2, ((1, 0, 1, 0.0), (2, 1, 0, 0.0), (3, 1, 0, 0.0))).outcome is Outcome.LOST
 
 
-@pytest.mark.parametrize(
-    ("teams", "expected"),
-    [((2, 2), (1.0, 0.25)), ((2, 3), (0.5, 0.25))],
-    ids=["they hold together", "they also fight each other"],
-)
-def test_how_far_each_enemy_is_broken(teams: tuple[int, int], expected: tuple[float, ...]) -> None:
-    fallen = (teams[0], 0, 1, 0.5)
-    found = read(2, ((1, 1, 0, 0.0), fallen, (teams[1], 1, 0, 0.25)))
-    assert found.broken == expected
+@pytest.mark.parametrize("teams", [(2, 2), (2, 3)], ids=["they hold together", "they also fight each other"])
+def test_only_what_you_destroyed_counts_also_of_an_enemy_who_fell(teams: tuple[int, int]) -> None:
+    fallen = (teams[0], 0, 1, 0.0)
+    assert read(2, ((1, 1, 0, 0.0), fallen, (teams[1], 1, 0, 0.25))).broken == (0.0, 0.25)
 
 
 def test_your_ally_is_no_enemy_to_break() -> None:

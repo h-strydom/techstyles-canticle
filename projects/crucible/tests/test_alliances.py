@@ -7,7 +7,7 @@ import pytest
 from melee_battles import LIVE, battle
 
 from crucible.battle import Battle
-from crucible.field import DECORATION, Kind
+from crucible.field import Field, Kind, Thing
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.melee import field_map
 from crucible.melee.battle_of import battle_of
@@ -31,14 +31,14 @@ def card(side: Side, players: int) -> Rolled:
     )
 
 
-def thin(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Leave out trees and small things, which take the library seconds to write and read, and say nothing of sides."""
-    whole = Battle.field
+def empty_land(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give every player a Town Center on a small empty field. Who stands how does not depend on the map, and a whole
+    one takes the library many seconds to write and read.
+    """
 
-    def field(self: Battle):
-        found = whole(self)
-        left_out = DECORATION | {Kind.TREE}
-        return replace(found, things=tuple(each for each in found.things if each.kind not in left_out))
+    def field(self: Battle) -> Field:
+        towns = (Thing(Kind.TOWN_CENTER, 4.0 * n, 20.0, n) for n in range(1, len(self.players) + 1))
+        return Field(40, tuple(towns), teams=self.teams)
 
     monkeypatch.setattr(Battle, "field", field)
 
@@ -56,7 +56,7 @@ def test_each_pair_of_players_stands_as_the_card_says(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, side: Side, players: int
 ) -> None:
     if (side, players) != (Side.ALLY, 8):  # one whole scenario of each kind of map, as the game gets it
-        thin(monkeypatch)
+        empty_land(monkeypatch)
     given = replace(battle_of(card(side, players), LIVE, 5), kind=kind, dials=())
     path = tmp_path / "battle.aoe2scenario"
     write(given, path)

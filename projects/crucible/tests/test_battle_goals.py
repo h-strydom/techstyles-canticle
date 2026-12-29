@@ -17,6 +17,7 @@ THREE = (Player("Britons", 1), Player("Franks", 2), Player("Goths", 3))
 WITH_ALLY = (Player("Britons", 1), Player("Teutons", 1), Player("Franks", 2))
 KING, TOWN_CENTER, WONDER = 434, 109, 276
 KILL_OBJECT = 14
+CHANGE_VARIABLE = 56
 
 
 def built(folder: Path, goal: str, players: tuple[Player, ...] = THREE) -> Scenario:
@@ -70,6 +71,16 @@ def test_an_enemy_is_out_when_he_has_no_town_center_left(tmp_path: Path) -> None
         first, rest = trigger.conditions
         assert [first.unit_object] == of_kind(scenario, number, TOWN_CENTER)
         assert (rest.object_list, rest.source_player, rest.quantity) == (TOWN_CENTER, number, 0)
+
+
+@pytest.mark.parametrize("goal", ["king", "raze"])
+def test_an_enemy_who_is_out_stays_cleared_and_counts_as_fallen(tmp_path: Path, goal: str) -> None:
+    """Units step out of a building after it was cleared, and the game may not call him defeated."""
+    for number, trigger in outs(built(tmp_path, goal)).items():
+        assert trigger.looping
+        assert [(e.variable, e.quantity) for e in trigger.effects if e.effect_type == CHANGE_VARIABLE] == [
+            (number - 1, 1)
+        ]
 
 
 def test_no_computer_player_builds_a_wonder_and_only_conquest_wins(tmp_path: Path) -> None:

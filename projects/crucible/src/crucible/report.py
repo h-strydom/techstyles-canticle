@@ -1,10 +1,10 @@
 """The script that reports from inside the game, and what its file says.
 
-The players with your team number are your side. A battle is won when every enemy is defeated, your side is not, the
-match has ended and the game names one of your side as the winner. It is lost when your whole side is defeated and not
-every enemy, as a defeat is for ever. It is also lost when the match ends, you are defeated and the game names an enemy.
-Everything else is no result. The winner alone is not enough, because until somebody has won the game names who leads.
-Whether a quit leaves the players not defeated was not yet seen in the game.
+The players with your team number are your side. A battle is won when every enemy is defeated and your side is not.
+A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
+need not name a winner: what it names may be who leads by score. A battle is lost when your whole side is defeated and
+not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy. Everything else is
+no result. Whether a quit leaves the players not defeated was not yet seen in the game.
 """
 
 import math
@@ -38,8 +38,7 @@ class Outcome(Enum):
 class Report:
     """The outcome, the last game second that was seen (-1 for none), and at an end what the game said.
 
-    `broken` holds for each enemy, in the order of the players, how much of him you destroyed: 1 if he fell. Where the
-    enemies also fight each other it is only what the game counted as yours, fallen or not.
+    `broken` holds for each enemy, in the order of the players, how much of him you destroyed yourself, fallen or not.
     """
 
     outcome: Outcome
@@ -100,19 +99,13 @@ def _outcome(second: int, winner: int, players: Sequence[_Player]) -> Outcome:
     running = any(each.in_game for each in players)
     side_out = all(players[n - 1].defeated for n in ours)
     enemies_out = all(players[n - 1].defeated for n in theirs)
-    if second >= 0 and not running and enemies_out and not side_out and winner in ours:
+    if second >= 0 and enemies_out and not side_out:
         return Outcome.WON
     if second >= 0 and not enemies_out:
         ended_as_ours = not running and winner in ours
         if (side_out and not ended_as_ours) or (not running and players[0].defeated and winner in theirs):
             return Outcome.LOST
     return Outcome.PLAYING if running else Outcome.NO_WINNER
-
-
-def _broken(players: Sequence[_Player]) -> tuple[float, ...]:
-    enemies = [each for each in players if each.team != players[0].team]
-    fight_each_other = len(enemies) > 1 and len({each.team for each in enemies}) == len(enemies)
-    return tuple(1.0 if each.defeated and not fight_each_other else each.broken for each in enemies)
 
 
 def read(content: bytes, mark: int) -> Report:
@@ -131,4 +124,5 @@ def read(content: bytes, mark: int) -> Report:
     if outcome is not Outcome.PLAYING:
         out = [n for n, each in enumerate(players, start=1) if each.defeated]
         said = f"winner {winner}, defeated {', '.join(map(str, out)) or 'nobody'}, second {second}"
-    return Report(outcome, second, said, _broken(players), DIFFICULTY.get(difficulty, ""))
+    broken = tuple(each.broken for each in players if each.team != players[0].team)
+    return Report(outcome, second, said, broken, DIFFICULTY.get(difficulty, ""))

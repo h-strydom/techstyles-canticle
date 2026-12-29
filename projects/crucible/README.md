@@ -42,7 +42,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 | Goal | In the game | Pay |
 |---|---|---|
 | Conquer | The game's own conquest | As weighed |
-| Kill the King | Each enemy has a King. When it dies, everything of his is taken away | 80% |
+| Kill the King | Each enemy has a King. When it dies, he is out and everything of his is taken away, again and again | 80% |
 | Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
@@ -159,18 +159,18 @@ It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pa
 
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner alone never decides: until somebody has won, the game names who leads by score.
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner that the game names never wins a battle for you: it may be who leads by score.
 
 | What the report shows | What the app says |
 |---|---|
-| Ended, every enemy is defeated, your side is not, the game names one of your side | Won |
+| Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
 | Your whole side is defeated and not every enemy | Lost |
 | Ended, you are defeated, the game names an enemy | Lost |
 | Ended in any other way, or over before it was seen running | No result |
 | Running, and then nothing more | Still "in battle". Nothing counts, and Play makes a new battle |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
-**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. A fallen enemy is 1. Where the enemies also fight each other, only your own destroying counts, fallen or not.
+**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
 
 The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win can show as "No result", with what the game said.
 

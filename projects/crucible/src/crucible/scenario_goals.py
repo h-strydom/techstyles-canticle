@@ -1,14 +1,17 @@
 """The goal of a battle as triggers, and the words of it in the game.
 
-An enemy who loses what the goal names is out: everything of his is taken away. The game's own conquest then ends the
-match, so there is one way to win for every goal. Relics and Wonders do not count in conquest.
+An enemy who loses what the goal names is out: he counts as defeated, and everything of his is taken away, again and
+again, because units step out of a building that falls. The game's own conquest then ends the match. Relics and
+Wonders do not count in conquest.
 """
 
 from collections.abc import Mapping
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.trigger_lists import Operation  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible.battle import Battle
+from crucible.field import YOU
 from crucible.goals import GOALS, KING, RAZE
 from scenarios.library import Scenario, new_line, new_trigger
 
@@ -31,4 +34,6 @@ def add(scenario: Scenario, battle: Battle, kings: Mapping[int, int], towns: Map
             _ = trigger.new_condition.own_fewer_objects(
                 quantity=0, object_list=BuildingInfo.TOWN_CENTER.ID, source_player=player
             )
+        _ = trigger.new_effect.change_variable(quantity=1, operation=Operation.SET, variable=player - YOU)
         _ = trigger.new_effect.kill_object(source_player=player)
+        trigger.looping = True

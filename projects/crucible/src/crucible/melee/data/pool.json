@@ -10,7 +10,7 @@
    {"do": "give", "stat": "stone", "value": 200}
   ]},
   {"id": "great_cities", "name": "Great cities", "kind": "global", "points": 20, "effects": [
-   {"do": "player_times", "stat": "population_cap", "value": 1.5}
+   {"do": "give", "stat": "population_cap", "value": 100}
   ]},
   {"id": "cheap_siege", "name": "Cheap siege", "kind": "global", "points": 10, "effects": [
    {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.7},
@@ -45,7 +45,7 @@
    {"do": "times", "stat": "hit_points", "on": ["@villagers"], "value": 1.25}
   ]},
   {"id": "big_cities", "name": "Big cities", "kind": "curse", "points": 20, "effects": [
-   {"do": "player_times", "stat": "population_cap", "value": 1.5}
+   {"do": "give", "stat": "population_cap", "value": 100}
   ]}
  ]
 }

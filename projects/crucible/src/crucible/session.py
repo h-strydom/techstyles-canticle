@@ -9,6 +9,7 @@ from typing import final
 from crucible import game_folder, report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.maps.make import NoMapError
+from crucible.places import NoRoomError
 from crucible.report import Outcome, Report
 
 SCENARIO = "canticle-crucible"  # The old Crucible writes "Crucible", and that file stays as it is.
@@ -50,7 +51,7 @@ class Session:
             try:
                 profile = game_folder.find(self._named)
                 scenario_file.write(battle, profile.scenario(SCENARIO))
-            except (game_folder.NoGameError, NoMapError, OSError) as error:
+            except (game_folder.NoGameError, NoMapError, NoRoomError, OSError) as error:
                 return replace(before, error=str(error))
             file = profile.report(SCENARIO)
             with contextlib.suppress(OSError):  # the number of the battle keeps an old report from counting

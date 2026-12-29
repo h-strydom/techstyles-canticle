@@ -7,7 +7,8 @@ import pytest
 from report_files import written
 
 from crucible import game_folder, scenario_file
-from crucible.battle import Battle
+from crucible.battle import Battle, Player
+from crucible.civs.model import Effect
 from crucible.field import ENEMY, YOU, Ground, Kind
 from crucible.session import SCENARIO, Session
 from scenarios.library import opened
@@ -120,3 +121,12 @@ def test_the_folder_of_the_player_who_played_last_is_taken(tmp_path: Path) -> No
 def test_without_a_folder_of_a_player_the_message_says_what_to_do(tmp_path: Path) -> None:
     with pytest.raises(game_folder.NoGameError, match="Start the game once"):
         _ = game_folder.find(home=tmp_path)
+
+
+def test_a_battle_without_room_for_its_units_says_so(tmp_path: Path) -> None:
+    profile = player_folder(tmp_path)
+    many = Effect("start_units", on=("Villager (Male)",), value=20_000)
+    battle = Battle(seed=1, mark=5, players=(Player("Britons", 1, (many,)), Player("Franks", 2)))
+    view = Session(profile.folder).play(battle=battle)
+    assert "room" in view.error
+    assert not profile.scenario(SCENARIO).exists()

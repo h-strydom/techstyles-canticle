@@ -10,6 +10,13 @@ _HALF_TILE = 0.5
 GIFT_STEP = 2  # as `give.script` lays out the units that it creates
 
 
+class NoRoomError(ValueError):
+    """The map has no room for what a battle adds to it."""
+
+    def __init__(self) -> None:
+        super().__init__("The map has no room for what comes with this battle, so roll another one.")
+
+
 def taken(field: Field) -> set[tuple[int, int]]:
     """Return the tiles that have something on them, or water."""
     return field.blocked() | {tile for thing in field.things for tile in thing.tiles()}
@@ -30,14 +37,19 @@ def closest_free(used: set[tuple[int, int]], size: int, start: Thing, kind: Kind
         for thing in places
         if not used & set(thing.tiles()) and math.dist((thing.x, thing.y), (start.x, start.y)) >= away
     )
-    return min(free, key=lambda thing: (math.dist((thing.x, thing.y), (start.x, start.y)), thing.x, thing.y))
+    found = min(
+        free, key=lambda thing: (math.dist((thing.x, thing.y), (start.x, start.y)), thing.x, thing.y), default=None
+    )
+    if found is None:
+        raise NoRoomError
+    return found
 
 
 def gift_start(used: set[tuple[int, int]], size: int, start: Thing, count: int, in_a_row: int) -> tuple[int, int]:
     """Return the tile closest to the start from which `count` units all get a free tile.
 
     Raises:
-        ValueError: the map has no such place.
+        NoRoomError: the map has no such place.
     """
     spots = [(GIFT_STEP * (n % in_a_row), GIFT_STEP * (n // in_a_row)) for n in range(count)]
     width = 1 + max((x for x, _ in spots), default=0)
@@ -49,4 +61,4 @@ def gift_start(used: set[tuple[int, int]], size: int, start: Thing, count: int, 
     for x, y in near:
         if not used & {(x + dx, y + dy) for dx, dy in spots}:
             return x, y
-    raise ValueError(f"No room for {count} units.")
+    raise NoRoomError

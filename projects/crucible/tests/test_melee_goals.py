@@ -13,6 +13,7 @@ from crucible.melee.pool import Aim, Opponent, Pool
 from crucible.melee.roll import roll
 from crucible.melee.save import Save
 from crucible.melee.worth import estimate, worth
+from crucible.screen import result
 
 
 def test_a_goal_without_a_match_that_showed_it_is_not_offered(tmp_path: Path) -> None:
@@ -59,3 +60,11 @@ def test_the_pay_follows_the_difficulty_that_was_played(played: str, opens: int)
     after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)
     _, expected = progress.settle(held, progress.Result(held.mark, True, difficulty=played or "hard"), PRICES)
     assert (rewards, after.potential_max) == (expected, opens)
+
+
+@pytest.mark.parametrize(("played", "said"), [("easiest", True), ("hard", False), ("", False), ("extreme", False)])
+def test_a_result_says_why_it_pays_less_than_the_card(played: str, said: bool) -> None:
+    held = progress.start(Save(rolls=1, current=battle(difficulty="hard")))
+    after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)
+    end = result.ended(held, after, rewards, PRICES, sample=False, played=played)
+    assert any("Easiest" in line and "Hard" in line for line in end.lines) is said

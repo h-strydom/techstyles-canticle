@@ -190,7 +190,7 @@ class Melee:
         before = self._save
         after, rewards = progress.settle(before, progress.Result(before.mark, won, broken, difficulty), self._prices)
         self._keep(after)
-        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample)
+        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=difficulty)
         return self._end
 
     def pretend(self, outcome: Pretended) -> Match:

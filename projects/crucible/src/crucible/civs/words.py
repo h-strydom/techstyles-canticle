@@ -120,12 +120,18 @@ class Words:
             verb = "attack" if first.stat == "reload_time" else "built or trained"
             return who, verb, f"{pct(value_of(first))} faster{_ages(effects)}"
         if first.do == "give":
-            amount = number(abs(value_of(first)))
-            more = "more" if value_of(first) >= 0 else "less"
-            return "", "", f"You start with {amount} {more} {STATS[first.stat]}{_ages(effects)}"
+            return "", "", f"{_given(first)}{_ages(effects)}"
         if first.do in _NUMBERS:
             return who, _stat(first), _NUMBERS[first.do](effects) + _ages(effects)
         return "", "", SPECIAL[first.do](self, first, who) + _ages(effects)
+
+
+def _given(effect: Effect) -> str:
+    """Say what a player gets once."""
+    amount = value_of(effect)
+    if effect.stat == "population_cap":  # nobody starts with a limit, it is raised
+        return f"Population limit {amount:+g}"
+    return f"You start with {number(abs(amount))} {'more' if amount >= 0 else 'less'} {STATS[effect.stat]}"
 
 
 def _stat(effect: Effect) -> str:

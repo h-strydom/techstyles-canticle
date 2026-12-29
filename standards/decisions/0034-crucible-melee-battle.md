@@ -1,6 +1,6 @@
 # 0034: How a Grand Melee battle is written and measured
 
-Status: accepted
+Status: superseded by 0035
 Date: 2026-12-29
 
 ## Context

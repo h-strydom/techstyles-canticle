@@ -17,10 +17,12 @@ int crucibleIn = 0;
 int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
 
-// For each player by his number: what he had lost, what of it player 1 destroyed, and that as a part of all he had.
+// For each player by his number: what he had lost, what of it player 1 destroyed, the most he ever had, which is what
+// he had then and had lost by then, and what of that player 1 destroyed.
 int crucibleLost = -1;
 int crucibleMine = -1;
 int crucibleBroken = -1;
+int crucibleMost = -1;
 float crucibleDestroyed = 0.0;
 
 float crucibleValueLost(int p = 1) {
@@ -36,6 +38,7 @@ void crucibleMeasure() {
         crucibleLost = xsArrayCreateFloat(9, 0.0, "crucibleLost");
         crucibleMine = xsArrayCreateFloat(9, 0.0, "crucibleMine");
         crucibleBroken = xsArrayCreateFloat(9, 0.0, "crucibleBroken");
+        crucibleMost = xsArrayCreateFloat(9, 0.0, "crucibleMost");
     }
     float destroyed = xsPlayerAttribute(1, cAttributeTotalValueOfKills);
     destroyed = destroyed + xsPlayerAttribute(1, cAttributeTotalValueOfRazings);
@@ -62,6 +65,11 @@ void crucibleMeasure() {
             xsArraySetFloat(crucibleLost, p, lost);
             float had = lost + xsPlayerAttribute(p, cAttributeValueCurrentUnits);
             had = had + xsPlayerAttribute(p, cAttributeValueCurrentBuildings);
+            // Things also vanish without being lost, when he resigns or is cleared, so only the most counts.
+            if (had > xsArrayGetFloat(crucibleMost, p)) {
+                xsArraySetFloat(crucibleMost, p, had);
+            }
+            had = xsArrayGetFloat(crucibleMost, p);
             if (had > 0.0) {
                 xsArraySetFloat(crucibleBroken, p, mine / had);
             }

@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from crucible.melee.pay import Reward
-from crucible.melee.prices import Prices
+from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.save import Save
 from crucible.screen.values import Match, Paid, RewardKind, Wins
 from crucible.session import View
@@ -47,13 +47,24 @@ def void(*, sample: bool) -> Match:
     return Match("void", sample, "No result", lines, watch=True)  # "Restart" in the game still counts
 
 
-def ended(before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool) -> Match:
-    """Say how a battle ended and exactly what was paid."""
+def _easier(before: Save, played: str) -> tuple[str, ...]:
+    """Say why the pay is below the estimate, when the game was set easier than the card."""
+    card = before.playing.difficulty if before.playing else ""
+    if not (card and played) or DIFFICULTIES.index(played) >= DIFFICULTIES.index(card):
+        return ()
+    return (f"Played on {played.title()}, not {card.title()} as rolled, so it pays less.",)
+
+
+def ended(  # noqa: PLR0913 what a result is told from, each named
+    before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool, played: str = ""
+) -> Match:
+    """Say how a battle ended and exactly what was paid. `played` is the difficulty that the game named."""
     paid = tuple(Paid(KINDS[each.kind], each.amount, each.civ) for each in rewards)
     if after.won > before.won:
         opened = after.runs > before.runs
         marks = wins(after, prices, count=prices.wins_for_a_run if opened else None)
         lines = (f"A Crucible run is open. {after.runs} waiting." if opened else marks.words,)
-        return Match("won", sample, "Victory", lines, paid, marks)
+        return Match("won", sample, "Victory", (*lines, *_easier(before, played)), paid, marks)
     why = "Some Glory for how far you broke the enemy." if paid else "No Glory: too little of the enemy was broken."
-    return Match("lost", sample, "Defeat", (why, "Your wins stay as they are."), paid)
+    lines = (why, "Your wins stay as they are.", *(_easier(before, played) if paid else ()))
+    return Match("lost", sample, "Defeat", lines, paid)
