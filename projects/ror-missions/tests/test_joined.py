@@ -30,40 +30,19 @@ LATER = 8  # A second after the start of a mission: what joins from then on is n
 
 # For each mission: what each group says when all of it joins at once, and when only one of it does.
 LINES: dict[str, list[tuple[str, str]]] = {
-    "glory-of-greece-3": [
-        ("A town has joined you", "A town has joined you"),
-        ("Soldiers have joined you", "A soldier has joined you"),
-        ("Soldiers have joined you", "A soldier has joined you"),
-        ("Improved Bowmen have joined you", "An Improved Bowman has joined you"),
-        ("Cavalry have joined you", "A Cavalryman has joined you"),
-    ],
     "glory-of-greece-5": [("A House and a Priest have joined you", "A House has joined you")],
-    "glory-of-greece-7": [("Soldiers have joined you", "A soldier has joined you")],
     "voices-of-babylon-2": [("A village has joined you", "A village has joined you")],
-    "voices-of-babylon-3": [
-        ("Composite Bowmen have joined you", "A Composite Bowman has joined you"),
-        ("Soldiers have joined you", "A soldier has joined you"),
-        ("Soldiers have joined you", "A soldier has joined you"),
-    ],
     "voices-of-babylon-5": [
         ("A camp has joined you", "A camp has joined you"),
-        ("Cavalry have joined you", "A Cavalryman has joined you"),
-        ("Villagers have joined you", "A Villager has joined you"),
         ("Ships have joined you", "A ship has joined you"),
-        ("Soldiers have joined you", "A soldier has joined you"),
     ],
     "voices-of-babylon-6": [
         ("A village has joined you", "A village has joined you"),
         ("A Storage Pit has joined you", "A Storage Pit has joined you"),
         ("A Market has joined you", "A Market has joined you"),
         ("A Temple has joined you", "A Temple has joined you"),
-        ("Catapults have joined you", "A Catapult has joined you"),
     ],
-    "voices-of-babylon-7": [
-        ("Soldiers have joined you", "A soldier has joined you"),
-        ("A Heavy Transport has joined you", "A Heavy Transport has joined you"),
-    ],
-    "voices-of-babylon-8": [("Soldiers have joined you", "A soldier has joined you")],
+    "voices-of-babylon-7": [("A Heavy Transport has joined you", "A Heavy Transport has joined you")],
     "yamato-1": [
         ("A village has joined you", "A village has joined you"),
         ("Axemen have joined you", "An Axeman has joined you"),
@@ -77,54 +56,65 @@ LINES: dict[str, list[tuple[str, str]]] = {
         ("A Heavy Transport has joined you", "A Heavy Transport has joined you"),
         ("A Light Transport has joined you", "A Light Transport has joined you"),
     ],
-    "yamato-5": [
-        ("Soldiers have joined you", "A soldier has joined you"),
-        ("Heavy Transports have joined you", "A Heavy Transport has joined you"),
-    ],
+    "yamato-5": [("Heavy Transports have joined you", "A Heavy Transport has joined you")],
     "yamato-6": [("A town has joined you", "A town has joined you")],
-    "reign-of-the-hittites-2": [
-        ("A camp has joined you", "A camp has joined you"),
-        ("A camp has joined you", "A camp has joined you"),
-        ("A camp has joined you", "A camp has joined you"),
-        ("Villagers have joined you", "A Villager has joined you"),
-        ("Cavalry have joined you", "A Cavalryman has joined you"),
-    ],
     "the-rise-of-rome-4": [
         ("A camp has joined you", "A camp has joined you"),
         ("A camp has joined you", "A camp has joined you"),
         ("A camp has joined you", "A camp has joined you"),
     ],
-    "the-rise-of-rome-5": [
-        ("Heavy Horse Archers have joined you", "A Heavy Horse Archer has joined you"),
-        ("Heavy Horse Archers have joined you", "A Heavy Horse Archer has joined you"),
-        ("Heavy Horse Archers have joined you", "A Heavy Horse Archer has joined you"),
-    ],
-    "ave-caesar-1": [
-        ("A town has joined you", "A town has joined you"),
-        ("A Villager has joined you", "A Villager has joined you"),
-    ],
     "imperium-romanum-2": [
         ("A village has joined you", "A village has joined you"),
-        ("A village has joined you", "A village has joined you"),
-        ("A camp has joined you", "A camp has joined you"),
         ("A village has joined you", "A village has joined you"),
         ("Houses have joined you", "A House has joined you"),
         ("A House has joined you", "A House has joined you"),
         ("A Storage Pit has joined you", "A Storage Pit has joined you"),
         ("A Dock has joined you", "A Dock has joined you"),
         ("Villagers have joined you", "A Villager has joined you"),
-        ("Priests have joined you", "A Priest has joined you"),
     ],
-    "imperium-romanum-3": [
-        ("A village has joined you", "A village has joined you"),
-        ("A Granary has joined you", "A Granary has joined you"),
+    "imperium-romanum-3": [("A Granary has joined you", "A Granary has joined you")],
+}
+
+# Where people wait under a flag, nothing can ask who has them: their camp says its line when they come (held.py).
+# The line of each such camp.
+ANNOUNCED: dict[str, list[str]] = {
+    "glory-of-greece-3": [
+        "A town has joined you",
+        "Soldiers have joined you",
+        "Soldiers have joined you",
+        "Improved Bowmen have joined you",
+        "Cavalry have joined you",
     ],
-    "enemies-of-rome-1": [
-        ("Broad Swordsmen have joined you", "A Broad Swordsman has joined you"),
-        ("Broad Swordsmen have joined you", "A Broad Swordsman has joined you"),
+    "glory-of-greece-7": ["Soldiers have joined you"],
+    "voices-of-babylon-3": [
+        "Soldiers have joined you",
+        "Soldiers have joined you",
+        "Composite Bowmen have joined you",
+        "Composite Bowmen have joined you",
     ],
-    "the-first-punic-war-1": [("Cavalry have joined you", "A Cavalryman has joined you")],
-    "the-first-punic-war-3": [("Soldiers have joined you", "A soldier has joined you")],
+    "voices-of-babylon-5": ["Cavalry have joined you", "Villagers have joined you", "Soldiers have joined you"],
+    "voices-of-babylon-6": ["Catapults have joined you"],
+    "voices-of-babylon-7": ["Soldiers have joined you"],
+    "voices-of-babylon-8": ["Soldiers have joined you"],
+    "yamato-5": ["Soldiers have joined you"],
+    "reign-of-the-hittites-2": [
+        "Villagers have joined you",
+        "A camp has joined you",
+        "A camp has joined you",
+        "A camp has joined you",
+        "Cavalry have joined you",
+    ],
+    "the-rise-of-rome-5": [
+        "Heavy Horse Archers have joined you",
+        "Heavy Horse Archers have joined you",
+        "Heavy Horse Archers have joined you",
+    ],
+    "ave-caesar-1": ["A town has joined you", "A Villager has joined you"],
+    "imperium-romanum-2": ["A village has joined you", "A camp has joined you", "Priests have joined you"],
+    "imperium-romanum-3": ["A village has joined you"],
+    "enemies-of-rome-1": ["Broad Swordsmen have joined you", "Broad Swordsmen have joined you"],
+    "the-first-punic-war-1": ["Cavalry have joined you"],
+    "the-first-punic-war-3": ["Soldiers have joined you"],
 }
 
 
@@ -395,6 +385,29 @@ def test_each_branch_of_an_or_is_one_condition(mission: str) -> None:
         if _ours(trigger) and ConditionId.OR in kinds:
             assert kinds[1::2] == [ConditionId.OR] * len(kinds[1::2]), trigger.name
             assert ConditionId.OR not in kinds[::2], trigger.name
+
+
+@pytest.mark.parametrize("mission", MISSIONS)
+def test_a_camp_with_flags_says_one_line_when_it_comes_and_the_screen_is_free(mission: str) -> None:
+    every = _triggers(mission)
+    comes = [each for each in every if each.name.startswith("comes: ")]
+    started = [
+        effect.trigger_id
+        for camp in every
+        if camp.name.startswith(CAMP)
+        for effect in camp.effects
+        if effect.effect_type == EffectId.ACTIVATE_TRIGGER
+    ]
+    said = list[str]()
+    for line in comes:
+        assert not line.enabled
+        assert started.count(line.trigger_id) == 1
+        (free,) = line.conditions
+        assert (free.condition_type, free.quantity, free.comparison) == (ConditionId.VARIABLE_VALUE, 0, EQUAL)
+        (shown,) = (each for each in line.effects if each.effect_type == EffectId.DISPLAY_INSTRUCTIONS)
+        assert (shown.source_player, shown.instruction_panel_position) == (1, MIDDLE)
+        said.append(shown.message)
+    assert said == ANNOUNCED.get(mission, [])
 
 
 def _group_of(mission: str, text: str) -> tuple[list[Thing], tuple[Trigger, ...]]:

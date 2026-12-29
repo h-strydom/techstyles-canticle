@@ -6,6 +6,7 @@ the middle of the screen, and a counter for what you may not lose.
 """
 
 import json
+import re
 from functools import cache
 from importlib.resources import files
 from typing import NotRequired, TypedDict, cast
@@ -45,6 +46,14 @@ def _table() -> dict[str, _Words]:
 
 def hints(mission: str) -> list[str]:
     return _table().get(mission, {}).get("hints", [])
+
+
+def numbered(originals: str, ours: list[str]) -> list[str]:
+    """Number our hints on from the original's, where the original numbers its own."""
+    numbers = [int(str(found[1])) for found in re.finditer(r"^\s*(\d+)\.", originals, re.MULTILINE)]
+    if not numbers:
+        return ours
+    return [f"{number}. {hint}" for number, hint in enumerate(ours, max(numbers) + 1)]
 
 
 def _message(trigger: Trigger, person: int, message: str) -> None:

@@ -92,6 +92,7 @@ Read from the original with the SHA-256 `2e23cf7df749dc5604dafd46870e6bc88346253
 
 - The story and the goals of the original ask you to defeat your enemies, which alone does not win. The hints and the objectives say so, and name the Wonder that stands ([our_words.json](../../src/ror_missions/our_words.json)).
 - **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Satrapy of Lydia gets 7 villagers, a Storage Pit, a Granary and 3 Farms more, and 240 food and 350 wood by a trigger. The Satrapy of Eber-Nari gets 8 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 food and 300 wood by a trigger. The Persian Army gets 7 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 food and 300 wood by a trigger. All of it stands on free ground, and nothing of the original moves. On Easy a trigger takes some of the added villagers away at the start, so that the Satrapy of Lydia begins with 7.
+- **Waves beside a Wonder, on Hard.** Eber-Nari and the Persian Army waited for the survivors of a wave for a whole extra pause, and their stores piled up (in the game, 2026-12-29). Once one of them has begun his Wonder, or has 1000 wood, gold and stone, his next wave leaves at its time. Easy, Moderate, the sizes and the minute of the Wonder stay. The same holds for the Huns of the fifth mission of Imperium Romanum, who build a Wonder too.
 
 ## 4. Intended behaviour
 

@@ -146,7 +146,8 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         told.instructions, told.hints, told.victory, told.loss, told.history = said
         first = "\n".join(points(mission, said[0]))
         now = f"Version {number}" if (number := version()) else ""
-        parts = (first, told.hints, *our_words.hints(mission), diplomacy_hint(original, mission), now)
+        ours = [each for each in (*our_words.hints(mission), diplomacy_hint(original, mission)) if each]
+        parts = (first, told.hints, *our_words.numbered(told.hints, ours), now)
         told.hints = "\n".join(line for line in parts if line)
         write(scenario, reader, original, mission, said[0])
         if said[0]:  # Without the original's words there is nothing to say ours beside.

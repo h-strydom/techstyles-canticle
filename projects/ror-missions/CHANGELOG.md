@@ -9,7 +9,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### All missions
 
 - An enemy who lands soldiers lands again after the first time: the guards he leaves at home are so many of his soldiers, not everybody near them, and his ship fetches the next ones from his Dock.
+- An enemy who waits until he has seen you now remembers it, on every level, and attacks at his time also after he has lost sight of you; his wave goes to where he last saw you. Before, you had to be in sight at that very moment, and often no attack ever came (seen in the Raid on Babylon).
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
+- Whoever waits for you where an enemy throws stones is under a flag now, and appears when you come near, also beside the spot when somebody has built on it. Before, he could die before you reached him: in Raid on Babylon the four captive villagers were gone after a wave had walked by.
 
 ### Ascent of Egypt
 
@@ -59,6 +61,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Imperium Romanum
 
+- Imperium Romanum 5, on Hard: the Huns go on attacking at their pauses once their Wonder is begun.
 - Ransom at Ctesiphon: an objective says that defeating all enemies wins too.
 - The Coming of the Huns: objectives say that a Wonder wins when its counter ends, yours or theirs.
 
@@ -299,3 +302,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Jinshin War: the Emperor builds his military buildings again.
 - Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
+
+### The Glory of Greece
+
+- Alexander the Great, on Hard: the Satrapy of Eber-Nari and the Persian Army go on attacking at their pauses once their Wonder is begun. Before, a few survivors of one wave held back the next for many minutes.

@@ -35,7 +35,10 @@
   "yamato-8": {
     "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
   },
-  "reign-of-the-hittites-2": {"defeat": "Alternatively, defeat all enemies."},
+  "reign-of-the-hittites-2": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "hints": ["The captive villagers are in the orange town just south of your camp, west of the river. Four white flags mark them."]
+  },
   "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."},
   "the-rise-of-rome-3": {"defeat": "Alternatively, defeat all enemies."},
   "the-rise-of-rome-4": {"also": ["- An enemy Wonder wins when its counter ends."]},

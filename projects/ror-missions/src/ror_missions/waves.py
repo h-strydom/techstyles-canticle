@@ -14,13 +14,14 @@ from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
-from ror_missions.overdue import a_few_go
+from ror_missions.overdue import a_few_go, no_wait_with_a_wonder
 from ror_missions.raids import takes_all
 from ror_missions.rally import Door
 from ror_missions.roaming import onward, provoked, tour
 from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
+from ror_missions.sighting import heading, looked, remember
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
 
@@ -255,7 +256,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
@@ -270,6 +271,8 @@ def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
             rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
     else:  # A weak or calm town waits a whole pause longer, and no more.
         rules.rule(["true"], [f"up-modify-goal gl-patience {how}" for how in ("g:= gl-pause", f"c:max {PATIENCE}")])
+    if wonder:
+        no_wait_with_a_wonder(rules)
     held = ["up-modify-goal gl-held g:= gl-time", "up-modify-goal gl-held g:- gl-next-wave"]
     rules.rule(["true"], ["set-goal gl-free 0", *held])
     rules.rule(["up-group-size c: wave < 1"], ["set-goal gl-free 1"])
@@ -293,16 +296,19 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if attack.get("after") in {"town", "war"}:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
-        seen = ["up-compare-goal gl-found-others > 0"]
-        look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
-        rules.rule(["true"], look)
+        seen = remember(rules, settings.get("foe", PERSONS_NUMBER), [*_targets(attack), *_away(attack)])
     a_few_go(rules, PATIENCE, seen)
     # A pick that found nobody, or whose men are all dead, is forgotten: no wave was ever picked after it otherwise.
     # It runs before the next pick, when the game has counted the group.
     rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
     holds = not skirmish and _held_back(settings)
-    _free(rules, waits_it_out=not skirmish and not holds, pressing=presses(settings))
+    _free(
+        rules,
+        waits_it_out=not skirmish and not holds,
+        pressing=presses(settings),
+        wonder="wonder" in settings.get("town", {}),
+    )
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
@@ -571,11 +577,13 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     yield script("general/wave")
     yield script(FIGHTS[how])
     rules.lines = []
-    if attack.get("waits"):  # When nobody is seen any more, the wave goes home.
-        rules.rule(["timer-triggered 2", "goal gl-order 1"], ["up-copy-point gl-goal-x gl-home-x"])
+    if attack.get("waits"):
+        heading(rules)
     if follows:
         stay(rules)
     _aim(rules, leads, attack)
+    if attack.get("waits"):
+        looked(rules)
     onward(rules, attack)
     if follows:
         reach(rules)

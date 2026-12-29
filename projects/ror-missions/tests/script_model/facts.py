@@ -96,7 +96,7 @@ def _economy(state: State, words: Words, trained: dict[int, str]) -> Ask | bool:
         case ["unit-type-count-total", kind, how, value]:
             name, holds = trained.get(state.value(kind), ""), comparison(state, how, value)
             return lambda: holds(state.count(name))
-        case ["food-amount" | "wood-amount" | "gold-amount", how, value]:
+        case ["food-amount" | "wood-amount" | "gold-amount" | "stone-amount", how, value]:
             return comparison(state, how, value)(STOCK)
         case ["game-time", how, value]:
             holds = comparison(state, how, value)

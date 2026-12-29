@@ -3,6 +3,7 @@
 from ror_missions.our_scripts import Rules
 
 FEW = 3  # So few still make a wave that is a whole pause late.
+PRICE, PRICED = 1000, ("wood", "gold", "stone")  # What a Wonder costs (tree.json).
 
 
 def a_few_go(rules: Rules, least: int, seen: list[str]) -> None:
@@ -27,3 +28,13 @@ def a_few_go(rules: Rules, least: int, seen: list[str]) -> None:
     # More men came before it left: it is as large as planned again.
     back = ["up-compare-goal gl-short > 0", "goal gl-left 0", "up-compare-goal gl-ready g:>= gl-short"]
     rules.rule(back, ["up-modify-goal gl-wave-size g:= gl-short", "set-goal gl-short 0"])
+
+
+def no_wait_with_a_wonder(rules: Rules) -> None:
+    """On Hard nothing holds the wave of whoever has begun his Wonder or has its price (#4325).
+
+    His stores then serve his soldiers, and survivors counted against the most that he trains. `gl-patience` is the
+    time for which they hold the next wave (waves.py).
+    """
+    for has in (["up-compare-goal gl-wonder-state >= 1"], [f"{each}-amount >= {PRICE}" for each in PRICED]):
+        rules.rule(["difficulty <= 1", *has], ["set-goal gl-patience 0"])
