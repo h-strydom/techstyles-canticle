@@ -103,7 +103,7 @@ Read from the original with the SHA-256 `b154f17cdb254acb519ba059e3d9574ace00dce
 
 - **You begin with four Composite Bowmen.** The file gives you six more in the ruined city, among the Looters, where they died after 23 seconds in Return of Rome. The wiki names the four and your villagers as what you begin with. So the six wait there as nobody's, as the other scattered soldiers of this mission do, and are yours when you come to them. The game gives a soldier of nobody to whoever finds him, but not surely where a Looter stands as near, so a trigger gives you each of the two groups when a villager, a soldier or a Priest of yours is within 4 tiles. Your flags there do not count.
 - **The Looters and Babylon leave each other alone.** In the file they are at war, and in Return of Rome they burned the villages: "Babylon defeated" stood on the screen after 66 seconds. No source says how this went in AoE1 DE, so this is our choice. They are your enemy as in the file.
-- **The Hittite Army attacks you with ships.** The person asked for it on 2026-12-29: "purple never attacks with it's ships or lands", "let it attack with ships at least". A guide says that it practically never comes, and this word replaces it. The first ships come at minute 15 on Moderate, 2 to 6 of them, every 6 minutes; later and fewer on Easy, sooner and more on Hard. It builds two Docks and has 16 villagers. Its soldiers stay at home.
+- **The Hittite Army attacks you with ships.** The person asked for it on 2026-12-29: "purple never attacks with it's ships or lands", "let it attack with ships at least". A guide says that it practically never comes, and this word replaces it. The first ships come at minute 15 on Moderate, 2 to 6 of them, every 6 minutes; later and fewer on Easy, sooner and more on Hard. It builds two Docks and has 16 villagers. Its soldiers stay on its island. "Patrol its island with units": 3 soldiers on Easy, 4 on Moderate and 5 on Hard, one who shoots among them, walk a round past its camp, its shores and its villagers the whole time, fight what they meet, and come home when its town is attacked. Its guards stay where they are.
 
 ## 4. Intended behaviour
 
@@ -132,7 +132,7 @@ Status: proposed
 - **Does** (described, Full guide): Practically never attacks your island. Later it trains Hoplites.
 - **Does** (assumed): Its army does not get better with time, because it has few soldiers.
 - **You** (shown): Burn the camp. Win the river first.
-- **Does** (assumed): Attacks your shore with ships, more of them each time.
+- **Does** (assumed): Attacks your shore with ships, more of them each time. A patrol of its soldiers walks round its own island.
 - **Settings** (assumed): first attack minute 15; size 2 to 6; target your Docks, boats and warships; never lands soldiers on your islands.
 
 **Watch in the original:** whether the Looters burn the villages, and whether they come to your camp.
