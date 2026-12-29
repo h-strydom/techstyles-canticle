@@ -196,3 +196,8 @@ def test_the_ship_has_the_time_to_reach_the_beach(mission: str, number: int) -> 
         return
     farthest = max(math.dist(start, beach) for beach in _beaches(mission, number))
     assert _value(mission, number, "landing-sails") >= farthest / TRANSPORT_SPEED + TO_UNLOAD
+
+
+def test_the_elam_raiders_leave_no_hero_out_whom_they_never_name() -> None:
+    """They attack nobody by land, and only the rules of waves name the hero."""
+    assert not [rule for rule in _rules("voices-of-babylon-2", 4) if "== hero" in rule]

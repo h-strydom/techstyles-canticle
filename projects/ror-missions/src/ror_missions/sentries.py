@@ -107,7 +107,8 @@ def sentries(rules: Rules, settings: Settings) -> None:
         *free,
         "up-remove-objects search-local object-data-group-flag > 0",
         "up-remove-objects search-local object-data-group-flag g:== gl-guard-mark",
-        "up-remove-objects search-local object-data-type == hero",
+        # `hero` is named where waves are picked (waves.py), and nobody else needs it.
+        *(["up-remove-objects search-local object-data-type == hero"] if "attack" in settings else []),
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-watch-lack",
         "up-create-group 0 0 c: guard",
