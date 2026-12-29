@@ -37,7 +37,6 @@ OBJECTS: dict[Kind, Colour] = {
     Kind.GATE_Y: (222, 222, 228),
     Kind.TUFT: (134, 160, 70),
     Kind.PLANT: (80, 118, 50),
-    Kind.FLOWERS: (190, 170, 190),
 }
 PLAYER_COLOURS: tuple[Colour, ...] = (
     (30, 80, 230),

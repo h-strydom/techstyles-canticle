@@ -29,9 +29,9 @@ OBJECTS: dict[Kind, int] = {
     Kind.WALL: BuildingInfo.STONE_WALL.ID,
     Kind.GATE_X: BuildingInfo.GATE_SOUTHWEST_TO_NORTHEAST.ID,
     Kind.GATE_Y: BuildingInfo.GATE_NORTHWEST_TO_SOUTHEAST.ID,
+    # What lies about was seen in the game. Flowers 1 was too, and looks like forage bushes.
     Kind.TUFT: OtherInfo.GRASS_GREEN.ID,
     Kind.PLANT: OtherInfo.PLANT.ID,
-    Kind.FLOWERS: OtherInfo.FLOWERS_1.ID,
 }
 TERRAINS: dict[Ground, int] = {
     Ground.GRASS: TerrainId.GRASS_1,
