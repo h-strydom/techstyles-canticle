@@ -4,7 +4,7 @@ import re
 
 import pytest
 from mission_reading import MISSIONS, rules
-from test_wave_leaves import LATE, _Stand
+from test_wave_leaves import LATE, Stand
 
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
@@ -33,7 +33,7 @@ WAITING = [
 @pytest.mark.parametrize(("mission", "number"), WAITING)
 def test_who_waits_to_see_you_attacks_once_he_does(mission: str, number: int) -> None:
     """The count of those who are out wrote over what he had seen, and his wave never left."""
-    stand = _Stand(script_for(load(MISSIONS[mission]), mission, number))
+    stand = Stand(script_for(load(MISSIONS[mission]), mission, number))
     for _ in range(3):
         stand.turn()
     stand.time = LATE

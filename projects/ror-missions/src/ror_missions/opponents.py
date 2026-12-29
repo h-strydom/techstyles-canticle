@@ -410,7 +410,7 @@ def general(
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
         farms = [
             *waits,
-            *(NO_FARM if balances(settings) and presses(settings) else []),
+            *(NO_FARM if balances(settings) and presses(settings) else ()),
         ]  # What a further Farm waits for.
         moving = (
             [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]

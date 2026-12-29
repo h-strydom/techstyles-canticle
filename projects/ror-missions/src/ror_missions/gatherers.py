@@ -123,7 +123,7 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
         theirs, his = (f"sn-{each}-gatherer-percentage" for each in (source, short))
         back = [f"up-modify-sn {theirs} c:+ {part}", f"up-modify-sn {his} c:- {part}", f"set-goal {moved} 0", *later]
         low = f"({source}-amount < {bounds[source].low})"
-        enough = [([], bounds[short].enough)]
+        enough: list[tuple[list[str], int]] = [([], bounds[short].enough)]
         if unused and (source, short) in UNUSED and short != "food":  # Food has its gap already.
             enough = [([HARD], COMFORT), (["difficulty >= 2"], bounds[short].enough)]
         for level, much in enough:
