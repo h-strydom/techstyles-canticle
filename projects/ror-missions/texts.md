@@ -24,6 +24,8 @@
 7. A long text goes into the hints or scouts.
 8. No polytonic Greek and no tab signs.
 
+**Directions and numbers.** The top corner of the map is north and the right one is east, as the player sees it ([compass.py](src/ror_missions/compass.py), seen in version 775). Every direction in a text of ours is checked against the map by [test_compass.py](tests/test_compass.py). Where the original numbers its hints, ours go on with its numbers.
+
 **Kept.** [pages.py](src/ror_missions/pages.py) splits each intro. A slide ends at a paragraph, and between two sentences where a paragraph does not fit. 23 intros of the original are longer than one slide.
 
 **The times of the slides.** One voice runs over the slides, and the game turns a slide after its `Duration`. The voice reads the story only, not the place, the goals or the help on how to play ([narrated.json](src/ror_missions/narrated.json)). A slide turns by itself only while the next slide holds more of the story. That is so in 9 intros. All other slides wait for the player. A slide turns no earlier than the voice's share of its words ends. It also stays at least as long as its letters take to appear, at 30 in a second, and then to be read, at 20 in a second. The 30 was seen, the 20 is our proposal. So the next slide may come after the voice has begun its text. Nothing of this has run in the game.
