@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from crucible.melee.model import Item, Rolled
+from crucible.mixing.model import Mixing
 
 
 @dataclass(frozen=True)
@@ -22,3 +23,4 @@ class Save:
     runs: int = 0  # Crucible runs that wait
     purse: Mapping[str, int] = field(default_factory=dict[str, int])
     items: tuple[Item, ...] = ()
+    mixing: Mixing = field(default_factory=Mixing)
