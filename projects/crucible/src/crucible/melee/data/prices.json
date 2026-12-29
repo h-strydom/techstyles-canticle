@@ -20,5 +20,6 @@
   "curse_points": 40,
   "potential_points": 30,
   "globals": {"0": 1, "1": 3, "2": 1},
-  "boons": {"0": 2, "1": 2, "2": 1}
+  "boons": {"0": 2, "1": 2, "2": 1},
+  "goals": {"conquer": 100, "king": 80, "raze": 80}
 }

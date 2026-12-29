@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from enum import Enum
 
+from crucible.goals import CONQUER
+
 
 class Side(Enum):
     """Who fights with whom."""
@@ -75,3 +77,4 @@ class Rolled:
     ally: str = ""  # the civilization of your ally, or none
     globals: tuple[Chosen, ...] = ()
     boons: tuple[Chosen, ...] = ()
+    goal: str = CONQUER.id

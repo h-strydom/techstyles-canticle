@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
 from crucible.civs.model import Proof
+from crucible.goals import CONQUER
 from crucible.melee.curses import chosen, spend
 from crucible.melee.model import Enemy, Kind, Rolled, Setup, Side
 from crucible.melee.pool import Modifier, Opponent, Pool
@@ -57,6 +58,12 @@ def _enemies(civs: Sequence[Opponent], pool: Pool, budgets: Sequence[int], rng: 
     )
 
 
+def _goal(pool: Pool, computers: Sequence[Opponent], rng: random.Random) -> str:
+    """Pick the goal among those that every computer player was seen with. Without another one, nothing is drawn."""
+    fit = [each.id for each in pool.goals if all(each.id in c.seen for c in computers)]
+    return rng.choice([CONQUER.id, *fit]) if fit else CONQUER.id
+
+
 def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
     """Roll one battle.
 
@@ -91,4 +98,5 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
         ally=ally.civ if ally else "",
         globals=tuple(chosen(each) for each in _some(fit_all, prices.globals, rng)),
         boons=tuple(chosen(each) for each in _some(boons, prices.boons, rng)),
+        goal=_goal(pool, computers, rng),
     )

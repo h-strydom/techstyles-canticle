@@ -10,8 +10,11 @@ from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
 from crucible.civs.load import BadDataError, effect
+from crucible.civs.load import load as civs
 from crucible.civs.model import Effect, Proof
 from crucible.civs.offer import fault
+from crucible.give.able import why_not
+from crucible.goals import GOALS
 from crucible.melee.model import Kind
 
 FILE = Path(__file__).parent / "data" / "pool.json"
@@ -40,12 +43,21 @@ class Opponent:
 
 
 @dataclass(frozen=True)
+class Aim:
+    """A goal other than Conquer, and the match that showed it working."""
+
+    id: str
+    proof: Proof | None = None
+
+
+@dataclass(frozen=True)
 class Pool:
     """Everything that a roll takes from."""
 
     opponents: tuple[Opponent, ...] = ()
     modifiers: tuple[Modifier, ...] = ()
     test: bool = False
+    goals: tuple[Aim, ...] = ()  # besides Conquer, which every battle can have
 
 
 class _Modifier(TypedDict):
@@ -64,8 +76,14 @@ class _Opponent(TypedDict):
     seen: dict[str, dict[str, str]]
 
 
+class _Aim(TypedDict):
+    id: str
+    proof: NotRequired[dict[str, str]]
+
+
 class _Pool(TypedDict):
     test: bool
+    goals: NotRequired[list[_Aim]]
     enemies: list[_Opponent]
     modifiers: list[_Modifier]
 
@@ -112,7 +130,10 @@ def load(path: Path = FILE) -> Pool:
         )
         for each in raw["enemies"]
     )
-    return Pool(opponents, modifiers, raw["test"])
+    goals = tuple(Aim(each["id"], _proof(each.get("proof", {}))) for each in raw.get("goals", []))
+    if unknown := [each.id for each in goals if each.id not in GOALS]:
+        raise BadDataError(f"There is no goal {unknown[0]}.")
+    return Pool(opponents, modifiers, raw["test"], goals)
 
 
 def _up_to_seen(modifier: Modifier, proof: Proof) -> Modifier:
@@ -124,22 +145,25 @@ def offered(pool: Pool, repository: Path) -> Pool:
     """Keep what a written result shows. `repository` is where the result files are."""
     if pool.test:
         return Pool()
+    catalogue = civs()
     modifiers = tuple(
         _up_to_seen(each, each.proof)
         for each in pool.modifiers
-        if each.effects and each.proof and not fault(each.proof, each.effects, repository)
+        if not why_not(catalogue, each.effects) and each.proof and not fault(each.proof, each.effects, repository)
     )
-    known = {each.id: each for each in modifiers}
+    goals = tuple(each for each in pool.goals if not fault(each.proof, None, repository))
+    # What an enemy was seen with: a modifier with the same effects as today, or a goal.
+    known = {each.id: each.effects for each in modifiers} | {each.id: None for each in goals}
     opponents = tuple(
         replace(
             each,
             seen={
                 key: proof
                 for key, proof in each.seen.items()
-                if key in known and not fault(proof, known[key].effects, repository)
+                if key in known and not fault(proof, known[key], repository)
             },
         )
         for each in pool.opponents
         if not fault(each.proof, None, repository)
     )
-    return Pool(opponents, modifiers)
+    return Pool(opponents, modifiers, goals=goals)

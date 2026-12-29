@@ -10,8 +10,9 @@ import tempfile
 from dataclasses import asdict, dataclass
 from enum import Enum
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
+from crucible.goals import CONQUER, GOALS
 from crucible.melee.model import Chosen, Enemy, Item, Rolled, Side
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
@@ -80,6 +81,7 @@ class _Rolled(TypedDict):
     ally: str
     globals: list[_Chosen]
     boons: list[_Chosen]
+    goal: NotRequired[str]  # a save from before the goals has none
 
 
 class _Save(TypedDict):
@@ -117,6 +119,7 @@ def _rolled(raw: _Rolled | None) -> Rolled | None:
         ally=str(raw["ally"]),
         globals=_chosen(raw["globals"]),
         boons=_chosen(raw["boons"]),
+        goal=GOALS[raw.get("goal", CONQUER.id)].id,
     )
 
 

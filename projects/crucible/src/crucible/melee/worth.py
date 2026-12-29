@@ -7,6 +7,7 @@ worth alone, so a battle that is easy to roll never pays like a hard one. No tim
 from dataclasses import dataclass
 from enum import Enum
 
+from crucible.goals import CONQUER, GOALS
 from crucible.melee.model import Rolled, Side
 from crucible.melee.prices import Prices
 
@@ -42,7 +43,8 @@ def worth(rolled: Rolled, prices: Prices) -> float:
     against = _enemies(rolled, prices) + sum(g.points for g in rolled.globals if g.points > 0)
     help_ = sum(b.points for b in rolled.boons) - sum(g.points for g in rolled.globals if g.points < 0)
     help_ += prices.ally if rolled.ally else 0
-    return prices.levels[rolled.difficulty] * against * 100 / (100 + help_)
+    value = prices.levels[rolled.difficulty] * against * 100 / (100 + help_)
+    return value * prices.goals[rolled.goal] / 100
 
 
 def _counted(number: int, one: str, many: str) -> str:
@@ -65,6 +67,8 @@ def _reasons(rolled: Rolled, prices: Prices) -> tuple[list[str], list[str]]:
         lowered.append(_counted(len(rolled.boons), "boon", "boons"))
     if rolled.ally:
         lowered.append("your ally")
+    if prices.goals[rolled.goal] != prices.goals[CONQUER.id]:
+        (raised if prices.goals[rolled.goal] > prices.goals[CONQUER.id] else lowered).append(GOALS[rolled.goal].name)
     return raised, lowered
 
 

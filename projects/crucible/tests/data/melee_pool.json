@@ -1,9 +1,12 @@
 {
  "test": true,
+ "goals": [{"id": "king"}, {"id": "raze"}],
  "enemies": [
   {
    "civ": "Britons",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -20,6 +23,8 @@
   {
    "civ": "Franks",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -36,6 +41,8 @@
   {
    "civ": "Goths",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -52,6 +59,8 @@
   {
    "civ": "Teutons",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -68,6 +77,8 @@
   {
    "civ": "Japanese",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -84,6 +95,8 @@
   {
    "civ": "Chinese",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -100,6 +113,8 @@
   {
    "civ": "Byzantines",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -116,6 +131,8 @@
   {
    "civ": "Persians",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -132,6 +149,8 @@
   {
    "civ": "Turks",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -148,6 +167,8 @@
   {
    "civ": "Vikings",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -164,6 +185,8 @@
   {
    "civ": "Mongols",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -180,6 +203,8 @@
   {
    "civ": "Celts",
    "seen": {
+    "king": {},
+    "raze": {},
     "war_drums": {},
     "cheap_riders": {},
     "fast_hands": {},
@@ -206,7 +231,7 @@
      "do": "times",
      "stat": "train_time",
      "on": [
-      "class:Infantry"
+      "@infantry"
      ],
      "value": 0.8
     }
@@ -223,7 +248,7 @@
      "do": "times",
      "stat": "food_cost",
      "on": [
-      "class:Cavalry"
+      "@cavalry"
      ],
      "value": 0.8
     }
@@ -290,7 +315,7 @@
      "do": "times",
      "stat": "hit_points",
      "on": [
-      "class:Infantry"
+      "@infantry"
      ],
      "value": 1.2
     }
@@ -307,7 +332,7 @@
      "do": "times",
      "stat": "hit_points",
      "on": [
-      "class:Infantry"
+      "@infantry"
      ],
      "value": 1.05
     }
@@ -352,7 +377,7 @@
      "do": "times",
      "stat": "wood_cost",
      "on": [
-      "class:Siege Weapon"
+      "@siege"
      ],
      "value": 0.7
     }

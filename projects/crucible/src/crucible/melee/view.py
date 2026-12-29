@@ -36,6 +36,7 @@ class View:
     globals: tuple[Card, ...]
     boons: tuple[Card, ...]
     estimate: Estimate
+    goal: str
 
 
 def _cards(chosen: tuple[Chosen, ...]) -> tuple[Card, ...]:
@@ -53,4 +54,5 @@ def view(rolled: Rolled, prices: Prices) -> View:
         globals=_cards(rolled.globals),
         boons=_cards(rolled.boons),
         estimate=estimate(rolled, prices),
+        goal=rolled.goal,
     )
