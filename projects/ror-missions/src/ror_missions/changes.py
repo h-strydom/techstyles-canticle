@@ -60,8 +60,6 @@ _Changes = TypedDict(
     "_Changes",
     {
         "war from the start": dict[str, list[list[int]]],
-        "war when the alliance ends": dict[str, list[int]],
-        "war when you take or destroy": dict[str, dict[str, list[int]]],  # His half of the map, west to east.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "handed over by a trigger": dict[str, list[list[int]]],  # A place in a camp of nobody without a building.
         "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
@@ -88,17 +86,6 @@ def _changes() -> _Changes:
 
 def missions_with_changes() -> set[str]:
     return {mission for part in _changes().values() for mission in cast("dict[str, object] | list[str]", part)}
-
-
-def wakes(mission: str) -> list[int]:
-    """Give the players who go to war with the person when he has them no longer as an ally."""
-    return _changes()["war when the alliance ends"].get(mission, [])
-
-
-def harmed(mission: str) -> dict[int, tuple[int, int]]:
-    """Give those who see you as an ally until you harm them, each with his half of the map from west to east."""
-    halves = _changes()["war when you take or destroy"].get(mission, {})
-    return {int(number): (west, east) for number, (west, east) in halves.items()}
 
 
 def tribute(mission: str) -> Tribute | None:

@@ -4,15 +4,12 @@ What a player notices, newest first in each part. `git take` prints the lines th
 
 Whoever changes what a player sees adds a line here in the same commit, in plain words: the mission, what happens now, and what it was before when that helps. A line that was already taken is not changed: a correction is a new line. When a version is published, `## Not published yet` becomes its number and date, and a new empty one goes on top.
 
-### Voices of Babylon
-
-- Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
-- Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
-
 ## Not published yet
 
 ### Voices of Babylon
 
+- Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
+- Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
 - The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
 
 ### Yamato
@@ -30,6 +27,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
 - The objectives no longer explain that an enemy Wonder wins when its counter ends.
 - A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Allies, guards without a town of ours and enemies who hold something that you need never do.
+- Whoever waits for you stands on the map from the start again, and no white flag stands for him. In Raid on Babylon the four captive villagers can be killed before you come, so fetch them early; their hint says where they are.
+- An enemy soldier or ship whom your Priest converts is yours at once: the enemy gives him no more orders. Before, one who was out in a wave, a raid or a landing could still be sent on or home. In The Siege of Athens the same goes for the Spartans who storm the city.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
@@ -43,6 +42,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Trade: the yellow Canaanites are your enemy from the first second, not your ally, so there is nothing to change in the window for diplomacy any more. Their first attack comes at minute 20 on Moderate and 16 on Hard. The Minoans stay your ally and trade partner.
 - Farming: Lower Egypt can no longer win by its food, and its farmers stay on their Farms. Before, you lost when it had stored 2000.
 - Naval Warfare, on Hard: the enemy keeps no more warships than its waves need, so it no longer fills the sea or leaves its landings without wood.
 - Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
@@ -72,6 +72,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The Great Hunt: the red Elamites are your enemy from the first second, not your ally. Their posts stand where they did, so nobody fights before you move, and you can still walk past them.
+- Holy Man: you and both towns are enemies from the first second, so there is no peace to break any more and no hint about diplomacy. The first attack of the Sumerians comes at minute 12 and that of the Akkadians at minute 8, counted from the start (on Moderate).
 - The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
 - The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
 

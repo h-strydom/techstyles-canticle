@@ -17,8 +17,7 @@
         "grows": 2,
         "leads": "infantry",
         "at": ["villagers", "buildings"],
-        "turns": true,
-        "war_latest": 5,
+        "keeps_pace": true,
         "tour": [[4, 88], [72, 72], [45, 55]]
       }
     },
@@ -39,7 +38,6 @@
         "size": [2, 5],
         "grows": 1,
         "at": ["villagers", "buildings"],
-        "after": "war",
         "tour": [[72, 72], [4, 88], [45, 55]]
       }
     }

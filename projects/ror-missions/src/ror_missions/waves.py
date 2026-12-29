@@ -55,7 +55,6 @@ FIGHTS = {"skirmish": "general/skirmish", "ships": "general/seafight", "": "gene
 CIRCLES_A_RULE = 4  # So many fit into one rule.
 TOWER = 10  # Mounted archers want no target so near to a tower, in tiles.
 SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villagers.
-WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
 PERSONS_NUMBER = 1  # The player whom a person leads.
 ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
@@ -149,9 +148,9 @@ def _boards(settings: Settings) -> bool:
 
 
 def _held_back(settings: Settings) -> bool:
-    """Say whether he waits for his last wave on purpose: it guards a thing, or he fights by turns or for a war."""
+    """Say whether he waits for his last wave on purpose: it guards a thing, or he fights for a war."""
     attack = settings.get("attack", {})
-    return "follows" in attack or bool(attack.get("turns")) or attack.get("after") == "war"
+    return "follows" in attack or attack.get("after") == "war"
 
 
 def _counts_home(settings: Settings) -> bool:
@@ -247,12 +246,6 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.rule(
             ["true"], [f"set-strategic-number sn-enemy-sighted-response-distance {GUARDS_WITHIN}", "disable-self"]
         )
-    if settings.get("attack", {}).get("turns"):
-        rules.constant("gl-war", 37)
-        rules.rule(
-            ["true"], ["up-modify-goal gl-war g:= gl-first", f"up-modify-goal gl-war c:- {WARNS}", "disable-self"]
-        )
-        rules.rule(["up-compare-goal gl-time g:>= gl-war"], [f"set-signal {leads.number}", "disable-self"])
 
 
 # Left out of a group that is made anew, a man keeps its number (tries.md, row 45). So it is taken off first.
@@ -434,26 +427,20 @@ def _turns(rules: Rules, leads: Leader, rival: int) -> None:
 
 def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
     """Hear from a trigger that the person has begun the war."""
-    waits, latest = attack.get("after") == "war", "war_latest" in attack
-    if not waits and not latest:
+    if attack.get("after") != "war":
         return
     war = f"event-detected trigger {signal(WAR, leads.number)}"
-    if waits:
-        rules.constant("gl-begin", 41)
-        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
-        later = [
-            "up-modify-goal gl-next-wave g:= gl-time",
-            "up-modify-goal gl-next-wave g:+ gl-first",
-            "up-modify-goal gl-saves-from g:= gl-next-wave",
-            f"up-modify-goal gl-saves-from c:- {SAVES}",
-            "up-modify-goal gl-late g:= gl-next-wave",
-            "up-modify-goal gl-late g:+ gl-pause",
-        ]
-        rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
-        return
-    rules.constant("gl-soon", 42)
-    sooner = ["up-modify-goal gl-soon g:= gl-time", "up-modify-goal gl-soon g:+ gl-war-latest"]
-    rules.rule([war], [*sooner, "up-modify-goal gl-next-wave g:min gl-soon", "disable-self"])
+    rules.constant("gl-begin", 41)
+    rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+    later = [
+        "up-modify-goal gl-next-wave g:= gl-time",
+        "up-modify-goal gl-next-wave g:+ gl-first",
+        "up-modify-goal gl-saves-from g:= gl-next-wave",
+        f"up-modify-goal gl-saves-from c:- {SAVES}",
+        "up-modify-goal gl-late g:= gl-next-wave",
+        "up-modify-goal gl-late g:+ gl-pause",
+    ]
+    rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
 
 
 def _away(attack: Attack) -> list[str]:

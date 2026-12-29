@@ -4,26 +4,22 @@
   "war from the start": {
     "ascent-of-egypt-5": [[1, 2]],
     "ascent-of-egypt-6": [[1, 2]],
-    "ascent-of-egypt-7": [[1, 4]],
+    "ascent-of-egypt-7": [[1, 3], [1, 4]],
     "glory-of-greece-4": [[1, 2], [1, 3]],
     "glory-of-greece-6": [[1, 4]],
     "glory-of-greece-7": [[1, 2], [1, 3], [1, 4], [1, 5]],
+    "voices-of-babylon-1": [[1, 2], [1, 3]],
     "voices-of-babylon-4": [[1, 2]],
+    "voices-of-babylon-5": [[1, 2]],
     "yamato-1": [[1, 2], [1, 3]],
     "yamato-5": [[1, 2]]
   },
-  "war when the alliance ends": {
-    "ascent-of-egypt-7": [3],
-    "voices-of-babylon-5": [2]
-  },
-  "war when you take or destroy": {"voices-of-babylon-1": {"2": [0, 49], "3": [50, 95]}},
   "Wonder victory of the game": [],
   "peace until war": {
     "voices-of-babylon-3": [[2, 3], [3, 2]],
-    "ascent-of-egypt-7": [[1, 3], [3, 1], [2, 3], [3, 2], [2, 4], [4, 2], [3, 4], [4, 3]],
+    "ascent-of-egypt-7": [[2, 3], [3, 2], [2, 4], [4, 2], [3, 4], [4, 3]],
     "reign-of-the-hittites-1": [[2, 3], [3, 2]],
-    "voices-of-babylon-1": [[2, 1], [3, 1], [2, 3], [3, 2]],
-    "voices-of-babylon-5": [[1, 2], [2, 1]]
+    "voices-of-babylon-1": [[2, 3], [3, 2]]
   },
   "goes without": {
     "ascent-of-egypt-6": {"1": ["Gold Mining", "Stone Mining"]}

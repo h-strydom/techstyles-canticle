@@ -1,43 +1,33 @@
 {
   "reasons": {
     "fight": "A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here.",
-    "chosen peace": "You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war.",
-    "calm town": "They see you as their ally until war, so they leave your lone Priest alone. You see them as neutral.",
     "neighbours": "Computer players who should live in peace are allies, because neutral soldiers fight on sight.",
     "your ally's houses": "Babylon is only the houses of your ally. It and the Looters leave each other alone.",
-    "tribute": "The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war.",
-    "war": "War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is."
+    "tribute": "The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war."
   },
   "missions": {
     "ascent-of-egypt-5": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
     "ascent-of-egypt-6": {"fight": ["1>2 neutral enemy"]},
     "ascent-of-egypt-7": {
-      "fight": ["1>4 neutral enemy", "4>1 neutral enemy"],
-      "chosen peace": ["1>3 neutral ally", "3>1 neutral ally"],
-      "neighbours": ["2>3 neutral ally", "3>2 neutral ally", "2>4 neutral ally", "4>2 neutral ally", "3>4 neutral ally", "4>3 neutral ally"],
-      "war": ["1>3 later enemy", "3>1 later enemy"]
+      "fight": ["1>3 neutral enemy", "3>1 neutral enemy", "1>4 neutral enemy", "4>1 neutral enemy"],
+      "neighbours": ["2>3 neutral ally", "3>2 neutral ally", "2>4 neutral ally", "4>2 neutral ally", "3>4 neutral ally", "4>3 neutral ally"]
     },
     "glory-of-greece-4": {"fight": ["1>2 neutral enemy", "1>3 neutral enemy"]},
     "glory-of-greece-6": {"fight": ["4>1 neutral enemy"]},
     "glory-of-greece-7": {"fight": ["1>2 neutral enemy", "1>3 neutral enemy", "1>4 neutral enemy", "1>5 neutral enemy"]},
     "voices-of-babylon-1": {
-      "calm town": ["2>1 neutral ally", "3>1 neutral ally"],
-      "neighbours": ["2>3 neutral ally", "3>2 neutral ally"],
-      "war": ["1>2 later enemy", "2>1 later enemy", "1>3 later enemy", "3>1 later enemy"]
+      "fight": ["1>2 neutral enemy", "2>1 neutral enemy", "1>3 neutral enemy", "3>1 neutral enemy"],
+      "neighbours": ["2>3 neutral ally", "3>2 neutral ally"]
     },
     "voices-of-babylon-3": {"your ally's houses": ["2>3 enemy ally", "3>2 enemy ally"]},
     "voices-of-babylon-4": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
-    "voices-of-babylon-5": {
-      "chosen peace": ["1>2 neutral ally", "2>1 neutral ally"],
-      "war": ["1>2 later enemy", "2>1 later enemy"]
-    },
+    "voices-of-babylon-5": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
     "yamato-1": {"fight": ["1>2 neutral enemy", "1>3 neutral enemy"]},
     "yamato-5": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
     "yamato-6": {"tribute": ["1>2 later enemy", "2>1 later enemy", "2>3 later enemy", "3>2 later enemy"]},
     "reign-of-the-hittites-1": {"neighbours": ["2>3 neutral ally", "3>2 neutral ally"]}
   },
   "one_sided": {
-    "voices-of-babylon-1": ["1-2", "1-3"],
     "yamato-6": ["2-3"],
     "the-rise-of-rome-5": ["2-4", "3-4"],
     "imperium-romanum-2": ["1-2"]

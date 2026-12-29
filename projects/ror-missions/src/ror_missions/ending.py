@@ -44,7 +44,6 @@ from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
-from ror_missions.war import wake
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -563,8 +562,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     trickle(scenario, original, numbers, mission)
     make_room(scenario, original, mission)
     go_easy(scenario, original, numbers, mission)
-    send_all(scenario, original, numbers, mission)
-    wake(scenario, original, numbers, mission)
+    send_all(scenario, original, mission)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)

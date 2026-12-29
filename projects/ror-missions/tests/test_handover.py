@@ -16,7 +16,6 @@ from ror_missions.camps import BUILDINGS, CAPTURED, NATURE, WALLS, gaia
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
 from ror_missions.goals import you
-from ror_missions.held import FLAG
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name, wanted
 from ror_missions.names import object_name
@@ -34,13 +33,6 @@ CAMPS = {
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
 WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
-# The camps without a building that have a trigger because flags stand for their people (held.py).
-FLAGGED = {
-    **{CRETE: 4, "glory-of-greece-7": 1, "voices-of-babylon-3": 2, "voices-of-babylon-5": 3, "voices-of-babylon-7": 1},
-    **{"voices-of-babylon-8": 1, "yamato-5": 1, "reign-of-the-hittites-2": 1, "the-rise-of-rome-5": 3},
-    **{"ave-caesar-1": 1, "imperium-romanum-2": 1, "enemies-of-rome-1": 2},
-    **{"the-first-punic-war-1": 1, "the-first-punic-war-3": 1},
-}
 NEAR = 4
 BEACH = 2  # A terrain.
 DOCK = 45
@@ -99,9 +91,8 @@ def _named(scenario: Scenario, camps: list[Trigger], kind: EffectId) -> list[int
 
 
 def _taken_away(scenario: Scenario, camps: list[Trigger]) -> list[int]:
-    """Give the numbers of the buildings that a camp takes away. The flags of who waits are not among them (held.py)."""
-    flags = {each.reference_id for each in scenario.unit_manager.units[0] if each.unit_const == FLAG}
-    return [number for number in _named(scenario, camps, EffectId.REMOVE_OBJECT) if number not in flags]
+    """Give the numbers of the buildings that a camp takes away."""
+    return _named(scenario, camps, EffectId.REMOVE_OBJECT)
 
 
 def _given(scenario: Scenario, camps: list[Trigger]) -> set[int]:
@@ -119,7 +110,7 @@ def _made_anew(thing: Object) -> bool:
 @pytest.mark.parametrize("mission", MISSIONS)
 def test_only_the_missions_with_a_camp_of_nobody_hand_one_over(mission: str) -> None:
     _, _, triggers = _handed(mission)
-    assert len(triggers) == CAMPS.get(mission, WAITING.get(mission, 0)) + FLAGGED.get(mission, 0)
+    assert len(triggers) == CAMPS.get(mission, WAITING.get(mission, 0))
 
 
 @pytest.mark.parametrize("mission", CAMPS)
@@ -184,8 +175,8 @@ def test_it_waits_for_the_person_to_come_near(mission: str) -> None:
         for effect in trigger.effects:
             if effect.effect_type == EffectId.CHANGE_OWNERSHIP:
                 assert (effect.source_player, effect.target_player) == (0, 1)
-            else:  # The flags of who waits go (held.py).
-                assert effect.effect_type in {EffectId.ACTIVATE_TRIGGER, EffectId.REMOVE_OBJECT}
+            else:
+                assert effect.effect_type == EffectId.ACTIVATE_TRIGGER
 
 
 def _creations(scenario: Scenario, camp: Trigger) -> list[tuple[int, int, int]]:

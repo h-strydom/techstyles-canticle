@@ -24,7 +24,7 @@ ATTACKERS = [
     for number, his in players.items()
     # Who goes after a stolen thing, waits for his turn or for a war is held back on purpose.
     if (attack := his.get("attack"))
-    and not ({"follows", "turns"} & set(attack) or attack.get("after") == "war")
+    and not ("follows" in attack or attack.get("after") == "war")
     and mission in MISSIONS
 ]
 

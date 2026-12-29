@@ -35,7 +35,7 @@
       },
       "trains": {"Clubman": 6, "Bowman": 8},
       "guards": 4,
-      "attack": {"first": 20, "pause": 6, "size": [5, 8], "smallest": 3, "grows": 1, "at": ["buildings"], "turns": true},
+      "attack": {"first": 20, "pause": 6, "size": [5, 8], "smallest": 3, "grows": 1, "at": ["buildings"], "keeps_pace": true},
       "levels": {"hard": {"first": 16}}
     },
     "4": {

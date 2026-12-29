@@ -8,7 +8,6 @@ from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import ALLY, ENEMY, FOE, NEUTRAL, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, defeated, owns, there
-from ror_missions.war import war_when_left
 from scenarios.library import Trigger, new_trigger
 from scenarios.rome import set_stance
 
@@ -78,7 +77,7 @@ def one_who_loses_all(cell: Cell) -> None:
 
 
 def end_of_an_alliance(cell: Cell) -> None:
-    """In Trade and Holy Man the person ends the peace himself. Here a trigger changes his stance for him.
+    """With the Soga the person can end the alliance himself (tribute.py). Here a trigger changes his stance for him.
 
     First he makes an ally neutral. Then both are allies again, and he makes him an enemy. War must follow each, and
     none may come while they are allies. By hand in the window for diplomacy it is the same stance.
@@ -88,7 +87,7 @@ def end_of_an_alliance(cell: Cell) -> None:
     both = ((number, person), (person, number))
     for one, other in both:
         set_stance(cell.scenario, one, other, ALLY)
-    left = war_when_left(cell.scenario, person, number, TURNCOAT.seat.name)
+    left = _war_when_left(cell, person, number)
     war = _at_war(number, person)
     peace = cell.at(PEACE_AGAIN, "you are allies again")
     for one, other in both:
@@ -100,6 +99,15 @@ def end_of_an_alliance(cell: Cell) -> None:
         _ = change.new_effect.change_diplomacy(diplomacy=stance, source_player=person, target_player=number)
         cell.never(f"war before you make him {name}", Window(calm, seconds - 1), war)
         cell.must(f"war when you make him {name}", Window(seconds, seconds + 20), war)
+
+
+def _war_when_left(cell: Cell, person: int, number: int) -> Trigger:
+    """Begin a war as soon as the person has a player no longer as an ally: Neutral or Enemy, either one."""
+    left = cell.at(2, "you are no ally any more")  # So late the stances of the start are set for sure.
+    _ = left.new_condition.diplomacy_state(quantity=ALLY, inverted=1, source_player=person, target_player=number)
+    for one, other in ((number, person), (person, number)):
+        _ = left.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
+    return left
 
 
 def _at_war(one: int, other: int) -> Step:

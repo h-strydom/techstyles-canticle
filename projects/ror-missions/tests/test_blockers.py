@@ -18,7 +18,7 @@ PASSING = [
     for number, his in players.items()
     if (attack := his.get("attack"))
     and attack.get("how") != "skirmish"
-    and not ({"follows", "turns"} & set(attack) or attack.get("after") == "war")
+    and not ("follows" in attack or attack.get("after") == "war")
     and mission in MISSIONS
 ]
 

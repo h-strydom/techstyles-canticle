@@ -5,7 +5,7 @@ town, but no units, no resources, no villagers and it stays in until you defeat 
 rules/README.md. Who gives up counts as defeated (F-0053), so it wins no mission that a defeat does not win.
 """
 
-from ror_missions.changes import harmed, reinforcements, tribute, wakes
+from ror_missions.changes import reinforcements, tribute
 from ror_missions.conversion import switched
 from ror_missions.goals import ENEMY, you
 from ror_missions.joined import MIDDLE, SHOWN
@@ -31,7 +31,8 @@ TOLD = 3  # Seconds between the message and his leaving, so that the trigger hea
 # Goals of the script. All begin with gl-quit, by which the tests find the rules.
 GOALS = ("none", "few", "hands", "can", "pay", "trains", "had", "wonder", "soon", "late", "last")
 CLOCKS = ("soon", "late", "last")
-NUMBERS = (*range(171, 180), *range(193, 199), 127, 128)  # Goals that no other part of a script has.
+# Goals that no other part of a script has.
+NUMBERS = (87, 433, 472, 478, 256, *range(176, 180), *range(193, 199), 127, 128)
 
 
 def _his_things(original: Original, number: int) -> str | None:
@@ -50,7 +51,7 @@ def stays(original: Original, mission: str, number: int) -> str | None:
     if str(number) not in all_settings().get(mission, {}):
         return "no script of ours plays him: he only stands and guards"
     terms = tribute(mission)
-    later = [*harmed(mission), *wakes(mission), *([terms["player"], *terms["friends"]] if terms else [])]
+    later = [terms["player"], *terms["friends"]] if terms else []
     if you(original).stances[number - 1] != ENEMY or number in later:
         return "he is not your enemy from the start"
     if (sent := reinforcements(mission)) and sent["player"] == number:

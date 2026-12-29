@@ -16,6 +16,7 @@ type Act = Callable[[], None]
 
 # The numbers of what can be read of a man (our_scripts.NUMBERS).
 INDEX, TYPE, CLASS_OF, ACTION, DISTANCE, FLAG = -1, 1, 2, 5, 44, 73
+PLAYER, PERSON = 20, 1
 BUSY, IDLE = 600, -1
 GUARDED_GROUPS = ("wave", "raid", "raid-two", "landing", "fleet")
 
@@ -31,7 +32,13 @@ def _read(state: State, what: int, thing: Man | Spot, index: int) -> int:
         return camp.get(what, 903 if what == CLASS_OF else 0)
     if what == FLAG:
         return state.assumed.ungrouped if thing.flag == -2 else thing.flag
-    values = {INDEX: index, TYPE: thing.unit, CLASS_OF: thing.kind, ACTION: BUSY if thing.to else IDLE}
+    values = {
+        PLAYER: PERSON if thing.converted else state.own,
+        INDEX: index,
+        TYPE: thing.unit,
+        CLASS_OF: thing.kind,
+        ACTION: BUSY if thing.to else IDLE,
+    }
     return int(_away(state, thing.at)) if what == DISTANCE else values.get(what, 0)
 
 

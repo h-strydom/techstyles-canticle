@@ -20,6 +20,7 @@ class Man:
     to: Spot | None = None
     ship: "Man | None" = None  # The transport that he walks to, or stands in.
     aboard: bool = False
+    converted: bool = False  # A Priest of the person has him. Who led him may still hold him in a group.
     cargo: list["Man"] = field(default_factory=list)
 
     @property

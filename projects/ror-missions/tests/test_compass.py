@@ -8,13 +8,15 @@ from statistics import mean
 from typing import cast
 
 import pytest
-from test_captives import MISSIONS
 
 from ror_missions.compass import Place, compass
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.our_words import numbered
 
+MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 WORD = r"(?:north|south)(?:-(?:east|west))?|east|west"
 NAMED = re.compile(rf"\b({WORD}) of (your town|your camp|the river)\b|\bin the ({WORD})\b", re.IGNORECASE)
 ANY = re.compile(rf"\b(?:{WORD})\b", re.IGNORECASE)
