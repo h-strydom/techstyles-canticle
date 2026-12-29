@@ -1,0 +1,13 @@
+{
+ "armenians/warrior_priest": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "970df0698f54d999",
+   "effects": "a5b3239b50202d61",
+   "game": "101.103.57257",
+   "match": "bench-350409173 armenians/warrior_priest normal",
+   "results": "projects/crucible/proofs/bench-350409173.json",
+   "targets": "16743255cdd25cc4"
+  }
+ }
+}

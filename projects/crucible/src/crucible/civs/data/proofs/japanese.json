@@ -1,0 +1,13 @@
+{
+ "japanese/yasama": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "6e87f8ba2cadf657",
+   "effects": "796daaa65bce33fd",
+   "game": "101.103.57257",
+   "match": "bench-350409173 japanese/yasama normal",
+   "results": "projects/crucible/proofs/bench-350409173.json",
+   "targets": "191beab6d6272cf8"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "huns/scouting_horse": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "f5009d6ef5445b8d",
+   "effects": "c6607c46cbb82edb",
+   "game": "101.103.57257",
+   "match": "bench-830568940 huns/scouting_horse normal",
+   "results": "projects/crucible/proofs/bench-830568940.json",
+   "targets": "5f9670a39a41d566"
+  }
+ }
+}
