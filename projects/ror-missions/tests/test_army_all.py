@@ -28,7 +28,7 @@ STAY = {
         *(("imperium-romanum-2", 3), ("reign-of-the-hittites-3", 2), ("voices-of-babylon-2", 3)),
         ("voices-of-babylon-3", 4),
     },
-    "a race for food, in a mission that teaches": {("ascent-of-egypt-6", 2)},
+    "a mission that teaches farming": {("ascent-of-egypt-6", 2)},
     "in the Stone Age for good": {("glory-of-greece-1", 3)},
     "the Shang lack the one step of their ships": {("yamato-2", 2)},
     "after the Iron Age they have every upgrade": {("the-rise-of-rome-2", 2), ("the-rise-of-rome-6", 3)},

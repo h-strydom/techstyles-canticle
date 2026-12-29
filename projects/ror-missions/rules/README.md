@@ -157,7 +157,7 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 **On Hard its sources last half as long again**, at the same income: 100 wood in a tree give 225, and the villagers take 40% as fast. The owner, 2026-12-27: "for all hard missions can we make then enemies resources last 50% longer? We should decrease the rate to compensate, just so they don't run out of steam". We read "hard missions" as the level Hard.
 
-**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
+**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate.
 
 **How the build does it:** by two kinds of trigger, without a script of the game. The data gives each player a factor for what he gets out of a source, and each trade of a villager its own speed. The technologies "Resources last +15%" to "+300%" of the game change the same numbers, and leave the income of all trades but farmers as it is. **Not known:** whether triggers change both in play. [Try 11](../tries.md#sources-that-last-longer) asks that. The missions have it already. If only the speed changes, it goes out again, because slower villagers alone would only weaken the opponent.
 
@@ -341,7 +341,7 @@ The original limits every player in every mission to a population of 50. The own
 | Mission | Does it win? | Why |
 |---|---|---|
 | [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
-| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
+| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins |
 | [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | no | The Wonder is the mission |

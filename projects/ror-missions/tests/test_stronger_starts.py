@@ -38,7 +38,7 @@ NAMED = {
     "yamato-6": (2,),
 }
 THEIRS = [(mission, number) for mission, numbers_of in NAMED.items() for number in numbers_of]
-ITS_FOOD_WINS = ("ascent-of-egypt-6", 2)  # Food is what he wins by, so he gets none.
+FARMS_ALONE = ("ascent-of-egypt-6", 2)  # His farmers bring more food than he spends, so he gets none.
 WATER = {1, 2, 4, 22}  # And the beach and the shallows, where nothing is built.
 
 
@@ -89,7 +89,7 @@ def test_he_has_stock_for_the_villagers_that_he_wants(mission: str, number: int)
     town = all_settings()[mission][str(number)].get("town", {})
     wants = _wants(mission, number, "moderate")["gl-villagers-wanted"]
     assert player.wood + town.get("wood", 0) >= 25 * wants
-    if (mission, number) == ITS_FOOD_WINS:
+    if (mission, number) == FARMS_ALONE:
         assert "food" not in town
     else:
         assert player.food + town.get("food", 0) >= 20 * wants

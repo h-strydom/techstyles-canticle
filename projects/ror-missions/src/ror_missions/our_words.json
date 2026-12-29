@@ -1,9 +1,6 @@
 {
   "ascent-of-egypt-3": {"hints": ["The narrator tells of white horses. Here a Discovery is a stone circle."]},
-  "ascent-of-egypt-6": {
-    "defeat": "Alternatively, defeat Lower Egypt.",
-    "hints": ["Lower Egypt cannot win by the food that it stores here. Take your time."]
-  },
+  "ascent-of-egypt-6": {"defeat": "Alternatively, defeat Lower Egypt."},
   "ascent-of-egypt-8": {
     "defeat": "Alternatively, defeat all enemies.",
     "hints": ["The Libyans do not bring the Stone Thrower to your walls. It stays in their camp in the south-west."],

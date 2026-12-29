@@ -47,8 +47,8 @@ def test_on_hard_a_further_house_comes_before_the_room_runs_out(mission: str, nu
     assert [r for r in mine if all(f in r for f in facts)]
 
 
-def test_who_wins_by_his_food_gets_none_faster() -> None:
-    """Lower Egypt in Farming wins at 2000 food, so nothing moves his gatherers to it."""
+def test_who_farms_all_mission_long_gets_no_food_faster() -> None:
+    """The farmers of Lower Egypt in Farming stay where they are, so nothing moves his gatherers."""
     assert not [
         r
         for r in _rules("ascent-of-egypt-6", 2)
