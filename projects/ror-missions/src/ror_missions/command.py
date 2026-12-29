@@ -24,6 +24,7 @@ from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
+from ror_missions.suite.turned import BY_HAND
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.walled import save as save_walled
@@ -199,10 +200,11 @@ def _rules(options: _Options) -> int:
 
 def _suite(options: _Options) -> int:
     # A name before a colon stands for all tests that begin with it.
-    chosen = [entry for entry in ENTRIES if options.test in ("", entry.name, entry.name.partition(":")[0])]
+    every = (*ENTRIES, *BY_HAND) if options.test else ENTRIES  # A map for a person only when it is asked for.
+    chosen = [entry for entry in every if options.test in ("", entry.name, entry.name.partition(":")[0])]
     if not chosen:
         raise UnreadableError(
-            f"No test is called {options.test}. The names: {', '.join(each.name for each in ENTRIES)}."
+            f"No test is called {options.test}. The names: {', '.join(each.name for each in (*ENTRIES, *BY_HAND))}."
         )
     for number, entries in enumerate(planned(chosen), start=1):
         target, made = save(entries, options.folder, "alone" if options.test else str(number))

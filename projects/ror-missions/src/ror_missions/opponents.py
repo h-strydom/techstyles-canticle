@@ -60,6 +60,7 @@ from ror_missions.shores import (
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
+from ror_missions.turned import only_his_own
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
@@ -438,6 +439,7 @@ def general(
         ),
     ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = only_his_own(text, leads.number)
     text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
 

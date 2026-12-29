@@ -70,17 +70,18 @@ def send_soldiers(sent: Trigger, player: int, kind: int, camp: int, march: March
     )
 
 
-def send_all(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
+def send_all(scenario: Scenario, original: Original, mission: str) -> None:
     """Send the whole army of an opponent at once: over the fields first, and then into the city until all have fallen.
 
     His script alone was seen to leave them idle, and its group holds 40 men at the most. An order that comes again
-    also moves those who lost their way or have nobody left to fight.
+    also moves those who lost their way or have nobody left to fight. It goes to all of his of a kind, wherever they
+    are, and not to chosen men, so that none gets it whom a Priest has converted.
     """
     plan = storm(mission)
     player = next((each for each in original.players if plan and each.number == plan["player"]), None)
     if plan is None or player is None:
         return
-    army = [numbers[each.id] for each in player.objects if object_name(each.kind) in FIGHTERS]
+    kinds = sorted({rome_id(name) for each in player.objects if (name := object_name(each.kind)) in FIGHTERS})
     fields = new_trigger(scenario, f"{label(player)} storms the fields")
     later = new_trigger(scenario, f"{label(player)} storms the city from now on")
     city = new_trigger(scenario, f"{label(player)} storms the city")
@@ -90,6 +91,14 @@ def send_all(scenario: Scenario, original: Original, numbers: dict[int, int], mi
     _ = later.new_effect.activate_trigger(trigger_id=city.trigger_id)
     _ = city.new_condition.timer(timer=plan["every"])
     for trigger, (x, y) in ((fields, plan["fields"]), (city, plan["city"])):
-        _ = trigger.new_effect.attack_move(
-            source_player=player.number, selected_object_ids=army, location_x=x, location_y=y
-        )
+        for kind in kinds:
+            _ = trigger.new_effect.attack_move(
+                object_list_unit_id=kind,
+                source_player=player.number,
+                area_x1=0,
+                area_y1=0,
+                area_x2=original.width - 1,
+                area_y2=original.height - 1,
+                location_x=x,
+                location_y=y,
+            )

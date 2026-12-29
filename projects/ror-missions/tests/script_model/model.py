@@ -43,7 +43,7 @@ def _compile(state: State, rule: Rule, trained: dict[int, str], units: dict[int,
 class Model:
     def __init__(self, opponent: "Opponent", level: int, assumed: Assumptions) -> None:
         names, rules = read(opponent.text)
-        self.state: State = State(names, level, assumed, opponent.home, yards=opponent.yards)
+        self.state: State = State(names, level, assumed, opponent.home, opponent.number, yards=opponent.yards)
         for unit, name, kind, x, y in opponent.men:
             self.state.add(unit, name, kind, (x, y))
         units = training()
@@ -52,6 +52,12 @@ class Model:
         self._rules: list[_Ready] = [each for each in compiled if each is not None]
         self._off: list[bool] = [False] * len(self._rules)
         self.dies: bool = True
+
+    def convert(self, man: Man) -> None:
+        """Give him to the person, as a Priest does. No search of ours finds him now, but the groups still hold him."""
+        man.converted, man.to, man.ship = True, None, None
+        self.state.men = [each for each in self.state.men if each is not man]
+        self.state.sorted_at = -1
 
     def run(self, until: int) -> None:
         """Run until this second of the game. It can go on from there."""

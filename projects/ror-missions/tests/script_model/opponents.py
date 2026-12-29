@@ -45,6 +45,7 @@ class RaidPlan(TypedDict):
 @dataclass(frozen=True)
 class Opponent:
     name: str  # Mission and number of the player, such as `yamato-4.2`.
+    number: int
     text: str
     men: list[tuple[int, str, int, float, float]]  # Unit id, name, class and place.
     settings: Settings  # As the script was written with them.
@@ -120,6 +121,7 @@ def opponent(name: str) -> Opponent:
     all_of_him = with_army(settle(player, settings), player)
     return Opponent(
         name=name,
+        number=int(number),
         text=text,
         men=men,
         settings=all_of_him,
