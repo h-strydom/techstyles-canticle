@@ -47,6 +47,19 @@ def _must_take(original: Original, number: int) -> bool:
     return any(each.moved in his or (each.kind == "capture" and each.target in his) for each in goals)
 
 
+# Some defeats of the person are declared as the victory of an enemy, and nobody knows whether that still ends the
+# game once he resigned. So for each such defeat one of those whom it names stays.
+NAMED = {
+    "glory-of-greece-4": {2},
+    **{"yamato-1": {2}, "yamato-2": {2}, "yamato-5": {2}, "yamato-7": {2}},
+    "the-rise-of-rome-2": {2},
+    **{"ave-caesar-1": {2}, "ave-caesar-2": {2}, "ave-caesar-4": {2}},
+    "imperium-romanum-4": {2, 3, 4},
+    **{"enemies-of-rome-1": {2, 3, 4}, "enemies-of-rome-3": {2}},
+    "the-first-punic-war-1": {2},
+}
+
+
 def stays(original: Original, mission: str, number: int) -> str | None:
     """Say why an opponent never gives up, or None when he may."""
     if str(number) not in all_settings().get(mission, {}):
@@ -57,6 +70,8 @@ def stays(original: Original, mission: str, number: int) -> str | None:
         return "he is not your enemy from the start"
     if (sent := reinforcements(mission)) and sent["player"] == number:
         return "new soldiers are sent to him"
+    if number in NAMED.get(mission, ()):
+        return "a defeat of yours is declared as his victory"
     if held := sorted({object_name(thing.kind) for thing in original.players[number - 1].objects} & HELD):
         return f"he holds: {', '.join(held)}"
     return "you must take or bring a thing of his" if _must_take(original, number) else None

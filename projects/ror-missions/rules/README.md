@@ -120,6 +120,7 @@ Never in the first 5 minutes, and never while a Wonder of his stands. Who has mo
 - Who holds a War Chest, an Artifact or Ruins: whether you can still take it from one who resigned is not yet seen ([try 101](../tries.md#what-the-tests-answer)).
 - Who has a thing that a goal of yours takes or brings (the Stone Thrower of the Libyan Raiders).
 - Who gets new soldiers sent to him (Carthage, yellow, in the fifth mission of The Rise of Rome).
+- One enemy for each defeat of yours that is declared as his victory, as when Caesar dies or your last Transport is gone: whether that still ends the game once he resigned is not yet seen ([try 109](../tries.md#what-the-tests-answer)).
 
 ### Guard
 

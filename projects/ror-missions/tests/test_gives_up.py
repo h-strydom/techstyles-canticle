@@ -10,11 +10,13 @@ from dataclasses import dataclass, field
 from functools import cache
 
 import pytest
+from AoE2ScenarioParser.datasets.effects import EffectId
 
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
 from ror_missions.gives_up import HELD, SIGNAL, stays, told_as
+from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
@@ -278,8 +280,8 @@ def test_everybody_has_the_rule_or_a_reason_not_to(mission: str, number: int) ->
 @pytest.mark.parametrize(
     ("mission", "number"),
     [
-        *(("ascent-of-egypt-12", 2), ("glory-of-greece-5", 2), ("yamato-7", 2), ("imperium-romanum-2", 5)),
-        *(("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("yamato-8", 2)),
+        *(("ascent-of-egypt-12", 2), ("glory-of-greece-5", 2), ("imperium-romanum-2", 5)),
+        *(("ave-caesar-1", 3), ("ave-caesar-1", 4), ("yamato-8", 2)),
         *(("glory-of-greece-1", 2), ("voices-of-babylon-8", 2), ("the-first-punic-war-1", 3)),
     ],
 )
@@ -295,6 +297,8 @@ def test_a_town_whose_buildings_you_must_destroy_gives_up_too(mission: str, numb
         ("ascent-of-egypt-8", 2),  # A Stone Thrower to take.
         ("yamato-7", 3),  # An ally.
         ("the-rise-of-rome-5", 3),  # Elephants are sent to him.
+        ("yamato-7", 2),  # Declared the winner when the Government Center of Asuka falls.
+        ("ave-caesar-1", 2),  # One of the three pirates who are declared the winner when Caesar dies.
     ],
 )
 def test_who_is_needed_stays(mission: str, number: int) -> None:
@@ -363,3 +367,26 @@ def test_whoever_is_fed_gives_up_when_nothing_left_trains_his_soldiers(mission: 
     player.buildings = {str(HOUSE): 5, str(TOWN): 1}
     player.run(_script(mission, number), 900)
     assert player.gone_at is not None
+
+
+@pytest.mark.parametrize("name", list(MISSIONS))
+def test_every_defeat_has_a_winner_who_never_resigns(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Some defeats of yours are declared as the victory of an enemy, and we do not know that it works once he left.
+
+    A Wonder that counts down stands, and its owner does not resign while it does.
+    """
+    scenario = blank()
+    monkeypatch.setattr(layout, "blank", lambda: scenario)
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    original = load(mission)
+    _ = layout.triggers_of(original, name, switched_on(), dict.fromkeys(original.messages, "words"))
+    winners: dict[str, set[int]] = {}
+    for trigger in scenario.trigger_manager.triggers:
+        for effect in trigger.effects:
+            if effect.effect_type == EffectId.DECLARE_VICTORY and effect.source_player != you(original).number:
+                defeat = trigger.name.partition(" wins: ")[2] or trigger.name
+                if "a Wonder for" not in defeat:
+                    winners.setdefault(defeat, set()).add(effect.source_player)
+    settled = all_settings().get(name, {})
+    for defeat, players in winners.items():
+        assert any(str(each) not in settled or "(resign)" not in _script(name, each) for each in players), defeat
