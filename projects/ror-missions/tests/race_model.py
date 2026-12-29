@@ -1,4 +1,4 @@
-"""When Lower Egypt has its 2000 food, by arithmetic: its economy and attacks second by second.
+"""An opponent's town by arithmetic: its economy and attacks second by second, by the rules of its own script.
 
 What it saves and where its villagers gather comes from its own script, whose rules run here on what lies in store.
 The game showed about 27 food a minute for each farmer (try 58, Moderate, 2026-12-29), with one or two villagers at the

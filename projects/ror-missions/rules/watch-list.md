@@ -61,7 +61,7 @@ The three Hittite missions come first, because they are built first.
 
 **6. [Farming](ascent-of-egypt/6-farming.md)**
 
-- In which minute does red have 2000 food? Does it take the Ruins, and how often does it attack?
+- Does red take the Ruins, and how often does it attack?
   - Answer: ____
 
 **9. [The River Outpost](ascent-of-egypt/9-the-river-outpost.md)**
