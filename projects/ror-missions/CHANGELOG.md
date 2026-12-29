@@ -6,6 +6,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Ascent of Egypt
+
+- Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
+
 ### Voices of Babylon
 
 - Holy Man: you are no longer allied to the two towns at the start, so your Priest converts at once. War begins with a town when you convert or destroy something of its, or set it to Enemy in the window for diplomacy. Before, you had to make it neutral or an enemy first. Your own soldiers now attack the soldiers of a town still at peace with you when they meet.
