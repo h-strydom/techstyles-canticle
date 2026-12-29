@@ -26,8 +26,12 @@
   "voices-of-babylon-5": {"defeat": "Alternatively, defeat all enemies."},
   "voices-of-babylon-8": {"also": ["- An enemy Wonder wins when its counter ends."]},
   "yamato-1": {
+    "hints": ["Keep the Transport that joins you alive. It is the only one."],
     "lost": {"screen": "- {} Xu Fu lost", "full": "If Xu Fu dies, the mission is lost.", "message": "Xu Fu is dead. The mission is lost."}
   },
+  "yamato-2": {"hints": ["Keep your Transports alive. You cannot build new ones."]},
+  "yamato-3": {"hints": ["Keep the Transports that join you alive. You cannot build new ones."]},
+  "yamato-5": {"hints": ["Keep the Transports that join you alive. You cannot build new ones."]},
   "yamato-8": {
     "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
   },
@@ -49,5 +53,6 @@
   "enemies-of-rome-1": {
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- {} of Hannibal and the elephants lost", "full": "The first of the three who dies loses the mission.", "message": "Hannibal or one of his elephants is dead. The mission is lost."}
-  }
+  },
+  "ave-caesar-2": {"hints": ["Keep your Transports alive. You cannot build new ones."]}
 }

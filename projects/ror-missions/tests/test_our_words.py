@@ -128,6 +128,7 @@ def test_what_you_may_not_lose_is_counted_from_the_start_and_its_loss_is_told(na
         each
         for each in triggers
         if " wins: " in each.name
+        and "no Transport" not in each.name  # That loss has a test of its own (test_stranded.py).
         and any(e.effect_type == EffectId.DISPLAY_INSTRUCTIONS and "lost" in e.message for e in each.effects)
     ]
     assert len(told) == ends

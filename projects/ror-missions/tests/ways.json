@@ -76,11 +76,29 @@
   }
  },
  "yamato-1": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  },
   "lose: Xu Fu (1) has no Axeman left; Xu Fu (1) has no Slinger left; Xu Fu (1) has no Bowman left; Xu Fu (1) has no Clubman left; Xu Fu at (82, 2) is destroyed": {
    "named": "Xu Fu lost"
   },
   "lose: Xu Fu is dead": {
    "named": "Xu Fu lost"
+  }
+ },
+ "yamato-2": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  }
+ },
+ "yamato-3": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  }
+ },
+ "yamato-5": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
   }
  },
  "yamato-7": {
@@ -141,6 +159,9 @@
   }
  },
  "ave-caesar-2": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  },
   "lose: Caesar at (12, 130) is destroyed": {
    "named": "If Caesar dies"
   }

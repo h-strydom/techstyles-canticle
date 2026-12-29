@@ -81,7 +81,7 @@ Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3
 
 ### Differences from the original
 
-None known.
+- **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when both are gone and an Artifact lies on an island where you have nothing. A ship of war may be able to take an Artifact near the water (our guess: within 5 tiles), so for those the War Galleys must be gone too. Else the message says only that no Transport is left.
 
 ## 4. Intended behaviour
 
@@ -100,7 +100,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- All your forces are 11 units. Without the transports you cannot win, and the file calls that no defeat.
+- All your forces are 11 units. The file calls their loss no defeat. We do, where nothing can win any more.
 - Shikoku has no wood at the start, only three villagers. The guide says that it builds ships, so the villagers must bring the wood. StrategyWiki tells the same of the game of 1997.
 - A script cannot say at which Dock a ship is trained. So new ships may come from any of its Docks, and not only the one in the south. They stop when no Dock is left.
 - The garrisons stand guard. Their three villagers go for wood and reach it: 262 at 3:40, 1325 at 13:53, seen on 2026-12-28.

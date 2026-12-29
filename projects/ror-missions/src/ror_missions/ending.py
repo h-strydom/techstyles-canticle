@@ -123,6 +123,10 @@ class Reader:
             raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
         return self._numbers[thing]
 
+    def number(self, thing: Object) -> int:
+        """Give the number of a thing on the new map."""
+        return self._number(thing.id)
+
     def variable(self) -> int:
         """Give the number of a variable that nothing uses yet."""
         number = max(self._variables, _unused(self._scenario))

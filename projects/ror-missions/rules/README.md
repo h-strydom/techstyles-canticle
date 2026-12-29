@@ -369,6 +369,8 @@ The original limits every player in every mission to a population of 50. The own
 
 Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
 
+**The last Transport** (#4343) is that case where nobody of yours can ever build a Dock: The Assassins, Island Hopping, Capture, The Canyon of Death and The Invasion of Britain. The mission is lost when your last Transport and every one of Gaia that could join you are gone, and what the goal needs cannot be reached on foot from where your people stand. A message says so, and the end comes 8 seconds later. A hint asks you to keep the Transports. Where the triggers cannot be sure, the message says only that you have no Transport left. Which thing must be reached in which mission stands in [stranded.json](../src/ror_missions/stranded.json). The game itself has not shown it ([try 95](../tries.md)). In the other missions with Transports somebody of yours can build a Dock.
+
 ### Players that never build
 
 In [Colonization of Ionia](glory-of-greece/5-colonization-of-ionia.md) the Luwians and the Aegean Pirates have a Town Center and no villager. They train villagers, which is our choice after the owner played it.
