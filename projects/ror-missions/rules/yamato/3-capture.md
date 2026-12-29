@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f8fac8e159198fa2 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3e91c1704cb3d628 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Queen Himiko (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Villagers (2) | red | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (4) | brown (here purple) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Queen Himiko (1) | blue | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Villagers (2) | red | Shang | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Izumo (3) | yellow | Shang | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Izumo (4) | brown (here purple) | Shang | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: ally of Villagers (2); enemy of Izumo (3), Izumo (4)
 - Villagers (2): ally of Izumo (3), Izumo (4)

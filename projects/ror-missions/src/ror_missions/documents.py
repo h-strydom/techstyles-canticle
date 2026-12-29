@@ -84,7 +84,7 @@ def facts_are_untouched(text: str) -> bool:
 def page(mission: Mission, folder: Path) -> Page:
     """Make the document of a mission. What people wrote in it stays."""
     path = folder / _path(mission)
-    facts = "\n" + "\n".join(facts_for_rules(mission)) + "\n\n"
+    facts = "\n" + "\n".join(facts_for_rules(mission, f"{campaign_slug(mission.campaign)}-{mission.number}")) + "\n\n"
     made = f"{START.format(_digest(facts))}\n{facts}{END}"
     if not path.is_file():
         head = f"# {mission.title}\n\n[{mission.campaign}](../{INDEX}), mission {mission.number}.\n\n"

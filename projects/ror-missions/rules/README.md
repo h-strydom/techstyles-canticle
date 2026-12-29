@@ -9,6 +9,7 @@ One document for each of the 61 missions. It says who plays, what is limited, ho
 | Part | Who writes it |
 |---|---|
 | 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
+| Ours beside the original | In part 1, the population limit and the stock show what a player gets here where that differs. [One list](../src/ror_missions/start_differences.json) says why, and a test compares it with every built mission |
 | Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
 | 4. Intended behaviour | By hand, one block for each computer player. The heading gives colour and civilization, and a test compares them with the facts |
 | 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |
@@ -191,7 +192,10 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, both sides are allies. War begins when you end the alliance in the window for diplomacy, to neutral or to enemy, and you are then enemies both ways. Attacking does not begin it. A trigger sees that you have him no longer as an ally.
+- When the player has to convert them first, only they call him an ally, and he sees them as neutral: a Priest cannot convert an ally. So it is in [Holy Man](voices-of-babylon/1-holy-man.md), where war begins when he takes or destroys something of theirs, or sets them to enemy. His own soldiers attack them on sight. The owner, 2026-12-29, of that mission: "Babylon 1: you start allied to both. Alliances should have a test in each map we make."
 - Computer players who are neutral to each other are allies.
+
+Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.
 
 The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them, that is also usually the queue for them to be "they've turned on us" is chaning the diplo". And: "enemy or neutral should trigger it, as neutral you can force attack them".
 

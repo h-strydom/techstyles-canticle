@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7ed559103a9d662 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 757b0d5d7e3d7a76 -->
 
 ## 1. Factions
 
@@ -10,13 +10,20 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (2) | red | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Jomon Tribes (2) | red | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - Jomon Tribes (2): ally of Jomon Tribes (3)
 - **Not the same both ways:** You see Jomon Tribes (2) as neutral, and Jomon Tribes (2) sees you as enemy
 - **Not the same both ways:** You see Jomon Tribes (3) as neutral, and Jomon Tribes (3) sees you as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Xu Fu (1) | Jomon Tribes (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Xu Fu (1) | Jomon Tribes (3) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Xu Fu (1):
 

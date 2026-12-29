@@ -10,14 +10,13 @@ from dataclasses import dataclass
 from itertools import product
 
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import ALLY, Ends, counts_wonders_itself, ends, wakes
+from ror_missions.changes import Ends, counts_wonders_itself, ends
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.countdown import HELD_SECONDS, show_counter
 from ror_missions.cursor import UnreadableError
 from ror_missions.gentle import go_easy
 from ror_missions.goals import (
-    ENEMY,
     asks_for_conquest,
     asks_for_everything,
     enemies,
@@ -38,13 +37,13 @@ from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP, show
-from ror_missions.settings import all_settings
 from ror_missions.signals import heard_lost, tell
 from ror_missions.sources import fast_wonder, find_fish, last_longer
 from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
+from ror_missions.war import wake
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -57,7 +56,6 @@ COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 EQUAL = 0
 _CHANGE_VARIABLE = 56  # The effect in a trigger.
-SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 
 type Step = Callable[[Trigger], object]
 
@@ -520,32 +518,6 @@ def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], m
     return sights
 
 
-def _war(trigger: Trigger, person: int, number: int) -> None:
-    for one, other in ((number, person), (person, number)):
-        _ = trigger.new_effect.change_diplomacy(diplomacy=ENEMY, source_player=one, target_player=other)
-
-
-def war_when_left(scenario: Scenario, person: int, number: int, who: str) -> Trigger:
-    """Begin a war as soon as the person has a player no longer as an ally: Neutral or Enemy, either one."""
-    left = new_trigger(scenario, f"you are no ally of {who} any more")
-    _ = left.new_condition.timer(timer=SETTLED)
-    _ = left.new_condition.diplomacy_state(quantity=ALLY, inverted=1, source_player=person, target_player=number)
-    _war(left, person, number)
-    return left
-
-
-def _wake(scenario: Scenario, original: Original, mission: str) -> None:
-    """Let a player who waits go to war when the person ends the alliance, or when he begins it himself."""
-    person = you(original).number
-    for number in wakes(mission):
-        him = next(player for player in original.players if player.number == number)
-        _ = war_when_left(scenario, person, number, label(him))
-        if all_settings().get(mission, {}).get(str(number), {}).get("attack", {}).get("turns"):
-            begins = new_trigger(scenario, f"{label(him)} goes to war with you")
-            _ = begins.new_condition.ai_signal(ai_signal=number)  # His script sends it.
-            _war(begins, person, number)
-
-
 def _call(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> None:
     """Tell the script of an opponent that the person took what he guards. His number is the number of the event."""
     for player in original.players:
@@ -581,7 +553,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     make_room(scenario, original, mission)
     go_easy(scenario, original, numbers, mission)
     send_all(scenario, original, numbers, mission)
-    _wake(scenario, original, mission)
+    wake(scenario, original, numbers, mission)
     show_race(scenario, original, reader.variable)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)

@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9971660fd0ea97b9 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c3152450c7cc9474 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
-| Re Division (2) | red | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Ramesses (3) | yellow | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Re Division (2) | red | Egyptian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Ramesses (3) | yellow | Egyptian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Re Division (2), Ramesses (3)
 - Re Division (2): ally of Ramesses (3)

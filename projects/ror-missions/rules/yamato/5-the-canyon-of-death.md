@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1c06b300a0540f8f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0d21575ae692ca44 -->
 
 ## 1. Factions
 
@@ -10,10 +10,17 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Prince Shotoku (1) | blue | Yamato | Iron Age | 50 | 0, 0, 0, 0 |
-| Mononobe (2) | red | Yamato | Bronze Age | 50 | 0, 0, 0, 0 |
+| **You**, Prince Shotoku (1) | blue | Yamato | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Mononobe (2) | red | Yamato | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: neutral towards Mononobe (2)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Prince Shotoku (1) | Mononobe (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| Mononobe (2) | **You**, Prince Shotoku (1) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Prince Shotoku (1):
 

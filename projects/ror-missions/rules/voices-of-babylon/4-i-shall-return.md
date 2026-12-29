@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4b318f7a3c1ad64a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9af5d2c2598faa10 -->
 
 ## 1. Factions
 
@@ -10,10 +10,17 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 | 450, 550, 300, 150 |
-| Elamites (2) | red | Assyrian | Iron Age | 50 | 500, 500, 500, 450 |
+| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 (ours 200) | 450, 550, 300, 150 |
+| Elamites (2) | red | Assyrian | Iron Age | 50 (ours 200) | 500, 500, 500, 450 |
 
 - You: neutral towards Elamites (2)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Babylonians (1) | Elamites (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| Elamites (2) | **You**, Babylonians (1) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Babylonians (1):
 

@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 49bb555afa5b531b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6b4ed37edc08492d -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Julius Caesar (1) | blue | Roman | after the Iron Age | 50 | 500, 500, 200, 200 |
-| Veneti (2) | red | Carthaginian | Iron Age | 50 | 200, 50, 0, 0 |
-| Cassivellaunus (3) | yellow | Phoenician | Iron Age | 50 | 500, 200, 200, 150 |
-| Brigantes (4) | brown (here purple) | Phoenician | Bronze Age | 50 | 500, 500, 1000, 300 |
-| Picts (5) | orange | Greek | Tool Age | 50 | 5000, 5000, 5000, 5000 |
+| **You**, Julius Caesar (1) | blue | Roman | after the Iron Age | 50 (ours 200) | 500, 500, 200, 200 |
+| Veneti (2) | red | Carthaginian | Iron Age | 50 (ours 200) | 200, 50, 0, 0 |
+| Cassivellaunus (3) | yellow | Phoenician | Iron Age | 50 (ours 200) | 500, 200, 200, 150 |
+| Brigantes (4) | brown (here purple) | Phoenician | Bronze Age | 50 (ours 200) | 500, 500, 1000, 300 |
+| Picts (5) | orange | Greek | Tool Age | 50 (ours 200) | 5000, 5000, 5000, 5000 |
 
 - You: enemy of Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5)
 - Veneti (2): ally of Cassivellaunus (3), Brigantes (4), Picts (5)

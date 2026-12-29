@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 49a626c3caaaf158 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 86607bedf9d4dce1 -->
 
 ## 1. Factions
 
@@ -10,10 +10,16 @@ Map: 72 x 72 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Upper Egypt (1) | blue | Egyptian | Tool Age | 50 | 100, 100, 100, 100 |
-| Lower Egypt (2) | red | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
+| **You**, Upper Egypt (1) | blue | Egyptian | Tool Age | 50 (ours 200) | 100, 100, 100, 100 |
+| Lower Egypt (2) | red | Egyptian | Tool Age | 50 (ours 200) | 200, 200, 0, 200 (ours 200, 400, 0, 200) |
 
 - **Not the same both ways:** You see Lower Egypt (2) as neutral, and Lower Egypt (2) sees you as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Upper Egypt (1) | Lower Egypt (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Upper Egypt (1):
 

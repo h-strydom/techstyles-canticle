@@ -10,9 +10,8 @@ it is begun, and one when it is lost.
 from collections.abc import Callable
 
 from ror_missions.allowed import WONDER
-from ror_missions.changes import ALLY
 from ror_missions.conversion import switched
-from ror_missions.goals import label, you
+from ror_missions.goals import ENEMY, label, you
 from ror_missions.land_side import start_side
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
@@ -103,10 +102,10 @@ def _town(scenario: Scenario, person: int, number: int) -> None:
 
 
 def _war(scenario: Scenario, person: int, number: int) -> None:
-    """Tell a player that the person has him no longer as an ally."""
+    """Tell a player that he is at war with the person. He sees him as an enemy only then."""
     war = new_trigger(scenario, f"player {number} hears that you are at war")
     _ = war.new_condition.timer(timer=SETTLED)
-    _ = war.new_condition.diplomacy_state(quantity=ALLY, inverted=1, source_player=person, target_player=number)
+    _ = war.new_condition.diplomacy_state(quantity=ENEMY, source_player=number, target_player=person)
     _send(war, signal(WAR, number))
 
 

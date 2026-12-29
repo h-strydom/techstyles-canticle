@@ -4,10 +4,11 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from ror_missions.conversion import switched
-from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET, war_when_left
+from ror_missions.ending import ADD, COUNTED_IN, LARGER_OR_EQUAL, SET
 from ror_missions.suite.cell import Cell, Step, Window
 from ror_missions.suite.entry import ALLY, ENEMY, FOE, NEUTRAL, PERSON, Entry, Part, ours
 from ror_missions.suite.seen import any_of, defeated, owns, there
+from ror_missions.war import war_when_left
 from scenarios.library import Trigger, new_trigger
 from scenarios.rome import set_stance
 
