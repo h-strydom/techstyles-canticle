@@ -46,8 +46,7 @@ def _board_again() -> list[str]:
 
 def _emptied() -> str:
     """Return the rules that send the ship home as soon as all who were aboard stand by the goal of the landing."""
-    rules = Rules()
-    rules.constant("gl-emptied", EMPTIED)
+    rules = Rules()  # `gl-emptied` has its number from the rules of loading, which stand before these.
     at_beach = [
         "timer-triggered 6",
         "goal gl-landing-step 4",
@@ -67,7 +66,10 @@ def _emptied() -> str:
         "up-set-target-point gl-inland-x",
         "up-remove-objects search-local object-data-distance c:> landed-reach",
     ]
-    rules.rule(at_beach, [*ashore, "up-get-search-state gl-onshore"])
+    count = [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
+    first = ashore.index(count[-1]) + 1  # In two rules, or one is longer than the game takes.
+    rules.rule(at_beach, ashore[:first])
+    rules.rule(at_beach, [*ashore[first:], "up-get-search-state gl-onshore"])
     home = [*the_ship("gl-harbour-x", DESCENDING), "up-target-point gl-harbour-x action-move -1 -1"]
     rules.rule(
         [*at_beach, "up-compare-goal gl-aboard > 0", "up-compare-goal gl-onshore g:>= gl-aboard"],

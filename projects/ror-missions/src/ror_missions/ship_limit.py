@@ -16,6 +16,7 @@ from ror_missions.trickle import SHIPS
 RESERVE, ESCORT = 2, 2  # Ships beyond what has a use, and ships that go with a transport.
 COUNT, PART, CAP = 100, 103, 124
 OUT = 96  # And three more, for the search.
+FLEET_SIZE = 39  # `gl-fleet-size` of general/fleet.per, which stands after these rules and may not be named yet.
 EACH, MARGIN = 45, 90  # Seconds: for one ship of a wave at two Docks, and to spare.
 
 
@@ -59,7 +60,7 @@ def _count(settings: Settings, trained: list[int]) -> str | None:
     for name, goal in {"gl-ships": COUNT, "gl-ships-part": PART, "gl-ship-cap": CAP}.items():
         rules.constant(name, goal)
     spare = (settings.get("guards", 0) if by_sea else 0) + (ESCORT if escort else 0) + RESERVE
-    wave = "gl-wave-size" if by_sea else "gl-fleet-size" if fleet else None
+    wave = "gl-wave-size" if by_sea else str(FLEET_SIZE) if fleet else None
     start = [f"set-goal gl-ship-cap {spare}", "set-goal gl-ships 0"]
     if by_sea:
         rules.rule(["true"], [*start, *_due()])
@@ -83,7 +84,8 @@ def _transport_first(rules: list[str], place: int) -> None:
             # What stands after the rule, up to the next one, stays where it is.
             end = rule.index("\n)\n") + 3
             rules.insert(place, f"{rule[:end]}\n")
-            rules[found + 1] = rule[end:]
+            del rules[found + 1]
+            rules[found] += rule[end:]  # To the rule before it, so that no second `(defrule` opens in front of it.
             return
 
 
