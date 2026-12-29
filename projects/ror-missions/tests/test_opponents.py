@@ -39,6 +39,7 @@ FACTS = {
             "food-amount",
             "gold-amount",
             "wood-amount",
+            "stone-amount",
             "goal",
             "housing-headroom",
             "population-headroom",
