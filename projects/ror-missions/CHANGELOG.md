@@ -8,6 +8,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- An enemy with a harbour keeps no more warships than its next wave, its guards and its landing need, and two more. Ships that survive a wave take part in the next one. Its wood goes to soldiers and buildings, and it raises fewer Docks. Ship waves come at the same minute with the same number.
+- Enemy transports no longer sail empty: one leaves only with soldiers aboard, and tries again later when they do not get there. Before, it sailed after 40 seconds whether or not anybody was on it.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
@@ -51,6 +53,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- Lord of the Euphrates: red's first attack comes at minute 12 on Moderate, 18 on Easy and 9 on Hard. Before, it was 8, 12 and 6.
 - The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
 - The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
 

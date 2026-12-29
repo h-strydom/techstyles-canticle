@@ -85,7 +85,7 @@ Status: proposed
 - **Does** (assumed): General opponent, the nearer one, who attacks first.
 - **Does** (described, Campaign guide): Attacks early with Axemen, Cavalry, Chariots and Chariot Archers.
 - **Does** (described, Full guide): Has a poorly guarded town in the first minutes.
-- **Settings** (assumed): first attack minute 8; size 4 to 10; target your town; never by ship.
+- **Settings** (assumed): first attack minute 12; size 4 to 10; target your town; never by ship. The owner, 2026-12-29, after version 930, where it was minute 8: "red attacks to early." Easy attacks at minute 18 and Hard at minute 9.
 
 ### Western Aramaeans (3), yellow, Assyrian
 
@@ -93,7 +93,7 @@ Status: proposed
 - **Does** (shown): Towns behind walls, five Axemen, a Siege Workshop, a Dock and two transports.
 - **Does** (described, Full guide): Sends transports full of soldiers over the river. They are the main danger. When you destroy a Dock, it builds another, often in a new place.
 - **You** (shown): Enemies come from all sides, so walls and towers come first. Look for the help that Assyria sent, in the desert and on the river.
-- **Settings** (assumed): first attack minute 15; size 1 to 3 warships, and a transport with up to 5 soldiers and a Stone Thrower; target your Docks and ships, and your town from the shore; never without its warships beside the transport.
+- **Settings** (assumed): first attack minute 15; size 1 to 3 warships, and a transport with up to 5 soldiers and a Stone Thrower; target your Docks and ships, and your town from the shore; never without its warships beside the transport. The owner, 2026-12-29: "yellow overbuilds navy, en sends empty transports". It owns [no more warships than it has a use for](../README.md#no-more-warships-than-they-use), and [its transport waits for its soldiers](../README.md#transports-leave-with-soldiers).
 
 **Watch in the original:** when the first transports of yellow land, and how many soldiers they bring.
 

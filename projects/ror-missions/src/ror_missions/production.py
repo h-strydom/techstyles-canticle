@@ -100,7 +100,10 @@ def build(settings: Settings, waits: list[str]) -> str:
         rules.rule([HARD], [count, "up-modify-goal gl-makers g:+ gl-part"])
     pending = [f"up-pending-objects c: {rome_id(each)} < 1" for each in found]
     wanted = order(found)
+    docks = max(2, settings.get("town", {}).get("builds", {}).get("Dock", 0))  # More than his ships ever need.
     for place, building in enumerate(wanted):
+        if building == "Dock" and wanted[: place + 1].count(building) > docks:
+            continue
         kind = rome_id(building)
         facts = [HARD, "goal gl-built 0", "up-compare-goal gl-makers g:< gl-target", *pending, *waits]
         facts += [f"building-type-count-total {kind} < {wanted[: place + 1].count(building)}"]
