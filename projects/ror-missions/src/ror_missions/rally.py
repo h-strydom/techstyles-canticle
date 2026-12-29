@@ -50,6 +50,9 @@ class _Size(NamedTuple):
 
 # A large place first. Where a town is crowded, a small one still takes its men away from the door.
 SIZES = (_Size(3, 0.75, 8, 8, 1), _Size(2, 0.75, 7, 7, 1), _Size(1, 1.0, 4, 5, 0.5))
+# A walled city that is built full has none of these. There a gap between two buildings does (#4308).
+IN_A_CITY = (*SIZES, _Size(1, 0.7, 2, 5, 0.5))
+FROM_MAKERS = 10  # Of which each size keeps its part, as of the tiles of `AWAY`.
 
 type Place = tuple[int, int]
 
@@ -64,6 +67,7 @@ class _Map:
     off: list[tuple[float, float, int]]
     built: list[tuple[float, float]]
     bounds: list[tuple[list[tuple[float, float]], float]]  # A place is this near to one of the points of each.
+    sizes: tuple[_Size, ...]
 
     def __init__(self, original: Original, player: Player, settings: Settings) -> None:
         everything = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
@@ -73,6 +77,9 @@ class _Map:
         self.off = [(thing.x, thing.y, away) for thing in everything if (away := _kept_off(thing))]
         self.built = [(t.x, t.y) for t in everything if object_name(t.kind) in BUILDINGS | WALLS]
         self.bounds = _bounds(player, settings)
+        self.sizes = IN_A_CITY if "raids" in settings else SIZES
+        if "raids" in settings:  # There a place may be near buildings, but never at the door of one that trains.
+            self.off += [(t.x, t.y, FROM_MAKERS) for t in everything if object_name(t.kind) in MAKERS]
 
     def beside(self, spot: tuple[float, float]) -> set[int]:
         """Give the pieces of land around a building."""
@@ -103,6 +110,9 @@ def _bounds(player: Player, settings: Settings) -> list[tuple[list[tuple[float, 
         ship = boarding(player, (harbour[0], harbour[1]) if harbour else None)
         # Without a ship at the start nobody knows where it will lie, so no place is taken.
         found.append(([ship] if ship else [], landing.get("near", 30) - GATHERED))
+    if raids := settings.get("raids"):  # Inside the walls of his city.
+        x, y, wide = raids["home"]
+        found.append(([(x, y)], wide))
     attack = settings.get("attack", {})
     if "within" in attack:
         centers = [(t.x, t.y) for t in player.objects if object_name(t.kind) == "Town Center"]
@@ -149,7 +159,7 @@ def _beside(
     # Nearer to the person than the building is comes first, and then the shortest way from the building.
     there = math.dist(maker, person)
     candidates.sort(key=lambda each: (math.dist(each, person) >= there, math.dist(each, maker), each))
-    for size in SIZES:
+    for size in ground.sizes:
         for each in candidates:
             if math.dist(each, maker) >= size.near and ground.room(*each, size):
                 return [each]

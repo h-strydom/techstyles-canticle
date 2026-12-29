@@ -399,7 +399,11 @@
     }
   },
   "reign-of-the-hittites-2": {
-    "2": {"attack": {"follows": "War Chest"}},
+    "2": {
+      "attack": {"follows": "War Chest"},
+      "trains": {"Long Swordsman": 8, "Hoplite": 4},
+      "raids": {"first": [35, 30, 25], "pause": 6, "size": [3, 6], "grows": 1, "keep": 8, "home": [64, 122, 12]}
+    },
     "3": {
       "town": {
         "food": 340,

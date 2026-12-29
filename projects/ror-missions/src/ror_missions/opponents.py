@@ -25,6 +25,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
+from ror_missions.raids import raids
 from ror_missions.rally import Door, doors, hears, places, ring, walking
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
@@ -442,7 +443,7 @@ def general(
     parts.append("\n".join(rules.lines))
     parts.append(home_guard(settings, [f"up-compare-goal gl-villagers >= {TOWN_FIRST}", "goal gl-holding 0"]))
     if "attack" in settings:
-        parts += [*waves(leads, settings), peek(settings)]
+        parts += [*waves(leads, settings), raids(settings, LEVELS), peek(settings)]  # Raids ask what a wave knows.
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
     beaches = leads.beaches if "landing" in settings else ()
@@ -518,7 +519,7 @@ def script_for(original: Original, mission: str, number: int) -> str:
         ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
-    stays = "follows" not in attack and attack.get("how") != "skirmish"
+    stays = ("follows" not in attack or "raids" in settings) and attack.get("how") != "skirmish"
     gathers = places(original, player, settings) if stays and "trains" in settings else []
     homes = home_posts(player, gathers, hears(settings)) if stays else []
     leads = replace(

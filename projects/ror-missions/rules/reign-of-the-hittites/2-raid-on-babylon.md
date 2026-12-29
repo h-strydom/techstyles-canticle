@@ -101,10 +101,12 @@ Status: approved
 ### Babylon (2), red, Babylonian
 
 - **Goal** (shown): Keep the War Chest behind the walls of the city.
-- **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center, so it cannot grow.
+- **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center.
+- **Does** (assumed): Grows a little all the same. The owner, 2026-12-29: "Red should get a small trickle to train army with, they shouldn't be a threat until later in the mission." His buildings bring about 32 food and 18 gold a minute ([resources from buildings](../README.md#resources-from-buildings)), and he trains Long Swordsmen and Hoplites up to 8 and 4 of them on Moderate, fewer on Easy and more on Hard. They wait inside the walls, about (68, 120).
 - **Does** (assumed): Goes after the War Chest when it is taken.
 - **You** (shown): Break the wall at one place and fetch the chest. You do not have to destroy the city.
-- **Settings** (assumed): first attack none; size all who are left, once the chest moves; target the War Chest; never leaves the city before that.
+- **Does** (assumed): Late in the mission a few walk out and go for your nearest building or villager: the first at minute 25 on Hard, 30 on Moderate and 35 on Easy, 3 of them, then every 6 minutes one more, up to 6. At least 8 soldiers who are not Priests always stay. They leave by the gap in the south wall, and whoever is still out after 10 minutes goes home.
+- **Settings** (assumed): first attack none; late raids as above; size all who are left, once the chest moves; target the War Chest.
 
 ### Babylon (3), yellow, Babylonian
 

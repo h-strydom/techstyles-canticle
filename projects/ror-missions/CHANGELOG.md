@@ -12,6 +12,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
 - Towns that attack often go on training villagers between their waves.
 - On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
+- Raid on Babylon: red trains a small army from a small income, and from minute 25 on Hard, 30 on Moderate and 35 on Easy sends a few of them at you. Before, it never left its city until you took the War Chest.
 - No enemy stops attacking for good. Weak enemies no longer wait a quarter of an hour for the last of their old attack, a long overdue attack leaves with as few as three, and soldiers who stand stuck before a wall or water go home after about a minute. Before, Ramesses of The Battle of Kadesh could stop for that long.
 - Ramesses of The Battle of Kadesh no longer runs out of room for his people.
 - The Libyan Raiders of Naval Warfare, the Canaanites of Siege in Canaan, the Minoans of The Conquest of Crete and the Mari Raiders of The Tigris Valley no longer stop training villagers and soldiers while they are rich. Their towns need no more Houses for that.

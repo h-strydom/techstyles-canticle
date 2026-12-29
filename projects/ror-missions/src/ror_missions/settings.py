@@ -139,6 +139,17 @@ class Paid(TypedDict, total=False):
     makers: int  # So many buildings that train can his villagers feed.
 
 
+class Raids(TypedDict):
+    """Small late attacks of who otherwise only guards a thing (raids.py)."""
+
+    first: list[float]  # Minute of the first one, for standard, moderate and hard.
+    pause: float
+    size: list[int]  # The first and the largest.
+    grows: int
+    keep: int  # So many soldiers never leave.
+    home: list[int]  # A place and the tiles around it: where the trained ones wait, inside the walls.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
@@ -159,6 +170,7 @@ class Settings(TypedDict, total=False):
     calls: Calls
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
+    raids: Raids
     landing: Transport
     fleet: Fleet
     foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.

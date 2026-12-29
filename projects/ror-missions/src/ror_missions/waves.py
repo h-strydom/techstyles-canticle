@@ -14,6 +14,8 @@ from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
+from ror_missions.overdue import a_few_go
+from ror_missions.raids import takes_all
 from ror_missions.rally import Door
 from ror_missions.roaming import onward, provoked, tour
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
@@ -22,10 +24,8 @@ from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
 
 LONGEST = 20  # Facts and actions of one rule together.
-# Seconds that the next wave waits for who is left of the last one, after its own time, by the fact of each level. A few
-# who stay in the town of the person are the normal case, so on Hard it leaves on its minute, whatever is left.
+# Seconds that the next wave waits for survivors after its time, by level. A few stay on as a rule: on Hard none.
 PATIENCE = 120
-FEW = 3  # So few still make a wave that is a whole pause late.
 SHORTER = {"difficulty == 2": 60, "difficulty <= 1": 0}
 TARGETS = {
     "towers": ("tower-class",),
@@ -277,30 +277,12 @@ def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
         for fact, seconds in SHORTER.items():
             rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
     else:  # A weak or calm town waits a whole pause longer, and no more.
-        pause = ["up-modify-goal gl-patience g:= gl-pause", f"up-modify-goal gl-patience c:max {PATIENCE}"]
-        rules.rule(["true"], pause)
+        rules.rule(["true"], [f"up-modify-goal gl-patience {how}" for how in ("g:= gl-pause", f"c:max {PATIENCE}")])
     held = ["up-modify-goal gl-held g:= gl-time", "up-modify-goal gl-held g:- gl-next-wave"]
     rules.rule(["true"], ["set-goal gl-free 0", *held])
     rules.rule(["up-group-size c: wave < 1"], ["set-goal gl-free 1"])
     # In the pass after a wave has left, `gl-next-wave` is still the old one.
     rules.rule(["up-compare-goal gl-held g:>= gl-patience", "goal gl-left 0"], ["set-goal gl-free 1"])
-
-
-def _a_few_go(rules: Rules) -> None:
-    """Send the men he has when a wave is a whole pause late: room, gold or anything else may run short (#4309)."""
-    for name, goal in {"gl-overdue": 496, "gl-short": 497}.items():
-        rules.constant(name, goal)
-    rules.rule(["true"], ["set-goal gl-short 0", "disable-self"])
-    due = ["up-modify-goal gl-overdue g:= gl-pause", f"up-modify-goal gl-overdue c:max {PATIENCE}"]
-    rules.rule(["true"], [*due, "up-modify-goal gl-overdue g:+ gl-next-wave"])
-    late = [
-        "up-compare-goal gl-time g:>= gl-overdue",
-        "goal gl-left 0",
-        "goal gl-short 0",
-        f"up-compare-goal gl-ready c:>= {FEW}",
-        "up-compare-goal gl-ready g:< gl-wave-size",
-    ]
-    rules.rule(late, ["up-modify-goal gl-short g:= gl-wave-size", "up-modify-goal gl-wave-size g:= gl-ready"])
 
 
 def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
@@ -328,7 +310,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
     holds = not skirmish and _held_back(settings)
     _free(rules, waits_it_out=not skirmish and not holds, pressing=presses(settings))
-    _a_few_go(rules)
+    a_few_go(rules, PATIENCE)
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
@@ -576,6 +558,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     _war(rules, leads, attack)
     if rival := attack.get("rival"):
         _rival(rules, leads, rival, finds="finds" in attack)
+    takes_all(rules, settings)
     _leave(rules, leads, settings)
     if rival := attack.get("rival"):
         _turns(rules, leads, rival)
