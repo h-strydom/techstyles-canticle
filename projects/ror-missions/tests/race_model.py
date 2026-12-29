@@ -1,25 +1,105 @@
-"""When Lower Egypt has its 2000 food, by arithmetic: its economy and attacks second by second, as its script orders.
+"""When Lower Egypt has its 2000 food, by arithmetic: its economy and attacks second by second.
 
-A villager brings 19 food a minute from a Farm and 18 wood, a Farm eats 75 wood for each 250 food, and a soldier takes
-26 seconds. Beside the town three may work at once at two berry bushes and fish on the shore, which hold 600 food. All
-of it is our assumption, and nobody has measured it.
+What it saves and where its villagers gather comes from its own script, whose rules run here on what lies in store.
+The game showed about 27 food a minute for each farmer (try 58, Moderate, 2026-12-29), with one or two villagers at the
+berries. That a villager brings 18 wood a minute, a Farm eats 75 wood for each 250 food and a soldier takes 26 seconds
+is our assumption, and nobody has measured it.
 """
 
+import operator
+import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import final
 
-from ror_missions.opponents import FIRST_VILLAGERS
-from ror_missions.settings import SAVING_STEPS, Settings, numbers
+from mission_reading import rules
 
-FOOD, WOOD, FARM_WOOD_A_FOOD = 19 / 60, 18 / 60, 75 / 250
+from ror_missions.settings import Settings, numbers
+
+FOOD, WOOD, FARM_WOOD_A_FOOD = 27 / 60, 18 / 60, 75 / 250
 VILLAGER, SOLDIER, FARM, MARKET = 50, 50, 75, 150  # Food, food, wood, wood.
 VILLAGER_SECONDS, SOLDIER_SECONDS, BUILD_SECONDS, WALK = 25, 26, 40, 30
-BY_HAND, THERE = 3, 600.0  # Who works at what grows beside the town, and the food that lies there.
+BY_HAND, THERE = 2, 600.0  # Who works at what grows beside the town, and the food that lies there.
+
+
+_COMPARE: dict[str, Callable[[int, int], bool]] = {
+    **{"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq},
+}
+_CHANGE: dict[str, Callable[[int, int], int]] = {
+    **{"=": lambda _, new: new, "+": operator.add, "-": operator.sub, "*": operator.mul},
+    "/": lambda old, new: old // new,
+    **{"max": max, "min": min},
+}
+
+
+@final
+class Saving:
+    """The rules of a script that say what he saves for and where his villagers gather, run on what lies in store."""
+
+    def __init__(self, script: str, level: dict[str, int]) -> None:
+        named = [rule for rule in rules(script) if "gl-keeps" in rule or "gatherer-percentage" in rule]
+        self.rules = [rule for rule in named if "(difficulty" not in rule]  # The numbers of the level are given.
+        self.goals = dict(level)
+        self.share = [100, 0]  # Food and wood.
+        self._done = set[int]()
+
+    def run(self, second: int, food: float, villagers: int) -> bool:
+        """Run one pass, and say whether he saves."""
+        self.goals |= {"gl-time": second, "gl-villagers": villagers, "gl-saving": 0, "gl-holding": 0}
+        for place, rule in enumerate(self.rules):
+            facts, _, actions = rule.partition("=>")
+            if place not in self._done and all(self._holds(line.split(), food) for line in _lines(facts)):
+                for action in _lines(actions):
+                    self._do(action.split(), food, place)
+        return bool(self.goals["gl-saving"])
+
+    def _value(self, how: str, word: str) -> int:
+        return self.goals.get(word, 0) if how.startswith("g:") else int(word)
+
+    def _holds(self, words: list[str], food: float) -> bool:
+        match words:
+            case ["true"]:
+                return True
+            case ["goal", name, value]:
+                return self.goals.get(name, 0) == int(value)
+            case ["up-compare-goal", name, how, value]:
+                against = self._value(how, value)
+                return _COMPARE[how.removeprefix("g:").removeprefix("c:")](self.goals.get(name, 0), against)
+            case ["food-amount", how, value]:
+                return _COMPARE[how](int(food), int(value))
+            case _:
+                raise AssertionError(f"The town of this test does not know the fact `{words}`.")
+
+    def _do(self, words: list[str], food: float, place: int) -> None:
+        match words:
+            case ["set-goal", name, value]:
+                self.goals[name] = int(value)
+            case ["up-get-fact", "food-amount", "0", name]:
+                self.goals[name] = int(food)
+            case ["up-modify-goal", name, how, value]:
+                change = _CHANGE[how.partition(":")[2]]
+                self.goals[name] = change(self.goals.get(name, 0), self._value(how, value))
+            case ["set-strategic-number", name, value] if "food" in name or "wood" in name:
+                self.share[0 if "food" in name else 1] = int(value)
+            case ["set-strategic-number", _, _]:
+                pass
+            case ["up-get-fact", *_]:
+                pass  # The time and his villagers are given, and his Farms are not asked for here.
+            case ["disable-self"]:
+                self._done.add(place)
+            case _:
+                raise AssertionError(f"The town of this test does not know the action `{words}`.")
+
+
+def _lines(part: str) -> list[str]:
+    """Give the facts or actions of one half of a rule."""
+    return [str(line[1]) for line in re.finditer(r"^\s*\((.*)\)\s*$", part.partition("(defconst")[0], re.MULTILINE)]
 
 
 @dataclass
 class _Town:
     found: dict[str, int]
-    gather: list[int]
+    script: Saving
     amount: float  # The food of his goal.
     food: float
     wood: float
@@ -49,12 +129,7 @@ class _Town:
             self.markets += done[1] == "market"
 
     def keep(self) -> None:
-        """Say whether he saves: an eighth of the food of his goal more with each step of time."""
-        start, step = self.found["gl-keeps-from"], self.found["gl-keeps-step"]
-        self.saving = len(self.villagers) >= FIRST_VILLAGERS and any(
-            self.second >= start + part * step and self.food < self.amount * (part + 1) // SAVING_STEPS
-            for part in range(SAVING_STEPS)
-        )
+        self.saving = self.script.run(self.second, self.food, len(self.villagers))
 
     def train(self) -> None:
         wanted = self.found["gl-villagers-wanted"]
@@ -85,8 +160,7 @@ class _Town:
 
     def gather_in(self) -> None:
         working = sum(self.second - since >= WALK for since in self.villagers)
-        nearly = self.food >= self.amount * (SAVING_STEPS - 1) // SAVING_STEPS
-        share = [0, 100] if nearly and self.second < self.found["gl-keeps-end"] else self.gather
+        share = self.script.share
         on_food = working * share[0] / 100
         farmed = min(on_food, self.farms) * FOOD
         picked = min(self.lies, max(0.0, min(on_food - self.farms, BY_HAND)) * FOOD)
@@ -95,12 +169,12 @@ class _Town:
         self.wood = max(0.0, self.wood + working * share[1] / 100 * WOOD - farmed * FARM_WOOD_A_FOOD)
 
 
-def minute_of_the_food(his: Settings, level: str, start: dict[str, int]) -> float:
-    """Give the minute in which he has his food, from what stands and is in store at the start."""
+def course(his: Settings, level: str, start: dict[str, int], script: str) -> list[float]:
+    """Give the food that he has at each second, from what stands and is in store at the start until he has it all."""
     found, town = numbers(level, his), his.get("town", {})
     model = _Town(
         found,
-        town.get("gather", [100, 0]),
+        Saving(script, found),
         town.get("keeps_food", [0.0])[0],
         start["food"],
         start["wood"],
@@ -111,6 +185,7 @@ def minute_of_the_food(his: Settings, level: str, start: dict[str, int]) -> floa
         found["gl-wave-size"],
         found["gl-first"],
     )
+    had = [model.food]
     while model.food < model.amount and model.second < 7200:
         model.second += 1
         model.finish()
@@ -119,4 +194,5 @@ def minute_of_the_food(his: Settings, level: str, start: dict[str, int]) -> floa
         model.build()
         model.attack()
         model.gather_in()
-    return model.second / 60
+        had.append(model.food)
+    return had

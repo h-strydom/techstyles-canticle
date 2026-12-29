@@ -338,7 +338,7 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
     return {
         "gl-keeps-end": round(ends * minute),
         "gl-keeps-from": round(begins * minute),
-        "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
+        "gl-keeps-span": round((ends - begins) * minute),
     }
 
 
