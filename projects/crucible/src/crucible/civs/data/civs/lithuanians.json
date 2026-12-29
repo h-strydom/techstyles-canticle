@@ -1,0 +1,84 @@
+{
+  "civ": "Lithuanians",
+  "proposed": true,
+  "pieces": [
+    {"id": "leitis", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Leitis", "Elite Leitis"]}
+      ]
+     }},
+    {"id": "winged_hussar", "slot": "unit", "needs": "Scout-line",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Winged Hussar"]},
+        {"do": "techs_cost", "technologies": ["Winged Hussar"], "value": 0}
+      ]
+     }},
+    {"id": "town_center_food", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "build_bonus", "on": ["Town Center"], "resources": ["food"], "value": 100}
+      ],
+      "improved": [
+        {"do": "build_bonus", "on": ["Town Center", "Mill"], "value": 100, "resources": ["food"]}
+      ],
+      "perfect": [
+        {"do": "build_bonus", "on": ["Town Center"], "value": 200, "resources": ["food"]},
+        {"do": "build_bonus", "on": ["Mill"], "value": 100, "resources": ["food"]}
+      ]
+     }},
+    {"id": "fast_spears", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@spear_line", "@skirmisher_line"], "value": 1.1}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@spear_line", "@skirmishers", "@scout_line"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@spear_line", "@skirmishers", "@scout_line"], "value": 1.2}
+      ]
+     }},
+    {"id": "monastery_work", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@monasteries"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@monasteries"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@monasteries"], "value": 1.4},
+        {"do": "times", "stat": "work_rate", "on": ["University"], "value": 1.4}
+      ]
+     }},
+    {"id": "hill_forts", "slot": "technology", "technology": "Hill Forts", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Town Center"], "value": 3},
+        {"do": "add", "stat": "line_of_sight", "on": ["Town Center"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["Town Center", "@towers"], "value": 3},
+        {"do": "add", "stat": "line_of_sight", "on": ["Town Center", "@towers"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["Town Center", "@towers", "@castles"], "value": 3},
+        {"do": "add", "stat": "line_of_sight", "on": ["Town Center", "@towers", "@castles"], "value": 3}
+      ]
+     }},
+    {"id": "tower_shields", "slot": "technology", "technology": "Tower Shields", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@spear_line", "@skirmishers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@spear_line", "@skirmishers", "@militia_line"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@spear_line", "@skirmishers", "@militia_line"], "value": 4}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,52 @@
+.slot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  cursor: pointer;
+  line-height: 1.1;
+  text-align: left;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.slot:hover {
+  border-color: var(--head);
+  background: var(--raised);
+}
+.slot[aria-disabled="true"] {
+  cursor: default;
+}
+.slot[aria-disabled="true"]:hover {
+  border-color: var(--edge);
+  background: var(--light);
+}
+.slot.tall {
+  height: var(--slot-tall);
+}
+.slot.short {
+  height: var(--slot-short);
+}
+.slot.marked {
+  outline: var(--line-strong) dashed var(--head);
+  outline-offset: calc(-2 * var(--line-strong));
+}
+.slot:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-gap);
+}
+.slot-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.slot-text > * {
+  overflow: hidden;
+  font-size: var(--text-tiny);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,99 @@
+{
+  "civ": "Danes",
+  "pieces": [
+    {"id": "jomsviking", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Jomsviking", "Elite Jomsviking"]}
+      ]
+     }},
+    {"id": "food_dropoff", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "dropoff_mul", "on": ["@villagers", "Fishing Ship"], "resources": ["food"], "value": 1.05}
+      ],
+      "improved": [
+        {"do": "dropoff_mul", "on": ["@villagers", "Fishing Ship"], "value": 1.05}
+      ],
+      "perfect": [
+        {"do": "dropoff_mul", "on": ["@all_economy"], "value": 1.05}
+      ]
+     }},
+    {"id": "building_loot", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "loot", "on": ["@all_buildings"], "value": 0.25}
+      ],
+      "improved": [
+        {"do": "loot", "on": ["@all_buildings", "@siege", "@warships"], "value": 0.25}
+      ],
+      "perfect": [
+        {"do": "loot", "on": ["@all_buildings", "@siege", "@warships"], "value": 0.5}
+      ]
+     }},
+    {"id": "cheap_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades", "@siege_workshop_upgrades"], "resources": ["gold"], "value": 0.34}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades", "@siege_workshop_upgrades"], "value": 0.34}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades", "@siege_workshop_upgrades", "@blacksmith_upgrades"], "value": 0.34}
+      ]
+     }},
+    {"id": "raider_speed", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["Varangian Guard", "Elite Varangian Guard", "Longship", "Elite Longship"], "value": 1.1}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["Varangian Guard", "Elite Varangian Guard", "@support_warships"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@shock_infantry", "@support_warships"], "value": 1.1}
+      ]
+     }},
+    {"id": "siege_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@siege"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@siege", "@siege_ships"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@siege", "@siege_ships"], "value": 2},
+        {"do": "times", "stat": "speed", "on": ["@siege", "@siege_ships"], "value": 1.1}
+      ]
+     }},
+    {"id": "hamask", "slot": "technology", "technology": "Hamask", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "rage", "on": ["@infantry"], "value": 1}
+      ],
+      "improved": [
+        {"do": "rage", "on": ["@infantry", "@ranged_infantry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "rage", "on": ["@infantry", "@ranged_infantry"], "value": 2}
+      ]
+     }},
+    {"id": "northmens_fury", "slot": "technology", "technology": "Northmen's Fury", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@mangonel_line", "Catapult Galleon"], "value": 1},
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@mangonel_line", "@siege_ships"], "value": 1},
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@mangonel_line", "@siege_ships"], "value": 1},
+        {"do": "building_attack_mul", "on": ["@siege", "@siege_ships", "@demolition_ships", "Grenadier"], "value": 1.8}
+      ]
+     }}
+  ]
+}

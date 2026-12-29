@@ -8,7 +8,7 @@ A second copy is fine. A third is shared, or carries a comment that says why not
 
 - Source: [Metz, the wrong abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction): a bad shared part costs more than a copy
 - Mark: our own judgement
-- Check: in place (`copies`) for Python and Lua, from 50 tokens and 5 lines, with [jscpd](https://github.com/kucherenko/jscpd). It finds copied text, not the same idea written again. That part is [REV-2](review.md#rev-2).
+- Check: in place (`copies`) for Python, Lua, TypeScript and CSS, from 50 tokens and 5 lines, with [jscpd](https://github.com/kucherenko/jscpd). It finds copied text, not the same idea written again. That part is [REV-2](review.md#rev-2).
 
 ### SHA-2
 

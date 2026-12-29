@@ -1,0 +1,98 @@
+{
+  "civ": "Maya",
+  "proposed": true,
+  "pieces": [
+    {"id": "plumed_archer", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Plumed Archer", "Elite Plumed Archer"]}
+      ]
+     }},
+    {"id": "extra_villager", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "start_units", "on": ["@villagers"], "value": 1},
+        {"do": "give", "stat": "food", "value": -50}
+      ],
+      "improved": [
+        {"do": "start_units", "on": ["@villagers"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "start_units", "on": ["@villagers"], "value": 2}
+      ]
+     }},
+    {"id": "long_lasting", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "lasts_longer", "resources": ["food", "wood", "gold", "stone"], "value": 1.15, "times": 0.87}
+      ],
+      "improved": [
+        {"do": "lasts_longer", "resources": ["food", "wood", "gold", "stone"], "value": 1.3, "times": 0.769}
+      ],
+      "perfect": [
+        {"do": "lasts_longer", "resources": ["food", "wood", "gold", "stone"], "value": 1.45, "times": 0.69}
+      ]
+     }},
+    {"id": "cheap_archers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.9, "from_age": "feudal"},
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.9, "from_age": "feudal"},
+        {"do": "times", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.889, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.889, "from_age": "castle"},
+        {"do": "times", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.875, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.875, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.7001},
+        {"do": "times", "stat": "gold_cost", "on": ["Archer", "Crossbowman", "Arbalester", "Plumed Archer", "Elite Plumed Archer"], "value": 0.7001}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@foot_archers"], "value": 0.7001},
+        {"do": "times", "stat": "gold_cost", "on": ["@foot_archers"], "value": 0.7001}
+      ]
+     }},
+    {"id": "cheap_walls", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "stone_cost", "on": ["@walls"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["@walls"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "stone_cost", "on": ["@walls", "@towers"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["@walls", "@towers"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "stone_cost", "on": ["@walls", "@towers"], "value": 0.3},
+        {"do": "times", "stat": "wood_cost", "on": ["@walls", "@towers"], "value": 0.3}
+      ]
+     }},
+    {"id": "holcans", "slot": "technology", "technology": "Holcans", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "hit_points", "on": ["@eagles"], "value": 40}
+      ],
+      "improved": [
+        {"do": "add", "stat": "hit_points", "on": ["@eagles", "@militia_line"], "value": 40}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "hit_points", "on": ["@eagles", "@militia_line"], "value": 80}
+      ]
+     }},
+    {"id": "hulche_javelineers", "slot": "technology", "technology": "Hul'che Javelineers", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "projectiles", "on": ["@skirmishers"], "value": 1},
+        {"do": "add", "stat": "max_projectiles", "on": ["@skirmishers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "projectiles", "on": ["@skirmishers", "@foot_archers"], "value": 1},
+        {"do": "add", "stat": "max_projectiles", "on": ["@skirmishers", "@foot_archers"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "projectiles", "on": ["@skirmishers", "@foot_archers"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["@skirmishers", "@foot_archers"], "value": 2}
+      ]
+     }}
+  ]
+}

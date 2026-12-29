@@ -1,0 +1,24 @@
+{
+ "sicilians/hardy_soldiers": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "4a80c3431635edda",
+   "effects": "2bf3d7d3aeb39a71",
+   "game": "101.103.57257",
+   "match": "bench-131350212 sicilians/hardy_soldiers normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "da7a35da51c0c7b7"
+  }
+ },
+ "sicilians/quick_fortifications": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "048ae3228b9879cc",
+   "effects": "eb4037471750b4e5",
+   "game": "101.103.57257",
+   "match": "bench-131350212 sicilians/quick_fortifications improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "49a4240833af04cf"
+  }
+ }
+}

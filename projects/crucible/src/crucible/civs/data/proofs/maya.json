@@ -1,0 +1,44 @@
+{
+ "maya/cheap_walls": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "720769efb26f3b63",
+   "effects": "94d399e5a9a8ea39",
+   "game": "101.103.57257",
+   "match": "bench-131350212 maya/cheap_walls perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "79baa1b64b77003b"
+  }
+ },
+ "maya/extra_villager": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "ffd883c515549af0",
+   "effects": "12add47307c98e2d",
+   "game": "101.103.57257",
+   "match": "bench-240526992 maya/extra_villager improved",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "9732ac3e12c82fb4"
+  },
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "60f0d479f4810135",
+   "effects": "8606d0ffd46a16e3",
+   "game": "101.103.57257",
+   "match": "bench-240526992 maya/extra_villager perfect",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "9732ac3e12c82fb4"
+  }
+ },
+ "maya/hulche_javelineers": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "155914891897e6ba",
+   "effects": "a1b2ab43ef449b75",
+   "game": "101.103.57257",
+   "match": "bench-131350212 maya/hulche_javelineers improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "a733e43982924ca3"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "inca/free_llama": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "2ba169eb568374c6",
+   "effects": "f99a55bb98c84eec",
+   "game": "101.103.57257",
+   "match": "bench-240526992 inca/free_llama improved",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "54259e3b9daaa87b"
+  }
+ }
+}

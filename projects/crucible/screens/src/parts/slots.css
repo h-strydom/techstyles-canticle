@@ -1,0 +1,39 @@
+@import "../tokens.css";
+
+.slot .picture,
+.slot-shield {
+  flex: none;
+  width: var(--picture-s);
+  height: var(--picture-s);
+  object-fit: contain;
+}
+.slot .picture {
+  border-width: var(--line-strong);
+}
+.slot .rarity {
+  gap: var(--space-1);
+}
+.slot .rarity i {
+  width: var(--pip-small);
+  height: var(--pip-small);
+}
+.boon-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--slot-boon);
+}
+.boon-slot .modifier,
+.boon-open {
+  width: 100%;
+}
+.boon-open {
+  display: flex;
+  align-items: center;
+  height: var(--chip);
+  padding: 0 var(--space-3);
+  font-size: var(--text-small);
+  color: var(--muted);
+  border: var(--line) dashed var(--boon);
+  border-radius: var(--round-shield);
+}

@@ -22,7 +22,7 @@ Test coverage is measured on changed lines only. At least 90% of them must run i
 
 - Source: [Inozemtseva and Holmes](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf): coverage is a weak sign of how many faults the tests find, and a poor target. [Google](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) calls 90% for each change a reasonable lower limit. That number is a judgement.
 - Mark: proven
-- Check: in place (`tests`) for Python
+- Check: in place (`tests`) for Python and TypeScript
 
 ### TST-4
 
@@ -39,3 +39,11 @@ Every problem solved in the AI stays as a saved situation that later versions mu
 - Source: [SAGE](https://arxiv.org/abs/2609.36043), a preprint from another field: accepting changes on average score lets old problems return. It also happened in the owner's [older projects](../research/old-findings.md#lessons-on-method).
 - Mark: our own judgement
 - Check: reviewer, until the first saved situations exist
+
+### TST-6
+
+A TypeScript test is never switched off or left as the only one that runs, and each one expects something.
+
+- Source: [oxlint, vitest rules](https://oxc.rs/docs/guide/usage/linter/rules)
+- Mark: our own judgement
+- Check: in place (`ts-lint`)

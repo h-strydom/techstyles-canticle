@@ -1,0 +1,24 @@
+{
+ "chinese/extra_villagers": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "ca97da4f7889b7f2",
+   "effects": "322c7edd33b26d9f",
+   "game": "101.103.57257",
+   "match": "bench-240526992 chinese/extra_villagers normal",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "7dc0986968252f27"
+  }
+ },
+ "chinese/tough_demolition_ships": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "365d1b79ebae3cae",
+   "effects": "5b4cf0c042f3877a",
+   "game": "101.103.57257",
+   "match": "bench-131350212 chinese/tough_demolition_ships normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "eb87a7907a2277ff"
+  }
+ }
+}

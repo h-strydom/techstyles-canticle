@@ -1,0 +1,35 @@
+{
+ "burmese/free_lumber": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "1b441169b5559ff8",
+   "effects": "bb65392da13ba5a8",
+   "game": "101.103.57257",
+   "match": "bench-131350212 burmese/free_lumber improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "55f930338b814dd5"
+  }
+ },
+ "burmese/howdah": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "75c04ae91afee94c",
+   "effects": "49ef75b659e1c7ea",
+   "game": "101.103.57257",
+   "match": "bench-131350212 burmese/howdah perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "d8ad5e014ec97d0e"
+  }
+ },
+ "burmese/infantry_attack": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "09dd0e744649bf6d",
+   "effects": "8b125de713ec72d9",
+   "game": "101.103.57257",
+   "match": "bench-131350212 burmese/infantry_attack perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "3ebd04bb92720f26"
+  }
+ }
+}

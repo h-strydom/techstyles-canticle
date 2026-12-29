@@ -1,0 +1,107 @@
+{
+  "civ": "Inca",
+  "pieces": [
+    {"id": "kamayuk", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Kamayuk", "Elite Kamayuk"]}
+      ]
+     }},
+    {"id": "house_population", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "housing", "on": ["House", "Settlement"], "value": 5}
+      ],
+      "improved": [
+        {"do": "housing", "on": ["House", "@drop_sites"], "value": 5}
+      ],
+      "perfect": [
+        {"do": "housing", "on": ["House", "@drop_sites", "Town Center"], "value": 5}
+      ]
+     }},
+    {"id": "cheap_stone", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "stone_cost", "on": ["@all_buildings"], "value": 0.85}
+      ],
+      "improved": [
+        {"do": "times", "stat": "stone_cost", "on": ["@all_buildings"], "value": 0.85},
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.85}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "stone_cost", "on": ["@all_buildings"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@all_buildings"], "value": 0.7}
+      ]
+     }},
+    {"id": "military_food", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.9412, "from_age": "feudal"},
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.9333, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.7}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@all_military"], "value": 0.7}
+      ]
+     }},
+    {"id": "villager_smithing", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_apply_to", "on": ["@villagers"], "technologies": ["@infantry_blacksmith_upgrades"], "value": 1, "from_age": "castle"}
+      ],
+      "improved": [
+        {"do": "techs_apply_to", "on": ["@villagers"], "technologies": ["@infantry_blacksmith_upgrades"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "techs_apply_to", "on": ["@villagers"], "technologies": ["@blacksmith_upgrades"], "value": 1}
+      ]
+     }},
+    {"id": "free_llama", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "start_units", "on": ["Llama"], "value": 1}
+      ],
+      "improved": [
+        {"do": "start_units", "on": ["Llama"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "start_units", "on": ["Llama"], "value": 8}
+      ]
+     }},
+    {"id": "andean_sling", "slot": "technology", "technology": "Andean Sling", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "no_min_range", "on": ["@skirmishers", "Slinger"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["Slinger"], "value": 1}
+      ],
+      "improved": [
+        {"do": "no_min_range", "on": ["@skirmishers", "@ranged_infantry"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "no_min_range", "on": ["@archers", "@ranged_infantry"], "value": 1},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 2}
+      ]
+     }},
+    {"id": "fabric_shields", "slot": "technology", "technology": "Fabric Shields", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior", "Champi Runner", "Champi Scout"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["Kamayuk", "Elite Kamayuk", "Slinger", "Champi Warrior", "Elite Champi Warrior", "Champi Runner", "Champi Scout"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@infantry", "Champi Runner", "Champi Scout", "Slinger"], "value": 2}
+      ]
+     }}
+  ]
+}

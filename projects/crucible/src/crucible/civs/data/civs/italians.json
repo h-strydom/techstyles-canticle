@@ -1,0 +1,129 @@
+{
+  "civ": "Italians",
+  "pieces": [
+    {"id": "genoese_crossbowman", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Genoese Crossbowman", "Elite Genoese Crossbowman"]}
+      ]
+     }},
+    {"id": "condottiero", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Condottiero"]}
+      ]
+     }},
+    {"id": "cheap_age_up", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.85}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.7}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.7},
+        {"do": "techs_time", "technologies": ["@age_ups"], "value": 0.77}
+      ]
+     }},
+    {"id": "archer_armour", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@foot_archers", "Condottiero"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@foot_archers", "Condottiero"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@foot_archers", "@shock_infantry"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@foot_archers", "@shock_infantry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@archers", "@shock_infantry"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@archers", "@shock_infantry"], "value": 1}
+      ]
+     }},
+    {"id": "cheap_dock_university", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@dock_upgrades", "@university_upgrades"], "value": 0.75}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@dock_upgrades", "@university_upgrades", "@blacksmith_upgrades"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@dock_upgrades", "@university_upgrades", "@blacksmith_upgrades"], "value": 0.5}
+      ]
+     }},
+    {"id": "cheap_gunpowder", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
+        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.8},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.6},
+        {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.6},
+        {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.6},
+        {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.6},
+        {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
+      ]
+     }},
+    {"id": "cheap_fishing_ships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship"], "value": 0.85}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7}
+      ]
+     }},
+    {"id": "condottiero_barracks", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "units_available", "on": ["Condottiero"], "at": ["Barracks"], "from_age": "imperial"}
+      ]
+     }},
+    {"id": "silk_road", "slot": "technology", "technology": "Silk Road", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
+        {"do": "faster", "stat": "train_time", "on": ["Trade Cart", "Trade Cog"], "value": 1.5}
+      ]
+     }},
+    {"id": "pirotechnia", "slot": "technology", "technology": "Pirotechnia", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "pass_through", "on": ["Hand Cannoneer"], "value": 0.15},
+        {"do": "accuracy", "on": ["Hand Cannoneer"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "pass_through", "on": ["@gunpowder_infantry"], "value": 0.15},
+        {"do": "accuracy", "on": ["@gunpowder_infantry"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "pass_through", "on": ["@gunpowder_infantry"], "value": 0.3},
+        {"do": "accuracy", "on": ["@gunpowder_infantry"], "value": 1.2}
+      ]
+     }}
+  ]
+}

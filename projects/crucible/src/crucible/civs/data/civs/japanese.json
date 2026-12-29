@@ -1,0 +1,109 @@
+{
+  "civ": "Japanese",
+  "pieces": [
+    {"id": "samurai", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Samurai", "Elite Samurai"]}
+      ]
+     }},
+    {"id": "cheap_drop_sites", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["Mill", "Lumber Camp", "Mining Camp"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@drop_sites"], "value": 0.5},
+        {"do": "faster", "stat": "train_time", "on": ["@drop_sites"], "value": 1.5}
+      ]
+     }},
+    {"id": "infantry_rate", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry"], "value": 1.33, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry"], "value": 1.33}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@infantry", "@ranged_infantry"], "value": 1.33}
+      ]
+     }},
+    {"id": "cavalry_archer_vs_archers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@mounted_archers"], "value": 4}
+      ]
+     }},
+    {"id": "fishing_ships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.05, "from_age": "dark"},
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.0476, "from_age": "feudal"},
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.0455, "from_age": "castle"},
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.0435, "from_age": "imperial"},
+        {"do": "times", "stat": "hit_points", "on": ["Fishing Ship"], "value": 2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.2},
+        {"do": "times", "stat": "hit_points", "on": ["Fishing Ship"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Fishing Ship"], "value": 1.4},
+        {"do": "times", "stat": "hit_points", "on": ["Fishing Ship"], "value": 2}
+      ]
+     }},
+    {"id": "galley_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@galley_line"], "value": 4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@warships"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@warships"], "value": 4},
+        {"do": "add", "stat": "range", "on": ["@warships"], "value": 1}
+      ]
+     }},
+    {"id": "yasama", "slot": "technology", "technology": "Yasama", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "projectiles", "on": ["@towers"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "projectiles", "on": ["@towers", "@castles"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers", "@castles"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "projectiles", "on": ["@towers", "@castles"], "value": 4},
+        {"do": "add", "stat": "max_projectiles", "on": ["@towers", "@castles"], "value": 4}
+      ]
+     }},
+    {"id": "kataparuto", "slot": "technology", "technology": "Kataparuto", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
+        {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
+        {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.33},
+        {"do": "pack_speed", "on": ["@trebuchets"], "value": 4}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "civ": "Mapuche",
+  "proposed": true,
+  "pieces": [
+    {"id": "kona", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Kona", "Elite Kona"]}
+      ]
+     }},
+    {"id": "bolas_rider", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Bolas Rider", "Elite Bolas Rider"]}
+      ]
+     }},
+    {"id": "forager_food", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "dropoff_mul", "on": ["@foragers"], "resources": ["food"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "dropoff_mul", "on": ["@foragers", "@hunters", "@shepherds"], "resources": ["food"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "dropoff_mul", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen"], "resources": ["food"], "value": 1.25}
+      ]
+     }},
+    {"id": "settlement_training", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "units_available", "on": ["@spear_line", "@skirmisher_line"], "at": ["Settlement"]}
+      ],
+      "improved": [
+        {"do": "units_available", "on": ["@spear_line", "@skirmisher_line", "@scout_line"], "at": ["Settlement"]}
+      ],
+      "perfect": [
+        {"do": "units_available", "on": ["@spear_line", "@skirmisher_line", "@scout_line", "@militia_line"], "at": ["Settlement"]}
+      ]
+     }},
+    {"id": "tough_foot", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "hit_points", "on": ["@infantry", "Slinger", "@skirmisher_line"], "value": 5, "from_age": "feudal"},
+        {"do": "add", "stat": "hit_points", "on": ["@infantry", "Slinger", "@skirmisher_line"], "value": 5, "from_age": "castle"},
+        {"do": "add", "stat": "hit_points", "on": ["@infantry", "Slinger", "@skirmisher_line"], "value": 5, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "hit_points", "on": ["@infantry", "Slinger", "@skirmisher_line"], "value": 15}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "hit_points", "on": ["@infantry", "Slinger", "@skirmisher_line"], "value": 30}
+      ]
+     }},
+    {"id": "castles_seen", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "reveal", "on": ["Castle"], "value": 2}
+      ],
+      "improved": [
+        {"do": "reveal", "on": ["Castle", "Town Center"], "value": 2}
+      ]
+     }},
+    {"id": "skirmisher_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@spear_line", "@skirmisher_line", "Slinger"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@spear_line", "@skirmishers", "Slinger", "@scout_line"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@spear_line", "@skirmishers", "Slinger", "@scout_line"], "value": 4}
+      ]
+     }},
+    {"id": "malon", "slot": "technology", "technology": "Malon", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "pass_through", "on": ["Bolas Rider", "Elite Bolas Rider", "Slinger", "@skirmisher_line"], "value": 0.3}
+      ],
+      "improved": [
+        {"do": "pass_through", "on": ["Bolas Rider", "Elite Bolas Rider", "Slinger", "@skirmisher_line", "@foot_archers"], "value": 0.3}
+      ],
+      "perfect": [
+        {"do": "pass_through", "on": ["Bolas Rider", "Elite Bolas Rider", "Slinger", "@skirmisher_line", "@foot_archers"], "value": 0.6}
+      ]
+     }},
+    {"id": "butalmapu", "slot": "technology", "technology": "Butalmapu", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]},
+        {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]},
+        {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.85, "team": true, "but": ["Kona", "Elite Kona"]}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.75, "team": true},
+        {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.75, "team": true},
+        {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.75, "team": true}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.7, "team": true},
+        {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.7, "team": true},
+        {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.7, "team": true}
+      ]
+     }}
+  ]
+}

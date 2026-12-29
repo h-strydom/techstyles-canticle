@@ -1,0 +1,125 @@
+{
+  "civ": "Byzantines",
+  "pieces": [
+    {"id": "cataphract", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Cataphract", "Elite Cataphract"]}
+      ]
+     }},
+    {"id": "building_hp", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.1, "from_age": "dark"},
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.0909, "from_age": "feudal"},
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.0833, "from_age": "castle"},
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.0769, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@all_buildings"], "value": 1.8},
+        {"do": "add", "stat": "armor", "class": "standard buildings", "on": ["@all_buildings"], "value": 5},
+        {"do": "add", "stat": "armor", "class": "stone defenses", "on": ["@all_buildings"], "value": 5}
+      ]
+     }},
+    {"id": "cheap_trash", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["@camel_line", "@skirmisher_line", "@spear_line", "Genitour", "Elite Genitour"], "value": 0.75}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line", "@scout_line"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line", "@scout_line"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["@camels", "@support_cavalry", "@skirmishers", "@spear_line", "@scout_line"], "value": 0.75}
+      ]
+     }},
+    {"id": "free_town_watch", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@town_watch_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@town_watch_upgrades", "@tower_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@defensive_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "cheap_imperial", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Imperial Age"], "value": 0.67}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.67}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.34}
+      ]
+     }},
+    {"id": "fire_ship_rate", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@fire_ships", "Dromon"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@fire_ships", "@siege_ships"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@fire_ships", "@siege_ships", "@support_warships"], "value": 1.25}
+      ]
+     }},
+    {"id": "monk_heal", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@monks"], "value": 3},
+        {"do": "heal_range", "on": ["@monks"], "value": 2}
+      ]
+     }},
+    {"id": "greek_fire", "slot": "technology", "technology": "Greek Fire", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@fire_ships"], "value": 1},
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["Dromon"], "value": 0.2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@fire_ships"], "value": 1},
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@fire_ships", "@support_warships"], "value": 1},
+        {"do": "add", "stat": "blast_width", "on": ["Bombard Tower"], "value": 0.5},
+        {"do": "add", "stat": "blast_width", "on": ["@siege_ships"], "value": 0.2}
+      ]
+     }},
+    {"id": "logistica", "slot": "technology", "technology": "Logistica", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "trample", "on": ["Cataphract", "Elite Cataphract", "Varangian Guard", "Elite Varangian Guard"], "value": 1}
+      ],
+      "improved": [
+        {"do": "trample", "on": ["@unique_castle_melee_cavalry", "Varangian Guard", "Elite Varangian Guard"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "trample", "on": ["@unique_castle_melee_cavalry", "@shock_infantry"], "value": 1}
+      ]
+     }}
+  ]
+}

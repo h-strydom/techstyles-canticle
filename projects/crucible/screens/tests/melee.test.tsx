@@ -1,0 +1,131 @@
+// @vitest-environment happy-dom
+/* The whole way, with the real core behind the page: roll, look, play, a made-up result, amounts, roll again. */
+import { spawn } from "node:child_process";
+import { act } from "react";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { button, dialog, press, until } from "./drive.ts";
+
+/* Real maps are made and checked here, about a second each, and more on a busy computer. These limits only end a
+   test that hangs. */
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
+const CALLS = [
+  "screen",
+  "roll",
+  "back",
+  "difficulty",
+  "play",
+  "match",
+  "pretend",
+  "seen",
+  "drop",
+  "again",
+  "take_loss",
+];
+const POOL = "projects/crucible/tests/data/melee_pool.json";
+
+const core = spawn("uv", ["run", "--no-sync", "python", "projects/crucible/tests/screen_core.py", POOL], {
+  stdio: ["pipe", "pipe", "inherit"],
+});
+const waiting: ((line: string) => void)[] = [];
+let read = "";
+core.stdout.setEncoding("utf8");
+core.stdout.on("data", (chunk) => {
+  read += chunk;
+  for (let end = read.indexOf("\n"); end >= 0; end = read.indexOf("\n")) {
+    waiting.shift()?.(read.slice(0, end));
+    read = read.slice(end + 1);
+  }
+});
+
+function ask(call: string, given: unknown[]): Promise<unknown> {
+  return new Promise((done) => {
+    waiting.push((line) => done(JSON.parse(line)));
+    core.stdin.write(`${JSON.stringify({ call, given })}\n`);
+  });
+}
+
+/* The table and the side, without the line that says after half a second that a roll is on its way. */
+const board = (): string =>
+  [...document.querySelectorAll(".round, .melee-side")].map((each) => each.textContent).join("");
+const reward = (): string => document.querySelector('[aria-label="Reward"] .rewards')?.textContent ?? "";
+
+async function changes(label: string): Promise<void> {
+  const before = board();
+  await press(button(label));
+  await until(() => board() !== before);
+}
+
+async function play(outcome: string, title: string): Promise<string> {
+  await press(button("Play this map"));
+  await until(() => dialog() !== null);
+  await press(button(outcome));
+  await until(() => dialog()?.querySelector("h2")?.textContent === title);
+  return dialog()?.textContent ?? "";
+}
+
+/* The next battle arrives after its dialog is gone. */
+async function next(): Promise<void> {
+  const before = board();
+  await press(button("Roll the next map"));
+  await until(() => dialog() === null && board() !== before);
+}
+
+beforeAll(async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const api = Object.fromEntries(CALLS.map((call) => [call, (...given: unknown[]) => ask(call, given)]));
+  Object.assign(window, { pywebview: { api } });
+  document.body.innerHTML = '<div id="root"></div>';
+  await act(() => import("../src/main.tsx"));
+  await until(() => document.querySelector(".melee") !== null);
+});
+
+afterAll(() => core.stdin.end());
+
+test("roll, look, and see only an estimate", async () => {
+  expect(document.querySelectorAll(".seat").length).toBeGreaterThan(0);
+  expect(reward()).not.toBe("");
+  expect(reward()).not.toMatch(/\d/);
+  const first = document.querySelector('[aria-label="The battle"] h2')?.textContent;
+  await changes("Roll again");
+  await changes("Last map");
+  expect(document.querySelector('[aria-label="The battle"] h2')?.textContent).toBe(first);
+  await changes("Higher");
+});
+
+test("play, win with exact amounts, and roll again", async () => {
+  button("Play this map").focus();
+  const said = await play("You won", "Victory");
+  expect(said).toMatch(/\d+Glory/);
+  await next();
+  expect(button("Play this map").getAttribute("aria-disabled")).toBe("false");
+});
+
+test("a loss after a fight pays some Glory, and giving up pays nothing", async () => {
+  expect(await play("You lost after a fight", "Defeat")).toMatch(/\d+Glory/);
+  await next();
+  expect(await play("You gave up at once", "Defeat")).not.toMatch(/\d/);
+  await next();
+});
+
+test("a match without a result leaves the battle on the table", async () => {
+  const before = board();
+  await play("No result", "No result");
+  await press(button("Back to the table"));
+  await until(() => dialog() === null);
+  expect(board()).toBe(before);
+});
+
+test("a match that ended without a winner can be loaded again, or taken as a loss", async () => {
+  /* The test before left such a match, and Play does not drop it: it asks again what becomes of it. */
+  await press(button("Play this map"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "No result");
+  await press(button("Load it again"));
+  await until(() => dialog()?.querySelector("h2")?.textContent !== "No result");
+  await press(button("No result"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "No result");
+  await press(button("Take it as a loss"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Defeat");
+  await next();
+  expect(dialog()).toBeNull();
+});

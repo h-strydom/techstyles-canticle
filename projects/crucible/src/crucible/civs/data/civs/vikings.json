@@ -1,0 +1,94 @@
+{
+  "civ": "Vikings",
+  "proposed": true,
+  "pieces": [
+    {"id": "berserk", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Berserk", "Elite Berserk"]}
+      ]
+     }},
+    {"id": "free_wheelbarrow", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom", "@drop_site_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "tough_infantry", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@infantry"], "value": 1.2, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@infantry"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@infantry"], "value": 1.4}
+      ]
+     }},
+    {"id": "cheap_warships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.9, "from_age": "feudal"},
+        {"do": "times", "stat": "gold_cost", "on": ["@warships"], "value": 0.9, "from_age": "feudal"},
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.9412, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["@warships"], "value": 0.9412, "from_age": "castle"},
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.9412, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["@warships"], "value": 0.9412, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.7973},
+        {"do": "times", "stat": "gold_cost", "on": ["@warships"], "value": 0.7973}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 0.7973},
+        {"do": "times", "stat": "gold_cost", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 0.7973}
+      ]
+     }},
+    {"id": "cheap_docks", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@docks"], "value": 0.85}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@docks"], "value": 0.7}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@docks", "@military_buildings"], "value": 0.7}
+      ]
+     }},
+    {"id": "chieftains", "slot": "technology", "technology": "Chieftains", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "cavalry", "on": ["@infantry"], "value": 5},
+        {"do": "add", "stat": "attack", "class": "camels", "on": ["@infantry"], "value": 4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "cavalry", "on": ["@infantry", "@foot_archers"], "value": 5},
+        {"do": "add", "stat": "attack", "class": "camels", "on": ["@infantry", "@foot_archers"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "cavalry", "on": ["@infantry", "@foot_archers"], "value": 10},
+        {"do": "add", "stat": "attack", "class": "camels", "on": ["@infantry", "@foot_archers"], "value": 8}
+      ]
+     }},
+    {"id": "bogsveigar", "slot": "technology", "technology": "Bogsveigar", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["Archer", "Crossbowman", "Arbalester", "@longships"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@archers", "@longships"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@archers", "@longships"], "value": 2}
+      ]
+     }}
+  ]
+}

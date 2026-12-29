@@ -30,11 +30,6 @@ def rust_without_checks(repo: Repo) -> None:
     repo.write("tools/scenarios/src/lib.rs", "fn main() {}\n")
 
 
-@refused("UI-1", "languages", "standards/react.md", also=("UI-2", "UI-3", "UI-4", "UI-5"))
-def interface_without_checks(repo: Repo) -> None:
-    repo.write("projects/crucible/src/App.tsx", "export const App = () => <button>Go</button>;\n")
-
-
 @refused("PY-1", "languages", "a Python notebook")
 def notebook(repo: Repo) -> None:
     repo.write("research/analysis.ipynb", "{}\n")

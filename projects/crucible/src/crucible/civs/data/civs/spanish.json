@@ -1,0 +1,114 @@
+{
+  "civ": "Spanish",
+  "proposed": true,
+  "pieces": [
+    {"id": "conquistador", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Conquistador", "Elite Conquistador"]}
+      ]
+     }},
+    {"id": "missionary", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Missionary"]}
+      ]
+     }},
+    {"id": "fast_builders", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Builder"], "value": 1.3}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Builder", "Repairer"], "value": 1.3}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Builder", "Repairer"], "value": 1.6}
+      ]
+     }},
+    {"id": "goldless_blacksmith", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["gold"], "technologies": ["@blacksmith_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "resources": ["gold"], "technologies": ["@blacksmith_upgrades", "@university_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@blacksmith_upgrades", "@university_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "quick_gunpowder", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["Bombard Cannon", "Cannon Galleon", "Elite Cannon Galleon", "Elite Janissary", "Grenadier", "Hand Cannoneer", "Houfnice", "Janissary"], "value": 1.18}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@gunpowder"], "value": 1.36}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@gunpowder"], "value": 1.36},
+        {"do": "add", "stat": "range", "on": ["@gunpowder_infantry"], "value": 1}
+      ]
+     }},
+    {"id": "accurate_cannon_galleons", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "accuracy", "on": ["Cannon Galleon", "Elite Cannon Galleon"], "value": 1}
+      ],
+      "improved": [
+        {"do": "accuracy", "on": ["@siege_ships"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "accuracy", "on": ["@siege_ships", "@long_range_siege"], "value": 1}
+      ]
+     }},
+    {"id": "rich_trade", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@trade_units"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@trade_units"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@trade_units"], "value": 1.5},
+        {"do": "times", "stat": "hit_points", "on": ["@trade_units"], "value": 1.5}
+      ]
+     }},
+    {"id": "supremacy", "slot": "technology", "technology": "Supremacy", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@villagers"], "value": 6},
+        {"do": "add", "stat": "hit_points", "on": ["@villagers"], "value": 40},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@villagers"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@villagers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@all_economy"], "value": 6},
+        {"do": "add", "stat": "hit_points", "on": ["@all_economy"], "value": 40},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@all_economy"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@all_economy"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@all_economy"], "value": 6},
+        {"do": "add", "stat": "hit_points", "on": ["@all_economy"], "value": 40},
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@all_economy"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@all_economy"], "value": 2},
+        {"do": "times", "stat": "speed", "on": ["@all_economy"], "value": 1.1}
+      ]
+     }},
+    {"id": "inquisition", "slot": "technology", "technology": "Inquisition", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Missionary"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@monks"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@monks"], "value": 2}
+      ]
+     }}
+  ]
+}

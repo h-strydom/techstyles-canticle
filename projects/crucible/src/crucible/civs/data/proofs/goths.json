@@ -1,0 +1,35 @@
+{
+ "goths/cheap_infantry": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "352eec67aa4a8993",
+   "effects": "d2c362f5084f6c22",
+   "game": "101.103.57257",
+   "match": "bench-131350212 goths/cheap_infantry perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "08a0bec130c8f586"
+  }
+ },
+ "goths/extra_population": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "6042dd6a695207d3",
+   "effects": "706b29a33648cf2e",
+   "game": "101.103.57257",
+   "match": "bench-131350212 goths/extra_population perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "24e6713916be3b75"
+  }
+ },
+ "goths/perfusion": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "f3809b22d302723b",
+   "effects": "3e9001cc3b867f87",
+   "game": "101.103.57257",
+   "match": "bench-131350212 goths/perfusion improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "39ae0783c48d6a8d"
+  }
+ }
+}

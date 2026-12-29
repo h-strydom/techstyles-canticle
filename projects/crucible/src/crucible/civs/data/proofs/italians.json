@@ -1,0 +1,35 @@
+{
+ "italians/archer_armour": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "83898a96cca03fe8",
+   "effects": "8935498d2b35af9e",
+   "game": "101.103.57257",
+   "match": "bench-131350212 italians/archer_armour improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "768f1c596be1ff10"
+  }
+ },
+ "italians/cheap_dock_university": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "bdf5bee215614ef9",
+   "effects": "349982f757603d7b",
+   "game": "101.103.57257",
+   "match": "bench-131350212 italians/cheap_dock_university normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "e5efdb3ac335f2a9"
+  }
+ },
+ "italians/cheap_fishing_ships": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "bf50e8b103e22995",
+   "effects": "dd24554600212eec",
+   "game": "101.103.57257",
+   "match": "bench-131350212 italians/cheap_fishing_ships normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "e595e0e8e40bd85c"
+  }
+ }
+}

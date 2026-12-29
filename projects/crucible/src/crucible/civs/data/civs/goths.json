@@ -1,0 +1,124 @@
+{
+  "civ": "Goths",
+  "pieces": [
+    {"id": "huskarl", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Huskarl", "Elite Huskarl"]}
+      ]
+     }},
+    {"id": "instant_loom", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_time", "technologies": ["Loom"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_time", "technologies": ["Loom"], "value": 0},
+        {"do": "techs_cost", "technologies": ["Loom"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "start_techs", "technologies": ["Loom"], "value": 1},
+        {"do": "tech_effect_mul", "technologies": ["Loom"], "value": 2}
+      ]
+     }},
+    {"id": "hunters", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@hunters"], "value": 15},
+        {"do": "times", "stat": "first_storage", "on": ["class:prey animal", "class:predator animal"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@hunters", "@shepherds"], "value": 15},
+        {"do": "times", "stat": "first_storage", "on": ["class:prey animal", "class:predator animal", "class:livestock"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@hunters", "@shepherds"], "value": 30},
+        {"do": "times", "stat": "first_storage", "on": ["class:prey animal", "class:predator animal", "class:livestock"], "value": 1.4}
+      ]
+     }},
+    {"id": "cheap_infantry", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.85, "from_age": "dark"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.941, "from_age": "feudal"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.9375, "from_age": "castle"},
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.9333, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@infantry"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "value": 0.7}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7},
+        {"do": "times", "stat": "wood_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@infantry", "@ranged_infantry"], "value": 0.7}
+      ]
+     }},
+    {"id": "infantry_vs_buildings", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "feudal"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "castle"},
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 1, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "standard buildings", "on": ["@infantry", "@ranged_infantry"], "value": 3}
+      ]
+     }},
+    {"id": "extra_population", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "give", "stat": "population_cap", "value": 10, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "give", "stat": "population_cap", "value": 20}
+      ],
+      "perfect": [
+        {"do": "give", "stat": "population_cap", "value": 50}
+      ]
+     }},
+    {"id": "barracks_work", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 1.4},
+        {"do": "faster", "stat": "train_time", "on": ["Barracks"], "value": 1.5}
+      ]
+     }},
+    {"id": "anarchy", "slot": "technology", "technology": "Anarchy", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "train_at", "on": ["@unique_castle_infantry"], "at": ["Barracks"], "value": 1}
+      ]
+     }},
+    {"id": "perfusion", "slot": "technology", "technology": "Perfusion", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks"], "value": 2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks", "Archery Range"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Barracks", "Archery Range", "Stable"], "value": 2}
+      ]
+     }}
+  ]
+}

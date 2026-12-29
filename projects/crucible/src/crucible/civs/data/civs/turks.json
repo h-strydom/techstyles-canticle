@@ -1,0 +1,101 @@
+{
+  "civ": "Turks",
+  "proposed": true,
+  "pieces": [
+    {"id": "janissary", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Janissary", "Elite Janissary"]}
+      ]
+     }},
+    {"id": "gold_miners", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Gold Miner"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@miners"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@miners"], "value": 1.5}
+      ]
+     }},
+    {"id": "armoured_scouts", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 2},
+        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 2},
+        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0},
+        {"do": "techs_cost", "technologies": ["Husbandry"], "value": 0}
+      ]
+     }},
+    {"id": "cheap_gunpowder_research", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Chemistry"], "value": 0},
+        {"do": "techs_cost", "technologies": ["Bombard Tower", "Elite Cannon Galleon"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon", "Elite Janissary"], "value": 0}
+      ]
+     }},
+    {"id": "tough_gunpowder", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@gunpowder"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@gunpowder"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@gunpowder"], "value": 1.5}
+      ]
+     }},
+    {"id": "quick_gunpowder_training", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@gunpowder"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@gunpowder"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@gunpowder", "@siege"], "value": 1.5}
+      ]
+     }},
+    {"id": "sipahi", "slot": "technology", "technology": "Sipahi", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "hit_points", "on": ["@mounted_archers"], "value": 20}
+      ],
+      "improved": [
+        {"do": "add", "stat": "hit_points", "on": ["@mounted_units"], "value": 20}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "hit_points", "on": ["@mounted_units"], "value": 40}
+      ]
+     }},
+    {"id": "artillery", "slot": "technology", "technology": "Artillery", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@long_range_siege", "Cannon Galleon", "Elite Cannon Galleon", "Bombard Tower"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@long_range_siege", "Cannon Galleon", "Elite Cannon Galleon", "Bombard Tower", "@gunpowder_infantry"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@long_range_siege", "Cannon Galleon", "Elite Cannon Galleon", "Bombard Tower", "@gunpowder_infantry"], "value": 3}
+      ]
+     }}
+  ]
+}

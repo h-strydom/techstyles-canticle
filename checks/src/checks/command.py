@@ -9,8 +9,8 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from checks import accepted_commits, commits, exceptions, findings, private, secrets
-from checks.commands import ToolFailedError, git
+from checks import accepted_commits, commits, exceptions, findings, node, private, secrets
+from checks.commands import ToolFailedError, git, run
 from checks.context import Check, Context
 from checks.history import has_commits, read_pending
 from checks.problem import Problem
@@ -79,6 +79,11 @@ def _is_same_commit_again(repository: Path, message: str) -> bool:
     return git(repository, "log", "-1", "--format=%s").strip() == message.partition("\n")[0]
 
 
+def format_scripts(repository: Path) -> None:
+    """Put TypeScript and CSS in our format. Python has `uv run ruff format`."""
+    _ = run(node.command(repository, "@biomejs/biome/bin/biome", "format", "--write", "."), repository, fine=(0, 1))
+
+
 def set_up(repository: Path) -> None:
     """Let git use the hooks that are in the repository. This changes only this copy."""
     _ = git(repository, "config", "--local", "core.hooksPath", HOOKS)
@@ -89,6 +94,7 @@ class _Options(argparse.Namespace):
     message: str = ""
     setup: bool = False
     recheck: bool = False
+    format: bool = False
 
 
 def _options(given: Sequence[str] | None) -> _Options:
@@ -116,6 +122,9 @@ def main(given: Sequence[str] | None = None) -> int:
             taken = set_up_take(repository)
             if taken:
                 print(taken)
+            return 0
+        if options.format:
+            format_scripts(repository)
             return 0
         if options.recheck:
             print("\n".join(findings.to_recheck(working_tree(repository))) or "No finding needs a recheck.")

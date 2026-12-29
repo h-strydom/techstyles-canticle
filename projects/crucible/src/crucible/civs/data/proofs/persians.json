@@ -1,0 +1,13 @@
+{
+ "persians/strong_centres": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "7e361371487882c2",
+   "effects": "a356ecb5d1452ace",
+   "game": "101.103.57257",
+   "match": "bench-131350212 persians/strong_centres improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "7577ef997b955e74"
+  }
+ }
+}
