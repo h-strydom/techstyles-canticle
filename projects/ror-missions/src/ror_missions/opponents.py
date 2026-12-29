@@ -52,6 +52,7 @@ from ror_missions.shores import (
     cut_off,
     firing,
     looks,
+    moored,
     offshore,
     over_water,
     shore,
@@ -300,13 +301,11 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
     if plan is not None:
         goal = plan.get("goal")
         first, *others = _beaches(original, player, plan)
-        chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
-        harbour = (haven[0], haven[1]) if (haven := plan.get("harbour")) else None
+        haven = plan.get("harbour")
+        harbour = (haven[0], haven[1]) if haven else moored(original, player)
         landing = Landing(
             beach=first,
             spare=others[0] if others else None,
-            guards=plan.get("guards", 0),
-            post=(int(chests[0].x), int(chests[0].y)) if chests else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),

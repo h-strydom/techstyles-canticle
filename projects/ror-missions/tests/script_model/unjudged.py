@@ -17,11 +17,7 @@ CANNOT = {
 
 # Faults that stood before the second round of repairs (at 9ea7912) and still stand. They are not yet understood well
 # enough to be judged as the model's own, and they are left out so that a new one is seen.
-NOBODY = "After his first landing nobody is near his ship to board, and no other follows. #4312."
 OPEN = {
-    ("ave-caesar-1.3", "landing goes on"): NOBODY,
-    ("the-rise-of-rome-2.2", "landing goes on"): NOBODY,
-    ("voices-of-babylon-2.4", "landing goes on"): NOBODY,
     ("enemies-of-rome-1.3", "called"): "A Cavalry that stands 20 tiles off gets no order. #4312.",
     ("yamato-6.2", "orders"): "One Improved Bowman gets the order of an errand and that of a wave in one pass. #4312.",
 }

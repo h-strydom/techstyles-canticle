@@ -107,7 +107,10 @@ def _can_send(opponent: Opponent, model: Model) -> bool:
     kinds = {SHIPS} if opponent.settings.get("attack", {}).get("how") == "ships" else SOLDIERS | {SIEGE}
     state = model.state
     smallest = state.goals.get(state.names.get("gl-smallest", -1), 1)
-    return sum(man.kind in kinds for man in state.men) - opponent.settings.get("guards", 0) >= max(smallest, 1)
+    over = {state.names[group] for group in ("landed", "errand") if group in state.names}  # A ship took them.
+    here = sum(man.kind in kinds and man.flag not in over and not man.aboard for man in state.men)
+    guards = max(opponent.settings.get("guards", 0), opponent.settings.get("landing", {}).get("guards", 0))
+    return here - guards >= max(smallest, 1)
 
 
 def _unmarked(model: Model, group: str, men: list[Man]) -> list[str]:
