@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 547f0f718488345e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 53221fa05fc6bd3a -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Vespasian (1) | blue | Palmyran | Iron Age | 50 | 400, 400, 200, 300 |
-| Rome (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 150 |
-| Vitellius (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Otho (4) | brown (here purple) | Roman | Bronze Age | 50 | 400, 400, 200, 300 |
-| Galba (5) | orange | Roman | Iron Age | 50 | 200, 200, 0, 150 |
+| **You**, Vespasian (1) | blue | Palmyran | Iron Age | 50 (ours 200) | 400, 400, 200, 300 |
+| Rome (2) | red | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Vitellius (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Otho (4) | brown (here purple) | Roman | Bronze Age | 50 (ours 200) | 400, 400, 200, 300 |
+| Galba (5) | orange | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
 
 - You: enemy of Vitellius (3), Otho (4), Galba (5)
 - Rome (2): ally of Vitellius (3), Otho (4), Galba (5)

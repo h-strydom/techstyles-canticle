@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d3dbffb2f0dfdbb1 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f43ed60a63e0b996 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 500, 400, 500, 100 |
-| Elamites (2) | red | Assyrian | Tool Age | 50 | 0, 0, 0, 0 |
-| Elamites (3) | yellow | Persian | Iron Age | 50 | 0, 0, 0, 0 |
-| Susa (4) | brown (here purple) | Persian | Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 500, 400, 500, 100 |
+| Elamites (2) | red | Assyrian | Tool Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Elamites (3) | yellow | Persian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Susa (4) | brown (here purple) | Persian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: neutral towards Elamites (2); enemy of Elamites (3), Susa (4)
 - Elamites (2): ally of Elamites (3), Susa (4)

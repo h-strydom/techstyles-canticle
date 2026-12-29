@@ -220,6 +220,7 @@ RESEARCHES = {
     **{"Leather Armor for Cavalry": 42, "Scale Armor for Cavalry": 45, "Iron Shield": 117, "Heavy Cavalry": 71},
     **{"Metalworking": 51, "Bronze Shield": 47, "Phalanx": 73, "Trireme": 7, "Catapult": 54},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
+    **{"Watch Tower": 16},
 }
 
 

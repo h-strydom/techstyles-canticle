@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c7c171fa4e9691b2 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1e05a24bfd0b6f34 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 650, 500, 200, 450 |
-| Babylon (2) | red | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
-| Hittite Looters (3) | yellow | Hittite | Bronze Age | 50 | 0, 0, 0, 0 |
-| Hittite Army (4) | brown (here purple) | Hittite | Bronze Age | 50 | 500, 500, 0, 500 |
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 650, 500, 200, 450 |
+| Babylon (2) | red | Babylonian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Hittite Looters (3) | yellow | Hittite | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Hittite Army (4) | brown (here purple) | Hittite | Bronze Age | 50 (ours 200) | 500, 500, 0, 500 |
 
 - You: ally of Babylon (2); enemy of Hittite Looters (3), Hittite Army (4)
 - Babylon (2): enemy of Hittite Looters (3), Hittite Army (4)

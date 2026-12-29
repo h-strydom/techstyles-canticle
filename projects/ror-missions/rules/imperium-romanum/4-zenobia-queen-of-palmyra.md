@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f7d2b5979d48cf37 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bffce959bf48ac00 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Emperor Aurelian (1) | blue | Roman | Iron Age | 50 | 100, 100, 100, 300 |
-| Queen Zenobia (2) | red | Palmyran | Bronze Age | 50 | 400, 400, 400, 800 |
-| Gatae (3) | yellow | Palmyran | Bronze Age | 50 | 2500, 3000, 3000, 0 |
-| Alemanni (4) | brown (here purple) | Palmyran | Bronze Age | 50 | 200, 200, 0, 150 |
+| **You**, Emperor Aurelian (1) | blue | Roman | Iron Age | 50 (ours 200) | 100, 100, 100, 300 |
+| Queen Zenobia (2) | red | Palmyran | Bronze Age | 50 (ours 200) | 400, 400, 400, 800 |
+| Gatae (3) | yellow | Palmyran | Bronze Age | 50 (ours 200) | 2500, 3000, 3000, 0 |
+| Alemanni (4) | brown (here purple) | Palmyran | Bronze Age | 50 (ours 200) | 200, 200, 0, 150 |
 
 - You: enemy of Queen Zenobia (2), Gatae (3), Alemanni (4)
 - Queen Zenobia (2): ally of Gatae (3), Alemanni (4)

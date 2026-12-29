@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1e64730a171014e3 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 887d225d6c268673 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Athens (1) | blue | Greek | after the Iron Age | 50 | 480, 400, 50, 100 |
-| Spartan Army (2) | red | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Spartan Navy (3) | yellow | Greek | after the Iron Age | 50 | 0, 1500, 0, 0 |
-| Theban Army (4) | brown (here purple) | Greek | after the Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Athens (1) | blue | Greek | after the Iron Age | 50 (ours 200) | 480, 400, 50, 100 |
+| Spartan Army (2) | red | Greek | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Spartan Navy (3) | yellow | Greek | after the Iron Age | 50 (ours 200) | 0, 1500, 0, 0 |
+| Theban Army (4) | brown (here purple) | Greek | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Spartan Army (2), Spartan Navy (3)
 - Spartan Army (2): ally of Spartan Navy (3), Theban Army (4)

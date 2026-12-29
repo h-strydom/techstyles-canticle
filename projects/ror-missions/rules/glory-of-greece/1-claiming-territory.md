@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9740a5df02127000 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: bfda04de122a3f27 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Mycenaeans (1) | blue | Greek | Stone Age | 50 | 400, 400, 0, 200 |
-| Pelasgians (2) | red | Greek | Tool Age | 50 | 150, 200, 0, 200 |
-| Danaans (3) | yellow | Greek | Stone Age | 50 | 100, 50, 0, 50 |
-| Achaeans (4) | brown (here purple) | Greek | Stone Age | 50 | 100, 50, 0, 50 |
+| **You**, Mycenaeans (1) | blue | Greek | Stone Age | 50 (ours 200) | 400, 400, 0, 200 |
+| Pelasgians (2) | red | Greek | Tool Age | 50 (ours 200) | 150, 200, 0, 200 |
+| Danaans (3) | yellow | Greek | Stone Age | 50 (ours 200) | 100, 50, 0, 50 |
+| Achaeans (4) | brown (here purple) | Greek | Stone Age | 50 (ours 200) | 100, 50, 0, 50 |
 
 - You: enemy of Pelasgians (2), Danaans (3), Achaeans (4)
 - Pelasgians (2): ally of Danaans (3); enemy of Achaeans (4)

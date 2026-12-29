@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e8daa35048abc33c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 293a5f43c0511bfe -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 | 300, 400, 300, 300 |
-| Troy (2) | red | Hittite | Bronze Age | 50 | 300, 600, 300, 300 |
-| Trojan Defenders (3) | yellow | Hittite | Stone Age | 50 | 0, 0, 0, 0 |
+| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 (ours 200) | 300, 400, 300, 300 |
+| Troy (2) | red | Hittite | Bronze Age | 50 (ours 200) | 300, 600, 300, 300 |
+| Trojan Defenders (3) | yellow | Hittite | Stone Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - Troy (2): ally of Trojan Defenders (3)
 - **Not the same both ways:** You see Troy (2) as neutral, and Troy (2) sees you as enemy

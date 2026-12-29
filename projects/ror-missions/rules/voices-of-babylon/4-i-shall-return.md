@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 945d94a4b7d7b6af -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9af5d2c2598faa10 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 | 450, 550, 300, 150 |
-| Elamites (2) | red | Assyrian | Iron Age | 50 | 500, 500, 500, 450 |
+| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 (ours 200) | 450, 550, 300, 150 |
+| Elamites (2) | red | Assyrian | Iron Age | 50 (ours 200) | 500, 500, 500, 450 |
 
 - You: neutral towards Elamites (2)
 

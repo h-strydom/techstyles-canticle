@@ -177,6 +177,19 @@ def researched(taker: Taker, standing: Collection[int]) -> list[str]:
     )
 
 
+def last_age(taker: Taker, standing: Collection[int]) -> int:
+    """Return the last age that the limits leave open to a player who has villagers, whether he has them or not."""
+    tree = _tree()
+    off = Off(
+        frozenset((*taker.without_units, *taker.without_buildings)),
+        frozenset(taker.without_technologies),
+    )
+    there = tuple(sorted({*standing, VILLAGERS[0]} & set(tree.things)))
+    start = min(taker.age, len(tree.ages) - 1)
+    reach = Player(tree, start=Start(start, there)).reach(off)
+    return max([start, *(each - STONE_AGE for each in reach.technologies if 0 <= each - STONE_AGE < len(tree.ages))])
+
+
 def _names(kinds: Iterable[int]) -> str:
     return ", ".join(sorted(_tree().things[kind].name for kind in kinds))
 

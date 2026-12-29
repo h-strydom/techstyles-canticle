@@ -10,6 +10,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Holy Man: you are no longer allied to the two towns at the start, so your Priest converts at once. War begins with a town when you convert or destroy something of its, or set it to Enemy in the window for diplomacy. Before, you had to make it neutral or an enemy first. Your own soldiers now attack the soldiers of a town still at peace with you when they meet.
 
+### The Rise of Rome
+
+- The Birth of Rome: the Etruscans research Watch Tower, so they can build one more with the stone that they start with. Before, they could build none.
+
 ### All missions
 
 - On Easy, the enemies who now start with more villagers do not start with all that they want.

@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 864ffbe0a8fe675a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 53d81091d11138de -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 72 x 72 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 200, 100, 125, 0 |
-| Libyan Raiders (2) | red | Egyptian | Bronze Age | 50 | 100, 80, 0, 0 |
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 (ours 200) | 200, 100, 125, 0 |
+| Libyan Raiders (2) | red | Egyptian | Bronze Age | 50 (ours 200) | 100, 80, 0, 0 (ours 280, 350, 0, 0) |
 
 - You: enemy of Libyan Raiders (2)
 

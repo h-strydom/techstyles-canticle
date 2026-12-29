@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8a4e64b42ad28285 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b0c31ad341dc8e1b -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 48 x 48 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
-| Libyans (2) | red | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Libyans (2) | red | Egyptian | Stone Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Libyans (2)
 

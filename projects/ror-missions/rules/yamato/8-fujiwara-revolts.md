@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 34b60b4100367f0e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c8d7786616225ff1 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Emperor Shomu (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
+| **You**, Emperor Shomu (1) | blue | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Fujiwara (2) | red | Shang | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Fujiwara (2)
 

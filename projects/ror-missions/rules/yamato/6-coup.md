@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f7a0589152366313 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d0dddb26c3adfc55 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Soga (2) | red | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Soga (2) | red | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 320, 400, 0, 100) |
+| Fujiwara (3) | yellow | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: ally of Soga (2), Fujiwara (3)
 - **Not the same both ways:** Soga (2) sees Fujiwara (3) as ally, and Fujiwara (3) sees Soga (2) as enemy

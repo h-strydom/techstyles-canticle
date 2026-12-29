@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 558527b92a09f22c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cd9f6e6fe450acec -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Macedonians (1) | blue | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Satrapy of Lydia (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Satrapy of Eber-Nari (3) | yellow | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
-| Persian Army (4) | brown (here purple) | Persian | Iron Age | 50 | 200, 200, 0, 100 |
+| **You**, Macedonians (1) | blue | Greek | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Satrapy of Lydia (2) | red | Greek | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 440, 550, 0, 100) |
+| Satrapy of Eber-Nari (3) | yellow | Babylonian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 400, 500, 0, 100) |
+| Persian Army (4) | brown (here purple) | Persian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 400, 500, 0, 100) |
 
 - You: enemy of Satrapy of Lydia (2), Satrapy of Eber-Nari (3), Persian Army (4)
 - Satrapy of Lydia (2): ally of Satrapy of Eber-Nari (3), Persian Army (4)

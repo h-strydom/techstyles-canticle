@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 36eb86a258dd277d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d74493044f4952f7 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Scipio (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Carthage (2) | red | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
-| Carthage (3) | yellow | Carthaginian | Iron Age | 50 | 200, 200, 0, 100 |
-| Numidians (4) | brown (here purple) | Assyrian | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Scipio (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Carthage (2) | red | Carthaginian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Carthage (3) | yellow | Carthaginian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Numidians (4) | brown (here purple) | Assyrian | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Carthage (2), Carthage (3); ally of Numidians (4)
 - Carthage (2): ally of Carthage (3)

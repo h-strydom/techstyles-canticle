@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7ab5835c573e3913 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3dca859a1e4041d4 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Romans (1) | blue | Roman | Tool Age | 50 | 200, 600, 200, 200 |
-| Army of Pyrrhus (2) | red | Macedonian | after the Iron Age | 50 | 0, 1000, 0, 0 |
+| **You**, Romans (1) | blue | Roman | Tool Age | 50 (ours 200) | 200, 600, 200, 200 |
+| Army of Pyrrhus (2) | red | Macedonian | after the Iron Age | 50 (ours 200) | 0, 1000, 0, 0 |
 
 - You: enemy of Army of Pyrrhus (2)
 
