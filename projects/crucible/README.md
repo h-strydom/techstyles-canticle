@@ -52,13 +52,13 @@ uv run python -m crucible.bench read FOLDER/canticle-bench-1.plan.json PROFILE/c
 
 `make` without pieces takes every version. It names what it cannot try, also in `not-measurable.txt`. `--expect-wrong KEY:VERSION` expects a wrong value on purpose, to see that the bench can say no.
 
-To play a match: copy the scenario into `resources/_common/scenario` of the player's folder, start it in Single Player, wait until the chat says that the bench is done (about half a minute of game time, a watching match about a minute and a half), and leave. The result is `profile/<name of the scenario>.xsdat`. `--game` is the version of the program that played it.
+To play a match: copy the scenario into `resources/_common/scenario` of the player's folder, start it in Single Player, wait until the chat says that the bench is done (about half a minute of game time, a watching match about a minute and a half), and leave. The result is `profile/<name of the scenario>.xsdat`. `--game` is the version of the program that played it, and has to be the one in `src/crucible/civs/data/game.json`. A proof offers nothing once that version, the effects, their targets or the script that gives them change. The version is raised by hand and is never read from a player's machine while he plays. A player whose game is newer is not looked at yet. `--probe UNIT:ATTRIBUTE:CLASS` reads a number in match 1 without any piece.
 
 | Verdict | Meaning |
 |---|---|
 | proven | Every number was read, before and after and in each age, and is what the effect says |
 | wrong | A number was read and is another one. No proof, and an older one is taken away |
-| not measurable | Nothing gives the effect yet, a reading is missing, or nothing would change |
+| not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or an attack or armour reads below 0 without the piece |
 
 Each reading is compared with a second player of the same civilization who gets nothing. `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
 

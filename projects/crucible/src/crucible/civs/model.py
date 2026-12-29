@@ -44,6 +44,9 @@ class Proof:
     match: str  # What the results call the match.
     effects: str  # The digest of the effects that the match showed. Other effects have no proof.
     level: int = 1  # The highest level that the match showed, of what has levels.
+    delivered: str = ""  # For a piece: the digest of the script that the match gave.
+    targets: str = ""  # For a piece: the digest of the numbers that its targets stood for.
+    game: str = ""  # For a piece: the version of the game that played the match.
 
 
 @dataclass(frozen=True)

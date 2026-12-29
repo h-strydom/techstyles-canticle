@@ -10,6 +10,7 @@ from crucible.civs.delivery import Way, of_effect
 from crucible.civs.load import BadDataError, Catalogue, effect, load
 from crucible.civs.offer import UnprovenError, digest, offered, require_proof
 from crucible.civs.words import Words
+from crucible.give.sent import sent
 
 
 def write(folder: Path, pieces: list[dict[str, object]]) -> Catalogue:
@@ -71,8 +72,11 @@ def test_a_field_that_we_do_not_have_is_refused(tmp_path: Path) -> None:
 
 
 def proven(folder: Path, match: str = "match 1", results: str = "results.md", value: float = 1.2) -> Catalogue:
-    shown = digest((effect({"do": "times", "stat": "speed", "on": ["Knight"], "value": 1.2}),))
-    proof = {"normal": {"results": results, "match": match, "effects": shown}}
+    effects = (effect({"do": "times", "stat": "speed", "on": ["Knight"], "value": 1.2}),)
+    now = sent(write(folder, []), effects)
+    _ = (folder / "game.json").write_text('{"version": "101.1"}', encoding="utf-8")
+    shown = {"effects": digest(effects), "delivered": now.delivered, "targets": now.targets, "game": "101.1"}
+    proof = {"normal": {"results": results, "match": match, **shown}}
     speed = {"do": "times", "stat": "speed", "on": ["Knight"], "value": value}
     return write(folder, [piece(speed, proofs=proof), {**piece(speed), "id": "two"}])
 
@@ -81,9 +85,9 @@ def test_only_a_proven_version_is_offered(tmp_path: Path) -> None:
     _ = (tmp_path / "results.md").write_text("In match 1 it was seen.", encoding="utf-8")
     catalogue = proven(tmp_path)
     assert [(each.key, version) for each, version in offered(catalogue, tmp_path)] == [("franks/one", "normal")]
-    require_proof(catalogue.piece("franks/one"), "normal", tmp_path)
+    require_proof(catalogue, catalogue.piece("franks/one"), "normal", tmp_path)
     with pytest.raises(UnprovenError):
-        require_proof(catalogue.piece("franks/two"), "normal", tmp_path)
+        require_proof(catalogue, catalogue.piece("franks/two"), "normal", tmp_path)
 
 
 @pytest.mark.parametrize(
@@ -96,7 +100,7 @@ def test_a_proof_that_does_not_hold_offers_nothing(tmp_path: Path, proof: dict[s
     catalogue = proven(tmp_path, **proof)  # pyright: ignore[reportArgumentType] one field at a time
     assert offered(catalogue, tmp_path) == []
     with pytest.raises(UnprovenError):
-        require_proof(catalogue.piece("franks/one"), "normal", tmp_path)
+        require_proof(catalogue, catalogue.piece("franks/one"), "normal", tmp_path)
 
 
 def test_an_empty_match_is_refused(tmp_path: Path) -> None:
@@ -131,4 +135,4 @@ def test_a_proposal_of_the_owner_is_never_offered(tmp_path: Path) -> None:
     catalogue = load(tmp_path)
     assert offered(catalogue, tmp_path) == []
     with pytest.raises(UnprovenError, match="proposal"):
-        require_proof(catalogue.piece("franks/one"), "normal", tmp_path)
+        require_proof(catalogue, catalogue.piece("franks/one"), "normal", tmp_path)

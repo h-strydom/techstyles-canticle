@@ -47,10 +47,8 @@ def given(change: Callable[[float], float], base: float = 1.0, from_stage: int =
 
 
 def repository(folder: Path) -> tuple[Path, Path]:
-    """Make an empty repository with a current build, and a copy of the data."""
-    findings = folder / "research" / "findings"
-    findings.mkdir(parents=True)
-    _ = (findings / "README.md").write_text(f"Current build: {GAME}\n", encoding="utf-8")
+    """Make an empty repository and a copy of the data."""
+    folder.mkdir(parents=True)
     data = folder / "data"
     _ = shutil.copytree(DATA, data, ignore=shutil.ignore_patterns("proofs"))
     return folder, data

@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from crucible.give.commands import Change, Command, Gift
 
 GIFTS_IN_A_ROW = 20
+_PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
 
 
 def _line(command: Command, player: int, at: tuple[int, int], given: int) -> list[str]:
@@ -24,6 +25,7 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, tuple[in
     `starts` is the tile where a player's gifts begin. Nothing is given before `at_second`.
     """
     flags: list[str] = []
+    functions: list[str] = []
     steps: list[str] = []
     for player, all_of_his in sorted(gifts.items()):
         given = 0
@@ -36,8 +38,12 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, tuple[in
                 given += each.count if isinstance(each, Gift) else 0
             condition = f"({flag} == false) && (xsPlayerAttribute({player}, cAttributeCurrentAge) >= {age}.0)"
             steps += [f"    if ({condition}) {{", f"        {flag} = true;"]
-            steps += [f"        {each}" for each in body]
+            for first in range(0, len(body), _PER_FUNCTION):
+                name = f"crucibleGive{player}Age{age}Part{first // _PER_FUNCTION}"
+                chunk = body[first : first + _PER_FUNCTION]
+                functions += [f"void {name}() {{", *(f"    {each}" for each in chunk), "}"]
+                steps.append(f"        {name}();")
             steps.append("    }")
     rule = ["rule crucibleGive", "    active", "    highFrequency", "{"]
     rule += [f"    if (xsGetGameTime() < {at_second}) {{", "        return;", "    }", *steps, "}"]
-    return "\n".join([*flags, "", *rule, ""])
+    return "\n".join([*flags, "", *functions, *rule, ""])

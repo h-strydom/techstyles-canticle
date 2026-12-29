@@ -5,7 +5,7 @@ import pytest
 from crucible.civs.delivery import VERBS, Way, of_version
 from crucible.civs.load import DATA, load, unknown_targets
 from crucible.civs.model import Piece
-from crucible.civs.offer import offered
+from crucible.civs.offer import proof_fault
 from crucible.civs.words import SPECIAL, Words
 
 CATALOGUE = load()
@@ -32,9 +32,14 @@ def test_no_word_for_a_verb_that_nobody_uses() -> None:
     assert set(VERBS) | {"gather_gold", "high_ground_resist"} >= used
 
 
-def test_nothing_is_offered_without_a_written_result() -> None:
-    assert [each for each in PIECES if each.proofs] == []
-    assert offered(CATALOGUE, DATA.parents[5]) == []
+def test_every_proof_holds() -> None:
+    faults = [
+        f"{piece.key} {version} {found}"
+        for piece in PIECES
+        for version in piece.proofs
+        if (found := proof_fault(CATALOGUE, piece, version, DATA.parents[5]))
+    ]
+    assert faults == []
 
 
 def test_each_civilization_has_pieces() -> None:

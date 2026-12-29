@@ -25,6 +25,7 @@ class Catalogue:
     things: dict[str, tuple[int, ...]]
     technologies: dict[str, tuple[int, ...]]
     rare: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])  # Who has what few have.
+    game: str = ""  # The version of the game that a proof has to come from. Raised by hand in `game.json`.
 
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
@@ -83,7 +84,14 @@ def effect(raw: Mapping[str, object]) -> Effect:
 
 
 def _proof(civ: str, raw: dict[str, str]) -> Proof:
-    proof = Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", ""))
+    proof = Proof(
+        raw.get("results", ""),
+        raw.get("match", ""),
+        raw.get("effects", ""),
+        delivered=raw.get("delivered", ""),
+        targets=raw.get("targets", ""),
+        game=raw.get("game", ""),
+    )
     if not (proof.results and proof.match and proof.effects):
         raise BadDataError(f"{civ}: a proof names a result file, a match in it and the effects it showed.")
     return proof
@@ -119,6 +127,11 @@ def _read(path: Path) -> object:
 
 def _numbers(path: Path) -> dict[str, tuple[int, ...]]:
     return {name: tuple(each) for name, each in cast("dict[str, list[int]]", _read(path)).items()}
+
+
+def _game(folder: Path) -> str:
+    path = folder / "game.json"
+    return cast("dict[str, str]", _read(path))["version"] if path.exists() else ""
 
 
 def unknown_targets(catalogue: Catalogue) -> list[str]:
@@ -171,6 +184,7 @@ def load(folder: Path = DATA) -> Catalogue:
     return Catalogue(
         pieces=pieces,
         groups=groups,
+        game=_game(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

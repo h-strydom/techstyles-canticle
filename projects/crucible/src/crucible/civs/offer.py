@@ -9,6 +9,8 @@ from typing import cast
 
 from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect, Piece, Proof
+from crucible.give.commands import UndeliverableError
+from crucible.give.sent import sent
 
 
 class UnprovenError(Exception):
@@ -43,19 +45,38 @@ def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: P
     return ""
 
 
-def _fault(piece: Piece, version: str, repository: Path) -> str:
+def proof_fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> str:
+    """Say what is wrong with the proof of a version of a piece, or nothing."""
+    proof, effects = piece.proofs.get(version), piece.versions[version]
+    if found := fault(proof, effects, repository):
+        return found
+    assert proof  # `fault` refuses a missing one.
+    if not catalogue.game or proof.game != catalogue.game:
+        return f"was seen in another version of the game than {catalogue.game}"
+    try:
+        now = sent(catalogue, effects)
+    except UndeliverableError as problem:
+        return f"cannot be given: {problem}"
+    if proof.targets != now.targets:
+        return "reaches other units or technologies than the match showed"
+    if proof.delivered != now.delivered:
+        return "is given in another way than the match showed"
+    return ""
+
+
+def _fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> str:
     if piece.proposed:
         return "is a proposal that the owner has not taken"
-    return fault(piece.proofs.get(version), piece.versions[version], repository)
+    return proof_fault(catalogue, piece, version, repository)
 
 
-def require_proof(piece: Piece, version: str, repository: Path) -> None:
+def require_proof(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> None:
     """Let a version pass to a player only with a proof. `repository` is where the result files are.
 
     Raises:
         UnprovenError: no written result shows these effects.
     """
-    if fault := _fault(piece, version, repository):
+    if fault := _fault(catalogue, piece, version, repository):
         raise UnprovenError(f"{piece.key} {version} {fault}, so it cannot be offered.")
 
 
@@ -65,5 +86,5 @@ def offered(catalogue: Catalogue, repository: Path) -> list[tuple[Piece, str]]:
         (piece, version)
         for piece in catalogue.pieces.values()
         for version in piece.versions
-        if not _fault(piece, version, repository)
+        if not _fault(catalogue, piece, version, repository)
     ]

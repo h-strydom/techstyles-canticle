@@ -21,6 +21,7 @@ from crucible.bench.result import Values
 from crucible.civs.load import Catalogue
 from crucible.civs.offer import digest
 from crucible.civs.official import ATTRIBUTES
+from crucible.give.sent import Sent, sent
 
 PROVEN, WRONG, NOT_MEASURABLE = "proven", "wrong", "not measurable"
 _COSTS = tuple(ATTRIBUTES[f"{each}_cost"] for each in ("food", "wood", "gold", "stone"))
@@ -36,25 +37,32 @@ class Verdict:
     why: str = ""
 
 
-def tolerance(key: Key, expected: float) -> float:
+def tolerance(key: Key, expected: float, roundings: int = 1) -> float:
     """Give how far a reading may be from what is expected. The wider ones are guesses for the first run."""
     if key.kind in (TECH_COST, TECH_TIME):
         return 1.0  # The game gives them as whole numbers.
     if key.kind == ATTRIBUTE and key.attribute in _COSTS:
-        return 0.5  # A price is a whole number.
+        return 0.5 * max(roundings, 1)  # A price is a whole number, rounded after each multiplication.
     if key.kind == HEALED:
         return max(2.0, 0.1 * abs(expected))  # The game heals in steps.
     return max(0.001, 0.001 * abs(expected))
 
 
 def _applied(key: Key, control: float, found: list[Measure], age: int) -> float:
-    if key.kind == ATTRIBUTE and key.attribute in _ARMED and control < 0:
-        return control  # It has no such class, so there is nothing to change.
     value = control
     for each in found:
         if each.key == key and each.age <= age:
             value = {"times": value * each.value, "add": value + each.value, "is": each.value}[each.op]
     return value
+
+
+def _roundings(key: Key, found: list[Measure], age: int) -> int:
+    return sum(each.key == key and each.op == "times" and each.age <= age for each in found)
+
+
+def _unclear(key: Key, control: float) -> bool:
+    """Say whether the control's reading may be what a unit without this class reads, which no match has shown."""
+    return key.kind == ATTRIBUTE and key.attribute in _ARMED and control < 0
 
 
 def _stages(key: Key) -> tuple[int, ...]:
@@ -97,11 +105,16 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
             if control is None or got is None or (key.kind == HEALED and min(control, got) <= 0):
                 missing.append(f"{key.kind} {key.number} stage {stage}: no reading")
                 continue
+            if _unclear(key, control):
+                said = f"the control reads {control:g}, and no match has shown what a missing class reads as"
+                missing.append(f"{key.kind} {key.number}/{key.attribute}: {said}")
+                continue
             expected = control if stage == 0 else _applied(key, control, found, stage - 1)
+            roundings = 0 if stage == 0 else _roundings(key, found, stage - 1)
             if twist and stage == _stages(key)[-1]:
                 twist = False
-                expected += 1 + 2 * tolerance(key, expected)
-            if abs(got - expected) <= tolerance(key, expected):
+                expected += 1 + 2 * tolerance(key, expected, roundings)
+            if abs(got - expected) <= tolerance(key, expected, roundings):
                 continue
             said = f"{key.kind} {key.number}/{key.attribute} stage {stage}: expected {expected:g}, measured {got:g}"
             (missing if stage == 0 else wrong).append(said)
@@ -113,7 +126,7 @@ def _shows(match: _Match, effect: list[Measure]) -> bool:
     for each in effect:
         for stage in _stages(each.key):
             control = match.value(CONTROL, each.key, stage)
-            if stage == 0 or control is None:
+            if stage == 0 or control is None or _unclear(each.key, control):
                 continue
             with_it = _applied(each.key, control, [each], LAST_STAGE)
             if abs(with_it - control) > tolerance(each.key, with_it):
@@ -128,6 +141,8 @@ def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:
     chosen = choose(catalogue, subject.key, subject.version)
     if isinstance(chosen, Refused):
         return Verdict(subject, NOT_MEASURABLE, chosen.why)
+    if sent(catalogue, piece.versions[subject.version]) != Sent(subject.delivered, subject.targets):
+        return Verdict(subject, NOT_MEASURABLE, "what is given changed after the match was made")
     return _compared(catalogue, match, subject, chosen)
 
 

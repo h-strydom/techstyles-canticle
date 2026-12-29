@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,10 +14,10 @@ from crucible.civs.load import DATA, Catalogue
 from crucible.civs.offer import digest
 
 RECORDS = "projects/crucible/proofs"
-_BUILD = re.compile(r"^Current build: (\S+)$", re.MULTILINE)
 
 
 class _Record(TypedDict):
+    game: str
     plan: Stored
     values: list[tuple[int, int, float]]
 
@@ -32,15 +31,7 @@ class Places:
 
 
 class StaleError(Exception):
-    """The match was played with another version of the game."""
-
-
-def current_build(repository: Path) -> str:
-    """Give the version of the game that the findings count as current."""
-    text = (repository / "research/findings/README.md").read_text(encoding="utf-8")
-    if not (found := _BUILD.search(text)):
-        raise StaleError("The findings do not name a current build.")
-    return found[1]
+    """The match was played with another version of the game than the data names."""
 
 
 def match_name(plan: Plan, verdict: Verdict) -> str:
@@ -66,6 +57,8 @@ def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, dat
                 "results": f"{RECORDS}/bench-{plan.mark}.json",
                 "match": match_name(plan, verdict),
                 "effects": subject.effects,
+                "delivered": subject.delivered,
+                "targets": subject.targets,
                 "game": game,
                 "date": date,
             }
@@ -89,7 +82,10 @@ def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
             plan = from_stored(kept["plan"])
             values = {(line, stage): value for line, stage, value in kept["values"]}
             verdicts = judge(catalogue, plan, values)
-            if proof.match not in {match_name(plan, v) for v in verdicts if v.what == PROVEN}:
+            borne = {
+                (match_name(plan, v), v.subject.delivered, v.subject.targets) for v in verdicts if v.what == PROVEN
+            }
+            if (proof.match, proof.delivered, proof.targets) not in borne or proof.game != kept["game"]:
                 found.append(f"{piece.key} {version}")
     return found
 
@@ -101,8 +97,11 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
         StaleError: the game of the match is not the current one.
         result.UnreadableError: the file is not the result of this match.
     """
-    if game != (current := current_build(places.repository)):
-        raise StaleError(f"The match was played with {game}, and the current build is {current}.")
+    if game != catalogue.game:
+        raise StaleError(
+            f"The match was played with {game}, and the data is for {catalogue.game}. "
+            + "For a newer game, raise the version in civs/data/game.json by hand and play again."
+        )
     content = file.read_bytes()
     values = result.read(content, plan.mark)
     verdicts = judge(catalogue, plan, values)
