@@ -555,7 +555,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     make_room(scenario, original, mission)
     go_easy(scenario, original, numbers, mission)
     send_all(scenario, original, mission)
-    wake(scenario, original, numbers, mission)
+    wake(scenario, original, mission)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)

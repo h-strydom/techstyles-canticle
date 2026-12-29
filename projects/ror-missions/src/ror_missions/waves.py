@@ -434,26 +434,20 @@ def _turns(rules: Rules, leads: Leader, rival: int) -> None:
 
 def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
     """Hear from a trigger that the person has begun the war."""
-    waits, latest = attack.get("after") == "war", "war_latest" in attack
-    if not waits and not latest:
+    if attack.get("after") != "war":
         return
     war = f"event-detected trigger {signal(WAR, leads.number)}"
-    if waits:
-        rules.constant("gl-begin", 41)
-        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
-        later = [
-            "up-modify-goal gl-next-wave g:= gl-time",
-            "up-modify-goal gl-next-wave g:+ gl-first",
-            "up-modify-goal gl-saves-from g:= gl-next-wave",
-            f"up-modify-goal gl-saves-from c:- {SAVES}",
-            "up-modify-goal gl-late g:= gl-next-wave",
-            "up-modify-goal gl-late g:+ gl-pause",
-        ]
-        rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
-        return
-    rules.constant("gl-soon", 42)
-    sooner = ["up-modify-goal gl-soon g:= gl-time", "up-modify-goal gl-soon g:+ gl-war-latest"]
-    rules.rule([war], [*sooner, "up-modify-goal gl-next-wave g:min gl-soon", "disable-self"])
+    rules.constant("gl-begin", 41)
+    rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+    later = [
+        "up-modify-goal gl-next-wave g:= gl-time",
+        "up-modify-goal gl-next-wave g:+ gl-first",
+        "up-modify-goal gl-saves-from g:= gl-next-wave",
+        f"up-modify-goal gl-saves-from c:- {SAVES}",
+        "up-modify-goal gl-late g:= gl-next-wave",
+        "up-modify-goal gl-late g:+ gl-pause",
+    ]
+    rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
 
 
 def _away(attack: Attack) -> list[str]:

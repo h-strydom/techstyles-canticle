@@ -287,16 +287,6 @@ def test_the_hint_about_diplomacy_names_whom_it_is_about(mission: str, names: st
     assert hint == f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy."
 
 
-def test_the_hint_of_holy_man_names_both_towns_and_does_not_ask_for_neutral() -> None:
-    """You see them as neutral already, so that would begin nothing."""
-    (found,) = (each for each in all_missions(KEPT) if short_name(each) == "voices-of-babylon-1")
-    hint = diplomacy_hint(load(found), "voices-of-babylon-1")
-    assert "Sumerians" in hint
-    assert "Akkadians" in hint
-    assert "Neutral" not in hint
-    assert "attack" not in hint  # A town that trained new men can lose them without a war.
-
-
 def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:
     for campaign, number, told in (("Ascent of Egypt", 7, True), ("Ascent of Egypt", 9, False)):
         (mission,) = (each for each in all_missions(KEPT) if (each.campaign, each.number) == (campaign, number))
@@ -389,8 +379,6 @@ def test_nobody_is_neutral_who_should_live_in_peace() -> None:
         ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
         ("the-rise-of-rome", 5, 3, 4),
         ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
-        ("voices-of-babylon", 1, 1, 2),  # They see you as an ally, and your Priest can convert them.
-        ("voices-of-babylon", 1, 1, 3),
     }
 
 

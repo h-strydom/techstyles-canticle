@@ -42,7 +42,6 @@ class Attack(TypedDict, total=False):
     follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
-    war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
     finds: float  # Of who has a rival: at the latest at this minute he goes for the person, seen or not.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
@@ -326,7 +325,6 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_wonder(town, level, share.minutes * minute, villagers),
-        **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
         **_shipped(settings, level, minute),
@@ -366,11 +364,6 @@ def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, 
     if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).
         lead = int(town["wonder"].get("lead_on_hard", lead))
     return {**times, "gl-wonder-lead": lead}
-
-
-def _war_latest(settings: Settings, minute: float) -> dict[str, int]:
-    attack = settings.get("attack", {})
-    return {"gl-war-latest": round(attack.get("war_latest", 0) * minute)} if "war_latest" in attack else {}
 
 
 def _finds(settings: Settings, minute: float) -> dict[str, int]:

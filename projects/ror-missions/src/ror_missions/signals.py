@@ -252,7 +252,7 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
         attack = his.get("attack", {})
         if attack.get("after") == "town":
             _town(scenario, you(original).number, player.number)
-        if attack.get("after") == "war" or "war_latest" in attack:
+        if attack.get("after") == "war":
             _war(scenario, you(original).number, player.number)
         if place := his.get("landing", {}).get("moved"):
             _moved(scenario, you(original).number, player.number, place)

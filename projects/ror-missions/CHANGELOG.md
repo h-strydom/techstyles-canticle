@@ -52,6 +52,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- Holy Man: you and both towns are enemies from the first second, so there is no peace to break any more and no hint about diplomacy. The first attack of the Sumerians comes at minute 12 and that of the Akkadians at minute 8, counted from the start (on Moderate).
 - The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
 - The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
 

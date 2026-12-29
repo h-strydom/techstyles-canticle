@@ -36,8 +36,6 @@ def diplomacy_hint(original: Original, mission: str) -> str:
     The hint is ours: the original never speaks of the window, because there you attack a neutral player as he is.
     """
     asks = changes.tribute(mission)
-    if harmed := changes.harmed(mission):
-        return f"To go to war with {_named(original, harmed)}, convert one of theirs, or set them to Enemy."
     waiting = [*changes.wakes(mission), *([asks["player"]] if asks else [])]
     if not waiting:
         return ""
