@@ -11,6 +11,7 @@ A run needs battles that are seen beforehand, rise and can be written to the gam
 
 - A run is a value in the save, beside the Grand Melee. Its battles are rolls of the Grand Melee from one seed, chosen so that each weighs more than the one before.
 - A rule that takes a possibility is a Global with a `plan` in the pool. It is proven, offered and given like every Global, and the Grand Melee never rolls it. A Boon or Global that forbids something without a plan is refused.
+- A rule may change the map in place of a command of the script: `no_woods` draws it without a tree. It is proven like every effect.
 - The boss is an enemy with one Curse and one goal, named in the data of a run.
 - One lost battle ends the run. A run is used up when it has ended.
 - A won battle of a run pays part of the Grand Melee's pay for the battle as shown. Its wins open no run, no Potential and no swap.

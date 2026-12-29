@@ -61,7 +61,7 @@ The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, th
 | Open | Five battles are rolled from one seed and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started |
 | Battles | Each weighs at least a tenth more than the one before. From a duel to four players. The second and the fourth take a possibility, the last holds the boss |
 | Boss | The Horde King: kill every enemy King. His army costs much less and is weaker |
-| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls or markets. Each is for everyone, and names the other plan that it asks for. No walls is only dealt where nobody starts walled |
+| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls, markets or trees. Each is for everyone, and names the other plan that it asks for. No walls is only dealt where nobody starts walled. No trees is only dealt on Arabia and on Golden Pit without wood in the middle, never with No Markets, and everybody starts with 1000 wood, a guess |
 | Pick | After each won battle but the last, 1 of 3 Boons and pieces, for this run only. One card is a Boon when there is one. A Boon that all later battles have is no card |
 | Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
 | Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
@@ -70,7 +70,7 @@ The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, th
 
 The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
 
-**Not built:** rules that the game cannot be given today (no trees, no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
+**Not built:** rules that the game cannot be given today (no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
 
 ## Mixing a civilization
 

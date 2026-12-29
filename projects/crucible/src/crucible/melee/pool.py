@@ -18,7 +18,7 @@ from crucible.goals import GOALS
 from crucible.melee.model import Kind
 
 FILE = Path(__file__).parent / "data" / "pool.json"
-_TAKES = ("forbid", "forbid_research")
+_TAKES = ("forbid", "forbid_research", "no_woods")
 
 
 @dataclass(frozen=True)

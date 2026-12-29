@@ -18,6 +18,7 @@ _DAMAGE_PER_CLASS = 256  # The game's data packs a class and an amount into one 
 _ARMED = ("melee", "pierce")  # For others a unit may first need the class (F-0011).
 # Player resources that have a value without any bonus. The bonus to the population limit is 0 for all but Goths.
 _HAS_A_VALUE = ("farm_food", "relic_gold_rate")
+ON_THE_MAP = ("no_woods",)  # the map gives these when it is drawn, so the script does nothing for them
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}
 
 
@@ -99,7 +100,7 @@ def _refuse_unread(effect: Effect) -> None:
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
         raise UndeliverableError(f"it says {', '.join(extra)}, which nothing reads yet")
-    if effect.value is None and effect.do not in ("train", "forbid", "forbid_research"):
+    if effect.value is None and effect.do not in ("train", "forbid", "forbid_research", *ON_THE_MAP):
         raise UndeliverableError("it has no value")
 
 
@@ -164,6 +165,10 @@ def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
         UndeliverableError: nothing gives it yet.
     """
     _refuse_unread(effect)
+    if effect.do in ON_THE_MAP:
+        if effect != Effect(effect.do):
+            raise UndeliverableError("the map changes for everybody, so it takes no target and no number")
+        return []
     if effect.team:
         raise UndeliverableError("it is for the whole team, and the allies do not get it yet")
     if effect.do in NUMBERS:

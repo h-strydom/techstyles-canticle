@@ -4,6 +4,8 @@ from dataclasses import replace
 
 from melee_battles import LIVE, PRICES
 
+from crucible.civs.load import load
+from crucible.give.able import why_not
 from crucible.melee import pool
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
@@ -17,6 +19,14 @@ RULES = Rules(LIVE, PRICES, prices.load(), mix_prices.load())
 def shipped(rules: Rules) -> Rules:
     """Give the shipped modifiers, as if the made-up enemies had been seen with them."""
     return replace(rules, pool=replace(rules.pool, modifiers=pool.load().modifiers))
+
+
+def able(rules: Rules) -> Rules:
+    """Give only modifiers that the game can be given: the shipped ones, and the made-up Boons that have effects."""
+    every = (*rules.pool.modifiers, *shipped(rules).pool.modifiers)
+    catalogue = load()
+    found = {each.id: each for each in every if not why_not(catalogue, each.effects)}
+    return replace(rules, pool=replace(rules.pool, modifiers=tuple(found.values())))
 
 
 def due(runs: int = 1) -> Save:

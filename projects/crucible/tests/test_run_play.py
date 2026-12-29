@@ -114,7 +114,7 @@ def test_every_card_and_every_battle_can_be_given_to_the_game(pieces: Rules) -> 
             found, mine, _changes = progress.as_played(save, pieces)
             players = battle_of(found, pieces.pool, 1, mine).players
             takes = any(each.id.startswith("no_") for each in found.globals)
-            assert all(any(e.do == "forbid" for e in player.effects) is takes for player in players)
+            assert all(any(e.do in ("forbid", "no_woods") for e in player.effects) is takes for player in players)
             ruled += takes
             save = progress.play(save)
             save, _ = progress.settle(save, Result(mark(save), won=True), pieces)

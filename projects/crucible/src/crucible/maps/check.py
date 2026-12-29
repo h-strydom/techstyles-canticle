@@ -61,11 +61,11 @@ def _steep(field: Field) -> bool:
     )
 
 
-def _needs(player: int, found: Mapping[Kind, Found], room: int) -> Iterator[str]:
+def _needs(player: int, found: Mapping[Kind, Found], room: int, *, woods: bool) -> Iterator[str]:
     if room < ROOM:
         yield f"Player {player} has {room} free tiles around the start, and needs {ROOM}."
     for name, kind, least in (
-        ("trees", Kind.TREE, TREES),
+        ("trees", Kind.TREE, TREES if woods else 0),
         ("gold mines", Kind.GOLD, GOLD),
         ("stone mines", Kind.STONE, STONE),
     ):
@@ -92,13 +92,13 @@ def _unfair(all_found: Mapping[int, Mapping[Kind, Found]]) -> Iterator[str]:
             yield f"One player has {max(counts)} {kind.value} near the start and another {min(counts)}."
 
 
-def _units(field: Field, player: int) -> Iterator[str]:
+def _units(field: Field, player: int, *, woods: bool) -> Iterator[str]:
     """A player starts with Villagers and a Scout, and needs wood inside a wall."""
     own = [t for t in field.things if t.player == player]
     for kind, name, least in ((Kind.VILLAGER, "Villagers", VILLAGERS), (Kind.SCOUT, "Scout", 1)):
         if sum(t.kind is kind for t in own) < least:
             yield f"Player {player} has too few {name}."
-    if not any(t.kind in WALLS for t in own):
+    if not woods or not any(t.kind in WALLS for t in own):
         return
     start = field.start(player)
     stands = sum(
@@ -108,7 +108,7 @@ def _units(field: Field, player: int) -> Iterator[str]:
         yield f"Player {player} has {stands} trees inside the walls, and needs {INSIDE_WALLS}."
 
 
-def problems(field: Field) -> list[str]:
+def problems(field: Field, *, woods: bool = True) -> list[str]:
     """Return what is wrong with a map. An empty list means that it can be offered."""
     players = field.players()
     centres = sum(t.kind is Kind.TOWN_CENTER for t in field.things)
@@ -125,10 +125,10 @@ def problems(field: Field) -> list[str]:
     gates = {tile for t in field.things if t.kind in GATES for tile in t.tiles()}
     all_found: dict[int, dict[Kind, Found]] = {}
     for player, start in zip(players, starts, strict=True):
-        found.extend(_units(field, player))
+        found.extend(_units(field, player, woods=woods))
         all_found[player] = near(field, start, blocked - gates)
         here = reachable(field.size, blocked, around(start))
         room = sum(math.dist((x + 0.5, y + 0.5), (start.x, start.y)) <= ROOM_WITHIN for x, y in here)
-        found.extend(_needs(player, all_found[player], room))
+        found.extend(_needs(player, all_found[player], room, woods=woods))
     found.extend(_unfair(all_found))
     return found

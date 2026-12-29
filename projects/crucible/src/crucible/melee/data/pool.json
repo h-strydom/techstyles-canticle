@@ -53,6 +53,7 @@
   {"id": "no_monasteries", "name": "No Monasteries", "kind": "global", "points": 10, "plan": "No healing and no conversion: keep your strong units out of harm.", "effects": [{"do": "forbid", "on": ["@monasteries"]}]},
   {"id": "no_siege_workshop", "name": "No Siege Workshops", "kind": "global", "points": 20, "plan": "Bring buildings down with soldiers or with Trebuchets.", "effects": [{"do": "forbid", "on": ["Siege Workshop"]}]},
   {"id": "no_walls", "name": "No walls", "kind": "global", "points": 10, "plan": "Hold your town with an army and Towers.", "effects": [{"do": "forbid", "on": ["@walls"]}]},
-  {"id": "no_market", "name": "No Markets", "kind": "global", "points": 10, "plan": "Gold and stone cannot be bought: take the piles on the map and end on cheap units.", "effects": [{"do": "forbid", "on": ["Market"]}]}
+  {"id": "no_market", "name": "No Markets", "kind": "global", "points": 10, "plan": "Gold and stone cannot be bought: take the piles on the map and end on cheap units.", "effects": [{"do": "forbid", "on": ["Market"]}]},
+  {"id": "no_trees", "name": "No trees", "kind": "global", "points": 20, "plan": "Wood is what you start with: build little, then buy more at the Market.", "effects": [{"do": "no_woods"}]}
  ]
 }

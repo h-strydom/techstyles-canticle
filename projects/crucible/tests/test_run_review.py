@@ -3,10 +3,9 @@ from dataclasses import replace
 import pytest
 from melee_battles import LIVE, PRICES
 from mixing_proofs import proven
-from run_rules import RULES, opened, shipped, won
+from run_rules import RULES, able, opened, won
 
 from crucible.civs.load import load
-from crucible.give.able import why_not
 from crucible.give.commands import numbers_of
 from crucible.melee import field_map, pool
 from crucible.melee import progress as melee
@@ -25,9 +24,7 @@ def pieces(tmp_path_factory: pytest.TempPathFactory) -> Rules:
     return replace(RULES, stock=proven(tmp_path_factory.mktemp("repository")))
 
 
-# Every modifier that the game can be given: the shipped ones, and the made-up Boons that have effects.
-_ABLE = {m.id: m for m in (*LIVE.modifiers, *shipped(RULES).pool.modifiers) if not why_not(CATALOGUE, m.effects)}
-SHIPPED = replace(RULES, pool=replace(LIVE, modifiers=tuple(_ABLE.values())))
+SHIPPED = able(RULES)
 
 
 def without(*ids: str, civs: tuple[str, ...] = ()) -> Rules:

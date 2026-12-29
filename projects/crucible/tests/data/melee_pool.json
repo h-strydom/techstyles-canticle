@@ -32,7 +32,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -58,7 +59,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -84,7 +86,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -110,7 +113,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -136,7 +140,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -162,7 +167,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -188,7 +194,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -214,7 +221,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -240,7 +248,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -266,7 +275,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -292,7 +302,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   },
   {
@@ -318,7 +329,8 @@
     "no_monasteries": {},
     "no_siege_workshop": {},
     "no_walls": {},
-    "no_market": {}
+    "no_market": {},
+    "no_trees": {}
    }
   }
  ],
@@ -664,6 +676,18 @@
      "on": [
       "Market"
      ]
+    }
+   ]
+  },
+  {
+   "id": "no_trees",
+   "name": "No trees",
+   "kind": "global",
+   "points": 20,
+   "plan": "Wood is what you start with: build little, then buy more at the Market.",
+   "effects": [
+    {
+     "do": "no_woods"
     }
    ]
   },

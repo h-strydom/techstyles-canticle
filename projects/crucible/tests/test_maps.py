@@ -156,7 +156,8 @@ def test_what_does_not_exist_is_refused() -> None:
 
 
 def test_a_seed_without_a_good_map_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refused(_field: Field) -> list[str]:
+    def refused(_field: Field, *, woods: bool) -> list[str]:
+        assert woods
         return ["never good"]
 
     monkeypatch.setattr(make, "problems", refused)
