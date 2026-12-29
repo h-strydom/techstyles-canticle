@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3549fdad9911de5f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4b30c091cd711af3 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 200, 500, 0, 200 |
-| Metellus Scipio (2) | red | Roman | Iron Age | 50 | 200, 200, 200, 0 |
-| Pompey (3) | yellow | Roman | Iron Age | 50 | 500, 500, 200, 200 |
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 500, 0, 200 |
+| Metellus Scipio (2) | red | Roman | Iron Age | 50 (ours 200) | 200, 200, 200, 0 |
+| Pompey (3) | yellow | Roman | Iron Age | 50 (ours 200) | 500, 500, 200, 200 |
 
 - You: enemy of Metellus Scipio (2), Pompey (3)
 - Metellus Scipio (2): ally of Pompey (3)

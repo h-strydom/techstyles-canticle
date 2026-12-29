@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20f9d5169924ff3e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c30519c6909a1045 -->
 
 ## 1. Factions
 
@@ -10,14 +10,31 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | blue | Egyptian | Tool Age | 50 | 200, 200, 0, 200 |
-| Minoans (2) | red | Minoan | Bronze Age | 50 | 100, 50, 0, 200 |
-| Canaanites (3) | yellow | Phoenician | Stone Age | 50 | 100, 50, 0, 200 |
-| Libyans (4) | brown (here purple) | Hittite | Tool Age | 50 | 0, 0, 0, 0 |
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Tool Age | 50 (ours 200) | 200, 200, 0, 200 |
+| Minoans (2) | red | Minoan | Bronze Age | 50 (ours 200) | 100, 50, 0, 200 |
+| Canaanites (3) | yellow | Phoenician | Stone Age | 50 (ours 200) | 100, 50, 0, 200 (ours 320, 400, 0, 200) |
+| Libyans (4) | brown (here purple) | Hittite | Tool Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: ally of Minoans (2); neutral towards Canaanites (3), Libyans (4)
 - Minoans (2): neutral towards Canaanites (3), Libyans (4)
 - Canaanites (3): neutral towards Libyans (4)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Kingdom of Egypt (1) | Libyans (4) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| Libyans (4) | **You**, Kingdom of Egypt (1) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Kingdom of Egypt (1) | Canaanites (3) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
+| Canaanites (3) | **You**, Kingdom of Egypt (1) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
+| Minoans (2) | Canaanites (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Canaanites (3) | Minoans (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Minoans (2) | Libyans (4) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Libyans (4) | Minoans (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Canaanites (3) | Libyans (4) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Libyans (4) | Canaanites (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| **You**, Kingdom of Egypt (1) | Canaanites (3) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| Canaanites (3) | **You**, Kingdom of Egypt (1) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
 
 On the map for **You**, Kingdom of Egypt (1):
 
@@ -75,6 +92,7 @@ Read from the original with the SHA-256 `e2f65e0fc051a416e62f1b2b4bfcaf44939dff3
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Canaanites get 5 villagers, a Storage Pit and a Granary more, and 220 food and 350 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - The Canaanites and the Libyans are neutral to everybody. In [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome neutral soldiers fought on sight. So the Libyans are your enemies from the start here. The Canaanites are your ally, until you make them neutral or an enemy in the window for diplomacy. They also turn against you themselves: their script begins the war a minute before their first attack leaves, because an ally does not fight. The three others are allies of each other.
 - **A hint of ours** says how war begins: "To go to war with the Canaanites, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
 

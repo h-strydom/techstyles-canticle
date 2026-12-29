@@ -54,8 +54,10 @@
 =>
     (up-target-objects 1 action-default -1 -1)
     (set-goal gl-order 0)
+    (set-goal gl-stuck 0)
 )
 
+; stuck
 (defrule
     (timer-triggered 2)
     (up-compare-goal gl-order >= 1)

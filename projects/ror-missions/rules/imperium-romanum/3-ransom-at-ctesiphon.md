@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 39782c7dc898a970 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 515cd90671585a0e -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Roman Expeditionary Force (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 300 |
-| Parthian Brigands (2) | red | Persian | Iron Age | 50 | 200, 200, 0, 150 |
-| Palmyran Bandits (3) | yellow | Palmyran | Iron Age | 50 | 200, 200, 0, 150 |
-| Persian Raiders (4) | brown (here purple) | Persian | after the Iron Age | 50 | 200, 200, 0, 150 |
-| Sasanian Empire (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Roman Expeditionary Force (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 300 |
+| Parthian Brigands (2) | red | Persian | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Palmyran Bandits (3) | yellow | Palmyran | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Persian Raiders (4) | brown (here purple) | Persian | after the Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Sasanian Empire (5) | orange | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Parthian Brigands (2), Palmyran Bandits (3), Persian Raiders (4); ally of Sasanian Empire (5)
 - Parthian Brigands (2): ally of Palmyran Bandits (3), Persian Raiders (4), Sasanian Empire (5)

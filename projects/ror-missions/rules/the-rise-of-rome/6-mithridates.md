@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f89434254c891bca -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 179b30333ae492c7 -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 300, 0, 150 |
-| Macedonia (2) | red | Macedonian | Bronze Age | 50 | 200, 200, 0, 150 |
-| Pontus (3) | yellow | Palmyran | after the Iron Age | 50 | 200, 200, 0, 150 |
-| Artaxiad Armenia (4) | brown (here purple) | Persian | Iron Age | 50 | 200, 200, 0, 150 |
-| Romans (5) | orange | Minoan | Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Romans (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 300, 0, 150 |
+| Macedonia (2) | red | Macedonian | Bronze Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Pontus (3) | yellow | Palmyran | after the Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Artaxiad Armenia (4) | brown (here purple) | Persian | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Romans (5) | orange | Minoan | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Macedonia (2), Pontus (3), Artaxiad Armenia (4); ally of Romans (5)
 - Macedonia (2): ally of Pontus (3), Artaxiad Armenia (4); enemy of Romans (5)

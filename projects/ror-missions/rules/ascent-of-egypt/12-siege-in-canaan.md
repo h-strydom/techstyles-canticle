@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 12.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0e76ba8e368a6d26 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2a9da47612b5e228 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 400, 200, 200, 200 |
-| Canaanites (2) | red | Phoenician | Bronze Age | 50 | 250, 200, 200, 200 |
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 (ours 200) | 400, 200, 200, 200 |
+| Canaanites (2) | red | Phoenician | Bronze Age | 50 (ours 200) | 250, 200, 200, 200 |
 
 - You: enemy of Canaanites (2)
 

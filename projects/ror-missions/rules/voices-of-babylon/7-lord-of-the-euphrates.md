@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c3e77969c4823120 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c14aa3b95ca30424 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
-| Northern Aramaeans (2) | red | Babylonian | Bronze Age | 50 | 200, 200, 200, 200 |
-| Western Aramaeans (3) | yellow | Assyrian | Bronze Age | 50 | 200, 200, 200, 200 |
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 |
+| Northern Aramaeans (2) | red | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 (ours 360, 450, 200, 200) |
+| Western Aramaeans (3) | yellow | Assyrian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 (ours 540, 675, 200, 200) |
 
 - You: enemy of Northern Aramaeans (2), Western Aramaeans (3)
 - Northern Aramaeans (2): ally of Western Aramaeans (3)
@@ -71,6 +71,7 @@ Read from the original with the SHA-256 `7be4af70d9c1e420acd5e94398d9b141a500b17
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Northern Aramaeans get 6 villagers and 1 Farm more, and 160 food and 250 wood by a trigger. The Western Aramaeans get 10 villagers and 3 Farms more, and 340 food and 475 wood by a trigger. All of it stands on free ground, and nothing of the original moves. On Easy a trigger takes some of the added villagers away at the start, so that the Western Aramaeans begin with 8.
 - **Our landing knows one beach.** A script cannot search for one, so the soldiers always go ashore at the same place, on the river west of your town. In the original the computer may choose.
 
 ## 4. Intended behaviour

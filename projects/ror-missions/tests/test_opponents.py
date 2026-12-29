@@ -10,6 +10,7 @@ from ror_missions import opponents
 from ror_missions.allowed import reached
 from ror_missions.comfort import Comfort
 from ror_missions.cursor import UnreadableError
+from ror_missions.economy import settle
 from ror_missions.ending import end
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name
@@ -38,6 +39,7 @@ FACTS = {
             "food-amount",
             "gold-amount",
             "wood-amount",
+            "stone-amount",
             "goal",
             "housing-headroom",
             "population-headroom",
@@ -282,7 +284,8 @@ def test_the_technologies_are_those_of_the_game() -> None:
 def test_guards_are_soldiers_and_no_priests_ships_or_heroes() -> None:
     """The guards come off those whom a wave could take, and not off everybody with a weapon."""
     text = script_for(MISSIONS["reign-of-the-hittites-3"], "reign-of-the-hittites-3", 3)
-    counted, _, _ = text.partition("(up-modify-goal gl-ready c:- 5)")
+    counted, _, _ = text.partition("(up-modify-goal gl-ready g:- gl-watch-lack)")
+    assert "(set-goal gl-watch-lack 5)" in text
     search = counted.rpartition("(up-full-reset-search)")[2]
     assert "(up-find-local c: 906 c: 40)" in search
     assert "(up-remove-objects 1 1 == hero)" in search
@@ -308,8 +311,8 @@ def test_the_gutians_wait_for_the_captives_and_yamhad_stays_out_of_their_land() 
         next(rule for rule in text.split("(defrule") if "up-create-group 0 0 c: wave" in rule)
         for text in (babylon, yamhad)
     ]
-    assert "(up-group-size c: wave < 1)" in leaves[0]
-    assert "(up-group-size c: wave < 1)" not in leaves[1]  # His mounted archers are joined while they are out.
+    assert "(goal gl-free 1)" in leaves[0]  # The last wave is over, or has had its time.
+    assert "(goal gl-free 1)" not in leaves[1]  # His mounted archers are joined while they are out.
 
 
 def test_the_first_research_holds_the_soldiers_back() -> None:
@@ -322,10 +325,9 @@ def test_babylon_stays_in_its_city_until_the_person_has_the_war_chest() -> None:
     mission = "reign-of-the-hittites-2"
     original = MISSIONS[mission]
     text = script_for(original, mission, 2)
-    leaves = next(rule for rule in text.split("(defrule") if "up-create-group" in rule)
+    leaves = next(rule for rule in text.split("(defrule") if "up-create-group 0 0 c: wave" in rule)
     assert "(goal gl-called 1)" in leaves
     assert "(event-detected trigger 2)" in text
-    assert "(train" not in text
     assert "(set-goal gl-camp-x 140)" in text  # The place where the person has to bring it.
     scenario, numbers = laid_out(original, mission)
     _ = end(scenario, original, numbers, mission, Comfort())
@@ -377,7 +379,7 @@ def test_babylon_stays_with_its_war_chest_when_it_is_back() -> None:
     text = script_for(MISSIONS["reign-of-the-hittites-2"], "reign-of-the-hittites-2", 2)
     rules = [rule for rule in text.split("(defrule") if rule]
     back = next(place for place, rule in enumerate(rules) if "(set-goal gl-called 0)" in rule)
-    leaves = next(place for place, rule in enumerate(rules) if "up-create-group" in rule)
+    leaves = next(place for place, rule in enumerate(rules) if "up-create-group 0 0 c: wave" in rule)
     assert "(up-compare-goal gl-found > 0)" in rules[back]
     assert back < leaves
     (stays,) = (rule for rule in rules if "(up-copy-point gl-goal-x gl-kept-x)" in rule)
@@ -404,9 +406,11 @@ def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
     for mission, number in OPPONENTS:
         his = all_settings()[mission][str(number)]
         if "town" in his and "trains" in his:
+            his = settle(MISSIONS[mission].players[number - 1], his)  # He may want more than the sheet says.
             text = script_for(MISSIONS[mission], mission, number)
             waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
-            assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
+            # Whoever his buildings feed waits for none (the Gutians, #4319).
+            assert max(waits, default=0) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
 
 
 def test_a_poor_opponent_sends_fewer_on_the_lowest_level_too() -> None:

@@ -20,7 +20,7 @@ MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 SENDERS = [("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("enemies-of-rome-3", 2)]
 BUILDERS = SENDERS[:2]  # The third has no builder who writes while a wave leaves.
 LATE, PAUSE_AT_LEAST = 3000, 60  # A time after every first wave, and less than every pause.
-MODERATE = 2
+MODERATE, HARD = 2, 1
 COMPARE: dict[str, Callable[[int, int], bool]] = {
     **{"==": operator.eq, "!=": operator.ne, ">=": operator.ge},
     **{"<=": operator.le, ">": operator.gt, "<": operator.lt},
@@ -37,7 +37,7 @@ def _lines(part: str) -> list[list[str]]:
     return [str(found[1]).split() for found in re.finditer(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)]
 
 
-class _Stand:
+class Stand:
     def __init__(self, text: str) -> None:
         plain = "\n".join(line.partition(";")[0] for line in text.splitlines())
         self.names: dict[str, int] = {
@@ -54,7 +54,11 @@ class _Stand:
         self.home: int = 0  # How often the wave was sent home.
         self.timer: bool = False
         self.builds: bool = False  # Whether a builder of the town finds his reason.
+        self.out: bool = False  # Whether the search holds only those who are out with a wave.
+        self.sees: bool = False  # Whether the search holds something of the person.
         self.time: int = 0
+        self.level: int = MODERATE
+        self.store: int = 0  # Of each of wood, gold and stone.
 
     def value(self, word: str) -> int:
         return self.names.get(word, int(word) if word.lstrip("-").isdigit() else 0)
@@ -67,7 +71,9 @@ class _Stand:
             case ["true"]:
                 found = True
             case ["difficulty", how, level]:
-                found = COMPARE[how](MODERATE, int(level))
+                found = COMPARE[how](self.level, int(level))
+            case ["wood-amount" | "gold-amount" | "stone-amount", how, amount]:
+                found = COMPARE[how](self.store, int(amount))
             case ["goal", name, other]:
                 found = self.goal(name) == self.value(other)
             case ["up-compare-goal", name, how, other]:
@@ -77,6 +83,8 @@ class _Stand:
                 found = self.timer
             case ["up-group-size", "c:", "wave", how, size]:
                 found = COMPARE[how](self.group, int(size))
+            case ["up-set-target-object", "2" | "search-remote", *_]:
+                found = self.sees
             case [word, *_]:
                 found = self.builds and word in BUILDER
             case _:
@@ -94,8 +102,11 @@ class _Stand:
             case ["up-get-fact", "game-time", _, name]:
                 self.goals[self.value(name)] = self.time
             case ["up-get-search-state", name]:
-                for place, value in enumerate((30, 30, 0, 0)):  # 30 of our own are there.
+                found = self.group if self.out else 30  # 30 of our own are there, and 30 of the person once looked for.
+                for place, value in enumerate((found, found, 30 * self.sees, 30 * self.sees)):
                     self.goals[self.value(name) + place] = value
+            case ["up-full-reset-search"] | ["up-remove-objects", _, _, "!=", "wave"] | ["up-find-remote", *_]:
+                self._searches(action[0])
             case ["up-create-group", _, _, "c:", "wave"]:
                 self.picked = 3
             case ["up-reset-group", "c:", "wave"]:
@@ -104,6 +115,10 @@ class _Stand:
                 self.home += 1
             case _:
                 pass
+
+    def _searches(self, word: str) -> None:
+        self.sees = word == "up-find-remote" or (self.sees and word == "up-remove-objects")
+        self.out = word == "up-remove-objects"
 
     def turn(self, *, timer: bool = False, builds: bool = False) -> None:
         self.timer, self.builds = timer, builds
@@ -117,16 +132,20 @@ class _Stand:
                         self.do(action)
 
 
-def _begun(mission: str, number: int) -> _Stand:
+def _script_of(mission: str, number: int) -> str:
+    return script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number)
+
+
+def _begun(mission: str, number: int) -> Stand:
     """Run a script through its first passes, and then on to a time after every first wave."""
-    stand = _Stand(script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number))
+    stand = Stand(_script_of(mission, number))
     for _ in range(3):
         stand.turn()
     stand.time = LATE
     return stand
 
 
-def _picks(stand: _Stand, *, timer: bool = False) -> _Stand:
+def _picks(stand: Stand, *, timer: bool = False) -> Stand:
     for _ in range(4):
         stand.turn(timer=timer)
         if stand.picked:
@@ -134,7 +153,7 @@ def _picks(stand: _Stand, *, timer: bool = False) -> _Stand:
     raise AssertionError("No wave was picked.")
 
 
-def _stays_out(stand: _Stand, *, timer: bool = False, builds: bool = False) -> None:
+def _stays_out(stand: Stand, *, timer: bool = False, builds: bool = False) -> None:
     for _ in range(3):
         stand.turn(timer=timer, builds=builds)
     assert stand.group
@@ -161,3 +180,71 @@ def test_a_wave_stays_out_when_the_timer_of_the_orders_runs_out_as_it_leaves(mis
 def test_mounted_archers_are_counted_before_new_ones_join_them() -> None:
     """They may be joined while they are out. Picked again in every pass, they were never counted, and got no order."""
     _stays_out(_picks(_begun("reign-of-the-hittites-2", 4)))
+
+
+def test_survivors_do_not_hold_up_the_next_wave_for_long() -> None:
+    """One wave left 15 minutes after the last, because a few of that one stood in the town of the person."""
+    stand = _picks(_begun("ascent-of-egypt-12", 2))
+    _stays_out(stand)
+    due = stand.goal("gl-next-wave")
+    for stand.time in (due, due + 30):  # They may still be fighting, so the next one waits a little.
+        stand.turn()
+        stand.turn()
+        assert not stand.picked, stand.time
+    stand.time = due + 90
+    _ = _picks(stand)
+    assert not stand.home  # Nobody was called back from a fight.
+    _stays_out(stand)
+
+
+def test_on_hard_the_next_wave_hardly_waits_for_survivors() -> None:
+    """A few who stay in the town of the person are the normal case, and the pause is two and a half minutes."""
+    stand = Stand(_script_of("ascent-of-egypt-12", 2))
+    stand.level = HARD
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    _stays_out(_picks(stand))
+    due = stand.goal("gl-next-wave")
+    stand.time = due
+    _ = _picks(stand)
+    assert not stand.home
+
+
+# The Persian Army and Eber-Nari of Alexander the Great, and the Huns. Each builds a Wonder, and does not press.
+WITH_A_WONDER = [("glory-of-greece-8", 3), ("glory-of-greece-8", 4), ("imperium-romanum-5", 2)]
+
+
+def _survivors_out(mission: str, number: int, level: int) -> tuple[Stand, int]:
+    """Let a wave leave and live on, and give the second at which the next one is due."""
+    stand = Stand(_script_of(mission, number))
+    stand.level = level
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    _stays_out(_picks(stand))
+    return stand, stand.goal("gl-next-wave")
+
+
+@pytest.mark.parametrize(("has", "begun"), [(0, 1), (1000, 0)])
+@pytest.mark.parametrize(("mission", "number"), WITH_A_WONDER)
+def test_on_hard_nothing_holds_his_wave_once_his_wonder_is_begun_or_paid(
+    mission: str, number: int, has: int, begun: int
+) -> None:
+    """Seen on Hard: the Persian Army waited twice its pause, with its Wonder standing (#4325)."""
+    stand, due = _survivors_out(mission, number, HARD)
+    stand.store, stand.goals[stand.value("gl-wonder-state")] = has, begun
+    stand.time = due
+    _ = _picks(stand)
+
+
+@pytest.mark.parametrize(("level", "has"), [(HARD, 999), (MODERATE, 1000)])
+@pytest.mark.parametrize(("mission", "number"), WITH_A_WONDER)
+def test_else_whoever_builds_a_wonder_waits_as_before(mission: str, number: int, level: int, has: int) -> None:
+    """While he saves for it on Hard, and on Moderate whatever he has."""
+    stand, due = _survivors_out(mission, number, level)
+    stand.store = has
+    stand.time = due + 90
+    stand.turn()
+    stand.turn()
+    assert not stand.picked

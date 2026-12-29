@@ -1,0 +1,79 @@
+; Who stands although his wave was ordered on, and has nothing in front of him to hit, is at a place that he cannot
+; reach. After about a minute the wave goes home, so that nobody stands there for good.
+; What the look around says has goals of its own, so that what others have seen stays.
+(defconst gl-stuck-found 393)
+(defconst gl-stuck-others 395)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-stuck 0)
+    (set-goal gl-stuck-others 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-left 1)
+=>
+    (set-goal gl-stuck 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-moved >= 2)
+=>
+    (set-goal gl-stuck 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 4)
+=>
+    (up-modify-goal gl-stuck c:+ 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-moved < 2)
+    (up-compare-goal gl-distance <= 8)
+=>
+    (up-modify-goal gl-stuck c:+ 1)
+)
+
+; Who is busy with a building or a villager close by does not stand for nothing. A tower shoots from farther off than
+; the fight of the nearest looks.
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-stuck > 0)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: building-class c: 40)
+    (up-find-remote c: villager-class c: 40)
+    (up-get-search-state gl-stuck-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-stuck > 0)
+    (up-compare-goal gl-stuck-others > 0)
+=>
+    (set-goal gl-stuck 0)
+)
+
+; In the pass of its pick the new wave is not the one that stood.
+(defrule
+    (up-compare-goal gl-stuck c:>= stuck-passes)
+    (up-compare-goal gl-left != 2)
+    (up-group-size c: wave > 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-target-point gl-home-x action-move -1 -1)
+    (up-modify-group-flag 0 c: wave)
+    (up-reset-group c: wave)
+    (set-goal gl-stuck 0)
+    (set-goal gl-order 3)  ; The order home stands: the rules that follow send nobody on.
+)

@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e29289eef20c4673 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c222c0815e5e4634 -->
 
 ## 1. Factions
 
@@ -10,12 +10,12 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 700, 200, 800, 0 |
-| Elamites (2) | red | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (3) | yellow | Assyrian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (4) | brown (here purple) | Persian | Bronze Age | 50 | 0, 0, 0, 0 |
-| Elamites (5) | orange | Persian | Iron Age | 50 | 0, 0, 0, 0 |
-| Babylonians (6) | green | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 700, 200, 800, 0 |
+| Elamites (2) | red | Assyrian | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Elamites (3) | yellow | Assyrian | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Elamites (4) | brown (here purple) | Persian | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Elamites (5) | orange | Persian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Babylonians (6) | green | Babylonian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Elamites (2), Elamites (3), Elamites (4), Elamites (5); ally of Babylonians (6)
 - Elamites (2): ally of Elamites (3), Elamites (4), Elamites (5), Babylonians (6)

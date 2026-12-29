@@ -47,8 +47,9 @@ def test_he_trains_villagers_from_what_he_starts_with(number: int) -> None:
 @pytest.mark.parametrize("number", THEIRS)
 @pytest.mark.parametrize("level", SHARES)
 def test_his_villagers_pay_for_a_whole_wave_in_the_time_between_two(number: int, level: str) -> None:
+    """By the pause of the sheet. Attacks that come sooner than that wait for the wood (#4285)."""
     values = numbers(level, _his(number))
-    minutes = values["gl-pause"] / MINUTE
+    minutes = _his(number).get("attack", {}).get("pause", 5) * SHARES[level].minutes
     transport = TRANSPORT_WOOD if "landing" in _his(number) else 0
     assert _a_minute(level, number, 1) * minutes >= values["gl-largest"] * SHIP_WOOD + transport
 

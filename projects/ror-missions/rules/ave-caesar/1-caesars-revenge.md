@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: cfdaf51653918208 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 773e7c1006f31625 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 400, 400, 0, 300 |
-| Rhodian Pirates (2) | red | Minoan | Tool Age | 50 | 200, 500, 100, 0 |
-| Cretan Pirates (3) | yellow | Greek | Iron Age | 50 | 500, 800, 500, 0 |
-| Cilician Pirates (4) | brown (here purple) | Roman | Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 (ours 200) | 400, 400, 0, 300 |
+| Rhodian Pirates (2) | red | Minoan | Tool Age | 50 (ours 200) | 200, 500, 100, 0 |
+| Cretan Pirates (3) | yellow | Greek | Iron Age | 50 (ours 200) | 500, 800, 500, 0 |
+| Cilician Pirates (4) | brown (here purple) | Roman | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Rhodian Pirates (2), Cretan Pirates (3), Cilician Pirates (4)
 - Rhodian Pirates (2): ally of Cretan Pirates (3), Cilician Pirates (4)

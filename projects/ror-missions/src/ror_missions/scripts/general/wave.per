@@ -29,6 +29,7 @@
 
 ; A wave that found nobody in 15 minutes goes home.
 (defrule
+    (goal gl-left 0)  ; Who has just left has no end of its own yet.
     (up-compare-goal gl-time g:>= gl-wave-ends)
     (up-group-size c: wave > 0)
 =>

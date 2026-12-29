@@ -57,6 +57,7 @@ _Changes = TypedDict(
     {
         "war from the start": dict[str, list[list[int]]],
         "war when the alliance ends": dict[str, list[int]],
+        "war when you take or destroy": dict[str, dict[str, list[int]]],  # His half of the map, west to east.
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
         "handed over by a trigger": dict[str, list[list[int]]],  # A place in a camp of nobody without a building.
         "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
@@ -88,6 +89,12 @@ def missions_with_changes() -> set[str]:
 def wakes(mission: str) -> list[int]:
     """Give the players who go to war with the person when he has them no longer as an ally."""
     return _changes()["war when the alliance ends"].get(mission, [])
+
+
+def harmed(mission: str) -> dict[int, tuple[int, int]]:
+    """Give those who see you as an ally until you harm them, each with his half of the map from west to east."""
+    halves = _changes()["war when you take or destroy"].get(mission, {})
+    return {int(number): (west, east) for number, (west, east) in halves.items()}
 
 
 def tribute(mission: str) -> Tribute | None:
@@ -148,6 +155,13 @@ def _as_saved(value: float) -> float:
     return struct.unpack("<f", struct.pack("<f", value))[0]
 
 
+def _height(original: Original, x: float, y: float) -> int:
+    """Give the height of the ground, at which a thing has to stand so that it does not stand sunk in a hill."""
+    if x >= original.width or y >= original.height:  # Only a small map that a test made up is left so.
+        return 0
+    return original.heights[int(y) * original.width + int(x)]
+
+
 def _placed(original: Original, mission: str) -> Original:
     """Put what a player gets beside what the file gives him, with numbers that nothing else has."""
     if not (extra := _changes()["placed at the start"].get(mission)):
@@ -159,7 +173,7 @@ def _placed(original: Original, mission: str) -> Original:
         new = list[Object]()
         for kind, x, y in placed:
             number += 1
-            new.append(Object(number, kind, _as_saved(x), _as_saved(y)))
+            new.append(Object(number, kind, _as_saved(x), _as_saved(y), _height(original, x, y)))
         place = int(owner) - 1
         players[place] = replace(players[place], objects=(*players[place].objects, *new))
     return replace(original, players=tuple(players))
