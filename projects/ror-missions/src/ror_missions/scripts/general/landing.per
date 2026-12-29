@@ -351,6 +351,7 @@
     (set-goal gl-mark-landed 1)
 )
 
+; trips-before
 (defrule
     (timer-triggered 6)
     (goal gl-landing-step 4)
@@ -364,6 +365,8 @@
     (set-goal gl-landing-step 0)
     (up-modify-goal gl-landing-at g:+ gl-landing-pause)
 )
+
+; trips-after
 
 ; escort
 ; Whoever of them stands at the place of the round has reached it.

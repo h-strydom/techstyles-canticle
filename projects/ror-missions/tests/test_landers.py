@@ -221,3 +221,10 @@ def test_the_archers_of_the_first_punic_war_are_near_enough_to_board() -> None:
     assert start
     ranges = [e for e in ALL["the-first-punic-war-3"].players[2].objects if object_name(e.kind) == "Archery Range"]
     assert all(math.dist(start, (each.x, each.y)) <= plan.get("near", 30) for each in ranges)
+
+
+def test_whoever_was_set_ashore_is_not_picked_for_a_wave_as_well() -> None:
+    """A Bowman at the Yamato got the order of an errand and that of a wave in one pass."""
+    picking = [rule for rule in _rules("yamato-6", 2) if "up-find-local c: 913 g: gl-siege" in rule]
+    assert picking
+    assert all("(up-remove-objects 1 73 == landed)" in rule for rule in picking)

@@ -8,19 +8,19 @@ ABOARD = (
 STEPS_BACK = "A skirmisher who is told to shoot and stands too near is told to step back in the same pass. It is meant."
 
 # Opponent and check.
+# Only where a man without a mark reads 0, which is the mark of a guard: the game read -2 (F-0052).
+UNMARKED_AS_GUARD = "He counts as a guard set free, and is picked for a wave and to board."
 CANNOT = {
     ("yamato-4.2", "attack first"): FAR_TARGETS,
     ("glory-of-greece-5.2", "landing first"): ABOARD,
     ("the-first-punic-war-2.2", "landing first"): ABOARD,
     ("reign-of-the-hittites-2.4", "orders"): STEPS_BACK,
+    ("yamato-6.2", "orders"): UNMARKED_AS_GUARD,
 }
 
 # Faults that stood before the second round of repairs (at 9ea7912) and still stand. They are not yet understood well
 # enough to be judged as the model's own, and they are left out so that a new one is seen.
-OPEN = {
-    ("enemies-of-rome-1.3", "called"): "A Cavalry that stands 20 tiles off gets no order. #4312.",
-    ("yamato-6.2", "orders"): "One Improved Bowman gets the order of an errand and that of a wave in one pass. #4312.",
-}
+OPEN: dict[tuple[str, str], str] = {}
 
 # Words of our scripts that the model does not know: buildings, the economy, research, the town under attack and the
 # signals that a script gives to triggers. A fact of these is never true and an action does nothing. A new word has to

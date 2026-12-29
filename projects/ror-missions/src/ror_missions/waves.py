@@ -162,6 +162,8 @@ def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
     # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
     boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    if _boards(settings):  # Who was set ashore has orders of his own (landing.per): two in one pass cancel out.
+        boarding.append("up-remove-objects search-local object-data-group-flag == landed")
     if _counts_home(settings):  # Who is still out from the last wave is not at home.
         boarding.append("up-remove-objects search-local object-data-group-flag == wave")
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
