@@ -233,7 +233,7 @@ def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> Non
             if name.lower() in attack.get("stays", [])
         )
         guards = 0 if attack.get("how") == "ships" else settings.get("guards", 0)  # A guard takes no ship (waves.py).
-    assert soldiers >= values["gl-largest"] + max(guards - kept, 0)
+        assert soldiers >= values["gl-largest"] + max(guards - kept, 0)
 
 
 @each_opponent
