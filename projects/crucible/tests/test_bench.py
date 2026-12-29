@@ -6,9 +6,10 @@ from typing import cast
 import pytest
 from bench_matches import GAME, content, given, planned, repository
 
+from crucible.bench.fresh import StaleError
 from crucible.bench.judge import NOT_MEASURABLE, PROVEN, WRONG, judge
 from crucible.bench.plan import Line, Plan
-from crucible.bench.record import Places, StaleError, record, unbacked
+from crucible.bench.record import Places, record, unbacked
 from crucible.bench.result import UnreadableError, read
 from crucible.civs.load import Catalogue, load
 from crucible.civs.offer import offered
