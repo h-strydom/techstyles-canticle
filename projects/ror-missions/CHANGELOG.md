@@ -17,6 +17,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
 - Naval Warfare and Siege in Canaan, on Hard: an enemy whose town has no land for Houses no longer stands without room for more people, so his ship waves and soldiers go on.
 - Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
 - Discoveries: a hint says that the white horses of which the narrator tells are stone circles here.

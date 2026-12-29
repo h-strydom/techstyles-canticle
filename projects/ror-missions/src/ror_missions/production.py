@@ -15,7 +15,7 @@ import re
 from ror_missions.names import object_name
 from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
-from ror_missions.settings import Settings, presses, rome_id
+from ror_missions.settings import Settings, numbers, presses, rome_id
 from ror_missions.surplus import RICH
 
 HARD = "difficulty <= 1"
@@ -105,6 +105,21 @@ def build(settings: Settings, waits: list[str]) -> str:
             [*facts, f"wood-amount >= {SPARE_WOOD}", f"can-build {kind}"], [f"build {kind}", "set-goal gl-built 1"]
         )
     return "\n".join(rules.lines)
+
+
+def extra(settings: Settings) -> int:
+    """Give how many soldiers and ships a rich town of Hard trains beyond the numbers of its sheet, at the most."""
+    if not weights(settings):
+        return 0
+    feeds = settings.get("paid", {}).get("hard", {}).get("makers", ECONOMY[-1][1])
+    over = min(ECONOMY[-1][1], feeds)  # The buildings less two, and two more for who is rich.
+    found = numbers("hard", settings)
+    wanted = {kind: found[f"gl-wanted-{place}"] for place, kind in enumerate(settings.get("trains", {}), 1)}
+    for step in settings.get("army", []):  # What a step adds grows too.
+        for kind, number in step.get("trains", {}).items():
+            wanted[kind] = wanted.get(kind, 0) + number
+    most = {*settings.get("most", {}), *settings.get("counted", [])}
+    return sum(number * over // 4 for kind, number in wanted.items() if kind in GROWS - most)
 
 
 def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int) -> None:
