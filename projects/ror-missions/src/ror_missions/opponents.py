@@ -52,6 +52,7 @@ from ror_missions.shores import (
     cut_off,
     firing,
     looks,
+    moored,
     offshore,
     over_water,
     shore,
@@ -302,7 +303,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
         goal = plan.get("goal")
         first, *others = _beaches(original, player, plan)
         haven = plan.get("harbour")
-        harbour = (haven[0], haven[1]) if haven else boarding(player, None)
+        harbour = (haven[0], haven[1]) if haven else moored(original, player)
         landing = Landing(
             beach=first,
             spare=others[0] if others else None,
