@@ -15,12 +15,14 @@ from ror_missions.conversion import left_out
 from ror_missions.economy import settle
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
+from ror_missions.production import extra
 from ror_missions.settings import SHARES, Settings, all_settings, numbers
 from scenarios.library import Scenario, new_trigger
 
 ROOM = 4  # The resource of a trigger: room for people.
 ADD = 2  # The operation of a trigger.
 A_BUILDING = 4  # People that a House or a Town Center holds, seen in Return of Rome on 2026-12-27.
+LIMIT = 200  # The population limit of every player, which room beyond does not lift.
 SPARE = 8  # For whoever has a town: enough for some villagers, who then build Houses.
 
 
@@ -41,7 +43,7 @@ def make_room(scenario: Scenario, original: Original, mission: str) -> None:
         has_town = "town" in his
         need = people + (SPARE if has_town else max(SPARE, _all_wanted(his, player)))
         if his.get("town", {}).get("crowded"):
-            need = people + _everybody(his, player)
+            need = min(LIMIT, people + _everybody(his, player))
         elif has_town and room > people:
             continue
         if room >= need:
@@ -54,9 +56,10 @@ def make_room(scenario: Scenario, original: Original, mission: str) -> None:
 
 
 def _everybody(his: Settings, player: Player) -> int:
-    """Count the villagers and soldiers that a town can ever want, on the level that wants most.
+    """Count the villagers, soldiers and ships that a town can ever want, on the level that wants most.
 
-    His script wants more villagers where his attacks ask for them (economy.py), so the settled settings count.
+    His script wants more villagers where his attacks ask for them (economy.py), so the settled settings count. A rich
+    town of Hard trains beyond its numbers with each building that it adds (production.py), so those count too.
     """
     ready = with_army(settle(player, his), player)
     villagers = max(numbers(level, ready)["gl-villagers-wanted"] for level in SHARES)
@@ -64,7 +67,7 @@ def _everybody(his: Settings, player: Player) -> int:
     soldiers = max(
         sum(v for name, v in numbers(level, ready).items() if name.startswith("gl-wanted-")) for level in SHARES
     )
-    return villagers + soldiers + steps
+    return villagers + soldiers + steps + extra(ready)
 
 
 def _all_wanted(his: Settings, player: Player) -> int:

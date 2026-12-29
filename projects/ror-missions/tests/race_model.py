@@ -40,7 +40,8 @@ class Saving:
 
     def __init__(self, script: str, level: dict[str, int]) -> None:
         named = [rule for rule in rules(script) if "gl-keeps" in rule or "gatherer-percentage" in rule]
-        self.rules = [rule for rule in named if "(difficulty" not in rule]  # The numbers of the level are given.
+        # The numbers of the level are given. Nobody here has wood, so the emergency of a weak town (#4326) stays out.
+        self.rules = [rule for rule in named if "(difficulty" not in rule and "gl-starved" not in rule]
         self.goals = dict(level)
         self.share = [100, 0]  # Food and wood.
         self._done = set[int]()
