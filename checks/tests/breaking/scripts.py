@@ -121,6 +121,12 @@ def test_that_expects_nothing(repo: Repo) -> None:
     _add(repo, TEST, 'test("looks", () => {\n  roll();\n});\n')
 
 
+@refused("TST-6", "tests", "did not run")
+def test_that_is_switched_off_through_a_name(repo: Repo) -> None:
+    code = 'const off = { skip: true };\ntest("waits", off, () => {\n  expect(1).toBe(1);\n});\n'
+    _add(repo, TEST, code)
+
+
 @refused("CHK-4", "ts-lint", "disable directive")
 def exception_that_covers_nothing(repo: Repo) -> None:
     _add(repo, DOOR, "// oxlint-disable-next-line no-debugger -- there was one\nexport const calm = 1;\n")

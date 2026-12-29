@@ -46,4 +46,4 @@ A TypeScript test is never switched off or left as the only one that runs, and e
 
 - Source: [oxlint, vitest rules](https://oxc.rs/docs/guide/usage/linter/rules)
 - Mark: our own judgement
-- Check: in place (`ts-lint`)
+- Check: in place (`ts-lint`, `tests`): the linter and a reading of the test files refuse the ways to switch a test off, and the run of the tests refuses one that did not run
