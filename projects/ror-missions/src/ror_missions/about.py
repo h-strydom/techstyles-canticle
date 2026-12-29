@@ -10,7 +10,7 @@ def description(title: str) -> str:
         f"{title} of Age of Empires: Definitive Edition, for Return of Rome, with new computer opponents.\n\n"
         f"Feedback and bug reports: {REPOSITORY}\n\n"
         "Age of Empires: Definitive Edition and Age of Empires II: Definitive Edition © Microsoft Corporation. "
-        'Canticle was created under Microsoft\'s "Game Content Usage Rules" '
+        f'{title} was created under Microsoft\'s "Game Content Usage Rules" '
         "(https://www.xbox.com/en-US/developers/rules) using assets from these games, "
         "and it is not endorsed by or affiliated with Microsoft."
     )
