@@ -64,10 +64,10 @@ GIVEN = {
     ("the-rise-of-rome-6", 4): 19,
     ("voices-of-babylon-8", 2): 12,
     # Towns without land for their Houses (`crowded`): room for all that they want.
-    ("ascent-of-egypt-10", 2): 105,
+    ("ascent-of-egypt-10", 2): 100,
     ("ascent-of-egypt-12", 2): 140,
     ("glory-of-greece-3", 3): 27,
-    ("voices-of-babylon-2", 3): 70,
+    ("voices-of-babylon-2", 3): 65,
     ("reign-of-the-hittites-3", 3): 104,
 }
 ADD = 2  # The operation of a trigger. Another one would set the room, and take away that of his Houses.
@@ -163,7 +163,8 @@ def test_a_town_without_land_has_room_for_what_its_buildings_add() -> None:
     player = wanted(original, "ascent-of-egypt-10", Comfort()).players[1]
     found = numbers("hard", with_army(settle(player, all_settings()["ascent-of-egypt-10"]["2"]), player))
     transports = found["gl-wanted-1"]
-    grown = sum(found[f"gl-wanted-{place}"] for place in (2, 3, 4))  # Scout Ships, Bowmen and Clubmen.
+    ships = found["gl-wanted-2"] + found["gl-largest"]  # Scout Ships: the sheet's, and those of one wave out.
+    grown = sum(found[f"gl-wanted-{place}"] for place in (3, 4))  # Bowmen and Clubmen.
     ((_, _, added),) = _given()["ascent-of-egypt-10", 2]
     standing = 5  # Four Houses and the Town Center.
-    assert 4 * standing + added >= min(MOST, found["gl-villagers-wanted"] + transports + grown * 5 // 2)
+    assert 4 * standing + added >= min(MOST, found["gl-villagers-wanted"] + transports + ships + grown * 5 // 2)

@@ -201,3 +201,16 @@ def test_a_weak_town_without_food_for_a_villager_takes_cutters_to_the_food() -> 
 
 def test_only_a_weak_town_has_the_plain_emergency() -> None:
     assert not [r for r in _rules(*GREECE) if "gl-starved" in r]
+
+
+NAVY = ("ascent-of-egypt-10", 2)
+
+
+def test_who_attacks_by_sea_gets_no_more_ships_than_one_wave_beyond_the_sheet() -> None:
+    """Naval Warfare on Hard: with room for all, 19 warships stood there where the sheet says 9 (#4326)."""
+    mine = _rules(*NAVY)
+    (ships,) = (r for r in mine if "(up-modify-goal gl-more-2 g:+ gl-ships-out)" in r)
+    assert HARD in ships
+    assert "(up-modify-goal gl-ships-out g:min gl-largest)" in ships
+    assert not [r for r in mine if "(up-modify-goal gl-more-2 g:+ gl-part)" in r]
+    assert [r for r in mine if "(up-modify-goal gl-more-3 g:+ gl-part)" in r]  # His soldiers grow as before.

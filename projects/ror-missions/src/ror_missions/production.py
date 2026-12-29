@@ -11,12 +11,14 @@ and only where his attacks press (settings.py).
 """
 
 import re
+from collections.abc import Iterable
 
 from ror_missions.names import object_name
 from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import Settings, numbers, presses, rome_id
 from ror_missions.surplus import RICH
+from ror_missions.trickle import SHIPS
 
 HARD = "difficulty <= 1"
 TRAINS_AT = {
@@ -37,6 +39,7 @@ WANTED = r"g:< gl-wanted-(\d+)"
 SPARE_WOOD = 300  # The dearest of these buildings costs 200, so a Farm or a House can still be paid.
 # Goals, all under 512: that is the limit of the older game, and nobody has shown more for Return of Rome.
 TARGET, MAKERS, BUILT, PART, OVER, ROOM, RESERVE, MORE = 249, 250, 251, 252, 253, 254, 255, 256  # `MORE` and on.
+SHIPS_OUT = 290  # And three more, for the search that counts the ships of the waves that are out.
 # What grows with the buildings. Siege weapons, healers and transports keep the numbers of the sheet.
 GROWS = frozenset(name for building, names in TRAINS_AT.items() if building != "Siege Workshop" for name in names)
 
@@ -107,6 +110,17 @@ def build(settings: Settings, waits: list[str]) -> str:
     return "\n".join(rules.lines)
 
 
+def by_sea(settings: Settings, kinds: Iterable[str]) -> list[str]:
+    """Name those of `kinds` that are the ships of his waves: none where his waves walk.
+
+    He owns no more of them than the sheet says for the level, and those of one wave that is out. With more they took
+    the wood of his landings.
+    """
+    if settings.get("attack", {}).get("how") != "ships":
+        return []
+    return [kind for kind in kinds if kind in SHIPS]
+
+
 def extra(settings: Settings) -> int:
     """Give how many soldiers and ships a rich town of Hard trains beyond the numbers of its sheet, at the most."""
     if not weights(settings):
@@ -119,7 +133,9 @@ def extra(settings: Settings) -> int:
         for kind, number in step.get("trains", {}).items():
             wanted[kind] = wanted.get(kind, 0) + number
     most = {*settings.get("most", {}), *settings.get("counted", [])}
-    return sum(number * over // 4 for kind, number in wanted.items() if kind in GROWS - most)
+    ships = by_sea(settings, wanted)
+    out = found["gl-largest"] if ships else 0
+    return out + sum(number * over // 4 for kind, number in wanted.items() if kind in GROWS - most - set(ships))
 
 
 def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int) -> None:
@@ -146,8 +162,11 @@ def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int)
     rules.rule([HARD, *RICH], ["up-modify-goal gl-over c:+ 2"])  # A rich town keeps half a sheet more.
     # Whoever only replaces what he loses keeps his number.
     most = {*settings.get("most", {}), *settings.get("counted", [])}
-    grown = [place for place in places if kinds[place - 1] in GROWS - most]
+    ships = by_sea(settings, [kinds[place - 1] for place in places])
+    grown = [place for place in places if kinds[place - 1] in GROWS - most - set(ships)]
     _room(rules, [place for place in places if place not in grown])
+    if ships:
+        _ships_out(rules, kinds.index(ships[0]) + 1)
     for place in grown:
         rules.rule(
             [HARD],
@@ -159,6 +178,20 @@ def train_more(rules: Rules, settings: Settings, kinds: list[str], written: int)
             ],
         )
     rules.lines += [re.sub(WANTED, r"g:< gl-more-\1", line) for line in training]
+
+
+def _ships_out(rules: Rules, place: int) -> None:
+    """Let him make up on Hard for the ships of one wave that is out, for the kind of this place."""
+    rules.constant("gl-ships-out", SHIPS_OUT)
+    search = [
+        "up-full-reset-search",
+        "up-find-local c: warship-class c: 40",
+        "up-remove-objects search-local object-data-group-flag != wave",
+        "up-get-search-state gl-ships-out",
+    ]
+    rules.rule([HARD], search)
+    more = ["up-modify-goal gl-ships-out g:min gl-largest", f"up-modify-goal gl-more-{place} g:+ gl-ships-out"]
+    rules.rule([HARD], more)
 
 
 def _room(rules: Rules, kept: list[int]) -> None:
