@@ -1,0 +1,127 @@
+"""Writes what a result file showed, and the proofs that follow from it. Nothing else writes a proof."""
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import TypedDict, cast
+
+from crucible.bench import result
+from crucible.bench.judge import PROVEN, WRONG, Verdict, judge
+from crucible.bench.plan import Plan, Stored, from_stored
+from crucible.civs.load import DATA, Catalogue
+from crucible.civs.offer import digest
+
+RECORDS = "projects/crucible/proofs"
+_BUILD = re.compile(r"^Current build: (\S+)$", re.MULTILINE)
+
+
+class _Record(TypedDict):
+    plan: Stored
+    values: list[tuple[int, int, float]]
+
+
+@dataclass(frozen=True)
+class Places:
+    """Where a reading is written: the records into the repository, the proofs into the data."""
+
+    repository: Path
+    data: Path = DATA
+
+
+class StaleError(Exception):
+    """The match was played with another version of the game."""
+
+
+def current_build(repository: Path) -> str:
+    """Give the version of the game that the findings count as current."""
+    text = (repository / "research/findings/README.md").read_text(encoding="utf-8")
+    if not (found := _BUILD.search(text)):
+        raise StaleError("The findings do not name a current build.")
+    return found[1]
+
+
+def match_name(plan: Plan, verdict: Verdict) -> str:
+    """Give what a result file calls the match of one version. Only a proven one is written this way."""
+    return f"bench-{plan.mark} {verdict.subject.key} {verdict.subject.version}"
+
+
+def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, data: Path) -> None:
+    folder = data / "proofs"
+    for verdict in (v for v in verdicts if v.what in (PROVEN, WRONG)):
+        subject = verdict.subject
+        if subject.twisted:
+            continue
+        path = folder / f"{subject.key.split('/')[0]}.json"
+        found = (
+            cast("dict[str, dict[str, object]]", json.loads(path.read_text(encoding="utf-8"))) if path.exists() else {}
+        )
+        versions = found.setdefault(subject.key, {})
+        if verdict.what == WRONG:
+            _ = versions.pop(subject.version, None)
+        else:
+            versions[subject.version] = {
+                "results": f"{RECORDS}/bench-{plan.mark}.json",
+                "match": match_name(plan, verdict),
+                "effects": subject.effects,
+                "game": game,
+                "date": date,
+            }
+        folder.mkdir(parents=True, exist_ok=True)
+        text = json.dumps({key: each for key, each in found.items() if each}, indent=1, sort_keys=True)
+        _ = path.write_text(text + "\n", encoding="utf-8")
+
+
+def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
+    """Name the proofs that no record of the bench bears out, such as one that somebody wrote by hand."""
+    found: list[str] = []
+    for piece in catalogue.pieces.values():
+        for version, proof in piece.proofs.items():
+            if not proof.results.startswith(f"{RECORDS}/"):
+                found.append(f"{piece.key} {version}")
+                continue
+            path = repository / proof.results
+            if not path.is_file() or proof.effects != digest(piece.versions[version]):
+                continue  # `offer` refuses these already.
+            kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
+            plan = from_stored(kept["plan"])
+            values = {(line, stage): value for line, stage, value in kept["values"]}
+            verdicts = judge(catalogue, plan, values)
+            if proof.match not in {match_name(plan, v) for v in verdicts if v.what == PROVEN}:
+                found.append(f"{piece.key} {version}")
+    return found
+
+
+def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Places) -> list[Verdict]:
+    """Judge a result file, keep what it said in the repository and write the proofs.
+
+    Raises:
+        StaleError: the game of the match is not the current one.
+        result.UnreadableError: the file is not the result of this match.
+    """
+    if game != (current := current_build(places.repository)):
+        raise StaleError(f"The match was played with {game}, and the current build is {current}.")
+    content = file.read_bytes()
+    values = result.read(content, plan.mark)
+    verdicts = judge(catalogue, plan, values)
+    date = datetime.fromtimestamp(file.stat().st_mtime, UTC).date().isoformat()
+    kept = {
+        "game": game,
+        "date": date,
+        "file": hashlib.sha256(content).hexdigest(),
+        "plan": asdict(plan),
+        "values": [[line, stage, value] for (line, stage), value in sorted(values.items())],
+        "proven": [match_name(plan, v) for v in verdicts if v.what == PROVEN],
+        "others": [
+            {"piece": v.subject.key, "version": v.subject.version, "what": v.what, "why": v.why}
+            for v in verdicts
+            if v.what != PROVEN
+        ],
+    }
+    path = places.repository / RECORDS / f"bench-{plan.mark}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _ = path.write_text(json.dumps(kept, separators=(",", ":")) + "\n", encoding="utf-8")
+    _write_proofs(plan, verdicts, game, date, places.data)
+    return verdicts

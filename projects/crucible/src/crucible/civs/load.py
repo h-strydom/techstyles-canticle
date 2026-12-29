@@ -89,6 +89,14 @@ def _proof(civ: str, raw: dict[str, str]) -> Proof:
     return proof
 
 
+def _bench_proofs(folder: Path) -> dict[str, dict[str, dict[str, str]]]:
+    """Read what the test bench wrote, apart from the pieces themselves."""
+    found: dict[str, dict[str, dict[str, str]]] = {}
+    for path in sorted((folder / "proofs").glob("*.json")):
+        found |= cast("dict[str, dict[str, dict[str, str]]]", _read(path))
+    return found
+
+
 def _piece(civ: str, raw: _Piece, *, proposed: bool) -> Piece:
     if raw["slot"] not in SLOTS or not set(raw["versions"]) <= set(VERSIONS) or "normal" not in raw["versions"]:
         raise BadDataError(f"{civ} {raw['id']}: a slot or version that we do not have.")
@@ -141,9 +149,12 @@ def load(folder: Path = DATA) -> Catalogue:
         BadDataError: a piece stands twice, or an effect has no meaning.
     """
     pieces: dict[str, Piece] = {}
+    proven = _bench_proofs(folder)
     for path in sorted((folder / "civs").glob("*.json")):
         civ = cast("_Civ", _read(path))
         for raw in civ["pieces"]:
+            if by_bench := proven.get(f"{civ['civ'].lower()}/{raw['id']}"):
+                raw["proofs"] = raw.get("proofs", {}) | by_bench
             piece = _piece(civ["civ"], raw, proposed=civ.get("proposed", False))
             if piece.key in pieces:
                 raise BadDataError(f"{piece.key} stands twice.")
