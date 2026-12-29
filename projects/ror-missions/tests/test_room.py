@@ -59,7 +59,6 @@ GIVEN = {
     ("ave-caesar-4", 3): 11,
     ("enemies-of-rome-1", 4): 13,
     ("enemies-of-rome-3", 2): 183,  # Crassus grows no larger on Hard (`most`).
-    ("reign-of-the-hittites-2", 2): 2,
     ("reign-of-the-hittites-3", 2): 27,
     ("the-rise-of-rome-4", 3): 8,
     ("the-rise-of-rome-6", 4): 19,

@@ -17,7 +17,7 @@ from ror_missions.layout import short_name
 from ror_missions.names import object_name
 from ror_missions.reach import Ground, pieces
 from ror_missions.settings import all_settings
-from ror_missions.shores import _sea as sea
+from ror_missions.shores import _sea as sea  # pyright: ignore[reportPrivateUsage]  # The tiles of his sea.
 from ror_missions.shores import camp, shore
 
 PURPLE = "voices-of-babylon-3.4"
@@ -57,6 +57,12 @@ def test_his_water_is_the_water_at_your_camp() -> None:
     assert min(max(abs(x - a), abs(y - b)) for a, b in sea(original, purple)) <= 16
 
 
+def _round() -> list[tuple[int, int]]:
+    plan = all_settings()["voices-of-babylon-3"]["4"].get("patrols")
+    assert plan
+    return plan["round"]
+
+
 def test_the_places_of_the_round_are_on_his_island() -> None:
     mission = {short_name(each): each for each in all_missions(KEPT)}["voices-of-babylon-3"]
     original = load(mission)
@@ -66,7 +72,7 @@ def test_the_places_of_the_round_are_on_his_island() -> None:
     foot = pieces(ground, "foot")
     centre = next(thing for thing in purple.objects if object_name(thing.kind) == "Town Center")
     home = foot[int(centre.y + 3) * original.width + int(centre.x)]
-    round_ = all_settings()["voices-of-babylon-3"]["4"]["patrols"]["round"]
+    round_ = _round()
     assert len(round_) >= 4
     assert {foot[y * original.width + x] for x, y in round_} == {home}
 
@@ -83,7 +89,7 @@ def test_a_patrol_walks_the_round(level: str, men: int) -> None:
             walking = [man for man in model.state.men if man.flag == model.state.names["patrol"]]
             assert len(walking) == men
             places |= {(round(man.x), round(man.y)) for man in walking}
-        assert {(x, y) for x, y in all_settings()["voices-of-babylon-3"]["4"]["patrols"]["round"]} <= places
+        assert {(x, y) for x, y in _round()} <= places
 
 
 def test_nobody_else_has_a_patrol() -> None:

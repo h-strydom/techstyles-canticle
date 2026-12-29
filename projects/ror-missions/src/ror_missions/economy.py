@@ -12,7 +12,7 @@ The incomes are our assumption, and nobody has measured them. Stocks and what th
 
 import math
 
-from ror_missions.army_defaults import with_army
+from ror_missions.army_defaults import with_army, with_steps
 from ror_missions.originals import Player
 from ror_missions.settings import MINUTE, SHARES, SOONER, Paid, Settings, numbers, presses
 from ror_missions.trickle import NO_WARSHIPS, SHIPS, of_one
@@ -141,6 +141,31 @@ def gold_of_a_wave(player: Player, settings: Settings) -> int:
     return max(1, round(numbers("hard", settings)["gl-largest"] * gold))
 
 
+def _bare(player: Player, settings: Settings) -> Settings:
+    """Settle him without those who shoot, whom every wave has since 2026-12-29."""
+    found = with_steps(settings, player)
+    for level in SHARES:
+        found = _settled(player, found, level)
+    return found
+
+
+def _no_less(settings: Settings, bare: Settings) -> Settings:
+    """Give him on no level fewer villagers or a shorter pause than without those who shoot.
+
+    They cost no gold, so by the sum he would need fewer villagers, in missions that were played and found right.
+    """
+    for level in SHARES:
+        villagers = max(numbers(level, each)["gl-villagers-wanted"] for each in (settings, bare))
+        stretch = max(each.get("paid", {}).get(level, {}).get("stretch", 1.0) for each in (settings, bare))
+        if villagers == numbers(level, settings)["gl-villagers-wanted"] and stretch == 1.0:
+            continue
+        paid: Paid = {"villagers": villagers}
+        if stretch > 1:
+            paid["stretch"] = stretch
+        settings = _with(settings, level, paid)
+    return settings
+
+
 def settle(player: Player, settings: Settings) -> Settings:
     """Return his settings with what each level needs so that he can pay.
 
@@ -153,6 +178,7 @@ def settle(player: Player, settings: Settings) -> Settings:
     found = ready
     for level in SHARES:
         found = _settled(player, found, level)
+    found = _no_less(found, _bare(player, settings))
     paid = dict(found.get("paid", {}))
     paid["hard"] = {**paid.get("hard", {}), "makers": _affords(found, "hard")}
     changed = settings.copy()

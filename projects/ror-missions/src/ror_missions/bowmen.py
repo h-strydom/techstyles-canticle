@@ -78,6 +78,8 @@ def with_bowmen(settings: Settings, player: Player) -> Settings:
     if not _walks(settings) or not others:
         return settings
     share = (others + 1) // 2  # A third of all of them.
+    if following := "follows" in settings.get("attack", {}):
+        share = 1  # All go at once: one who shoots takes the place of one other, so a wave stays as large.
     if shooting := [kind for kind in trains if kind in leave]:
         short = share - sum(trains[kind] for kind in shooting)
         if short <= 0:
@@ -89,6 +91,9 @@ def with_bowmen(settings: Settings, player: Player) -> Settings:
             builds = town.get("builds", {})
             found["town"] = {**town, "builds": {**builds, maker: builds.get(maker, 1)}}
         found["trains"] = {kind: share, **trains}  # In front, so that food goes to them first.
+        if following:
+            most = max(trains, key=lambda each: trains[each])
+            found["trains"][most] -= share
         if _can(found, player, kind):
             return found
     return settings
@@ -127,7 +132,8 @@ def _parts(actions: Sequence[str]) -> list[list[str]]:
 
 def wanted_at_home(rules: Rules, settings: Settings, stays: Sequence[str], size: str) -> list[str]:
     """Count who stands at home and shoots, and give what a wave waits for: one of them, or the end of its patience."""
-    if not _picked(settings):
+    # Where all go after a thing at once, a wave keeps its minute: who shoots goes with it when he is there.
+    if not _picked(settings) or "follows" in settings.get("attack", {}):
         return []
     for name, goal in GOALS.items():
         rules.constant(name, goal)

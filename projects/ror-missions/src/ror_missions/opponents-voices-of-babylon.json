@@ -114,7 +114,7 @@
   "voices-of-babylon-7": {
     "2": {
       "town": {
-        "food": 160,
+        "food": 180,
         "wood": 300,
         "villagers": 16,
         "gather": [45, 30, 25, 0],
