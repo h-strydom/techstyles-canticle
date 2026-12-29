@@ -3,7 +3,7 @@
 The owner, 2026-12-29: "We should be able to use gaia units as either a "capture these" or as placeholder for buildings
 we swap out." Seen the same day: the four captives of Raid on Babylon were gone when a wave with Stone Throwers had
 walked by. Why is not known. So a flag of nobody stands on the tile of each, which nobody can attack as far as we know,
-and the trigger of his camp takes the flag away and makes him for the person (handover.py).
+and the trigger of his camp takes the flag away and makes him for the person (handover.py, standing.py).
 
 Only where a computer player has or trains something that hits an area: elsewhere people of nobody were seen to stand
 unharmed beside an enemy (Vengeance, tries.md). Buildings stay, they are made anew anyway. Ships stay: a flag on water
@@ -12,14 +12,13 @@ was never tried.
 
 from ror_missions.camps import BUILDINGS, WALLS, gaia
 from ror_missions.changes import found_later
-from ror_missions.conversion import left_out, new_object
+from ror_missions.conversion import left_out
 from ror_missions.goals import you
-from ror_missions.grid import on_grid
 from ror_missions.joined import SHIPS, groups, seen_at_the_start
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.settings import all_settings
-from scenarios.library import Scenario, Trigger, new_trigger
+from scenarios.library import Scenario
 
 AREA = frozenset({"Stone Thrower", "Catapult", "Heavy Catapult", "Catapult Trireme", "Juggernaught"})
 FLAG = 600  # The flag on one pole, as the flags of the originals come to Return of Rome.
@@ -56,20 +55,3 @@ def plant_flags(scenario: Scenario, numbers: dict[int, int], things: list[Object
         for unit in units:
             if unit.reference_id in waiting:
                 unit.unit_const = FLAG
-
-
-def stands_up(scenario: Scenario, person: int, players: list[int], thing: Object) -> Trigger:
-    """Write the trigger that makes one of them for the person, off at first.
-
-    It waits while anybody stands on the tile: several units made on one tile gave one (F-0005).
-    """
-    kind = new_object(thing.kind)
-    x, y = (int(each) for each in on_grid(kind, thing.x, thing.y))
-    trigger = new_trigger(scenario, f"{object_name(thing.kind)} at ({x}, {y}) stands up")
-    trigger.enabled = False
-    for player in players:
-        _ = trigger.new_condition.objects_in_area(
-            quantity=1, source_player=player, area_x1=x, area_y1=y, area_x2=x, area_y2=y, inverted=1
-        )
-    _ = trigger.new_effect.create_object(source_player=person, object_list_unit_id=kind, location_x=x, location_y=y)
-    return trigger
