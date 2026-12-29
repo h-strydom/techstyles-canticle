@@ -14,6 +14,7 @@ from crucible.bench.plan import Line, Plan, load_plan, plan, probing, stored
 from crucible.bench.record import Places, StaleError, record
 from crucible.bench.result import UnreadableError
 from crucible.civs.load import Catalogue, load
+from crucible.give.take import REMOVED
 
 NAME = "canticle-bench"
 REPOSITORY = Path(__file__).parents[5]
@@ -82,6 +83,7 @@ def main(arguments: list[str] | None = None) -> int:
     _ = make.add_argument("pieces", nargs="*", help="key:version, such as britons/shepherds:normal. None: all")
     _ = make.add_argument("--expect-wrong", action="append", default=[], help="key:version to expect wrongly")
     _ = make.add_argument("--probe", action="append", default=[], help="unit:attribute:class, read in match 1")
+    _ = make.add_argument("--removals", action="store_true", help="take each piece from its own civilization instead")
     _ = make.add_argument("--out", type=Path, required=True)
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)
@@ -93,7 +95,10 @@ def main(arguments: list[str] | None = None) -> int:
         return _read(catalogue, cast("Path", found["plan"]), cast("Path", found["result"]), str(found["game"]))
     twisted = frozenset(cast("list[str]", found["expect_wrong"]))
     probes = tuple(_probe(each) for each in cast("list[str]", found["probe"]))
-    _make(catalogue, cast("list[str]", found["pieces"]), twisted, cast("Path", found["out"]), probes)
+    wanted = cast("list[str]", found["pieces"])
+    if found["removals"]:
+        wanted = [f"{key}:{REMOVED}" for key, piece in catalogue.pieces.items() if piece.slot != "team"]
+    _make(catalogue, wanted, twisted, cast("Path", found["out"]), probes)
     return 0
 
 

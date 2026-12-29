@@ -70,11 +70,11 @@ class Words:
         if piece.needs:
             return f". Only for a civilization that has the {piece.needs}."
         effects = piece.versions[version]
-        if piece.slot == "unit" or any(each.do in _BRINGS for each in effects):
+        if piece.slot == "unit" or any(each.do in BRINGS for each in effects):
             return ""
         found: set[str] = set()
         for each in effects:
-            named = self._targets(each)
+            named = self.targets(each)
             if not named or not all(name in self.catalogue.rare for name in named):
                 return ""
             found |= {civ for name in named for civ in self.catalogue.rare[name]}
@@ -86,7 +86,7 @@ class Words:
         article = "the " if what.endswith("-line") else ""
         return f". Only of use to the {len(found)} civilizations that have {article}{what}."
 
-    def _targets(self, effect: Effect) -> set[str]:
+    def targets(self, effect: Effect) -> set[str]:
         """Give each thing and technology that an effect names, with our lists written out."""
 
         def spread(names: tuple[str, ...], kind: str) -> set[str]:
@@ -311,7 +311,7 @@ def _friendly_fire(_words: Words, effect: Effect, who: str) -> str:
 
 
 # Verbs that give the thing themselves, so that everybody can use them.
-_BRINGS = (
+BRINGS = (
     "train",
     "buildings_available",
     "units_available",

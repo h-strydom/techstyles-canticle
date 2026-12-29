@@ -51,6 +51,29 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 
+## Mixing a civilization
+
+The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
+
+| What | How |
+|---|---|
+| A mix | One of the 56 civilizations. Each of its own pieces is a slot, and a piece of the same kind of another civilization can stand there. Several mixes are kept, one is in use |
+| Owned | What was bought stays, for every mix. Putting an owned piece in and putting the own one back are free |
+| Offer | Three cards, one of them an improvement when there is one. It stays, also after a restart, until a card is taken or it is paid to be dealt anew |
+| Paying | A won battle earns one swap, which takes any card. Without one a card costs Glory, and shards of its civilization pay a part |
+| Refused | A slot whose own piece cannot be taken away, the team bonus, a second copy, and a piece that gives this civilization nothing |
+| Before a swap | The card of what is lost, the card of what is won, and what adds up or is then left without use |
+| Unique technology | Of another civilization, it comes free and by itself in the age that its card names |
+| Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
+
+Only what a match has shown is offered, so today nothing can be mixed. The numbers are in `mixing/data/prices.json` and are guesses.
+
+**Not handled:**
+
+- Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
+- What is bought out stays bought out. Glory, shards and swaps then only pile up.
+- Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.
+
 ## Maps
 
 Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own.
@@ -95,7 +118,15 @@ To play a match: copy the scenario into `resources/_common/scenario` of the play
 | wrong | A number was read and is another one. No proof, and an older one is taken away |
 | not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or an attack or armour reads below 0 without the piece |
 
-Each reading is compared with a second player of the same civilization who gets nothing. `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+Each reading is compared with a second player of the same civilization who gets nothing.
+
+`KEY:removed` takes a piece from the civilization that has it by itself, in a match of that civilization, and `--removals` does so for all. To learn first whether the three ways work:
+
+```
+uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed britons/longbowman:removed britons/yeomen:removed
+```
+
+`read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
 
 What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 

@@ -12,6 +12,7 @@ from crucible.bench.judge import PROVEN, WRONG, Verdict, judge
 from crucible.bench.plan import Plan, Stored, from_stored
 from crucible.civs.load import DATA, Catalogue
 from crucible.civs.offer import digest
+from crucible.give.take import effects_of
 
 RECORDS = "projects/crucible/proofs"
 
@@ -76,7 +77,7 @@ def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
                 found.append(f"{piece.key} {version}")
                 continue
             path = repository / proof.results
-            if not path.is_file() or proof.effects != digest(piece.versions[version]):
+            if not path.is_file() or proof.effects != digest(effects_of(piece, version)):
                 continue  # `offer` refuses these already.
             kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
             plan = from_stored(kept["plan"])

@@ -9,11 +9,14 @@ from dataclasses import dataclass
 from crucible.bench.measures import WATCHED, Measure, measures, slot
 from crucible.civs.load import Catalogue
 from crucible.give.commands import UndeliverableError
+from crucible.give.take import REMOVED, effects_of
 
 CONTROL = 2
 SUBJECTS = (1, 3, 4, 5, 6, 7, 8)  # Player 1 is the person at the game.
 # Both sides of a match are one civilization. A piece of its own owner goes to the other one.
 CIVILIZATIONS = ("BRITONS", "FRANKS")
+# What is taken away is read in a match of its own civilization, where the control still has it.
+_PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
 # Numbers that one match reads. A guess: it keeps the script short and the file far under 1 MiB (F-0029).
 MOST_LINES = 3000
 
@@ -51,13 +54,14 @@ def choose(catalogue: Catalogue, key: str, version: str) -> Chosen | Refused:
     """Say what a match has to read for one version, or why none can."""
     piece = catalogue.piece(key)
     try:
-        found = tuple(m for effect in piece.versions[version] for m in measures(catalogue, effect))
+        found = tuple(m for effect in effects_of(piece, version) for m in measures(catalogue, effect))
     except UndeliverableError as problem:
         return Refused(key, version, str(problem))
     watched = any(each.key.kind in WATCHED for each in found)
     if watched and any(each.age for each in found):
         return Refused(key, version, "it has to be watched and starts in a later age, which is not built")
-    civilization = next(each for each in CIVILIZATIONS if each != piece.civ.upper())
+    own = _PARSER_NAMES.get(piece.civ.upper(), piece.civ.upper())
+    civilization = own if version == REMOVED else next(each for each in CIVILIZATIONS if each != own)
     return Chosen(key, version, civilization, watched, found)
 
 
@@ -106,7 +110,8 @@ def matches(chosen: list[Chosen]) -> list[Match]:
     """Group versions into matches."""
     found: list[Match] = []
     for watched in (False, True):
-        for civilization in CIVILIZATIONS:
+        others = sorted({c.civilization for c in chosen} - set(CIVILIZATIONS))
+        for civilization in (*CIVILIZATIONS, *others):
             bins = _bins([c for c in chosen if c.watched == watched and c.civilization == civilization])
             for filled in _filled(bins):
                 players = zip(SUBJECTS, filled, strict=False)

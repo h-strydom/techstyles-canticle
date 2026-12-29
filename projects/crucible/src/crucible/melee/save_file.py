@@ -16,6 +16,8 @@ from crucible.goals import CONQUER, GOALS
 from crucible.melee.model import Chosen, Enemy, Item, Rolled, Side
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
+from crucible.mixing.model import Mixing
+from crucible.mixing.stored import StoredMixing, mixing
 
 VERSION = 1
 
@@ -97,6 +99,7 @@ class _Save(TypedDict):
     runs: int
     purse: dict[str, int]
     items: list[_Item]
+    mixing: NotRequired[StoredMixing]  # a save from before mixing has none
 
 
 def _chosen(raw: list[_Chosen]) -> tuple[Chosen, ...]:
@@ -137,6 +140,7 @@ def _save(raw: _Save) -> Save:
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
+        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
     )
 
 
