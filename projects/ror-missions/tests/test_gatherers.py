@@ -44,8 +44,8 @@ class Town:
         match fact.split():
             case ["goal", name, value]:
                 return self.goals.get(name, 0) == int(value)
-            case ["up-compare-goal", "gl-time", _, _]:
-                return self.goals["gl-time"] >= self.goals.get("gl-balance-at", 0)
+            case ["up-compare-goal", "gl-time", _, name]:
+                return self.goals["gl-time"] >= self.goals.get(name, 0)
             case [amount, how, value] if amount.endswith("-amount"):
                 have = self.store[amount.removesuffix("-amount")]
                 return {"<": have < int(value), ">": have > int(value), ">=": have >= int(value)}[how]

@@ -8,6 +8,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
+- An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
 - An enemy who waits until he has seen you now remembers it, on every level, and attacks at his time also after he has lost sight of you; his wave goes to where he last saw you. Before, you had to be in sight at that very moment, and often no attack ever came (seen in the Raid on Babylon).
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
 - Whoever waits for you where an enemy throws stones is under a flag now, and appears when you come near, also beside the spot when somebody has built on it. Before, he could die before you reached him: in Raid on Babylon the four captive villagers were gone after a wave had walked by.
