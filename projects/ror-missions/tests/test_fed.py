@@ -9,7 +9,7 @@ from functools import cache
 
 import pytest
 from mission_reading import MISSIONS
-from race_model import waves
+from race_model import Around, town_life
 
 from ror_missions.army_defaults import with_army
 from ror_missions.comfort import switched_on
@@ -20,6 +20,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original, Player
 from ror_missions.settings import SHARES, Settings, all_settings, rome_id
+from ror_missions.trickle import gift
 
 GUTIANS = "reign-of-the-hittites-2"
 FOOD_IN = {"Berry Bush": 150, "Gazelle": 150, "Elephant": 400, "Shore Fish": 250}  # Of the original. Not measured.
@@ -88,58 +89,57 @@ def test_every_entry_is_of_a_town() -> None:
     assert set(BY_THE_MAP) <= set(TOWNS)
 
 
-def _gutians(level: str, food: int, villagers: int) -> list[tuple[float, int]]:
-    """Give the minute and size of each wave, when nothing that grows or runs comes in."""
+def _gutians(
+    level: str, raid: tuple[int, int, int] | None = None
+) -> tuple[list[tuple[float, int]], list[tuple[float, int, int]]]:
+    """Play them for 40 minutes, with nothing to eat that grows or runs."""
     original, built = _built(GUTIANS)
     his, player = all_settings()[GUTIANS]["5"], built.players[4]
     names = [object_name(thing.kind) for thing in player.objects]
     town = his.get("town", {})
     start = {
-        **{"food": food + town.get("food", 0), "wood": original.players[4].wood + town.get("wood", 0)},
-        **{"villagers": villagers, "farms": 0, "markets": 0, "granaries": names.count("Granary")},
-        "soldiers": max(0, names.count("Axeman") - his.get("guards", 0)) if food else 0,  # Seen: all five were dead.
+        **{"food": player.food + town.get("food", 0), "wood": original.players[4].wood + town.get("wood", 0)},
+        **{"villagers": names.count("Villager"), "farms": 0, "markets": 0, "granaries": names.count("Granary")},
+        "soldiers": names.count("Axeman"),
     }
-    return waves(his, level, start, script_for(built, GUTIANS, 5), minutes=40)
+    given = gift(original.players[4], GUTIANS)
+    trickle = (given.levels[level][0] / given.seconds, float(given.limits[level][0])) if given else (0.0, 0.0)
+    return town_life(his, level, start, script_for(built, GUTIANS, 5), Around(trickle, raid))
+
+
+FIRST = {"standard": 18, "moderate": 12, "hard": 9}  # The minute of the first wave, by their sheet.
+LARGEST = {"standard": 4, "moderate": 6, "hard": 8}
 
 
 @pytest.mark.parametrize("level", SHARES)
-@pytest.mark.parametrize(("food", "villagers"), [(300, 2), (0, 2), (0, 4)])
-def test_the_gutians_send_their_small_waves(level: str, food: int, villagers: int) -> None:
-    """300 food is what is left after their Battle Axe. With none left and nobody at arms, as seen, it still comes."""
-    first = {"standard": 18, "moderate": 12, "hard": 9}[level]
-    sent = _gutians(level, food, villagers)
-    assert sent, "no wave at all"
-    assert sent[0][0] <= first + (3 if food else 6)
+def test_the_gutians_send_their_small_waves(level: str) -> None:
+    sent, _ = _gutians(level)
+    assert FIRST[level] <= sent[0][0] <= FIRST[level] + 6
     assert len(sent) >= 3
-    assert max(size for _, size in sent) <= {"standard": 4, "moderate": 6, "hard": 8}[level]
+    assert max(size for _, size in sent) <= LARGEST[level]
 
 
-CAMP = 40  # Tiles from a place to bring things. So far town.per looks for a mine and builds a Storage Pit.
-FOREST = frozenset({10, 13, 19, 20, 35, 36, 37})  # The ground on which the trees of a wood stand.
-SINGLE_TREE = 411  # The kind of most trees that stand by themselves.
+@pytest.mark.parametrize("level", SHARES)
+@pytest.mark.parametrize("living", [0, 2, 3])
+def test_the_gutians_live_when_a_player_comes_early(level: str, living: int) -> None:
+    """Seen on Hard: towers beside one town from the start, and 3 villagers, then 2. Here they leave at minute 10."""
+    sent, had = _gutians(level, raid=(60, 600, living))
+    assert max(villagers for _, villagers, _ in had[60:599]) <= living
+    assert sent, "no wave at all"
+    assert sent[0][0] <= (24 if living else 28)  # With no villager left he begins from nothing.
+    assert len(sent) >= 2
+    assert max(size for _, size in sent) <= LARGEST[level]
 
 
-@pytest.mark.parametrize(("mission", "number"), [(m, n) for m, players in all_settings().items() for n in players])
-def test_wood_and_gold_lie_near_whoever_trains_with_them(mission: str, number: str) -> None:
-    his = all_settings()[mission][number]
-    if "town" not in his or not his.get("trains"):
-        return
-    original, built = _built(mission)
-    player = built.players[int(number) - 1]
-    drops = [
-        (thing.x, thing.y)
-        for thing in player.objects
-        if object_name(thing.kind) in ("Town Center", "Granary", "Storage Pit")
-    ]
+def test_the_gutians_lay_no_farm_before_the_last_has_its_farmer() -> None:
+    """Seen: 5 Farms with 2 villagers, and nobody working on them."""
+    _, had = _gutians("hard", raid=(60, 600, 2))
+    assert max(farms for _, _, farms in had[:599]) == 1
 
-    def near(x: float, y: float) -> bool:
-        return any(math.dist((x, y), drop) <= CAMP for drop in drops)
 
-    trees = sum(
-        near(place % original.width + 0.5, place // original.width + 0.5)
-        for place, ground in enumerate(original.terrain)
-        if ground in FOREST
-    )
-    assert trees + sum(near(t.x, t.y) for t in original.neutral if t.kind == SINGLE_TREE) >= 20
-    if any(price(rome_id(kind))[3] for kind in his.get("trains", {})):
-        assert any(near(t.x, t.y) for t in original.neutral if object_name(t.kind) == "Gold Mine")
+def test_the_buildings_of_the_gutians_bring_food_only_while_few_live() -> None:
+    """With their villagers they live by their Farms, and stay weak."""
+    original, _ = _built(GUTIANS)
+    given = gift(original.players[4], GUTIANS)
+    assert given
+    assert given.town

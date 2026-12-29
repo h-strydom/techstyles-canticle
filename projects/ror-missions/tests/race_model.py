@@ -10,14 +10,16 @@ import operator
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import final
+from typing import NamedTuple, final
 
 from mission_reading import rules
 
 from ror_missions.settings import Settings, numbers
+from ror_missions.trickle import FEW
 
 FOOD, WOOD, FARM_WOOD_A_FOOD = 27 / 60, 18 / 60, 75 / 250
 VILLAGER, SOLDIER, FARM, MARKET, GRANARY = 50, 50, 75, 150, 120  # Food, food, and wood for the others.
+RESEARCH = 100  # Food for Battle Axe, which the Gutians ask for at once.
 VILLAGER_SECONDS, SOLDIER_SECONDS, BUILD_SECONDS, WALK = 25, 26, 40, 30
 BY_HAND, THERE = 2, 600.0  # Who works at what grows beside the town, and the food that lies there.
 
@@ -54,6 +56,8 @@ class Saving:
         return bool(self.goals["gl-saving"])
 
     def _value(self, how: str, word: str) -> int:
+        if how.startswith("s:"):  # A share of his gatherers.
+            return self.share[0 if "food" in word else 1]
         return self.goals.get(word, 0) if how.startswith("g:") else int(word)
 
     def _holds(self, words: list[str], food: float) -> bool:
@@ -114,6 +118,12 @@ class _Town:
     saving: bool = False
     market_asked: bool = True
     granaries: int = 1
+    guards: int = 0  # Soldiers who stay at home, and leave in no wave.
+    farms_bound: bool = False  # No further Farm before each one has its farmer.
+    free_of_villagers: bool = False  # His soldiers do not wait for 6 villagers.
+    trickle: tuple[float, float] = (0.0, 0.0)  # Food a second from his buildings, and the stock at which it stops.
+    raid: tuple[int, int, int] | None = None  # From and to which second a player is at his town, and how many live.
+    had: list[tuple[float, int, int]] = field(default_factory=list[tuple[float, int, int]])  # Food, villagers, Farms.
     farms_at_once: bool = False  # His Farms do not wait for 8 villagers.
     sent: list[tuple[float, int]] = field(default_factory=list[tuple[float, int]])
     villager_at: int = 0
@@ -141,8 +151,9 @@ class _Town:
         if not (self.villager_at or self.saving) and len(self.villagers) < wanted and self.food >= VILLAGER:
             self.food -= VILLAGER
             self.villager_at = self.second + VILLAGER_SECONDS
-        army = self.size if self.saving else self.found["gl-wanted-1"]
-        if not self.soldier_at and len(self.villagers) >= 6 and self.soldiers < army and self.food >= SOLDIER:
+        army = self.size + self.guards if self.saving and not self.raided() else self.found["gl-wanted-1"]
+        may = self.free_of_villagers or len(self.villagers) >= 6 or self.raided()
+        if not self.soldier_at and may and self.soldiers < army and self.food >= SOLDIER:
             self.food -= SOLDIER
             self.soldier_at = self.second + SOLDIER_SECONDS
 
@@ -155,13 +166,25 @@ class _Town:
             self.wood -= MARKET
             self.building.append((self.second + BUILD_SECONDS, "market"))
         enough = self.farms_at_once or len(self.villagers) >= min(8, self.found["gl-villagers-wanted"])
-        short = self.farms + kinds.count("farm") < self.found["gl-farms-wanted"] and kinds.count("farm") < 2
+        farms = self.farms + kinds.count("farm")
+        short = farms < self.found["gl-farms-wanted"] and kinds.count("farm") < 2
+        if self.farms_bound:
+            short = short and farms < max(1, len(self.villagers) * self.script.share[0] // 100)
         if self.markets and enough and short and self.wood >= FARM:
             self.wood -= FARM
             self.building.append((self.second + BUILD_SECONDS, "farm"))
 
+    def raided(self) -> bool:
+        return self.raid is not None and self.raid[0] <= self.second < self.raid[1]
+
+    def suffer(self) -> None:
+        """Whoever comes early kills his soldiers as they come, and his villagers but a few."""
+        if self.raid and self.raided():
+            self.soldiers = 0
+            del self.villagers[self.raid[2] :]
+
     def attack(self) -> None:
-        if self.second >= self.wave_at and self.soldiers >= self.size:
+        if self.second >= self.wave_at and self.soldiers - self.guards >= self.size and not self.raided():
             self.soldiers -= self.size
             self.sent.append((self.second / 60, self.size))
             self.size = min(self.size + 1, self.found["gl-largest"])
@@ -169,12 +192,15 @@ class _Town:
 
     def gather_in(self) -> None:
         working = sum(self.second - since >= WALK for since in self.villagers)
+        working = max(0, working - len(self.building))  # Whoever builds gathers nothing.
         share = self.script.share
         on_food = working * share[0] / 100
         farmed = min(on_food, self.farms) * FOOD
         picked = min(self.lies, max(0.0, min(on_food - self.farms, BY_HAND)) * FOOD)
         self.lies -= picked
         self.food += farmed + picked
+        if self.food < self.trickle[1] and len(self.villagers) <= FEW:
+            self.food += self.trickle[0]
         self.wood = max(0.0, self.wood + working * share[1] / 100 * WOOD - farmed * FARM_WOOD_A_FOOD)
 
 
@@ -207,9 +233,30 @@ def course(his: Settings, level: str, start: dict[str, int], script: str) -> lis
     return had
 
 
-def waves(his: Settings, level: str, start: dict[str, int], script: str, minutes: int) -> list[tuple[float, int]]:
-    """Give the minute and size of each wave of a town that finds no food of its own, so only its Farms feed it."""
+MINUTES = 40  # So long a town is played.
+
+
+class Around(NamedTuple):
+    """What a town has beside what it gathers, and whoever comes to it."""
+
+    trickle: tuple[float, float] = (0.0, 0.0)  # Food a second from his buildings, and the stock at which it stops.
+    raid: tuple[int, int, int] | None = None  # From and to which second a player is there, and how many live.
+
+
+def town_life(
+    his: Settings,
+    level: str,
+    start: dict[str, int],
+    script: str,
+    around: Around,
+) -> tuple[list[tuple[float, int]], list[tuple[float, int, int]]]:
+    """Play a town that finds no food of its own, so only its Farms and its buildings feed it.
+
+    Gives the minute and size of each wave, and his food, villagers and Farms at each second. `start` holds his soldiers
+    as they stand, those who guard included.
+    """
     found = numbers(level, his)
+    farm_rules = [rule for rule in rules(script) if "(build farm-first)" in rule and "gl-villagers" not in rule]
     model = _Town(
         found,
         Saving(script, found),
@@ -225,17 +272,24 @@ def waves(his: Settings, level: str, start: dict[str, int], script: str, minutes
         lies=0.0,
         granaries=start["granaries"],
         market_asked="(build 84)" in script,
-        farms_at_once=any(
-            "(build farm-first)" in rule and "gl-farms-wanted" in rule and "gl-villagers" not in rule
-            for rule in rules(script)
-        ),
+        farms_at_once=any("gl-farms-wanted" in rule for rule in farm_rules),
+        farms_bound=any("gl-farms-wanted" in rule and "gl-farmers" in rule for rule in farm_rules),
+        free_of_villagers=any("(train 281)" in rule and "gl-villagers >=" not in rule for rule in rules(script)),
+        guards=his.get("guards", 0),
+        trickle=around.trickle,
+        raid=around.raid,
     )
-    while model.second < minutes * 60:
+    if "(research 63)" in script:
+        model.food -= RESEARCH
+    had = list[tuple[float, int, int]]()
+    while model.second < MINUTES * 60:
         model.second += 1
         model.finish()
+        model.suffer()
         model.keep()
         model.train()
         model.build()
         model.attack()
         model.gather_in()
-    return model.sent
+        had.append((model.food, len(model.villagers), model.farms))
+    return model.sent, had

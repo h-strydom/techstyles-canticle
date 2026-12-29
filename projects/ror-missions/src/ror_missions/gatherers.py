@@ -183,10 +183,11 @@ MOST_WILD = 40  # and so many of them are counted.
 
 def farmers(rules: Rules, settings: Settings) -> None:
     """Count the villagers whom the shares send to food. It stands in front of the rule that builds a Farm."""
-    if not (balances(settings) and presses(settings)):
+    at_once = settings.get("town", {}).get("farms_at_once", False)
+    if not (at_once or (balances(settings) and presses(settings))):
         return
     rules.constant("gl-farmers", FARMERS)
-    count = ["g:= gl-villagers", "s:* sn-food-gatherer-percentage", "c:/ 100"]
+    count = ["g:= gl-villagers", "s:* sn-food-gatherer-percentage", "c:/ 100", *(["c:max 1"] if at_once else [])]
     rules.rule(["true"], [f"up-modify-goal gl-farmers {each}" for each in count])
 
 

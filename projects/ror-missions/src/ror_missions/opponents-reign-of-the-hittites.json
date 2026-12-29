@@ -85,7 +85,8 @@
         "gather": [60, 40, 0, 0],
         "builds": {"Barracks": 1, "Market": 1},
         "ages": {},
-        "farms_at_once": true
+        "farms_at_once": true,
+        "trickle": true
       },
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 12},
