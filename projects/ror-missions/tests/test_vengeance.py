@@ -112,3 +112,13 @@ def test_he_lands_later_than_his_ships_come(level: str, earliest: int, latest: i
     assert landings[0][0] > _sails(level)[0][0]
     assert landings[0][1] >= 4
     assert max(size for _, size in landings) <= most
+
+
+def test_his_transport_waits_on_the_water_of_his_docks() -> None:
+    mission = {short_name(each): each for each in all_missions(KEPT)}["voices-of-babylon-3"]
+    original = load(mission)
+    purple = next(each for each in original.players if each.number == 4)
+    landing = all_settings()["voices-of-babylon-3"]["4"].get("landing", {})
+    x, y = landing.get("harbour", [0, 0])
+    assert (x, y) in set(sea(original, purple))
+    assert all(abs(x - each) <= 20 for each, _ in _round()[:1])  # Beside his camp, where his soldiers are.
