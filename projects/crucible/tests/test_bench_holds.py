@@ -5,10 +5,11 @@ from itertools import groupby
 from pathlib import Path
 from typing import cast
 
+import pytest
 from bench_matches import content, given, planned, repository
 
 from crucible.bench.group import CONTROL, Chosen, choose
-from crucible.bench.judge import NOT_MEASURABLE, PROVEN, judge
+from crucible.bench.judge import NOT_MEASURABLE, PROVEN, WRONG, judge
 from crucible.bench.plan import Line, Plan
 from crucible.bench.record import Places, record
 from crucible.bench.result import read
@@ -17,7 +18,7 @@ from crucible.civs.offer import offered
 from crucible.give.script import script
 from crucible.give.versions import of_versions
 
-ARMOUR = "burmese/elephant_armour:normal"
+TUSKS = "khmer/tusk_swords:improved"  # Attack of elephants. Those that shoot have no melee attack.
 CASTLES = "franks/cheap_castles:normal"
 SHEPHERDS = "britons/shepherds:normal"
 
@@ -27,22 +28,22 @@ def _said(found: Plan, data: bytes) -> str:
     return verdict.what
 
 
-def test_armour_that_the_control_reads_below_nought_proves_nothing() -> None:
-    found = planned(load(), ARMOUR)
-    first = found.lines[0].key
-    added = load().piece("burmese/elephant_armour").versions["normal"][0].value or 0
+@pytest.mark.parametrize(
+    ("control", "got", "verdict"),
+    [(-1.0, -1.0, PROVEN), (-1.0, 4.0, WRONG), (0.0, 0.0, NOT_MEASURABLE)],
+    ids=["left alone", "given what it lacks", "the data is not what the game has"],
+)
+def test_a_unit_without_the_class_is_expected_to_stay_without_it(control: float, got: float, verdict: str) -> None:
+    found = planned(load(), TUSKS)
+    lacks = load().lacks["9:4"]
 
     def reading(line: Line, stage: int) -> float:
-        base = -3.0 if line.key == first else 1.0
-        undelivered = line.player == CONTROL or stage == 0 or line.key == first
-        same_class = [
-            e.value or 0
-            for e in load().piece("burmese/elephant_armour").versions["normal"]
-            if e.damage_class == ("melee" if line.key.damage_class == 4 else "pierce")
-        ]
-        return base if undelivered else base + (sum(same_class) or added)
+        given_now = line.player != CONTROL and stage >= 3  # A unique technology comes in the Castle Age.
+        if line.key.number in lacks:
+            return got if given_now else control
+        return 10.0 + (load().piece("khmer/tusk_swords").versions["improved"][0].value or 0) * given_now
 
-    assert _said(found, content(found, reading)) == NOT_MEASURABLE
+    assert _said(found, content(found, reading)) == verdict
 
 
 def test_a_price_may_be_rounded_once_for_each_multiplication() -> None:

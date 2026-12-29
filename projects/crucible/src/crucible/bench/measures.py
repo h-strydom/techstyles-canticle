@@ -47,10 +47,12 @@ def _attribute(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     damage = DAMAGE_CLASSES[effect.damage_class] if effect.stat in ("armor", "attack") else 0
     numbers = commands.numbers_of(catalogue, effect)
     age = commands.age_of(effect)
-    if effect.stat == "regeneration":
-        healed = value * WAIT / 60
-        return [Measure(Key(HEALED, n), op, healed, age) for n in numbers]
-    return [Measure(Key(ATTRIBUTE, n, ATTRIBUTES[effect.stat], damage), op, value, age) for n in numbers]
+    stored = [Measure(Key(ATTRIBUTE, n, ATTRIBUTES[effect.stat], damage), op, value, age) for n in numbers]
+    if effect.stat != "regeneration":
+        return stored
+    # The number is read in every age, so that one that comes too early is seen. That units heal is watched.
+    healed = value * WAIT / 60
+    return [*stored, *(Measure(Key(HEALED, n), op, healed, age) for n in numbers)]
 
 
 def _research(catalogue: Catalogue, effect: Effect) -> list[Measure]:

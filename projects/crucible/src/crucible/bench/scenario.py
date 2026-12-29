@@ -24,6 +24,8 @@ _BUILDINGS = (
     (BuildingInfo.STABLE.ID, 28, 8),
     (BuildingInfo.BARRACKS.ID, 38, 8),
     (BuildingInfo.ARCHERY_RANGE.ID, 48, 8),
+    (BuildingInfo.SIEGE_WORKSHOP.ID, 58, 8),
+    (BuildingInfo.MONASTERY.ID, 58, 20),
 )
 _GIFTS, _HURT = 16, 30  # tiles from the top of a zone
 
@@ -35,7 +37,9 @@ def _zone(player: int) -> tuple[int, int]:
 
 def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
     """Save the scenario of a plan."""
-    players = sorted({CONTROL, *(each.player for each in found.subjects)})
+    subjects = {each.player for each in found.subjects}
+    players = sorted(subjects | {CONTROL} | {each.control for each in found.subjects})
+    civilizations = dict(found.civilizations)
     seats = [
         Seat(f"Player {n}", "", human=n == 1, without_ai=n != 1, food=STOCK, wood=STOCK, gold=STOCK, stone=STOCK)
         for n in range(1, max(players) + 1)
@@ -44,8 +48,9 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
     set_up(scenario, SIZE, seats)
     for number in range(1, len(seats) + 1):
         player = scenario.player_manager.players[PlayerId(number)]
-        player.civilization = Civilization[found.civilization]
-        player.architecture_set = Civilization[found.civilization]
+        civilization = Civilization[civilizations.get(number, found.civilization)]
+        player.civilization = civilization
+        player.architecture_set = civilization
         left, top = _zone(number)
         player.initial_player_view_x, player.initial_player_view_y = left + 8, top + 8
         for building, x, y in _BUILDINGS:
@@ -53,8 +58,7 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
     gifts = {
         player: of_versions(catalogue, [(s.key, s.version) for s in found.subjects if s.player == player])
-        for player in players
-        if player != CONTROL
+        for player in sorted(subjects)
     }
     starts = {n: (_zone(n)[0] + 2, _zone(n)[1] + _GIFTS) for n in players}
     add_pieces(scenario, gifts, starts, reading.GIVE_AT)

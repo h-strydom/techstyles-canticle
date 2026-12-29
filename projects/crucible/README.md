@@ -116,9 +116,17 @@ To play a match: copy the scenario into `resources/_common/scenario` of the play
 |---|---|
 | proven | Every number was read, before and after and in each age, and is what the effect says |
 | wrong | A number was read and is another one. No proof, and an older one is taken away |
-| not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or an attack or armour reads below 0 without the piece |
+| not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or the data and the game disagree on whether a unit has an attack or armour class |
 
-Each reading is compared with a second player of the same civilization who gets nothing.
+Each reading is compared with a second player of the same civilization who gets nothing. A match can hold several civilizations, each with such a control of its own.
+
+The game reads -1 for attack or armour of a class that a unit does not have, and some units have a real -1 or less. `civs/data/lacks.json` holds which unit lacks which class, from the data of version 101.103.57257. Such a unit is expected to stay as it was.
+
+```
+uv run python -m crucible.bench make --todo --trap --first britons/shepherds:normal --out FOLDER
+```
+
+`--todo` takes every version and every taking away without a holding proof. `--first` puts a version into the first matches, and what can be offered comes before what waits for the owner. `--trap` gives one version of each match to a second player and expects it wrongly.
 
 `KEY:removed` takes a piece from the civilization that has it by itself, in a match of that civilization, and `--removals` does so for all. To learn first whether the three ways work:
 

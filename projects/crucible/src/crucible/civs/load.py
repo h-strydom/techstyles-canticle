@@ -29,6 +29,9 @@ class Catalogue:
 
     costs: Mapping[str, Mapping[str, list[str]]] = field(default_factory=dict[str, "Mapping[str, list[str]]"])
 
+    # Numbers of units without a class, by "attribute:class". The game reads -1 for those, and also for a real -1.
+    lacks: Mapping[str, list[int]] = field(default_factory=dict[str, list[int]])
+
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
 
@@ -141,6 +144,11 @@ def _costs(folder: Path) -> dict[str, dict[str, list[str]]]:
     return cast("dict[str, dict[str, list[str]]]", _read(path)) if path.exists() else {}
 
 
+def _lacks(folder: Path) -> dict[str, list[int]]:
+    path = folder / "lacks.json"
+    return cast("dict[str, list[int]]", _read(path)) if path.exists() else {}
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -193,6 +201,7 @@ def load(folder: Path = DATA) -> Catalogue:
         groups=groups,
         game=_game(folder),
         costs=_costs(folder),
+        lacks=_lacks(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

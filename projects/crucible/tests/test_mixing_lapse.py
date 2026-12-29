@@ -85,7 +85,7 @@ def test_the_preview_says_that_a_technology_comes_free_and_without_a_button(made
 
 
 def test_what_the_bench_refuses_has_no_made_up_proof(made_up: Stock) -> None:
-    refused = {"berbers/maghrebi_camels", "dravidians/medical_corps"}
+    refused = {"armenians/church_relic", "celts/safe_livestock"}
 
     assert not {key for key, _ in made_up.offered} & refused
 
