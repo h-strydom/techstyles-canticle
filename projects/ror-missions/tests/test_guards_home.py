@@ -107,7 +107,7 @@ class Stray:
                 pass
 
     def _removed(self, how: str, value: str) -> bool:
-        away = math.dist(self.man, self.at)
+        away = int(math.dist(self.man, self.at))  # What a script reads of a man is a whole number of tiles.
         if how == "g:<":
             return away < self.ashore
         if how == "c:<=":

@@ -137,16 +137,16 @@ RICH = ["difficulty <= 1", "food-amount >= 1000"]
 def _second_trip(plan: Landing, part: str) -> str:
     """Let a landing of Hard grow by a second trip, as waves grow: a ship holds no more than the first one takes."""
     rules = Rules()
-    for name, value in {"gl-trip": 389, "gl-extra": 390}.items():
+    for name, value in {"gl-trip": 389, "gl-trip-size": 390}.items():
         rules.constant(name, value)
-    rules.rule(["true"], ["set-goal gl-trip 0", f"set-goal gl-extra {(plan.size + 1) // 2}", "disable-self"])
+    rules.rule(["true"], ["set-goal gl-trip 0", f"set-goal gl-trip-size {(plan.size + 1) // 2}", "disable-self"])
     back = ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:>= gl-landing-at"]
     # The second one is back first in the script, or the first would be taken for it in the same pass.
     again = [
         "set-goal gl-trip 0",
         "set-goal gl-landing-size landing-size",
-        "up-modify-goal gl-extra c:+ 1",
-        "up-modify-goal gl-extra c:min landing-size",
+        "up-modify-goal gl-trip-size c:+ 1",
+        "up-modify-goal gl-trip-size c:min landing-size",
     ]
     rules.rule([*back, "goal gl-trip 0", *RICH], ["set-goal gl-trip 1"])
     rules.rule([*back, "goal gl-trip 2"], again)
@@ -156,7 +156,7 @@ def _second_trip(plan: Landing, part: str) -> str:
         [
             "set-goal gl-trip 2",
             "up-modify-goal gl-landing-at g:= gl-time",
-            "up-modify-goal gl-landing-size g:= gl-extra",
+            "up-modify-goal gl-landing-size g:= gl-trip-size",
         ],
     )
     part = _into(part, "; trips-before\n", "\n".join(rules.lines) + "\n\n")

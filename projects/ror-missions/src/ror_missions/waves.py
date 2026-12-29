@@ -160,10 +160,9 @@ def _counts_home(settings: Settings) -> bool:
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
-    # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
-    boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
-    if _boards(settings):  # Who was set ashore has orders of his own (landing.per): two in one pass cancel out.
-        boarding.append("up-remove-objects search-local object-data-group-flag == landed")
+    # landing.per: who goes aboard has a flag, and who was set ashore has orders of his own, which a wave would cross.
+    flags = ("landing", "landed") if _boards(settings) else ()
+    boarding = [f"up-remove-objects search-local object-data-group-flag == {name}" for name in flags]
     if _counts_home(settings):  # Who is still out from the last wave is not at home.
         boarding.append("up-remove-objects search-local object-data-group-flag == wave")
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
@@ -342,8 +341,12 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + len(anew) + 2 > LONGEST:
         room = LONGEST - len(when)
-        for start in range(0, len(picks), room):
-            rules.rule(when, picks[start : start + room])
+        start = 0
+        while start < len(picks):
+            end = start + room
+            end -= end < len(picks) and picks[end - 1].startswith("up-set-target-point")  # Not without its question.
+            rules.rule(when, picks[start:end])
+            start = end
         picks = []
     joining = joins_later(_finds(settings) if _counts_home(settings) else [])
     rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
