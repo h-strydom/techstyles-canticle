@@ -14,7 +14,33 @@ from checks.source import SCRIPTS, STYLES, line_of, without_comments
 PACKAGE_FILE = "package.json"
 IMPORT = re.compile(r"""(?:\bfrom|\bimport\s*\(?|\brequire\s*\(|@import(?:\s+url\()?)\s*["'](?P<name>[^"'\n]+)["']""")
 
+# The other ways in which a file names another one: an address beside this file, many files at once, and `url()`.
+ADDRESS = re.compile(r"""\bnew\s+URL\s*\(\s*["'`](?P<name>[^"'`\n]+)["'`]\s*,\s*import\.meta\.url""")
+GLOB = re.compile(r"""\bimport\.meta\.glob(?:<[^>()]*>)?\s*\(\s*(?P<names>\[[^\]]*\]|["'`][^"'`\n]*["'`])""")
+QUOTED = re.compile(r"""["'`](?P<name>[^"'`\n]+)["'`]""")
+STYLE_ADDRESS = re.compile(r"""\burl\(\s*["']?(?P<name>[^"')\s]+)""")
+# An address with a scheme or to a part of the same file names no file of ours.
+NO_FILE = re.compile(r"[a-z][a-z0-9+.-]*:|#|//")
+
 Wrong = Callable[[str, str], tuple[str, str] | None]
+
+
+def _named(path: str, code: str) -> Iterator[tuple[int, str]]:
+    """Give each name of another file or package, with the place where it stands."""
+    for match in IMPORT.finditer(code):
+        yield match.start("name"), match["name"]
+    if path.endswith(STYLES):
+        for match in STYLE_ADDRESS.finditer(code):
+            name = match["name"]
+            if not NO_FILE.match(name):  # In a style sheet, a bare path stands beside the file.
+                yield match.start("name"), name if name.startswith((".", "/")) else f"./{name}"
+        return
+    for match in ADDRESS.finditer(code):
+        yield match.start("name"), match["name"]
+    for match in GLOB.finditer(code):
+        for name in QUOTED.finditer(match["names"]):
+            if not name["name"].startswith("!"):
+                yield match.start("names"), name["name"]
 
 
 def package_names(context: Context) -> dict[str, str]:
@@ -51,8 +77,7 @@ def check_scripts(context: Context, wrong: Wrong) -> Iterator[Problem]:
     packages = package_names(context)
     for path, text in context.tree.ours(*SCRIPTS, *STYLES):
         code = without_comments(path, text)
-        for match in IMPORT.finditer(code):
-            judged = _judge(path, match["name"], packages, wrong)
+        for place, name in dict.fromkeys(_named(path, code)):
+            judged = _judge(path, name, packages, wrong)
             if judged:
-                message = f"This imports {match['name']}. {judged[1]}"
-                yield Problem(path, line_of(code, match.start("name")), judged[0], message)
+                yield Problem(path, line_of(code, place), judged[0], f"This imports {name}. {judged[1]}")

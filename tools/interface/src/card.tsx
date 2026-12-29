@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { InControl } from "./inside.ts";
+import { Tip } from "./tip.tsx";
 import "./card.css";
 
 export type CardTone = "plain" | "next" | "boss" | "ally";
@@ -19,20 +21,26 @@ export function Card({ label, tone = "plain", children }: CardContent): ReactNod
   );
 }
 
-/** A card that is picked as a whole, such as one of three. */
-export type PickCardProps = CardContent &
-  ({ onPick: () => void; unavailable?: never } | { unavailable: true; onPick?: never });
+/** A card that is picked as a whole, such as one of three. Its name is its text. */
+export type PickCardProps = { tone?: CardTone; children: ReactNode } & (
+  | { onPick: () => void; unavailable?: never }
+  | { unavailable: string; onPick?: never }
+);
 
-export function PickCard({ label, tone = "plain", children, onPick, unavailable }: PickCardProps): ReactNode {
+export function PickCard({ tone = "plain", children, onPick, unavailable }: PickCardProps): ReactNode {
   return (
-    <button
-      type="button"
-      className={`card pick ${tone}`}
-      aria-label={label}
-      aria-disabled={unavailable === true}
-      onClick={onPick}
-    >
-      {children}
-    </button>
+    <Tip title={unavailable}>
+      {(host) => (
+        <button
+          type="button"
+          className={`card pick ${tone}`}
+          aria-disabled={unavailable !== undefined}
+          onClick={onPick}
+          {...host}
+        >
+          <InControl value>{children}</InControl>
+        </button>
+      )}
+    </Tip>
   );
 }

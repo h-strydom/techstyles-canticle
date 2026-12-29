@@ -24,9 +24,6 @@ export function Button({ label, look = "main", sizedFor = [], onPress, hint, una
     "aria-disabled": unavailable !== undefined,
     onClick: onPress,
   } as const;
-  if (note === undefined) {
-    return <button {...press}>{content}</button>;
-  }
   return (
     <Tip title={note}>
       {(host) => (

@@ -1,4 +1,5 @@
-import { type KeyboardEvent, type ReactNode, useId } from "react";
+import { type KeyboardEvent, type ReactNode, use, useId } from "react";
+import { InControl } from "./inside.ts";
 import "./tip.css";
 
 export interface TipText {
@@ -8,7 +9,7 @@ export interface TipText {
 
 /** What the element that has a tooltip takes over. */
 export interface TipHost {
-  "aria-describedby": string;
+  "aria-describedby": string | undefined;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
   onFocus: () => void;
@@ -16,8 +17,19 @@ export interface TipHost {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-/** A tooltip on hover and on keyboard focus. Escape hides it. `children` must be one element that can take focus. */
-export function Tip({ title, lines = [], children }: TipText & { children: (host: TipHost) => ReactNode }): ReactNode {
+/**
+ * A tooltip on hover and on keyboard focus. Escape hides it. `children` must be one element that can take focus.
+ * Without a title there is no bubble, and the element stays the same one, so it keeps the focus.
+ */
+export function Tip({
+  title,
+  lines = [],
+  children,
+}: {
+  title?: string | undefined;
+  lines?: readonly string[];
+  children: (host: TipHost) => ReactNode;
+}): ReactNode {
   const id = useId();
   const bubble = (): HTMLElement | null => document.getElementById(id);
   const show = (on: boolean): void => {
@@ -26,7 +38,7 @@ export function Tip({ title, lines = [], children }: TipText & { children: (host
   return (
     <span className="tip-wrap">
       {children({
-        "aria-describedby": id,
+        "aria-describedby": title === undefined ? undefined : id,
         onPointerEnter: () => show(true),
         onPointerLeave: () => show(false),
         onFocus: () => show(true),
@@ -39,19 +51,21 @@ export function Tip({ title, lines = [], children }: TipText & { children: (host
           }
         },
       })}
-      <span className="tip" role="tooltip" id={id} popover="manual">
-        <b>{title}</b>
-        {lines.map((line) => (
-          <span key={line}>{line}</span>
-        ))}
-      </span>
+      {title === undefined ? null : (
+        <span className="tip" role="tooltip" id={id} popover="manual">
+          <b>{title}</b>
+          {lines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </span>
+      )}
     </span>
   );
 }
 
 /**
- * Something that is only read, with a tooltip: it can be reached with Tab, and nothing happens on a press. Do not
- * put it inside a button.
+ * Something that is only read, with a tooltip: it can be reached with Tab, and nothing happens on a press. Inside
+ * a part that is pressed as a whole it has no stop of its own, and its tooltip opens on hover.
  */
 export function Hint({
   tip,
@@ -65,11 +79,11 @@ export function Hint({
   className: string;
   children: ReactNode;
 }): ReactNode {
+  const inControl = use(InControl);
   return (
     <Tip {...tip}>
       {(host) => (
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- its tooltip must open from the keyboard
-        <span className={className} role="note" aria-label={label} tabIndex={0} {...host}>
+        <span className={className} role="note" aria-label={label} tabIndex={inControl ? undefined : 0} {...host}>
           {children}
         </span>
       )}

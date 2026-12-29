@@ -24,7 +24,7 @@ test("an unavailable button stays reachable and says why", () => {
 test("a card is picked as a whole", () => {
   const onPick = vi.fn<() => void>();
   show(
-    <PickCard label="Head start" onPick={onPick}>
+    <PickCard onPick={onPick}>
       <b>Head start</b>
     </PickCard>,
   );

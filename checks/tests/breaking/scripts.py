@@ -223,27 +223,27 @@ def part_without_an_entry(repo: Repo) -> None:
     _add(repo, f"{PARTS}/spare.tsx", "export function Spare(): null {\n  return null;\n}\n")
 
 
-@refused("UI-9", "pages", "A page has no <button>")
+@refused("UI-9", "pages", "A page is this")
 def page_with_a_control(repo: Repo) -> None:
-    _change(repo, PAGE, '<div id="screen"></div>', '<div id="screen"></div><button></button>')
+    _change(repo, PAGE, '<div id="root"></div>', '<div id="root"></div><button></button>')
 
 
-@refused("UI-9", "pages", "has no `onload`")
+@refused("UI-9", "pages", "A page is this")
 def page_with_code_in_an_attribute(repo: Repo) -> None:
     _change(repo, PAGE, "<body>", '<body onload="run()">')
 
 
-@refused("UI-9", "pages", "no text and no code of its own")
+@refused("UI-9", "pages", "A page is this")
 def page_with_code_of_its_own(repo: Repo) -> None:
     _change(repo, PAGE, 'src="./main.tsx"></script>', 'src="./main.tsx">run();</script>')
 
 
-@refused("UI-9", "pages", 'type="module" with a src')
+@refused("UI-9", "pages", "A page is this")
 def page_with_a_script_from_elsewhere(repo: Repo) -> None:
     _change(repo, PAGE, "./main.tsx", "https://example.org/a.ts")
 
 
-@refused("UI-9", "pages", "A page has one script")
+@refused("UI-9", "pages", "A page is this")
 def page_without_a_program(repo: Repo) -> None:
     _change(repo, PAGE, '<script type="module" src="./main.tsx"></script>', "")
 
@@ -261,6 +261,45 @@ def page_that_does_not_build(repo: Repo) -> None:
 @refused("CHK-4", "languages", "would change a check")
 def settings_of_the_builder(repo: Repo) -> None:
     _add(repo, "projects/crucible/vite.config.ts", "export default {};\n")
+
+
+@refused("UI-9", "pages", "A page is this")
+def page_with_a_second_source(repo: Repo) -> None:
+    _change(repo, PAGE, 'src="./main.tsx"', 'src="https://example.org/a.js" src="./main.tsx"')
+
+
+@refused("UI-9", "pages", "A page is this")
+def page_with_a_hidden_block(repo: Repo) -> None:
+    _change(repo, PAGE, "<body>", "<body><![CDATA[ ><script>run()</script> ]]>")
+
+
+@refused("UI-9", "pages", "A page is this")
+def page_with_a_script_outside_its_folder(repo: Repo) -> None:
+    repo.write("projects/crucible/away.ts", "export const away = 1;\n")
+    _change(repo, PAGE, "./main.tsx", "./../away.ts")
+
+
+@refused("CHK-4", "languages", "would change a check")
+def settings_of_the_styles(repo: Repo) -> None:
+    _add(repo, "projects/crucible/postcss.config.json", "{}\n")
+
+
+AWAY = "../../../tools/interface/src/button.tsx"
+
+
+@refused("LAY-7", "imports", "A relative import stays in its package")
+def style_sheet_that_reaches_past(repo: Repo) -> None:
+    _add(repo, f"{APP}/reach.css", f".a {{\n  background: url({AWAY});\n}}\n")
+
+
+@refused("LAY-7", "imports", "A relative import stays in its package")
+def address_that_reaches_past(repo: Repo) -> None:
+    _add(repo, OTHER, f'export const reach = new URL("{AWAY}", import.meta.url);\n')
+
+
+@refused("LAY-7", "imports", "A relative import stays in its package")
+def glob_that_reaches_past(repo: Repo) -> None:
+    _add(repo, OTHER, f'export const reach = import.meta.glob(["./*.ts", "{AWAY}"]);\n')
 
 
 @refused("UI-7", "languages", "JavaScript")

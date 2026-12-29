@@ -68,7 +68,7 @@ No file and no export lies unused.
 
 ### UI-9
 
-A web page is only the frame of a program: an `index.html` in the `src/` of a package, with one element for the program and one script of its own. The builder, [Vite](https://vite.dev/), takes no settings file.
+A web page is only the frame of a program: an `index.html` in the `src/` of a package. It is one fixed page, in which only the title and the name of the script beside it are free. The builder, [Vite](https://vite.dev/), takes no settings file.
 
 - Source: [Vite, index.html](https://vite.dev/guide/#index-html-and-project-root)
 - Mark: our own judgement

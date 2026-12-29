@@ -23,13 +23,13 @@ test("the samples that act do act", async () => {
     press(find('dialog button[class*="quiet"]'));
     expect(document.querySelector("dialog")).toBeNull();
   }
-  press(find('.sample-frame [aria-label="Crucible"] button:nth-of-type(2)'));
+  press(page.querySelectorAll<HTMLElement>(".sample-frame nav button")[1] ?? page);
   expect(find(".sample-frame h2").textContent).toBe("The Crucible");
 });
 
 test("the page shows the catalogue where it has a place for it", async () => {
-  document.body.innerHTML = '<div id="catalogue"></div>';
+  document.body.innerHTML = '<div id="root"></div>';
   const { act } = await import("react");
   await act(() => import("../src/catalogue/main.tsx"));
-  expect(find("#catalogue").childElementCount).toBeGreaterThan(0);
+  expect(find("#root").childElementCount).toBeGreaterThan(0);
 });

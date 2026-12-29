@@ -53,7 +53,7 @@ NEVER_DISABLED = frozenset(
 # CHK-4. Files that would change a check for TypeScript. The ones at the root stand in the list of known files.
 SETTINGS_FILES = re.compile(
     r"(?:tsconfig|jsconfig)[\w.-]*\.json|biome\.jsonc?|knip\.(?:jsonc?|ts)|oxlintrc\.json|package-lock\.json"
-    + r"|npm-shrinkwrap\.json|(?:vite|vitest)\.(?:config|workspace)\.[\w.]+"
+    + r"|npm-shrinkwrap\.json|(?:vite|vitest|postcss)\.(?:config|workspace)\.[\w.]+"
 )
 
 # TST-3. The part of the changed lines that must run in the tests, in percent.

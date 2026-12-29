@@ -76,7 +76,7 @@ PAGE = """<!doctype html>
     <title>Crucible</title>
   </head>
   <body>
-    <div id="screen"></div>
+    <div id="root"></div>
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>

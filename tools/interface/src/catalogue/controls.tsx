@@ -106,12 +106,12 @@ export const CONTROLS: Entry[] = [
     use: "A card that is picked as a whole.",
     states: {
       "can be picked": (
-        <PickCard label="Head start" onPick={nothing}>
+        <PickCard onPick={nothing}>
           <b>Head start</b>
         </PickCard>
       ),
       unavailable: (
-        <PickCard label="Far sight" unavailable>
+        <PickCard unavailable="Already in your build">
           <b>Far sight</b>
         </PickCard>
       ),

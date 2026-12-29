@@ -24,11 +24,8 @@ function Entry({ label, count, onOpen, current, unavailable }: MenuEntry): React
       <span className={count === undefined ? "menu-room" : "menu-count"}>{count}</span>
     </>
   );
-  if (unavailable === undefined) {
-    return <button {...item}>{content}</button>;
-  }
   return (
-    <Tip title={label} lines={[unavailable]}>
+    <Tip title={unavailable === undefined ? undefined : label} lines={unavailable === undefined ? [] : [unavailable]}>
       {(host) => (
         <button {...item} {...host}>
           {content}
