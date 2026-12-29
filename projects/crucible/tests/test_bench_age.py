@@ -3,7 +3,10 @@
 import pytest
 from bench_matches import content, given, planned
 
+from crucible.bench.group import CONTROL
 from crucible.bench.judge import PROVEN, WRONG, judge
+from crucible.bench.measures import HEALED
+from crucible.bench.plan import Line
 from crucible.bench.result import read
 from crucible.civs.load import load
 from crucible.civs.model import AGES
@@ -28,5 +31,19 @@ def test_the_bench_reads_that_it_is_not_there_before(from_stage: int, verdict: s
     data = content(found, given(lambda rate: rate * 1.4, from_stage=from_stage))
 
     (said,) = judge(load(), found, read(data, found.mark))
+
+    assert said.what == verdict
+
+
+@pytest.mark.parametrize(("from_stage", "verdict"), [(1, WRONG), (3, PROVEN)])
+def test_healing_that_comes_with_an_age_is_read_and_not_there_before(from_stage: int, verdict: str) -> None:
+    catalogue = load()
+    found = planned(catalogue, "dravidians/medical_corps:normal")  # Elephants heal, from the Castle Age.
+
+    def reading(line: Line, stage: int) -> float:
+        nothing = 1.0 if line.key.kind == HEALED else 0.0
+        return nothing + 30 if line.player != CONTROL and stage >= from_stage else nothing
+
+    (said,) = judge(catalogue, found, read(content(found, reading), found.mark))
 
     assert said.what == verdict

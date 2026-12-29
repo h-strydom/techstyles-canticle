@@ -13,6 +13,7 @@ from crucible.civs.load import DATA, Catalogue
 MARK = 123456
 GAME = "101.103.57257"
 STAGES = range(5)
+WATCH = 5  # A watching match has one reading more.
 
 type Reading = Callable[[Line, int], float | None]
 
@@ -28,7 +29,7 @@ def planned(catalogue: Catalogue, name: str, *, twisted: bool = False) -> Plan:
 def content(found: Plan, reading: Reading, mark: int = MARK) -> bytes:
     """Write the file of a match. `reading` gives each number, or None for a line that the game left out."""
     parts = [struct.pack("<3i", 7342, 1, mark)]
-    for stage in STAGES:
+    for stage in (*STAGES, *((WATCH,) if found.watched else ())):
         for number, line in enumerate(found.lines):
             value = float(max(stage - 1, 0)) if line.key.kind == AGE else reading(line, stage)
             if value is not None:

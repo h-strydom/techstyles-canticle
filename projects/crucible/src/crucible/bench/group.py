@@ -7,7 +7,7 @@ only when they touch nothing in common. A control gets nothing, and each civiliz
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
-from crucible.bench.measures import HEALED, WATCHED, Measure, measures, slot
+from crucible.bench.measures import COUNT, HEALED, WATCHED, Measure, measures, slot
 from crucible.civs.load import Catalogue
 from crucible.give.commands import UndeliverableError
 from crucible.give.take import REMOVED, effects_of
@@ -66,8 +66,8 @@ def choose(catalogue: Catalogue, key: str, version: str) -> Chosen | Refused:
     except UndeliverableError as problem:
         return Refused(key, version, str(problem))
     watched = any(each.key.kind in WATCHED for each in found)
-    if watched and any(each.age for each in found):
-        return Refused(key, version, "it has to be watched and starts in a later age, which is not built")
+    if any(each.age and each.key.kind == COUNT for each in found):
+        return Refused(key, version, "a gift that comes with a later age cannot be seen to wait for it")
     own = _PARSER_NAMES.get(piece.civ.upper(), piece.civ.upper())
     civilization = own if version == REMOVED else next(each for each in CIVILIZATIONS if each != own)
     return Chosen(key, version, civilization, watched, found)
