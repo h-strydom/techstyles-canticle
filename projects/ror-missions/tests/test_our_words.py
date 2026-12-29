@@ -132,11 +132,15 @@ def test_the_hint_of_farming_names_the_egypt_that_is_the_enemy() -> None:
     assert "destroyed Lower Egypt" in hints
 
 
-def test_the_story_of_the_discoveries_is_what_the_voice_reads_and_our_words_say_what_one_sees() -> None:
-    scenario = _built("ascent-of-egypt-3")
-    assert "white horse" in scenario.message_manager.instructions
-    assert any("stone circle" in said for said in _messages(scenario))
-    assert "stone circle" in scenario.message_manager.hints
+def test_a_hint_says_what_the_narrator_calls_a_white_horse() -> None:
+    told = _built("ascent-of-egypt-3").message_manager
+    assert "white horse" not in told.instructions  # The slide as the owner approved it.
+    assert "white horse" in told.hints
+
+
+def test_a_hint_says_how_the_treasure_of_priam_looks() -> None:
+    hints = _built("glory-of-greece-4").message_manager.hints
+    assert any("Priam" in line and "Artifact" in line for line in hints.splitlines())
 
 
 @pytest.mark.parametrize(

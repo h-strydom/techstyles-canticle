@@ -1,8 +1,8 @@
 """Adds our own words where the original's words leave out a way to win or lose, or promise something else.
 
-The story on the slides is read by the original's voice, so it stays word for word. our_words.json holds what we say
-beside it: an objective that no goal of the file has, a hint, a message in the middle of the screen, and a counter for
-what you may not lose.
+The story on the slides is read by the original's voice, so it stays word for word, but for the look of a Discovery
+(texts.md). our_words.json holds what we say beside it: an objective that no goal of the file has, a hint, a message in
+the middle of the screen, and a counter for what you may not lose.
 """
 
 import json

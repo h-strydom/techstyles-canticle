@@ -1,7 +1,6 @@
 {
   "ascent-of-egypt-3": {
-    "hints": ["The narrator tells of white horses. Here a Discovery is a stone circle."],
-    "message": "The narrator tells of white horses. Here a Discovery is a stone circle."
+    "hints": ["The narrator tells of white horses. Here a Discovery is a stone circle."]
   },
   "ascent-of-egypt-6": {"defeat": "Alternatively, defeat Lower Egypt."},
   "ascent-of-egypt-8": {
@@ -12,7 +11,10 @@
   "ascent-of-egypt-9": {"hints": ["The island lies west of your town on the map, and flags mark it."]},
   "ascent-of-egypt-10": {"defeat": "Alternatively, defeat all enemies."},
   "glory-of-greece-3": {"defeat": "Alternatively, defeat all enemies."},
-  "glory-of-greece-4": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-4": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "hints": ["The Treasure of Priam looks like an Artifact on the map."]
+  },
   "glory-of-greece-6": {"defeat": "Alternatively, defeat all enemies."},
   "glory-of-greece-7": {
     "lost": {

@@ -66,7 +66,7 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 ### Differences from the original
 
-- The story and the narrator tell of a white horse. The slides keep the words, and a message and the hints say that here it is a stone circle ([our_words.json](../../src/ror_missions/our_words.json)).
+- The narrator tells of a white horse, and the slide of the ruins of a stone circle. A hint says why ([our_words.json](../../src/ror_missions/our_words.json)).
 - A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. A trigger sees who comes near, and counts for each player. How near one must come in the original is not known. We take 3 tiles, because the ruins that stand for it fill the nearest ones.
 
 ## 4. Intended behaviour
