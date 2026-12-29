@@ -27,7 +27,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
 - The objectives no longer explain that an enemy Wonder wins when its counter ends.
-- A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Allies, guards without a town of ours and enemies who hold something that you need never do.
+- A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Also a town whose buildings you must destroy gives up, and its buildings stay. Allies, guards without a town of ours and enemies from whom you must take something never do.
 - Whoever waits for you stands on the map from the start again, and no white flag stands for him. In Raid on Babylon the four captive villagers can be killed before you come, so fetch them early; their hint says where they are.
 - An enemy soldier or ship whom your Priest converts is yours at once: the enemy gives him no more orders. Before, one who was out in a wave, a raid or a landing could still be sent on or home. In The Siege of Athens the same goes for the Spartans who storm the city.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
