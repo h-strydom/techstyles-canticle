@@ -38,7 +38,15 @@ UNUSED = (
     *(("wood", "food"), ("food", "wood"), ("gold", "food"), ("gold", "wood")),
     *(("food", "gold"), ("wood", "gold")),  # To a mine, while one is left within the walk.
 )
-NO_FARM = f"or (food-amount < {GLUT}) (difficulty >= 2)"  # No further Farm while food piles up.
+# What is all but gone is made up for from a smaller heap (Naval Warfare: no wood for twenty minutes).
+GONE, SOME = 150, 500
+# No further Farm on Hard while food piles up, nor more Farms than villagers whom the shares send to food.
+NO_FARM = (
+    f"or (food-amount < {GLUT}) (difficulty >= 2)",
+    "or (up-compare-goal gl-farms g:< gl-farmers) (difficulty >= 2)",
+)
+FARMERS = 434
+SAVES_FOR = 120  # Seconds in a stretch for which villagers wait for a research, and as long again not.
 SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
 FARM_NOW = 100  # For whoever presses: more never lay there, and his food gatherers stood without a Farm.
@@ -142,6 +150,7 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
         rules.rule([*free, *lacks, *able], move)
         if unused and (source, short) in UNUSED:
             rules.rule([HARD, *free, f"{short}-amount < {LEAN}", f"{source}-amount > {GLUT}", *able], move)
+            rules.rule([HARD, *free, f"{short}-amount < {GONE}", f"{source}-amount > {SOME}", *able], move)
     rules.rule(
         ["true"],
         [
@@ -170,6 +179,35 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
 FED = 273  # A goal: so many Farms his gatherers of food need.
 WILD = 40  # So far from home berries and animals still feed them, in tiles,
 MOST_WILD = 40  # and so many of them are counted.
+
+
+def farmers(rules: Rules, settings: Settings) -> None:
+    """Count the villagers whom the shares send to food. It stands in front of the rule that builds a Farm."""
+    if not (balances(settings) and presses(settings)):
+        return
+    rules.constant("gl-farmers", FARMERS)
+    count = ["g:= gl-villagers", "s:* sn-food-gatherer-percentage", "c:/ 100"]
+    rules.rule(["true"], [f"up-modify-goal gl-farmers {each}" for each in count])
+
+
+def waits_a_while(rules: Rules, enough: str, research: int) -> None:
+    """Stop the villagers for a research in stretches, and let them be trained between these.
+
+    With the wood or gold of it missing, waiting on would stop them for good (Naval Warfare).
+    """
+    for goal, number in {"gl-save-until": 435, "gl-save-next": 436}.items():
+        rules.constant(goal, number)
+    rules.rule(["true"], ["set-goal gl-save-until 0", "set-goal gl-save-next 0", "disable-self"])
+    open_ = f"up-research-status c: {research} == research-available"
+    until = [f"up-modify-goal gl-save-until {each}" for each in ("g:= gl-time", f"c:+ {SAVES_FOR}")]
+    later = [f"up-modify-goal gl-save-next {each}" for each in ("g:= gl-save-until", f"c:+ {SAVES_FOR}")]
+    rules.rule([enough, "up-compare-goal gl-time g:>= gl-save-next", open_], [*until, *later])
+    rules.rule(
+        [enough, open_, "up-compare-goal gl-time g:< gl-save-until"], ["set-goal gl-saving 1", "set-goal gl-holding 1"]
+    )
+
+
+SAVES_UNDER = 500  # Food from which on the villagers are trained on Hard, whatever a wave still lacks.
 
 
 def feeding(settings: Settings, waits: list[str]) -> str:

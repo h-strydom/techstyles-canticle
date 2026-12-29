@@ -62,6 +62,8 @@ class Town:
         match words:
             case ["difficulty", how, level]:
                 return {"<=": operator.le, ">=": operator.ge}[how](MODERATE, int(level))
+            case ["up-compare-goal", "gl-farms", "g:<", "gl-farmers"]:
+                return False  # More Farms than farmers is stopped on Hard alone (test_glut.py).
             case ["up-compare-goal", "gl-farms", "g:<", "gl-farms-short"]:
                 return self.farms < 18  # Two thirds of the 27 villagers on Hard.
             case ["up-pending-objects", "c:", "farm-first", "<", _] | ["can-build", "farm-first"]:

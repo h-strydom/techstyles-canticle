@@ -57,7 +57,7 @@ def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, numb
     (rule,) = (
         each
         for each in farms
-        if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM, "")
+        if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM[0], "")
     )
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
