@@ -58,6 +58,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Imperium Romanum
 
+- Imperium Romanum 5, on Hard: the Huns go on attacking at their pauses once their Wonder is begun.
 - Ransom at Ctesiphon: an objective says that defeating all enemies wins too.
 - The Coming of the Huns: objectives say that a Wonder wins when its counter ends, yours or theirs.
 
