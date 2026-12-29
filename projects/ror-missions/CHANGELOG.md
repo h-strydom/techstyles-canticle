@@ -6,6 +6,18 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Voices of Babylon
+
+- The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
+
+### Yamato
+
+- Island Hopping, Capture and The Canyon of Death: defeating all enemies no longer wins, for the same reason. In The Assassins nothing changes for you.
+
+### Ave Caesar
+
+- The Invasion of Britain: defeating all enemies no longer wins, for the same reason.
+
 ### All missions
 
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions import layout
@@ -211,3 +212,29 @@ def test_what_only_makes_a_win_possible_leaves_the_loss_on() -> None:
     assert off(told) == {opens.trigger_id, win.trigger_id}
     assert off(win) == {told.trigger_id, over.trigger_id}
     assert off(opens) == set()
+
+
+def _by_defeat_alone(name: str) -> list[Trigger]:
+    """Give the ways of the person to win that ask for the defeat of others and nothing else."""
+    person = you(load(MISSIONS[name])).number
+    return [
+        each
+        for each in _triggers(name)
+        if any(e.effect_type == EffectId.DECLARE_VICTORY and e.source_player == person for e in each.effects)
+        and all(c.condition_type == ConditionId.PLAYER_DEFEATED for c in each.conditions)
+    ]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["voices-of-babylon-6", "yamato-1", "yamato-2", "yamato-3", "yamato-5", "ave-caesar-2"],
+)
+def test_who_has_nobody_to_build_wins_only_by_the_goals(name: str) -> None:
+    """The owner, 2026-12-29: "The caravan is a no build mission so defeating all enemies isn't an alternative"."""
+    assert not _by_defeat_alone(name)
+    assert "alternatively" not in _objectives(_built(name))
+
+
+@pytest.mark.parametrize("name", ["ascent-of-egypt-5", "voices-of-babylon-1", "reign-of-the-hittites-1"])
+def test_who_has_nobody_to_build_still_wins_by_a_goal_to_defeat(name: str) -> None:
+    assert _by_defeat_alone(name)

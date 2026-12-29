@@ -75,6 +75,10 @@ Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** You can never build here (the owner, 2026-12-29, [the rule](../README.md#comfort)). The file counts it.
+
 ### Differences from the original
 
 None known.

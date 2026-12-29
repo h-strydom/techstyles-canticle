@@ -424,7 +424,9 @@ def test_every_mission_that_ends_otherwise_stands_in_the_rules() -> None:
     }
     # Who has to build something does not win by conquest. In three of those missions the file never counted it.
     counted = BUILD - {"ascent-of-egypt-2", "ascent-of-egypt-11", "imperium-romanum-2"}
-    assert {mission for mission in _documents() if changes.ends(mission)} | counted == told
+    # Nor does who can never build. These are the ones of them whose file counts it and whom nothing else changes.
+    never = {"yamato-2", "yamato-3"}
+    assert {mission for mission in _documents() if changes.ends(mission)} | counted | never == told
 
 
 # What it refuses

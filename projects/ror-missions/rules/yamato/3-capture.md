@@ -99,6 +99,10 @@ Read from the original with the SHA-256 `3dc04daa9f56a5f2aed871f0806c3e9f20baca8
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win.** You can never build here (the owner, 2026-12-29, [the rule](../README.md#comfort)). The file counts it.
+
 ### Differences from the original
 
 - **Two camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).

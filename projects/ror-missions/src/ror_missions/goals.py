@@ -105,6 +105,17 @@ def must_build(original: Original) -> bool:
     )
 
 
+def can_build(original: Original) -> bool:
+    """Tell whether the person has a villager or a Town Center, or finds one that belongs to nobody.
+
+    Without one he never builds or trains, and then only the goals win (the owner, 2026-12-29). A Priest who converts a
+    villager of an enemy does not count.
+    """
+    return any(
+        object_name(each.kind) in ("Villager", "Town Center") for each in (*you(original).objects, *original.neutral)
+    )
+
+
 def _held_long(original: Original) -> str:
     """Say what the standard rules count, as far as this mission has it."""
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]

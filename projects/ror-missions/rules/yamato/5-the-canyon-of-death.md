@@ -92,7 +92,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win in the original. With us it does, as [comfort](../README.md#comfort).
+- The mission asks for the Artifact in the flagged area only. To defeat the Mononobe does not win, in the original and with us: you can never build here ([the rule](../README.md#comfort)).
 - When Prince Shotoku falls, the file says nothing.
 - **When something joins you**, a message in the middle of the screen says so: "Soldiers have joined you", "Heavy Transports have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
-- **Seen in the game on 2026-12-28:** it can be won and lost, without a script error. To defeat all enemies wins.
+- **Seen in the game on 2026-12-28:** it can be won and lost, without a script error. To defeat all enemies won then, and no longer does.
