@@ -283,8 +283,8 @@ def test_the_technologies_are_those_of_the_game() -> None:
 def test_guards_are_soldiers_and_no_priests_ships_or_heroes() -> None:
     """The guards come off those whom a wave could take, and not off everybody with a weapon."""
     text = script_for(MISSIONS["reign-of-the-hittites-3"], "reign-of-the-hittites-3", 3)
-    counted, _, _ = text.partition("(up-modify-goal gl-ready g:- gl-sentry-lack)")
-    assert "(set-goal gl-sentry-lack 5)" in text
+    counted, _, _ = text.partition("(up-modify-goal gl-ready g:- gl-watch-lack)")
+    assert "(set-goal gl-watch-lack 5)" in text
     search = counted.rpartition("(up-full-reset-search)")[2]
     assert "(up-find-local c: 906 c: 40)" in search
     assert "(up-remove-objects 1 1 == hero)" in search

@@ -54,6 +54,7 @@ class _Stand:
         self.home: int = 0  # How often the wave was sent home.
         self.timer: bool = False
         self.builds: bool = False  # Whether a builder of the town finds his reason.
+        self.out: bool = False  # Whether the search holds only those who are out with a wave.
         self.time: int = 0
         self.level: int = MODERATE
 
@@ -95,8 +96,11 @@ class _Stand:
             case ["up-get-fact", "game-time", _, name]:
                 self.goals[self.value(name)] = self.time
             case ["up-get-search-state", name]:
-                for place, value in enumerate((30, 30, 0, 0)):  # 30 of our own are there.
+                found = self.group if self.out else 30  # 30 of our own are there.
+                for place, value in enumerate((found, found, 0, 0)):
                     self.goals[self.value(name) + place] = value
+            case ["up-full-reset-search"] | ["up-remove-objects", _, _, "!=", "wave"]:
+                self.out = len(action) > 1
             case ["up-create-group", _, _, "c:", "wave"]:
                 self.picked = 3
             case ["up-reset-group", "c:", "wave"]:

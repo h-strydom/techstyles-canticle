@@ -99,7 +99,7 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
     values = numbers(level, settings)
     size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
     if raids := settings.get("raids"):
-        size, pause = sum(raids["size"]) / 2 * SHARES[level].size, round(raids["pause"] * MINUTE)
+        size, pause = sum(raids["size"][list(SHARES).index(level)]) / 2, round(raids["pause"] * MINUTE)
     found = [size * each for each in of_one(player, trains, leave)]
     if "landing" in settings:
         aboard = values["gl-landing-holds"] * pause / values["gl-landing-rests"]

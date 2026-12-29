@@ -37,7 +37,11 @@ def test_no_pick_takes_a_guard(mission: str, number: int) -> None:
     for action in (line.strip() for rule in rules(text) for line in rule.partition("=>")[2].splitlines()):
         if action == "(up-full-reset-search)":
             spared = False
-        elif action in {f"(up-remove-objects 1 {FLAG} == guard)", f"(up-remove-objects 1 {FLAG} > 0)"}:
+        elif action in {
+            f"(up-remove-objects 1 {FLAG} == guard)",
+            f"(up-remove-objects 1 {FLAG} > 0)",
+            f"(up-remove-objects 1 {FLAG} != wave)",
+        }:
             spared = True
         elif (made := re.match(r"\(up-create-group 0 0 c: (\w+)\)", action)) and made[1] in PICKED:
             if made[1] == "wave" and "follows" in his.get("attack", {}):
@@ -50,6 +54,6 @@ def test_no_pick_takes_a_guard(mission: str, number: int) -> None:
 def test_guards_stand_at_the_wonder_and_are_made_up_for() -> None:
     mine = rules(script_for(load(MISSIONS["glory-of-greece-8"]), "glory-of-greece-8", 2))
     (chosen,) = (rule for rule in mine if "(up-create-group 0 0 c: guard)" in rule)
-    assert "(up-compare-goal gl-sentry-lack > 0)" in chosen
-    assert "up-set-target-point gl-sentry-x" in chosen
-    assert any("(up-modify-goal gl-ready g:- gl-sentry-lack)" in rule for rule in mine)
+    assert "(up-compare-goal gl-watch-lack > 0)" in chosen
+    assert "up-set-target-point gl-watch-x" in chosen
+    assert any("(up-modify-goal gl-ready g:- gl-watch-lack)" in rule for rule in mine)

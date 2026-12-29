@@ -36,6 +36,28 @@
     (up-modify-goal gl-stuck c:+ 1)
 )
 
+; Who is busy with a building or a villager close by does not stand for nothing. A tower shoots from farther off than
+; the fight of the nearest looks.
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-stuck > 0)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: building-class c: 40)
+    (up-find-remote c: villager-class c: 40)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-stuck > 0)
+    (up-compare-goal gl-found-others > 0)
+=>
+    (set-goal gl-stuck 0)
+)
+
 (defrule
     (up-compare-goal gl-stuck c:>= stuck-passes)
     (up-group-size c: wave > 0)
@@ -46,4 +68,5 @@
     (up-modify-group-flag 0 c: wave)
     (up-reset-group c: wave)
     (set-goal gl-stuck 0)
+    (set-goal gl-order 3)  ; The order home stands: the rules that follow send nobody on.
 )

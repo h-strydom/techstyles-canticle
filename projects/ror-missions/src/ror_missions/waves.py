@@ -7,7 +7,7 @@ from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
-from ror_missions.following import GUARDS_WITHIN, call, reach, stay
+from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, reach, stay
 from ror_missions.goals import PERSONS
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
@@ -219,7 +219,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     counts = [
         "up-get-search-state gl-found",
         "up-modify-goal gl-ready g:= gl-found",
-        f"up-modify-goal gl-ready {'g:- gl-sentry-lack' if guards else 'c:- 0'}",
+        f"up-modify-goal gl-ready {'g:- gl-watch-lack' if guards else 'c:- 0'}",
     ]
     # Too long for one rule on a map with beaches. What the search found stays for the next.
     one = len(found) + len(counts) < LONGEST
@@ -293,13 +293,13 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         seen = ["up-compare-goal gl-found-others > 0"]
         look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
         rules.rule(["true"], look)
+    a_few_go(rules, PATIENCE, seen)
     if skirmish:
         # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
         rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
     holds = not skirmish and _held_back(settings)
     _free(rules, waits_it_out=not skirmish and not holds, pressing=presses(settings))
-    a_few_go(rules, PATIENCE)
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
@@ -311,6 +311,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *seen,
     ]
     add_the_spare(rules, settings)
+    fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
         kinds = _kinds(attack)
         for name, value in goals(kinds).items():
@@ -337,18 +338,27 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if first > largest:
         later = attack.get("smallest", 1)
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
+    join(rules, _finds(settings) if _counts_home(settings) else [])
+    give_back(rules, _finds(settings) if _counts_home(settings) else [])
     take_the_spare_off(rules, settings)
     # The few did not make his waves small for good.
     left = ["goal gl-left 1", "up-group-size c: wave > 0", "up-compare-goal gl-short > 0"]
     rules.rule(left, ["up-modify-goal gl-wave-size g:= gl-short", "set-goal gl-short 0"])
 
 
+def _finds(settings: Settings) -> list[str]:
+    """Search for every kind of soldier that can be out with a wave."""
+    kinds = dict.fromkeys(("siege-weapon-class", *_kinds(settings.get("attack", {}))))
+    scouts = [f"up-find-local c: {rome_id('Scout')} c: 240"] if settings.get("attack", {}).get("takes_scouts") else []
+    return [*(f"up-find-local c: {kind} c: 240" for kind in kinds), *scouts]
+
+
 def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[str]]:
     """Give the search for a wave, and what stands before the group of it. The group is made anew.
 
-    Where only those at home count, those still out keep their mark until the search has looked.
+    Where only those at home count, those still out keep their mark and join the new group (following.py).
     """
-    return (list(search), list(ANEW)) if _counts_home(settings) else ([*ANEW, *search], [])
+    return (list(search), []) if _counts_home(settings) else ([*ANEW, *search], [])
 
 
 def _nearest() -> list[str]:

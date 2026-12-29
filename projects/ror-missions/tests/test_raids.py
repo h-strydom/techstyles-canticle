@@ -47,9 +47,9 @@ def test_the_first_raid_comes_late_by_the_level() -> None:
 
 def test_enough_stay_with_the_thing_and_a_raid_is_small() -> None:
     mine = rules(_script())
-    assert any("(set-goal gl-sentry-lack 8)" in rule for rule in mine)
-    assert any("(up-modify-goal gl-raid-now g:- gl-sentry-lack)" in rule for rule in mine)
-    assert "(up-modify-goal gl-raid-size c:min 6)" in _script()
+    assert any("(set-goal gl-watch-lack 8)" in rule for rule in mine)
+    assert any("(up-modify-goal gl-raid-now g:- gl-watch-lack)" in rule for rule in mine)
+    assert "(up-modify-goal gl-raid-size g:min gl-raid-most)" in _script()
 
 
 def test_the_trained_ones_wait_inside_the_walls() -> None:
@@ -66,8 +66,9 @@ def test_the_trained_ones_wait_inside_the_walls() -> None:
 
 
 def test_whoever_is_out_goes_with_the_others_once_the_thing_is_taken() -> None:
-    (taken,) = (r for r in rules(_script()) if "(goal gl-called 1)" in r and "up-reset-group c: raid" in r)
-    assert "(up-modify-group-flag 0 c: raid)" in taken
+    taken = [r for r in rules(_script()) if "(goal gl-called 1)" in r and "up-reset-group c: raid" in r]
+    assert len(taken) == 2
+    assert all("(up-modify-group-flag 0 c: raid" in rule for rule in taken)
     assert any(
         "(goal gl-called 1)" in r and "(up-modify-goal gl-wave-size g:= gl-ready)" in r for r in rules(_script())
     )

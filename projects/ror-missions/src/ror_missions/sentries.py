@@ -12,8 +12,8 @@ THINGS = ("War Chest", "Artifact", "Ruins", "Wonder")
 SOLDIERS = tuple(
     f"up-find-local c: {name}-class c: 40" for name in ("cavalry-archer", "cavalry", "infantry", "archery", "slinger")
 )
-# `gl-sentry-x` is a point, so it takes two goals.
-GOALS = {"gl-sentry-lack": 485, "gl-sentry-x": 486, "gl-sentry-y": 487, "gl-sentry-stands": 488}
+# `gl-watch-x` is a point, so it takes two goals.
+GOALS = {"gl-watch-lack": 485, "gl-watch-x": 486, "gl-watch-y": 487, "gl-watch-stands": 488}
 NEAR = 10  # Tiles. So near to the thing a guard stands at it.
 
 
@@ -46,37 +46,37 @@ def sentries(rules: Rules, settings: Settings) -> None:
     # Whoever never leaves guards already, so so many fewer of the others are marked.
     stays = [f"{name}-class" for name in settings.get("attack", {}).get("stays", [])]
     free = [search for search in SOLDIERS if search.split()[2] not in stays]
-    lack = [f"set-goal gl-sentry-lack {number}"]
+    lack = [f"set-goal gl-watch-lack {number}"]
     if stays:
         kept = [f"up-find-local c: {name} c: 40" for name in stays]
         rules.rule(["true"], ["up-full-reset-search", *kept, "up-get-search-state gl-found", *lack])
-        rules.rule(["true"], ["up-modify-goal gl-sentry-lack g:- gl-found"])
+        rules.rule(["true"], ["up-modify-goal gl-watch-lack g:- gl-found"])
         lack = []
     count = ["up-full-reset-search", *free, "up-remove-objects search-local object-data-group-flag != guard"]
-    minus = ["up-modify-goal gl-sentry-lack g:- gl-found", "up-modify-goal gl-sentry-lack c:max 0"]
+    minus = ["up-modify-goal gl-watch-lack g:- gl-found", "up-modify-goal gl-watch-lack c:max 0"]
     rules.rule(["true"], [*count, "up-get-search-state gl-found", *lack, *minus])
-    rules.rule(["true"], ["up-copy-point gl-sentry-x gl-home-x", "set-goal gl-sentry-stands 0"])
+    rules.rule(["true"], ["up-copy-point gl-watch-x gl-home-x", "set-goal gl-watch-stands 0"])
     for thing in THINGS:
         rules.rule(["true"], ["up-full-reset-search", f"up-find-local c: {rome_id(thing)} c: 1"])
-        found = ["up-get-point position-object gl-sentry-x", "set-goal gl-sentry-stands 1"]
-        rules.rule(["goal gl-sentry-stands 0", "up-set-target-object search-local c: 0"], found)
-    nearest = ["up-set-target-point gl-sentry-x", "up-clean-search search-local object-data-distance search-order-asc"]
+        found = ["up-get-point position-object gl-watch-x", "set-goal gl-watch-stands 1"]
+        rules.rule(["goal gl-watch-stands 0", "up-set-target-object search-local c: 0"], found)
+    nearest = ["up-set-target-point gl-watch-x", "up-clean-search search-local object-data-distance search-order-asc"]
     chosen = [
         "up-full-reset-search",
         *free,
         "up-remove-objects search-local object-data-group-flag > 0",
         "up-remove-objects search-local object-data-type == hero",
         *nearest,
-        "up-remove-objects search-local object-data-index g:>= gl-sentry-lack",
+        "up-remove-objects search-local object-data-index g:>= gl-watch-lack",
         "up-create-group 0 0 c: guard",
         "up-modify-group-flag 1 c: guard",
     ]
-    rules.rule(["up-compare-goal gl-sentry-lack > 0"], chosen)
+    rules.rule(["up-compare-goal gl-watch-lack > 0"], chosen)
     walk = [
         *count,
         "up-remove-objects search-local object-data-action != -1",
-        "up-set-target-point gl-sentry-x",
+        "up-set-target-point gl-watch-x",
         f"up-remove-objects search-local object-data-distance c:<= {NEAR}",
-        "up-target-point gl-sentry-x action-move -1 -1",
+        "up-target-point gl-watch-x action-move -1 -1",
     ]
-    rules.rule(["goal gl-sentry-stands 1"], walk)
+    rules.rule(["goal gl-watch-stands 1"], walk)

@@ -13,6 +13,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Towns that attack often go on training villagers between their waves.
 - On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
 - Enemy soldiers who stand guard, at a Wonder, a War Chest or at home, stay there: no attack or landing takes them along, and who dies is replaced. Before, an attack could take all of them.
+- Attacking enemy soldiers no longer walk home after a minute while they are still knocking down a building.
+- A new enemy attack no longer leaves the men of the last one standing without orders: they join it. When many are still out, the next attack is smaller or waits.
+- Raid on Babylon: each late raid is made of new men, so two can be out at once. Raiders who cannot get on walk home. Easy sends 2 to 4, Moderate 3 to 6, Hard 3 to 8.
+- A first attack that waits for a war is no longer made smaller while it waits.
 - Raid on Babylon: red trains a small army from a small income, and from minute 25 on Hard, 30 on Moderate and 35 on Easy sends a few of them at you. Before, it never left its city until you took the War Chest.
 - No enemy stops attacking for good. Weak enemies no longer wait a quarter of an hour for the last of their old attack, a long overdue attack leaves with as few as three, and soldiers who stand stuck before a wall or water go home after about a minute. Before, Ramesses of The Battle of Kadesh could stop for that long.
 - Ramesses of The Battle of Kadesh no longer runs out of room for his people.

@@ -144,7 +144,7 @@ class Raids(TypedDict):
 
     first: list[float]  # Minute of the first one, for standard, moderate and hard.
     pause: float
-    size: list[int]  # The first and the largest.
+    size: list[list[int]]  # The first and the largest, for standard, moderate and hard.
     grows: int
     keep: int  # So many soldiers never leave.
     home: list[int]  # A place and the tiles around it: where the trained ones wait, inside the walls.

@@ -8,16 +8,21 @@ takes the thing, whoever is out belongs to the wave that goes after it (waves.py
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import MINUTE, Raids, Settings
 
-RAID = 7  # The group of a raid. No other group of our scripts has this number.
-FEWEST = 3  # So few are not worth a raid.
+# Two raids can be out at once, each with a group and an end of its own. No post of neighbours.py stands in Babylon.
+PARTIES = {"raid": 7, "raid-two": 9}
+FEWEST = 2  # So few are not worth a raid.
 LASTS = 10 * MINUTE  # Then whoever is left goes home.
 BETWEEN = 10  # Seconds between two orders.
+STANDS = 6  # So often in a row a raid stood with nothing near: after a minute it goes home.
 # Not Priests: they stay with the thing.
 SOLDIERS = tuple(
     f"up-find-local c: {name}-class c: 40" for name in ("infantry", "archery", "cavalry", "cavalry-archer")
 )
-GOALS = {"gl-raid-at": 499, "gl-raid-size": 500, "gl-raid-ends": 501, "gl-raid-now": 502}
-POINTS = {"gl-raid-x": 503, "gl-raid-y": 504, "gl-raid-foe-x": 505, "gl-raid-foe-y": 506}
+UNSPENT = "up-remove-objects search-local object-data-group-flag > 0"  # Not a guard, and not out already.
+GOALS = {"gl-raid-at": 499, "gl-raid-size": 500, "gl-raid-turn": 501, "gl-raid-now": 502, "gl-raid-most": 490}
+# Points take two goals.
+POINTS = {"gl-raid-x": 503, "gl-raid-foe-x": 505, "gl-raid-moved": 491}
+OF_A_PARTY = {"gl-ends": 507, "gl-stuck": 509, "gl-last": 511}  # For the first, and two on for the second.
 
 
 def takes_all(rules: Rules, settings: Settings) -> None:
@@ -38,60 +43,80 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
     if not (plan := settings.get("raids")):
         return ""
     rules = Rules()
-    for name, value in (GOALS | POINTS | {"raid": RAID}).items():
+    for name, value in (GOALS | POINTS | PARTIES).items():
         rules.constant(name, value)
-    rules.rule(["true"], ["set-goal gl-raid-ends 0", f"enable-timer 7 {BETWEEN}", "disable-self"])
-    for fact, first in zip(levels.values(), plan["first"], strict=True):
-        due = [f"set-goal gl-raid-at {round(first * MINUTE)}", f"set-goal gl-raid-size {plan['size'][0]}"]
-        rules.rule([fact], [*due, "disable-self"])
-    _pick(rules, plan)
-    _march(rules)
-    _end(rules)
+    for place, party in enumerate(PARTIES):
+        rules.constant(f"gl-ends-{party}", OF_A_PARTY["gl-ends"] + place)
+        rules.constant(f"gl-stuck-{party}", OF_A_PARTY["gl-stuck"] + place)
+    rules.constant("gl-last-raid", OF_A_PARTY["gl-last"])
+    rules.constant("gl-last-raid-two", 456)
+    zeros = [f"set-goal gl-{what}-{party} 0" for party in PARTIES for what in ("ends", "stuck")]
+    rules.rule(
+        ["true"],
+        [*zeros, "set-goal gl-raid-turn 0", "set-goal gl-raid-moved 0", f"enable-timer 7 {BETWEEN}", "disable-self"],
+    )
+    for fact, first, (size, most) in zip(levels.values(), plan["first"], plan["size"], strict=True):
+        due = [f"set-goal gl-raid-at {round(first * MINUTE)}", f"set-goal gl-raid-size {size}"]
+        rules.rule([fact], [*due, f"set-goal gl-raid-most {most}", "disable-self"])
+    _count(rules)
+    for turn, party in enumerate(PARTIES):
+        _pick(rules, plan, turn, party)
+    for party in PARTIES:
+        _march(rules, party)
+        _end(rules, party)
+    rules.rule(["timer-triggered 7"], ["disable-timer 7", f"enable-timer 7 {BETWEEN}"])
     return "\n".join(rules.lines)
 
 
-def _pick(rules: Rules, plan: Raids) -> None:
-    spared = "up-remove-objects search-local object-data-group-flag == guard"  # `keep` of them (sentries.py).
-    count = ["up-full-reset-search", *SOLDIERS, spared, "up-get-search-state gl-found"]
-    free = ["up-modify-goal gl-raid-now g:= gl-found", "up-modify-goal gl-raid-now g:- gl-sentry-lack"]
+def _count(rules: Rules) -> None:
+    count = ["up-full-reset-search", *SOLDIERS, UNSPENT, "up-get-search-state gl-found"]
+    free = ["up-modify-goal gl-raid-now g:= gl-found", "up-modify-goal gl-raid-now g:- gl-watch-lack"]
     rules.rule(["true"], [*count, *free, "up-modify-goal gl-raid-now g:min gl-raid-size"])
+
+
+def _pick(rules: Rules, plan: Raids, turn: int, party: str) -> None:
     due = [
+        f"goal gl-raid-turn {turn}",
         "goal gl-called 0",
         "up-compare-goal gl-time g:>= gl-raid-at",
-        f"up-compare-goal gl-raid-now c:>= {FEWEST}",
+        f"up-compare-goal gl-raid-now c:> {FEWEST}",
     ]
     nearest = ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
     pick = [
-        "up-modify-group-flag 0 c: raid",
-        "up-reset-group c: raid",
+        f"up-modify-group-flag 0 c: {party}",
+        f"up-reset-group c: {party}",
         "up-full-reset-search",
         *SOLDIERS,
-        "up-remove-objects search-local object-data-group-flag == guard",
+        UNSPENT,
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-raid-now",
-        "up-create-group 0 0 c: raid",
-        "up-modify-group-flag 1 c: raid",
+        f"up-create-group 0 0 c: {party}",
+        f"up-modify-group-flag 1 c: {party}",
     ]
     rules.rule(due, pick)
     after = [
-        "up-modify-goal gl-raid-ends g:= gl-time",
-        f"up-modify-goal gl-raid-ends c:+ {LASTS}",
+        f"up-modify-goal gl-ends-{party} g:= gl-time",
+        f"up-modify-goal gl-ends-{party} c:+ {LASTS}",
+        f"set-goal gl-stuck-{party} 0",
         "up-modify-goal gl-raid-at g:= gl-time",
         f"up-modify-goal gl-raid-at c:+ {round(plan['pause'] * MINUTE)}",
         f"up-modify-goal gl-raid-size c:+ {plan['grows']}",
-        f"up-modify-goal gl-raid-size c:min {plan['size'][1]}",
+        "up-modify-goal gl-raid-size g:min gl-raid-most",
+        f"set-goal gl-raid-turn {1 - turn}",
     ]
     rules.rule(due, after)
 
 
-def _march(rules: Rules) -> None:
-    out = ["timer-triggered 7", "up-group-size c: raid > 0", "up-compare-goal gl-time g:< gl-raid-ends"]
+def _march(rules: Rules, party: str) -> None:
+    out = ["timer-triggered 7", f"up-group-size c: {party} > 0"]
     look = [
         "up-full-reset-search",
-        "up-set-group search-local c: raid",
+        f"up-set-group search-local c: {party}",
         "up-set-target-object search-local c: 0",
         "up-get-point position-object gl-raid-x",
         "up-set-target-point gl-raid-x",
+        f"up-get-point-distance gl-raid-x gl-last-{party} gl-raid-moved",
+        f"up-copy-point gl-last-{party} gl-raid-x",
         "up-copy-point gl-raid-foe-x gl-camp-x",
         "up-find-remote c: building-class c: 40",
         "up-find-remote c: villager-class c: 40",
@@ -100,20 +125,24 @@ def _march(rules: Rules) -> None:
     rules.rule(out, [*look, "up-get-search-state gl-found"])
     seen = ["up-set-target-object search-remote c: 0"]
     rules.rule([*out, "up-compare-goal gl-found-others > 0", *seen], ["up-get-point position-object gl-raid-foe-x"])
+    # Who stands with nothing near is before something that he cannot pass.
+    rules.rule(out, [f"up-modify-goal gl-stuck-{party} c:+ 1"])
+    rules.rule([*out, "up-compare-goal gl-raid-moved >= 2"], [f"set-goal gl-stuck-{party} 0"])
+    near = ["up-reset-search 0 0 1 1", "up-set-target-point gl-raid-x", "up-filter-distance c: -1 c: 10"]
+    near += ["up-find-remote c: building-class c: 40", "up-find-remote c: villager-class c: 40"]
+    rules.rule(out, [*near, "up-get-search-state gl-found"])
+    rules.rule([*out, "up-compare-goal gl-found-others > 0"], [f"set-goal gl-stuck-{party} 0"])
     rules.rule(out, ["up-target-point gl-raid-foe-x action-attack-move -1 -1"])
-    rules.rule(["timer-triggered 7"], ["disable-timer 7", f"enable-timer 7 {BETWEEN}"])
 
 
-def _end(rules: Rules) -> None:
-    """Send home who has been out too long, and give up the group when the thing is taken."""
-    leave = ["up-modify-group-flag 0 c: raid", "up-reset-group c: raid"]
-    rules.rule(
-        ["up-compare-goal gl-time g:>= gl-raid-ends", "up-group-size c: raid > 0", "goal gl-called 0"],
-        [
-            "up-full-reset-search",
-            "up-set-group search-local c: raid",
-            "up-target-point gl-home-x action-move -1 -1",
-            *leave,
-        ],
-    )
+def _end(rules: Rules, party: str) -> None:
+    """Send home who has been out too long or stands, and give up the group when the thing is taken."""
+    leave = [f"up-modify-group-flag 0 c: {party}", f"up-reset-group c: {party}", f"set-goal gl-stuck-{party} 0"]
+    home = [
+        "up-full-reset-search",
+        f"up-set-group search-local c: {party}",
+        "up-target-point gl-home-x action-move -1 -1",
+    ]
+    for over in (f"up-compare-goal gl-time g:>= gl-ends-{party}", f"up-compare-goal gl-stuck-{party} c:>= {STANDS}"):
+        rules.rule([over, f"up-group-size c: {party} > 0", "goal gl-called 0"], [*home, *leave])
     rules.rule(["goal gl-called 1"], leave)
