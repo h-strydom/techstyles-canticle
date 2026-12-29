@@ -452,6 +452,8 @@
     "5": {
       "town": {
         "weak": true,
+        "food": 150,
+        "wood": 120,
         "villagers": 14,
         "gather": [60, 40, 0, 0],
         "builds": {"Barracks": 1, "Market": 1},

@@ -24,7 +24,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
-- Raid on Babylon: the Gutians farm now. Before, they could have no food for ten minutes, trained nobody and never attacked.
+- Raid on Babylon: the Gutians start with 150 food and 120 wood more, and farm now. Before, they could have no food for ten minutes, trained nobody and never attacked.
 - Raid on Babylon and The Battle of Kadesh: an objective says that defeating all enemies wins too.
 
 ### Voices of Babylon
