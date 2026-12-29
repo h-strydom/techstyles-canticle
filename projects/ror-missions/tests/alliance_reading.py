@@ -1,18 +1,15 @@
 """Reads from a built file who stands how to whom: at the start, and what its triggers change later."""
 
 from dataclasses import dataclass
-from pathlib import Path
-from typing import cast
 
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from built_missions import Read, Reading
 
 from ror_missions.changes import ALLY, NEUTRAL
 from ror_missions.conversion import new_object
 from ror_missions.goals import ENEMY
 from ror_missions.originals import Original
-from ror_missions.written import read_written
-from scenarios.library import Trigger, opened
 
 STANCES = {ALLY: "ally", NEUTRAL: "neutral", ENEMY: "enemy"}
 YOU = 1
@@ -27,13 +24,11 @@ class Built:
     later: frozenset[tuple[int, int, int]]  # Who, towards whom, and what a trigger makes of it.
     owners: dict[int, int]  # The player of each object.
     your_kinds: frozenset[int]
-    triggers: tuple[Trigger, ...]
+    triggers: tuple[Read, ...]
 
 
-def read_built(path: Path) -> Built:
-    written = read_written(path)
-    scenario = opened(path)  # Keep it: the library forgets a scenario that nobody holds.
-    triggers = tuple(cast("list[Trigger]", scenario.trigger_manager.triggers))
+def built_of(reading: Reading) -> Built:
+    written, triggers = reading.written, reading.triggers
     players = range(1, len(written.players) + 1)
     return Built(
         stances={
@@ -49,7 +44,7 @@ def read_built(path: Path) -> Built:
             for effect in trigger.effects
             if effect.effect_type == EffectId.CHANGE_DIPLOMACY
         ),
-        owners={unit.reference_id: owner for owner in players for unit in scenario.unit_manager.units[owner]},
+        owners=reading.owners,
         your_kinds=frozenset(each.kind for each in written.objects if each.owner == YOU),
         triggers=triggers,
     )
@@ -80,7 +75,7 @@ def said(original: Original, line: str) -> str:
     return f"{' towards '.join(names)}: {rest}"
 
 
-def _winning(built: Built) -> list[Trigger]:
+def _winning(built: Built) -> list[Read]:
     return [
         trigger
         for trigger in built.triggers

@@ -4,25 +4,20 @@ Each difference needs a line with a reason in start_differences.json, and a line
 """
 
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from built_missions import Read, Reading, readings
 from mission_reading import MISSIONS
 
 from ror_missions import tree
-from ror_missions.comfort import switched_on
 from ror_missions.kept import load
-from ror_missions.layout import convert
 from ror_missions.limits import last_age
 from ror_missions.names import civilization_name, object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, Player
 from ror_missions.start_differences import listed, ours
-from ror_missions.written import read_written
-from scenarios.library import Scenario, opened
 
 STOCK = ("food", "wood", "gold", "stone")
 TRIGGER_STOCK = {0: "food", 1: "wood", 2: "stone", 3: "gold"}  # As a trigger counts them.
@@ -31,10 +26,10 @@ FOOD_FACTOR, MULTIPLY = 189, 4  # What a source of food gives: the sign of sourc
 AT_THE_START = 60  # Seconds.
 
 
-def _at_the_start(scenario: Scenario) -> dict[int, Counter[str]]:
+def _at_the_start(triggers: tuple[Read, ...]) -> dict[int, Counter[str]]:
     """Add up what triggers give or take from a player by the clock alone, at the start."""
     found: dict[int, Counter[str]] = {}
-    for trigger in scenario.trigger_manager.triggers:
+    for trigger in triggers:
         clock = all(
             each.condition_type == ConditionId.TIMER and each.timer <= AT_THE_START for each in trigger.conditions
         )
@@ -49,10 +44,10 @@ def _at_the_start(scenario: Scenario) -> dict[int, Counter[str]]:
     return found
 
 
-def _longer(scenario: Scenario) -> Counter[int]:
+def _longer(triggers: tuple[Read, ...]) -> Counter[int]:
     return Counter(
         effect.source_player
-        for trigger in scenario.trigger_manager.triggers
+        for trigger in triggers
         for effect in trigger.effects
         if effect.effect_type == EffectId.MODIFY_RESOURCE
         and effect.tribute_list == FOOD_FACTOR
@@ -73,11 +68,10 @@ def _original(player: Player) -> dict[str, int]:
     }
 
 
-def _read(name: str, folder: Path) -> tuple[list[dict[str, int]], Counter[int]]:
-    """Build a mission, and give what each player has in the file, with the triggers of the start."""
-    path = convert(MISSIONS[name], folder, switched_on())
-    written, scenario = read_written(path), opened(path)
-    gifts = _at_the_start(scenario)
+def _read(reading: Reading) -> tuple[list[dict[str, int]], Counter[int]]:
+    """Give what each player has in the built file, with the triggers of the start."""
+    written = reading.written
+    gifts = _at_the_start(reading.triggers)
     found = list[dict[str, int]]()
     for number, taker in enumerate(written.players, start=1):
         standing = {each.kind for each in written.objects if each.owner == number}
@@ -91,15 +85,12 @@ def _read(name: str, folder: Path) -> tuple[list[dict[str, int]], Counter[int]]:
                 "last age": last_age(taker, standing),
             }
         )
-    return found, _longer(scenario)
+    return found, _longer(reading.triggers)
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[list[dict[str, int]], Counter[int]]]:
-    """Build all missions side by side, because one after the other takes some minutes."""
-    folder = tmp_path_factory.mktemp("starts")
-    with ProcessPoolExecutor(max_workers=4) as pool:
-        return dict(zip(MISSIONS, pool.map(_read, MISSIONS, [folder] * len(MISSIONS)), strict=True))
+def built() -> dict[str, tuple[list[dict[str, int]], Counter[int]]]:
+    return {name: _read(reading) for name, reading in readings(MISSIONS).items()}
 
 
 @pytest.mark.parametrize("name", MISSIONS)
