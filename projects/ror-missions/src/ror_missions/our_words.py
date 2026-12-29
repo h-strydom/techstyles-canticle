@@ -139,6 +139,8 @@ def _whoever_is_first(scenario: Scenario, person: int, told: list[Trigger], over
     for mine in _wins_of(scenario, person):
         for lost in told:
             _ = lost.new_effect.deactivate_trigger(trigger_id=mine.trigger_id)
+        if not any(e.effect_type == _VICTORY for e in mine.effects):
+            continue  # It only makes a win possible, so the loss still counts.
         for other in (*told, *over):
             _ = mine.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
 

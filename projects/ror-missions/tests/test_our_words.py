@@ -21,7 +21,8 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.original_files import kept_texts
 from ror_missions.originals import Original
-from scenarios.library import Scenario, Trigger, blank, opened
+from ror_missions.our_words import _whoever_is_first  # pyright: ignore[reportPrivateUsage] the rule alone
+from scenarios.library import Scenario, Trigger, blank, new_trigger, opened
 
 NAMED = cast(
     "dict[str, dict[str, dict[str, str]]]", json.loads(Path(__file__).with_name("ways.json").read_text("utf-8"))
@@ -195,3 +196,18 @@ def test_between_a_loss_and_its_end_nobody_else_can_win(name: str, tmp_path: Pat
     for each in triggers:
         if each.trigger_id in won:
             assert {one.trigger_id for one in told} | ends <= switched(each, EffectId.DEACTIVATE_TRIGGER), each.name
+
+
+def test_what_only_makes_a_win_possible_leaves_the_loss_on() -> None:
+    scenario = blank()
+    opens, win, told, over = (new_trigger(scenario, name) for name in ("opens", "win", "told", "over"))
+    _ = opens.new_effect.activate_trigger(trigger_id=win.trigger_id)
+    _ = win.new_effect.declare_victory(source_player=1)
+    _whoever_is_first(scenario, 1, [told], [over])
+
+    def off(trigger: Trigger) -> set[int]:
+        return {e.trigger_id for e in trigger.effects if e.effect_type == EffectId.DEACTIVATE_TRIGGER}
+
+    assert off(told) == {opens.trigger_id, win.trigger_id}
+    assert off(win) == {told.trigger_id, over.trigger_id}
+    assert off(opens) == set()
