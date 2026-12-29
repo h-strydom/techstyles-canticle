@@ -453,7 +453,8 @@ def _hold(
     _ = begins.new_effect.display_instructions(
         source_player=person,
         display_time=20,
-        message=f"{player.name}: {what}. This wins when the counter runs out.",
+        # The owner, 2026-12-29: "no need to mention how a wonder victory works".
+        message=f"{player.name}: {what}." + ("" if what == "a Wonder" else " This wins when the counter runs out."),
     )
     counts.enabled, counts.looping = False, True
     _ = counts.new_condition.timer(timer=COUNTED_IN)
@@ -490,8 +491,8 @@ def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: P
 
     steps = ([finished(inverted=False)], [finished(inverted=True)])
     person = you(original).number
-    held = _hold(scenario, person, player, "a Wonder", steps)
-    return see_wonder(scenario, original, mission, player, held)
+    _ = _hold(scenario, person, player, "a Wonder", steps)
+    return see_wonder(scenario, original, mission, player)
 
 
 def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
