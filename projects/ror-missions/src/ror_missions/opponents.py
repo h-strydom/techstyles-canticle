@@ -389,11 +389,11 @@ def general(
     """Return the script of our general opponent with these settings. `stops` are the places that a scout looks for."""
     rules = Rules()
     _by_level(rules, settings)
+    patrol_start(rules, settings, LEVELS)  # Before every part that leaves the patrol out.
     parts = [script("general/start"), "\n".join(rules.lines)]
     parts += _first(settings, ships)
     rules = Rules()
     sentry_names(rules, settings)
-    patrol_start(rules, settings, LEVELS)
     if "attack" in settings:
         ready(rules, leads, settings)
     sentries(rules, settings)
@@ -449,7 +449,7 @@ def general(
         ),
     ]
     text = "\n".join(part.strip("\n") + "\n" for part in parts if part)
-    text = in_numbers(kept_out(text) if "patrols" in settings else text)
+    text = kept_out(in_numbers(text)) if "patrols" in settings else in_numbers(text)
     text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
 

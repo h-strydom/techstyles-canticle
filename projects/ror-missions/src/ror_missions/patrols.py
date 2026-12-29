@@ -8,7 +8,7 @@ them. Who falls is replaced by a free soldier. When the town is attacked, they c
 from collections.abc import Mapping
 
 from ror_missions.bowmen import CLASSES as SHOOTERS
-from ror_missions.our_scripts import Rules
+from ror_missions.our_scripts import Rules, in_numbers
 from ror_missions.sentries import SOLDIERS, guards_of
 from ror_missions.settings import Settings
 
@@ -19,11 +19,11 @@ AT, STAYS = 4, 60  # So near to a place they are there; after so many seconds th
 # A search state takes 4 goals and a point 2.
 GOALS = {
     "gl-patrol-state": 286,
-    "gl-patrol-shoot": 193,
+    "gl-patrol-shoot": 141,
     "gl-patrol-at-x": 277,
     "gl-patrol-at-y": 278,
-    "gl-patrol-x": 127,
-    "gl-patrol-y": 128,
+    "gl-patrol-x": 122,
+    "gl-patrol-y": 123,
     "gl-patrol-mark": 396,
     "gl-patrol-leg": 384,
     "gl-patrol-until": 386,
@@ -33,13 +33,18 @@ GOALS = {
     "gl-patrol-away": 269,
 }
 GUARD_LINE = "(up-remove-objects search-local object-data-group-flag g:== gl-guard-mark)"
+# The errands of the landed take every mark from that of the landed on for theirs, and the patrol's is a higher one.
+ASHORE_LINE = "(up-remove-objects search-local object-data-group-flag < landed)"
 OWN_LINE = "(up-remove-objects search-local object-data-group-flag g:== gl-patrol-mark)"
 MINE = ["up-remove-objects search-local object-data-group-flag g:!= gl-patrol-mark"]
 
 
 def kept_out(text: str) -> str:
-    """Leave the patrol out wherever the guards are left out: of waves, landings and raids."""
-    return text.replace(GUARD_LINE, f"{GUARD_LINE}\n    {OWN_LINE}")
+    """Leave the patrol out of waves, landings and raids, where the guards are left out, and of the errands ashore."""
+    own = in_numbers(OWN_LINE)  # The parts from files have numbers already.
+    for line in (in_numbers(GUARD_LINE), in_numbers(ASHORE_LINE)):
+        text = text.replace(line, f"{line}\n    {own}")
+    return text
 
 
 def _pick(finds: tuple[str, ...], most: str) -> list[str]:

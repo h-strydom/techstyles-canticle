@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
 - Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
+- Vengeance: from about minute 22 on Moderate the Hittites also set soldiers ashore near your camp, and again every few minutes.
 
 ## Not published yet
 

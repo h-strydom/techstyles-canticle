@@ -83,10 +83,11 @@
         "builds": {"Dock": 2, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Academy": 1, "Market": 1},
         "ages": {}
       },
-      "trains": {"Scout Ship": 8, "Bowman": 6, "Hoplite": 5},
+      "trains": {"Scout Ship": 8, "Bowman": 8, "Hoplite": 8, "Light Transport": 1},
       "patrols": {"round": [[96, 74], [90, 60], [85, 68], [89, 79], [96, 90], [108, 80]]},
       "guards": 3,
-      "attack": {"first": 15, "pause": 6, "size": [2, 6], "grows": 1, "at": ["docks", "boats", "warships"], "how": "ships"}
+      "attack": {"first": 15, "pause": 6, "size": [2, 6], "grows": 1, "at": ["docks", "boats", "warships"], "how": "ships"},
+      "landing": {"beach": [36, 93], "first": 22, "pause": 8, "size": 6, "wood": 300}
     }
   },
   "voices-of-babylon-4": {
