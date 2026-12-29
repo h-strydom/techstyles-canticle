@@ -18,9 +18,9 @@ CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" 
 
 
 def every(kind: str) -> tuple[Chosen, ...]:
-    return tuple(
-        Chosen(each.id, each.name, 1, each.points) for each in pool.load().modifiers if each.kind.value == kind
-    )
+    # "No trees" adds nothing to the script, and cannot stand beside "No Markets".
+    modifiers = [each for each in pool.load().modifiers if each.kind.value == kind and each.id != "no_trees"]
+    return tuple(Chosen(each.id, each.name, 1, each.points) for each in modifiers)
 
 
 def test_the_script_with_every_modifier_and_eight_players_is_sound(tmp_path: Path) -> None:

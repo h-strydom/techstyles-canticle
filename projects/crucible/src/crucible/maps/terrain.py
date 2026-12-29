@@ -98,9 +98,9 @@ def _grow(canvas: Canvas, tiles: set[Tile]) -> None:
     canvas.forest |= tiles - canvas.kept - canvas.taken - canvas.water
 
 
-def forests(canvas: Canvas, archetype: Archetype) -> None:
+def forests(canvas: Canvas, archetype: Archetype, *, woods: bool = True) -> None:
     """Grow the forests of an open map: some near each start, some wild, and a rim along the edge."""
-    if archetype.closed:
+    if archetype.closed or not woods:
         return
     for seat in canvas.seats:
         canvas.keep(Blob(seat.x, seat.y, TOWN, (), 0).tiles(canvas.size), 0)

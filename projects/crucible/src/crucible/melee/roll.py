@@ -83,9 +83,12 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
     budgets = [_curse_points(prices, setup.potential, together, rng) for _ in civs]
     enemies = _enemies(civs, pool, budgets, rng)
     computers = [*civs, *([ally] if ally else [])]
-    # A Global is for every computer player, so each of them must have been seen with it.
+    # A Global is for every computer player, so each of them must have been seen with it. One that takes a
+    # possibility is for the Crucible alone: the Grand Melee never takes something from you.
     fit_all = [
-        each for each in pool.modifiers if each.kind is Kind.GLOBAL and all(each.id in c.seen for c in computers)
+        each
+        for each in pool.modifiers
+        if each.kind is Kind.GLOBAL and not each.plan and all(each.id in c.seen for c in computers)
     ]
     boons = [each for each in pool.modifiers if each.kind is Kind.BOON]
     return Rolled(

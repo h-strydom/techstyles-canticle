@@ -26,11 +26,24 @@ def _effects(catalogue: Catalogue, pool: Pool, chosen: tuple[Chosen, ...]) -> tu
     return tuple(found)
 
 
+def _woods(everyone: tuple[Effect, ...]) -> bool:
+    """Say whether the map has trees.
+
+    Raises:
+        CannotPlayError: there would be no way to more wood.
+    """
+    if all(each.do != "no_woods" for each in everyone):
+        return True
+    if any(each.do == "forbid" and "Market" in each.on for each in everyone):
+        raise CannotPlayError("Without trees only the Market gives more wood, so it cannot be forbidden too.")
+    return False
+
+
 def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -> Battle:
     """Return the battle that the game gets for this roll: the players in the order of the card, you first.
 
     Raises:
-        CannotPlayError: a modifier cannot be given.
+        CannotPlayError: a modifier cannot be given, or two cannot go together.
     """
     catalogue = load()
     spec = field_map.spec(found)
@@ -49,4 +62,5 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
         kind=spec.archetype,
         dials=tuple(sorted(spec.dials.items())),
         goal=found.goal,
+        woods=_woods(everyone),
     )

@@ -172,6 +172,8 @@ def _percents_of(share: float) -> str:
 # The verbs that can have a value for each age.
 _IN_STEPS: dict[str, Callable[[list[Effect], str], str]] = {
     "bonus_damage": lambda effects, who: f"{who}: bonus damage +{_percents(effects)}",
+    "forbid": lambda _effects, who: f"No {who}",
+    "no_woods": lambda _effects, _who: "No trees on the map",
     "techs_cost_all": lambda effects, _who: (
         "All technologies cost " + "/".join(str(round((1 - (each.sets or 1)) * 100)) for each in effects) + "% less"
     ),

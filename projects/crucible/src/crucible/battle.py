@@ -11,6 +11,9 @@ from crucible.maps.make import Spec, make
 from crucible.places import closed_to, closest_free, taken
 
 RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
+# Without trees this is all the wood there is until the Market: a Mill, a second building, the Feudal Age, the Market
+# and something left. A guess that a match has to show.
+WOOD_WITHOUT_TREES = 1000
 POPULATION = 200
 SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
@@ -53,11 +56,16 @@ class Battle:
     kind: str = "arabia"
     dials: tuple[tuple[str, str], ...] = ()
     goal: str = CONQUER.id
+    woods: bool = True
 
     @property
     def teams(self) -> tuple[int, ...]:
         """Return the team of each player."""
         return tuple(each.team for each in self.players)
+
+    def resources(self) -> dict[str, int]:
+        """Return what every player starts with."""
+        return RESOURCES if self.woods else {**RESOURCES, "wood": WOOD_WITHOUT_TREES}
 
     def enemies(self) -> tuple[int, ...]:
         """Return the numbers of the players who are not on your side."""
@@ -65,7 +73,7 @@ class Battle:
 
     def field(self) -> Field:
         """Return the map as it is played."""
-        field = make(Spec(self.seed, self.kind, self.teams, dict(self.dials)))
+        field = make(Spec(self.seed, self.kind, self.teams, dict(self.dials), woods=self.woods))
         if self.short:
             field = _shortened(field)
         return _with_kings(field, self.enemies()) if self.goal == KING.id else field

@@ -12,12 +12,12 @@ from enum import Enum
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.goals import CONQUER, GOALS
-from crucible.melee.model import Chosen, Enemy, Item, Rolled, Side
-from crucible.melee.prices import DIFFICULTIES
+from crucible.melee.model import Item, Rolled
 from crucible.melee.save import Save
+from crucible.melee.stored import StoredRolled, rolled
 from crucible.mixing.model import Mixing
 from crucible.mixing.stored import StoredMixing, mixing
+from crucible.run.stored import StoredRun, run
 
 VERSION = 1
 
@@ -55,42 +55,17 @@ def write(save: Save, path: Path) -> None:
         fresh.unlink(missing_ok=True)
 
 
-class _Chosen(TypedDict):
-    id: str
-    name: str
-    level: int
-    points: int
-
-
-class _Enemy(TypedDict):
-    civ: str
-    curses: list[_Chosen]
-
-
 class _Item(TypedDict):
     seed: int
     difficulty: str
     potential: int
 
 
-class _Rolled(TypedDict):
-    number: int
-    seed: int
-    difficulty: str
-    potential: int
-    side: str
-    enemies: list[_Enemy]
-    ally: str
-    globals: list[_Chosen]
-    boons: list[_Chosen]
-    goal: NotRequired[str]  # a save from before the goals has none
-
-
 class _Save(TypedDict):
     rolls: int
-    current: _Rolled | None
-    previous: _Rolled | None
-    playing: _Rolled | None
+    current: StoredRolled | None
+    previous: StoredRolled | None
+    playing: StoredRolled | None
     mark: int
     potential_max: int
     won: int
@@ -100,30 +75,11 @@ class _Save(TypedDict):
     purse: dict[str, int]
     items: list[_Item]
     mixing: NotRequired[StoredMixing]  # a save from before mixing has none
+    run: NotRequired[StoredRun | None]  # nor one from before the Crucible a run
 
 
-def _chosen(raw: list[_Chosen]) -> tuple[Chosen, ...]:
-    return tuple(Chosen(str(c["id"]), str(c["name"]), int(c["level"]), int(c["points"])) for c in raw)
-
-
-def _rolled(raw: _Rolled | None) -> Rolled | None:
-    """Convert each value, so that a wrong one is found here and not in the middle of the game."""
-    if raw is None:
-        return None
-    if raw["difficulty"] not in DIFFICULTIES or not raw["enemies"]:
-        raise ValueError("No battle of this game.")
-    return Rolled(
-        number=int(raw["number"]),
-        seed=int(raw["seed"]),
-        difficulty=raw["difficulty"],
-        potential=int(raw["potential"]),
-        side=Side(raw["side"]),
-        enemies=tuple(Enemy(str(e["civ"]), _chosen(e["curses"])) for e in raw["enemies"]),
-        ally=str(raw["ally"]),
-        globals=_chosen(raw["globals"]),
-        boons=_chosen(raw["boons"]),
-        goal=GOALS[raw.get("goal", CONQUER.id)].id,
-    )
+def _rolled(raw: StoredRolled | None) -> Rolled | None:
+    return None if raw is None else rolled(raw)
 
 
 def _save(raw: _Save) -> Save:
@@ -141,6 +97,7 @@ def _save(raw: _Save) -> Save:
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
         mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
+        run=run(stored) if (stored := raw.get("run")) else None,
     )
 
 

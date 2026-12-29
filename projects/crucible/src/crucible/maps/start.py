@@ -64,11 +64,11 @@ def _animals(food: str, prey: str, middle: str) -> list[Group]:
     return found
 
 
-def groups(dials: Dials, *, pond: int) -> list[Group]:
+def groups(dials: Dials, *, pond: int, woods: bool = True) -> list[Group]:
     """Return what each player gets near the start. `pond` is the number of tiles of water, if the dial asks."""
     middle = dials.get("middle", "")
     # Wood to begin with inside the walls, as nobody wants to open them for it.
-    inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if dials["start"] != "open" else []
+    inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if woods and dials["start"] != "open" else []
     water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] == "ponds" else []
-    trees = [Group(Kind.TREE, 1, 7, 18)] * 5  # lone trees, for the first wood
+    trees = [Group(Kind.TREE, 1, 7, 18)] * (5 if woods else 0)  # lone trees, for the first wood
     return [*inside, *water, *_mines(dials["mines"], middle), *_animals(dials["food"], dials["prey"], middle), *trees]
