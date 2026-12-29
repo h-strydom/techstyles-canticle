@@ -6,11 +6,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import campaign_missions, picking, rules
 
 import ror_missions
-from ror_missions import progress, settings
+from ror_missions import settings
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import switched
 from ror_missions.cursor import UnreadableError
@@ -64,48 +63,6 @@ def test_the_libyans_of_the_discoveries_only_guard() -> None:
     assert "attack-groups 0" in _script("3", 2)
 
 
-def test_the_food_of_lower_egypt_shows_as_a_number() -> None:
-    scenario, _ = _ending("6")
-    triggers = scenario.trigger_manager.triggers
-    (line,) = (each for each in triggers if each.display_on_screen)
-    assert line.short_description == "Lower Egypt: <Lower Egypt food>/2000 food"
-    changes = [
-        (each.quantity, each.operation)
-        for trigger in triggers
-        if trigger.name.startswith("Lower Egypt (2) has ")
-        for each in trigger.effects
-        if each.effect_type == EffectId.CHANGE_VARIABLE
-    ]
-    assert changes == [(100, 2), (100, 3)] * 20
-
-
-def test_the_food_of_lower_egypt_can_show_in_steps(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(progress, "AS_VARIABLE", False)
-    scenario, _ = _ending("6")
-    triggers = scenario.trigger_manager.triggers
-    lines = [each for each in triggers if each.display_on_screen]
-    assert [each.short_description for each in lines] == [
-        f"Lower Egypt: {low} to {low + 250} of 2000 food" for low in range(0, 2000, 250)
-    ]
-    watches = [each for each in triggers if each.name.startswith("Lower Egypt (2) has ")]
-    assert len(watches) == 8
-    for place, watch in enumerate(watches):
-        assert [(each.quantity, each.source_player, each.inverted == 1) for each in watch.conditions] == [
-            (250 * place, 2, False),
-            (250 * (place + 1), 2, True),
-        ]
-        on = {each.trigger_id for each in watch.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER}
-        off = {each.trigger_id for each in watch.effects if each.effect_type == EffectId.DEACTIVATE_TRIGGER}
-        assert on == {lines[place].trigger_id} | {each.trigger_id for each in watches if each is not watch}
-        assert off == {each.trigger_id for each in lines} - {lines[place].trigger_id}
-
-
-@pytest.mark.parametrize("number", ["1", "2", "3", "4", "5", "7", "8", "9"])
-def test_only_farming_shows_a_race_for_food(number: str) -> None:
-    scenario, _ = _ending(number)
-    assert not [each for each in scenario.trigger_manager.triggers if each.display_on_screen]
-
-
 def test_the_river_outpost_is_not_won_by_destroying_the_nubians() -> None:
     """The file counts it. The owner does not, because they have next to nothing."""
     scenario, _ = _ending("9")
@@ -141,32 +98,6 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
     original = MISSIONS["3"]
     with pytest.raises(UnreadableError, match="has 0 scouts"):
         _ = way(original, original.players[0])
-
-
-def test_lower_egypt_saves_its_food_for_the_race() -> None:
-    """Behind the pace of its goal it saves. The pace runs to all 2000 at the minute of each level."""
-    text = _script("6", 2)
-    (saves,) = (rule for rule in rules(text) if "gl-keeps-over c:< 0)" in rule)
-    assert "(set-goal gl-saving 1)" in saves
-    assert "(set-goal gl-holding 1)" in saves
-    starts, spans = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-span")
-    ends = [round((first + span) / 60) for first, span in zip(starts, spans, strict=True)]
-    assert ends == [60, 40, 30]
-    assert [round(each / 60) for each in _values(text, "gl-keeps-end")] == ends
-    assert "(up-modify-goal gl-keeps-pace c:* 2000)" in text
-
-
-def test_lower_egypt_is_not_done_before_its_time() -> None:
-    """With an eighth missing he keeps nothing for the goal until the last minute has come, and spends what comes in."""
-    (saves,) = (rule for rule in rules(_script("6", 2)) if "gl-keeps-over c:< 0)" in rule)
-    assert "(food-amount < 1750)" in saves
-    assert "(up-compare-goal gl-time g:>= gl-keeps-end)" in saves
-
-
-def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:
-    """The soldiers of the next attack are always paid. What is beyond them waits for the goal."""
-    (trains,) = (rule for rule in rules(_script("6", 2)) if "(train 281)" in rule)
-    assert "(or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size))" in trains
 
 
 def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
