@@ -494,8 +494,11 @@ def _better(player: Player, settings: Settings) -> dict[str, int]:
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    if settings is None:
-        return script("still")
+    return script("still") if settings is None else script_of(original, mission, number, settings)
+
+
+def script_of(original: Original, mission: str, number: int, settings: Settings) -> str:
+    """Return the script of an opponent about whom these settings say what he does."""
     player = original.players[number - 1]
     settings = with_army(settle(player, settings), player)
     if razed := razed_by_condition(original, number):
