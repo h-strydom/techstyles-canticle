@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a2ed5474dc90648 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 35dfdf171446882a -->
 
 ## 1. Factions
 
@@ -14,7 +14,7 @@ Map: 144 x 144 tiles. Places are (x, y).
 | Babylon (2) | red | Babylonian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
 | Babylon (3) | yellow | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 540, 675, 0, 100) |
 | Yamhad (4) | brown (here purple) | Assyrian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 360, 450, 0, 100) |
-| Gutians (5) | orange | Persian | Tool Age | 50 (ours 200) | 400, 200, 0, 100 |
+| Gutians (5) | orange | Persian | Tool Age | 50 (ours 200) | 400, 200, 0, 100 (ours 550, 320, 0, 100) |
 
 - You: enemy of Babylon (2), Babylon (3), Yamhad (4), Gutians (5)
 - Babylon (2): ally of Babylon (3), Yamhad (4), Gutians (5)
@@ -91,6 +91,7 @@ Read from the original with the SHA-256 `b13f5c61911e8aa00ae53a49f342b32552d5242
 ### Differences from the original
 
 - **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". Babylon (3) gets 11 villagers more, and 340 food and 475 wood by a trigger. Yamhad gets 7 villagers more, and 160 food and 250 wood by a trigger. All of it stands on free ground, and nothing of the original moves. On Easy a trigger takes some of the added villagers away at the start, so that Babylon (3) begins with 8.
+- **The Gutians farm.** Their sheet asks for no Market, so they could build no Farm. In the game (2026-12-29, Hard) they then had no food from 1:36 to 10:48, 2 to 4 villagers and up to 516 wood unused, and never attacked, although berries stand 14 tiles from one of their three towns. Now they build a Market, and their Farms do not wait for 8 villagers. A trigger gives them 150 food for their first villagers and 120 wood for the Granary that the Market needs. By our sum their first wave then leaves on time, and by minute 14 on Hard when they have no food left and 2 villagers. No wave is larger than 8. Why the berries fed nobody is not known. The game chooses where the Market stands.
 - **Three camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 - **The four villagers at (113, 28) come by a trigger as well,** because a soldier of player 5 stands as near to them as you must come. The owner: what belongs to nobody is for the player and not for a computer player.
 

@@ -288,7 +288,7 @@ def test_his_places_are_on_ground_that_takes_a_building(mission: str, number: in
     [
         (GREECE, EBER_NARI, "The Satrapy of Eber-Nari"),
         (GREECE, PERSIA, "The Persian Army"),
-        ("imperium-romanum-5", 2, "The Huns"),
+        ("imperium-romanum-5", 2, "The Huns"),  # More than one, so "have".
         ("voices-of-babylon-8", 2, "Nineveh"),
     ],
 )
@@ -305,7 +305,8 @@ def test_the_screen_says_who_has_begun_a_wonder(mission: str, number: int, who: 
         for one in each.effects
         if one.effect_type in (EffectId.DISPLAY_INSTRUCTIONS, EffectId.SEND_CHAT)
     ]
-    assert said == [(EffectId.DISPLAY_INSTRUCTIONS, f"{who} has begun a Wonder.", 1)]
+    verb = "have" if who.endswith("Huns") else "has"
+    assert said == [(EffectId.DISPLAY_INSTRUCTIONS, f"{who} {verb} begun a Wonder.", 1)]
 
 
 def test_the_enemies_are_not_done_while_one_of_them_will_still_build_a_wonder() -> None:

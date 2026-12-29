@@ -101,6 +101,7 @@ class Town(TypedDict, total=False):
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
+    farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
 
 
@@ -202,7 +203,7 @@ PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
 # never brought under `SHORTEST` minutes, and Easy keeps more of it. First attacks and sizes stay.
 SOONER = {"standard": 0.8, "moderate": 2 / 3, "hard": 1 / 2}
 SHORTEST = 2.5
-SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
+SAVING_STEPS = 8  # Before his last minute, whoever saves food stops gathering it one such part short of his goal.
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
 WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 40

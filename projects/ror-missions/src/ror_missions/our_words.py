@@ -19,7 +19,7 @@ BELOW_THE_GOALS = 50  # The goals have the order 100 and down (objectives.py).
 SAID_AT_START, SHOWN = 3, 20  # Seconds. The version is said after it (layout.py).
 READ_BEFORE_THE_END = 8  # Seconds. A victory ends the game at once, and takes every message with it.
 ADD = 2
-_VICTORY = 13  # An effect.
+_VICTORY, _ACTIVATE = 13, 8  # Effects.
 _DESTROYED, _DEFEATED = 6, 13  # Conditions.
 
 
@@ -101,7 +101,7 @@ def _count(scenario: Scenario, reader: Reader, things: list[int], words: _Lost) 
     _objective(scenario, words["screen"].format(f"<Lost>/{len(things)}"), BELOW_THE_GOALS, words["full"])
 
 
-def _tell_before_the_end(scenario: Scenario, person: int, lost: Trigger, message: str) -> None:
+def _tell_before_the_end(scenario: Scenario, person: int, lost: Trigger, message: str) -> Trigger:
     ((place, victory),) = ((n, e) for n, e in enumerate(lost.effects) if e.effect_type == _VICTORY)
     winner = victory.source_player
     over = new_trigger(scenario, lost.name)
@@ -111,6 +111,38 @@ def _tell_before_the_end(scenario: Scenario, person: int, lost: Trigger, message
     lost.remove_effect(effect_index=place)
     _message(lost, person, message)
     _ = lost.new_effect.activate_trigger(trigger_id=over.trigger_id)
+    return over
+
+
+def _wins_of(scenario: Scenario, person: int) -> list[Trigger]:
+    """Give the triggers by which the person wins, and those that switch such a one on."""
+    triggers = scenario.trigger_manager.triggers
+    found = {
+        trigger.trigger_id
+        for trigger in triggers
+        if any(e.effect_type == _VICTORY and e.source_player == person for e in trigger.effects)
+    }
+    while (
+        more := {
+            trigger.trigger_id
+            for trigger in triggers
+            if any(e.effect_type == _ACTIVATE and e.trigger_id in found for e in trigger.effects)
+        }
+        - found
+    ):
+        found |= more
+    return [trigger for trigger in triggers if trigger.trigger_id in found]
+
+
+def _whoever_is_first(scenario: Scenario, person: int, told: list[Trigger], over: list[Trigger]) -> None:
+    """Keep a loss that is being told from turning into a win, and a win from being followed by the loss."""
+    for mine in _wins_of(scenario, person):
+        for lost in told:
+            _ = lost.new_effect.deactivate_trigger(trigger_id=mine.trigger_id)
+        if not any(e.effect_type == _VICTORY for e in mine.effects):
+            continue  # It only makes a win possible, so the loss still counts.
+        for other in (*told, *over):
+            _ = mine.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
 
 
 def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None:
@@ -118,9 +150,13 @@ def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None
     wins = _wins_for_others(scenario, person)
     things = _dear(wins)
     _count(scenario, reader, things, words)
-    for trigger in wins:
-        if any(c.condition_type == _DESTROYED and c.unit_object in things for c in trigger.conditions):
-            _tell_before_the_end(scenario, person, trigger, words["message"])
+    told = [
+        trigger
+        for trigger in wins
+        if any(c.condition_type == _DESTROYED and c.unit_object in things for c in trigger.conditions)
+    ]
+    over = [_tell_before_the_end(scenario, person, trigger, words["message"]) for trigger in told]
+    _whoever_is_first(scenario, person, told, over)
 
 
 def write(scenario: Scenario, reader: Reader, original: Original, mission: str) -> None:

@@ -54,15 +54,23 @@ def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, numb
     wanted = numbers(level, settings.all_settings()[mission][str(number)])["gl-villagers-wanted"]
     farms = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
     # More come for those who move to the food, and two come early while food is short.
-    (rule,) = (
+    basic = [
         each
         for each in farms
         if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM[0], "")
-    )
+    ]
+    # Whose Farms do not wait for his villagers has a second such rule, without that condition (#4319).
+    assert len(basic) == 1 + settings.all_settings()[mission][str(number)].get("town", {}).get("farms_at_once", False)
+    assert any(_met(rule, wanted) for rule in basic)
+
+
+def _met(rule: str, wanted: int) -> bool:
+    """Say whether what a rule asks of his villagers holds when he has all of them."""
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
-        if asked:  # One line is one condition, and its parts are alternatives.
-            assert any(wanted >= (wanted if each == "gl-villagers-wanted" else int(each)) for each in asked), line
+        if asked and not any(wanted >= (wanted if each == "gl-villagers-wanted" else int(each)) for each in asked):
+            return False  # One line is one condition, and its parts are alternatives.
+    return True
 
 
 SMALL = [
