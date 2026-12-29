@@ -4,6 +4,7 @@ Lydia's Wonder fell at 12:00, and the site was laid after 19:27. Nobody has seen
 """
 
 import math
+import re
 from dataclasses import dataclass, field
 from itertools import pairwise
 from typing import override
@@ -11,7 +12,7 @@ from typing import override
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from test_begun import _Stand  # pyright: ignore[reportPrivateUsage] it plays the rules of a script
+from test_begun import PASS, _Stand  # pyright: ignore[reportPrivateUsage] it plays the rules of a script
 
 from ror_missions.comfort import Comfort, switched_on
 from ror_missions.conversion import left_out, new_object
@@ -25,6 +26,7 @@ from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.reach import footprint
 from ror_missions.settings import all_settings, numbers
+from ror_missions.wonder_sites import sites
 from scenarios.library import Scenario, Trigger, blank
 
 GREECE = "glory-of-greece-8"
@@ -217,16 +219,68 @@ def test_he_does_not_order_it_at_the_same_place_again_and_again(number: int) -> 
 
 
 class _Waiting(_Stand):
-    """His order for a Wonder waits for a place."""
+    """His order for a Wonder waits for a place, while `waits` is true."""
+
+    waits: bool = True
 
     @override
     def holds(self, fact: list[str]) -> bool:
-        return fact[0] == "up-pending-placement" or super().holds(fact)
+        return (self.waits and fact[0] == "up-pending-placement") or super().holds(fact)
 
 
 def test_an_order_that_waits_for_a_place_is_no_begun_wonder() -> None:
     stand = _Waiting(script_for(_mission(GREECE), GREECE, PERSIA), 0)
     assert [each for _ in range(8) for each in stand.turn(1) if each == str(BEGUN + PERSIA)] == []
+
+
+def test_an_order_that_waits_after_the_wonder_was_begun_loses_nothing() -> None:
+    """It would tell the triggers that the Wonder is lost: Nineveh would be won at once."""
+    for mission, number in ((GREECE, PERSIA), ("voices-of-babylon-8", 2)):
+        stand = _Waiting(script_for(_mission(mission), mission, number), 0)
+        stand.waits = False
+        told = [each for _ in range(8) for each in stand.turn(1) if each == str(BEGUN + number)]
+        assert told == [str(BEGUN + number)]
+        stand.waits = True
+        assert [each for _ in range(8) for each in stand.turn(1) if each != "builds"] == []
+
+
+def _builds_something_else(rule: str) -> bool:
+    actions = rule.partition("=>")[2]
+    return bool(re.search(r"\((?:build |up-build [^()]*? c: )(?!276\b)", actions))
+
+
+@pytest.mark.parametrize("number", [EBER_NARI, PERSIA])
+def test_the_wood_is_held_until_he_has_begun_and_not_for_ever(number: int) -> None:
+    text = script_for(_mission(GREECE), GREECE, number)
+    others = [rule for rule in text.split("(defrule")[1:] if _builds_something_else(rule)]
+    assert len(others) >= 5
+    assert all("(goal gl-wonder-keeps 0)" in rule.partition("=>")[0] for rule in others)
+    latest, _ = _times(number, "moderate")
+    stand = _Stand(text, 0)
+
+    def held(second: int, wonders: int = 0) -> int:
+        stand.clock = second - PASS
+        _ = stand.turn(wonders)
+        return stand.goal("gl-wonder-keeps")
+
+    assert [held(latest - 60), held(latest + 5), held(latest + 100)] == [0, 1, 1]
+    assert held(latest + 200) == 0  # A place that he never finds does not stop his town for good.
+    assert held(latest + 120, wonders=1) == 0
+
+
+@pytest.mark.parametrize(("mission", "number"), [(GREECE, EBER_NARI), (GREECE, PERSIA), ("imperium-romanum-5", 2)])
+def test_his_places_are_on_ground_that_takes_a_building(mission: str, number: int) -> None:
+    """Shallows and beach carry feet, and no building. One place of the Huns lay in a ford."""
+    original = _mission(mission)
+    places = sites(original, original.players[number - 1])
+    assert places
+    for x, y in places:
+        ground = {
+            original.terrain[(y + down) * original.width + x + across]
+            for across in range(-3, 4)
+            for down in range(-3, 4)
+        }
+        assert not ground & {1, 2, 4, 22}, (x, y)  # Water, beach, shallows and deep water.
 
 
 @pytest.mark.parametrize(

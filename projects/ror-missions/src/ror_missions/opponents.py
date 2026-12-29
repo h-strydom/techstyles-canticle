@@ -57,6 +57,7 @@ from ror_missions.shores import (
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
+from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
@@ -435,7 +436,7 @@ def general(
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number, settings.get("sites", [])))
+        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings)))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -452,7 +453,13 @@ def general(
         going_home(homes, settings.get("helps", 0), beaches, AtHome(leads.gathers, leads.doors, leads.guards)),
     ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
+
+
+def _paid(settings: Settings) -> bool:
+    """Say whether he is given what he lacks of the price of his Wonder."""
+    return bool(settings.get("town", {}).get("wonder", {}).get("paid"))
 
 
 def has_town(player: Player, mission: str) -> bool:

@@ -18,6 +18,7 @@ from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import script
 from ror_missions.settings import Settings, Town, all_settings
+from ror_missions.wonder_hold import holding
 from ror_missions.wonder_price import keep_minute
 from ror_missions.wonder_sites import turns
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -42,10 +43,10 @@ def step_signal(step: int, number: int) -> int:
     return STEPS + 10 * step + number
 
 
-def wonder(number: int, places: list[tuple[int, int]]) -> str:
+def wonder(number: int, places: list[tuple[int, int]], *, paid: bool) -> str:
     """Return the part of a script that builds a Wonder when the one before it has fallen."""
     text = script("general/wonder").replace("wonder-signal", str(signal(WONDER_FALLEN, number)))
-    return f"{text}\n{turns(places)}"
+    return "\n".join([text, turns(places), *([holding()] if paid else [])])
 
 
 def watch(number: int) -> str:

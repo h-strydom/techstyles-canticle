@@ -20,12 +20,16 @@ SIDE = 7  # Tiles of the free square: the 5 of a Wonder and one around it.
 NEAR, FAR = 10, 24  # Tiles from his Town Center. Nearer, his farms come.
 APART = 7
 MOST = 4
+NO_BUILDING = frozenset({1, 2, 4, 22})  # Water, beach, shallows and deep water. Some carry feet, none a house.
 
 
 def _free(original: Original) -> list[bool]:
     """Say for each tile whether it is land on which nothing stands, as Return of Rome has the things of the map."""
     ground = Ground("original", original.width, original.terrain, [])
-    free = [piece != CLOSED for piece in pieces(ground, "foot")]
+    free = [
+        piece != CLOSED and kind not in NO_BUILDING
+        for piece, kind in zip(pieces(ground, "foot"), original.terrain, strict=True)
+    ]
     for thing in [*original.neutral, *(thing for player in original.players for thing in player.objects)]:
         if left_out(thing.kind) or not (size := footprint(kind := new_object(thing.kind))):
             continue
