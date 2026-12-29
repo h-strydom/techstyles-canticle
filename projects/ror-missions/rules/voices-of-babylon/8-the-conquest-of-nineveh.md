@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 8.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b8661fb9993dfd82 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c8c62dae62485238 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 | 2000, 2500, 2000, 400 |
-| Nineveh (2) | red | Assyrian | Iron Age | 50 | 0, 2500, 2500, 2500 |
-| Nimrud (3) | yellow | Assyrian | Bronze Age | 50 | 1000, 1000, 1000, 1000 |
-| Assyrian Defenders (4) | brown (here purple) | Assyrian | Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Babylonians (1) | blue | Babylonian | Iron Age | 50 (ours 200) | 2000, 2500, 2000, 400 |
+| Nineveh (2) | red | Assyrian | Iron Age | 50 (ours 200) | 0, 2500, 2500, 2500 (ours 200, 2500, 2500, 2500) |
+| Nimrud (3) | yellow | Assyrian | Bronze Age | 50 (ours 200) | 1000, 1000, 1000, 1000 |
+| Assyrian Defenders (4) | brown (here purple) | Assyrian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Nineveh (2), Nimrud (3), Assyrian Defenders (4)
 - Nineveh (2): ally of Nimrud (3), Assyrian Defenders (4)

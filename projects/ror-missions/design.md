@@ -64,7 +64,7 @@ A limit works at its trunk, as in the original: a building or an age is off, and
 - `ror-missions game-tree` reads that tree from the game's data into tree.json. It has to run again after an update that changes the tree.
 - A forbidden building that stands on the map is a note. In the original it goes on training. What Return of Rome does is [try 6](tries.md). It concerns Glory of Greece 7, Yamato 4 and 8, The Rise of Rome 6, Ave Caesar 1 and Imperium Romanum 4.
 - The Town Center that villagers build has the ids 621, 617, 484 and 597. The one that stands from the start is 109. We leave 109 alone, because switching it off might stop that one. An AI asks for 109 when it wants to build ([F-0020](../../research/findings/F-0020-ai-builds-the-first-age-id.md)), so try 6 looks at that too.
-- **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. The merge with the triggers switches it on there ([try 3](tries.md)).
+- **The other way round:** by the game's data, villagers can build a Town Center only after a Government Center. In Glory of Greece 1, Voices of Babylon 2 and Enemies of Rome 1 you start with villagers and without a Town Center, and in Opening Moves you steal them. No trigger of ours switches it on: in [try 3](tries.md) the trigger did not work, and a villager without any Town Center built the first one by hand.
 - In Yamato 4 and 7, four more switches are off whose meaning nobody knows. The build names them.
 
 ## Which technologies come by themselves

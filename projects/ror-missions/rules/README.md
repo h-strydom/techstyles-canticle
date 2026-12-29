@@ -9,6 +9,7 @@ One document for each of the 61 missions. It says who plays, what is limited, ho
 | Part | Who writes it |
 |---|---|
 | 1. Factions, 2. Technology limits, 3. Victory and defeat | A command, from the original file. Nobody edits them |
+| Ours beside the original | In part 1, the population limit and the stock show what a player gets here where that differs. [One list](../src/ror_missions/start_differences.json) says why, and a test compares it with every built mission |
 | Differences from the original | By hand, and empty in most missions. Only where Return of Rome cannot do what the original did: the closest substitute, and why |
 | 4. Intended behaviour | By hand, one block for each computer player. The heading gives colour and civilization, and a test compares them with the facts |
 | 5. Open doubts and known faults | By hand. "The old version" is the owner's older conversion, and never the original |

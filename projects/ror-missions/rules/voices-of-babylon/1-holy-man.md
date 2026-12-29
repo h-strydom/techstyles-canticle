@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 723c7e9b8fc2962e -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f072b892b087b4b1 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Stone Age | 50 | 50, 320, 0, 0 |
-| Sumerians (2) | red | Sumerian | Stone Age | 50 | 500, 2000, 200, 200 |
-| Akkadians (3) | yellow | Babylonian | Stone Age | 50 | 200, 200, 200, 200 |
+| **You**, Babylonians (1) | blue | Babylonian | Stone Age | 50 (ours 200) | 50, 320, 0, 0 |
+| Sumerians (2) | red | Sumerian | Stone Age | 50 (ours 200) | 500, 2000, 200, 200 |
+| Akkadians (3) | yellow | Babylonian | Stone Age | 50 (ours 200) | 200, 200, 200, 200 (ours 200, 250, 200, 200) |
 
 - You: neutral towards Sumerians (2), Akkadians (3)
 - Sumerians (2): neutral towards Akkadians (3)

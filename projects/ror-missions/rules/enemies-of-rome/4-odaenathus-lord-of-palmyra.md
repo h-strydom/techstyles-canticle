@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0404b553bfbbf55f -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: ba13e75a8943a128 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, no name (1) | blue | Palmyran | Bronze Age | 50 | 400, 400, 200, 300 |
-| Persia (2) | red | Persian | Iron Age | 50 | 200, 200, 1000, 150 |
+| **You**, no name (1) | blue | Palmyran | Bronze Age | 50 (ours 200) | 400, 400, 200, 300 |
+| Persia (2) | red | Persian | Iron Age | 50 (ours 200) | 200, 200, 1000, 150 |
 
 - You: enemy of Persia (2)
 

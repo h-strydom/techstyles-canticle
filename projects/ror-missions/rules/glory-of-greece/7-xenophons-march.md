@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a838162c1e43eb84 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 880f78a45c11abf1 -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 | 120, 350, 100, 0 |
-| Persia (2) | red | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (3) | yellow | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (4) | brown (here purple) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 (ours 200) | 120, 350, 100, 0 |
+| Persia (2) | red | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (3) | yellow | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (4) | brown (here purple) | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (5) | orange | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - Persia (2): ally of Persia (3), Persia (4), Persia (5)
 - Persia (3): ally of Persia (4), Persia (5)

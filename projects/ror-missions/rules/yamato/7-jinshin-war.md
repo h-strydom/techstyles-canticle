@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2d39e42f8f83bf41 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 77882df3aa0c26a7 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Prince Ōama (1) | blue | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Emperor Kobun (2) | red | Choson | Iron Age | 50 | 200, 200, 0, 100 |
-| Asuka (3) | yellow | Choson | Iron Age | 50 | 200, 200, 0, 100 |
+| **You**, Prince Ōama (1) | blue | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Emperor Kobun (2) | red | Choson | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Asuka (3) | yellow | Choson | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Emperor Kobun (2); ally of Asuka (3)
 - Emperor Kobun (2): enemy of Asuka (3)

@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 20cfd0afb190838d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0c613af84c1822a7 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Tool Age | 50 | 500, 750, 400, 250 |
-| Elba Raiders (2) | red | Persian | Stone Age | 50 | 0, 0, 0, 0 |
-| Mari Raiders (3) | yellow | Sumerian | Tool Age | 50 | 500, 500, 500, 500 |
-| Elam Raiders (4) | brown (here purple) | Assyrian | Bronze Age | 50 | 500, 2000, 500, 500 |
+| **You**, Babylonians (1) | blue | Babylonian | Tool Age | 50 (ours 200) | 500, 750, 400, 250 |
+| Elba Raiders (2) | red | Persian | Stone Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Mari Raiders (3) | yellow | Sumerian | Tool Age | 50 (ours 200) | 500, 500, 500, 500 |
+| Elam Raiders (4) | brown (here purple) | Assyrian | Bronze Age | 50 (ours 200) | 500, 2000, 500, 500 |
 
 - You: enemy of Elba Raiders (2), Mari Raiders (3), Elam Raiders (4)
 - Elba Raiders (2): ally of Mari Raiders (3), Elam Raiders (4)

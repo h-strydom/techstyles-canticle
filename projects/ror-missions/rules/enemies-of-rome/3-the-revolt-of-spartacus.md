@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2aa0d115239e9ed1 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5c75b3ef0f15507d -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Spartacus (1) | blue | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Crassus (2) | red | Roman | after the Iron Age | 50 | 200, 200, 0, 100 |
-| Freed Slaves (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Spartacus (1) | blue | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Crassus (2) | red | Roman | after the Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Freed Slaves (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Crassus (2); ally of Freed Slaves (3)
 - Crassus (2): enemy of Freed Slaves (3)

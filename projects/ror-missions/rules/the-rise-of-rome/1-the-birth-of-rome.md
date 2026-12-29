@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6972dbcfbdb7fd7a -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 00e890e33252cbb2 -->
 
 ## 1. Factions
 
@@ -10,13 +10,13 @@ Map: 250 x 250 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Rome (1) | blue | Roman | Bronze Age | 50 | 200, 200, 150, 150 |
-| Umbrians (2) | red | Roman | Tool Age | 50 | 200, 200, 0, 150 |
-| Samnites (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Campanians (4) | brown (here cyan) | Roman | Bronze Age | 50 | 200, 200, 800, 150 |
-| Etruscans (5) | orange | Roman | Bronze Age | 50 | 200, 200, 200, 150 |
-| Veiians (6) | green | Roman | Tool Age | 50 | 200, 200, 0, 150 |
-| Gauls (7) | purple | Roman | Bronze Age | 50 | 0, 0, 0, 0 |
+| **You**, Rome (1) | blue | Roman | Bronze Age | 50 (ours 200) | 200, 200, 150, 150 |
+| Umbrians (2) | red | Roman | Tool Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Samnites (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Campanians (4) | brown (here cyan) | Roman | Bronze Age | 50 (ours 200) | 200, 200, 800, 150 |
+| Etruscans (5) | orange | Roman | Bronze Age | 50 (ours 200) | 200, 200, 200, 150 |
+| Veiians (6) | green | Roman | Tool Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Gauls (7) | purple | Roman | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Umbrians (2), Samnites (3), Campanians (4), Etruscans (5), Veiians (6), Gauls (7)
 - Umbrians (2): ally of Samnites (3), Campanians (4), Etruscans (5), Veiians (6), Gauls (7)

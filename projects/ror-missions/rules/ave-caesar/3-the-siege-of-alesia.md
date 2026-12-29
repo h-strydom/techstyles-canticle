@@ -2,7 +2,7 @@
 
 [Ave Caesar](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 334edc2f76505727 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7192758ec91354a -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 450 |
-| Gallic Army (2) | red | Assyrian | Bronze Age | 50 | 1000, 700, 500, 150 |
-| Gallic Army (3) | yellow | Assyrian | Bronze Age | 50 | 1200, 1200, 1200, 500 |
-| Vercingetorix (4) | brown (here purple) | Greek | Bronze Age | 50 | 0, 0, 0, 0 |
-| Gallic Army (5) | orange | Assyrian | Bronze Age | 50 | 2000, 1200, 1600, 500 |
+| **You**, Julius Caesar (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 450 |
+| Gallic Army (2) | red | Assyrian | Bronze Age | 50 (ours 200) | 1000, 700, 500, 150 |
+| Gallic Army (3) | yellow | Assyrian | Bronze Age | 50 (ours 200) | 1200, 1200, 1200, 500 |
+| Vercingetorix (4) | brown (here purple) | Greek | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Gallic Army (5) | orange | Assyrian | Bronze Age | 50 (ours 200) | 2000, 1200, 1600, 500 |
 
 - You: enemy of Gallic Army (2), Gallic Army (3), Vercingetorix (4), Gallic Army (5)
 - Gallic Army (2): ally of Gallic Army (3), Vercingetorix (4), Gallic Army (5)

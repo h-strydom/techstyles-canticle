@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 11.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a07123f28ab523b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: fa91aa90fd7b646f -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 400, 250, 100, 100 |
-| Canaanites (2) | red | Phoenician | Bronze Age | 50 | 2000, 3000, 2000, 0 |
-| Canaanites (3) | yellow | Phoenician | Bronze Age | 50 | 0, 0, 0, 0 |
-| Minoans (4) | brown (here purple) | Minoan | Bronze Age | 50 | 0, 0, 0, 0 |
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 (ours 200) | 400, 250, 100, 100 |
+| Canaanites (2) | red | Phoenician | Bronze Age | 50 (ours 200) | 2000, 3000, 2000, 0 |
+| Canaanites (3) | yellow | Phoenician | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Minoans (4) | brown (here purple) | Minoan | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Canaanites (2); ally of Canaanites (3), Minoans (4)
 - Canaanites (2): ally of Canaanites (3), Minoans (4)

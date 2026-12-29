@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: e7ed559103a9d662 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 45b9f2992cf347ff -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (2) | red | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Xu Fu (1) | blue | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Jomon Tribes (2) | red | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Jomon Tribes (3) | yellow | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - Jomon Tribes (2): ally of Jomon Tribes (3)
 - **Not the same both ways:** You see Jomon Tribes (2) as neutral, and Jomon Tribes (2) sees you as enemy

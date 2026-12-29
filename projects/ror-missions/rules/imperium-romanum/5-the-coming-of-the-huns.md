@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 99af4742e30b8a91 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d4c5d95c1d68b65a -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Flavius Aetius (1) | blue | Roman | Iron Age | 50 | 2000, 2000, 1000, 1000 |
-| Huns (2) | red | Yamato | Iron Age | 50 | 4000, 4000, 3000, 1000 |
-| Visigoths (3) | yellow | Greek | Bronze Age | 50 | 3000, 3000, 2000, 300 |
-| Alans (4) | brown (here purple) | Hittite | Bronze Age | 50 | 3000, 3000, 2000, 150 |
-| Ostrogoths (5) | orange | Greek | Bronze Age | 50 | 4000, 4000, 300, 500 |
+| **You**, Flavius Aetius (1) | blue | Roman | Iron Age | 50 (ours 200) | 2000, 2000, 1000, 1000 |
+| Huns (2) | red | Yamato | Iron Age | 50 (ours 200) | 4000, 4000, 3000, 1000 |
+| Visigoths (3) | yellow | Greek | Bronze Age | 50 (ours 200) | 3000, 3000, 2000, 300 |
+| Alans (4) | brown (here purple) | Hittite | Bronze Age | 50 (ours 200) | 3000, 3000, 2000, 150 |
+| Ostrogoths (5) | orange | Greek | Bronze Age | 50 (ours 200) | 4000, 4000, 300, 500 |
 
 - You: enemy of Huns (2), Ostrogoths (5); ally of Visigoths (3), Alans (4)
 - Huns (2): enemy of Visigoths (3), Alans (4); ally of Ostrogoths (5)

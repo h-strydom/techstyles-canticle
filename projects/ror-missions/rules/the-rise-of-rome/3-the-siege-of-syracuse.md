@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2631932ef12aec8c -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 48564de6fd322300 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Romans (1) | blue | Roman | Iron Age | 50 | 200, 400, 200, 500 |
-| Syracuse (2) | red | Carthaginian | after the Iron Age | 50 | 1000, 3000, 1000, 150 |
-| Syracuse (3) | yellow | Macedonian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Olympieum (4) | brown (here purple) | Greek | Tool Age | 50 | 0, 0, 0, 0 |
+| **You**, Romans (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 400, 200, 500 |
+| Syracuse (2) | red | Carthaginian | after the Iron Age | 50 (ours 200) | 1000, 3000, 1000, 150 |
+| Syracuse (3) | yellow | Macedonian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Olympieum (4) | brown (here purple) | Greek | Tool Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - You: enemy of Syracuse (2), Syracuse (3), Olympieum (4)
 - Syracuse (2): ally of Syracuse (3), Olympieum (4)
