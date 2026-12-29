@@ -57,6 +57,7 @@ from ror_missions.shores import (
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
+from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
@@ -434,7 +435,7 @@ def general(
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number))
+        parts.append(wonder(leads.number, settings.get("sites", [])))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -506,6 +507,9 @@ def script_for(original: Original, mission: str, number: int) -> str:
     if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
+    if "wonder" in settings.get("town", {}):
+        settings = settings.copy()
+        settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
     ships = _shipping(original, player, settings)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
