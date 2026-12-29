@@ -94,7 +94,10 @@ class Words:
             for name in names:
                 group = self.catalogue.groups.get(name[1:]) if name.startswith("@") else None
                 # A list by a rule, such as every building, is what everybody has: it stays unknown here.
-                found |= set(getattr(group, kind)) if group and not group.every else {name}
+                if group and not group.every:
+                    found |= set(group.things if kind == "things" else group.technologies)
+                else:
+                    found.add(name)
             return found
 
         return (spread(effect.on, "things") - spread(effect.but, "things")) | spread(
@@ -308,8 +311,15 @@ def _friendly_fire(_words: Words, effect: Effect, who: str) -> str:
 
 
 # Verbs that give the thing themselves, so that everybody can use them.
-_BRINGS = ("train", "buildings_available", "units_available", "train_at", "comes_free", "start_units")
-_BRINGS += ("genitour_at_range",)
+_BRINGS = (
+    "train",
+    "buildings_available",
+    "units_available",
+    "train_at",
+    "comes_free",
+    "start_units",
+    "genitour_at_range",
+)
 _MOST = 28  # Half of the civilizations.
 _NAMED = 5  # Up to here the civilizations are named.
 _ENEMY = 2  # The value of "reveal" for what is not one's own.

@@ -18,7 +18,7 @@ def catalogue(normal: list[Mapping[str, object]], improved: list[Mapping[str, ob
     versions = {"normal": tuple(map(effect, normal)), "improved": tuple(map(effect, improved))}
     piece = Piece("Franks", "one", "bonus", versions)
     groups = {"riders": Group("Riders", things=("Knight", "Scout"))}
-    return Catalogue({piece.key: piece}, groups, {"Knight": (38,), "Scout": (448,)}, {}, ())
+    return Catalogue({piece.key: piece}, groups, {"Knight": (38,), "Scout": (448,)}, {}, {})
 
 
 def times(value: float, *on: str, stat: str = "hit_points", **more: object) -> dict[str, object]:

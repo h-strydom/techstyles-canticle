@@ -65,7 +65,7 @@ def catalogue(*effects: Mapping[str, object], slot: str = "bonus", technology: s
         "cloth": Group("Cloth", technologies=("Loom",)),
         "monks": Group("Monks", things=("Knight",)),
     }
-    return Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Lost": (998,)}, ())
+    return Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Lost": (998,)}, {})
 
 
 def found(*effects: Mapping[str, object], slot: str = "bonus", technology: str = "") -> list[str]:

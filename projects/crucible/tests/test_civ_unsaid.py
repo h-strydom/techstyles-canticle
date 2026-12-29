@@ -36,7 +36,7 @@ def unsaid(commands: tuple[Command, ...], *effects: Mapping[str, object]) -> lis
     piece = Piece("Franks", "one", "bonus", {"normal": tuple(effect(each) for each in effects)})
     things = {"Knight": (KNIGHT,), "Archer": (ARCHER,), "Stable": (STABLE,)}
     groups = {"riders": Group("Riders", things=("Knight", "Archer"))}
-    catalogue = Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Bow Saw": (AXE,)}, ())
+    catalogue = Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Bow Saw": (AXE,)}, {})
     return [each.text for each in compare(tree(*commands), catalogue) if each.what == UNSAID]
 
 
