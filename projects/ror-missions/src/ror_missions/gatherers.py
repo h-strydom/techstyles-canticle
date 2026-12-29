@@ -58,9 +58,9 @@ AGE_GOAL = 284  # 1 while the gold is for an age.
 IRON, COMPLETE = 103, 3  # The technology of the Iron Age, and the status of one that is done.
 AGE_FOOD = {"Tool Age": 500, "Bronze Age": 800, "Iron Age": 1000}  # What each costs, as in the game that we port.
 AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
-AGE_FOOD_GOAL = 437  # 1 while the food is for an age.
-BACK_GOAL, BACK_LATER = 438, 90  # The goal, and the seconds beyond those of the next move.
-STARVED_GOAL = 439  # 1 while cutters of a weak town gather food.
+AGE_FOOD_GOAL = 357  # 1 while the food is for an age.
+BACK_GOAL, BACK_LATER = 358, 90  # The goal, and the seconds beyond those of the next move.
+STARVED_GOAL = 359  # 1 while cutters of a weak town gather food.
 FOR_ONE, ENOUGH, TO_SPARE, SPENT = 50, 200, 300, 100  # Food for a villager and beyond him; wood to spare and gone.
 KEPT_AT_WOOD = 10  # Percent who stay at the wood.
 PAID_FOR = 2  # The status of a research that is paid: it is under way or done.
@@ -77,7 +77,7 @@ def balances(settings: Settings) -> bool:
     A goal of food and a Wonder have shares of their own.
     """
     town = settings.get("town")
-    if town is None or any(each in town for each in ("keeps_food", "wonder", "monument", "weak")):
+    if town is None or any(each in town for each in ("farming", "wonder", "monument", "weak")):
         return False
     return any(each in settings for each in ("attack", "landing", "fleet"))
 

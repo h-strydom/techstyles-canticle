@@ -46,6 +46,7 @@ Part 3 of a document always tells what the file says, because a command writes i
 
 | Mission | What counts instead |
 |---|---|
+| [Farming](ascent-of-egypt/6-farming.md) | Lower Egypt does not win by its 2000 food: only your defeat loses the mission |
 | [The River Outpost](ascent-of-egypt/9-the-river-outpost.md) | To destroy all Nubians does not win: only the two Sentry Towers and the Town Center do |
 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | To defeat all enemies does not win: only the Farms do, five of yours and none of the Pelasgians |
 | [Acropolis](glory-of-greece/2-acropolis.md) | To defeat Tiryns does not win: only the two Sentry Towers and the Ruins do |

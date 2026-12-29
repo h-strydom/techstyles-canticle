@@ -1,6 +1,6 @@
-"""The last mission of Greece, version 716 on Hard: the Persians began their Wonder 9 minutes after their time.
+"""The Wonders of the last mission of Greece: each at its own minute, with its price there and a place for it.
 
-Lydia's Wonder fell at 12:00, and the site was laid after 19:27. Nobody has seen why.
+In version 716 on Hard the site of the Persians came 9 minutes late. Nobody has seen why.
 """
 
 import math
@@ -72,20 +72,6 @@ class _Money:
         self._waited = {}
         self._values = {}
 
-    def before_it_fell(self) -> None:
-        """Play what the triggers do that hear that the Wonder before his has fallen."""
-        mine = {each.trigger_id for each in self._all}
-        told = (EffectId.AI_SCRIPT_GOAL, FALLEN + self.number)
-        sends = [
-            each
-            for each in self.scenario.trigger_manager.triggers
-            if told in [(one.effect_type, one.ai_script_goal) for one in each.effects]
-        ]
-        assert sends
-        for one in sends[0].effects:
-            if one.effect_type == EffectId.ACTIVATE_TRIGGER and one.trigger_id in mine:
-                self._on.add(one.trigger_id)
-
     def until(self, second: int) -> None:
         while self.second < second:
             self.second += 1
@@ -133,15 +119,41 @@ class _Money:
         return all(self.stock.get(each, 0) >= PRICE for each in (WOOD, STONE, GOLD))
 
 
-def _times(number: int, level: str) -> tuple[int, int]:
+def _latest(number: int, level: str) -> int:
+    return numbers(level, all_settings()[GREECE][str(number)])["gl-wonder-latest"]
+
+
+@pytest.mark.parametrize("level", LEVELS)
+@pytest.mark.parametrize(("number", "minute"), [(PERSIA, 20), (EBER_NARI, 25)])
+def test_he_begins_at_his_minute_on_every_level(number: int, minute: int, level: str) -> None:
+    """The owner, 2026-12-29: "Have wonders build at predetermined times, not after destroying one"."""
     found = numbers(level, all_settings()[GREECE][str(number)])
-    return found["gl-wonder-latest"], found["gl-wonder-wait"]
+    assert found["gl-wonder-latest"] == minute * 60
+    assert "gl-wonder-wait" not in found
+    was_saving = {PERSIA: (560, 373, 140), EBER_NARI: (560, 373, 269)}[number][list(LEVELS).index(level)]
+    assert 0 < found["gl-wonder-lead"] <= was_saving  # Until then he trains and attacks.
+
+
+@pytest.mark.parametrize("number", [EBER_NARI, PERSIA])
+def test_no_other_wonder_moves_his_minute(number: int) -> None:
+    text = script_for(_mission(GREECE), GREECE, number)
+    assert f"(event-detected trigger {FALLEN + number})" not in text
+    assert "gl-wonder-sooner g:+" not in text
+    triggers = _ended(GREECE).trigger_manager.triggers
+    told = [
+        each.name
+        for each in triggers
+        for one in each.effects
+        if one.effect_type == EffectId.AI_SCRIPT_GOAL and one.ai_script_goal == FALLEN + number
+    ]
+    assert told == []
+    assert [each.name for each in triggers if "after the one before" in each.name] == []
 
 
 @pytest.mark.parametrize("level", LEVELS)
 @pytest.mark.parametrize("number", [EBER_NARI, PERSIA])
-def test_he_can_pay_for_his_wonder_at_his_latest_minute(number: int, level: str) -> None:
-    latest, _ = _times(number, level)
+def test_he_can_pay_for_his_wonder_at_his_minute(number: int, level: str) -> None:
+    latest = _latest(number, level)
     money = _Money(_ended(GREECE), number, LEVELS[level])
     money.until(latest - 1)
     assert money.stock == {}  # Until then his villagers bring it.
@@ -152,32 +164,16 @@ def test_he_can_pay_for_his_wonder_at_his_latest_minute(number: int, level: str)
     assert money.stock == {}  # Only once.
 
 
-@pytest.mark.parametrize("level", LEVELS)
-@pytest.mark.parametrize("number", [EBER_NARI, PERSIA])
-def test_he_can_pay_for_it_soon_after_the_one_before_has_fallen(number: int, level: str) -> None:
-    latest, wait = _times(number, level)
-    money = _Money(_ended(GREECE), number, LEVELS[level])
-    money.until(100)
-    money.before_it_fell()
-    money.until(100 + wait + 1)
-    assert money.can_pay()
-    money.stock = {}
-    money.until(latest + 600)
-    assert money.stock == {}
-
-
 def test_nobody_pays_for_a_wonder_that_he_has_begun_from_his_own_stock() -> None:
     money = _Money(_ended(GREECE), PERSIA, LEVELS["hard"])
     money.until(100)
     money.begun = True
-    money.until(102)
-    money.before_it_fell()
     money.until(3000)
     assert money.stock == {}
 
 
 def test_a_stock_that_is_full_gets_nothing_later() -> None:
-    latest, _ = _times(PERSIA, "hard")
+    latest = _latest(PERSIA, "hard")
     money = _Money(_ended(GREECE), PERSIA, LEVELS["hard"])
     money.stock = {STONE: 5000}
     money.until(latest + 30)
@@ -255,7 +251,7 @@ def test_the_wood_is_held_until_he_has_begun_and_not_for_ever(number: int) -> No
     others = [rule for rule in text.split("(defrule")[1:] if _builds_something_else(rule)]
     assert len(others) >= 5
     assert all("(goal gl-wonder-keeps 0)" in rule.partition("=>")[0] for rule in others)
-    latest, _ = _times(number, "moderate")
+    latest = _latest(number, "moderate")
     stand = _Stand(text, 0)
 
     def held(second: int, wonders: int = 0) -> int:

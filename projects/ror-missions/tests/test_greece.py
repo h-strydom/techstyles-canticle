@@ -11,7 +11,6 @@ from ror_missions.changes import ENEMY, guards, on_top_of, storm
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
-from ror_missions.settings import numbers
 from ror_missions.shores import camp
 from scenarios.library import Scenario
 
@@ -96,28 +95,13 @@ def test_nothing_leaves_before_the_person_has_a_town() -> None:
     assert 109 in {each.object_list for trigger in told for each in trigger.conditions}
 
 
-def test_the_persians_build_their_wonder_sooner_when_the_one_of_lydia_has_fallen() -> None:
+def test_the_persians_build_their_wonder_at_one_minute_and_only_one() -> None:
     text = _script("8", 4)
-    assert "(event-detected trigger 24)" in text
     (builds,) = (rule for rule in rules(text) if "(build 276)" in rule)
     assert "(goal gl-wonder-told 1)" in builds
     (done,) = (rule for rule in rules(text) if "(set-goal gl-wonder-told 0)" in rule)
     assert "(up-compare-goal gl-wonder-state >= 1)" in done  # When the player destroys it, no second one comes.
-    levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-8"]["4"]) for level in settings.SHARES]
-    assert [each["gl-wonder-wait"] for each in levels] == [270, 180, 135]
-    assert [each["gl-wonder-latest"] for each in levels] == [1260, 840, 630]
-    assert "(up-modify-goal gl-wonder-at g:= gl-wonder-latest)" in text  # Even when the one before still stands.
-    assert "(up-modify-goal gl-wonder-at g:min gl-wonder-sooner)" in text
-    scenario, _ = _ended("8")
-    triggers = sending(scenario, 24)
-    assert [(each.source_player, trigger.enabled) for trigger in triggers for each in trigger.conditions] == [(2, True)]
-
-
-def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet() -> None:
-    scenario, _ = _ended("8")
-    gone, beaten = sending(scenario, 23)
-    assert [each.ai_signal for each in gone.conditions] == [64]  # The script of the Persians tells of its fall.
-    assert [each.source_player for each in beaten.conditions] == [4, 2]  # And Lydia's Wonder is gone.
+    assert "(up-modify-goal gl-wonder-at g:= gl-wonder-latest)" in text
 
 
 def test_the_spartans_send_the_camp_that_is_nearest_to_athens_first() -> None:

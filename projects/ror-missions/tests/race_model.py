@@ -205,35 +205,6 @@ class _Town:
         self.wood = max(0.0, self.wood + working * share[1] / 100 * WOOD - farmed * FARM_WOOD_A_FOOD)
 
 
-def course(his: Settings, level: str, start: dict[str, int], script: str) -> list[float]:
-    """Give the food that he has at each second, from what stands and is in store at the start until he has it all."""
-    found, town = numbers(level, his), his.get("town", {})
-    model = _Town(
-        found,
-        Saving(script, found),
-        town.get("keeps_food", [0.0])[0],
-        start["food"],
-        start["wood"],
-        [-WALK] * start["villagers"],
-        start["farms"],
-        start["markets"],
-        start["soldiers"],
-        found["gl-wave-size"],
-        found["gl-first"],
-    )
-    had = [model.food]
-    while model.food < model.amount and model.second < 7200:
-        model.second += 1
-        model.finish()
-        model.keep()
-        model.train()
-        model.build()
-        model.attack()
-        model.gather_in()
-        had.append(model.food)
-    return had
-
-
 MINUTES = 40  # So long a town is played.
 
 

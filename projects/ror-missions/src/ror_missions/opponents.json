@@ -8,7 +8,7 @@
         "gather": [60, 40, 0, 0],
         "builds": {"Market": 1},
         "ages": {},
-        "keeps_food": [2000, 14, 40]
+        "farming": true
       },
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 10},
@@ -354,7 +354,7 @@
         "gather": [45, 30, 25, 0],
         "builds": {"Siege Workshop": 1},
         "ages": {},
-        "wonder": {"after": 4, "wait": 3, "latest": 26, "starts_with": 10, "paid": 1}
+        "wonder": {"latest": 25, "starts_with": 10, "paid": 1}
       },
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 18},
@@ -369,7 +369,7 @@
         "gather": [45, 25, 30, 0],
         "builds": {"Market": 1},
         "ages": {},
-        "wonder": {"after": 2, "wait": 3, "latest": 14, "starts_with": 10, "lead_on_hard": 140, "paid": 1}
+        "wonder": {"latest": 20, "starts_with": 10, "lead_on_hard": 140, "paid": 1}
       },
       "researches": ["War Elephants", "Elephant Archers"],
       "trains": {"War Elephant": 12, "Elephant Archer": 8},

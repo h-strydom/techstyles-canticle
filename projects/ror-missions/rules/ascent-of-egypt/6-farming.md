@@ -60,10 +60,14 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **Lower Egypt cannot win by its food** ([changes.json](../../src/ror_missions/changes.json)). The owner, 2026-12-29: "just remove that defeat condition". A hint of ours says so, because the story names the race. Before, it won with 2000 food, and three ways to hold its food to the approved minutes failed in the game.
+
 ### Differences from the original
 
 - Hint 5 says to destroy Upper Egypt, which is you. It says Lower Egypt here: a plain slip of the original.
-- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". Lower Egypt gets 5 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 wood by a trigger. Their food is what they win by, so none is given. The race stays as long as approved: their food keeps the pace of the next section but one, and the added people go into soldiers and buildings. All of it stands on free ground, and nothing of the original moves.
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". Lower Egypt gets 5 villagers, a Storage Pit, a Granary and 3 Farms more, and 200 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - You see Lower Egypt as neutral, and they see you as an enemy. Both are enemies here, because it is not certain that your units would fight back in Return of Rome. The owner saw that neutral units did not, and in [a rehearsal](../../tries.md#what-the-rehearsal-showed) they did.
 - **You** may build walls and towers as far as the original allows them, which in the Tool Age is Small Wall and Watch Tower. You have 100 stone and the map has none, so it is enough for 20 pieces of Small Wall and for no Watch Tower (150). The owner, 2026-12-28: "Allow them, as in the original". This is newer than his words of the day before, "No walls/tower upgrades in farming missions".
 - **You** do not see Gold Mining and Stone Mining at the Storage Pit, as in the older version: this map has no gold and no stone.
@@ -74,23 +78,18 @@ Status: approved
 
 ### Lower Egypt (2), red, Egyptian
 
-- **Goal** (shown): Gather 2000 food before you hold the Ruins and 800 food. That is its victory.
+- **Goal** (shown): In the original it wins with 2000 food. Here it does not, and only your defeat ends the mission for it.
 - **Does** (shown): Starts across the river as strong as you, with 3 villagers and 4 Axemen, and has more food, wood and stone.
-- **Does** (seen): Splits what it gathers between the race and its attacks. It always pays for the soldiers of its next attack, and saves what is beyond them. The owner, 2026-12-26: "they should also find a split between saving up resources and attacking the player".
+- **Does** (assumed): Its farmers farm all mission long, and it uses its food as its attacks and villagers need it. The rest lies unused.
 - **Does** (shown): Tries to weaken you, but you need not destroy it.
 - **Does** (described, Hints guide and FAQ): Attacks again and again, with groups of several Axemen.
-- **Does** (assumed): Its army does not get better with time, as that of [other enemies](../README.md#general-opponent) does: this mission teaches the race for food. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
-- **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
-- **You** (seen): A line on the screen tells how far Lower Egypt is: its food of 2000 in steps of 100, up and down (seen in version 758). The owner, 2026-12-26: "We need a indicator showing how far along they are towards the 2000 food". The number is a variable of our triggers that follows its food ([progress.py](../../src/ror_missions/progress.py)), because a line shows only some stocks of a player, and food is not known to be one of them.
-- **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never saves so much for its goal that it cannot pay for its next attack. It has a farm for each villager who gathers food, so that food is left beside its attacks.
+- **Does** (assumed): Its army does not get better with time, as that of [other enemies](../README.md#general-opponent) does. Its attacks keep to the settings below, and do not come more often than they say. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
+- **You** (shown): Build a Market and Farms.
+- **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never takes a farmer off his Farm, with 16 villagers on Moderate, 60 of each 100 on food and a Farm for each of those.
 
-**Watch in the original:** when it reaches 2000 food, whether it takes the Ruins, and how often it attacks.
+**Watch in the original:** whether it takes the Ruins, and how often it attacks.
 
 ## 5. Open doubts and known faults
 
-- The old version ended without warning when Lower Egypt had its 2000 food. The goal of the opponent must be shown to the player.
 - There is no gold and no stone on this map, so units that cost gold cannot be trained by either side for long.
 - In the owner's playtests of the old version it once stopped farming, and later attacked too little.
-- The wiki calls it an error of the game that the player suddenly loses when the 800 food take too long. That is the victory of Lower Egypt at 2000 food, which nobody announces.
-- **The pace.** When nobody disturbs it, it has 2000 food at about minute 60 on Standard, 40 to 42 on Moderate and 30 to 32 on Hard, on the timer of the game. It begins to save at minute 21, 14 and 10:30. Before that its food stays under about 300, and from then on it rises evenly, so that your line says how long is left. Try 58 (2026-12-29) showed why: it held 1700 after ten minutes and then stood for half an hour. A farmer brought about 27 food a minute there, not the 19 that we had taken. With a farm for only a third of its villagers, as before [the third look](../../tries.md#the-third-look), its attacks would have eaten all that came in.
-- While it is more than 150 food ahead of the pace its farmers cut wood, and they come back when it is less than 50 ahead. So it may have more soldiers than its next wave then, and it has much wood that it does not use. Below the pace it pays the soldiers of its next wave first. Who loses farmers falls behind, and catches up as fast as the rest of them farm. It is not done before the last minute either: at 1750 its farmers cut wood until then. Nobody has seen in the game how often its villagers walk from the farms to the trees and back.

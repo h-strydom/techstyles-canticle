@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
-from mission_reading import campaign_missions, ended, sending
+from mission_reading import campaign_missions, ended
 from stand_in import COMPARE
 
 from ror_missions.comfort import Comfort
@@ -200,14 +200,6 @@ def test_you_win_when_the_wonder_of_nineveh_is_gone_in_any_way() -> None:
     (variable,) = (one.variable for one in stood.conditions if one.condition_type == ConditionId.VARIABLE_VALUE)
     (finished,) = (each for each in triggers if any(one.variable == variable for one in each.effects))
     assert [(one.condition_type, one.source_player) for one in finished.conditions] == [(ConditionId.OWN_OBJECTS, 2)]
-
-
-def test_eber_nari_hears_that_the_half_built_persian_wonder_fell() -> None:
-    scenario, _ = ended("glory-of-greece-8", GREECE["8"])
-    heard, beaten = sending(scenario, 23)
-    assert heard.enabled
-    assert _signals(heard) == [LOST + 4]
-    assert [each.source_player for each in beaten.conditions] == [4, 2]  # And Lydia's Wonder is gone.
 
 
 def _with_objectives() -> Scenario:
