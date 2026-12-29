@@ -102,7 +102,12 @@ def _find(state: State, kind: int, how: str, most: int) -> Act:
 def _find_remote(state: State, kind: int, seen: frozenset[int]) -> Act:
     def act() -> None:
         high = state.between[1]
-        if kind in seen and state.camp and (high < 0 or _away(state, state.camp) <= high):
+        if (
+            kind in seen
+            and state.camp
+            and state.sight[0] <= state.time <= state.sight[1]
+            and (high < 0 or _away(state, state.camp) <= high)
+        ):
             state.theirs.append(state.camp)
 
     return act
