@@ -95,6 +95,7 @@ Read from the original with the SHA-256 `b13f5c61911e8aa00ae53a49f342b32552d5242
 - **To defeat the Gutians** you must raze their Town Centers and their Barracks: with a Town Center they recover.
 - **Three camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles. A trigger does it ([Gaia](../README.md#gaia)).
 - **The four villagers at (113, 28) come by a trigger as well,** because a soldier of player 5 stands as near to them as you must come. The owner: what belongs to nobody is for the player and not for a computer player. Until you come, a flag of nobody stands on the tile of each, and a hint names them: they died there before you came ([Gaia](../README.md#gaia), #4321). The Cavalry of the three camps waits the same way.
+- **One Slinger goes with those who follow the War Chest**, in place of one Short Swordsman, so a wave stays as large. The person wants soldiers who shoot in every wave. On Hard 6 waves come in place of 7 by it, and that is accepted (2026-12-29). Not seen in the game.
 
 ## 4. Intended behaviour
 
