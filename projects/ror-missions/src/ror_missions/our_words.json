@@ -19,8 +19,7 @@
   },
   "glory-of-greece-8": {
     "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."],
-    "hints": ["Only a Wonder wins: yours in Egypt, or one that stands to the end of its counter. To defeat your enemies does not."],
-    "message": "Only a Wonder wins this. To defeat your enemies does not."
+    "hints": ["Only a Wonder wins: yours in Egypt, or one that stands to the end of its counter. To defeat your enemies does not."]
   },
   "voices-of-babylon-2": {"defeat": "Alternatively, defeat all enemies."},
   "voices-of-babylon-3": {"defeat": "Alternatively, defeat all enemies."},
