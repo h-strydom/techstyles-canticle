@@ -133,11 +133,12 @@ def test_the_settings_for_scripts_leave_out_nothing() -> None:
         ),
     ]
     biome = cast("dict[str, object]", json.loads((ROOT / "biome.json").read_text(encoding="utf-8")))
-    left_out = ["!**/borrowed", "!**/node_modules", "!**/.venv"]  # .venv holds installed packages, none of them ours
+    # dist is built from our sources, .venv holds installed packages. Git leaves both out, so no source can hide there.
+    left_out = ["!**/borrowed", "!**/dist", "!**/node_modules", "!**/.venv"]
     assert biome["files"] == {"includes": ["**/*.ts", "**/*.tsx", "**/*.css", *left_out]}
     assert biome["linter"] == {"enabled": True, "rules": {"preset": "recommended"}}
     assert cast("dict[str, object]", biome["css"])["linter"] == {"enabled": True}
     assert "overrides" not in biome
     packages = cast("dict[str, object]", json.loads((ROOT / "package.json").read_text(encoding="utf-8")))
     ignored = ["@biomejs/biome", "oxlint", "oxlint-tsgolint"]
-    assert packages["knip"] == {"workspaces": {".": {"ignoreDependencies": ignored}}}
+    assert packages["knip"] == {"workspaces": {".": {"ignoreDependencies": ignored, "ignoreBinaries": ["uv"]}}}
