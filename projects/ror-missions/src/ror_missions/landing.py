@@ -71,7 +71,7 @@ def by_sea(plan: Landing) -> str:
     names = ("gl-beach-x", "gl-beach-y", "gl-inland-x", "gl-inland-y", "gl-water-x", "gl-water-y")
     places = dict(zip(names, (*plan.beach, *plan.goal, *_waits_at(plan)), strict=True))
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
-    part = _second_trip(plan, _siege(plan, _errand(plan, script("general/landing"))))
+    part = _siege(plan, _errand(plan, script("general/landing")))
     part = _into(part, "; round\n", _round(plan.looks or (plan.goal,)))
     part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
     if plan.harbour:
@@ -129,39 +129,6 @@ def _siege(plan: Landing, part: str) -> str:
     rules.rule(["goal gl-picking 1", "up-compare-goal gl-found > 0"], [f"set-goal gl-boards-more {more}"])
     part = _into(part, picked, "\n".join(rules.lines) + "\n\n")
     return _into(part, waits, waits + "    (up-modify-goal gl-landing-at g:+ gl-boards-more)\n")
-
-
-# A rich one on Hard goes a second time right after the first, with half a ship at first and more each time.
-RICH = ["difficulty <= 1", "food-amount >= 1000"]
-
-
-def _second_trip(plan: Landing, part: str) -> str:
-    """Let a landing of Hard grow by a second trip, as waves grow: a ship holds no more than the first one takes."""
-    rules = Rules()
-    for name, value in {"gl-trip": 389, "gl-trip-size": 390}.items():
-        rules.constant(name, value)
-    rules.rule(["true"], ["set-goal gl-trip 0", f"set-goal gl-trip-size {(plan.size + 1) // 2}", "disable-self"])
-    back = ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:>= gl-landing-at"]
-    # The second one is back first in the script, or the first would be taken for it in the same pass.
-    again = [
-        "set-goal gl-trip 0",
-        "set-goal gl-landing-size landing-size",
-        "up-modify-goal gl-trip-size c:+ 1",
-        "up-modify-goal gl-trip-size c:min landing-size",
-    ]
-    rules.rule([*back, "goal gl-trip 0", *RICH], ["set-goal gl-trip 1"])
-    rules.rule([*back, "goal gl-trip 2"], again)
-    after = Rules()
-    after.rule(
-        ["goal gl-trip 1"],
-        [
-            "set-goal gl-trip 2",
-            "up-modify-goal gl-landing-at g:= gl-time",
-            "up-modify-goal gl-landing-size g:= gl-trip-size",
-        ],
-    )
-    part = _into(part, "; trips-before\n", "\n".join(rules.lines) + "\n\n")
-    return _into(part, "; trips-after\n", "\n".join(after.lines) + "\n\n")
 
 
 def reach(plan: Landing) -> int:
