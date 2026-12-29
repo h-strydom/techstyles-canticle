@@ -40,11 +40,11 @@ class Session:
         self._folder = ""
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
 
-    def play(self, *, short: bool = False) -> View:
-        """Make a new battle and put it into the game. A battle that had no result yet counts as nothing."""
+    def play(self, *, short: bool = False, battle: Battle | None = None) -> View:
+        """Put a battle into the game, a new one unless given. A battle that had no result yet counts as nothing."""
         with self._lock:
             before = self._view()  # reads the report of the old battle a last time
-            battle = Battle(seed=new_mark(), mark=new_mark(), short=short)
+            battle = battle or Battle(seed=new_mark(), mark=new_mark(), short=short)
             try:
                 profile = game_folder.find(self._named)
                 scenario_file.write(battle, profile.scenario(SCENARIO))

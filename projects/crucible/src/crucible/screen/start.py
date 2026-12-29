@@ -1,0 +1,29 @@
+"""Puts the Grand Melee together from what stands on this computer."""
+
+from dataclasses import replace
+from pathlib import Path
+
+from crucible.melee import pool, prices
+from crucible.screen.melee import Melee
+from crucible.session import Session
+
+SAVE = "save.json"
+SAMPLE_SAVE = "sample-save.json"  # what is won with made-up data never reaches the real save
+
+
+def results_folder() -> Path:
+    """Return the top folder of the repository, where the result files of the proofs are. The packed file has none."""
+    return Path(__file__).parents[5]
+
+
+def melee(profile: Path | None, folder: Path, sample: Path | None = None) -> Melee:
+    """Open the save in `folder`. `sample` is a pool file to try the screens with, whatever it claims to have seen.
+
+    Raises:
+        BadDataError: the sample file has no meaning.
+    """
+    if sample:
+        found = replace(pool.load(sample), test=False)
+        return Melee(Session(profile), found, prices.load(), folder / SAMPLE_SAVE, sample=True)
+    found = pool.offered(pool.load(), results_folder())
+    return Melee(Session(profile), found, prices.load(), folder / SAVE)

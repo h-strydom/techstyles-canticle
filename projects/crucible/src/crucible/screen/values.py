@@ -1,0 +1,128 @@
+"""What passes to the screen, as plain values. The types of the screen are made from these (`typescript.py`).
+
+A screen shows these as they are: every word about the game is chosen here, and no figure of a battle that is not
+yet won is among them.
+"""
+
+from dataclasses import dataclass
+from typing import Literal
+
+Much = Literal["", "a little", "plainly", "a lot"]
+RewardKind = Literal["glory", "shard", "crown", "item"]
+# "refused" cannot be played yet; "void" ended without a result; "none" means that no battle is out.
+MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void"]
+Pretended = Literal["won", "lost", "gave up", "no result"]
+
+
+@dataclass(frozen=True)
+class Modifier:
+    """A Global, Boon or Curse on the screen. `much` says how far it moves the reward, in the direction of `lowers`."""
+
+    name: str
+    text: str
+    much: Much
+    lowers: bool
+
+
+@dataclass(frozen=True)
+class Seat:
+    """One computer player at the table."""
+
+    civ: str
+    art: str
+    ally: bool
+    curses: tuple[Modifier, ...]
+
+
+@dataclass(frozen=True)
+class Goal:
+    """What wins the battle."""
+
+    name: str
+    text: str
+    art: str
+
+
+@dataclass(frozen=True)
+class Reward:
+    """The estimate before a battle. `share` fills the bars, from 0 to 1."""
+
+    share: float
+    raised: str
+    lowered: str
+    about: tuple[str, ...]
+    kinds: tuple[RewardKind, ...]
+    loss: str
+
+
+@dataclass(frozen=True)
+class Board:
+    """The rolled battle."""
+
+    number: int
+    map: str
+    map_art: str
+    dials: tuple[str, ...]
+    goal: Goal
+    side: str
+    globals: tuple[Modifier, ...]
+    boons: tuple[Modifier, ...]
+    seats: tuple[Seat, ...]
+    reward: Reward
+
+
+@dataclass(frozen=True)
+class Wins:
+    """The wins toward the next Crucible run, and the runs that wait."""
+
+    count: int
+    of: int
+    words: str
+    tip: str
+    runs: int
+
+
+@dataclass(frozen=True)
+class Own:
+    """Your civilization as it goes into the battle."""
+
+    name: str
+    art: str
+    items: str
+    pieces: str
+
+
+@dataclass(frozen=True)
+class Screen:
+    """All that the Grand Melee shows. Without a board, `empty` says why."""
+
+    sample: bool
+    notice: str
+    difficulties: tuple[str, ...]
+    difficulty: int
+    wins: Wins
+    own: Own
+    board: Board | None
+    empty: str
+    can_bring_back: bool
+
+
+@dataclass(frozen=True)
+class Paid:
+    """So much of one thing, after a battle. `of` names the civilization of shards."""
+
+    kind: RewardKind
+    amount: int
+    of: str
+
+
+@dataclass(frozen=True)
+class Match:
+    """The battle that was taken into the game, and how it ended."""
+
+    state: MatchState
+    sample: bool
+    title: str = ""
+    lines: tuple[str, ...] = ()
+    paid: tuple[Paid, ...] = ()
+    wins: Wins | None = None

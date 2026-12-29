@@ -1,0 +1,99 @@
+// Made by `uv run python -m crucible.screen.typescript` from screen/values.py. Do not edit.
+import { type Checked, count, flag, list, oneOf, optional, record, text } from "./shape.ts";
+
+export type Pretended = "won" | "lost" | "gave up" | "no result";
+
+const isMuch = oneOf("", "a little", "plainly", "a lot");
+
+const isRewardKind = oneOf("glory", "shard", "crown", "item");
+
+const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void");
+
+const isWins = record({
+  count: count,
+  of: count,
+  words: text,
+  tip: text,
+  runs: count,
+});
+
+const isOwn = record({
+  name: text,
+  art: text,
+  items: text,
+  pieces: text,
+});
+
+const isGoal = record({
+  name: text,
+  text: text,
+  art: text,
+});
+
+const isModifier = record({
+  name: text,
+  text: text,
+  much: isMuch,
+  lowers: flag,
+});
+export type Modifier = Checked<typeof isModifier>;
+
+const isSeat = record({
+  civ: text,
+  art: text,
+  ally: flag,
+  curses: list(isModifier),
+});
+export type Seat = Checked<typeof isSeat>;
+
+const isReward = record({
+  share: count,
+  raised: text,
+  lowered: text,
+  about: list(text),
+  kinds: list(isRewardKind),
+  loss: text,
+});
+
+const isBoard = record({
+  number: count,
+  map: text,
+  map_art: text,
+  dials: list(text),
+  goal: isGoal,
+  side: text,
+  globals: list(isModifier),
+  boons: list(isModifier),
+  seats: list(isSeat),
+  reward: isReward,
+});
+export type Board = Checked<typeof isBoard>;
+
+export const isScreen = record({
+  sample: flag,
+  notice: text,
+  difficulties: list(text),
+  difficulty: count,
+  wins: isWins,
+  own: isOwn,
+  board: optional(isBoard),
+  empty: text,
+  can_bring_back: flag,
+});
+export type Screen = Checked<typeof isScreen>;
+
+const isPaid = record({
+  kind: isRewardKind,
+  amount: count,
+  of: text,
+});
+
+export const isMatch = record({
+  state: isMatchState,
+  sample: flag,
+  title: text,
+  lines: list(text),
+  paid: list(isPaid),
+  wins: optional(isWins),
+});
+export type Match = Checked<typeof isMatch>;

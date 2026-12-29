@@ -1,0 +1,178 @@
+"""The Grand Melee as the screen asks for it. It holds the save, and writes it after each change."""
+
+import threading
+from pathlib import Path
+from typing import final
+
+from crucible.melee import progress, save_file
+from crucible.melee.model import Rolled, Setup
+from crucible.melee.pool import Pool
+from crucible.melee.prices import DIFFICULTIES, Prices
+from crucible.melee.roll import NothingToOfferError
+from crucible.melee.save import Save
+from crucible.screen import gate, result
+from crucible.screen.ahead import Ahead, Draw, draw_seed
+from crucible.screen.board import Cards, art
+from crucible.screen.values import Match, Own, Pretended, Screen
+from crucible.session import Session
+
+FIRST_DIFFICULTY = "moderate"
+# How far each enemy is broken in a made-up loss after a fight.
+PRETENDED_FIGHT = 0.6
+
+
+@final
+class Melee:
+    """One player at the table. With `sample`, the game is left out and a made-up result takes its place."""
+
+    def __init__(  # noqa: PLR0913 what it is made of, each named
+        self,
+        session: Session,
+        pool: Pool,
+        prices: Prices,
+        path: Path,
+        *,
+        sample: bool = False,
+        draw: Draw = draw_seed,
+    ) -> None:
+        self._session, self._pool, self._prices, self._path = session, pool, prices, path
+        self._sample = sample
+        loaded = save_file.read(path)
+        self._save, self._notice = loaded.save or Save(), loaded.said
+        self._unwritten = ""  # why the last write failed
+        self._writable = loaded.save is not None
+        shown = self._save.current or self._save.previous
+        self._difficulty = shown.difficulty if shown else FIRST_DIFFICULTY
+        self._cards = Cards(pool, prices)
+        self._ahead = Ahead(pool, prices, draw)
+        self._empty = ""
+        self._end: Match | None = None  # of the last load, kept so that asking again says the same
+        self._lock = threading.Lock()  # the window calls from a thread of its own for each call
+        if pool.opponents:
+            self._ahead.prepare(self._save.potential_max)
+
+    def _keep(self, save: Save) -> None:
+        self._save = save
+        if not self._writable:
+            return
+        try:
+            save_file.write(save, self._path)
+        except OSError as error:
+            self._unwritten = f"Your save could not be written: {error}"
+        else:
+            self._unwritten = ""
+
+    def _roll(self) -> None:
+        potential = self._save.potential_max
+        try:
+            setup = Setup(self._ahead.take(potential), self._difficulty, potential)
+            self._keep(progress.roll_next(self._save, self._pool, self._prices, setup))
+            self._empty = ""
+        except NothingToOfferError as error:
+            self._empty = f"{error} So no battle can be rolled."
+
+    def _shown(self) -> Screen:
+        found = self._save.current
+        return Screen(
+            sample=self._sample,
+            notice=self._unwritten or self._notice,
+            difficulties=tuple(each.title() for each in DIFFICULTIES),
+            difficulty=DIFFICULTIES.index(self._difficulty),
+            wins=result.wins(self._save, self._prices),
+            own=Own(gate.YOURS, art(gate.YOURS), "No items yet.", "Unchanged: mixing is not built yet."),
+            board=self._cards.board(found) if found else None,
+            empty="" if found else self._empty,
+            can_bring_back=self._save.previous is not None,
+        )
+
+    def screen(self) -> Screen:
+        """Give what the table shows, and roll a battle if there is none."""
+        with self._lock:
+            if self._save.current is None:
+                self._roll()
+            return self._shown()
+
+    def roll(self) -> Screen:
+        """Roll the next battle."""
+        with self._lock:
+            self._roll()
+            return self._shown()
+
+    def back(self) -> Screen:
+        """Bring back the battle before this one."""
+        with self._lock:
+            self._keep(progress.bring_back(self._save))
+            if self._save.current:
+                self._difficulty = self._save.current.difficulty
+            return self._shown()
+
+    def difficulty(self, at: int) -> Screen:
+        """Set the difficulty, by its place from the easiest."""
+        with self._lock:
+            if 0 <= at < len(DIFFICULTIES):
+                self._difficulty = DIFFICULTIES[at]
+                self._keep(progress.set_difficulty(self._save, self._difficulty))
+            return self._shown()
+
+    def play(self) -> Match:
+        """Take the battle on the table into the game."""
+        with self._lock:
+            now = self._match()
+            found = self._save.current
+            if found is None:
+                return Match("none", self._sample)
+            out = self._save.playing
+            if now.state == "playing" and out and out.number == found.number:
+                return now  # the game has this one already
+            self._end = None
+            return self._start(found)
+
+    def _start(self, found: Rolled) -> Match:
+        started = progress.start(self._save)
+        if not self._sample:
+            try:
+                battle = gate.battle_for(found, started.mark)
+            except gate.CannotPlayError as error:
+                return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
+            failed = self._session.play(battle=battle).error
+            if failed:
+                return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
+        self._keep(started)
+        return result.waiting(found.difficulty, sample=self._sample)
+
+    def match(self) -> Match:
+        """Say how the battle that is out stands. A result is paid the first time that it is seen."""
+        with self._lock:
+            return self._match()
+
+    def _match(self) -> Match:
+        if self._end:
+            return self._end
+        out = self._save.playing
+        if out is None:
+            return Match("none", self._sample)
+        if self._sample:
+            return result.waiting(out.difficulty, sample=True)
+        view = self._session.view()
+        if view.outcome in ("won", "lost"):
+            # The report does not say yet how far each enemy was broken (#4296), so a loss in the game pays nothing.
+            return self._settle(won=view.outcome == "won", broken=())
+        return result.unfinished(view, out.difficulty)
+
+    def _settle(self, *, won: bool, broken: tuple[float, ...]) -> Match:
+        before = self._save
+        after, rewards = progress.settle(before, progress.Result(before.mark, won, broken), self._prices)
+        self._keep(after)
+        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample)
+        return self._end
+
+    def pretend(self, outcome: Pretended) -> Match:
+        """Put a made-up result in the place of the game's. Only with sample data."""
+        with self._lock:
+            out = self._save.playing
+            if not self._sample or out is None:
+                return self._match()
+            if outcome == "no result":
+                return result.void(sample=True)
+            fought = (PRETENDED_FIGHT,) * len(out.enemies) if outcome == "lost" else ()
+            return self._settle(won=outcome == "won", broken=fought)
