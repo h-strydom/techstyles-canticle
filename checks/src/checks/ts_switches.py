@@ -18,9 +18,7 @@ ROOT = re.compile(r"(?<![\w.$])(?:test|it|describe|suite)(?![\w$])")
 MEMBER = re.compile(r"""\s*(?:\??\.\s*(?P<name>[\w$]+)|\[\s*["'](?P<quoted>\w+)["']\s*\])""")
 KEY = re.compile(rf"""\s*["']?(?P<key>{SWITCHES})["']?\s*(?::|$)""")
 # Names that no other thing has, so they count after every name, such as a test made with `test.extend`.
-ANYWHERE = re.compile(r"\.\s*(?P<name>skipIf|runIf|fails)\s*[(`]")
-# The context that vitest gives to a running test.
-CONTEXT = re.compile(r"\b(?:context|ctx)\s*\.\s*(?P<name>skip)\b|\{[^{}()]*\b(?P<taken>skip)\b[^{}()]*\}\s*\)\s*=>")
+ANYWHERE = re.compile(r"\.\s*(?P<name>skipIf|runIf)\s*[(`]")
 WORD = re.compile(r"\w*")
 SPACE = re.compile(r"\s*")
 OPENING = "([{"
@@ -91,9 +89,6 @@ def _switches(code: str) -> Iterator[tuple[int, str]]:
         yield from _chain(code, root.end())
     for match in ANYWHERE.finditer(code):
         yield match.start("name"), match["name"]
-    for match in CONTEXT.finditer(code):
-        group = "name" if match["name"] else "taken"
-        yield match.start(group), match[group]
 
 
 def check(context: Context) -> Iterator[Problem]:

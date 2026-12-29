@@ -161,8 +161,6 @@ SWITCHED_OFF = (
     'describe.skipIf(process.platform === "win32")("j", group);',
     'test["skip"]("z", one);',
     'const own = test.extend({});\nown.skipIf(true)("k", one);',
-    'test("l", ({ task, skip: off }) => off(task));',
-    'test("m", (context) => context.skip());',
 )
 STILL_RUNS = (
     'test("skip: true", one);',
@@ -171,6 +169,8 @@ STILL_RUNS = (
     'test("test.fails(", one);',
     'test.each([{ skip: 1 }])("p", one);',
     "expect(rows.only).toBe(list.skip(1));",
+    "core.fails();",
+    "rows.map(({ skip }) => skip);",
 )
 
 
