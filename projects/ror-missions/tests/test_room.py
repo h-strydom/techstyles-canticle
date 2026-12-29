@@ -67,6 +67,7 @@ GIVEN = {
     ("ascent-of-egypt-12", 2): 84,
     ("glory-of-greece-3", 3): 27,
     ("voices-of-babylon-2", 3): 30,
+    ("reign-of-the-hittites-3", 3): 47,
 }
 ADD = 2  # The operation of a trigger. Another one would set the room, and take away that of his Houses.
 MOST = 200  # The population limit of every player.
@@ -107,7 +108,13 @@ def test_nineveh_has_two_villagers_side_by_side_from_the_start() -> None:
 
 
 # Towns that stopped training although they were rich. Where no tenth House finds a place, the room ends (F-0049).
-CROWDED = [("ascent-of-egypt-10", 2), ("ascent-of-egypt-12", 2), ("glory-of-greece-3", 3), ("voices-of-babylon-2", 3)]
+CROWDED = [
+    ("ascent-of-egypt-10", 2),
+    ("ascent-of-egypt-12", 2),
+    ("glory-of-greece-3", 3),
+    ("voices-of-babylon-2", 3),
+    ("reign-of-the-hittites-3", 3),
+]
 
 
 @pytest.mark.parametrize(("mission", "number"), CROWDED)

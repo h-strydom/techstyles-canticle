@@ -474,6 +474,7 @@
     },
     "3": {
       "town": {
+        "crowded": true,
         "villagers": 20,
         "gather": [45, 30, 25, 0],
         "builds": {"Siege Workshop": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Market": 1},

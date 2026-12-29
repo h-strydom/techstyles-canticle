@@ -1,0 +1,49 @@
+; Who stands although his wave was ordered on, and has nothing in front of him to hit, is at a place that he cannot
+; reach. After about a minute the wave goes home, so that nobody stands there for good.
+(defrule
+    (true)
+=>
+    (set-goal gl-stuck 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-left 1)
+=>
+    (set-goal gl-stuck 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-moved >= 2)
+=>
+    (set-goal gl-stuck 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 4)
+=>
+    (up-modify-goal gl-stuck c:+ 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 1)
+    (up-compare-goal gl-moved < 2)
+    (up-compare-goal gl-distance <= 8)
+=>
+    (up-modify-goal gl-stuck c:+ 1)
+)
+
+(defrule
+    (up-compare-goal gl-stuck c:>= stuck-passes)
+    (up-group-size c: wave > 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-target-point gl-home-x action-move -1 -1)
+    (up-modify-group-flag 0 c: wave)
+    (up-reset-group c: wave)
+    (set-goal gl-stuck 0)
+)

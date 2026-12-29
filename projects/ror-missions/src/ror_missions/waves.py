@@ -25,6 +25,7 @@ LONGEST = 20  # Facts and actions of one rule together.
 # Seconds that the next wave waits for who is left of the last one, after its own time, by the fact of each level. A few
 # who stay in the town of the person are the normal case, so on Hard it leaves on its minute, whatever is left.
 PATIENCE = 120
+FEW = 3  # So few still make a wave that is a whole pause late.
 SHORTER = {"difficulty == 2": 60, "difficulty <= 1": 0}
 TARGETS = {
     "towers": ("tower-class",),
@@ -141,9 +142,15 @@ def _boards(settings: Settings) -> bool:
     return "landing" in settings and settings.get("attack", {}).get("how") != "ships"
 
 
+def _held_back(settings: Settings) -> bool:
+    """Say whether he waits for his last wave on purpose: it guards a thing, or he fights by turns or for a war."""
+    attack = settings.get("attack", {})
+    return "follows" in attack or bool(attack.get("turns")) or attack.get("after") == "war"
+
+
 def _counts_home(settings: Settings) -> bool:
     """Say whether only those at home count for a wave: where the next one does not wait for the last (#4285)."""
-    return presses(settings) and settings.get("attack", {}).get("how") != "skirmish"
+    return not _held_back(settings) and settings.get("attack", {}).get("how") != "skirmish"
 
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:
@@ -256,7 +263,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, waits_it_out: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
@@ -265,14 +272,35 @@ def _free(rules: Rules, *, waits_it_out: bool) -> None:
         return
     for name, goal in {"gl-free": 494, "gl-held": 495, "gl-patience": 276}.items():
         rules.constant(name, goal)
-    rules.rule(["true"], [f"set-goal gl-patience {PATIENCE}", "disable-self"])
-    for fact, seconds in SHORTER.items():
-        rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
+    if pressing:
+        rules.rule(["true"], [f"set-goal gl-patience {PATIENCE}", "disable-self"])
+        for fact, seconds in SHORTER.items():
+            rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
+    else:  # A weak or calm town waits a whole pause longer, and no more.
+        pause = ["up-modify-goal gl-patience g:= gl-pause", f"up-modify-goal gl-patience c:max {PATIENCE}"]
+        rules.rule(["true"], pause)
     held = ["up-modify-goal gl-held g:= gl-time", "up-modify-goal gl-held g:- gl-next-wave"]
     rules.rule(["true"], ["set-goal gl-free 0", *held])
     rules.rule(["up-group-size c: wave < 1"], ["set-goal gl-free 1"])
     # In the pass after a wave has left, `gl-next-wave` is still the old one.
     rules.rule(["up-compare-goal gl-held g:>= gl-patience", "goal gl-left 0"], ["set-goal gl-free 1"])
+
+
+def _a_few_go(rules: Rules) -> None:
+    """Send the men he has when a wave is a whole pause late: room, gold or anything else may run short (#4309)."""
+    for name, goal in {"gl-overdue": 496, "gl-short": 497}.items():
+        rules.constant(name, goal)
+    rules.rule(["true"], ["set-goal gl-short 0", "disable-self"])
+    due = ["up-modify-goal gl-overdue g:= gl-pause", f"up-modify-goal gl-overdue c:max {PATIENCE}"]
+    rules.rule(["true"], [*due, "up-modify-goal gl-overdue g:+ gl-next-wave"])
+    late = [
+        "up-compare-goal gl-time g:>= gl-overdue",
+        "goal gl-left 0",
+        "goal gl-short 0",
+        f"up-compare-goal gl-ready c:>= {FEW}",
+        "up-compare-goal gl-ready g:< gl-wave-size",
+    ]
+    rules.rule(late, ["up-modify-goal gl-short g:= gl-wave-size", "up-modify-goal gl-wave-size g:= gl-ready"])
 
 
 def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
@@ -297,9 +325,10 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if skirmish:
         # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
         rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
-    # Only who presses goes on past survivors. Mounted archers are joined while they are out.
-    holds = not skirmish and not presses(settings)
-    _free(rules, waits_it_out=not skirmish and not holds)
+    # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
+    holds = not skirmish and _held_back(settings)
+    _free(rules, waits_it_out=not skirmish and not holds, pressing=presses(settings))
+    _a_few_go(rules)
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
@@ -338,6 +367,9 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         later = attack.get("smallest", 1)
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
     take_the_spare_off(rules, settings)
+    # The few did not make his waves small for good.
+    left = ["goal gl-left 1", "up-group-size c: wave > 0", "up-compare-goal gl-short > 0"]
+    rules.rule(left, ["up-modify-goal gl-wave-size g:= gl-short", "set-goal gl-short 0"])
 
 
 def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[str]]:
@@ -513,7 +545,9 @@ def across(circles: tuple[tuple[int, int, int], ...], at: str = "gl-off") -> lis
 def march(attack: Attack, *, siege: bool) -> str:
     """Give the orders of a wave on the way. Only one by land with siege weapons has a part for them."""
     part = script("general/siege-walls") + "\n" if siege and not attack.get("how") else ""
-    return script("general/march").replace("; siege-at-walls\n", part)
+    # Who follows a thing stands at it on purpose, and ships and archers on horses have orders of their own.
+    stuck = script("general/stuck") + "\n" if not attack.get("how") and "follows" not in attack else ""
+    return script("general/march").replace("; siege-at-walls\n", part).replace("; stuck\n", stuck)
 
 
 def waves(leads: Leader, settings: Settings) -> Iterator[str]:
@@ -526,7 +560,7 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     for name, value in {
         **{"gl-camp-x": 77, "gl-camp-y": 78, "gl-avoid-x": 79, "gl-avoid-y": 80},
         **{"gl-tower-x": 81, "gl-tower-y": 82, "gl-tower-distance": 34},
-        **{"wave-grows": attack.get("grows", 1), "seconds-between-orders": 2 if skirmish else 6},
+        **{"wave-grows": attack.get("grows", 1), "seconds-between-orders": 2 if skirmish else 6, "stuck-passes": 10},
     }.items():
         rules.constant(name, value)
     if leads.cut:
