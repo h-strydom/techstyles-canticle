@@ -8,7 +8,7 @@ What belongs in each top folder is in that folder's README.
 
 - Source: [import-linter, layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) for the method. The split is ours: [decision 0001](decisions/0001-projects-pull-tools-follow.md).
 - Mark: our own judgement
-- Check: in place (`imports`) for Python and TypeScript: every file with an `import`, also tests. It cannot see a package that is loaded by a name in a string.
+- Check: in place (`imports`) for Python and TypeScript: every file with an `import`, also tests. It cannot see a package that is loaded by a name in a string. It cannot judge a dynamic import whose name is only a variable, so the reviewer does.
 
 ### LAY-2
 

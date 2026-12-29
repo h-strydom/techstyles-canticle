@@ -44,6 +44,8 @@ Every problem solved in the AI stays as a saved situation that later versions mu
 
 A TypeScript test is never switched off or left as the only one that runs, and each one expects something.
 
+A test for Windows only is written as a plain `if (process.platform === "win32")` around it, and the reviewer looks at it.
+
 - Source: [oxlint, vitest rules](https://oxc.rs/docs/guide/usage/linter/rules)
 - Mark: our own judgement
 - Check: in place (`ts-lint`, `tests`): the linter and a reading of the test files refuse the ways to switch a test off, and the run of the tests refuses one that did not run
