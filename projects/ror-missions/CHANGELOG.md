@@ -6,6 +6,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### The Rise of Rome
+
+- The Birth of Rome: the Etruscans research Watch Tower, so they can build one more with the stone that they start with. Before, they could build none.
+
 ### All missions
 
 - On Easy, the enemies who now start with more villagers do not start with all that they want.

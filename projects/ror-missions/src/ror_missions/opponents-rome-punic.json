@@ -52,7 +52,7 @@
         "builds": {"Watch Tower": 6, "Archery Range": 1},
         "ages": {"Iron Age": 30}
       },
-      "researches": ["Improved Bow"],
+      "researches": ["Improved Bow", "Watch Tower"],
       "trains": {"Improved Bowman": 20},
       "guards": 3,
       "attack": {
