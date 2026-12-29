@@ -116,7 +116,11 @@ def test_who_does_not_press_only_gets_his_men_to_make_way(
 ) -> None:
     """That men make way is wanted in every mission. Nothing else of these changes with it."""
     with_places = _script(mission, number)
-    monkeypatch.setattr(opponents, "places", lambda *_: [])
+
+    def nowhere(*_: object) -> list[object]:
+        return []
+
+    monkeypatch.setattr(opponents, "places", nowhere)
     without = _script(mission, number)
     assert _others(with_places) == _others(without)
     assert "gl-spare-at" not in with_places

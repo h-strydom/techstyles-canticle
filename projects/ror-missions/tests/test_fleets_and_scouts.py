@@ -267,7 +267,9 @@ def test_a_list_is_cut_to_its_size_before_it_becomes_a_group() -> None:
         groups = [found[1] for found in re.finditer(r"\(up-create-group (\S+ \S+) ", text)]
         assert groups
         assert set(groups) == {"0 0"}
-        assert re.search(rf"\(up-remove-objects 1 -1 g:>= {size}\)\s+\(up-create-group 0 0 ", text)
+        # The old group may be dissolved in between: that does not touch the list that was found.
+        dissolved = r"(?:\(up-(?:modify-group-flag 0|reset-group) c: \w+\)\s+)*"
+        assert re.search(rf"\(up-remove-objects 1 -1 g:>= {size}\)\s+{dissolved}\(up-create-group 0 0 ", text)
 
 
 def test_no_script_of_ours_gives_a_group_its_count() -> None:
