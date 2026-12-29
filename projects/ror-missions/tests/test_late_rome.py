@@ -129,8 +129,11 @@ def test_persia_goes_to_your_far_camps_before_your_town() -> None:
 
 
 def test_cassivellaunus_waits_until_he_sees_you() -> None:
-    (leaves,) = (rule for rule in rules_of(_script("ave-caesar-2", 3)) if "up-create-group 0 0 c: wave" in rule)
-    assert "(up-compare-goal gl-found-others > 0)" in leaves
+    his = rules_of(_script("ave-caesar-2", 3))
+    (leaves,) = (rule for rule in his if "up-create-group 0 0 c: wave" in rule)
+    assert "(goal gl-seen 1)" in leaves
+    (saw,) = (rule for rule in his if "(set-goal gl-seen 1)" in rule)
+    assert "(up-compare-goal gl-found-others > 0)" in saw
 
 
 @pytest.mark.parametrize(

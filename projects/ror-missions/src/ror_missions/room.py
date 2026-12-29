@@ -12,6 +12,7 @@ from ror_missions import changes
 from ror_missions.army_defaults import with_army
 from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS
 from ror_missions.conversion import left_out
+from ror_missions.economy import settle
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.settings import SHARES, Settings, all_settings, numbers
@@ -53,8 +54,11 @@ def make_room(scenario: Scenario, original: Original, mission: str) -> None:
 
 
 def _everybody(his: Settings, player: Player) -> int:
-    """Count the villagers and soldiers that a town can ever want, on the level that wants most."""
-    ready = with_army(his, player)
+    """Count the villagers and soldiers that a town can ever want, on the level that wants most.
+
+    His script wants more villagers where his attacks ask for them (economy.py), so the settled settings count.
+    """
+    ready = with_army(settle(player, his), player)
     villagers = max(numbers(level, ready)["gl-villagers-wanted"] for level in SHARES)
     steps = sum(sum(step.get("trains", {}).values()) for step in ready.get("army", []))
     soldiers = max(
