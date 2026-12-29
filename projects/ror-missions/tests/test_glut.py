@@ -131,6 +131,10 @@ def test_on_hard_the_villagers_are_not_stopped_for_a_wave_while_food_lies(missio
     assert all("(or (food-amount < 500) (difficulty >= 2))" in r for r in stops)
 
 
+def _bounds(asked: str, rule: str) -> list[int]:
+    return [int(str(found[1])) for found in re.finditer(asked, rule)]
+
+
 @pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
 def test_on_hard_who_moves_is_not_sent_back_at_once(mission: str, number: int) -> None:
     """Gone to wood with 500 gold, he came back below 300 a minute later, and left again (the third review)."""
@@ -139,8 +143,8 @@ def test_on_hard_who_moves_is_not_sent_back_at_once(mission: str, number: int) -
         if not (moved := re.search(r"\(set-goal gl-moved-(\w+)-(\w+) 1\)", rule)):
             continue
         source, short = moved[1], moved[2]
-        over = int(re.findall(rf"\({source}-amount > (\d+)\)", rule)[0])
+        over = _bounds(rf"\({source}-amount > (\d+)\)", rule)[0]
         backs = [r for r in mine if f"(goal gl-moved-{source}-{short} 1)" in r]
-        lows = [int(each) for r in backs for each in re.findall(rf"\({source}-amount < (\d+)\)", r)]
-        if int(re.findall(rf"\({short}-amount < (\d+)\)", rule)[0]) > 100:  # The two steps of Hard alone.
+        lows = [each for r in backs for each in _bounds(rf"\({source}-amount < (\d+)\)", r)]
+        if _bounds(rf"\({short}-amount < (\d+)\)", rule)[0] > 100:  # The two steps of Hard alone.
             assert over - max(lows) >= 400, rule
