@@ -1,0 +1,13 @@
+{
+ "koreans/villager_sight": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "9e31754de29b8adb",
+   "effects": "33d8086688e6da99",
+   "game": "101.103.57257",
+   "match": "bench-131350212 koreans/villager_sight improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "3865edf9c63ee7f9"
+  }
+ }
+}

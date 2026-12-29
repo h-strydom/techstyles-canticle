@@ -1,0 +1,90 @@
+{
+  "civ": "Vietnamese",
+  "proposed": true,
+  "pieces": [
+    {"id": "rattan_archer", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Rattan Archer", "Elite Rattan Archer"]}
+      ]
+     }},
+    {"id": "centres_seen", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "reveal", "on": ["Town Center"], "value": 2}
+      ],
+      "improved": [
+        {"do": "reveal", "on": ["Town Center", "Castle"], "value": 2}
+      ]
+     }},
+    {"id": "cheap_economy_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["wood"], "technologies": ["@economic_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@economic_upgrades"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@economic_upgrades"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@economic_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@economic_upgrades"], "value": 0.25}
+      ]
+     }},
+    {"id": "tough_archers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@foot_archers", "@skirmishers"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@archers", "@skirmishers"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@archers", "@skirmishers"], "value": 1.4}
+      ]
+     }},
+    {"id": "free_conscription", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Conscription"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Conscription", "Squires"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Conscription", "Squires", "Husbandry"], "value": 0}
+      ]
+     }},
+    {"id": "imperial_skirmisher", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Imperial Skirmisher"]}
+      ]
+     }},
+    {"id": "chatras", "slot": "technology", "technology": "Chatras", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "hit_points", "on": ["@battle_elephant_line", "War Elephant", "Elite War Elephant"], "value": 100}
+      ],
+      "improved": [
+        {"do": "add", "stat": "hit_points", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 100}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "hit_points", "on": ["@elephants", "War Elephant", "Elite War Elephant"], "value": 150}
+      ]
+     }},
+    {"id": "paper_money", "slot": "technology", "technology": "Paper Money", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "also_gathers", "on": ["Lumberjack"], "resources": ["gold"], "value": 1}
+      ],
+      "improved": [
+        {"do": "also_gathers", "on": ["Lumberjack", "@miners"], "resources": ["gold"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "also_gathers", "on": ["Lumberjack", "@miners", "@farmers"], "resources": ["gold"], "value": 1}
+      ]
+     }}
+  ]
+}

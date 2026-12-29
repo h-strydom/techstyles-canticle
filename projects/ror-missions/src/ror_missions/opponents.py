@@ -16,7 +16,7 @@ from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
 from ror_missions.food_race import FIRST_VILLAGERS, gather, keep_food
-from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, waits_a_while
+from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -66,7 +66,6 @@ from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
-AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farms wait with them.
@@ -412,18 +411,18 @@ def general(
         rules = Rules()
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
-        age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
+        ages = settings["town"].get("ages", {})
         farms = [
             *waits,
             *(NO_FARM if balances(settings) and presses(settings) else ()),
             *((ONE_EACH,) if settings["town"].get("farms_at_once") else ()),
         ]  # What a further Farm waits for.
         moving = (
-            [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]
+            [balance(farms, leads.gold, _gold_share(settings), ages, unused=presses(settings))]
             if balances(settings)
             else []
         )
-        moving.append(feeding(settings, farms))
+        moving += [feeding(settings, farms), starved(settings)]
         parts += [_town_script(farms), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):

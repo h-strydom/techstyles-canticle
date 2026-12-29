@@ -1,0 +1,35 @@
+@import "../tokens.css";
+
+.shield {
+  display: inline-block;
+  flex: none;
+  width: var(--shield-m);
+  height: var(--shield-m);
+  cursor: help;
+  filter: var(--shadow-art);
+}
+.shield svg,
+.shield img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.shield.large {
+  width: var(--shield-l);
+  height: var(--shield-l);
+}
+.shield.small {
+  width: var(--shield-s);
+  height: var(--shield-s);
+}
+.shield-ground {
+  fill: var(--tag);
+  stroke: var(--edge-dark);
+}
+.shield-letters {
+  font-size: var(--shield-letters);
+  font-weight: bold;
+  text-anchor: middle;
+  fill: var(--ink);
+}

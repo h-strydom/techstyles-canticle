@@ -32,7 +32,7 @@ Can a computer player that sees only what a player can see stay competent in sit
 
 ## Check your work
 
-You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv, or it does not find it. Run this once in each copy, and then the second line whenever you want to know whether everything is in order:
+You need git and [uv](https://docs.astral.sh/uv/). uv brings Python and Node.js, so install neither. Restart VS Code after you install uv, or it does not find it. Run this once in each copy, and then the second line whenever you want to know whether everything is in order:
 
 ```
 uv run check --setup

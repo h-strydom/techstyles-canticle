@@ -1,0 +1,10 @@
+{
+  "guess": "First guesses, none from a played match. A win earns one swap, which takes any card of the offer. A card costs Glory without one. A shard of the civilization of a piece pays part of its price. An offer holds three cards, one of them an improvement when there is one, and it is dealt anew only after a card is taken or paid for. An improved piece of a civilization of its own counts for the others too. A piece goes into a slot of its kind, so a unique technology of either age into either. A team bonus stays with its civilization, as the approved screen of the Crucible shows it.",
+  "glory": {"normal": 60, "improved": 90, "perfect": 150},
+  "glory_for_a_shard": 5,
+  "reroll": 15,
+  "swaps_for_a_win": 1,
+  "cards": 3,
+  "improvements": 1,
+  "fixed_slots": ["team"]
+}

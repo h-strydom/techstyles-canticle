@@ -1,0 +1,50 @@
+/* What every page of ours shares. The font, the text and the focus ring. */
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+html {
+  font-size: var(--root-size);
+}
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.25;
+  color: var(--ink);
+  background: var(--night);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2,
+h3 {
+  font-variant: small-caps;
+  color: var(--head);
+}
+h2 {
+  font-size: var(--text-title);
+  line-height: 1;
+}
+h3 {
+  font-size: var(--text-large);
+  line-height: 1.1;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-gap);
+}
+/* Read by a screen reader, and not seen. */
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

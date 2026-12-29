@@ -18,6 +18,7 @@ NO_SIZE_LIMIT = (
     "*.rms",
     "*.lua",
     "research/experiments/*.jsonl",
+    "package-lock.json",
     "LICENSE",  # the text of the GPL
     "tools/scenarios/records.json",
 )
@@ -26,7 +27,44 @@ NO_SIZE_LIMIT = (
 COPY_MIN_TOKENS = 50
 COPY_MIN_LINES = 5
 COPY_REFUSED_PLACES = 3
-COPY_LANGUAGES = ("python", "lua")
+COPY_LANGUAGES = ("python", "lua", "typescript", "tsx", "css")
+
+# UI-1. The one folder where the raw controls may stand. The same names are in .oxlintrc.json.
+SHARED_PARTS = "tools/interface/src/"
+RAW_CONTROLS = (
+    *("a", "button", "details", "dialog", "input", "menu", "meter"),
+    *("optgroup", "option", "progress", "select", "summary", "textarea"),
+)
+
+# UI-2. The files that name the shared parts: the one of tools/interface, and the one of a project's own.
+PARTS_INDEX = re.compile(r"(?:tools/interface/src|projects/[^/]+(?:/[^/]+)?/src/parts)/index\.ts")
+PARTS_FILE = re.compile(r"(?:tools/interface/src|projects/[^/]+(?:/[^/]+)?/src/parts)/[^/]+\.tsx")
+CATALOGUE_TEST = "tests/catalogue.test.tsx"
+
+# UI-2. The pages of the catalogue. `uv run catalogue` shows the first of a project, which holds the shared one too.
+PROJECT_CATALOGUES = ("projects/*/*/src/catalogue/index.html", "projects/*/src/catalogue/index.html")
+CATALOGUE = "tools/interface/src/catalogue/"
+
+# The page of each program with screens. `uv run pages` builds it into `src/<name>/dist` of its project.
+APP_PAGES = "projects/*/screens/src/index.html"
+
+# UI-3. The files of named colours and sizes: the shared one, and one for the look of a project.
+TOKENS = "tools/interface/src/tokens.css"
+PROJECT_TOKENS = re.compile(r"projects/[^/]+(?:/[^/]+)?/src/tokens\.css")
+
+# CHK-4. Rules of the linter for TypeScript that guard a border: a comment cannot switch them off.
+NEVER_DISABLED = frozenset(
+    {
+        *("forbid-elements", "no-restricted-globals", "no-restricted-properties", "no-restricted-imports"),
+        *("no-cycle", "no-disabled-tests", "no-focused-tests", "no-explicit-any"),
+    }
+)
+
+# CHK-4. Files that would change a check for TypeScript. The ones at the root stand in the list of known files.
+SETTINGS_FILES = re.compile(
+    r"(?:tsconfig|jsconfig)[\w.-]*\.json|biome\.jsonc?|knip\.(?:jsonc?|ts)|oxlintrc\.json|package-lock\.json"
+    + r"|npm-shrinkwrap\.json|(?:vite|vitest|postcss)\.(?:config|workspace)\.[\w.]+"
+)
 
 # TST-3. The part of the changed lines that must run in the tests, in percent.
 MIN_CHANGED_LINES_TESTED = 90
@@ -60,11 +98,15 @@ MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
 # The kinds of files that we have. A new kind needs a check that reads it, or a reason why none has to.
 # A .bib file lists literature. It is plain text, so `private`, `secrets` and `size` read it. A reviewer opens links.
 # An .ai file is empty: the game lists a computer player by its name. The .per file beside it holds the rules.
-KNOWN_ENDINGS = frozenset({".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua"})
-KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed"})
+KNOWN_ENDINGS = frozenset(
+    {".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua", ".ts", ".tsx", ".css", ".html"}
+)
+KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed", "package.json"})
 KNOWN_FILES = frozenset(
     {
         *(".editorconfig", ".gitattributes", ".gitignore", ".python-version", "LICENSE", "uv.lock"),
+        # The settings for TypeScript, one of each, at the root.
+        *("package-lock.json", "tsconfig.json", "biome.json", ".oxlintrc.json", ".npmrc"),
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
         # A player double-clicks it on Windows. It only starts the install command; `private` and `secrets` read it.
@@ -78,12 +120,9 @@ KNOWN_FILES = frozenset(
 # The package that brings the language adds its checks, and moves the ending to the list above.
 LOCKED_LANGUAGES = {
     "Rust": ((".rs", "cargo.toml", "cargo.lock"), "RS-1", "standards/rust.md"),
-    "an interface or TypeScript": (
-        (
-            *(".tsx", ".jsx", ".html", ".css", ".scss", ".vue", ".svelte"),
-            *(".ts", ".mts", ".cts", ".js", ".mjs", ".cjs", "package.json"),
-        ),
-        "UI-1",
+    "JavaScript or another kind of style sheet": (
+        (".jsx", ".htm", ".scss", ".vue", ".svelte", ".mts", ".cts", ".js", ".mjs", ".cjs"),
+        "UI-7",
         "standards/react.md",
     ),
     "a Python notebook": ((".ipynb",), "PY-1", "standards/python.md"),

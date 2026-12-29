@@ -1,0 +1,45 @@
+"""The numbers of the game for what a map is made of."""
+
+from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.terrains import TerrainId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+
+from crucible.field import Ground, Kind
+
+OBJECTS: dict[Kind, int] = {
+    Kind.TOWN_CENTER: BuildingInfo.TOWN_CENTER.ID,
+    Kind.HOUSE: BuildingInfo.HOUSE.ID,
+    Kind.BARRACKS: BuildingInfo.BARRACKS.ID,
+    Kind.VILLAGER: UnitInfo.VILLAGER_MALE.ID,
+    Kind.SCOUT: UnitInfo.SCOUT_CAVALRY.ID,
+    Kind.MILITIA: UnitInfo.MILITIA.ID,
+    Kind.KING: UnitInfo.KING.ID,
+    Kind.TREE: OtherInfo.TREE_OAK.ID,
+    Kind.GOLD: OtherInfo.GOLD_MINE.ID,
+    Kind.STONE: OtherInfo.STONE_MINE.ID,
+    Kind.BERRIES: OtherInfo.FORAGE_BUSH.ID,
+    Kind.SHEEP: UnitInfo.SHEEP.ID,
+    Kind.DEER: UnitInfo.DEER.ID,
+    Kind.BOAR: UnitInfo.WILD_BOAR.ID,
+    Kind.PALISADE: BuildingInfo.PALISADE_WALL.ID,
+    # Which gate lies along which axis was not yet seen in the game.
+    Kind.PALISADE_GATE_X: BuildingInfo.PALISADE_GATE_SOUTHWEST_TO_NORTHEAST.ID,
+    Kind.PALISADE_GATE_Y: BuildingInfo.PALISADE_GATE_NORTHWEST_TO_SOUTHEAST.ID,
+    Kind.WALL: BuildingInfo.STONE_WALL.ID,
+    Kind.GATE_X: BuildingInfo.GATE_SOUTHWEST_TO_NORTHEAST.ID,
+    Kind.GATE_Y: BuildingInfo.GATE_NORTHWEST_TO_SOUTHEAST.ID,
+    # What lies about was seen in the game. Flowers 1 was too, and looks like forage bushes.
+    Kind.TUFT: OtherInfo.GRASS_GREEN.ID,
+    Kind.PLANT: OtherInfo.PLANT.ID,
+}
+TERRAINS: dict[Ground, int] = {
+    Ground.GRASS: TerrainId.GRASS_1,
+    Ground.GRASS_LUSH: TerrainId.GRASS_2,
+    Ground.GRASS_DRY: TerrainId.GRASS_3,
+    Ground.DIRT: TerrainId.DIRT_1,
+    Ground.EARTH: TerrainId.DIRT_2,
+    Ground.FOREST: TerrainId.FOREST_OAK,
+    Ground.BEACH: TerrainId.BEACH,
+    Ground.WATER: TerrainId.WATER_SHALLOW,
+}

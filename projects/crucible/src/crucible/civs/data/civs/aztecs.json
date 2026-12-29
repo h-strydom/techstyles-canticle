@@ -1,0 +1,101 @@
+{
+  "civ": "Aztecs",
+  "pieces": [
+    {"id": "jaguar_warrior", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Jaguar Warrior", "Elite Jaguar Warrior"]}
+      ]
+     }},
+    {"id": "starting_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "give", "stat": "gold", "value": 50}
+      ],
+      "improved": [
+        {"do": "give", "stat": "gold", "value": 100}
+      ],
+      "perfect": [
+        {"do": "give", "stat": "gold", "value": 200},
+        {"do": "start_relics", "value": 1}
+      ]
+     }},
+    {"id": "villager_carry", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@villagers"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@villagers", "Fishing Ship"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "carry_capacity", "on": ["@villagers", "Fishing Ship"], "value": 6}
+      ]
+     }},
+    {"id": "military_train", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@all_military"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@all_units"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@all_units"], "value": 1.3}
+      ]
+     }},
+    {"id": "monk_hp", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "monk_per_tech", "stat": "hit_points", "on": ["@monks"], "value": 5}
+      ],
+      "improved": [
+        {"do": "monk_per_tech", "stat": "hit_points", "on": ["@monastery_units"], "value": 5}
+      ],
+      "perfect": [
+        {"do": "monk_per_tech", "stat": "hit_points", "on": ["@monastery_units"], "value": 10}
+      ]
+     }},
+    {"id": "relic_gold", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "player_times", "stat": "relic_gold_rate", "value": 1.33}
+      ],
+      "improved": [
+        {"do": "player_times", "stat": "relic_gold_rate", "value": 1.66}
+      ],
+      "perfect": [
+        {"do": "player_times", "stat": "relic_gold_rate", "value": 2.33}
+      ]
+     }},
+    {"id": "atlatl", "slot": "technology", "technology": "Atlatl", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@skirmishers"], "value": 1},
+        {"do": "add", "stat": "range", "on": ["@skirmishers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@foot_archers", "@skirmishers"], "value": 1},
+        {"do": "add", "stat": "range", "on": ["@foot_archers", "@skirmishers"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@archers", "@skirmishers"], "value": 1},
+        {"do": "add", "stat": "range", "on": ["@archers", "@skirmishers"], "value": 1}
+      ]
+     }},
+    {"id": "garland_wars", "slot": "technology", "technology": "Garland Wars", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 4},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["@infantry"], "value": 8},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@ranged_infantry"], "value": 8}
+      ]
+     }}
+  ]
+}

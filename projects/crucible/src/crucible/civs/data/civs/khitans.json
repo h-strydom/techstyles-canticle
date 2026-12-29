@@ -1,0 +1,72 @@
+{
+  "civ": "Khitans",
+  "proposed": true,
+  "pieces": [
+    {"id": "liao_dao", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Liao Dao", "Elite Liao Dao"]}
+      ]
+     }},
+    {"id": "mounted_trebuchet", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Mounted Trebuchet"]}
+      ]
+     }},
+    {"id": "strong_forging", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "tech_effect_mul", "technologies": ["@melee_attack_upgrades"], "value": 2}
+      ],
+      "improved": [
+        {"do": "tech_effect_mul", "technologies": ["@melee_attack_upgrades", "@infantry_armor_upgrades"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "tech_effect_mul", "technologies": ["@blacksmith_upgrades"], "value": 2}
+      ]
+     }},
+    {"id": "quick_counters", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@skirmisher_line", "@spear_line", "@scout_line", "Genitour", "Elite Genitour"], "value": 1.15},
+        {"do": "techs_time", "technologies": ["@skirmisher_spear_scout_upgrades"], "value": 0.8696}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@skirmisher_line", "@spear_line", "@scout_line", "Genitour", "Elite Genitour"], "value": 1.3},
+        {"do": "techs_time", "technologies": ["@skirmisher_spear_scout_upgrades"], "value": 0.7692}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@skirmisher_line", "@spear_line", "@scout_line", "@camel_line", "Genitour", "Elite Genitour"], "value": 1.3},
+        {"do": "techs_time", "technologies": ["@skirmisher_spear_scout_upgrades"], "value": 0.7692}
+      ]
+     }},
+    {"id": "early_heavy_cavalry_archer", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "upgrades_earlier", "technologies": ["Heavy Cavalry Archer"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Heavy Cavalry Archer"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "upgrades_earlier", "technologies": ["Heavy Cavalry Archer"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Heavy Cavalry Archer"], "value": 0.25}
+      ],
+      "perfect": [
+        {"do": "upgrades_earlier", "technologies": ["Heavy Cavalry Archer"], "value": 1},
+        {"do": "techs_cost", "technologies": ["Heavy Cavalry Archer"], "value": 0}
+      ]
+     }},
+    {"id": "infantry_vs_archers", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@infantry"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@infantry"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "archers", "on": ["@infantry", "@scout_line"], "value": 3}
+      ]
+     }}
+  ]
+}

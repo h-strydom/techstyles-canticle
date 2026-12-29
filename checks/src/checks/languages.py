@@ -15,10 +15,14 @@ from checks.settings import (
     MATCHES,
     OUTSIDE_GIT,
     PICTURES,
+    SETTINGS_FILES,
 )
 
 
 def _locked(name: str) -> tuple[str, str] | None:
+    if SETTINGS_FILES.fullmatch(name) or name.endswith("oxlintrc.json"):
+        text = "This file would change a check. The settings for TypeScript are the files at the root."
+        return "CHK-4", text
     for language, (endings, rule, rules_file) in LOCKED_LANGUAGES.items():
         if name.endswith(endings):
             text = (

@@ -1,0 +1,153 @@
+"""Writes a chosen battle as a scenario without the app, to look at it in the game.
+
+`crucible-look FOLDER --seed 5 --map black-forest --enemy Franks --enemy Goths --goal king --curse 1:war_drums:2`
+writes `FOLDER/canticle-crucible.aoe2scenario` and says what is in it. `crucible-look --read FILE --mark N` says what
+the report of that battle holds.
+"""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+from crucible import report, scenario_file
+from crucible.battle import Battle, new_mark
+from crucible.goals import CONQUER, GOALS
+from crucible.maps.archetypes import ARCHETYPES
+from crucible.melee import pool as pools
+from crucible.melee.battle_of import CannotPlayError, battle_of
+from crucible.melee.curses import chosen
+from crucible.melee.model import Chosen, Enemy, Kind, Rolled, Side
+from crucible.melee.pool import Modifier, Pool
+from crucible.melee.prices import DIFFICULTIES
+from crucible.session import SCENARIO
+
+
+@dataclass
+class Wanted:
+    """What was asked for on the command line."""
+
+    folder: Path | None = None
+    name: str = SCENARIO
+    seed: int = 1
+    map: str = "arabia"
+    dial: list[str] = field(default_factory=list[str])
+    enemy: list[str] = field(default_factory=list[str])
+    ally: str = ""
+    apart: bool = False
+    goal: str = CONQUER.id
+    difficulty: str = "moderate"
+    global_: list[str] = field(default_factory=list[str])
+    boon: list[str] = field(default_factory=list[str])
+    curse: list[str] = field(default_factory=list[str])
+    read: Path | None = None
+    mark: int = 0
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="crucible-look", description=__doc__)
+    _ = parser.add_argument("folder", nargs="?", type=Path, help="where the scenario is written")
+    _ = parser.add_argument("--name", default=SCENARIO, help="of the file; the game names the report like it")
+    _ = parser.add_argument("--seed", type=int, default=1, help="what the map follows from")
+    _ = parser.add_argument("--map", default="arabia", choices=sorted(ARCHETYPES))
+    _ = parser.add_argument("--dial", action="append", default=[], metavar="NAME=VALUE")
+    _ = parser.add_argument("--enemy", action="append", default=[], metavar="CIV", help="once for each enemy")
+    _ = parser.add_argument("--ally", default="", metavar="CIV")
+    _ = parser.add_argument("--apart", action="store_true", help="the enemies also fight each other")
+    _ = parser.add_argument("--goal", default=CONQUER.id, choices=sorted(GOALS))
+    _ = parser.add_argument("--difficulty", default="moderate", choices=DIFFICULTIES)
+    _ = parser.add_argument("--global", dest="global_", action="append", default=[], metavar="ID")
+    _ = parser.add_argument("--boon", action="append", default=[], metavar="ID")
+    _ = parser.add_argument("--curse", action="append", default=[], metavar="ENEMY:ID[:LEVEL]")
+    _ = parser.add_argument("--read", type=Path, metavar="FILE", help="say what a report file holds")
+    _ = parser.add_argument("--mark", type=int, default=0, help="the number of the battle of --read")
+    return parser
+
+
+def _modifier(pool: Pool, name: str, kind: Kind) -> Modifier:
+    for each in pool.modifiers:
+        if each.id == name and each.kind is kind:
+            return each
+    known = ", ".join(each.id for each in pool.modifiers if each.kind is kind)
+    raise ValueError(f"There is no {kind.value} {name}. There are: {known}.")
+
+
+def _curses(pool: Pool, asked: Sequence[str], enemy: int) -> tuple[Chosen, ...]:
+    found: list[Chosen] = []
+    for each in asked:
+        number, name, level = [*each.split(":"), "1"][:3]
+        if int(number) == enemy:
+            found.append(chosen(_modifier(pool, name, Kind.CURSE), int(level)))
+    return tuple(found)
+
+
+def _rolled(wanted: Wanted, pool: Pool) -> Rolled:
+    """Put together the battle that was asked for, as if it had been rolled."""
+    civs = wanted.enemy or ["Franks"]
+    if any(not 0 < int(each.split(":")[0]) <= len(civs) for each in wanted.curse):
+        raise ValueError(f"A curse names an enemy from 1 to {len(civs)}.")
+    side = Side.ALLY if wanted.ally else Side.APART if wanted.apart else Side.ALONE
+    return Rolled(
+        number=0,
+        seed=wanted.seed,
+        difficulty=wanted.difficulty,
+        potential=0,
+        side=side,
+        enemies=tuple(Enemy(civ, _curses(pool, wanted.curse, n)) for n, civ in enumerate(civs, start=1)),
+        ally=wanted.ally,
+        globals=tuple(chosen(_modifier(pool, each, Kind.GLOBAL)) for each in wanted.global_),
+        boons=tuple(chosen(_modifier(pool, each, Kind.BOON)) for each in wanted.boon),
+        goal=wanted.goal,
+    )
+
+
+def battle(wanted: Wanted, pool: Pool) -> Battle:
+    """Return the battle as the game gets it, on the map and with the dials that were asked for.
+
+    Raises:
+        ValueError: there is no such modifier or enemy.
+        CannotPlayError: a modifier cannot be given.
+    """
+    found = battle_of(_rolled(wanted, pool), pool, wanted.mark or new_mark())
+    dials = dict(each.split("=", 1) for each in wanted.dial)
+    return replace(found, kind=wanted.map, dials=tuple(sorted(dials.items())))
+
+
+def _said(found: Battle) -> list[str]:
+    lines = [f"Map: {found.kind}, seed {found.seed}, {dict(found.dials) or 'usual dials'}"]
+    lines.append(f"Goal: {GOALS[found.goal].name}. Mark: {found.mark}")
+    for number, each in enumerate(found.players, start=1):
+        who = "you" if number == 1 else "computer"
+        lines.append(f"  {number} {each.civ} ({who}), team {each.team}, {len(each.effects)} effects")
+    return lines
+
+
+def _read(file: Path, mark: int) -> int:
+    print(report.read(file.read_bytes(), mark))
+    return 0
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    """Run the command."""
+    wanted = Wanted()
+    parser = _parser()
+    _ = parser.parse_args(arguments, namespace=wanted)
+    if wanted.read:
+        return _read(wanted.read, wanted.mark)
+    if wanted.folder is None:
+        parser.error("say where the scenario is written")
+    try:
+        found = battle(wanted, pools.load())
+        wanted.folder.mkdir(parents=True, exist_ok=True)
+        path = wanted.folder / f"{wanted.name}.aoe2scenario"
+        scenario_file.write(found, path)
+    except (ValueError, CannotPlayError) as error:
+        parser.error(str(error))
+    for line in (*_said(found), f"Set the difficulty in the game to {wanted.difficulty.title()}.", f"Written: {path}"):
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

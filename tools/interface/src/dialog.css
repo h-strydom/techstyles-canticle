@@ -1,0 +1,32 @@
+.dialog {
+  width: min(var(--dialog), 92%);
+  max-height: 96%;
+  overflow: auto;
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-frame) solid var(--edge-dark);
+  outline: var(--line) solid var(--gold);
+  outline-offset: var(--line-frame);
+  box-shadow: var(--shadow-high);
+}
+/* `[open]` only, so that a closed dialog stays hidden. */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dialog.wide {
+  width: min(var(--dialog-wide), 96%);
+}
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+}

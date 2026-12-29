@@ -1,0 +1,13 @@
+{
+ "bohemians/cheap_blacksmith": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "0b0e1c2110956d4d",
+   "effects": "e6bdbb428362109b",
+   "game": "101.103.57257",
+   "match": "bench-131350212 bohemians/cheap_blacksmith improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "73dc107bd10a81cb"
+  }
+ }
+}

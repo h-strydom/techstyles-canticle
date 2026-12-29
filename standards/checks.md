@@ -34,14 +34,16 @@ An exception stands next to the code it covers, names one rule and gives a reaso
 | An invented address or path in an example | `# check: allow COM-7/details: the reason` |
 | Ruff | `# noqa: C901 the reason` |
 | Basedpyright | `# pyright: ignore[reportAny] the reason` |
+| Oxlint | `// oxlint-disable-next-line no-debugger -- the reason` |
+| TypeScript | `// @ts-expect-error TS2322: the reason` |
 
-Nothing else has an exception. A failing test, a secret or a private link is always repaired. The list is in [settings.py](../checks/src/checks/settings.py).
+Nothing else has an exception. A failing test, a secret or a private link is always repaired, and so is a border: the raw controls, the door of a screen, `any`, a circle of imports and a test that is switched off. The list is in [settings.py](../checks/src/checks/settings.py).
 
 An exception stands on the line itself. For a long file it stands in the first ten lines, and for a copy anywhere in it.
 
 - Source: [ruff](https://docs.astral.sh/ruff/linter/) can report unused exceptions
 - Mark: our own judgement
-- Check: in place (`exceptions`, `languages`) for the forms and for settings beside the ones at the root, and in place (`python-style`, `python-types`) for exceptions that are no longer needed
+- Check: in place (`exceptions`, `languages`) for the forms and for settings beside the ones at the root, and in place (`python-style`, `python-types`, `typescript`, `ts-lint`) for exceptions that are no longer needed
 
 ### CHK-5
 

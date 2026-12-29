@@ -1,0 +1,96 @@
+{
+  "civ": "Romans",
+  "proposed": true,
+  "pieces": [
+    {"id": "centurion", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Centurion", "Elite Centurion"]}
+      ]
+     }},
+    {"id": "legionary", "slot": "unit", "needs": "Militia-line",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Legionary"]}
+      ]
+     }},
+    {"id": "busy_villagers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@villagers", "Farm"], "value": 1.05}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@villagers", "Farm"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@all_economy", "Farm"], "value": 1.1}
+      ]
+     }},
+    {"id": "strong_armour_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "tech_effect_mul", "technologies": ["@infantry_armor_upgrades"], "value": 2}
+      ],
+      "improved": [
+        {"do": "tech_effect_mul", "technologies": ["@infantry_armor_upgrades", "@cavalry_blacksmith_upgrades"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "tech_effect_mul", "technologies": ["@infantry_armor_upgrades", "@cavalry_blacksmith_upgrades", "@archer_armor_upgrades"], "value": 2}
+      ]
+     }},
+    {"id": "cheap_scorpions", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["@scorpions"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["@scorpions", "@siege_workshop_units"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["@scorpions", "@siege_workshop_units"], "value": 0.3}
+      ]
+     }},
+    {"id": "armoured_galleys", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@galley_line", "Dromon"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@galley_line", "Dromon"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@warships"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@warships"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@warships"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@warships"], "value": 2}
+      ]
+     }},
+    {"id": "ballistas", "slot": "technology", "technology": "Ballistas", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@scorpions", "@siege_ships", "Ballista Elephant", "Elite Ballista Elephant"], "value": 1.33},
+        {"do": "add", "stat": "attack", "class": "pierce", "on": ["@galley_line"], "value": 4}
+      ]
+     }},
+    {"id": "comitatenses", "slot": "technology", "technology": "Comitatenses", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@militia_line", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 2}
+      ]
+     }}
+  ]
+}

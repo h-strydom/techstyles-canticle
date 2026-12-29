@@ -1,0 +1,91 @@
+{
+  "civ": "Portuguese",
+  "proposed": true,
+  "pieces": [
+    {"id": "organ_gun", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Organ Gun", "Elite Organ Gun"]}
+      ]
+     }},
+    {"id": "caravel", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Caravel", "Elite Caravel"]}
+      ]
+     }},
+    {"id": "foragers_bring_wood", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "also_gathers", "on": ["Forager"], "resources": ["wood"], "value": 1}
+      ],
+      "improved": [
+        {"do": "also_gathers", "on": ["Forager", "@hunters", "@shepherds"], "resources": ["wood"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "also_gathers", "on": ["Forager", "@hunters", "@shepherds", "@farmers"], "resources": ["wood"], "value": 1}
+      ]
+     }},
+    {"id": "cheaper_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["@all_units"], "value": 0.8, "but": ["Bombard Tower"]}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["@all_units"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "gold_cost", "on": ["@all_units"], "value": 0.7}
+      ]
+     }},
+    {"id": "feitoria", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "buildings_available", "on": ["Feitoria"], "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "buildings_available", "on": ["Feitoria"], "from_age": "castle"}
+      ]
+     }},
+    {"id": "tough_ships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.1, "from_age": "feudal"},
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.0476, "from_age": "castle"},
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.0454, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.2047}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.4}
+      ]
+     }},
+    {"id": "arquebus", "slot": "technology", "technology": "Arquebus", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "accuracy", "on": ["@gunpowder"], "value": 1}
+      ],
+      "improved": [
+        {"do": "accuracy", "on": ["@gunpowder"], "value": 1},
+        {"do": "add", "stat": "range", "on": ["@gunpowder_infantry"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "accuracy", "on": ["@gunpowder"], "value": 1},
+        {"do": "add", "stat": "range", "on": ["@gunpowder"], "value": 1}
+      ]
+     }},
+    {"id": "circumnavigation", "slot": "technology", "technology": "Circumnavigation", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.33}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.66}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 2}
+      ]
+     }}
+  ]
+}

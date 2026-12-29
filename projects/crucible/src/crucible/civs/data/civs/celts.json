@@ -1,0 +1,105 @@
+{
+  "civ": "Celts",
+  "pieces": [
+    {"id": "woad_raider", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Woad Raider", "Elite Woad Raider"]}
+      ]
+     }},
+    {"id": "lumberjacks", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@lumberjacks"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@lumberjacks", "@miners"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@villagers"], "value": 1.15}
+      ]
+     }},
+    {"id": "safe_livestock", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "livestock_safe", "value": 1}
+      ],
+      "improved": [
+        {"do": "livestock_safe", "value": 2}
+      ],
+      "perfect": [
+        {"do": "livestock_safe", "value": 2},
+        {"do": "livestock_food", "value": 1.25}
+      ]
+     }},
+    {"id": "infantry_speed", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.05, "from_age": "dark"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0476, "from_age": "feudal"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0455, "from_age": "castle"},
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.0435, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@infantry"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@infantry", "@ranged_infantry"], "value": 1.2}
+      ]
+     }},
+    {"id": "siege_rate", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@siege"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@siege", "@siege_ships"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@siege", "@siege_ships"], "value": 1.25},
+        {"do": "times", "stat": "speed", "on": ["@siege", "@siege_ships"], "value": 1.15}
+      ]
+     }},
+    {"id": "workshop_work", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Siege Workshop"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Siege Workshop"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Siege Workshop"], "value": 1.4},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.9},
+        {"do": "times", "stat": "gold_cost", "on": ["@siege"], "value": 0.9}
+      ]
+     }},
+    {"id": "stronghold", "slot": "technology", "technology": "Stronghold", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@castles", "@towers"], "value": 1.33},
+        {"do": "castle_heal", "on": ["@infantry"], "by": ["@castles"], "value": 1}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@castles", "@towers"], "value": 1.33},
+        {"do": "castle_heal", "on": ["@all_military"], "by": ["@castles"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@castles", "@towers"], "value": 1.33},
+        {"do": "castle_heal", "on": ["@all_military"], "by": ["@castles", "@towers"], "value": 1}
+      ]
+     }},
+    {"id": "furor_celtica", "slot": "technology", "technology": "Furor Celtica", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@siege"], "value": 1.4}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@siege", "@siege_ships"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@siege", "@siege_ships"], "value": 1.8}
+      ]
+     }}
+  ]
+}

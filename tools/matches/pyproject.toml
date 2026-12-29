@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Plays batches of matches between two computer players in AoE2 DE, and records them"
 license = "GPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["pillow>=12,<13"]
+dependencies = ["pillow>=13,<14"]
 
 [project.scripts]
 matches = "matches.command:main"

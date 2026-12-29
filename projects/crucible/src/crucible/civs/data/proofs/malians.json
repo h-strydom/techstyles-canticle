@@ -1,0 +1,24 @@
+{
+ "malians/farimba": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "bff18a63eae7f536",
+   "effects": "eb5ae4a475f0f482",
+   "game": "101.103.57257",
+   "match": "bench-131350212 malians/farimba improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "875e87a660c86be2"
+  }
+ },
+ "malians/tigui": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "ac7356416ea53c8a",
+   "effects": "bb28bb8204758f54",
+   "game": "101.103.57257",
+   "match": "bench-131350212 malians/tigui perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "f3477f7fe6bc219c"
+  }
+ }
+}

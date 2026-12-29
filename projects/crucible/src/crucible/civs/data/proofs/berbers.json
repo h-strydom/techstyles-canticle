@@ -1,0 +1,24 @@
+{
+ "berbers/cheap_stable": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "190cab448e13d401",
+   "effects": "8a2471ebf61c9d72",
+   "game": "101.103.57257",
+   "match": "bench-131350212 berbers/cheap_stable improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "9082e81828b6c1eb"
+  }
+ },
+ "berbers/maghrebi_camels": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "3553c30fb9bbec9e",
+   "effects": "74b71f4de8dd30a7",
+   "game": "101.103.57257",
+   "match": "bench-240526992 berbers/maghrebi_camels normal",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "9d9e121cf9ba9e69"
+  }
+ }
+}

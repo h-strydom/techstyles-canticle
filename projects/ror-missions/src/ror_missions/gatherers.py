@@ -12,10 +12,11 @@ food when it says how far food lies, so it cannot tell whether there is other fo
 Only a town that attacks has this. One that never does, or that its sheet calls weak, keeps its shares.
 """
 
+from collections.abc import Iterable
 from typing import NamedTuple
 
 from ror_missions.our_scripts import Rules
-from ror_missions.settings import Settings, presses
+from ror_missions.settings import RESEARCHES, Settings, presses
 
 
 class Bounds(NamedTuple):
@@ -55,6 +56,14 @@ FARM_NOW = 100  # For whoever presses: more never lay there, and his food gather
 GOLD_AT_LEAST = 500  # Above this gold is plenty, at the lowest, for whoever presses.
 AGE_GOAL = 284  # 1 while the gold is for an age.
 IRON, COMPLETE = 103, 3  # The technology of the Iron Age, and the status of one that is done.
+AGE_FOOD = {"Tool Age": 500, "Bronze Age": 800, "Iron Age": 1000}  # What each costs, as in the game that we port.
+AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
+AGE_FOOD_GOAL = 437  # 1 while the food is for an age.
+BACK_GOAL, BACK_LATER = 438, 90  # The goal, and the seconds beyond those of the next move.
+STARVED_GOAL = 439  # 1 while cutters of a weak town gather food.
+FOR_ONE, ENOUGH, TO_SPARE, SPENT = 50, 200, 300, 100  # Food for a villager and beyond him; wood to spare and gone.
+KEPT_AT_WOOD = 10  # Percent who stay at the wood.
+PAID_FOR = 2  # The status of a research that is paid: it is under way or done.
 REACH = 30  # Tiles. The walk with a load that general/town.per allows.
 FARM_WOOD = 300  # So much wood lies there for a further Farm, so that ships and transports are not kept waiting.
 EVERY = 60  # Seconds.
@@ -91,14 +100,40 @@ def _gone(kind: str, farm: int) -> list[str]:
     return [none, f"wood-amount < {farm}"] if kind == "food" else [none]
 
 
-def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, unused: bool = False) -> str:
+def _keeps_food(rules: Rules, ages: Iterable[str]) -> bool:
+    """Add the rules that say on Hard whether his food is for an age that he has still to pay, if he asks for one."""
+    asked = [(RESEARCHES[age], AGE_FOOD[age]) for age in ages]
+    if not asked:
+        return False
+    rules.constant("gl-age-food", AGE_FOOD_GOAL)
+    rules.rule(["true"], ["set-goal gl-age-food 0"])
+    for age, price in asked:
+        rules.rule(
+            [HARD, f"up-research-status c: {age} < {PAID_FOR}", f"food-amount < {price}"], ["set-goal gl-age-food 1"]
+        )
+    return True
+
+
+def _not_back_at_once(rules: Rules) -> str:
+    """Add the rules of the time from which a move may be taken back, and return the fact that asks for it.
+
+    On Hard that is two and a half minutes after the last move: taken back after one, they walked to and fro (#4326).
+    """
+    rules.constant("gl-back-at", BACK_GOAL)
+    rules.rule(["true"], ["up-modify-goal gl-back-at g:= gl-balance-at"])
+    rules.rule([HARD], [f"up-modify-goal gl-back-at c:+ {BACK_LATER}"])
+    return "up-compare-goal gl-time g:>= gl-back-at"
+
+
+def balance(waits: list[str], gold: int = 0, share: int = 0, ages: Iterable[str] = (), *, unused: bool = False) -> str:
     """Return the rules. `waits` is what a farm waits for.
 
     With `gold`, the gold of one of his largest waves, gold is plenty above that already: it lay unused while food and
     wood held his attacks back (Acropolis, minute 9: 771 of gold, 61 of food). Then half of his `share` of gold goes to
     each of the two, and a Farm waits for less wood, because it never had more (Canaan: under 60 up to minute 14).
-    While he saves for an age with the gold `age` as its price, gold is plenty only beyond that price and a wave.
-    With `unused`, on Hard what lies unused for long moves too (#4286).
+    While he saves for the Iron Age among `ages`, gold is plenty only beyond its price and a wave.
+    With `unused`, on Hard what lies unused for long moves too (#4286). The food of an age among `ages` that he has
+    still to pay is not unused then (#4326).
     """
     farm = FARM_NOW if gold else FARM_WOOD
     bounds = dict(BOUNDS)
@@ -111,14 +146,19 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
     rules.constant("gl-balance-at", GOALS + len(PAIRS))
     rules.constant("gl-farms-short", GOALS + len(PAIRS) + 1)
     rules.rule(["true"], [*forgotten(), "set-goal gl-balance-at 0", "disable-self"])
+    age = AGE_GOLD if "Iron Age" in ages else 0
     saves = bool(gold and age)
     if saves:
         rules.constant("gl-age-gold", AGE_GOAL)
         rules.rule(["true"], ["set-goal gl-age-gold 0"])
         price = age + gold
         rules.rule([f"up-research-status c: {IRON} < {COMPLETE}", f"gold-amount < {price}"], ["set-goal gl-age-gold 1"])
+    keeps = unused and _keeps_food(rules, ages)
+    # A resource of which he still pays an age with stays: the goal that says so, for each.
+    held = {kind: goal for kind, goal, on in (("gold", "gl-age-gold", saves), ("food", "gl-age-food", keeps)) if on}
     due = "up-compare-goal gl-time g:>= gl-balance-at"
     later = ["up-modify-goal gl-balance-at g:= gl-time", f"up-modify-goal gl-balance-at c:+ {EVERY}"]
+    waited = [due, _not_back_at_once(rules)] if unused else [due]
     for source, short in PAIRS:
         moved = f"gl-moved-{source}-{short}"
         part = share // 2 if gold and share and source == "gold" else PART
@@ -129,17 +169,18 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
         if unused and (source, short) in UNUSED and short != "food":  # Food has its gap already.
             enough = [([HARD], COMFORT), (["difficulty >= 2"], bounds[short].enough)]
         for level, much in enough:
-            rules.rule([*level, f"goal {moved} 1", due, f"or ({short}-amount > {much}) {low}"], back)
+            rules.rule([*level, f"goal {moved} 1", *waited, f"or ({short}-amount > {much}) {low}"], back)
         rules.rule([f"goal {moved} 1", due, *_gone(short, farm)], back)
-        if saves and source == "gold":
-            rules.rule([f"goal {moved} 1", due, "goal gl-age-gold 1"], back)
+        paying = [held[source]] if source in held else []
+        for goal in paying:
+            rules.rule([f"goal {moved} 1", due, f"goal {goal} 1"], back)
         # So each can give back all that he got, and no share goes below nothing.
         chain = [f"gl-moved-{other}-{source}" for other in bounds if other != source]
         chain += [f"gl-moved-{short}-{other}" for other in bounds if other != short]
         free = [
             f"goal {moved} 0",
             *(f"goal {each} 0" for each in chain),
-            *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
+            *(f"goal {goal} 0" for goal in paying),
             due,
         ]
         able = [
@@ -214,6 +255,35 @@ def waits_a_while(rules: Rules, enough: str, research: int, *, pressing: bool) -
         [enough, open_, "or (up-compare-goal gl-time g:< gl-save-until) (difficulty >= 2)"],
         stops,
     )
+
+
+def starved(settings: Settings) -> str:
+    """Return the rules of the plain emergency of a weak town, whose shares are those of its sheet otherwise.
+
+    While it has no food for a villager, although it wants one and wood lies there, some cutters gather food (#4326).
+    """
+    town = settings.get("town", {})
+    wood = (*town.get("gather", [100]), 0)[1]
+    if not town.get("weak") or wood <= KEPT_AT_WOOD:
+        return ""
+    part = min(2 * PART, wood - KEPT_AT_WOOD)
+    rules = Rules()
+    rules.constant("gl-starved", STARVED_GOAL)
+    rules.rule(["true"], ["set-goal gl-starved 0", "disable-self"])
+    over = [f"or (food-amount >= {ENOUGH}) (wood-amount < {SPENT})"]
+    under = [
+        f"food-amount < {FOR_ONE}",
+        f"wood-amount >= {TO_SPARE}",
+        "up-compare-goal gl-villagers g:< gl-villagers-wanted",
+    ]
+    back = (["goal gl-starved 1", *over], 0, ("-", "+"))
+    for facts, now, how in (back, (["goal gl-starved 0", *under], 1, ("+", "-"))):
+        moves = [
+            f"up-modify-sn sn-{kind}-gatherer-percentage c:{sign} {part}"
+            for kind, sign in zip(("food", "wood"), how, strict=True)
+        ]
+        rules.rule(facts, [*moves, f"set-goal gl-starved {now}"])
+    return "\n".join(rules.lines)
 
 
 def feeding(settings: Settings, waits: list[str]) -> str:

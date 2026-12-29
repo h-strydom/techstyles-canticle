@@ -1,0 +1,35 @@
+{
+ "japanese/fishing_ships": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "d7d0f5f32af81c06",
+   "effects": "d36bf05506163700",
+   "game": "101.103.57257",
+   "match": "bench-131350212 japanese/fishing_ships perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "4456fd20cb93c47f"
+  }
+ },
+ "japanese/galley_sight": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "9e5ae4d207705967",
+   "effects": "dee48c318f06f0b0",
+   "game": "101.103.57257",
+   "match": "bench-131350212 japanese/galley_sight improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "d5a605a69aa10531"
+  }
+ },
+ "japanese/yasama": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "a622f694d470a3e6",
+   "effects": "0c3ce8c7d59dd7b8",
+   "game": "101.103.57257",
+   "match": "bench-780156017 japanese/yasama normal",
+   "results": "projects/crucible/proofs/bench-780156017.json",
+   "targets": "191beab6d6272cf8"
+  }
+ }
+}

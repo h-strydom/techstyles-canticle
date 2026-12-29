@@ -1,0 +1,94 @@
+{
+  "civ": "Tatars",
+  "proposed": true,
+  "pieces": [
+    {"id": "keshik", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Keshik", "Elite Keshik"]}
+      ]
+     }},
+    {"id": "flaming_camel", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Flaming Camel"]}
+      ]
+     }},
+    {"id": "long_livestock", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 1.57, "times": 0.637}
+      ],
+      "improved": [
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14, "times": 0.467}
+      ],
+      "perfect": [
+        {"do": "lasts_longer", "on": ["Livestock"], "value": 2.14, "times": 0.467},
+        {"do": "times", "stat": "work_rate", "on": ["Shepherd"], "value": 1.15}
+      ]
+     }},
+    {"id": "free_thumb_ring", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "Bloodlines"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "@archer_armor_upgrades", "Bloodlines"], "value": 0}
+      ]
+     }},
+    {"id": "town_center_sheep", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "comes_free", "stat": "new", "on": ["Sheep"], "at": ["Town Center"], "value": 2, "from_age": "castle"}
+      ],
+      "improved": [
+        {"do": "comes_free", "stat": "new", "on": ["Sheep"], "at": ["Town Center"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "comes_free", "stat": "new", "on": ["Sheep"], "at": ["Town Center"], "value": 4}
+      ]
+     }},
+    {"id": "mounted_archer_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@mounted_archers"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@mounted_units"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@mounted_units"], "value": 4}
+      ]
+     }},
+    {"id": "silk_armor", "slot": "technology", "technology": "Silk Armor", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@scout_line", "@steppe_lancer_line", "@mounted_archers"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line", "@steppe_lancer_line", "@mounted_archers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units"], "value": 1},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@mounted_units"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@mounted_units"], "value": 2},
+        {"do": "add", "stat": "armor", "class": "pierce", "on": ["@mounted_units"], "value": 2}
+      ]
+     }},
+    {"id": "timurid_siegecraft", "slot": "technology", "technology": "Timurid Siegecraft", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 3}
+      ]
+     }}
+  ]
+}

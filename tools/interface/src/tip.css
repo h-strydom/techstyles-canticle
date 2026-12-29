@@ -1,0 +1,41 @@
+/* The wrapper has no box. It only keeps the name of the anchor to itself, so each bubble finds its own host. */
+.tip-wrap {
+  display: contents;
+  anchor-scope: --tip-host;
+}
+.tip-wrap > :first-child {
+  anchor-name: --tip-host;
+}
+.tip {
+  position: fixed;
+  position-anchor: --tip-host;
+  position-area: top;
+  position-try-fallbacks: flip-block, flip-inline;
+  inset: auto;
+  width: max-content;
+  max-width: var(--tip-width);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: visible;
+  pointer-events: none;
+  text-align: left;
+  font-family: var(--font);
+  font-size: var(--text-small);
+  font-weight: normal;
+  font-style: normal;
+  font-variant: normal;
+  white-space: normal;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge-dark);
+  box-shadow: var(--shadow-high);
+}
+.tip b {
+  display: block;
+  font-size: var(--text-large);
+  font-variant: small-caps;
+  color: var(--head);
+}
+.tip span {
+  display: block;
+}

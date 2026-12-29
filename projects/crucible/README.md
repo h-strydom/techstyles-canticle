@@ -1,0 +1,219 @@
+# Crucible
+
+A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
+
+**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). Nothing of it was yet seen on Windows.
+
+- **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
+- **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
+- **May use:** `tools/`. Not another project.
+
+The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
+
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md).
+
+## The rules of the Grand Melee
+
+They are in `src/crucible/melee/`. The map of a battle follows from its seed (`field_map.py`).
+
+| What | How |
+|---|---|
+| Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides. The player may say how many play |
+| Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
+| Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
+| Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
+| Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
+| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell (defeated, and at least half broken by you) any loss stays under half of a plain duel won on Moderate |
+| Potential | A win on Moderate or above, at the highest step that is open, opens the next |
+| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
+
+The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
+
+```
+uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
+```
+
+`--potential 5` shows a higher step of the ladder.
+
+To settle from played matches: many weak enemies on Easiest pay a lot. One against seven there pays about as much as one against two on Hard.
+
+### Goals and modifiers
+
+| Goal | In the game | Pay |
+|---|---|---|
+| Conquer | The game's own conquest | As weighed |
+| Kill the King | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
+| Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
+
+Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
+
+### Proofs in the packed file
+
+Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+
+## Mixing a civilization
+
+The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
+
+| What | How |
+|---|---|
+| A mix | One of the 56 civilizations. Each of its own pieces is a slot, and a piece of the same kind of another civilization can stand there. Several mixes are kept, one is in use |
+| Owned | What was bought stays, for every mix. Putting an owned piece in and putting the own one back are free |
+| Offer | Three cards, one of them an improvement when there is one. It stays, also after a restart, until a card is taken or it is paid to be dealt anew |
+| Paying | A won battle earns one swap, which takes any card. Without one a card costs Glory, and shards of its civilization pay a part |
+| Refused | A slot whose own piece cannot be taken away, the team bonus, a second copy, and a piece that gives this civilization nothing |
+| Before a swap | The card of what is lost, the card of what is won, and what adds up or is then left without use |
+| Unique technology | Of another civilization, it comes free and by itself in the age that its card names |
+| Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
+
+Only what a match has shown is offered, so today nothing can be mixed. The numbers are in `mixing/data/prices.json` and are guesses.
+
+**Not handled:**
+
+- Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
+- What is bought out stays bought out. Glory, shards and swaps then only pile up.
+- Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.
+
+## Maps
+
+Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own.
+
+An archetype is data ([`archetypes.py`](src/crucible/maps/archetypes.py)):
+
+```python
+GOLDEN_PIT = Archetype(
+    "Golden Pit",
+    (MIDDLE, START, MINES, FOOD, PREY, PONDS),
+    woodlines=3,
+    forests=3,
+    rim=5,
+    pit=0.15,
+)
+```
+
+A map is asked for with `make(Spec(seed, "golden-pit", teams=(1, 1, 2, 2), dials={"middle": "wood"}))`. The same request gives the same map. The dials and the words on the card are in [`dials.py`](src/crucible/maps/dials.py); what stands around a start, with the sources of the numbers, is in [`start.py`](src/crucible/maps/start.py).
+
+Every map passes [`check.py`](src/crucible/maps/check.py) before it is offered. A try that fails is followed by another one from the same seed, up to 20; after that the seed gives no map, and another seed has to be rolled.
+
+To look at many maps at once, seen from above: `uv run python -m crucible.maps maps.png`. `--kind`, `--players`, `--count`, `--seed` and `--dial name=value` choose what is drawn.
+
+**Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about.
+
+## The test bench
+
+Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). Five records of matches in the game, with version 101.103.57257, hold 76 proofs.
+
+```
+uv run python -m crucible.bench make --out FOLDER [britons/shepherds:normal ...]
+uv run python -m crucible.bench read FOLDER/canticle-bench-1.plan.json PROFILE/canticle-bench-1.xsdat --game 101.103.57257
+```
+
+`make` without pieces takes every version. It names what it cannot try, also in `not-measurable.txt`. `--expect-wrong KEY:VERSION` expects a wrong value on purpose, to see that the bench can say no.
+
+To play a match: copy the scenario into `resources/_common/scenario` of the player's folder, start it in Single Player, wait until the chat says that the bench is done (about half a minute of game time, a watching match about a minute and a half), and leave. The result is `profile/<name of the scenario>.xsdat`. `--game` is the version of the program that played it, and has to be the one in `src/crucible/civs/data/game.json`. A proof offers nothing once that version, the effects, their targets or the script that gives them change. The version is raised by hand and is never read from a player's machine while he plays. A player whose game is newer is not looked at yet. `--probe UNIT:ATTRIBUTE:CLASS` reads a number in match 1 without any piece.
+
+| Verdict | Meaning |
+|---|---|
+| proven | Every number was read, before and after and in each age, and is what the effect says |
+| wrong | A number was read and is another one. No proof, and an older one is taken away |
+| not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or the data and the game disagree on whether a unit has an attack or armour class |
+
+Hit points, train times and prices are whole numbers in the game, rounded half up after each multiplication, also when the game later makes the number grow with an age (`bench/expected.py`). In a watching match all players are friends, and units are counted before hurt ones are made. Healing of ships is not measurable: the map has no water.
+
+Each reading is compared with a second player of the same civilization who gets nothing. A match can hold several civilizations, each with such a control of its own.
+
+The game reads -1 for attack or armour of a class that a unit does not have, and some units have a real -1 or less. `civs/data/lacks.json` holds which unit lacks which class, from the data of the game. It names that version, and the bench refuses to work when `game.json` names another. Such a unit is expected to stay as it was.
+
+```
+uv run python -m crucible.bench make --todo --trap --first britons/shepherds:normal --out FOLDER
+```
+
+`--todo` takes every version and every taking away without a holding proof. `--first` puts a version into the first matches, and what can be offered comes before what waits for the owner. `--trap` adds two traps to each match: a version that is given and expected wrongly, and one that is planned and read but not given. Unless both come out wrong, `read` writes nothing of that match.
+
+`KEY:removed` takes a piece from the civilization that has it by itself, in a match of that civilization, and `--removals` does so for all. To learn first whether the three ways work:
+
+```
+uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed britons/longbowman:removed britons/yeomen:removed
+```
+
+`read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+
+What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+
+## Start it
+
+```
+uv run crucible                                                     # your save, and only what a match has shown
+uv run crucible --sample projects/crucible/tests/data/melee_pool.json   # made-up data, to try the screens
+uv run crucible --trial                                             # one small battle to the game, without pay
+```
+
+With `--sample` nothing goes to the game: after Play you say what the game would have said. Its save is `sample-save.json`, so nothing made up reaches the real one.
+
+## Play a battle
+
+1. `uv run crucible`, or `--trial` for one small duel without pay.
+2. Press Play. The scenario `canticle-crucible` is now in the folder of the player who played last. Another folder: `--profile FOLDER`.
+3. In the game: Single Player, Scenario, choose `canticle-crucible`, set the difficulty of the card, start.
+4. Keep the window open. It shows the result.
+
+**Short test battle** is for trying the way there and back: you get ten Militia, and the enemy does nothing and owns a Barracks and a Villager close to you. A player with only Houses would be defeated at once ([F-0016](../../research/findings/F-0016-houses-and-walls-do-not-keep-a-player.md)).
+
+## Look at a chosen battle
+
+```
+uv run crucible-look FOLDER --seed 5 --map black-forest --enemy Franks --enemy Goths --goal king --curse 1:war_drums:2
+```
+
+It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
+
+## What counts
+
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner that the game names never wins a battle for you: it may be who leads by score.
+
+**A battle is never lost by closing or restarting the game.** "Defeated" alone does not tell that from being destroyed, as a quit among players who fight on reads as defeated. So the report also says what you still had, units and buildings by their worth, when it was last seen while you were in the game.
+
+| What the report shows | What the app says |
+|---|---|
+| Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
+| A duel that has ended, you are defeated and the enemy is not, whatever was left | Lost |
+| You are defeated, you had nothing left, and no ally fights on | Lost |
+| You are defeated, you had nothing left, and your ally fights on | **Your ally fights on**: a win of the ally still counts. Or load again, or take the loss |
+| You are defeated or out of the match, and something of yours stood, or the report does not say. **A quit and a resignation end so** | **No result**: load it again, or take it as a loss |
+| Ended in any other way, or over before it was seen running | No result, with the same two choices |
+| Running, you in it, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
+| No file, a file of another battle, or a half written one | Waiting. Nothing counts |
+
+Outside a duel, a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
+
+**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
+
+**Who fell for you.** A loss may pay half of a plain duel or more only when half of the enemies fell. An enemy counts so when he is defeated and you broke at least half of him yourself. The report does not say who beat him, so this takes the cautious side: whom an ally or another enemy beat, or who resigned untouched, does not count, and neither does one whom you beat by his King or his Town Center while most of him still stood.
+
+An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts about 3 seconds after he is out, as seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
+
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
+
+The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
+
+## Make the one file for Windows
+
+A Windows program is made on Windows. You need [uv](https://docs.astral.sh/uv/) and this repository on a local disk ([F-0001](../../research/findings/F-0001-checks-fail-on-a-windows-network-drive.md)). In its top folder:
+
+```
+uv run --package crucible --group build crucible-pack
+```
+
+It writes `projects\crucible\dist\Crucible.exe` with PyInstaller, starts it twice without a window to try it, and prints the time of each start, the size and the SHA-256. The window of the packed file needs the WebView2 runtime, which Windows 10 and 11 normally have.
+
+On Linux the same command makes a file that passes the same self-test. Its window needs a web view of the system, so only Windows is meant.
+
+## Libraries
+
+| Library | For | Licence |
+|---|---|---|
+| [AoE2ScenarioParser](https://github.com/KSneijders/AoE2ScenarioParser) 0.9.9 | Writes the scenario | GPL-3.0 ([decision 0011](../../standards/decisions/0011-the-scenario-parser-is-gpl.md)) |
+| [pywebview](https://pywebview.flowrl.com/) 6.2.1 | The window | BSD-3-Clause |
+| [Pillow](https://python-pillow.org/) 13 | Draws the pictures of maps | MIT-CMU |
+| pythonnet, clr_loader, bottle, proxy_tools | Come with pywebview | MIT |
+| [PyInstaller](https://pyinstaller.org/) 6.22.3 | Packs the file. Only for building | GPL-2.0 or later, with an exception that lets the packed program have any licence. Its hooks are partly Apache-2.0 |

@@ -1,0 +1,18 @@
+@import "../tokens.css";
+
+.marks {
+  display: inline-flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-1);
+}
+.marks i {
+  width: var(--mark);
+  height: var(--mark);
+  background: var(--sunk);
+  border: var(--line-strong) solid var(--edge-dark);
+  transform: rotate(45deg);
+}
+.marks i.on {
+  background: var(--chosen);
+  border-color: var(--gold);
+}

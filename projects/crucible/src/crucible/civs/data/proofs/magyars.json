@@ -1,0 +1,13 @@
+{
+ "magyars/recurve_bow": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "ee870e9a80aa4c23",
+   "effects": "16dc0e483d1afb57",
+   "game": "101.103.57257",
+   "match": "bench-131350212 magyars/recurve_bow normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "cb2657fc1b7cca0a"
+  }
+ }
+}
