@@ -52,5 +52,6 @@ LEFT_OUT = frozenset(
         "up-assign-builders",
         "building-type-count",
         "up-lerp-tiles",
+        *("military-population", "warboat-count", "resign"),  # Giving up, which test_gives_up.py plays.
     }
 )

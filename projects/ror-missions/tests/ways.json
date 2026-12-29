@@ -41,10 +41,10 @@
  },
  "glory-of-greece-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "voices-of-babylon-2": {
@@ -68,17 +68,17 @@
   },
   "lose: you have no unit left": {
    "reason": "The plain defeat: nothing is left that could go on."
-  },
-  "win: Elamites (2) is defeated; Elamites (3) is defeated; Elamites (4) is defeated; Elamites (5) is defeated": {
-   "named": "Alternatively, defeat all enemies."
   }
  },
  "voices-of-babylon-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   }
  },
  "yamato-1": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  },
   "lose: Xu Fu (1) has no Axeman left; Xu Fu (1) has no Slinger left; Xu Fu (1) has no Bowman left; Xu Fu (1) has no Clubman left; Xu Fu at (82, 2) is destroyed": {
    "named": "Xu Fu lost"
   },
@@ -87,18 +87,18 @@
   }
  },
  "yamato-2": {
-  "win: Shikoku (2) is defeated": {
-   "named": "Alternatively, defeat all enemies."
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
   }
  },
  "yamato-3": {
-  "win: Izumo (3) is defeated; Izumo (4) is defeated": {
-   "named": "Alternatively, defeat all enemies."
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
   }
  },
  "yamato-5": {
-  "win: Mononobe (2) is defeated": {
-   "named": "Alternatively, defeat all enemies."
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
   }
  },
  "yamato-7": {
@@ -108,10 +108,10 @@
  },
  "yamato-8": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "reign-of-the-hittites-2": {
@@ -139,7 +139,7 @@
  },
  "the-rise-of-rome-4": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
    "named": "or a Wonder that stands"
@@ -159,11 +159,11 @@
   }
  },
  "ave-caesar-2": {
+  "lose: you have no Transport left": {
+   "reason": "a hint says to keep the Transports, and a message says why it is lost"
+  },
   "lose: Caesar at (12, 130) is destroyed": {
    "named": "If Caesar dies"
-  },
-  "win: Veneti (2) is defeated; Cassivellaunus (3) is defeated; Brigantes (4) is defeated; Picts (5) is defeated": {
-   "named": "Alternatively, defeat all enemies."
   }
  },
  "ave-caesar-3": {
@@ -199,10 +199,10 @@
  },
  "imperium-romanum-5": {
   "lose: holds a Wonder for 2000 years": {
-   "named": "An enemy Wonder wins"
+   "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
   "win: holds a Wonder for 2000 years": {
-   "named": "keep any Wonder"
+   "named": "keep a Wonder"
   }
  },
  "enemies-of-rome-1": {

@@ -168,6 +168,25 @@ def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None
     _whoever_is_first(scenario, person, told, over)
 
 
+def message_to(trigger: Trigger, person: int, message: str) -> None:
+    _message(trigger, person, message)
+
+
+def defeat_after_words(
+    scenario: Scenario, person: int, told: list[Trigger], message: str, also_off: list[Trigger]
+) -> None:
+    """Make the person lose by any one of `told`, which hold the victory of an opponent, as _lost does for a death.
+
+    `also_off` can only lead to words or to these triggers, and stop with the first end of the mission.
+    """
+    over = [_tell_before_the_end(scenario, person, lost, message) for lost in told]
+    for lost in told:
+        for other in (*told, *also_off):
+            if other is not lost:
+                _ = lost.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
+    _whoever_is_first(scenario, person, told, [*over, *also_off])
+
+
 def write(scenario: Scenario, reader: Reader, original: Original, mission: str) -> None:
     """Add what we say in this mission beside the original's words."""
     if (words := _table().get(mission)) is None:

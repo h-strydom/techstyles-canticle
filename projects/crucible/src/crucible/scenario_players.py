@@ -6,7 +6,7 @@ from AoE2ScenarioParser.datasets.players import ColorId, PlayerId  # pyright: ig
 from AoE2ScenarioParser.datasets.trigger_lists import DiplomacyState  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.player.player import AiType  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from crucible.battle import POPULATION, RESOURCES, Battle
+from crucible.battle import POPULATION, Battle
 from crucible.field import YOU, Field
 from scenarios.library import Scenario
 
@@ -23,6 +23,7 @@ def set_up(scenario: Scenario, battle: Battle, field: Field) -> None:
     """Fill in every player. The colour follows the number, and the name is that of the card."""
     manager = scenario.player_manager
     manager.active_players = len(battle.players)
+    stock = battle.resources()
     for number, each in enumerate(battle.players, start=YOU):
         player = manager.players[PlayerId(number)]
         player.civilization = library_civ(each.civ)
@@ -31,8 +32,8 @@ def set_up(scenario: Scenario, battle: Battle, field: Field) -> None:
         player.lock_civ = True
         player.starting_age = StartingAge.DARK_AGE
         player.population_cap = POPULATION
-        player.food, player.wood = RESOURCES["food"], RESOURCES["wood"]
-        player.gold, player.stone = RESOURCES["gold"], RESOURCES["stone"]
+        player.food, player.wood = stock["food"], stock["wood"]
+        player.gold, player.stone = stock["gold"], stock["stone"]
         player.color = ColorId(number - 1)
         player.tribe_name = each.civ
         for other, them in enumerate(battle.players, start=YOU):

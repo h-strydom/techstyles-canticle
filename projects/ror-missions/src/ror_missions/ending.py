@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
+from ror_missions import gives_up
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, counts_wonders_itself, ends
 from ror_missions.comfort import Comfort
@@ -19,6 +20,7 @@ from ror_missions.gentle import go_easy
 from ror_missions.goals import (
     asks_for_conquest,
     asks_for_everything,
+    can_build,
     enemies,
     goal_text,
     label,
@@ -121,6 +123,10 @@ class Reader:
         if thing not in self._numbers:
             raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
         return self._numbers[thing]
+
+    def number(self, thing: Object) -> int:
+        """Give the number of a thing on the new map."""
+        return self._number(thing.id)
 
     def variable(self) -> int:
         """Give the number of a variable that nothing uses yet."""
@@ -394,6 +400,8 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
+    if not can_build(original):
+        return
     wanted = asks_for_conquest(original) and not must_build(original)
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
@@ -452,7 +460,8 @@ def _hold(
     _ = begins.new_effect.display_instructions(
         source_player=person,
         display_time=20,
-        message=f"{player.name}: {what}. This wins when the counter runs out.",
+        # The owner, 2026-12-29: "no need to mention how a wonder victory works".
+        message=f"{player.name}: {what}." + ("" if what == "a Wonder" else " This wins when the counter runs out."),
     )
     counts.enabled, counts.looping = False, True
     _ = counts.new_condition.timer(timer=COUNTED_IN)
@@ -489,8 +498,8 @@ def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: P
 
     steps = ([finished(inverted=False)], [finished(inverted=True)])
     person = you(original).number
-    held = _hold(scenario, person, player, "a Wonder", steps)
-    return see_wonder(scenario, original, mission, player, held)
+    _ = _hold(scenario, person, player, "a Wonder", steps)
+    return see_wonder(scenario, original, mission, player)
 
 
 def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
@@ -559,6 +568,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
+    gives_up.tell(scenario, original, mission)
     stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):

@@ -1,6 +1,5 @@
 """What the player does, and what a result changes. Each takes a save and gives the new one."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from crucible.battle import new_mark
@@ -64,10 +63,12 @@ def start(save: Save) -> Save:
     Each load gets a mark of its own, so a match that was loaded before and is still open counts for nothing.
 
     Raises:
-        ValueError: no battle was rolled.
+        ValueError: no battle was rolled, or a battle of the Crucible is out.
     """
     if save.current is None:
         raise ValueError("No battle was rolled.")
+    if save.run and save.run.mark:  # both would be written to one scenario and read from one report
+        raise ValueError("A battle of the Crucible is out. Finish or give up that one first.")
     return replace(save, playing=save.current, mark=new_mark())
 
 
@@ -76,14 +77,15 @@ def load_again(save: Save) -> Save:
     return replace(save, mark=new_mark())
 
 
-def _paid_into(purse: Mapping[str, int], rewards: list[Reward]) -> dict[str, int]:
-    found = dict(purse)
+def paid_into(save: Save, rewards: list[Reward]) -> Save:
+    """Put rewards into what the player keeps."""
+    purse = dict(save.purse)
     for each in rewards:
         if each.item:
             continue
         name = f"{each.kind}:{each.civ}" if each.civ else each.kind
-        found[name] = found.get(name, 0) + each.amount
-    return found
+        purse[name] = purse.get(name, 0) + each.amount
+    return replace(save, purse=purse, items=(*save.items, *(each.item for each in rewards if each.item)))
 
 
 def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Reward]]:
@@ -100,7 +102,7 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max
     return replace(
-        save,
+        paid_into(save, rewards),
         playing=None,
         current=None if save.current and save.current.number == battle.number else save.current,
         previous=None if save.previous and save.previous.number == battle.number else save.previous,
@@ -109,6 +111,4 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         lost=save.lost + (not result.won),
         wins=wins % prices.wins_for_a_run,
         runs=save.runs + wins // prices.wins_for_a_run,
-        purse=_paid_into(save.purse, rewards),
-        items=(*save.items, *(each.item for each in rewards if each.item)),
     ), rewards

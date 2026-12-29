@@ -32,6 +32,20 @@ class Spec:
     archetype: str = "arabia"
     teams: tuple[int, ...] = (1, 2)
     dials: Mapping[str, str] = field(default_factory=dict[str, str])
+    woods: bool = True
+
+
+def can_be_bare(archetype: str, dials: Mapping[str, str]) -> bool:
+    """Say whether this map still is one without its trees: not a closed one, nor one that has wood to fight for."""
+    return not ARCHETYPES[archetype].closed and dials.get("middle") != "wood"
+
+
+def _dials(spec: Spec) -> dict[str, str]:
+    archetype = ARCHETYPES[spec.archetype]
+    dials = filled(archetype.dials, spec.dials)
+    if not spec.woods and not can_be_bare(spec.archetype, dials):
+        raise ValueError(f"The map {archetype.name} cannot be without trees like this.")
+    return dials
 
 
 def _town(canvas: Canvas, seat: Seat) -> None:
@@ -50,12 +64,12 @@ def attempt(spec: Spec, number: int) -> Field:
 
     Raises:
         NoPlaceError: something found no room.
-        ValueError: there is no such map, number of players, or dial.
+        ValueError: there is no such map, number of players, or dial, or this map cannot be without woods.
     """
     if spec.archetype not in ARCHETYPES or len(spec.teams) not in SIZES:
         raise ValueError(f"There is no map {spec.archetype} for {len(spec.teams)} players.")
     archetype = ARCHETYPES[spec.archetype]
-    dials = filled(archetype.dials, spec.dials)
+    dials = _dials(spec)
     rng = random.Random(f"{spec.seed}:{number}")
     size = SIZES[len(spec.teams)]
     canvas = Canvas(rng, size, seats(rng, spec.teams))
@@ -71,7 +85,7 @@ def attempt(spec: Spec, number: int) -> Field:
             walls.build(canvas, seat, dials["start"], ring)
     if archetype.closed:
         terrain.pockets(canvas)
-    wanted = start.groups(dials, pond=rng.randint(16, 28))
+    wanted = start.groups(dials, pond=rng.randint(16, 28), woods=spec.woods)
     reach = (terrain.WALLED_CLEARING if walled else terrain.CLEARING) - 4 if archetype.closed else 28.0
     designs = groups.design(canvas, wanted, walled=walled, reach=reach)
     terrain.dig_pit(canvas, archetype)
@@ -80,7 +94,7 @@ def attempt(spec: Spec, number: int) -> Field:
     terrain.middle(canvas, archetype, dials)
     if dials["ponds"] == "ponds":
         ponds.further_out(canvas, archetype)
-    terrain.forests(canvas, archetype)
+    terrain.forests(canvas, archetype, woods=spec.woods)
     heights = finish.heights(canvas, archetype)
     soil = finish.ground(canvas)  # lone trees are not in the forest yet, and stand on open ground
     for x, y in sorted(canvas.forest):
@@ -101,7 +115,7 @@ def make(spec: Spec) -> Field:
             made = attempt(spec, number)
         except NoPlaceError:
             continue
-        found = problems(made)
+        found = problems(made, woods=spec.woods)
         if not found:
             return made
         last = found[0]

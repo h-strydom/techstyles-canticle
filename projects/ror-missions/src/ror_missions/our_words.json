@@ -18,22 +18,21 @@
     "lost": {"screen": "- {} of your first villagers lost", "full": "When all four are dead, the mission is lost. Villagers whom you train later do not count.", "message": "Your four first villagers are dead. The mission is lost."}
   },
   "glory-of-greece-8": {
-    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."],
-    "hints": ["Only a Wonder wins: yours in Egypt, or one that stands to the end of its counter. To defeat your enemies does not."]
+    "also": ["Alternatively, keep a Wonder."],
+    "hints": ["Only a Wonder wins: yours in Egypt, or one that you keep. To defeat your enemies does not."]
   },
   "voices-of-babylon-2": {"defeat": "Alternatively, defeat all enemies."},
   "voices-of-babylon-3": {"defeat": "Alternatively, defeat all enemies."},
   "voices-of-babylon-5": {"defeat": "Alternatively, defeat all enemies."},
-  "voices-of-babylon-6": {"defeat": "Alternatively, defeat all enemies."},
-  "voices-of-babylon-8": {"also": ["- An enemy Wonder wins when its counter ends."]},
   "yamato-1": {
+    "hints": ["Keep the Transport that joins you alive. It is the only one."],
     "lost": {"screen": "- {} Xu Fu lost", "full": "If Xu Fu dies, the mission is lost.", "message": "Xu Fu is dead. The mission is lost."}
   },
-  "yamato-2": {"defeat": "Alternatively, defeat all enemies."},
-  "yamato-3": {"defeat": "Alternatively, defeat all enemies."},
-  "yamato-5": {"defeat": "Alternatively, defeat all enemies."},
+  "yamato-2": {"hints": ["Keep your Transports alive. You cannot build new ones."]},
+  "yamato-3": {"hints": ["Keep the Transports that join you alive. You cannot build new ones."]},
+  "yamato-5": {"hints": ["Keep the Transports that join you alive. You cannot build new ones."]},
   "yamato-8": {
-    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
+    "also": ["Alternatively, keep a Wonder."]
   },
   "reign-of-the-hittites-2": {
     "defeat": "Alternatively, defeat all enemies.",
@@ -41,18 +40,17 @@
   },
   "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."},
   "the-rise-of-rome-3": {"defeat": "Alternatively, defeat all enemies."},
-  "the-rise-of-rome-4": {"also": ["- An enemy Wonder wins when its counter ends."]},
   "the-rise-of-rome-5": {
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- {} Scipio lost", "full": "If Scipio dies, the mission is lost.", "message": "Scipio is dead. The mission is lost."}
   },
-  "ave-caesar-2": {"defeat": "Alternatively, defeat all enemies."},
   "imperium-romanum-3": {"defeat": "Alternatively, defeat all enemies."},
   "imperium-romanum-5": {
-    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
+    "also": ["Alternatively, keep a Wonder."]
   },
   "enemies-of-rome-1": {
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- {} of Hannibal and the elephants lost", "full": "The first of the three who dies loses the mission.", "message": "Hannibal or one of his elephants is dead. The mission is lost."}
-  }
+  },
+  "ave-caesar-2": {"hints": ["Keep your Transports alive. You cannot build new ones."]}
 }

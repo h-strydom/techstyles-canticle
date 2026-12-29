@@ -11,8 +11,25 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Voices of Babylon
+
+- The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
+
+### Yamato
+
+- Island Hopping, Capture and The Canyon of Death: defeating all enemies no longer wins, for the same reason. In The Assassins nothing changes for you.
+- The Assassins, Island Hopping, Capture and The Canyon of Death: when your last Transport is gone and you can no longer win, the mission is lost, and a message says why. When it cannot be said for sure, the message only tells you that no Transport is left. A hint asks you to keep the Transports. Before, you could play on without a way to win.
+
+### Ave Caesar
+
+- The Invasion of Britain: defeating all enemies no longer wins, for the same reason.
+- The Invasion of Britain: the same for your Transports. It is lost when nobody of yours is in Britain any more and nothing can take you there, and a hint asks you to keep the Transports.
+
 ### All missions
 
+- You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
+- The objectives no longer explain that an enemy Wonder wins when its counter ends.
+- A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Allies, guards without a town of ours and enemies who hold something that you need never do.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.

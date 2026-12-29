@@ -18,6 +18,7 @@ from crucible.goals import GOALS
 from crucible.melee.model import Kind
 
 FILE = Path(__file__).parent / "data" / "pool.json"
+_TAKES = ("forbid", "forbid_research", "no_woods")
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class Modifier:
     levels: int = 1  # 0: no last level, so that enemies can grow without a limit
     effects: tuple[Effect, ...] = ()
     proof: Proof | None = None
+    plan: str = ""  # of a rule that takes a possibility, for the Crucible only: the other plan that it asks for
 
 
 @dataclass(frozen=True)
@@ -68,6 +70,7 @@ class _Modifier(TypedDict):
     levels: NotRequired[int]
     effects: NotRequired[list[dict[str, object]]]
     proof: NotRequired[dict[str, str]]
+    plan: NotRequired[str]
 
 
 class _Opponent(TypedDict):
@@ -104,7 +107,11 @@ def _modifier(raw: _Modifier) -> Modifier:
         levels=raw.get("levels", 1),
         effects=tuple(effect(each) for each in raw.get("effects", [])),
         proof=_proof(raw.get("proof", {})),
+        plan=raw.get("plan", ""),
     )
+    takes = any(each.do in _TAKES for each in found.effects) and found.kind is not Kind.CURSE
+    if (takes and not found.plan) or (found.plan and (found.kind is not Kind.GLOBAL or not takes)):
+        raise BadDataError(f"{found.id}: what takes a possibility is a Global, and names the plan that it asks for.")
     if found.kind is not Kind.GLOBAL and found.points <= 0:
         raise BadDataError(f"{found.id}: a Boon helps and a Curse hurts, so its points are above 0.")
     if found.kind is not Kind.CURSE and found.levels != 1:
