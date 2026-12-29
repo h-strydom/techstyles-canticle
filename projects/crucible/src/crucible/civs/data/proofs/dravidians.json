@@ -1,0 +1,13 @@
+{
+ "dravidians/medical_corps": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "5ada2f5ffccb0807",
+   "effects": "466fe27b8e8e1876",
+   "game": "101.103.57257",
+   "match": "bench-830568940 dravidians/medical_corps normal",
+   "results": "projects/crucible/proofs/bench-830568940.json",
+   "targets": "143360775f93f5b0"
+  }
+ }
+}

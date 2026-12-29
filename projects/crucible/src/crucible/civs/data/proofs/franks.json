@@ -1,0 +1,13 @@
+{
+ "franks/mounted_hp": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "2b2ca2f4bebe2518",
+   "effects": "9f13f36c9d449631",
+   "game": "101.103.57257",
+   "match": "bench-350409173 franks/mounted_hp normal",
+   "results": "projects/crucible/proofs/bench-350409173.json",
+   "targets": "96e4ab5f2775de8a"
+  }
+ }
+}
