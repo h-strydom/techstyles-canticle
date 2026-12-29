@@ -5,7 +5,7 @@ import secrets
 from dataclasses import dataclass, replace
 
 from crucible.field import ENEMY, YOU, Field, Kind, Thing
-from crucible.field_maker import make
+from crucible.maps.make import Spec, make
 
 CIVILIZATIONS = {YOU: "BRITONS", ENEMY: "FRANKS"}  # The names of the library.
 RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
@@ -35,7 +35,7 @@ class Battle:
 
     def field(self) -> Field:
         """Return the map as it is played."""
-        field = make(self.seed)
+        field = make(Spec(self.seed))  # Arabia with its usual dials, for you and one enemy
         return _shortened(field) if self.short else field
 
 
@@ -64,4 +64,4 @@ def _shortened(field: Field) -> Field:
             found = _closest_free(taken, field.size, start, kind, away)
             things.append(replace(found, player=player))
             taken |= set(found.tiles())
-    return Field(field.size, tuple(things))
+    return replace(field, things=tuple(things))

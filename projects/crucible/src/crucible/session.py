@@ -8,7 +8,7 @@ from typing import final
 
 from crucible import game_folder, report, scenario_file
 from crucible.battle import Battle, new_mark
-from crucible.field_maker import NoMapError
+from crucible.maps.make import NoMapError
 from crucible.report import Outcome, Report
 
 SCENARIO = "canticle-crucible"  # The old Crucible writes "Crucible", and that file stays as it is.

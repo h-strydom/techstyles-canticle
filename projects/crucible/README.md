@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the first step only, which proves the way to the game and back. One window with a button, one small land map, Britons against Franks and the computer player that the game gives them. It was not yet seen in the game or on Windows.
+**Status:** the first step only, which proves the way to the game and back. One window with a button, a small Arabia, Britons against Franks and the computer player that the game gives them. It was not yet seen in the game or on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: today `page.py` only shows what `session.py` says.
@@ -40,6 +40,31 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 - Task of #4296: the measure of how far each enemy was broken, from 0 to 1: the worth of his units and buildings that you destroyed, against all he had. XS can count it in the game. A fallen enemy is 1. What enemies destroyed of each other does not count. The report carries it, one number for each enemy, into `Result.broken`.
 - The report carries the mark of the load (`Save.mark`), which `progress.start` draws anew each time.
 - Proofs in the packed file, proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+
+## Maps
+
+Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. The battle of today uses Arabia with its usual dials for two players; the other kinds, more players and the dials are not yet reached from the window.
+
+An archetype is data ([`archetypes.py`](src/crucible/maps/archetypes.py)):
+
+```python
+GOLDEN_PIT = Archetype(
+    "Golden Pit",
+    (MIDDLE, START, MINES, FOOD, PREY, PONDS),
+    woodlines=3,
+    forests=3,
+    rim=5,
+    pit=0.15,
+)
+```
+
+A map is asked for with `make(Spec(seed, "golden-pit", teams=(1, 1, 2, 2), dials={"middle": "wood"}))`. The same request gives the same map. The dials and the words on the card are in [`dials.py`](src/crucible/maps/dials.py); what stands around a start, with the sources of the numbers, is in [`start.py`](src/crucible/maps/start.py).
+
+Every map passes [`check.py`](src/crucible/maps/check.py) before it is offered. A try that fails is followed by another one from the same seed, up to 20; after that the seed gives no map, and another seed has to be rolled.
+
+To look at many maps at once, seen from above: `uv run python -m crucible.maps maps.png`. `--kind`, `--players`, `--count`, `--seed` and `--dial name=value` choose what is drawn.
+
+**Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about.
 
 ## The test bench
 
@@ -107,5 +132,6 @@ On Linux the same command makes a file that passes the same self-test. Its windo
 |---|---|---|
 | [AoE2ScenarioParser](https://github.com/KSneijders/AoE2ScenarioParser) 0.9.9 | Writes the scenario | GPL-3.0 ([decision 0011](../../standards/decisions/0011-the-scenario-parser-is-gpl.md)) |
 | [pywebview](https://pywebview.flowrl.com/) 6.2.1 | The window | BSD-3-Clause |
+| [Pillow](https://python-pillow.org/) 12 | Draws the pictures of maps | MIT-CMU |
 | pythonnet, clr_loader, bottle, proxy_tools | Come with pywebview | MIT |
 | [PyInstaller](https://pyinstaller.org/) 6.22.3 | Packs the file. Only for building | GPL-2.0 or later, with an exception that lets the packed program have any licence. Its hooks are partly Apache-2.0 |
