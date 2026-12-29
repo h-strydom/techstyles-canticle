@@ -324,7 +324,7 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             f"gl-{age.lower().replace(' ', '-')}": max(0, round((when + later) * MINUTE))
             for age, when in town.get("ages", {}).items()
         },
-        **_saved(town, share.minutes * minute),
+        **_saved(town, share.minutes * minute, villagers),
         **_wonder(town, level, share.minutes * minute, villagers),
         **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
@@ -346,7 +346,7 @@ def _shipped(settings: Settings, level: str, minute: float) -> dict[str, int]:
     return found
 
 
-def _saved(town: Town, minute: float) -> dict[str, int]:
+def _saved(town: Town, minute: float, villagers: int) -> dict[str, int]:
     if "keeps_food" not in town:
         return {}
     _, begins, ends = town["keeps_food"]
@@ -354,6 +354,7 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
         "gl-keeps-end": round(ends * minute),
         "gl-keeps-from": round(begins * minute),
         "gl-keeps-span": round((ends - begins) * minute),
+        "gl-keeps-step": max(1, round(100 / villagers)),  # The share of one villager.
     }
 
 

@@ -4,11 +4,11 @@
       "army": [],
       "town": {
         "wood": 200,
-        "villagers": 16,
-        "gather": [60, 40, 0, 0],
+        "villagers": 12,
+        "gather": [44, 56, 0, 0],
         "builds": {"Market": 1},
         "ages": {},
-        "keeps_food": [2000, 14, 40]
+        "keeps_food": [2000, 0, 40]
       },
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 10},

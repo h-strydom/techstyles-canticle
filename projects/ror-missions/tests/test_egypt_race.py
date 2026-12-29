@@ -22,10 +22,11 @@ ORIGINAL = next(load(mission) for mission in all_missions(KEPT) if short_name(mi
 AMOUNT = 2000
 AHEAD = 300  # Food. So far before the pace he may be, a little more than one step of the line.
 BEHIND = 400  # Food. So far behind he may fall with nobody in his way: a wave of soldiers at once.
-ARRIVES = {"standard": (60, 62.5), "moderate": (40, 42.5), "hard": (30, 32.5)}  # Minutes, as approved.
+# Minutes: as approved, and no more than two sooner (#4333).
+ARRIVES = {"standard": (58, 62.5), "moderate": (38, 42.5), "hard": (28, 32.5)}
 
 
-def _start(player: Player, his: Settings) -> dict[str, int]:
+def start_of(player: Player, his: Settings) -> dict[str, int]:
     names = [object_name(thing.kind) for thing in player.objects]
     return {
         "food": player.food + his.get("town", {}).get("food", 0),
@@ -41,7 +42,7 @@ def _start(player: Player, his: Settings) -> dict[str, int]:
 def _course(level: str) -> list[float]:
     built = wanted(ORIGINAL, MISSION, switched_on())
     his = all_settings()[MISSION]["2"]
-    return course(his, level, _start(built.players[1], his), script_for(built, MISSION, 2))
+    return course(his, level, start_of(built.players[1], his), script_for(built, MISSION, 2))
 
 
 def _pace(level: str, second: int) -> float:

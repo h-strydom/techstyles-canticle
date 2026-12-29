@@ -157,13 +157,10 @@ def test_lower_egypt_saves_its_food_for_the_race() -> None:
 
 
 def test_lower_egypt_is_not_done_before_its_time() -> None:
-    """With an eighth missing nobody gathers food any more, until the last minute has come."""
-    listed = rules(_script("6", 2))
-    (brake,) = (rule for rule in listed if "(food-amount >= 1750)" in rule)
-    assert "(up-compare-goal gl-time g:< gl-keeps-end)" in brake
-    assert "(set-goal gl-keeps-wood 1)" in brake
-    (to_wood,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
-    assert "(goal gl-keeps-wood 1)" in to_wood
+    """With an eighth missing he keeps nothing for the goal until the last minute has come, and spends what comes in."""
+    (saves,) = (rule for rule in rules(_script("6", 2)) if "gl-keeps-over c:< 0)" in rule)
+    assert "(food-amount < 1750)" in saves
+    assert "(up-compare-goal gl-time g:>= gl-keeps-end)" in saves
 
 
 def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:
