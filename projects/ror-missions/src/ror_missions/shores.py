@@ -5,13 +5,15 @@ import math
 from collections import Counter
 from collections.abc import Iterator
 
-from ror_missions.camps import BUILDINGS, camps
+from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS, camps
+from ror_missions.conversion import left_out
 from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.reach import CLOSED, SMALLEST, Ground, pieces
 
 NEAR = 8  # Tiles around the middle of a camp.
+ABOUT = 30  # Tiles. So near to where the passengers board stands who can board (landing.py).
 BEACH = 2  # The ground of the original.
 ASHORE = 40  # So near to its beach stands whoever a transport has brought, in tiles.
 MAKERS = frozenset({"Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy"})
@@ -171,14 +173,24 @@ def _from_the_way(point: tuple[int, int], one: tuple[int, int], other: tuple[int
 
 
 def boarding(player: Player, harbour: tuple[int, int] | None) -> tuple[int, int] | None:
-    """Give where the passengers go aboard: the harbour, or else where his transport or his Dock stands."""
+    """Give where the passengers go aboard: the harbour, or else where his transport or his Dock stands.
+
+    Of several the one with most of his soldiers and Barracks about, or a ship is filled from where nobody is.
+    """
     if harbour:
         return harbour
+    men = [each for each in player.objects if object_name(each.kind) in MAKERS or _on_foot(each)]
     for name in ("Light Transport", "Heavy Transport", "Dock"):
-        for each in player.objects:
-            if object_name(each.kind) == name:
-                return int(each.x), int(each.y)
+        places = [(int(each.x), int(each.y)) for each in player.objects if object_name(each.kind) == name]
+        if places:
+            return max(places, key=lambda at: sum(math.dist(at, (each.x, each.y)) <= ABOUT for each in men))
     return None
+
+
+def _on_foot(thing: Object) -> bool:
+    name = object_name(thing.kind)
+    others = BUILDINGS | WALLS | SCENERY | CAPTURED | WARSHIPS | {"Villager"}
+    return name not in others and "Transport" not in str(name) and not left_out(thing.kind)
 
 
 def circle(original: Original, player: Player, shores: list[tuple[int, int]], start: tuple[int, int]) -> int:

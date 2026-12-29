@@ -105,7 +105,10 @@ def test_a_late_wave_can_be_smaller_than_the_one_before(mission: str, number: in
 
 
 def test_the_elam_raiders_keep_guards_beside_their_artifact() -> None:
-    assert any("gl-guarded" in rule for rule in _rules("voices-of-babylon-2", 4))
+    rules = _rules("voices-of-babylon-2", 4)
+    assert any("(up-create-group 0 0 c: guard)" in rule for rule in rules)
+    (boards,) = (rule for rule in rules if "up-create-group 0 0 c: landing)" in rule)
+    assert "g:== gl-guard-mark" in boards
 
 
 @pytest.mark.parametrize(

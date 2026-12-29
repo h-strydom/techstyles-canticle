@@ -62,7 +62,7 @@ def test_the_waves_of_ships_and_the_transport_leave_each_other_alone(mission: st
 
 def test_the_artifact_of_the_libyans_keeps_a_guard() -> None:
     assert all_settings()["ascent-of-egypt-10"]["2"].get("landing", {}).get("guards", 0) > 0
-    assert "(up-get-point-distance gl-post-x gl-guard-x gl-guarded)" in _script("ascent-of-egypt-10")
+    assert "(up-create-group 0 0 c: guard)" in _script("ascent-of-egypt-10")
 
 
 def test_the_canaanites_land_for_the_whole_mission_and_more_often_on_a_higher_level() -> None:

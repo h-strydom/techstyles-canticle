@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- An enemy who lands soldiers lands again after the first time: the guards he leaves at home are so many of his soldiers, not everybody near them, and his ship fetches the next ones from his Dock.
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
 
 ### Ascent of Egypt

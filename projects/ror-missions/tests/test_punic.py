@@ -6,7 +6,7 @@ from campaign import Campaign
 from ror_missions import settings
 from ror_missions.camps import BUILDINGS
 from ror_missions.names import object_name
-from ror_missions.settings import numbers
+from ror_missions.settings import numbers, rome_id
 from ror_missions.shores import beaches
 
 CAMPAIGN = "the-first-punic-war"
@@ -81,10 +81,10 @@ def test_the_beaches_are_free_of_all_that_stands_and_there_is_a_second_one(missi
 
 def test_the_guard_of_the_war_chest_of_mylae_never_boards() -> None:
     original, text = MISSIONS["2"], OURS.script("2", 2)
-    (chest,) = (each for each in original.players[1].objects if object_name(each.kind) == "War Chest")
-    assert f"(set-goal gl-post-x {int(chest.x)})" in text
+    assert any(object_name(each.kind) == "War Chest" for each in original.players[1].objects)
+    assert f"(up-find-local c: {rome_id('War Chest')} c: 1)" in text
     (boards,) = (rule for rule in text.split("(defrule") if "up-create-group 0 0 c: landing)" in rule)
-    assert boards.index("up-remove-objects 1 44 g:<= gl-guarded") < boards.index("up-create-group")
+    assert boards.index("up-remove-objects 1 73 g:== gl-guard-mark") < boards.index("up-create-group")
 
 
 def test_mylae_trains_enough_swordsmen_beside_those_who_cannot_reach_the_ship() -> None:

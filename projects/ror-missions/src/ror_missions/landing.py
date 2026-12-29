@@ -31,8 +31,6 @@ class Landing:
     near: int = 30  # Only those who are so near to the ship go aboard.
     inland: int = ASHORE  # Whoever is so near to the beach is ashore.
     spare: Tile | None = None  # Where it goes when the person has built on the beach.
-    guards: int = 0  # So many never board: those nearest to what they guard.
-    post: Tile | None = None  # What they guard. Without it, their home.
     escort: bool = False  # The warships go with the ship.
     harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
     waits: tuple[int, ...] = ()  # The numbers of the triggers that must all have come before the first landing.
@@ -77,10 +75,8 @@ def by_sea(plan: Landing) -> str:
     part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
     if plan.harbour:
         part = _into(part, "; guards-stay\n", _harbour(plan.harbour) + "; guards-stay\n")
-    if plan.guards:
-        away = ("up-set-target-point gl-post-x", "up-remove-objects search-local object-data-distance g:<= gl-guarded")
-        part = _into(part, "; guards-stay\n", _guards(plan))
-        part = _into(part, "    ; guards-leave\n", "".join(f"    ({action})\n" for action in away))
+        # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
+        part = _into(part, in_numbers("    (up-get-point position-object gl-harbour-x)\n"), "")
     # In front of the rules that turn the timer.
     part = _into(part, "; escort\n", _escort(plan.firing) + _clears() if plan.escort else "")
     if plan.waits:
@@ -348,35 +344,6 @@ def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
         )
     rules.rule([*found, "up-compare-goal gl-aim-best c:<= ship-reach"], ["set-goal gl-aim 1"])
     rules.rule(found, ["up-modify-goal gl-aim-next c:+ 1"])
-
-
-def _guards(plan: Landing) -> str:
-    """Return the rules that say how near to their post the guards stand. Nobody so near goes aboard."""
-    rules = Rules()
-    for name, value in {"gl-post-x": 122, "gl-post-y": 123, "gl-guarded": 124, "gl-guard-x": 127}.items():
-        rules.constant(name, value)
-    when = ["timer-triggered 6", "goal gl-landing-step 0", "up-compare-goal gl-time g:>= gl-landing-at"]
-    post = (
-        [f"set-goal gl-post-x {plan.post[0]}", f"set-goal gl-post-y {plan.post[1]}"]
-        if plan.post
-        else ["up-copy-point gl-post-x gl-home-x"]
-    )
-    rules.rule(
-        when,
-        [
-            "up-full-reset-search",
-            *post,
-            "up-set-target-point gl-post-x",
-            *(f"up-find-local c: {kind}-class c: 40" for kind in ("infantry", "archery", "cavalry")),
-            "up-clean-search search-local object-data-distance search-order-asc",
-            "set-goal gl-guarded 999",  # With no more soldiers than guards, nobody boards.
-        ],
-    )
-    rules.rule(
-        [*when, f"up-set-target-object search-local c: {plan.guards - 1}"],
-        ["up-get-point position-object gl-guard-x", "up-get-point-distance gl-post-x gl-guard-x gl-guarded"],
-    )
-    return "\n".join(rules.lines) + "\n\n"
 
 
 def _spare(tile: Tile, water: Tile) -> str:
