@@ -19,6 +19,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Farming: the enemy's farmers stay on their Farms, one more or fewer at a time, and its food rises from the start of the mission. It has fewer villagers and Farms, and still wins at about the same minute. Before, all its farmers left for the wood for minutes at a time.
 - Naval Warfare, on Hard: the enemy keeps no more warships than its waves need, so it no longer fills the sea or leaves its landings without wood.
 - Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
 - Naval Warfare and Siege in Canaan, on Hard: an enemy whose town has no land for Houses no longer stands without room for more people, so his ship waves and soldiers go on.
