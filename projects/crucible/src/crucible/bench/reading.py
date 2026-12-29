@@ -27,7 +27,7 @@ AGE_UP_AT = {11: 101, 17: 102, 23: 103}  # The second, and the game's number of 
 HEAL_AT = 30
 WATCH_AT = HEAL_AT + WAIT
 _PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
-HURT_IN_A_ROW = 12
+HURT_IN_A_ROW = 24
 
 
 def _read(line: Line, unit: int) -> list[str]:
@@ -85,7 +85,7 @@ def _hurt(found: Plan, starts: dict[int, tuple[int, int]]) -> tuple[list[str], l
         y, x = divmod(placed.get(line.player, 0), HURT_IN_A_ROW)
         placed[line.player] = placed.get(line.player, 0) + 1
         left, top = starts[line.player]
-        spot = f"xsVectorSet({left + 4 * x}.5, {top + 4 * y}.5, 0.0)"
+        spot = f"xsVectorSet({left + 2 * x}.5, {top + 2 * y}.5, 0.0)"  # Room for all of a control.
         flags.append(f"int crucibleHurt{number} = -1;")
         steps.append(f"crucibleHurt{number} = xsCreateUnit({line.key.number}, {line.player}, {spot});")
         steps.append(f"xsSetUnitHitpoints(crucibleHurt{number}, 1.0);")

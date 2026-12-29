@@ -1,15 +1,17 @@
 """What the played matches showed about the game, and what a match must therefore do."""
 
+import re
 from pathlib import Path
+from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
 from bench_matches import content, planned
 
 from crucible.bench import reading, scenario
-from crucible.bench.group import CONTROL
+from crucible.bench.group import CONTROL, Chosen, choose, matches
 from crucible.bench.judge import PROVEN, WRONG, judge
-from crucible.bench.plan import Line, Plan
+from crucible.bench.plan import Line, Plan, plan
 from crucible.bench.result import read
 from crucible.civs.load import load
 from scenarios.library import opened
@@ -113,3 +115,25 @@ def test_what_is_added_stays_added_when_the_game_makes_a_number_grow() -> None:
     (said,) = judge(catalogue, found, read(content(found, game), found.mark))
 
     assert said.what == PROVEN
+
+
+def test_hurt_units_stay_in_the_square_of_their_player(tmp_path: Path) -> None:
+    """A control hurts one unit for every number of every subject. In a neighbour's square they stand on buildings."""
+    catalogue = load()
+    both = [choose(catalogue, key, "perfect") for key in ("georgians/mounted_regen", "bengalis/ship_regen")]
+    (match,) = matches([each for each in both if isinstance(each, Chosen)])
+    found = plan(catalogue, match, "canticle-bench-1", 123456)
+    path = tmp_path / "match.aoe2scenario"
+
+    scenario.write(catalogue, found, path)
+
+    text = "\n".join(str(getattr(e, "message", "")) for t in opened(path).trigger_manager.triggers for e in t.effects)
+    spots = cast(
+        "list[tuple[str, str, str]]",
+        re.findall(r"crucibleHurt\d+ = xsCreateUnit\(\d+, (\d+), xsVectorSet\((\d+)\.5, (\d+)\.5", text),
+    )
+    assert len(spots) > 120
+    for player, x, y in ((int(p), int(x), int(y)) for p, x, y in spots):
+        row, column = divmod(player - 1, 3)
+        assert 4 + column * 64 <= x < 4 + (column + 1) * 64
+        assert 4 + row * 64 <= y < 4 + (row + 1) * 64
