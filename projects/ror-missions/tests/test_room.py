@@ -13,6 +13,7 @@ from ror_missions.army_defaults import with_army
 from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import left_out
+from ror_missions.economy import settle
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
@@ -63,11 +64,11 @@ GIVEN = {
     ("the-rise-of-rome-6", 4): 19,
     ("voices-of-babylon-8", 2): 12,
     # Towns without land for their Houses (`crowded`): room for all that they want.
-    ("ascent-of-egypt-10", 2): 54,
-    ("ascent-of-egypt-12", 2): 84,
+    ("ascent-of-egypt-10", 2): 61,
+    ("ascent-of-egypt-12", 2): 90,
     ("glory-of-greece-3", 3): 27,
-    ("voices-of-babylon-2", 3): 30,
-    ("reign-of-the-hittites-3", 3): 47,
+    ("voices-of-babylon-2", 3): 41,
+    ("reign-of-the-hittites-3", 3): 57,
 }
 ADD = 2  # The operation of a trigger. Another one would set the room, and take away that of his Houses.
 MOST = 200  # The population limit of every player.
@@ -129,3 +130,28 @@ def test_a_town_without_land_for_houses_has_room_for_all_it_wants(mission: str, 
     villagers = max(numbers(level, his)["gl-villagers-wanted"] for level in SHARES)
     added = sum(amount for _, _, amount in _given().get((mission, number), []))
     assert 4 * sum(name in ("House", "Town Center") for name in names) + added >= people + villagers + most
+
+
+LANDLESS = [
+    (mission, int(number))
+    for mission, players in all_settings().items()
+    for number, his in players.items()
+    if his.get("town", {}).get("crowded")
+]
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDLESS)
+def test_a_town_without_land_has_room_for_all_that_its_script_wants(mission: str, number: int) -> None:
+    """Egypt 10 on Hard stood at 74 of 74 with 900 wood: the script wanted 40 villagers, and the room was for 33."""
+    original = load(MISSIONS[mission])
+    player = wanted(original, mission, Comfort()).players[number - 1]
+    names = [object_name(thing.kind) for thing in player.objects if not left_out(thing.kind)]
+    people = sum(name not in BUILDINGS | WALLS | SCENERY | CAPTURED for name in names)
+    room = 4 * sum(name in ("House", "Town Center") for name in names)
+    his = settle(player, all_settings()[mission][str(number)])
+    for level in SHARES:
+        found = numbers(level, with_army(his, player))
+        soldiers = sum(value for name, value in found.items() if name.startswith("gl-wanted-"))
+        wants = found["gl-villagers-wanted"] + soldiers
+        ((_, _, added),) = _given()[mission, number]
+        assert room + added >= min(MOST, people + wants), level

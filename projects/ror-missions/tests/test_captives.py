@@ -22,6 +22,7 @@ from ror_missions.layout import laid_out, short_name, wanted
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.settings import all_settings
+from ror_missions.standing import ROCK
 from scenarios.library import Scenario, Trigger
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
@@ -87,7 +88,15 @@ def test_a_trigger_makes_each_of_them_yours_on_his_tile(mission: str) -> None:
     }
     for thing in _men(MISSIONS[mission], mission):
         x, y = (int(each) for each in on_grid(new_object(thing.kind), thing.x, thing.y))
-        assert (new_object(thing.kind), x, y) in made, f"{object_name(thing.kind)} at ({x}, {y})"
+        rocks = any(
+            (int(each.x), int(each.y)) == (x, y) and not left_out(each.kind) and new_object(each.kind) == ROCK
+            for each in MISSIONS[mission].neutral
+        )
+        reach = 1 if rocks else 0  # Nobody is made on rocks (standing.py).
+        near = [
+            (a, b) for kind, a, b in made if kind == new_object(thing.kind) and max(abs(a - x), abs(b - y)) <= reach
+        ]
+        assert near, f"{object_name(thing.kind)} at ({x}, {y})"
 
 
 @pytest.mark.parametrize("mission", DANGER)
@@ -102,3 +111,7 @@ def test_no_condition_asks_for_one_who_is_not_there_yet(mission: str) -> None:
         if each.condition_type != ConditionId.OR and each.unit_object in gone
     ]
     assert not asked
+
+
+def made_triggers(mission: str) -> list[Trigger]:
+    return _made(mission)[2]

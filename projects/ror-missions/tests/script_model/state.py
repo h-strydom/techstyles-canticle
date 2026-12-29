@@ -33,6 +33,8 @@ class State:
     level: int  # 3 Easy, 2 Moderate, 1 Hard, as a script counts them.
     assumed: Assumptions
     home: Spot
+    # The seconds in which the camp of the person can be seen.
+    sight: tuple[int, int] = field(default=(0, 10**6), kw_only=True)
     goals: dict[int, int] = field(default_factory=dict)
     time: int = 0
     timers: dict[int, int] = field(default_factory=dict)
