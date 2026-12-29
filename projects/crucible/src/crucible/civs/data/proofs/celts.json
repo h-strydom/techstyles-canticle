@@ -1,13 +1,1 @@
-{
- "celts/furor_celtica": {
-  "normal": {
-   "date": "2026-12-29",
-   "delivered": "808e92b1d54deb1e",
-   "effects": "47e2e6c6abd5758b",
-   "game": "101.103.57257",
-   "match": "bench-350409173 celts/furor_celtica normal",
-   "results": "projects/crucible/proofs/bench-350409173.json",
-   "targets": "eda2071ac68be8c9"
-  }
- }
-}
+{}

@@ -1,6 +1,8 @@
 from itertools import combinations
 from pathlib import Path
 
+from AoE2ScenarioParser.datasets.object_support import Civilization  # pyright: ignore[reportMissingTypeStubs] it has none
+
 from crucible.battle import Battle
 from crucible.bench.__main__ import main
 from crucible.bench.group import CONTROL, MOST_LINES, Chosen, choose, matches
@@ -53,3 +55,37 @@ def test_a_battle_gives_its_pieces_with_the_same_script(tmp_path: Path) -> None:
 
     assert "crucibleGive" in said
     assert "cMulAttribute" in said
+
+
+def test_each_civilization_of_a_match_has_its_own_control_and_each_match_a_trap(tmp_path: Path) -> None:
+    names = ["britons/shepherds:removed", "japanese/yasama:removed", "franks/mounted_hp:removed"]
+
+    assert main(["make", *names, "celts/furor_celtica:normal", "--trap", "--out", str(tmp_path)]) == 0
+
+    (path,) = tmp_path.glob("*.plan.json")
+    found = load_plan(path)
+    civilizations = dict(found.civilizations)
+    assert set(civilizations.values()) == {"BRITONS", "JAPANESE", "FRANKS"}
+    for each in found.subjects:
+        assert civilizations[each.control] == civilizations[each.player]
+        assert each.control not in {other.player for other in found.subjects}
+    assert [each.twisted for each in found.subjects].count(True) == 1
+
+
+def test_what_was_asked_for_first_is_in_the_first_match() -> None:
+    catalogue = load()
+    every = [choose(catalogue, key, version) for key, piece in catalogue.pieces.items() for version in piece.versions]
+    chosen = [each for each in every if isinstance(each, Chosen)]
+
+    found = matches(chosen, lambda each: int(each.key != "japanese/yasama"))
+
+    assert "japanese/yasama" in {v.key for _, versions in found[0].players for v in versions}
+
+
+def test_every_civilization_that_a_match_can_need_is_known_to_the_scenario() -> None:
+    catalogue = load()
+    names = [choose(catalogue, key, "removed") for key, piece in catalogue.pieces.items() if piece.slot != "team"]
+
+    for each in names:
+        if isinstance(each, Chosen):
+            assert each.civilization in Civilization.__members__

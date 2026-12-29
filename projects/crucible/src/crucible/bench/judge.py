@@ -1,8 +1,9 @@
 """Says of each version of a match whether it is proven, wrong, or could not be measured."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
-from crucible.bench.group import CONTROL, Chosen, Refused, choose
+from crucible.bench.group import Chosen, Refused, choose
 from crucible.bench.measures import (
     AGE,
     ATTRIBUTE,
@@ -61,11 +62,6 @@ def _roundings(key: Key, found: list[Measure], age: int) -> int:
     return sum(each.key == key and each.op == "times" and each.age <= age for each in found)
 
 
-def _unclear(key: Key, control: float) -> bool:
-    """Say whether the control's reading may be what a unit without this class reads, which no match has shown."""
-    return key.kind == ATTRIBUTE and key.attribute in _ARMED and control < 0
-
-
 def _stages(key: Key) -> tuple[int, ...]:
     if key.kind in (COUNT, HEALED):
         return (WATCH_STAGE,)
@@ -78,15 +74,21 @@ def _stages(key: Key) -> tuple[int, ...]:
 class _Match:
     plan: Plan
     values: Values
+    lacks: Mapping[str, list[int]]
+
+    def lacking(self, key: Key) -> bool:
+        if key.kind != ATTRIBUTE or key.attribute not in _ARMED:
+            return False
+        return key.number in self.lacks.get(f"{key.attribute}:{key.damage_class}", [])
 
     def value(self, player: int, key: Key, stage: int) -> float | None:
         line = Line(player, key)
         return self.values.get((self.plan.lines.index(line), stage)) if line in self.plan.lines else None
 
-    def age_fault(self, player: int, stage: int) -> str:
+    def age_fault(self, subject: Subject, stage: int) -> str:
         if stage == WATCH_STAGE:
             return ""
-        for who in (CONTROL, player):
+        for who in (subject.control, subject.player):
             if self.value(who, Key(AGE), stage) != max(stage - 1, 0):
                 return f"stage {stage}: the age is missing or not the one that was asked for"
         return ""
@@ -99,19 +101,22 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
     twist = subject.twisted
     for key in dict.fromkeys(each.key for each in found):
         for stage in _stages(key):
-            control, got = match.value(CONTROL, key, stage), match.value(subject.player, key, stage)
-            if fault := match.age_fault(subject.player, stage):
+            control, got = match.value(subject.control, key, stage), match.value(subject.player, key, stage)
+            if fault := match.age_fault(subject, stage):
                 missing.append(fault)
                 continue
             if control is None or got is None or (key.kind == HEALED and min(control, got) <= 0):
                 missing.append(f"{key.kind} {key.number} stage {stage}: no reading")
                 continue
-            if _unclear(key, control):
-                said = f"the control reads {control:g}, and no match has shown what a missing class reads as"
+            lacking = match.lacking(key)
+            if lacking and control >= 0:
+                said = f"the data says that it has no such class, and the control reads {control:g}"
                 missing.append(f"{key.kind} {key.number}/{key.attribute}: {said}")
                 continue
-            expected = control if stage == 0 else _applied(key, control, found, stage - 1)
-            roundings = 0 if stage == 0 else _roundings(key, found, stage - 1)
+            # What a unit does not have, the game does not add to.
+            unchanged = stage == 0 or lacking
+            expected = control if unchanged else _applied(key, control, found, stage - 1)
+            roundings = 0 if unchanged else _roundings(key, found, stage - 1)
             if twist and stage == _stages(key)[-1]:
                 twist = False
                 expected += 1 + 2 * tolerance(key, expected, roundings)
@@ -122,12 +127,12 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
     return wrong, missing
 
 
-def _shows(match: _Match, effect: list[Measure]) -> bool:
+def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     """Say whether some reading would differ without this effect."""
     for each in effect:
         for stage in _stages(each.key):
-            control = match.value(CONTROL, each.key, stage)
-            if stage == 0 or control is None or _unclear(each.key, control):
+            control = match.value(subject.control, each.key, stage)
+            if stage == 0 or control is None or match.lacking(each.key):
                 continue
             with_it = _applied(each.key, control, [each], LAST_STAGE)
             if abs(with_it - control) > tolerance(each.key, with_it):
@@ -156,12 +161,12 @@ def _compared(catalogue: Catalogue, match: _Match, subject: Subject, chosen: Cho
     if subject.twisted:
         return Verdict(subject, NOT_MEASURABLE, "it was to be expected wrongly and was not")
     for effect in effects_of(catalogue.piece(subject.key), subject.version):
-        if not _shows(match, measures(catalogue, effect)):
+        if not _shows(match, subject, measures(catalogue, effect)):
             return Verdict(subject, NOT_MEASURABLE, f"{effect.do} {effect.stat} changes nothing that was read")
     return Verdict(subject, PROVEN)
 
 
 def judge(catalogue: Catalogue, plan: Plan, values: Values) -> list[Verdict]:
     """Give the verdict on each version of a match."""
-    match = _Match(plan, values)
+    match = _Match(plan, values, catalogue.lacks)
     return [_judge(catalogue, match, subject) for subject in plan.subjects]

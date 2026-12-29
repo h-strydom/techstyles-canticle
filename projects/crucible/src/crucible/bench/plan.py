@@ -4,7 +4,7 @@ import json
 from collections.abc import Set as AbstractSet
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from crucible.bench.group import CONTROL, Match
 from crucible.bench.measures import AGE, Key
@@ -27,6 +27,7 @@ class Subject:
     twisted: bool = False
     delivered: str = ""
     targets: str = ""
+    control: int = CONTROL
 
 
 @dataclass(frozen=True)
@@ -48,23 +49,29 @@ class Plan:
     subjects: tuple[Subject, ...]
     lines: tuple[Line, ...]
     probes: tuple[Key, ...] = ()  # Read for the control only, to learn what the game says. No piece hangs on them.
+    civilizations: tuple[tuple[int, str], ...] = ()  # Of every player.
 
 
 def plan(catalogue: Catalogue, match: Match, name: str, mark: int, twisted: AbstractSet[str] = _NONE) -> Plan:
     """Give the plan of a match. `twisted` holds "key:version" of the versions to expect wrongly."""
     subjects: list[Subject] = []
     lines: dict[Line, None] = {}
+    controls = dict(match.controls)
     for player, chosen in match.players:
+        control = controls.get(player, CONTROL)
         for each in chosen:
             version = effects_of(catalogue.piece(each.key), each.version)
             now = sent(catalogue, version)
-            wrong = f"{each.key}:{each.version}" in twisted
-            subjects.append(Subject(player, each.key, each.version, digest(version), wrong, now.delivered, now.targets))
-            for who in (CONTROL, player):
+            wrong = each.trap or f"{each.key}:{each.version}" in twisted
+            subjects.append(
+                Subject(player, each.key, each.version, digest(version), wrong, now.delivered, now.targets, control)
+            )
+            for who in (control, player):
                 lines.update(dict.fromkeys(Line(who, m.key) for m in each.measures))
-    for who in sorted({CONTROL, *(player for player, _ in match.players)}):
+    for who in sorted({number for each in subjects for number in (each.control, each.player)}):
         lines[Line(who, Key(AGE))] = None
-    return Plan(name, mark, match.civilization, match.watched, tuple(subjects), tuple(lines))
+    found = Plan(name, mark, match.civilization, match.watched, tuple(subjects), tuple(lines))
+    return replace(found, civilizations=match.civilizations)
 
 
 class _Line(TypedDict):
@@ -82,6 +89,7 @@ class Stored(TypedDict):
     subjects: list[dict[str, object]]
     lines: list[_Line]
     probes: list[dict[str, object]]
+    civilizations: NotRequired[list[tuple[int, str]]]
 
 
 def stored(found: Plan) -> str:
@@ -94,7 +102,8 @@ def from_stored(raw: Stored) -> Plan:
     lines = tuple(Line(each["player"], Key(**each["key"])) for each in raw["lines"])  # pyright: ignore[reportArgumentType] written by `stored`
     subjects = tuple(Subject(**each) for each in raw["subjects"])  # pyright: ignore[reportArgumentType] written by `stored`
     probes = tuple(Key(**each) for each in raw["probes"])  # pyright: ignore[reportArgumentType] written by `stored`
-    return Plan(raw["name"], raw["mark"], raw["civilization"], raw["watched"], subjects, lines, probes)
+    civilizations = tuple((number, civ) for number, civ in raw.get("civilizations", []))
+    return Plan(raw["name"], raw["mark"], raw["civilization"], raw["watched"], subjects, lines, probes, civilizations)
 
 
 def probing(found: Plan, probes: tuple[Key, ...]) -> Plan:

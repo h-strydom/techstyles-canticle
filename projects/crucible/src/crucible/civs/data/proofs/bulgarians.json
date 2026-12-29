@@ -9,16 +9,5 @@
    "results": "projects/crucible/proofs/bench-350409173.json",
    "targets": "9895afa86827a2e2"
   }
- },
- "bulgarians/stirrups": {
-  "normal": {
-   "date": "2026-12-29",
-   "delivered": "8e335b5e3cb84b99",
-   "effects": "d40c04c3310ff154",
-   "game": "101.103.57257",
-   "match": "bench-350409173 bulgarians/stirrups normal",
-   "results": "projects/crucible/proofs/bench-350409173.json",
-   "targets": "80e218df089299c5"
-  }
  }
 }

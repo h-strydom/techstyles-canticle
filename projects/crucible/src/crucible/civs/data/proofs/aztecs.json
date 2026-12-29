@@ -1,13 +1,1 @@
-{
- "aztecs/garland_wars": {
-  "normal": {
-   "date": "2026-12-29",
-   "delivered": "4963bebdac86743c",
-   "effects": "5dc4923a2919015a",
-   "game": "101.103.57257",
-   "match": "bench-350409173 aztecs/garland_wars normal",
-   "results": "projects/crucible/proofs/bench-350409173.json",
-   "targets": "55bc3332631ecb00"
-  }
- }
-}
+{}
