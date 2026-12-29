@@ -4,7 +4,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from ror_missions.army import brings_siege
-from ror_missions.bowmen import nearest, wanted_at_home, with_bowmen
+from ror_missions.bowmen import nearest, room_for_one, shooters_first, wanted_at_home, with_bowmen
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
@@ -328,10 +328,10 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
-        kinds = _kinds(attack)
+        kinds = shooters_first(_kinds(attack))
         for name, value in goals(kinds).items():
             rules.constant(name, value)
-        first = _first(settings, f"c: {ALL_OF_OURS}")
+        first = [*_first(settings, f"c: {ALL_OF_OURS}"), *room_for_one(settings, _stays(settings, leads))]
         picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
         picks, anew = _anew(settings, mixed(picking))
     else:

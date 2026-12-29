@@ -30,7 +30,7 @@
       }
     },
     "4": {
-      "town": {"villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Stable": 1}, "ages": {"Iron Age": 35}},
+      "town": {"stone": 600, "villagers": 14, "gather": [55, 30, 15, 0], "builds": {"Market": 1, "Government Center": 1, "Temple": 1, "Stable": 1}, "ages": {"Iron Age": 35}},
       "researches": ["Cavalry"],
       "trains": {"Cavalry": 10, "Scout": 5},
       "guards": 2,

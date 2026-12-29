@@ -38,7 +38,7 @@ LATE = {
     "ascent-of-egypt-12": {
         *("Improved Bowman", "Short Swordsman", "Chariot", "Chariot Archer", "War Elephant", "Stone Thrower"),
     },
-    "glory-of-greece-2": {"Scout", "Short Swordsman", "Hoplite"},
+    "glory-of-greece-2": {"Scout", "Short Swordsman", "Hoplite", "Bowman"},
 }
 UPGRADED = {"ascent-of-egypt-12": {492, 77}, "glory-of-greece-2": set[int]()}  # Composite Bowman, Long Swordsman.
 ARMOUR = {

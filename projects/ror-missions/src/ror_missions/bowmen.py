@@ -26,8 +26,9 @@ BESIDE = frozenset({"Scout Ship", "War Galley", "Light Transport", "Fishing Boat
 )
 MADE_AT = (("Bowman", "Archery Range"), ("Slinger", "Barracks"))  # The first that he can have.
 ANY_TOWN = ("House", "Storage Pit", "Granary", "Farm")  # The general town script builds these.
+AT_A_TIME = 19  # A rule holds 20 facts and actions, and one of them is its fact.
 CLASSES = ("archery-class", "cavalry-archer-class", "slinger-class")
-GOALS = {"gl-bows": 443, "gl-others": 444}
+GOALS = {"gl-bows": 97, "gl-others": 98}
 
 
 def _walks(settings: Settings) -> bool:
@@ -35,6 +36,11 @@ def _walks(settings: Settings) -> bool:
     attack = settings.get("attack", {})
     by_land = bool(attack) and attack.get("how", "") == ""
     return by_land or "landing" in settings
+
+
+def _picked(settings: Settings) -> bool:
+    """Say whether his waves are picked among soldiers on land, and some of those whom he trains shoot."""
+    return not settings.get("attack", {}).get("how") and any(kind in SHOOT for kind in settings.get("trains", {}))
 
 
 def _stays(settings: Settings, kind: str) -> bool:
@@ -88,36 +94,69 @@ def with_bowmen(settings: Settings, player: Player) -> Settings:
     return settings
 
 
-def wanted_at_home(rules: Rules, settings: Settings, stays: Sequence[str], size: str) -> list[str]:
-    """Count who stands at home and shoots, and give what a wave waits for: one of them, or the end of its patience.
+def shooters_first(kinds: Sequence[str]) -> tuple[str, ...]:
+    """Give those who shoot the first places of a wave that shares them: the smallest holds one of them."""
+    return tuple(sorted(kinds, key=lambda kind: kind not in CLASSES))
 
-    Where the wave picks the nearest of all, `gl-others` says how many of the others fit beside those who shoot.
-    """
-    if not _walks(settings) or not any(kind in SHOOT for kind in settings.get("trains", {})):
+
+def room_for_one(settings: Settings, stays: Sequence[str]) -> list[str]:
+    """Keep a place for one who shoots. Siege weapons and Scouts alone filled the smallest waves."""
+    if not _picked(settings):
+        return []
+    return [*stays, "up-remove-objects search-local object-data-index g:>= gl-others"]
+
+
+def spared_wait(settings: Settings, kind: str, wait: str) -> str:
+    """Give what a kind waits for whose soldiers beyond the next wave wait. Few who shoot at home do not wait."""
+    if kind not in SHOOT or not _picked(settings):
+        return wait
+    # By its number: the script names the goal further down.
+    return f"or (up-compare-goal {GOALS['gl-bows']} < 3) ({wait})"
+
+
+def _parts(actions: Sequence[str]) -> list[list[str]]:
+    """Cut a long search into rules. A point and what is asked of it stay in one, and what was found stays."""
+    parts, start = list[list[str]](), 0
+    while start < len(actions):
+        end = start + AT_A_TIME
+        end -= end < len(actions) and actions[end - 1].startswith("up-set-target-point")
+        parts.append(list(actions[start:end]))
+        start = end
+    return parts
+
+
+def wanted_at_home(rules: Rules, settings: Settings, stays: Sequence[str], size: str) -> list[str]:
+    """Count who stands at home and shoots, and give what a wave waits for: one of them, or the end of its patience."""
+    if not _picked(settings):
         return []
     for name, goal in GOALS.items():
         rules.constant(name, goal)
-    rules.rule(
-        ["true"],
-        [
-            "up-full-reset-search",
-            *(f"up-find-local c: {kind} c: 240" for kind in CLASSES),
-            *stays,
-            "up-get-search-state gl-found",
-            "up-modify-goal gl-bows g:= gl-found",
-        ],
-    )
+    count = [
+        "up-full-reset-search",
+        *(f"up-find-local c: {kind} c: 240" for kind in CLASSES),
+        *stays,
+        "up-get-search-state gl-found",
+        "up-modify-goal gl-bows g:= gl-found",
+    ]
+    for part in _parts(count):
+        rules.rule(["true"], part)
+    # `gl-others` is the size without the places that those who shoot take for sure: one, and where the nearest of
+    # all are picked, a third of the wave.
+    kept = ["up-modify-goal gl-others c:min 1"]
     if settings.get("attack", {}).get("nearest"):
-        third = [f"up-modify-goal gl-others g:= {size}", "up-modify-goal gl-others c:+ 2"]
-        third += ["up-modify-goal gl-others c:/ 3", "up-modify-goal gl-others g:min gl-bows"]
-        rules.rule(["true"], [*third, "up-modify-goal gl-others c:* -1", f"up-modify-goal gl-others g:+ {size}"])
+        kept = ["up-modify-goal gl-others g:= " + size, "up-modify-goal gl-others c:+ 2"]
+        kept += ["up-modify-goal gl-others c:/ 3", "up-modify-goal gl-others g:min gl-bows"]
+    else:
+        kept.insert(0, "up-modify-goal gl-others g:= gl-bows")
+    rules.rule(["true"], [*kept, "up-modify-goal gl-others c:* -1", f"up-modify-goal gl-others g:+ {size}"])
     return ["or (up-compare-goal gl-bows > 0) (up-compare-goal gl-time g:>= gl-late)"]
 
 
 def nearest(settings: Settings, stays: Sequence[str]) -> list[str]:
     """Sort a pick by who is nearest to the camp, and keep places for those who shoot, wherever they stand."""
     found = ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
-    if not any(kind in SHOOT for kind in settings.get("trains", {})):
+    if not _picked(settings):
         return found
-    finds = [f"up-find-local c: {kind} c: 240" for kind in CLASSES]
+    stay = settings.get("attack", {}).get("stays", [])
+    finds = [f"up-find-local c: {kind} c: 240" for kind in CLASSES if kind.removesuffix("-class") not in stay]
     return [*found, "up-remove-objects search-local object-data-index g:>= gl-others", *finds, *stays]

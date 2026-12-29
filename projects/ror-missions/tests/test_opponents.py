@@ -8,6 +8,7 @@ import pytest
 
 from ror_missions import opponents
 from ror_missions.allowed import reached
+from ror_missions.bowmen import with_bowmen
 from ror_missions.comfort import Comfort
 from ror_missions.cursor import UnreadableError
 from ror_missions.economy import settle
@@ -208,7 +209,7 @@ def _leaves(name: str, attack: Attack) -> bool:
 @each_opponent
 def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> None:
     """Whoever trains nobody sends those who stand on the map, and no level gives him more."""
-    settings = all_settings()[mission][str(number)]
+    settings = with_bowmen(all_settings()[mission][str(number)], MISSIONS[mission].players[number - 1])
     attack = settings.get("attack", {})
     if "size" not in attack or attack.get("how") == "skirmish":
         return
