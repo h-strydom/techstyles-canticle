@@ -8,7 +8,7 @@
         {"do": "train", "on": ["Centurion", "Elite Centurion"]}
       ]
      }},
-    {"id": "legionary", "slot": "unit",
+    {"id": "legionary", "slot": "unit", "needs": "Militia-line",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Legionary"]}

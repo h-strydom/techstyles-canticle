@@ -37,7 +37,5 @@ def test_nothing_is_offered_without_a_written_result() -> None:
     assert offered(CATALOGUE, DATA.parents[5]) == []
 
 
-def test_each_civilization_has_pieces_or_is_named_as_without() -> None:
-    with_pieces = {piece.civ for piece in PIECES}
-    assert not with_pieces & set(CATALOGUE.without)
-    assert len(with_pieces) + len(CATALOGUE.without) == 56
+def test_each_civilization_has_pieces() -> None:
+    assert len({piece.civ for piece in PIECES}) == 56

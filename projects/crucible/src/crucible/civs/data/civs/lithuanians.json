@@ -8,7 +8,7 @@
         {"do": "train", "on": ["Leitis", "Elite Leitis"]}
       ]
      }},
-    {"id": "winged_hussar", "slot": "unit",
+    {"id": "winged_hussar", "slot": "unit", "needs": "Scout-line",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Winged Hussar"]},

@@ -62,7 +62,44 @@ class Words:
             text = f"For your whole team: {text}"
         elif piece.slot == "team":
             text = f"You and your allies: {text}"
-        return f"{piece.technology} ({piece.age.capitalize()} Age). {text}" if piece.technology else text
+        text = f"{piece.technology} ({piece.age.capitalize()} Age). {text}" if piece.technology else text
+        return f"{text}{self._of_use(piece, version)}"
+
+    def _of_use(self, piece: Piece, version: str) -> str:
+        """Say to whom a piece is of use, when most civilizations would get nothing from it."""
+        if piece.needs:
+            return f". Only for a civilization that has the {piece.needs}."
+        effects = piece.versions[version]
+        if piece.slot == "unit" or any(each.do in _BRINGS for each in effects):
+            return ""
+        found: set[str] = set()
+        for each in effects:
+            named = self._targets(each)
+            if not named or not all(name in self.catalogue.rare for name in named):
+                return ""
+            found |= {civ for name in named for civ in self.catalogue.rare[name]}
+        if len(found) >= _MOST:
+            return ""
+        if len(found) <= _NAMED:
+            return f". Only of use to {_join(sorted(found))}."
+        what = self.names(tuple(dict.fromkeys(name for each in effects for name in (*each.on, *each.technologies))))
+        article = "the " if what.endswith("-line") else ""
+        return f". Only of use to the {len(found)} civilizations that have {article}{what}."
+
+    def _targets(self, effect: Effect) -> set[str]:
+        """Give each thing and technology that an effect names, with our lists written out."""
+
+        def spread(names: tuple[str, ...], kind: str) -> set[str]:
+            found: set[str] = set()
+            for name in names:
+                group = self.catalogue.groups.get(name[1:]) if name.startswith("@") else None
+                # A list by a rule, such as every building, is what everybody has: it stays unknown here.
+                found |= set(getattr(group, kind)) if group and not group.every else {name}
+            return found
+
+        return (spread(effect.on, "things") - spread(effect.but, "things")) | spread(
+            effect.technologies, "technologies"
+        )
 
     def _sentence(self, effects: list[Effect]) -> tuple[str, str, str]:
         """Give who, what and the change of one series of effects, one for each age."""
@@ -270,6 +307,11 @@ def _friendly_fire(_words: Words, effect: Effect, who: str) -> str:
     return f"{who}: hurt your own side {_percents_of(value_of(effect))} less"
 
 
+# Verbs that give the thing themselves, so that everybody can use them.
+_BRINGS = ("train", "buildings_available", "units_available", "train_at", "comes_free", "start_units")
+_BRINGS += ("genitour_at_range",)
+_MOST = 28  # Half of the civilizations.
+_NAMED = 5  # Up to here the civilizations are named.
 _ENEMY = 2  # The value of "reveal" for what is not one's own.
 
 

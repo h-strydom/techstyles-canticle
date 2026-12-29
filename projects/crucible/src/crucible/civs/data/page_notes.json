@@ -1,15 +1,7 @@
 {
   "questions": [
-    ["Should the heroes (Liu Bei, Cao Cao, Sun Jian) be pieces?", "No. A hero is one unit for a whole match, and a different kind of thing from a unit that can be trained again."],
-    ["Savar, Legionary and Winged Hussar are upgrades of an ordinary line. What happens when a civilization lacks that line?", "Offer them only to a civilization that has the line."],
-    ["The data holds 23% for Slav farmers where the game tells its players 15%. Which number goes on the card?", "Keep the data's 23% until a match has measured what a Farmer brings in."],
-    ["Seven pieces have only a Normal version, because no higher step fits (for example the Folwark, the Donjon and the Imperial Skirmisher). Is that fine?", "Yes, keep them as Normal only."],
-    ["Some Perfect versions are very large: Fortified Bastions heals 1000 a minute, Shinkichon gives 9 and 3 more projectiles, First Crusade gives 10 Serjeants at each Town Center. Too much?", "Leave them for the first matches and lower what spoils one."],
-    ["Lithuanian food comes with each new Town Center, and the data shows no plain command for it. Keep it that way?", "Keep it and test it early. If nothing can do it, give the food at the start."],
-    ["Some team bonuses are researches of their own civilization in the data (Slav room, Tupi room, Wu houses), so the comparison cannot confirm them. Is that enough?", "Treat them as unsure and put one of them into an early test match."],
-    ["The Persian work rate that grows with the ages is stored another way than we write it. Are our steps right?", "Time one Villager from the Town Center in the Dark Age and one in the Imperial Age."],
+    ["Some Perfect versions are still very large: Shinkichon gives 9 and 3 more shots, First Crusade 8 Serjeants at each Town Center, Fortified Bastions regains 750 a minute. Too much?", "Leave them for the first matches and lower what spoils one."],
     ["Improved and Perfect of the Saracen market ask no fee at all. Is free trading of resources wanted?", "Yes, it is strong but not absurd."],
-    ["Effects that only one piece has got no verb, so some civilizations have only one unique technology here. Add them anyway?", "Not now. Add a verb when a match has shown that the effect can be done."],
     ["Perfect for the Jurchens means that their own shots never hurt their own side. Keep it?", "Yes."]
   ],
   "left_out": {

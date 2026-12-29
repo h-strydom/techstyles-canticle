@@ -127,3 +127,21 @@ def test_no_card_speaks_like_the_data(clumsy: str) -> None:
 )
 def test_cards_say_what_happens(key: str, version: str, said: str) -> None:
     assert said in Words(CATALOGUE).card(CATALOGUE.piece(key), version)
+
+
+@pytest.mark.parametrize(
+    ("key", "said"),
+    [
+        ("armenians/cheap_mule_carts", "Only of use to Armenians and Georgians."),
+        ("burmese/elephant_armour", "Only of use to the 6 civilizations that have the Battle Elephant-line."),
+        ("persians/savar", "Only for a civilization that has the Knight-line."),
+        ("romans/legionary", "Only for a civilization that has the Militia-line."),
+        ("poles/winged_hussar", "Only for a civilization that has the Scout-line."),
+    ],
+)
+def test_a_card_that_is_of_use_to_few_says_to_whom(key: str, said: str) -> None:
+    assert said in Words(CATALOGUE).card(CATALOGUE.piece(key), "normal")
+
+
+def test_a_card_that_most_can_use_has_no_such_note() -> None:
+    assert "Only" not in Words(CATALOGUE).card(CATALOGUE.piece("franks/foragers"), "normal")

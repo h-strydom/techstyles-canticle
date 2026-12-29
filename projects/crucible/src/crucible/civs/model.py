@@ -58,6 +58,7 @@ class Piece:
     age: str = ""
     proofs: Mapping[str, Proof] = field(default_factory=dict[str, Proof])
     proposed: bool = False  # The owner has not taken it yet, so it is never offered.
+    needs: str = ""  # What a civilization has to have before it is offered this.
 
     @property
     def key(self) -> str:

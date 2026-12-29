@@ -8,7 +8,7 @@
         {"do": "train", "on": ["War Elephant", "Elite War Elephant"]}
       ]
      }},
-    {"id": "savar", "slot": "unit",
+    {"id": "savar", "slot": "unit", "needs": "Knight-line",
      "versions": {
       "normal": [
         {"do": "train", "on": ["Savar"]}

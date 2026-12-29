@@ -17,7 +17,7 @@ def write(folder: Path, pieces: list[dict[str, object]]) -> Catalogue:
         "groups": {"riders": {"name": "Riders", "things": ["Knight"]}},
         "things": {"Knight": [38], "Stable": [101]},
         "technologies": {"Loom": [22]},
-        "without_pieces": [],
+        "rare": {},
     }
     (folder / "civs").mkdir(exist_ok=True)
     for name, value in tables.items():

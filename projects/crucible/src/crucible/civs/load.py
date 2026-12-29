@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
@@ -24,7 +24,7 @@ class Catalogue:
     groups: dict[str, Group]
     things: dict[str, tuple[int, ...]]
     technologies: dict[str, tuple[int, ...]]
-    without: tuple[str, ...]  # Civilizations that have no pieces yet.
+    rare: Mapping[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])  # Who has what few have.
 
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
@@ -41,6 +41,7 @@ class _Piece(TypedDict):
     id: str
     slot: str
     versions: dict[str, list[dict[str, object]]]
+    needs: NotRequired[str]
     technology: NotRequired[str]
     age: NotRequired[str]
     proofs: NotRequired[dict[str, dict[str, str]]]
@@ -94,6 +95,7 @@ def _piece(civ: str, raw: _Piece, *, proposed: bool) -> Piece:
     return Piece(
         civ=civ,
         proposed=proposed,
+        needs=raw.get("needs", ""),
         id=raw["id"],
         slot=raw["slot"],
         versions={name: tuple(effect(each) for each in effects) for name, effects in raw["versions"].items()},
@@ -160,5 +162,5 @@ def load(folder: Path = DATA) -> Catalogue:
         groups=groups,
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
-        without=tuple(cast("list[str]", _read(folder / "without_pieces.json"))),
+        rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},
     )

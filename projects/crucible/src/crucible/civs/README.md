@@ -36,6 +36,15 @@ The higher versions follow the pattern of the first 25:
 
 Where no step fits without being absurd, there is no higher version.
 
+## What was decided
+
+- A hero (Liu Bei, Cao Cao, Sun Jian) is not a piece: it is one unit for a whole match.
+- A piece that upgrades an ordinary line (Savar, Legionary, Winged Hussar) is offered only to a civilization that has the line. The piece says so in `needs`.
+- A card says to whom it is of use when fewer than half of the civilizations would get anything from it. `rare.json` holds who has what, taken from the game's data.
+- Slav farmers keep the data's 23% until a match has measured what a Farmer brings in.
+- Where no higher step fits, a piece has only Normal.
+- What we are not sure that the game can do is tested early.
+
 ## Commands
 
 ```
@@ -60,7 +69,7 @@ uv run python -m crucible.civs page --out pieces.html
 
 ## Where the data came from
 
-The owner's older Crucible had effects for 25 of the 56 civilizations. All its parts were moved by a script, once. The other 31 are named in `without_pieces.json`: nobody has written their pieces or chosen their better versions. Which technologies and units a civilization lacks is not kept here, because `techtree reach` reads it from the game.
+The owner's older Crucible had effects for 25 of the 56 civilizations. All its parts were moved by a script, once. We wrote the other 31 from the game's data, as proposals. Which technologies and units a civilization lacks is not kept here, because `techtree reach` reads it from the game.
 
 ## How a piece can reach another civilization
 
