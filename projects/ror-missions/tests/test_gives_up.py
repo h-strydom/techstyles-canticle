@@ -1,0 +1,273 @@
+"""When an opponent of ours gives up.
+
+The owner, 2026-12-29: "What happens now is it has a full complete town, but no units, no resources, no villagers and
+it stays in until you defeat every house." The rules of a script run here on a model of what he has.
+"""
+
+import operator
+import re
+from dataclasses import dataclass, field
+from functools import cache
+
+import pytest
+
+from ror_missions.camps import BUILDINGS
+from ror_missions.comfort import switched_on
+from ror_missions.gives_up import HELD, stays, told_as
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import short_name, wanted
+from ror_missions.names import object_name
+from ror_missions.opponents import script_for
+from ror_missions.originals import Original
+from ror_missions.settings import SHARES, all_settings, rome_id
+from ror_missions.trickle import SHIPS, gift
+
+MISSIONS: dict[str, Original] = {
+    short_name(mission): wanted(load(mission), short_name(mission), switched_on()) for mission in all_missions(KEPT)
+}
+OPPONENTS = [(mission, player.number) for mission, original in MISSIONS.items() for player in original.players[1:]]
+QUITTERS = [each for each in OPPONENTS if stays(MISSIONS[each[0]], *each) is None]
+COMPARE = {"<": operator.lt, ">=": operator.ge, ">": operator.gt, "==": operator.eq, "<=": operator.le}
+TOWN, BARRACKS = rome_id("Town Center"), rome_id("Barracks")
+HOUSE, TOWER, WONDER = rome_id("House"), rome_id("Watch Tower"), rome_id("Wonder")
+CLUBMAN = str(rome_id("Clubman"))
+
+
+@cache
+def _script(mission: str, number: int) -> str:
+    return script_for(MISSIONS[mission], mission, number)
+
+
+@dataclass
+class _Player:
+    """What one player has, and the goals of the rules that say whether he gives up."""
+
+    units: dict[str, int] = field(default_factory=dict)  # By id, and villagers by their name.
+    buildings: dict[str, int] = field(default_factory=dict)
+    soldiers: int = 0
+    ships: int = 0
+    food: int = 0
+    can: bool = False  # Whether he can train a soldier.
+    time: int = 0
+    goals: dict[str, int] = field(default_factory=dict)
+    off: set[int] = field(default_factory=set)
+    signals: list[int] = field(default_factory=list)
+    gone_at: int | None = None
+
+    def _value(self, word: str) -> int:
+        return self.goals.get(word, 0) if word.startswith("gl-") else int(word)
+
+    def _true(self, fact: str) -> bool:
+        words = fact.split()
+        match words:
+            case ["true"]:
+                return True
+            case ["can-train", _]:
+                return self.can
+            case ["goal", name, value]:
+                return self._value(name) == int(value)
+            case ["up-compare-goal", name, how, value]:
+                return COMPARE[how.removeprefix("c:").removeprefix("g:")](self._value(name), self._value(value))
+            case [name, how, value]:
+                return COMPARE[how](
+                    {"game-time": self.time, "food-amount": self.food}.get(name, self._army(name)), int(value)
+                )
+            case [name, kind, how, value]:
+                have = self.units if name == "unit-type-count-total" else self.buildings
+                return COMPARE[how](have.get(kind, 0), int(value))
+        raise ValueError(fact)
+
+    def _army(self, name: str) -> int:
+        return {"military-population": self.soldiers, "warboat-count": self.ships}.get(name, 0)
+
+    def _do(self, action: str, rule: int) -> None:
+        words = action.split()
+        match words:
+            case ["set-goal", name, value]:
+                self.goals[name] = self._value(value)
+            case ["up-get-fact", "game-time", _, name]:
+                self.goals[name] = self.time
+            case ["up-modify-goal", name, "g:=", value]:
+                self.goals[name] = self._value(value)
+            case ["up-modify-goal", name, "g:-", value]:
+                self.goals[name] -= self._value(value)
+            case ["set-signal", value]:
+                self.signals.append(int(value))
+            case ["resign"]:
+                self.gone_at = self.time
+            case ["disable-self"]:
+                self.off.add(rule)
+            case _:
+                raise ValueError(action)
+
+    def run(self, text: str, until: int) -> None:
+        rules = [rule for rule in text.split("(defrule")[1:] if "gl-quit" in rule.split("\n)")[0]]
+        assert rules
+        parsed = [
+            tuple(re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE) for part in rule.split("\n)")[0].split("=>"))
+            for rule in rules
+        ]
+        while self.time < until and self.gone_at is None:
+            for place, (facts, actions) in enumerate(parsed):
+                if place not in self.off and all(self._true(fact) for fact in facts):
+                    for action in actions:
+                        self._do(action, place)
+            self.time += 1
+
+
+def _start(mission: str, number: int) -> _Player:
+    """Give what he has at the start. He is taken to be unable to pay for more."""
+    theirs = MISSIONS[mission].players[number - 1]
+    player = _Player(food=theirs.food)
+    for thing in theirs.objects:
+        name = object_name(thing.kind)
+        if name == "Villager":
+            player.units["villager"] = player.units.get("villager", 0) + 1
+        elif name in BUILDINGS:
+            player.buildings[str(rome_id(name))] = player.buildings.get(str(rome_id(name)), 0) + 1
+        elif name in SHIPS:
+            player.ships += 1
+        elif name not in HELD | {"Flag"}:
+            player.soldiers += 1
+    if not player.soldiers and player.food:  # A camp that begins empty, such as the Jomon of The Assassins, trains.
+        player.soldiers = sum(all_settings()[mission][str(number)].get("trains", {}).values())
+    return player
+
+
+def _town() -> _Player:
+    """A complete town with all that a player can lose."""
+    buildings = {str(kind): 1 for kind in (TOWN, BARRACKS, TOWER)} | {str(HOUSE): 9}
+    return _Player(units={"villager": 12}, buildings=buildings, soldiers=20, food=900, can=True)
+
+
+TOWNSMAN = next(each for each in QUITTERS if each[0] == "glory-of-greece-8")
+
+
+def _gone_after(player: _Player, seconds: int = 1200) -> int | None:
+    """Play until minute 10 as he is now changed, and say how long after that he gives up."""
+    text = _script(*TOWNSMAN)
+    change = {name: getattr(player, name) for name in ("units", "buildings", "soldiers", "ships", "food", "can")}
+    played = _town()
+    played.run(text, 600)
+    assert played.gone_at is None
+    for name, value in change.items():
+        setattr(played, name, value)
+    played.run(text, 600 + seconds)
+    return None if played.gone_at is None else played.gone_at - 600
+
+
+def _lost(**left: object) -> _Player:
+    player = _town()
+    player.soldiers, player.food, player.can, player.units = 0, 0, False, {}
+    for name, value in left.items():
+        setattr(player, name, value)
+    return player
+
+
+def test_a_complete_town_with_nobody_and_nothing_gives_up_in_about_a_minute() -> None:
+    after = _gone_after(_lost())
+    assert after is not None
+    assert 60 <= after <= 75
+
+
+def test_one_who_loses_all_soldiers_and_has_a_town_plays_on() -> None:
+    town = _town()
+    town.soldiers, town.can = 0, False
+    assert _gone_after(town) is None
+
+
+def test_without_a_building_that_trains_villagers_and_houses_do_not_keep_him() -> None:
+    bare = _lost(units={"villager": 12}, buildings={str(HOUSE): 9, str(TOWER): 4}, food=900)
+    after = _gone_after(bare)
+    assert after is not None
+    assert after <= 75
+
+
+def test_a_town_center_and_food_for_a_villager_keep_him_only_until_it_is_clear_that_none_comes() -> None:
+    after = _gone_after(_lost(food=400))
+    assert after is not None
+    assert 180 <= after <= 195
+
+
+def test_stock_for_soldiers_is_waited_for_but_not_for_ever() -> None:
+    after = _gone_after(_lost(can=True, food=400))
+    assert after is not None
+    assert 180 <= after <= 195
+
+
+@pytest.mark.parametrize("coming", [{"units": {"villager": 1}}, {"units": {CLUBMAN: 1}}, {"ships": 3}, {"soldiers": 3}])
+def test_whoever_is_in_training_or_still_there_keeps_him(coming: dict[str, object]) -> None:
+    mission, number = TOWNSMAN
+    trained = next(iter(all_settings()[mission][str(number)].get("trains", {})))
+    if coming.get("units") == {CLUBMAN: 1}:
+        coming = {"units": {str(rome_id(trained)): 1}}
+    town = _lost(food=400, can=True)
+    for name, value in coming.items():
+        setattr(town, name, value)
+    assert _gone_after(town) is None
+
+
+def test_two_soldiers_left_of_a_beaten_player_keep_him_three_minutes() -> None:
+    after = _gone_after(_lost(soldiers=2, ships=1))
+    assert after is not None
+    assert 180 <= after <= 195
+
+
+def test_two_soldiers_left_beside_a_town_that_lives_play_on() -> None:
+    town = _town()
+    town.soldiers = 2
+    assert _gone_after(town) is None
+
+
+def test_a_wonder_that_stands_keeps_him() -> None:
+    assert _gone_after(_lost(buildings={str(WONDER): 1})) is None
+
+
+def test_who_never_had_a_building_that_trains_is_not_beaten_for_want_of_one() -> None:
+    player = _Player(units={"villager": 5})
+    player.run(_script(*TOWNSMAN), 1200)
+    assert player.gone_at is None
+
+
+def test_nobody_gives_up_in_the_first_five_minutes() -> None:
+    player = _Player()
+    player.run(_script(*TOWNSMAN), 1200)
+    assert player.gone_at is not None
+    assert player.gone_at >= 300
+
+
+@pytest.mark.parametrize("level", SHARES)
+@pytest.mark.parametrize(("mission", "number"), QUITTERS)
+def test_the_user_case_and_an_undisturbed_game(mission: str, number: int, level: str) -> None:
+    """The rules ask nothing about the level, so it is the same on all three."""
+    text = _script(mission, number)
+    assert "difficulty" not in "".join(rule for rule in text.split("(defrule") if "gl-quit" in rule)
+    quiet = _start(mission, number)
+    quiet.run(text, 45 * 60)
+    assert quiet.gone_at is None, level
+    beaten = _start(mission, number)
+    beaten.run(text, 600)
+    beaten.units, beaten.soldiers, beaten.ships, beaten.food, beaten.can = {}, 0, 0, 0, False
+    beaten.buildings.pop(str(WONDER), None)
+    beaten.run(text, 900)
+    assert beaten.gone_at is not None
+    assert beaten.signals
+
+
+def test_one_whom_his_buildings_feed_waits_for_what_they_bring() -> None:
+    fed = next(each for each in QUITTERS if gift(MISSIONS[each[0]].players[each[1] - 1], each[0]))
+    camp = _Player(buildings={str(BARRACKS): 2}, soldiers=10)
+    camp.run(_script(*fed), 600)
+    camp.soldiers = 0
+    camp.run(_script(*fed), 700)
+    assert camp.gone_at is None
+
+
+@pytest.mark.parametrize(("mission", "number"), OPPONENTS)
+def test_everybody_has_the_rule_or_a_reason_not_to(mission: str, number: int) -> None:
+    reason = stays(MISSIONS[mission], mission, number)
+    assert ("(resign)" in _script(mission, number)) is (reason is None)
+
+
+def test_the_message_names_him() -> None:
+    assert told_as(MISSIONS["glory-of-greece-8"].players[3]) == "The Persian Army gives up."

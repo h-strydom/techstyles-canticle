@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Allies, guards without a town of ours and enemies who hold something that you need never do.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.

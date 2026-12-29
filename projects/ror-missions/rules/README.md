@@ -79,7 +79,7 @@ StrategyWiki and Age of Empires Heaven refuse automated readers too. A doubt nam
 
 ### General opponent
 
-Where a document says "General opponent", nothing in the mission asks for more than this. Where it attacks, and while it has under 100 of food, wood or gold and over 800 of another (1500 of food), some of its villagers change over: 15%, only from a resource that has so many, to wood first, to a mine or wood within 30 tiles, and to the food only with 300 wood for a Farm ([gatherers.py](../src/ror_missions/gatherers.py), one match of an older form). It cannot sell at a Market, as nobody could in the original. Not where it saves food for a goal or builds a Wonder, and not where the mission's sheet says `Weak town.` of it. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest. On Hard it also moves them when more than 1000 of one lies there while another is under 500, no further Farm is built from 1000 food on, a House is built before the room runs out, and with 500 food nobody waits for villagers. The food of an age that he has still to pay stays where it is, and a move is taken back after two and a half minutes at the soonest. A weak town has one emergency of its own, on every level: with under 50 food, 300 wood and fewer villagers than it wants, some of those at the wood gather food until 200 food lie there or the wood is down to 100.
+Where a document says "General opponent", nothing in the mission asks for more than this. Where it attacks, and while it has under 100 of food, wood or gold and over 800 of another (1500 of food), some of its villagers change over: 15%, only from a resource that has so many, to wood first, to a mine or wood within 30 tiles, and to the food only with 300 wood for a Farm ([gatherers.py](../src/ror_missions/gatherers.py), one match of an older form). It cannot sell at a Market, as nobody could in the original. Not where it saves food for a goal or builds a Wonder, and not where the mission's sheet says `Weak town.` of it. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers. It gives up only as [below](#giving-up). *Settings* holds the rest. On Hard it also moves them when more than 1000 of one lies there while another is under 500, no further Farm is built from 1000 food on, a House is built before the room runs out, and with 500 food nobody waits for villagers. The food of an age that he has still to pay stays where it is, and a move is taken back after two and a half minutes at the soonest. A weak town has one emergency of its own, on every level: with under 50 food, 300 wood and fewer villagers than it wants, some of those at the wood gather food until 200 food lie there or the wood is down to 100.
 
 **His army gets better** as the mission goes on, when he has a town and attacks. His own kinds grow along their lines (Clubman to Short, Broad and Long Swordsman, Bowman to Improved and Composite Bowman), his ships and siege weapons too (War Galley, Trireme, Catapult), and Heavy Cavalry and Phalanx. Weapon, armour and shield technologies come with them in four steps, at minutes 15, 20, 25 and 30 on Moderate, as far as his people and his ages allow. Nothing comes that his people lack. A better soldier who stands at the start does not count against how many he trains. A newer kind needs Bronze Age and gold, and without it he trains the older one. No minute, size or target of a wave changes. Who starts after the Iron Age has every upgrade already. Where a document names other steps or none, they count, and they may add kinds on top. The minutes and numbers follow [the level](#difficulty). **The technologies are a gift:** a trigger gives each one at its minute, at no price and at once, as long as the opponent owns the building where it is researched, and only in the age that it asks for. Destroy that building, and it waits until there is one again. So a technology takes nothing from a wave. **Kinds of soldiers are paid for,** as all soldiers are: one on top is trained only while food for one whole wave of the largest size, and a fifth more, stays over, and one of a kind at a time. In a model of what comes in and what is paid, no wave of [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) and [Acropolis](glory-of-greece/2-acropolis.md), which have their own steps, is later or smaller than without them, and each kind on top comes at the income that we assume. Nobody has seen it in the game. The owner asked for it on 2026-12-27.
 
@@ -87,6 +87,33 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 - An army before a closed wall or gate breaks through it.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
+
+#### Giving up
+
+The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete town, but no units, no resources, no villagers and it stays in until you defeat every house." A beaten opponent of ours gives up, so that nobody hunts his last House. A message in the middle of the screen says so. He counts as defeated, so this wins no mission that his defeat does not win ([gives_up.py](../src/ror_missions/gives_up.py)). He leaves by resigning alone: nothing of ours destroys, removes or gives away what he leaves standing, so that its Market and Dock may still serve for trade. Whether the game lets you trade there is not yet seen ([try 91](../tries.md#what-the-tests-answer)).
+
+**Beaten** is one of these, however many Houses and other buildings stand, and Towers too:
+
+- **No villagers and no new one:** he has no Town Center with 50 food, and cannot train a soldier. Not counted for whoever gets [resources from his buildings](#resources-from-buildings).
+- **Nothing that trains:** no Town Center, Barracks, Archery Range, Stable, Siege Workshop, Temple, Academy, Government Center or Dock is left, even with villagers. Only for who had one before.
+
+**When he goes:**
+
+| What he has | He goes after |
+|---|---|
+| No soldier, no warship and nothing in training, and he is beaten | 1 minute |
+| Up to 2 soldiers and 2 warships, and he is beaten | 3 minutes |
+| No soldier, no warship, no villager and nothing in training, but food or stock that he does not turn into anything | 3 minutes |
+
+Never in the first 5 minutes, and never while a Wonder of his stands. Who has more soldiers than that plays on, and so does a town that lives, also with its army lost.
+
+**Who never gives up:**
+
+- Whom no script of ours plays: he only stands and guards.
+- Who is not your enemy from the start, also one who becomes it later.
+- Who holds a War Chest, an Artifact or Ruins.
+- Whose thing a goal of yours names or counts: to take, destroy or bring.
+- Who gets new soldiers sent to him (Carthage, yellow, in the fifth mission of The Rise of Rome).
 
 ### Guard
 

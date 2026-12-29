@@ -9,6 +9,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from ror_missions import gives_up
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import WAIT, boat_wood, keeps
@@ -60,6 +61,7 @@ from ror_missions.shores import (
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
+from ror_missions.trickle import gift
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
@@ -532,6 +534,8 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         guards=_guards(player, found),
     )
     text = general(settings, leads, stops, ships, homes)
+    if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
+        text = f"{text}\n{quits}\n"
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
