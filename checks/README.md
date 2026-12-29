@@ -21,6 +21,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 | `uv run ruff format` | Puts Python in our format |
 | `uv run check --format` | Puts TypeScript and CSS in our format |
 | `uv run catalogue` | Shows every shared part in the browser ([UI-2](../standards/react.md#ui-2)) |
+| `uv run pages` | Builds the screens of each program that has them |
 
 The checks on TypeScript do nothing while there is no such file. The quick run has the format, the tokens, the imports and the rules of the linter that need no types.
 

@@ -45,6 +45,9 @@ CATALOGUE_TEST = "tests/catalogue.test.tsx"
 PROJECT_CATALOGUES = ("projects/*/*/src/catalogue/index.html", "projects/*/src/catalogue/index.html")
 CATALOGUE = "tools/interface/src/catalogue/"
 
+# The page of each program with screens. `uv run pages` builds it into `src/<name>/dist` of its project.
+APP_PAGES = "projects/*/screens/src/index.html"
+
 # UI-3. The files of named colours and sizes: the shared one, and one for the look of a project.
 TOKENS = "tools/interface/src/tokens.css"
 PROJECT_TOKENS = re.compile(r"projects/[^/]+(?:/[^/]+)?/src/tokens\.css")
