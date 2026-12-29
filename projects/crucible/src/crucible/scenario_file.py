@@ -12,9 +12,14 @@ from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[report
 
 from crucible import report
 from crucible.battle import CIVILIZATIONS, POPULATION, RESOURCES, Battle
+from crucible.civs.load import load
 from crucible.field import ENEMY, PLAYERS, YOU, Field, Kind
+from crucible.give.commands import of_versions
+from crucible.give.scenario import add as add_pieces
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
+
+GIFTS_AWAY = 3  # tiles from your Town Center to where gifts stand. No map is checked for it yet.
 
 OBJECTS: dict[Kind, int] = {
     Kind.TOWN_CENTER: BuildingInfo.TOWN_CENTER.ID,
@@ -84,6 +89,9 @@ def write(battle: Battle, path: Path) -> None:
     scenario.option_manager.lock_teams = True
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
     scenario.xs_manager.add_script(xs_string=report.script(battle.mark))
+    start = field.start(YOU)
+    gifts = {YOU: of_versions(load(), battle.pieces)} if battle.pieces else {}
+    add_pieces(scenario, gifts, {YOU: (int(start.x) + GIFTS_AWAY, int(start.y) + GIFTS_AWAY)})
     _defeats(scenario)
     part = path.with_name(f"{path.stem}-new{path.suffix}")
     try:

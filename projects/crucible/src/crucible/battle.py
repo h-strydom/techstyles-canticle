@@ -31,6 +31,7 @@ class Battle:
     seed: int
     mark: int
     short: bool = False
+    pieces: tuple[tuple[str, str], ...] = ()  # Yours, each as its key and version.
 
     def field(self) -> Field:
         """Return the map as it is played."""
