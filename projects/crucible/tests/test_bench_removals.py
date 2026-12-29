@@ -7,6 +7,7 @@ from bench_matches import GAME, content, given, planned, repository
 
 from crucible.bench.group import Chosen, choose
 from crucible.bench.judge import PROVEN, WRONG, judge
+from crucible.bench.reading import script
 from crucible.bench.record import Places, record, unbacked
 from crucible.bench.result import read
 from crucible.civs.load import load
@@ -56,3 +57,25 @@ def test_a_unit_and_a_technology_are_switched_off(key: str) -> None:
     assert found
     assert all(isinstance(c, Change) for c in found)
     assert isinstance(choose(catalogue, key, "removed"), Chosen)
+
+
+def test_the_script_reads_whether_a_technology_is_switched_off_for_both_players() -> None:
+    catalogue = load()
+    found = planned(catalogue, "britons/yeomen:removed")
+    ((number,),) = [catalogue.technologies["Yeomen"][:1]]
+    players = tuple(sorted({line.player for line in found.lines}))
+
+    text = script(found, players, {})
+
+    assert len(players) == 2
+    assert all(f"xsGetTechState({number}, {player})" in text for player in players)
+
+
+@pytest.mark.parametrize(("state", "verdict"), [(5.0, PROVEN), (1.0, WRONG)])
+def test_only_a_technology_that_reads_as_disabled_is_proven_taken(state: float, verdict: str) -> None:
+    found = planned(load(), "britons/yeomen:removed")
+    data = content(found, given(lambda _: state, base=1.0))
+
+    (said,) = judge(load(), found, read(data, found.mark))
+
+    assert said.what == verdict
