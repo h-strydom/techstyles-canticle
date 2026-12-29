@@ -154,8 +154,8 @@ def _held_back(settings: Settings) -> bool:
 
 
 def _counts_home(settings: Settings) -> bool:
-    """Say whether only those at home count for a wave: where the next one does not wait for the last (#4285)."""
-    return not _held_back(settings) and settings.get("attack", {}).get("how") != "skirmish"
+    """Say whether only those at home count: where the next wave does not wait for the last (#4285), not at sea."""
+    return not _held_back(settings) and settings.get("attack", {}).get("how") not in {"skirmish", "ships"}
 
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:

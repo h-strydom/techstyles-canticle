@@ -199,6 +199,8 @@ class Shore:
             case ["up-find-remote", "c:", kind, *_]:
                 seen = self.yours.get(kind, [])
                 self.remote += [each for each in seen if math.dist(each, self.target) <= self.within]
+            case ["up-clean-search", "1", "44", _]:  # The transport. No ship stands on this shore.
+                pass
             case ["up-clean-search", "2", "44", _]:
                 self.remote.sort(key=lambda each: math.dist(each, self.target))
             case ["up-target-objects", *_]:

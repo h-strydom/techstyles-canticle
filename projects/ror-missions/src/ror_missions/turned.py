@@ -11,7 +11,7 @@ from typing import cast
 
 from ror_missions.our_scripts import Rules, in_numbers
 
-FOUND, HAD = 171, 175  # What a search found takes four goals.
+FOUND, HAD = 193, 197  # What a search found takes four goals.
 LOADS = re.compile(r"^([ \t]*)\(up-set-group 1 c: ([\w-]+)\)\n", re.MULTILINE)
 
 

@@ -30,6 +30,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Also a town whose buildings you must destroy gives up, and its buildings stay. Allies, guards without a town of ours and enemies from whom you must take something never do.
 - Whoever waits for you stands on the map from the start again, and no white flag stands for him. In Raid on Babylon the four captive villagers can be killed before you come, so fetch them early; their hint says where they are.
 - An enemy soldier or ship whom your Priest converts is yours at once: the enemy gives him no more orders. Before, one who was out in a wave, a raid or a landing could still be sent on or home. In The Siege of Athens the same goes for the Spartans who storm the city.
+- Enemy soldiers who are not part of an attack on land stay at home when it leaves. Before, most of them walked after it, so that 14 came where 4 were sent. When their town is attacked, all of them still fight.
+- An enemy with a harbour keeps no more warships than its next wave, its guards and its landing need, and two more. Ships that survive a wave take part in the next one. Its wood goes to soldiers and buildings, and it raises fewer Docks. Ship waves come at the same minute with the same number.
+- Enemy transports no longer sail empty: one leaves only with soldiers aboard, and tries again later when they do not get there. Before, it sailed after 40 seconds whether or not anybody was on it.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
@@ -75,6 +78,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 - The Great Hunt: the red Elamites are your enemy from the first second, not your ally. Their posts stand where they did, so nobody fights before you move, and you can still walk past them.
 - Holy Man: you and both towns are enemies from the first second, so there is no peace to break any more and no hint about diplomacy. The first attack of the Sumerians comes at minute 12 and that of the Akkadians at minute 8, counted from the start (on Moderate).
+- Lord of the Euphrates: red's first attack comes at minute 12 on Moderate, 18 on Easy and 9 on Hard. Before, it was 8, 12 and 6.
 - The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
 - The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
 

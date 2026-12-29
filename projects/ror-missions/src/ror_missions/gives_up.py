@@ -33,7 +33,7 @@ QUITS = "; One who gives up at a set time, with our words."  # The head of his s
 GOALS = ("none", "few", "hands", "can", "pay", "trains", "had", "wonder", "soon", "late", "last")
 CLOCKS = ("soon", "late", "last")
 # Goals that no other part of a script has.
-NUMBERS = (87, 433, 472, 478, 256, *range(176, 180), *range(193, 199), 127, 128)
+NUMBERS = (87, 433, 472, 478, 179, 198, 127, 128, 96, 99, 100, 103, 124, 185, 389, 493, 512)
 
 
 def _must_take(original: Original, number: int) -> bool:

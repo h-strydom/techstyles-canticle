@@ -123,7 +123,7 @@
       "researches": ["Battle Axe", "Wheel"],
       "trains": {"Clubman": 8, "Cavalry": 4, "Chariot": 4, "Chariot Archer": 4},
       "guards": 3,
-      "attack": {"first": 8, "pause": 5, "size": [4, 10], "grows": 1, "at": ["villagers", "buildings"]}
+      "attack": {"first": 12, "pause": 5, "size": [4, 10], "grows": 1, "at": ["villagers", "buildings"]}
     },
     "3": {
       "town": {

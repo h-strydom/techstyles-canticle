@@ -6,6 +6,7 @@ Every opponent with `landing` in his settings has it. The game has not yet shown
 import math
 from dataclasses import dataclass
 
+from ror_missions.loading import DESCENDING, loaded, the_ship
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.shores import ASHORE, CLEAR, COAST
 from ror_missions.waves import CIRCLES_A_RULE, across
@@ -13,6 +14,7 @@ from ror_missions.waves import CIRCLES_A_RULE, across
 type Tile = tuple[int, int]
 SHIP_REACH = 14  # Tiles from the water to what a ship there goes for. It saw your Town Center from so far.
 SHIP_THERE = 10  # So near to its place a ship is there: it shoots from 6 to 7 tiles off what the place was chosen for.
+WITH_THE_SHIP = 16  # Farther than this from the water off the beach, the warships stay with the transport.
 SIEGE_WALKS = 0.6  # Tiles in a second of the game: a Stone Thrower, the slowest who boards.
 
 
@@ -71,7 +73,7 @@ def by_sea(plan: Landing) -> str:
     names = ("gl-beach-x", "gl-beach-y", "gl-inland-x", "gl-inland-y", "gl-water-x", "gl-water-y")
     places = dict(zip(names, (*plan.beach, *plan.goal, *_waits_at(plan)), strict=True))
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
-    part = _siege(plan, _errand(plan, script("general/landing")))
+    part = loaded(_siege(plan, _errand(plan, script("general/landing"))))
     part = _into(part, "; round\n", _round(plan.looks or (plan.goal,)))
     part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
     if plan.harbour:
@@ -274,6 +276,7 @@ def _escort(coast: tuple[Tile, ...]) -> str:
         [*sails, "goal gl-aim 1"],
         ["up-modify-goal gl-dest-x g:= gl-aim-x", "up-modify-goal gl-dest-y g:= gl-aim-y"],
     )
+    _keep_with_the_ship(rules, sails)
     moved = "(up-compare-goal gl-dest-{0} g:!= gl-sent-{0})"
     rules.rule(
         [*sails, f"or {moved.format('x')} {moved.format('y')}"],
@@ -300,6 +303,24 @@ def _escort(coast: tuple[Tile, ...]) -> str:
     )
     rules.rule([*sails, "up-compare-goal gl-found > 0"], ["up-target-point gl-dest-x action-attack-move -1 -1"])
     return "\n".join(rules.lines) + "\n\n"
+
+
+def _keep_with_the_ship(rules: Rules, sails: list[str]) -> None:
+    """Have the warships go where the transport is until it is near the water off the beach.
+
+    They are faster, and it came behind them alone (4344).
+    """
+    for name, goal in {"gl-escort-x": 482, "gl-escort-y": 483, "gl-escort-far": 492}.items():
+        rules.constant(name, goal)
+    rules.rule(["true"], ["set-goal gl-escort-far 0", "disable-self"])
+    under_way = [*sails, "goal gl-emptied 0"]
+    where = [*the_ship("gl-harbour-x", DESCENDING), "up-set-target-object search-local c: 0"]
+    where += ["up-get-point position-object gl-escort-x", "up-get-point-distance gl-escort-x gl-water-x gl-escort-far"]
+    rules.rule(under_way, where)
+    rules.rule(
+        [*under_way, f"up-compare-goal gl-escort-far > {WITH_THE_SHIP}"],
+        ["up-modify-goal gl-dest-x g:= gl-escort-x", "up-modify-goal gl-dest-y g:= gl-escort-y"],
+    )
 
 
 def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
