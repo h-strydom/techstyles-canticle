@@ -6,6 +6,8 @@ Date: 2026-12-29
 
 The command `uv run interface-art INSTALLATION borrowed/game-art` of [tools/interface](../../tools/interface/README.md) made everything here but this file and the notice. Why it is here: [decision 0007](../../standards/decisions/0007-game-art-is-in-the-repository.md). Each picture is shrunk and saved as WebP.
 
+Since 2026-12-29 the command uses Pillow 13.0.0, which makes `modes/regicide` and `tech/u46` a little differently from the same build. The two files here are still the older ones ([BOR-3](../../standards/borrowed.md#bor-3)).
+
 | Folder | What |
 |---|---|
 | `civs/` | Shields of civilisations |
