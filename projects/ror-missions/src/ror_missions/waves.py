@@ -21,6 +21,7 @@ from ror_missions.roaming import onward, provoked, tour
 from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
+from ror_missions.sighting import heading, looked, remember
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
 
@@ -295,9 +296,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if attack.get("after") in {"town", "war"}:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
-        seen = ["up-compare-goal gl-found-others > 0"]
-        look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
-        rules.rule(["true"], look)
+        seen = remember(rules, settings.get("foe", PERSONS_NUMBER), [*_targets(attack), *_away(attack)])
     a_few_go(rules, PATIENCE, seen)
     # A pick that found nobody, or whose men are all dead, is forgotten: no wave was ever picked after it otherwise.
     # It runs before the next pick, when the game has counted the group.
@@ -578,11 +577,13 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     yield script("general/wave")
     yield script(FIGHTS[how])
     rules.lines = []
-    if attack.get("waits"):  # When nobody is seen any more, the wave goes home.
-        rules.rule(["timer-triggered 2", "goal gl-order 1"], ["up-copy-point gl-goal-x gl-home-x"])
+    if attack.get("waits"):
+        heading(rules)
     if follows:
         stay(rules)
     _aim(rules, leads, attack)
+    if attack.get("waits"):
+        looked(rules)
     onward(rules, attack)
     if follows:
         reach(rules)
