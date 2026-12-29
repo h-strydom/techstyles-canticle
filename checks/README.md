@@ -10,7 +10,7 @@ Why it is built this way: [decision 0005](../standards/decisions/0005-checks-are
 
 ## Use
 
-You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv. uv installs Python and everything else on the first run.
+You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you install uv. uv installs Python and Node.js on the first run. When there is TypeScript, or a change touches a package file, the command installs the packages that `package-lock.json` names into `node_modules/`, with `npm ci --ignore-scripts`, so that no package runs a script of its own. Python needs the network once, and so do these packages. A change of Python alone never needs them: the tests of the checks on TypeScript are then left out, unless the packages are already there. Do not install Node.js yourself.
 
 | Command | What it does |
 |---|---|
@@ -19,15 +19,18 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 | `uv run check --staged` | Runs the quick checks on what is staged, as the hook before a commit does |
 | `uv run check --recheck` | Lists the findings that were not tested on the current build of the game |
 | `uv run ruff format` | Puts Python in our format |
+| `uv run check --format` | Puts TypeScript and CSS in our format |
 
-The check `tests` runs each test file in a process of its own, several at once, and adds their coverage up. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB, which the check holds you to on Linux.
+The checks on TypeScript do nothing while there is no such file. The quick run has the format, the tokens, the imports and the rules of the linter that need no types.
+
+The check `tests` runs each Python test file in a process of its own, several at once, and adds their coverage up. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB, which the check holds you to on Linux.
 
 Each problem is one line: the place, the rule, and what to do. The exit code is 0 when nothing is wrong, 1 for problems, and 2 when a check could not run.
 
 ## Change a check
 
 1. Write the example that must be refused in [tests/breaking/](tests/breaking/).
-2. Change the check. Numbers and lists are in [settings.py](src/checks/settings.py), and the settings for Python in the [pyproject.toml](../pyproject.toml) at the root.
+2. Change the check. Numbers and lists are in [settings.py](src/checks/settings.py), the settings for Python in the [pyproject.toml](../pyproject.toml) at the root, and those for TypeScript in the files that [react.md](../standards/react.md) names.
 3. Name the check in the rule, and the rule in [registry.py](src/checks/registry.py). The check `rules` fails when they differ.
 
 ## When a published commit breaks a rule
@@ -38,6 +41,18 @@ A commit that is not pushed yet is made again. A published one is never rewritte
 
 Add its folder to `members` in the root [pyproject.toml](../pyproject.toml), so that uv installs it. Code goes in `src/` and tests in `tests/`. Its own `pyproject.toml` holds only its dependencies: all settings of the checks are at the root. Put an empty `py.typed` beside its code, so that other packages can use its types. The checks find the package without further settings.
 
+## Add a TypeScript package
+
+A package is a folder with a `package.json`, with its code in `src/` and its tests in `tests/`, named `*.test.ts` or `*.test.tsx`. Add its folder to `workspaces` in the root [package.json](../package.json). Its own `package.json` holds its name, `"private": true`, `exports` and its dependencies, each with one exact version. Then update the lock file, without a system Node:
+
+```
+uv run python -m checks.npm install
+```
+
+React stands at the root for the examples of the checks. The first package that uses it declares it itself and takes it out of the root.
+
+The linter finds the shared parts in `tools/interface/` and the door of an app in `src/door.ts`. An app is a folder in `projects/`.
+
 ## Open a language
 
-Rust, TypeScript and interface files are refused until their checks exist. The first package adds the checks that the file with the rules names, puts them in the registry, and moves its file endings to the list of known kinds in [settings.py](src/checks/settings.py). It also changes `locked` to `in place` in those rules.
+Rust, JavaScript and web pages are refused until their checks exist. The first package adds the checks that the file with the rules names, puts them in the registry, and moves its file endings to the list of known kinds in [settings.py](src/checks/settings.py). It also changes `locked` to `in place` in those rules. TypeScript was opened this way ([decision 0023](../standards/decisions/0023-typescript-with-react.md)).

@@ -8,7 +8,7 @@ What belongs in each top folder is in that folder's README.
 
 - Source: [import-linter, layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) for the method. The split is ours: [decision 0001](decisions/0001-projects-pull-tools-follow.md).
 - Mark: our own judgement
-- Check: in place (`imports`) for Python: every file with an `import`, also tests. It cannot see a package that is loaded by a name in a string.
+- Check: in place (`imports`) for Python and TypeScript: every file with an `import`, also tests. It cannot see a package that is loaded by a name in a string.
 
 ### LAY-2
 
@@ -16,7 +16,7 @@ Projects never use each other. What two projects need moves to `tools/`.
 
 - Source: [import-linter, independence](https://import-linter.readthedocs.io/en/stable/contract_types/independence/) for the method
 - Mark: our own judgement
-- Check: in place (`imports`) for Python, as in [LAY-1](#lay-1)
+- Check: in place (`imports`) for Python and TypeScript, as in [LAY-1](#lay-1)
 
 ### LAY-3
 
@@ -24,7 +24,7 @@ Projects never use each other. What two projects need moves to `tools/`.
 
 - Source: none
 - Mark: our own judgement
-- Check: in place (`imports`) for Python, as in [LAY-1](#lay-1)
+- Check: in place (`imports`) for Python and TypeScript, as in [LAY-1](#lay-1)
 
 ### LAY-4
 
@@ -56,7 +56,7 @@ A package declares every dependency it imports, and none it does not use.
 
 - Source: [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) do not catch this for Python. [deptry](https://deptry.com/) does.
 - Mark: common practice
-- Check: in place (`dependencies`) for Python, with deptry. It looks at `src/`, not at what only the tests import.
+- Check: in place (`dependencies`) for Python, with deptry. It looks at `src/`, not at what only the tests import. In place (`ts-dependencies`, `imports`) for TypeScript: each package is a folder with a `package.json`, names exact versions from the npm registry, and is imported by its name.
 
 ### LAY-8
 
@@ -65,3 +65,11 @@ Return of Rome and AoE2 DE are separate targets. The README of each tool says wh
 - Source: none
 - Mark: our own judgement
 - Check: reviewer
+
+### LAY-9
+
+TypeScript files do not import each other in a circle.
+
+- Source: [import/no-cycle](https://oxc.rs/docs/guide/usage/linter/rules/import/no-cycle.html)
+- Mark: common practice
+- Check: in place (`ts-lint`)

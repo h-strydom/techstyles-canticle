@@ -1,5 +1,6 @@
 """No setting, comment or file switches a check off unseen."""
 
+import json
 import tomllib
 from typing import cast
 
@@ -67,7 +68,7 @@ def test_settings_files(repo: Repo, folder: str) -> None:
     names = [
         *(".jscpd.json", "pytest.ini", ".pytest.ini", "pytest.toml", "tox.ini", "setup.cfg", ".coveragerc", "uv.toml"),
         *("ruff.toml", ".ruff.toml", "pyrightconfig.json", ".basedpyright/baseline.json", ".betterleaks.toml"),
-        *("package.json", ".gitleaksignore", ".git-blame-ignore-revs", "pyrefly.toml"),
+        *("vite.config.ts", ".gitleaksignore", ".git-blame-ignore-revs", "pyrefly.toml"),
     ]
     for name in names:
         repo.write(folder + name, "{}\n")
@@ -108,3 +109,34 @@ def test_the_settings_leave_out_nothing_more() -> None:
     assert types["exclude"] == [".venv", "borrowed/*"]
     assert tools["coverage"] == {"report": {"exclude_lines": ["if TYPE_CHECKING:"]}}
     assert "deptry" not in tools
+
+
+def test_the_settings_for_scripts_leave_out_nothing() -> None:
+    """A rule that is off, or a folder that is left out, is a decision. It needs a review (REV-1)."""
+    types = cast("dict[str, object]", json.loads((ROOT / "tsconfig.json").read_text(encoding="utf-8")))
+    options = cast("dict[str, object]", types["compilerOptions"])
+    assert options["strict"] is True
+    assert options["noUncheckedIndexedAccess"] is True
+    assert types["include"] == ["**/*.ts", "**/*.tsx"]
+    assert types["exclude"] == ["node_modules", "borrowed"]
+    lint = cast("dict[str, object]", json.loads((ROOT / ".oxlintrc.json").read_text(encoding="utf-8")))
+    assert lint["ignorePatterns"] == ["borrowed/**", "node_modules/**"]
+    rules = cast("dict[str, object]", lint["rules"])
+    assert sorted(name for name, value in rules.items() if value == "off") == ["react/react-in-jsx-scope"]
+    assert rules["typescript/no-explicit-any"] == "error"
+    overrides = cast("list[dict[str, object]]", lint["overrides"])
+    assert [(each["files"], sorted(cast("dict[str, object]", each["rules"]))) for each in overrides] == [
+        (["tools/interface/src/**"], ["no-restricted-imports", "no-restricted-properties", "react/forbid-elements"]),
+        (
+            ["projects/*/src/door.ts", "projects/*/*/src/door.ts"],
+            ["no-restricted-globals", "no-restricted-properties"],
+        ),
+    ]
+    biome = cast("dict[str, object]", json.loads((ROOT / "biome.json").read_text(encoding="utf-8")))
+    assert biome["files"] == {"includes": ["**/*.ts", "**/*.tsx", "**/*.css", "!**/borrowed", "!**/node_modules"]}
+    assert biome["linter"] == {"enabled": True, "rules": {"preset": "recommended"}}
+    assert cast("dict[str, object]", biome["css"])["linter"] == {"enabled": True}
+    assert "overrides" not in biome
+    packages = cast("dict[str, object]", json.loads((ROOT / "package.json").read_text(encoding="utf-8")))
+    ignored = ["@biomejs/biome", "oxlint", "oxlint-tsgolint", "react", "react-dom"]
+    assert packages["knip"] == {"workspaces": {".": {"ignoreDependencies": ignored}}}

@@ -5,9 +5,9 @@ The rules are in [standards/](standards/README.md). This file lists only what yo
 ## State of the repository
 
 - Run `uv run check --setup` once in a new copy. It sets up the hooks for commits and pushes.
-- The checks cover Python, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). The first project, `projects/ror-missions`, reads the original missions and builds them as mods; which campaigns are finished stands in its README.
+- The checks cover Python, TypeScript and CSS, commits, folders, these documents and the research records. The tools are listed in [tools/](tools/README.md). The first project, `projects/ror-missions`, reads the original missions and builds them as mods; which campaigns are finished stands in its README.
 - Each rule says in its Check line what guards it. Where that is a reviewer, check the rule yourself, and do not report it as checked.
-- Only known kinds of files are accepted. Rust, TypeScript and interface files are refused until their [first package brings the checks](checks/README.md#open-a-language).
+- Only known kinds of files are accepted. Rust, JavaScript and web pages are refused until their [first package brings the checks](checks/README.md#open-a-language).
 - Do not create packages, folders or settings for later use ([LAY-5](standards/layout.md#lay-5)).
 
 ## Ticket numbers
@@ -29,7 +29,7 @@ A number such as #4062 is a ticket in the owner's private tracker. It is not a G
 | Work | Read |
 |---|---|
 | Any code | [layout](standards/layout.md), [sharing](standards/sharing.md), [size](standards/size.md), [tests](standards/tests.md), and the file for the language |
-| An interface | [react](standards/react.md) |
+| TypeScript or an interface | [react](standards/react.md), [add a package](checks/README.md#add-a-typescript-package) |
 | A question or experiment | [research](standards/research.md), [experiments](standards/experiments.md), [findings](standards/findings.md) |
 | The computer player | [opponents](standards/opponents.md), [decision 0003](standards/decisions/0003-brain-apart-from-the-game.md) |
 | A file from elsewhere | [borrowed](standards/borrowed.md) |

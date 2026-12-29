@@ -12,6 +12,7 @@ dependencies = [
   "diff-cover==12.0.0",
   "fastjsonschema==2.22.3",
   "jscpd==5.4.4",
+  "nodejs-wheel-binaries==24.19.0",
   "pytest==9.2.0",
   "ruff==0.17.8",
 ]

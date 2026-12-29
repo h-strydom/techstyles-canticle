@@ -46,7 +46,7 @@ def _pairs(context: Context) -> Iterator[tuple[Place, Place]]:
     with tempfile.TemporaryDirectory() as folder:
         command = [
             *(tool("jscpd"), ".", "--silent", "--no-tips", "--no-gitignore", "--reporters", "json", "--output", folder),
-            *("--format", ",".join(COPY_LANGUAGES), "--ignore", ".venv/**,.git/**,borrowed/*/**"),
+            *("--format", ",".join(COPY_LANGUAGES), "--ignore", ".venv/**,.git/**,**/node_modules/**,borrowed/*/**"),
             *(
                 "--min-tokens",
                 str(COPY_MIN_TOKENS),
