@@ -428,7 +428,7 @@ def general(
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings)))
+        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings), follows=_follows(settings)))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -457,6 +457,11 @@ def general(
 def _paid(settings: Settings) -> bool:
     """Say whether he is given what he lacks of the price of his Wonder."""
     return bool(settings.get("town", {}).get("wonder", {}).get("paid"))
+
+
+def _follows(settings: Settings) -> bool:
+    """Say whether his Wonder comes sooner when that of another has fallen."""
+    return "after" in settings.get("town", {}).get("wonder", {})
 
 
 def has_town(player: Player, mission: str) -> bool:

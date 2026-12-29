@@ -34,6 +34,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Alexander the Great: the Persian Army begins its Wonder at minute 20 and the Satrapy of Eber-Nari at minute 25, on every level. Destroying a Wonder no longer brings the next one sooner, and until their minute they go on training and attacking. Before, they came at minute 14 and 26 on Moderate, 10.5 and 19.5 on Hard, or sooner.
 - Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.
 - Alexander the Great: the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
 - The Trojan War: a hint says that the Treasure of Priam looks like an Artifact.

@@ -54,7 +54,7 @@ def keep_minute(
     fallen: list[Trigger],
     begun: Callable[[Trigger], None],
 ) -> None:
-    """Fill his stocks at his latest minute, or the wait after `fallen` fire. `player` is his number and label.
+    """Fill his stocks at his minute, or the wait after `fallen` fire. `player` is his number and label.
 
     `fallen` hear that the Wonder before his is gone, and `begun` is the condition that hears that his own is begun.
     """
@@ -66,27 +66,26 @@ def keep_minute(
     started = new_trigger(scenario, f"{name}, he has begun it")
     begun(started)
     _ = started.new_effect.change_variable(quantity=DONE, operation=SET, variable=variable)
-    dues = list[tuple[Trigger, Trigger]]()
+    dues = list[tuple[Trigger, bool]]()  # With True it waits for one of `fallen`.
     for level, asks in ON_LEVEL.items():
         found = numbers(level, {"town": town})
+        times = [("latest", "at his latest", False), ("wait", "after the one before", True)]
         for place, asked in enumerate(asks):
-            latest, later = (
-                new_trigger(scenario, f"{name}, {level} {place}, {when}")
-                for when in ("at his latest", "after the one before")
-            )
-            later.enabled = False
-            for trigger, seconds in ((latest, found["gl-wonder-latest"]), (later, found["gl-wonder-wait"])):
-                ask_level(trigger, asked)
-                _ = trigger.new_condition.timer(timer=seconds)
-                _ = trigger.new_condition.variable_value(quantity=NOT_YET, variable=variable, comparison=EQUAL)
-                _ = trigger.new_effect.change_variable(quantity=DONE, operation=SET, variable=variable)
-            dues.append((latest, later))
+            for key, when, waits in times:
+                if (seconds := found.get(f"gl-wonder-{key}")) is None:  # Nobody's Wonder moves his.
+                    continue
+                due = new_trigger(scenario, f"{name}, {level} {place}, {when}")
+                due.enabled = not waits
+                ask_level(due, asked)
+                _ = due.new_condition.timer(timer=seconds)
+                _ = due.new_condition.variable_value(quantity=NOT_YET, variable=variable, comparison=EQUAL)
+                _ = due.new_effect.change_variable(quantity=DONE, operation=SET, variable=variable)
+                dues.append((due, waits))
     fills, over = _fills(scenario, number, name)
-    for latest, later in dues:
-        for one in fallen:
-            _ = one.new_effect.activate_trigger(trigger_id=later.trigger_id)
-        for trigger in (latest, later):
-            for each in (*fills, over):
-                _ = trigger.new_effect.activate_trigger(trigger_id=each.trigger_id)
+    for due, waits in dues:
+        for one in fallen if waits else []:
+            _ = one.new_effect.activate_trigger(trigger_id=due.trigger_id)
+        for each in (*fills, over):
+            _ = due.new_effect.activate_trigger(trigger_id=each.trigger_id)
     for fill in fills:
         _ = started.new_effect.deactivate_trigger(trigger_id=fill.trigger_id)
