@@ -17,6 +17,7 @@
         "grows": 2,
         "leads": "infantry",
         "at": ["villagers", "buildings"],
+        "keeps_pace": true,
         "tour": [[4, 88], [72, 72], [45, 55]]
       }
     },
