@@ -10,6 +10,20 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Voices of Babylon
+
+- The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
+
+### Yamato
+
+- Island Hopping, Capture and The Canyon of Death: defeating all enemies no longer wins, for the same reason. In The Assassins nothing changes for you.
+- The Assassins, Island Hopping, Capture and The Canyon of Death: when your last Transport is gone and you can no longer win, the mission is lost, and a message says why. When it cannot be said for sure, the message only tells you that no Transport is left. A hint asks you to keep the Transports. Before, you could play on without a way to win.
+
+### Ave Caesar
+
+- The Invasion of Britain: defeating all enemies no longer wins, for the same reason.
+- The Invasion of Britain: the same for your Transports. It is lost when nobody of yours is in Britain any more and nothing can take you there, and a hint asks you to keep the Transports.
+
 ### All missions
 
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.

@@ -51,8 +51,10 @@ Part 3 of a document always tells what the file says, because a command writes i
 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | To defeat all enemies does not win: only the Farms do, five of yours and none of the Pelasgians |
 | [Acropolis](glory-of-greece/2-acropolis.md) | To defeat Tiryns does not win: only the two Sentry Towers and the Ruins do |
 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | To defeat all enemies does not win: only a Wonder does |
-| [The Caravan](voices-of-babylon/6-the-caravan.md) | You lose with your last unit, also while the buildings of a camp are yours |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | You lose with your last unit, also while the buildings of a camp are yours. To defeat all enemies does not win: you can never build |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
+| [Island Hopping](yamato/2-island-hopping.md) | To defeat all enemies does not win: you can never build |
+| [Capture](yamato/3-capture.md) | To defeat all enemies does not win: you can never build |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |
 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | To defeat all enemies does not win: only the twelve Sentry Towers do |
@@ -336,6 +338,8 @@ The original limits every player in every mission to a population of 50. The own
 
 **Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
 
+**Who can never build wins only by the goals.** The owner, 2026-12-29, of The Caravan: "The caravan is a no build mission so defeating all enemies isn't an alternative". So where you have no villager and no Town Center, and find none that belongs to nobody, the defeat of all others does not win, also when the file counts it. A Priest who could convert a villager of an enemy does not count. A goal to defeat somebody stays, as in [Skirmish](ascent-of-egypt/5-skirmish.md).
+
 **To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 
 | Mission | Does it win? | Why |
@@ -349,14 +353,14 @@ The original limits every player in every mission to a population of 50. The own
 | [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | yes, Pelasgians (2), Minoans (3), Minoan Scouts (4) | The Artifact is then only a walk away |
 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
-| [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | no | You can never build. The owner, 2026-12-29 |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
-| [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
-| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
+| [The Assassins](yamato/1-the-assassins.md) | no | You can never build. The chieftain is the goal |
+| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | no | You can never build. The owner, 2026-12-29 |
 | [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | yes, Babylon (2), Babylon (3), Yamhad (4), Gutians (5) | The chest is then only a walk away |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | yes, Carthage (2), (3) | It includes the Docks, and nobody is left to stop Scipio |
-| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | yes, Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5) | Nobody is left to hold the Ruins |
+| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | no | You can never build. The owner, 2026-12-29 |
 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | yes, Marc Antony (2), Cleopatra (3), Egyptian Forces (4) | It includes all three goals |
 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | no | Your own Wonder in Rome is the mission |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission |
@@ -364,6 +368,8 @@ The original limits every player in every mission to a population of 50. The own
 ### Losing something that you need
 
 Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
+
+**The last Transport** (#4343) is that case where nobody of yours can ever build a Dock: The Assassins, Island Hopping, Capture, The Canyon of Death and The Invasion of Britain. The mission is lost when your last Transport and every one of Gaia that could join you are gone, and what the goal needs cannot be reached on foot from where your people stand. A message says so, and the end comes 8 seconds later. A hint asks you to keep the Transports. Where the triggers cannot be sure, the message says only that you have no Transport left. Which thing must be reached in which mission stands in [stranded.json](../src/ror_missions/stranded.json). The game itself has not shown it ([try 95](../tries.md)). In the other missions with Transports somebody of yours can build a Dock.
 
 ### Players that never build
 

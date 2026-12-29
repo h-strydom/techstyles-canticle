@@ -19,6 +19,7 @@ from ror_missions.gentle import go_easy
 from ror_missions.goals import (
     asks_for_conquest,
     asks_for_everything,
+    can_build,
     enemies,
     goal_text,
     label,
@@ -121,6 +122,10 @@ class Reader:
         if thing not in self._numbers:
             raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
         return self._numbers[thing]
+
+    def number(self, thing: Object) -> int:
+        """Give the number of a thing on the new map."""
+        return self._number(thing.id)
 
     def variable(self) -> int:
         """Give the number of a variable that nothing uses yet."""
@@ -394,6 +399,8 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
+    if not can_build(original):
+        return
     wanted = asks_for_conquest(original) and not must_build(original)
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))

@@ -113,6 +113,7 @@ Read from the original with the SHA-256 `e9a8ac2ac994d6df80073750d6caa62716454b8
 ### Differences from the original
 
 - The Flares stand where the original has them. Return of Rome has a flare of its own.
+- **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when your four are gone, both Priests are dead, you have no ship of war (a ship may be able to take Ruins near the water, our guess), and nobody of yours stands on Britain while a Ruin is not yours. While a Priest or a ship lives, the message says only that no Transport is left.
 
 ## 4. Intended behaviour
 
