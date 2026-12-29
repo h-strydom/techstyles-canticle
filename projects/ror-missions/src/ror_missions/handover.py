@@ -32,11 +32,12 @@ from ror_missions.changes import found_later, handed_over
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
-from ror_missions.held import held, plant_flags, stands_up
+from ror_missions.held import held, plant_flags
 from ror_missions.joined import Screen, groups, lines, seen_at_the_start
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP
+from ror_missions.standing import Tile, stands_up, tiles
 from scenarios.library import Scenario, Trigger, new_trigger
 
 NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 4 tiles away (suite/gaia.py).
@@ -120,15 +121,22 @@ def _anew(scenario: Scenario, person: int, others: list[int], thing: Object, num
 
 
 def _stand(
-    scenario: Scenario, original: Original, found: Trigger, waiting: list[Object], numbers: dict[int, int]
+    scenario: Scenario,
+    original: Original,
+    found: Trigger,
+    waiting: list[tuple[Object, list[Tile]]],
+    numbers: dict[int, int],
 ) -> None:
     """Take away the flags of those who wait, and switch on the triggers that make them for the person (held.py)."""
     if not waiting:
         return
-    _ = found.new_effect.remove_object(source_player=NOBODY, selected_object_ids=[numbers[each.id] for each in waiting])
-    for thing in waiting:
-        made = stands_up(scenario, you(original).number, [player.number for player in original.players], thing)
-        _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
+    _ = found.new_effect.remove_object(
+        source_player=NOBODY, selected_object_ids=[numbers[thing.id] for thing, _ in waiting]
+    )
+    for thing, spots in waiting:
+        players = [player.number for player in original.players]
+        for made in stands_up(scenario, you(original).number, players, thing, spots):
+            _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
 
 
 def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Object], numbers: dict[int, int]) -> None:
@@ -172,6 +180,7 @@ def hand_over(screen: Screen, scenario: Scenario, original: Original, numbers: d
     places = handed_over(mission)
     off_the_map = held(original, mission)
     plant_flags(scenario, numbers, off_the_map)
+    spots = tiles(original, off_the_map)
     towns = [
         camp
         for camp in camps(gaia(original.neutral)[0])
@@ -188,7 +197,7 @@ def hand_over(screen: Screen, scenario: Scenario, original: Original, numbers: d
         waiting = [thing for thing in there if thing in off_the_map]
         for each in _says(screen, there, numbers, mission, waiting):
             _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
-        _stand(scenario, original, found, waiting, numbers)
+        _stand(scenario, original, found, [(thing, spots[thing.id]) for thing in waiting], numbers)
         _give(scenario, original, found, [each for each in there if each not in waiting], numbers)
     _others_say(screen, original, numbers, mission, towns)
 
