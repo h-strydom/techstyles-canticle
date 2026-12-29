@@ -2,19 +2,19 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the first step only, which proves the way to the game and back. One window with a button, a small Arabia, Britons against Franks and the computer player that the game gives them. It was not yet seen in the game or on Windows.
+**Status:** the screens of the Grand Melee, from the start of the app to the pay after a battle. The game can only be given one small battle so far: Britons against Franks alone, on a plain Arabia without modifiers, which the screens refuse to leave. No enemy was seen playing yet, so without made-up data nothing can be rolled. Nothing of it was yet seen in the game or on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
-- **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: today `page.py` only shows what `session.py` says.
+- **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
 - **May use:** `tools/`. Not another project.
 
-The parts of the screens, in React, are in [screens/](screens/README.md). Today's window does not use them yet.
+The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
 Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
 
 ## The rules of the Grand Melee
 
-They are in `src/crucible/melee/`, without a screen. No battle can be played from them yet.
+They are in `src/crucible/melee/`. The map of a battle follows from its seed (`field_map.py`).
 
 | What | How |
 |---|---|
@@ -91,9 +91,19 @@ Each reading is compared with a second player of the same civilization who gets 
 
 What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 
+## Start it
+
+```
+uv run crucible                                                     # your save, and only what a match has shown
+uv run crucible --sample projects/crucible/tests/data/melee_pool.json   # made-up data, to try the screens
+uv run crucible --trial                                             # one small battle to the game, without pay
+```
+
+With `--sample` nothing goes to the game: after Play you say what the game would have said. Its save is `sample-save.json`, so nothing made up reaches the real one.
+
 ## Play a battle
 
-1. `uv run crucible`, or start the packed file.
+1. `uv run crucible --trial`, or start the packed file with `--trial`.
 2. Press Play. The scenario `canticle-crucible` is now in the folder of the player who played last. Another folder: `--profile FOLDER`.
 3. In the game: Single Player, Scenario, choose `canticle-crucible`, start.
 4. Keep the window open. It shows the result.

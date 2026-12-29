@@ -24,6 +24,9 @@
           "@biomejs/biome",
           "oxlint",
           "oxlint-tsgolint"
+        ],
+        "ignoreBinaries": [
+          "uv"
         ]
       }
     }

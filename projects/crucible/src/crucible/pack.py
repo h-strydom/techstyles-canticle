@@ -47,6 +47,9 @@ def main(run: Run = _run, folder: Path | None = None) -> int:
     if not folder.is_dir():
         print("Run this in the top folder of Canticle.")
         return 2
+    if run(["uv", "run", "pages"]):
+        print("The screens could not be built.")
+        return 1
     if run(command(folder)):
         print("PyInstaller failed. Its last lines above say why.")
         return 1
