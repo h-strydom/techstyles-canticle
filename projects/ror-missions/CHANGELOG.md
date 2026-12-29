@@ -6,6 +6,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Everywhere
+
+- Whoever waits for you where an enemy throws stones is under a flag now, and appears when you come near. Before, he could die before you reached him: in Raid on Babylon the four captive villagers were gone after a wave had walked by.
+
 ### Ascent of Egypt
 
 - Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.

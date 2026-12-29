@@ -236,24 +236,30 @@ def test_a_trigger_gives_you_each_group_of_your_archers_when_you_come() -> None:
     waiting = [each for each in mine.neutral if object_name(each.kind) == "Composite Bowman" and each.y > 60]
     scenario, numbers = laid_out(mine, f"{CAMPAIGN}-3")
     _ = end(scenario, MISSIONS["3"], numbers, f"{CAMPAIGN}-3", Comfort())
+    every = scenario.trigger_manager.triggers
     given = [
         (trigger, effect)
-        for trigger in scenario.trigger_manager.triggers
+        for trigger in every
         for effect in trigger.effects
-        if effect.effect_type == EffectId.CHANGE_OWNERSHIP
+        if effect.effect_type == EffectId.REMOVE_OBJECT
         and set(effect.selected_object_ids) & {numbers[each.id] for each in waiting}
     ]
-    assert sorted(one for _, effect in given for one in effect.selected_object_ids) == sorted(
-        numbers[each.id] for each in waiting
-    )
-    assert len(given) == 2  # One for each group.
+    assert len(given) == 2  # One for each group. Until then a flag stands for each (#4321).
     for trigger, effect in given:
-        assert (effect.source_player, effect.target_player) == (0, 1)
-        assert not trigger.looping
-        assert {(each.condition_type, each.source_player) for each in trigger.conditions} >= {
-            (ConditionId.OBJECTS_IN_AREA, 1)
+        group = [each for each in waiting if numbers[each.id] in effect.selected_object_ids]
+        started = [every[each.trigger_id] for each in trigger.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
+        made = {
+            (each.location_x, each.location_y)
+            for one in started
+            for each in one.effects
+            if each.effect_type == EffectId.CREATE_OBJECT and each.source_player == 1
         }
-        for member in (each for each in waiting if numbers[each.id] in effect.selected_object_ids):
+        assert {(int(each.x), int(each.y)) for each in group} <= made
+        assert not trigger.looping
+        assert (ConditionId.OBJECTS_IN_AREA, 1) in {
+            (each.condition_type, each.source_player) for each in trigger.conditions
+        }
+        for member in group:
             x, y = int(member.x) + 4, int(member.y)  # Somebody of yours, 4 tiles beside it.
             assert any(
                 area.area_x1 <= x <= area.area_x2 and area.area_y1 <= y <= area.area_y2
