@@ -25,9 +25,9 @@ def test_a_running_match_is_not_won_even_when_the_game_names_a_leader(you: int, 
     [
         (1, (0, 1), Outcome.WON),
         (2, (1, 0), Outcome.LOST),
-        (1, (0, 0), Outcome.WON),  # the computer player resigned (F-0018), which defeats nobody
+        (1, (0, 0), Outcome.NO_WINNER),
         (2, (0, 0), Outcome.NO_WINNER),
-        (1, (1, 0), Outcome.NO_WINNER),
+        (1, (1, 0), Outcome.LOST),  # a duel: you are destroyed, whoever is named
         (1, (1, 1), Outcome.NO_WINNER),
     ],
 )
@@ -44,8 +44,9 @@ def test_a_goal_that_was_reached_wins_whoever_the_game_names(winner: int, runnin
     assert duel(*running, winner, (0, 1)).outcome is Outcome.WON
 
 
-def test_the_match_that_names_you_after_the_last_of_several_enemies_resigned_is_won() -> None:
-    assert read(1, ((1, 0, 0, 0.0), (2, 0, 1, 0.0), (3, 0, 0, 0.0))).outcome is Outcome.WON
+def test_being_named_winner_with_an_enemy_still_undefeated_is_not_a_win() -> None:
+    """A computer player who gives up is held as defeated (F-0053), so his giving up needs no rule of its own."""
+    assert read(1, ((1, 0, 0, 0.0), (2, 0, 1, 0.0), (3, 0, 0, 0.0))).outcome is Outcome.NO_WINNER
 
 
 def test_you_are_not_the_winner_by_the_name_alone_while_two_enemies_stand() -> None:
