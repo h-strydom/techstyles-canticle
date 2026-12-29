@@ -16,6 +16,7 @@ from ror_missions.camps import BUILDINGS, CAPTURED, NATURE, WALLS, gaia
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
 from ror_missions.goals import you
+from ror_missions.held import FLAG
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import laid_out, short_name, wanted
 from ror_missions.names import object_name
@@ -33,6 +34,13 @@ CAMPS = {
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
 WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
+# The camps without a building that have a trigger because flags stand for their people (held.py).
+FLAGGED = {
+    **{CRETE: 4, "glory-of-greece-7": 1, "voices-of-babylon-3": 2, "voices-of-babylon-5": 3, "voices-of-babylon-7": 1},
+    **{"voices-of-babylon-8": 1, "yamato-5": 1, "reign-of-the-hittites-2": 1, "the-rise-of-rome-5": 3},
+    **{"ave-caesar-1": 1, "imperium-romanum-2": 1, "enemies-of-rome-1": 2},
+    **{"the-first-punic-war-1": 1, "the-first-punic-war-3": 1},
+}
 NEAR = 4
 BEACH = 2  # A terrain.
 DOCK = 45
@@ -90,6 +98,12 @@ def _named(scenario: Scenario, camps: list[Trigger], kind: EffectId) -> list[int
     ]
 
 
+def _taken_away(scenario: Scenario, camps: list[Trigger]) -> list[int]:
+    """Give the numbers of the buildings that a camp takes away. The flags of who waits are not among them (held.py)."""
+    flags = {each.reference_id for each in scenario.unit_manager.units[0] if each.unit_const == FLAG}
+    return [number for number in _named(scenario, camps, EffectId.REMOVE_OBJECT) if number not in flags]
+
+
 def _given(scenario: Scenario, camps: list[Trigger]) -> set[int]:
     return {
         *_named(scenario, camps, EffectId.CHANGE_OWNERSHIP),
@@ -105,7 +119,7 @@ def _made_anew(thing: Object) -> bool:
 @pytest.mark.parametrize("mission", MISSIONS)
 def test_only_the_missions_with_a_camp_of_nobody_hand_one_over(mission: str) -> None:
     _, _, triggers = _handed(mission)
-    assert len(triggers) == CAMPS.get(mission, WAITING.get(mission, 0))
+    assert len(triggers) == CAMPS.get(mission, WAITING.get(mission, 0)) + FLAGGED.get(mission, 0)
 
 
 @pytest.mark.parametrize("mission", CAMPS)
@@ -149,8 +163,9 @@ def test_the_town_of_crete_comes_whole() -> None:
     """Its villagers, soldiers, Priests and walls come with it."""
     scenario, ids, triggers = _handed(CRETE)
     town = [thing for thing in gaia(MISSIONS[CRETE].neutral)[0] if thing.x < 40 and thing.y > 94]
+    triggers = [camp for camp in triggers if _given(scenario, [camp]) & {ids[thing.id] for thing in town}]
     assert {ids[thing.id] for thing in town} == _given(scenario, triggers)
-    removed = set(_named(scenario, triggers, EffectId.REMOVE_OBJECT))
+    removed = set(_taken_away(scenario, triggers))
     assert {ids[thing.id] for thing in town if _made_anew(thing)} == removed
     assert {"Town Center", "Villager", "Priest", "Fortified Wall"} <= {object_name(thing.kind) for thing in town}
 
@@ -169,8 +184,8 @@ def test_it_waits_for_the_person_to_come_near(mission: str) -> None:
         for effect in trigger.effects:
             if effect.effect_type == EffectId.CHANGE_OWNERSHIP:
                 assert (effect.source_player, effect.target_player) == (0, 1)
-            else:
-                assert effect.effect_type == EffectId.ACTIVATE_TRIGGER
+            else:  # The flags of who waits go (held.py).
+                assert effect.effect_type in {EffectId.ACTIVATE_TRIGGER, EffectId.REMOVE_OBJECT}
 
 
 def _creations(scenario: Scenario, camp: Trigger) -> list[tuple[int, int, int]]:
@@ -187,12 +202,13 @@ def test_each_building_is_made_anew_for_you_where_it_stood(mission: str) -> None
     scenario, ids, triggers = _handed(mission)
     stood = {each.reference_id: each for each in scenario.unit_manager.units[0]}
     neutral = MISSIONS[mission].neutral
-    assert set(_named(scenario, triggers, EffectId.REMOVE_OBJECT)) == {
+    assert set(_taken_away(scenario, triggers)) == {
         ids[thing.id] for thing in neutral if thing.id in ids and _made_anew(thing)
     }
     for trigger in triggers:
-        buildings = [stood[number] for number in _named(scenario, [trigger], EffectId.REMOVE_OBJECT)]
-        made = _creations(scenario, trigger)
+        buildings = [stood[number] for number in _taken_away(scenario, [trigger])]
+        kinds = {each.unit_const for each in buildings}
+        made = [each for each in _creations(scenario, trigger) if each[0] in kinds]
         assert sorted(made) == sorted((each.unit_const, int(each.x), int(each.y)) for each in buildings)
         centers = [place for place, (kind, _, _) in enumerate(made) if kind == 109]
         assert centers == list(range(len(centers)))  # The room for the people first.
@@ -258,7 +274,7 @@ def test_nothing_of_the_file_stands_where_a_building_is_made_anew(mission: str) 
     scenario, _, triggers = _handed(mission)
     units = [each for owned in scenario.unit_manager.units for each in owned]
     stood = {each.reference_id: each for each in units}
-    for number in _named(scenario, triggers, EffectId.REMOVE_OBJECT):
+    for number in _taken_away(scenario, triggers):
         building = stood[number]
         half = footprint(building.unit_const)
         assert half
@@ -355,7 +371,7 @@ def test_a_camp_that_a_computer_player_stands_near_comes_by_a_trigger(
         if thing.id in ids and abs(thing.x - near[0]) < 4 and abs(thing.y - near[1]) < 4
     }
     assert len(there) >= members
-    assert there <= set(_named(scenario, triggers, EffectId.CHANGE_OWNERSHIP))
+    assert there <= _given(scenario, triggers)
 
 
 def test_the_light_transport_beside_the_izumo_comes_by_a_trigger() -> None:
