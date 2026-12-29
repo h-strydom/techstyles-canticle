@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, from the start of the app to the pay after a battle. The game can only be given one small battle so far: Britons against Franks alone, on a plain Arabia without modifiers, which the screens refuse to leave. No enemy was seen playing yet, so without made-up data nothing can be rolled. Nothing of it was yet seen in the game or on Windows.
+**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. Nothing of it was yet seen in the game or on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -37,15 +37,23 @@ uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
 
 To settle from played matches: many weak enemies on Easiest pay a lot. One against seven there pays about as much as one against two on Hard.
 
-### Left for the battle
+### Goals and modifiers
 
-- Task of #4296: the measure of how far each enemy was broken, from 0 to 1: the worth of his units and buildings that you destroyed, against all he had. XS can count it in the game. A fallen enemy is 1. What enemies destroyed of each other does not count. The report carries it, one number for each enemy, into `Result.broken`.
-- The report carries the mark of the load (`Save.mark`), which `progress.start` draws anew each time.
-- Proofs in the packed file, proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+| Goal | In the game | Pay |
+|---|---|---|
+| Conquer | The game's own conquest | As weighed |
+| Kill the King | Each enemy has a King. When it dies, everything of his is taken away | 80% |
+| Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
+
+Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
+
+### Proofs in the packed file
+
+Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 
 ## Maps
 
-Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. The battle of today uses Arabia with its usual dials for two players; the other kinds, more players and the dials are not yet reached from the window.
+Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own.
 
 An archetype is data ([`archetypes.py`](src/crucible/maps/archetypes.py)):
 
@@ -103,26 +111,37 @@ With `--sample` nothing goes to the game: after Play you say what the game would
 
 ## Play a battle
 
-1. `uv run crucible --trial`, or start the packed file with `--trial`.
+1. `uv run crucible`, or `--trial` for one small duel without pay.
 2. Press Play. The scenario `canticle-crucible` is now in the folder of the player who played last. Another folder: `--profile FOLDER`.
-3. In the game: Single Player, Scenario, choose `canticle-crucible`, start.
+3. In the game: Single Player, Scenario, choose `canticle-crucible`, set the difficulty of the card, start.
 4. Keep the window open. It shows the result.
 
 **Short test battle** is for trying the way there and back: you get ten Militia, and the enemy does nothing and owns a Barracks and a Villager close to you. A player with only Houses would be defeated at once ([F-0016](../../research/findings/F-0016-houses-and-walls-do-not-keep-a-player.md)).
 
+## Look at a chosen battle
+
+```
+uv run crucible-look FOLDER --seed 5 --map black-forest --enemy Franks --enemy Goths --goal king --curse 1:war_drums:2
+```
+
+It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
+
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second. It holds the number of the battle, who is still in the game, the winner as the game names it, and for each player whether the game's condition "player defeated" holds. The winner alone never decides: until somebody has won, the game names who leads by score.
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner alone never decides: until somebody has won, the game names who leads by score.
 
 | What the report shows | What the app says |
 |---|---|
-| Ended, the enemy is defeated and you are not, the game names you | Won |
-| Ended, you are defeated and the enemy is not, the game names the enemy | Lost |
-| Ended in any other way: nobody or both defeated, another winner named, or over before it was seen running | No result |
+| Ended, every enemy is defeated, your side is not, the game names one of your side | Won |
+| Your whole side is defeated and not every enemy | Lost |
+| Ended, you are defeated, the game names an enemy | Lost |
+| Ended in any other way, or over before it was seen running | No result |
 | Running, and then nothing more | Still "in battle". Nothing counts, and Play makes a new battle |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
-The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. A quit cannot read as a win as long as the enemy is not defeated. It reads as a loss only if the game itself then holds you as defeated and names the enemy. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win or loss shows as "No result", with what the game said.
+**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. A fallen enemy is 1. Where the enemies also fight each other, only your own destroying counts, fallen or not.
+
+The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win can show as "No result", with what the game said.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 
