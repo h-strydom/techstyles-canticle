@@ -92,7 +92,8 @@ class Town(TypedDict, total=False):
     builds: dict[str, int]
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
-    # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
+    # He builds one at minute "latest". With "after" it is "wait" minutes after that of the player fell, when that
+    # is sooner, and the level changes the minutes. "starts_with" villagers he has.
     # "lead_on_hard" says outright how many seconds before "latest" he begins to save there. With "paid" he is given
     # what he lacks at his minute (wonder_price.py), so it is begun then, and "lead_on_hard" says only when he saves.
     wonder: dict[str, float]
@@ -367,7 +368,10 @@ def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, 
     """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
-    times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
+    # Without "after" nobody's Wonder moves his, and his minute is the same on every level.
+    follows = "after" in town["wonder"]
+    whens, long = (("wait", "latest"), minute) if follows else (("latest",), MINUTE)
+    times = {f"gl-wonder-{when}": round(town["wonder"][when] * long) for when in whens}
     has = int(town["wonder"].get("starts_with", villagers))
     lead = _lead(times["gl-wonder-latest"], has, villagers)
     if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).
