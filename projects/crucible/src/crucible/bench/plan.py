@@ -11,6 +11,7 @@ from crucible.bench.measures import AGE, Key
 from crucible.civs.load import Catalogue
 from crucible.civs.offer import digest
 from crucible.give.sent import sent
+from crucible.give.take import effects_of
 
 _NONE: frozenset[str] = frozenset()
 
@@ -55,7 +56,7 @@ def plan(catalogue: Catalogue, match: Match, name: str, mark: int, twisted: Abst
     lines: dict[Line, None] = {}
     for player, chosen in match.players:
         for each in chosen:
-            version = catalogue.piece(each.key).versions[each.version]
+            version = effects_of(catalogue.piece(each.key), each.version)
             now = sent(catalogue, version)
             wrong = f"{each.key}:{each.version}" in twisted
             subjects.append(Subject(player, each.key, each.version, digest(version), wrong, now.delivered, now.targets))

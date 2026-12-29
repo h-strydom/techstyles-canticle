@@ -14,8 +14,8 @@ from crucible import report
 from crucible.battle import CIVILIZATIONS, POPULATION, RESOURCES, Battle
 from crucible.civs.load import load
 from crucible.field import ENEMY, PLAYERS, YOU, Field, Ground, Kind
-from crucible.give.commands import of_versions
 from crucible.give.scenario import add as add_pieces
+from crucible.give.versions import of_versions
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
 

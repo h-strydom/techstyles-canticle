@@ -11,6 +11,7 @@ from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect, Piece, Proof
 from crucible.give.commands import UndeliverableError
 from crucible.give.sent import sent
+from crucible.give.take import REMOVED, effects_of
 
 
 class UnprovenError(Exception):
@@ -45,14 +46,22 @@ def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: P
     return ""
 
 
+def _other_game(catalogue: Catalogue, proof: Proof | None) -> str:
+    if proof and catalogue.game and proof.game == catalogue.game:
+        return ""
+    return f"was seen in another version of the game than {catalogue.game}"
+
+
 def proof_fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> str:
     """Say what is wrong with the proof of a version of a piece, or nothing."""
-    proof, effects = piece.proofs.get(version), piece.versions[version]
-    if found := fault(proof, effects, repository):
+    try:
+        effects = effects_of(piece, version)
+    except UndeliverableError as problem:
+        return f"cannot be taken away: {problem}"
+    proof = piece.proofs.get(version)
+    if found := fault(proof, effects, repository) or _other_game(catalogue, proof):
         return found
     assert proof  # `fault` refuses a missing one.
-    if not catalogue.game or proof.game != catalogue.game:
-        return f"was seen in another version of the game than {catalogue.game}"
     try:
         now = sent(catalogue, effects)
     except UndeliverableError as problem:
@@ -68,6 +77,11 @@ def _fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -
     if piece.proposed:
         return "is a proposal that the owner has not taken"
     return proof_fault(catalogue, piece, version, repository)
+
+
+def removal_fault(catalogue: Catalogue, piece: Piece, repository: Path) -> str:
+    """Say why a civilization cannot have this piece of its own taken away, or nothing."""
+    return _fault(catalogue, piece, REMOVED, repository)
 
 
 def require_proof(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> None:

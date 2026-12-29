@@ -13,6 +13,8 @@ from crucible.give import commands
 
 RESOURCE, TECH_COST, TECH_TIME, ATTRIBUTE = "resource", "tech_cost", "tech_time", "attribute"
 AVAILABLE, COUNT, HEALED, AGE = "available", "count", "healed", "age"
+TECH_STATE = "tech_state"
+DISABLED = 5.0  # cTechStateDisabled, the state of a technology that was switched off.
 WATCHED = (COUNT, HEALED)  # What only shows after some time.
 LAST_STAGE, WATCH_STAGE = 4, 5
 WAIT = 60  # Seconds of the game that a watching match waits.
@@ -80,9 +82,12 @@ def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
         return [Measure(Key(RESOURCE, PLAYER_RESOURCES[effect.stat]), op, value, age)]
     if effect.do in ("techs_cost", "techs_time"):
         return _research(catalogue, effect)
+    if effect.do == "forbid_research":
+        return [Measure(Key(TECH_STATE, n), "is", DISABLED, age) for n in commands.technologies_of(catalogue, effect)]
     things = commands.things_of(catalogue, effect.on)
-    if effect.do == "train":
-        return [Measure(Key(AVAILABLE, n), "is", 1.0, age) for each in things.values() for n in each]
+    if effect.do in ("train", "forbid"):
+        there = 1.0 if effect.do == "train" else 0.0
+        return [Measure(Key(AVAILABLE, n), "is", there, age) for each in things.values() for n in each]
     return [Measure(Key(COUNT, min(things.values())[0]), "add", value, age)]
 
 

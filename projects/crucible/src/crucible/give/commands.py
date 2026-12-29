@@ -4,7 +4,6 @@ The names starting with "c" are constants of XS, from https://ugc.aoe2.rocks/gen
 functions from https://ugc.aoe2.rocks/general/xs/functions/functions/. None of it was yet seen in AoE2 DE.
 """
 
-from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from typing import cast
 
@@ -98,7 +97,7 @@ def _refuse_unread(effect: Effect) -> None:
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
         raise UndeliverableError(f"it says {', '.join(extra)}, which nothing reads yet")
-    if effect.value is None and effect.do != "train":
+    if effect.value is None and effect.do not in ("train", "forbid", "forbid_research"):
         raise UndeliverableError("it has no value")
 
 
@@ -132,6 +131,8 @@ def _resource(effect: Effect) -> list[Command]:
 
 
 def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
+    if effect.do == "forbid_research":
+        return [Change(0, "cDisableTech", n, "0", 0) for n in technologies_of(catalogue, effect)]
     if effect.do == "techs_time":
         whats = ["cAttrMulTime"]
     else:
@@ -142,6 +143,14 @@ def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
         for number in technologies_of(catalogue, effect)
         for what in whats
     ]
+
+
+def _units(catalogue: Catalogue, effect: Effect) -> list[Command]:
+    things = things_of(catalogue, effect.on)
+    if effect.do == "train" and any(name.startswith("Elite ") for name in things):
+        raise UndeliverableError("how another civilization gets the Elite form is not decided")
+    how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
+    return [Change(0, "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
 def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
@@ -155,30 +164,13 @@ def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
         return _attribute(catalogue, effect)
     if effect.do in ("give", "player_times"):
         return _resource(effect)
-    if effect.do in ("techs_cost", "techs_time"):
+    if effect.do in ("techs_cost", "techs_time", "forbid_research"):
         return _research(catalogue, effect)
-    if effect.do == "train":
-        things = things_of(catalogue, effect.on)
-        if any(name.startswith("Elite ") for name in things):
-            raise UndeliverableError("how another civilization gets the Elite form is not decided")
-        return [Change(0, "cEnableObject", n, "cAttributeEnable", 0) for each in things.values() for n in each]
+    if effect.do in ("train", "forbid"):
+        return _units(catalogue, effect)
     if effect.do == "start_units":
         things = things_of(catalogue, effect.on)
         if "Forage Bush" in things:
             raise UndeliverableError("a bush belongs to nobody, and where to put it is not built")
         return [Gift(age_of(effect), min(things.values())[0], int(effect.value or 0))]
     raise UndeliverableError(f"nothing gives {effect.do} yet")
-
-
-def of_versions(catalogue: Catalogue, chosen: Iterable[tuple[str, str]]) -> list[Command]:
-    """Give the commands of several versions of pieces, each named by its key and version.
-
-    Raises:
-        UndeliverableError: nothing gives one of their effects yet.
-    """
-    return [
-        command
-        for key, version in chosen
-        for effect in catalogue.piece(key).versions[version]
-        for command in commands(catalogue, effect)
-    ]

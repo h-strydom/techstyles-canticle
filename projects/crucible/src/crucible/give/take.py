@@ -1,0 +1,50 @@
+"""Takes away from a civilization what it has by itself, so that another piece can stand in its place.
+
+A unique unit and the button of a unique technology are switched off. A bonus is researched before any script runs,
+so it is undone with the opposite change of each number. Nothing of this was seen in the game.
+"""
+
+from dataclasses import replace
+
+from crucible.civs.model import Effect, Piece
+from crucible.give.commands import UndeliverableError
+
+REMOVED = "removed"  # What the bench and a proof call the taking away, beside the versions of a piece.
+_ADDS = ("add", "give")
+_MULTIPLIES = ("times", "faster", "player_times", "techs_cost", "techs_time")
+
+
+def _opposite(effect: Effect) -> Effect:
+    if effect.do == "train":
+        return replace(effect, do="forbid")
+    if effect.team:
+        raise UndeliverableError("the allies have it too, and taking it from them is not built")
+    if effect.do in _ADDS and effect.value is not None:
+        return replace(effect, value=-effect.value)
+    if effect.do in _MULTIPLIES:
+        if not effect.value:
+            raise UndeliverableError("what costs nothing gets its price back only with the price, which is not built")
+        return replace(effect, value=1 / effect.value)
+    raise UndeliverableError(f"nothing undoes {effect.do} yet")
+
+
+def removal(piece: Piece) -> tuple[Effect, ...]:
+    """Give the effects that take a piece from the civilization that has it by itself.
+
+    Raises:
+        UndeliverableError: nothing takes it away yet.
+    """
+    if piece.slot == "team":
+        raise UndeliverableError("a team bonus stays with its civilization")
+    if piece.slot == "technology":
+        return (Effect("forbid_research", technologies=(piece.technology,)),)
+    return tuple(_opposite(each) for each in piece.versions["normal"])
+
+
+def effects_of(piece: Piece, version: str) -> tuple[Effect, ...]:
+    """Give the effects of a version, or of taking the piece away.
+
+    Raises:
+        UndeliverableError: nothing takes it away yet.
+    """
+    return removal(piece) if version == REMOVED else piece.versions.get(version, ())

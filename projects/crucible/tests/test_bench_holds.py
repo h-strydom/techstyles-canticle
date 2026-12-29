@@ -14,8 +14,8 @@ from crucible.bench.record import Places, record
 from crucible.bench.result import read
 from crucible.civs.load import load
 from crucible.civs.offer import offered
-from crucible.give.commands import of_versions
 from crucible.give.script import script
+from crucible.give.versions import of_versions
 
 ARMOUR = "burmese/elephant_armour:normal"
 CASTLES = "franks/cheap_castles:normal"

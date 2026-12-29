@@ -22,6 +22,7 @@ from crucible.civs.load import Catalogue
 from crucible.civs.offer import digest
 from crucible.civs.official import ATTRIBUTES
 from crucible.give.sent import Sent, sent
+from crucible.give.take import effects_of
 
 PROVEN, WRONG, NOT_MEASURABLE = "proven", "wrong", "not measurable"
 _COSTS = tuple(ATTRIBUTES[f"{each}_cost"] for each in ("food", "wood", "gold", "stone"))
@@ -136,12 +137,12 @@ def _shows(match: _Match, effect: list[Measure]) -> bool:
 
 def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:
     piece = catalogue.pieces.get(subject.key)
-    if not piece or digest(piece.versions.get(subject.version, ())) != subject.effects:
+    if not piece or digest(effects_of(piece, subject.version)) != subject.effects:
         return Verdict(subject, NOT_MEASURABLE, "the piece changed after the match was made")
     chosen = choose(catalogue, subject.key, subject.version)
     if isinstance(chosen, Refused):
         return Verdict(subject, NOT_MEASURABLE, chosen.why)
-    if sent(catalogue, piece.versions[subject.version]) != Sent(subject.delivered, subject.targets):
+    if sent(catalogue, effects_of(piece, subject.version)) != Sent(subject.delivered, subject.targets):
         return Verdict(subject, NOT_MEASURABLE, "what is given changed after the match was made")
     return _compared(catalogue, match, subject, chosen)
 
@@ -154,7 +155,7 @@ def _compared(catalogue: Catalogue, match: _Match, subject: Subject, chosen: Cho
         return Verdict(subject, NOT_MEASURABLE, "; ".join(dict.fromkeys(missing[:3])))
     if subject.twisted:
         return Verdict(subject, NOT_MEASURABLE, "it was to be expected wrongly and was not")
-    for effect in catalogue.piece(subject.key).versions[subject.version]:
+    for effect in effects_of(catalogue.piece(subject.key), subject.version):
         if not _shows(match, measures(catalogue, effect)):
             return Verdict(subject, NOT_MEASURABLE, f"{effect.do} {effect.stat} changes nothing that was read")
     return Verdict(subject, PROVEN)

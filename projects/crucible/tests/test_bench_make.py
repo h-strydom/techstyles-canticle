@@ -7,8 +7,8 @@ from crucible.bench.group import CONTROL, MOST_LINES, Chosen, choose, matches
 from crucible.bench.measures import slot
 from crucible.bench.plan import load_plan
 from crucible.civs.load import load
-from crucible.give.commands import of_versions
 from crucible.give.script import script
+from crucible.give.versions import of_versions
 from crucible.scenario_file import write
 from scenarios.library import opened
 

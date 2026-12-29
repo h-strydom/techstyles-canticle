@@ -10,8 +10,8 @@ from crucible.bench import reading
 from crucible.bench.group import CONTROL
 from crucible.bench.plan import Plan
 from crucible.civs.load import Catalogue
-from crucible.give.commands import of_versions
 from crucible.give.scenario import add as add_pieces
+from crucible.give.versions import of_versions
 from scenarios.library import blank, saved
 from scenarios.rome import Seat, Spot, place, set_up
 
