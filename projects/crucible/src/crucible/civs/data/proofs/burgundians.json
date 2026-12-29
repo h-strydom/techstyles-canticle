@@ -1,0 +1,13 @@
+{
+ "burgundians/cheap_stable_techs": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "98a6a2c8e8b71172",
+   "effects": "604a2ddd134028be",
+   "game": "101.103.57257",
+   "match": "bench-131350212 burgundians/cheap_stable_techs perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "367498f3d5be6eb5"
+  }
+ }
+}

@@ -32,7 +32,6 @@ from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
 from ror_missions.originals import AGES, MODES, SWITCHED, Condition, Object, Original, Player
-from ror_missions.progress import show_race
 from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
@@ -391,7 +390,7 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
     ):
         raise UnreadableError("The file asks everybody for something that we do not build yet.")
     for player in original.players:
-        if player.conditions:
+        if player.conditions and player.number not in otherwise.get("no way to win for", []):
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
@@ -557,7 +556,6 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     go_easy(scenario, original, numbers, mission)
     send_all(scenario, original, numbers, mission)
     wake(scenario, original, numbers, mission)
-    show_race(scenario, original, reader.variable)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)

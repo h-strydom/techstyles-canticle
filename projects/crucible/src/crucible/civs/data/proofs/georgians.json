@@ -1,0 +1,13 @@
+{
+ "georgians/start_mule_cart": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "3a5c9f6b9573068f",
+   "effects": "021f99e3a995ea75",
+   "game": "101.103.57257",
+   "match": "bench-240526992 georgians/start_mule_cart perfect",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "296253e1e71798a3"
+  }
+ }
+}

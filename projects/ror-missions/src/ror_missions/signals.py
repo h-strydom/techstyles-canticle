@@ -44,9 +44,14 @@ def step_signal(step: int, number: int) -> int:
     return STEPS + 10 * step + number
 
 
-def wonder(number: int, places: list[tuple[int, int]], *, paid: bool) -> str:
-    """Return the part of a script that builds a Wonder when the one before it has fallen."""
+def wonder(number: int, places: list[tuple[int, int]], *, paid: bool, follows: bool) -> str:
+    """Return the part of a script that builds a Wonder at its minute.
+
+    With `follows` it comes sooner when the one before it has fallen.
+    """
     text = script("general/wonder").replace("wonder-signal", str(signal(WONDER_FALLEN, number)))
+    if not follows:
+        text = "(defrule".join(rule for rule in text.split("(defrule") if "event-detected" not in rule)
     return "\n".join([text, turns(places), *([holding()] if paid else [])])
 
 
@@ -157,6 +162,10 @@ def _wonder(scenario: Scenario, original: Original, mission: str, player: Player
     When the other one builds it with his script, a half built one counts as well.
     """
     mine: dict[str, Settings] = all_settings()[mission]
+    town = mine[str(player.number)].get("town", {})
+    if "after" not in town.get("wonder", {}):  # Its minute is fixed.
+        keep_minute(scenario, (player.number, label(player)), town, [], heard_begun(player.number))
+        return
     before = int(mine[str(player.number)].get("town", {}).get("wonder", {})["after"])
     waited = mine.get(str(before), {}).get("town", {}).get("wonder")
     earlier, told = int(waited["after"]) if waited else None, builds_wonder(mission, before)

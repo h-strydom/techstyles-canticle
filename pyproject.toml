@@ -4,8 +4,10 @@
 [tool.uv.workspace]
 members = [
     "checks",
+    "projects/crucible",
     "projects/ror-missions",
     "research/first-tests",
+    "tools/interface",
     "tools/matches",
     "tools/orders",
     "tools/scenarios",
@@ -55,6 +57,7 @@ exclude = [".venv", "borrowed/*"]
 enableTypeIgnoreComments = false # only "pyright: ignore[rule]", which names its rule
 extraPaths = [
     "checks/tests",
+    "projects/crucible/tests",
     "projects/ror-missions/tests",
     "research/first-tests/tests",
     "tools/matches/tests",

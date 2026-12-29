@@ -28,7 +28,11 @@ class Reinforcements(TypedDict):
     camps: dict[str, list[int]]  # The soldier, and the place of the Town Center that must stand.
 
 
-Ends = TypedDict("Ends", {"a Wonder wins for": list[int], "lost with": str, "lost without units": bool}, total=False)
+Ends = TypedDict(
+    "Ends",
+    {"a Wonder wins for": list[int], "lost with": str, "lost without units": bool, "no way to win for": list[int]},
+    total=False,
+)
 
 
 class Tribute(TypedDict):

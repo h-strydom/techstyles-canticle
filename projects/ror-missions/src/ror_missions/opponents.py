@@ -15,8 +15,7 @@ from ror_missions.boat_wood import WAIT, boat_wood, keeps
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
-from ror_missions.food_race import FIRST_VILLAGERS, gather, keep_food
-from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, waits_a_while
+from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -42,6 +41,7 @@ from ror_missions.settings import (
     presses,
     rome_id,
 )
+from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.shores import (
     APART,
     WARSHIPS,
@@ -52,6 +52,7 @@ from ror_missions.shores import (
     cut_off,
     firing,
     looks,
+    moored,
     offshore,
     over_water,
     shore,
@@ -65,7 +66,6 @@ from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
-AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
 LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farms wait with them.
@@ -137,9 +137,8 @@ def _town(rules: Rules, town: Town, waits: list[str]) -> None:
     if town.get("farms_at_once"):  # One at a time: with 2 villagers, two builders left no farmer.
         farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 1", ONE_EACH]
         rules.rule([*waits, *farm, "can-build farm-first"], ["build farm-first"])
-    if "keeps_food" not in town:
-        once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
-        rules.rule(["true"], [*gather(town.get("gather", [100, 0, 0, 0])), *once])
+    once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
+    rules.rule(["true"], [*gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         first = waits if name in LATER else []
@@ -162,17 +161,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     town = settings.get("town", {})
     # Whoever is fed by his buildings trains his soldiers however few villagers are left.
     manned = [] if town.get("trickle") else [f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)"]
-    ready = (
-        [
-            *manned,
-            # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
-            "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
-            if "keeps_food" in settings["town"]
-            else "or (goal gl-holding 0) (town-under-attack)",
-        ]
-        if "town" in settings
-        else []
-    )
+    ready = [*manned, "or (goal gl-holding 0) (town-under-attack)"] if "town" in settings else []
     spared = _spares_food(rules, settings)
     if presses(settings) and "town" in settings and "monument" not in settings["town"]:  # Its wood is for it.
         _upgrades(rules, settings)
@@ -301,13 +290,11 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
     if plan is not None:
         goal = plan.get("goal")
         first, *others = _beaches(original, player, plan)
-        chests = [each for each in player.objects if object_name(each.kind) == "War Chest"]
-        harbour = (haven[0], haven[1]) if (haven := plan.get("harbour")) else None
+        haven = plan.get("harbour")
+        harbour = (haven[0], haven[1]) if haven else moored(original, player)
         landing = Landing(
             beach=first,
             spare=others[0] if others else None,
-            guards=plan.get("guards", 0),
-            post=(int(chests[0].x), int(chests[0].y)) if chests else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
@@ -404,7 +391,6 @@ def general(
         _saving(rules, settings)
         farmers(rules, settings)
         boat_wood(rules, settings)
-        keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
     _helps(rules, settings)
@@ -413,24 +399,24 @@ def general(
         rules = Rules()
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
-        age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
+        ages = settings["town"].get("ages", {})
         farms = [
             *waits,
             *(NO_FARM if balances(settings) and presses(settings) else ()),
             *((ONE_EACH,) if settings["town"].get("farms_at_once") else ()),
         ]  # What a further Farm waits for.
         moving = (
-            [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]
+            [balance(farms, leads.gold, _gold_share(settings), ages, unused=presses(settings))]
             if balances(settings)
             else []
         )
-        moving.append(feeding(settings, farms))
+        moving += [feeding(settings, farms), starved(settings)]
         parts += [_town_script(farms), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings)))
+        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings), follows=_follows(settings)))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -459,6 +445,11 @@ def general(
 def _paid(settings: Settings) -> bool:
     """Say whether he is given what he lacks of the price of his Wonder."""
     return bool(settings.get("town", {}).get("wonder", {}).get("paid"))
+
+
+def _follows(settings: Settings) -> bool:
+    """Say whether his Wonder comes sooner when that of another has fallen."""
+    return "after" in settings.get("town", {}).get("wonder", {})
 
 
 def has_town(player: Player, mission: str) -> bool:

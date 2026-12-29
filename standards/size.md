@@ -16,7 +16,7 @@ A function has at most 50 statements in Python, 100 lines in Rust, 80 lines in T
 
 - Source: defaults of [ruff](https://docs.astral.sh/ruff/settings/) and [clippy](https://doc.rust-lang.org/clippy/lint_configuration.html). The TypeScript number is ours.
 - Mark: our own judgement
-- Check: in place (`python-style`) for Python. No Rust or TypeScript file is accepted yet.
+- Check: in place (`python-style`, `ts-lint`) for Python and TypeScript. No Rust file is accepted yet.
 
 ### SIZ-3
 
@@ -24,7 +24,7 @@ A Python or TypeScript function has a cyclomatic complexity of at most 10. That 
 
 - Source: default of [ruff](https://docs.astral.sh/ruff/settings/)
 - Mark: our own judgement
-- Check: in place (`python-style`) for Python. No TypeScript file is accepted yet.
+- Check: in place (`python-style`, `ts-lint`)
 
 ### SIZ-4
 

@@ -1,0 +1,100 @@
+{
+  "civ": "Franks",
+  "pieces": [
+    {"id": "throwing_axeman", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Throwing Axeman", "Elite Throwing Axeman"]}
+      ]
+     }},
+    {"id": "foragers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["@foragers"], "value": 1.15}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@foragers", "@hunters", "@shepherds"], "value": 1.15}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@foragers", "@hunters", "@shepherds", "@farmers", "@fishermen"], "value": 1.15}
+      ]
+     }},
+    {"id": "free_mill_techs", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@mill_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@drop_site_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@drop_site_upgrades", "@economic_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "mounted_hp", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "hit_points", "on": ["@mounted_units"], "value": 1.2, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "hit_points", "on": ["@mounted_units"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "hit_points", "on": ["@mounted_units"], "value": 1.4}
+      ]
+     }},
+    {"id": "cheap_castles", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.85, "from_age": "castle"},
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.882, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "stone_cost", "on": ["@castles"], "value": 0.75},
+        {"do": "faster", "stat": "train_time", "on": ["@castles"], "value": 1.5}
+      ]
+     }},
+    {"id": "knight_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@knight_line"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@melee_cavalry"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@melee_cavalry"], "value": 2},
+        {"do": "times", "stat": "speed", "on": ["@melee_cavalry"], "value": 1.1}
+      ]
+     }},
+    {"id": "ordonnance_companies", "slot": "technology", "technology": "Ordonnance Companies", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "gold_cost", "on": ["Mounted Crossbowman", "Heavy Mounted Crossbowman"], "value": 0.6}
+      ],
+      "improved": [
+        {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.6}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@mounted_archers"], "value": 0.6},
+        {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "value": 0.6},
+        {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "value": 0.6}
+      ]
+     }},
+    {"id": "chivalry", "slot": "technology", "technology": "Chivalry", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Stable"], "value": 1.4}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Stable", "Archery Range"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Stable", "Archery Range"], "value": 1.8}
+      ]
+     }}
+  ]
+}

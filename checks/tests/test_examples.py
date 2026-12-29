@@ -2,14 +2,14 @@
 
 import pytest
 
-from breaking import files, python_code, records, studies
+from breaking import files, python_code, records, scripts, studies
 from breaking.example import EXAMPLES, Example
 from checks.command import run_checks
 from checks.registry import CHECKS
 from repo import Repo, everything
 
 CHECK_BY_NAME = {check.name: check for check in CHECKS}
-MODULES = (files, python_code, records, studies)
+MODULES = (files, python_code, records, scripts, studies)
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=[example.name for example in EXAMPLES])

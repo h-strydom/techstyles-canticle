@@ -1,0 +1,123 @@
+{
+  "civ": "Koreans",
+  "proposed": true,
+  "pieces": [
+    {"id": "war_wagon", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["War Wagon", "Elite War Wagon"]}
+      ]
+     }},
+    {"id": "turtle_ship", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Turtle Ship", "Elite Turtle Ship"]}
+      ]
+     }},
+    {"id": "stone_miners", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Stone Miner"], "value": 1.2}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["@miners"], "value": 1.2}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["@miners"], "value": 1.4}
+      ]
+     }},
+    {"id": "cheap_wood_soldiers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@archers", "@infantry"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@archers", "@infantry"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@archers", "@infantry"], "value": 0.5},
+        {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.5}
+      ]
+     }},
+    {"id": "cheap_warships", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.8}
+      ],
+      "improved": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships"], "value": 0.6}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "wood_cost", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 0.6}
+      ]
+     }},
+    {"id": "free_armour_and_towers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "villager_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@villagers"], "value": 3}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@all_economy"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@all_economy"], "value": 6}
+      ]
+     }},
+    {"id": "eupseong", "slot": "technology", "technology": "Eupseong", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Watch Tower", "Guard Tower", "Keep"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["Watch Tower", "Guard Tower", "Keep"], "value": 2},
+        {"do": "add", "stat": "range", "on": ["@castles"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["Watch Tower", "Guard Tower", "Keep"], "value": 3},
+        {"do": "add", "stat": "range", "on": ["@castles"], "value": 3}
+      ]
+     }},
+    {"id": "shinkichon", "slot": "technology", "technology": "Shinkichon", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "range", "on": ["Rocket Cart", "Heavy Rocket Cart", "Turtle Ship", "Elite Turtle Ship"], "value": 1},
+        {"do": "add", "stat": "projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 6},
+        {"do": "add", "stat": "max_projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 6},
+        {"do": "add", "stat": "projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 2},
+        {"do": "add", "stat": "reload_time", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": -0.35}
+      ],
+      "improved": [
+        {"do": "add", "stat": "range", "on": ["Rocket Cart", "Heavy Rocket Cart", "Turtle Ship", "Elite Turtle Ship"], "value": 1},
+        {"do": "add", "stat": "projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 6},
+        {"do": "add", "stat": "max_projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 6},
+        {"do": "add", "stat": "projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 2},
+        {"do": "add", "stat": "reload_time", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": -0.35},
+        {"do": "add", "stat": "range", "on": ["@long_range_siege"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "range", "on": ["Rocket Cart", "Heavy Rocket Cart", "Turtle Ship", "Elite Turtle Ship"], "value": 2},
+        {"do": "add", "stat": "projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 9},
+        {"do": "add", "stat": "max_projectiles", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": 9},
+        {"do": "add", "stat": "projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 3},
+        {"do": "add", "stat": "max_projectiles", "on": ["Turtle Ship", "Elite Turtle Ship"], "value": 3},
+        {"do": "add", "stat": "reload_time", "on": ["Rocket Cart", "Heavy Rocket Cart"], "value": -0.35},
+        {"do": "add", "stat": "range", "on": ["@long_range_siege"], "value": 1}
+      ]
+     }}
+  ]
+}

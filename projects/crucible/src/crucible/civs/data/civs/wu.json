@@ -1,0 +1,108 @@
+{
+  "civ": "Wu",
+  "proposed": true,
+  "pieces": [
+    {"id": "fire_archer", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Fire Archer", "Elite Fire Archer"]}
+      ]
+     }},
+    {"id": "jian_swordsman", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Jian Swordsman"]}
+      ]
+     }},
+    {"id": "building_food", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "resources": ["food"], "value": 55}
+      ],
+      "improved": [
+        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "value": 110, "resources": ["food"]}
+      ],
+      "perfect": [
+        {"do": "build_bonus", "on": ["@military_buildings", "@docks"], "value": 140, "resources": ["food"]}
+      ]
+     }},
+    {"id": "infantry_regenerates", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@infantry"], "value": 10, "from_age": "feudal"},
+        {"do": "add", "stat": "regeneration", "on": ["@infantry"], "value": 5, "from_age": "castle"},
+        {"do": "add", "stat": "regeneration", "on": ["@infantry"], "value": 15, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@infantry"], "value": 30}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@infantry"], "value": 60}
+      ]
+     }},
+    {"id": "late_blades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["Jian Swordsman", "@hei_guang"], "value": 2, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["Jian Swordsman", "@hei_guang"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "attack", "class": "melee", "on": ["Jian Swordsman", "@hei_guang"], "value": 4}
+      ]
+     }},
+    {"id": "free_ship_upgrades", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock"], "value": 0}
+      ],
+      "improved": [
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright"], "value": 0}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright", "@dock_upgrades"], "value": 0}
+      ]
+     }},
+    {"id": "quick_houses", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["House"], "value": 2}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["House"], "value": 3}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["House", "@drop_sites"], "value": 3}
+      ]
+     }},
+    {"id": "red_cliffs_tactics", "slot": "technology", "technology": "Red Cliffs Tactics", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "lingering_damage", "on": ["@demolition_ships", "Fire Archer", "Elite Fire Archer"], "value": 1}
+      ],
+      "improved": [
+        {"do": "lingering_damage", "on": ["@demolition_ships", "@fire_ships", "Fire Archer", "Elite Fire Archer"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "lingering_damage", "on": ["@demolition_ships", "@fire_ships", "Fire Archer", "Elite Fire Archer"], "value": 2}
+      ]
+     }},
+    {"id": "sitting_tiger", "slot": "technology", "technology": "Sitting Tiger", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "projectiles", "on": ["Traction Trebuchet", "@trebuchets"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["Traction Trebuchet", "@trebuchets"], "value": 2},
+        {"do": "add", "stat": "projectiles", "on": ["Lou Chuan"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "projectiles", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 2},
+        {"do": "add", "stat": "max_projectiles", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 2}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "projectiles", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 4},
+        {"do": "add", "stat": "max_projectiles", "on": ["Traction Trebuchet", "Lou Chuan", "@trebuchets"], "value": 4}
+      ]
+     }}
+  ]
+}

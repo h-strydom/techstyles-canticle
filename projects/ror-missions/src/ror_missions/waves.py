@@ -218,12 +218,13 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     if _ashore(settings, leads):
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
-    guards = guards_of(settings)
+    # A guard who is missing is a soldier. Where ships are counted, he takes none of them.
+    short = guards_of(settings) and settings.get("attack", {}).get("how") != "ships"
     found = _found(settings, leads, "c: 40")
     counts = [
         "up-get-search-state gl-found",
         "up-modify-goal gl-ready g:= gl-found",
-        f"up-modify-goal gl-ready {'g:- gl-watch-lack' if guards else 'c:- 0'}",
+        f"up-modify-goal gl-ready {'g:- gl-watch-lack' if short else 'c:- 0'}",
     ]
     # Too long for one rule on a map with beaches. What the search found stays for the next.
     one = len(found) + len(counts) < LONGEST

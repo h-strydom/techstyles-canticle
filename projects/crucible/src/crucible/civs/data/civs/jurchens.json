@@ -1,0 +1,96 @@
+{
+  "civ": "Jurchens",
+  "proposed": true,
+  "pieces": [
+    {"id": "iron_pagoda", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Iron Pagoda", "Elite Iron Pagoda"]}
+      ]
+     }},
+    {"id": "grenadier", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Grenadier"]}
+      ]
+     }},
+    {"id": "raider_rate", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_units", "@fire_lancers"], "value": 1.25, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_units", "@fire_lancers"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "reload_time", "on": ["@mounted_units", "@fire_lancers", "@infantry"], "value": 1.25}
+      ]
+     }},
+    {"id": "early_engineers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "upgrades_earlier", "technologies": ["Siege Engineers"], "value": 1}
+      ],
+      "improved": [
+        {"do": "upgrades_earlier", "technologies": ["Siege Engineers", "Keep"], "value": 1}
+      ],
+      "perfect": [
+        {"do": "upgrades_earlier", "technologies": ["Siege Engineers", "Keep", "Bombard Tower"], "value": 1}
+      ]
+     }},
+    {"id": "cheap_fortifications", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "techs_cost", "resources": ["wood"], "technologies": ["@siege_and_fortification_upgrades"], "value": 0.25},
+        {"do": "techs_time", "technologies": ["@siege_and_fortification_upgrades"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "techs_cost", "resources": ["wood", "stone"], "technologies": ["@siege_and_fortification_upgrades"], "value": 0.25},
+        {"do": "techs_time", "technologies": ["@siege_and_fortification_upgrades"], "value": 0.5}
+      ],
+      "perfect": [
+        {"do": "techs_cost", "technologies": ["@siege_and_fortification_upgrades"], "value": 0.25},
+        {"do": "techs_time", "technologies": ["@siege_and_fortification_upgrades"], "value": 0.5}
+      ]
+     }},
+    {"id": "careful_fire", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "no_friendly_fire", "on": ["@all_military"], "value": 0.5}
+      ],
+      "improved": [
+        {"do": "no_friendly_fire", "on": ["@all_military"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "no_friendly_fire", "on": ["@all_military"], "value": 1}
+      ]
+     }},
+    {"id": "gunpowder_sight", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@gunpowder"], "value": 2}
+      ],
+      "improved": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@gunpowder"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "line_of_sight", "on": ["@gunpowder"], "value": 4},
+        {"do": "add", "stat": "line_of_sight", "on": ["@siege"], "value": 4}
+      ]
+     }},
+    {"id": "fortified_bastions", "slot": "technology", "technology": "Fortified Bastions", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 500}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 500},
+        {"do": "times", "stat": "hit_points", "on": ["@castles"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@castles", "Town Center", "@towers", "@walls"], "value": 750},
+        {"do": "times", "stat": "hit_points", "on": ["@castles"], "value": 1.1}
+      ]
+     }}
+  ]
+}

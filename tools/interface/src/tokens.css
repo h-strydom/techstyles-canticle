@@ -1,0 +1,89 @@
+/* The only file that writes a colour or a length. Names say what a value is for.
+   Sizes are in em, and the root size follows the window, so 1280x720 and 1600x900 share one layout. */
+:root {
+  --root-size: clamp(13px, min(1.78vh, 1vw), 20px);
+  --font: "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", Georgia, serif;
+
+  /* Text */
+  --ink: #2a1d0e;
+  --muted: #55401f;
+  --head: #7a1e14;
+  --text-tiny: 0.83em;
+  --text-small: 0.9em;
+  --text-large: 1.2em;
+  --text-figure: 1.45em;
+  --text-title: 1.75em;
+  --text-logo: 2.9em;
+
+  /* Parchment */
+  --parch: #f1e4c3;
+  --light: #fbf3df;
+  --raised: #fffaf0;
+  --sunk: #e6d6b0;
+  --off: #d9c9a0;
+  --off-ink: #4a3a22;
+  --edge: #b8862b;
+  --edge-dark: #8a6a2e;
+  --gold: #d4a64a;
+  --gold-bright: #f0c75a;
+  --cool: #eef2f4;
+
+  /* The red of what can be pressed, and the gold on it */
+  --action: linear-gradient(#a3221a, #79140d);
+  --action-hover: linear-gradient(#bf2d22, #8e1a11);
+  --action-current: linear-gradient(#d2432f, #a62317);
+  --action-off: linear-gradient(#5e3a35, #43261f);
+  --action-ink: #ffe9b4;
+  --action-off-ink: #cdb48a;
+  --chosen: #8e1a11;
+  --passed: #c8704a;
+
+  /* Dark grounds */
+  --dark: linear-gradient(#3a100c, #1a0705);
+  --cool-edge: #1f5f9a;
+  --dark-ink: #f6e7c4;
+  --wood: linear-gradient(#5b4128, #3a2717 70%, #2e1f12);
+  --night: #2a2016;
+  --night-fade: linear-gradient(170deg, #4a3a26, #1a140d);
+  --shade: linear-gradient(rgb(30 20 10 / 55%), rgb(30 20 10 / 75%));
+  --backdrop: rgb(30 20 10 / 62%);
+  --logo-ink: #f1d38c;
+  --logo-note: #e3cc9a;
+
+  /* Space, from tight to wide */
+  --space-1: 0.2em;
+  --space-2: 0.35em;
+  --space-3: 0.6em;
+  --space-4: 0.9em;
+  --space-5: 1.4em;
+
+  /* Lines, corners and shadows */
+  --line: 1px;
+  --line-strong: 2px;
+  --line-frame: 3px;
+  --focus: 3px solid #1f5f9a;
+  --focus-gap: 2px;
+  --round: 1em;
+  --shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  --shadow-high: 0 16px 40px rgb(0 0 0 / 50%);
+  --shadow-menu: 6px 0 20px rgb(0 0 0 / 50%);
+  --shadow-logo: 0 2px 0 #6b4a16, 0 4px 10px rgb(0 0 0 / 70%);
+  --glow: 0 0 0 2px #7a1e14, 0 0 12px rgb(240 199 90 / 90%);
+  --glow-current: 0 0 0 2px #2a1d0e, 0 0 14px #f0c75a;
+
+  /* Parts with a fixed size, so that nothing around them moves */
+  --menu-width: 15.5em;
+  --control: 2em;
+  --menu-item: 2.4em;
+  --count: 1.6em;
+  --sample: 10em;
+  --sample-frame: 26em;
+  --sheet: 76em;
+  --stepper-button: 1.9em;
+  --stepper-bar: 0.7em;
+  --slot-tall: 4.2em;
+  --slot-short: 2.6em;
+  --dialog: 32em;
+  --dialog-wide: 64em;
+  --tip-width: 22em;
+}

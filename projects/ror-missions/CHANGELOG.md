@@ -8,12 +8,20 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
+- An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
+- The Battle of Kadesh: red digs no gold any more and cuts more wood, so that on Hard it no longer sits on food and gold with no wood.
+- Enemies who attack by ship keep their ship waves when their soldiers at home are lost, and no ship is held back for a missing guard. A transport waits on the water beside its dock, not on it.
+- An enemy who lands soldiers lands again after the first time: the guards he leaves at home are so many of his soldiers, not everybody near them, and his ship fetches the next ones from his Dock.
 - An enemy who waits until he has seen you now remembers it, on every level, and attacks at his time also after he has lost sight of you; his wave goes to where he last saw you. Before, you had to be in sight at that very moment, and often no attack ever came (seen in the Raid on Babylon).
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
 - Whoever waits for you where an enemy throws stones is under a flag now, and appears when you come near, also beside the spot when somebody has built on it. Before, he could die before you reached him: in Raid on Babylon the four captive villagers were gone after a wave had walked by.
 
 ### Ascent of Egypt
 
+- Farming: Lower Egypt can no longer win by its food, and its farmers stay on their Farms. Before, you lost when it had stored 2000.
+- Naval Warfare, on Hard: the enemy keeps no more warships than its waves need, so it no longer fills the sea or leaves its landings without wood.
+- Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
 - Naval Warfare and Siege in Canaan, on Hard: an enemy whose town has no land for Houses no longer stands without room for more people, so his ship waves and soldiers go on.
 - Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
 - Discoveries: a hint says that the white horses of which the narrator tells are stone circles here.
@@ -23,10 +31,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - An enemy with guards and Slingers no longer holds back more soldiers than he has guards (seen in the model: yellow of the Raid lost a wave on the easier levels).
 - Hard: an enemy who is out of wood moves villagers to it from a smaller heap of food, and they stay there for longer than a moment, builds no more Farms than he has farmers, and trains villagers on while food piles up (seen in Naval Warfare: no ships' wood for twenty minutes).
 - The River Outpost: a hint says that the island lies west of your town. The story says south.
-- Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
 
 ### Glory of Greece
 
+- Alexander the Great: the Persian Army begins its Wonder at minute 20 and the Satrapy of Eber-Nari at minute 25, on every level. Destroying a Wonder no longer brings the next one sooner, and until their minute they go on training and attacking. Before, they came at minute 14 and 26 on Moderate, 10.5 and 19.5 on Hard, or sooner.
 - Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.
 - Alexander the Great: the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
 - The Trojan War: a hint says that the Treasure of Priam looks like an Artifact.
@@ -183,7 +191,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
-- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt is meant to need as long for its 2000 food as before.
+- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start.
 - Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
 - Trade: the Libyans build new warships as long as their Dock stands.
 - The River Outpost: the Nubians build new warships, more slowly with each building that falls.

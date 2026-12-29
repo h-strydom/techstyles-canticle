@@ -274,7 +274,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"first": 10, "pause": 6, "size": 5, "guards": 4, "wood": 300, "keeps_yards": true}
+      "landing": {"harbour": [94, 96], "first": 10, "pause": 6, "size": 5, "guards": 4, "wood": 300, "keeps_yards": true}
     },
     "3": {
       "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1, "Barracks": 1, "Dock": 1}, "ages": {"Iron Age": 22}},
@@ -314,7 +314,7 @@
         "how": "ships"
       },
       "levels": {"standard": {"size": [2, 2]}, "hard": {"size": [5, 5]}},
-      "landing": {"first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300, "keeps_yards": true}
+      "landing": {"near": 40, "first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300, "keeps_yards": true}
     }
   }
 }

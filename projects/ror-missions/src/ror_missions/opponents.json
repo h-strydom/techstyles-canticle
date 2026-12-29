@@ -8,7 +8,7 @@
         "gather": [60, 40, 0, 0],
         "builds": {"Market": 1},
         "ages": {},
-        "keeps_food": [2000, 14, 40]
+        "farming": true
       },
       "researches": ["Battle Axe"],
       "trains": {"Clubman": 10},

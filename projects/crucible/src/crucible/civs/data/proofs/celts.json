@@ -1,0 +1,44 @@
+{
+ "celts/furor_celtica": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "0b09602e05d6a061",
+   "effects": "ba10c2845a1ac039",
+   "game": "101.103.57257",
+   "match": "bench-780156017 celts/furor_celtica normal",
+   "results": "projects/crucible/proofs/bench-780156017.json",
+   "targets": "eda2071ac68be8c9"
+  },
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "0e4adc23a744674b",
+   "effects": "293502bef2d5a95a",
+   "game": "101.103.57257",
+   "match": "bench-131350212 celts/furor_celtica perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "9593d1b101966f69"
+  }
+ },
+ "celts/lumberjacks": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "25ac8a5a8eb8a7b1",
+   "effects": "0040004313d3ac1e",
+   "game": "101.103.57257",
+   "match": "bench-131350212 celts/lumberjacks normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "38b4c16450a52616"
+  }
+ },
+ "celts/siege_rate": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "138d16df1d53394f",
+   "effects": "9b27969256294ae7",
+   "game": "101.103.57257",
+   "match": "bench-131350212 celts/siege_rate perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "269dae02af08ccc8"
+  }
+ }
+}

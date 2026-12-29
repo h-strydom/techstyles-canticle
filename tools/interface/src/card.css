@@ -1,0 +1,49 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.card.cool {
+  border-color: var(--cool-edge);
+  background: var(--cool);
+}
+.card.dark {
+  color: var(--dark-ink);
+  background: var(--dark);
+  border-color: var(--gold);
+}
+.card.dark h2,
+.card.dark h3 {
+  color: var(--gold-bright);
+}
+.card.marked {
+  box-shadow: var(--glow);
+}
+.card.pick {
+  align-items: center;
+  cursor: pointer;
+  text-align: center;
+}
+.card.pick:hover {
+  border-color: var(--head);
+  background: var(--raised);
+}
+.card.pick.dark:hover {
+  background: var(--dark);
+  border-color: var(--gold-bright);
+}
+.card.pick[aria-disabled="true"] {
+  cursor: default;
+  color: var(--muted);
+  background: transparent;
+  border: var(--line-strong) dashed var(--edge-dark);
+}
+.card.pick[aria-disabled="true"] img {
+  filter: grayscale(1);
+}

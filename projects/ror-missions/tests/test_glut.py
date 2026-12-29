@@ -148,3 +148,69 @@ def test_on_hard_who_moves_is_not_sent_back_at_once(mission: str, number: int) -
         lows = [each for r in backs for each in _bounds(rf"\({source}-amount < (\d+)\)", r)]
         if _bounds(rf"\({short}-amount < (\d+)\)", rule)[0] > 100:  # The two steps of Hard alone.
             assert over - max(lows) >= 400, rule
+
+
+AGED = ("the-first-punic-war-1", 2)  # His Iron Age costs 1000 food, and he has a wave to pay beside it.
+UNPAID = "(up-research-status c: 103 < 2)"
+
+
+def test_on_hard_the_food_of_an_age_keeps_its_farmers() -> None:
+    """In the model he lost them at 717 food, and never had food and gold for the Iron Age at once (#4326)."""
+    mine = _rules(*AGED)
+    (due,) = (r for r in mine if "(set-goal gl-age-food 1)" in r)
+    assert HARD in due
+    assert UNPAID in due
+    assert "(food-amount < 1000)" in due
+    from_food = [r for r in mine if "(set-goal gl-moved-food-" in r.partition("=>")[2]]
+    moves = [r for r in from_food if re.search(r"set-goal gl-moved-food-\w+ 1", r)]
+    assert moves
+    assert all("(goal gl-age-food 0)" in r for r in moves)
+    back = [r for r in from_food if "(goal gl-age-food 1)" in r.partition("=>")[0]]
+    assert len(back) == 2  # One for wood and one for gold.
+
+
+def test_whoever_asks_for_no_age_keeps_no_food_for_one() -> None:
+    assert not [r for r in _rules(*GREECE) if "gl-age-food" in r]
+
+
+def test_on_hard_nobody_is_moved_back_at_once() -> None:
+    """A move was taken back after a minute, again and again: more than two minutes pass now (#4326)."""
+    mine = _rules(*CANAAN)
+    (wait,) = (r for r in mine if "(up-modify-goal gl-back-at c:+ 90)" in r)
+    assert HARD in wait
+    back = [r for r in mine if "(set-goal gl-moved-wood-food 0)" in r and "food-amount" in r]
+    assert back
+    assert all("(up-compare-goal gl-time g:>= gl-back-at)" in r for r in back)
+
+
+GUTIANS, DIFFICULTIES = ("reign-of-the-hittites-2", 5), ("", "(difficulty <= 1)", "(difficulty == 2)")
+
+
+def test_a_weak_town_without_food_for_a_villager_takes_cutters_to_the_food() -> None:
+    """Seen on Hard: at 6 to 9 villagers for seven minutes, food 14 to 34, while wood rose to 591 (#4326)."""
+    mine = _rules(*GUTIANS)
+    (starts,) = (r for r in mine if "(set-goal gl-starved 1)" in r)
+    for fact in ("(goal gl-starved 0)", "(food-amount < 50)", "(wood-amount >= 300)"):
+        assert fact in starts
+    assert "(up-compare-goal gl-villagers g:< gl-villagers-wanted)" in starts
+    assert "(up-modify-sn sn-food-gatherer-percentage c:+ 30)" in starts
+    (ends,) = (r for r in mine if "(goal gl-starved 1)" in r)
+    assert "(up-modify-sn sn-food-gatherer-percentage c:- 30)" in ends
+    assert not [r for r in [starts, ends] if any(level in r for level in DIFFICULTIES[1:])]  # On every level.
+
+
+def test_only_a_weak_town_has_the_plain_emergency() -> None:
+    assert not [r for r in _rules(*GREECE) if "gl-starved" in r]
+
+
+NAVY = ("ascent-of-egypt-10", 2)
+
+
+def test_who_attacks_by_sea_gets_no_more_ships_than_one_wave_beyond_the_sheet() -> None:
+    """Naval Warfare on Hard: with room for all, 19 warships stood there where the sheet says 9 (#4326)."""
+    mine = _rules(*NAVY)
+    (ships,) = (r for r in mine if "(up-modify-goal gl-more-2 g:+ gl-ships-out)" in r)
+    assert HARD in ships
+    assert "(up-modify-goal gl-ships-out g:min gl-largest)" in ships
+    assert not [r for r in mine if "(up-modify-goal gl-more-2 g:+ gl-part)" in r]
+    assert [r for r in mine if "(up-modify-goal gl-more-3 g:+ gl-part)" in r]  # His soldiers grow as before.

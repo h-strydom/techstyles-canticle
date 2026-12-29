@@ -105,7 +105,10 @@ def test_a_late_wave_can_be_smaller_than_the_one_before(mission: str, number: in
 
 
 def test_the_elam_raiders_keep_guards_beside_their_artifact() -> None:
-    assert any("gl-guarded" in rule for rule in _rules("voices-of-babylon-2", 4))
+    rules = _rules("voices-of-babylon-2", 4)
+    assert any("(up-create-group 0 0 c: guard)" in rule for rule in rules)
+    (boards,) = (rule for rule in rules if "up-create-group 0 0 c: landing)" in rule)
+    assert "g:== gl-guard-mark" in boards
 
 
 @pytest.mark.parametrize(
@@ -193,3 +196,28 @@ def test_the_ship_has_the_time_to_reach_the_beach(mission: str, number: int) -> 
         return
     farthest = max(math.dist(start, beach) for beach in _beaches(mission, number))
     assert _value(mission, number, "landing-sails") >= farthest / TRANSPORT_SPEED + TO_UNLOAD
+
+
+def test_the_elam_raiders_leave_no_hero_out_whom_they_never_name() -> None:
+    """They attack nobody by land, and only the rules of waves name the hero."""
+    assert not [rule for rule in _rules("voices-of-babylon-2", 4) if "== hero" in rule]
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_his_ship_waits_on_water(mission: str, number: int) -> None:
+    """Five waited on the tile of their Dock, where no ship can lie."""
+    text = _script(mission, number)
+    found = [re.search(rf"\(set-goal gl-harbour-{axis} (\d+)\)", text) for axis in "xy"]
+    if found[0] and found[1]:
+        x, y = int(found[0][1]), int(found[1][1])
+        assert land_of(ALL[mission])[y * ALL[mission].width + x] < 0, (x, y)
+        docks = [e for player in ALL[mission].players for e in player.objects if object_name(e.kind) == "Dock"]
+        assert all(max(abs(int(each.x) - x), abs(int(each.y) - y)) > 1 for each in docks), (x, y)
+
+
+def test_the_archers_of_the_first_punic_war_are_near_enough_to_board() -> None:
+    plan = all_settings()["the-first-punic-war-3"]["3"].get("landing", {})
+    start = _ship_starts("the-first-punic-war-3", 3)
+    assert start
+    ranges = [e for e in ALL["the-first-punic-war-3"].players[2].objects if object_name(e.kind) == "Archery Range"]
+    assert all(math.dist(start, (each.x, each.y)) <= plan.get("near", 30) for each in ranges)

@@ -1,0 +1,51 @@
+{
+ "test": false,
+ "goals": [],
+ "enemies": [],
+ "modifiers": [
+  {"id": "full_stores", "name": "High resources", "kind": "global", "points": -20, "effects": [
+   {"do": "give", "stat": "food", "value": 800},
+   {"do": "give", "stat": "wood", "value": 800},
+   {"do": "give", "stat": "gold", "value": 400},
+   {"do": "give", "stat": "stone", "value": 200}
+  ]},
+  {"id": "great_cities", "name": "Great cities", "kind": "global", "points": 20, "effects": [
+   {"do": "give", "stat": "population_cap", "value": 100}
+  ]},
+  {"id": "cheap_siege", "name": "Cheap siege", "kind": "global", "points": 10, "effects": [
+   {"do": "times", "stat": "wood_cost", "on": ["@siege"], "value": 0.7},
+   {"do": "times", "stat": "gold_cost", "on": ["@siege"], "value": 0.7}
+  ]},
+  {"id": "deep_pockets", "name": "Deep pockets", "kind": "boon", "points": 20, "effects": [
+   {"do": "give", "stat": "gold", "value": 200}
+  ]},
+  {"id": "head_start", "name": "Head start", "kind": "boon", "points": 30, "effects": [
+   {"do": "start_units", "on": ["Villager (Male)"], "value": 3}
+  ]},
+  {"id": "quick_masons", "name": "Quick masons", "kind": "boon", "points": 10, "effects": [
+   {"do": "faster", "stat": "train_time", "on": ["House", "Mill", "Lumber Camp", "Mining Camp", "Farm", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Blacksmith", "Market", "Monastery", "University", "Town Center", "Castle"], "value": 1.3}
+  ]},
+  {"id": "horde", "name": "Horde", "kind": "curse", "points": 30, "effects": [
+   {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.6},
+   {"do": "times", "stat": "wood_cost", "on": ["@all_military"], "value": 0.6},
+   {"do": "times", "stat": "gold_cost", "on": ["@all_military"], "value": 0.6},
+   {"do": "times", "stat": "hit_points", "on": ["@all_military"], "value": 0.7}
+  ]},
+  {"id": "war_drums", "name": "War drums", "kind": "curse", "points": 20, "levels": 3, "effects": [
+   {"do": "faster", "stat": "train_time", "on": ["@all_military"], "value": 1.5}
+  ]},
+  {"id": "cheap_riders", "name": "Cheap riders", "kind": "curse", "points": 30, "levels": 2, "effects": [
+   {"do": "times", "stat": "food_cost", "on": ["@cavalry"], "value": 0.7},
+   {"do": "times", "stat": "gold_cost", "on": ["@cavalry"], "value": 0.7}
+  ]},
+  {"id": "fast_hands", "name": "Fast hands", "kind": "curse", "points": 20, "levels": 2, "effects": [
+   {"do": "times", "stat": "work_rate", "on": ["@villagers"], "value": 1.1}
+  ]},
+  {"id": "hardy_people", "name": "Hardy people", "kind": "curse", "points": 10, "levels": 2, "effects": [
+   {"do": "times", "stat": "hit_points", "on": ["@villagers"], "value": 1.25}
+  ]},
+  {"id": "big_cities", "name": "Big cities", "kind": "curse", "points": 20, "effects": [
+   {"do": "give", "stat": "population_cap", "value": 100}
+  ]}
+ ]
+}

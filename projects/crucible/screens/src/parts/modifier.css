@@ -1,0 +1,115 @@
+@import "../tokens.css";
+
+/* Three kinds, and each has its own sign, shape, colour and word. Never colour alone.
+   Global is round, a Boon has the foot of a shield, a Curse is solid with pointed ends. */
+.kind-global {
+  --kind: var(--global);
+  --kind-bg: var(--global-bg);
+}
+.kind-boon {
+  --kind: var(--boon);
+  --kind-bg: var(--boon-bg);
+}
+.kind-curse {
+  --kind: var(--curse);
+  --kind-bg: var(--curse-bg);
+}
+.sign {
+  flex: none;
+  width: var(--sign);
+  height: var(--sign);
+  color: var(--kind);
+}
+.sign-cross {
+  stroke: var(--kind-bg);
+}
+.sign-face {
+  fill: var(--kind-bg);
+}
+.kind-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant: small-caps;
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--kind);
+}
+.kind-name small {
+  font-weight: normal;
+  font-variant: normal;
+  color: var(--muted);
+}
+.modifier {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--chip);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  cursor: help;
+  font-size: var(--text-small);
+  font-weight: normal;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--kind-bg);
+  border: var(--line) solid var(--kind);
+}
+.modifier > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.modifier:focus-visible {
+  outline-offset: calc(-1 * var(--line-frame));
+}
+.modifier.kind-global {
+  border-radius: var(--round);
+}
+.modifier.kind-boon {
+  border-radius: var(--round-shield);
+}
+.modifier.kind-curse {
+  padding: 0 var(--space-4) 0 var(--space-3);
+  color: var(--on-curse);
+  background: var(--kind);
+  border: 0;
+  clip-path: polygon(
+    var(--point) 0,
+    calc(100% - var(--point)) 0,
+    100% 50%,
+    calc(100% - var(--point)) 100%,
+    var(--point) 100%,
+    0 50%
+  );
+}
+/* On the solid chip the skull is light, and its holes show the red. */
+.modifier.kind-curse .sign {
+  --kind-bg: var(--curse);
+  color: var(--on-curse);
+}
+.modifier.kind-curse:focus-visible {
+  outline-color: var(--on-curse);
+}
+.no-modifier {
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--muted);
+}
+.card.dark .no-modifier,
+.card.dark .kind-name {
+  color: var(--dark-ink);
+}
+.for-everyone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--menu-item);
+  padding: 0 var(--space-4);
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--global);
+  border-radius: var(--round);
+}

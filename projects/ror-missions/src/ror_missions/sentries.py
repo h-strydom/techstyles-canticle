@@ -29,7 +29,10 @@ def guards_of(settings: Settings) -> int:
     """Give how many stand guard. Archers on horses have rules of their own."""
     if settings.get("attack", {}).get("how") == "skirmish":
         return 0
-    return raids["keep"] if (raids := settings.get("raids")) else settings.get("guards", 0)
+    if raids := settings.get("raids"):
+        return raids["keep"]
+    # Whom a landing leaves at home is a guard like the others: marked, and nobody of a wave or a ship.
+    return max(settings.get("guards", 0), settings.get("landing", {}).get("guards", 0))
 
 
 def spares(settings: Settings) -> list[str]:
@@ -104,7 +107,8 @@ def sentries(rules: Rules, settings: Settings) -> None:
         *free,
         "up-remove-objects search-local object-data-group-flag > 0",
         "up-remove-objects search-local object-data-group-flag g:== gl-guard-mark",
-        "up-remove-objects search-local object-data-type == hero",
+        # `hero` is named where waves are picked (waves.py), and nobody else needs it.
+        *(["up-remove-objects search-local object-data-type == hero"] if "attack" in settings else []),
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-watch-lack",
         "up-create-group 0 0 c: guard",

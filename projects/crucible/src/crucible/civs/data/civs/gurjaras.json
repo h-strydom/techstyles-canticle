@@ -1,0 +1,106 @@
+{
+  "civ": "Gurjaras",
+  "pieces": [
+    {"id": "chakram_thrower", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Chakram Thrower", "Elite Chakram Thrower"]}
+      ]
+     }},
+    {"id": "shrivamsha_rider", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Shrivamsha Rider", "Elite Shrivamsha Rider"]}
+      ]
+     }},
+    {"id": "camel_scout", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Camel Scout"]}
+      ]
+     }},
+    {"id": "start_bushes", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "start_units", "on": ["Forage Bush"], "value": 2}
+      ],
+      "improved": [
+        {"do": "start_units", "on": ["Forage Bush"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "start_units", "on": ["Forage Bush"], "value": 4},
+        {"do": "times", "stat": "work_rate", "on": ["@foragers"], "value": 1.15}
+      ]
+     }},
+    {"id": "mill_livestock", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food"], "value": 1},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
+      ],
+      "improved": [
+        {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food"], "value": 1},
+        {"do": "start_units", "on": ["Sheep"], "value": 4},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
+      ],
+      "perfect": [
+        {"do": "livestock_garrison", "on": ["Mill"], "resources": ["food", "gold"], "value": 1},
+        {"do": "start_units", "on": ["Sheep"], "value": 4},
+        {"do": "add", "stat": "garrison", "on": ["Mill"], "value": 10}
+      ]
+     }},
+    {"id": "mounted_bonus_damage", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "bonus_damage", "on": ["@mounted_units"], "value": 1.2, "from_age": "feudal"},
+        {"do": "bonus_damage", "on": ["@mounted_units"], "value": 1.0833, "from_age": "castle"},
+        {"do": "bonus_damage", "on": ["@mounted_units"], "value": 1.0769, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "bonus_damage", "on": ["@mounted_units"], "value": 1.4}
+      ],
+      "perfect": [
+        {"do": "bonus_damage", "on": ["@mounted_units"], "value": 1.8}
+      ]
+     }},
+    {"id": "camel_elephant_train", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "faster", "stat": "train_time", "on": ["@camels", "@elephants"], "value": 1.25}
+      ],
+      "improved": [
+        {"do": "faster", "stat": "train_time", "on": ["@camels", "@elephants", "@support_cavalry"], "value": 1.25}
+      ],
+      "perfect": [
+        {"do": "faster", "stat": "train_time", "on": ["@camels", "@elephants", "@stable_units"], "value": 1.25}
+      ]
+     }},
+    {"id": "kshatriyas", "slot": "technology", "technology": "Kshatriyas", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.75}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@all_military"], "value": 0.75}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.75},
+        {"do": "times", "stat": "wood_cost", "on": ["@all_military"], "value": 0.75},
+        {"do": "times", "stat": "gold_cost", "on": ["@all_military"], "value": 0.75}
+      ]
+     }},
+    {"id": "frontier_guards", "slot": "technology", "technology": "Frontier Guards", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@camel_line", "Elephant Archer", "Elite Elephant Archer"], "value": 4}
+      ],
+      "improved": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@camels", "@elephants", "@support_cavalry"], "value": 4}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "armor", "class": "melee", "on": ["@camels", "@elephants", "@stable_units"], "value": 4}
+      ]
+     }}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "civ": "Berbers",
+  "pieces": [
+    {"id": "camel_archer", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Camel Archer", "Elite Camel Archer"]}
+      ]
+     }},
+    {"id": "genitour", "slot": "unit",
+     "versions": {
+      "normal": [
+        {"do": "train", "on": ["Genitour", "Elite Genitour"]}
+      ]
+     }},
+    {"id": "villager_speed", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@villagers"], "value": 1.05},
+        {"do": "times", "stat": "speed", "on": ["@villagers"], "value": 1.0476, "from_age": "feudal"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@all_economy"], "value": 1.05},
+        {"do": "times", "stat": "speed", "on": ["@all_economy"], "value": 1.0476, "from_age": "feudal"}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@all_economy"], "value": 1.1}
+      ]
+     }},
+    {"id": "cheap_stable", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.85, "from_age": "castle"},
+        {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.85, "from_age": "castle"},
+        {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.9412, "from_age": "imperial"},
+        {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.9412, "from_age": "imperial"}
+      ],
+      "improved": [
+        {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.8},
+        {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.8}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.7},
+        {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.7}
+      ]
+     }},
+    {"id": "ship_speed", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "speed", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.1},
+        {"do": "times", "stat": "work_rate", "on": ["Trade Cog"], "value": 1.1}
+      ],
+      "improved": [
+        {"do": "times", "stat": "speed", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.2},
+        {"do": "times", "stat": "work_rate", "on": ["Trade Cog"], "value": 1.1}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "speed", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.3},
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Transport Ship", "Trade Cog"], "value": 1.2},
+        {"do": "times", "stat": "work_rate", "on": ["Trade Cog"], "value": 1.1}
+      ]
+     }},
+    {"id": "genitour_at_range", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "genitour_at_range", "from_age": "castle", "on": ["Genitour", "Elite Genitour"], "at": ["Archery Range"]}
+      ]
+     }},
+    {"id": "kasbah", "slot": "technology", "technology": "Kasbah", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.25, "team": true}
+      ],
+      "improved": [
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.5, "team": true}
+      ],
+      "perfect": [
+        {"do": "times", "stat": "work_rate", "on": ["Castle"], "value": 1.5, "team": true},
+        {"do": "faster", "stat": "train_time", "on": ["Castle"], "value": 1.25, "team": true}
+      ]
+     }},
+    {"id": "maghrebi_camels", "slot": "technology", "technology": "Maghrebi Camels", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "add", "stat": "regeneration", "on": ["@camels"], "value": 15}
+      ],
+      "improved": [
+        {"do": "add", "stat": "regeneration", "on": ["@camels", "@support_cavalry"], "value": 15}
+      ],
+      "perfect": [
+        {"do": "add", "stat": "regeneration", "on": ["@camels", "@stable_units"], "value": 15}
+      ]
+     }}
+  ]
+}

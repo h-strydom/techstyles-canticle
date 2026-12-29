@@ -100,7 +100,7 @@
       "town": {
         "weak": true,
         "villagers": 18,
-        "gather": [45, 35, 20, 0],
+        "gather": [40, 60, 0, 0],
         "builds": {"Stable": 1, "Archery Range": 1, "Barracks": 1, "Market": 1},
         "ages": {}
       },
