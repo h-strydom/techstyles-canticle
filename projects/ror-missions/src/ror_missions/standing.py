@@ -112,8 +112,12 @@ def stands_up(scenario: Scenario, person: int, players: list[int], thing: Object
     for player in players:
         _on(first, player, places[0], nobody=True)
     create(first, places[0])
-    came = [trigger(f"stands up: came, try {number}") for number in range(1, len(places))]
-    late = [trigger(f"stands up: try {number}") for number in range(2, len(places) + 1)]
+    # The triggers run in the order in which they are written. Each `came` follows the one that makes him, so that it
+    # sees him before he has walked off.
+    came, late = list[Trigger](), list[Trigger]()
+    for number in range(1, len(places)):
+        came.append(trigger(f"stands up: came, try {number}"))
+        late.append(trigger(f"stands up: try {number + 1}"))
     for number, (seen, next_) in enumerate(zip(came, late, strict=True)):
         _on(seen, person, places[number], nobody=False)
         _ = seen.new_effect.deactivate_trigger(trigger_id=next_.trigger_id)

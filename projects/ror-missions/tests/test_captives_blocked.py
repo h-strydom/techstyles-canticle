@@ -71,7 +71,9 @@ def _holds(trigger: Trigger, waited: int, person: int, mine: set[Tile], covered:
     return holds
 
 
-def _played(triggers: list[Trigger], person: int, building: set[Tile], seen: bool) -> Iterator[tuple[int, Tile]]:
+def _played(
+    triggers: list[Trigger], person: int, building: set[Tile], seen: bool, *, walks: bool = False
+) -> Iterator[tuple[int, Tile]]:
     """Give each who is made: what he is and where. `seen` says whether an area sees a building that covers it."""
     chains = {trigger.trigger_id: trigger for trigger in _chains(triggers)}
     since = dict.fromkeys(_first(triggers), 0)
@@ -92,6 +94,19 @@ def _played(triggers: list[Trigger], person: int, building: set[Tile], seen: boo
                     if place not in building:
                         mine.add(place)
                         yield effect.object_list_unit_id, place
+        if walks:  # A new man is seen in the pass that makes him, and is gone a second later.
+            mine.clear()
+
+
+@pytest.mark.parametrize("taken", [False, True])
+@pytest.mark.parametrize("mission", DANGER)
+def test_each_comes_once_who_walks_off_at_once(mission: str, taken: bool) -> None:
+    """Soldiers ride at an enemy the moment they are there."""
+    person, triggers = you(MISSIONS[mission]).number, made_triggers(mission)
+    for thing in held(MISSIONS[mission], mission):
+        building = {(int(thing.x), int(thing.y))} if taken else set[Tile]()
+        came = list(_played(triggers, person, building, seen=False, walks=True))
+        assert sorted(kind for kind, _ in came) == _wanted(mission), (thing.x, thing.y)
 
 
 def _wanted(mission: str) -> list[int]:
