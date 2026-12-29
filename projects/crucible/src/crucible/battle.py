@@ -1,18 +1,20 @@
-"""The rules of one battle: who plays, with what, and on which map."""
+"""One battle as the game gets it: who plays, with what, on which map, and what wins it."""
 
-import math
 import secrets
 from dataclasses import dataclass, replace
 
+from crucible.civs.model import Effect
 from crucible.field import ENEMY, YOU, Field, Kind, Thing
+from crucible.goals import CONQUER, KING
 from crucible.maps.make import Spec, make
+from crucible.places import closed_to, closest_free, taken
 
-CIVILIZATIONS = {YOU: "BRITONS", ENEMY: "FRANKS"}  # The names of the library.
 RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
 POPULATION = 200
 SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
+KING_AWAY = 5  # tiles from a Town Center to its King
 
 
 def new_mark() -> int:
@@ -21,47 +23,73 @@ def new_mark() -> int:
 
 
 @dataclass(frozen=True)
+class Player:
+    """One player. `civ` is its name on the card, and `effects` what only the script gives it, each level once."""
+
+    civ: str
+    team: int
+    effects: tuple[Effect, ...] = ()
+
+
+DUEL = (Player("Britons", 1), Player("Franks", 2))
+
+
+@dataclass(frozen=True)
 class Battle:
     """One battle. `mark` tells its report from that of any other.
 
-    A short battle is for trying the way there and back: the enemy does nothing, and owns a Barracks and a Villager
-    close to you. A player with only Houses is defeated at once (F-0016), so the Barracks has to be there.
+    Player 1 is you, and player n is `players[n - 1]`. A short battle is for trying the way there and back: the enemy
+    does nothing, and owns a Barracks and a Villager close to you. A player with only Houses is defeated at once
+    (F-0016), so the Barracks has to be there.
     """
 
     seed: int
     mark: int
     short: bool = False
     pieces: tuple[tuple[str, str], ...] = ()  # Yours, each as its key and version.
+    players: tuple[Player, ...] = DUEL
+    kind: str = "arabia"
+    dials: tuple[tuple[str, str], ...] = ()
+    goal: str = CONQUER.id
+
+    @property
+    def teams(self) -> tuple[int, ...]:
+        """Return the team of each player."""
+        return tuple(each.team for each in self.players)
+
+    def enemies(self) -> tuple[int, ...]:
+        """Return the numbers of the players who are not on your side."""
+        return tuple(n for n, each in enumerate(self.players, start=YOU) if each.team != self.players[0].team)
 
     def field(self) -> Field:
         """Return the map as it is played."""
-        field = make(Spec(self.seed))  # Arabia with its usual dials, for you and one enemy
-        return _shortened(field) if self.short else field
-
-
-def _closest_free(taken: set[tuple[int, int]], size: int, start: Thing, kind: Kind, away: float) -> Thing:
-    """Return a new object on free tiles, as close to the start as it goes, and at least `away` from it."""
-    middle = 0.0 if kind is Kind.HOUSE else 0.5  # what is 2 by 2 tiles has its middle on a corner of tiles
-    places = (Thing(kind, x + middle, y + middle) for x in range(1, size - 1) for y in range(1, size - 1))
-    free = (
-        thing
-        for thing in places
-        if math.dist((thing.x, thing.y), (start.x, start.y)) >= away and taken.isdisjoint(thing.tiles())
-    )
-    return min(free, key=lambda thing: math.dist((thing.x, thing.y), (start.x, start.y)))
+        field = make(Spec(self.seed, self.kind, self.teams, dict(self.dials)))
+        if self.short:
+            field = _shortened(field)
+        return _with_kings(field, self.enemies()) if self.goal == KING.id else field
 
 
 def _shortened(field: Field) -> Field:
+    """Leave the enemy only a Barracks and a Villager, both beside you, and give you soldiers."""
     start = field.start(YOU)
     things = [thing for thing in field.things if thing.player != ENEMY]
-    taken = {tile for thing in things for tile in thing.tiles()}
+    used = taken(replace(field, things=tuple(things)))
     for kind, player, away, count in (
         (Kind.BARRACKS, ENEMY, ENEMY_AWAY, 1),
         (Kind.VILLAGER, ENEMY, ENEMY_AWAY, 1),
         (Kind.MILITIA, YOU, SOLDIERS_AWAY, SOLDIERS_OF_A_SHORT_BATTLE),
     ):
         for _ in range(count):
-            found = _closest_free(taken, field.size, start, kind, away)
+            found = closest_free(used, field.size, start, kind, away)
             things.append(replace(found, player=player))
-            taken |= set(found.tiles())
+            used |= set(found.tiles())
     return replace(field, things=tuple(things))
+
+
+def _with_kings(field: Field, players: tuple[int, ...]) -> Field:
+    kings: list[Thing] = []
+    for player in players:
+        start = field.start(player)
+        found = closest_free(closed_to(field, start), field.size, start, Kind.KING, KING_AWAY)
+        kings.append(replace(found, player=player))
+    return replace(field, things=(*field.things, *kings))

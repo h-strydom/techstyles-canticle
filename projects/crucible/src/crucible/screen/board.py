@@ -5,6 +5,7 @@ from typing import final
 from crucible.civs import words as civ_words
 from crucible.civs.load import BadDataError, load
 from crucible.civs.model import Piece
+from crucible.goals import GOALS
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.maps.dials import words as dial_words
 from crucible.melee import field_map
@@ -14,11 +15,9 @@ from crucible.melee.prices import Prices
 from crucible.melee.worth import estimate, worth
 from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat
 
-# The only goal that a battle can be written with so far.
-CONQUER = Goal("Conquer", "Defeat every enemy", "conquest")
 A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
 UNSAID = "What it does is not written yet."
-UNMEASURED = "A loss is not measured yet, so it pays nothing."
+LOSS = "A loss pays a little Glory, if you really fought."
 LEAST_SHARE = 0.05  # of a step, so that the word of the bars is the word of the step
 
 
@@ -40,9 +39,7 @@ def _much(points: int) -> Much:
 class Cards:
     """Says what a rolled battle holds. The text of a modifier is made from its effects, as that of a piece is."""
 
-    def __init__(self, pool: Pool, prices: Prices, *, measured: bool) -> None:
-        """`measured`: whether a loss tells how far the enemies were broken, so that it can pay."""
-        self._loss = "A loss pays a little Glory, if you really fought." if measured else UNMEASURED
+    def __init__(self, pool: Pool, prices: Prices) -> None:
         self._effects = {each.id: each.effects for each in pool.modifiers}
         self._prices = prices
         self._words = civ_words.Words(load())
@@ -82,13 +79,14 @@ class Cards:
             lowered=", ".join(said.lowered) or "Nothing",
             about=("A guess, until enough battles are played",),
             kinds=("glory", "shard", *crowns, "item"),
-            loss=self._loss,
+            loss=LOSS,
         )
 
     def board(self, found: Rolled) -> Board:
         """Give the battle as the table shows it."""
         spec = field_map.spec(found)
         archetype = ARCHETYPES[spec.archetype]
+        goal = GOALS[found.goal]
         ally = (Seat(found.ally, art(found.ally), ally=True, curses=()),) if found.ally else ()
         enemies = tuple(
             Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses, lowers=False))
@@ -99,7 +97,7 @@ class Cards:
             map=archetype.name,
             map_art=spec.archetype,
             dials=dial_words(archetype.dials, spec.dials),
-            goal=CONQUER,
+            goal=Goal(goal.name, goal.text, goal.art),
             side=_side(found),
             globals=tuple(self._global(each) for each in found.globals),
             boons=self._modifiers(found.boons, lowers=True),

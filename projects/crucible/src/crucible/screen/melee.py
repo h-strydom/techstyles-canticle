@@ -6,12 +6,13 @@ from pathlib import Path
 from typing import final
 
 from crucible.melee import progress, save_file
+from crucible.melee.battle_of import YOURS, CannotPlayError, battle_of
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.screen import gate, result
+from crucible.screen import result
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
 from crucible.screen.values import Match, Own, Pretended, Screen
@@ -44,7 +45,7 @@ class Melee:
         self._writable = loaded.save is not None
         shown = self._save.current or self._save.previous
         self._difficulty = shown.difficulty if shown else FIRST_DIFFICULTY
-        self._cards = Cards(pool, prices, measured=sample)
+        self._cards = Cards(pool, prices)
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
@@ -80,7 +81,7 @@ class Melee:
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
             wins=result.wins(self._save, self._prices),
-            own=Own(gate.YOURS, art(gate.YOURS), "No items yet.", "Unchanged: mixing is not built yet."),
+            own=Own(YOURS, art(YOURS), "No items yet.", "Unchanged: mixing is not built yet."),
             board=self._cards.board(found) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
@@ -134,8 +135,8 @@ class Melee:
         started = progress.start(self._save)
         if not self._sample:
             try:
-                battle = gate.battle_for(found, started.mark)
-            except gate.CannotPlayError as error:
+                battle = battle_of(found, self._pool, started.mark)
+            except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error
             if failed:
@@ -173,13 +174,12 @@ class Melee:
         self._session.watch(self._save.mark)  # after a new start of the app
         view = self._session.view()
         if view.outcome in ("won", "lost"):
-            # The report does not say yet how far each enemy was broken (#4296), so a loss in the game pays nothing.
-            return self._settle(won=view.outcome == "won", broken=())
+            return self._settle(won=view.outcome == "won", broken=view.broken, difficulty=view.difficulty)
         return result.unfinished(view, out.difficulty)
 
-    def _settle(self, *, won: bool, broken: tuple[float, ...]) -> Match:
+    def _settle(self, *, won: bool, broken: tuple[float, ...], difficulty: str = "") -> Match:
         before = self._save
-        after, rewards = progress.settle(before, progress.Result(before.mark, won, broken), self._prices)
+        after, rewards = progress.settle(before, progress.Result(before.mark, won, broken, difficulty), self._prices)
         self._keep(after)
         self._end = result.ended(before, after, rewards, self._prices, sample=self._sample)
         return self._end

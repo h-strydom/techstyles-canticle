@@ -4,8 +4,9 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from report_files import written
 
-from crucible import game_folder, report, scenario_file
+from crucible import game_folder, scenario_file
 from crucible.battle import Battle
 from crucible.field import ENEMY, YOU, Ground, Kind
 from crucible.session import SCENARIO, Session
@@ -25,13 +26,14 @@ def mark_in(profile: game_folder.Profile) -> int:
     return int(cast("list[str]", re.findall(r"const int cMark = (\d+);", effects[0].message))[0])
 
 
-def game_writes(profile: game_folder.Profile, mark: int, *match: int) -> None:
-    """Write as the script does. `match` is: you in the game, the enemy in the game, the winner, the second, you
-    defeated, the enemy defeated.
+def game_writes(profile: game_folder.Profile, mark: int, *match: int, broken: float = 0.0) -> None:
+    """Write as the script does in a duel. `match` is: you in the game, the enemy in the game, the winner, the second,
+    you defeated, the enemy defeated.
     """
     you, enemy, winner, second, *defeated = match
-    content = report.FORM.pack(report.MAGIC, report.VERSION, mark, second, you, enemy, winner, *defeated)
-    _ = profile.report(SCENARIO).write_bytes(content)
+    you_out, enemy_out = defeated
+    players = ((1, you, you_out, 0.0), (2, enemy, enemy_out, broken))
+    _ = profile.report(SCENARIO).write_bytes(written(mark, second, winner, players))
 
 
 def test_a_battle_from_play_to_the_result(tmp_path: Path) -> None:
@@ -86,7 +88,7 @@ def test_the_scenario_holds_the_battle(tmp_path: Path) -> None:
     assert scenario.map_manager.map_size == field.size
     assert scenario.option_manager.victory_condition == 1  # conquest
     assert len(scenario.unit_manager.get_all_units()) == len(field.things)
-    assert [(t.conditions[0].source_player, t.effects[0].variable) for t in scenario.trigger_manager.triggers[1:]] == [
+    assert [(t.conditions[0].source_player, t.effects[0].variable) for t in scenario.trigger_manager.triggers[-2:]] == [
         (1, 0),
         (2, 1),
     ]

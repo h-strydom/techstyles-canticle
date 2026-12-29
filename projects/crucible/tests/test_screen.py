@@ -6,15 +6,16 @@ from itertools import count
 from pathlib import Path
 
 import pytest
-from melee_battles import LIVE, POOL_FILE, PRICES, battle, curse
+from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
 
 from crucible.maps import make as maps
 from crucible.melee import field_map, save_file
-from crucible.melee.model import Enemy, Rolled, Setup, Side
+from crucible.melee.battle_of import CannotPlayError, battle_of
+from crucible.melee.model import Chosen, Setup, Side
 from crucible.melee.pool import Opponent, Pool
 from crucible.melee.roll import roll
-from crucible.screen import gate, start, typescript
+from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
 from crucible.screen.board import Cards
 from crucible.screen.melee import Melee
@@ -23,25 +24,15 @@ from crucible.session import SCENARIO, Session
 
 FRANKS = Pool((Opponent("Franks"),))
 DUELS = replace(PRICES, players={"2": 1}, globals={"0": 1}, boons={"0": 1}, curse_points=0)
-GOTHS = Pool((Opponent("Goths"),))
 
 
-def playable(seed: int) -> bool:
-    try:
-        _ = gate.battle_for(roll(FRANKS, DUELS, Setup(seed, "moderate")), 1)
-    except gate.CannotPlayError:
-        return False
-    return True
-
-
-def plain_seeds() -> Iterator[int]:
-    """Give seeds whose battle the game can be given today."""
-    return filter(playable, count(1))
+def seeds() -> Iterator[int]:
+    return count(1)
 
 
 def table(folder: Path, profile: Path | None = None, pool: Pool = FRANKS) -> Melee:
-    seeds = plain_seeds()
-    return Melee(Session(profile), pool, DUELS, folder / "save.json", draw=lambda: next(seeds))
+    given = seeds()
+    return Melee(Session(profile), pool, DUELS, folder / "save.json", draw=lambda: next(given))
 
 
 def saved(folder: Path):
@@ -67,8 +58,7 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     assert melee.drop() == end  # a result cannot be given up
     assert melee.seen().state == "none"
     purse = saved(tmp_path).purse
-    # The report does not say yet how far the enemy was broken, so a loss pays nothing (#4296).
-    assert bool(end.paid) is won
+    assert bool(end.paid) is won  # nothing of the enemy was broken
     assert purse.get("glory", 0) == sum(each.amount for each in end.paid if each.kind == "glory")
     assert (saved(tmp_path).won, saved(tmp_path).lost) == (int(won), int(not won))
     after = melee.screen()
@@ -110,33 +100,25 @@ def test_a_match_without_a_winner_counts_nothing(tmp_path: Path) -> None:
     assert melee.screen().board
 
 
-@pytest.mark.parametrize(
-    "found",
-    [
-        battle(enemies=2),
-        replace(battle(), enemies=(Enemy("Goths"),)),
-        replace(battle(), enemies=(Enemy("Franks", (curse(),)),)),
-        replace(battle(), side=Side.ALLY, ally="Goths", enemies=(Enemy("Franks"),)),
-    ],
-    ids=["two enemies", "another enemy", "a curse", "an ally"],
-)
-def test_the_game_is_refused_what_cannot_be_written(found: Rolled) -> None:
-    with pytest.raises(gate.CannotPlayError):
-        _ = gate.battle_for(found, 1)
-
-
 def test_what_the_game_gets_has_the_mark_of_the_load() -> None:
-    found = roll(FRANKS, DUELS, Setup(next(plain_seeds()), "hard"))
-    given = gate.battle_for(found, 77)
+    found = roll(FRANKS, DUELS, Setup(1, "hard"))
+    given = battle_of(found, FRANKS, 77)
     assert (given.mark, given.seed) == (77, found.seed)
 
 
 def test_a_refused_battle_is_not_taken_into_the_game(tmp_path: Path) -> None:
-    melee = table(tmp_path, player_folder(tmp_path / "player").folder, pool=GOTHS)
+    melee = table(tmp_path, player_folder(tmp_path / "player").folder)
     _ = melee.screen()
-    assert melee.play().state == "refused"
-    assert melee.match().state == "none"
+    held = saved(tmp_path)
+    assert held.current
+    gone = replace(held.current, boons=(Chosen("gone", "Gone", 1, 10),))
+    save_file.write(replace(held, current=gone), tmp_path / "save.json")
+    again = table(tmp_path, tmp_path / "player")
+    assert again.play().state == "refused"
+    assert again.match().state == "none"
     assert saved(tmp_path).playing is None
+    with pytest.raises(CannotPlayError):
+        _ = battle_of(gone, FRANKS, 1)
 
 
 def test_a_scenario_that_cannot_be_written_is_said(tmp_path: Path) -> None:
@@ -203,7 +185,7 @@ def test_the_shipped_pool_never_takes_a_made_up_result(tmp_path: Path) -> None:
 
 
 def test_each_modifier_on_the_table_says_what_it_does() -> None:
-    cards = Cards(LIVE, PRICES, measured=True)
+    cards = Cards(LIVE, PRICES)
     said: set[str] = set()
     shares: list[float] = []
     for seed in range(60):
@@ -312,13 +294,13 @@ def test_the_packed_file_starts_from_a_temporary_folder_near_the_root(
     assert start.melee(None, tmp_path).screen()
 
 
-def test_a_loss_in_the_game_is_said_to_be_unmeasured_and_not_promised(tmp_path: Path) -> None:
+def test_a_loss_after_a_fight_pays_by_how_far_the_enemy_was_broken(tmp_path: Path) -> None:
     profile, melee, mark = running(tmp_path)
-    shown = melee.screen().board
-    assert shown
-    assert "measured" in shown.reward.loss
-    game_writes(profile, mark, 0, 0, 2, 600, 1, 0)
-    assert "measured" in " ".join(melee.match().lines)
+    game_writes(profile, mark, 0, 0, 2, 600, 1, 0, broken=0.9)
+    end = melee.match()
+    assert end.state == "lost"
+    assert end.paid
+    assert saved(tmp_path).purse["glory"] > 0
 
 
 def test_a_battle_given_up_is_not_waited_for_again(tmp_path: Path) -> None:

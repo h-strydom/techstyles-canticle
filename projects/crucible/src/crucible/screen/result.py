@@ -55,10 +55,5 @@ def ended(before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, 
         marks = wins(after, prices, count=prices.wins_for_a_run if opened else None)
         lines = (f"A Crucible run is open. {after.runs} waiting." if opened else marks.words,)
         return Match("won", sample, "Victory", lines, paid, marks)
-    if not sample:  # the report of the game does not say how far each enemy was broken (#4296)
-        why = "A loss is not measured yet, so it pays nothing."
-    elif paid:
-        why = "Some Glory for how far you broke the enemy."
-    else:
-        why = "No Glory: too little of the enemy was broken."
+    why = "Some Glory for how far you broke the enemy." if paid else "No Glory: too little of the enemy was broken."
     return Match("lost", sample, "Defeat", (why, "Your wins stay as they are."), paid)

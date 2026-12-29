@@ -25,6 +25,8 @@ class View:
     error: str = ""
     said: str = ""  # at an end: what the game said, to find out which part of it can be trusted
     folder: str = ""
+    broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed
+    difficulty: str = ""  # as the game played it
 
 
 @final
@@ -85,7 +87,14 @@ class Session:
         if self._report.outcome not in FINAL:
             self._read(self._file, self._battle)
         found = self._report
-        return View(found.outcome.value, second=found.second, said=found.said, folder=self._folder)
+        return View(
+            found.outcome.value,
+            second=found.second,
+            said=found.said,
+            folder=self._folder,
+            broken=found.broken,
+            difficulty=found.difficulty,
+        )
 
     def _read(self, file: Path, battle: Battle) -> None:
         try:

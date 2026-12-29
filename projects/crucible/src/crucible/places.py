@@ -1,0 +1,52 @@
+"""Finds free tiles near a start, for what is added to a finished map."""
+
+import math
+
+from crucible.field import Field, Kind, Thing
+from crucible.maps.check_ways import around
+from crucible.maps.walk import reachable
+
+_HALF_TILE = 0.5
+GIFT_STEP = 2  # as `give.script` lays out the units that it creates
+
+
+def taken(field: Field) -> set[tuple[int, int]]:
+    """Return the tiles that have something on them, or water."""
+    return field.blocked() | {tile for thing in field.things for tile in thing.tiles()}
+
+
+def closed_to(field: Field, start: Thing) -> set[tuple[int, int]]:
+    """Return the tiles that are taken, and those that nobody can walk to from this start."""
+    walkable = reachable(field.size, field.blocked(), around(start))
+    return taken(field) | {(x, y) for x in range(field.size) for y in range(field.size) if (x, y) not in walkable}
+
+
+def closest_free(used: set[tuple[int, int]], size: int, start: Thing, kind: Kind, away: float) -> Thing:
+    """Return a new object on free tiles, as close to the start as it goes, and at least `away` from it."""
+    middle = 0.0 if kind is Kind.HOUSE else _HALF_TILE  # what is 2 by 2 tiles has its middle on a corner of tiles
+    places = (Thing(kind, x + middle, y + middle) for x in range(1, size - 1) for y in range(1, size - 1))
+    free = (
+        thing
+        for thing in places
+        if not used & set(thing.tiles()) and math.dist((thing.x, thing.y), (start.x, start.y)) >= away
+    )
+    return min(free, key=lambda thing: (math.dist((thing.x, thing.y), (start.x, start.y)), thing.x, thing.y))
+
+
+def gift_start(used: set[tuple[int, int]], size: int, start: Thing, count: int, in_a_row: int) -> tuple[int, int]:
+    """Return the tile closest to the start from which `count` units all get a free tile.
+
+    Raises:
+        ValueError: the map has no such place.
+    """
+    spots = [(GIFT_STEP * (n % in_a_row), GIFT_STEP * (n // in_a_row)) for n in range(count)]
+    width = 1 + max((x for x, _ in spots), default=0)
+    height = 1 + max((y for _, y in spots), default=0)
+    near = sorted(
+        ((x, y) for x in range(1, size - width) for y in range(1, size - height)),
+        key=lambda at: (math.dist((at[0] + _HALF_TILE, at[1] + _HALF_TILE), (start.x, start.y)), at),
+    )
+    for x, y in near:
+        if not used & {(x + dx, y + dy) for dx, dy in spots}:
+            return x, y
+    raise ValueError(f"No room for {count} units.")

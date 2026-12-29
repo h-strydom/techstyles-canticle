@@ -1,26 +1,101 @@
 // Crucible: tells the app how the battle goes and who won, in the file <name of the scenario>.xsdat.
-// Every value is a little-endian int32: magic, version, mark, game second, player 1 in the game, player 2 in the
-// game, winner, player 1 defeated, player 2 defeated. The file is written anew each time, so it stays small.
-// The last two come from triggers of the scenario with the condition "player defeated", in variables 0 and 1.
+// Every value has 4 bytes, little-endian. First the integers magic, version, mark, game second, number of players,
+// difficulty of the game and winner. Then for each of 8 players the integers team, in the game and defeated, and as a
+// float the part of him that player 1 destroyed. The file is written anew each time, so it stays small.
+// "Defeated" comes from triggers of the scenario with the condition "player defeated", in variables 0 to 7.
 // The winner alone says nothing: until somebody has won, the game names who leads.
 const int cMark = 0;  // the number of this battle. The app fills it in.
+const int cPlayers = 2;  // and how many play.
+
+// teams: the app fills in this function.
+int crucibleTeam(int p = 1) {
+    return (p);
+}
 
 int crucibleSecond = -1;
 int crucibleIn = 0;
 int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
 
-void crucibleWrite(int in1 = 0, int in2 = 0) {
+// For each player by his number: what he had lost, what of it player 1 destroyed, and that as a part of all he had.
+int crucibleLost = -1;
+int crucibleMine = -1;
+int crucibleBroken = -1;
+float crucibleDestroyed = 0.0;
+
+float crucibleValueLost(int p = 1) {
+    float found = xsPlayerAttribute(p, cAttributeValueKilledByOthers);
+    found = found + xsPlayerAttribute(p, cAttributeValueRazedByOthers);
+    return (found);
+}
+
+// The game counts what a player lost, not to whom. So what the enemies lost in a second is player 1's in the part in
+// which his own count of destroyed value grew in that second. What enemies destroy of each other then stays out.
+void crucibleMeasure() {
+    if (crucibleLost < 0) {
+        crucibleLost = xsArrayCreateFloat(9, 0.0, "crucibleLost");
+        crucibleMine = xsArrayCreateFloat(9, 0.0, "crucibleMine");
+        crucibleBroken = xsArrayCreateFloat(9, 0.0, "crucibleBroken");
+    }
+    float destroyed = xsPlayerAttribute(1, cAttributeTotalValueOfKills);
+    destroyed = destroyed + xsPlayerAttribute(1, cAttributeTotalValueOfRazings);
+    float grown = destroyed - crucibleDestroyed;
+    crucibleDestroyed = destroyed;
+    float all = 0.0;
+    for (p = 2; <= cPlayers) {
+        if (crucibleTeam(p) != crucibleTeam(1)) {
+            all = all + (crucibleValueLost(p) - xsArrayGetFloat(crucibleLost, p));
+        }
+    }
+    float share = 0.0;
+    if (all > 0.0) {
+        share = grown / all;
+        if (share > 1.0) {
+            share = 1.0;
+        }
+    }
+    for (p = 2; <= cPlayers) {
+        if (crucibleTeam(p) != crucibleTeam(1)) {
+            float lost = crucibleValueLost(p);
+            float mine = xsArrayGetFloat(crucibleMine, p) + (lost - xsArrayGetFloat(crucibleLost, p)) * share;
+            xsArraySetFloat(crucibleMine, p, mine);
+            xsArraySetFloat(crucibleLost, p, lost);
+            float had = lost + xsPlayerAttribute(p, cAttributeValueCurrentUnits);
+            had = had + xsPlayerAttribute(p, cAttributeValueCurrentBuildings);
+            if (had > 0.0) {
+                xsArraySetFloat(crucibleBroken, p, mine / had);
+            }
+        }
+    }
+}
+
+void crucibleWrite() {
     xsCreateFile(false);
     xsWriteInt(7341);
-    xsWriteInt(3);
+    xsWriteInt(4);
     xsWriteInt(cMark);
     xsWriteInt(crucibleSecond);
-    xsWriteInt(in1);
-    xsWriteInt(in2);
+    xsWriteInt(cPlayers);
+    xsWriteInt(xsGetDifficulty());
     xsWriteInt(xsGetVictoryPlayer());
-    xsWriteInt(xsTriggerVariable(0));
-    xsWriteInt(xsTriggerVariable(1));
+    for (p = 1; <= 8) {
+        int team = 0;
+        int in = 0;
+        float broken = 0.0;
+        if (p <= cPlayers) {
+            team = crucibleTeam(p);
+            if (xsGetPlayerInGame(p) == true) {
+                in = 1;
+            }
+            if (crucibleBroken >= 0) {
+                broken = xsArrayGetFloat(crucibleBroken, p);
+            }
+        }
+        xsWriteInt(team);
+        xsWriteInt(in);
+        xsWriteInt(xsTriggerVariable(p - 1));
+        xsWriteFloat(broken);
+    }
     xsCloseFile();
 }
 
@@ -28,31 +103,36 @@ rule crucibleReport
     active
     highFrequency
 {
-    int in1 = 0;
-    if (xsGetPlayerInGame(1) == true) {
-        in1 = 1;
+    int in = 0;
+    int defeats = 0;
+    int bit = 1;
+    for (p = 1; <= cPlayers) {
+        if (xsGetPlayerInGame(p) == true) {
+            in = in + bit;
+        }
+        if (xsTriggerVariable(p - 1) > 0) {
+            defeats = defeats + bit;
+        }
+        bit = bit * 2;
     }
-    int in2 = 0;
-    if (xsGetPlayerInGame(2) == true) {
-        in2 = 1;
-    }
-    int in = in1 + 2 * in2;
     if (in > 0) {
         int now = xsGetGameTime();
-        int defeats = xsTriggerVariable(0) + 2 * xsTriggerVariable(1);
         crucibleEndWrites = 0;
+        if (now != crucibleSecond) {
+            crucibleMeasure();
+        }
         if ((now != crucibleSecond) || (in != crucibleIn) || (defeats != crucibleDefeats)) {
             crucibleSecond = now;
             crucibleIn = in;
             crucibleDefeats = defeats;
-            crucibleWrite(in1, in2);
+            crucibleWrite();
         }
     } else {
-        // When the match ends, both read as out, and the game time may read 0: the last second is kept. It stays -1
+        // When the match ends, all read as out, and the game time may read 0: the last second is kept. It stays -1
         // when the match was over before the game was seen running. A trigger may set its variable a tick later, so
         // the end is written in each tick that still comes.
         if (crucibleEndWrites < 10) {
-            crucibleWrite(0, 0);
+            crucibleWrite();
             crucibleEndWrites = crucibleEndWrites + 1;
         }
     }

@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from enum import Enum, IntEnum
 
 NOBODY, YOU, ENEMY = 0, 1, 2
-PLAYERS = (YOU, ENEMY)  # of the one battle that goes into the game today
 
 
 class Kind(Enum):
@@ -20,6 +19,7 @@ class Kind(Enum):
     VILLAGER = "villager"
     SCOUT = "scout"
     MILITIA = "militia"
+    KING = "king"
     TREE = "tree"
     GOLD = "gold"
     STONE = "stone"
