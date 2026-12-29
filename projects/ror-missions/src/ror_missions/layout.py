@@ -3,7 +3,7 @@
 Each opponent carries the script that opponents.py writes for him.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 
 from ror_missions import changes, our_words
@@ -31,19 +31,15 @@ ENDING = ".aoe2scenario"
 
 
 def diplomacy_hint(original: Original, mission: str) -> str:
-    """Say how a war begins with those who wait for it, or nothing when nobody does.
+    """Say how a war begins with an ally who asks for tribute, or nothing when nobody does.
 
     The hint is ours: the original never speaks of the window, because there you attack a neutral player as he is.
     """
     asks = changes.tribute(mission)
-    waiting = [*changes.wakes(mission), *([asks["player"]] if asks else [])]
-    if not waiting:
+    if not asks:
         return ""
-    return f"To go to war with {_named(original, waiting)}, open Diplomacy and set them to Neutral or Enemy."
-
-
-def _named(original: Original, numbers: Iterable[int]) -> str:
-    return " or ".join(f"the {original.players[number - 1].name}" for number in numbers)
+    name = original.players[asks["player"] - 1].name
+    return f"To go to war with the {name}, open Diplomacy and set them to Neutral or Enemy."
 
 
 def short_name(mission: Mission) -> str:

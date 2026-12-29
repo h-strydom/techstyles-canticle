@@ -20,11 +20,11 @@ from ror_missions.documents import campaign_slug
 from ror_missions.ending import end
 from ror_missions.goals import described, must_build
 from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
+from ror_missions.layout import convert, laid_out, short_name, triggers_of
 from ror_missions.names import object_name
 from ror_missions.originals import CONDITIONS, read
 from ror_missions.sources import SEARCH_RADIUS
-from scenarios.library import Scenario, Trigger, fields_of, opened
+from scenarios.library import Scenario, Trigger, opened
 
 RULES = Path(__file__).parents[1] / "rules"
 YOU, FOE, PRIEST = 1, 2, 125
@@ -245,69 +245,11 @@ def test_everybody_finds_a_discovery_for_himself() -> None:
         assert 0 <= look.area_y1 <= look.area_y2 <= 9
 
 
-def test_a_town_goes_to_war_when_you_are_no_ally_any_more() -> None:
-    """In The Great Hunt the first Elamites are your ally, until you make them neutral or an enemy."""
-    you = Person("You", human=True, neutral=(2,), objects=[(1, PRIEST, 1.5, 1.5)])
-    town = Person("Town", neutral=(1,), objects=[(2, CLUBMAN, 5.5, 5.5)])
-    mission = Invented([you, town], mode=CUSTOM, settings=(0,) * 7)
-    triggers = _ended(mission, "voices-of-babylon-5")
-    (war,) = (each for each in triggers if each.name.startswith("you are no ally of"))
-    assert war.enabled == 1
-    assert {(each.source_player, each.target_player, each.diplomacy) for each in war.effects} == {(1, 2, 3), (2, 1, 3)}
-    timer, stance = war.conditions
-    assert timer.timer >= 1  # Not at second 0, before the stances of the start stand.
-    assert (stance.quantity, stance.inverted, stance.source_player, stance.target_player) == (0, 1, 1, 2)
-    assert "CAPTURE_OBJECT" not in {text.partition(" ")[0] for each in triggers for text in _asks(each)}
-    changed = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-5")
-    assert (changed.players[0].stances[1], changed.players[1].stances[0]) == (0, 0)  # The war is your step.
-
-
-def test_whoever_begins_the_war_himself_still_does() -> None:
-    """The Canaanites turn by their own clock, besides the step that you can take."""
-    you = Person("You", human=True, neutral=(3,), objects=[(1, PRIEST, 1.5, 1.5)])
-    second = Person("Minoans", objects=[(2, CLUBMAN, 4.5, 4.5)])
-    third = Person("Canaanites", neutral=(1,), objects=[(3, CLUBMAN, 6.5, 6.5)])
-    triggers = _ended(Invented([you, second, third], mode=CUSTOM, settings=(0,) * 7), "ascent-of-egypt-7")
-    (turns,) = (each for each in triggers if each.name.endswith("goes to war with you"))
-    assert [each.ai_signal for each in turns.conditions] == [3]
-    assert len([each for each in triggers if each.name.startswith("you are no ally of")]) == 1
-
-
-@pytest.mark.parametrize(
-    ("mission", "names"),
-    [
-        ("ascent-of-egypt-7", "the Canaanites"),
-        ("voices-of-babylon-5", "the Elamites"),
-    ],
-)
-def test_the_hint_about_diplomacy_names_whom_it_is_about(mission: str, names: str) -> None:
-    """It stands behind hints about other things, and it speaks like the mission, without the name of a tool."""
-    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
-    hint = diplomacy_hint(load(found), mission)
-    assert hint == f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy."
-
-
-def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:
-    for campaign, number, told in (("Ascent of Egypt", 7, True), ("Ascent of Egypt", 9, False)):
-        (mission,) = (each for each in all_missions(KEPT) if (each.campaign, each.number) == (campaign, number))
+def test_only_a_mission_with_tribute_gets_our_hint_about_diplomacy(tmp_path: Path) -> None:
+    for name, told in (("yamato-6", True), ("ascent-of-egypt-7", False)):
+        (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
         saved_to = convert(mission, tmp_path, Comfort(), {})
         assert ("open Diplomacy" in opened(saved_to).message_manager.hints) == told
-
-
-def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> None:
-    """Both ways, or the end of the alliance would be true at once. And you must be able to change it."""
-    found = 0
-    for mission in all_missions(KEPT):
-        name = f"{campaign_slug(mission.campaign)}-{mission.number}"
-        if not changes.wakes(name):
-            continue
-        scenario, _ = laid_out(changes.on_top_of(load(mission), name), name)
-        assert fields_of(scenario.sections["Diplomacy"])["lock_teams"] == 0
-        players = changes.on_top_of(load(mission), name).players
-        for number in changes.wakes(name):
-            assert (players[0].stances[number - 1], players[number - 1].stances[0]) == (0, 0), name
-            found += 1
-    assert found == 2
 
 
 def test_computer_players_who_are_enemies_of_each_other_stay_so() -> None:

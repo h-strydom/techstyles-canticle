@@ -36,11 +36,11 @@ class Attack(TypedDict, total=False):
     siege_waits: bool  # The siege weapons stay at home in the first wave.
     within: int  # Tiles. Who stands farther from home than this is a guard of his place, and never leaves.
     around: list[int]  # A place on the map. `within` counts from it, and not from home.
-    turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
+    keeps_pace: bool  # His waves keep the pace of his sheet, also on Hard: nothing is added for pressing.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
     finds: float  # Of who has a rival: at the latest at this minute he goes for the person, seen or not.
@@ -271,13 +271,14 @@ def presses(settings: Settings) -> bool:
     """Say whether his attacks come more often than his sheet says, and grow late on Hard.
 
     Only where a town stands behind them. A weak town stays as it was, and so does who farms or saves for a goal of
-    his own, or is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen
-    thing.
+    his own, or keeps the pace of his sheet: the trade, the tributes and the stories. So does an army that goes after a
+    stolen thing.
     """
     town, attack = settings.get("town"), settings.get("attack", {})
     if town is None or town.get("weak") or town.get("farming") or "wonder" in town:
         return False
-    return not ("follows" in attack or attack.get("turns") or attack.get("after") == "war")
+    kept = attack.get("after") == "war" or attack.get("keeps_pace")
+    return not ("follows" in attack or kept)
 
 
 def _sooner(level: str, settings: Settings, pause: float) -> float:

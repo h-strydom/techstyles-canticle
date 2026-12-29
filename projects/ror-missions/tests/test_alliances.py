@@ -6,11 +6,12 @@ Each difference has a line with its reason in alliances.json, and each line ther
 from pathlib import Path
 
 import pytest
-from alliance_reading import Built, built_of, cannot_convert, differences, lopsided, said, without_a_war
+from alliance_reading import Built, built_of, cannot_convert, differences, lopsided, said, to_defeat, without_a_war
 from built_missions import readings
 from mission_reading import MISSIONS
 
 from ror_missions import alliances
+from ror_missions.changes import ALLY, NEUTRAL
 from ror_missions.kept import load
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import planned, save
@@ -64,3 +65,16 @@ def test_the_players_of_a_map_of_the_suite_see_each_other_alike(number: int, tmp
     for one, player in enumerate(players):
         for other in range(len(players)):
             assert one == other or player.stances[other] == players[other].stances[one]
+
+
+def test_an_opponent_starts_as_your_enemy_except_where_the_mission_is_about_peace(built: dict[str, Built]) -> None:
+    """An opponent is whom you must defeat, or who is neutral to you in the original (rules/README.md)."""
+    peaceful = set[tuple[str, int]]()
+    for name, his in built.items():
+        neutral = {
+            number + 1 for number, stance in enumerate(load(MISSIONS[name]).players[0].stances) if stance == NEUTRAL
+        }
+        for other in (neutral | to_defeat(his)) - {1}:
+            if (1, other) in his.stances and ALLY in (his.stances[1, other], his.stances[other, 1]):
+                peaceful.add((name, other))
+    assert peaceful == {("yamato-6", 2)}  # The Soga: allies in the original, who ask for tribute.

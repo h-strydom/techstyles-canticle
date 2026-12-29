@@ -189,18 +189,15 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 
 ### Players who are neutral
 
-In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. The owner decided on 2026-12-25 that whoever should live in peace is an ally until war begins. The closest substitute depends on the mission, and its document says which one:
+In the original, a neutral player answers an attack, and you attack him as he is. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. So:
 
-- When the mission is a fight from the start, both sides are enemies from the start.
-- When the player can choose peace, both sides are allies. War begins when you end the alliance in the window for diplomacy, to neutral or to enemy, and you are then enemies both ways. Attacking does not begin it. A trigger sees that you have him no longer as an ally.
-- When the player has to convert them first, only they call him an ally, and he sees them as neutral: a Priest cannot convert an ally. So it is in [Holy Man](voices-of-babylon/1-holy-man.md), where war begins when he takes or destroys something of theirs, or sets them to enemy. His own soldiers attack them on sight. The owner, 2026-12-29, of that mission: "Babylon 1: you start allied to both. Alliances should have a test in each map we make."
+- **An opponent who is neutral in the original starts as your enemy**, both ways, except where a mission is about peace. The owner, 2026-12-29: "Babylon 1: start as enemies", and of the Canaanites in [Trade](ascent-of-egypt/7-trade.md): "make them enemies here as well".
+- The one exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
 - Computer players who are neutral to each other are allies.
 
 Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.
 
-The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them, that is also usually the queue for them to be "they've turned on us" is chaning the diplo". And: "enemy or neutral should trigger it, as neutral you can force attack them".
-
-A war that an opponent begins himself, by his own clock or a missed payment, still begins that way.
+The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them". So it is with the Soga: neutral or enemy ends the alliance.
 
 Nobody wins by an alliance: our maps count only the goals of the mission. In [our second look](../tries.md#the-second-look) an order to attack an ally did nothing, so attacking cannot begin the war. Not known before a test: what an ally shows you of his land.
 
