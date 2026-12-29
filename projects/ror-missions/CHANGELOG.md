@@ -14,6 +14,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
 - Enemy soldiers who stand guard, at a Wonder, a War Chest or at home, stay there: no attack or landing takes them along, and who dies is replaced. Before, an attack could take all of them.
 - A building that the enemy raises during a mission sends its new soldiers away from its sides too, so it cannot be shut in by them.
+- Six enemies who attack only once they have seen you had stopped attacking altogether. They attack again.
+- Enemy guards no longer get the orders of their warships, and they walk home again after a chase.
+- Red in the Raid on Babylon raids on Easy too.
+- Enemies who come by sea keep no ship back at home.
 - Attacking enemy soldiers no longer walk home after a minute while they are still knocking down a building.
 - A new enemy attack no longer leaves the men of the last one standing without orders: they join it. When many are still out, the next attack is smaller or waits.
 - Raid on Babylon: each late raid is made of new men, so two can be out at once. Raiders who cannot get on walk home. Easy sends 2 to 4, Moderate 3 to 6, Hard 3 to 8.

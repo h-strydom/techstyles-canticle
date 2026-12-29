@@ -1,7 +1,10 @@
 """What the review of the repairs for Kadesh and the Raid on Babylon found (#4309, #4308)."""
 
+import re
+
 import pytest
 from mission_reading import MISSIONS, rules
+from test_wave_leaves import LATE, _Stand
 
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
@@ -19,6 +22,87 @@ PASSING = [
 ]
 
 
+# Who attacks only once he has seen the person.
+WAITING = [
+    (mission, number)
+    for mission, number in PASSING
+    if (attack := all_settings()[mission][str(number)].get("attack")) and attack.get("waits")
+]
+
+
+@pytest.mark.parametrize(("mission", "number"), WAITING)
+def test_who_waits_to_see_you_attacks_once_he_does(mission: str, number: int) -> None:
+    """The count of those who are out wrote over what he had seen, and his wave never left."""
+    stand = _Stand(script_for(load(MISSIONS[mission]), mission, number))
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    for _ in range(4):
+        stand.turn()
+        if stand.picked:
+            return
+    raise AssertionError("No wave was picked.")
+
+
+GROUPS = ("wave", "landing", "fleet", "errand", "thrower", "raid", "raid-two")
+
+
+@pytest.mark.parametrize(("mission", "number"), PASSING)
+def test_guards_have_a_group_of_their_own_and_still_come_home(mission: str, number: int) -> None:
+    """Group 0: the way home and the clearing of doors leave out whoever has a number above it."""
+    text = script_for(load(MISSIONS[mission]), mission, number)
+    if "(up-create-group 0 0 c: guard)" not in text:
+        return
+    named = dict(re.findall(r"\(defconst (\S+) (-?\d+)\)", text))
+    assert named["guard"] == "0"
+    assert all(named.get(each) != "0" for each in GROUPS)
+
+
+@pytest.mark.parametrize(("mission", "number"), [*PASSING, ("reign-of-the-hittites-2", 2)])
+def test_a_mark_is_given_a_pass_after_the_group(mission: str, number: int) -> None:
+    """The game counts a new group only when the script runs again."""
+    for rule in _rules(mission, number):
+        for group in ("guard", "raid", "raid-two"):
+            if f"(up-create-group 0 0 c: {group})" in rule:
+                assert f"(up-modify-group-flag 1 c: {group})" not in rule
+
+
+@pytest.mark.parametrize(("mission", "number"), PASSING)
+def test_those_out_join_only_once_the_new_wave_has_left(mission: str, number: int) -> None:
+    """Remade in the same pass, the group may read as empty to who waits for it, and no wave leaves ever after."""
+    mine = _rules(mission, number)
+    (joined,) = (place for place, rule in enumerate(mine) if "(up-create-group 0 0 c: joined)" in rule)
+    (pick,) = (place for place, rule in enumerate(mine) if "(up-create-group 0 0 c: wave)" in rule)
+    assert "(goal gl-join 2)" in mine[joined]
+    assert joined < pick
+
+
+@pytest.mark.parametrize(("mission", "number"), PASSING)
+def test_no_man_without_a_mark_can_be_taken_for_a_guard(mission: str, number: int) -> None:
+    """Were a man of no group read as the guards' 0, every man would be a guard and no wave would ever leave.
+
+    Until the script has seen at the start that nobody reads it, the number that is left out is one that nobody has.
+    """
+    mine = _rules(mission, number)
+    text = "\n".join(mine)
+    assert not re.search(r"(object-data-group-flag| 73) [!=]= guard\)", text)
+    assert "(set-goal gl-guard-mark -9)" in text
+    if "(up-create-group 0 0 c: guard)" not in text:
+        return
+    (trusts,) = (rule for rule in mine if "(set-goal gl-guard-mark guard)" in rule)
+    assert "(up-compare-goal gl-watch-found < 1)" in trusts
+    assert text.index("(set-goal gl-guard-mark -9)") < text.index("(set-goal gl-guard-mark guard)")
+    marks = next(place for place, rule in enumerate(mine) if "(up-modify-group-flag 1 c: guard)" in rule)
+    assert mine.index(trusts) < marks
+
+
+def test_babylon_raids_on_easy_too() -> None:
+    """The first raid of Easy is two men, and a raid had to be more than two."""
+    picks = [each for each in _raid() if "(up-create-group 0 0 c: raid" in each]
+    assert picks
+    assert all("(up-compare-goal gl-raid-now c:> 1)" in each for each in picks)
+
+
 def _rules(mission: str, number: int) -> list[str]:
     return rules(script_for(load(MISSIONS[mission]), mission, number))
 
@@ -30,11 +114,12 @@ def _stuck() -> list[str]:
 def test_who_fights_a_building_does_not_go_home() -> None:
     """A tower that shoots back stands more than 7 tiles off, and no soldier or villager need be near."""
     (near,) = (rule for rule in _stuck() if "up-filter-distance c: -1 c: 10" in rule)
+    assert "up-get-search-state gl-stuck-found" in near
     assert "up-find-remote c: 903" in near  # Buildings,
     assert "up-find-remote c: 904" in near  # and villagers.
     mine = _stuck()
     resets = mine[mine.index(near) + 1]
-    assert "gl-found-others > 0" in resets
+    assert "gl-stuck-others > 0" in resets
     assert "(set-goal gl-stuck 0)" in resets
     home = next(place for place, rule in enumerate(mine) if "up-target-point gl-home-x" in rule)
     assert mine.index(resets) < home
@@ -56,7 +141,7 @@ def test_a_new_wave_leaves_nobody_of_the_last_one_without_orders(mission: str, n
     (cut,) = (place for place, rule in enumerate(mine) if "(up-modify-goal gl-wave-size g:- gl-cut)" in rule)
     (back,) = (place for place, rule in enumerate(mine) if "(up-modify-goal gl-wave-size g:+ gl-cut)" in rule)
     assert cut < mine.index(pick) < back
-    assert any("gl-found c:> 28" in rule and "(set-goal gl-free 0)" in rule for rule in mine)
+    assert any("gl-crowd-found c:> 28" in rule and "(set-goal gl-free 0)" in rule for rule in mine)
 
 
 def _raid() -> list[str]:

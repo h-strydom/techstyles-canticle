@@ -38,7 +38,7 @@ def test_no_pick_takes_a_guard(mission: str, number: int) -> None:
         if action == "(up-full-reset-search)":
             spared = False
         elif action in {
-            f"(up-remove-objects 1 {FLAG} == guard)",
+            f"(up-remove-objects 1 {FLAG} g:== gl-guard-mark)",
             f"(up-remove-objects 1 {FLAG} > 0)",
             f"(up-remove-objects 1 {FLAG} != wave)",
         }:

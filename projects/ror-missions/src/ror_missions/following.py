@@ -11,14 +11,23 @@ ROOM = 12  # For fewer than so many beside those still out no new wave leaves.
 def join(rules: Rules, finds: list[str]) -> None:
     """Have those still out follow the new wave, so that nobody is left in the field without orders.
 
-    The new ones get the mark of the wave, which the old ones still carry, and the group is made of all who have it.
+    It waits until the new wave has left and its mark, which those out still carry, is given to the new ones too. The
+    group is then made of all who have it. This stands in front of the pick, so no rule of the same pass asks for a
+    group that the game has not counted yet.
     """
     if not finds:  # The group is made anew with every wave, so nobody is ever left over.
         return
-    out = ["up-full-reset-search", *finds, "up-remove-objects search-local object-data-group-flag != wave"]
-    due = ["goal gl-left 1", "up-group-size c: wave > 0"]
+    rules.constant("gl-join", 328)
     rules.constant("joined", 1)  # The group of the wave, under a name of its own: nobody is picked here.
-    rules.rule(due, ["up-modify-group-flag 1 c: wave", *out, "up-create-group 0 0 c: joined"])
+    rules.rule(["true"], ["set-goal gl-join 0", "disable-self"])
+    out = ["up-full-reset-search", *finds, "up-remove-objects search-local object-data-group-flag != wave"]
+    rules.rule(["goal gl-join 2"], [*out, "up-create-group 0 0 c: joined", "set-goal gl-join 0"])
+    rules.rule(["goal gl-join 1", "goal gl-left 0"], ["set-goal gl-join 2"])
+
+
+def joins_later(finds: list[str]) -> list[str]:
+    """Return what the pick of a wave says, so that those out join it."""
+    return ["set-goal gl-join 1"] if finds else []
 
 
 def fit_the_group(rules: Rules, finds: list[str]) -> None:
@@ -28,14 +37,14 @@ def fit_the_group(rules: Rules, finds: list[str]) -> None:
     """
     if not finds:
         return
-    for name, goal in {"gl-crowd": 489, "gl-cut": 455}.items():
+    for name, goal in {"gl-crowd": 489, "gl-cut": 455, "gl-crowd-found": 353}.items():
         rules.constant(name, goal)
     out = ["up-full-reset-search", *finds, "up-remove-objects search-local object-data-group-flag != wave"]
-    rules.rule(["true"], [*out, "up-get-search-state gl-found", "set-goal gl-cut 0"])
-    count = ["up-modify-goal gl-crowd g:= gl-found", "up-modify-goal gl-crowd g:+ gl-wave-size"]
+    rules.rule(["true"], [*out, "up-get-search-state gl-crowd-found", "set-goal gl-cut 0"])
+    count = ["up-modify-goal gl-crowd g:= gl-crowd-found", "up-modify-goal gl-crowd g:+ gl-wave-size"]
     rules.rule(["true"], count)
     over = f"up-compare-goal gl-crowd c:> {HOLDS}"
-    rules.rule([over, f"up-compare-goal gl-found c:> {HOLDS - ROOM}"], ["set-goal gl-free 0"])
+    rules.rule([over, f"up-compare-goal gl-crowd-found c:> {HOLDS - ROOM}"], ["set-goal gl-free 0"])
     cut = ["up-modify-goal gl-cut g:= gl-crowd", f"up-modify-goal gl-cut c:- {HOLDS}"]
     rules.rule([over], [*cut, "up-modify-goal gl-wave-size g:- gl-cut"])
 

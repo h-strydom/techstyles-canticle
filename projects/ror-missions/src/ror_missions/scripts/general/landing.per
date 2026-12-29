@@ -278,7 +278,7 @@
     (up-find-local c: siege-weapon-class c: 40)
     (up-remove-objects search-local object-data-group-flag == wave)
     (up-remove-objects search-local object-data-group-flag == errand)
-    (up-remove-objects search-local object-data-group-flag == guard)
+    (up-remove-objects search-local object-data-group-flag g:== gl-guard-mark)
     (up-remove-objects search-local object-data-index g:>= gl-landing-siege)
     (set-goal gl-picking 1)
 )
@@ -296,7 +296,7 @@
     (up-find-local c: cavalry-archer-class c: 40)
     (up-remove-objects search-local object-data-group-flag == wave)
     (up-remove-objects search-local object-data-group-flag == errand)
-    (up-remove-objects search-local object-data-group-flag == guard)
+    (up-remove-objects search-local object-data-group-flag g:== gl-guard-mark)
     ; guards-leave
     (up-remove-objects search-local object-data-index g:>= gl-landing-size)
     (up-create-group 0 0 c: landing)

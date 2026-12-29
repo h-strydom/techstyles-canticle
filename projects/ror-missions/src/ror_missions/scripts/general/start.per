@@ -8,7 +8,9 @@
 (defconst granary-first 68)
 (defconst slinger-class 944)
 (defconst wave 1)
-(defconst guard 3)  ; The group of those who stand guard (sentries.py).
+; The group of those who stand guard (sentries.py). 0, so that the way home and the clearing of doors, which leave out
+; whoever has a number above it, still bring them back.
+(defconst guard 0)
 (defconst gl-time 1)
 (defconst gl-villagers 2)
 (defconst gl-farms 4)
@@ -34,6 +36,9 @@
 ; What a search found: four numbers, for our own things and for those of others.
 (defconst gl-found 91)
 (defconst gl-found-others 93)
+; The number that a guard carries, as far as a search may leave him out. -9 is nobody's: so it stays until the script
+; has seen that a man without a mark does not read the guards' own number (sentries.py).
+(defconst gl-guard-mark 329)
 
 (defrule
     (true)
@@ -65,6 +70,7 @@
 (defrule
     (true)
 =>
+    (set-goal gl-guard-mark -9)
     (set-strategic-number sn-percent-enemy-sighted-response 100)
     (set-strategic-number sn-enemy-sighted-response-distance 25)
     (disable-self)

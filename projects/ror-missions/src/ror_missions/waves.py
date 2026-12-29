@@ -7,7 +7,7 @@ from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
-from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, reach, stay
+from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, joins_later, reach, stay
 from ror_missions.goals import PERSONS
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
@@ -311,6 +311,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *seen,
     ]
     add_the_spare(rules, settings)
+    join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
         kinds = _kinds(attack)
@@ -331,14 +332,14 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         for start in range(0, len(picks), room):
             rules.rule(when, picks[start : start + room])
         picks = []
-    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 1"])
+    joining = joins_later(_finds(settings) if _counts_home(settings) else [])
+    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 1", *joining])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])
     if first > largest:
         later = attack.get("smallest", 1)
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
-    join(rules, _finds(settings) if _counts_home(settings) else [])
     give_back(rules, _finds(settings) if _counts_home(settings) else [])
     take_the_spare_off(rules, settings)
     # The few did not make his waves small for good.

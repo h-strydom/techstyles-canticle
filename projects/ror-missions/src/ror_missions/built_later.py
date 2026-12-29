@@ -26,6 +26,8 @@ GOALS = {
     "gl-yard-d": 291,
     "gl-yard-best": 292,
     "gl-yard-due": 294,
+    "gl-yard-found": 265,
+    "gl-yard-others": 267,
     "gl-yard-ring": 295,
     "gl-yard-foe": 296,
 }
@@ -77,8 +79,8 @@ def built_later(rules: Rules, known: Known) -> None:
         "up-set-target-point gl-yard-x",
         f"up-filter-distance c: -1 c: {ENEMY_NEAR}",
         *(f"up-find-remote c: {kind} c: 40" for kind in CLASSES),
-        "up-get-search-state gl-found",
-        "up-modify-goal gl-yard-foe g:= gl-found-others",
+        "up-get-search-state gl-yard-found",
+        "up-modify-goal gl-yard-foe g:= gl-yard-others",
     ]
     rules.rule([due], look)
     _send(rules, known)

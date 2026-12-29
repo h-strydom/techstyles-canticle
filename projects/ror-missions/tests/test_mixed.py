@@ -231,7 +231,7 @@ def _ready(text: str, home: list[Man]) -> int:
         counts = any(word in line for line in actions for word in ("gl-ready", "up-find-local", "gl-watch-lack"))
         if facts == ["true"] and counts:
             for action in actions:  # Nobody carries the mark of a guard yet, so a search for those finds none.
-                script.run("up-full-reset-search" if "!= guard" in action else action)
+                script.run("up-full-reset-search" if "g:!= gl-guard-mark" in action else action)
     return script.goals["gl-ready"]
 
 

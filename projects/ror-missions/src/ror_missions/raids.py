@@ -10,7 +10,7 @@ from ror_missions.settings import MINUTE, Raids, Settings
 
 # Two raids can be out at once, each with a group and an end of its own. No post of neighbours.py stands in Babylon.
 PARTIES = {"raid": 7, "raid-two": 9}
-FEWEST = 2  # So few are not worth a raid.
+FEWEST = 1  # So few are not worth a raid. The first one of Easy is two.
 LASTS = 10 * MINUTE  # Then whoever is left goes home.
 BETWEEN = 10  # Seconds between two orders.
 STANDS = 6  # So often in a row a raid stood with nothing near: after a minute it goes home.
@@ -19,7 +19,15 @@ SOLDIERS = tuple(
     f"up-find-local c: {name}-class c: 40" for name in ("infantry", "archery", "cavalry", "cavalry-archer")
 )
 UNSPENT = "up-remove-objects search-local object-data-group-flag > 0"  # Not a guard, and not out already.
-GOALS = {"gl-raid-at": 499, "gl-raid-size": 500, "gl-raid-turn": 501, "gl-raid-now": 502, "gl-raid-most": 490}
+GOALS = {
+    "gl-raid-found": 383,
+    "gl-raid-mark": 388,
+    "gl-raid-at": 499,
+    "gl-raid-size": 500,
+    "gl-raid-turn": 501,
+    "gl-raid-now": 502,
+    "gl-raid-most": 490,
+}
 # Points take two goals.
 POINTS = {"gl-raid-x": 503, "gl-raid-foe-x": 505, "gl-raid-moved": 491}
 OF_A_PARTY = {"gl-ends": 507, "gl-stuck": 509, "gl-last": 511}  # For the first, and two on for the second.
@@ -45,6 +53,7 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
     rules = Rules()
     for name, value in (GOALS | POINTS | PARTIES).items():
         rules.constant(name, value)
+    rules.constant("gl-raid-others", GOALS["gl-raid-found"] + 2)
     for place, party in enumerate(PARTIES):
         rules.constant(f"gl-ends-{party}", OF_A_PARTY["gl-ends"] + place)
         rules.constant(f"gl-stuck-{party}", OF_A_PARTY["gl-stuck"] + place)
@@ -53,11 +62,22 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
     zeros = [f"set-goal gl-{what}-{party} 0" for party in PARTIES for what in ("ends", "stuck")]
     rules.rule(
         ["true"],
-        [*zeros, "set-goal gl-raid-turn 0", "set-goal gl-raid-moved 0", f"enable-timer 7 {BETWEEN}", "disable-self"],
+        [
+            *zeros,
+            "set-goal gl-raid-turn 0",
+            "set-goal gl-raid-others 0",
+            "set-goal gl-raid-moved 0",
+            "set-goal gl-raid-mark 0",
+            f"enable-timer 7 {BETWEEN}",
+            "disable-self",
+        ],
     )
     for fact, first, (size, most) in zip(levels.values(), plan["first"], plan["size"], strict=True):
         due = [f"set-goal gl-raid-at {round(first * MINUTE)}", f"set-goal gl-raid-size {size}"]
         rules.rule([fact], [*due, f"set-goal gl-raid-most {most}", "disable-self"])
+    for turn, party in enumerate(PARTIES):  # A pass after the group, when the game counts it.
+        due = [f"goal gl-raid-mark {turn + 1}"]
+        rules.rule(due, [f"up-modify-group-flag 1 c: {party}", "set-goal gl-raid-mark 0"])
     _count(rules)
     for turn, party in enumerate(PARTIES):
         _pick(rules, plan, turn, party)
@@ -69,8 +89,8 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
 
 
 def _count(rules: Rules) -> None:
-    count = ["up-full-reset-search", *SOLDIERS, UNSPENT, "up-get-search-state gl-found"]
-    free = ["up-modify-goal gl-raid-now g:= gl-found", "up-modify-goal gl-raid-now g:- gl-watch-lack"]
+    count = ["up-full-reset-search", *SOLDIERS, UNSPENT, "up-get-search-state gl-raid-found"]
+    free = ["up-modify-goal gl-raid-now g:= gl-raid-found", "up-modify-goal gl-raid-now g:- gl-watch-lack"]
     rules.rule(["true"], [*count, *free, "up-modify-goal gl-raid-now g:min gl-raid-size"])
 
 
@@ -88,10 +108,10 @@ def _pick(rules: Rules, plan: Raids, turn: int, party: str) -> None:
         "up-full-reset-search",
         *SOLDIERS,
         UNSPENT,
+        "up-remove-objects search-local object-data-group-flag g:== gl-guard-mark",  # Theirs, which `UNSPENT` keeps.
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-raid-now",
         f"up-create-group 0 0 c: {party}",
-        f"up-modify-group-flag 1 c: {party}",
     ]
     rules.rule(due, pick)
     after = [
@@ -103,6 +123,7 @@ def _pick(rules: Rules, plan: Raids, turn: int, party: str) -> None:
         f"up-modify-goal gl-raid-size c:+ {plan['grows']}",
         "up-modify-goal gl-raid-size g:min gl-raid-most",
         f"set-goal gl-raid-turn {1 - turn}",
+        f"set-goal gl-raid-mark {turn + 1}",
     ]
     rules.rule(due, after)
 
@@ -122,16 +143,16 @@ def _march(rules: Rules, party: str) -> None:
         "up-find-remote c: villager-class c: 40",
         "up-clean-search search-remote object-data-distance search-order-asc",
     ]
-    rules.rule(out, [*look, "up-get-search-state gl-found"])
+    rules.rule(out, [*look, "up-get-search-state gl-raid-found"])
     seen = ["up-set-target-object search-remote c: 0"]
-    rules.rule([*out, "up-compare-goal gl-found-others > 0", *seen], ["up-get-point position-object gl-raid-foe-x"])
+    rules.rule([*out, "up-compare-goal gl-raid-others > 0", *seen], ["up-get-point position-object gl-raid-foe-x"])
     # Who stands with nothing near is before something that he cannot pass.
     rules.rule(out, [f"up-modify-goal gl-stuck-{party} c:+ 1"])
     rules.rule([*out, "up-compare-goal gl-raid-moved >= 2"], [f"set-goal gl-stuck-{party} 0"])
     near = ["up-reset-search 0 0 1 1", "up-set-target-point gl-raid-x", "up-filter-distance c: -1 c: 10"]
     near += ["up-find-remote c: building-class c: 40", "up-find-remote c: villager-class c: 40"]
-    rules.rule(out, [*near, "up-get-search-state gl-found"])
-    rules.rule([*out, "up-compare-goal gl-found-others > 0"], [f"set-goal gl-stuck-{party} 0"])
+    rules.rule(out, [*near, "up-get-search-state gl-raid-found"])
+    rules.rule([*out, "up-compare-goal gl-raid-others > 0"], [f"set-goal gl-stuck-{party} 0"])
     rules.rule(out, ["up-target-point gl-raid-foe-x action-attack-move -1 -1"])
 
 

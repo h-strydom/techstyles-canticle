@@ -13,7 +13,14 @@ SOLDIERS = tuple(
     f"up-find-local c: {name}-class c: 40" for name in ("cavalry-archer", "cavalry", "infantry", "archery", "slinger")
 )
 # `gl-watch-x` is a point, so it takes two goals.
-GOALS = {"gl-watch-lack": 485, "gl-watch-x": 486, "gl-watch-y": 487, "gl-watch-stands": 488}
+GOALS = {
+    "gl-watch-lack": 485,
+    "gl-watch-x": 486,
+    "gl-watch-y": 487,
+    "gl-watch-stands": 488,
+    "gl-watch-found": 323,
+    "gl-watch-mark": 327,
+}
 NEAR = 10  # Tiles. So near to the thing a guard stands at it.
 
 
@@ -28,7 +35,7 @@ def spares(settings: Settings) -> list[str]:
     """Return what leaves the guards out of a search for a wave. A wave that goes after a stolen thing takes them."""
     if not guards_of(settings) or "follows" in settings.get("attack", {}):
         return []
-    return ["up-remove-objects search-local object-data-group-flag == guard"]
+    return ["up-remove-objects search-local object-data-group-flag g:== gl-guard-mark"]
 
 
 def sentry_names(rules: Rules, settings: Settings) -> None:
@@ -43,18 +50,26 @@ def sentries(rules: Rules, settings: Settings) -> None:
     number = guards_of(settings)
     if not number or not ("attack" in settings or "landing" in settings):
         return
+    rules.rule(["true"], ["set-goal gl-watch-mark 0", "disable-self"])
+    # Nobody is marked yet. Were a man without a mark read as theirs, everybody would be found, and then the number
+    # that is left out stays one that nobody has, so that the waves leave as if there were no guards.
+    look = ["up-full-reset-search", *SOLDIERS, "up-remove-objects search-local object-data-group-flag c:!= guard"]
+    rules.rule(["true"], [*look, "up-get-search-state gl-watch-found"])
+    rules.rule(["up-compare-goal gl-watch-found < 1"], ["set-goal gl-guard-mark guard"])
+    # A pass after the group, when the game counts it. This stands first, so that the count below sees them.
+    rules.rule(["goal gl-watch-mark 1"], ["up-modify-group-flag 1 c: guard", "set-goal gl-watch-mark 0"])
     # Whoever never leaves guards already, so so many fewer of the others are marked.
     stays = [f"{name}-class" for name in settings.get("attack", {}).get("stays", [])]
     free = [search for search in SOLDIERS if search.split()[2] not in stays]
     lack = [f"set-goal gl-watch-lack {number}"]
     if stays:
         kept = [f"up-find-local c: {name} c: 40" for name in stays]
-        rules.rule(["true"], ["up-full-reset-search", *kept, "up-get-search-state gl-found", *lack])
-        rules.rule(["true"], ["up-modify-goal gl-watch-lack g:- gl-found"])
+        rules.rule(["true"], ["up-full-reset-search", *kept, "up-get-search-state gl-watch-found", *lack])
+        rules.rule(["true"], ["up-modify-goal gl-watch-lack g:- gl-watch-found"])
         lack = []
-    count = ["up-full-reset-search", *free, "up-remove-objects search-local object-data-group-flag != guard"]
-    minus = ["up-modify-goal gl-watch-lack g:- gl-found", "up-modify-goal gl-watch-lack c:max 0"]
-    rules.rule(["true"], [*count, "up-get-search-state gl-found", *lack, *minus])
+    count = ["up-full-reset-search", *free, "up-remove-objects search-local object-data-group-flag g:!= gl-guard-mark"]
+    minus = ["up-modify-goal gl-watch-lack g:- gl-watch-found", "up-modify-goal gl-watch-lack c:max 0"]
+    rules.rule(["true"], [*count, "up-get-search-state gl-watch-found", *lack, *minus])
     rules.rule(["true"], ["up-copy-point gl-watch-x gl-home-x", "set-goal gl-watch-stands 0"])
     for thing in THINGS:
         rules.rule(["true"], ["up-full-reset-search", f"up-find-local c: {rome_id(thing)} c: 1"])
@@ -65,11 +80,12 @@ def sentries(rules: Rules, settings: Settings) -> None:
         "up-full-reset-search",
         *free,
         "up-remove-objects search-local object-data-group-flag > 0",
+        "up-remove-objects search-local object-data-group-flag g:== gl-guard-mark",
         "up-remove-objects search-local object-data-type == hero",
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-watch-lack",
         "up-create-group 0 0 c: guard",
-        "up-modify-group-flag 1 c: guard",
+        "set-goal gl-watch-mark 1",
     ]
     rules.rule(["up-compare-goal gl-watch-lack > 0"], chosen)
     walk = [
