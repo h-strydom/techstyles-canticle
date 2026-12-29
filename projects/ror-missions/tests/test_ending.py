@@ -294,6 +294,7 @@ def test_the_hint_of_holy_man_names_both_towns_and_does_not_ask_for_neutral() ->
     assert "Sumerians" in hint
     assert "Akkadians" in hint
     assert "Neutral" not in hint
+    assert "attack" not in hint  # A town that trained new men can lose them without a war.
 
 
 def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:

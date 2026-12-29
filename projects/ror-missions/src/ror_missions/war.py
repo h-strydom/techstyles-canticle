@@ -37,12 +37,14 @@ def _by_hand(scenario: Scenario, person: int, number: int, who: str) -> None:
     _war(chosen, person, number)
 
 
-def _taken(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, him: Player) -> None:
+def _taken(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str, him: Player) -> list[Trigger]:
     """Begin the war when you convert or destroy something that he has at the start.
 
     One trigger for each thing and each way, because a condition on a dead one spoils its whole trigger (F-0051).
     What we added may be taken away again on Easy (gentle.py), which must begin no war. So only his own count there.
+    Give the triggers that see a convert.
     """
+    converts: list[Trigger] = []
     person, number = you(original).number, him.number
     own = {thing.id for thing in him.objects}
     for thing in on_top_of(original, mission).players[number - 1].objects:
@@ -51,20 +53,22 @@ def _taken(scenario: Scenario, original: Original, numbers: dict[int, int], miss
         taken = new_trigger(scenario, f"you have taken {thing.id} of {label(him)}")
         _ = taken.new_condition.capture_object(unit_object=numbers[thing.id], source_player=person)
         _war(taken, person, number)
+        converts.append(taken)
         if thing.id in own:
             broken = new_trigger(scenario, f"{thing.id} of {label(him)} is destroyed")
             _ = broken.new_condition.destroy_object(unit_object=numbers[thing.id])
             _war(broken, person, number)
+    return converts
 
 
-def _first_man(scenario: Scenario, original: Original, halves: dict[int, tuple[int, int]]) -> None:
+def _first_man(scenario: Scenario, original: Original, halves: dict[int, tuple[int, int]]) -> list[Trigger]:
     """See your first man, whom you can only have converted, and begin the war with the town on whose half he is.
 
     A town trains new ones, which no trigger names. Only the first counts, so that a villager of yours who walks over
     to the other town later begins nothing there.
     """
     person = you(original).number
-    seen: list[tuple[int, Trigger]] = []
+    firsts: list[Trigger] = []
     for number, (west, east) in halves.items():
         for group in TRAINED:
             first = new_trigger(scenario, f"your first man is from player {number} (class {group})")
@@ -78,10 +82,15 @@ def _first_man(scenario: Scenario, original: Original, halves: dict[int, tuple[i
                 area_y2=original.height - 1,
             )
             _war(first, person, number)
-            seen.append((number, first))
-    for _, first in seen:
-        for _, other in seen:
-            _ = first.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
+            firsts.append(first)
+    for first in firsts:
+        _switch_off(first, firsts)
+    return firsts
+
+
+def _switch_off(trigger: Trigger, others: list[Trigger]) -> None:
+    for other in others:
+        _ = trigger.new_effect.deactivate_trigger(trigger_id=other.trigger_id)
 
 
 def _begins_himself(scenario: Scenario, person: int, him: Player, mission: str) -> None:
@@ -99,9 +108,13 @@ def wake(scenario: Scenario, original: Original, numbers: dict[int, int], missio
         _ = war_when_left(scenario, person, number, label(by_number[number]))
         _begins_himself(scenario, person, by_number[number], mission)
     halves = harmed(mission)
+    converts: list[Trigger] = []
     for number in halves:
         _by_hand(scenario, person, number, label(by_number[number]))
-        _taken(scenario, original, numbers, mission, by_number[number])
+        converts += _taken(scenario, original, numbers, mission, by_number[number])
         _begins_himself(scenario, person, by_number[number], mission)
     if halves:
-        _first_man(scenario, original, halves)
+        # Who was here from the start says by himself whose he is. These triggers stand first, so they are first.
+        firsts = _first_man(scenario, original, halves)
+        for convert in converts:
+            _switch_off(convert, firsts)

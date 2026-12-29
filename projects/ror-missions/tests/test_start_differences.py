@@ -8,7 +8,7 @@ from collections import Counter
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from built_missions import Read, Reading, readings
+from built_missions import Condition, Effect, Read, Reading, readings
 from mission_reading import MISSIONS
 
 from ror_missions import tree
@@ -30,15 +30,17 @@ def _at_the_start(triggers: tuple[Read, ...]) -> dict[int, Counter[str]]:
     """Add up what triggers give or take from a player by the clock alone, at the start."""
     found: dict[int, Counter[str]] = {}
     for trigger in triggers:
-        clock = all(
-            each.condition_type == ConditionId.TIMER and each.timer <= AT_THE_START for each in trigger.conditions
-        )
-        if not (trigger.enabled and clock and not trigger.looping):
+        clocks = [each for each in trigger.conditions if each.condition_type == ConditionId.TIMER]
+        levels = [each for each in trigger.conditions if each.condition_type == ConditionId.DIFFICULTY_LEVEL]
+        by_the_clock = len(clocks) + len(levels) == len(trigger.conditions)
+        early = all(each.timer <= AT_THE_START for each in clocks)
+        if not (trigger.enabled and by_the_clock and early and not trigger.looping):
             continue
         for effect in trigger.effects:
             assert effect.effect_type != EffectId.TRIBUTE, trigger.name
             if effect.effect_type == EffectId.MODIFY_RESOURCE and effect.tribute_list in TRIGGER_STOCK:
                 assert effect.operation == ADD, trigger.name
+                assert not levels, f"`{trigger.name}` gives by the level, and the rules show one start for all"
                 his = found.setdefault(effect.source_player, Counter())
                 his[TRIGGER_STOCK[effect.tribute_list]] += int(effect.quantity)
     return found
@@ -105,6 +107,22 @@ def test_each_difference_of_the_start_is_listed_with_a_reason(
         # A line of one mission that says what the original says is stale.
         own = listed()["missions"].get(name, {}).get(str(player.number), {})
         assert all(value != theirs[key] for key, value in own.items() if key != "why"), f"player {player.number}"
+
+
+def test_a_gift_at_the_start_that_depends_on_the_level_is_seen() -> None:
+    gift = Read(
+        name="gift on Hard",
+        enabled=1,
+        looping=0,
+        conditions=(Condition(ConditionId.TIMER, -1, -1, 1), Condition(ConditionId.DIFFICULTY_LEVEL, -1, -1, -1)),
+        effects=(Effect(EffectId.MODIFY_RESOURCE, 2, -1, -1, 1, ADD, 100),),
+    )
+    with pytest.raises(AssertionError, match="level"):
+        _ = _at_the_start((gift,))
+
+
+def test_every_reason_says_something() -> None:
+    assert all(why.strip() for why in listed()["reasons"].values())
 
 
 def test_every_line_of_the_list_has_a_mission_a_player_and_a_reason() -> None:

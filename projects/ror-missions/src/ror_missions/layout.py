@@ -37,7 +37,7 @@ def diplomacy_hint(original: Original, mission: str) -> str:
     """
     asks = changes.tribute(mission)
     if harmed := changes.harmed(mission):
-        return f"To go to war with {_named(original, harmed)}, convert or attack one of theirs, or set them to Enemy."
+        return f"To go to war with {_named(original, harmed)}, convert one of theirs, or set them to Enemy."
     waiting = [*changes.wakes(mission), *([asks["player"]] if asks else [])]
     if not waiting:
         return ""

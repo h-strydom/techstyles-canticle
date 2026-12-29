@@ -47,6 +47,12 @@ def test_you_can_fight_whom_you_must_defeat_and_convert_whom_only_a_priest_wins(
     assert not cannot_convert(his), f"{name}: your allies {cannot_convert(his)} can only be won over by a Priest"
 
 
+def test_every_reason_says_something() -> None:
+    named = {why for name in MISSIONS for why in alliances.lines(name).values()}
+    assert named
+    assert all(why.strip() for why in named)
+
+
 def test_alliances_name_missions_that_exist() -> None:
     assert alliances.missions_named() <= set(MISSIONS)
 

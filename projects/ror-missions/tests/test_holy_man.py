@@ -4,14 +4,18 @@ from functools import cache
 from pathlib import Path
 from typing import cast
 
+import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from war_playing import Moment, declares, wars
 
 from ror_missions.changes import ALLY
 from ror_missions.comfort import switched_on
+from ror_missions.conversion import new_object
 from ror_missions.goals import ENEMY
-from ror_missions.kept import KEPT, all_missions
+from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, short_name
+from ror_missions.names import object_name
 from ror_missions.seeing import PRIEST_GROUP
 from ror_missions.written import Written, read_written
 from scenarios.library import Trigger, opened
@@ -44,21 +48,13 @@ def test_no_war_and_no_news_of_war_at_the_start(tmp_path: Path) -> None:
                 assert seen == condition.quantity, f"`{trigger.name}` is true at the start"
 
 
-def _declares(trigger: Trigger) -> set[tuple[int, int]]:
-    return {
-        (effect.source_player, effect.target_player)
-        for effect in trigger.effects
-        if effect.effect_type == EffectId.CHANGE_DIPLOMACY and effect.diplomacy == ENEMY
-    }
-
-
 def test_whatever_a_town_has_at_the_start_begins_its_war_when_you_take_it(tmp_path: Path) -> None:
     written, triggers = _built(tmp_path)
     for town in TOWNS:
         taking = {
             condition.unit_object
             for trigger in triggers
-            if (town, YOU) in _declares(trigger) and (YOU, town) in _declares(trigger)
+            if (town, YOU) in declares(trigger) and (YOU, town) in declares(trigger)
             for condition in trigger.conditions
             if condition.condition_type == ConditionId.CAPTURE_OBJECT
         }
@@ -82,6 +78,47 @@ def test_the_sumerians_still_begin_the_war_themselves(tmp_path: Path) -> None:
     (turns,) = (
         each
         for each in triggers
-        if any(c.condition_type == ConditionId.AI_SIGNAL for c in each.conditions) and _declares(each)
+        if any(c.condition_type == ConditionId.AI_SIGNAL for c in each.conditions) and declares(each)
     )
-    assert _declares(turns) == {(YOU, 2), (2, YOU)}
+    assert declares(turns) == {(YOU, 2), (2, YOU)}
+
+
+INFANTRY, VILLAGERS = 6, 4  # The classes of the game.
+
+
+def _stances(written: Written) -> dict[tuple[int, int], int]:
+    players = range(1, len(written.players) + 1)
+    return {(a, b): written.players[a - 1].stances[b - 1] for a in players for b in players if a != b}
+
+
+def _home(written: Written, town: int) -> tuple[float, float]:
+    theirs = [each for each in written.objects if each.owner == town]
+    return sum(each.x for each in theirs) / len(theirs), sum(each.y for each in theirs) / len(theirs)
+
+
+def test_no_war_begins_by_itself(tmp_path: Path) -> None:
+    written, triggers = _built(tmp_path)
+    assert wars(triggers, Moment(_stances(written))) == set()
+
+
+@pytest.mark.parametrize("town", TOWNS)
+def test_your_first_man_at_a_town_begins_the_war_with_that_town(town: int, tmp_path: Path) -> None:
+    written, triggers = _built(tmp_path)
+    here = Moment(_stances(written), men=[(*_home(written, town), VILLAGERS)])
+    assert wars(triggers, here) == {town}
+
+
+@pytest.mark.parametrize("town", TOWNS)
+def test_setting_a_town_to_enemy_begins_its_war_alone(town: int, tmp_path: Path) -> None:
+    written, triggers = _built(tmp_path)
+    assert wars(triggers, Moment({**_stances(written), (YOU, town): ENEMY})) == {town}
+
+
+def test_an_axeman_of_the_sumerians_converted_in_the_east_begins_their_war_alone(tmp_path: Path) -> None:
+    path = convert(HOLY_MAN, tmp_path, switched_on(), {})
+    scenario = opened(path)
+    (axeman,) = {each.kind for each in load(HOLY_MAN).players[1].objects if object_name(each.kind) == "Axeman"}
+    his = next(each for each in scenario.unit_manager.units[2] if each.unit_const == new_object(axeman))
+    written = read_written(path)
+    there = Moment(_stances(written), taken={his.reference_id}, men=[(*_home(written, 3), INFANTRY)])
+    assert wars(tuple(cast("list[Trigger]", scenario.trigger_manager.triggers)), there) == {2}

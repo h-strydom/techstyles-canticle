@@ -192,7 +192,7 @@ In the original, a neutral player answers an attack. In Return of Rome, units of
 
 - When the mission is a fight from the start, both sides are enemies from the start.
 - When the player can choose peace, both sides are allies. War begins when you end the alliance in the window for diplomacy, to neutral or to enemy, and you are then enemies both ways. Attacking does not begin it. A trigger sees that you have him no longer as an ally.
-- When the player has to convert them first, only they call him an ally, and he sees them as neutral: a Priest cannot convert an ally. So it is in [Holy Man](voices-of-babylon/1-holy-man.md), where war begins when he takes or destroys something of theirs, or sets them to enemy. His own soldiers attack them on sight.
+- When the player has to convert them first, only they call him an ally, and he sees them as neutral: a Priest cannot convert an ally. So it is in [Holy Man](voices-of-babylon/1-holy-man.md), where war begins when he takes or destroys something of theirs, or sets them to enemy. His own soldiers attack them on sight. The owner, 2026-12-29, of that mission: "Babylon 1: you start allied to both. Alliances should have a test in each map we make."
 - Computer players who are neutral to each other are allies.
 
 Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.
