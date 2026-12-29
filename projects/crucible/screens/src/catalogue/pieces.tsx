@@ -14,6 +14,7 @@ export const PIECES: Entry[] = [
       large: <Shield civilisation="Franks" art={ART.franks} size="large" />,
       medium: <Shield civilisation="Celts" art={ART.celts} />,
       small: <Shield civilisation="Goths" art={ART.goths} size="small" />,
+      "without its picture": <Shield civilisation="Britons" size="large" />,
     },
   },
   {
@@ -21,6 +22,7 @@ export const PIECES: Entry[] = [
     use: "The goal sits in the top corner.",
     states: {
       plain: <MapTile name="Arabia" art={ART.arabia} />,
+      "without its picture": <MapTile name="Black Forest" />,
       "with its goal": <MapTile name="Golden Pit" art={ART.goldenPit} goal={GOAL} dials={["Gold in the middle"]} />,
     },
   },

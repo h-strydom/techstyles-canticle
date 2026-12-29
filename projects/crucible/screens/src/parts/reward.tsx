@@ -84,21 +84,28 @@ export function RewardKinds({ kinds }: { kinds: readonly RewardKind[] }): ReactN
 }
 
 /** What was paid. A currency has an amount, and an item has a name. */
-export type Paid = { kind: Exclude<RewardKind, "item">; amount: number } | { kind: "item"; name: string };
+export type Paid = { kind: Exclude<RewardKind, "item">; amount: number; of?: string } | { kind: "item"; name: string };
+
+/* "1 Crown", and shards say of whom they are. */
+function counted({ kind, amount, of }: Exclude<Paid, { kind: "item" }>): string {
+  const many = KINDS[kind].name;
+  const name = amount === 1 && kind !== "glory" ? many.slice(0, -1) : many;
+  return of === undefined ? name : `${name} of the ${of}`;
+}
 
 /** The exact pay, for after a win only. */
 export function Amounts({ paid }: { paid: readonly Paid[] }): ReactNode {
   return (
     <ul className="rewards amounts">
       {paid.map((one) => (
-        <li key={one.kind === "item" ? one.name : one.kind}>
+        <li key={one.kind === "item" ? one.name : `${one.kind} ${one.of ?? ""}`}>
           {KINDS[one.kind].sign}
           {one.kind === "item" ? (
             <b>{one.name}</b>
           ) : (
             <>
               <b>{one.amount}</b>
-              {KINDS[one.kind].name}
+              {counted(one)}
             </>
           )}
         </li>

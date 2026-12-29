@@ -31,6 +31,9 @@
   --tag: #efdfb4;
   --edge-soft: #b8a070;
   --tile: 10em;
+  --map-ground: #b9c58a;
+  /* In the units of the drawing, which is 100 wide. */
+  --map-letters: 9px;
   --dials: 3.3em;
 
   /* Signs, shields and shapes */
@@ -39,6 +42,8 @@
   --shield-s: 1.7em;
   --shield-m: 2.6em;
   --shield-l: 3.7em;
+  /* In the units of the drawing, which is 20 wide. */
+  --shield-letters: 6px;
   --shadow-art: drop-shadow(0 2px 3px rgb(0 0 0 / 50%));
   --round-shield: 0.2em 0.2em 0.9em 0.9em;
   --point: 0.55em;
@@ -55,4 +60,17 @@
   --estimate-width-large: 10em;
   --estimate-height-large: 2.6em;
   --slot-boon: 1.9em;
+
+  /* The table of the Grand Melee. The map is as wide as the free corners allow. */
+  --side: 24em;
+  --map-big: 27em;
+  --seat: 11.5em;
+  --seat-middle: 5.3em;
+  --under-seat: 5.1em;
+  --you-name: 6em;
+  --you-boons: 12.5em;
+  --under-you: 5.3em;
+  --moves-name: 6.8em;
+  --moves-row: 2.5em;
+  --busy-top: 2.6em;
 }

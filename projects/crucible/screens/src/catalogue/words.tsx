@@ -98,7 +98,7 @@ export const WORDS: Entry[] = [
         <Amounts
           paid={[
             { kind: "glory", amount: 340 },
-            { kind: "shard", amount: 25 },
+            { kind: "shard", amount: 25, of: "Franks" },
             { kind: "crown", amount: 1 },
             { kind: "item", name: "Padded Jerkin" },
           ]}

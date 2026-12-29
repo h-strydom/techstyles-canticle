@@ -8,6 +8,7 @@
   cursor: help;
   filter: var(--shadow-art);
 }
+.shield svg,
 .shield img {
   display: block;
   width: 100%;
@@ -21,4 +22,14 @@
 .shield.small {
   width: var(--shield-s);
   height: var(--shield-s);
+}
+.shield-ground {
+  fill: var(--tag);
+  stroke: var(--edge-dark);
+}
+.shield-letters {
+  font-size: var(--shield-letters);
+  font-weight: bold;
+  text-anchor: middle;
+  fill: var(--ink);
 }

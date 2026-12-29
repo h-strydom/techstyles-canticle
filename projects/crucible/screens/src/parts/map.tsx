@@ -8,6 +8,18 @@ export interface Goal {
   art: string;
 }
 
+/* For a map whose picture is not here: its diamond, drawn, with its name. */
+function Drawn({ name }: { name: string }): ReactNode {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path className="map-ground" d="M50 4 96 50 50 96 4 50Z" />
+      <text className="map-letters" x="50" y="53">
+        {name}
+      </text>
+    </svg>
+  );
+}
+
 /** The picture of a map, with the goal of the battle in its top corner. */
 export function MapTile({
   name,
@@ -16,14 +28,15 @@ export function MapTile({
   dials = [],
 }: {
   name: string;
-  art: string;
+  /** Its picture. Without one, the diamond is drawn. */
+  art?: string | undefined;
   goal?: Goal;
   dials?: readonly string[];
 }): ReactNode {
   const lines = [...(goal === undefined ? [] : [`${goal.name}: ${goal.text}`]), ...dials];
   return (
     <Hint tip={{ title: name, lines }} label={name} className="map-tile">
-      <img src={art} alt="" />
+      {art === undefined ? <Drawn name={name} /> : <img src={art} alt="" />}
       {goal === undefined ? null : (
         <span className="map-goal">
           <img src={goal.art} alt="" />

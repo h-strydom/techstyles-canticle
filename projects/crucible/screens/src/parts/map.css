@@ -9,12 +9,22 @@
   aspect-ratio: 1;
   cursor: help;
 }
+.map-tile > svg,
 .map-tile > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   filter: var(--shadow-art);
+}
+.map-ground {
+  fill: var(--map-ground);
+  stroke: var(--edge-dark);
+}
+.map-letters {
+  font-size: var(--map-letters);
+  text-anchor: middle;
+  fill: var(--ink);
 }
 .map-goal {
   position: absolute;
