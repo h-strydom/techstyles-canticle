@@ -1,8 +1,10 @@
 """A match that ended without saying who won, as the game leaves it after a resignation or a quit."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from melee_battles import PRICES, battle
 from real_reports import (
     DEFEATED,
     MARK,
@@ -14,14 +16,16 @@ from real_reports import (
     WON,
 )
 from report_files import written
-from test_screen import DUELS, saved, table
+from test_screen import DUELS, FRANKS, saved, table
 from test_session import player_folder
 
 from crucible import game_folder, report
-from crucible.melee import progress
+from crucible.melee import progress, save_file
+from crucible.melee.model import Enemy
+from crucible.melee.save import Save
 from crucible.report import Outcome
 from crucible.screen.melee import Melee
-from crucible.session import SCENARIO
+from crucible.session import SCENARIO, Session
 
 LEFT = [RESIGNED, QUIT_AHEAD, QUIT_BEHIND]
 
@@ -133,3 +137,37 @@ def test_it_is_still_offered_after_a_new_start_of_the_app(tmp_path: Path, monkey
     profile, _ = out(tmp_path, monkeypatch)
     game_leaves(profile, QUIT_AHEAD)
     assert table(tmp_path, profile.folder).take_loss().state == "lost"
+
+
+@pytest.mark.parametrize(("content", "state"), [(WON, "won"), (DEFEATED, "lost"), (RESIGNED, "void")])
+def test_giving_up_reads_the_report_once_more(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes, state: str
+) -> None:
+    """The match may have ended since the last question."""
+    profile, melee = out(tmp_path, monkeypatch)
+    game_leaves(profile, running(MARK))
+    assert melee.match().state == "playing"
+    game_leaves(profile, content)
+    assert melee.drop().state == state
+    assert bool(saved(tmp_path).playing) == (state == "void")
+
+
+def test_a_defeated_enemy_whom_you_broke_counts_as_fallen_in_a_loss(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """From the file of the game to the pay."""
+    monkeypatch.setattr(progress, "new_mark", lambda: MARK)
+    paid: list[int] = []
+    for name, out_of_it in (("fought", 1), ("standing", 0)):
+        profile = player_folder(tmp_path / name)
+        (tmp_path / name / "save.json").parent.mkdir(exist_ok=True)
+        three = replace(battle(3), enemies=tuple(Enemy(civ) for civ in ("Franks", "Goths", "Teutons")))
+        save_file.write(Save(rolls=1, current=three), tmp_path / name / "save.json")
+        melee = Melee(Session(profile.folder), FRANKS, PRICES, tmp_path / name / "save.json")
+        assert melee.play().state == "waiting"
+        others = tuple((2, 0, out_of_it, 0.9) for _ in range(2))
+        game_leaves(profile, written(MARK, 500, 2, ((1, 0, 1, 0.0), *others, (2, 1, 0, 0.0))))
+        end = melee.match()
+        assert end.state == "lost"
+        paid.append(sum(each.amount for each in end.paid))
+    assert paid[0] > paid[1]

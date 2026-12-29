@@ -3,10 +3,15 @@
 The players with your team number are your side. A battle is won when every enemy is defeated and your side is not.
 A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
 need not name a winner: what it names may be who leads by score. A battle is lost when your whole side is defeated and
-not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy. Everything else is
-no result. After a quit, and after a resignation in a duel, the game names an enemy and holds nobody as defeated
-(F-0053), so both end without a result here, and the player says which it was. A resignation while others play on
-reads as a defeat.
+not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy.
+
+A computer player resigns when he loses (F-0018), which in a duel ends the match with nobody defeated. So a match that
+was seen running, has ended and names you, who are not defeated, is won, if only one enemy was not defeated yet.
+Whenever you left, it named an enemy (F-0053).
+
+Everything else is no result. After a quit, and after a resignation in a duel, the game names an enemy and holds nobody
+as defeated, so both end without a result here, and the player says which it was. So does an end that names your ally.
+A resignation while others play on reads as a defeat.
 """
 
 import math
@@ -40,7 +45,8 @@ class Outcome(Enum):
 class Report:
     """The outcome, the last game second that was seen (-1 for none), and at an end what the game said.
 
-    `broken` holds for each enemy, in the order of the players, how much of him you destroyed yourself, fallen or not.
+    `broken` holds for each enemy, in the order of the players, how much of him you destroyed yourself, fallen or not,
+    and `defeated` whether he is, whoever did it.
     """
 
     outcome: Outcome
@@ -48,6 +54,7 @@ class Report:
     said: str = ""
     broken: tuple[float, ...] = ()
     difficulty: str = ""  # as the match was played, or nothing when the game does not say
+    defeated: tuple[bool, ...] = ()
 
 
 def script(mark: int, teams: Sequence[int] = (1, 2)) -> str:
@@ -107,6 +114,10 @@ def _outcome(second: int, winner: int, players: Sequence[_Player]) -> Outcome:
         ended_as_ours = not running and winner in ours
         if (side_out and not ended_as_ours) or (not running and players[0].defeated and winner in theirs):
             return Outcome.LOST
+        # With more enemies standing, it was not the last of them who gave up. A quit there was never seen.
+        standing = sum(not players[n - 1].defeated for n in theirs)
+        if not running and winner == 1 and not players[0].defeated and standing == 1:
+            return Outcome.WON
     return Outcome.PLAYING if running else Outcome.NO_WINNER
 
 
@@ -126,5 +137,6 @@ def read(content: bytes, mark: int) -> Report:
     if outcome is not Outcome.PLAYING:
         out = [n for n, each in enumerate(players, start=1) if each.defeated]
         said = f"winner {winner}, defeated {', '.join(map(str, out)) or 'nobody'}, second {second}"
-    broken = tuple(each.broken for each in players if each.team != players[0].team)
-    return Report(outcome, second, said, broken, DIFFICULTY.get(difficulty, ""))
+    enemies = [each for each in players if each.team != players[0].team]
+    broken, defeated = tuple(each.broken for each in enemies), tuple(each.defeated for each in enemies)
+    return Report(outcome, second, said, broken, DIFFICULTY.get(difficulty, ""), defeated)

@@ -33,7 +33,8 @@ def lines(pool: Pool, prices: Prices, count: int, potential: int, seed: int) -> 
     found: list[Line] = []
     for _ in range(count):
         rolled = roll(pool, prices, Setup(rng.randrange(1, 10**9), rng.choice(DIFFICULTIES), potential))
-        loss = lost(rolled, prices, broken=(*[1.0] * (len(rolled.enemies) - 1), 0.5))
+        others = len(rolled.enemies) - 1
+        loss = lost(rolled, prices, broken=(*[1.0] * others, 0.5), defeated=(*[True] * others, False))
         said = estimate(rolled, prices)
         found.append(Line(rolled, worth(rolled, prices), said.step, tuple(won(rolled, prices)), tuple(loss)))
     return found

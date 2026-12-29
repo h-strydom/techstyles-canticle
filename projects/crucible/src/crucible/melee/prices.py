@@ -28,6 +28,7 @@ class Prices:
     loss_share: float  # of the Glory of a win, if all enemies fell; less broken pays less than its part of it
     loss_share_duel: float  # the same in a duel
     loss_from: float  # a loss pays nothing while the broken parts of all enemies add up to less
+    fell_from: float  # of a defeated enemy you broke so much yourself; with half or more, nobody else did most of it
     potential_from: str  # the easiest difficulty on which a win opens the next step of Potential
     wins_for_a_run: int
     players: Mapping[str, int]  # weights of rolls, as are sides, globals and boons

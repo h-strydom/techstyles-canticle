@@ -25,7 +25,7 @@ def test_a_running_match_is_not_won_even_when_the_game_names_a_leader(you: int, 
     [
         (1, (0, 1), Outcome.WON),
         (2, (1, 0), Outcome.LOST),
-        (1, (0, 0), Outcome.NO_WINNER),
+        (1, (0, 0), Outcome.WON),  # the computer player resigned (F-0018), which defeats nobody
         (2, (0, 0), Outcome.NO_WINNER),
         (1, (1, 0), Outcome.NO_WINNER),
         (1, (1, 1), Outcome.NO_WINNER),
@@ -42,6 +42,26 @@ def test_an_end_is_won_or_lost_by_who_is_defeated(winner: int, defeated: tuple[i
 def test_a_goal_that_was_reached_wins_whoever_the_game_names(winner: int, running: tuple[int, int]) -> None:
     """In a match that runs, or one that ends, the game may name who leads by score."""
     assert duel(*running, winner, (0, 1)).outcome is Outcome.WON
+
+
+def test_the_match_that_names_you_after_the_last_of_several_enemies_resigned_is_won() -> None:
+    assert read(1, ((1, 0, 0, 0.0), (2, 0, 1, 0.0), (3, 0, 0, 0.0))).outcome is Outcome.WON
+
+
+def test_you_are_not_the_winner_by_the_name_alone_while_two_enemies_stand() -> None:
+    assert read(1, ((1, 0, 0, 0.0), (2, 0, 0, 0.0), (3, 0, 0, 0.0))).outcome is Outcome.NO_WINNER
+
+
+def test_a_match_that_names_your_ally_without_a_defeat_stays_without_a_result() -> None:
+    assert read(2, ((1, 0, 0, 0.0), (1, 0, 0, 0.0), (2, 0, 0, 0.0))).outcome is Outcome.NO_WINNER
+
+
+def test_a_match_that_was_never_seen_running_is_not_won_by_the_winner_alone() -> None:
+    assert read(1, ((1, 0, 0, 0.0), (2, 0, 0, 0.0)), second=-1).outcome is Outcome.NO_WINNER
+
+
+def test_the_report_says_which_enemies_are_defeated() -> None:
+    assert read(1, ((1, 1, 0, 0.0), (1, 1, 1, 0.0), (2, 0, 1, 0.0), (3, 1, 0, 0.0))).defeated == (True, False)
 
 
 def test_your_side_wins_when_the_game_names_your_ally() -> None:

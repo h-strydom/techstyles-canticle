@@ -91,14 +91,19 @@ def fallen(count: int) -> tuple[float, ...]:
     return (1.0,) * count
 
 
+def loss(rolled: Rolled, broken: tuple[float, ...]) -> list[Reward]:
+    """Pay a loss in which each enemy that is wholly broken was also defeated."""
+    return lost(rolled, PRICES, broken=broken, defeated=tuple(part == 1.0 for part in broken))
+
+
 def test_a_loss_pays_more_the_further_the_enemies_were_broken_and_less_than_the_win() -> None:
     for each in ROLLED:
         enemies, win = len(each.enemies), glory(won(each, PRICES))
         ladder = [(part / 4,) * enemies for part in range(5)] + [fallen(count) for count in range(enemies)]
         ladder.sort(key=lambda broken: (broken.count(1.0), sum(broken)))
-        paid = [glory(lost(each, PRICES, broken=broken)) for broken in ladder]
+        paid = [glory(loss(each, broken)) for broken in ladder]
         assert all(amount < win for amount in paid)
-        by_fallen = [glory(lost(each, PRICES, broken=fallen(count))) for count in range(enemies)]
+        by_fallen = [glory(loss(each, fallen(count))) for count in range(enemies)]
         by_part = [glory(lost(each, PRICES, broken=(part / 10,) * enemies)) for part in range(11)]
         assert by_fallen == sorted(by_fallen)
         assert by_part == sorted(by_part)
@@ -123,8 +128,8 @@ def test_a_loss_stays_under_half_of_a_plain_duel_while_fewer_than_half_fell() ->
         big = battle(enemies, difficulty="extreme")
         few = (enemies - 1) // 2
         for broken in (fallen(count) + (0.99,) * (enemies - count) for count in range(few + 1)):
-            assert glory(lost(big, PRICES, broken=broken)) < plain / 2
-    assert glory(lost(battle(7, difficulty="extreme"), PRICES, broken=fallen(4))) > plain / 2
+            assert glory(loss(big, broken)) < plain / 2
+    assert glory(loss(battle(7, difficulty="extreme"), fallen(4))) > plain / 2
 
 
 def test_a_lost_duel_that_was_fought_pays_a_little() -> None:
@@ -133,6 +138,24 @@ def test_a_lost_duel_that_was_fought_pays_a_little() -> None:
         win = glory(won(duel, PRICES))
         for part in (0.15, 0.5, 0.99):
             assert 0 < glory(lost(duel, PRICES, broken=(part,))) <= max(1, win / 5)
+
+
+def test_an_enemy_counts_as_fallen_when_he_is_defeated_and_you_broke_at_least_half_of_him() -> None:
+    big = battle(3, difficulty="extreme")
+    broken = (0.95, 0.9, 0.0)  # a last building may fall after the last measurement
+
+    def paid(defeated: tuple[bool, ...], parts: tuple[float, ...] = broken) -> int:
+        return glory(lost(big, PRICES, broken=parts, defeated=defeated))
+
+    assert paid((True, True, False)) > paid((False, False, False))
+
+
+def test_an_enemy_whom_others_beat_or_who_resigned_does_not_raise_the_pay() -> None:
+    big = battle(3, difficulty="extreme")
+    for part in (0.0, 0.3, 0.49):
+        broken = (0.95, part, part)
+        beaten = lost(big, PRICES, broken=broken, defeated=(False, True, True))
+        assert beaten == lost(big, PRICES, broken=broken, defeated=(False, False, False))
 
 
 def test_a_battle_pays_the_same_each_time() -> None:

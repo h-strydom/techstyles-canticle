@@ -18,7 +18,7 @@ from crucible.screen import result
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
 from crucible.screen.values import Match, Own, Pretended, Screen
-from crucible.session import Session
+from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
 # How far each enemy is broken in a made-up loss after a fight.
@@ -52,9 +52,8 @@ class Melee:
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
-        # Of a match that ended without a winner: how far each enemy was broken, and the difficulty.
-        self._left: tuple[tuple[float, ...], str] | None = None
-        self._pretended_left: tuple[tuple[float, ...], str] | None = None  # the same, made up
+        self._left: View | None = None  # what the game said at an end without a winner
+        self._pretended_left: View | None = None  # the same, made up
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
         if pool.opponents:
             self._ahead.prepare(self._save.potential_max)
@@ -158,8 +157,7 @@ class Melee:
             now = self._match()
             if self._end or self._left is None:
                 return now
-            broken, difficulty = self._left
-            return self._settle(won=False, broken=broken, difficulty=difficulty)
+            return self._settle(won=False, said=self._left)
 
     def _load(self, started: Save, found: Rolled) -> Match:
         said = self._start(started, found)
@@ -192,9 +190,11 @@ class Melee:
     def drop(self) -> Match:
         """Give up waiting for the battle that is out, when the game will never say how it ended."""
         with self._lock:
-            if self._end is None:
-                self._keep(replace(self._save, playing=None))
-                self._session.forget()
+            now = self._match()  # the match may have ended since the last question
+            if self._end or self._left:
+                return now
+            self._keep(replace(self._save, playing=None))
+            self._session.forget()
             return self._match()
 
     def _match(self) -> Match:
@@ -210,16 +210,17 @@ class Melee:
         self._session.watch(self._save.mark)  # after a new start of the app
         view = self._session.view()
         if view.outcome in ("won", "lost"):
-            return self._settle(won=view.outcome == "won", broken=view.broken, difficulty=view.difficulty)
+            return self._settle(won=view.outcome == "won", said=view)
         if view.outcome == "no winner":
-            self._left = view.broken, view.difficulty
+            self._left = view
         return result.unfinished(view, out.difficulty)
 
-    def _settle(self, *, won: bool, broken: tuple[float, ...], difficulty: str = "") -> Match:
+    def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save
-        after, rewards = progress.settle(before, progress.Result(before.mark, won, broken, difficulty), self._prices)
+        found = progress.Result(before.mark, won, said.broken, said.difficulty, said.defeated)
+        after, rewards = progress.settle(before, found, self._prices)
         self._keep(after)
-        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=difficulty)
+        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)
         return self._end
 
     def pretend(self, outcome: Pretended) -> Match:
@@ -230,7 +231,7 @@ class Melee:
                 return self._match()
             fought = (PRETENDED_FIGHT,) * len(out.enemies)
             if outcome == "no result":
-                self._pretended_left = fought, ""
+                self._pretended_left = View("no winner", broken=fought)
                 return self._match()
             fought = fought if outcome == "lost" else ()
-            return self._settle(won=outcome == "won", broken=fought)
+            return self._settle(won=outcome == "won", said=View(outcome, broken=fought))

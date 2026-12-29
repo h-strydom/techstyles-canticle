@@ -10,7 +10,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
-Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0036](../../standards/decisions/0036-crucible-a-resigned-enemy-and-a-match-you-left.md).
 
 ## The rules of the Grand Melee
 
@@ -23,7 +23,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
 | Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
 | Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell any loss stays under half of a plain duel won on Moderate |
+| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell (defeated, and at least half broken by you) any loss stays under half of a plain duel won on Moderate |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
 
@@ -174,11 +174,14 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
 | Your whole side is defeated and not every enemy | Lost |
 | Ended, you are defeated, the game names an enemy | Lost |
+| Ended after it was seen running, the game names you, you are not defeated and only one enemy was not: **a computer player resigned**, the only one or the last | Won |
 | Ended in any other way, or over before it was seen running. **A quit ends so, and a resignation in a duel** | No result, and the player says what happened |
 | Running, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
 **How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
+
+**Who fell for you.** A loss may pay half of a plain duel or more only when half of the enemies fell. An enemy counts so when he is defeated and you broke at least half of him yourself. The report does not say who beat him, so this takes the cautious side: whom an ally or another enemy beat, or who resigned untouched, does not count, and neither does one whom you beat by his King or his Town Center while most of him still stood.
 
 An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts a few seconds after he is out, which was not yet seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
 

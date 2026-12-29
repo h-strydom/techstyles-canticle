@@ -19,12 +19,12 @@ def test_the_enemy_of_a_short_battle_has_more_than_houses() -> None:
     assert Kind.BARRACKS in kinds
 
 
-@pytest.mark.parametrize("leader", [YOU, ENEMY], ids=["quit while ahead", "quit while behind"])
-def test_an_end_in_which_nobody_is_defeated_is_no_result(tmp_path: Path, leader: int) -> None:
+def test_an_end_that_names_the_enemy_and_defeats_nobody_is_no_result(tmp_path: Path) -> None:
+    """As the game wrote it after every quit, ahead or behind (F-0053)."""
     profile = player_folder(tmp_path)
     session = Session(tmp_path)
     _ = session.play()
-    game_writes(profile, mark_in(profile), 0, 0, leader, 900, 0, 0)
+    game_writes(profile, mark_in(profile), 0, 0, ENEMY, 900, 0, 0)
     assert session.view().outcome == "no winner"
 
 

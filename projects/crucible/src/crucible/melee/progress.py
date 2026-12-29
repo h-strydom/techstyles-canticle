@@ -20,6 +20,7 @@ class Result:
     won: bool
     broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed: 0 nothing, 1 he fell
     difficulty: str = ""  # as the game was played, or nothing when it did not say
+    defeated: tuple[bool, ...] = ()  # for each enemy, whether he is, by whoever
 
 
 def roll_next(save: Save, pool: Pool, prices: Prices, setup: Setup) -> Save:
@@ -92,7 +93,9 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         return save, []
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
-    rewards = won(battle, prices) if result.won else lost(battle, prices, broken=result.broken)
+    rewards = (
+        won(battle, prices) if result.won else lost(battle, prices, broken=result.broken, defeated=result.defeated)
+    )
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max

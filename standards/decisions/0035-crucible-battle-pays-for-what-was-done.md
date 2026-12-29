@@ -1,6 +1,6 @@
 # 0035: A Grand Melee battle pays for what was done, and a goal wins it
 
-Status: accepted
+Status: superseded by 0036
 Date: 2026-12-29
 
 ## Context

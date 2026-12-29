@@ -28,6 +28,7 @@ class View:
     folder: str = ""
     broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed
     difficulty: str = ""  # as the game played it
+    defeated: tuple[bool, ...] = ()  # for each enemy
 
 
 @final
@@ -95,6 +96,7 @@ class Session:
             folder=self._folder,
             broken=found.broken,
             difficulty=found.difficulty,
+            defeated=found.defeated,
         )
 
     def _read(self, file: Path, battle: Battle) -> None:

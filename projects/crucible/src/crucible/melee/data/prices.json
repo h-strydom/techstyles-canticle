@@ -13,6 +13,7 @@
   "loss_share": 0.5,
   "loss_share_duel": 0.2,
   "loss_from": 0.1,
+  "fell_from": 0.5,
   "potential_from": "moderate",
   "wins_for_a_run": 3,
   "players": {"2": 15, "3": 18, "4": 22, "5": 13, "6": 11, "7": 10, "8": 11},

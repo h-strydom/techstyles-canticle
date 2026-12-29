@@ -2,7 +2,8 @@
 
 A win pays by the worth of the battle. A loss pays for how far you broke each enemy, and less than the win. Giving
 up must never be the fastest way to earn: next to nothing broken pays nothing, the pay rises faster than what was
-broken, and as long as fewer than half fell it stays under half of what winning a plain duel pays.
+broken, and as long as fewer than half fell it stays under half of what winning a plain duel pays. An enemy fell for
+you when he is defeated and you broke much of him yourself: whom others beat, or who resigned untouched, did not.
 """
 
 import math
@@ -67,8 +68,8 @@ def _plain_duel(prices: Prices) -> int:
     return math.floor(prices.levels["moderate"] * prices.enemy * prices.glory)
 
 
-def lost(rolled: Rolled, prices: Prices, *, broken: Sequence[float]) -> list[Reward]:
-    """Pay a loss. `broken` says for each enemy how much of him you destroyed, by worth: 0 nothing, 1 he fell."""
+def lost(rolled: Rolled, prices: Prices, *, broken: Sequence[float], defeated: Sequence[bool] = ()) -> list[Reward]:
+    """Pay a loss. `broken` says for each enemy how much of him you destroyed, by worth: 0 nothing, 1 all of him."""
     full = _glory(rolled, worth(rolled, prices), prices, random.Random(0))[0].amount
     enemies = len(rolled.enemies)
     parts = [min(1.0, max(0.0, part)) for part in broken[:enemies]]  # max first: what is no number counts as 0
@@ -77,7 +78,8 @@ def lost(rolled: Rolled, prices: Prices, *, broken: Sequence[float]) -> list[Rew
         return []
     share = prices.loss_share_duel if enemies == 1 else prices.loss_share
     amount = math.floor(full * share * (total / enemies) ** 2)
-    if 2 * parts.count(1.0) < enemies:
+    fell = sum(out and part >= prices.fell_from for part, out in zip(parts, defeated, strict=False))
+    if 2 * fell < enemies:
         half = (enemies + 1) // 2  # how many enemies are half of them
         amount = min(amount, math.floor((_plain_duel(prices) - 1) // 2 * min(1.0, total / half)))
     amount = min(max(1, amount), full - 1)
