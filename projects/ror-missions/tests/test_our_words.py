@@ -1,0 +1,163 @@
+"""Holds what our texts say where a mission is otherwise than the original says, and that each way to end it is named.
+
+The story on the slides stays word for word, because the original's voice reads it. ways.json names for each way to
+win or lose what an objective says of it, or why none does.
+"""
+
+import json
+from dataclasses import replace
+from functools import lru_cache
+from pathlib import Path
+from typing import cast
+
+import pytest
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+
+from ror_missions.comfort import switched_on
+from ror_missions.ending import end
+from ror_missions.goals import goal_text, label, you
+from ror_missions.kept import KEPT, all_missions, load
+from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
+from ror_missions.original_files import kept_texts
+from ror_missions.originals import Original
+from scenarios.library import Scenario, Trigger, blank
+
+NAMED = cast(
+    "dict[str, dict[str, dict[str, str]]]", json.loads(Path(__file__).with_name("ways.json").read_text("utf-8"))
+)
+MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
+
+
+@lru_cache(maxsize=2)
+def _built(name: str, *, comfort_on: bool = True) -> Scenario:
+    original, comfort = load(MISSIONS[name]), switched_on()
+    if not comfort_on:
+        comfort = replace(comfort, conquest={})
+    made = wanted(original, name, comfort)
+    things = [*made.neutral, *(thing for player in made.players for thing in player.objects)]
+    scenario = blank()
+    reader = end(scenario, original, {thing.id: thing.id for thing in things}, name, comfort)
+    _tell(scenario, original, kept_texts(KEPT), name, reader)
+    return scenario
+
+
+def _triggers(name: str) -> list[Trigger]:
+    return cast("list[Trigger]", _built(name).trigger_manager.triggers)
+
+
+def _objectives(scenario: Scenario) -> str:
+    shown = (each for each in scenario.trigger_manager.triggers if each.display_as_objective)
+    return "\n".join(f"{each.short_description}\n{each.description}" for each in shown).lower()
+
+
+def _messages(scenario: Scenario) -> list[str]:
+    return [
+        effect.message
+        for each in scenario.trigger_manager.triggers
+        for effect in each.effects
+        if effect.effect_type == EffectId.DISPLAY_INSTRUCTIONS
+    ]
+
+
+def _includes_the_goals(original: Original, way: str) -> bool:
+    """Say whether whoever has defeated those of this way has met every goal of his own on the way there."""
+    fallen = {player.number for player in original.players if f"{label(player)} is defeated" in way.split("; ")}
+    goals = you(original).conditions
+    return bool(goals) and all(
+        (goal.kind.startswith("destroy") or goal.kind == "defeat a player")
+        and (
+            goal.player in fallen
+            or any(goal.target == thing.id for n in fallen for thing in original.players[n - 1].objects)
+        )
+        for goal in goals
+    )
+
+
+def _ways(name: str) -> set[str]:
+    """Give the ways to win and to lose that the file's own goals and a plain defeat do not say already."""
+    original = load(MISSIONS[name])
+    person = you(original)
+    own = "; ".join(dict.fromkeys(goal_text(original, goal) for goal in person.conditions))
+    found = set[str]()
+    for trigger in _triggers(name):
+        for effect in trigger.effects:
+            if effect.effect_type != EffectId.DECLARE_VICTORY:
+                continue
+            way = trigger.name.partition(" wins: ")[2]
+            side = "win" if effect.source_player == person.number else "lose"
+            if side == "win" and (way == own or _includes_the_goals(original, way)):
+                continue
+            if way != f"{label(person)} is defeated":
+                found.add(f"{side}: {way}")
+    return found
+
+
+@pytest.mark.parametrize("name", list(MISSIONS))
+def test_every_way_to_win_and_to_lose_is_named_or_has_a_reason(name: str) -> None:
+    known = NAMED.get(name, {})
+    assert set(known) == _ways(name)
+    shown = _objectives(_built(name))
+    for way, entry in known.items():
+        ((kind, text),) = entry.items()
+        assert kind == "reason" or (kind == "named" and text.lower() in shown), (way, text)
+
+
+@pytest.mark.parametrize("name", ["ascent-of-egypt-10", "reign-of-the-hittites-2"])
+def test_no_objective_offers_a_defeat_that_does_not_win(name: str) -> None:
+    assert "alternatively" not in _objectives(_built(name, comfort_on=False))
+
+
+@pytest.mark.parametrize(
+    ("name", "of", "ends"),
+    [("glory-of-greece-7", 4, 1), ("yamato-1", 1, 2), ("the-rise-of-rome-5", 1, 1), ("enemies-of-rome-1", 3, 3)],
+)
+def test_what_you_may_not_lose_is_counted_from_the_start_and_its_loss_is_told(name: str, of: int, ends: int) -> None:
+    triggers = _triggers(name)
+    (line,) = (each for each in triggers if each.display_as_objective and "lost" in each.short_description)
+    assert line.enabled
+    assert line.display_on_screen
+    assert line.short_description.startswith(f"- <Lost>/{of} ")
+    counted = [
+        each for each in triggers for e in each.effects if e.effect_type == EffectId.CHANGE_VARIABLE and each.enabled
+    ]
+    assert len(counted) >= of
+    told = [
+        each
+        for each in triggers
+        if " wins: " in each.name
+        and any(e.effect_type == EffectId.DISPLAY_INSTRUCTIONS and "lost" in e.message for e in each.effects)
+    ]
+    assert len(told) == ends
+    for lost in told:
+        # The end comes after the words, so that they can be read.
+        assert not [e for e in lost.effects if e.effect_type == EffectId.DECLARE_VICTORY]
+        (after,) = (e.trigger_id for e in lost.effects if e.effect_type == EffectId.ACTIVATE_TRIGGER)
+        (over,) = (each for each in triggers if each.trigger_id == after)
+        assert [e for e in over.effects if e.effect_type == EffectId.DECLARE_VICTORY]
+
+
+def test_the_hint_of_farming_names_the_egypt_that_is_the_enemy() -> None:
+    hints = _built("ascent-of-egypt-6").message_manager.hints
+    assert "Upper Egypt" not in hints
+    assert "destroyed Lower Egypt" in hints
+
+
+def test_a_hint_says_what_the_narrator_calls_a_white_horse() -> None:
+    told = _built("ascent-of-egypt-3").message_manager
+    assert "white horse" not in told.instructions  # The slide as the owner approved it.
+    assert "white horse" in told.hints
+
+
+def test_a_hint_says_how_the_treasure_of_priam_looks() -> None:
+    hints = _built("glory-of-greece-4").message_manager.hints
+    assert any("Priam" in line and "Artifact" in line for line in hints.splitlines())
+
+
+@pytest.mark.parametrize(
+    ("name", "word"),
+    [("ascent-of-egypt-8", "Stone Thrower"), ("glory-of-greece-8", "Only a Wonder")],
+)
+def test_where_the_story_promises_otherwise_the_screen_and_the_hints_say_so(name: str, word: str) -> None:
+    scenario = _built(name)
+    assert any(word in said for said in _messages(scenario))
+    assert word in scenario.message_manager.hints

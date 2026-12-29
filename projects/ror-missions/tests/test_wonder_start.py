@@ -191,7 +191,7 @@ def _orders(number: int, passes: int) -> list[tuple[int, int] | None]:
     stand = _Stand(script_for(_mission(GREECE), GREECE, number), 0)
     found = list[tuple[int, int] | None]()
     for _ in range(passes):
-        _ = stand.goals.pop(193 + 2, None)
+        _ = stand.goals.pop(457 + 2, None)
         if "builds" in stand.turn(0):
             x = stand.goal("gl-wonder-x")
             found.append((x, stand.goal("gl-wonder-y")) if x >= 0 else None)

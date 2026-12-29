@@ -15,7 +15,7 @@ from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers
 from ror_missions.reach import CLOSED, Ground, footprint, pieces
 
-SITE, NEXT, POINT = 193, 194, 195  # Goals: whose turn it is, who is next, and the two of a place.
+SITE, NEXT, POINT = 457, 458, 459  # Goals: whose turn it is, who is next, and the two of a place.
 SIDE = 7  # Tiles of the free square: the 5 of a Wonder and one around it.
 NEAR, FAR = 10, 24  # Tiles from his Town Center. Nearer, his farms come.
 APART = 7
