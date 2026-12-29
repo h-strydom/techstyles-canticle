@@ -4,6 +4,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
+from script_model.dying import still_says_left
 from script_model.opponents import names
 from script_model.places import bad_places
 from script_model.run import Found, look
@@ -65,3 +66,9 @@ def test_the_model_knows_every_word_that_matters(seen: tuple[list[Found], set[st
 def test_no_open_fault_is_left_out_that_is_gone(seen: tuple[list[Found], set[str]]) -> None:
     """The list of open faults empties: an entry goes with the repair of its fault."""
     assert not set(OPEN) - {(each.name, each.check) for each in seen[0]}
+
+
+def test_a_wave_that_dies_as_it_is_picked_does_not_stop_the_next() -> None:
+    with ProcessPoolExecutor(PROCESSES) as pool:
+        stopped = [name for name in pool.map(still_says_left, names()) if name]
+    assert not stopped

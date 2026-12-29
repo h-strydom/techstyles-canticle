@@ -4,6 +4,8 @@ Seen on Hard: in Siege in Canaan 6569 wood and 366 food to the end; in Naval War
 135 and 2931 food; in Greece 2 no soldier beyond the largest wave while wood and gold lay there.
 """
 
+import re
+
 import pytest
 from mission_reading import MISSIONS, rules
 
@@ -108,7 +110,7 @@ def test_on_hard_what_is_gone_is_made_up_from_a_smaller_heap(mission: str, numbe
     """Wood at 0 to 160 while food climbed from 400 to 1000, and nobody moved."""
     mine = _rules(mission, number)
     for source, short in (("food", "wood"), ("wood", "food")):
-        facts = (HARD, f"({short}-amount < 150)", f"({source}-amount > 500)")
+        facts = (HARD, f"({short}-amount < 150)", f"({source}-amount > 700)")
         assert [r for r in mine if all(f in r for f in facts) and f"(set-goal gl-moved-{source}-{short} 1)" in r]
 
 
@@ -117,7 +119,8 @@ def test_the_villagers_are_not_stopped_for_good_by_a_research_that_he_cannot_pay
     mine = _rules(*NAVAL)
     stops = [r for r in mine if "up-research-status" in r and "(set-goal gl-saving 1)" in r]
     assert stops
-    assert all("(up-compare-goal gl-time g:< gl-save-until)" in r for r in stops)
+    # Easy and Moderate are as before #4286: they wait until he has paid it.
+    assert all("(or (up-compare-goal gl-time g:< gl-save-until) (difficulty >= 2))" in r for r in stops)
 
 
 @pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
@@ -126,3 +129,18 @@ def test_on_hard_the_villagers_are_not_stopped_for_a_wave_while_food_lies(missio
     stops = [r for r in _rules(mission, number) if "g:<= gl-next-wave" in r and "(set-goal gl-saving 1)" in r]
     assert stops
     assert all("(or (food-amount < 500) (difficulty >= 2))" in r for r in stops)
+
+
+@pytest.mark.parametrize(("mission", "number"), [CANAAN, NAVAL, GREECE])
+def test_on_hard_who_moves_is_not_sent_back_at_once(mission: str, number: int) -> None:
+    """Gone to wood with 500 gold, he came back below 300 a minute later, and left again (the third review)."""
+    mine = _rules(mission, number)
+    for rule in (r for r in mine if HARD in r):
+        if not (moved := re.search(r"\(set-goal gl-moved-(\w+)-(\w+) 1\)", rule)):
+            continue
+        source, short = moved[1], moved[2]
+        over = int(re.findall(rf"\({source}-amount > (\d+)\)", rule)[0])
+        backs = [r for r in mine if f"(goal gl-moved-{source}-{short} 1)" in r]
+        lows = [int(each) for r in backs for each in re.findall(rf"\({source}-amount < (\d+)\)", r)]
+        if int(re.findall(rf"\({short}-amount < (\d+)\)", rule)[0]) > 100:  # The two steps of Hard alone.
+            assert over - max(lows) >= 400, rule
