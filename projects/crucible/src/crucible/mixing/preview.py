@@ -49,6 +49,20 @@ def _why_not(stock: Stock, places: tuple[Place, ...], slot: Place, piece: Piece,
     return useless(stock, civ, others, piece, version)
 
 
+def _refused(stock: Stock, places: tuple[Place, ...], slot: Place, piece: Piece, version: str) -> str:
+    if piece.key != slot.own.key:
+        return _why_not(stock, places, slot, piece, version)
+    # The own piece in Normal can always go back. A higher version first takes the Normal one away.
+    return "" if version == "normal" else slot.held
+
+
+def _arrives(civ: str, piece: Piece, version: str) -> tuple[str, ...]:
+    """Say how a unique technology comes to a civilization that gets it from the script."""
+    if piece.slot != "technology" or (piece.civ == civ and version == "normal"):
+        return ()
+    return (f"It comes free and by itself in the {piece.age.capitalize()} Age, without a button.",)
+
+
 def preview(stock: Stock, prices: Prices, mixing: Mixing, base: str, card: Deal) -> Preview:
     """Say what putting a piece into the slot of `base` of the mix in use would do. The own piece can always go back.
 
@@ -69,6 +83,10 @@ def preview(stock: Stock, prices: Prices, mixing: Mixing, base: str, card: Deal)
     return Preview(
         lost=words.card(slot.piece, slot.version),
         won=words.card(piece, card.version),
-        notes=(*notes(stock, others, new), *_left_idle(stock, mix.civ, places, after)),
-        refused="" if piece.key == base else _why_not(stock, places, slot, piece, card.version),
+        notes=(
+            *_arrives(mix.civ, piece, card.version),
+            *notes(stock, others, new),
+            *_left_idle(stock, mix.civ, places, after),
+        ),
+        refused=_refused(stock, places, slot, piece, card.version),
     )

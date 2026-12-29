@@ -92,7 +92,7 @@ def age_of(effect: Effect) -> int:
 
 
 def _refuse_unread(effect: Effect) -> None:
-    known = _USED | {"value", "from_age", "team"}
+    known = _USED | {"value", "from_age", "team"}  # "team" has a refusal of its own
     fields = cast("dict[str, object]", asdict(effect))
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
@@ -160,6 +160,8 @@ def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
         UndeliverableError: nothing gives it yet.
     """
     _refuse_unread(effect)
+    if effect.team:
+        raise UndeliverableError("it is for the whole team, and the allies do not get it yet")
     if effect.do in NUMBERS:
         return _attribute(catalogue, effect)
     if effect.do in ("give", "player_times"):

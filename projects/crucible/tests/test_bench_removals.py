@@ -59,7 +59,7 @@ def test_a_unit_and_a_technology_are_switched_off(key: str) -> None:
     assert isinstance(choose(catalogue, key, "removed"), Chosen)
 
 
-def test_the_script_reads_whether_a_technology_is_switched_off_for_both_players() -> None:
+def test_the_script_compares_the_state_with_the_constant_of_the_game() -> None:
     catalogue = load()
     found = planned(catalogue, "britons/yeomen:removed")
     ((number,),) = [catalogue.technologies["Yeomen"][:1]]
@@ -68,13 +68,13 @@ def test_the_script_reads_whether_a_technology_is_switched_off_for_both_players(
     text = script(found, players, {})
 
     assert len(players) == 2
-    assert all(f"xsGetTechState({number}, {player})" in text for player in players)
+    assert all(f"xsGetTechState({number}, {player}) == cTechStateDisabled" in text for player in players)
 
 
-@pytest.mark.parametrize(("state", "verdict"), [(5.0, PROVEN), (1.0, WRONG)])
-def test_only_a_technology_that_reads_as_disabled_is_proven_taken(state: float, verdict: str) -> None:
+@pytest.mark.parametrize(("switched_off", "verdict"), [(1.0, PROVEN), (0.0, WRONG)])
+def test_only_a_technology_that_is_switched_off_is_proven_taken(switched_off: float, verdict: str) -> None:
     found = planned(load(), "britons/yeomen:removed")
-    data = content(found, given(lambda _: state, base=1.0))
+    data = content(found, given(lambda _: switched_off, base=0.0))
 
     (said,) = judge(load(), found, read(data, found.mark))
 

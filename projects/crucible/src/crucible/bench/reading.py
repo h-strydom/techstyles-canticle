@@ -13,7 +13,7 @@ from crucible.bench.measures import (
     HEALED,
     RESOURCE,
     TECH_COST,
-    TECH_STATE,
+    TECH_OFF,
     TECH_TIME,
     WAIT,
     WATCH_STAGE,
@@ -43,14 +43,14 @@ def _read(line: Line, unit: int) -> list[str]:
         call = f"xsGetTechAttribute({p}, {key.number}, cTechCost, {key.attribute})"
     elif key.kind == TECH_TIME:
         call = f"xsGetTechAttribute({p}, {key.number}, cTechResearchTime, 0)"
-    elif key.kind == TECH_STATE:
-        call = f"xsGetTechState({key.number}, {p})"
     elif key.kind == COUNT:
         call = f"xsGetObjectCount({p}, {key.number})"
     elif key.kind == HEALED:
         call = f"xsGetUnitHitpoints(crucibleHurt{unit})"
     elif key.kind == AVAILABLE:
         return ["v = 0.0;", f"if (xsIsObjectAvailable({key.number}, {p})) {{ v = 1.0; }}"]
+    elif key.kind == TECH_OFF:
+        return ["v = 0.0;", f"if (xsGetTechState({key.number}, {p}) == cTechStateDisabled) {{ v = 1.0; }}"]
     else:
         raise ValueError(f"No reading for {key.kind}.")
     return ["v = 0.0;", f"v = v + {call};"]

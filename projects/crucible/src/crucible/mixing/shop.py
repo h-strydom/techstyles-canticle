@@ -46,8 +46,12 @@ class Pick:
 
 def _still(save: Save, stock: Stock, card: Deal) -> bool:
     """Say whether taking the card would still give what it shows."""
-    piece = stock.catalogue.pieces.get(card.piece)
+    piece, mixing = stock.catalogue.pieces.get(card.piece), save.mixing
     if piece is None:
+        return False
+    # A higher version of an own piece stands only once the game's own can be taken away.
+    in_use = mixing.mixes[mixing.current].civ if mixing.mixes else ""
+    if card.version != "normal" and piece.civ == in_use and piece.key not in stock.removable:
         return False
     # Normal is a card only for another civilization's piece. A higher one can be of a piece that was never bought.
     own = card.version != "normal" and card.piece not in save.mixing.owned
@@ -108,7 +112,7 @@ def reroll(save: Save, stock: Stock, prices: Prices, number: int) -> Save:
         ValueError: not enough Glory.
     """
     mixing = save.mixing
-    if number != mixing.number or not mixing.offer:
+    if number != mixing.number or not mixing.offer or not mixing.mixes:
         return save
     mix, shown = mixing.mixes[mixing.current], set(mixing.offer)
     # By chance a number can deal the same cards again, so the next ones are tried before it gives up.

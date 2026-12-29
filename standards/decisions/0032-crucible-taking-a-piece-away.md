@@ -1,6 +1,6 @@
 # 0032: How a civilization loses a piece that it has by itself
 
-Status: accepted
+Status: superseded by 0033
 Date: 2026-12-29
 
 ## Context

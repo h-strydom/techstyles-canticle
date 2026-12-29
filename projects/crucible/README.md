@@ -45,7 +45,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 
 ## Mixing a civilization
 
-The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0032](../../standards/decisions/0032-crucible-taking-a-piece-away.md).
+The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
 
 | What | How |
 |---|---|
@@ -116,7 +116,9 @@ Each reading is compared with a second player of the same civilization who gets 
 
 ```
 uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed britons/longbowman:removed britons/yeomen:removed
-``` `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+```
+
+`read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
 
 What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 

@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 
+from crucible.bench.group import Chosen, choose
 from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Piece, Proof
 from crucible.civs.offer import digest
@@ -21,6 +22,8 @@ _RESULTS = "results.md"
 def _proofs(catalogue: Catalogue, piece: Piece, matches: list[str]) -> Mapping[str, Proof]:
     found: dict[str, Proof] = {}
     for version in (*piece.versions, REMOVED):
+        if not isinstance(choose(catalogue, piece.key, version), Chosen):
+            continue
         try:
             effects = effects_of(piece, version)
             now = sent(catalogue, effects)

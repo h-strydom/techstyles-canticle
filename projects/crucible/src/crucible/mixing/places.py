@@ -1,5 +1,6 @@
 """What stands in each slot of a mixed civilization."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from crucible.civs.model import VERSIONS, Piece
@@ -38,22 +39,38 @@ def _held(stock: Stock, prices: Prices, own: Piece) -> str:
     return ""
 
 
-def _place(stock: Stock, mixing: Mixing, own: Piece, swapped: str, held: str) -> Place:
-    if held:
-        return Place(own, own, held=held)
-    piece = stock.catalogue.pieces.get(swapped)
-    # A proof can go away with a new version of the game. The own piece then stands again, and nothing is forgotten.
-    if piece and piece.key in mixing.owned and (version := best(stock, mixing, piece)):
-        return Place(own, piece, version)
-    return Place(own, own, best(stock, mixing, own) or "normal")
+def _swapped(stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str]) -> dict[str, tuple[Piece, str]]:
+    """Give the pieces of others that stand, by the key of the own piece whose slot each has.
+
+    The save is not trusted here: a proof can go away and come back, and a swap that did nothing meanwhile must not
+    put a piece in twice. Of two swaps the later one counts.
+    """
+    own = {each.key: each for each in stock.own(mix.civ)}
+    found: dict[str, tuple[Piece, str]] = {}
+    taken: set[str] = set()
+    for swap in reversed(mix.swaps):
+        piece, slot = stock.catalogue.pieces.get(swap.piece), own.get(swap.base)
+        if not piece or not slot or held[swap.base] or swap.base in found or swap.piece in taken:
+            continue
+        fits = piece.civ != mix.civ and piece.slot == slot.slot and piece.key in mixing.owned
+        if fits and (version := best(stock, mixing, piece)):
+            found[swap.base] = piece, version
+            taken.add(piece.key)
+    return found
 
 
 def standing(stock: Stock, prices: Prices, mixing: Mixing, mix: Mix) -> tuple[Place, ...]:
     """Give the slots of a mix, in the order of the civilization's own pieces."""
-    swapped = {each.base: each.piece for each in mix.swaps}
-    return tuple(
-        _place(stock, mixing, own, swapped.get(own.key, ""), _held(stock, prices, own)) for own in stock.own(mix.civ)
-    )
+    held = {own.key: _held(stock, prices, own) for own in stock.own(mix.civ)}
+    swapped = _swapped(stock, mixing, mix, held)
+    found: list[Place] = []
+    for own in stock.own(mix.civ):
+        if own.key in swapped:
+            found.append(Place(own, *swapped[own.key]))
+        else:
+            version = "normal" if held[own.key] else best(stock, mixing, own) or "normal"
+            found.append(Place(own, own, version, held[own.key]))
+    return tuple(found)
 
 
 def in_order(places: tuple[Place, ...], mix: Mix) -> tuple[Place, ...]:
