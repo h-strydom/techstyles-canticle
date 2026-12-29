@@ -40,6 +40,8 @@ UNUSED = (
 )
 # What is all but gone is made up for from a smaller heap (Naval Warfare: no wood for twenty minutes).
 GONE, SOME = 150, 500
+# Above what sends them back, or they return at once: gold has that line higher where a wave costs much of it.
+GAP = 400
 # No further Farm on Hard while food piles up, nor more Farms than villagers whom the shares send to food.
 NO_FARM = (
     f"or (food-amount < {GLUT}) (difficulty >= 2)",
@@ -149,8 +151,9 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, un
         lacks = [f"{short}-amount < {bounds[short].short}", f"{source}-amount > {bounds[source].plenty}"]
         rules.rule([*free, *lacks, *able], move)
         if unused and (source, short) in UNUSED:
-            rules.rule([HARD, *free, f"{short}-amount < {LEAN}", f"{source}-amount > {GLUT}", *able], move)
-            rules.rule([HARD, *free, f"{short}-amount < {GONE}", f"{source}-amount > {SOME}", *able], move)
+            for little, much in ((LEAN, GLUT), (GONE, SOME)):
+                over = max(much, bounds[source].low + GAP)
+                rules.rule([HARD, *free, f"{short}-amount < {little}", f"{source}-amount > {over}", *able], move)
     rules.rule(
         ["true"],
         [
@@ -190,24 +193,26 @@ def farmers(rules: Rules, settings: Settings) -> None:
     rules.rule(["true"], [f"up-modify-goal gl-farmers {each}" for each in count])
 
 
-def waits_a_while(rules: Rules, enough: str, research: int) -> None:
-    """Stop the villagers for a research in stretches, and let them be trained between these.
+def waits_a_while(rules: Rules, enough: str, research: int, *, pressing: bool) -> None:
+    """Stop the villagers for a research, on Hard in stretches between which they are trained.
 
     With the wood or gold of it missing, waiting on would stop them for good (Naval Warfare).
     """
+    open_ = f"up-research-status c: {research} == research-available"
+    stops = ["set-goal gl-saving 1", "set-goal gl-holding 1"]
+    if not pressing:  # Whose attacks do not press keeps the rule that he had.
+        rules.rule([enough, open_], stops)
+        return
     for goal, number in {"gl-save-until": 435, "gl-save-next": 436}.items():
         rules.constant(goal, number)
     rules.rule(["true"], ["set-goal gl-save-until 0", "set-goal gl-save-next 0", "disable-self"])
-    open_ = f"up-research-status c: {research} == research-available"
     until = [f"up-modify-goal gl-save-until {each}" for each in ("g:= gl-time", f"c:+ {SAVES_FOR}")]
     later = [f"up-modify-goal gl-save-next {each}" for each in ("g:= gl-save-until", f"c:+ {SAVES_FOR}")]
     rules.rule([enough, "up-compare-goal gl-time g:>= gl-save-next", open_], [*until, *later])
     rules.rule(
-        [enough, open_, "up-compare-goal gl-time g:< gl-save-until"], ["set-goal gl-saving 1", "set-goal gl-holding 1"]
+        [enough, open_, "or (up-compare-goal gl-time g:< gl-save-until) (difficulty >= 2)"],
+        stops,
     )
-
-
-SAVES_UNDER = 500  # Food from which on the villagers are trained on Hard, whatever a wave still lacks.
 
 
 def feeding(settings: Settings, waits: list[str]) -> str:

@@ -88,7 +88,7 @@ def _saving(rules: Rules, settings: Settings) -> None:
     enough = f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}"
     for name in settings.get("researches", [])[:1]:
         rules.rule([enough, f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-        waits_a_while(rules, enough, RESEARCHES[name])
+        waits_a_while(rules, enough, RESEARCHES[name], pressing=presses(settings))
     if "attack" in settings:
         _saves_for_the_wave(rules, settings, enough)
 

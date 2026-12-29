@@ -46,6 +46,17 @@ def sentry_names(rules: Rules, settings: Settings) -> None:
             rules.constant(name, goal)
 
 
+def _release(rules: Rules, marked: list[str]) -> None:
+    """Free one marked guard a pass while there are more than asked for.
+
+    He was marked before those who never leave had come, and for good he was missing in every wave (yellow of the Raid).
+    """
+    # A pass after the group, when the game counts it.
+    rules.rule(["goal gl-watch-mark 2"], ["up-modify-group-flag 0 c: guard", "set-goal gl-watch-mark 0"])
+    extra = [*marked, "up-remove-objects search-local object-data-index c:>= 1", "up-create-group 0 0 c: guard"]
+    rules.rule(["up-compare-goal gl-watch-lack < 0"], [*extra, "set-goal gl-watch-mark 2"])
+
+
 def sentries(rules: Rules, settings: Settings) -> None:
     """Add the rules that mark the guards. They stand after those that count who may leave."""
     number = guards_of(settings)
@@ -77,8 +88,11 @@ def sentries(rules: Rules, settings: Settings) -> None:
         rules.rule(["true"], ["up-modify-goal gl-watch-lack g:- gl-watch-found"])
         lack = []
     count = ["up-full-reset-search", *free, "up-remove-objects search-local object-data-group-flag g:!= gl-guard-mark"]
-    minus = ["up-modify-goal gl-watch-lack g:- gl-watch-found", "up-modify-goal gl-watch-lack c:max 0"]
-    rules.rule(["true"], [*count, "up-get-search-state gl-watch-found", *lack, *minus])
+    minus = "up-modify-goal gl-watch-lack g:- gl-watch-found"
+    rules.rule(["true"], [*count, "up-get-search-state gl-watch-found", *lack, minus])
+    if stays:
+        _release(rules, count)
+    rules.rule(["true"], ["up-modify-goal gl-watch-lack c:max 0"])
     rules.rule(["true"], ["up-copy-point gl-watch-x gl-home-x", "set-goal gl-watch-stands 0"])
     for thing in THINGS:
         rules.rule(["true"], ["up-full-reset-search", f"up-find-local c: {rome_id(thing)} c: 1"])

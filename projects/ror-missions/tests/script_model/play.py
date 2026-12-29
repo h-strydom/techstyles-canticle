@@ -46,6 +46,12 @@ class Record:
     spare: bool = False  # At the end he still has enough men for another group.
 
 
+def send(opponent: Opponent, model: Model) -> None:
+    """Say what the triggers of his mission say: a town stands, a war began, a thing was taken."""
+    model.state.signals |= _signals(opponent)
+    _take(opponent, model)
+
+
 def play(opponent: Opponent, level: str, assumed: Assumptions, *, told: bool = True, end: int = END) -> Record:
     model = Model(opponent, LEVELS[level], assumed)
     state, record = model.state, Record()
@@ -56,8 +62,7 @@ def play(opponent: Opponent, level: str, assumed: Assumptions, *, told: bool = T
     while state.time < end:
         model.run(state.time + PASS)
         if told and state.time == TOLD:
-            state.signals |= _signals(opponent)
-            _take(opponent, model)
+            send(opponent, model)
         for second, number, men in state.log[seen:]:
             joined = men and all(man.flag == number for man in men)  # A wave made anew of those out (following.py).
             if (group := groups.get(number)) and (men or group.startswith("raid")) and not (group == "wave" and joined):

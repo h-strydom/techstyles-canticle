@@ -63,8 +63,10 @@
     (set-goal gl-stuck 0)
 )
 
+; In the pass of its pick the new wave is not the one that stood.
 (defrule
     (up-compare-goal gl-stuck c:>= stuck-passes)
+    (up-compare-goal gl-left != 2)
     (up-group-size c: wave > 0)
 =>
     (up-full-reset-search)
