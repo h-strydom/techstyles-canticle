@@ -298,3 +298,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Jinshin War: the Emperor builds his military buildings again.
 - Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
+
+### The Glory of Greece
+
+- Alexander the Great, on Hard: the Satrapy of Eber-Nari and the Persian Army go on attacking at their pauses once their Wonder is begun. Before, a few survivors of one wave held back the next for many minutes.

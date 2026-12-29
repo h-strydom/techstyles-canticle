@@ -58,6 +58,7 @@ class Stand:
         self.sees: bool = False  # Whether the search holds something of the person.
         self.time: int = 0
         self.level: int = MODERATE
+        self.store: int = 0  # Of each of wood, gold and stone.
 
     def value(self, word: str) -> int:
         return self.names.get(word, int(word) if word.lstrip("-").isdigit() else 0)
@@ -71,6 +72,8 @@ class Stand:
                 found = True
             case ["difficulty", how, level]:
                 found = COMPARE[how](self.level, int(level))
+            case ["wood-amount" | "gold-amount" | "stone-amount", how, amount]:
+                found = COMPARE[how](self.store, int(amount))
             case ["goal", name, other]:
                 found = self.goal(name) == self.value(other)
             case ["up-compare-goal", name, how, other]:
@@ -204,3 +207,42 @@ def test_on_hard_the_next_wave_hardly_waits_for_survivors() -> None:
     stand.time = due
     _ = _picks(stand)
     assert not stand.home
+
+
+# The Persian Army and Eber-Nari of Alexander the Great, and the Huns. Each builds a Wonder, and does not press.
+WITH_A_WONDER = [("glory-of-greece-8", 3), ("glory-of-greece-8", 4), ("imperium-romanum-5", 2)]
+
+
+def _survivors_out(mission: str, number: int, level: int) -> tuple[Stand, int]:
+    """Let a wave leave and live on, and give the second at which the next one is due."""
+    stand = Stand(_script_of(mission, number))
+    stand.level = level
+    for _ in range(3):
+        stand.turn()
+    stand.time = LATE
+    _stays_out(_picks(stand))
+    return stand, stand.goal("gl-next-wave")
+
+
+@pytest.mark.parametrize(("has", "begun"), [(0, 1), (1000, 0)])
+@pytest.mark.parametrize(("mission", "number"), WITH_A_WONDER)
+def test_on_hard_nothing_holds_his_wave_once_his_wonder_is_begun_or_paid(
+    mission: str, number: int, has: int, begun: int
+) -> None:
+    """Seen on Hard: the Persian Army waited twice its pause, with its Wonder standing (#4325)."""
+    stand, due = _survivors_out(mission, number, HARD)
+    stand.store, stand.goals[stand.value("gl-wonder-state")] = has, begun
+    stand.time = due
+    _ = _picks(stand)
+
+
+@pytest.mark.parametrize(("level", "has"), [(HARD, 999), (MODERATE, 1000)])
+@pytest.mark.parametrize(("mission", "number"), WITH_A_WONDER)
+def test_else_whoever_builds_a_wonder_waits_as_before(mission: str, number: int, level: int, has: int) -> None:
+    """While he saves for it on Hard, and on Moderate whatever he has."""
+    stand, due = _survivors_out(mission, number, level)
+    stand.store = has
+    stand.time = due + 90
+    stand.turn()
+    stand.turn()
+    assert not stand.picked
