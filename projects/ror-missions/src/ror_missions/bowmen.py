@@ -28,7 +28,7 @@ MADE_AT = (("Bowman", "Archery Range"), ("Slinger", "Barracks"))  # The first th
 ANY_TOWN = ("House", "Storage Pit", "Granary", "Farm")  # The general town script builds these.
 AT_A_TIME = 19  # A rule holds 20 facts and actions, and one of them is its fact.
 CLASSES = ("archery-class", "cavalry-archer-class", "slinger-class")
-GOALS = {"gl-bows": 97, "gl-others": 98}
+GOALS = {"gl-bows": 127, "gl-others": 128}
 
 
 def _walks(settings: Settings) -> bool:

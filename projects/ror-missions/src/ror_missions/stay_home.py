@@ -10,7 +10,7 @@ from ror_missions.our_scripts import Rules
 from ror_missions.settings import Settings
 
 HELPS = 25  # What `general/start.per` sets for every player.
-GOALS = {"gl-stay": 256, "gl-stay-until": 387}
+GOALS = {"gl-stay": 256, "gl-stay-until": 179}
 LASTS = 60  # Seconds. By then a wave on foot is more than 25 tiles from home.
 PICKED = "(up-create-group 0 0 c: wave)"
 

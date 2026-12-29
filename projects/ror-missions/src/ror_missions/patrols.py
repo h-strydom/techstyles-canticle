@@ -26,7 +26,7 @@ GOALS = {
     "gl-patrol-y": 123,
     "gl-patrol-mark": 396,
     "gl-patrol-leg": 384,
-    "gl-patrol-until": 386,
+    "gl-patrol-until": 185,
     "gl-patrol-lack": 387,
     "gl-patrol-men": 392,
     "gl-patrol-step": 394,

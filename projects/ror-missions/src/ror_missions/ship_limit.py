@@ -14,8 +14,8 @@ from ror_missions.settings import Settings, rome_id
 from ror_missions.trickle import SHIPS
 
 RESERVE, ESCORT = 2, 2  # Ships beyond what has a use, and ships that go with a transport.
-COUNT, PART, CAP = 277, 278, 269
-OUT = 286  # And three more, for the search.
+COUNT, PART, CAP = 100, 103, 124
+OUT = 96  # And three more, for the search.
 EACH, MARGIN = 45, 90  # Seconds: for one ship of a wave at two Docks, and to spare.
 
 

@@ -29,11 +29,13 @@ FEW = 2  # So many soldiers and so many warships a beaten player may still have.
 VILLAGER_PRICE = 50
 TOLD = 3  # Seconds between the message and his leaving, so that the trigger hears him.
 QUITS = "; One who gives up at a set time, with our words."  # The head of his script in the suite.
-# Goals of the script. All begin with gl-quit, by which the tests find the rules.
-GOALS = ("none", "few", "hands", "can", "pay", "trains", "had", "wonder", "soon", "late", "last")
-CLOCKS = ("soon", "late", "last")
-# Goals that no other part of a script has.
-NUMBERS = (87, 433, 472, 478, 179, 198, 127, 128, 96, 99, 100, 103, 124, 185, 389, 493, 512)
+# Goals of the script. All begin with gl-quit, by which the tests find the rules. `army`: 2 no soldier, warship or one
+# in training; 1 few; 0 more, or a Wonder of his stands. `means`: 2 villagers; 1 none, but food or stock for one; 0
+# nothing. `trainer`: 2 a building that trains; 1 none any more; 0 never had one. `on` says whether a clock runs, and
+# holds its seconds after that. These four are worked out anew in each pass, but for what `trainer` remembers.
+CLOCKS = {"soon": SOON, "late": LATE, "last": LATE}
+NAMES = ("army", "means", "trainer", "on", *(f"{name}-since" for name in CLOCKS), "told")
+NUMBERS = (87, 433, 472, 478, 198, 389, 493, 512)  # Goals that no other part of a script has.
 
 
 def _must_take(original: Original, number: int) -> bool:
@@ -76,71 +78,80 @@ def _goal(name: str) -> str:
     return f"gl-quit-{name}"
 
 
+def _set(name: str, value: int) -> str:
+    return f"set-goal {_goal(name)} {value}"
+
+
+def _is(name: str, value: int) -> str:
+    return f"goal {_goal(name)} {value}"
+
+
 def _look(rules: Rules, settings: Settings) -> None:
-    """Say in each pass what he still has."""
-    rules.rule(
-        ["true"],
-        [
-            *(f"set-goal {_goal(name)} 1" for name in ("none", "few")),
-            *(f"set-goal {_goal(name)} 0" for name in GOALS[2:] if name != "had"),
-        ],
-    )
-    for count in ("military-population", "warboat-count"):
-        rules.rule([f"{count} >= 1"], [f"set-goal {_goal('none')} 0"])
-        rules.rule([f"{count} > {FEW}"], [f"set-goal {_goal('few')} 0"])
+    """Say in each pass what he still has. A later rule overrides an earlier one."""
+    rules.rule(["true"], [_set("army", 2), _set("means", 0)])
+    rules.rule([_is("trainer", 2)], [_set("trainer", 1)])  # He had one. The rules below say whether he has.
+    counts = ("military-population", "warboat-count")
+    for count in counts:
+        rules.rule([f"{count} >= 1"], [_set("army", 1)])
     trained = _soldiers(settings)
     for kind in (*trained, rome_id("Priest")):  # Who is in training counts here already.
-        rules.rule([f"unit-type-count-total {kind} >= 1"], [f"set-goal {_goal('none')} 0"])
+        rules.rule([f"unit-type-count-total {kind} >= 1"], [_set("army", 1)])
+    for count in counts:
+        rules.rule([f"{count} > {FEW}"], [_set("army", 0)])
+    rules.rule([f"building-type-count-total {rome_id('Wonder')} >= 1"], [_set("army", 0)])
     for kind in trained:
-        rules.rule([f"can-train {kind}"], [f"set-goal {_goal('can')} 1"])
-    for kind in ("villager", rome_id("Fishing Boat")):
-        rules.rule([f"unit-type-count-total {kind} >= 1"], [f"set-goal {_goal('hands')} 1"])
+        rules.rule([f"can-train {kind}"], [_set("means", 1)])
     for kind in _buildings("Town Center"):
         due = [f"building-type-count-total {kind} >= 1", f"food-amount >= {VILLAGER_PRICE}"]
-        rules.rule(due, [f"set-goal {_goal('pay')} 1"])
+        rules.rule(due, [_set("means", 1)])
+    for kind in ("villager", rome_id("Fishing Boat")):
+        rules.rule([f"unit-type-count-total {kind} >= 1"], [_set("means", 2)])
     for kind in sorted({each for name in TRAINERS for each in _buildings(name)}):
-        has = [f"set-goal {_goal(name)} 1" for name in ("trains", "had")]
-        rules.rule([f"building-type-count-total {kind} >= 1"], has)
-    rules.rule([f"building-type-count-total {rome_id('Wonder')} >= 1"], [f"set-goal {_goal('wonder')} 1"])
+        rules.rule([f"building-type-count-total {kind} >= 1"], [_set("trainer", 2)])
 
 
-def _judge(rules: Rules, *, fed: bool) -> None:
-    """Say which of the three clocks runs. Whom his buildings feed is never held to have no stock for good."""
-    bare = [f"goal {_goal('had')} 1", f"goal {_goal('trains')} 0"]
-    penniless = [f"goal {_goal(name)} 0" for name in ("hands", "pay", "can")]
-    for why in [bare, *([] if fed else [penniless])]:
-        rules.rule([f"goal {_goal('none')} 1", *why], [f"set-goal {_goal('soon')} 1"])
-        rules.rule([f"goal {_goal('few')} 1", *why], [f"set-goal {_goal('last')} 1"])
-    rules.rule([f"goal {_goal('none')} 1", f"goal {_goal('hands')} 0"], [f"set-goal {_goal('late')} 1"])
-    rules.rule([f"goal {_goal('wonder')} 1"], [f"set-goal {_goal(name)} 0" for name in CLOCKS])
+def _whether(*, fed: bool) -> dict[str, list[list[str]]]:
+    """Give when each clock runs. Whom his buildings feed is never held to have no stock for good."""
+    beaten = [_is("trainer", 1), *([] if fed else [_is("means", 0)])]
+    some = f"up-compare-goal {_goal('army')} >= 1"
+    return {
+        "soon": [[_is("army", 2), each] for each in beaten],
+        "late": [[_is("army", 2), f"up-compare-goal {_goal('means')} < 2"]],
+        "last": [[some, each] for each in beaten],
+    }
 
 
-def _clocks(rules: Rules) -> None:
-    for name, seconds in zip(CLOCKS, (SOON, LATE, LATE), strict=True):
+def _leaves(rules: Rules, due: list[str], number: int) -> None:
+    """Tell the triggers that he gives up, once, and note when."""
+    told = _goal("told")
+    rules.rule([*due, _is("told", 0)], [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}"])
+
+
+def _clocks(rules: Rules, number: int, *, fed: bool) -> None:
+    """Run the clocks one after the other, all with the same goal `on`."""
+    on = _goal("on")
+    for name, whether in _whether(fed=fed).items():
         since = _goal(f"{name}-since")
-        rules.rule([f"goal {_goal(name)} 0"], [f"set-goal {since} -1"])
-        rules.rule([f"goal {_goal(name)} 1", f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
-        ran = [f"up-get-fact game-time 0 {_goal('for')}", f"up-modify-goal {_goal('for')} g:- {since}"]
-        rules.rule([f"goal {_goal(name)} 1"], ran)
-        due = [f"goal {_goal(name)} 1", f"up-compare-goal {_goal('for')} >= {seconds}", f"game-time >= {FIRST_MINUTES}"]
-        rules.rule(due, [f"set-goal {_goal('go')} 1"])
+        rules.rule(["true"], [_set("on", 0)])
+        for facts in whether:
+            rules.rule(facts, [_set("on", 1)])
+        rules.rule([_is("on", 0)], [f"set-goal {since} -1"])
+        rules.rule([_is("on", 1), f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
+        rules.rule([_is("on", 1)], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {since}"])
+        due = [f"up-compare-goal {on} >= {CLOCKS[name]}", f"game-time >= {FIRST_MINUTES}"]
+        _leaves(rules, due, number)
 
 
-def _leave(rules: Rules, number: int) -> None:
-    """Tell the triggers that he gives up, and resign a moment later."""
-    go, told, since = _goal("go"), _goal("told"), _goal("soon-since")
-    rules.rule(
-        [f"goal {go} 1", f"goal {told} 0"],
-        [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}", "disable-self"],
-    )
-    ran = [f"up-get-fact game-time 0 {since}", f"up-modify-goal {since} g:- {told}"]
-    rules.rule([f"up-compare-goal {told} > 0"], ran)
-    rules.rule([f"up-compare-goal {told} > 0", f"up-compare-goal {since} >= {TOLD}"], ["resign", "disable-self"])
+def _resigns(rules: Rules) -> None:
+    """Resign a moment after the message."""
+    on, told = _goal("on"), _goal("told")
+    gone = f"up-compare-goal {told} > 0"
+    rules.rule([gone], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {told}"])
+    rules.rule([gone, f"up-compare-goal {on} >= {TOLD}"], ["resign", "disable-self"])
 
 
 def _goals(rules: Rules) -> None:
-    names = (*GOALS, *(f"{name}-since" for name in CLOCKS), "for", "go", "told")
-    for name, goal in zip(names, NUMBERS, strict=True):
+    for name, goal in zip(NAMES, NUMBERS, strict=True):
         rules.constant(_goal(name), goal)
 
 
@@ -148,9 +159,9 @@ def quits_after(seconds: int, number: int) -> str:
     """Return the script of one who gives up at a set time, with our own words and signal. The suite looks at him."""
     rules = Rules()
     _goals(rules)
-    rules.rule(["true"], [f"set-goal {_goal('go')} 0", f"set-goal {_goal('told')} 0", "disable-self"])
-    rules.rule([f"game-time >= {seconds}"], [f"set-goal {_goal('go')} 1", "disable-self"])
-    _leave(rules, number)
+    rules.rule(["true"], [_set("told", 0), "disable-self"])
+    _leaves(rules, [f"game-time >= {seconds}"], number)
+    _resigns(rules)
     return "\n".join([QUITS, *rules.lines])
 
 
@@ -163,14 +174,11 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
         return ""
     rules = Rules()
     _goals(rules)
-    start = [f"set-goal {_goal(f'{name}-since')} -1" for name in CLOCKS]
-    rules.rule(
-        ["true"], [*start, *(f"set-goal {_goal(name)} 0" for name in ("had", "for", "go", "told")), "disable-self"]
-    )
+    start = [_set(f"{name}-since", -1) for name in CLOCKS]
+    rules.rule(["true"], [*start, _set("trainer", 0), _set("told", 0), "disable-self"])
     _look(rules, settings)
-    _judge(rules, fed=fed)
-    _clocks(rules)
-    _leave(rules, number)
+    _clocks(rules, number, fed=fed)
+    _resigns(rules)
     return "\n".join(rules.lines)
 
 

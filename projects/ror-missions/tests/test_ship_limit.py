@@ -8,6 +8,7 @@ level, however rich it is.
 import pytest
 from mission_reading import MISSIONS, rules
 
+from ror_missions import patrols, ship_limit
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
 from ror_missions.settings import Settings, all_settings, rome_id
@@ -84,3 +85,9 @@ def test_the_ships_that_are_out_fill_the_next_wave() -> None:
     picking = [r for r in mine if "(up-create-group 0 0 c: wave)" in r]
     assert picking
     assert not [r for r in picking if "(up-remove-objects 1 73 == wave)" in r]
+
+
+def test_its_search_shares_no_goal_with_the_patrol() -> None:
+    """A search writes four goals, and the goals of one part are no other part's, also in other scripts."""
+    patrol = {number + more for name, number in patrols.GOALS.items() for more in range(4 if "state" in name else 1)}
+    assert not patrol & {ship_limit.OUT + more for more in range(4)}
