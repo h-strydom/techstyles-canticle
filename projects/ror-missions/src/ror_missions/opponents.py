@@ -29,7 +29,7 @@ from ror_missions.raids import raids
 from ror_missions.rally import Door, doors, hears, places, ring, walking
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
-from ror_missions.sentries import sentries, sentry_names
+from ror_missions.sentries import guards_of, sentries, sentry_names
 from ror_missions.settings import (
     RESEARCHES,
     SAVING_STEPS,
@@ -263,7 +263,9 @@ def _spares_food(rules: Rules, settings: Settings) -> dict[str, list[str]]:
     rules.rule(["true"], ["up-modify-goal gl-spare-at g:= gl-villagers-wanted"])
     for fact in (LEVELS["standard"], "town-under-attack"):
         rules.rule([fact], ["set-goal gl-spare-at 0"])
-    rules.rule(["food-amount >= 500"], ["set-goal gl-spare-at 0"])  # With food to spare nobody has to wait.
+    rules.rule(
+        [LEVELS["hard"], "food-amount >= 500"], ["set-goal gl-spare-at 0"]
+    )  # With food to spare nobody has to wait.
     wait = "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at)"
     return {name: [wait] for name in leaving(settings)[0]}
 
@@ -448,8 +450,15 @@ def general(
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
-        farms = [*waits, *([NO_FARM] if balances(settings) else [])]  # What a further Farm waits for.
-        moving = [balance(farms, leads.gold, _gold_share(settings), age)] if balances(settings) else []
+        farms = [
+            *waits,
+            *([NO_FARM] if balances(settings) and presses(settings) else []),
+        ]  # What a further Farm waits for.
+        moving = (
+            [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]
+            if balances(settings)
+            else []
+        )
         moving.append(feeding(settings, farms))
         parts += [_town_script(farms), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
@@ -470,7 +479,12 @@ def general(
     beaches = leads.beaches if "landing" in settings else ()
     parts += [
         walking([place for place, _ in leads.gathers], hears(settings), leads.doors),
-        going_home(homes, settings.get("helps", 0), beaches, AtHome(leads.gathers, leads.doors, leads.guards)),
+        going_home(
+            homes,
+            settings.get("helps", 0),
+            beaches,
+            AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
+        ),
     ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
     text = held(text) if _paid(settings) else text

@@ -59,7 +59,8 @@ def play(opponent: Opponent, level: str, assumed: Assumptions, *, told: bool = T
             state.signals |= _signals(opponent)
             _take(opponent, model)
         for second, number, men in state.log[seen:]:
-            if (group := groups.get(number)) and (men or group.startswith("raid")):
+            joined = men and all(man.flag == number for man in men)  # A wave made anew of those out (following.py).
+            if (group := groups.get(number)) and (men or group.startswith("raid")) and not (group == "wave" and joined):
                 record.left.append(Left(second, group, len(men)))
                 marks.append((second + MARKED_AFTER, group, men))
                 record.heroes += [f"{man.name} in a {group}" for man in men if man.unit in opponent.heroes]

@@ -39,6 +39,8 @@
 ; The number that a guard carries, as far as a search may leave him out. -9 is nobody's: so it stays until the script
 ; has seen that a man without a mark does not read the guards' own number (sentries.py).
 (defconst gl-guard-mark 329)
+; The same for the calls home and to the doors: -9 where the guards are called like everybody else.
+(defconst gl-stay-mark 391)
 
 (defrule
     (true)
@@ -65,12 +67,28 @@
     (disable-self)
 )
 
+; No search leaves a mark out until sentries.py says so.
+(defrule
+    (true)
+=>
+    (set-goal gl-guard-mark -9)
+    (set-goal gl-stay-mark -9)
+    (disable-self)
+)
+
+; A wave that has just left says 2. From the next run on it says 1: only then does the game surely count its group,
+; and the mark in wave.per and everything else that asks for a wave that has left see the new men.
+(defrule
+    (goal gl-left 2)
+=>
+    (set-goal gl-left 1)
+)
+
 ; The town defence gives no targets, because it would disturb the orders of a wave. Its help stays on:
 ; soldiers at home help whoever is hit within 25 tiles. Nobody goes further for that, so a guard stays a guard.
 (defrule
     (true)
 =>
-    (set-goal gl-guard-mark -9)
     (set-strategic-number sn-percent-enemy-sighted-response 100)
     (set-strategic-number sn-enemy-sighted-response-distance 25)
     (disable-self)

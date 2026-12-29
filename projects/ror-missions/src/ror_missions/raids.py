@@ -89,7 +89,8 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
 
 
 def _count(rules: Rules) -> None:
-    count = ["up-full-reset-search", *SOLDIERS, UNSPENT, "up-get-search-state gl-raid-found"]
+    theirs = "up-remove-objects search-local object-data-group-flag g:== gl-guard-mark"  # They are not free.
+    count = ["up-full-reset-search", *SOLDIERS, UNSPENT, theirs, "up-get-search-state gl-raid-found"]
     free = ["up-modify-goal gl-raid-now g:= gl-raid-found", "up-modify-goal gl-raid-now g:- gl-watch-lack"]
     rules.rule(["true"], [*count, *free, "up-modify-goal gl-raid-now g:min gl-raid-size"])
 

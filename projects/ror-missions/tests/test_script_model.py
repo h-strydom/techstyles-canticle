@@ -7,7 +7,7 @@ import pytest
 from script_model.opponents import names
 from script_model.places import bad_places
 from script_model.run import Found, look
-from script_model.unjudged import CANNOT, LEFT_OUT
+from script_model.unjudged import CANNOT, LEFT_OUT, OPEN
 
 PROCESSES = int(os.environ.get("SCRIPT_MODEL_PROCESSES", "4"))
 CHECKS = (
@@ -43,7 +43,7 @@ def seen() -> tuple[list[Found], set[str]]:
 def test_no_opponent_fails_the_check(seen: tuple[list[Found], set[str]], check: str) -> None:
     faults: dict[str, list[Found]] = {}
     for each in seen[0]:
-        if each.check == check and (each.name, check) not in CANNOT:
+        if each.check == check and (each.name, check) not in CANNOT | OPEN:
             faults.setdefault(each.name, []).append(each)
     lines = [f"{name}: {all_[0].seen} ({'; '.join(each.where for each in all_)})" for name, all_ in faults.items()]
     assert not lines, "\n".join(lines)
@@ -60,3 +60,8 @@ def test_every_found_check_has_a_test(seen: tuple[list[Found], set[str]]) -> Non
 
 def test_the_model_knows_every_word_that_matters(seen: tuple[list[Found], set[str]]) -> None:
     assert seen[1] <= LEFT_OUT
+
+
+def test_no_open_fault_is_left_out_that_is_gone(seen: tuple[list[Found], set[str]]) -> None:
+    """The list of open faults empties: an entry goes with the repair of its fault."""
+    assert not set(OPEN) - {(each.name, each.check) for each in seen[0]}

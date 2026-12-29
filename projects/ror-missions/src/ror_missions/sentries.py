@@ -20,6 +20,7 @@ GOALS = {
     "gl-watch-stands": 488,
     "gl-watch-found": 323,
     "gl-watch-mark": 327,
+    "gl-watch-asked": 397,
 }
 NEAR = 10  # Tiles. So near to the thing a guard stands at it.
 
@@ -51,11 +52,19 @@ def sentries(rules: Rules, settings: Settings) -> None:
     if not number or not ("attack" in settings or "landing" in settings):
         return
     rules.rule(["true"], ["set-goal gl-watch-mark 0", "disable-self"])
-    # Nobody is marked yet. Were a man without a mark read as theirs, everybody would be found, and then the number
-    # that is left out stays one that nobody has, so that the waves leave as if there were no guards.
+    # Were a man without a mark read as theirs, everybody would be found, and then the number that is left out stays
+    # one that nobody has, so that the waves leave as if there were no guards. It is asked once, in the first pass in
+    # which a soldier stands, before anybody is marked.
+    rules.rule(["true"], ["set-goal gl-watch-asked 0", "set-goal gl-watch-found 0", "disable-self"])
+    everybody = ["up-full-reset-search", *SOLDIERS, "up-get-search-state gl-watch-found"]
+    rules.rule(["goal gl-watch-asked 0"], everybody)
+    first = ["goal gl-watch-asked 0", "up-compare-goal gl-watch-found > 0"]
+    rules.rule(first, ["set-goal gl-watch-asked 1"])
     look = ["up-full-reset-search", *SOLDIERS, "up-remove-objects search-local object-data-group-flag c:!= guard"]
-    rules.rule(["true"], [*look, "up-get-search-state gl-watch-found"])
-    rules.rule(["up-compare-goal gl-watch-found < 1"], ["set-goal gl-guard-mark guard"])
+    rules.rule(["goal gl-watch-asked 1"], [*look, "up-get-search-state gl-watch-found"])
+    none = ["goal gl-watch-asked 1", "up-compare-goal gl-watch-found < 1"]
+    rules.rule(none, ["set-goal gl-guard-mark guard"])
+    rules.rule(["goal gl-watch-asked 1"], ["set-goal gl-watch-asked 2"])
     # A pass after the group, when the game counts it. This stands first, so that the count below sees them.
     rules.rule(["goal gl-watch-mark 1"], ["up-modify-group-flag 1 c: guard", "set-goal gl-watch-mark 0"])
     # Whoever never leaves guards already, so so many fewer of the others are marked.
@@ -96,3 +105,5 @@ def sentries(rules: Rules, settings: Settings) -> None:
         "up-target-point gl-watch-x action-move -1 -1",
     ]
     rules.rule(["goal gl-watch-stands 1"], walk)
+    # Where a thing stands they are not called to the posts, or the two would order them to and fro.
+    rules.rule(["goal gl-watch-stands 1"], ["up-modify-goal gl-stay-mark g:= gl-guard-mark"])

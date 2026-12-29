@@ -241,6 +241,16 @@
     (up-modify-goal gl-landing-at c:+ landing-boards)
 )
 
+; Nobody was there to board. He asks again in a minute, and the waves that waited for the passengers leave meanwhile.
+(defrule
+    (timer-triggered 6)
+    (goal gl-landing-step 2)
+    (up-group-size c: landing < 1)
+=>
+    (up-modify-goal gl-landing-at g:= gl-time)
+    (up-modify-goal gl-landing-at c:+ 60)
+)
+
 (defrule
     (timer-triggered 6)
     (up-compare-goal gl-landing-step >= 1)

@@ -33,6 +33,7 @@ BOUNDS = {
 }
 # On Hard, whatever lies unused for long becomes what is short (#4286): so much of one while so little of another.
 HARD, GLUT, LEAN = "difficulty <= 1", 1000, 500
+COMFORT = 800  # So much of wood or gold is there before they go back: below `LEAN` they came, and 500 gave no gap.
 UNUSED = (
     *(("wood", "food"), ("food", "wood"), ("gold", "food"), ("gold", "wood")),
     *(("food", "gold"), ("wood", "gold")),  # To a mine, while one is left within the walk.
@@ -80,13 +81,14 @@ def _gone(kind: str, farm: int) -> list[str]:
     return [none, f"wood-amount < {farm}"] if kind == "food" else [none]
 
 
-def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> str:
+def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, unused: bool = False) -> str:
     """Return the rules. `waits` is what a farm waits for.
 
     With `gold`, the gold of one of his largest waves, gold is plenty above that already: it lay unused while food and
     wood held his attacks back (Acropolis, minute 9: 771 of gold, 61 of food). Then half of his `share` of gold goes to
     each of the two, and a Farm waits for less wood, because it never had more (Canaan: under 60 up to minute 14).
     While he saves for an age with the gold `age` as its price, gold is plenty only beyond that price and a wave.
+    With `unused`, on Hard what lies unused for long moves too (#4286).
     """
     farm = FARM_NOW if gold else FARM_WOOD
     bounds = dict(BOUNDS)
@@ -112,8 +114,12 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
         part = share // 2 if gold and share and source == "gold" else PART
         theirs, his = (f"sn-{each}-gatherer-percentage" for each in (source, short))
         back = [f"up-modify-sn {theirs} c:+ {part}", f"up-modify-sn {his} c:- {part}", f"set-goal {moved} 0", *later]
-        over = f"or ({short}-amount > {bounds[short].enough}) ({source}-amount < {bounds[source].low})"
-        rules.rule([f"goal {moved} 1", due, over], back)
+        low = f"({source}-amount < {bounds[source].low})"
+        enough = [([], bounds[short].enough)]
+        if unused and (source, short) in UNUSED and short != "food":  # Food has its gap already.
+            enough = [([HARD], COMFORT), (["difficulty >= 2"], bounds[short].enough)]
+        for level, much in enough:
+            rules.rule([*level, f"goal {moved} 1", due, f"or ({short}-amount > {much}) {low}"], back)
         rules.rule([f"goal {moved} 1", due, *_gone(short, farm)], back)
         if saves and source == "gold":
             rules.rule([f"goal {moved} 1", due, "goal gl-age-gold 1"], back)
@@ -134,7 +140,7 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
         move = [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later]
         lacks = [f"{short}-amount < {bounds[short].short}", f"{source}-amount > {bounds[source].plenty}"]
         rules.rule([*free, *lacks, *able], move)
-        if (source, short) in UNUSED:
+        if unused and (source, short) in UNUSED:
             rules.rule([HARD, *free, f"{short}-amount < {LEAN}", f"{source}-amount > {GLUT}", *able], move)
     rules.rule(
         ["true"],

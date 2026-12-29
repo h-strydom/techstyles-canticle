@@ -183,3 +183,14 @@ def test_a_few_go_only_when_a_wave_may_leave_and_the_size_comes_back() -> None:
     (lowers,) = (rule for rule in mine if "(up-modify-goal gl-short g:= gl-wave-size)" in rule)
     assert "(goal gl-begin 1)" in lowers
     assert any("(up-compare-goal gl-ready g:>= gl-short)" in rule for rule in mine)
+
+
+@pytest.mark.parametrize(("mission", "number"), [("glory-of-greece-8", 2), ("reign-of-the-hittites-3", 3)])
+def test_whether_a_man_without_a_mark_reads_0_is_asked_once_and_of_somebody(mission: str, number: int) -> None:
+    """With no soldier there nobody reads 0, and 0 was trusted: at the start, or when all had fallen."""
+    (trusts,) = (rule for rule in _rules(mission, number) if "(set-goal gl-guard-mark guard)" in rule)
+    assert "(goal gl-watch-asked 1)" in trusts.partition("=>")[0]
+    asks = [rule for rule in _rules(mission, number) if "(set-goal gl-watch-asked 1)" in rule]
+    assert asks
+    assert "(goal gl-watch-asked 0)" in asks[0]
+    assert "(up-compare-goal gl-watch-found > 0)" in asks[0]

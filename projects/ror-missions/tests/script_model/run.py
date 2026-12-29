@@ -37,6 +37,8 @@ def look(name: str) -> tuple[list[Found], set[str]]:
         record = play(him, level, assumed, told=not raids)
         unknown |= record.unknown
         judged = judge(_without(him, "attack", raids), level, record)
+        if assumed.ungrouped == 0:  # Then no number can spare anybody, and the guards leave on purpose (sentries.py).
+            judged = [(check, seen) for check, seen in judged if check != "guards"]
         found += [Found(name, check, where, seen) for check, seen in judged]
     if raids:
         record = play(him, "hard", Assumptions())

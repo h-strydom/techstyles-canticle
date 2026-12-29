@@ -180,6 +180,10 @@ def _round(places: tuple[Tile, ...]) -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
+# A warship that is out with a wave stays with it.
+AWAY = "up-remove-objects search-local object-data-group-flag == wave"
+
+
 def _clears() -> str:
     """Return the rules that move a warship off the beach, once it lies there and nothing of the person is near."""
     rules = Rules()
@@ -202,6 +206,7 @@ def _clears() -> str:
             "up-set-target-point gl-beach-x",
             "up-filter-distance c: -1 c: ship-in-the-way",
             "up-find-local c: warship-class c: 10",
+            AWAY,
             "up-remove-objects search-local object-data-action != -1",
             "up-target-point gl-water-x action-move -1 -1",
         ],
@@ -278,6 +283,7 @@ def _escort(coast: tuple[Tile, ...]) -> str:
         [
             "up-full-reset-search",
             "up-find-local c: warship-class c: 10",
+            AWAY,
             "up-target-point gl-dest-x action-attack-move -1 -1",
             "up-copy-point gl-sent-x gl-dest-x",
         ],
@@ -288,6 +294,7 @@ def _escort(coast: tuple[Tile, ...]) -> str:
         [
             "up-full-reset-search",
             "up-find-local c: warship-class c: 10",
+            AWAY,
             "up-set-target-point gl-dest-x",
             "up-remove-objects search-local object-data-distance c:<= ship-there",
             "up-remove-objects search-local object-data-action != -1",

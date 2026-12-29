@@ -73,6 +73,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Towns that attack often go on training villagers between their waves.
 - On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
 - Enemy soldiers who stand guard, at a Wonder, a War Chest or at home, stay there: no attack or landing takes them along, and who dies is replaced. Before, an attack could take all of them.
+- Slingers are called home like the other soldiers, warships that are out attacking are no longer ordered off by a landing, and an enemy whose transport finds nobody to board goes on attacking by land.
+- Guards of a War Chest or a Wonder are no longer sent to and fro between it and their old place.
 - On Hard, what an enemy lets lie unused now goes to what he is short of: villagers move over, no further Farm is built while food piles up, a House is built before the room runs out, and his soldiers no longer wait for villagers while food lies there.
 - A building that the enemy raises during a mission sends its new soldiers away from its sides too, so it cannot be shut in by them.
 - Six enemies who attack only once they have seen you had stopped attacking altogether. They attack again.

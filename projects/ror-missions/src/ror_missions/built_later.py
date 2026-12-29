@@ -34,6 +34,7 @@ GOALS = {
 FAR_OFF = 1000
 ENEMY_NEAR = 16  # Tiles from a post.
 CLASSES = ("infantry-class", "archery-class", "cavalry-class", "cavalry-archer-class", "siege-weapon-class")
+SLINGERS = 944  # Their class (general/start.per). Looked for only where he has them: each kind costs rules.
 AT_ONCE = 16  # Actions of one rule. A very long rule gives an error.
 
 
@@ -44,6 +45,8 @@ class Known(NamedTuple):
     doors: Sequence[Door]
     guards: Sequence[Post]  # Where soldiers start who guard a door.
     beaches: Sequence[Post]
+    stays: bool = False  # Whether he has marked guards (sentries.py).
+    own: Sequence[str | int] = CLASSES  # The classes of his soldiers.
 
 
 def built_later(rules: Rules, known: Known) -> None:
@@ -91,9 +94,10 @@ def _send(rules: Rules, known: Known) -> None:
         "up-full-reset-search",
         "up-set-target-point gl-yard-x",
         f"up-filter-distance c: -1 c: {AT_DOOR}",
-        *(f"up-find-local c: {kind} c: 40" for kind in CLASSES),
+        *(f"up-find-local c: {kind} c: 40" for kind in known.own),
         "up-remove-objects search-local object-data-action != -1",
         "up-remove-objects search-local object-data-group-flag > 0",
+        *(["up-remove-objects search-local object-data-group-flag g:== gl-stay-mark"] if known.stays else []),
     ]
     for x, y in known.guards:  # Who guards a door from the start stays, also where a new building stands beside him.
         if any(math.dist((x, y), door.spot) <= door.wide + 1 for door in known.doors):

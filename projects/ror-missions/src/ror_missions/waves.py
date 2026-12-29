@@ -75,6 +75,7 @@ class Leader:
     doors: tuple[Door, ...] = ()  # Each building that trains and has a place.
     guards: tuple[tuple[int, int], ...] = ()  # Where soldiers start who guard one of these doors.
     gold: int = 0  # The gold of one of his largest waves, where his attacks press (gatherers.py).
+    slingers: bool = False  # He has Slingers, or trains them.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -86,7 +87,9 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     heroes = sorted({new_object(thing.kind) for thing in player.objects if object_name(thing.kind) in PERSONS})
     if len(heroes) > 1:
         raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
-    attack = all_settings().get(mission, {}).get(str(player.number), {}).get("attack", {})
+    his = all_settings().get(mission, {}).get(str(player.number), {})
+    attack = his.get("attack", {})
+    slings = "Slinger" in {*(object_name(thing.kind) for thing in player.objects), *his.get("trains", {})}
     if things := followed(original, player, mission):
         goal = _goal_of(original, things[0])
     elif place := attack.get("camp"):
@@ -98,7 +101,7 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     else:
         goal = beside(original, player, camp(original))
     home = beside(original, player, camp(original)) if "rival" in attack else (0, 0)
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home)
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home, slingers=slings)
 
 
 def _seat(player: Player) -> tuple[int, int]:
@@ -306,6 +309,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
         "goal gl-left 0" if skirmish else "up-group-size c: wave < 1" if holds else "goal gl-free 1",
         "up-compare-goal gl-ready g:>= gl-wave-size",
+        *([] if skirmish else ["goal gl-left 0"]),  # A wave that has just left is not picked again.
         # In the pass in which the passengers are picked, their group and its flag do not count yet.
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
@@ -333,7 +337,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
             rules.rule(when, picks[start : start + room])
         picks = []
     joining = joins_later(_finds(settings) if _counts_home(settings) else [])
-    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 1", *joining])
+    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])
