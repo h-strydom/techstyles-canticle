@@ -331,3 +331,11 @@ def test_soldiers_beyond_the_next_wave_wait_for_the_villagers() -> None:
     wait = "(or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at))"
     assert [rule for rule in rules(text) if "(train " in rule and wait in rule]
     assert "(up-modify-goal gl-spare-at g:= gl-villagers-wanted)" in text
+
+
+def test_the_egyptians_of_kadesh_dig_no_gold_that_nothing_of_theirs_costs() -> None:
+    """Seen on Hard: wood under 75 for a quarter of an hour, with 3232 food and 3298 gold lying (#4326)."""
+    his = all_settings()["reign-of-the-hittites-3"]["2"]
+    food, wood, gold, stone = his.get("town", {}).get("gather", [0, 0, 0, 0])
+    assert (gold, stone) == (0, 0)  # Their Chariots, Bowmen, Wheel, Farms and buildings cost food and wood alone.
+    assert wood > food  # A Chariot costs more wood than food.
