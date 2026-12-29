@@ -45,7 +45,9 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
         for n in range(1, max(players) + 1)
     ]
     scenario = blank()
-    set_up(scenario, SIZE, seats)
+    # A hurt unit of a watching match dies under the arrows of a neighbour, so there all are friends.
+    friends = [(a, b) for a in range(1, len(seats) + 1) for b in range(a + 1, len(seats) + 1)] if found.watched else []
+    set_up(scenario, SIZE, seats, friends)
     for number in range(1, len(seats) + 1):
         player = scenario.player_manager.players[PlayerId(number)]
         civilization = Civilization[civilizations.get(number, found.civilization)]

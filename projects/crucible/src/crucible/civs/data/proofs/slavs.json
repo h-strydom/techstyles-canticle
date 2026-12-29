@@ -1,0 +1,13 @@
+{
+ "slavs/druzhina": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "f696daf01998e11b",
+   "effects": "7b333dbda12c8e63",
+   "game": "101.103.57257",
+   "match": "bench-131350212 slavs/druzhina improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "c4ffdb7dedcca0b3"
+  }
+ }
+}

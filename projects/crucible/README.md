@@ -118,6 +118,8 @@ To play a match: copy the scenario into `resources/_common/scenario` of the play
 | wrong | A number was read and is another one. No proof, and an older one is taken away |
 | not measurable | Nothing gives the effect yet, a reading is missing, nothing would change, or the data and the game disagree on whether a unit has an attack or armour class |
 
+Hit points, train times and prices are whole numbers in the game, rounded half up after each multiplication, also when the game later makes the number grow with an age (`bench/expected.py`). In a watching match all players are friends, and units are counted before hurt ones are made. Healing of ships is not measurable: the map has no water.
+
 Each reading is compared with a second player of the same civilization who gets nothing. A match can hold several civilizations, each with such a control of its own.
 
 The game reads -1 for attack or armour of a class that a unit does not have, and some units have a real -1 or less. `civs/data/lacks.json` holds which unit lacks which class, from the data of the game. It names that version, and the bench refuses to work when `game.json` names another. Such a unit is expected to stay as it was.

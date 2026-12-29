@@ -1,0 +1,24 @@
+{
+ "ethiopians/archer_rate": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "cef132831f58af65",
+   "effects": "89dd7851f60448b2",
+   "game": "101.103.57257",
+   "match": "bench-131350212 ethiopians/archer_rate improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "95633e558dcd0bc7"
+  }
+ },
+ "ethiopians/outposts": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "0b4e10bec53e6b32",
+   "effects": "2bb5a9f7af28747f",
+   "game": "101.103.57257",
+   "match": "bench-131350212 ethiopians/outposts normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "f831e66ba790fdaf"
+  }
+ }
+}

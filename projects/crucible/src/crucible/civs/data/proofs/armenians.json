@@ -1,4 +1,37 @@
 {
+ "armenians/cheap_mule_carts": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "424d41947ff101b0",
+   "effects": "0fdbf26cc01da6df",
+   "game": "101.103.57257",
+   "match": "bench-131350212 armenians/cheap_mule_carts perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "86f7bb06a9881973"
+  }
+ },
+ "armenians/cilician_fleet": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "7bbc978d571c1b3d",
+   "effects": "098a88246fc91a02",
+   "game": "101.103.57257",
+   "match": "bench-131350212 armenians/cilician_fleet improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "544042ecbb6881a4"
+  }
+ },
+ "armenians/galley_projectile": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "c88af26eb52d14a7",
+   "effects": "e2d5a45a94011532",
+   "game": "101.103.57257",
+   "match": "bench-131350212 armenians/galley_projectile normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "501936a9674539aa"
+  }
+ },
  "armenians/warrior_priest": {
   "normal": {
    "date": "2026-12-29",

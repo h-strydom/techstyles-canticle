@@ -1,0 +1,13 @@
+{
+ "danes/raider_speed": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "c05093d6818b1de0",
+   "effects": "62faf9ffb4111a23",
+   "game": "101.103.57257",
+   "match": "bench-131350212 danes/raider_speed perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "5c825ec864cabd89"
+  }
+ }
+}

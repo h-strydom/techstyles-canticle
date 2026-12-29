@@ -1,0 +1,13 @@
+{
+ "tatars/mounted_archer_sight": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "ec8502e2887efdbe",
+   "effects": "a61d64a45b757c80",
+   "game": "101.103.57257",
+   "match": "bench-131350212 tatars/mounted_archer_sight improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "96e4ab5f2775de8a"
+  }
+ }
+}

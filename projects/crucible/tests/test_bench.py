@@ -121,8 +121,8 @@ def test_a_version_expected_wrongly_on_purpose_is_never_proven(tmp_path: Path, f
 
 def test_an_effect_has_to_wait_for_its_age() -> None:
     found = planned(load(), TOWN_CENTERS)
-    in_time = content(found, given(lambda wood: wood / 2, base=275.0, from_stage=3))
-    early = content(found, given(lambda wood: wood / 2, base=275.0, from_stage=1))
+    in_time = content(found, given(lambda wood: float(int(wood / 2 + 0.5)), base=275.0, from_stage=3))
+    early = content(found, given(lambda wood: float(int(wood / 2 + 0.5)), base=275.0, from_stage=1))
 
     assert _said(load(), found, in_time) == PROVEN
     assert _said(load(), found, early) == WRONG

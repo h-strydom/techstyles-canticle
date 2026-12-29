@@ -1,0 +1,13 @@
+{
+ "spanish/supremacy": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "664cd8f88ad2400b",
+   "effects": "5302333033057248",
+   "game": "101.103.57257",
+   "match": "bench-131350212 spanish/supremacy normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "d2917b09f3569b24"
+  }
+ }
+}

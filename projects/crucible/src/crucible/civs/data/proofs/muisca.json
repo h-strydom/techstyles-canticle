@@ -1,0 +1,13 @@
+{
+ "muisca/herbalism": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "f984c6028578c029",
+   "effects": "a0be2be6c35a54d3",
+   "game": "101.103.57257",
+   "match": "bench-131350212 muisca/herbalism normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "ef288417fa6f4471"
+  }
+ }
+}

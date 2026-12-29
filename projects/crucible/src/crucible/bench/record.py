@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict, cast
@@ -10,7 +10,7 @@ from typing import TypedDict, cast
 from crucible.bench import fresh, result
 from crucible.bench.fresh import StaleError
 from crucible.bench.judge import PROVEN, WRONG, Verdict, judge, uncaught
-from crucible.bench.plan import Plan, Stored, from_stored
+from crucible.bench.plan import Plan, Stored, as_stored, from_stored
 from crucible.civs.load import DATA, Catalogue
 from crucible.civs.offer import digest
 from crucible.give.take import effects_of
@@ -136,7 +136,7 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
         "game": game,
         "date": date,
         "file": hashlib.sha256(content).hexdigest(),
-        "plan": asdict(plan),
+        "plan": as_stored(plan),
         "values": [[line, stage, value] for (line, stage), value in sorted(values.items())],
         "others": [
             {"piece": v.subject.key, "version": v.subject.version, "what": v.what, "why": v.why}

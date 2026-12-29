@@ -1,4 +1,37 @@
 {
+ "franks/cheap_castles": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "d0c905deb835292e",
+   "effects": "afc83de54a56a2fa",
+   "game": "101.103.57257",
+   "match": "bench-131350212 franks/cheap_castles improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "f6303deb60243287"
+  }
+ },
+ "franks/foragers": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "2ca336dece8915e2",
+   "effects": "ef230fb2b25e5365",
+   "game": "101.103.57257",
+   "match": "bench-131350212 franks/foragers improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "7b87b8b60166efc0"
+  }
+ },
+ "franks/knight_sight": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "c454bf447281bd13",
+   "effects": "52149b1357400c21",
+   "game": "101.103.57257",
+   "match": "bench-780156017 franks/knight_sight improved",
+   "results": "projects/crucible/proofs/bench-780156017.json",
+   "targets": "80e218df089299c5"
+  }
+ },
  "franks/mounted_hp": {
   "normal": {
    "date": "2026-12-29",

@@ -1,4 +1,15 @@
 {
+ "huns/cheap_cavalry_archers": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "905a0f2f8ee3f70f",
+   "effects": "030c7ea04195ec96",
+   "game": "101.103.57257",
+   "match": "bench-131350212 huns/cheap_cavalry_archers improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "cb2657fc1b7cca0a"
+  }
+ },
  "huns/scouting_horse": {
   "normal": {
    "date": "2026-12-29",
@@ -8,6 +19,17 @@
    "match": "bench-830568940 huns/scouting_horse normal",
    "results": "projects/crucible/proofs/bench-830568940.json",
    "targets": "5f9670a39a41d566"
+  }
+ },
+ "huns/stable_work": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "a168b820b2cbbc74",
+   "effects": "112dcd99e3c78a34",
+   "game": "101.103.57257",
+   "match": "bench-131350212 huns/stable_work perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "9ae29cf86d776410"
   }
  }
 }

@@ -1,0 +1,24 @@
+{
+ "mapuche/skirmisher_sight": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "d69830ac0a039604",
+   "effects": "74b89153673bc077",
+   "game": "101.103.57257",
+   "match": "bench-131350212 mapuche/skirmisher_sight normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "d1daafdf17d5c198"
+  }
+ },
+ "mapuche/tough_foot": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "c96fff448c411c15",
+   "effects": "2a1aaffcea07c77a",
+   "game": "101.103.57257",
+   "match": "bench-131350212 mapuche/tough_foot improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "dd6fde24fae318b9"
+  }
+ }
+}
