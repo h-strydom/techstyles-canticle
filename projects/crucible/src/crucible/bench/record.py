@@ -68,9 +68,25 @@ def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, dat
         _ = path.write_text(text + "\n", encoding="utf-8")
 
 
+type _Borne = set[tuple[str, str, str, str]]  # match, delivery, targets and game
+
+
+def _borne(catalogue: Catalogue, path: Path) -> _Borne:
+    """Give what a record bears out."""
+    kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
+    plan = from_stored(kept["plan"])
+    values = {(line, stage): value for line, stage, value in kept["values"]}
+    return {
+        (match_name(plan, v), v.subject.delivered, v.subject.targets, kept["game"])
+        for v in judge(catalogue, plan, values)
+        if v.what == PROVEN
+    }
+
+
 def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
     """Name the proofs that no record of the bench bears out, such as one that somebody wrote by hand."""
     found: list[str] = []
+    records: dict[Path, _Borne] = {}
     for piece in catalogue.pieces.values():
         for version, proof in piece.proofs.items():
             if not proof.results.startswith(f"{RECORDS}/"):
@@ -79,14 +95,9 @@ def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
             path = repository / proof.results
             if not path.is_file() or proof.effects != digest(effects_of(piece, version)):
                 continue  # `offer` refuses these already.
-            kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
-            plan = from_stored(kept["plan"])
-            values = {(line, stage): value for line, stage, value in kept["values"]}
-            verdicts = judge(catalogue, plan, values)
-            borne = {
-                (match_name(plan, v), v.subject.delivered, v.subject.targets) for v in verdicts if v.what == PROVEN
-            }
-            if (proof.match, proof.delivered, proof.targets) not in borne or proof.game != kept["game"]:
+            if path not in records:
+                records[path] = _borne(catalogue, path)
+            if (proof.match, proof.delivered, proof.targets, proof.game) not in records[path]:
                 found.append(f"{piece.key} {version}")
     return found
 
@@ -108,12 +119,13 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
     verdicts = judge(catalogue, plan, values)
     date = datetime.fromtimestamp(file.stat().st_mtime, UTC).date().isoformat()
     kept = {
+        # First, so that looking a match up does not read through all the numbers.
+        "proven": [match_name(plan, v) for v in verdicts if v.what == PROVEN],
         "game": game,
         "date": date,
         "file": hashlib.sha256(content).hexdigest(),
         "plan": asdict(plan),
         "values": [[line, stage, value] for (line, stage), value in sorted(values.items())],
-        "proven": [match_name(plan, v) for v in verdicts if v.what == PROVEN],
         "others": [
             {"piece": v.subject.key, "version": v.subject.version, "what": v.what, "why": v.why}
             for v in verdicts

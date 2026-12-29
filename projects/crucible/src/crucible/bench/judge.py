@@ -75,6 +75,7 @@ class _Match:
     plan: Plan
     values: Values
     lacks: Mapping[str, list[int]]
+    at: Mapping[Line, int]  # A match has thousands of lines, so their numbers are looked up.
 
     def lacking(self, key: Key) -> bool:
         if key.kind != ATTRIBUTE or key.attribute not in _ARMED:
@@ -82,8 +83,8 @@ class _Match:
         return key.number in self.lacks.get(f"{key.attribute}:{key.damage_class}", [])
 
     def value(self, player: int, key: Key, stage: int) -> float | None:
-        line = Line(player, key)
-        return self.values.get((self.plan.lines.index(line), stage)) if line in self.plan.lines else None
+        number = self.at.get(Line(player, key))
+        return None if number is None else self.values.get((number, stage))
 
     def age_fault(self, subject: Subject, stage: int) -> str:
         if stage == WATCH_STAGE:
@@ -168,5 +169,6 @@ def _compared(catalogue: Catalogue, match: _Match, subject: Subject, chosen: Cho
 
 def judge(catalogue: Catalogue, plan: Plan, values: Values) -> list[Verdict]:
     """Give the verdict on each version of a match."""
-    match = _Match(plan, values, catalogue.lacks)
+    at = {line: number for number, line in enumerate(plan.lines)}
+    match = _Match(plan, values, catalogue.lacks, at)
     return [_judge(catalogue, match, subject) for subject in plan.subjects]
