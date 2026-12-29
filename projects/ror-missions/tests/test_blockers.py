@@ -8,6 +8,7 @@ from test_wave_leaves import LATE, Stand
 
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
+from ror_missions.our_scripts import script
 from ror_missions.settings import all_settings
 
 # Waves by land that leave although men of the last one are still out.
@@ -194,3 +195,9 @@ def test_whether_a_man_without_a_mark_reads_0_is_asked_once_and_of_somebody(miss
     assert asks
     assert "(goal gl-watch-asked 0)" in asks[0]
     assert "(up-compare-goal gl-watch-found > 0)" in asks[0]
+
+
+def test_a_stuck_wave_is_not_taken_apart_in_the_pass_of_the_next_pick() -> None:
+    """Ramesses at Kadesh sent nobody after 14:48."""
+    (stuck,) = (rule for rule in rules(script("general/stuck")) if "stuck-passes" in rule)
+    assert "(up-compare-goal gl-left != 2)" in stuck

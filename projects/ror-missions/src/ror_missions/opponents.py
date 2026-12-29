@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
+from ror_missions.boat_wood import WAIT, boat_wood, keeps
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
@@ -88,7 +89,7 @@ def _saving(rules: Rules, settings: Settings) -> None:
     enough = f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}"
     for name in settings.get("researches", [])[:1]:
         rules.rule([enough, f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-        waits_a_while(rules, enough, RESEARCHES[name])
+        waits_a_while(rules, enough, RESEARCHES[name], pressing=presses(settings))
     if "attack" in settings:
         _saves_for_the_wave(rules, settings, enough)
 
@@ -252,7 +253,7 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
     """
     landing = settings.get("landing", {})
     if "wood" not in landing:
-        return []
+        return [WAIT] if keeps(settings) else []
     done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
     return [f"or ({done}) (wood-amount >= {landing['wood']})"]
 
@@ -402,6 +403,7 @@ def general(
     if "town" in settings:
         _saving(rules, settings)
         farmers(rules, settings)
+        boat_wood(rules, settings)
         keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)

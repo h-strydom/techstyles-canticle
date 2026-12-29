@@ -299,9 +299,9 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
         rules.rule(["true"], look)
     a_few_go(rules, PATIENCE, seen)
-    if skirmish:
-        # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
-        rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
+    # A pick that found nobody, or whose men are all dead, is forgotten: no wave was ever picked after it otherwise.
+    # It runs before the next pick, when the game has counted the group.
+    rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
     holds = not skirmish and _held_back(settings)
     _free(

@@ -6,13 +6,19 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### All missions
+
+- An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
+
 ### Ascent of Egypt
 
 - Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
 - Discoveries: a hint says that the white horses of which the narrator tells are stone circles here.
 - Farming: the last hint says Lower Egypt, the enemy. Before, it said to destroy Upper Egypt, which is you.
 - Religion: a message and the hints say that the Libyans keep the Stone Thrower in their camp. The story says that they bring it to your walls.
-- Hard: an enemy who is out of wood moves villagers to it from a smaller heap of food, builds no more Farms than he has farmers, and trains villagers on while food piles up (seen in Naval Warfare: no ships' wood for twenty minutes).
+- An enemy whose wave died as it was picked, or stood stuck as the next one was picked, sends waves again. Before, none came ever after (seen at Kadesh).
+- An enemy with guards and Slingers no longer holds back more soldiers than he has guards (seen in the model: yellow of the Raid lost a wave on the easier levels).
+- Hard: an enemy who is out of wood moves villagers to it from a smaller heap of food, and they stay there for longer than a moment, builds no more Farms than he has farmers, and trains villagers on while food piles up (seen in Naval Warfare: no ships' wood for twenty minutes).
 - The River Outpost: a hint says that the island lies west of your town. The story says south.
 - Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
 
