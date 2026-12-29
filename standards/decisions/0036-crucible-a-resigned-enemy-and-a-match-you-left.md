@@ -1,6 +1,6 @@
 # 0036: A resigned enemy gives a win, and a match you left is your own to judge
 
-Status: accepted
+Status: superseded by 0037
 Date: 2026-12-29
 
 ## Context

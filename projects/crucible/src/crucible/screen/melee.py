@@ -211,7 +211,7 @@ class Melee:
         view = self._session.view()
         if view.outcome in ("won", "lost"):
             return self._settle(won=view.outcome == "won", said=view)
-        if view.outcome == "no winner":
+        if view.outcome in ("no winner", "ally plays on"):
             self._left = view
         return result.unfinished(view, out.difficulty)
 

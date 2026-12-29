@@ -30,8 +30,8 @@ PAGE = """<!doctype html>
     "won": ["You won", "Play makes the next battle. The game said: SAID."],
     "lost": ["You lost", "Play makes the next battle. The game said: SAID."],
     "no winner": ["No result",
-      "The match ended without saying who won, as after a resignation or a quit. This trial pays nothing. "
-      + "The game said: SAID."],
+      "For you the match ended, and the game did not say clearly how. This trial pays nothing. The game said: SAID."],
+    "ally plays on": ["Your ally fights on", "You have nothing left. The game said: SAID."],
   };
   const element = id => document.getElementById(id);
   function show(view) {

@@ -1,7 +1,8 @@
 // Crucible: tells the app how the battle goes and who won, in the file <name of the scenario>.xsdat.
 // Every value has 4 bytes, little-endian. First the integers magic, version, mark, game second, number of players,
 // difficulty of the game and winner. Then for each of 8 players the integers team, in the game and defeated, and as a
-// float the part of him that player 1 destroyed. The file is written anew each time, so it stays small.
+// float the part of him that player 1 destroyed. Last, as a float, the value of what player 1 still had while he was in
+// the game, or -1 when nothing of it was ever counted. The file is written anew each time, so it stays small.
 // "Defeated" comes from triggers of the scenario with the condition "player defeated", in variables 0 to 7.
 // The winner alone says nothing: until somebody has won, the game names who leads.
 const int cMark = 0;  // the number of this battle. The app fills it in.
@@ -24,12 +25,25 @@ int crucibleMine = -1;
 int crucibleBroken = -1;
 int crucibleMost = -1;
 int crucibleOut = -1;
+float crucibleLeft = -1.0;
 float crucibleDestroyed = 0.0;
 
 float crucibleValueLost(int p = 1) {
     float found = xsPlayerAttribute(p, cAttributeValueKilledByOthers);
     found = found + xsPlayerAttribute(p, cAttributeValueRazedByOthers);
     return (found);
+}
+
+// Whether you were destroyed or left shows only in what you still had. What the game counts for one who is gone was not
+// seen, so it is read only while you are in the game.
+void crucibleHold() {
+    if (xsGetPlayerInGame(1) == true) {
+        float held = xsPlayerAttribute(1, cAttributeValueCurrentUnits);
+        held = held + xsPlayerAttribute(1, cAttributeValueCurrentBuildings);
+        if ((held > 0.0) || (crucibleLeft > 0.0)) {
+            crucibleLeft = held;
+        }
+    }
 }
 
 // The game counts what a player lost, not to whom. So what the enemies lost in a second is player 1's in the part in
@@ -98,7 +112,7 @@ void crucibleMeasure() {
 void crucibleWrite() {
     xsCreateFile(false);
     xsWriteInt(7341);
-    xsWriteInt(4);
+    xsWriteInt(5);
     xsWriteInt(cMark);
     xsWriteInt(crucibleSecond);
     xsWriteInt(cPlayers);
@@ -122,6 +136,7 @@ void crucibleWrite() {
         xsWriteInt(xsTriggerVariable(p - 1));
         xsWriteFloat(broken);
     }
+    xsWriteFloat(crucibleLeft);
     xsCloseFile();
 }
 
@@ -144,6 +159,7 @@ rule crucibleReport
     if (in > 0) {
         int now = xsGetGameTime();
         crucibleEndWrites = 0;
+        crucibleHold();
         if (now != crucibleSecond) {
             crucibleMeasure();
         }

@@ -15,7 +15,7 @@ def duel(you: int, enemy: int, winner: int, defeated: tuple[int, int] = (0, 0)) 
     return read(winner, ((1, you, defeated[0], 0.0), (2, enemy, defeated[1], 0.0)))
 
 
-@pytest.mark.parametrize(("you", "enemy"), [(1, 1), (1, 0), (0, 1)])
+@pytest.mark.parametrize(("you", "enemy"), [(1, 1), (1, 0)])
 def test_a_running_match_is_not_won_even_when_the_game_names_a_leader(you: int, enemy: int) -> None:
     assert duel(you, enemy, 1).outcome is Outcome.PLAYING
 
@@ -70,7 +70,11 @@ def test_your_side_wins_when_the_game_names_your_ally() -> None:
 
 
 def test_with_an_ally_who_still_fights_you_have_not_lost() -> None:
-    assert read(3, ((1, 0, 1, 0.0), (1, 1, 0, 0.0), (2, 1, 0, 0.0))).outcome is Outcome.PLAYING
+    assert read(3, ((1, 0, 1, 0.0), (1, 1, 0, 0.0), (2, 1, 0, 0.0))).outcome is Outcome.ALLY
+
+
+def test_out_of_a_match_in_which_others_play_on_it_has_ended_for_you() -> None:
+    assert duel(0, 1, 1).outcome is Outcome.NO_WINNER
 
 
 def test_your_resignation_is_a_loss_even_with_an_ally_left() -> None:
@@ -134,8 +138,9 @@ def test_the_script_writes_as_many_values_as_are_read() -> None:
     text = report.script(MARK)
     head, each = text.split("for (p = 1; <= 8)")
     in_head = head.count("xsWriteInt(")
-    per_player = each[: each.index("xsCloseFile")].count("xsWrite")
-    assert (in_head + per_player * report.MOST) * 4 == report.FORM.size
+    last = 1  # what you still had, after all the players
+    per_player = each[: each.index("xsCloseFile")].count("xsWrite") - last
+    assert (in_head + per_player * report.MOST + last) * 4 == report.FORM.size
 
 
 @pytest.mark.parametrize(("mark", "teams"), [(0, (1, 2)), (10**9, (1, 2)), (1, (1,)), (1, (1,) * 9)])

@@ -6,14 +6,22 @@ from pathlib import Path
 import pytest
 from melee_battles import PRICES, battle
 from real_reports import (
+    ALLY_MARK,
+    ALLY_QUIT,
+    ALLY_RESIGNED,
+    ALLY_RUNNING,
+    ALLY_WON,
     DEFEATED,
+    EIGHT_MARK,
+    KING_MARK,
     MARK,
     QUIT_AHEAD,
+    QUIT_AMONG_EIGHT,
     QUIT_BEHIND,
     RESIGNED,
-    RESIGNED_AMONG_EIGHT,
-    RESIGNED_AMONG_EIGHT_MARK,
     WON,
+    WON_EARLY,
+    WON_LATE,
 )
 from report_files import written
 from test_screen import DUELS, FRANKS, saved, table
@@ -30,17 +38,26 @@ from crucible.session import SCENARIO, Session
 LEFT = [RESIGNED, QUIT_AHEAD, QUIT_BEHIND]
 
 
-@pytest.mark.parametrize(
-    ("content", "outcome"),
-    [(each, Outcome.NO_WINNER) for each in LEFT] + [(WON, Outcome.WON), (DEFEATED, Outcome.LOST)],
-    ids=["resigned", "quit ahead", "quit behind", "won", "defeated"],
-)
-def test_what_the_game_wrote_is_read(content: bytes, outcome: Outcome) -> None:
-    assert report.read(content, MARK).outcome is outcome
+SEEN = {
+    "resigned a duel": (RESIGNED, MARK, Outcome.NO_WINNER),
+    "quit ahead": (QUIT_AHEAD, MARK, Outcome.NO_WINNER),
+    "quit behind": (QUIT_BEHIND, MARK, Outcome.NO_WINNER),
+    "quit among eight": (QUIT_AMONG_EIGHT, EIGHT_MARK, Outcome.NO_WINNER),
+    "quit with an ally": (ALLY_QUIT, ALLY_MARK, Outcome.NO_WINNER),
+    "resigned with an ally": (ALLY_RESIGNED, ALLY_MARK, Outcome.NO_WINNER),
+    "running with an ally": (ALLY_RUNNING, ALLY_MARK, Outcome.PLAYING),
+    # Nothing says whether anything stood, so it is not taken as lost by itself.
+    "destroyed, in an old report": (DEFEATED, MARK, Outcome.NO_WINNER),
+    "won": (WON, MARK, Outcome.WON),
+    "won early": (WON_EARLY, KING_MARK, Outcome.WON),
+    "won late": (WON_LATE, KING_MARK, Outcome.WON),
+    "won with an ally": (ALLY_WON, ALLY_MARK, Outcome.WON),
+}
 
 
-def test_a_resignation_while_the_others_play_on_is_a_defeat_by_itself() -> None:
-    assert report.read(RESIGNED_AMONG_EIGHT, RESIGNED_AMONG_EIGHT_MARK).outcome is Outcome.LOST
+@pytest.mark.parametrize(("content", "mark", "outcome"), SEEN.values(), ids=SEEN)
+def test_what_the_game_wrote_is_read(content: bytes, mark: int, outcome: Outcome) -> None:
+    assert report.read(content, mark).outcome is outcome
 
 
 def out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[game_folder.Profile, Melee]:
@@ -139,7 +156,7 @@ def test_it_is_still_offered_after_a_new_start_of_the_app(tmp_path: Path, monkey
     assert table(tmp_path, profile.folder).take_loss().state == "lost"
 
 
-@pytest.mark.parametrize(("content", "state"), [(WON, "won"), (DEFEATED, "lost"), (RESIGNED, "void")])
+@pytest.mark.parametrize(("content", "state"), [(WON, "won"), (RESIGNED, "void")])
 def test_giving_up_reads_the_report_once_more(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes, state: str
 ) -> None:
@@ -171,3 +188,37 @@ def test_a_defeated_enemy_whom_you_broke_counts_as_fallen_in_a_loss(
         assert end.state == "lost"
         paid.append(sum(each.amount for each in end.paid))
     assert paid[0] > paid[1]
+
+
+def ally_report(mark: int, *, you: tuple[int, int], left: float, ally: int = 1) -> bytes:
+    """Give a report with an ally. `you` is: in the game, defeated. `left` is what you still had."""
+    players = ((1, *you, 0.0), (1, ally, 0, 0.0), (2, 1, 0, 0.3), (2, 1, 0, 0.0))
+    return written(mark, 90, 3, players, left=left)
+
+
+@pytest.mark.parametrize(
+    ("content", "state"),
+    [
+        (ally_report(MARK, you=(0, 1), left=0.0), "void"),
+        (ally_report(MARK, you=(0, 1), left=400.0), "void"),
+        (ally_report(MARK, you=(0, 1), left=0.0, ally=0), "lost"),
+        (ally_report(MARK, you=(0, 1), left=400.0, ally=0), "void"),
+        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=30.0), "void"),
+        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=0.0), "lost"),
+    ],
+    ids=["destroyed, ally on", "left, ally on", "destroyed, match over", "left, match over", "a rest", "nothing left"],
+)
+def test_a_defeat_counts_by_itself_only_with_nothing_left(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes, state: str
+) -> None:
+    profile, melee = out(tmp_path, monkeypatch)
+    game_leaves(profile, content)
+    assert melee.match().state == state
+
+
+def test_your_ally_can_still_win_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    profile, melee = out(tmp_path, monkeypatch)
+    game_leaves(profile, ally_report(MARK, you=(0, 1), left=0.0))
+    assert melee.match().watch
+    game_leaves(profile, written(MARK, 200, 2, ((1, 0, 1, 0.0), (1, 0, 0, 0.0), (2, 0, 1, 0.3), (2, 0, 1, 0.0))))
+    assert melee.match().state == "won"

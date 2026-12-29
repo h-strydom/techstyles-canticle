@@ -38,17 +38,30 @@ def unfinished(view: View, difficulty: str) -> Match:
         return playing(view.second)
     if view.outcome == "no winner":
         return void(sample=False)
+    if view.outcome == "ally plays on":
+        return ally_plays_on()
     return waiting(difficulty, sample=False)  # no report yet, or no folder of a player to find one in
 
 
+_CHOICE = ("Load it again to play it as it was. A win then still counts.",)
+_LOSS = "Or take it as a loss, which pays for how far you broke the enemy."
+
+
 def void(*, sample: bool) -> Match:
-    """Say that the match ended and nobody can be named, which is so after a resignation and after a quit."""
+    """Say that for you the match has ended, and the report does not say how."""
     lines = (
-        "The match ended and the game did not say who won. It says the same after a resignation and after a quit.",
-        "Load it again to play it as it was. A win then still counts.",
-        "Or take it as a loss, which pays for how far you broke the enemy.",
+        "For you the match ended, and the game did not say clearly how. A quit, a resignation and a defeat can look "
+        + "the same.",
+        *_CHOICE,
+        _LOSS,
     )
     return Match("void", sample, "No result", lines, watch=True)  # "Restart" in the game still counts
+
+
+def ally_plays_on() -> Match:
+    """Say that you are out, and the battle is not yet lost."""
+    lines = ("You have nothing left, and your ally fights on. If your ally wins, you win.", *_CHOICE, _LOSS)
+    return Match("void", sample=False, title="Your ally fights on", lines=lines, watch=True)
 
 
 def _easier(before: Save, played: str) -> tuple[str, ...]:

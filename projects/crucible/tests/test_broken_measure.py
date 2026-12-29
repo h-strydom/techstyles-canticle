@@ -78,3 +78,28 @@ def test_after_he_is_out_the_others_are_measured_as_before() -> None:
     match.you_destroyed(500)
     match.second()
     assert match.broken(3) == pytest.approx(0.5)
+
+
+def test_what_you_still_have_is_kept_from_while_you_were_in_the_game() -> None:
+    match = Match((1, 2))
+    match.holds(1, 500)
+    match.second()
+    match.leave(1)
+    match.holds(1, 0)  # what the game counts for one who left was not seen
+    match.second()
+    assert match.left() == 500
+
+
+def test_nothing_left_is_seen_while_you_are_still_in_the_game() -> None:
+    match = Match((1, 2))
+    match.holds(1, 500)
+    match.second()
+    match.holds(1, 0)
+    match.second()
+    assert match.left() == 0
+
+
+def test_a_game_that_counts_nothing_for_you_does_not_read_as_nothing_left() -> None:
+    match = Match((1, 2))
+    match.second()
+    assert match.left() < 0

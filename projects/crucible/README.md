@@ -10,7 +10,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
-Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0036](../../standards/decisions/0036-crucible-a-resigned-enemy-and-a-match-you-left.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md).
 
 ## The rules of the Grand Melee
 
@@ -169,23 +169,28 @@ It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pa
 
 The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner that the game names never wins a battle for you: it may be who leads by score.
 
+**A battle is never lost by closing or restarting the game.** "Defeated" alone does not tell that from being destroyed, as a quit among players who fight on reads as defeated. So the report also says what you still had, units and buildings by their worth, when it was last seen while you were in the game.
+
 | What the report shows | What the app says |
 |---|---|
 | Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
-| Your whole side is defeated and not every enemy | Lost |
-| Ended, you are defeated, the game names an enemy | Lost |
-| Ended after it was seen running, the game names you, you are not defeated and only one enemy was not: **a computer player resigned**, the only one or the last | Won |
-| Ended in any other way, or over before it was seen running. **A quit ends so, and a resignation in a duel** | No result, and the player says what happened |
-| Running, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
+| Seen running, ended, the game names you, you are not defeated and only one enemy was not: **the last computer player resigned** | Won |
+| You are defeated, you had nothing left, and no ally fights on | Lost |
+| You are defeated, you had nothing left, and your ally fights on | **Your ally fights on**: a win of the ally still counts. Or load again, or take the loss |
+| You are defeated or out of the match, and something of yours stood, or the report does not say. **A quit and a resignation end so** | **No result**: load it again, or take it as a loss |
+| Ended in any other way, or over before it was seen running | No result, with the same two choices |
+| Running, you in it, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
+
+So a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
 
 **How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
 
 **Who fell for you.** A loss may pay half of a plain duel or more only when half of the enemies fell. An enemy counts so when he is defeated and you broke at least half of him yourself. The report does not say who beat him, so this takes the cautious side: whom an ally or another enemy beat, or who resigned untouched, does not count, and neither does one whom you beat by his King or his Town Center while most of him still stood.
 
-An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts a few seconds after he is out, which was not yet seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
+An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts about 3 seconds after he is out, as seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
 
-In the game a duel was loaded, won, lost by being destroyed, resigned and quit, and a battle of eight was resigned ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win and a defeat are read right. **After a quit, and after a resignation in a duel, the game names an enemy as the winner and holds nobody as defeated**, also when you led. Where the other players fought on, a resignation read as a plain defeat, and is paid by itself. The app cannot tell a quit from a resignation in a duel, and does not guess. Its screens say that the match ended without a winner, and offer two things: **Load it again**, the battle as it was, where a win still counts, or **Take it as a loss**, which counts it as lost and pays what that report shows as broken, by the rules of every loss. Until then Play does not put another battle in its place. Allies were not yet seen.
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Until a report says that nothing was left, no loss is counted without the player's word.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 

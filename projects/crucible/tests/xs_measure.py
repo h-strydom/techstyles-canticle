@@ -26,7 +26,7 @@ def _opening(line: str) -> str:
     if found := re.match(r"^for \((\w+) = (.+); <= (.+)\) \{$", line):
         return f"for {found[1]} in range({found[2]}, {found[3]} + 1):"
     if found := re.match(r"^if \((.+)\) \{$", line):
-        return f"if {found[1]}:"
+        return f"if {found[1].replace('||', 'or')}:"
     raise AssertionError(f"Not understood: {line}")
 
 
@@ -61,9 +61,12 @@ class Match:
         self.counters: dict[int, dict[str, float]] = {n: {} for n in range(1, len(teams) + 1)}
         self._arrays: list[list[float]] = []
         self._out: set[int] = set()  # the players whose "defeated" variable is set
+        self._gone: set[int] = set()  # the players who are no longer in the game
         self._space: dict[str, object] = {
             "cPlayers": len(teams),
             "xsPlayerAttribute": self._counter,
+            "xsGetPlayerInGame": self._in_game,
+            "true": True,
             "xsTriggerVariable": self._defeated,
             "xsArrayCreateFloat": self._create,
             "xsArrayGetFloat": self._get,
@@ -73,7 +76,7 @@ class Match:
         declared = cast("list[tuple[str, str]]", re.findall(r"(?m)^(?:int|float) (\w+) = ([-\d.]+);", text))
         self._space |= {name: float(value) if "." in value else int(value) for name, value in declared}
         names = {name for name, _ in declared}
-        for name in ("crucibleTeam", "crucibleValueLost", "crucibleMeasure"):
+        for name in ("crucibleTeam", "crucibleValueLost", "crucibleHold", "crucibleMeasure"):
             exec(_function(text, name, names), self._space)
 
     def _counter(self, player: int, name: str) -> float:
@@ -81,6 +84,9 @@ class Match:
 
     def _defeated(self, variable: int) -> int:
         return int(variable + 1 in self._out)
+
+    def _in_game(self, player: int) -> bool:
+        return player not in self._gone
 
     def _get(self, array: int, n: int) -> float:
         return self._arrays[array][n]
@@ -94,6 +100,7 @@ class Match:
 
     def second(self) -> None:
         """Let a second of the game pass."""
+        cast("Callable[[], None]", self._space["crucibleHold"])()
         cast("Callable[[], None]", self._space["crucibleMeasure"])()
 
     def broken(self, player: int) -> float:
@@ -108,6 +115,14 @@ class Match:
     def is_out(self, player: int) -> None:
         """Let the player be defeated, by the game or by a goal of the battle."""
         self._out.add(player)
+
+    def leave(self, player: int) -> None:
+        """Take the player out of the game."""
+        self._gone.add(player)
+
+    def left(self) -> float:
+        """Give what the report would say that you still have."""
+        return cast("float", self._space["crucibleLeft"])
 
     def you_destroyed(self, value: float) -> None:
         """Set the value of all that you have destroyed so far."""

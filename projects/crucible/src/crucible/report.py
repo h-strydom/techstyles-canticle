@@ -2,16 +2,13 @@
 
 The players with your team number are your side. A battle is won when every enemy is defeated and your side is not.
 A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
-need not name a winner: what it names may be who leads by score. A battle is lost when your whole side is defeated and
-not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy.
+need not name a winner: what it names may be who leads by score. A computer player resigns when he loses (F-0018), so a
+match that was seen running, has ended, names you, who are not defeated, and leaves one enemy not defeated is won too.
 
-A computer player resigns when he loses (F-0018), which in a duel ends the match with nobody defeated. So a match that
-was seen running, has ended and names you, who are not defeated, is won, if only one enemy was not defeated yet.
-Whenever you left, it named an enemy (F-0053).
-
-Everything else is no result. After a quit, and after a resignation in a duel, the game names an enemy and holds nobody
-as defeated, so both end without a result here, and the player says which it was. So does an end that names your ally.
-A resignation while others play on reads as a defeat.
+A battle is never lost by closing or restarting the game, and "defeated" alone does not tell that from being destroyed:
+a quit among players who fight on reads as defeated (F-0053). So the report also says what you still had while you were
+in the game. It is lost by itself only when you are defeated, had nothing left, and no ally fights on. In every other
+end that concerns you, the player says what happened: you loaded it again, or take it as a loss.
 """
 
 import math
@@ -23,9 +20,12 @@ from enum import Enum
 from importlib.resources import files
 from typing import cast
 
-MAGIC, VERSION = 7341, 4  # The old Crucible wrote version 1.
+MAGIC, VERSION = 7341, 5  # The old Crucible wrote version 1.
 MOST = 8  # players, all of whom the file always holds
-FORM = struct.Struct("<7i" + "3if" * MOST)
+FORM = struct.Struct("<7i" + "3if" * MOST + "f")
+# Version 4 is the same without the last number. It is still read, so that a win in an older scenario stays a win.
+_WITHOUT_LEFT = struct.Struct("<7i" + "3if" * MOST)
+_UNKNOWN = -1.0  # what you still had, when the report does not say
 # What the game's script calls each difficulty.
 DIFFICULTY = {4: "easiest", 3: "standard", 2: "moderate", 1: "hard", 0: "hardest", -1: "extreme"}
 _HEAD, _EACH = 7, 4
@@ -37,8 +37,9 @@ class Outcome(Enum):
     NOT_SEEN = "not seen"  # no report of this battle yet
     PLAYING = "playing"  # the last report came from a running match
     WON = "won"
-    LOST = "lost"  # you were defeated
-    NO_WINNER = "no winner"  # the match ended, and the game did not clearly say who won it
+    LOST = "lost"  # you were defeated and had nothing left
+    ALLY = "ally plays on"  # you are out with nothing left, and your ally can still win
+    NO_WINNER = "no winner"  # for you it has ended, and the game did not clearly say how
 
 
 @dataclass(frozen=True)
@@ -102,41 +103,54 @@ def _players(numbers: Sequence[int | float], count: int) -> list[_Player]:
     return found
 
 
-def _outcome(second: int, winner: int, players: Sequence[_Player]) -> Outcome:
-    ours = [n for n, each in enumerate(players, start=1) if each.team == players[0].team]
-    theirs = [n for n in range(1, len(players) + 1) if n not in ours]
+def _when_out(ours: Sequence[_Player], theirs: Sequence[_Player], winner_is_ours: bool, left: float) -> Outcome:
+    """Say what holds once you are defeated or gone, and the enemies are not all defeated."""
+    running = any(each.in_game for each in (*ours, *theirs))
+    ally_fights = any(each.in_game and not each.defeated for each in ours[1:])
+    if left == 0 and ally_fights:
+        return Outcome.ALLY
+    if left == 0 and ours[0].defeated and (running or not winner_is_ours):
+        return Outcome.LOST
+    return Outcome.NO_WINNER
+
+
+def _outcome(second: int, winner: int, players: Sequence[_Player], left: float) -> Outcome:
+    you = players[0]
+    ours = [each for each in players if each.team == you.team]
+    theirs = [each for each in players if each.team != you.team]
     running = any(each.in_game for each in players)
-    side_out = all(players[n - 1].defeated for n in ours)
-    enemies_out = all(players[n - 1].defeated for n in theirs)
-    if second >= 0 and enemies_out and not side_out:
+    if second < 0:  # it was over before the game was seen running
+        return Outcome.PLAYING if running else Outcome.NO_WINNER
+    if all(each.defeated for each in theirs) and not all(each.defeated for each in ours):
         return Outcome.WON
-    if second >= 0 and not enemies_out:
-        ended_as_ours = not running and winner in ours
-        if (side_out and not ended_as_ours) or (not running and players[0].defeated and winner in theirs):
-            return Outcome.LOST
-        # With more enemies standing, it was not the last of them who gave up. A quit there was never seen.
-        standing = sum(not players[n - 1].defeated for n in theirs)
-        if not running and winner == 1 and not players[0].defeated and standing == 1:
-            return Outcome.WON
+    if you.defeated or (running and not you.in_game):
+        winner_is_ours = 0 < winner <= len(players) and players[winner - 1].team == you.team
+        return _when_out(ours, theirs, winner_is_ours, left)
+    # With more enemies standing, it was not the last of them who gave up. A quit there was never seen.
+    if not running and winner == 1 and sum(not each.defeated for each in theirs) == 1:
+        return Outcome.WON
     return Outcome.PLAYING if running else Outcome.NO_WINNER
 
 
 def read(content: bytes, mark: int) -> Report:
     """Read a report file. One that is half written, foreign or of another battle says nothing."""
-    if len(content) != FORM.size:
+    form = {FORM.size: (FORM, VERSION), _WITHOUT_LEFT.size: (_WITHOUT_LEFT, VERSION - 1)}.get(len(content))
+    if form is None:
         return Report(Outcome.NOT_SEEN)
-    numbers = cast("tuple[int | float, ...]", FORM.unpack(content))
+    numbers = cast("tuple[int | float, ...]", form[0].unpack(content))
     magic, version, its_mark, second, count, difficulty, winner = (int(each) for each in numbers[:_HEAD])
-    if (magic, version, its_mark) != (MAGIC, VERSION, mark) or not 1 < count <= MOST:
+    if (magic, version, its_mark) != (MAGIC, form[1], mark) or not 1 < count <= MOST:
         return Report(Outcome.NOT_SEEN)
     players = _players(numbers, count)
+    left = float(numbers[-1]) if form[1] == VERSION else _UNKNOWN
     if len({each.team for each in players}) < 2:  # noqa: PLR2004 there is nobody to fight
         return Report(Outcome.NOT_SEEN)
-    outcome = _outcome(second, winner, players)
+    outcome = _outcome(second, winner, players, left)
     said = ""
     if outcome is not Outcome.PLAYING:
         out = [n for n, each in enumerate(players, start=1) if each.defeated]
         said = f"winner {winner}, defeated {', '.join(map(str, out)) or 'nobody'}, second {second}"
+        said += "" if left < 0 else f", you had {left:.0f} left"
     enemies = [each for each in players if each.team != players[0].team]
     broken, defeated = tuple(each.broken for each in enemies), tuple(each.defeated for each in enemies)
     return Report(outcome, second, said, broken, DIFFICULTY.get(difficulty, ""), defeated)
