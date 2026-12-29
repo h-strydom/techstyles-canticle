@@ -11,9 +11,10 @@ from functools import cache
 
 import pytest
 
+from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
-from ror_missions.gives_up import HELD, stays, told_as
+from ror_missions.gives_up import HELD, SIGNAL, stays, told_as
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
@@ -23,6 +24,7 @@ from ror_missions.settings import SHARES, all_settings, rome_id
 from ror_missions.suite.goods import GOODS
 from ror_missions.suite.maps import built
 from ror_missions.trickle import SHIPS, gift
+from scenarios.library import blank
 
 MISSIONS: dict[str, Original] = {
     short_name(mission): wanted(load(mission), short_name(mission), switched_on()) for mission in all_missions(KEPT)
@@ -319,3 +321,20 @@ def test_the_suite_shows_our_message_when_one_gives_up(name: str) -> None:
 
 def test_the_message_names_him() -> None:
     assert told_as(MISSIONS["glory-of-greece-8"].players[3].name) == "The Persian Army gives up."
+
+
+@pytest.mark.parametrize("name", list(MISSIONS))
+def test_whoever_resigns_is_announced(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The message was written from the file's stances, in which some whom we make enemies were still neutral."""
+    scenario = blank()
+    monkeypatch.setattr(layout, "blank", lambda: scenario)
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
+    _ = layout.triggers_of(load(mission), name, switched_on())
+    said = {
+        condition.ai_signal - SIGNAL
+        for trigger in scenario.trigger_manager.triggers
+        if "gives up" in trigger.name
+        for condition in trigger.conditions
+    }
+    resigns = {player.number for player in MISSIONS[name].players[1:] if "(resign)" in _script(name, player.number)}
+    assert said == resigns

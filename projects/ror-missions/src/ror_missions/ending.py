@@ -9,7 +9,6 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
-from ror_missions import gives_up
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, counts_wonders_itself, ends
 from ror_missions.comfort import Comfort
@@ -566,7 +565,6 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)
-    gives_up.tell(scenario, original, mission)
     stand(scenario, original, numbers, mission)
     for player in original.players:
         if has_town(player, mission):

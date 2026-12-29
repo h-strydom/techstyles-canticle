@@ -6,7 +6,7 @@ Each opponent carries the script that opponents.py writes for him.
 from collections.abc import Mapping
 from pathlib import Path
 
-from ror_missions import changes, our_words, stranded
+from ror_missions import changes, gives_up, our_words, stranded
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import civilization, left_out, new_object, new_terrain, switched
@@ -125,6 +125,7 @@ def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mappi
     asked = wanted(original, mission, comfort)  # With what we added, which a trigger may name.
     things = [*asked.neutral, *(thing for player in asked.players for thing in player.objects)]
     reader = end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
+    gives_up.tell(scenario, asked, mission)
     _tell(scenario, original, texts or {}, mission, reader)
     return len(scenario.trigger_manager.triggers)
 
@@ -175,10 +176,12 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     if target.exists():
         raise FileExistsError(f"{target} exists already.")
     original, name = load(mission), short_name(mission)
-    scenario, numbers = laid_out(wanted(original, name, comfort), name)
+    asked = wanted(original, name, comfort)
+    scenario, numbers = laid_out(asked, name)
     if changes.counts_wonders_itself(name):
         count_wonders(scenario)
     reader = end(scenario, original, numbers, name, comfort)
+    gives_up.tell(scenario, asked, name)  # Of the same players as his script, whom we may have made enemies.
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)
     refuse_unheeded(scenario)
