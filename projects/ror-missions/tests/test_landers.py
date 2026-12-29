@@ -225,6 +225,9 @@ def test_the_archers_of_the_first_punic_war_are_near_enough_to_board() -> None:
 
 def test_whoever_was_set_ashore_is_not_picked_for_a_wave_as_well() -> None:
     """A Bowman at the Yamato got the order of an errand and that of a wave in one pass."""
-    picking = [rule for rule in _rules("yamato-6", 2) if "up-find-local c: 913 g: gl-siege" in rule]
+    leaving = [rule.partition("=>") for rule in _rules("yamato-6", 2)]
+    # One search, from its start to the next one: it may go on in a second rule.
+    searches = "".join(actions for facts, _, actions in leaving if "gl-next-wave" in facts)
+    picking = [each for each in searches.split("(up-full-reset-search)") if "up-find-local c: 913 g: gl-siege" in each]
     assert picking
-    assert all("(up-remove-objects 1 73 == landed)" in rule for rule in picking)
+    assert all("(up-remove-objects 1 73 == landed)" in each for each in picking)

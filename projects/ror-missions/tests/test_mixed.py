@@ -107,10 +107,13 @@ def _wave(text: str, home: list[Man], size: int, siege: int = 0) -> list[Man]:
     rules = _rules(text)
     (when,) = (facts for facts, actions in rules if "up-create-group 0 0 c: wave" in actions)
     script = _Script(home, {"gl-wave-size": size, "gl-siege": siege})
-    for actions in (actions for facts, actions in rules if facts == ["true"]):
-        if any(word in " ".join(actions) for word in ("goal gl-bows", "goal gl-others")):
-            for action in actions:
-                script.run(action)
+    # Who shoots is counted before the pick, in one rule or more: all from the full search to what reads it.
+    always = [action for facts, actions in rules if facts == ["true"] for action in actions]
+    reads = next((at for at, action in enumerate(always) if action.startswith("up-modify-goal gl-bows ")), None)
+    if reads is not None:
+        starts = max(at for at, action in enumerate(always[:reads]) if action == "up-full-reset-search")
+        for action in [*always[starts : reads + 1], *(each for each in always if " gl-others " in f"{each} ")]:
+            script.run(action)
     for action in (action for facts, actions in rules if facts == when for action in actions):
         script.run(action)
     return script.wave
