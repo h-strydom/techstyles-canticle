@@ -44,7 +44,9 @@ def _top(text: str) -> list[str]:
 
 
 # The goals that decide when a wave leaves.
-WAVE = re.compile(r"(wave-size|next-wave|held|free|patience|short|due|late|left|smallest|pause|first|largest|begin)\b")
+WAVE = re.compile(
+    r"(wave-size|next-wave|held|free|patience|short|due|late|left|smallest|pause|first|largest|begin|seen)\b"
+)
 
 
 def _of_a_wave(action: str) -> bool:

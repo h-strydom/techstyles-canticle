@@ -83,6 +83,8 @@ class Stand:
                 found = self.timer
             case ["up-group-size", "c:", "wave", how, size]:
                 found = COMPARE[how](self.group, int(size))
+            case ["up-set-target-object", "2" | "search-remote", *_]:
+                found = self.sees
             case [word, *_]:
                 found = self.builds and word in BUILDER
             case _:
