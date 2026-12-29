@@ -31,6 +31,13 @@ BOUNDS = {
     "wood": Bounds(short=100, enough=500, plenty=800, low=300),
     "gold": Bounds(short=100, enough=500, plenty=800, low=300),
 }
+# On Hard, whatever lies unused for long becomes what is short (#4286): so much of one while so little of another.
+HARD, GLUT, LEAN = "difficulty <= 1", 1000, 500
+UNUSED = (
+    *(("wood", "food"), ("food", "wood"), ("gold", "food"), ("gold", "wood")),
+    *(("food", "gold"), ("wood", "gold")),  # To a mine, while one is left within the walk.
+)
+NO_FARM = f"or (food-amount < {GLUT}) (difficulty >= 2)"  # No further Farm while food piles up.
 SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
 FARM_NOW = 100  # For whoever presses: more never lay there, and his food gatherers stood without a Farm.
@@ -113,20 +120,22 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
         # So each can give back all that he got, and no share goes below nothing.
         chain = [f"gl-moved-{other}-{source}" for other in bounds if other != source]
         chain += [f"gl-moved-{short}-{other}" for other in bounds if other != short]
-        rules.rule(
-            [
-                f"goal {moved} 0",
-                *(f"goal {each} 0" for each in chain),
-                *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
-                due,
-                f"{short}-amount < {bounds[short].short}",
-                f"{source}-amount > {bounds[source].plenty}",
-                f"strategic-number {theirs} >= {part}",
-                f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
-                *_there(short, farm),
-            ],
-            [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later],
-        )
+        free = [
+            f"goal {moved} 0",
+            *(f"goal {each} 0" for each in chain),
+            *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
+            due,
+        ]
+        able = [
+            f"strategic-number {theirs} >= {part}",
+            f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
+            *_there(short, farm),
+        ]
+        move = [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later]
+        lacks = [f"{short}-amount < {bounds[short].short}", f"{source}-amount > {bounds[source].plenty}"]
+        rules.rule([*free, *lacks, *able], move)
+        if (source, short) in UNUSED:
+            rules.rule([HARD, *free, f"{short}-amount < {LEAN}", f"{source}-amount > {GLUT}", *able], move)
     rules.rule(
         ["true"],
         [
@@ -135,6 +144,9 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
             "up-modify-goal gl-farms-short c:/ 3",
         ],
     )
+    # On Hard a House comes before the room runs out, while wood lies there for it.
+    house = ["housing-headroom < 10", "population-headroom > 0", "up-pending-objects c: house-first < 2"]
+    rules.rule([HARD, f"wood-amount >= {GLUT}", *house, "can-build house-first"], ["build house-first"])
     rules.rule(
         [
             *waits,

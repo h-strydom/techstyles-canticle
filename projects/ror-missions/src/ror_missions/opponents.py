@@ -14,7 +14,7 @@ from ror_missions.army_defaults import with_army
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
-from ror_missions.gatherers import balance, balances, feeding
+from ror_missions.gatherers import NO_FARM, balance, balances, feeding
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -263,6 +263,7 @@ def _spares_food(rules: Rules, settings: Settings) -> dict[str, list[str]]:
     rules.rule(["true"], ["up-modify-goal gl-spare-at g:= gl-villagers-wanted"])
     for fact in (LEVELS["standard"], "town-under-attack"):
         rules.rule([fact], ["set-goal gl-spare-at 0"])
+    rules.rule(["food-amount >= 500"], ["set-goal gl-spare-at 0"])  # With food to spare nobody has to wait.
     wait = "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at)"
     return {name: [wait] for name in leaving(settings)[0]}
 
@@ -447,9 +448,10 @@ def general(
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
-        moving = [balance(waits, leads.gold, _gold_share(settings), age)] if balances(settings) else []
-        moving.append(feeding(settings, waits))
-        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee"), *moving]
+        farms = [*waits, *([NO_FARM] if balances(settings) else [])]  # What a further Farm waits for.
+        moving = [balance(farms, leads.gold, _gold_share(settings), age)] if balances(settings) else []
+        moving.append(feeding(settings, farms))
+        parts += [_town_script(farms), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
