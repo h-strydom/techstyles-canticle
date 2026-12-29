@@ -37,7 +37,7 @@ def _lines(part: str) -> list[list[str]]:
     return [str(found[1]).split() for found in re.finditer(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)]
 
 
-class _Stand:
+class Stand:
     def __init__(self, text: str) -> None:
         plain = "\n".join(line.partition(";")[0] for line in text.splitlines())
         self.names: dict[str, int] = {
@@ -131,16 +131,16 @@ def _script_of(mission: str, number: int) -> str:
     return script_for(wanted(load(MISSIONS[mission]), mission, switched_on()), mission, number)
 
 
-def _begun(mission: str, number: int) -> _Stand:
+def _begun(mission: str, number: int) -> Stand:
     """Run a script through its first passes, and then on to a time after every first wave."""
-    stand = _Stand(_script_of(mission, number))
+    stand = Stand(_script_of(mission, number))
     for _ in range(3):
         stand.turn()
     stand.time = LATE
     return stand
 
 
-def _picks(stand: _Stand, *, timer: bool = False) -> _Stand:
+def _picks(stand: Stand, *, timer: bool = False) -> Stand:
     for _ in range(4):
         stand.turn(timer=timer)
         if stand.picked:
@@ -148,7 +148,7 @@ def _picks(stand: _Stand, *, timer: bool = False) -> _Stand:
     raise AssertionError("No wave was picked.")
 
 
-def _stays_out(stand: _Stand, *, timer: bool = False, builds: bool = False) -> None:
+def _stays_out(stand: Stand, *, timer: bool = False, builds: bool = False) -> None:
     for _ in range(3):
         stand.turn(timer=timer, builds=builds)
     assert stand.group
@@ -194,7 +194,7 @@ def test_survivors_do_not_hold_up_the_next_wave_for_long() -> None:
 
 def test_on_hard_the_next_wave_hardly_waits_for_survivors() -> None:
     """A few who stay in the town of the person are the normal case, and the pause is two and a half minutes."""
-    stand = _Stand(_script_of("ascent-of-egypt-12", 2))
+    stand = Stand(_script_of("ascent-of-egypt-12", 2))
     stand.level = HARD
     for _ in range(3):
         stand.turn()

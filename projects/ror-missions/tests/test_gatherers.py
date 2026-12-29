@@ -4,7 +4,6 @@ In Siege in Canaan on Hard the game showed under 100 food until minute 21, while
 """
 
 import itertools
-import operator
 import random
 import re
 from pathlib import Path
@@ -61,7 +60,7 @@ class Town:
     def _room_for_a_farm(self, words: list[str]) -> bool:
         match words:
             case ["difficulty", how, level]:
-                return {"<=": operator.le, ">=": operator.ge}[how](MODERATE, int(level))
+                return {"<=": int(level) >= MODERATE, ">=": int(level) <= MODERATE}[how]
             case ["up-compare-goal", "gl-farms", "g:<", "gl-farmers"]:
                 return False  # More Farms than farmers is stopped on Hard alone (test_glut.py).
             case ["up-compare-goal", "gl-farms", "g:<", "gl-farms-short"]:

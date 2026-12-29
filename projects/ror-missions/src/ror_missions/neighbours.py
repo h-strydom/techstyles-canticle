@@ -16,8 +16,9 @@ mission with more names posts whose men never leave.
 import math
 from dataclasses import dataclass
 
+from ror_missions.built_later import CLASSES
 from ror_missions.cursor import UnreadableError
-from ror_missions.guards_home import CLASSES, NO_SOLDIER, THERE, Post, home_posts
+from ror_missions.guards_home import NO_SOLDIER, THERE, Post, home_posts
 from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules
