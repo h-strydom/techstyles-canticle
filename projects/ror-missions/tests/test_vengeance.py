@@ -101,3 +101,14 @@ def test_the_patrol_comes_home_when_the_town_is_attacked() -> None:
     rules = [" ".join(rule.split()) for rule in opponent(PURPLE).text.split("(defrule")]
     home = [rule for rule in rules if "(town-under-attack)" in rule and "up-copy-point gl-patrol-x gl-home-x" in rule]
     assert len(home) == 1
+
+
+@pytest.mark.parametrize(
+    ("level", "earliest", "latest", "most"), [("standard", 30, 37, 4), ("moderate", 22, 25, 6), ("hard", 16, 19, 8)]
+)
+def test_he_lands_later_than_his_ships_come(level: str, earliest: int, latest: int, most: int) -> None:
+    landings = [(each.second, each.size) for each in _waves(level).left if each.group == "landing"]
+    assert earliest * MINUTE <= landings[0][0] <= latest * MINUTE
+    assert landings[0][0] > _sails(level)[0][0]
+    assert landings[0][1] >= 4
+    assert max(size for _, size in landings) <= most
