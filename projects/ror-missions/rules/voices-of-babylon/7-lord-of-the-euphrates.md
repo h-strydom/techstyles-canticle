@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c14aa3b95ca30424 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1314c62d2cae84ad -->
 
 ## 1. Factions
 
@@ -11,7 +11,7 @@ Map: 120 x 120 tiles. Places are (x, y).
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
 | **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 |
-| Northern Aramaeans (2) | red | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 (ours 360, 450, 200, 200) |
+| Northern Aramaeans (2) | red | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 (ours 360, 500, 200, 200) |
 | Western Aramaeans (3) | yellow | Assyrian | Bronze Age | 50 (ours 200) | 200, 200, 200, 200 (ours 540, 675, 200, 200) |
 
 - You: enemy of Northern Aramaeans (2), Western Aramaeans (3)

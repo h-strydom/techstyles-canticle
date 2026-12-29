@@ -295,6 +295,19 @@
 
 ; siege-picked
 
+; A third of those who go shoot, as far as so many stand at the harbour.
+(defrule
+    (goal gl-picking 1)
+=>
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
+    (up-find-local c: slinger-class c: 40)
+    (up-remove-objects search-local object-data-group-flag == wave)
+    (up-remove-objects search-local object-data-group-flag == errand)
+    (up-remove-objects search-local object-data-group-flag g:== gl-guard-mark)
+    (up-remove-objects search-local object-data-index c:>= landing-shooters)
+)
+
 ; Too long for one rule. What a search found stays for this one.
 (defrule
     (goal gl-picking 1)

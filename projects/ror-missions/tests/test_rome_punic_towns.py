@@ -5,6 +5,7 @@ from campaign import Campaign, rules_of
 from wood_model import transport_ready
 
 from ror_missions import objectives, settings
+from ror_missions.army_defaults import with_army
 from ror_missions.names import object_name
 from ror_missions.settings import numbers, rome_id
 
@@ -76,7 +77,8 @@ def test_mylae_counts_the_other_way_to_win() -> None:
 def test_pyrrhus_names_the_count_of_his_transport_before_his_warships_wait_for_it() -> None:
     """Return of Rome refuses a whole script that reads a name before it stands there."""
     text = CAMPAIGNS["the-rise-of-rome"].script("2", 2)
-    place = list(_his("the-rise-of-rome-2", 2).get("trains", {})).index("Light Transport") + 1
+    his = with_army(_his("the-rise-of-rome-2", 2), CAMPAIGNS["the-rise-of-rome"].missions["2"].players[1])
+    place = list(his.get("trains", {})).index("Light Transport") + 1
     assert text.index(f"(defconst gl-count-{place} ") < text.index(f"(up-compare-goal gl-count-{place} >= 1)")
 
 

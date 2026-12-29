@@ -36,7 +36,7 @@
       }
     },
     "3": {
-      "town": {"wood": 50, "villagers": 9, "gather": [70, 30, 0, 0], "builds": {}, "ages": {}},
+      "town": {"stone": 600, "wood": 50, "villagers": 9, "gather": [70, 30, 0, 0], "builds": {}, "ages": {}},
       "trains": {"Clubman": 10},
       "guards": 1,
       "attack": {"first": 4, "pause": 4, "size": [3, 7], "grows": 1, "at": ["villagers"]}

@@ -230,7 +230,8 @@ def _call(
             if other != number and apart <= high + max(low, ENEMY_NEAR):
                 actions += [
                     *_at(place),
-                    f"up-remove-objects search-local object-data-distance c:<= {max(low, its)}",
+                    # Two posts as near to him as each other would both leave him to the other: the earlier one wins.
+                    f"up-remove-objects search-local object-data-distance c:<= {max(low - (other > number), its)}",
                     f"up-remove-objects search-local object-data-distance g:<= gl-busy-{other}",
                 ]
         actions += [*_at(post), "up-target-point gl-back-x action-move -1 -1"]

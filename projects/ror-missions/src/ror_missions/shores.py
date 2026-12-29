@@ -67,6 +67,8 @@ def _sea(original: Original, player: Player, beside: tuple[int, int] | None = No
     ]
     if beside is None:
         his = [thing for thing in player.objects if object_name(thing.kind) in WARSHIPS | {"Dock"}]
+        # Who has neither yet builds his Dock on the water nearest to his town (Vengeance).
+        his = his or [thing for thing in player.objects if object_name(thing.kind) == "Town Center"]
         if not his:
             raise UnreadableError(f"{player.name} has no ship and no Dock, so we do not know his water.")
         beside = (int(his[0].x), int(his[0].y))

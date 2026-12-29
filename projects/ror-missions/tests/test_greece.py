@@ -64,7 +64,9 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
-    assert re.findall(r"up-find-local c: (\d+)", picking(_script("2", 2)))[0] == "448"
+    # Only one who shoots may stand before them (bowmen.py).
+    found = [each for each in re.findall(r"up-find-local c: (\S+)", picking(_script("2", 2))) if "class" not in each]
+    assert next(each for each in found if each not in {"900", "936", "944"}) == "448"
     assert "up-find-local c: 448 " not in picking(_script("1", 2))
 
 

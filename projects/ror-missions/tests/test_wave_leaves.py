@@ -67,6 +67,11 @@ class Stand:
         return self.goals.get(self.value(word), -1)
 
     def holds(self, fact: list[str]) -> bool:
+        if fact[0] == "or":
+            return any(self.holds(str(each[1]).split()) for each in re.finditer(r"\(([^()]*)\)", " ".join(fact[1:])))
+        return self._plain(fact)
+
+    def _plain(self, fact: list[str]) -> bool:
         match fact:
             case ["true"]:
                 found = True

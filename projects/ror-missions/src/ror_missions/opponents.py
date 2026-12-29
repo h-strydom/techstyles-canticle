@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import WAIT, boat_wood, keeps
+from ror_missions.bowmen import spared_wait
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
@@ -72,12 +73,17 @@ LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farm
 WOODEN = WARSHIPS | {"Ballista"}  # They cost wood, which a transport needs first. A Stone Thrower is cargo.
 
 
+AT_A_TIME = 18
+
+
 def _by_level(rules: Rules, settings: Settings) -> None:
     values = {level: numbers(level, settings) for level in LEVELS}
     for number, name in enumerate(values["moderate"], start=11):
         rules.constant(name, number)
     for level, fact in LEVELS.items():
-        rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in values[level].items()), "disable-self"])
+        goals = [f"set-goal {name} {value}" for name, value in values[level].items()]
+        for start in range(0, len(goals), AT_A_TIME):  # A rule holds 20 facts and actions.
+            rules.rule([fact], [*goals[start : start + AT_A_TIME], "disable-self"])
 
 
 ONE_EACH = "up-compare-goal gl-farms g:< gl-farmers"  # No further Farm before each has its farmer.
@@ -218,7 +224,7 @@ def _spares_food(rules: Rules, settings: Settings) -> dict[str, list[str]]:
         [LEVELS["hard"], "food-amount >= 500"], ["set-goal gl-spare-at 0"]
     )  # With food to spare nobody has to wait.
     wait = "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at)"
-    return {name: [wait] for name in leaving(settings)[0]}
+    return {name: [spared_wait(settings, name, wait)] for name in leaving(settings)[0]}
 
 
 def _gold_share(settings: Settings) -> int:
@@ -494,8 +500,11 @@ def _better(player: Player, settings: Settings) -> dict[str, int]:
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    if settings is None:
-        return script("still")
+    return script("still") if settings is None else script_of(original, mission, number, settings)
+
+
+def script_of(original: Original, mission: str, number: int, settings: Settings) -> str:
+    """Return the script of an opponent about whom these settings say what he does."""
     player = original.players[number - 1]
     settings = with_army(settle(player, settings), player)
     if razed := razed_by_condition(original, number):

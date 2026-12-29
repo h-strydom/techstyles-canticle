@@ -147,7 +147,8 @@ def _war(scenario: Scenario, person: int, number: int) -> None:
 def _gift(scenario: Scenario, number: int, town: Town) -> None:
     """Give what a town could not begin without: food for its first villagers, or wood for its ships."""
     food = ("food for his first villagers", 0, town.get("food", 0))
-    for what, resource, amount in (food, ("wood for his ships", 1, town.get("wood", 0))):
+    wood = ("wood for his ships", 1, town.get("wood", 0))
+    for what, resource, amount in (food, wood, ("stone for his Slingers", 2, town.get("stone", 0))):
         if amount:
             gift = new_trigger(scenario, f"player {number} has {what}")
             _ = gift.new_condition.timer(timer=SETTLED)

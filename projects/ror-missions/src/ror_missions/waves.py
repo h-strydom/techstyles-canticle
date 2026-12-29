@@ -4,6 +4,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from ror_missions.army import brings_siege
+from ror_missions.bowmen import nearest, room_for_one, shooters_first, wanted_at_home, with_bowmen
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
@@ -88,7 +89,7 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     heroes = sorted({new_object(thing.kind) for thing in player.objects if object_name(thing.kind) in PERSONS})
     if len(heroes) > 1:
         raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
-    his = all_settings().get(mission, {}).get(str(player.number), {})
+    his = with_bowmen(all_settings().get(mission, {}).get(str(player.number), {}), player)
     attack = his.get("attack", {})
     slings = "Slinger" in {*(object_name(thing.kind) for thing in player.objects), *his.get("trains", {})}
     if things := followed(original, player, mission):
@@ -160,8 +161,9 @@ def _counts_home(settings: Settings) -> bool:
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
-    # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
-    boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    # landing.per: who goes aboard has a flag, and who was set ashore has orders of his own, which a wave would cross.
+    flags = ("landing", "landed") if _boards(settings) else ()
+    boarding = [f"up-remove-objects search-local object-data-group-flag == {name}" for name in flags]
     if _counts_home(settings):  # Who is still out from the last wave is not at home.
         boarding.append("up-remove-objects search-local object-data-group-flag == wave")
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
@@ -320,28 +322,33 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # In the pass in which the passengers are picked, their group and its flag do not count yet.
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
+        *wanted_at_home(rules, settings, _stays(settings, leads), "gl-wave-size"),
     ]
     add_the_spare(rules, settings)
     join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
-        kinds = _kinds(attack)
+        kinds = shooters_first(_kinds(attack))
         for name, value in goals(kinds).items():
             rules.constant(name, value)
-        first = _first(settings, f"c: {ALL_OF_OURS}")
+        first = [*_first(settings, f"c: {ALL_OF_OURS}"), *room_for_one(settings, _stays(settings, leads))]
         picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
         picks, anew = _anew(settings, mixed(picking))
     else:
         picks, anew = _anew(settings, _found(settings, leads, f"c: {ALL_OF_OURS}"))
-        picks += _nearest() if attack.get("nearest") else []
+        picks += nearest(settings, _stays(settings, leads)) if attack.get("nearest") else []
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
     picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + len(anew) + 2 > LONGEST:
         room = LONGEST - len(when)
-        for start in range(0, len(picks), room):
-            rules.rule(when, picks[start : start + room])
+        start = 0
+        while start < len(picks):
+            end = start + room
+            end -= end < len(picks) and picks[end - 1].startswith("up-set-target-point")  # Not without its question.
+            rules.rule(when, picks[start:end])
+            start = end
         picks = []
     joining = joins_later(_finds(settings) if _counts_home(settings) else [])
     rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
@@ -371,10 +378,6 @@ def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[st
     Where only those at home count, those still out keep their mark and join the new group (following.py).
     """
     return (list(search), []) if _counts_home(settings) else ([*ANEW, *search], [])
-
-
-def _nearest() -> list[str]:
-    return ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
 
 
 def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:

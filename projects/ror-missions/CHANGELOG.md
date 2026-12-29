@@ -4,14 +4,20 @@ What a player notices, newest first in each part. `git take` prints the lines th
 
 Whoever changes what a player sees adds a line here in the same commit, in plain words: the mission, what happens now, and what it was before when that helps. A line that was already taken is not changed: a correction is a new line. When a version is published, `## Not published yet` becomes its number and date, and a new empty one goes on top.
 
+### Voices of Babylon
+
+- Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
+
 ## Not published yet
 
 ### All missions
 
+- Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
 - The Battle of Kadesh: red digs no gold any more and cuts more wood, so that on Hard it no longer sits on food and gold with no wood.
 - Enemies who attack by ship keep their ship waves when their soldiers at home are lost, and no ship is held back for a missing guard. A transport waits on the water beside its dock, not on it.
+- A soldier who stands as far from two posts of guards is called back to one of them, where before each left him to the other. A soldier set ashore is not sent with a wave at the same moment.
 - An enemy who lands soldiers lands again after the first time: the guards he leaves at home are so many of his soldiers, not everybody near them, and his ship fetches the next ones from his Dock.
 - An enemy who waits until he has seen you now remembers it, on every level, and attacks at his time also after he has lost sight of you; his wave goes to where he last saw you. Before, you had to be in sight at that very moment, and often no attack ever came (seen in the Raid on Babylon).
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).

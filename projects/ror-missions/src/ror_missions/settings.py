@@ -102,6 +102,7 @@ class Town(TypedDict, total=False):
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
+    stone: int  # A gift at the start, for a town whose soldiers who shoot are Slingers and that mines none.
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
     farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     trickle: bool  # His buildings bring the food of one wave in each pause beside what he gathers (trickle.py).
