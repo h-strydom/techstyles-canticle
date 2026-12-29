@@ -13,6 +13,7 @@ PATCH = 9  # tiles between the points that the mix of the ground is drawn from
 GRASSES = ((0.30, Ground.GRASS_LUSH), (0.62, Ground.GRASS), (0.74, Ground.GRASS_DRY), (1.0, Ground.DIRT))
 ONE_IN = 45  # open tiles with one small thing on them
 DRY_IN_THE_PIT = 0.7  # of the mix, from which the pit shows other earth
+FIRST_SCREEN = 22  # tiles from a Town Center that the first view shows
 
 
 def _noise(rng: random.Random, size: int) -> list[float]:
@@ -94,12 +95,13 @@ def heights(canvas: Canvas, archetype: Archetype) -> bytes:
 
 
 def decorate(canvas: Canvas) -> None:
-    """Strew grass, plants and flowers, some of them in small clumps."""
-    kinds = (Kind.TUFT, Kind.TUFT, Kind.PLANT, Kind.FLOWERS)
+    """Strew grass and plants, some of them in small clumps, and only single ones near a start."""
+    kinds = (Kind.TUFT, Kind.TUFT, Kind.PLANT)
     for _ in range(canvas.size * canvas.size // (ONE_IN * 3)):
         x, y = canvas.random.randrange(1, canvas.size - 1), canvas.random.randrange(1, canvas.size - 1)
         kind = canvas.random.choice(kinds)
-        for _ in range(canvas.random.randint(1, 5)):
+        near = any(math.dist((x, y), (s.x, s.y)) <= FIRST_SCREEN for s in canvas.seats)
+        for _ in range(1 if near else canvas.random.randint(1, 5)):
             tile = (x + canvas.random.randint(-2, 2), y + canvas.random.randint(-2, 2))
             if canvas.free(tile):
                 canvas.add(kind, tile[0] + 0.5, tile[1] + 0.5, margin=0)

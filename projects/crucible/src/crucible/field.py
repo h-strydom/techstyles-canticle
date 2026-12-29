@@ -35,12 +35,11 @@ class Kind(Enum):
     GATE_Y = "stone gate along y"
     TUFT = "tuft of grass"
     PLANT = "plant"
-    FLOWERS = "flowers"
 
 
 GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
 WALLS = frozenset({Kind.PALISADE, Kind.WALL}) | GATES
-DECORATION = frozenset({Kind.TUFT, Kind.PLANT, Kind.FLOWERS})  # nobody gathers it and it is in nobody's way
+DECORATION = frozenset({Kind.TUFT, Kind.PLANT})  # nobody gathers it and it is in nobody's way
 
 # Half the width along x and y of what fills its place. What is not listed walks, or lies flat.
 BLOCKS: dict[Kind, tuple[float, float]] = {
