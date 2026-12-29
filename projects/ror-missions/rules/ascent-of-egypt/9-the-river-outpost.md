@@ -60,7 +60,7 @@ Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef87
 
 ### Differences from the original
 
-None known.
+- The story says that the island lies to the south. On the map it lies west of your town, and a hint says so ([our_words.json](../../src/ror_missions/our_words.json)).
 
 ## 4. Intended behaviour
 

@@ -95,7 +95,7 @@ Read from the original with the SHA-256 `518076fa42b8b91a8629a826c07209b3f4ae883
 
 ### Differences from the original
 
-None known.
+- An objective counts Scipio lost from the start, and a message says why when he dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
 
 ## 4. Intended behaviour
 

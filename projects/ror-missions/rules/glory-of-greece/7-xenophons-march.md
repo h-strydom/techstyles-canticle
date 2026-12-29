@@ -110,6 +110,7 @@ Read from the original with the SHA-256 `6fc7f777065ba1dd3b2606b33c8a60c2cd4bdea
 
 ### Differences from the original
 
+- An objective counts the four villagers of the start whose death loses the mission, and a message says why when the fourth dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)). Villagers whom you train later do not count.
 - You see all four Persians as neutral, and they see you as enemies. Both sides are enemies here, because your units would not fight back in Return of Rome.
 
 ## 4. Intended behaviour
@@ -147,11 +148,11 @@ Status: proposed
 - **You** (shown): Bring the Artifact to your Government Center across the water. Supplies are short, so build only what you need.
 - **Settings** (assumed): first attack none; size one post, or 1 to 2 ships; target villagers first; never empties the city.
 
-**Watch in the original:** whether villagers whom you train later count as lost ones too.
+**Watch in the original:** whether villagers whom you train later count as lost ones too. Here only the four of the start count.
 
 ## 5. Open doubts and known faults
 
-- The loss of four villagers loses the mission, and the objectives do not tell the player.
+- The loss of the four villagers of the start loses the mission. An objective counts them now. Not seen in the game.
 - The name of Xerxes for this king is the file's.
 - In the original the orange Triremes can destroy your far Government Center, and you cannot prevent it. We leave that out. The owner calls it a good improvement, and it stands in the [comfort list](../../comfort.md).
 - **No opponent has a script.** All four Persians are guards: they fight what comes near, and that the game does by itself. So none of them goes for your villagers first, and the Cavalry follows only as far as the game makes it.

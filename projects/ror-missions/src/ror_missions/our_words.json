@@ -1,0 +1,56 @@
+{
+  "ascent-of-egypt-3": {"hints": ["The narrator tells of white horses. Here a Discovery is a stone circle."]},
+  "ascent-of-egypt-6": {"defeat": "Alternatively, defeat Lower Egypt."},
+  "ascent-of-egypt-8": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "hints": ["The Libyans do not bring the Stone Thrower to your walls. It stays in their camp in the south-west."],
+    "message": "Fetch the Stone Thrower: it stays in the Libyan camp in the south-west."
+  },
+  "ascent-of-egypt-9": {"hints": ["The island lies west of your town on the map, and flags mark it."]},
+  "ascent-of-egypt-10": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-3": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-4": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "hints": ["The Treasure of Priam looks like an Artifact on the map."]
+  },
+  "glory-of-greece-6": {"defeat": "Alternatively, defeat all enemies."},
+  "glory-of-greece-7": {
+    "lost": {"screen": "- {} of your first villagers lost", "full": "When all four are dead, the mission is lost. Villagers whom you train later do not count.", "message": "Your four first villagers are dead. The mission is lost."}
+  },
+  "glory-of-greece-8": {
+    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."],
+    "hints": ["Only a Wonder wins: yours in Egypt, or one that stands to the end of its counter. To defeat your enemies does not."],
+    "message": "Only a Wonder wins this. To defeat your enemies does not."
+  },
+  "voices-of-babylon-2": {"defeat": "Alternatively, defeat all enemies."},
+  "voices-of-babylon-3": {"defeat": "Alternatively, defeat all enemies."},
+  "voices-of-babylon-5": {"defeat": "Alternatively, defeat all enemies."},
+  "voices-of-babylon-6": {"defeat": "Alternatively, defeat all enemies."},
+  "voices-of-babylon-8": {"also": ["- An enemy Wonder wins when its counter ends."]},
+  "yamato-1": {
+    "lost": {"screen": "- {} Xu Fu lost", "full": "If Xu Fu dies, the mission is lost.", "message": "Xu Fu is dead. The mission is lost."}
+  },
+  "yamato-2": {"defeat": "Alternatively, defeat all enemies."},
+  "yamato-3": {"defeat": "Alternatively, defeat all enemies."},
+  "yamato-5": {"defeat": "Alternatively, defeat all enemies."},
+  "yamato-8": {
+    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
+  },
+  "reign-of-the-hittites-2": {"defeat": "Alternatively, defeat all enemies."},
+  "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."},
+  "the-rise-of-rome-3": {"defeat": "Alternatively, defeat all enemies."},
+  "the-rise-of-rome-4": {"also": ["- An enemy Wonder wins when its counter ends."]},
+  "the-rise-of-rome-5": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "lost": {"screen": "- {} Scipio lost", "full": "If Scipio dies, the mission is lost.", "message": "Scipio is dead. The mission is lost."}
+  },
+  "ave-caesar-2": {"defeat": "Alternatively, defeat all enemies."},
+  "imperium-romanum-3": {"defeat": "Alternatively, defeat all enemies."},
+  "imperium-romanum-5": {
+    "also": ["Alternatively, keep any Wonder until its counter ends.", "- An enemy Wonder wins when its counter ends."]
+  },
+  "enemies-of-rome-1": {
+    "defeat": "Alternatively, defeat all enemies.",
+    "lost": {"screen": "- {} of Hannibal and the elephants lost", "full": "The first of the three who dies loses the mission.", "message": "Hannibal or one of his elephants is dead. The mission is lost."}
+  }
+}
