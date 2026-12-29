@@ -35,10 +35,10 @@
   color: var(--logo-note);
 }
 .menu-entry {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  justify-content: center;
   width: 100%;
   min-height: var(--menu-item);
   padding: var(--space-1) var(--space-2);
@@ -64,16 +64,25 @@
   color: var(--action-off-ink);
   background: var(--action-off);
 }
-.menu-count,
-.menu-room {
-  flex: none;
-  width: var(--count);
-  font-size: var(--text-small);
+.menu-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .menu-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: var(--count);
+  padding: 0 var(--space-2);
+  font-size: var(--text-small);
+  font-variant: normal;
+  text-align: center;
   color: var(--ink);
   background: var(--gold-bright);
   border-radius: var(--round);
+  transform: translate(35%, -40%);
 }
 .menu-foot {
   margin-top: auto;

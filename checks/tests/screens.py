@@ -82,6 +82,19 @@ PAGE = """<!doctype html>
 </html>
 """
 
+INDEX = """export { Button } from "./button.tsx";
+"""
+
+CATALOGUE_TEST = """import { expect, test } from "vitest";
+import { ENTRIES } from "../src/catalogue/entries.ts";
+import * as parts from "../src/index.ts";
+
+test("every part is in the catalogue", () => {
+  const shown = new Set<unknown>(ENTRIES.map((entry) => entry.part));
+  expect(Object.values(parts).filter((part) => !shown.has(part))).toEqual([]);
+});
+"""
+
 ENTRIES = """import { Button } from "../button.tsx";
 
 export const ENTRIES = [{ part: Button }];
@@ -131,14 +144,9 @@ test("shows the screen where the page has a place for it", async () => {
 BUTTON_TEST = """import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { Button } from "../src/button.tsx";
-import { ENTRIES } from "../src/catalogue/entries.ts";
 
 test("shows its text", () => {
   expect(renderToStaticMarkup(<Button text="Roll" onPress={() => undefined} />)).toContain("Roll");
-});
-
-test("is shown in the catalogue", () => {
-  expect(ENTRIES.map((entry) => entry.part)).toContain(Button);
 });
 """
 
@@ -151,13 +159,15 @@ def _package(name: str, exports: dict[str, str], dependencies: dict[str, str]) -
 FILES = {
     "tools/interface/package.json": _package(
         "interface",
-        {".": "./src/button.tsx", "./catalogue": "./src/catalogue/entries.ts", "./tokens.css": "./src/tokens.css"},
+        {".": "./src/index.ts", "./catalogue": "./src/catalogue/entries.ts", "./tokens.css": "./src/tokens.css"},
         {"react": "19.3.1", "react-dom": "19.3.1"},
     ),
     f"{PARTS}/button.tsx": BUTTON,
+    f"{PARTS}/index.ts": INDEX,
     f"{PARTS}/catalogue/entries.ts": ENTRIES,
     f"{PARTS}/tokens.css": TOKENS,
     "tools/interface/tests/button.test.tsx": BUTTON_TEST,
+    "tools/interface/tests/catalogue.test.tsx": CATALOGUE_TEST,
     "projects/crucible/package.json": _package(
         "crucible", {".": "./src/main.tsx"}, {"interface": "*", "react": "19.3.1", "react-dom": "19.3.1"}
     ),

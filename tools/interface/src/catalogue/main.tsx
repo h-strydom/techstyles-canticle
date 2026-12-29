@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
-import { Catalogue } from "./catalogue.tsx";
+import { Catalogue, SHARED } from "./catalogue.tsx";
 
 const place = document.getElementById("root");
 if (place) {
-  createRoot(place).render(<Catalogue />);
+  createRoot(place).render(<Catalogue title="The shared parts" groups={SHARED} />);
 }

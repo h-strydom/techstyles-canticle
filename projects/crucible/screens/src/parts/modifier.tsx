@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Hint } from "./tip.tsx";
+import { Hint } from "interface";
 import "./modifier.css";
 
 export type ModifierKind = "global" | "boon" | "curse";

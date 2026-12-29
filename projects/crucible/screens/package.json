@@ -1,0 +1,14 @@
+{
+  "name": "crucible-screens",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/parts/index.ts"
+  },
+  "dependencies": {
+    "interface": "*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

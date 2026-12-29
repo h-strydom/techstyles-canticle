@@ -3,10 +3,22 @@ import { Tip } from "./tip.tsx";
 import "./frame.css";
 
 /** A place of the menu can be opened, or says why it cannot. */
-export type MenuEntry = { label: string; count?: number } & (
+export type MenuEntry = { label: string; count?: { number: number; of: string } } & (
   | { onOpen: () => void; current?: boolean; unavailable?: never }
   | { unavailable: string; onOpen?: never; current?: never }
 );
+
+/* Above this the number would not fit its room. */
+const MOST = 99;
+
+function Count({ number, of }: { number: number; of: string }): ReactNode {
+  return (
+    <span className="menu-count">
+      <span aria-hidden="true">{number > MOST ? `${MOST}+` : number}</span>
+      <span className="unseen">{`${number} ${of}`}</span>
+    </span>
+  );
+}
 
 function Entry({ label, count, onOpen, current, unavailable }: MenuEntry): ReactNode {
   const item = {
@@ -16,19 +28,17 @@ function Entry({ label, count, onOpen, current, unavailable }: MenuEntry): React
     "aria-disabled": unavailable !== undefined,
     onClick: onOpen,
   } as const;
-  // The count has its room on both sides even when there is none, so the name stays where it is.
-  const content = (
-    <>
-      <span className="menu-room" />
-      <span>{label}</span>
-      <span className={count === undefined ? "menu-room" : "menu-count"}>{count}</span>
-    </>
-  );
+  const waiting = count === undefined ? undefined : `${count.number} ${count.of}`;
+  const lines = [waiting, unavailable].filter((line) => line !== undefined);
   return (
-    <Tip title={unavailable === undefined ? undefined : label} lines={unavailable === undefined ? [] : [unavailable]}>
+    <Tip title={lines.length === 0 ? undefined : label} lines={lines}>
       {(host) => (
         <button {...item} {...host}>
-          {content}
+          <span className="menu-label" title={label}>
+            {label}
+          </span>
+          {/* The count sits on the corner, so the name keeps its room and its place. */}
+          {count === undefined ? null : <Count {...count} />}
         </button>
       )}
     </Tip>

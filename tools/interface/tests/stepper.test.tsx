@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { type ReactNode, useState } from "react";
 import { expect, test } from "vitest";
-import { Difficulty } from "../src/index.ts";
+import { Stepper } from "../src/index.ts";
 import { find, press, show } from "./page.ts";
 
 function Scale(): ReactNode {
   const [at, setAt] = useState(1);
-  return <Difficulty label="Difficulty" steps={["Easy", "Middle", "Hard"]} at={at} onChange={setAt} />;
+  return <Stepper label="Scale" steps={["Easy", "Middle", "Hard"]} at={at} onChange={setAt} />;
 }
 
 const chosen = (): string | null => find("input:checked").getAttribute("aria-label");

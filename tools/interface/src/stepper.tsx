@@ -1,12 +1,12 @@
 import { type ReactNode, useId } from "react";
 import { Steady } from "./steady.tsx";
-import "./difficulty.css";
+import "./stepper.css";
 
 /**
  * One step of a scale, from the lowest to the highest: arrows for one step, the bar for a jump. The bar is a group
  * of radio buttons: one stop for the Tab key, and the arrow keys move in it.
  */
-export function Difficulty({
+export function Stepper({
   label,
   steps,
   at,
@@ -26,7 +26,7 @@ export function Difficulty({
     }
   };
   return (
-    <fieldset className="difficulty" aria-label={label}>
+    <fieldset className="stepper" aria-label={label}>
       <button type="button" aria-label="Lower" aria-disabled={here === 0} onClick={() => go(here - 1)}>
         ◀
       </button>
@@ -36,7 +36,7 @@ export function Difficulty({
       <button type="button" aria-label="Higher" aria-disabled={here === last} onClick={() => go(here + 1)}>
         ▶
       </button>
-      <div className="difficulty-bar">
+      <div className="stepper-bar">
         {steps.map((step, index) => (
           <input
             key={step}

@@ -1,3 +1,5 @@
+@import "../tokens.css";
+
 .map-tile {
   position: relative;
   display: block;

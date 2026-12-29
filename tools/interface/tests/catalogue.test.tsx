@@ -1,18 +1,28 @@
 // @vitest-environment happy-dom
 import { expect, test, vi } from "vitest";
+import * as parts from "../src/index.ts";
 import { find, press, show } from "./page.ts";
 
-test("the catalogue renders every part in every state, without a complaint", async () => {
+test("every shared part is in the catalogue", async () => {
+  const { SHARED } = await import("../src/catalogue/catalogue.tsx");
+  const shown = new Set<unknown>(Object.values(SHARED).flatMap((entries) => entries.map((entry) => entry.part)));
+  expect(Object.entries(parts).flatMap(([name, part]) => (shown.has(part) ? [] : [name]))).toEqual([]);
+});
+
+const catalogue = async () => {
+  const { Catalogue, SHARED } = await import("../src/catalogue/catalogue.tsx");
+  return <Catalogue title="Parts" groups={SHARED} />;
+};
+
+test("the catalogue renders, without a complaint", async () => {
   const complaints = vi.spyOn(console, "error");
-  const { Catalogue } = await import("../src/catalogue/catalogue.tsx");
-  const page = show(<Catalogue />);
+  const page = show(await catalogue());
   expect(page.querySelectorAll(".entry").length).toBeGreaterThan(0);
   expect(complaints).not.toHaveBeenCalled();
 });
 
 test("the samples that act do act", async () => {
-  const { Catalogue } = await import("../src/catalogue/catalogue.tsx");
-  const page = show(<Catalogue />);
+  const page = show(await catalogue());
   const button = (name: string): HTMLElement => {
     const found = [...page.querySelectorAll("button")].find((each) => each.textContent?.startsWith(name));
     return found ?? find("nothing");
@@ -24,7 +34,7 @@ test("the samples that act do act", async () => {
     expect(document.querySelector("dialog")).toBeNull();
   }
   press(page.querySelectorAll<HTMLElement>(".sample-frame nav button")[1] ?? page);
-  expect(find(".sample-frame h2").textContent).toBe("The Crucible");
+  expect(find(".sample-frame h2").textContent).toBe("Second");
 });
 
 test("the page shows the catalogue where it has a place for it", async () => {

@@ -8,6 +8,8 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: today `page.py` only shows what `session.py` says.
 - **May use:** `tools/`. Not another project.
 
+The parts of the screens, in React, are in [screens/](screens/README.md). Today's window does not use them yet.
+
 Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md).
 
 ## The rules of the Grand Melee

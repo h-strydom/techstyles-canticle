@@ -1,3 +1,5 @@
+@import "../tokens.css";
+
 /* Three kinds, and each has its own sign, shape, colour and word. Never colour alone.
    Global is round, a Boon has the foot of a shield, a Curse is solid with pointed ends. */
 .kind-global {
@@ -94,9 +96,9 @@
   font-style: italic;
   color: var(--muted);
 }
-.card.boss .no-modifier,
-.card.boss .kind-name {
-  color: var(--boss-ink);
+.card.dark .no-modifier,
+.card.dark .kind-name {
+  color: var(--dark-ink);
 }
 .for-everyone {
   display: flex;

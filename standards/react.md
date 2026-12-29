@@ -12,15 +12,15 @@ Buttons, menus, inputs and other controls come from the shared parts in `tools/i
 
 ### UI-2
 
-Every shared interface part has a page in the visible catalogue. A page that does not render fails.
+Every shared interface part has a page in the visible catalogue. A page that does not render fails. Shared are the parts of `tools/interface`, and those in the `src/parts/` of a project: what speaks the words of one project stands with it. The parts are what the `index.ts` beside them exports.
 
 - Source: [Storybook, writing tests](https://storybook.js.org/docs/writing-tests)
 - Mark: our own judgement
-- Check: in place (`catalogue`) for a part without an entry. A test of the parts renders the catalogue, and [UI-9](#ui-9) builds its page. A reviewer looks whether an entry shows every state. `uv run catalogue` opens it.
+- Check: in place (`catalogue`) for a file of parts that its `index.ts` does not export, and for a missing `tests/catalogue.test.tsx`. That test compares what the list exports with the parts that the catalogue shows, and renders the page. A reviewer looks for a part that stands outside these folders, for a single export of a file that the list leaves out, for a test that compares too little, and whether an entry shows every state. `uv run catalogue` opens it.
 
 ### UI-3
 
-Colours and sizes come from one file of named values, `tools/interface/src/tokens.css`. Nothing else writes a colour or a length with a unit, and a screen sets no `style` on an element. Shares such as `%` and `fr` are free.
+Colours and sizes come from files of named values: `tools/interface/src/tokens.css`, and a project's own `src/tokens.css` for its look. Nothing else writes a colour or a length with a unit, and a screen sets no `style` on an element. Shares such as `%` and `fr` are free.
 
 - Source: [Tailwind theme](https://tailwindcss.com/docs/theme) for one method
 - Mark: our own judgement

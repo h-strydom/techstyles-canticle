@@ -1,6 +1,6 @@
-import { BoonSlot, Dials, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../index.ts";
+import { BoonSlot, Dials, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
 import { ART } from "./art.ts";
-import type { Entry } from "./entry.ts";
+import type { Entry } from "interface/catalogue";
 
 const nothing = (): void => undefined;
 const GOAL = { name: "Kill the King", text: "Kill every enemy King", art: ART.regicide };
@@ -109,6 +109,17 @@ export const PIECES: Entry[] = [
           tip={{ title: "Marching Boots", lines: ["Infantry move 7% faster"] }}
           onPick={nothing}
         />
+      ),
+      "a long name": (
+        <span className="sample-narrow">
+          <ItemSlot
+            name="An item with a name too long for its slot"
+            level="legendary"
+            art={ART.compass}
+            tip={{ title: "A long name" }}
+            onPick={nothing}
+          />
+        </span>
       ),
       "locked in": (
         <ItemSlot

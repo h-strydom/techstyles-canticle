@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Hint, type TipText } from "./tip.tsx";
+import { Hint, type TipText } from "interface";
 import "./shield.css";
 
 /** The shield of a civilisation. Its name shows on hover and on focus. */

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import crown from "../../../borrowed/game-art/icons/crown.webp";
-import { Steady } from "./steady.tsx";
-import { Hint } from "./tip.tsx";
+import crown from "../../../../../borrowed/game-art/icons/crown.webp";
+import { Hint, Steady } from "interface";
 import "./reward.css";
 
 const WORDS = ["Modest", "Fair", "Good", "Generous", "Rich"] as const;

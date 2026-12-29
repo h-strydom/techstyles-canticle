@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vitest";
-import { Amounts, Estimate, ForEveryone, Modifier } from "../src/index.ts";
+import { Amounts, Estimate, ForEveryone, Modifier } from "../src/parts/index.ts";
 import { find, show } from "./page.ts";
 
 const word = (): string | undefined => find('[role="note"]').getAttribute("aria-label")?.split(",")[0];

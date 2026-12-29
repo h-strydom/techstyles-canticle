@@ -9,20 +9,20 @@
   background: var(--light);
   border: var(--line-strong) solid var(--edge);
 }
-.card.ally {
-  border-color: var(--global);
-  background: var(--ally);
+.card.cool {
+  border-color: var(--cool-edge);
+  background: var(--cool);
 }
-.card.boss {
-  color: var(--boss-ink);
-  background: var(--boss);
+.card.dark {
+  color: var(--dark-ink);
+  background: var(--dark);
   border-color: var(--gold);
 }
-.card.boss h2,
-.card.boss h3 {
+.card.dark h2,
+.card.dark h3 {
   color: var(--gold-bright);
 }
-.card.next {
+.card.marked {
   box-shadow: var(--glow);
 }
 .card.pick {
@@ -34,8 +34,8 @@
   border-color: var(--head);
   background: var(--raised);
 }
-.card.pick.boss:hover {
-  background: var(--boss);
+.card.pick.dark:hover {
+  background: var(--dark);
   border-color: var(--gold-bright);
 }
 .card.pick[aria-disabled="true"] {

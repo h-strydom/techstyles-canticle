@@ -10,7 +10,7 @@ from checks.command import check_staged, main, run_checks
 from checks.commands import ToolFailedError
 from checks.registry import CHECKS
 from repo import Repo, everything
-from screens import APP, PARTS, SCREEN, SCREEN_CODE, add_screens
+from screens import APP, SCREEN, SCREEN_CODE, add_screens
 
 READ_SCRIPTS = (
     *("layout", "languages", "size", "copies", "private", "exceptions", "imports"),
@@ -103,10 +103,13 @@ def test_a_picture_of_the_games_is_imported_by_its_path(repo: Repo) -> None:
     assert _refused(repo, "imports") == [(f"{APP}/art.ts", "LAY-7")]
 
 
-def test_a_part_in_a_comment_is_not_in_the_catalogue(repo: Repo) -> None:
+def test_a_project_has_its_own_colours_and_its_page_is_the_one_shown(repo: Repo) -> None:
     add_screens(repo)
-    repo.write(f"{PARTS}/catalogue/entries.ts", "// { part: Button }\n")
-    assert _refused(repo, "catalogue") == [(f"{PARTS}/button.tsx", "UI-2")]
+    assert catalogue_command.page_folder(repo.root) == "tools/interface/src/catalogue/"
+    repo.write(f"{APP}/tokens.css", ":root {\n  --flag: #ff0000;\n}\n")
+    assert _refused(repo, "tokens") == []
+    repo.write(f"{APP}/catalogue/index.html", "")
+    assert catalogue_command.page_folder(repo.root) == f"{APP}/catalogue/"
 
 
 def test_the_command_serves_the_catalogue(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

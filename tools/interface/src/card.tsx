@@ -3,7 +3,7 @@ import { InControl } from "./inside.ts";
 import { Tip } from "./tip.tsx";
 import "./card.css";
 
-export type CardTone = "plain" | "next" | "boss" | "ally";
+export type CardTone = "plain" | "marked" | "dark" | "cool";
 
 interface CardContent {
   /** Names the card for a screen reader. */

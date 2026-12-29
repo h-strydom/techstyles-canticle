@@ -1,29 +1,10 @@
 import type { ReactNode } from "react";
 import { Modifier } from "./modifier.tsx";
 import { type ItemLevel, type PieceLevel, Picture, Rarity } from "./rarity.tsx";
-import { Tip, type TipText } from "./tip.tsx";
+import { Slot, type TipText } from "interface";
 import "./slots.css";
 
-/** A slot is either changed by picking it, or it is fixed. The tooltip says why. */
 type Change = { onPick: () => void; fixed?: never } | { fixed: true; onPick?: never };
-
-interface SlotContent {
-  className: string;
-  tip: TipText;
-  children: ReactNode;
-}
-
-function Slot({ className, tip, onPick, fixed, children }: Change & SlotContent): ReactNode {
-  return (
-    <Tip {...tip}>
-      {(host) => (
-        <button type="button" className={className} aria-disabled={fixed === true} onClick={onPick} {...host}>
-          {children}
-        </button>
-      )}
-    </Tip>
-  );
-}
 
 /** One piece of a civilisation in your build. `picture` is a shield for a bonus, and art for a unit or tech. */
 export type PieceSlotProps = Change & {
@@ -44,18 +25,17 @@ export function PieceSlot({
   tip,
   ...change
 }: PieceSlotProps): ReactNode {
+  const shown =
+    "art" in picture ? (
+      <Picture art={picture.art} level={level} />
+    ) : (
+      <img className="slot-shield" src={picture.shield} alt="" />
+    );
   return (
-    <Slot className={swapped ? "slot piece swapped" : "slot piece"} tip={tip} {...change}>
-      {"art" in picture ? (
-        <Picture art={picture.art} level={level} />
-      ) : (
-        <img className="slot-shield" src={picture.shield} alt="" />
-      )}
-      <span className="slot-text">
-        <b>{name}</b>
-        <span>{swapped ? `⇄ ${detail}` : detail}</span>
-        <Rarity of="piece" level={level} />
-      </span>
+    <Slot height="tall" marked={swapped} picture={shown} tip={tip} {...change}>
+      <b>{name}</b>
+      <span>{swapped ? `⇄ ${detail}` : detail}</span>
+      <Rarity of="piece" level={level} />
     </Slot>
   );
 }
@@ -65,12 +45,9 @@ export type ItemSlotProps = Change & { name: string; level: ItemLevel; art: stri
 
 export function ItemSlot({ name, level, art, tip, ...change }: ItemSlotProps): ReactNode {
   return (
-    <Slot className="slot item" tip={tip} {...change}>
-      <Picture art={art} level={level} />
-      <span className="slot-text">
-        <b>{name}</b>
-        <Rarity of="item" level={level} />
-      </span>
+    <Slot height="short" picture={<Picture art={art} level={level} />} tip={tip} {...change}>
+      <b>{name}</b>
+      <Rarity of="item" level={level} />
     </Slot>
   );
 }

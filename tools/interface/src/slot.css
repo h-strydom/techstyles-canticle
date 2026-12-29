@@ -24,13 +24,13 @@
   border-color: var(--edge);
   background: var(--light);
 }
-.slot.piece {
-  height: var(--slot);
+.slot.tall {
+  height: var(--slot-tall);
 }
-.slot.item {
-  height: var(--slot-item);
+.slot.short {
+  height: var(--slot-short);
 }
-.slot.swapped {
+.slot.marked {
   outline: var(--line-strong) dashed var(--head);
   outline-offset: calc(-2 * var(--line-strong));
 }
@@ -38,54 +38,15 @@
   outline: var(--focus);
   outline-offset: var(--focus-gap);
 }
-.slot .picture,
-.slot-shield {
-  flex: none;
-  width: var(--picture-s);
-  height: var(--picture-s);
-  object-fit: contain;
-}
-.slot .picture {
-  border-width: var(--line-strong);
-}
 .slot-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
-.slot-text .rarity {
-  gap: var(--space-1);
-  font-size: var(--text-tiny);
-}
-.slot-text .rarity i {
-  width: var(--pip-small);
-  height: var(--pip-small);
-}
-.slot-text > b,
-.slot-text > span:not(.rarity) {
+.slot-text > * {
   overflow: hidden;
   font-size: var(--text-tiny);
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.boon-slot {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: var(--slot-boon);
-}
-.boon-slot .modifier,
-.boon-open {
-  width: 100%;
-}
-.boon-open {
-  display: flex;
-  align-items: center;
-  height: var(--chip);
-  padding: 0 var(--space-3);
-  font-size: var(--text-small);
-  color: var(--muted);
-  border: var(--line) dashed var(--boon);
-  border-radius: var(--round-shield);
 }

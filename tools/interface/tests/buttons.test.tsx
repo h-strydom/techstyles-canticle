@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test, vi } from "vitest";
-import { BoonSlot, Button, Frame, ItemSlot, PickCard, PieceSlot } from "../src/index.ts";
+import { Button, Frame, PickCard, Slot } from "../src/index.ts";
 import { find, press, show } from "./page.ts";
 
 const TIP = { title: "Throwing Axeman" };
@@ -34,39 +34,43 @@ test("a card is picked as a whole", () => {
 
 test("a slot is picked, and a fixed one says that it cannot be", () => {
   const onPick = vi.fn<() => void>();
-  show(<PieceSlot name="Axeman" detail="Unit" level="normal" picture={{ art: "a" }} tip={TIP} onPick={onPick} />);
+  show(
+    <Slot height="tall" picture={null} tip={TIP} onPick={onPick}>
+      name
+    </Slot>,
+  );
   press(find("button"));
   expect(onPick).toHaveBeenCalledOnce();
-  show(<ItemSlot name="Boots" level="rare" art="a" tip={TIP} fixed />);
+  show(
+    <Slot height="short" picture={null} tip={TIP} fixed>
+      name
+    </Slot>,
+  );
   expect(find("button").getAttribute("aria-disabled")).toBe("true");
-});
-
-test("a place for a boon shows the boon once it is won", () => {
-  const open = show(<BoonSlot after="battle II" />);
-  expect(open.querySelector('[role="note"]')).toBeNull();
-  show(<BoonSlot boon={{ name: "Plate mail", text: "Better armour" }} />);
-  expect(find('[role="note"]').textContent).toContain("Plate mail");
 });
 
 test("the menu opens a place, marks the one that is open and passes over a closed one", () => {
   const onOpen = vi.fn<() => void>();
   const page = show(
     <Frame
-      title="Crucible"
-      note="a game"
+      title="App"
+      note="a note"
       entries={[
-        { label: "Grand Melee", current: true, onOpen: vi.fn<() => void>() },
-        { label: "The Crucible", count: 2, onOpen },
+        { label: "First", current: true, onOpen: vi.fn<() => void>() },
+        { label: "Second", count: { number: 120, of: "runs waiting" }, onOpen },
         { label: "Store", unavailable: "Not open yet" },
       ]}
     >
       <p>screen</p>
     </Frame>,
   );
-  const [melee, crucible, store] = [...page.querySelectorAll<HTMLElement>("nav button")];
-  expect(melee?.getAttribute("aria-current")).toBe("page");
-  expect(crucible?.getAttribute("aria-current")).toBeNull();
-  press(crucible ?? page);
+  const [first, second, closed] = [...page.querySelectorAll<HTMLElement>("nav button")];
+  expect(first?.getAttribute("aria-current")).toBe("page");
+  expect(second?.getAttribute("aria-current")).toBeNull();
+  // Over 99 the room shows less, and the whole number is still said.
+  expect(second?.textContent).toContain("99+");
+  expect(second?.textContent).toContain("120 runs waiting");
+  press(second ?? page);
   expect(onOpen).toHaveBeenCalledOnce();
-  expect(store?.getAttribute("aria-disabled")).toBe("true");
+  expect(closed?.getAttribute("aria-disabled")).toBe("true");
 });

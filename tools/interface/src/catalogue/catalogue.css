@@ -37,10 +37,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  min-width: var(--tile);
+  min-width: var(--sample);
   max-width: 100%;
 }
-.state:has(.for-everyone, .frame) {
+.state:has(.frame) {
   width: 100%;
 }
 .state > small {
@@ -53,7 +53,14 @@
 }
 .sample-narrow {
   display: inline-flex;
-  width: var(--tile);
+  width: var(--sample);
+}
+.sample-picture {
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  background: var(--sunk);
+  border: var(--line) solid var(--edge-dark);
 }
 .sample-marked {
   outline: var(--line) dashed var(--edge);
@@ -65,5 +72,5 @@
 }
 .sample-frame {
   width: 100%;
-  height: var(--tip-width);
+  height: var(--sample-frame);
 }

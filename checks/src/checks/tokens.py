@@ -5,7 +5,7 @@ from collections.abc import Iterator
 
 from checks.context import Context
 from checks.problem import Problem
-from checks.settings import TOKENS
+from checks.settings import PROJECT_TOKENS, TOKENS
 from checks.source import SCRIPTS, STYLES, line_of, pieces, without_comments
 
 RULE = "UI-3"
@@ -51,7 +51,7 @@ AROUND = (
 
 
 def _message(value: str) -> str:
-    return f"{value} is written out here. Give it a name in {TOKENS} and use the name."
+    return f"{value} is written out here. Give it a name in {TOKENS}, or in the tokens of a project, and use the name."
 
 
 def _in_style(path: str, text: str) -> Iterator[Problem]:
@@ -78,6 +78,6 @@ def _in_script(path: str, text: str) -> Iterator[Problem]:
 def check(context: Context) -> Iterator[Problem]:
     """Refuse a colour or size outside the file of named values. Tests may name what they expect."""
     for path, text in context.tree.ours(*SCRIPTS, *STYLES):
-        if path == TOKENS or "/tests/" in path:
+        if path == TOKENS or PROJECT_TOKENS.fullmatch(path) or "/tests/" in path:
             continue
         yield from (_in_style if path.endswith(STYLES) else _in_script)(path, text)

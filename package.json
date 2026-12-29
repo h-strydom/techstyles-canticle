@@ -3,7 +3,7 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "workspaces": ["tools/interface"],
+  "workspaces": ["projects/crucible/screens", "tools/interface"],
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/react": "19.3.4",

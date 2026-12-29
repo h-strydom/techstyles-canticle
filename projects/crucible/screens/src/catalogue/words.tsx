@@ -1,5 +1,15 @@
-import { Amounts, Estimate, ForEveryone, KindName, Marks, Modifier, NoModifier, RewardKinds, Sign } from "../index.ts";
-import type { Entry } from "./entry.ts";
+import {
+  Amounts,
+  Estimate,
+  ForEveryone,
+  KindName,
+  Marks,
+  Modifier,
+  NoModifier,
+  RewardKinds,
+  Sign,
+} from "../parts/index.ts";
+import type { Entry } from "interface/catalogue";
 
 const LONG = "A name that is far too long for the room that a chip has beside a shield";
 
@@ -100,10 +110,10 @@ export const WORDS: Entry[] = [
     part: Marks,
     use: "Wins toward the next run, or swaps used.",
     states: {
-      none: <Marks count={0} what="wins" />,
-      "one win": <Marks count={1} what="wins" />,
-      "two swaps": <Marks count={2} what="swaps used" />,
-      full: <Marks count={3} what="wins" />,
+      none: <Marks count={0} of={3} what="wins" />,
+      "one win": <Marks count={1} of={3} what="wins" />,
+      "two swaps": <Marks count={2} of={3} what="swaps used" />,
+      full: <Marks count={3} of={3} what="wins" />,
     },
   },
 ];

@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 import { Card } from "../index.ts";
 import "../base.css";
 import "./catalogue.css";
-import { CONTROLS } from "./controls.tsx";
 import type { Entry } from "./entry.ts";
-import { PIECES } from "./pieces.tsx";
-import { WORDS } from "./words.tsx";
 
-const GROUPS: Record<string, Entry[]> = { Controls: CONTROLS, "Words and figures": WORDS, "Pieces and maps": PIECES };
+export { SHARED } from "./controls.tsx";
+export type { Entry } from "./entry.ts";
 
 function Part({ part, use, wide = false, states }: Entry): ReactNode {
   return (
@@ -28,12 +26,12 @@ function Part({ part, use, wide = false, states }: Entry): ReactNode {
   );
 }
 
-/** Every shared part in every state. The names and numbers are samples. */
-export function Catalogue(): ReactNode {
+/** Every part of the groups in every state. The names and numbers are samples. */
+export function Catalogue({ title, groups }: { title: string; groups: Record<string, Entry[]> }): ReactNode {
   return (
     <div className="catalogue">
-      <h2>Crucible: the parts</h2>
-      {Object.entries(GROUPS).map(([group, entries]) => (
+      <h2>{title}</h2>
+      {Object.entries(groups).map(([group, entries]) => (
         <section key={group} aria-label={group}>
           <h3>{group}</h3>
           <div className="entries">

@@ -218,9 +218,35 @@ def settings_of_one_package(repo: Repo) -> None:
     _add(repo, "projects/crucible/tsconfig.json", "{}\n")
 
 
-@refused("UI-2", "catalogue", "Spare is not in the catalogue")
+def _part(repo: Repo, code: str) -> None:
+    """Add a part to the shared ones, and name it in their list."""
+    _add(repo, f"{PARTS}/index.ts", 'export * from "./spare.tsx";\n')
+    repo.write(f"{PARTS}/spare.tsx", code)
+
+
+@refused("TST-3", "tests", "This test fails: every part is in the catalogue")
 def part_without_an_entry(repo: Repo) -> None:
+    _part(repo, "export function Spare(): null {\n  return null;\n}\n")
+
+
+@refused("TST-3", "tests", "This test fails: every part is in the catalogue")
+def part_under_another_name(repo: Repo) -> None:
+    _part(repo, "function x(): null {\n  return null;\n}\nexport { x as HPBar };\n")
+
+
+@refused("UI-2", "catalogue", "Export the parts of this file")
+def part_beside_the_list(repo: Repo) -> None:
     _add(repo, f"{PARTS}/spare.tsx", "export function Spare(): null {\n  return null;\n}\n")
+
+
+@refused("UI-2", "catalogue", "Export the parts of this file")
+def part_of_a_project_beside_its_list(repo: Repo) -> None:
+    _add(repo, f"{APP}/parts/flag.tsx", "export function Flag(): null {\n  return null;\n}\n")
+
+
+@refused("UI-2", "catalogue", "compares all of this list")
+def parts_of_a_project_without_their_test(repo: Repo) -> None:
+    _add(repo, f"{APP}/parts/index.ts", "export {};\n")
 
 
 @refused("UI-9", "pages", "A page is this")

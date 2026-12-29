@@ -36,11 +36,18 @@ RAW_CONTROLS = (
     *("optgroup", "option", "progress", "select", "summary", "textarea"),
 )
 
-# UI-2. Where each shared part is shown.
+# UI-2. The files that name the shared parts: the one of tools/interface, and the one of a project's own.
+PARTS_INDEX = re.compile(r"(?:tools/interface/src|projects/[^/]+(?:/[^/]+)?/src/parts)/index\.ts")
+PARTS_FILE = re.compile(r"(?:tools/interface/src|projects/[^/]+(?:/[^/]+)?/src/parts)/[^/]+\.tsx")
+CATALOGUE_TEST = "tests/catalogue.test.tsx"
+
+# UI-2. The pages of the catalogue. `uv run catalogue` shows the first of a project, which holds the shared one too.
+PROJECT_CATALOGUES = ("projects/*/*/src/catalogue/index.html", "projects/*/src/catalogue/index.html")
 CATALOGUE = "tools/interface/src/catalogue/"
 
-# UI-3. The one file of named colours and sizes.
+# UI-3. The files of named colours and sizes: the shared one, and one for the look of a project.
 TOKENS = "tools/interface/src/tokens.css"
+PROJECT_TOKENS = re.compile(r"projects/[^/]+(?:/[^/]+)?/src/tokens\.css")
 
 # CHK-4. Rules of the linter for TypeScript that guard a border: a comment cannot switch them off.
 NEVER_DISABLED = frozenset(

@@ -1,13 +1,13 @@
 import { type ReactNode, useState } from "react";
-import { Button, Card, Dialog, Difficulty, Frame, Hint, PickCard, Steady, Tip } from "../index.ts";
+import { Button, Card, Dialog, Frame, Hint, PickCard, Slot, Steady, Stepper, Tip } from "../index.ts";
 import type { Entry } from "./entry.ts";
 
-const DIFFICULTY = ["Easiest", "Standard", "Moderate", "Hard", "Hardest", "Extreme"] as const;
+const SCALE = ["Lowest", "Low", "Middle", "High", "Higher", "Highest"] as const;
 const nothing = (): void => undefined;
 
 function ScaleSample({ start }: { start: number }): ReactNode {
   const [at, setAt] = useState(start);
-  return <Difficulty label="Difficulty" steps={DIFFICULTY} at={at} onChange={setAt} />;
+  return <Stepper label="Scale" steps={SCALE} at={at} onChange={setAt} />;
 }
 
 function DialogSample({ mustAnswer, wide }: { mustAnswer: boolean; wide: boolean }): ReactNode {
@@ -37,20 +37,27 @@ function DialogSample({ mustAnswer, wide }: { mustAnswer: boolean; wide: boolean
   );
 }
 
+const LONG = "A place with a name that is far too long for the menu";
+
 function FrameSample(): ReactNode {
-  const [place, setPlace] = useState("Grand Melee");
-  const entry = (label: string, count?: number) => ({
+  const [place, setPlace] = useState("First place");
+  const entry = (label: string, waiting?: number) => ({
     label,
     current: place === label,
     onOpen: () => setPlace(label),
-    ...(count === undefined ? {} : { count }),
+    ...(waiting === undefined ? {} : { count: { number: waiting, of: "things waiting" } }),
   });
   return (
     <div className="sample-frame">
       <Frame
-        title="Crucible"
-        note="for Age of Empires II"
-        entries={[entry("Grand Melee"), entry("The Crucible", 2), { label: "Store", unavailable: "Not open yet" }]}
+        title="Title"
+        note="a note under it"
+        entries={[
+          entry("First place"),
+          entry("Second", 2),
+          entry(LONG, 120),
+          { label: "Closed", unavailable: "Not open yet" },
+        ]}
         foot="The foot of the menu"
       >
         <h2>{place}</h2>
@@ -60,18 +67,18 @@ function FrameSample(): ReactNode {
   );
 }
 
-export const CONTROLS: Entry[] = [
+const CONTROLS: Entry[] = [
   {
     part: Button,
     use: "Red for the thing to do, parchment for the rest, dashed when it cannot be used, and it says why.",
     states: {
       main: <Button label="Main" onPress={nothing} />,
       quiet: <Button label="Quiet" look="quiet" onPress={nothing} />,
-      "the one thing": <Button label="Play this map" look="big" onPress={nothing} />,
-      "with a hint": <Button label="Roll again" look="quiet" hint="Free, as often as you like" onPress={nothing} />,
-      unavailable: <Button label="Last map" look="quiet" unavailable="There is no map before this one" />,
+      "the one thing": <Button label="The one thing" look="big" onPress={nothing} />,
+      "with a hint": <Button label="With a hint" look="quiet" hint="What it does" onPress={nothing} />,
+      unavailable: <Button label="Unavailable" look="quiet" unavailable="Why it cannot be used" />,
       "one width for all its words": (
-        <Button label="Lock in" sizedFor={["Lock in", "Play battle III", "Cleared"]} onPress={nothing} />
+        <Button label="Short" sizedFor={["Short", "A much longer label"]} onPress={nothing} />
       ),
     },
   },
@@ -84,19 +91,19 @@ export const CONTROLS: Entry[] = [
           <h3>Plain</h3>
         </Card>
       ),
-      next: (
-        <Card label="Next battle" tone="next">
-          <h3>Next</h3>
+      marked: (
+        <Card label="Marked" tone="marked">
+          <h3>Marked</h3>
         </Card>
       ),
-      boss: (
-        <Card label="Boss" tone="boss">
-          <h3>Boss</h3>
+      dark: (
+        <Card label="Dark" tone="dark">
+          <h3>Dark</h3>
         </Card>
       ),
-      ally: (
-        <Card label="Your ally" tone="ally">
-          <h3>Ally</h3>
+      cool: (
+        <Card label="Cool" tone="cool">
+          <h3>Cool</h3>
         </Card>
       ),
     },
@@ -107,12 +114,12 @@ export const CONTROLS: Entry[] = [
     states: {
       "can be picked": (
         <PickCard onPick={nothing}>
-          <b>Head start</b>
+          <b>Pick me</b>
         </PickCard>
       ),
       unavailable: (
-        <PickCard unavailable="Already in your build">
-          <b>Far sight</b>
+        <PickCard unavailable="Already taken">
+          <b>Taken</b>
         </PickCard>
       ),
     },
@@ -127,7 +134,7 @@ export const CONTROLS: Entry[] = [
     },
   },
   {
-    part: Difficulty,
+    part: Stepper,
     use: "Arrows for one step, the bar for a jump. The name keeps the width of the longest.",
     states: {
       lowest: <ScaleSample start={0} />,
@@ -155,12 +162,8 @@ export const CONTROLS: Entry[] = [
     use: "Something that is only read, with a tooltip. Tab reaches it.",
     states: {
       "point at it or press Tab": (
-        <Hint
-          tip={{ title: "Next Crucible run", lines: ["Every third win opens one."] }}
-          label="Wins"
-          className="sample-marked"
-        >
-          2 more wins
+        <Hint tip={{ title: "A title", lines: ["What it says"] }} label="A figure" className="sample-marked">
+          Read this
         </Hint>
       ),
     },
@@ -171,12 +174,12 @@ export const CONTROLS: Entry[] = [
     states: {
       short: (
         <span className="sample-marked">
-          <Steady now="Fair" all={["Fair", "Generous"]} />
+          <Steady now="Short" all={["Short", "Much longer"]} />
         </span>
       ),
       long: (
         <span className="sample-marked">
-          <Steady now="Generous" all={["Fair", "Generous"]} />
+          <Steady now="Much longer" all={["Short", "Much longer"]} />
         </span>
       ),
     },
@@ -187,4 +190,39 @@ export const CONTROLS: Entry[] = [
     use: "The side menu and the pane. The open place is lit, and a count stands beside its name.",
     states: { "press an entry": <FrameSample /> },
   },
+  {
+    part: Slot,
+    wide: true,
+    use: "A place for one thing of yours: a picture and its lines. Fixed, it says why.",
+    states: {
+      tall: (
+        <Slot height="tall" picture={<span className="sample-picture" />} tip={{ title: "Tall" }} onPick={nothing}>
+          <b>Three lines</b>
+          <span>A detail</span>
+          <span>A level</span>
+        </Slot>
+      ),
+      marked: (
+        <Slot
+          height="tall"
+          marked
+          picture={<span className="sample-picture" />}
+          tip={{ title: "Marked" }}
+          onPick={nothing}
+        >
+          <b>Changed</b>
+          <span>A detail</span>
+        </Slot>
+      ),
+      "fixed, with a long name": (
+        <span className="sample-narrow">
+          <Slot height="short" picture={<span className="sample-picture" />} tip={{ title: "Fixed" }} fixed>
+            <b>A name that is far too long for its slot</b>
+          </Slot>
+        </span>
+      ),
+    },
+  },
 ];
+
+export const SHARED: Record<string, Entry[]> = { Controls: CONTROLS };

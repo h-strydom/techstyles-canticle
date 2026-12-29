@@ -1,35 +1,38 @@
-"""UI-2: every shared part has its entry in the catalogue, where all of them can be seen.
+"""UI-2: every shared part is shown in a catalogue.
 
-That the catalogue renders is what its own test says, and the check `pages` builds it.
+The parts are what an `index.ts` of parts exports. A test of its package compares these values with the parts that
+the catalogue shows, so that no way of writing an export gets past. What is left here is that nothing stands beside
+that list, and that the test is there.
 """
 
+import posixpath
 import re
 from collections.abc import Iterator
 
 from checks.context import Context
 from checks.problem import Problem
-from checks.settings import CATALOGUE, SHARED_PARTS
-from checks.source import line_of, without_comments
+from checks.settings import CATALOGUE_TEST, PARTS_FILE, PARTS_INDEX
+from checks.source import without_comments
 
 RULE = "UI-2"
-# A part is a function with a capital and a small letter: a list of names in capitals is not one.
-PART = re.compile(r"^export (?:default )?(?:async )?(?:function|const|class) (?P<name>[A-Z][a-z]\w*)", re.MULTILINE)
-ENTRY = re.compile(r"\bpart:\s*(?P<name>\w+)")
+# An export of values from a file beside the list. `export type {` gives no part.
+EXPORTED = re.compile(r"""\bexport\s*(?:\*|\{[^}]*\})\s*from\s*["']\./(?P<file>[\w-]+\.tsx)["']""")
+WHOLE = re.compile(r"""\bimport\s*\*\s*as\s+\w+\s+from\s*["']\.\./src/(?:parts/)?index\.ts["']""")
+
+
+def _code(context: Context, path: str) -> str:
+    return without_comments(path, context.tree.text(path) or "") if context.tree.has(path) else ""
 
 
 def check(context: Context) -> Iterator[Problem]:
-    """Report each shared part that no entry of the catalogue shows."""
-    parts: list[tuple[str, int, str]] = []
-    shown: set[str] = set()
-    for path, text in context.tree.ours(".ts", ".tsx"):
-        if not path.startswith(SHARED_PARTS):
-            continue
-        code = without_comments(path, text)
-        if path.startswith(CATALOGUE):
-            shown.update(found["name"] for found in ENTRY.finditer(code))
-        elif path.endswith(".tsx"):
-            parts += [(path, line_of(code, found.start()), found["name"]) for found in PART.finditer(code)]
-    for path, line, name in parts:
-        if name not in shown:
-            text = f"{name} is not in the catalogue. Add an entry with `part: {name}` and its states in {CATALOGUE}."
-            yield Problem(path, line, RULE, text)
+    """Report a file of parts that its list does not name, and a list without its test."""
+    for path in context.tree.files:
+        if PARTS_FILE.fullmatch(path):
+            index = f"{posixpath.dirname(path)}/index.ts"
+            if posixpath.basename(path) not in EXPORTED.findall(_code(context, index)):
+                yield Problem(path, 1, RULE, f"Export the parts of this file in {index}, or move it out of the parts.")
+        elif PARTS_INDEX.fullmatch(path):
+            test = f"{path.partition('/src/')[0]}/{CATALOGUE_TEST}"
+            if not WHOLE.search(_code(context, test)):
+                text = f"{test} compares all of this list with the catalogue. Import it there with `import * as`."
+                yield Problem(path, 1, RULE, text)

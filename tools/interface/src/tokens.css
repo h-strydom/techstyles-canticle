@@ -20,15 +20,13 @@
   --light: #fbf3df;
   --raised: #fffaf0;
   --sunk: #e6d6b0;
-  --tag: #efdfb4;
   --off: #d9c9a0;
   --off-ink: #4a3a22;
   --edge: #b8862b;
   --edge-dark: #8a6a2e;
-  --edge-soft: #b8a070;
   --gold: #d4a64a;
   --gold-bright: #f0c75a;
-  --ally: #eef2f4;
+  --cool: #eef2f4;
 
   /* The red of what can be pressed, and the gold on it */
   --action: linear-gradient(#a3221a, #79140d);
@@ -41,8 +39,9 @@
   --passed: #c8704a;
 
   /* Dark grounds */
-  --boss: linear-gradient(#3a100c, #1a0705);
-  --boss-ink: #f6e7c4;
+  --dark: linear-gradient(#3a100c, #1a0705);
+  --cool-edge: #1f5f9a;
+  --dark-ink: #f6e7c4;
   --wood: linear-gradient(#5b4128, #3a2717 70%, #2e1f12);
   --night: #2a2016;
   --night-fade: linear-gradient(170deg, #4a3a26, #1a140d);
@@ -50,32 +49,6 @@
   --backdrop: rgb(30 20 10 / 62%);
   --logo-ink: #f1d38c;
   --logo-note: #e3cc9a;
-  --frame-bg: #1c130a;
-
-  /* Modifiers: text and sign, then the ground behind them */
-  --global: #1d4f7c;
-  --global-bg: #dbe6ef;
-  --boon: #1f5a0f;
-  --boon-bg: #dfecc6;
-  --curse: #8c1426;
-  --curse-bg: #f5d4d2;
-  --on-curse: #fff;
-
-  /* Rarity */
-  --normal: #6a6760;
-  --improved: #2a7a1a;
-  --perfect: #a35f00;
-  --magic: #2a7a1a;
-  --rare: #2a66c4;
-  --epic: #7c37b8;
-  --legendary: #b3261b;
-  --unique: #9a5200;
-
-  /* Rewards */
-  --glory: #c28c0a;
-  --shard: linear-gradient(#5aa8d8, #1f5f8a);
-  --item: #7c37b8;
-  --estimate: #c18a10;
 
   /* Space, from tight to wide */
   --space-1: 0.2em;
@@ -91,45 +64,25 @@
   --focus: 3px solid #1f5f9a;
   --focus-gap: 2px;
   --round: 1em;
-  --round-shield: 0.2em 0.2em 0.9em 0.9em;
-  --point: 0.55em;
   --shadow: 0 2px 6px rgb(0 0 0 / 35%);
   --shadow-high: 0 16px 40px rgb(0 0 0 / 50%);
   --shadow-menu: 6px 0 20px rgb(0 0 0 / 50%);
-  --shadow-art: drop-shadow(0 2px 3px rgb(0 0 0 / 50%));
   --shadow-logo: 0 2px 0 #6b4a16, 0 4px 10px rgb(0 0 0 / 70%);
   --glow: 0 0 0 2px #7a1e14, 0 0 12px rgb(240 199 90 / 90%);
   --glow-current: 0 0 0 2px #2a1d0e, 0 0 14px #f0c75a;
-  --glow-unique: 0 0 8px #9a5200;
 
   /* Parts with a fixed size, so that nothing around them moves */
   --menu-width: 15.5em;
   --control: 2em;
   --menu-item: 2.4em;
   --count: 1.6em;
-  --chip: 1.65em;
-  --sign: 1.25em;
-  --shield-s: 1.7em;
-  --shield-m: 2.6em;
-  --shield-l: 3.7em;
-  --tile: 10em;
-  --dials: 3.3em;
-  --picture: 2.8em;
-  --picture-s: 2em;
-  --pip: 0.55em;
-  --pip-small: 0.45em;
-  --mark: 0.8em;
-  --reward-sign: 1em;
+  --sample: 10em;
+  --sample-frame: 26em;
   --sheet: 76em;
-  --estimate-width: 6.5em;
-  --estimate-height: 1.6em;
-  --estimate-width-large: 10em;
-  --estimate-height-large: 2.6em;
   --stepper-button: 1.9em;
   --stepper-bar: 0.7em;
-  --slot: 4.2em;
-  --slot-item: 2.6em;
-  --slot-boon: 1.9em;
+  --slot-tall: 4.2em;
+  --slot-short: 2.6em;
   --dialog: 32em;
   --dialog-wide: 64em;
   --tip-width: 22em;

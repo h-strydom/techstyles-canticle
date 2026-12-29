@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Hint } from "./tip.tsx";
+import { Hint } from "interface";
 import "./map.css";
 
 export interface Goal {
