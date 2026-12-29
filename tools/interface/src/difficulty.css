@@ -1,0 +1,57 @@
+.difficulty {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+.difficulty > button {
+  width: var(--stepper-button);
+  height: var(--stepper-button);
+  padding: 0;
+  cursor: pointer;
+  font-size: var(--text-small);
+  color: var(--light);
+  background: var(--action);
+  border: var(--line) solid var(--gold);
+}
+.difficulty > button:hover {
+  background: var(--action-hover);
+}
+.difficulty > button[aria-disabled="true"] {
+  cursor: default;
+  color: var(--muted);
+  background: var(--sunk);
+  border-color: var(--edge-soft);
+}
+.difficulty output {
+  text-align: center;
+  font-size: var(--text-large);
+  font-weight: bold;
+  font-variant: small-caps;
+}
+.difficulty-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--line-frame);
+  height: var(--stepper-bar);
+}
+.difficulty-bar input {
+  flex: 1;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: var(--sunk);
+  border: var(--line) solid var(--edge-dark);
+}
+.difficulty-bar input.passed {
+  background: var(--passed);
+}
+.difficulty-bar input:checked {
+  background: var(--chosen);
+}

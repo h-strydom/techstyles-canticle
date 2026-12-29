@@ -16,7 +16,7 @@ Every shared interface part has a page in the visible catalogue. A page that doe
 
 - Source: [Storybook, writing tests](https://storybook.js.org/docs/writing-tests)
 - Mark: our own judgement
-- Check: reviewer, until the first shared parts bring the catalogue and its check
+- Check: in place (`catalogue`) for a part without an entry. A test of the parts renders the catalogue, and [UI-9](#ui-9) builds its page. A reviewer looks whether an entry shows every state. `uv run catalogue` opens it.
 
 ### UI-3
 
@@ -65,3 +65,11 @@ No file and no export lies unused.
 - Source: [knip](https://knip.dev/)
 - Mark: our own judgement
 - Check: in place (`ts-dependencies`)
+
+### UI-9
+
+A web page is only the frame of a program: an `index.html` in the `src/` of a package, with one element for the program and one script of its own. The builder, [Vite](https://vite.dev/), takes no settings file.
+
+- Source: [Vite, index.html](https://vite.dev/guide/#index-html-and-project-root)
+- Mark: our own judgement
+- Check: in place (`pages`) for what a page holds, and the full run builds each page. A settings file of the builder is refused as for the other programs ([CHK-4](checks.md#chk-4)).

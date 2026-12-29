@@ -1,0 +1,17 @@
+[project]
+name = "interface-art"
+version = "0.1.0"
+description = "Copies the pictures of the game that the shared parts show"
+requires-python = ">=3.13,<3.14"
+license = "GPL-3.0-only"
+dependencies = ["pillow>=12,<13"]
+
+[project.scripts]
+interface-art = "interface_art.keep:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "interface_art"

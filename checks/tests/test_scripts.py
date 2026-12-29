@@ -1,19 +1,21 @@
 """The accepted example of TypeScript passes every check that reads it."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from checks import node
+from checks import catalogue_command, node
 from checks.command import check_staged, main, run_checks
 from checks.commands import ToolFailedError
 from checks.registry import CHECKS
 from repo import Repo, everything
-from screens import APP, SCREEN, SCREEN_CODE, add_screens
+from screens import APP, PARTS, SCREEN, SCREEN_CODE, add_screens
 
 READ_SCRIPTS = (
     *("layout", "languages", "size", "copies", "private", "exceptions", "imports"),
     *("typescript", "ts-lint", "ts-style", "tokens", "ts-dependencies", "tests"),
+    *("catalogue", "pages", "borrowed"),
 )
 
 
@@ -90,6 +92,50 @@ def test_a_lock_file_from_elsewhere_is_not_installed(repo: Repo) -> None:
     repo.write("package-lock.json", '{"packages": {"node_modules/a": {"resolved": "git+https://example.org/a"}}}\n')
     with pytest.raises(ToolFailedError, match="npm registry"):
         node.install(repo.root)
+
+
+def test_a_picture_of_the_games_is_imported_by_its_path(repo: Repo) -> None:
+    add_screens(repo)
+    art = '"../../../borrowed/game-art/civs/franks.webp"'
+    repo.write(f"{APP}/art.ts", f"export {{ default as franks }} from {art};\n")
+    assert _refused(repo, "imports") == []
+    repo.write(f"{APP}/art.ts", f"export {{ default as franks }} from {art.replace('.webp', '.ts')};\n")
+    assert _refused(repo, "imports") == [(f"{APP}/art.ts", "LAY-7")]
+
+
+def test_a_part_in_a_comment_is_not_in_the_catalogue(repo: Repo) -> None:
+    add_screens(repo)
+    repo.write(f"{PARTS}/catalogue/entries.ts", "// { part: Button }\n")
+    assert _refused(repo, "catalogue") == [(f"{PARTS}/button.tsx", "UI-2")]
+
+
+def test_the_command_serves_the_catalogue(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    started: list[list[str]] = []
+
+    def serve(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        started.append(command)
+        return subprocess.CompletedProcess(command, 0)
+
+    def command(_: Path, *arguments: str) -> list[str]:
+        return list(arguments)
+
+    monkeypatch.setattr(node, "command", command)
+    monkeypatch.setattr(subprocess, "run", serve)
+    assert catalogue_command.main(["--port", "4000"]) == 0
+    assert started[0][-2:] == ["--port", "4000"]
+
+    def stopped(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(subprocess, "run", stopped)
+    assert catalogue_command.main([]) == 0
+
+    def no_packages(*_: object) -> list[str]:
+        raise ToolFailedError("no packages")
+
+    monkeypatch.setattr(node, "command", no_packages)
+    assert catalogue_command.main([]) == 2
+    assert "no packages" in capsys.readouterr().out
 
 
 def test_the_style_sheets_of_installed_python_packages_are_left_alone(repo: Repo) -> None:

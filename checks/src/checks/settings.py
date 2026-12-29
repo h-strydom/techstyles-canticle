@@ -36,6 +36,9 @@ RAW_CONTROLS = (
     *("optgroup", "option", "progress", "select", "summary", "textarea"),
 )
 
+# UI-2. Where each shared part is shown.
+CATALOGUE = "tools/interface/src/catalogue/"
+
 # UI-3. The one file of named colours and sizes.
 TOKENS = "tools/interface/src/tokens.css"
 
@@ -86,7 +89,7 @@ MAY_BE_EXCEPTED = frozenset({"SIZ-1", "SHA-1", "COM-7/details"})
 # A .bib file lists literature. It is plain text, so `private`, `secrets` and `size` read it. A reviewer opens links.
 # An .ai file is empty: the game lists a computer player by its name. The .per file beside it holds the rules.
 KNOWN_ENDINGS = frozenset(
-    {".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua", ".ts", ".tsx", ".css"}
+    {".ai", ".bib", ".py", ".md", ".json", ".yml", ".per", ".xs", ".rms", ".lua", ".ts", ".tsx", ".css", ".html"}
 )
 KNOWN_NAMES = frozenset({"pyproject.toml", "py.typed", "package.json"})
 KNOWN_FILES = frozenset(
@@ -107,8 +110,8 @@ KNOWN_FILES = frozenset(
 # The package that brings the language adds its checks, and moves the ending to the list above.
 LOCKED_LANGUAGES = {
     "Rust": ((".rs", "cargo.toml", "cargo.lock"), "RS-1", "standards/rust.md"),
-    "JavaScript, a web page or another kind of style sheet": (
-        (".jsx", ".html", ".scss", ".vue", ".svelte", ".mts", ".cts", ".js", ".mjs", ".cjs"),
+    "JavaScript or another kind of style sheet": (
+        (".jsx", ".htm", ".scss", ".vue", ".svelte", ".mts", ".cts", ".js", ".mjs", ".cjs"),
         "UI-7",
         "standards/react.md",
     ),

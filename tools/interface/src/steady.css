@@ -1,0 +1,11 @@
+/* All words lie in one cell, so the widest sets the width, and only the present one is seen. */
+.steady {
+  display: inline-grid;
+}
+.steady > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.steady-room {
+  visibility: hidden;
+}

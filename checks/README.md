@@ -20,6 +20,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 | `uv run check --recheck` | Lists the findings that were not tested on the current build of the game |
 | `uv run ruff format` | Puts Python in our format |
 | `uv run check --format` | Puts TypeScript and CSS in our format |
+| `uv run catalogue` | Shows every shared part in the browser ([UI-2](../standards/react.md#ui-2)) |
 
 The checks on TypeScript do nothing while there is no such file. The quick run has the format, the tokens, the imports and the rules of the linter that need no types.
 
@@ -55,4 +56,4 @@ The linter finds the shared parts in `tools/interface/` and the door of an app i
 
 ## Open a language
 
-Rust, JavaScript and web pages are refused until their checks exist. The first package adds the checks that the file with the rules names, puts them in the registry, and moves its file endings to the list of known kinds in [settings.py](src/checks/settings.py). It also changes `locked` to `in place` in those rules. TypeScript was opened this way ([decision 0023](../standards/decisions/0023-typescript-with-react.md)).
+Rust and JavaScript are refused until their checks exist. The first package adds the checks that the file with the rules names, puts them in the registry, and moves its file endings to the list of known kinds in [settings.py](src/checks/settings.py). It also changes `locked` to `in place` in those rules. TypeScript was opened this way ([decision 0023](../standards/decisions/0023-typescript-with-react.md)).

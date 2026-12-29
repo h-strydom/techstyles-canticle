@@ -15,7 +15,6 @@ from checks.tree import working_tree
 from checks.ts_tested import needs_node
 from repo import ROOT, Repo
 
-REACT = ("react", "react-dom")
 SETTINGS = ("tsconfig.json", "biome.json", ".oxlintrc.json")
 PARTS = "tools/interface/src"
 APP = "projects/crucible/src"
@@ -70,6 +69,24 @@ export function Screen(): ReactNode {
 }
 """
 
+PAGE = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Crucible</title>
+  </head>
+  <body>
+    <div id="screen"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+"""
+
+ENTRIES = """import { Button } from "../button.tsx";
+
+export const ENTRIES = [{ part: Button }];
+"""
+
 MAIN = """import { createRoot } from "react-dom/client";
 import { Screen } from "./screen.tsx";
 import "./look.css";
@@ -114,9 +131,14 @@ test("shows the screen where the page has a place for it", async () => {
 BUTTON_TEST = """import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { Button } from "../src/button.tsx";
+import { ENTRIES } from "../src/catalogue/entries.ts";
 
 test("shows its text", () => {
   expect(renderToStaticMarkup(<Button text="Roll" onPress={() => undefined} />)).toContain("Roll");
+});
+
+test("is shown in the catalogue", () => {
+  expect(ENTRIES.map((entry) => entry.part)).toContain(Button);
 });
 """
 
@@ -129,16 +151,18 @@ def _package(name: str, exports: dict[str, str], dependencies: dict[str, str]) -
 FILES = {
     "tools/interface/package.json": _package(
         "interface",
-        {".": "./src/button.tsx", "./tokens.css": "./src/tokens.css"},
+        {".": "./src/button.tsx", "./catalogue": "./src/catalogue/entries.ts", "./tokens.css": "./src/tokens.css"},
         {"react": "19.3.1", "react-dom": "19.3.1"},
     ),
     f"{PARTS}/button.tsx": BUTTON,
+    f"{PARTS}/catalogue/entries.ts": ENTRIES,
     f"{PARTS}/tokens.css": TOKENS,
     "tools/interface/tests/button.test.tsx": BUTTON_TEST,
     "projects/crucible/package.json": _package(
         "crucible", {".": "./src/main.tsx"}, {"interface": "*", "react": "19.3.1", "react-dom": "19.3.1"}
     ),
     f"{APP}/door.ts": DOOR,
+    f"{APP}/index.html": PAGE,
     f"{APP}/look.css": LOOK,
     f"{APP}/main.tsx": MAIN,
     SCREEN: SCREEN_CODE,
@@ -170,9 +194,6 @@ def add_screens(repo: Repo) -> None:
     repo.write("package-lock.json", (ROOT / "package-lock.json").read_text(encoding="utf-8"))
     package = cast("dict[str, object]", json.loads((ROOT / "package.json").read_text(encoding="utf-8")))
     package["workspaces"] = sorted(WORKSPACES.values())
-    # The real root holds React for this example only. Here the two packages declare it, as real ones will.
-    tools = cast("dict[str, str]", package["devDependencies"])
-    package["devDependencies"] = {name: version for name, version in tools.items() if name not in REACT}
     package["knip"] = {"workspaces": {".": {"ignoreDependencies": ["@biomejs/biome", "oxlint", "oxlint-tsgolint"]}}}
     repo.write("package.json", json.dumps(package, indent=2) + "\n")
     repo.write(".gitignore", "node_modules/\n__pycache__/\n")

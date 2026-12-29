@@ -3,18 +3,18 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "workspaces": [],
+  "workspaces": ["tools/interface"],
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
     "knip": "6.59.0",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
     "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "knip": {
@@ -23,9 +23,7 @@
         "ignoreDependencies": [
           "@biomejs/biome",
           "oxlint",
-          "oxlint-tsgolint",
-          "react",
-          "react-dom"
+          "oxlint-tsgolint"
         ]
       }
     }

@@ -1,0 +1,22 @@
+.shield {
+  display: inline-block;
+  flex: none;
+  width: var(--shield-m);
+  height: var(--shield-m);
+  cursor: help;
+  filter: var(--shadow-art);
+}
+.shield img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.shield.large {
+  width: var(--shield-l);
+  height: var(--shield-l);
+}
+.shield.small {
+  width: var(--shield-s);
+  height: var(--shield-s);
+}

@@ -1,0 +1,76 @@
+.estimate {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  cursor: help;
+}
+.estimate svg {
+  flex: none;
+  width: var(--estimate-width);
+  height: var(--estimate-height);
+}
+.estimate.large svg {
+  width: var(--estimate-width-large);
+  height: var(--estimate-height-large);
+}
+.estimate rect {
+  vector-effect: non-scaling-stroke;
+}
+.estimate-room {
+  fill: var(--sunk);
+  stroke: var(--edge-dark);
+}
+.estimate-fill {
+  fill: var(--estimate);
+}
+.estimate-word {
+  font-size: var(--text-figure);
+  font-weight: bold;
+  font-variant: small-caps;
+  line-height: 1;
+  text-align: left;
+}
+.estimate.large .estimate-word {
+  font-size: var(--text-title);
+}
+.rewards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rewards li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.rewards i,
+.rewards img {
+  flex: none;
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+  object-fit: contain;
+}
+.reward-glory {
+  background: var(--glory);
+  clip-path: polygon(50% 0, 63% 34%, 100% 36%, 71% 59%, 81% 95%, 50% 74%, 19% 95%, 29% 59%, 0 36%, 37% 34%);
+}
+.reward-shard {
+  background: var(--shard);
+  clip-path: polygon(50% 0, 100% 40%, 75% 100%, 25% 100%, 0 40%);
+}
+.reward-item {
+  background: var(--item);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.amounts li {
+  font-size: var(--text-large);
+}
+.amount {
+  min-width: var(--amount);
+  text-align: right;
+}

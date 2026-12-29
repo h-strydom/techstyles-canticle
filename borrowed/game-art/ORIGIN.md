@@ -1,0 +1,17 @@
+# Art of AoE2 DE
+
+Source: Age of Empires II: Definitive Edition, Steam, an installed copy of the owner
+Version: build 26272505
+Date: 2026-12-29
+
+The command `uv run interface-art INSTALLATION borrowed/game-art` of [tools/interface](../../tools/interface/README.md) made everything here but this file and the notice. Why it is here: [decision 0007](../../standards/decisions/0007-game-art-is-in-the-repository.md). Each picture is shrunk and saved as WebP.
+
+| Folder | What |
+|---|---|
+| `civs/` | Shields of civilisations |
+| `maps/` | Pictures of maps |
+| `modes/`, `icons/` | The sign of a goal, and the crown |
+| `items/`, `tech/` | Icons of technologies and units, for items and pieces |
+| `menu/` | The picture behind the side menu |
+
+It holds only what the catalogue of the shared parts shows. A screen that needs more adds it to the command.

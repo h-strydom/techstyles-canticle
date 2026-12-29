@@ -1,0 +1,69 @@
+/* The page of the catalogue only places the parts. */
+.catalogue {
+  height: 100vh;
+  overflow: auto;
+  padding: var(--space-5);
+  background: var(--parch);
+}
+.catalogue > * {
+  max-width: var(--sheet);
+  margin: 0 auto var(--space-4);
+}
+.catalogue > section > h3 {
+  margin-bottom: var(--space-3);
+}
+.entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.entry {
+  display: grid;
+}
+.entry.wide {
+  grid-column: 1 / -1;
+}
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-3) 0;
+  list-style: none;
+}
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: var(--tile);
+  max-width: 100%;
+}
+.state:has(.for-everyone, .frame) {
+  width: 100%;
+}
+.state > small {
+  color: var(--muted);
+}
+.entry > .card > p,
+.catalogue footer {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.sample-narrow {
+  display: inline-flex;
+  width: var(--tile);
+}
+.sample-marked {
+  outline: var(--line) dashed var(--edge);
+}
+.sample-tip {
+  cursor: help;
+  background: var(--light);
+  border: var(--line) dashed var(--edge-dark);
+}
+.sample-frame {
+  width: 100%;
+  height: var(--tip-width);
+}

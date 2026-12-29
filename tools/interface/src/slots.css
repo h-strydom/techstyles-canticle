@@ -1,0 +1,91 @@
+.slot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  cursor: pointer;
+  line-height: 1.1;
+  text-align: left;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.slot:hover {
+  border-color: var(--head);
+  background: var(--raised);
+}
+.slot[aria-disabled="true"] {
+  cursor: default;
+}
+.slot[aria-disabled="true"]:hover {
+  border-color: var(--edge);
+  background: var(--light);
+}
+.slot.piece {
+  height: var(--slot);
+}
+.slot.item {
+  height: var(--slot-item);
+}
+.slot.swapped {
+  outline: var(--line-strong) dashed var(--head);
+  outline-offset: calc(-2 * var(--line-strong));
+}
+.slot:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-gap);
+}
+.slot .picture,
+.slot-shield {
+  flex: none;
+  width: var(--picture-s);
+  height: var(--picture-s);
+  object-fit: contain;
+}
+.slot .picture {
+  border-width: var(--line-strong);
+}
+.slot-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.slot-text .rarity {
+  gap: var(--space-1);
+  font-size: var(--text-tiny);
+}
+.slot-text .rarity i {
+  width: var(--pip-small);
+  height: var(--pip-small);
+}
+.slot-text > b,
+.slot-text > span:not(.rarity) {
+  overflow: hidden;
+  font-size: var(--text-tiny);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.boon-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--slot-boon);
+}
+.boon-slot .modifier,
+.boon-open {
+  width: 100%;
+}
+.boon-open {
+  display: flex;
+  align-items: center;
+  height: var(--chip);
+  padding: 0 var(--space-3);
+  font-size: var(--text-small);
+  color: var(--muted);
+  border: var(--line) dashed var(--boon);
+  border-radius: var(--round-shield);
+}

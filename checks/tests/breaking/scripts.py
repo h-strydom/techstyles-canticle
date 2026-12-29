@@ -7,6 +7,7 @@ from screens import APP, PARTS, SCREEN, TEST, add_screens, mark_installed
 LOOK = f"{APP}/look.css"
 DOOR = f"{APP}/door.ts"
 OTHER = f"{APP}/other.tsx"
+PAGE = f"{APP}/index.html"
 
 
 def _add(repo: Repo, path: str, code: str) -> None:
@@ -215,6 +216,51 @@ def exception_from_the_shared_parts(repo: Repo) -> None:
 @refused("CHK-4", "languages", "would change a check")
 def settings_of_one_package(repo: Repo) -> None:
     _add(repo, "projects/crucible/tsconfig.json", "{}\n")
+
+
+@refused("UI-2", "catalogue", "Spare is not in the catalogue")
+def part_without_an_entry(repo: Repo) -> None:
+    _add(repo, f"{PARTS}/spare.tsx", "export function Spare(): null {\n  return null;\n}\n")
+
+
+@refused("UI-9", "pages", "A page has no <button>")
+def page_with_a_control(repo: Repo) -> None:
+    _change(repo, PAGE, '<div id="screen"></div>', '<div id="screen"></div><button></button>')
+
+
+@refused("UI-9", "pages", "has no `onload`")
+def page_with_code_in_an_attribute(repo: Repo) -> None:
+    _change(repo, PAGE, "<body>", '<body onload="run()">')
+
+
+@refused("UI-9", "pages", "no text and no code of its own")
+def page_with_code_of_its_own(repo: Repo) -> None:
+    _change(repo, PAGE, 'src="./main.tsx"></script>', 'src="./main.tsx">run();</script>')
+
+
+@refused("UI-9", "pages", 'type="module" with a src')
+def page_with_a_script_from_elsewhere(repo: Repo) -> None:
+    _change(repo, PAGE, "./main.tsx", "https://example.org/a.ts")
+
+
+@refused("UI-9", "pages", "A page has one script")
+def page_without_a_program(repo: Repo) -> None:
+    _change(repo, PAGE, '<script type="module" src="./main.tsx"></script>', "")
+
+
+@refused("UI-9", "pages", "A web page is an index.html")
+def page_beside_the_program(repo: Repo) -> None:
+    _add(repo, f"{APP}/help.html", "<p>help</p>\n")
+
+
+@refused("UI-9", "pages", "This page does not build")
+def page_that_does_not_build(repo: Repo) -> None:
+    _change(repo, PAGE, "./main.tsx", "./missing.tsx")
+
+
+@refused("CHK-4", "languages", "would change a check")
+def settings_of_the_builder(repo: Repo) -> None:
+    _add(repo, "projects/crucible/vite.config.ts", "export default {};\n")
 
 
 @refused("UI-7", "languages", "JavaScript")
