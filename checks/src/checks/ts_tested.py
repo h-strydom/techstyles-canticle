@@ -13,6 +13,7 @@ from checks.script_imports import package_names
 from checks.source import SCRIPTS, STYLES
 
 RULE = "TST-3"
+RAN = frozenset({"passed", "failed"})
 REPORT = "results.json"
 LINES = "lcov.info"
 PACKAGE_FILES = frozenset({"package.json", "package-lock.json", ".npmrc"})
@@ -47,9 +48,12 @@ class _Results(TypedDict):
 def _failures(context: Context, results: _Results) -> Iterator[Problem]:
     root = context.repository.resolve()
     for suite in results["testResults"]:
+        path = Path(suite["name"]).resolve().relative_to(root).as_posix()
+        for each in suite["assertionResults"]:
+            if each["status"] not in RAN:  # TST-6, however the test was switched off.
+                yield Problem(path, 1, "TST-6", f"This test did not run: {each['fullName']}")
         if suite["status"] == "passed":
             continue
-        path = Path(suite["name"]).resolve().relative_to(root).as_posix()
         failed = [each["fullName"] for each in suite["assertionResults"] if each["status"] == "failed"]
         for name in failed or [f"the file does not load: {suite['message']}"]:
             yield Problem(path, 1, RULE, f"This test fails: {name}")

@@ -8,7 +8,7 @@ import re
 from collections.abc import Iterator
 from typing import NotRequired, TypedDict, cast
 
-from checks import node
+from checks import node, ts_switches
 from checks.commands import run_for_report
 from checks.context import Context
 from checks.problem import Problem
@@ -63,6 +63,7 @@ def check(context: Context) -> Iterator[Problem]:
     """Report errors and warnings alike."""
     if not any(True for _ in context.tree.ours(*SCRIPTS)):
         return
+    yield from ts_switches.check(context)
     types = () if context.staged else ("--type-aware",)
     command = node.command(
         context.repository,

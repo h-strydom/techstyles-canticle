@@ -121,6 +121,12 @@ def test_that_expects_nothing(repo: Repo) -> None:
     _add(repo, TEST, 'test("looks", () => {\n  roll();\n});\n')
 
 
+@refused("TST-6", "tests", "did not run")
+def test_that_is_switched_off_through_a_name(repo: Repo) -> None:
+    code = 'const off = { skip: true };\ntest("waits", off, () => {\n  expect(1).toBe(1);\n});\n'
+    _add(repo, TEST, code)
+
+
 @refused("CHK-4", "ts-lint", "disable directive")
 def exception_that_covers_nothing(repo: Repo) -> None:
     _add(repo, DOOR, "// oxlint-disable-next-line no-debugger -- there was one\nexport const calm = 1;\n")
@@ -326,6 +332,12 @@ def address_that_reaches_past(repo: Repo) -> None:
 @refused("LAY-7", "imports", "A relative import stays in its package")
 def glob_that_reaches_past(repo: Repo) -> None:
     _add(repo, OTHER, f'export const reach = import.meta.glob(["./*.ts", "{AWAY}"]);\n')
+
+
+@refused("LAY-7", "imports", "A relative import stays in its package")
+def template_import_that_reaches_past(repo: Repo) -> None:
+    name = AWAY.replace("button", "${name}")
+    _add(repo, OTHER, f"export const reach = (name: string): Promise<unknown> => import(`{name}`);\n")
 
 
 @refused("UI-7", "languages", "JavaScript")

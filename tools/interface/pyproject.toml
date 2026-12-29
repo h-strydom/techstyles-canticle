@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Copies the pictures of the game that the shared parts show"
 requires-python = ">=3.13,<3.14"
 license = "GPL-3.0-only"
-dependencies = ["pillow>=12,<13"]
+dependencies = ["pillow>=13,<14"]
 
 [project.scripts]
 interface-art = "interface_art.keep:main"

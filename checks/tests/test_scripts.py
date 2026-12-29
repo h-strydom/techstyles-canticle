@@ -146,3 +146,45 @@ def test_the_style_sheets_of_installed_python_packages_are_left_alone(repo: Repo
     repo.write(".gitignore", "node_modules/\n__pycache__/\n.venv/\n")
     repo.write(".venv/lib/package/style.css", "a{color:red !important}\n")
     assert _refused(repo, "ts-style") == []
+
+
+SWITCHED_OFF = (
+    'test.skipIf(true)("a", one);',
+    'test.runIf(false)("b", one);',
+    'it.fails("c", one);',
+    'test.concurrent.fails("d", one);',
+    'test("e", { skip: true }, one);',
+    'it("f", { timeout: 9, todo: true }, one);',
+    'describe("g", { "only": true }, group);',
+    'test.each([1])("h", { fails: true }, one);',
+    'test("i", { skip }, one);',
+    'describe.skipIf(process.platform === "win32")("j", group);',
+    'test["skip"]("z", one);',
+    'const own = test.extend({});\nown.skipIf(true)("k", one);',
+)
+STILL_RUNS = (
+    'test("skip: true", one);',
+    'test("n", { timeout: 9 }, () => expect({ skip: true, only: 1 }).toBeDefined());',
+    '// test.skipIf(true)("o", one);',
+    'test("test.fails(", one);',
+    'test.each([{ skip: 1 }])("p", one);',
+    "expect(rows.only).toBe(list.skip(1));",
+    "core.fails();",
+    "rows.map(({ skip }) => skip);",
+)
+
+
+def test_every_way_to_switch_off_a_script_test_is_refused(repo: Repo) -> None:
+    add_screens(repo)
+    path = "projects/crucible/tests/off.test.ts"
+    lines = "\n".join([*SWITCHED_OFF, *STILL_RUNS]).split("\n")
+    repo.write(path, "\n".join(lines) + "\n")
+    checks = [check for check in CHECKS if check.name == "ts-lint"]
+    found = {
+        p.line
+        for p in run_checks(everything(repo), checks, print)
+        if p.path == path and "switches a test off" in p.message
+    }
+    off = {number for number, line in enumerate(lines, 1) if any(line in case.split("\n") for case in SWITCHED_OFF)}
+    assert off - found == {lines.index("const own = test.extend({});") + 1}
+    assert found - off == set()

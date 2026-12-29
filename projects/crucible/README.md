@@ -214,6 +214,6 @@ On Linux the same command makes a file that passes the same self-test. Its windo
 |---|---|---|
 | [AoE2ScenarioParser](https://github.com/KSneijders/AoE2ScenarioParser) 0.9.9 | Writes the scenario | GPL-3.0 ([decision 0011](../../standards/decisions/0011-the-scenario-parser-is-gpl.md)) |
 | [pywebview](https://pywebview.flowrl.com/) 6.2.1 | The window | BSD-3-Clause |
-| [Pillow](https://python-pillow.org/) 12 | Draws the pictures of maps | MIT-CMU |
+| [Pillow](https://python-pillow.org/) 13 | Draws the pictures of maps | MIT-CMU |
 | pythonnet, clr_loader, bottle, proxy_tools | Come with pywebview | MIT |
 | [PyInstaller](https://pyinstaller.org/) 6.22.3 | Packs the file. Only for building | GPL-2.0 or later, with an exception that lets the packed program have any licence. Its hooks are partly Apache-2.0 |

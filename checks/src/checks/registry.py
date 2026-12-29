@@ -82,5 +82,5 @@ CHECKS = (
     Check("ts-dependencies", frozenset({"LAY-7", "UI-8", "CHK-4"}), ts_dependencies.check, quick=False),
     Check("imports", frozenset({"LAY-1", "LAY-2", "LAY-3", "LAY-7"}), imports.check),
     Check("dependencies", frozenset({"LAY-7", "PY-5"}), dependencies.check, quick=False),
-    Check("tests", frozenset({"TST-3", "CHK-2", "CHK-5"}), tested.check, quick=False),
+    Check("tests", frozenset({"TST-3", "TST-6", "CHK-2", "CHK-5"}), tested.check, quick=False),
 )
