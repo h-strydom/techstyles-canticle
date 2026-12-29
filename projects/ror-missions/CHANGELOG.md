@@ -13,6 +13,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Farming: the last hint says Lower Egypt, the enemy. Before, it said to destroy Upper Egypt, which is you.
 - Religion: a message and the hints say that the Libyans keep the Stone Thrower in their camp. The story says that they bring it to your walls.
 - The River Outpost: a hint says that the island lies west of your town. The story says south.
+- Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
 
 ### Glory of Greece
 
@@ -34,6 +35,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- When an enemy begins a Wonder, a message in the middle of the screen says who, such as "The Persian Army has begun a Wonder."
 - On Easy, the enemies who now start with more villagers do not start with all that they want.
 - Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
 - Towns that attack often go on training villagers between their waves.
@@ -140,6 +142,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Alexander the Great: the Persian Army and the Satrapy of Eber-Nari begin their Wonder on time: at minute 10.5 and 19.5 on Hard, 14 and 26 on Moderate, 21 and 39 on Easy, or sooner after the Wonder before theirs has fallen. What they lack of its price by then they are given. Before, the Persians could be 9 minutes late.
+- Alexander the Great: the goal "enemies defeated, or no Wonder of theirs left" is not ticked while an enemy has yet to build his Wonder. Before, it was ticked after Lydia's fell and opened again without a word.
 - Alexander the Great: all three enemies start with more villagers, buildings and stock.
 - Colonization of Ionia: the yellow pirates and the red Luwians start with 8 villagers each, a Storage Pit, a Granary, 3 Farms and more wood, so they are at work at once. Before, the pirates took 15 minutes to get going.
 - Colonization of Ionia: the ships of the Luwians come 2 to 5 at a time on Moderate, 1 to 3 on Easy and 3 to 7 on Hard. Before, 1 to 3 on Moderate.

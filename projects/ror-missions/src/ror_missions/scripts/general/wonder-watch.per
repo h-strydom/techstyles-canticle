@@ -22,6 +22,15 @@
     (up-get-fact building-type-count-total 276 gl-wonders)
 )
 
+; An order that waits for a place is none, however long it waits. After one was begun, a further order must not take it
+; from the count, or the triggers would hear that the Wonder is lost.
+(defrule
+    (up-pending-placement c: 276)
+    (goal gl-wonder-state 0)
+=>
+    (set-goal gl-wonders 0)
+)
+
 (defrule
     (up-compare-goal gl-wonders < 1)
 =>
