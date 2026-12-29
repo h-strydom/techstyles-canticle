@@ -9,7 +9,7 @@ import re
 
 from ror_missions.our_scripts import Rules
 
-KEEPS, LETS = 184, 185  # Goals: 1 while he holds the wood, and the second from which he no longer does.
+KEEPS, LETS = 452, 453  # Goals: 1 while he holds the wood, and the second from which he no longer does.
 LONGEST = 180  # Seconds from his minute. Every place has had its turn of 30 seconds by then (wonder_sites.py).
 _OTHER = re.compile(r"\((?:build |up-build [^()]*? c: )(?!276\b)")  # A building that is no Wonder.
 
