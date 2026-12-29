@@ -51,8 +51,9 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
 
 
 def _pick(rules: Rules, plan: Raids) -> None:
-    count = ["up-full-reset-search", *SOLDIERS, "up-get-search-state gl-found"]
-    free = ["up-modify-goal gl-raid-now g:= gl-found", f"up-modify-goal gl-raid-now c:- {plan['keep']}"]
+    spared = "up-remove-objects search-local object-data-group-flag == guard"  # `keep` of them (sentries.py).
+    count = ["up-full-reset-search", *SOLDIERS, spared, "up-get-search-state gl-found"]
+    free = ["up-modify-goal gl-raid-now g:= gl-found", "up-modify-goal gl-raid-now g:- gl-sentry-lack"]
     rules.rule(["true"], [*count, *free, "up-modify-goal gl-raid-now g:min gl-raid-size"])
     due = [
         "goal gl-called 0",
@@ -65,6 +66,7 @@ def _pick(rules: Rules, plan: Raids) -> None:
         "up-reset-group c: raid",
         "up-full-reset-search",
         *SOLDIERS,
+        "up-remove-objects search-local object-data-group-flag == guard",
         *nearest,
         "up-remove-objects search-local object-data-index g:>= gl-raid-now",
         "up-create-group 0 0 c: raid",

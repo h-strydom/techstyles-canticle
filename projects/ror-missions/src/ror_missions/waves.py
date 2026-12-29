@@ -18,6 +18,7 @@ from ror_missions.overdue import a_few_go
 from ror_missions.raids import takes_all
 from ror_missions.rally import Door
 from ror_missions.roaming import onward, provoked, tour
+from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
 from ror_missions.signals import TOWN, WAR, signal
@@ -162,6 +163,7 @@ def _stays(settings: Settings, leads: Leader) -> list[str]:
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
     if _boards(settings) and leads.over_water:
         boarding.append("up-remove-objects search-local object-data-group-flag == errand")
+    boarding += spares(settings)
     return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
 
 
@@ -212,30 +214,17 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     if _ashore(settings, leads):
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
-    guards = 0 if settings.get("attack", {}).get("how") == "skirmish" else settings.get("guards", 0)
-    kept = settings.get("attack", {}).get("stays", [])
-    if kept and guards:  # Whoever never leaves is a guard, so so many fewer of the others stay.
-        rules.constant("gl-hold", 90)
-        rules.rule(
-            ["true"],
-            [
-                "up-full-reset-search",
-                *(f"up-find-local c: {name}-class c: 40" for name in kept),
-                "up-get-search-state gl-found",
-                f"set-goal gl-hold {guards}",
-                "up-modify-goal gl-hold g:- gl-found",
-                "up-modify-goal gl-hold c:max 0",
-            ],
-        )
+    guards = guards_of(settings)
     found = _found(settings, leads, "c: 40")
     counts = [
         "up-get-search-state gl-found",
         "up-modify-goal gl-ready g:= gl-found",
-        "up-modify-goal gl-ready g:- gl-hold" if kept and guards else f"up-modify-goal gl-ready c:- {guards}",
+        f"up-modify-goal gl-ready {'g:- gl-sentry-lack' if guards else 'c:- 0'}",
     ]
     # Too long for one rule on a map with beaches. What the search found stays for the next.
     one = len(found) + len(counts) < LONGEST
-    for actions in [[*found, *counts]] if one else [found, counts]:
+    parts = [found[start : start + LONGEST - 1] for start in range(0, len(found), LONGEST - 1)]
+    for actions in [[*found, *counts]] if one else [*parts, counts]:
         rules.rule(["true"], actions)
     rules.rule(["true"], ["up-modify-goal gl-next-wave g:= gl-first", "disable-self"])
     rules.rule(

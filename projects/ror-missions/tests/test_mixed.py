@@ -226,12 +226,12 @@ def test_the_slingers_of_babylon_stay_with_its_farms() -> None:
 
 def _ready(text: str, home: list[Man]) -> int:
     """Run the rules that count who can leave, and give their number."""
-    script = _Script(home, {"gl-siege": 2})
-    for facts, actions in _rules(text):
-        counts = any(word in line for line in actions for word in ("gl-ready", "up-find-local", "gl-hold"))
+    script = _Script(home, {"gl-siege": 2, "gl-sentry-lack": 0})
+    for facts, actions in _rules(text) * 2:  # Who stands guard is counted after who may leave.
+        counts = any(word in line for line in actions for word in ("gl-ready", "up-find-local", "gl-sentry-lack"))
         if facts == ["true"] and counts:
-            for action in actions:
-                script.run(action)
+            for action in actions:  # Nobody carries the mark of a guard yet, so a search for those finds none.
+                script.run("up-full-reset-search" if "!= guard" in action else action)
     return script.goals["gl-ready"]
 
 

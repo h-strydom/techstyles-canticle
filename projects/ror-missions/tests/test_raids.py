@@ -47,7 +47,8 @@ def test_the_first_raid_comes_late_by_the_level() -> None:
 
 def test_enough_stay_with_the_thing_and_a_raid_is_small() -> None:
     mine = rules(_script())
-    assert any("(up-modify-goal gl-raid-now c:- 8)" in rule for rule in mine)
+    assert any("(set-goal gl-sentry-lack 8)" in rule for rule in mine)
+    assert any("(up-modify-goal gl-raid-now g:- gl-sentry-lack)" in rule for rule in mine)
     assert "(up-modify-goal gl-raid-size c:min 6)" in _script()
 
 

@@ -13,7 +13,7 @@ from ror_missions.opponents import script_for
 from ror_missions.our_scripts import NUMBERS
 
 FREE = -2  # What the reference gives for a soldier without a mark.
-MARKS = {"wave": 1, "landing": 2, "errand": 5}
+MARKS = {"wave": 1, "landing": 2, "guard": 3, "errand": 5}
 FLAG = NUMBERS["object-data-group-flag"]
 
 

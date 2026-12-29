@@ -29,6 +29,7 @@ from ror_missions.raids import raids
 from ror_missions.rally import Door, doors, hears, places, ring, walking
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
+from ror_missions.sentries import sentries, sentry_names
 from ror_missions.settings import (
     RESEARCHES,
     SAVING_STEPS,
@@ -414,8 +415,10 @@ def general(
     parts = [script("general/start"), "\n".join(rules.lines)]
     parts += _first(settings, ships)
     rules = Rules()
+    sentry_names(rules, settings)
     if "attack" in settings:
         ready(rules, leads, settings)
+    sentries(rules, settings)
     if "town" in settings:
         _saving(rules, settings)
         _keep_food(rules, settings["town"])
