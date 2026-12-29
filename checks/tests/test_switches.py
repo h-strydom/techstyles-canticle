@@ -139,5 +139,5 @@ def test_the_settings_for_scripts_leave_out_nothing() -> None:
     assert cast("dict[str, object]", biome["css"])["linter"] == {"enabled": True}
     assert "overrides" not in biome
     packages = cast("dict[str, object]", json.loads((ROOT / "package.json").read_text(encoding="utf-8")))
-    ignored = ["@biomejs/biome", "oxlint", "oxlint-tsgolint", "react", "react-dom"]
+    ignored = ["@biomejs/biome", "oxlint", "oxlint-tsgolint"]
     assert packages["knip"] == {"workspaces": {".": {"ignoreDependencies": ignored}}}
