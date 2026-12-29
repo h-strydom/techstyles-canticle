@@ -67,10 +67,9 @@
   background: var(--item);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
+.amounts {
+  column-gap: var(--space-5);
+}
 .amounts li {
   font-size: var(--text-large);
-}
-.amount {
-  min-width: var(--amount);
-  text-align: right;
 }

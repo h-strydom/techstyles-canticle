@@ -98,7 +98,7 @@ export function Amounts({ paid }: { paid: readonly Paid[] }): ReactNode {
             <b>{one.name}</b>
           ) : (
             <>
-              <b className="amount">{one.amount}</b>
+              <b>{one.amount}</b>
               {KINDS[one.kind].name}
             </>
           )}
