@@ -1,6 +1,6 @@
 # 0029: One way to give a piece, and how the test bench proves it
 
-Status: accepted
+Status: superseded by 0030
 Date: 2026-12-29
 
 ## Context

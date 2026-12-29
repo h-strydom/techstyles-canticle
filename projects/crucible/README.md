@@ -70,7 +70,7 @@ To look at many maps at once, seen from above: `uv run python -m crucible.maps m
 
 ## The test bench
 
-Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0029](../../standards/decisions/0029-crucible-test-bench.md). **It was not yet run in the game.**
+Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). **It was not yet run in the game.**
 
 ```
 uv run python -m crucible.bench make --out FOLDER [britons/shepherds:normal ...]

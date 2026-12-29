@@ -59,14 +59,12 @@
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
-        {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ],
       "improved": [
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.8},
-        {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.8},
         {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.8},
         {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ],
@@ -74,7 +72,6 @@
         {"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "value": 0.6},
-        {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "value": 0.6},
         {"do": "techs_cost", "technologies": ["@gunpowder_upgrades"], "value": 0.6},
         {"do": "times", "stat": "hit_points", "on": ["@fire_lancers", "Grenadier", "Rocket Cart", "Heavy Rocket Cart"], "value": 1.25}
       ]
@@ -82,22 +79,13 @@
     {"id": "cheap_fishing_ships", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["Fishing Ship"], "value": 0.85},
-        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship"], "value": 0.85},
-        {"do": "times", "stat": "gold_cost", "on": ["Fishing Ship"], "value": 0.85},
-        {"do": "times", "stat": "stone_cost", "on": ["Fishing Ship"], "value": 0.85}
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship"], "value": 0.85}
       ],
       "improved": [
-        {"do": "times", "stat": "food_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85},
-        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85},
-        {"do": "times", "stat": "gold_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85},
-        {"do": "times", "stat": "stone_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85}
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.85}
       ],
       "perfect": [
-        {"do": "times", "stat": "food_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7},
-        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7},
-        {"do": "times", "stat": "gold_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7},
-        {"do": "times", "stat": "stone_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7}
+        {"do": "times", "stat": "wood_cost", "on": ["Fishing Ship", "Fish Trap"], "value": 0.7}
       ]
      }},
     {"id": "condottiero_barracks", "slot": "team",
@@ -109,22 +97,16 @@
     {"id": "silk_road", "slot": "technology", "technology": "Silk Road", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
         {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
-        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5}
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog"], "value": 0.5}
       ],
       "improved": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
         {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5}
+        {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5}
       ],
       "perfect": [
-        {"do": "times", "stat": "food_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
         {"do": "times", "stat": "wood_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
         {"do": "times", "stat": "gold_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
-        {"do": "times", "stat": "stone_cost", "on": ["Trade Cart", "Trade Cog", "Market"], "value": 0.5},
         {"do": "faster", "stat": "train_time", "on": ["Trade Cart", "Trade Cog"], "value": 1.5}
       ]
      }},

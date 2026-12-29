@@ -52,7 +52,10 @@ uv run python -m crucible.civs cards britons
 uv run python -m crucible.civs ways
 uv run python -m crucible.civs compare
 uv run python -m crucible.civs page --out pieces.html
+uv run python -m crucible.civs costs
 ```
+
+`costs` writes `data/costs.json` from the technology tree: which names cost which resource. A test refuses an effect that makes cheaper what costs nothing. No other number that an effect multiplies was nought in the game's data of version 101.103.57257, looked at once by hand.
 
 `page` writes one file with every card, for reading. `compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. Each line has one label:
 

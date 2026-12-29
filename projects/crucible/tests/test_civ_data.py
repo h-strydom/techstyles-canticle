@@ -2,6 +2,7 @@
 
 import pytest
 
+from crucible.civs.costs import changes_nothing
 from crucible.civs.delivery import VERBS, Way, of_version
 from crucible.civs.load import DATA, load, unknown_targets
 from crucible.civs.model import Piece
@@ -40,6 +41,18 @@ def test_every_proof_holds() -> None:
         if (found := proof_fault(CATALOGUE, piece, version, DATA.parents[5]))
     ]
     assert faults == []
+
+
+def test_no_effect_makes_cheaper_what_costs_nothing() -> None:
+    assert CATALOGUE.costs
+    found = [
+        f"{piece.key} {version}: {each.stat or each.do} of {', '.join(each.on or each.technologies)}"
+        for piece in PIECES
+        for version, effects in piece.versions.items()
+        for each in effects
+        if changes_nothing(CATALOGUE, each)
+    ]
+    assert found == []
 
 
 def test_each_civilization_has_pieces() -> None:

@@ -31,20 +31,16 @@
      "versions": {
       "normal": [
         {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.85, "from_age": "castle"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_cavalry"], "value": 0.85, "from_age": "castle"},
         {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.85, "from_age": "castle"},
         {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.9412, "from_age": "imperial"},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_cavalry"], "value": 0.9412, "from_age": "imperial"},
         {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.9412, "from_age": "imperial"}
       ],
       "improved": [
         {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.8},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_cavalry"], "value": 0.8},
         {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.8}
       ],
       "perfect": [
         {"do": "times", "stat": "food_cost", "on": ["@melee_cavalry"], "value": 0.7},
-        {"do": "times", "stat": "wood_cost", "on": ["@melee_cavalry"], "value": 0.7},
         {"do": "times", "stat": "gold_cost", "on": ["@melee_cavalry"], "value": 0.7}
       ]
      }},

@@ -1,4 +1,4 @@
-"""`python -m crucible.civs cards|ways|compare`: what the pieces say, how they can be done, and what differs."""
+"""`python -m crucible.civs cards|ways|compare|page|costs`: what the pieces say, how to do them, what differs."""
 
 import argparse
 import sys
@@ -6,8 +6,9 @@ from collections import Counter
 from pathlib import Path
 from typing import cast
 
+from crucible.civs.costs import table
 from crucible.civs.delivery import of_version
-from crucible.civs.load import Catalogue, load
+from crucible.civs.load import DATA, Catalogue, load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.official import SAME, compare, names_not_in
 from crucible.civs.page import page
@@ -49,7 +50,7 @@ def _differences(catalogue: Catalogue, civ: str, tree: Path) -> None:
 def main(arguments: list[str] | None = None) -> int:
     """Run one of the commands."""
     parser = argparse.ArgumentParser(prog="crucible.civs")
-    _ = parser.add_argument("command", choices=("cards", "ways", "compare", "page"))
+    _ = parser.add_argument("command", choices=("cards", "ways", "compare", "page", "costs"))
     _ = parser.add_argument("--out", type=Path, default=Path("pieces.html"), help="where `page` writes")
     _ = parser.add_argument("civ", nargs="?", default="", help="only this civilization")
     _ = parser.add_argument("--tree", type=Path, default=TREE, help="the file that `techtree make` wrote")
@@ -58,7 +59,9 @@ def main(arguments: list[str] | None = None) -> int:
     command, civ, tree = str(values["command"]), str(values["civ"]).lower(), Path(str(values["tree"]))
     catalogue = load()
     pieces = [each for each in catalogue.pieces.values() if each.civ.lower().startswith(civ)]
-    if command == "page":
+    if command == "costs":
+        _ = (DATA / "costs.json").write_text(table(load_tree(tree), catalogue), encoding="utf-8")
+    elif command == "page":
         out = Path(str(values["out"]))
         _ = out.write_text(page(catalogue), encoding="utf-8")
         _say(f"written: {out}")
