@@ -1,4 +1,15 @@
 {
+ "huns/cheap_cavalry_archers": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "905a0f2f8ee3f70f",
+   "effects": "030c7ea04195ec96",
+   "game": "101.103.57257",
+   "match": "bench-131350212 huns/cheap_cavalry_archers improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "cb2657fc1b7cca0a"
+  }
+ },
  "huns/scouting_horse": {
   "normal": {
    "date": "2026-12-29",

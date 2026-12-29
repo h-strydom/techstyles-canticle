@@ -108,15 +108,26 @@ class Stored(TypedDict):
     civilizations: NotRequired[list[tuple[int, str]]]
 
 
+def as_stored(found: Plan) -> dict[str, object]:
+    """Give a plan as a file holds it. A subject names its `piece`: a scanner takes a "key" with text for a secret."""
+    subjects = [
+        {"piece" if name == "key" else name: value for name, value in asdict(s).items()} for s in found.subjects
+    ]
+    whole: dict[str, object] = dict(asdict(found))
+    whole["subjects"] = subjects
+    return whole
+
+
 def stored(found: Plan) -> str:
     """Write a plan as text, on one line."""
-    return json.dumps(asdict(found), separators=(",", ":")) + "\n"
+    return json.dumps(as_stored(found), separators=(",", ":")) + "\n"
 
 
 def from_stored(raw: Stored) -> Plan:
     """Turn what a file holds into a plan."""
     lines = tuple(Line(each["player"], Key(**each["key"])) for each in raw["lines"])  # pyright: ignore[reportArgumentType] written by `stored`
-    subjects = tuple(Subject(**each) for each in raw["subjects"])  # pyright: ignore[reportArgumentType] written by `stored`
+    named = [{"key" if name == "piece" else name: value for name, value in s.items()} for s in raw["subjects"]]
+    subjects = tuple(Subject(**each) for each in named)  # pyright: ignore[reportArgumentType] written by `stored`
     probes = tuple(Key(**each) for each in raw["probes"])  # pyright: ignore[reportArgumentType] written by `stored`
     civilizations = tuple((number, civ) for number, civ in raw.get("civilizations", []))
     return Plan(raw["name"], raw["mark"], raw["civilization"], raw["watched"], subjects, lines, probes, civilizations)

@@ -1,0 +1,24 @@
+{
+ "byzantines/cheap_imperial": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "fef05154628f1528",
+   "effects": "bee6e05ae962f04f",
+   "game": "101.103.57257",
+   "match": "bench-131350212 byzantines/cheap_imperial perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "2642b664f18b099b"
+  }
+ },
+ "byzantines/greek_fire": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "e1b94d0be2379c86",
+   "effects": "d3694f1f416a1dc4",
+   "game": "101.103.57257",
+   "match": "bench-131350212 byzantines/greek_fire perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "b3e46c2d046db92d"
+  }
+ }
+}

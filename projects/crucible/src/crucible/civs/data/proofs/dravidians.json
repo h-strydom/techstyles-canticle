@@ -1,1 +1,46 @@
-{}
+{
+ "dravidians/cheap_barracks_techs": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "3d0a5da2e37ed4ee",
+   "effects": "e1d44c366bcbe11d",
+   "game": "101.103.57257",
+   "match": "bench-131350212 dravidians/cheap_barracks_techs perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "2a1f4dbe01b7e2ee"
+  }
+ },
+ "dravidians/cheap_siege": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "5b3d92f3aca3c715",
+   "effects": "df8a29fa6d7e03f0",
+   "game": "101.103.57257",
+   "match": "bench-131350212 dravidians/cheap_siege improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "9593d1b101966f69"
+  }
+ },
+ "dravidians/fish_carry": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "baec91beafee4c5f",
+   "effects": "e3c433f563bfc659",
+   "game": "101.103.57257",
+   "match": "bench-131350212 dravidians/fish_carry improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "c736506b952ce013"
+  }
+ },
+ "dravidians/medical_corps": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "4b986f7acc7fae27",
+   "effects": "08993a8a08ea4770",
+   "game": "101.103.57257",
+   "match": "bench-240526992 dravidians/medical_corps normal",
+   "results": "projects/crucible/proofs/bench-240526992.json",
+   "targets": "143360775f93f5b0"
+  }
+ }
+}

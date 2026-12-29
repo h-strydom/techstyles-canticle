@@ -1,0 +1,13 @@
+{
+ "shu/cheap_archery_upgrades": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "f3970c10ff88a4f1",
+   "effects": "13e69c6690e99df6",
+   "game": "101.103.57257",
+   "match": "bench-131350212 shu/cheap_archery_upgrades improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "41b39e5f6d53923a"
+  }
+ }
+}

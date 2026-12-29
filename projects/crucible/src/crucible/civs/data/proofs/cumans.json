@@ -1,0 +1,13 @@
+{
+ "cumans/cheap_ranges": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "db808b5bbee8d967",
+   "effects": "16e2f2109c08606e",
+   "game": "101.103.57257",
+   "match": "bench-131350212 cumans/cheap_ranges normal",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "249625ef21d4dd9f"
+  }
+ }
+}

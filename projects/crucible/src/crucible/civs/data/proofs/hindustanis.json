@@ -1,1 +1,13 @@
-{}
+{
+ "hindustanis/shatagni": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "c3fd8325aa9f1e34",
+   "effects": "4ad2fabfa34a28f7",
+   "game": "101.103.57257",
+   "match": "bench-780156017 hindustanis/shatagni normal",
+   "results": "projects/crucible/proofs/bench-780156017.json",
+   "targets": "107bc3b869f5b95a"
+  }
+ }
+}

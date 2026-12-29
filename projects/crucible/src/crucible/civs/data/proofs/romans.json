@@ -1,0 +1,13 @@
+{
+ "romans/armoured_galleys": {
+  "improved": {
+   "date": "2026-12-29",
+   "delivered": "959d90696ae30228",
+   "effects": "d34a9e23404edb6e",
+   "game": "101.103.57257",
+   "match": "bench-131350212 romans/armoured_galleys improved",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "ebad3146d231d9fb"
+  }
+ }
+}

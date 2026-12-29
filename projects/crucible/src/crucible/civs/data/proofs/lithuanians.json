@@ -1,0 +1,13 @@
+{
+ "lithuanians/hill_forts": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "1f3320b098f3202e",
+   "effects": "8f4ad93be4140384",
+   "game": "101.103.57257",
+   "match": "bench-131350212 lithuanians/hill_forts perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "f3477f7fe6bc219c"
+  }
+ }
+}

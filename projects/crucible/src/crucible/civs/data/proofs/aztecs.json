@@ -1,1 +1,24 @@
-{}
+{
+ "aztecs/garland_wars": {
+  "normal": {
+   "date": "2026-12-29",
+   "delivered": "ca797ea034c67fd9",
+   "effects": "ab8061038fd70a34",
+   "game": "101.103.57257",
+   "match": "bench-780156017 aztecs/garland_wars normal",
+   "results": "projects/crucible/proofs/bench-780156017.json",
+   "targets": "55bc3332631ecb00"
+  }
+ },
+ "aztecs/relic_gold": {
+  "perfect": {
+   "date": "2026-12-29",
+   "delivered": "0c1a6c08cfae855c",
+   "effects": "3d944204c74b0a28",
+   "game": "101.103.57257",
+   "match": "bench-131350212 aztecs/relic_gold perfect",
+   "results": "projects/crucible/proofs/bench-131350212.json",
+   "targets": "24e6713916be3b75"
+  }
+ }
+}
