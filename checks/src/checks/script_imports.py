@@ -13,6 +13,8 @@ from checks.source import SCRIPTS, STYLES, line_of, without_comments
 
 PACKAGE_FILE = "package.json"
 IMPORT = re.compile(r"""(?:\bfrom|\bimport\s*\(?|\brequire\s*\(|@import(?:\s+url\()?)\s*["'](?P<name>[^"'\n]+)["']""")
+# A call may name its file with a template string. What stands before its first `${` still says where it goes.
+TEMPLATE = re.compile(r"""\b(?:import|require)\s*\(\s*`(?P<name>[^`\n]+)`""")
 
 # The other ways in which a file names another one: an address beside this file, many files at once, and `url()`.
 ADDRESS = re.compile(r"""\bnew\s+URL\s*\(\s*["'`](?P<name>[^"'`\n]+)["'`]\s*,\s*import\.meta\.url""")
@@ -27,8 +29,9 @@ Wrong = Callable[[str, str], tuple[str, str] | None]
 
 def _named(path: str, code: str) -> Iterator[tuple[int, str]]:
     """Give each name of another file or package, with the place where it stands."""
-    for match in IMPORT.finditer(code):
-        yield match.start("name"), match["name"]
+    for pattern in (IMPORT, TEMPLATE):
+        for match in pattern.finditer(code):
+            yield match.start("name"), match["name"]
     if path.endswith(STYLES):
         for match in STYLE_ADDRESS.finditer(code):
             name = match["name"]

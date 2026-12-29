@@ -334,6 +334,12 @@ def glob_that_reaches_past(repo: Repo) -> None:
     _add(repo, OTHER, f'export const reach = import.meta.glob(["./*.ts", "{AWAY}"]);\n')
 
 
+@refused("LAY-7", "imports", "A relative import stays in its package")
+def template_import_that_reaches_past(repo: Repo) -> None:
+    name = AWAY.replace("button", "${name}")
+    _add(repo, OTHER, f"export const reach = (name: string): Promise<unknown> => import(`{name}`);\n")
+
+
 @refused("UI-7", "languages", "JavaScript")
 def script_without_types(repo: Repo) -> None:
     _add(repo, f"{APP}/old.js", "var old = 1;\n")
