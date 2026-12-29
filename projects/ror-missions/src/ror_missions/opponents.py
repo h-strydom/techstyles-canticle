@@ -26,6 +26,7 @@ from ror_missions.names import object_name
 from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
+from ror_missions.patrols import kept_out, patrol, patrol_start
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
 from ror_missions.raids import raids
@@ -392,9 +393,11 @@ def general(
     parts += _first(settings, ships)
     rules = Rules()
     sentry_names(rules, settings)
+    patrol_start(rules, settings, LEVELS)
     if "attack" in settings:
         ready(rules, leads, settings)
     sentries(rules, settings)
+    patrol(rules, settings)
     if "town" in settings:
         _saving(rules, settings)
         farmers(rules, settings)
@@ -445,7 +448,8 @@ def general(
             AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
         ),
     ]
-    text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = "\n".join(part.strip("\n") + "\n" for part in parts if part)
+    text = in_numbers(kept_out(text) if "patrols" in settings else text)
     text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
 

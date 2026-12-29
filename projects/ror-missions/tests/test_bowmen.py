@@ -42,7 +42,9 @@ def test_who_sends_soldiers_over_land_trains_some_who_shoot(mission: str, number
         return
     assert shooting
     others = sum(count for kind, count in trains.items() if kind not in SHOOT | BESIDE)
-    assert sum(trains[kind] for kind in shooting) >= (others + 1) // 2
+    # Where all go after a thing at once, one is enough, in place of one other: the waves keep their minute and size.
+    follows = "follows" in _his(mission, number).get("attack", {})
+    assert sum(trains[kind] for kind in shooting) >= (1 if follows else (others + 1) // 2)
     text = script_for(load(MISSIONS[mission]), mission, number)
     assert any(f"(train {rome_id(kind)})" in text for kind in shooting)
 
@@ -51,7 +53,7 @@ def test_who_sends_soldiers_over_land_trains_some_who_shoot(mission: str, number
 def test_a_wave_waits_for_one_who_shoots_and_takes_him(mission: str, number: int) -> None:
     text = script_for(load(MISSIONS[mission]), mission, number)
     attack = _his(mission, number).get("attack", {})
-    if attack and not attack.get("how"):
+    if attack and not attack.get("how") and "follows" not in attack:
         (leaves,) = {rule.partition("=>")[0] for rule in rules(text) if "(up-create-group 0 0 c: wave)" in rule}
         assert "(up-compare-goal gl-bows > 0)" in leaves
     if "landing" in all_settings()[mission][str(number)]:

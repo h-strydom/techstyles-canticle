@@ -84,6 +84,7 @@
         "ages": {}
       },
       "trains": {"Scout Ship": 8, "Bowman": 6, "Hoplite": 5},
+      "patrols": {"round": [[96, 74], [90, 60], [85, 68], [89, 79], [96, 90], [108, 80]]},
       "guards": 3,
       "attack": {"first": 15, "pause": 6, "size": [2, 6], "grows": 1, "at": ["docks", "boats", "warships"], "how": "ships"}
     }
@@ -113,7 +114,7 @@
   "voices-of-babylon-7": {
     "2": {
       "town": {
-        "food": 160,
+        "food": 180,
         "wood": 300,
         "villagers": 16,
         "gather": [45, 30, 25, 0],

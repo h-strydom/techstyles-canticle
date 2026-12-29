@@ -137,7 +137,11 @@ def steps(settings: Settings, player: Player) -> list[Step]:
 
 def with_army(settings: Settings, player: Player) -> Settings:
     """Return the settings with those who shoot (bowmen.py), and with the steps of the table or their own."""
-    settings = with_bowmen(settings, player)
+    return with_steps(with_bowmen(settings, player), player)
+
+
+def with_steps(settings: Settings, player: Player) -> Settings:
+    """Return the settings with the steps of the table or their own, and nobody added who shoots."""
     if "army" in settings or not (found := steps(settings, player)):
         return settings
     return {**settings, "army": found}

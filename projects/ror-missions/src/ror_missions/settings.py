@@ -156,6 +156,12 @@ class Raids(TypedDict):
     home: list[int]  # A place and the tiles around it: where the trained ones wait, inside the walls.
 
 
+class Patrol(TypedDict):
+    """Soldiers who walk a round over his island (patrols.py)."""
+
+    round: list[tuple[int, int]]  # The places, in the order in which they are walked.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
@@ -171,6 +177,7 @@ class Settings(TypedDict, total=False):
     counted: list[str]  # Never written by hand: what a condition of the mission wants razed (production.py).
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
+    patrols: Patrol
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     calls: Calls
