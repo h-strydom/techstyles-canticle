@@ -7,8 +7,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict, cast
 
-from crucible.bench import result
-from crucible.bench.judge import PROVEN, WRONG, Verdict, judge
+from crucible.bench import fresh, result
+from crucible.bench.fresh import StaleError
+from crucible.bench.judge import PROVEN, WRONG, Verdict, judge, uncaught
 from crucible.bench.plan import Plan, Stored, from_stored
 from crucible.civs.load import DATA, Catalogue
 from crucible.civs.offer import digest
@@ -31,8 +32,8 @@ class Places:
     data: Path = DATA
 
 
-class StaleError(Exception):
-    """The match was played with another version of the game than the data names."""
+class TrapError(Exception):
+    """A trap of the match did not come out wrong."""
 
 
 def match_name(plan: Plan, verdict: Verdict) -> str:
@@ -44,7 +45,7 @@ def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, dat
     folder = data / "proofs"
     for verdict in (v for v in verdicts if v.what in (PROVEN, WRONG)):
         subject = verdict.subject
-        if subject.twisted:
+        if subject.trap:
             continue
         path = folder / f"{subject.key.split('/')[0]}.json"
         found = (
@@ -76,9 +77,12 @@ def _borne(catalogue: Catalogue, path: Path) -> _Borne:
     kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
     plan = from_stored(kept["plan"])
     values = {(line, stage): value for line, stage, value in kept["values"]}
+    verdicts = judge(catalogue, plan, values)
+    if uncaught(verdicts):
+        return set()
     return {
         (match_name(plan, v), v.subject.delivered, v.subject.targets, kept["game"])
-        for v in judge(catalogue, plan, values)
+        for v in verdicts
         if v.what == PROVEN
     }
 
@@ -108,7 +112,9 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
     Raises:
         StaleError: the game of the match is not the current one.
         result.UnreadableError: the file is not the result of this match.
+        TrapError: a trap did not come out wrong, so that nothing of the match can be believed.
     """
+    fresh.check(catalogue)
     if game != catalogue.game:
         raise StaleError(
             f"The match was played with {game}, and the data is for {catalogue.game}. "
@@ -117,6 +123,12 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
     content = file.read_bytes()
     values = result.read(content, plan.mark)
     verdicts = judge(catalogue, plan, values)
+    if missed := uncaught(verdicts):
+        said = "; ".join(
+            f"{v.subject.key} {v.subject.version} ({'not given' if v.subject.withheld else 'shifted'}): {v.what}"
+            for v in missed
+        )
+        raise TrapError(f"A trap did not come out wrong, so this match proves nothing. {said}")
     date = datetime.fromtimestamp(file.stat().st_mtime, UTC).date().isoformat()
     kept = {
         # First, so that looking a match up does not read through all the numbers.

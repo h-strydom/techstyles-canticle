@@ -31,6 +31,7 @@ class Catalogue:
 
     # Numbers of units without a class, by "attribute:class". The game reads -1 for those, and also for a real -1.
     lacks: Mapping[str, list[int]] = field(default_factory=dict[str, list[int]])
+    lacks_game: str = ""  # The version of the game whose data `lacks` comes from.
 
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
@@ -144,9 +145,14 @@ def _costs(folder: Path) -> dict[str, dict[str, list[str]]]:
     return cast("dict[str, dict[str, list[str]]]", _read(path)) if path.exists() else {}
 
 
-def _lacks(folder: Path) -> dict[str, list[int]]:
+class _Lacks(TypedDict):
+    version: str
+    units: dict[str, list[int]]
+
+
+def _lacks(folder: Path) -> _Lacks:
     path = folder / "lacks.json"
-    return cast("dict[str, list[int]]", _read(path)) if path.exists() else {}
+    return cast("_Lacks", _read(path)) if path.exists() else {"version": "", "units": {}}
 
 
 def unknown_targets(catalogue: Catalogue) -> list[str]:
@@ -196,12 +202,14 @@ def load(folder: Path = DATA) -> Catalogue:
         )
         for key, raw in cast("dict[str, _Group]", _read(folder / "groups.json")).items()
     }
+    lacks = _lacks(folder)
     return Catalogue(
         pieces=pieces,
         groups=groups,
         game=_game(folder),
         costs=_costs(folder),
-        lacks=_lacks(folder),
+        lacks=lacks["units"],
+        lacks_game=lacks["version"],
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

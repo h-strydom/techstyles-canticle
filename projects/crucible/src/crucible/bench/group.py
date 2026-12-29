@@ -18,6 +18,8 @@ CIVILIZATIONS = ("BRITONS", "FRANKS")
 # What is taken away is read in a match of its own civilization, where the control still has it.
 _PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
 PLAYERS = 8
+SHIFTED = "shifted"  # Given, and a wrong number is expected.
+WITHHELD = "withheld"  # Planned and read as usual, and not given.
 # Numbers that one match reads. 631 were seen to load and run. The file takes 60 bytes for each, and a script stops
 # writing at 1 MiB (F-0029), near 17,000. How long a script the game loads is not known.
 MOST_LINES = 6000
@@ -35,7 +37,7 @@ class Chosen:
     civilization: str
     watched: bool
     measures: tuple[Measure, ...]
-    trap: bool = False  # Expect a wrong number, to see that this match can say no.
+    trap: str = ""  # SHIFTED or WITHHELD: it has to come out wrong, to see that this match can say no.
 
 
 @dataclass(frozen=True)
@@ -148,13 +150,13 @@ def _filled(chosen: list[Chosen], rank: Rank, spare: int) -> list[_Open]:
     return sorted(found, key=lambda m: min(rank(c) for _, chosen in m.players for c in chosen))
 
 
-def _set_trap(match: _Open, traps: Sequence[Chosen]) -> None:
-    """Give one player of the match a version once more, to be expected wrongly."""
+def _set_trap(match: _Open, traps: Sequence[Chosen], kind: str) -> None:
+    """Plan a version once more for one player of the match, as a trap."""
     for trap in traps:
         owner = trap.key.split("/")[0].upper()
         for civ, chosen in match.players:
             if civ != owner and all(_Bin({slot(m.key) for m in c.measures}, []).takes(trap) for c in chosen):
-                chosen.append(replace(trap, trap=True, civilization=civ))
+                chosen.append(replace(trap, trap=kind, civilization=civ))
                 return
     raise ValueError("No player of a match has room for a trap.")
 
@@ -189,9 +191,10 @@ def _none(_: Chosen) -> int:
 
 def matches(chosen: list[Chosen], rank: Rank = _none, traps: Sequence[Chosen] = ()) -> list[Match]:
     """Group versions into matches. A lower rank comes in an earlier match. `traps` are tried one after the other."""
-    spare = max((_lines([each]) for each in traps), default=0)
+    spare = 2 * max((_lines([each]) for each in traps), default=0)
     found = _filled(chosen, rank, spare)
     if traps:
         for match in found:
-            _set_trap(match, traps)
+            _set_trap(match, traps, SHIFTED)
+            _set_trap(match, traps, WITHHELD)
     return [_seated(match) for match in found]

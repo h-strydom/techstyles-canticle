@@ -101,7 +101,7 @@ To look at many maps at once, seen from above: `uv run python -m crucible.maps m
 
 ## The test bench
 
-Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). **It was not yet run in the game.**
+Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). Two matches were run in the game, with version 101.103.57257, and four proofs hold.
 
 ```
 uv run python -m crucible.bench make --out FOLDER [britons/shepherds:normal ...]
@@ -120,13 +120,13 @@ To play a match: copy the scenario into `resources/_common/scenario` of the play
 
 Each reading is compared with a second player of the same civilization who gets nothing. A match can hold several civilizations, each with such a control of its own.
 
-The game reads -1 for attack or armour of a class that a unit does not have, and some units have a real -1 or less. `civs/data/lacks.json` holds which unit lacks which class, from the data of version 101.103.57257. Such a unit is expected to stay as it was.
+The game reads -1 for attack or armour of a class that a unit does not have, and some units have a real -1 or less. `civs/data/lacks.json` holds which unit lacks which class, from the data of the game. It names that version, and the bench refuses to work when `game.json` names another. Such a unit is expected to stay as it was.
 
 ```
 uv run python -m crucible.bench make --todo --trap --first britons/shepherds:normal --out FOLDER
 ```
 
-`--todo` takes every version and every taking away without a holding proof. `--first` puts a version into the first matches, and what can be offered comes before what waits for the owner. `--trap` gives one version of each match to a second player and expects it wrongly.
+`--todo` takes every version and every taking away without a holding proof. `--first` puts a version into the first matches, and what can be offered comes before what waits for the owner. `--trap` adds two traps to each match: a version that is given and expected wrongly, and one that is planned and read but not given. Unless both come out wrong, `read` writes nothing of that match.
 
 `KEY:removed` takes a piece from the civilization that has it by itself, in a match of that civilization, and `--removals` does so for all. To learn first whether the three ways work:
 

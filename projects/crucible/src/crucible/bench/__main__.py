@@ -8,11 +8,12 @@ from pathlib import Path
 from typing import cast
 
 from crucible.battle import new_mark
-from crucible.bench import result, scenario
+from crucible.bench import fresh, result, scenario
+from crucible.bench.fresh import StaleError
 from crucible.bench.group import CONTROL, Chosen, Refused, choose, matches
 from crucible.bench.measures import ATTRIBUTE, Key
 from crucible.bench.plan import Line, Plan, load_plan, plan, probing, stored
-from crucible.bench.record import Places, StaleError, record
+from crucible.bench.record import Places, TrapError, record
 from crucible.bench.result import UnreadableError
 from crucible.civs.load import Catalogue, load
 from crucible.civs.offer import proof_fault
@@ -71,6 +72,7 @@ def _traps(catalogue: Catalogue) -> list[Chosen]:
 
 
 def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
+    fresh.check(catalogue)  # Before anybody plays a match that could not be read.
     every = [f"{key}:{version}" for key, piece in catalogue.pieces.items() for version in piece.versions]
     chosen: list[Chosen] = []
     refused: list[Refused] = []
@@ -92,7 +94,7 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
         scenario.write(catalogue, found_plan, out / f"{name}.aoe2scenario")
         _ = (out / f"{name}.plan.json").write_text(stored(found_plan), encoding="utf-8")
         kind = "watching" if match.watched else "reading"
-        pieces = len({each.key for each in found_plan.subjects if not each.twisted})
+        pieces = len({each.key for each in found_plan.subjects if not each.trap})
         civs = len({civ for _, civ in match.civilizations})
         said = f"{len(found_plan.subjects)} versions of {pieces} pieces, {civs} civilizations"
         _say(f"{name}: {kind}, {said}, {len(found_plan.lines)} lines")
@@ -108,7 +110,7 @@ def _read(catalogue: Catalogue, plan_file: Path, result_file: Path, game: str) -
         found = load_plan(plan_file)
         verdicts = record(catalogue, found, result_file, game, Places(REPOSITORY))
         _say_probes(found, result_file)
-    except (StaleError, UnreadableError, OSError) as problem:
+    except (StaleError, TrapError, UnreadableError, OSError) as problem:
         _say(f"Nothing was written. {problem}")
         return 1
     for each in verdicts:
@@ -128,7 +130,7 @@ def main(arguments: list[str] | None = None) -> int:
     _ = make.add_argument("--removals", action="store_true", help="take each piece from its own civilization instead")
     _ = make.add_argument("--todo", action="store_true", help="every version and taking away without a holding proof")
     _ = make.add_argument("--first", action="append", default=[], help="key:version to put into the first match")
-    _ = make.add_argument("--trap", action="store_true", help="expect one version of each match wrongly, once more")
+    _ = make.add_argument("--trap", action="store_true", help="add to each match two traps that have to come out wrong")
     _ = make.add_argument("--out", type=Path, required=True)
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)

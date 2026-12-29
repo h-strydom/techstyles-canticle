@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.bench.group import CONTROL, Match
+from crucible.bench.group import CONTROL, SHIFTED, WITHHELD, Match
 from crucible.bench.measures import AGE, Key
 from crucible.civs.load import Catalogue
 from crucible.civs.offer import digest
@@ -28,6 +28,12 @@ class Subject:
     delivered: str = ""
     targets: str = ""
     control: int = CONTROL
+    withheld: bool = False  # Planned and read, but not given, on purpose.
+
+    @property
+    def trap(self) -> bool:
+        """Say whether this one has to come out wrong."""
+        return self.twisted or self.withheld
 
 
 @dataclass(frozen=True)
@@ -62,9 +68,19 @@ def plan(catalogue: Catalogue, match: Match, name: str, mark: int, twisted: Abst
         for each in chosen:
             version = effects_of(catalogue.piece(each.key), each.version)
             now = sent(catalogue, version)
-            wrong = each.trap or f"{each.key}:{each.version}" in twisted
+            wrong = each.trap == SHIFTED or f"{each.key}:{each.version}" in twisted
             subjects.append(
-                Subject(player, each.key, each.version, digest(version), wrong, now.delivered, now.targets, control)
+                Subject(
+                    player,
+                    each.key,
+                    each.version,
+                    digest(version),
+                    wrong,
+                    now.delivered,
+                    now.targets,
+                    control,
+                    each.trap == WITHHELD,
+                )
             )
             for who in (control, player):
                 lines.update(dict.fromkeys(Line(who, m.key) for m in each.measures))

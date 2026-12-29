@@ -159,7 +159,7 @@ def _compared(catalogue: Catalogue, match: _Match, subject: Subject, chosen: Cho
         return Verdict(subject, WRONG, "; ".join(wrong[:3]))
     if missing:
         return Verdict(subject, NOT_MEASURABLE, "; ".join(dict.fromkeys(missing[:3])))
-    if subject.twisted:
+    if subject.trap:
         return Verdict(subject, NOT_MEASURABLE, "it was to be expected wrongly and was not")
     for effect in effects_of(catalogue.piece(subject.key), subject.version):
         if not _shows(match, subject, measures(catalogue, effect)):
@@ -172,3 +172,8 @@ def judge(catalogue: Catalogue, plan: Plan, values: Values) -> list[Verdict]:
     at = {line: number for number, line in enumerate(plan.lines)}
     match = _Match(plan, values, catalogue.lacks, at)
     return [_judge(catalogue, match, subject) for subject in plan.subjects]
+
+
+def uncaught(verdicts: list[Verdict]) -> list[Verdict]:
+    """Give the traps that did not come out wrong."""
+    return [each for each in verdicts if each.subject.trap and each.what != WRONG]

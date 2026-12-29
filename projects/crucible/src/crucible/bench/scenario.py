@@ -57,7 +57,9 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
             _ = place(scenario, number, building, Spot(left + x, top + y))
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
     gifts = {
-        player: of_versions(catalogue, [(s.key, s.version) for s in found.subjects if s.player == player])
+        player: of_versions(
+            catalogue, [(s.key, s.version) for s in found.subjects if s.player == player and not s.withheld]
+        )
         for player in sorted(subjects)
     }
     starts = {n: (_zone(n)[0] + 2, _zone(n)[1] + _GIFTS) for n in players}

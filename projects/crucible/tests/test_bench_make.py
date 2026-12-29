@@ -69,7 +69,7 @@ def test_each_civilization_of_a_match_has_its_own_control_and_each_match_a_trap(
     for each in found.subjects:
         assert civilizations[each.control] == civilizations[each.player]
         assert each.control not in {other.player for other in found.subjects}
-    assert [each.twisted for each in found.subjects].count(True) == 1
+    assert [each.trap for each in found.subjects].count(True) == 2
 
 
 def test_what_was_asked_for_first_is_in_the_first_match() -> None:
