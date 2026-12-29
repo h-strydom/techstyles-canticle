@@ -125,7 +125,7 @@ def _later() -> list[tuple[list[list[str]], list[list[str]]]]:
         place for place, rule in enumerate(all_rules) if "(set-goal gl-yard 0)" in rule and "(disable-self)" in rule
     )
     last = max(place for place, rule in enumerate(all_rules) if "gl-yard" in rule)
-    found = []
+    found = list[tuple[list[list[str]], list[list[str]]]]()
     for rule in all_rules[first : last + 1]:
         parts = re.sub(r";[^\n]*", "", rule.split("(defconst")[0]).partition("=>")
         lines = [

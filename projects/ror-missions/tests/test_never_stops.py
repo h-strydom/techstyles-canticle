@@ -7,6 +7,7 @@ left for 15 minutes while one of them lived.
 import itertools
 import re
 from functools import cache
+from typing import final
 
 import pytest
 from mission_reading import MISSIONS, rules
@@ -58,11 +59,12 @@ def _text(mission: str, number: int) -> str:
     return script_for(load(MISSIONS[mission]), mission, number)
 
 
+@final
 class _Script:
     """The goals of a script while its rules run. What it does not know is taken to be true, and does nothing."""
 
     def __init__(self, text: str, level: int) -> None:
-        self.constants = {name: int(value) for name, value in re.findall(r"\(defconst (\S+) (-?\d+)\)", text)}
+        self.constants = {str(found[1]): int(found[2]) for found in re.finditer(r"\(defconst (\S+) (-?\d+)\)", text)}
         parts = (re.sub(r";[^\n]*", "", rule.split("(defconst")[0]).partition("=>") for rule in rules(text))
         every = [(_top(facts), _top(actions)) for facts, _, actions in parts]
         self.rules = [(facts, actions) for facts, actions in every if any(_of_a_wave(each) for each in actions)]
@@ -154,6 +156,6 @@ def test_who_stands_and_has_nothing_to_hit_goes_home_after_a_minute() -> None:
     (home,) = (rule for rule in rules(text) if "up-compare-goal gl-stuck c:>= stuck-passes" in rule)
     assert "(up-target-point gl-home-x" in home
     assert "(up-reset-group c: wave)" in home
-    passes = int(re.findall(r"\(defconst stuck-passes (\d+)\)", text)[0])
-    between = int(re.findall(r"\(defconst seconds-between-orders (\d+)\)", text)[0])
+    passes = next(int(str(found[1])) for found in re.finditer(r"\(defconst stuck-passes (\d+)\)", text))
+    between = next(int(str(found[1])) for found in re.finditer(r"\(defconst seconds-between-orders (\d+)\)", text))
     assert passes * between <= MINUTE
