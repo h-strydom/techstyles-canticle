@@ -21,6 +21,8 @@ export interface Melee {
   play: () => void;
   pretend: (outcome: Pretended) => void;
   drop: () => void;
+  again: () => void;
+  takeLoss: () => void;
   close: () => void;
 }
 
@@ -100,6 +102,8 @@ export function useMelee(door: Door): Melee {
     play: () => run(door.play(), answer),
     pretend: (outcome) => run(door.pretend(outcome), answer),
     drop: () => run(door.drop(), answer),
+    again: () => run(door.again(), answer),
+    takeLoss: () => run(door.takeLoss(), answer),
     close,
   };
 }

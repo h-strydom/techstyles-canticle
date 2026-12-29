@@ -52,6 +52,9 @@ class Melee:
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
+        # Of a match that ended without a winner: how far each enemy was broken, and the difficulty.
+        self._left: tuple[tuple[float, ...], str] | None = None
+        self._pretended_left: tuple[tuple[float, ...], str] | None = None  # the same, made up
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
         if pool.opponents:
             self._ahead.prepare(self._save.potential_max)
@@ -128,20 +131,41 @@ class Melee:
     def play(self) -> Match:
         """Take the battle on the table into the game.
 
-        A result that the player has not seen comes first, and a battle that runs is not replaced.
+        A result that the player has not seen comes first. A battle that runs is not replaced, and neither is one that
+        ended without a winner until the player has said what becomes of it.
         """
         with self._lock:
             now = self._match()
             found = self._save.current
-            if self._end or now.state == "playing":
+            if self._end or now.state in ("playing", "void"):
                 return now
             if found is None:
                 return Match("none", self._sample)
-            said = self._start(found)
-            return replace(said, watch=self._save.playing is not None)
+            return self._load(progress.start(self._save), found)
 
-    def _start(self, found: Rolled) -> Match:
-        started = progress.start(self._save)
+    def again(self) -> Match:
+        """Write the battle that ended without a winner anew, as it was."""
+        with self._lock:
+            now = self._match()
+            out = self._save.playing
+            if self._end or self._left is None or out is None:
+                return now
+            return self._load(progress.load_again(self._save), out)
+
+    def take_loss(self) -> Match:
+        """Count the battle that ended without a winner as lost. It pays as every loss does."""
+        with self._lock:
+            now = self._match()
+            if self._end or self._left is None:
+                return now
+            broken, difficulty = self._left
+            return self._settle(won=False, broken=broken, difficulty=difficulty)
+
+    def _load(self, started: Save, found: Rolled) -> Match:
+        said = self._start(started, found)
+        return replace(said, watch=self._save.playing is not None)
+
+    def _start(self, started: Save, found: Rolled) -> Match:
         if not self._sample:
             try:
                 battle = battle_of(found, self._pool, started.mark, yours(self._save.mixing, self._stock))
@@ -150,6 +174,7 @@ class Melee:
             failed = self._session.play(battle=battle).error
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
+        self._pretended_left = None
         self._keep(started)
         return result.waiting(found.difficulty, sample=self._sample)
 
@@ -173,17 +198,21 @@ class Melee:
             return self._match()
 
     def _match(self) -> Match:
+        self._left = None
         if self._end:
             return self._end
         out = self._save.playing
         if out is None:
             return Match("none", self._sample)
         if self._sample:
-            return result.waiting(out.difficulty, sample=True)
+            self._left = self._pretended_left
+            return result.void(sample=True) if self._left else result.waiting(out.difficulty, sample=True)
         self._session.watch(self._save.mark)  # after a new start of the app
         view = self._session.view()
         if view.outcome in ("won", "lost"):
             return self._settle(won=view.outcome == "won", broken=view.broken, difficulty=view.difficulty)
+        if view.outcome == "no winner":
+            self._left = view.broken, view.difficulty
         return result.unfinished(view, out.difficulty)
 
     def _settle(self, *, won: bool, broken: tuple[float, ...], difficulty: str = "") -> Match:
@@ -199,7 +228,9 @@ class Melee:
             out = self._save.playing
             if not self._sample or out is None:
                 return self._match()
+            fought = (PRETENDED_FIGHT,) * len(out.enemies)
             if outcome == "no result":
-                return result.void(sample=True)
-            fought = (PRETENDED_FIGHT,) * len(out.enemies) if outcome == "lost" else ()
+                self._pretended_left = fought, ""
+                return self._match()
+            fought = fought if outcome == "lost" else ()
             return self._settle(won=outcome == "won", broken=fought)

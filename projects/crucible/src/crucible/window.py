@@ -76,6 +76,12 @@ class Table:
     def drop(self) -> dict[str, object]:
         return asdict(self._melee.drop())
 
+    def again(self) -> dict[str, object]:
+        return asdict(self._melee.again())
+
+    def take_loss(self) -> dict[str, object]:
+        return asdict(self._melee.take_loss())
+
     def pretend(self, outcome: Pretended) -> dict[str, object]:
         return asdict(self._melee.pretend(outcome))
 

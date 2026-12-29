@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. Nothing of it was yet seen in the game or on Windows.
+**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-leaving-a-match-names-the-enemy-and-defeats-nobody.md)). Nothing of it was yet seen on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -23,7 +23,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
 | Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
 | Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so a resignation pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell any loss stays under half of a plain duel won on Moderate |
+| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell any loss stays under half of a plain duel won on Moderate |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
 
@@ -42,7 +42,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 | Goal | In the game | Pay |
 |---|---|---|
 | Conquer | The game's own conquest | As weighed |
-| Kill the King | Each enemy has a King. When it dies, he is out and everything of his is taken away, again and again | 80% |
+| Kill the King | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
 | Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
@@ -166,13 +166,15 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | Every enemy is defeated or out by the goal, your side is not, whoever the game names | Won |
 | Your whole side is defeated and not every enemy | Lost |
 | Ended, you are defeated, the game names an enemy | Lost |
-| Ended in any other way, or over before it was seen running | No result |
-| Running, and then nothing more | Still "in battle". Nothing counts, and Play makes a new battle |
+| Ended in any other way, or over before it was seen running. **A resignation and a quit end so** | No result, and the player says what happened |
+| Running, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
 | No file, a file of another battle, or a half written one | Waiting. Nothing counts |
 
 **How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
 
-The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win can show as "No result", with what the game said.
+An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts a few seconds after he is out, which was not yet seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
+
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit ([F-0053](../../research/findings/F-0053-leaving-a-match-names-the-enemy-and-defeats-nobody.md)). A win and a defeat are read right. **After a resignation and after a quit the game names the enemy as the winner and holds nobody as defeated**, also when you led. The app cannot tell the two apart and does not guess. Its screens say that the match ended without a winner, and offer two things: **Load it again**, the battle as it was, where a win still counts, or **Take it as a loss**, which counts it as lost and pays what that report shows as broken, by the rules of every loss. Until then Play does not put another battle in its place. More than one enemy and allies were not yet seen.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 

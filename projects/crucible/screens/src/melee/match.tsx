@@ -47,12 +47,35 @@ function Said({ match }: { match: Match }): ReactNode {
   );
 }
 
+/* The game did not say who won, so the player says what becomes of the battle. */
+function Undecided({ melee }: { melee: Melee }): ReactNode {
+  return (
+    <>
+      <Button label="Load it again" look="quiet" onPress={melee.again} />
+      <Button label="Take it as a loss" look="quiet" onPress={melee.takeLoss} />
+    </>
+  );
+}
+
+/* What can be done about the battle in the state that it is in. */
+function Actions({ match, melee }: { match: Match; melee: Melee }): ReactNode {
+  if (match.state === "won" || match.state === "lost") {
+    return <Button label="Roll the next map" onPress={melee.close} />;
+  }
+  return (
+    <>
+      <Button label="Back to the table" look="quiet" onPress={melee.close} />
+      {match.state === "playing" ? <Button label="Give up on this battle" look="quiet" onPress={melee.drop} /> : null}
+      {match.state === "void" ? <Undecided melee={melee} /> : null}
+    </>
+  );
+}
+
 export function MatchDialog({ melee }: { melee: Melee }): ReactNode {
   const { match, close } = melee;
   if (match === null || match.state === "none") {
     return null;
   }
-  const over = match.state === "won" || match.state === "lost";
   const out = match.state === "waiting" || match.state === "playing";
   return (
     <Dialog
@@ -60,18 +83,7 @@ export function MatchDialog({ melee }: { melee: Melee }): ReactNode {
       key={out ? "out" : match.state}
       title={match.title}
       onClose={close}
-      actions={
-        over ? (
-          <Button label="Roll the next map" onPress={close} />
-        ) : (
-          <>
-            <Button label="Back to the table" look="quiet" onPress={close} />
-            {match.state === "playing" ? (
-              <Button label="Give up on this battle" look="quiet" onPress={melee.drop} />
-            ) : null}
-          </>
-        )
-      }
+      actions={<Actions match={match} melee={melee} />}
     >
       <Said match={match} />
       {out && match.sample ? <Sample pretend={melee.pretend} /> : null}

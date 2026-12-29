@@ -16,6 +16,7 @@ from scenarios.library import Scenario, Trigger, opened
 THREE = (Player("Britons", 1), Player("Franks", 2), Player("Goths", 3))
 WITH_ALLY = (Player("Britons", 1), Player("Teutons", 1), Player("Franks", 2))
 KING, TOWN_CENTER, WONDER = 434, 109, 276
+ACTIVATE_TRIGGER = 8
 KILL_OBJECT = 14
 CHANGE_VARIABLE = 56
 
@@ -28,6 +29,17 @@ def built(folder: Path, goal: str, players: tuple[Player, ...] = THREE) -> Scena
 
 def outs(scenario: Scenario) -> dict[int, Trigger]:
     """Give the triggers that take a player out, by the player."""
+    cleared = clears(scenario)
+    return {
+        player: trigger
+        for player, clear in cleared.items()
+        for trigger in scenario.trigger_manager.triggers
+        if any(e.effect_type == ACTIVATE_TRIGGER and e.trigger_id == clear.trigger_id for e in trigger.effects)
+    }
+
+
+def clears(scenario: Scenario) -> dict[int, Trigger]:
+    """Give the triggers that take away all a player has, by the player."""
     found: dict[int, Trigger] = {}
     for trigger in scenario.trigger_manager.triggers:
         for effect in trigger.effects:
@@ -76,11 +88,20 @@ def test_an_enemy_is_out_when_he_has_no_town_center_left(tmp_path: Path) -> None
 @pytest.mark.parametrize("goal", ["king", "raze"])
 def test_an_enemy_who_is_out_stays_cleared_and_counts_as_fallen(tmp_path: Path, goal: str) -> None:
     """Units step out of a building after it was cleared, and the game may not call him defeated."""
-    for number, trigger in outs(built(tmp_path, goal)).items():
-        assert trigger.looping
+    scenario = built(tmp_path, goal)
+    for number, trigger in outs(scenario).items():
         assert [(e.variable, e.quantity) for e in trigger.effects if e.effect_type == CHANGE_VARIABLE] == [
             (number - 1, 1)
         ]
+        assert clears(scenario)[number].looping
+
+
+@pytest.mark.parametrize("goal", ["king", "raze"])
+def test_he_is_cleared_only_after_the_script_saw_him_out(tmp_path: Path, goal: str) -> None:
+    """The script measures once in a second, and what is cleared must come after that."""
+    for trigger in clears(built(tmp_path, goal)).values():
+        assert not trigger.enabled
+        assert [c.timer for c in trigger.conditions if c.timer > 1]
 
 
 def test_no_computer_player_builds_a_wonder_and_only_conquest_wins(tmp_path: Path) -> None:

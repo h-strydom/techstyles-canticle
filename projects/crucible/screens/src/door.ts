@@ -20,6 +20,8 @@ export interface Door {
   pretend: (outcome: Pretended) => Promise<Match>;
   seen: () => Promise<Match>;
   drop: () => Promise<Match>;
+  again: () => Promise<Match>;
+  takeLoss: () => Promise<Match>;
 }
 
 /* pywebview puts its calls into the page a moment after it is loaded, and then says so. */
@@ -58,5 +60,7 @@ export function openDoor(): Door {
     pretend: (outcome) => ask("pretend", isMatch, outcome),
     seen: () => ask("seen", isMatch),
     drop: () => ask("drop", isMatch),
+    again: () => ask("again", isMatch),
+    takeLoss: () => ask("take_loss", isMatch),
   };
 }

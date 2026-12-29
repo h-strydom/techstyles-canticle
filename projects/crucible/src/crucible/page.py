@@ -29,7 +29,9 @@ PAGE = """<!doctype html>
     "playing": ["In battle", "Last report at game second SECOND."],
     "won": ["You won", "Play makes the next battle. The game said: SAID."],
     "lost": ["You lost", "Play makes the next battle. The game said: SAID."],
-    "no winner": ["No result", "Nothing counts. The game said: SAID."],
+    "no winner": ["No result",
+      "The match ended without saying who won, as after a resignation or a quit. This trial pays nothing. "
+      + "The game said: SAID."],
   };
   const element = id => document.getElementById(id);
   function show(view) {

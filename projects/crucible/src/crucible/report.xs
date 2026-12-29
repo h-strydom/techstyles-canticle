@@ -18,11 +18,12 @@ int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
 
 // For each player by his number: what he had lost, what of it player 1 destroyed, the most he ever had, which is what
-// he had then and had lost by then, and what of that player 1 destroyed.
+// he had then and had lost by then, what of that player 1 destroyed, and whether he was out a second ago.
 int crucibleLost = -1;
 int crucibleMine = -1;
 int crucibleBroken = -1;
 int crucibleMost = -1;
+int crucibleOut = -1;
 float crucibleDestroyed = 0.0;
 
 float crucibleValueLost(int p = 1) {
@@ -33,21 +34,29 @@ float crucibleValueLost(int p = 1) {
 
 // The game counts what a player lost, not to whom. So what the enemies lost in a second is player 1's in the part in
 // which his own count of destroyed value grew in that second. What enemies destroy of each other then stays out.
+// What is cleared away after a player is out also raises that count, whoever brought him out. So he is measured a last
+// time when he is first seen out, and a second in which such a player loses something counts for nobody.
 void crucibleMeasure() {
     if (crucibleLost < 0) {
         crucibleLost = xsArrayCreateFloat(9, 0.0, "crucibleLost");
         crucibleMine = xsArrayCreateFloat(9, 0.0, "crucibleMine");
         crucibleBroken = xsArrayCreateFloat(9, 0.0, "crucibleBroken");
         crucibleMost = xsArrayCreateFloat(9, 0.0, "crucibleMost");
+        crucibleOut = xsArrayCreateFloat(9, 0.0, "crucibleOut");
     }
     float destroyed = xsPlayerAttribute(1, cAttributeTotalValueOfKills);
     destroyed = destroyed + xsPlayerAttribute(1, cAttributeTotalValueOfRazings);
     float grown = destroyed - crucibleDestroyed;
     crucibleDestroyed = destroyed;
     float all = 0.0;
+    float cleared = 0.0;
     for (p = 2; <= cPlayers) {
         if (crucibleTeam(p) != crucibleTeam(1)) {
-            all = all + (crucibleValueLost(p) - xsArrayGetFloat(crucibleLost, p));
+            float more = crucibleValueLost(p) - xsArrayGetFloat(crucibleLost, p);
+            all = all + more;
+            if (xsArrayGetFloat(crucibleOut, p) > 0.0) {
+                cleared = cleared + more;
+            }
         }
     }
     float share = 0.0;
@@ -57,11 +66,20 @@ void crucibleMeasure() {
             share = 1.0;
         }
     }
+    if (cleared > 0.0) {
+        share = 0.0;
+    }
     for (p = 2; <= cPlayers) {
         if (crucibleTeam(p) != crucibleTeam(1)) {
             float lost = crucibleValueLost(p);
-            float mine = xsArrayGetFloat(crucibleMine, p) + (lost - xsArrayGetFloat(crucibleLost, p)) * share;
-            xsArraySetFloat(crucibleMine, p, mine);
+            float mine = xsArrayGetFloat(crucibleMine, p);
+            if (xsArrayGetFloat(crucibleOut, p) < 1.0) {
+                mine = mine + (lost - xsArrayGetFloat(crucibleLost, p)) * share;
+                xsArraySetFloat(crucibleMine, p, mine);
+            }
+            if (xsTriggerVariable(p - 1) > 0) {
+                xsArraySetFloat(crucibleOut, p, 1.0);
+            }
             xsArraySetFloat(crucibleLost, p, lost);
             float had = lost + xsPlayerAttribute(p, cAttributeValueCurrentUnits);
             had = had + xsPlayerAttribute(p, cAttributeValueCurrentBuildings);

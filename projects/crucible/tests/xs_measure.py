@@ -60,9 +60,11 @@ class Match:
         text = report.script(1, teams)
         self.counters: dict[int, dict[str, float]] = {n: {} for n in range(1, len(teams) + 1)}
         self._arrays: list[list[float]] = []
+        self._out: set[int] = set()  # the players whose "defeated" variable is set
         self._space: dict[str, object] = {
             "cPlayers": len(teams),
             "xsPlayerAttribute": self._counter,
+            "xsTriggerVariable": self._defeated,
             "xsArrayCreateFloat": self._create,
             "xsArrayGetFloat": self._get,
             "xsArraySetFloat": self._set,
@@ -76,6 +78,9 @@ class Match:
 
     def _counter(self, player: int, name: str) -> float:
         return self.counters[player].get(name, 0.0)
+
+    def _defeated(self, variable: int) -> int:
+        return int(variable + 1 in self._out)
 
     def _get(self, array: int, n: int) -> float:
         return self._arrays[array][n]
@@ -99,6 +104,10 @@ class Match:
         """Set what a player has now, and what he has lost to others so far."""
         self.counters[player]["cAttributeValueCurrentUnits"] = units
         self.counters[player]["cAttributeValueKilledByOthers"] = lost
+
+    def is_out(self, player: int) -> None:
+        """Let the player be defeated, by the game or by a goal of the battle."""
+        self._out.add(player)
 
     def you_destroyed(self, value: float) -> None:
         """Set the value of all that you have destroyed so far."""

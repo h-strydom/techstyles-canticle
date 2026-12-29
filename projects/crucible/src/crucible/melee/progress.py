@@ -70,6 +70,11 @@ def start(save: Save) -> Save:
     return replace(save, playing=save.current, mark=new_mark())
 
 
+def load_again(save: Save) -> Save:
+    """Take the battle that is out into the game once more, as it was. The load before counts for nothing then."""
+    return replace(save, mark=new_mark())
+
+
 def _paid_into(purse: Mapping[str, int], rewards: list[Reward]) -> dict[str, int]:
     found = dict(purse)
     for each in rewards:

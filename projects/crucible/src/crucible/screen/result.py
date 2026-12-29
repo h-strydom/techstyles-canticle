@@ -42,8 +42,12 @@ def unfinished(view: View, difficulty: str) -> Match:
 
 
 def void(*, sample: bool) -> Match:
-    """Say that the match ended and nobody can be named."""
-    lines = ("The match ended without a winner and a loser, so nothing counts.", "Your battle is still on the table.")
+    """Say that the match ended and nobody can be named, which is so after a resignation and after a quit."""
+    lines = (
+        "The match ended and the game did not say who won. It says the same after a resignation and after a quit.",
+        "Load it again to play it as it was. A win then still counts.",
+        "Or take it as a loss, which pays for how far you broke the enemy.",
+    )
     return Match("void", sample, "No result", lines, watch=True)  # "Restart" in the game still counts
 
 

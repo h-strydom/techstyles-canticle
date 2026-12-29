@@ -4,7 +4,8 @@ The players with your team number are your side. A battle is won when every enem
 A defeat is for ever, and a goal that was reached marks its enemy as defeated by a trigger of its own, so the game
 need not name a winner: what it names may be who leads by score. A battle is lost when your whole side is defeated and
 not every enemy. It is also lost when the match ends, you are defeated and the game names an enemy. Everything else is
-no result. Whether a quit leaves the players not defeated was not yet seen in the game.
+no result. After a resignation and after a quit the game names the enemy and holds nobody as defeated (F-0053), so
+both end without a result here, and the player says which it was.
 """
 
 import math
@@ -30,7 +31,7 @@ class Outcome(Enum):
     NOT_SEEN = "not seen"  # no report of this battle yet
     PLAYING = "playing"  # the last report came from a running match
     WON = "won"
-    LOST = "lost"  # you were defeated or resigned
+    LOST = "lost"  # you were defeated
     NO_WINNER = "no winner"  # the match ended, and the game did not clearly say who won it
 
 

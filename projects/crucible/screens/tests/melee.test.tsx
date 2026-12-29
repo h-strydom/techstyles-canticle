@@ -9,7 +9,19 @@ import { button, dialog, press, until } from "./drive.ts";
    test that hangs. */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const CALLS = ["screen", "roll", "back", "difficulty", "play", "match", "pretend", "seen", "drop"];
+const CALLS = [
+  "screen",
+  "roll",
+  "back",
+  "difficulty",
+  "play",
+  "match",
+  "pretend",
+  "seen",
+  "drop",
+  "again",
+  "take_loss",
+];
 const POOL = "projects/crucible/tests/data/melee_pool.json";
 
 const core = spawn("uv", ["run", "--no-sync", "python", "projects/crucible/tests/screen_core.py", POOL], {
@@ -102,4 +114,18 @@ test("a match without a result leaves the battle on the table", async () => {
   await press(button("Back to the table"));
   await until(() => dialog() === null);
   expect(board()).toBe(before);
+});
+
+test("a match that ended without a winner can be loaded again, or taken as a loss", async () => {
+  /* The test before left such a match, and Play does not drop it: it asks again what becomes of it. */
+  await press(button("Play this map"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "No result");
+  await press(button("Load it again"));
+  await until(() => dialog()?.querySelector("h2")?.textContent !== "No result");
+  await press(button("No result"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "No result");
+  await press(button("Take it as a loss"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Defeat");
+  await next();
+  expect(dialog()).toBeNull();
 });

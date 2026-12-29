@@ -63,7 +63,17 @@ function fake(more: Partial<Door> = {}): Door {
   const screen = async (): Promise<Screen> => SCREEN;
   const none = async (): Promise<Match> => match("none");
   const calls = { screen, roll: screen, back: screen, difficulty: screen };
-  return { ...calls, play: none, match: none, pretend: none, seen: none, drop: none, ...more };
+  return {
+    ...calls,
+    play: none,
+    match: none,
+    pretend: none,
+    seen: none,
+    drop: none,
+    again: none,
+    takeLoss: none,
+    ...more,
+  };
 }
 
 let root: Root;
