@@ -139,10 +139,11 @@ class Reader:
 
         return step
 
-    def no_wonder(self, numbers: list[int], begun: list[int]) -> Step:
+    def no_wonder(self, numbers: list[int], begun: list[int], had: list[int]) -> Step:
         """See that none of these players has a Wonder, finished or not.
 
-        A trigger counts the finished ones only. `begun` are the variables that are 1 while one is being built.
+        A trigger counts the finished ones only. `begun` are the variables that are 1 while one is being built, and
+        `had` those that are 1 once a builder has begun his or is gone: before that he will still build one.
         """
         (form,) = switched((WONDER,), "buildings")
 
@@ -151,6 +152,8 @@ class Reader:
                 _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=number)
             for variable in begun:
                 _ = trigger.new_condition.variable_value(quantity=0, variable=variable, comparison=EQUAL)
+            for variable in had:
+                _ = trigger.new_condition.variable_value(quantity=1, variable=variable, comparison=LARGER_OR_EQUAL)
 
         return step
 

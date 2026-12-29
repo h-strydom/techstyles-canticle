@@ -10,11 +10,15 @@
 (defconst gl-wonder-reserve 48)
 (defconst gl-wonder-gold 49)
 (defconst gl-wonder-looks 50)
+(defconst gl-wonder-site 180)
+(defconst gl-wonder-next 181)
 
 (defrule
     (true)
 =>
     (set-goal gl-wonder-told 1)
+    (set-goal gl-wonder-site 0)
+    (set-goal gl-wonder-next 0)
     (up-modify-goal gl-wonder-at g:= gl-wonder-latest)
     (disable-self)
 )
@@ -140,6 +144,8 @@
     (up-compare-goal gl-time g:>= gl-wonder-at)
     (up-compare-goal gl-wonders < 1)
     (can-build 276)
+    (goal gl-wonder-site 0)
 =>
     (build 276)
+    (set-goal gl-wonder-next 1)
 )
