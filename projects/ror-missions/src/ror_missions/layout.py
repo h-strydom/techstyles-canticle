@@ -3,7 +3,7 @@
 Each opponent carries the script that opponents.py writes for him.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from ror_missions import changes
@@ -36,9 +36,16 @@ def diplomacy_hint(original: Original, mission: str) -> str:
     The hint is ours: the original never speaks of the window, because there you attack a neutral player as he is.
     """
     asks = changes.tribute(mission)
+    if harmed := changes.harmed(mission):
+        return f"To go to war with {_named(original, harmed)}, convert one of theirs, or set them to Enemy."
     waiting = [*changes.wakes(mission), *([asks["player"]] if asks else [])]
-    names = " or ".join(f"the {original.players[number - 1].name}" for number in waiting)
-    return f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy." if names else ""
+    if not waiting:
+        return ""
+    return f"To go to war with {_named(original, waiting)}, open Diplomacy and set them to Neutral or Enemy."
+
+
+def _named(original: Original, numbers: Iterable[int]) -> str:
+    return " or ".join(f"the {original.players[number - 1].name}" for number in numbers)
 
 
 def short_name(mission: Mission) -> str:
@@ -121,7 +128,8 @@ def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
 def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mapping[int, str] | None = None) -> int:
     """Count the triggers that say how a mission ends, and the one that shows its goals."""
     scenario = blank()
-    things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
+    asked = wanted(original, mission, comfort)  # With what we added, which a trigger may name.
+    things = [*asked.neutral, *(thing for player in asked.players for thing in player.objects)]
     reader = end(scenario, original, {thing.id: thing.id for thing in things}, mission, comfort)
     _tell(scenario, original, texts or {}, mission, reader)
     return len(scenario.trigger_manager.triggers)

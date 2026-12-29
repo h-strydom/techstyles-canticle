@@ -93,7 +93,8 @@ class Town(TypedDict, total=False):
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
-    # "lead_on_hard" says outright how many seconds before "latest" he begins to save there.
+    # "lead_on_hard" says outright how many seconds before "latest" he begins to save there. With "paid" he is given
+    # what he lacks at his minute (wonder_price.py), so it is begun then, and "lead_on_hard" says only when he saves.
     wonder: dict[str, float]
     # Or: he begins it at once at "x", "y" from what he has, and "builders" villagers build it.
     monument: dict[str, int]
@@ -174,6 +175,7 @@ class Settings(TypedDict, total=False):
     landing: Transport
     fleet: Fleet
     foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.
+    sites: list[tuple[int, int]]  # Places for his Wonder, from the map (wonder_sites.py).
 
 
 @dataclass(frozen=True)
@@ -232,6 +234,7 @@ RESEARCHES = {
     **{"Leather Armor for Cavalry": 42, "Scale Armor for Cavalry": 45, "Iron Shield": 117, "Heavy Cavalry": 71},
     **{"Metalworking": 51, "Bronze Shield": 47, "Phalanx": 73, "Trireme": 7, "Catapult": 54},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
+    **{"Watch Tower": 16},
 }
 
 
@@ -347,7 +350,7 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
     return {
         "gl-keeps-end": round(ends * minute),
         "gl-keeps-from": round(begins * minute),
-        "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
+        "gl-keeps-span": round((ends - begins) * minute),
     }
 
 
@@ -365,7 +368,7 @@ def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, 
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
     lead = _lead(times["gl-wonder-latest"], has, villagers)
-    if level == "hard":  # Where more villagers at the start would bring it sooner than its approved time (#4287).
+    if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).
         lead = int(town["wonder"].get("lead_on_hard", lead))
     return {**times, "gl-wonder-lead": lead}
 

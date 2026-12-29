@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a309d9e6b3b3c4b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d0dddb26c3adfc55 -->
 
 ## 1. Factions
 
@@ -10,12 +10,21 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Soga (2) | red | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Soga (2) | red | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 320, 400, 0, 100) |
+| Fujiwara (3) | yellow | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: ally of Soga (2), Fujiwara (3)
 - **Not the same both ways:** Soga (2) sees Fujiwara (3) as ally, and Fujiwara (3) sees Soga (2) as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Prince Naka no Oe (1) | Soga (2) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Soga (2) | **You**, Prince Naka no Oe (1) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Soga (2) | Fujiwara (3) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Fujiwara (3) | Soga (2) | enemy | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
 
 On the map for **You**, Prince Naka no Oe (1):
 

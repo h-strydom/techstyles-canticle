@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b1b5109eb62b2c15 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a2ed5474dc90648 -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 | 600, 450, 200, 150 |
-| Babylon (2) | red | Babylonian | Iron Age | 50 | 200, 200, 0, 100 |
-| Babylon (3) | yellow | Babylonian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Yamhad (4) | brown (here purple) | Assyrian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Gutians (5) | orange | Persian | Tool Age | 50 | 400, 200, 0, 100 |
+| **You**, Hittites (1) | blue | Hittite | Bronze Age | 50 (ours 200) | 600, 450, 200, 150 |
+| Babylon (2) | red | Babylonian | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Babylon (3) | yellow | Babylonian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 540, 675, 0, 100) |
+| Yamhad (4) | brown (here purple) | Assyrian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 360, 450, 0, 100) |
+| Gutians (5) | orange | Persian | Tool Age | 50 (ours 200) | 400, 200, 0, 100 |
 
 - You: enemy of Babylon (2), Babylon (3), Yamhad (4), Gutians (5)
 - Babylon (2): ally of Babylon (3), Yamhad (4), Gutians (5)

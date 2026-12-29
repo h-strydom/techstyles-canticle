@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 55f283510b47bac2 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 9c85785f2240ffb0 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 | 300, 250, 100, 100 |
-| Pelasgians (2) | red | Greek | Bronze Age | 50 | 150, 100, 100, 50 |
-| Minoans (3) | yellow | Minoan | Bronze Age | 50 | 500, 500, 500, 100 |
-| Minoan Scouts (4) | brown (here purple) | Minoan | Bronze Age | 50 | 200, 500, 500, 0 |
+| **You**, Mycenaeans (1) | blue | Greek | Bronze Age | 50 (ours 200) | 300, 250, 100, 100 |
+| Pelasgians (2) | red | Greek | Bronze Age | 50 (ours 200) | 150, 100, 100, 50 |
+| Minoans (3) | yellow | Minoan | Bronze Age | 50 (ours 200) | 500, 500, 500, 100 |
+| Minoan Scouts (4) | brown (here purple) | Minoan | Bronze Age | 50 (ours 200) | 200, 500, 500, 0 (ours 600, 500, 500, 0) |
 
 - You: enemy of Pelasgians (2), Minoans (3), Minoan Scouts (4)
 - Pelasgians (2): ally of Minoans (3), Minoan Scouts (4)

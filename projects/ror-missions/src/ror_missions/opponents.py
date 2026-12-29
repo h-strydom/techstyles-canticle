@@ -59,10 +59,15 @@ from ror_missions.shores import (
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
+from ror_missions.wonder_hold import held
+from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
 FIRST_VILLAGERS = 7  # So many come before everything else.
+# Food. So far ahead of the pace of his goal his farmers cut wood, and so near to it they come back. One step of the
+# line on the screen is 250.
+AHEAD, AHEAD_AGAIN = 150, 50
 AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
@@ -129,29 +134,40 @@ def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
 
 
 def _keep_food(rules: Rules, town: Town) -> None:
-    """Keep the food for a goal of the mission: an eighth of it from the first minute on, and all of it at the end.
+    """Let the food for a goal of the mission rise evenly, from the minute he begins to save to the one it is due.
 
-    What comes in above that he may spend, so his attacks go on. Whoever has lost most villagers replaces them first.
-    He may not be done before the last minute either. So when only an eighth is missing, his villagers cut wood.
+    The line on the screen shows his food, so it says how long is left only when it keeps to that pace (try 58). Below
+    the pace he saves: the soldiers of his next attack are paid first, and nothing beyond them. Ahead of it his farmers
+    cut wood until it has caught up, and what lies above may go into soldiers. Who fell behind gathers as fast as his
+    farmers can. Whoever has lost most villagers replaces them first.
     """
     if "keeps_food" not in town:
         return
     amount = round(town["keeps_food"][0])
-    rules.constant("gl-keeps-mark", 38)
-    rules.rule(["true"], ["up-modify-goal gl-keeps-mark g:= gl-keeps-from"])
-    for step in range(1, SAVING_STEPS + 1):
-        rules.rule(
-            [
-                f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}",
-                "up-compare-goal gl-time g:>= gl-keeps-mark",
-                f"food-amount < {amount * step // SAVING_STEPS}",
-            ],
-            ["set-goal gl-saving 1", "set-goal gl-holding 1"],
-        )
-        rules.rule(["true"], ["up-modify-goal gl-keeps-mark g:+ gl-keeps-step"])
+    for name, goal in {"gl-keeps-pace": 286, "gl-keeps-food": 287, "gl-keeps-wood": 288, "gl-keeps-over": 289}.items():
+        rules.constant(name, goal)
+    rules.rule(["true"], ["set-goal gl-keeps-wood 0", "disable-self"])
+    pace = ["g:= gl-time", "g:- gl-keeps-from", "c:max 0", f"c:* {amount}", "g:/ gl-keeps-span", f"c:min {amount}"]
+    rules.rule(
+        ["true"],
+        [
+            *(f"up-modify-goal gl-keeps-pace {each}" for each in pace),
+            "up-get-fact food-amount 0 gl-keeps-food",
+            "up-modify-goal gl-keeps-over g:= gl-keeps-food",
+            "up-modify-goal gl-keeps-over g:- gl-keeps-pace",
+        ],
+    )
+    rules.rule(
+        [f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}", "up-compare-goal gl-keeps-over c:< 0"],
+        ["set-goal gl-saving 1", "set-goal gl-holding 1"],
+    )
+    rules.rule([f"up-compare-goal gl-keeps-over c:< {AHEAD_AGAIN}"], ["set-goal gl-keeps-wood 0"])
+    rules.rule([f"up-compare-goal gl-keeps-over c:>= {AHEAD}"], ["set-goal gl-keeps-wood 1"])
+    # He is not done before the last minute either, however far the pace has come by then.
     nearly = amount * (SAVING_STEPS - 1) // SAVING_STEPS
-    rules.rule(["true"], _gather(town.get("gather", [100, 0, 0, 0])))
-    rules.rule(["up-compare-goal gl-time g:< gl-keeps-end", f"food-amount >= {nearly}"], _gather([0, 100, 0, 0]))
+    rules.rule(["up-compare-goal gl-time g:< gl-keeps-end", f"food-amount >= {nearly}"], ["set-goal gl-keeps-wood 1"])
+    rules.rule(["goal gl-keeps-wood 0"], _gather(town.get("gather", [100, 0, 0, 0])))
+    rules.rule(["goal gl-keeps-wood 1"], _gather([0, 100, 0, 0]))
 
 
 def _gather(shares: list[int]) -> list[str]:
@@ -438,7 +454,7 @@ def general(
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number))
+        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings)))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -455,7 +471,13 @@ def general(
         going_home(homes, settings.get("helps", 0), beaches, AtHome(leads.gathers, leads.doors, leads.guards)),
     ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
+
+
+def _paid(settings: Settings) -> bool:
+    """Say whether he is given what he lacks of the price of his Wonder."""
+    return bool(settings.get("town", {}).get("wonder", {}).get("paid"))
 
 
 def has_town(player: Player, mission: str) -> bool:
@@ -510,6 +532,9 @@ def script_for(original: Original, mission: str, number: int) -> str:
     if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
+    if "wonder" in settings.get("town", {}):
+        settings = settings.copy()
+        settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
     ships = _shipping(original, player, settings)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))

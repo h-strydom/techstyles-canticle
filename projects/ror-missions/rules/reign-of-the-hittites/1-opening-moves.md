@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 727f902591522403 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7470afef8d8cada7 -->
 
 ## 1. Factions
 
@@ -10,12 +10,19 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Hittites (1) | blue | Hittite | Stone Age | 50 | 1000, 1000, 400, 0 |
-| Hurrians (2) | red | Assyrian | Tool Age | 50 | 50, 250, 250, 0 |
-| Hattians (3) | yellow | Assyrian | Stone Age | 50 | 250, 250, 500, 0 |
+| **You**, Hittites (1) | blue | Hittite | Stone Age | 50 (ours 200) | 1000, 1000, 400, 0 |
+| Hurrians (2) | red | Assyrian | Tool Age | 50 (ours 200) | 50, 250, 250, 0 (ours 400, 500, 250, 0) |
+| Hattians (3) | yellow | Assyrian | Stone Age | 50 (ours 200) | 250, 250, 500, 0 |
 
 - You: enemy of Hurrians (2), Hattians (3)
 - Hurrians (2): neutral towards Hattians (3)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Hurrians (2) | Hattians (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Hattians (3) | Hurrians (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
 
 On the map for **You**, Hittites (1):
 

@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 71a4de9cddbb0c12 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4db3b5645c8d68df -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Homutawake (1) | blue | Yamato | Bronze Age | 50 | 200, 200, 0, 100 |
-| Izumo (2) | red | Shang | Iron Age | 50 | 200, 200, 0, 100 |
-| Kibi (3) | yellow | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
-| Kibi (4) | brown (here purple) | Shang | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Homutawake (1) | blue | Yamato | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Izumo (2) | red | Shang | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Kibi (3) | yellow | Shang | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 200, 250, 0, 100) |
+| Kibi (4) | brown (here purple) | Shang | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 300, 375, 0, 100) |
 
 - You: enemy of Izumo (2), Kibi (3), Kibi (4)
 - Izumo (2): ally of Kibi (3), Kibi (4)

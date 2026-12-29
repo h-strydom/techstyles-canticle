@@ -144,28 +144,26 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
 
 
 def test_lower_egypt_saves_its_food_for_the_race() -> None:
-    """The longer the race, the more it keeps, until it has the 2000 of its goal."""
+    """Behind the pace of its goal it saves. The pace runs to all 2000 at the minute of each level."""
     text = _script("6", 2)
-    # A town that is short of food also asks about it, before its first Farms.
-    saved = [rule for rule in rules(text) if "food-amount <" in rule and "(build " not in rule]
-    amounts = [int(found[1]) for rule in saved for found in re.finditer(r"food-amount < (\d+)", rule)]
-    assert amounts == [250 * step for step in range(1, 9)]
-    assert all("(set-goal gl-saving 1)" in rule and "(set-goal gl-holding 1)" in rule for rule in saved)
-    starts, steps = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-step")
-    ends = [round((first + 7 * step) / 60) for first, step in zip(starts, steps, strict=True)]
+    (saves,) = (rule for rule in rules(text) if "gl-keeps-over c:< 0)" in rule)
+    assert "(set-goal gl-saving 1)" in saves
+    assert "(set-goal gl-holding 1)" in saves
+    starts, spans = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-span")
+    ends = [round((first + span) / 60) for first, span in zip(starts, spans, strict=True)]
     assert ends == [60, 40, 30]
     assert [round(each / 60) for each in _values(text, "gl-keeps-end")] == ends
+    assert "(up-modify-goal gl-keeps-pace c:* 2000)" in text
 
 
 def test_lower_egypt_is_not_done_before_its_time() -> None:
     """With an eighth missing nobody gathers food any more, until the last minute has come."""
     listed = rules(_script("6", 2))
-    (brake,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
+    (brake,) = (rule for rule in listed if "(food-amount >= 1750)" in rule)
     assert "(up-compare-goal gl-time g:< gl-keeps-end)" in brake
-    assert "(food-amount >= 1750)" in brake
-    before = listed[listed.index(brake) - 1]
-    assert "sn-food-gatherer-percentage 60)" in before
-    assert "disable-self" not in before
+    assert "(set-goal gl-keeps-wood 1)" in brake
+    (to_wood,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
+    assert "(goal gl-keeps-wood 1)" in to_wood
 
 
 def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:

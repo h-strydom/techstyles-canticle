@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 6ffc25d71d6370bb -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 4e2fc0594781eb49 -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Hannibal (1) | blue | Carthaginian | Iron Age | 50 | 200, 500, 0, 0 |
-| Tribesmen (2) | red | Choson | Tool Age | 50 | 200, 200, 0, 150 |
-| Romans (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 150 |
-| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 | 1000, 1500, 1000, 150 |
-| Tribesmen (5) | orange | Choson | Tool Age | 50 | 200, 200, 0, 150 |
+| **You**, Hannibal (1) | blue | Carthaginian | Iron Age | 50 (ours 200) | 200, 500, 0, 0 |
+| Tribesmen (2) | red | Choson | Tool Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Romans (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 (ours 200) | 1000, 1500, 1000, 150 |
+| Tribesmen (5) | orange | Choson | Tool Age | 50 (ours 200) | 200, 200, 0, 150 |
 
 - You: enemy of Tribesmen (2), Romans (3), Roman Army (4), Tribesmen (5)
 - Tribesmen (2): ally of Romans (3), Roman Army (4), Tribesmen (5)

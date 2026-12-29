@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 278816d96c3f6fb9 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 594379d0ec18ead7 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Romans (2) | red | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Romans (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Romans (2) | red | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Romans (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Romans (2), Romans (3)
 - Romans (2): ally of Romans (3)

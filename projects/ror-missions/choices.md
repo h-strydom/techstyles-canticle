@@ -20,7 +20,7 @@ These keep their pause between attacks on Hard although their town stands behind
 
 | Mission | Choice |
 |---|---|
-| 6 Farming | Lower Egypt saves for its goal from minute 14, and goes to the wood at 1750 food until minute 40 |
+| 6 Farming | Lower Egypt's food rises evenly from minute 14 to its 2000 at minute 40, and its farmers cut wood while it is ahead of that |
 | 7 Trade | The Minoans neither fish nor trade |
 | 8 Religion | The minute in which the Stone Thrower comes |
 | 10 Naval Warfare | The Libyans build a Government Center and a Temple, so that they reach the Iron Age. They land from minute 16, as long as they can pay, and 4 soldiers stay at home |

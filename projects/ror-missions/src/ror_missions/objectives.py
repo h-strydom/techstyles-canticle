@@ -21,7 +21,7 @@ from ror_missions.ending import EQUAL, Reader
 from ror_missions.goals import you
 from ror_missions.opposite import turn_around
 from ror_missions.originals import Condition, Original
-from ror_missions.signals import builds_wonder, keep_begun
+from ror_missions.signals import builds_wonder, keep_begun, keep_had
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
 
 NEEDED, NOT_NEEDED = "+ ", "- "  # The marks of an objective at its start (texts.md, rule 4).
@@ -154,6 +154,12 @@ class _Writer:
         keep_begun(self.scenario, number, variable)
         return variable
 
+    def had(self, number: int) -> int:
+        """Give the variable that is 1 once a player has begun his Wonder, or is gone."""
+        variable = self.variable(f"Wonder of player {number} had")
+        keep_had(self.scenario, number, variable)
+        return variable
+
     def follow(self, part: Part, variable: int, says: str) -> None:
         """Add the weight of a part to a variable while it is true, and take it away when it is true no more."""
         ons: list[Trigger] = []
@@ -267,8 +273,10 @@ class _Writer:
             if name
         ]
         if goal.get("or no wonders"):
-            begun = [self.begun(number) for number in fallen if builds_wonder(self.mission, number)]
-            parts = [Part((self.reader.all_beaten(fallen), self.reader.no_wonder(fallen, begun)))]
+            builders = [number for number in fallen if builds_wonder(self.mission, number)]
+            begun = [self.begun(number) for number in builders]
+            had = [self.had(number) for number in builders]
+            parts = [Part((self.reader.all_beaten(fallen), self.reader.no_wonder(fallen, begun, had)))]
         if "holds" in goal:
             parts = [Part((self.reader.holds(self.conditions[goal["holds"]].moved),))]
         if "owns" in goal:

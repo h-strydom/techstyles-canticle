@@ -66,7 +66,7 @@ def test_the_sumerians_come_by_themselves_and_sooner_when_you_begin() -> None:
     assert levels[1]["gl-wave-size"] == 1  # A single Axeman comes first.
     scenario, _ = _ended("1")
     (told,) = sending(scenario, 32)
-    assert [each.source_player for each in told.conditions if each.source_player > 0] == [1]
+    assert [(each.source_player, each.target_player) for each in told.conditions if each.source_player > 0] == [(2, 1)]
 
 
 def test_the_akkadians_attack_only_after_you_begin_the_war() -> None:

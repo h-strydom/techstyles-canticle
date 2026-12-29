@@ -26,8 +26,8 @@ STONE_A_SECOND = 0.4  # What one villager brings from a mine.
 VILLAGER_SECONDS, WALK = 25, 60  # To train a villager, and to get to the stone.
 FOOD_A_MINUTE = 19  # What one farmer brings in from his farm, with sources that last longer.
 SOLDIER = 50  # Food of a Clubman.
-# The second at which the stone of a Wonder is there, as approved with the villagers of the file: that start was 2 or 3
-# of them, and the stronger one (#4287) must not bring the clock of a Wonder on the player any sooner.
+# The second at which his own villagers have the stone, as approved with the villagers of the file (#4287). It is no
+# longer when his Wonder is begun: that is its latest minute, where he is given what he lacks (test_wonder_start.py).
 APPROVED = {
     "3": {"standard": 2340, "moderate": 1560, "hard": 1169},
     "4": {"standard": 1260, "moderate": 840, "hard": 777},

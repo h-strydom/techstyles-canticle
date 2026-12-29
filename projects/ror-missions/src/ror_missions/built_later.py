@@ -16,15 +16,15 @@ from ror_missions.shores import MAKERS
 
 type Post = tuple[int, int]
 
-# From 286 on: 293 is taken by a limit. Points take two goals.
+# Points take two goals. 286 to 289 are those of a waiting food (opponents.py).
 GOALS = {
-    "gl-yard": 286,
-    "gl-yard-x": 287,
-    "gl-yard-y": 288,
-    "gl-yard-to-x": 289,
-    "gl-yard-to-y": 290,
-    "gl-yard-d": 291,
-    "gl-yard-best": 292,
+    "gl-yard": 186,
+    "gl-yard-x": 187,
+    "gl-yard-y": 188,
+    "gl-yard-to-x": 189,
+    "gl-yard-to-y": 190,
+    "gl-yard-d": 191,
+    "gl-yard-best": 192,
     "gl-yard-due": 294,
     "gl-yard-found": 265,
     "gl-yard-others": 267,
