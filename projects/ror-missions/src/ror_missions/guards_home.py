@@ -20,6 +20,7 @@ import math
 from collections.abc import Sequence
 from typing import NamedTuple
 
+from ror_missions.built_later import AT_ONCE, CLASSES, ENEMY_NEAR, Known, built_later
 from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS
 from ror_missions.conversion import left_out
 from ror_missions.names import object_name
@@ -29,11 +30,9 @@ from ror_missions.rally import FAR, Door
 from ror_missions.shores import WARSHIPS
 
 AFTER = 25  # Seconds with no enemy near a post, and between two orders to go back.
-ENEMY_NEAR = 16  # Tiles from a post.
 THERE = 10  # Tiles. Who is so near to a post stands at it, and places so near to each other are one post.
 RING = 3  # Tiles. No post calls a man who has another one so much nearer.
 STRAYED = 30  # Tiles. Who is farther from a post than this, or than he goes to help, is not called back to it.
-CLASSES = ("infantry-class", "archery-class", "cavalry-class", "cavalry-archer-class", "siege-weapon-class")
 TRAINS = frozenset({"Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy"})
 NO_SOLDIER = (
     BUILDINGS
@@ -50,7 +49,6 @@ BUSY = 360  # Tiles around it that other posts leave alone, because it had an en
 POINT = 298  # Two goals hold the post that is looked at.
 DOOR_AT = 280  # The next second at which the doors are cleared, and what a look found at one of them.
 QUIET = 297
-AT_ONCE = 16  # Actions of one rule. A very long rule gives an error.
 
 type Post = tuple[int, int]
 
@@ -100,6 +98,7 @@ def going_home(places: Sequence[Post], helps: int, beaches: Sequence[Post] = (),
     for number in range(len(places)):
         _call(rules, number, _with_radius(places, at_home.gathers), max(STRAYED, helps), beaches)
     _clear_doors(rules, at_home, _with_radius(places, at_home.gathers), beaches)
+    built_later(rules, Known(at_home.gathers, at_home.doors, at_home.guards, beaches))
     return "\n".join(rules.lines).strip("\n")
 
 
