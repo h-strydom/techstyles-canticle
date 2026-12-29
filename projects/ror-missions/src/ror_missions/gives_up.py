@@ -13,6 +13,7 @@ from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
+from ror_missions.production import TRAINS_AT
 from ror_missions.settings import Settings, all_settings, rome_id
 from ror_missions.signals import CITIES, PEOPLES
 from scenarios.library import Scenario, new_trigger
@@ -30,9 +31,10 @@ VILLAGER_PRICE = 50
 TOLD = 3  # Seconds between the message and his leaving, so that the trigger hears him.
 QUITS = "; One who gives up at a set time, with our words."  # The head of his script in the suite.
 # Goals of the script. All begin with gl-quit, by which the tests find the rules. `army`: 2 no soldier, warship or one
-# in training; 1 few; 0 more, or a Wonder of his stands. `means`: 2 villagers; 1 none, but food or stock for one; 0
-# nothing. `trainer`: 2 a building that trains; 1 none any more; 0 never had one. `on` says whether a clock runs, and
-# holds its seconds after that. These four are worked out anew in each pass, but for what `trainer` remembers.
+# in training; 1 few; 0 more, or a Wonder of his stands. `means`: 2 villagers, or his buildings feed one that trains his
+# soldiers; 1 none, but food or stock for one; 0 nothing. `trainer`: 2 a building that trains; 1 none any more; 0 never
+# had one. `on` says whether a clock runs, and holds its seconds after that. These four are worked out anew in each
+# pass, but for what `trainer` remembers.
 CLOCKS = {"soon": SOON, "late": LATE, "last": LATE}
 NAMES = ("army", "means", "trainer", "on", *(f"{name}-since" for name in CLOCKS), "told")
 NUMBERS = (87, 433, 472, 478, 198, 389, 493, 512)  # Goals that no other part of a script has.
@@ -86,7 +88,17 @@ def _is(name: str, value: int) -> str:
     return f"goal {_goal(name)} {value}"
 
 
-def _look(rules: Rules, settings: Settings) -> None:
+def _makers(settings: Settings) -> list[int]:
+    """Give every id of the buildings that train what he trains."""
+    names = set(settings.get("trains", {}))
+    for step in settings.get("army", []):
+        names |= set(step.get("instead", {})) | set(step.get("trains", {}))
+    makers = {building for building, kinds in TRAINS_AT.items() if names & set(kinds)}
+    makers |= {"Temple"} if "Priest" in names else set()
+    return sorted({each for name in makers for each in _buildings(name)})
+
+
+def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
     """Say in each pass what he still has. A later rule overrides an earlier one."""
     rules.rule(["true"], [_set("army", 2), _set("means", 0)])
     rules.rule([_is("trainer", 2)], [_set("trainer", 1)])  # He had one. The rules below say whether he has.
@@ -106,6 +118,9 @@ def _look(rules: Rules, settings: Settings) -> None:
         rules.rule(due, [_set("means", 1)])
     for kind in ("villager", rome_id("Fishing Boat")):
         rules.rule([f"unit-type-count-total {kind} >= 1"], [_set("means", 2)])
+    # What his buildings bring may take minutes for a ship, so he is never held to have nothing while one can be built.
+    for kind in _makers(settings) if fed else []:
+        rules.rule([f"building-type-count-total {kind} >= 1"], [_set("means", 2)])
     for kind in sorted({each for name in TRAINERS for each in _buildings(name)}):
         rules.rule([f"building-type-count-total {kind} >= 1"], [_set("trainer", 2)])
 
@@ -176,7 +191,7 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
     _goals(rules)
     start = [_set(f"{name}-since", -1) for name in CLOCKS]
     rules.rule(["true"], [*start, _set("trainer", 0), _set("told", 0), "disable-self"])
-    _look(rules, settings)
+    _look(rules, settings, fed=fed)
     _clocks(rules, number, fed=fed)
     _resigns(rules)
     return "\n".join(rules.lines)

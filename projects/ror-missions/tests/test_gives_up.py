@@ -253,6 +253,8 @@ def test_the_user_case_and_an_undisturbed_game(mission: str, number: int, level:
     beaten.run(text, 600)
     beaten.units, beaten.soldiers, beaten.ships, beaten.food, beaten.can = {}, 0, 0, 0, False
     beaten.buildings.pop(str(WONDER), None)
+    if gift(MISSIONS[mission].players[number - 1], mission):  # What feeds him would else build him new ones.
+        beaten.buildings = {str(HOUSE): 9}
     beaten.run(text, 900)
     assert beaten.gone_at is not None
     assert beaten.signals
@@ -338,3 +340,26 @@ def test_whoever_resigns_is_announced(name: str, monkeypatch: pytest.MonkeyPatch
     }
     resigns = {player.number for player in MISSIONS[name].players[1:] if "(resign)" in _script(name, player.number)}
     assert said == resigns
+
+
+FED = [each for each in QUITTERS if gift(MISSIONS[each[0]].players[each[1] - 1], each[0])]
+
+
+@pytest.mark.parametrize(("mission", "number"), FED)
+def test_whoever_is_fed_waits_as_long_as_he_can_train_again(mission: str, number: int) -> None:
+    """A fleet that lives on its buildings has no villagers, and the wood of one ship may take seven minutes."""
+    player = _start(mission, number)
+    player.run(_script(mission, number), 600)
+    player.units, player.soldiers, player.ships, player.food, player.can = {}, 0, 0, 0, False
+    player.run(_script(mission, number), 1500)
+    assert player.gone_at is None
+
+
+@pytest.mark.parametrize(("mission", "number"), FED)
+def test_whoever_is_fed_gives_up_when_nothing_left_trains_his_soldiers(mission: str, number: int) -> None:
+    player = _start(mission, number)
+    player.run(_script(mission, number), 600)
+    player.units, player.soldiers, player.ships, player.food, player.can = {}, 0, 0, 0, False
+    player.buildings = {str(HOUSE): 5, str(TOWN): 1}
+    player.run(_script(mission, number), 900)
+    assert player.gone_at is not None

@@ -107,6 +107,8 @@ The owner, 2026-12-29: "no production buildings should also cause a resign. What
 | Up to 2 soldiers and 2 warships, and he is beaten | 3 minutes |
 | No soldier, no warship, no villager and nothing in training, but food or stock that he does not turn into anything | 3 minutes |
 
+The last line does not count for whoever gets [resources from his buildings](#resources-from-buildings), as long as a building stands that trains his soldiers: a fleet may need 7 minutes for one ship.
+
 Never in the first 5 minutes, and never while a Wonder of his stands. Who has more soldiers than that plays on, and so does a town that lives, also with its army lost.
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
