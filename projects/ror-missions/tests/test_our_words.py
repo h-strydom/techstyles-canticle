@@ -13,6 +13,7 @@ from typing import cast
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from ror_missions import layout
 from ror_missions.comfort import switched_on
 from ror_missions.ending import end
 from ror_missions.goals import goal_text, label, you
@@ -20,7 +21,7 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
 from ror_missions.original_files import kept_texts
 from ror_missions.originals import Original
-from scenarios.library import Scenario, Trigger, blank
+from scenarios.library import Scenario, Trigger, blank, opened
 
 NAMED = cast(
     "dict[str, dict[str, dict[str, str]]]", json.loads(Path(__file__).with_name("ways.json").read_text("utf-8"))
@@ -153,11 +154,44 @@ def test_a_hint_says_how_the_treasure_of_priam_looks() -> None:
     assert any("Priam" in line and "Artifact" in line for line in hints.splitlines())
 
 
-@pytest.mark.parametrize(
-    ("name", "word"),
-    [("ascent-of-egypt-8", "Stone Thrower"), ("glory-of-greece-8", "Only a Wonder")],
-)
-def test_where_the_story_promises_otherwise_the_screen_and_the_hints_say_so(name: str, word: str) -> None:
-    scenario = _built(name)
-    assert any(word in said for said in _messages(scenario))
-    assert word in scenario.message_manager.hints
+def test_where_the_story_promises_otherwise_the_screen_and_the_hints_say_so() -> None:
+    scenario = _built("ascent-of-egypt-8")
+    assert any("Stone Thrower" in said for said in _messages(scenario))
+    assert "Stone Thrower" in scenario.message_manager.hints
+
+
+def test_alexander_hears_of_the_wonder_of_lydia_without_our_words_over_it() -> None:
+    scenario = _built("glory-of-greece-8")
+    assert "Only a Wonder" in scenario.message_manager.hints
+    assert not [said for said in _messages(scenario) if "Only a Wonder" in said]
+
+
+@pytest.mark.parametrize("name", ["glory-of-greece-7", "yamato-1", "the-rise-of-rome-5", "enemies-of-rome-1"])
+def test_between_a_loss_and_its_end_nobody_else_can_win(name: str, tmp_path: Path) -> None:
+    path = layout.convert(MISSIONS[name], tmp_path, switched_on(), kept_texts(KEPT))
+    scenario = opened(path)  # Keep it: the library forgets a scenario that nobody holds.
+    triggers = cast("list[Trigger]", scenario.trigger_manager.triggers)
+    person = you(load(MISSIONS[name])).number
+
+    def victories(trigger: Trigger, *, mine: bool) -> bool:
+        return any(
+            e.effect_type == EffectId.DECLARE_VICTORY and (e.source_player == person) == mine for e in trigger.effects
+        )
+
+    def switched(trigger: Trigger, effect: int) -> set[int]:
+        return {e.trigger_id for e in trigger.effects if e.effect_type == effect}
+
+    won = {each.trigger_id for each in triggers if victories(each, mine=True)}
+    ends = {each.trigger_id for each in triggers if victories(each, mine=False) and not each.enabled}
+    told = [each for each in triggers if switched(each, EffectId.ACTIVATE_TRIGGER) & ends]
+    assert won
+    assert told
+    for lost in told:
+        assert won <= switched(lost, EffectId.DEACTIVATE_TRIGGER), lost.name
+    for each in triggers:  # Nor one that would switch such a one on again.
+        if switched(each, EffectId.ACTIVATE_TRIGGER) & won:
+            assert all(each.trigger_id in switched(lost, EffectId.DEACTIVATE_TRIGGER) for lost in told), each.name
+    # Whoever has won first stays the winner.
+    for each in triggers:
+        if each.trigger_id in won:
+            assert {one.trigger_id for one in told} | ends <= switched(each, EffectId.DEACTIVATE_TRIGGER), each.name

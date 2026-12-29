@@ -33,6 +33,7 @@ SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 SET, ADD = 1, 2
 CENTER = 109  # The one that stands from the start. Villagers build the others.
 CITIES = frozenset({"Nineveh"})  # A player who is named after his city has no article.
+PEOPLES = frozenset({"Huns"})  # A name in the plural.
 
 
 def signal(kind: int, number: int) -> int:
@@ -97,13 +98,14 @@ def _announce(scenario: Scenario, person: int, player: Player) -> None:
     """Say in the middle of the screen that he has begun a Wonder."""
     name = player.name.replace("\u00a0", " ")
     who = name if name in CITIES else f"The {name}"
+    has = "have" if name in PEOPLES else "has"
     said = new_trigger(scenario, f"{label(player)} has begun a Wonder: you are told")
     heard_begun(player.number)(said)
     _ = said.new_effect.display_instructions(
         source_player=person,
         display_time=SHOWN,
         instruction_panel_position=MIDDLE,
-        message=f"{who} has begun a Wonder.",
+        message=f"{who} {has} begun a Wonder.",
     )
 
 

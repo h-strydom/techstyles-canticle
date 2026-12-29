@@ -17,8 +17,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
-- Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you.
-- Alexander the Great: a message, the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
+- Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.
+- Alexander the Great: the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
 - The Trojan War: a hint says that the Treasure of Priam looks like an Artifact.
 - The Conquest of Crete, The Trojan War and The Siege of Athens: an objective says that defeating all enemies wins too.
 
@@ -34,13 +34,13 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
-- The Assassins: an objective says from the start that Xu Fu must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later.
+- The Assassins: an objective says from the start that Xu Fu must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
 - Island Hopping, Capture and The Canyon of Death: an objective says that defeating all enemies wins too.
 - Fujiwara Revolts: objectives say that a Wonder wins when its counter ends, yours or theirs.
 
 ### The Rise of Rome
 
-- The Battle of Zama: an objective says from the start that Scipio must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later.
+- The Battle of Zama: an objective says from the start that Scipio must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
 - The Siege of Syracuse and The Battle of Zama: an objective says that defeating all enemies wins too.
 - The Battle of the Metaurus: an objective says that an enemy Wonder wins when its counter ends.
 
@@ -56,7 +56,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Enemies of Rome
 
 - Crossing the Alps: an objective says that defeating all enemies wins too.
-- Crossing the Alps: an objective counts Hannibal and the elephants lost. When one dies, a message says why the mission is lost, and it ends 8 seconds later.
+- Crossing the Alps: an objective counts Hannibal and the elephants lost. When one dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
 
 ### Voices of Babylon
 
