@@ -9,13 +9,14 @@ from functools import cache
 import pytest
 from mission_reading import ended
 
+from ror_missions.army_defaults import with_army
 from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import left_out
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
 from ror_missions.names import object_name
-from ror_missions.settings import all_settings
+from ror_missions.settings import SHARES, all_settings, numbers
 
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 ROOM = 4  # The resource of a trigger: room for people.
@@ -47,7 +48,7 @@ def test_whoever_trains_starts_with_room_for_one_more(mission: str, number: int)
 # Who gets room, and how much. A change here changes how large an army can get.
 GIVEN = {
     ("ascent-of-egypt-7", 4): 17,
-    ("ascent-of-egypt-8", 2): 14,
+    ("ascent-of-egypt-8", 2): 8,  # Three Houses that we add hold the rest (#4287).
     ("ascent-of-egypt-9", 2): 17,
     ("ascent-of-egypt-11", 2): 28,
     ("ave-caesar-1", 2): 29,
@@ -61,6 +62,12 @@ GIVEN = {
     ("the-rise-of-rome-4", 3): 8,
     ("the-rise-of-rome-6", 4): 19,
     ("voices-of-babylon-8", 2): 12,
+    # Towns without land for their Houses (`crowded`): room for all that they want.
+    ("ascent-of-egypt-10", 2): 54,
+    ("ascent-of-egypt-12", 2): 84,
+    ("glory-of-greece-3", 3): 27,
+    ("voices-of-babylon-2", 3): 30,
+    ("reign-of-the-hittites-3", 3): 47,
 }
 ADD = 2  # The operation of a trigger. Another one would set the room, and take away that of his Houses.
 MOST = 200  # The population limit of every player.
@@ -98,3 +105,27 @@ def test_nineveh_has_two_villagers_side_by_side_from_the_start() -> None:
     theirs = wanted(load(MISSIONS[name]), name, Comfort()).players[1].objects
     one, two = (thing for thing in theirs if object_name(thing.kind) == "Villager")
     assert max(abs(one.x - two.x), abs(one.y - two.y)) <= 1
+
+
+# Towns that stopped training although they were rich. Where no tenth House finds a place, the room ends (F-0049).
+CROWDED = [
+    ("ascent-of-egypt-10", 2),
+    ("ascent-of-egypt-12", 2),
+    ("glory-of-greece-3", 3),
+    ("voices-of-babylon-2", 3),
+    ("reign-of-the-hittites-3", 3),
+]
+
+
+@pytest.mark.parametrize(("mission", "number"), CROWDED)
+def test_a_town_without_land_for_houses_has_room_for_all_it_wants(mission: str, number: int) -> None:
+    """Seen in Naval Warfare: 1712 food unused and 16 of 40 villagers from minute 9 to 17."""
+    original = load(MISSIONS[mission])
+    player = wanted(original, mission, Comfort()).players[number - 1]
+    names = [object_name(thing.kind) for thing in player.objects if not left_out(thing.kind)]
+    people = sum(name not in BUILDINGS | WALLS | SCENERY | CAPTURED for name in names)
+    his = with_army(all_settings()[mission][str(number)], player)
+    most = max(sum(v for name, v in numbers(level, his).items() if name.startswith("gl-wanted-")) for level in SHARES)
+    villagers = max(numbers(level, his)["gl-villagers-wanted"] for level in SHARES)
+    added = sum(amount for _, _, amount in _given().get((mission, number), []))
+    assert 4 * sum(name in ("House", "Town Center") for name in names) + added >= people + villagers + most

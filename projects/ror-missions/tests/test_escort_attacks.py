@@ -120,6 +120,8 @@ class Harbour:
                 self.local = list(self.ships)
             case ["up-remove-objects", _, "44", "c:<=", far]:
                 self.local = [each for each in self.local if math.dist(each[0], self.at) > self._value(far)]
+            case ["up-remove-objects", _, "73", "==", "wave"]:  # His ships here are out with no wave.
+                pass
             case ["up-remove-objects", _, "5", "!=", action]:
                 self.local = [each for each in self.local if each[1] == self._value(action)]
             case _:

@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 7.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a838162c1e43eb84 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 17fa2db67a990c16 -->
 
 ## 1. Factions
 
@@ -10,11 +10,11 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 | 120, 350, 100, 0 |
-| Persia (2) | red | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (3) | yellow | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (4) | brown (here purple) | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Persia (5) | orange | Persian | after the Iron Age | 50 | 0, 0, 0, 0 |
+| **You**, Greek Mercenaries (1) | blue | Greek | after the Iron Age | 50 (ours 200) | 120, 350, 100, 0 |
+| Persia (2) | red | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (3) | yellow | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (4) | brown (here purple) | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Persia (5) | orange | Persian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
 
 - Persia (2): ally of Persia (3), Persia (4), Persia (5)
 - Persia (3): ally of Persia (4), Persia (5)
@@ -23,6 +23,15 @@ Map: 144 x 144 tiles. Places are (x, y).
 - **Not the same both ways:** You see Persia (3) as neutral, and Persia (3) sees you as enemy
 - **Not the same both ways:** You see Persia (4) as neutral, and Persia (4) sees you as enemy
 - **Not the same both ways:** You see Persia (5) as neutral, and Persia (5) sees you as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Greek Mercenaries (1) | Persia (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Greek Mercenaries (1) | Persia (3) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Greek Mercenaries (1) | Persia (4) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| **You**, Greek Mercenaries (1) | Persia (5) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Greek Mercenaries (1):
 
@@ -101,6 +110,7 @@ Read from the original with the SHA-256 `6fc7f777065ba1dd3b2606b33c8a60c2cd4bdea
 
 ### Differences from the original
 
+- An objective counts the four villagers of the start whose death loses the mission, and a message says why when the fourth dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)). Villagers whom you train later do not count.
 - You see all four Persians as neutral, and they see you as enemies. Both sides are enemies here, because your units would not fight back in Return of Rome.
 
 ## 4. Intended behaviour
@@ -138,11 +148,11 @@ Status: proposed
 - **You** (shown): Bring the Artifact to your Government Center across the water. Supplies are short, so build only what you need.
 - **Settings** (assumed): first attack none; size one post, or 1 to 2 ships; target villagers first; never empties the city.
 
-**Watch in the original:** whether villagers whom you train later count as lost ones too.
+**Watch in the original:** whether villagers whom you train later count as lost ones too. Here only the four of the start count.
 
 ## 5. Open doubts and known faults
 
-- The loss of four villagers loses the mission, and the objectives do not tell the player.
+- The loss of the four villagers of the start loses the mission. An objective counts them now. Not seen in the game.
 - The name of Xerxes for this king is the file's.
 - In the original the orange Triremes can destroy your far Government Center, and you cannot prevent it. We leave that out. The owner calls it a good improvement, and it stands in the [comfort list](../../comfort.md).
 - **No opponent has a script.** All four Persians are guards: they fight what comes near, and that the game does by itself. So none of them goes for your villagers first, and the Cavalry follows only as far as the game makes it.

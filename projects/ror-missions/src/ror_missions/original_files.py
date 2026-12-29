@@ -55,7 +55,7 @@ def texts_in(installation: Path) -> dict[int, str]:
 
 
 # The texts say what one sees. A Discovery of the original is a white horse on the ground, ours is the ruins of a stone
-# circle (substitutes.md). The narrator still speaks of the horse.
+# circle (substitutes.md). The narrator still speaks of the horse, and the owner approved the slide so.
 _FLAG = "The color of the flag corresponds to the color of the unit that captures the Discovery."
 _SEEN = (
     ("Discoveries are in the shape of a white horse\n", "Discoveries are stone circles, ruins around a pool\n"),
@@ -67,8 +67,12 @@ _SEEN = (
 )
 
 
+# Plain slips of the original, outside what the narrator reads.
+_SLIPS = (("neutralized or destroyed Upper Egypt", "neutralized or destroyed Lower Egypt"),)
+
+
 def _as_seen(text: str) -> str:
-    for said, meant in _SEEN:
+    for said, meant in (*_SEEN, *_SLIPS):
         text = text.replace(said, meant)
     return text
 

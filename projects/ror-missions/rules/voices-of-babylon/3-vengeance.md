@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a3a9fa7b84d74b6b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1e05a24bfd0b6f34 -->
 
 ## 1. Factions
 
@@ -10,14 +10,21 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 | 650, 500, 200, 450 |
-| Babylon (2) | red | Babylonian | Iron Age | 50 | 0, 0, 0, 0 |
-| Hittite Looters (3) | yellow | Hittite | Bronze Age | 50 | 0, 0, 0, 0 |
-| Hittite Army (4) | brown (here purple) | Hittite | Bronze Age | 50 | 500, 500, 0, 500 |
+| **You**, Babylonians (1) | blue | Babylonian | Bronze Age | 50 (ours 200) | 650, 500, 200, 450 |
+| Babylon (2) | red | Babylonian | Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Hittite Looters (3) | yellow | Hittite | Bronze Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Hittite Army (4) | brown (here purple) | Hittite | Bronze Age | 50 (ours 200) | 500, 500, 0, 500 |
 
 - You: ally of Babylon (2); enemy of Hittite Looters (3), Hittite Army (4)
 - Babylon (2): enemy of Hittite Looters (3), Hittite Army (4)
 - Hittite Looters (3): ally of Hittite Army (4)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Babylon (2) | Hittite Looters (3) | enemy | ally | Babylon is only the houses of your ally. It and the Looters leave each other alone. |
+| Hittite Looters (3) | Babylon (2) | enemy | ally | Babylon is only the houses of your ally. It and the Looters leave each other alone. |
 
 On the map for **You**, Babylonians (1):
 

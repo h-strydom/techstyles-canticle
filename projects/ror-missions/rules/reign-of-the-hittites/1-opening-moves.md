@@ -2,7 +2,7 @@
 
 [Reign of the Hittites](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 727f902591522403 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7470afef8d8cada7 -->
 
 ## 1. Factions
 
@@ -10,12 +10,19 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Hittites (1) | blue | Hittite | Stone Age | 50 | 1000, 1000, 400, 0 |
-| Hurrians (2) | red | Assyrian | Tool Age | 50 | 50, 250, 250, 0 |
-| Hattians (3) | yellow | Assyrian | Stone Age | 50 | 250, 250, 500, 0 |
+| **You**, Hittites (1) | blue | Hittite | Stone Age | 50 (ours 200) | 1000, 1000, 400, 0 |
+| Hurrians (2) | red | Assyrian | Tool Age | 50 (ours 200) | 50, 250, 250, 0 (ours 400, 500, 250, 0) |
+| Hattians (3) | yellow | Assyrian | Stone Age | 50 (ours 200) | 250, 250, 500, 0 |
 
 - You: enemy of Hurrians (2), Hattians (3)
 - Hurrians (2): neutral towards Hattians (3)
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| Hurrians (2) | Hattians (3) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
+| Hattians (3) | Hurrians (2) | neutral | ally | Computer players who should live in peace are allies, because neutral soldiers fight on sight. |
 
 On the map for **You**, Hittites (1):
 
@@ -60,6 +67,7 @@ Read from the original with the SHA-256 `670536d9d2cef08fbf518ba93a86b5ddf2ac124
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Hurrians get 8 villagers and 3 Farms more, and 350 food and 250 wood by a trigger. All of it stands on free ground, and nothing of the original moves.
 - The Hurrians and the Hattians are neutral to each other. Here they are allies, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome.
 
 ## 4. Intended behaviour

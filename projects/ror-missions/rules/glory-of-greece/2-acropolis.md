@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 135fdc8c5d468d46 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: da496f5ccb6d073a -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Mycenaeans (1) | blue | Greek | Tool Age | 50 | 400, 400, 200, 400 |
-| Tiryns (2) | red | Greek | Bronze Age | 50 | 400, 400, 200, 200 |
+| **You**, Mycenaeans (1) | blue | Greek | Tool Age | 50 (ours 200) | 400, 400, 200, 400 |
+| Tiryns (2) | red | Greek | Bronze Age | 50 (ours 200) | 400, 400, 200, 200 |
 
 - You: enemy of Tiryns (2)
 

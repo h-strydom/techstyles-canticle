@@ -8,6 +8,7 @@ from campaign import rules_of
 from wood_model import WOOD_A_MINUTE
 
 from ror_missions import settings
+from ror_missions.gatherers import NO_FARM
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
@@ -53,11 +54,23 @@ def test_a_farm_can_be_built_with_the_villagers_that_he_wants(mission: str, numb
     wanted = numbers(level, settings.all_settings()[mission][str(number)])["gl-villagers-wanted"]
     farms = (rule for rule in rules_of(_script(mission, number)) if "(build farm-first)" in rule)
     # More come for those who move to the food, and two come early while food is short.
-    (rule,) = (each for each in farms if "gl-farms-short" not in each and "food-amount" not in each)
+    basic = [
+        each
+        for each in farms
+        if "gl-farms-" not in each.replace("gl-farms-wanted", "") and "food-amount" not in each.replace(NO_FARM[0], "")
+    ]
+    # Whose Farms do not wait for his villagers has a second such rule, without that condition (#4319).
+    assert len(basic) == 1 + settings.all_settings()[mission][str(number)].get("town", {}).get("farms_at_once", False)
+    assert any(_met(rule, wanted) for rule in basic)
+
+
+def _met(rule: str, wanted: int) -> bool:
+    """Say whether what a rule asks of his villagers holds when he has all of them."""
     for line in rule.partition("=>")[0].splitlines():
         asked: list[str] = re.findall(r"up-compare-goal gl-villagers (?:g:)?>= ([\w-]+)", line)
-        if asked:  # One line is one condition, and its parts are alternatives.
-            assert any(wanted >= (wanted if each == "gl-villagers-wanted" else int(each)) for each in asked), line
+        if asked and not any(wanted >= (wanted if each == "gl-villagers-wanted" else int(each)) for each in asked):
+            return False  # One line is one condition, and its parts are alternatives.
+    return True
 
 
 SMALL = [
@@ -83,4 +96,6 @@ def test_whose_transport_is_in_time_anyway_does_not_wait_with_his_farms(mission:
     waiting = [rule for rule in rules_of(_script(mission, number)) if "wood-amount" in rule.partition("=>")[0]]
     assert waiting  # His warships still wait.
     builds = [rule for rule in waiting if "(build " in rule.partition("=>")[2]]
-    assert all("gl-farms-short" in rule for rule in builds)  # Only the further Farms of those who move leave wood.
+    builds = [rule for rule in builds if "gl-built" not in rule]  # One more that trains waits too (production.py).
+    builds = [rule for rule in builds if "(build house-first)" not in rule]  # A House takes wood that lies unused.
+    assert all("gl-farms-short" in rule or "gl-farms-fed" in rule for rule in builds)  # Only further Farms leave wood.

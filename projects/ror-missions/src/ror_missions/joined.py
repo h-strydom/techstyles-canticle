@@ -212,6 +212,18 @@ class Screen:
         # Those that begin a line: the trigger that shows it, or the one that looks and then starts that.
         return [*(triggers[0] for triggers in written), *others]
 
+    def announce(self, text: str) -> Trigger:
+        """Write a line that the trigger of a camp starts, and that asks only for a free screen."""
+        taken = self._screen()
+        shows = new_trigger(self._scenario, f"comes: {text}")
+        shows.enabled = False
+        _ = shows.new_condition.variable_value(quantity=0, variable=taken, comparison=EQUAL)
+        _ = shows.new_effect.display_instructions(
+            source_player=self._person, display_time=SHOWN, instruction_panel_position=MIDDLE, message=text
+        )
+        _ = shows.new_effect.change_variable(quantity=SHOWN, operation=SET, variable=taken)
+        return shows
+
     def _write(self, line: Line, about: _Group, where: str, taken: int) -> list[Trigger]:
         """Write the trigger that shows a line, and before it one that looks, when any one of several is enough.
 

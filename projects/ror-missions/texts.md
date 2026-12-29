@@ -24,6 +24,8 @@
 7. A long text goes into the hints or scouts.
 8. No polytonic Greek and no tab signs.
 
+**Directions and numbers.** The top corner of the map is north and the right one is east, as the player sees it ([compass.py](src/ror_missions/compass.py), seen in version 775). Every direction in a text of ours is checked against the map by [test_compass.py](tests/test_compass.py). Where the original numbers its hints, ours go on with its numbers.
+
 **Kept.** [pages.py](src/ror_missions/pages.py) splits each intro. A slide ends at a paragraph, and between two sentences where a paragraph does not fit. 23 intros of the original are longer than one slide.
 
 **The times of the slides.** One voice runs over the slides, and the game turns a slide after its `Duration`. The voice reads the story only, not the place, the goals or the help on how to play ([narrated.json](src/ror_missions/narrated.json)). A slide turns by itself only while the next slide holds more of the story. That is so in 9 intros. All other slides wait for the player. A slide turns no earlier than the voice's share of its words ends. It also stays at least as long as its letters take to appear, at 30 in a second, and then to be read, at 20 in a second. The 30 was seen, the 20 is our proposal. So the next slide may come after the voice has begun its text. Nothing of this has run in the game.
@@ -32,6 +34,6 @@
 
 **Ticks and counters.** A goal is ticked by what it asks for. When it can be undone, such as a treasure that is taken back, a watcher switches its objective on again. What is counted has a variable in its objective, and its number stands first: `+ <Discoveries>/5 Discoveries found`. The owner on 2026-12-27: "We should make it [ ] X/7 villagers trained. […] having the number first makes checking progress easier". The sentence of the original stands below it in the full list. Whether the game ticks, takes a tick back and counts as we expect is the question of [EXP-20261227-01](../../research/experiments/EXP-20261227-01-forms-of-objectives/plan.md). Nothing of this has run in the game.
 
-**Left as in the original.** The intros of 60 missions list with `• `, against rule 4. The words and signs are the original's, but for the look of a Discovery ([substitutes.md](substitutes.md#where-one-can-go)).
+**Left as in the original.** The intros of 60 missions list with `• `, against rule 4. The words and signs are the original's, but for the look of a Discovery ([substitutes.md](substitutes.md#where-one-can-go)), and for plain slips of the original in goals and help, such as Upper for Lower Egypt. Otherwise the story stays word for word, because the voice reads it: what is wrong there is said by our own texts ([our_words.json](src/ror_missions/our_words.json)).
 
 **Open for the game.** Each slide of a mission has its own copy of one picture of 3.2 MB, because the game puts the number of the slide into the name. Whether it takes a name without a number, so that the slides share one file, is not known.

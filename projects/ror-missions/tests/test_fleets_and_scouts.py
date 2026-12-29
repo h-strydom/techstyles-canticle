@@ -144,28 +144,26 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
 
 
 def test_lower_egypt_saves_its_food_for_the_race() -> None:
-    """The longer the race, the more it keeps, until it has the 2000 of its goal."""
+    """Behind the pace of its goal it saves. The pace runs to all 2000 at the minute of each level."""
     text = _script("6", 2)
-    # A town that is short of food also asks about it, before its first Farms.
-    saved = [rule for rule in rules(text) if "food-amount <" in rule and "(build " not in rule]
-    amounts = [int(found[1]) for rule in saved for found in re.finditer(r"food-amount < (\d+)", rule)]
-    assert amounts == [250 * step for step in range(1, 9)]
-    assert all("(set-goal gl-saving 1)" in rule and "(set-goal gl-holding 1)" in rule for rule in saved)
-    starts, steps = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-step")
-    ends = [round((first + 7 * step) / 60) for first, step in zip(starts, steps, strict=True)]
+    (saves,) = (rule for rule in rules(text) if "gl-keeps-over c:< 0)" in rule)
+    assert "(set-goal gl-saving 1)" in saves
+    assert "(set-goal gl-holding 1)" in saves
+    starts, spans = _values(text, "gl-keeps-from"), _values(text, "gl-keeps-span")
+    ends = [round((first + span) / 60) for first, span in zip(starts, spans, strict=True)]
     assert ends == [60, 40, 30]
     assert [round(each / 60) for each in _values(text, "gl-keeps-end")] == ends
+    assert "(up-modify-goal gl-keeps-pace c:* 2000)" in text
 
 
 def test_lower_egypt_is_not_done_before_its_time() -> None:
     """With an eighth missing nobody gathers food any more, until the last minute has come."""
     listed = rules(_script("6", 2))
-    (brake,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
+    (brake,) = (rule for rule in listed if "(food-amount >= 1750)" in rule)
     assert "(up-compare-goal gl-time g:< gl-keeps-end)" in brake
-    assert "(food-amount >= 1750)" in brake
-    before = listed[listed.index(brake) - 1]
-    assert "sn-food-gatherer-percentage 60)" in before
-    assert "disable-self" not in before
+    assert "(set-goal gl-keeps-wood 1)" in brake
+    (to_wood,) = (rule for rule in listed if "sn-food-gatherer-percentage 0)" in rule)
+    assert "(goal gl-keeps-wood 1)" in to_wood
 
 
 def test_lower_egypt_splits_its_food_between_the_race_and_its_attacks() -> None:
@@ -187,7 +185,7 @@ def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
     assert _values(text, "gl-siege") == [0, 0, 0]
     assert min(_values(text, "gl-siege-later")) >= 1
     listed = rules(text)
-    leaves = next(place for place, rule in enumerate(listed) if "up-create-group" in rule)
+    leaves = next(place for place, rule in enumerate(listed) if "up-create-group 0 0 c: wave" in rule)
     later = next(place for place, rule in enumerate(listed) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
     assert later == leaves + 1  # The next part takes the sign away that a wave has left.
     assert min(_values(text, "gl-smallest")) > 1  # It never goes alone.
@@ -267,7 +265,9 @@ def test_a_list_is_cut_to_its_size_before_it_becomes_a_group() -> None:
         groups = [found[1] for found in re.finditer(r"\(up-create-group (\S+ \S+) ", text)]
         assert groups
         assert set(groups) == {"0 0"}
-        assert re.search(rf"\(up-remove-objects 1 -1 g:>= {size}\)\s+\(up-create-group 0 0 ", text)
+        # The old group may be dissolved in between: that does not touch the list that was found.
+        dissolved = r"(?:\(up-(?:modify-group-flag 0|reset-group) c: \w+\)\s+)*"
+        assert re.search(rf"\(up-remove-objects 1 -1 g:>= {size}\)\s+{dissolved}\(up-create-group 0 0 ", text)
 
 
 def test_no_script_of_ours_gives_a_group_its_count() -> None:
@@ -287,16 +287,17 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
 
 def test_a_wave_is_cut_to_its_size_only_when_all_who_stay_are_left_out() -> None:
     """A search for 4 found the 4 who were ashore already. They were left out, and nobody left on foot."""
-    wave = re.search(r"\(up-reset-group c: wave\)(.*?)\(up-create-group 0 0 c: wave\)", _script("10", 2), re.DOTALL)
-    assert wave
-    assert "g: gl-wave-size" not in wave[1].partition("(up-remove-objects 1 -1 ")[0]
+    wave = _script("10", 2).partition("(up-create-group 0 0 c: wave)")[0].rpartition("(up-full-reset-search)")[2]
+    assert "(up-remove-objects 1 -1 " in wave
+    assert "g: gl-wave-size" not in wave.partition("(up-remove-objects 1 -1 ")[0]
 
 
 def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     """The game counts a new group in the next run, so whoever asks for it stands in front of the one who makes it."""
     text = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
-    assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 0 c: landing)")
-    assert text.count("(up-group-size c: landing") == 1
+    made = text.index("(up-create-group 0 0 c: landing)")
+    assert "(up-group-size c: landing > 0)" in text[:made]
+    assert "(up-group-size c: landing" not in text[made:]
 
 
 def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:

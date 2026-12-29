@@ -14,9 +14,10 @@ from ror_missions import changes
 from ror_missions.campaigns import Mission
 from ror_missions.camps import BUILDINGS, camps, gaia
 from ror_missions.comfort import Comfort, switched_on
+from ror_missions.countdown import HELD_SECONDS
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
-from ror_missions.ending import HELD_SECONDS, end
+from ror_missions.ending import end
 from ror_missions.goals import described, must_build
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, diplomacy_hint, laid_out, short_name, triggers_of
@@ -210,8 +211,9 @@ def test_the_standard_rules_count_for_everybody() -> None:
     by_id = {trigger.trigger_id: trigger for trigger in triggers}
     (starts,) = (each for each in triggers if each.name.startswith("You (1) holds all Artifacts"))
     woken = [by_id[each.trigger_id] for each in starts.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-    (counts, *breaks, line) = woken
-    assert line.display_on_screen  # The years that are left (test_countdown.py).
+    (counts, *breaks, right) = woken
+    assert right.name.endswith("the counter set right")
+    (timer,) = (each.timer for each in starts.effects if each.effect_type == EffectId.DISPLAY_TIMER)
     (win,) = (each for each in held.values() if each.name.startswith("You (1) wins: holds all Artifacts"))
     assert (counts.enabled, counts.looping) == (0, 1)
     assert counts.conditions[0].timer == counts.effects[0].quantity
@@ -221,7 +223,8 @@ def test_the_standard_rules_count_for_everybody() -> None:
     for one in breaks:
         effects = [(EffectId(each.effect_type).name, each.trigger_id) for each in one.effects]
         assert ("DEACTIVATE_TRIGGER", counts.trigger_id) in effects
-        assert ("DEACTIVATE_TRIGGER", line.trigger_id) in effects
+        (cleared,) = (each.timer for each in one.effects if each.effect_type == EffectId.CLEAR_TIMER)
+        assert cleared == timer  # The counter on the screen goes too (test_countdown.py).
         assert ("ACTIVATE_TRIGGER", starts.trigger_id) in effects
         (zero,) = (each for each in one.effects if each.effect_type == EffectId.CHANGE_VARIABLE)
         assert (zero.variable, zero.quantity, zero.operation) == (win.conditions[0].variable, 0, 1)
@@ -243,26 +246,20 @@ def test_everybody_finds_a_discovery_for_himself() -> None:
 
 
 def test_a_town_goes_to_war_when_you_are_no_ally_any_more() -> None:
-    """In Holy Man both towns are allies, until you make one neutral or an enemy. The Sumerians also begin it."""
-    you = Person("You", human=True, neutral=(2, 3), objects=[(1, PRIEST, 1.5, 1.5)])
-    towns = [Person("Town", neutral=(1,), objects=[(number, CLUBMAN, 5.5, 5.5)]) for number in (2, 3)]
-    mission = Invented([you, *towns], mode=CUSTOM, settings=(0,) * 7)
-    triggers = _ended(mission, "voices-of-babylon-1")
-    wars = [each for each in triggers if each.name.startswith("you are no ally of")]
-    assert [each.enabled for each in wars] == [1, 1]
-    assert [{(each.source_player, each.target_player, each.diplomacy) for each in war.effects} for war in wars] == [
-        {(1, town, 3), (town, 1, 3)} for town in (2, 3)
-    ]
-    for town, war in zip((2, 3), wars, strict=True):
-        timer, stance = war.conditions
-        assert timer.timer >= 1  # Not at second 0, before the stances of the start stand.
-        assert (stance.quantity, stance.inverted, stance.source_player, stance.target_player) == (0, 1, 1, town)
-    (turns,) = (each for each in triggers if each.name.endswith("goes to war with you"))
-    assert [each.ai_signal for each in turns.conditions] == [2]
+    """In The Great Hunt the first Elamites are your ally, until you make them neutral or an enemy."""
+    you = Person("You", human=True, neutral=(2,), objects=[(1, PRIEST, 1.5, 1.5)])
+    town = Person("Town", neutral=(1,), objects=[(2, CLUBMAN, 5.5, 5.5)])
+    mission = Invented([you, town], mode=CUSTOM, settings=(0,) * 7)
+    triggers = _ended(mission, "voices-of-babylon-5")
+    (war,) = (each for each in triggers if each.name.startswith("you are no ally of"))
+    assert war.enabled == 1
+    assert {(each.source_player, each.target_player, each.diplomacy) for each in war.effects} == {(1, 2, 3), (2, 1, 3)}
+    timer, stance = war.conditions
+    assert timer.timer >= 1  # Not at second 0, before the stances of the start stand.
+    assert (stance.quantity, stance.inverted, stance.source_player, stance.target_player) == (0, 1, 1, 2)
     assert "CAPTURE_OBJECT" not in {text.partition(" ")[0] for each in triggers for text in _asks(each)}
-    changed = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-1")
-    assert [player.stances[0] for player in changed.players[1:]] == [0, 0]
-    assert changed.players[0].stances[1:3] == (0, 0)  # Both ways, so that the war is your step.
+    changed = changes.on_top_of(read(mission_file(mission)), "voices-of-babylon-5")
+    assert (changed.players[0].stances[1], changed.players[1].stances[0]) == (0, 0)  # The war is your step.
 
 
 def test_whoever_begins_the_war_himself_still_does() -> None:
@@ -280,7 +277,6 @@ def test_whoever_begins_the_war_himself_still_does() -> None:
     ("mission", "names"),
     [
         ("ascent-of-egypt-7", "the Canaanites"),
-        ("voices-of-babylon-1", "the Sumerians or the Akkadians"),
         ("voices-of-babylon-5", "the Elamites"),
     ],
 )
@@ -289,6 +285,16 @@ def test_the_hint_about_diplomacy_names_whom_it_is_about(mission: str, names: st
     (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
     hint = diplomacy_hint(load(found), mission)
     assert hint == f"To go to war with {names}, open Diplomacy and set them to Neutral or Enemy."
+
+
+def test_the_hint_of_holy_man_names_both_towns_and_does_not_ask_for_neutral() -> None:
+    """You see them as neutral already, so that would begin nothing."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == "voices-of-babylon-1")
+    hint = diplomacy_hint(load(found), "voices-of-babylon-1")
+    assert "Sumerians" in hint
+    assert "Akkadians" in hint
+    assert "Neutral" not in hint
+    assert "attack" not in hint  # A town that trained new men can lose them without a war.
 
 
 def test_only_a_mission_with_a_chosen_peace_gets_our_hint_about_it(tmp_path: Path) -> None:
@@ -311,7 +317,7 @@ def test_every_player_who_waits_begins_as_your_ally_and_no_team_is_locked() -> N
         for number in changes.wakes(name):
             assert (players[0].stances[number - 1], players[number - 1].stances[0]) == (0, 0), name
             found += 1
-    assert found == 4
+    assert found == 2
 
 
 def test_computer_players_who_are_enemies_of_each_other_stay_so() -> None:
@@ -383,6 +389,8 @@ def test_nobody_is_neutral_who_should_live_in_peace() -> None:
         ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
         ("the-rise-of-rome", 5, 3, 4),
         ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
+        ("voices-of-babylon", 1, 1, 2),  # They see you as an ally, and your Priest can convert them.
+        ("voices-of-babylon", 1, 1, 3),
     }
 
 

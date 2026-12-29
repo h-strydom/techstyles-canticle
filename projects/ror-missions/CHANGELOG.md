@@ -8,6 +8,108 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
+- Whoever waits for you where an enemy throws stones is under a flag now, and appears when you come near. Before, he could die before you reached him: in Raid on Babylon the four captive villagers were gone after a wave had walked by.
+
+### Ascent of Egypt
+
+- Where defeating the enemy wins too, an objective now says so: Farming, Religion and Naval Warfare.
+- Discoveries: a hint says that the white horses of which the narrator tells are stone circles here.
+- Farming: the last hint says Lower Egypt, the enemy. Before, it said to destroy Upper Egypt, which is you.
+- Religion: a message and the hints say that the Libyans keep the Stone Thrower in their camp. The story says that they bring it to your walls.
+- An enemy whose wave died as it was picked, or stood stuck as the next one was picked, sends waves again. Before, none came ever after (seen at Kadesh).
+- An enemy with guards and Slingers no longer holds back more soldiers than he has guards (seen in the model: yellow of the Raid lost a wave on the easier levels).
+- Hard: an enemy who is out of wood moves villagers to it from a smaller heap of food, and they stay there for longer than a moment, builds no more Farms than he has farmers, and trains villagers on while food piles up (seen in Naval Warfare: no ships' wood for twenty minutes).
+- The River Outpost: a hint says that the island lies west of your town. The story says south.
+- Farming: the food of Lower Egypt rises evenly to its 2000, so that the line on the screen says how long is left. Before, it stood near 1750 for half an hour.
+
+### Glory of Greece
+
+- Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.
+- Alexander the Great: the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
+- The Trojan War: a hint says that the Treasure of Priam looks like an Artifact.
+- The Conquest of Crete, The Trojan War and The Siege of Athens: an objective says that defeating all enemies wins too.
+
+### Reign of the Hittites
+
+- Raid on Babylon: when the Gutians are down to a few villagers, their buildings bring food, so that an early attack on their town does not end their waves.
+- Raid on Babylon: the Gutians start with 150 food and 120 wood more, and farm now. Before, they could have no food for ten minutes, trained nobody and never attacked.
+- Raid on Babylon and The Battle of Kadesh: an objective says that defeating all enemies wins too.
+
+### Voices of Babylon
+
+- The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
+- The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
+
+### Yamato
+
+- The Assassins: an objective says from the start that Xu Fu must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
+- Island Hopping, Capture and The Canyon of Death: an objective says that defeating all enemies wins too.
+- Fujiwara Revolts: objectives say that a Wonder wins when its counter ends, yours or theirs.
+
+### The Rise of Rome
+
+- The Battle of Zama: an objective says from the start that Scipio must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
+- The Siege of Syracuse and The Battle of Zama: an objective says that defeating all enemies wins too.
+- The Battle of the Metaurus: an objective says that an enemy Wonder wins when its counter ends.
+
+### Ave Caesar
+
+- The Invasion of Britain: an objective says that defeating all enemies wins too.
+
+### Imperium Romanum
+
+- Imperium Romanum 5, on Hard: the Huns go on attacking at their pauses once their Wonder is begun.
+- Ransom at Ctesiphon: an objective says that defeating all enemies wins too.
+- The Coming of the Huns: objectives say that a Wonder wins when its counter ends, yours or theirs.
+
+### Enemies of Rome
+
+- Crossing the Alps: an objective says that defeating all enemies wins too.
+- Crossing the Alps: an objective counts Hannibal and the elephants lost. When one dies, a message says why the mission is lost, and it ends 8 seconds later. In those seconds you can no longer win.
+
+### Voices of Babylon
+
+- Holy Man: you are no longer allied to the two towns at the start, so your Priest converts at once. War begins with a town when you convert or destroy something of its, or set it to Enemy in the window for diplomacy. Before, you had to make it neutral or an enemy first. Your own soldiers now attack the soldiers of a town still at peace with you when they meet.
+
+### The Rise of Rome
+
+- The Birth of Rome: the Etruscans research Watch Tower, so they can build one more with the stone that they start with. Before, they could build none.
+
+### All missions
+
+- When an enemy begins a Wonder, a message in the middle of the screen says who, such as "The Persian Army has begun a Wonder."
+- On Easy, the enemies who now start with more villagers do not start with all that they want.
+- Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
+- Towns that attack often go on training villagers between their waves.
+- On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
+- Enemy soldiers who stand guard, at a Wonder, a War Chest or at home, stay there: no attack or landing takes them along, and who dies is replaced. Before, an attack could take all of them.
+- Slingers are called home like the other soldiers, warships that are out attacking are no longer ordered off by a landing, and an enemy whose transport finds nobody to board goes on attacking by land.
+- Guards of a War Chest or a Wonder are no longer sent to and fro between it and their old place.
+- On Hard, what an enemy lets lie unused now goes to what he is short of: villagers move over, no further Farm is built while food piles up, a House is built before the room runs out, and his soldiers no longer wait for villagers while food lies there.
+- A building that the enemy raises during a mission sends its new soldiers away from its sides too, so it cannot be shut in by them.
+- Six enemies who attack only once they have seen you had stopped attacking altogether. They attack again.
+- Enemy guards no longer get the orders of their warships, and they walk home again after a chase.
+- Red in the Raid on Babylon raids on Easy too.
+- Enemies who come by sea keep no ship back at home.
+- Attacking enemy soldiers no longer walk home after a minute while they are still knocking down a building.
+- A new enemy attack no longer leaves the men of the last one standing without orders: they join it. When many are still out, the next attack is smaller or waits.
+- Raid on Babylon: each late raid is made of new men, so two can be out at once. Raiders who cannot get on walk home. Easy sends 2 to 4, Moderate 3 to 6, Hard 3 to 8.
+- A first attack that waits for a war is no longer made smaller while it waits.
+- Raid on Babylon: red trains a small army from a small income, and from minute 25 on Hard, 30 on Moderate and 35 on Easy sends a few of them at you. Before, it never left its city until you took the War Chest.
+- No enemy stops attacking for good. Weak enemies no longer wait a quarter of an hour for the last of their old attack, a long overdue attack leaves with as few as three, and soldiers who stand stuck before a wall or water go home after about a minute. Before, Ramesses of The Battle of Kadesh could stop for that long.
+- Ramesses of The Battle of Kadesh no longer runs out of room for his people.
+- The Libyan Raiders of Naval Warfare, the Canaanites of Siege in Canaan, the Minoans of The Conquest of Crete and the Mari Raiders of The Tigris Valley no longer stop training villagers and soldiers while they are rich. Their towns need no more Houses for that.
+- In every mission, the soldiers whom an enemy trains walk from the door of their building to a place nearby, so no row of them stands in front of it. Guards who start at a door stay there.
+- Enemy towns send fewer villagers to gold that they do not use, and get their villagers sooner.
+- Buildings and soldiers that you must destroy to win are not added to, such as the Barracks in Fujiwara Revolts.
+- Enemy towns have more villagers on Moderate and Hard, and farm more where their berries and animals are not enough.
+- Enemy soldiers who wait at home stand in a few open places and no longer crowd around their Barracks, so their villagers get through.
+- On Hard, a fighting enemy town with a full economy builds up to four or five buildings that train soldiers, a small one fewer and a very large one six, and trains more soldiers in them, as far as its wood, food and population allow. A town by sea does the same with Docks. The easier levels, weak and calm enemies stay as they were.
+- Enemies with a town attack more often: the pause between two attacks is a third shorter on Moderate, two fifths on Hard for most and a fifth on the easiest level, and never under two and a half minutes. Landings and warships too. The first attack and the size of each early attack are as before, and attacks reach their largest size sooner. Weak enemies, those who save for a Wonder or for food, Trade, the tribute of Coup and Holy Man stay as they were.
+- A few survivors of an attack who stand about no longer hold up the next one for a quarter of an hour: it leaves two minutes after its time at the latest.
+- While a Wonder counts, the game's own kind of counter stands under the objectives, red for an enemy and blue for yours, with the seconds left out of 1000. It goes when the Wonder falls. It takes the place of the line that counted down 2000 years among the objectives.
+- While the Wonder of an enemy counts, you see it and the ground around it. Before, you had to find it.
 - Enemy soldiers who have once attacked or sailed are called back to what they guard, like the others. Before, they may have stayed where a fight had ended.
 - Enemy soldiers whom a ship has landed and who have nothing left to do go on to your nearest building or person on their land. Before, they stood still once your town there had fallen.
 - Enemy ships that take a Stone Thrower aboard wait long enough for it. Before, one that stood some way off came after its ship had gone.
@@ -23,7 +125,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Enemy ships that land soldiers take up to as many as they hold of those who are not already out in an attack. Before, some sailed with one or two.
 - Enemies who start without a villager begin two Farms at once when they run short of food. The Soga of Coup starved for twenty minutes.
 - Farming: you may build Small Walls again, as the original allows, as far as your 100 stone goes. A Watch Tower is allowed too, but costs 150, and the map has no stone. The Dawn of a New Age allows both too, but it is won before you can build one.
-- On Hard, the attacks of an enemy with a town grow a little with every wave after minute 20, out of the soldiers who would only stand at home. For most enemies that is up to 3 more. The most is half as large again, as in Siege in Canaan: 24 in place of 16. Attacks by sea, weak enemies and the easier levels stay as they were.
+- On Hard, the attacks of an enemy with a town grow from minute 15 by about one soldier for every minute, up to twice their largest size, out of the soldiers who would only stand at home. Two in five of them stay. Attacks by sea, weak enemies, Trade, Coup, Holy Man and the easier levels stay as they were.
 - When something joins you, a message in the middle of the screen says what: a town or village that you find, and men and ships who were waiting for you. A group says it once, and two lines come one after the other. What is yours from the start gets none.
 - A Stone Thrower or Catapult of an enemy attack that does nothing while a wall or gate of yours is within 14 tiles is told to attack it. Before, two could stand 10 tiles from your wall once their riders were dead.
 - An enemy with a town who attacks now sends some villagers over when he is short of food, wood or gold while another lies unused, and back later. He moves none to a mine or wood that is not near, or to the food without wood for a Farm. Those who never attack stay as they were, and so do weak enemies and those who save for food or build a Wonder: Lower Egypt, Eber-Nari, the Persian Army, Nineveh and the Huns of The Coming of the Huns.
@@ -59,6 +161,8 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- Holy Man and Lord of the Euphrates: the enemies who started poor have more villagers and stock at the start.
+- The Conquest of Nineveh: the villager that Nineveh gets on top at the start stands on the hill, and no longer sunk in it.
 - The campaign Voices of Babylon is there to play: all eight missions, and `git take` installs it.
 - Holy Man: the waves of the Sumerians and Akkadians look for you where you may have settled. Before, they only walked to the corner where your Priest starts.
 - Holy Man: the Akkadians build a Market, so that they can farm.
@@ -77,6 +181,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Farming, Trade and Religion: the enemies who started poor have more villagers, buildings and stock at the start. In Farming, Lower Egypt is meant to need as long for its 2000 food as before.
 - Naval Warfare: the enemy has three Docks and a fleet that grows, so you fight at sea from its first attack. Before, it had no wood for ships and stayed at two.
 - Trade: the Libyans build new warships as long as their Dock stands.
 - The River Outpost: the Nubians build new warships, more slowly with each building that falls.
@@ -96,6 +201,12 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Alexander the Great: the Persian Army and the Satrapy of Eber-Nari begin their Wonder on time: at minute 10.5 and 19.5 on Hard, 14 and 26 on Moderate, 21 and 39 on Easy, or sooner after the Wonder before theirs has fallen. What they lack of its price by then they are given. Before, the Persians could be 9 minutes late.
+- Alexander the Great: the goal "enemies defeated, or no Wonder of theirs left" is not ticked while an enemy has yet to build his Wonder. Before, it was ticked after Lydia's fell and opened again without a word.
+- Alexander the Great: all three enemies start with more villagers, buildings and stock.
+- Colonization of Ionia: the yellow pirates and the red Luwians start with 8 villagers each, a Storage Pit, a Granary, 3 Farms and more wood, so they are at work at once. Before, the pirates took 15 minutes to get going.
+- Colonization of Ionia: the ships of the Luwians come 2 to 5 at a time on Moderate, 1 to 3 on Easy and 3 to 7 on Hard. Before, 1 to 3 on Moderate.
+- Alexander the Great: Lydia's counter and the sight of its Wonder are there from the first seconds. The Wonders of the Persian Army and of Eber-Nari get both once they are finished, each with its own counter.
 - Claiming Territory: the box "Destroy all Pelasgian Farms" stays ticked, and opens again only when they have a Farm again. Before, the tick was taken back at once.
 - Alexander the Great: the line "enemies defeated, or no Wonder of theirs left" is taken back only when an enemy has a Wonder again. Before, it was taken back at once.
 - The Conquest of Crete: the purple enemy trains villagers, gathers, and keeps three Improved Bowmen around its town. Posts that you beat do not come back. Before, it had one villager and did nothing with it.
@@ -115,6 +226,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Reign of the Hittites
 
+- Opening Moves and Raid on Babylon: the Hurrians, Babylon and Yamhad start with more villagers and stock.
 - Raid on Babylon: the four captive villagers join you when you come to them, also with a guard beside them.
 - Raid on Babylon: the Slingers of Babylon stay at home, and its farms keep a guard.
 - The second mission: the mounted archers of the enemy attack in waves. Before, they may never have had an order.
@@ -172,6 +284,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
+- The Mountain Temple and Coup: both Kibi and the Soga start with more villagers, so their towns work at once.
 - The Canyon of Death, on Hard: when you fight at a post, soldiers who do nothing at the posts within 20 tiles come there, and go back to their posts once it is quiet. The guard of the relic and two soldiers at one far post stay. Before, nobody came.
 - The campaign Yamato, Empire of the Rising Sun is there to play: all eight missions, and `git take` installs it.
 - Fujiwara Revolts: the number of kinds of Fujiwara buildings that you destroyed stays. Before, it went up and was taken back at once.
@@ -187,3 +300,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Jinshin War: the Emperor builds his military buildings again.
 - Fujiwara Revolts: the objective counts the six kinds of buildings that you have to destroy, and the full list names them.
 - The Mountain Temple: the brown Kibi keep wood for their transport before they build ships of war.
+
+### The Glory of Greece
+
+- Alexander the Great, on Hard: the Satrapy of Eber-Nari and the Persian Army go on attacking at their pauses once their Wonder is begun. Before, a few survivors of one wave held back the next for many minutes.

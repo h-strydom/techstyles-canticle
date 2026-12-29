@@ -35,12 +35,12 @@ OURS = Path(__file__).parents[1] / "rules"
 
 
 def _facts(mission: Invented) -> str:
-    return "\n".join(facts_for_rules(Mission("The Raids", 1, "First", mission_file(mission))))
+    return "\n".join(facts_for_rules(Mission("The Raids", 1, "First", mission_file(mission)), "the-raids-1"))
 
 
 def test_writes_the_facts_of_a_mission(raid: Invented) -> None:
     shown = _facts(raid)
-    assert "| **You**, Tribe (1) | blue | Hittite | Stone Age | 50 | 200, 150, 0, 100 |" in shown
+    assert "| **You**, Tribe (1) | blue | Hittite | Stone Age | 50 (ours 200) | 200, 150, 0, 100 |" in shown
     assert "- You: enemy of Ōkuni (2)" in shown
     assert "- (6, 6): War Chest\n- 9 pieces of Medium Wall, (0, 7) to (8, 7)" in shown
     assert "| **You**, Tribe (1) | Stone Age to Bronze Age | nothing |" in shown
@@ -263,7 +263,7 @@ def test_writes_documents_and_keeps_what_people_wrote(
     document = folder / "the-raids" / "1-raid-no-1.md"
     text = document.read_text(encoding="utf-8")
     assert text.endswith(BY_HAND)
-    changed = text.replace("Status: not written", "Status: approved\n\nOur own words").replace("| 50 |", "| 99 |")
+    changed = text.replace("Status: not written", "Status: approved\n\nOur own words").replace("ours 200", "ours 99")
     assert facts_are_untouched(text)
     assert not facts_are_untouched(changed)
     _ = document.write_text(changed, encoding="utf-8")
@@ -346,8 +346,8 @@ def test_the_rules_list_each_mission_where_the_file_does_not_decide() -> None:
 
 def _players(facts: str) -> list[str]:
     """Take the rows of the first table, without its head."""
-    rows = [line for line in facts.partition("## 2. ")[0].splitlines() if line.startswith("|")]
-    return rows[2:]
+    table = facts[facts.index("\n| Player |") + 1 :].partition("\n\n")[0]
+    return table.splitlines()[2:]
 
 
 def test_no_sheet_denies_a_win_by_conquest_that_we_build() -> None:

@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 2370bce9dacb9ece -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: a75d12405bbddc78 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Yamato (1) | blue | Yamato | Stone Age | 50 | 0, 0, 0, 0 |
-| Shikoku (2) | red | Shang | Iron Age | 50 | 200, 0, 200, 200 |
+| **You**, Yamato (1) | blue | Yamato | Stone Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Shikoku (2) | red | Shang | Iron Age | 50 (ours 200) | 200, 0, 200, 200 |
 
 - You: enemy of Shikoku (2)
 

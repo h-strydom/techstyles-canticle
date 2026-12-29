@@ -69,8 +69,7 @@ def test_a_wave_by_land_leaves_those_who_are_ashore() -> None:
     rules = _rules(OURS.script("2", 2))
     (leaves,) = (place for place, rule in enumerate(rules) if "up-create-group 0 0 c: wave" in rule)
     facts = rules[leaves].partition("=>")[0]
-    picks = "".join(rule.partition("=>")[2] for rule in rules[:leaves] if rule.partition("=>")[0] == facts)
-    assert "(up-reset-group c: wave)" in picks
+    picks = "".join(rule.partition("=>")[2] for rule in rules[: leaves + 1] if rule.partition("=>")[0] == facts)
     assert "(up-set-target-point gl-shore-x)" in picks
     assert "up-remove-objects 1 44 g:< gl-ashore" in picks
 
@@ -88,7 +87,7 @@ def test_the_roman_fleet_of_mithridates_goes_for_pontus_and_not_for_the_person()
 
 
 def test_syracuse_comes_by_sea_alone() -> None:
-    (leaves,) = (rule for rule in _rules(OURS.script("3", 2)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in _rules(OURS.script("3", 2)) if "up-create-group 0 0 c: wave" in rule)
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 

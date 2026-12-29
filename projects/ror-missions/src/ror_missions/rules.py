@@ -3,13 +3,14 @@
 from collections import defaultdict
 from collections.abc import Iterator
 
-from ror_missions import camps, goals, tree
+from ror_missions import alliances, camps, goals, tree
 from ror_missions.allowed import AGE_NAMES, WONDER, limits, reached, wonder_builders
 from ror_missions.campaigns import Mission
 from ror_missions.goals import label, you
 from ror_missions.kept import checksum, load
 from ror_missions.names import civilization_name, differences, object_name
 from ror_missions.originals import AGES, SWITCHED, Original, Player, colour_in_rome
+from ror_missions.start_differences import ours
 
 STANCES = {0: "ally", 1: "neutral", 3: "enemy"}
 TOWARDS = {"ally": "ally of", "neutral": "neutral towards", "enemy": "enemy of"}
@@ -22,16 +23,30 @@ def _called(player: Player, original: Original) -> str:
     return f"**You**, {label(player)}" if player is you(original) else label(player)
 
 
-def _table(original: Original) -> Iterator[str]:
+def _beside(player: Player, mission: str) -> tuple[str, str]:
+    """Give the population limit and the stock of the original, each with ours beside it where it differs."""
+    mine = ours(mission, player.number)
+    theirs = (player.food, player.wood, player.gold, player.stone)
+    stock = tuple(mine.get(name, value) for name, value in zip(("food", "wood", "gold", "stone"), theirs, strict=True))
+    population = mine.get("population", player.population)
+    shown = [str(player.population), ", ".join(map(str, theirs))]
+    if population > player.population:
+        shown[0] += f" (ours {population})"
+    if stock != theirs:
+        shown[1] += f" (ours {', '.join(map(str, stock))})"
+    return shown[0], shown[1]
+
+
+def _table(original: Original, mission: str) -> Iterator[str]:
     yield "| Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |"
     yield "|---|---|---|---|---|---|"
     for player in original.players:
-        stock = f"{player.food}, {player.wood}, {player.gold}, {player.stone}"
+        population, stock = _beside(player, mission)
         civilization = civilization_name(player.civilization)
         shown = colour_in_rome(player, original.players)
         colour = player.colour if shown == player.colour else f"{player.colour} (here {shown or 'none is free'})"
         first = f"| {_called(player, original)} | {colour} | {civilization}"
-        yield f"{first} | {player.age} | {player.population} | {stock} |"
+        yield f"{first} | {player.age} | {population} | {stock} |"
 
 
 def _stance(one: Player, other: Player) -> str:
@@ -63,15 +78,35 @@ def _relations(original: Original) -> Iterator[str]:
         yield f"- Win together with their allies: {', '.join(together)}"
 
 
-def _factions(original: Original) -> Iterator[str]:
+def _ours(original: Original, mission: str) -> Iterator[str]:
+    """Name the stances in which we differ from the original, with the reasons of alliances.json."""
+    named = alliances.lines(mission)
+    if not named:
+        return
+    yield ""
+    yield "Here the stances differ from the original:"
+    yield ""
+    yield "| Who | Towards | In the original | Here | Why |"
+    yield "|---|---|---|---|---|"
+    for line, why in named.items():
+        who, _, said = line.partition(" ")
+        one, other = (original.players[int(number) - 1] for number in who.split(">"))
+        before, _, after = said.partition(" ")
+        if before == "later":
+            before, after = _stance(one, other), f"{after} later"
+        yield f"| {_called(one, original)} | {_called(other, original)} | {before} | {after} | {why} |"
+
+
+def _factions(original: Original, mission: str) -> Iterator[str]:
     yield f"Map: {original.width} x {original.height} tiles. Places are (x, y)."
     yield ""
-    yield from _table(original)
+    yield from _table(original, mission)
     yield ""
     if len(original.players) > 1:
         yield from _relations(original)
     else:
         yield "Nobody else plays."
+    yield from _ours(original, mission)
     for player in original.players:
         yield ""
         yield f"On the map for {_called(player, original)}:"
@@ -163,12 +198,12 @@ def _technology(original: Original) -> Iterator[str]:
         yield f"No counterpart in Return of Rome: nothing in this mission alone. {FOR_ALL}"
 
 
-def facts_for_rules(mission: Mission) -> list[str]:
-    """Read a mission, and give the lines of parts 1 to 3."""
+def facts_for_rules(mission: Mission, name: str) -> list[str]:
+    """Read a mission, and give the lines of parts 1 to 3. `name` is that of our lists."""
     original = load(mission)
     digest = checksum(mission)
     return [
-        *("## 1. Factions", "", *_factions(original), ""),
+        *("## 1. Factions", "", *_factions(original, name), ""),
         *("## 2. Technology limits", "", *_technology(original), ""),
         *("## 3. Victory and defeat", "", *goals.described(original), ""),
         f"Read from the original with the SHA-256 `{digest}`.",

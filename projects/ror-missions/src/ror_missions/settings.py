@@ -93,11 +93,16 @@ class Town(TypedDict, total=False):
     ages: dict[str, float]
     keeps_food: list[float]  # He saves so much food, from this minute on and until that one.
     # He builds one: "wait" minutes after that of player "after" fell, at "latest". "starts_with" villagers he has.
+    # "lead_on_hard" says outright how many seconds before "latest" he begins to save there. With "paid" he is given
+    # what he lacks at his minute (wonder_price.py), so it is begun then, and "lead_on_hard" says only when he saves.
     wonder: dict[str, float]
     # Or: he begins it at once at "x", "y" from what he has, and "builders" villagers build it.
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
+    crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
+    farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
+    trickle: bool  # His buildings bring the food of one wave in each pause beside what he gathers (trickle.py).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
 
 
@@ -129,6 +134,25 @@ class Calls(TypedDict):
     returns: NotRequired[bool]  # Who came goes home again.
 
 
+class Paid(TypedDict, total=False):
+    """What a level needs so that he can pay for his attacks (economy.py)."""
+
+    villagers: int  # In place of the number of the sheet.
+    stretch: float  # So many times the shorter pause, and never longer than the sheet's.
+    makers: int  # So many buildings that train can his villagers feed.
+
+
+class Raids(TypedDict):
+    """Small late attacks of who otherwise only guards a thing (raids.py)."""
+
+    first: list[float]  # Minute of the first one, for standard, moderate and hard.
+    pause: float
+    size: list[list[int]]  # The first and the largest, for standard, moderate and hard.
+    grows: int
+    keep: int  # So many soldiers never leave.
+    home: list[int]  # A place and the tiles around it: where the trained ones wait, inside the walls.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
@@ -140,6 +164,8 @@ class Settings(TypedDict, total=False):
     most: dict[str, int]  # On no level more of a kind than this: who only replaces what he loses.
     army: list[Step]
     gifts: float  # The part of what a wave of each pause costs that his buildings bring (trickle.py). Without it, all.
+    paid: dict[str, Paid]  # Never written by hand: by level (economy.py).
+    counted: list[str]  # Never written by hand: what a condition of the mission wants razed (production.py).
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
     attack: Attack
@@ -147,9 +173,11 @@ class Settings(TypedDict, total=False):
     calls: Calls
     levels: dict[str, Attack]
     scouts: dict[str, Scouting]  # By level.
+    raids: Raids
     landing: Transport
     fleet: Fleet
     foe: int  # Whom he goes for, when that is not the person. An ally of the person has one.
+    sites: list[tuple[int, int]]  # Places for his Wonder, from the map (wonder_sites.py).
 
 
 @dataclass(frozen=True)
@@ -172,7 +200,11 @@ SHARES = {
 # goes as a whole, and on Hard the ages come as early as they can. Less than 1 for the minutes needs a look at Trade,
 # where the war may not begin before minute 15.
 PRESSURE = _Level(villagers=1, minutes=1, size=1, ages_later=0)
-SAVING_STEPS = 8  # Whoever saves food for a goal keeps an eighth of it, then two, and so on.
+# Where a town stands behind the attacks, they come more often than the sheets say: the pause times this (#4285). It is
+# never brought under `SHORTEST` minutes, and Easy keeps more of it. First attacks and sizes stay.
+SOONER = {"standard": 0.8, "moderate": 2 / 3, "hard": 1 / 2}
+SHORTEST = 2.5
+SAVING_STEPS = 8  # Before his last minute, whoever saves food stops gathering it one such part short of his goal.
 # The wood, gold and stone of a Wonder, what a villager brings of one in a second, and the way there. The last two are
 # guesses. The share of the villagers for stone is that of general/wonder.per.
 WONDER_PRICE, A_SECOND, WALK, STONE_SHARE = 1000, 0.4, 60, 40
@@ -204,6 +236,7 @@ RESEARCHES = {
     **{"Leather Armor for Cavalry": 42, "Scale Armor for Cavalry": 45, "Iron Shield": 117, "Heavy Cavalry": 71},
     **{"Metalworking": 51, "Bronze Shield": 47, "Phalanx": 73, "Trireme": 7, "Catapult": 54},
     **{"Chariot Archer": 59, "Horse Archer": 60, "Chariot": 68, "Ballista": 58, "War Galley": 5, "Composite Bow": 57},
+    **{"Watch Tower": 16},
 }
 
 
@@ -230,13 +263,35 @@ def _attack_on(level: str, settings: Settings) -> Attack:
     )
     if (few := attack.get("smallest")) is not None:  # Fewer on the lowest level, and never more on the highest.
         general["smallest"] = min(few, max(1, _rounded(few * share.size)))
-    return {**attack, **general, **settings.get("levels", {}).get(level, {})}
+    his: Attack = {**attack, **general, **settings.get("levels", {}).get(level, {})}
+    return {**his, "pause": _sooner(level, settings, his.get("pause", 0))}
+
+
+def presses(settings: Settings) -> bool:
+    """Say whether his attacks come more often than his sheet says, and grow late on Hard.
+
+    Only where a town stands behind them. A weak town stays as it was, and so does who saves for a goal of his own, or
+    is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen thing.
+    """
+    town, attack = settings.get("town"), settings.get("attack", {})
+    if town is None or town.get("weak") or "keeps_food" in town or "wonder" in town:
+        return False
+    return not ("follows" in attack or attack.get("turns") or attack.get("after") == "war")
+
+
+def _sooner(level: str, settings: Settings, pause: float) -> float:
+    """Shorten a pause in minutes."""
+    if not presses(settings):
+        return pause
+    stretch = settings.get("paid", {}).get(level, {}).get("stretch", 1)
+    return min(pause, max(pause * SOONER[level], min(pause, SHORTEST)) * stretch)
 
 
 def numbers(level: str, settings: Settings) -> dict[str, int]:
     """Give every number that a level changes, under the name of its goal in the script."""
     share, town, attack = SHARES[level], settings.get("town", {}), _attack_on(level, settings)
-    villagers = _rounded(town.get("villagers", 0) * share.villagers * PRESSURE.villagers)
+    paid = settings.get("paid", {}).get(level, {})
+    villagers = paid.get("villagers") or _rounded(town.get("villagers", 0) * share.villagers * PRESSURE.villagers)
     first, largest = attack.get("size", [1, 1])
     if "follows" not in attack:
         first, largest = (_rounded(number * PRESSURE.size) for number in (first, largest))
@@ -269,21 +324,22 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_saved(town, share.minutes * minute),
-        **_wonder(town, share.minutes * minute, villagers),
+        **_wonder(town, level, share.minutes * minute, villagers),
         **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
-        **_shipped(settings, share, minute),
+        **_shipped(settings, level, minute),
     }
 
 
-def _shipped(settings: Settings, share: _Level, minute: float) -> dict[str, int]:
+def _shipped(settings: Settings, level: str, minute: float) -> dict[str, int]:
     """Give the times and sizes of a transport and of a fleet. Both follow the general table."""
     found: dict[str, int] = {}
+    share = SHARES[level]
     for name, his in (("landing", settings.get("landing")), ("fleet", settings.get("fleet"))):
         if his is not None:
             found[f"gl-{name}-starts"] = round(his.get("first", 0) * share.minutes * minute)
-            found[f"gl-{name}-rests"] = round(his.get("pause", 5) * share.minutes * minute)
+            found[f"gl-{name}-rests"] = round(_sooner(level, settings, his.get("pause", 5) * share.minutes) * minute)
             holds = _rounded(his.get("size", 1) * share.size * PRESSURE.size)
             found[f"gl-{name}-holds"] = min(holds, his.get("room", LIGHT)) if name == "landing" else holds
     return found
@@ -296,7 +352,7 @@ def _saved(town: Town, minute: float) -> dict[str, int]:
     return {
         "gl-keeps-end": round(ends * minute),
         "gl-keeps-from": round(begins * minute),
-        "gl-keeps-step": round((ends - begins) * minute / (SAVING_STEPS - 1)),
+        "gl-keeps-span": round((ends - begins) * minute),
     }
 
 
@@ -307,13 +363,16 @@ def _farms(town: Town, villagers: int) -> int:
     return villagers // 3
 
 
-def _wonder(town: Town, minute: float, villagers: int) -> dict[str, int]:
+def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, int]:
     """Give the times of a Wonder, and how long before its minute he has to gather for it."""
     if "wonder" not in town:
         return {}
     times = {f"gl-wonder-{when}": round(town["wonder"][when] * minute) for when in ("wait", "latest")}
     has = int(town["wonder"].get("starts_with", villagers))
-    return {**times, "gl-wonder-lead": _lead(times["gl-wonder-latest"], has, villagers)}
+    lead = _lead(times["gl-wonder-latest"], has, villagers)
+    if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).
+        lead = int(town["wonder"].get("lead_on_hard", lead))
+    return {**times, "gl-wonder-lead": lead}
 
 
 def _war_latest(settings: Settings, minute: float) -> dict[str, int]:

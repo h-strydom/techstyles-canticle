@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 6.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a309d9e6b3b3c4b -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: d0dddb26c3adfc55 -->
 
 ## 1. Factions
 
@@ -10,12 +10,21 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
-| Soga (2) | red | Yamato | Iron Age | 50 | 200, 200, 0, 100 |
-| Fujiwara (3) | yellow | Yamato | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Prince Naka no Oe (1) | blue | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Soga (2) | red | Yamato | Iron Age | 50 (ours 200) | 200, 200, 0, 100 (ours 320, 400, 0, 100) |
+| Fujiwara (3) | yellow | Yamato | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: ally of Soga (2), Fujiwara (3)
 - **Not the same both ways:** Soga (2) sees Fujiwara (3) as ally, and Fujiwara (3) sees Soga (2) as enemy
+
+Here the stances differ from the original:
+
+| Who | Towards | In the original | Here | Why |
+|---|---|---|---|---|
+| **You**, Prince Naka no Oe (1) | Soga (2) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Soga (2) | **You**, Prince Naka no Oe (1) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Soga (2) | Fujiwara (3) | ally | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
+| Fujiwara (3) | Soga (2) | enemy | enemy later | The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war. |
 
 On the map for **You**, Prince Naka no Oe (1):
 
@@ -65,6 +74,7 @@ Read from the original with the SHA-256 `3c763b9b9ea9b6dabc79051dff6f6f971e70348
 
 ### Differences from the original
 
+- **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The Soga gets 8 villagers and 3 Farms more, and 120 food and 200 wood by a trigger. The file gives them no villager, and nothing in the mission asks for that. All of it stands on free ground, and nothing of the original moves.
 - To defeat the Soga wins, as [comfort](../README.md#comfort). The file names no enemy.
 - The file knows nothing of the tribute, so the original does it in another way. Here triggers do it: they ask, count the time, and make both of you enemies.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).

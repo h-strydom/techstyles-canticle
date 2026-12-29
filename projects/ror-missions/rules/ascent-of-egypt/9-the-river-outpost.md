@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 9.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 1d44a742ec954a41 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 29e19e2bba263477 -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 96 x 96 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Nubians (2) | red | Egyptian | Tool Age | 50 | 200, 200, 0, 100 |
+| **You**, Kingdom of Egypt (1) | blue | Egyptian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Nubians (2) | red | Egyptian | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Nubians (2)
 
@@ -60,7 +60,7 @@ Read from the original with the SHA-256 `86a8c399f25b250f608e01f1fe77ff22392ef87
 
 ### Differences from the original
 
-None known.
+- The story says that the island lies to the south. On the map it lies west of your town, and a hint says so ([our_words.json](../../src/ror_missions/our_words.json)).
 
 ## 4. Intended behaviour
 

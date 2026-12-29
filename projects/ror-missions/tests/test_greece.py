@@ -35,7 +35,7 @@ def _picked(number: int, mission: str, size: int) -> tuple[list[float], list[flo
     A search gives at most as many of a class as it asks for, in the order of the map.
     """
     text = _script(mission, number)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
     goal = [_values(text, f"gl-camp-{axis}")[0] for axis in "xy"]
     classes = {906: {"Clubman", "Phalanx"}, 900: {"Bowman", "Improved Bowman"}}
     found: list[float] = []
@@ -86,7 +86,7 @@ def test_everybody_in_claiming_territory_goes_for_the_person(number: int) -> Non
 
 def test_nothing_leaves_before_the_person_has_a_town() -> None:
     text = _script("3", 2)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
     assert "(goal gl-begin 1)" in leaves
     assert "(event-detected trigger 12)" in text
     assert "(set-goal gl-camp-x 11)" in text
@@ -121,9 +121,11 @@ def test_eber_nari_waits_for_the_wonder_of_the_persians_which_does_not_stand_yet
 
 
 def test_the_spartans_send_the_camp_that_is_nearest_to_athens_first() -> None:
-    (leaves,) = (rule for rule in rules(_script("6", 2)) if "up-create-group" in rule)
-    assert leaves.index("up-clean-search 1 ") < leaves.index("up-create-group")
-    assert "up-clean-search" not in "".join(rule for rule in rules(_script("5", 2)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(_script("6", 2)) if "up-create-group 0 0 c: wave" in rule)
+    assert leaves.index("up-clean-search 1 ") < leaves.index("up-create-group 0 0 c: wave")
+    assert "up-clean-search" not in "".join(
+        rule for rule in rules(_script("5", 2)) if "up-create-group 0 0 c: wave" in rule
+    )
 
 
 def test_the_thebans_are_an_enemy_who_guards_the_camp() -> None:
@@ -187,5 +189,5 @@ def test_the_spartan_navy_trains_triremes() -> None:
 
 
 def test_the_pirates_look_for_boats_and_never_leave_by_land() -> None:
-    (leaves,) = (rule for rule in rules(_script("5", 3)) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(_script("5", 3)) if "up-create-group 0 0 c: wave" in rule)
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]

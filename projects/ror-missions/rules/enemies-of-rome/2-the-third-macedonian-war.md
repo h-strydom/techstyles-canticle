@@ -2,7 +2,7 @@
 
 [Enemies of Rome](../README.md), mission 2.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 83e192d082dfd75d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 605652f436a234f9 -->
 
 ## 1. Factions
 
@@ -10,12 +10,12 @@ Map: 120 x 120 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Macedonia (1) | blue | Macedonian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Larissa (2) | red | Greek | Iron Age | 50 | 200, 200, 0, 100 |
-| Roman Army (3) | yellow | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 | 200, 200, 0, 100 |
-| Greeks (5) | orange | Greek | Tool Age | 50 | 200, 200, 0, 100 |
-| Larissa Garrison (6) | green | Greek | Iron Age | 50 | 200, 200, 0, 100 |
+| **You**, Macedonia (1) | blue | Macedonian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Larissa (2) | red | Greek | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Roman Army (3) | yellow | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Roman Army (4) | brown (here purple) | Roman | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Greeks (5) | orange | Greek | Tool Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Larissa Garrison (6) | green | Greek | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Larissa (2), Roman Army (3), Roman Army (4), Larissa Garrison (6); ally of Greeks (5)
 - Larissa (2): ally of Roman Army (3), Roman Army (4), Greeks (5), Larissa Garrison (6)

@@ -2,7 +2,7 @@
 
 [The Rise of Rome](../README.md), mission 4.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: db099c546f816ee1 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 5a5ca79d17ad5776 -->
 
 ## 1. Factions
 
@@ -10,9 +10,9 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Romans (1) | blue | Roman | Bronze Age | 50 | 400, 400, 200, 150 |
-| Hannibal (2) | red | Carthaginian | Bronze Age | 50 | 50, 200, 100, 400 |
-| Hasdrubal (3) | yellow | Carthaginian | Bronze Age | 50 | 200, 200, 200, 400 |
+| **You**, Romans (1) | blue | Roman | Bronze Age | 50 (ours 200) | 400, 400, 200, 150 |
+| Hannibal (2) | red | Carthaginian | Bronze Age | 50 (ours 200) | 50, 200, 100, 400 |
+| Hasdrubal (3) | yellow | Carthaginian | Bronze Age | 50 (ours 200) | 200, 200, 200, 400 |
 
 - You: enemy of Hannibal (2), Hasdrubal (3)
 - Hannibal (2): ally of Hasdrubal (3)
