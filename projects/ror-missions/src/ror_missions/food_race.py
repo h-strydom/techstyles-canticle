@@ -4,8 +4,7 @@ from ror_missions.our_scripts import Rules
 from ror_missions.settings import SAVING_STEPS, Town
 
 FIRST_VILLAGERS = 7  # So many come before everything else.
-# Food. So far ahead of the pace of his goal his farmers cut wood, and so near to it they come back. One step of the
-# line on the screen is 250.
+# Food. So far ahead of the pace of his goal his farmers cut wood, and so near to it they come back.
 AHEAD, AHEAD_AGAIN = 150, 50
 RESOURCES = ("food", "wood", "gold", "stone")
 

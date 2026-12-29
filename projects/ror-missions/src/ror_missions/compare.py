@@ -19,11 +19,14 @@ from ror_missions.conversion import (
 )
 from ror_missions.grid import on_grid
 from ror_missions.ground import without_spots_of_road
+from ror_missions.held import FLAG
 from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
 from ror_missions.reach import Ground, changed_ways
 from ror_missions.rocks import Spot, direction, looks
 from ror_missions.written import Taker, Written
+
+NONE_FLAGGED: frozenset[int] = frozenset()
 
 type _Place = tuple[int, int, float, float, float, float]
 
@@ -68,7 +71,7 @@ def _wanted(owner: int, thing: Object, kind: int, shown: Mapping[Spot, float]) -
     return owner, kind, *on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown)
 
 
-def _things(original: Original, written: Written, found: Comparison) -> None:
+def _things(original: Original, written: Written, found: Comparison, flagged: frozenset[int]) -> None:
     for thing in original.ownerless:
         found.left_out[f"object of kind {thing.kind} is left out: its owner does not take part"] += 1
     there = Counter((each.owner, each.kind, each.x, each.y, each.z, each.rotation) for each in written.objects)
@@ -86,6 +89,9 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
             if change:
                 found.substitutes[f"object {change}"] += 1
             wanted = _wanted(owner, thing, new_object(thing.kind), shown)
+            if thing.id in flagged:
+                found.substitutes["somebody of nobody is under a flag until you come (held.py)"] += 1
+                wanted = (owner, FLAG, *wanted[2:])
             if there[wanted]:
                 there[wanted] -= 1
                 found.kept += 1
@@ -164,9 +170,13 @@ def _owned(written: Written, player: int) -> set[int]:
 
 
 def compare(
-    original: Original, written: Written, triggers: int = 0, victory: tuple[int, ...] = NO_VICTORY
+    original: Original,
+    written: Written,
+    triggers: int = 0,
+    victory: tuple[int, ...] = NO_VICTORY,
+    flagged: frozenset[int] = NONE_FLAGGED,
 ) -> Comparison:
-    """Compare every tile, object and player, and count the triggers.
+    """Compare every tile, object and player, and count the triggers. A flag stands for each of `flagged`.
 
     Not compared: what the triggers do, texts, the AI scripts, and where the view starts.
     """
@@ -175,7 +185,7 @@ def compare(
         found.wrong.append(f"The map is {written.size} wide, and should be {original.width}.")
         return found
     _ground(original, written, found)
-    _things(original, written, found)
+    _things(original, written, found, flagged)
     found.wrong += _rest(written, triggers, victory)
     for line in _ways(original, written):
         # Ships of Return of Rome sail over a beach. That is the game, and no mistake of ours.

@@ -81,7 +81,7 @@ Status: approved
 - **Does** (described, Hints guide and FAQ): Attacks again and again, with groups of several Axemen.
 - **Does** (assumed): Its army does not get better with time, as that of [other enemies](../README.md#general-opponent) does: this mission teaches the race for food. The owner, 2026-12-27: "2nd greek missions as well, they should scale up, the waves feel great but they need to technologically advance. Also do a scan for other missions".
 - **You** (shown): Build a Market and Farms. Whoever is slow loses to 2000 food.
-- **You** (seen): A line on the screen tells how far Lower Egypt is, in steps of 250 food, up and down. The owner, 2026-12-26: "We need a indicator showing how far along they are towards the 2000 food". A live number does not work: a line shows only some stocks of a player, and food is not known to be one of them.
+- **You** (seen): A line on the screen tells how far Lower Egypt is: its food of 2000 in steps of 100, up and down (seen in version 758). The owner, 2026-12-26: "We need a indicator showing how far along they are towards the 2000 food". The number is a variable of our triggers that follows its food ([progress.py](../../src/ror_missions/progress.py)), because a line shows only some stocks of a player, and food is not known to be one of them.
 - **Settings** (assumed): first attack minute 10; size 3 to 8; target your villagers; never saves so much for its goal that it cannot pay for its next attack. It has a farm for each villager who gathers food, so that food is left beside its attacks.
 
 **Watch in the original:** when it reaches 2000 food, whether it takes the Ruins, and how often it attacks.
