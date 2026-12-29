@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
 - The Battle of Kadesh: red digs no gold any more and cuts more wood, so that on Hard it no longer sits on food and gold with no wood.

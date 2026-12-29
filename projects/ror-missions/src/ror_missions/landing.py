@@ -62,6 +62,7 @@ def by_sea(plan: Landing) -> str:
     for name, value in {
         **{"landing-first": plan.first, "landing-pause": plan.pause, "landing-size": plan.size},
         **{"landing-siege": plan.siege, "landing-boards": plan.boards, "landing-sails": plan.sails},
+        **{"landing-shooters": plan.siege + (plan.size + 2) // 3},
         **{"landing-near": plan.near, "landing-inland": plan.inland, "landed-reach": reach(plan)},
         **{"gl-beach-x": 105, "gl-beach-y": 106, "gl-inland-x": 109, "gl-inland-y": 110},
         **{"gl-water-x": 230, "gl-water-y": 231},
