@@ -42,8 +42,8 @@ def test_whoever_attacks_without_a_town_and_can_train_gets_them() -> None:
         owns = {object_name(each.kind) for each in MISSIONS[mission].players[number - 1].objects}
         makers = {"Dock"} if his.get("attack", {}).get("how") == "ships" else MAKERS
         attack = his.get("attack")
-        # Whoever only leaves when you take his thing does not attack by himself.
-        if attack is not None and "follows" not in attack and "town" not in his and owns & makers:
+        # Whoever only leaves when you take his thing does not attack by himself, unless he raids beside it.
+        if attack is not None and ("follows" not in attack or "raids" in his) and "town" not in his and owns & makers:
             owed.add((mission, number))
     assert set(TAKERS) == owed
     assert ("ascent-of-egypt-11", 2) in owed  # So the list is not empty.
@@ -52,7 +52,7 @@ def test_whoever_attacks_without_a_town_and_can_train_gets_them() -> None:
 def test_whoever_has_a_town_gets_none() -> None:
     assert not [each for each in TAKERS if "town" in all_settings()[each[0]][str(each[1])]]
     assert ("glory-of-greece-6", 2) not in TAKERS  # The Spartan Army builds nothing.
-    assert ("reign-of-the-hittites-2", 2) not in TAKERS  # Babylon leaves only for its War Chest.
+    assert ("reign-of-the-hittites-2", 2) in TAKERS  # Babylon raids late, and its buildings pay for it (#4308).
 
 
 @pytest.mark.parametrize(("mission", "number"), TAKERS)

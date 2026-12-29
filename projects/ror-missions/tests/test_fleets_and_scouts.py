@@ -185,7 +185,7 @@ def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
     assert _values(text, "gl-siege") == [0, 0, 0]
     assert min(_values(text, "gl-siege-later")) >= 1
     listed = rules(text)
-    leaves = next(place for place, rule in enumerate(listed) if "up-create-group" in rule)
+    leaves = next(place for place, rule in enumerate(listed) if "up-create-group 0 0 c: wave" in rule)
     later = next(place for place, rule in enumerate(listed) if "(up-modify-goal gl-siege g:= gl-siege-later)" in rule)
     assert later == leaves + 1  # The next part takes the sign away that a wave has left.
     assert min(_values(text, "gl-smallest")) > 1  # It never goes alone.
@@ -287,16 +287,17 @@ def test_no_script_of_ours_gives_a_group_its_count() -> None:
 
 def test_a_wave_is_cut_to_its_size_only_when_all_who_stay_are_left_out() -> None:
     """A search for 4 found the 4 who were ashore already. They were left out, and nobody left on foot."""
-    wave = re.search(r"\(up-reset-group c: wave\)(.*?)\(up-create-group 0 0 c: wave\)", _script("10", 2), re.DOTALL)
-    assert wave
-    assert "g: gl-wave-size" not in wave[1].partition("(up-remove-objects 1 -1 ")[0]
+    wave = _script("10", 2).partition("(up-create-group 0 0 c: wave)")[0].rpartition("(up-full-reset-search)")[2]
+    assert "(up-remove-objects 1 -1 " in wave
+    assert "g: gl-wave-size" not in wave.partition("(up-remove-objects 1 -1 ")[0]
 
 
 def test_the_script_looks_at_a_group_only_when_it_runs_again() -> None:
     """The game counts a new group in the next run, so whoever asks for it stands in front of the one who makes it."""
     text = by_sea(Landing((10, 20), (5, 6), first=600, pause=300))
-    assert text.index("(up-group-size c: landing > 0)") < text.index("(up-create-group 0 0 c: landing)")
-    assert text.count("(up-group-size c: landing") == 1
+    made = text.index("(up-create-group 0 0 c: landing)")
+    assert "(up-group-size c: landing > 0)" in text[:made]
+    assert "(up-group-size c: landing" not in text[made:]
 
 
 def test_soldiers_land_only_where_the_owner_saw_them_come_ashore() -> None:

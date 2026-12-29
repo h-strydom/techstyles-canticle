@@ -71,7 +71,7 @@ def test_the_sumerians_come_by_themselves_and_sooner_when_you_begin() -> None:
 
 def test_the_akkadians_attack_only_after_you_begin_the_war() -> None:
     text = _script("1", 3)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
     assert "(goal gl-begin 1)" in leaves
     (hears,) = (rule for rule in rules(text) if "(event-detected trigger 33)" in rule)
     assert "(up-modify-goal gl-next-wave g:+ gl-first)" in hears
@@ -132,10 +132,10 @@ def test_the_wonder_has_room_where_nineveh_begins_it() -> None:
 
 def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
     text = _script("3", 4)
-    searches = [rule for rule in rules(text) if "up-find-remote c: 904 c: 40" in rule]
+    searches = [rule for rule in rules(text) if "up-find-remote c: 904 c: 40" in rule and "gl-stuck" not in rule]
     assert searches
     assert all("up-remove-objects 2 44 < 45" in rule for rule in searches)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group" in rule)
+    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in leaves
     assert "(set-goal gl-camp-x 99)" in text
 

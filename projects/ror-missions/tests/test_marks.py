@@ -13,7 +13,7 @@ from ror_missions.opponents import script_for
 from ror_missions.our_scripts import NUMBERS
 
 FREE = -2  # What the reference gives for a soldier without a mark.
-MARKS = {"wave": 1, "landing": 2, "errand": 5}
+MARKS = {"wave": 1, "landing": 2, "guard": 3, "errand": 5}
 FLAG = NUMBERS["object-data-group-flag"]
 
 
@@ -68,7 +68,7 @@ def test_a_round_of_waves_and_landings_keeps_each_mark_to_its_own() -> None:
     first = next(place for place, rule in enumerate(parts) if "g:>= gl-next-wave)" in rule.partition("=>")[0])
     last = next(place for place, rule in enumerate(parts) if "(up-create-group 0 0 c: wave)" in rule)
     leave = parts[first : last + 1]
-    (counted,) = _with("(up-modify-group-flag 1 c: wave)")
+    (counted,) = (rule for rule in _with("(up-modify-group-flag 1 c: wave)") if "joined" not in rule)
     home = next(rule for rule in _with("(up-modify-group-flag 0 c: wave)") if "up-target-point" in rule)
     assert "(up-target-point gl-home-x" in home
     world = World()

@@ -118,7 +118,8 @@ class _Round:
 def _told(*wave: _Man) -> list[bool]:
     """Play one round of the orders of a wave with siege weapons, and say who is told to attack the wall."""
     play = _Round(list(wave))
-    text = "\n".join(line.partition(";")[0] for line in march({}, siege=True).splitlines())
+    orders = march({}, siege=True).replace(script("general/stuck") + "\n", "")  # Who stands goes home: not played here.
+    text = "\n".join(line.partition(";")[0] for line in orders.splitlines())
     for rule in text.split("(defrule")[1:]:
         facts, _, actions = rule.partition("=>")
         lines = [
@@ -143,5 +144,6 @@ def test_only_a_thrower_that_does_nothing_gets_a_new_target() -> None:
 
 
 def test_a_wave_without_siege_weapons_has_the_orders_of_before() -> None:
-    assert march({}, siege=False) == script("general/march").replace("; siege-at-walls\n", "")
+    before = script("general/march").replace("; siege-at-walls\n", "")
+    assert march({}, siege=False) == before.replace("; stuck\n", script("general/stuck") + "\n")
     assert march({}, siege=False).count("up-find-remote c: 927") == 1

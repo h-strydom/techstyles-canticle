@@ -73,6 +73,22 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Towns that now attack more often have more villagers where their income would not have paid for attacks of the same size, up to half as many again, and some of them attack a little less often than the others. Colonization of Ionia keeps its larger fleets.
 - Towns that attack often go on training villagers between their waves.
 - On Hard an enemy wave leaves on its minute although some of the last one are still out, when enough are at home for it. A rich enemy sends larger waves, each at most half as large again as the last, and researches more.
+- Enemy soldiers who stand guard, at a Wonder, a War Chest or at home, stay there: no attack or landing takes them along, and who dies is replaced. Before, an attack could take all of them.
+- Slingers are called home like the other soldiers, warships that are out attacking are no longer ordered off by a landing, and an enemy whose transport finds nobody to board goes on attacking by land.
+- Guards of a War Chest or a Wonder are no longer sent to and fro between it and their old place.
+- On Hard, what an enemy lets lie unused now goes to what he is short of: villagers move over, no further Farm is built while food piles up, a House is built before the room runs out, and his soldiers no longer wait for villagers while food lies there.
+- A building that the enemy raises during a mission sends its new soldiers away from its sides too, so it cannot be shut in by them.
+- Six enemies who attack only once they have seen you had stopped attacking altogether. They attack again.
+- Enemy guards no longer get the orders of their warships, and they walk home again after a chase.
+- Red in the Raid on Babylon raids on Easy too.
+- Enemies who come by sea keep no ship back at home.
+- Attacking enemy soldiers no longer walk home after a minute while they are still knocking down a building.
+- A new enemy attack no longer leaves the men of the last one standing without orders: they join it. When many are still out, the next attack is smaller or waits.
+- Raid on Babylon: each late raid is made of new men, so two can be out at once. Raiders who cannot get on walk home. Easy sends 2 to 4, Moderate 3 to 6, Hard 3 to 8.
+- A first attack that waits for a war is no longer made smaller while it waits.
+- Raid on Babylon: red trains a small army from a small income, and from minute 25 on Hard, 30 on Moderate and 35 on Easy sends a few of them at you. Before, it never left its city until you took the War Chest.
+- No enemy stops attacking for good. Weak enemies no longer wait a quarter of an hour for the last of their old attack, a long overdue attack leaves with as few as three, and soldiers who stand stuck before a wall or water go home after about a minute. Before, Ramesses of The Battle of Kadesh could stop for that long.
+- Ramesses of The Battle of Kadesh no longer runs out of room for his people.
 - The Libyan Raiders of Naval Warfare, the Canaanites of Siege in Canaan, the Minoans of The Conquest of Crete and the Mari Raiders of The Tigris Valley no longer stop training villagers and soldiers while they are rich. Their towns need no more Houses for that.
 - In every mission, the soldiers whom an enemy trains walk from the door of their building to a place nearby, so no row of them stands in front of it. Guards who start at a door stay there.
 - Enemy towns send fewer villagers to gold that they do not use, and get their villagers sooner.

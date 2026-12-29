@@ -20,6 +20,7 @@ import math
 from collections.abc import Sequence
 from typing import NamedTuple
 
+from ror_missions.built_later import AT_ONCE, CLASSES, ENEMY_NEAR, SLINGERS, Known, built_later
 from ror_missions.camps import BUILDINGS, CAPTURED, SCENERY, WALLS
 from ror_missions.conversion import left_out
 from ror_missions.names import object_name
@@ -29,11 +30,9 @@ from ror_missions.rally import FAR, Door
 from ror_missions.shores import WARSHIPS
 
 AFTER = 25  # Seconds with no enemy near a post, and between two orders to go back.
-ENEMY_NEAR = 16  # Tiles from a post.
 THERE = 10  # Tiles. Who is so near to a post stands at it, and places so near to each other are one post.
 RING = 3  # Tiles. No post calls a man who has another one so much nearer.
 STRAYED = 30  # Tiles. Who is farther from a post than this, or than he goes to help, is not called back to it.
-CLASSES = ("infantry-class", "archery-class", "cavalry-class", "cavalry-archer-class", "siege-weapon-class")
 TRAINS = frozenset({"Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Academy"})
 NO_SOLDIER = (
     BUILDINGS
@@ -50,7 +49,6 @@ BUSY = 360  # Tiles around it that other posts leave alone, because it had an en
 POINT = 298  # Two goals hold the post that is looked at.
 DOOR_AT = 280  # The next second at which the doors are cleared, and what a look found at one of them.
 QUIET = 297
-AT_ONCE = 16  # Actions of one rule. A very long rule gives an error.
 
 type Post = tuple[int, int]
 
@@ -61,6 +59,8 @@ class AtHome(NamedTuple):
     gathers: Sequence[tuple[Post, int]] = ()  # Each place with the tiles within which a man stands at it.
     doors: Sequence[Door] = ()
     guards: Sequence[Post] = ()
+    stays: bool = False  # Whether he has marked guards, whom a thing may keep from the calls (sentries.py).
+    slingers: bool = False
 
 
 NOBODY_HOME = AtHome()
@@ -98,9 +98,27 @@ def going_home(places: Sequence[Post], helps: int, beaches: Sequence[Post] = (),
     for number, post in enumerate(places):
         _look(rules, number, post)
     for number in range(len(places)):
-        _call(rules, number, _with_radius(places, at_home.gathers), max(STRAYED, helps), beaches)
+        _call(rules, number, _with_radius(places, at_home.gathers), max(STRAYED, helps), _seek(at_home, beaches))
     _clear_doors(rules, at_home, _with_radius(places, at_home.gathers), beaches)
+    built_later(rules, Known(at_home.gathers, at_home.doors, at_home.guards, beaches, at_home.stays, _own(at_home)))
     return "\n".join(rules.lines).strip("\n")
+
+
+def _left_to_their_thing(stays: bool) -> list[str]:
+    """Return what leaves out the guards who stay with what they guard. Without marked guards it costs no rule."""
+    return ["up-remove-objects search-local object-data-group-flag g:== gl-stay-mark"] if stays else []
+
+
+def _own(at_home: AtHome) -> tuple[str | int, ...]:
+    return (*CLASSES, SLINGERS) if at_home.slingers else CLASSES
+
+
+def _seek(at_home: AtHome, beaches: Sequence[Post]) -> tuple[list[str], list[str]]:
+    """Give what a call looks for, and what it leaves out again."""
+    skips = _left_to_their_thing(at_home.stays)
+    for beach in beaches:
+        skips += [*_at(beach), "up-remove-objects search-local object-data-distance g:< gl-ashore"]
+    return [f"up-find-local c: {kind} c: 40" for kind in _own(at_home)], skips
 
 
 def _at(place: Post) -> list[str]:
@@ -167,9 +185,10 @@ def _clear_doors(rules: Rules, at_home: AtHome, posts: Sequence[tuple[Post, int]
             "up-full-reset-search",
             *_at(door.spot),
             f"up-filter-distance c: -1 c: {door.wide}",
-            *(f"up-find-local c: {kind} c: 40" for kind in CLASSES),
+            *(f"up-find-local c: {kind} c: 40" for kind in _own(at_home)),
             "up-remove-objects search-local object-data-action != -1",
             "up-remove-objects search-local object-data-group-flag > 0",
+            *_left_to_their_thing(at_home.stays),
         ]
         for guard in at_home.guards:
             if math.dist(guard, door.spot) <= door.wide + 1:
@@ -187,7 +206,9 @@ def _clear_doors(rules: Rules, at_home: AtHome, posts: Sequence[tuple[Post, int]
     rules.rule([due], ["up-modify-goal gl-door-at g:= gl-time", f"up-modify-goal gl-door-at c:+ {AFTER}"])
 
 
-def _call(rules: Rules, number: int, places: Sequence[tuple[Post, int]], far: int, beaches: Sequence[Post]) -> None:
+def _call(
+    rules: Rules, number: int, places: Sequence[tuple[Post, int]], far: int, seek: tuple[Sequence[str], Sequence[str]]
+) -> None:
     """Call to one post whoever stands idle and alone, ring by ring."""
     (post, radius), called = places[number], f"gl-called-{number}"
     rules.rule(["true"], ["up-modify-goal gl-quiet g:= gl-time", f"up-modify-goal gl-quiet g:- {called}"])
@@ -198,13 +219,12 @@ def _call(rules: Rules, number: int, places: Sequence[tuple[Post, int]], far: in
             "up-full-reset-search",
             *_at(post),
             f"up-filter-distance c: {low} c: {high}",
-            *(f"up-find-local c: {kind} c: 40" for kind in CLASSES),
+            *seek[0],
             "up-remove-objects search-local object-data-action != -1",
             # Without a mark it reads -2, and so does one whose mark was taken off (tries.md, row 45).
             "up-remove-objects search-local object-data-group-flag > 0",
         ]
-        for beach in beaches:
-            actions += [*_at(beach), "up-remove-objects search-local object-data-distance g:< gl-ashore"]
+        actions += seek[1]
         for other, (place, its) in enumerate(places):
             apart = math.dist(place, post)
             if other != number and apart <= high + max(low, ENEMY_NEAR):

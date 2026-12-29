@@ -35,7 +35,9 @@ def gets_resources(settings: Settings) -> bool:
     Whoever `follows` a thing leaves only when the person takes it.
     """
     attack = settings.get("attack")
-    return attack is not None and "follows" not in attack and "town" not in settings and bool(settings.get("trains"))
+    if attack is None or "town" in settings or not settings.get("trains"):
+        return False
+    return "follows" not in attack or "raids" in settings
 
 
 @dataclass(frozen=True)
@@ -96,6 +98,8 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
     leave = ships if attack.get("how") == "ships" else soldiers
     values = numbers(level, settings)
     size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
+    if raids := settings.get("raids"):
+        size, pause = sum(raids["size"][list(SHARES).index(level)]) / 2, round(raids["pause"] * MINUTE)
     found = [size * each for each in of_one(player, trains, leave)]
     if "landing" in settings:
         aboard = values["gl-landing-holds"] * pause / values["gl-landing-rests"]

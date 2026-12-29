@@ -59,7 +59,8 @@ def test_who_does_not_press_has_none_of_the_new_rules(mission: str, number: int)
     if presses(all_settings()[mission][str(number)]):
         return
     text = _script(mission, number)
-    for new in ("gl-free ", "gl-held ", "gl-target ", "gl-over ", "gl-more-", "gl-sent ", "gl-window ", "gl-floor "):
+    # Weak towns go on past survivors too since #4309, so `gl-free` and `gl-held` are theirs.
+    for new in ("gl-target ", "gl-over ", "gl-more-", "gl-sent ", "gl-window ", "gl-floor "):
         assert f"(defconst {new}" not in text, new
 
 

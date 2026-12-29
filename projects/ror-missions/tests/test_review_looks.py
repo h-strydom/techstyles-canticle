@@ -84,7 +84,7 @@ def test_men_who_are_still_out_do_not_count_for_the_next_wave() -> None:
     assert flag in count or flag in before
     pick = "".join(rule for rule in mine if "(up-compare-goal gl-ready g:>= gl-wave-size)" in rule)
     assert flag in pick
-    assert pick.index(flag) < pick.index("(up-modify-group-flag 0 c: wave)")
+    assert "(up-modify-group-flag 0 c: wave)" not in pick  # They keep their mark, and join the new wave.
 
 
 def test_the_riches_make_each_wave_at_most_half_more_than_the_last() -> None:
@@ -95,7 +95,7 @@ def test_the_riches_make_each_wave_at_most_half_more_than_the_last() -> None:
 
 
 # What a rule of the places and doors names. Everything else of a town that does not press stays as without them.
-OF_PLACES = re.compile(r"gl-(door|back|quiet|seen|called|busy)")
+OF_PLACES = re.compile(r"gl-(door|back|quiet|seen|called|busy|yard)")
 
 
 def _others(text: str) -> list[str]:

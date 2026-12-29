@@ -8,6 +8,9 @@
 (defconst granary-first 68)
 (defconst slinger-class 944)
 (defconst wave 1)
+; The group of those who stand guard (sentries.py). 0, so that the way home and the clearing of doors, which leave out
+; whoever has a number above it, still bring them back.
+(defconst guard 0)
 (defconst gl-time 1)
 (defconst gl-villagers 2)
 (defconst gl-farms 4)
@@ -18,6 +21,7 @@
 ; 1 from the pass in which a wave is picked until the game counts it. It has a goal of its own, because the timer of
 ; the orders and the builders of the town write `gl-order` in between.
 (defconst gl-left 139)
+(defconst gl-stuck 498)  ; So often in a row a wave stood with nothing to hit.
 (defconst gl-moved 9)
 (defconst gl-distance 10)
 (defconst gl-saving 30)
@@ -32,6 +36,11 @@
 ; What a search found: four numbers, for our own things and for those of others.
 (defconst gl-found 91)
 (defconst gl-found-others 93)
+; The number that a guard carries, as far as a search may leave him out. -9 is nobody's: so it stays until the script
+; has seen that a man without a mark does not read the guards' own number (sentries.py).
+(defconst gl-guard-mark 329)
+; The same for the calls home and to the doors: -9 where the guards are called like everybody else.
+(defconst gl-stay-mark 391)
 
 (defrule
     (true)
@@ -56,6 +65,23 @@
     (set-goal gl-found-others 0)
     (set-goal gl-left 0)
     (disable-self)
+)
+
+; No search leaves a mark out until sentries.py says so.
+(defrule
+    (true)
+=>
+    (set-goal gl-guard-mark -9)
+    (set-goal gl-stay-mark -9)
+    (disable-self)
+)
+
+; A wave that has just left says 2. From the next run on it says 1: only then does the game surely count its group,
+; and the mark in wave.per and everything else that asks for a wave that has left see the new men.
+(defrule
+    (goal gl-left 2)
+=>
+    (set-goal gl-left 1)
 )
 
 ; The town defence gives no targets, because it would disturb the orders of a wave. Its help stays on:

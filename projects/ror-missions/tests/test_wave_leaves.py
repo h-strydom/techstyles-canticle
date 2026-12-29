@@ -54,6 +54,8 @@ class _Stand:
         self.home: int = 0  # How often the wave was sent home.
         self.timer: bool = False
         self.builds: bool = False  # Whether a builder of the town finds his reason.
+        self.out: bool = False  # Whether the search holds only those who are out with a wave.
+        self.sees: bool = False  # Whether the search holds something of the person.
         self.time: int = 0
         self.level: int = MODERATE
 
@@ -95,8 +97,11 @@ class _Stand:
             case ["up-get-fact", "game-time", _, name]:
                 self.goals[self.value(name)] = self.time
             case ["up-get-search-state", name]:
-                for place, value in enumerate((30, 30, 0, 0)):  # 30 of our own are there.
+                found = self.group if self.out else 30  # 30 of our own are there, and 30 of the person once looked for.
+                for place, value in enumerate((found, found, 30 * self.sees, 30 * self.sees)):
                     self.goals[self.value(name) + place] = value
+            case ["up-full-reset-search"] | ["up-remove-objects", _, _, "!=", "wave"] | ["up-find-remote", *_]:
+                self._searches(action[0])
             case ["up-create-group", _, _, "c:", "wave"]:
                 self.picked = 3
             case ["up-reset-group", "c:", "wave"]:
@@ -105,6 +110,10 @@ class _Stand:
                 self.home += 1
             case _:
                 pass
+
+    def _searches(self, word: str) -> None:
+        self.sees = word == "up-find-remote" or (self.sees and word == "up-remove-objects")
+        self.out = word == "up-remove-objects"
 
     def turn(self, *, timer: bool = False, builds: bool = False) -> None:
         self.timer, self.builds = timer, builds

@@ -102,10 +102,12 @@ Status: approved
 ### Babylon (2), red, Babylonian
 
 - **Goal** (shown): Keep the War Chest behind the walls of the city.
-- **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center, so it cannot grow.
+- **Does** (shown): Guard. It has walls, towers, Priests and soldiers, but no villager and no Town Center.
+- **Does** (assumed): Grows a little all the same. The owner, 2026-12-29: "Red should get a small trickle to train army with, they shouldn't be a threat until later in the mission." His buildings bring about 32 food and 18 gold a minute ([resources from buildings](../README.md#resources-from-buildings)), and he trains Short Swordsmen and Hoplites up to 8 and 4 of them on Moderate, fewer on Easy and more on Hard. He researches the upgrades to Long Swordsman; on Easy what he gets does not pay for them. They wait inside the walls, about (68, 120).
 - **Does** (assumed): Goes after the War Chest when it is taken.
 - **You** (shown): Break the wall at one place and fetch the chest. You do not have to destroy the city.
-- **Settings** (assumed): first attack none; size all who are left, once the chest moves; target the War Chest; never leaves the city before that.
+- **Does** (assumed): Late in the mission a few walk out and go for your nearest building or villager: the first at minute 25 on Hard, 30 on Moderate and 35 on Easy, 2 of them on Easy and 3 else, then every 6 minutes one more, up to 4 on Easy, 6 on Moderate and 8 on Hard. A raid that stands for a minute with nothing near goes home. At least 8 soldiers who are not Priests always stay. They leave by the gap in the south wall, and whoever is still out after 10 minutes goes home.
+- **Settings** (assumed): first attack none; size all who are left once the chest moves, and late raids as above; target the War Chest; never all who guard it.
 
 ### Babylon (3), yellow, Babylonian
 
@@ -145,7 +147,7 @@ Status: approved
 - Yamhad (4) (described, Wiki excerpt and Full guide): Bowmen, Camel Riders, Priests and Catapults come beside the Chariot Archers. *Settings* would add groups of 3 to 6 of them from minute 20 on. In the approved ones the other soldiers stay at home.
 - Yamhad (4) (described, Forum): It also holds the small coast with berries south-west of your start.
 - Gutians (5) (described, Full guide): Some of their soldiers stand on your way home with the chest, where nobody stood before.
-- Babylon (2) (described, Forum and Full guide): It stays in the city and trains nobody new, as approved. At the release in 2018 it still marched out, and an update ended that.
+- Babylon (2) (described, Forum and Full guide): It stays in the city and trains nobody new, as approved until 2026-12-29: see above for what changed. At the release in 2018 it still marched out, and an update ended that.
 
 ## 5. Open doubts and known faults
 
