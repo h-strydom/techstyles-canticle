@@ -60,6 +60,7 @@ from ror_missions.shores import (
     voyage,
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
+from ror_missions.stay_home import stays_home
 from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
@@ -532,7 +533,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         doors=(found := tuple(doors(original, player, settings, gathers))),
         guards=_guards(player, found),
     )
-    text = limited(general(settings, leads, stops, ships, homes), settings)
+    text = stays_home(limited(general(settings, leads, stops, ships, homes), settings), settings)
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

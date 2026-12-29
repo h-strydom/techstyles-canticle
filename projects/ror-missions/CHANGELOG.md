@@ -8,6 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Enemy soldiers who are not part of an attack on land stay at home when it leaves. Before, most of them walked after it, so that 14 came where 4 were sent. When their town is attacked, all of them still fight.
 - An enemy with a harbour keeps no more warships than its next wave, its guards and its landing need, and two more. Ships that survive a wave take part in the next one. Its wood goes to soldiers and buildings, and it raises fewer Docks. Ship waves come at the same minute with the same number.
 - Enemy transports no longer sail empty: one leaves only with soldiers aboard, and tries again later when they do not get there. Before, it sailed after 40 seconds whether or not anybody was on it.
 - Every enemy wave on land brings soldiers who shoot, about a third of it. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
