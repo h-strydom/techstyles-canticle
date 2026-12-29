@@ -1,6 +1,13 @@
 {
  "test": true,
- "goals": [{"id": "king"}, {"id": "raze"}],
+ "goals": [
+  {
+   "id": "king"
+  },
+  {
+   "id": "raze"
+  }
+ ],
  "enemies": [
   {
    "civ": "Britons",
@@ -17,7 +24,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -35,7 +50,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -53,7 +76,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -71,7 +102,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -89,7 +128,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -107,7 +154,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -125,7 +180,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -143,7 +206,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -161,7 +232,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -179,7 +258,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -197,7 +284,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   },
   {
@@ -215,7 +310,15 @@
     "full_stores": {},
     "great_cities": {},
     "cheap_siege": {},
-    "bright_days": {}
+    "bright_days": {},
+    "horde": {},
+    "no_castles": {},
+    "no_stables": {},
+    "no_archery": {},
+    "no_monasteries": {},
+    "no_siege_workshop": {},
+    "no_walls": {},
+    "no_market": {}
    }
   }
  ],
@@ -440,6 +543,171 @@
       "Town Center"
      ],
      "value": 0.7
+    }
+   ]
+  },
+  {
+   "id": "horde",
+   "name": "Horde",
+   "kind": "curse",
+   "points": 30,
+   "effects": [
+    {
+     "do": "times",
+     "stat": "hit_points",
+     "on": [
+      "class:Infantry"
+     ],
+     "value": 0.7
+    }
+   ]
+  },
+  {
+   "id": "no_castles",
+   "name": "No Castles",
+   "kind": "global",
+   "points": 20,
+   "plan": "Win with the common army: no unique units from a Castle and no Trebuchets.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Castle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_stables",
+   "name": "No Stables",
+   "kind": "global",
+   "points": 20,
+   "plan": "Hold and attack with infantry and archers, and guard your Villagers without riders.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Stable"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_archery",
+   "name": "No Archery Ranges",
+   "kind": "global",
+   "points": 20,
+   "plan": "Answer archers and Pikemen with riders, siege and Towers.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Archery Range"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_monasteries",
+   "name": "No Monasteries",
+   "kind": "global",
+   "points": 10,
+   "plan": "No healing and no conversion: keep your strong units out of harm.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Monastery"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_siege_workshop",
+   "name": "No Siege Workshops",
+   "kind": "global",
+   "points": 20,
+   "plan": "Bring buildings down with soldiers or with Trebuchets.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Siege Workshop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_walls",
+   "name": "No walls",
+   "kind": "global",
+   "points": 10,
+   "plan": "Hold your town with an army and Towers.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Palisade Wall",
+      "Stone Wall",
+      "Fortified Wall",
+      "Palisade Gate",
+      "Gate",
+      "Fortified Gate"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no_market",
+   "name": "No Markets",
+   "kind": "global",
+   "points": 10,
+   "plan": "Gold and stone cannot be bought: take the piles on the map and end on cheap units.",
+   "effects": [
+    {
+     "do": "forbid",
+     "on": [
+      "Market"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "full_barns",
+   "name": "Full barns",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "food",
+     "value": 200
+    }
+   ]
+  },
+  {
+   "id": "wood_stacks",
+   "name": "Wood stacks",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "wood",
+     "value": 200
+    }
+   ]
+  },
+  {
+   "id": "cut_stone",
+   "name": "Cut stone",
+   "kind": "boon",
+   "points": 10,
+   "effects": [
+    {
+     "do": "give",
+     "stat": "stone",
+     "value": 200
     }
    ]
   }

@@ -51,6 +51,25 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
 
+## The Crucible
+
+The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).
+
+| What | How |
+|---|---|
+| Due | Every 3 wins in the Grand Melee. It stays due until the run has ended, whatever happens to the program |
+| Open | Five battles are rolled from one seed and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started |
+| Battles | Each weighs at least a tenth more than the one before. From a duel to four players. The second and the fourth take a possibility, the last holds the boss |
+| Boss | The Horde King: kill every enemy King. His army costs much less and is weaker |
+| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls or markets. Each is for everyone, and names the other plan that it asks for |
+| Pick | After each won battle but the last, 1 of 3 Boons and pieces, for this run only. One card is a Boon when there is one |
+| Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
+| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item |
+
+The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
+
+**Not built:** rules that the game cannot be given today (no trees, no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
+
 ## Mixing a civilization
 
 The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).

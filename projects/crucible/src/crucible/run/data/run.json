@@ -1,0 +1,17 @@
+{
+  "guess": "First guesses, none from a played match. A run has five battles that rise, the second and the fourth take a possibility, and the last holds the boss. From the played save of the owner's old Crucible, two battles of one against four were lost, so no battle has more than four players. A won battle of a run pays half of what it would pay in the Grand Melee, which stays the main source of resources.",
+  "rungs": [
+    {"players": [2], "potential": 0},
+    {"players": [3], "potential": 0, "rule": true},
+    {"players": [3, 4], "potential": 0},
+    {"players": [4], "potential": 1, "rule": true},
+    {"players": [3, 4], "potential": 1, "boss": true}
+  ],
+  "rise": 1.1,
+  "tries": 300,
+  "pay_percent": 50,
+  "cards": 3,
+  "bosses": [
+    {"id": "horde_king", "name": "The Horde King", "goal": "king", "curse": "horde"}
+  ]
+}
