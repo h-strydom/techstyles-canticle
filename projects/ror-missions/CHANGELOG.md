@@ -4,6 +4,10 @@ What a player notices, newest first in each part. `git take` prints the lines th
 
 Whoever changes what a player sees adds a line here in the same commit, in plain words: the mission, what happens now, and what it was before when that helps. A line that was already taken is not changed: a correction is a new line. When a version is published, `## Not published yet` becomes its number and date, and a new empty one goes on top.
 
+### Voices of Babylon
+
+- Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
+
 ## Not published yet
 
 ### All missions
