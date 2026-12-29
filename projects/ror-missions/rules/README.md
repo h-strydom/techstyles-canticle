@@ -92,7 +92,7 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 #### Giving up
 
-The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete town, but no units, no resources, no villagers and it stays in until you defeat every house." A beaten opponent of ours gives up, so that nobody hunts his last House. A message in the middle of the screen says so. He counts as defeated, so this wins no mission that his defeat does not win ([gives_up.py](../src/ror_missions/gives_up.py)). He leaves by resigning alone: nothing of ours destroys, removes or gives away what he leaves standing, so that its Market and Dock may still serve for trade. Seen at ef65ce5: his Dock, Market and Tower stay his, you can trade with the Dock and the Market at war and at peace, and his Tower goes on shooting ([try 97](../tries.md#what-the-tests-answer)).
+The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete town, but no units, no resources, no villagers and it stays in until you defeat every house." A beaten opponent of ours gives up, so that nobody hunts his last House. A message in the middle of the screen says so. He counts as defeated, so this wins no mission that his defeat does not win ([gives_up.py](../src/ror_missions/gives_up.py)). He leaves by resigning alone: nothing of ours destroys, removes or gives away what he leaves standing, so that its Market and Dock may still serve for trade. Seen at ef65ce5: his Dock, Market and Tower stay his, you can trade with the Dock and the Market at war and at peace, and his Tower goes on shooting ([try 107](../tries.md#what-the-tests-answer)).
 
 **Beaten** is one of these, however many Houses and other buildings stand, and Towers too:
 
@@ -117,7 +117,7 @@ Never in the first 5 minutes, and never while a Wonder of his stands. Who has mo
 
 - Whom no script of ours plays: he only stands and guards.
 - Who is not your enemy from the start, also one who becomes it later.
-- Who holds a War Chest, an Artifact or Ruins: whether you can still take it from one who resigned is not yet seen ([try 99](../tries.md#what-the-tests-answer)).
+- Who holds a War Chest, an Artifact or Ruins: whether you can still take it from one who resigned is not yet seen ([try 101](../tries.md#what-the-tests-answer)).
 - Who has a thing that a goal of yours takes or brings (the Stone Thrower of the Libyan Raiders).
 - Who gets new soldiers sent to him (Carthage, yellow, in the fifth mission of The Rise of Rome).
 
