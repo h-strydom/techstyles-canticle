@@ -14,4 +14,4 @@ The command `uv run interface-art INSTALLATION borrowed/game-art` of [tools/inte
 | `items/`, `tech/` | Icons of technologies and units, for items and pieces |
 | `menu/` | The picture behind the side menu |
 
-It holds only what the catalogue of the shared parts shows. A screen that needs more adds it to the command.
+It holds only what the catalogue of the shared parts shows. The command also names what the screens of Crucible show, which its next run brings. A screen that needs more adds it to the command.

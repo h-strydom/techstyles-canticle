@@ -70,6 +70,12 @@ class Table:
     def match(self) -> dict[str, object]:
         return asdict(self._melee.match())
 
+    def seen(self) -> dict[str, object]:
+        return asdict(self._melee.seen())
+
+    def drop(self) -> dict[str, object]:
+        return asdict(self._melee.drop())
+
     def pretend(self, outcome: Pretended) -> dict[str, object]:
         return asdict(self._melee.pretend(outcome))
 

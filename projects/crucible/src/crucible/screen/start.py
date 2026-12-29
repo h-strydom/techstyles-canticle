@@ -12,8 +12,12 @@ SAMPLE_SAVE = "sample-save.json"  # what is won with made-up data never reaches 
 
 
 def results_folder() -> Path:
-    """Return the top folder of the repository, where the result files of the proofs are. The packed file has none."""
-    return Path(__file__).parents[5]
+    """Return the top folder of the repository, where the result files of the proofs are.
+
+    The packed file has none, and gets the folder of this file, in which no result is.
+    """
+    here = Path(__file__)
+    return next((each for each in here.parents if (each / "research").is_dir()), here.parent)
 
 
 def melee(profile: Path | None, folder: Path, sample: Path | None = None) -> Melee:

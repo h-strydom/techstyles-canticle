@@ -95,5 +95,6 @@ export const isMatch = record({
   lines: list(text),
   paid: list(isPaid),
   wins: optional(isWins),
+  watch: flag,
 });
 export type Match = Checked<typeof isMatch>;

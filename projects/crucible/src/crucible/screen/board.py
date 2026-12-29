@@ -18,6 +18,7 @@ from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKi
 CONQUER = Goal("Conquer", "Defeat every enemy", "conquest")
 A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
 UNSAID = "What it does is not written yet."
+UNMEASURED = "A loss is not measured yet, so it pays nothing."
 LEAST_SHARE = 0.05  # of a step, so that the word of the bars is the word of the step
 
 
@@ -39,7 +40,9 @@ def _much(points: int) -> Much:
 class Cards:
     """Says what a rolled battle holds. The text of a modifier is made from its effects, as that of a piece is."""
 
-    def __init__(self, pool: Pool, prices: Prices) -> None:
+    def __init__(self, pool: Pool, prices: Prices, *, measured: bool) -> None:
+        """`measured`: whether a loss tells how far the enemies were broken, so that it can pay."""
+        self._loss = "A loss pays a little Glory, if you really fought." if measured else UNMEASURED
         self._effects = {each.id: each.effects for each in pool.modifiers}
         self._prices = prices
         self._words = civ_words.Words(load())
@@ -79,7 +82,7 @@ class Cards:
             lowered=", ".join(said.lowered) or "Nothing",
             about=("A guess, until enough battles are played",),
             kinds=("glory", "shard", *crowns, "item"),
-            loss="A loss pays a little Glory, if you really fought.",
+            loss=self._loss,
         )
 
     def board(self, found: Rolled) -> Board:

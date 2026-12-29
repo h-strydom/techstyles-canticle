@@ -1,11 +1,11 @@
 /* What the Grand Melee holds while it is open: the table, and the battle that is out. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Door } from "../door.ts";
+import { isPaid, useBattle } from "./use-battle.ts";
 import type { Match, Pretended, Screen } from "../values.ts";
 
 /* Below this nobody needs to be told to wait. */
 const SLOW = 500;
-const AGAIN = 1000;
 
 export interface Melee {
   screen: Screen | null;
@@ -20,15 +20,8 @@ export interface Melee {
   difficulty: (at: number) => void;
   play: () => void;
   pretend: (outcome: Pretended) => void;
+  drop: () => void;
   close: () => void;
-}
-
-function isOut(match: Match | null): boolean {
-  return match?.state === "waiting" || match?.state === "playing";
-}
-
-function isPaid(match: Match | null): boolean {
-  return match?.state === "won" || match?.state === "lost";
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -58,42 +51,22 @@ function useCalls(tell: (text: string) => void): [boolean, Run] {
   return [slow, run];
 }
 
-/* Asks every second while a battle is out, also with its dialog closed, so that no result is missed. */
-function useWatch(door: Door, out: Match | null, sample: boolean, arrived: (match: Match) => void): void {
-  useEffect(() => {
-    const ask = (): void => {
-      door.match().then(arrived, () => arrived({ ...emptyMatch(out), state: out?.state ?? "waiting" }));
-    };
-    const timer = isOut(out) && !sample ? setTimeout(ask, AGAIN) : undefined;
-    return () => clearTimeout(timer);
-  }, [door, out, sample, arrived]);
-}
-
-/* A call that failed leaves the battle as it was, and the next one is tried. */
-function emptyMatch(out: Match | null): Match {
-  return { state: "none", sample: false, title: "", lines: [], paid: [], wins: null, ...out };
-}
-
 export function useMelee(door: Door): Melee {
   const [screen, setScreen] = useState<Screen | null>(null);
-  const [match, setMatch] = useState<Match | null>(null);
-  const [open, setOpen] = useState(false);
   const [told, tell] = useState("");
   const [slow, run] = useCalls(tell);
   const rolling = useRef(false);
+  const noticed = useRef(new Set<string>());
+  const { shown, answer, close: shut } = useBattle(door, screen?.sample ?? false);
 
   const show = useCallback((next: Screen) => {
     setScreen(next);
-    tell(next.notice);
-  }, []);
-  const arrived = useCallback((next: Match) => {
-    setMatch(next);
-    if (!isOut(next)) {
-      setOpen(true);
+    if (next.notice !== "" && !noticed.current.has(next.notice)) {
+      noticed.current.add(next.notice);
+      tell(next.notice);
     }
   }, []);
   useEffect(() => run(door.screen(), show), [door, run, show]);
-  useWatch(door, match, screen?.sample ?? false, arrived);
 
   const roll = (): void => {
     if (!rolling.current) {
@@ -106,15 +79,11 @@ export function useMelee(door: Door): Melee {
       );
     }
   };
-  const shown = (next: Match): void => {
-    setMatch(next);
-    setOpen(true);
-  };
   const close = (): void => {
-    setOpen(false);
-    // A paid battle is gone from the table: the core rolls the next one.
-    if (isPaid(match)) {
-      setMatch(null);
+    shut();
+    // A paid battle is gone from the table: the core lets go of it and rolls the next one.
+    if (isPaid(shown)) {
+      run(door.seen(), answer);
       run(door.screen(), show);
     }
   };
@@ -122,14 +91,15 @@ export function useMelee(door: Door): Melee {
   return {
     screen,
     slow,
-    match: open ? match : null,
+    match: shown,
     told,
     dismiss: () => tell(""),
     roll,
     back: () => run(door.back(), show),
     difficulty: (at) => run(door.difficulty(at), show),
-    play: () => run(door.play(), shown),
-    pretend: (outcome) => run(door.pretend(outcome), shown),
+    play: () => run(door.play(), answer),
+    pretend: (outcome) => run(door.pretend(outcome), answer),
+    drop: () => run(door.drop(), answer),
     close,
   };
 }

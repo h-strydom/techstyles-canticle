@@ -124,7 +124,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 
 The app reads it this way in its tests. **None of it was yet seen in the game.** Above all, not yet seen is what the game reports when you quit a match: whether the script runs once more, and whether it then holds somebody as defeated. A quit cannot read as a win as long as the enemy is not defeated. It reads as a loss only if the game itself then holds you as defeated and names the enemy. It is also not seen whether the triggers run before the script's last tick. If they do not, a real win or loss shows as "No result", with what the game said.
 
-The first win or loss of a battle stays, also after "Restart" in the game. The app keeps no battle on disk yet: when you close it during a battle, that battle counts as nothing.
+The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 
 ## Make the one file for Windows
 

@@ -64,7 +64,12 @@ export function MatchDialog({ melee }: { melee: Melee }): ReactNode {
         over ? (
           <Button label="Roll the next map" onPress={close} />
         ) : (
-          <Button label="Back to the table" look="quiet" onPress={close} />
+          <>
+            <Button label="Back to the table" look="quiet" onPress={close} />
+            {match.state === "playing" ? (
+              <Button label="Give up on this battle" look="quiet" onPress={melee.drop} />
+            ) : null}
+          </>
         )
       }
     >

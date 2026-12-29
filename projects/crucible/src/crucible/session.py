@@ -29,7 +29,7 @@ class View:
 
 @final
 class Session:
-    """The battle of this run of the app. Closing the app forgets it, and nothing is lost by that."""
+    """The battle that is out. Closing the app forgets it here; whoever kept its mark can watch it again."""
 
     def __init__(self, profile: Path | None = None) -> None:
         """Take the folder of the player, or leave it empty to find it at the first battle."""
@@ -56,6 +56,23 @@ class Session:
             self._battle, self._file, self._report = battle, file, Report(Outcome.NOT_SEEN)
             self._folder = profile.taken
             return self._view()
+
+    def watch(self, mark: int) -> None:
+        """Wait again for the battle with this mark, which an earlier run of the app put into the game."""
+        with self._lock:
+            if self._battle is not None:
+                return
+            try:
+                profile = game_folder.find(self._named)
+            except game_folder.NoGameError:
+                return  # asked again, it looks again
+            self._battle, self._file = Battle(seed=0, mark=mark), profile.report(SCENARIO)
+            self._folder = profile.taken
+
+    def forget(self) -> None:
+        """Stop waiting for the battle."""
+        with self._lock:
+            self._battle, self._file, self._report = None, None, Report(Outcome.NOT_SEEN)
 
     def view(self) -> View:
         """Read the report of the game again, unless the battle has its result."""

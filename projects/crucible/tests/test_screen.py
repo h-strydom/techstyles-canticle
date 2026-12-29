@@ -19,7 +19,7 @@ from crucible.screen.ahead import Ahead
 from crucible.screen.board import Cards
 from crucible.screen.melee import Melee
 from crucible.screen.values import Match, Pretended
-from crucible.session import Session
+from crucible.session import SCENARIO, Session
 
 FRANKS = Pool((Opponent("Franks"),))
 DUELS = replace(PRICES, players={"2": 1}, globals={"0": 1}, boons={"0": 1}, curse_points=0)
@@ -64,6 +64,8 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     end = melee.match()
     assert end.state == ("won" if won else "lost")
     assert melee.match() == end
+    assert melee.drop() == end  # a result cannot be given up
+    assert melee.seen().state == "none"
     purse = saved(tmp_path).purse
     # The report does not say yet how far the enemy was broken, so a loss pays nothing (#4296).
     assert bool(end.paid) is won
@@ -86,6 +88,7 @@ def test_the_third_win_opens_a_run(tmp_path: Path) -> None:
         _ = melee.match()
         game_writes(profile, mark_in(profile), 0, 0, 1, 600, 0, 1)
         ends.append(melee.match())
+        _ = melee.seen()
     last = ends[-1].wins
     assert last
     assert (last.count, last.runs) == (last.of, 1)
@@ -200,7 +203,7 @@ def test_the_shipped_pool_never_takes_a_made_up_result(tmp_path: Path) -> None:
 
 
 def test_each_modifier_on_the_table_says_what_it_does() -> None:
-    cards = Cards(LIVE, PRICES)
+    cards = Cards(LIVE, PRICES, measured=True)
     said: set[str] = set()
     shares: list[float] = []
     for seed in range(60):
@@ -253,3 +256,79 @@ def test_a_write_that_fails_is_told_until_one_works(tmp_path: Path, monkeypatch:
         broken.setattr(save_file, "write", full)
         assert melee.screen().notice
     assert not melee.roll().notice
+
+
+def running(tmp_path: Path):
+    """A battle that the game has started, and reports."""
+    profile = player_folder(tmp_path / "player")
+    melee = table(tmp_path, profile.folder)
+    _ = melee.screen()
+    _ = melee.play()
+    mark = mark_in(profile)
+    game_writes(profile, mark, 1, 1, 2, 30, 0, 0)
+    return profile, melee, mark
+
+
+def test_a_running_battle_is_not_replaced_by_playing_another(tmp_path: Path) -> None:
+    profile, melee, mark = running(tmp_path)
+    _ = melee.match()
+    _ = melee.roll()
+    assert melee.play().state == "playing"
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    assert melee.match().state == "won"
+
+
+def test_a_win_that_lands_just_before_play_is_shown_and_nothing_is_started(tmp_path: Path) -> None:
+    profile, melee, mark = running(tmp_path)
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    assert melee.play().state == "won"
+    assert saved(tmp_path).playing is None
+    assert melee.play().state == "won"  # until the player has seen it
+
+
+def test_a_battle_that_was_won_while_the_app_was_closed_is_paid_at_the_next_start(tmp_path: Path) -> None:
+    profile, _, mark = running(tmp_path)
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    again = table(tmp_path, profile.folder)
+    assert again.match().state == "won"
+    assert saved(tmp_path).won == 1
+
+
+def test_a_battle_without_a_report_is_still_waited_for_after_a_new_start(tmp_path: Path) -> None:
+    profile, _, mark = running(tmp_path)
+    _ = profile.report(SCENARIO).write_bytes(b"")
+    again = table(tmp_path, profile.folder)
+    assert again.match().state == "waiting"
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    assert again.match().state == "won"
+
+
+def test_the_packed_file_starts_from_a_temporary_folder_near_the_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        start, "__file__", str(Path(tmp_path.anchor) / "tmp" / "_MEI1" / "crucible" / "screen" / "s.py")
+    )
+    assert start.melee(None, tmp_path).screen()
+
+
+def test_a_loss_in_the_game_is_said_to_be_unmeasured_and_not_promised(tmp_path: Path) -> None:
+    profile, melee, mark = running(tmp_path)
+    shown = melee.screen().board
+    assert shown
+    assert "measured" in shown.reward.loss
+    game_writes(profile, mark, 0, 0, 2, 600, 1, 0)
+    assert "measured" in " ".join(melee.match().lines)
+
+
+def test_a_battle_given_up_is_not_waited_for_again(tmp_path: Path) -> None:
+    profile, melee, mark = running(tmp_path)
+    assert melee.drop().state == "none"
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    assert table(tmp_path, profile.folder).match().state == "none"
+    assert not saved(tmp_path).purse
+
+
+def test_without_a_folder_of_a_player_a_battle_is_still_waited_for(tmp_path: Path) -> None:
+    _, _, _ = running(tmp_path)
+    assert table(tmp_path, tmp_path / "gone").match().state == "waiting"

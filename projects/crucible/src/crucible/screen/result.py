@@ -23,13 +23,13 @@ def waiting(difficulty: str, *, sample: bool) -> Match:
     """Say what to do in the game."""
     how = "In the game, open Single Player, Scenario, pick canticle-crucible and start it."
     lines = (how, f"Set the difficulty there to {difficulty.title()}.", "The result comes back here by itself.")
-    return Match("waiting", sample, "Waiting for the game", lines)
+    return Match("waiting", sample, "Waiting for the game", lines, watch=True)
 
 
 def playing(second: int) -> Match:
     """Say that the game reports the battle."""
     lines = (f"Last report at game second {second}.", "The result comes back here by itself.")
-    return Match("playing", sample=False, title="In battle", lines=lines)
+    return Match("playing", sample=False, title="In battle", lines=lines, watch=True)
 
 
 def unfinished(view: View, difficulty: str) -> Match:
@@ -38,15 +38,13 @@ def unfinished(view: View, difficulty: str) -> Match:
         return playing(view.second)
     if view.outcome == "no winner":
         return void(sample=False)
-    if view.outcome == "not seen":
-        return waiting(difficulty, sample=False)
-    return Match("none", sample=False)  # a battle of an earlier run of the app, which nobody watches
+    return waiting(difficulty, sample=False)  # no report yet, or no folder of a player to find one in
 
 
 def void(*, sample: bool) -> Match:
     """Say that the match ended and nobody can be named."""
     lines = ("The match ended without a winner and a loser, so nothing counts.", "Your battle is still on the table.")
-    return Match("void", sample, "No result", lines)
+    return Match("void", sample, "No result", lines, watch=True)  # "Restart" in the game still counts
 
 
 def ended(before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool) -> Match:
@@ -57,5 +55,10 @@ def ended(before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, 
         marks = wins(after, prices, count=prices.wins_for_a_run if opened else None)
         lines = (f"A Crucible run is open. {after.runs} waiting." if opened else marks.words,)
         return Match("won", sample, "Victory", lines, paid, marks)
-    why = "Some Glory for how far you broke the enemy." if paid else "No Glory: too little of the enemy was broken."
+    if not sample:  # the report of the game does not say how far each enemy was broken (#4296)
+        why = "A loss is not measured yet, so it pays nothing."
+    elif paid:
+        why = "Some Glory for how far you broke the enemy."
+    else:
+        why = "No Glory: too little of the enemy was broken."
     return Match("lost", sample, "Defeat", (why, "Your wins stay as they are."), paid)

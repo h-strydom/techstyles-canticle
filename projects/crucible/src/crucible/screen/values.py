@@ -118,7 +118,7 @@ class Paid:
 
 @dataclass(frozen=True)
 class Match:
-    """The battle that was taken into the game, and how it ended."""
+    """The battle that was taken into the game, and how it ended. `watch`: one is out and has no result yet."""
 
     state: MatchState
     sample: bool
@@ -126,3 +126,4 @@ class Match:
     lines: tuple[str, ...] = ()
     paid: tuple[Paid, ...] = ()
     wins: Wins | None = None
+    watch: bool = False

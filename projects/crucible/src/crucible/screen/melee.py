@@ -1,6 +1,7 @@
 """The Grand Melee as the screen asks for it. It holds the save, and writes it after each change."""
 
 import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import final
 
@@ -43,10 +44,10 @@ class Melee:
         self._writable = loaded.save is not None
         shown = self._save.current or self._save.previous
         self._difficulty = shown.difficulty if shown else FIRST_DIFFICULTY
-        self._cards = Cards(pool, prices)
+        self._cards = Cards(pool, prices, measured=sample)
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
-        self._end: Match | None = None  # of the last load, kept so that asking again says the same
+        self._end: Match | None = None  # a result that the player has not seen yet
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
         if pool.opponents:
             self._ahead.prepare(self._save.potential_max)
@@ -115,17 +116,19 @@ class Melee:
             return self._shown()
 
     def play(self) -> Match:
-        """Take the battle on the table into the game."""
+        """Take the battle on the table into the game.
+
+        A result that the player has not seen comes first, and a battle that runs is not replaced.
+        """
         with self._lock:
             now = self._match()
             found = self._save.current
+            if self._end or now.state == "playing":
+                return now
             if found is None:
                 return Match("none", self._sample)
-            out = self._save.playing
-            if now.state == "playing" and out and out.number == found.number:
-                return now  # the game has this one already
-            self._end = None
-            return self._start(found)
+            said = self._start(found)
+            return replace(said, watch=self._save.playing is not None)
 
     def _start(self, found: Rolled) -> Match:
         started = progress.start(self._save)
@@ -145,6 +148,20 @@ class Melee:
         with self._lock:
             return self._match()
 
+    def seen(self) -> Match:
+        """Let go of a result that the player has seen."""
+        with self._lock:
+            self._end = None
+            return self._match()
+
+    def drop(self) -> Match:
+        """Give up waiting for the battle that is out, when the game will never say how it ended."""
+        with self._lock:
+            if self._end is None:
+                self._keep(replace(self._save, playing=None))
+                self._session.forget()
+            return self._match()
+
     def _match(self) -> Match:
         if self._end:
             return self._end
@@ -153,6 +170,7 @@ class Melee:
             return Match("none", self._sample)
         if self._sample:
             return result.waiting(out.difficulty, sample=True)
+        self._session.watch(self._save.mark)  # after a new start of the app
         view = self._session.view()
         if view.outcome in ("won", "lost"):
             # The report does not say yet how far each enemy was broken (#4296), so a loss in the game pays nothing.

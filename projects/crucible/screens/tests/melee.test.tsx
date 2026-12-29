@@ -9,7 +9,7 @@ import { button, dialog, press, until } from "./drive.ts";
    test that hangs. */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const CALLS = ["screen", "roll", "back", "difficulty", "play", "match", "pretend"];
+const CALLS = ["screen", "roll", "back", "difficulty", "play", "match", "pretend", "seen", "drop"];
 const POOL = "projects/crucible/tests/data/melee_pool.json";
 
 const core = spawn("uv", ["run", "--no-sync", "python", "projects/crucible/tests/screen_core.py", POOL], {
