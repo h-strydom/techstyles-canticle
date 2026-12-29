@@ -28,6 +28,37 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
+- The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
+
+### Yamato
+
+- The Assassins: an objective says from the start that Xu Fu must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later.
+- Island Hopping, Capture and The Canyon of Death: an objective says that defeating all enemies wins too.
+- Fujiwara Revolts: objectives say that a Wonder wins when its counter ends, yours or theirs.
+
+### The Rise of Rome
+
+- The Battle of Zama: an objective says from the start that Scipio must live. When he dies, a message says why the mission is lost, and it ends 8 seconds later.
+- The Siege of Syracuse and The Battle of Zama: an objective says that defeating all enemies wins too.
+- The Battle of the Metaurus: an objective says that an enemy Wonder wins when its counter ends.
+
+### Ave Caesar
+
+- The Invasion of Britain: an objective says that defeating all enemies wins too.
+
+### Imperium Romanum
+
+- Ransom at Ctesiphon: an objective says that defeating all enemies wins too.
+- The Coming of the Huns: objectives say that a Wonder wins when its counter ends, yours or theirs.
+
+### Enemies of Rome
+
+- Crossing the Alps: an objective says that defeating all enemies wins too.
+- Crossing the Alps: an objective counts Hannibal and the elephants lost. When one dies, a message says why the mission is lost, and it ends 8 seconds later.
+
+### Voices of Babylon
+
 - Holy Man: you are no longer allied to the two towns at the start, so your Priest converts at once. War begins with a town when you convert or destroy something of its, or set it to Enemy in the window for diplomacy. Before, you had to make it neutral or an enemy first. Your own soldiers now attack the soldiers of a town still at peace with you when they meet.
 
 ### The Rise of Rome

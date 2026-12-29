@@ -64,7 +64,7 @@ def _includes_the_goals(original: Original, way: str) -> bool:
     fallen = {player.number for player in original.players if f"{label(player)} is defeated" in way.split("; ")}
     goals = you(original).conditions
     return bool(goals) and all(
-        goal.kind.startswith("destroy")
+        (goal.kind.startswith("destroy") or goal.kind == "defeat a player")
         and (
             goal.player in fallen
             or any(goal.target == thing.id for n in fallen for thing in original.players[n - 1].objects)
@@ -107,23 +107,33 @@ def test_no_objective_offers_a_defeat_that_does_not_win(name: str) -> None:
     assert "alternatively" not in _objectives(_built(name, comfort_on=False))
 
 
-def test_the_march_tells_from_the_start_how_many_villagers_are_lost_and_at_the_end_why() -> None:
-    triggers = _triggers("glory-of-greece-7")
+@pytest.mark.parametrize(
+    ("name", "of", "ends"),
+    [("glory-of-greece-7", 4, 1), ("yamato-1", 1, 2), ("the-rise-of-rome-5", 1, 1), ("enemies-of-rome-1", 3, 3)],
+)
+def test_what_you_may_not_lose_is_counted_from_the_start_and_its_loss_is_told(name: str, of: int, ends: int) -> None:
+    triggers = _triggers(name)
     (line,) = (each for each in triggers if each.display_as_objective and "lost" in each.short_description)
     assert line.enabled
     assert line.display_on_screen
-    assert line.short_description.startswith("- <Villagers lost>/4 ")
+    assert line.short_description.startswith(f"- <Lost>/{of} ")
     counted = [
         each for each in triggers for e in each.effects if e.effect_type == EffectId.CHANGE_VARIABLE and each.enabled
     ]
-    assert len(counted) >= 4
-    (lost,) = (each for each in triggers if len(each.conditions) == 4 and " wins: 4 Villager" in each.name)
-    assert any(e.effect_type == EffectId.DISPLAY_INSTRUCTIONS and "villager" in e.message.lower() for e in lost.effects)
-    # The end comes after the words, so that they can be read.
-    assert not [e for e in lost.effects if e.effect_type == EffectId.DECLARE_VICTORY]
-    (after,) = (e.trigger_id for e in lost.effects if e.effect_type == EffectId.ACTIVATE_TRIGGER)
-    (over,) = (each for each in triggers if each.trigger_id == after)
-    assert [e.source_player for e in over.effects if e.effect_type == EffectId.DECLARE_VICTORY] == [5]
+    assert len(counted) >= of
+    told = [
+        each
+        for each in triggers
+        if " wins: " in each.name
+        and any(e.effect_type == EffectId.DISPLAY_INSTRUCTIONS and "lost" in e.message for e in each.effects)
+    ]
+    assert len(told) == ends
+    for lost in told:
+        # The end comes after the words, so that they can be read.
+        assert not [e for e in lost.effects if e.effect_type == EffectId.DECLARE_VICTORY]
+        (after,) = (e.trigger_id for e in lost.effects if e.effect_type == EffectId.ACTIVATE_TRIGGER)
+        (over,) = (each for each in triggers if each.trigger_id == after)
+        assert [e for e in over.effects if e.effect_type == EffectId.DECLARE_VICTORY]
 
 
 def test_the_hint_of_farming_names_the_egypt_that_is_the_enemy() -> None:

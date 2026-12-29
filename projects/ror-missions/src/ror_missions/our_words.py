@@ -12,14 +12,15 @@ from typing import NotRequired, TypedDict, cast
 
 from ror_missions.ending import Reader
 from ror_missions.goals import label, you
-from ror_missions.originals import Condition, Original
+from ror_missions.originals import Original
 from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
 
 BELOW_THE_GOALS = 50  # The goals have the order 100 and down (objectives.py).
 SAID_AT_START, SHOWN = 3, 20  # Seconds. The version is said after it (layout.py).
 READ_BEFORE_THE_END = 8  # Seconds. A victory ends the game at once, and takes every message with it.
 ADD = 2
-_VICTORY, _DEFEATED = 13, 13  # An effect and a condition, which have the same number.
+_VICTORY = 13  # An effect.
+_DESTROYED, _DEFEATED = 6, 13  # Conditions.
 
 
 class _Lost(TypedDict):
@@ -70,42 +71,56 @@ def _defeat_wins(scenario: Scenario, winner: str) -> bool:
     )
 
 
-def _count_the_lost(scenario: Scenario, reader: Reader, original: Original, condition: Condition, words: _Lost) -> None:
-    """Show how many of those are dead whose death wins for an opponent, and say why when he wins."""
-    owner = original.players[condition.player - 1]
-    things = [thing for thing in owner.objects if thing.kind == condition.object_kind]
-    name = "Villagers lost"
-    variable = reader.variable()
-    _ = scenario.trigger_manager.add_variable(name, variable)
-    for thing in things:
-        dead = new_trigger(scenario, f"{name} counted")
-        _ = reader.lost(name, thing).steps[0](dead)
-        _ = dead.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
-    _objective(scenario, words["screen"].format(f"<{name}>/{condition.number}"), BELOW_THE_GOALS, words["full"])
-
-
-def _tell_before_the_end(scenario: Scenario, person: int, winner: int, name: str, message: str) -> None:
-    (lost,) = (
+def _wins_for_others(scenario: Scenario, person: int) -> list[Trigger]:
+    return [
         trigger
         for trigger in scenario.trigger_manager.triggers
-        if any(e.effect_type == _VICTORY and e.source_player == winner for e in trigger.effects)
-        and trigger.name.endswith(name)
+        if any(e.effect_type == _VICTORY and e.source_player != person for e in trigger.effects)
+    ]
+
+
+def _dear(wins: list[Trigger]) -> list[int]:
+    """Give the things whose death alone wins for an opponent, by their numbers on the map."""
+    return sorted(
+        {
+            condition.unit_object
+            for trigger in wins
+            if all(condition.condition_type == _DESTROYED for condition in trigger.conditions)
+            for condition in trigger.conditions
+        }
     )
+
+
+def _count(scenario: Scenario, reader: Reader, things: list[int], words: _Lost) -> None:
+    variable = reader.variable()
+    _ = scenario.trigger_manager.add_variable("Lost", variable)
+    for thing in things:
+        dead = new_trigger(scenario, "Lost counted")
+        _ = dead.new_condition.destroy_object(unit_object=thing)
+        _ = dead.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+    _objective(scenario, words["screen"].format(f"<Lost>/{len(things)}"), BELOW_THE_GOALS, words["full"])
+
+
+def _tell_before_the_end(scenario: Scenario, person: int, lost: Trigger, message: str) -> None:
+    ((place, victory),) = ((n, e) for n, e in enumerate(lost.effects) if e.effect_type == _VICTORY)
+    winner = victory.source_player
     over = new_trigger(scenario, lost.name)
     over.enabled = False
     _ = over.new_condition.timer(timer=READ_BEFORE_THE_END)
     _ = over.new_effect.declare_victory(source_player=winner, enabled=1)
-    lost.remove_effect(effect_index=0)
+    lost.remove_effect(effect_index=place)
     _message(lost, person, message)
     _ = lost.new_effect.activate_trigger(trigger_id=over.trigger_id)
 
 
-def _lost(scenario: Scenario, reader: Reader, original: Original, words: _Lost) -> None:
-    for opponent in original.players[1:]:
-        for condition in opponent.conditions:
-            if condition.kind == "destroy several" and condition.player == you(original).number:
-                _count_the_lost(scenario, reader, original, condition, words)
-                _tell_before_the_end(scenario, you(original).number, opponent.number, " destroyed", words["message"])
+def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None:
+    """Show how many of those are dead whose death wins for an opponent, and say why when he wins."""
+    wins = _wins_for_others(scenario, person)
+    things = _dear(wins)
+    _count(scenario, reader, things, words)
+    for trigger in wins:
+        if any(c.condition_type == _DESTROYED and c.unit_object in things for c in trigger.conditions):
+            _tell_before_the_end(scenario, person, trigger, words["message"])
 
 
 def write(scenario: Scenario, reader: Reader, original: Original, mission: str) -> None:
@@ -123,4 +138,4 @@ def write(scenario: Scenario, reader: Reader, original: Original, mission: str) 
         _ = start.new_condition.timer(timer=SAID_AT_START)
         _message(start, person.number, message)
     if lost := words.get("lost"):
-        _lost(scenario, reader, original, lost)
+        _lost(scenario, reader, person.number, lost)

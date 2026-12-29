@@ -149,7 +149,8 @@ def _tell(scenario: Scenario, original: Original, texts: Mapping[int, str], miss
         parts = (first, told.hints, *our_words.hints(mission), diplomacy_hint(original, mission), now)
         told.hints = "\n".join(line for line in parts if line)
         write(scenario, reader, original, mission, said[0])
-        our_words.write(scenario, reader, original, mission)
+        if said[0]:  # Without the original's words there is nothing to say ours beside.
+            our_words.write(scenario, reader, original, mission)
         if now:  # So that a report names the version that was really played.
             shown = new_trigger(scenario, "Says the version")
             _ = shown.new_condition.timer(timer=SAID_FIRST)
