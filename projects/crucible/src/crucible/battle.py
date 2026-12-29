@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 
 from crucible.civs.model import Effect
 from crucible.field import ENEMY, YOU, Field, Kind, Thing
+from crucible.give.commands import Command
 from crucible.goals import CONQUER, KING
 from crucible.maps.make import Spec, make
 from crucible.places import closed_to, closest_free, taken
@@ -29,6 +30,7 @@ class Player:
     civ: str
     team: int
     effects: tuple[Effect, ...] = ()
+    commands: tuple[Command, ...] = ()  # of a mixed civilization, ahead of the effects
 
 
 DUEL = (Player("Britons", 1), Player("Franks", 2))

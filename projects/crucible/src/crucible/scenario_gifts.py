@@ -18,6 +18,7 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
     found: list[Command] = []
     if battle.teams.count(player.team) > 1:
         found.append(Change(0, "cModResource", _REVEAL_ALLY, "cAttributeSet", 1))
+    found += player.commands
     found += [command for effect in player.effects for command in commands(catalogue, effect)]
     if number == YOU:
         found += of_versions(catalogue, battle.pieces)
@@ -27,7 +28,9 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:
     """Add the script that gives them. Units stand on free tiles near their player's Town Center."""
     if not (
-        battle.pieces or any(each.effects for each in battle.players) or len(set(battle.teams)) < len(battle.teams)
+        battle.pieces
+        or any(each.effects or each.commands for each in battle.players)
+        or len(set(battle.teams)) < len(battle.teams)
     ):
         return
     catalogue = load()

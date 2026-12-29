@@ -7,8 +7,7 @@ from crucible.give.able import why_not
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Rolled
 from crucible.melee.pool import Pool
-
-YOURS = "Britons"  # the civilization that the battle gives you, until mixing chooses it
+from crucible.melee.yours import Yours
 
 
 class CannotPlayError(Exception):
@@ -27,12 +26,7 @@ def _effects(catalogue: Catalogue, pool: Pool, chosen: tuple[Chosen, ...]) -> tu
     return tuple(found)
 
 
-def _yours(for_everyone: tuple[Effect, ...], boons: tuple[Effect, ...]) -> Player:
-    # Mixing goes in here: its gifts for your civilization are further effects or pieces of this player.
-    return Player(YOURS, 1, (*for_everyone, *boons))
-
-
-def battle_of(found: Rolled, pool: Pool, mark: int) -> Battle:
+def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -> Battle:
     """Return the battle that the game gets for this roll: the players in the order of the card, you first.
 
     Raises:
@@ -46,7 +40,8 @@ def battle_of(found: Rolled, pool: Pool, mark: int) -> Battle:
     enemies = tuple(
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )
-    you = _yours(everyone, _effects(catalogue, pool, found.boons))
+    mine = mine or Yours()
+    you = Player(mine.civ, 1, (*everyone, *_effects(catalogue, pool, found.boons)), mine.commands)
     return Battle(
         seed=found.seed,
         mark=mark,

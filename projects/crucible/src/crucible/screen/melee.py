@@ -6,12 +6,14 @@ from pathlib import Path
 from typing import final
 
 from crucible.melee import progress, save_file
-from crucible.melee.battle_of import YOURS, CannotPlayError, battle_of
+from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
+from crucible.melee.yours import yours
+from crucible.mixing.stock import Stock
 from crucible.screen import result
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
@@ -36,9 +38,10 @@ class Melee:
         *,
         sample: bool = False,
         draw: Draw = draw_seed,
+        stock: Stock | None = None,  # what of mixing was seen
     ) -> None:
         self._session, self._pool, self._prices, self._path = session, pool, prices, path
-        self._sample = sample
+        self._sample, self._stock = sample, stock
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
         self._unwritten = ""  # why the last write failed
@@ -73,6 +76,12 @@ class Melee:
         except NothingToOfferError as error:
             self._empty = f"{error} So no battle can be rolled."
 
+    def _own(self) -> Own:
+        mine = yours(self._save.mixing, self._stock)
+        counted = f"{mine.changed} {'piece' if mine.changed == 1 else 'pieces'} changed."
+        pieces = counted if self._save.mixing.mixes else "Unchanged: mixing has no screen yet."
+        return Own(mine.civ, art(mine.civ), "No items yet.", pieces)
+
     def _shown(self) -> Screen:
         found = self._save.current
         return Screen(
@@ -81,7 +90,7 @@ class Melee:
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
             wins=result.wins(self._save, self._prices),
-            own=Own(YOURS, art(YOURS), "No items yet.", "Unchanged: mixing is not built yet."),
+            own=self._own(),
             board=self._cards.board(found) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
@@ -135,7 +144,7 @@ class Melee:
         started = progress.start(self._save)
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark)
+                battle = battle_of(found, self._pool, started.mark, yours(self._save.mixing, self._stock))
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error
