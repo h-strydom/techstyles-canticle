@@ -107,3 +107,31 @@ def test_nothing_of_ours_reaches_a_man_who_changed_sides_in_a_group() -> None:
 def test_a_map_to_play_gives_his_opponent_our_script(entry: Entry) -> None:
     scripted = built([entry]).scenario.player_manager.players[2]  # Gaia, the person, then his opponent.
     assert "(up-set-group " in str(scripted.ai_script)
+
+
+def _second_wave(how: str) -> int:
+    """Take the first wave of the Soga, who waits for it, and give the second in which the next one leaves."""
+    him = opponent("yamato-6.2")
+    model = Model(him, LEVELS["hard"], Assumptions())
+    model.dies = False
+    state = model.state
+    wave = state.names["wave"]
+    send(him, model)
+    while not state.groups.get(wave):
+        model.run(state.time + PASS)
+    first = list(state.groups[wave])
+    left = len(state.log)
+    for man in first:
+        model.convert(man)
+        if how == "dead":  # The game itself takes the dead out of a group.
+            for groups in (state.groups, state.counted):
+                groups[wave] = [each for each in groups[wave] if each is not man]
+    while state.time < END:
+        model.run(state.time + PASS)
+        if any(group == wave and men and not set(men) & set(first) for _, group, men in state.log[left:]):
+            return state.time
+    return END
+
+
+def test_the_next_wave_leaves_as_early_after_converts_as_after_the_dead() -> None:
+    assert _second_wave("converted") <= _second_wave("dead") + 2 * PASS < END

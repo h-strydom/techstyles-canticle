@@ -47,5 +47,6 @@ def _leave(groups: list[int], player: int) -> str:
             "up-get-search-state gl-own-found",
         ]
         rules.rule([holds], look)
-        rules.rule([holds, "up-compare-goal gl-own-found g:!= gl-own-had"], [f"up-create-group 0 0 c: {group}"])
+        anew = [f"up-reset-group c: {group}", f"up-create-group 0 0 c: {group}"]
+        rules.rule([holds, "up-compare-goal gl-own-found g:!= gl-own-had"], anew)
     return in_numbers("\n".join(rules.lines))
