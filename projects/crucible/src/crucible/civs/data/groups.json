@@ -70,7 +70,7 @@
   "ram_line": {"name": "Ram-line", "things": ["Armored Elephant", "Battering Ram", "Capped Ram", "Siege Elephant", "Siege Ram"]},
   "ram_line_upgrades": {"name": "Ram-line upgrades", "technologies": ["Capped Ram", "Siege Ram", "Siege Elephant"]},
   "rams_and_rocket_carts": {"name": "Rams and Rocket Carts", "things": ["Battering Ram", "Capped Ram", "Heavy Rocket Cart", "Rocket Cart", "Siege Ram"]},
-  "ranged_infantry": {"name": "gunners and Slingers", "things": ["Elite Janissary", "Grenadier", "Hand Cannoneer", "Janissary", "Slinger"]},
+  "ranged_infantry": {"name": "foot shooters", "things": ["Elite Janissary", "Grenadier", "Hand Cannoneer", "Janissary", "Slinger"]},
   "scorpions": {"name": "Scorpions", "things": ["Heavy Scorpion", "Scorpion"]},
   "scout_line": {"name": "Scout-line", "things": ["Hussar", "Light Cavalry", "Scout Cavalry", "Winged Hussar"]},
   "settlements": {"name": "Settlements", "things": ["Settlement"]},

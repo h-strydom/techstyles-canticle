@@ -37,7 +37,7 @@ def card(key: str, version: str = "normal") -> str:
         ("sicilians/first_crusade", "normal", "Serjeant: 5 appear at each Town Center that you have"),
         ("saxons/building_gifts", "normal", "each one that you build brings 35 food"),
         ("portuguese/foragers_bring_wood", "normal", "also gather a little wood"),
-        ("vietnamese/centres_seen", "normal", "The enemy's Town Center"),
+        ("vietnamese/centres_seen", "normal", "the enemy's Town Center"),
         ("shu/coiled_serpent_array", "normal", "more hit points when they stand together"),
         ("tupi/curare", "perfect", "doing harm for a while, twice as much"),
         ("magyars/corvinian_army", "normal", "pay no gold"),
@@ -96,3 +96,34 @@ def test_what_lasts_longer_is_gathered_as_much_slower() -> None:
 def test_soldiers_do_not_work_for_their_food() -> None:
     card = Words(CATALOGUE).card(CATALOGUE.piece("wei/tuntian"), "normal")
     assert card.endswith("All military units: bring in a little food over time")
+
+
+@pytest.mark.parametrize(
+    "clumsy",
+    ["work rate", "time between attacks", "projectiles", "2 times as far", "3 times as far", "shown on your map"],
+)
+def test_no_card_speaks_like_the_data(clumsy: str) -> None:
+    cards = [Words(CATALOGUE).card(p, v) for p in CATALOGUE.pieces.values() for v in p.versions]
+    assert [each for each in cards if clumsy in each] == []
+
+
+@pytest.mark.parametrize(
+    ("key", "version", "said"),
+    [
+        ("berbers/ship_speed", "normal", "Trade Cog: bring 10% more gold"),
+        ("franks/foragers", "normal", "Foragers: gather 15% faster"),
+        ("bulgarians/smith_work", "normal", "Blacksmith: research 80% faster"),
+        ("goths/barracks_work", "normal", "Barracks: train and research 20% faster"),
+        ("poles/lechitic_legacy", "normal", "Scout-line: also hurt enemies beside the target"),
+        ("armenians/cilician_fleet", "normal", "Demolition Ships: blast radius +20%"),
+        ("armenians/galley_projectile", "normal", "Galley-line and Dromon: shoot 1 more with each attack"),
+        ("japanese/yasama", "normal", "Towers: shoot 2 more arrows, also with nobody inside"),
+        ("teutons/roomy_defences", "normal", "Town Center: shoot up to 5 more arrows when full"),
+        ("teutons/far_healing", "normal", "Monks: heal from twice as far"),
+        ("vietnamese/centres_seen", "normal", "You see the enemy's Town Center on your map from the start"),
+        ("burmese/relics_visible", "normal", "You see every Relic on your map from the start"),
+        ("wei/villagers_for_upgrades", "normal", "1 free for each of the Economic upgrades that you research"),
+    ],
+)
+def test_cards_say_what_happens(key: str, version: str, said: str) -> None:
+    assert said in Words(CATALOGUE).card(CATALOGUE.piece(key), version)
