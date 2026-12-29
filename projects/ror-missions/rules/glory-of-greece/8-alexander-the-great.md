@@ -105,7 +105,7 @@ Status: proposed
 - **Does** (assumed): General opponent, slow, that defends one place at a time.
 - **Does** (seen): The Wonders of the opponents, one after the other, are the main pressure of time in this mission. An opponent wins when one stands long enough.
 - **Does** (seen): An opponent builds its Wonder at a set minute, whatever happens to the others, and none builds a second one. The owner, 2026-12-29: "Have wonders build at predetermined times, not after destroying one, estimate it as yellow at, at min 20 for purple 25 for yellow". That is in force and replaces what follows.
-- **Was** (until 2026-12-29): destroying a Wonder brought the next one sooner. The owner, 2026-12-26: "I can't remember how it worked, but I think they would build a wonder eventually even if the previous one didn't fall, destroying one just sped up the process. If the wiki has more info go with that". The wiki excerpts say that several opponents build one, and nothing on when.
+- **Does** (seen): Not any more: until 2026-12-29 destroying a Wonder brought the next one sooner. The owner, 2026-12-26: "I can't remember how it worked, but I think they would build a wonder eventually even if the previous one didn't fall, destroying one just sped up the process. If the wiki has more info go with that". The wiki excerpts say that several opponents build one, and nothing on when.
 - **Does** (seen): Its Wonder is finished at the start, and the countdown for it runs right away.
 - **Does** (described, Full guide): Gives you those 2000 years to destroy it, and sends raids meanwhile.
 - **You** (shown): Strike each opponent alone before they are ready.
