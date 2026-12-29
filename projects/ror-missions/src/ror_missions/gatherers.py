@@ -31,6 +31,24 @@ BOUNDS = {
     "wood": Bounds(short=100, enough=500, plenty=800, low=300),
     "gold": Bounds(short=100, enough=500, plenty=800, low=300),
 }
+# On Hard, whatever lies unused for long becomes what is short (#4286): so much of one while so little of another.
+HARD, GLUT, LEAN = "difficulty <= 1", 1000, 500
+COMFORT = 800  # So much of wood or gold is there before they go back: below `LEAN` they came, and 500 gave no gap.
+UNUSED = (
+    *(("wood", "food"), ("food", "wood"), ("gold", "food"), ("gold", "wood")),
+    *(("food", "gold"), ("wood", "gold")),  # To a mine, while one is left within the walk.
+)
+# What is all but gone is made up for from a smaller heap (Naval Warfare: no wood for twenty minutes).
+GONE, SOME = 150, 500
+# Above what sends them back, or they return at once: gold has that line higher where a wave costs much of it.
+GAP = 400
+# No further Farm on Hard while food piles up, nor more Farms than villagers whom the shares send to food.
+NO_FARM = (
+    f"or (food-amount < {GLUT}) (difficulty >= 2)",
+    "or (up-compare-goal gl-farms g:< gl-farmers) (difficulty >= 2)",
+)
+FARMERS = 434
+SAVES_FOR = 120  # Seconds in a stretch for which villagers wait for a research, and as long again not.
 SHORTEST_FIRST = ("wood", "food", "gold")  # Stone is for a Wonder alone.
 PART = 15  # Percent of the villagers who move. A share smaller than that is left as it is.
 FARM_NOW = 100  # For whoever presses: more never lay there, and his food gatherers stood without a Farm.
@@ -73,13 +91,14 @@ def _gone(kind: str, farm: int) -> list[str]:
     return [none, f"wood-amount < {farm}"] if kind == "food" else [none]
 
 
-def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> str:
+def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0, *, unused: bool = False) -> str:
     """Return the rules. `waits` is what a farm waits for.
 
     With `gold`, the gold of one of his largest waves, gold is plenty above that already: it lay unused while food and
     wood held his attacks back (Acropolis, minute 9: 771 of gold, 61 of food). Then half of his `share` of gold goes to
     each of the two, and a Farm waits for less wood, because it never had more (Canaan: under 60 up to minute 14).
     While he saves for an age with the gold `age` as its price, gold is plenty only beyond that price and a wave.
+    With `unused`, on Hard what lies unused for long moves too (#4286).
     """
     farm = FARM_NOW if gold else FARM_WOOD
     bounds = dict(BOUNDS)
@@ -105,28 +124,36 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
         part = share // 2 if gold and share and source == "gold" else PART
         theirs, his = (f"sn-{each}-gatherer-percentage" for each in (source, short))
         back = [f"up-modify-sn {theirs} c:+ {part}", f"up-modify-sn {his} c:- {part}", f"set-goal {moved} 0", *later]
-        over = f"or ({short}-amount > {bounds[short].enough}) ({source}-amount < {bounds[source].low})"
-        rules.rule([f"goal {moved} 1", due, over], back)
+        low = f"({source}-amount < {bounds[source].low})"
+        enough: list[tuple[list[str], int]] = [([], bounds[short].enough)]
+        if unused and (source, short) in UNUSED and short != "food":  # Food has its gap already.
+            enough = [([HARD], COMFORT), (["difficulty >= 2"], bounds[short].enough)]
+        for level, much in enough:
+            rules.rule([*level, f"goal {moved} 1", due, f"or ({short}-amount > {much}) {low}"], back)
         rules.rule([f"goal {moved} 1", due, *_gone(short, farm)], back)
         if saves and source == "gold":
             rules.rule([f"goal {moved} 1", due, "goal gl-age-gold 1"], back)
         # So each can give back all that he got, and no share goes below nothing.
         chain = [f"gl-moved-{other}-{source}" for other in bounds if other != source]
         chain += [f"gl-moved-{short}-{other}" for other in bounds if other != short]
-        rules.rule(
-            [
-                f"goal {moved} 0",
-                *(f"goal {each} 0" for each in chain),
-                *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
-                due,
-                f"{short}-amount < {bounds[short].short}",
-                f"{source}-amount > {bounds[source].plenty}",
-                f"strategic-number {theirs} >= {part}",
-                f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
-                *_there(short, farm),
-            ],
-            [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later],
-        )
+        free = [
+            f"goal {moved} 0",
+            *(f"goal {each} 0" for each in chain),
+            *(["goal gl-age-gold 0"] if saves and source == "gold" else []),
+            due,
+        ]
+        able = [
+            f"strategic-number {theirs} >= {part}",
+            f"strategic-number {his} >= 1",  # A resource that he never gathers he does not need.
+            *_there(short, farm),
+        ]
+        move = [f"up-modify-sn {theirs} c:- {part}", f"up-modify-sn {his} c:+ {part}", f"set-goal {moved} 1", *later]
+        lacks = [f"{short}-amount < {bounds[short].short}", f"{source}-amount > {bounds[source].plenty}"]
+        rules.rule([*free, *lacks, *able], move)
+        if unused and (source, short) in UNUSED:
+            for little, much in ((LEAN, GLUT), (GONE, SOME)):
+                over = max(much, bounds[source].low + GAP)
+                rules.rule([HARD, *free, f"{short}-amount < {little}", f"{source}-amount > {over}", *able], move)
     rules.rule(
         ["true"],
         [
@@ -135,6 +162,9 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
             "up-modify-goal gl-farms-short c:/ 3",
         ],
     )
+    # On Hard a House comes before the room runs out, while wood lies there for it.
+    house = ["housing-headroom < 10", "population-headroom > 0", "up-pending-objects c: house-first < 2"]
+    rules.rule([HARD, f"wood-amount >= {GLUT}", *house, "can-build house-first"], ["build house-first"])
     rules.rule(
         [
             *waits,
@@ -152,6 +182,38 @@ def balance(waits: list[str], gold: int = 0, share: int = 0, age: int = 0) -> st
 FED = 273  # A goal: so many Farms his gatherers of food need.
 WILD = 40  # So far from home berries and animals still feed them, in tiles,
 MOST_WILD = 40  # and so many of them are counted.
+
+
+def farmers(rules: Rules, settings: Settings) -> None:
+    """Count the villagers whom the shares send to food. It stands in front of the rule that builds a Farm."""
+    at_once = settings.get("town", {}).get("farms_at_once", False)
+    if not (at_once or (balances(settings) and presses(settings))):
+        return
+    rules.constant("gl-farmers", FARMERS)
+    count = ["g:= gl-villagers", "s:* sn-food-gatherer-percentage", "c:/ 100", *(["c:max 1"] if at_once else [])]
+    rules.rule(["true"], [f"up-modify-goal gl-farmers {each}" for each in count])
+
+
+def waits_a_while(rules: Rules, enough: str, research: int, *, pressing: bool) -> None:
+    """Stop the villagers for a research, on Hard in stretches between which they are trained.
+
+    With the wood or gold of it missing, waiting on would stop them for good (Naval Warfare).
+    """
+    open_ = f"up-research-status c: {research} == research-available"
+    stops = ["set-goal gl-saving 1", "set-goal gl-holding 1"]
+    if not pressing:  # Whose attacks do not press keeps the rule that he had.
+        rules.rule([enough, open_], stops)
+        return
+    for goal, number in {"gl-save-until": 435, "gl-save-next": 436}.items():
+        rules.constant(goal, number)
+    rules.rule(["true"], ["set-goal gl-save-until 0", "set-goal gl-save-next 0", "disable-self"])
+    until = [f"up-modify-goal gl-save-until {each}" for each in ("g:= gl-time", f"c:+ {SAVES_FOR}")]
+    later = [f"up-modify-goal gl-save-next {each}" for each in ("g:= gl-save-until", f"c:+ {SAVES_FOR}")]
+    rules.rule([enough, "up-compare-goal gl-time g:>= gl-save-next", open_], [*until, *later])
+    rules.rule(
+        [enough, open_, "or (up-compare-goal gl-time g:< gl-save-until) (difficulty >= 2)"],
+        stops,
+    )
 
 
 def feeding(settings: Settings, waits: list[str]) -> str:

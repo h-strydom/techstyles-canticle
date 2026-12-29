@@ -93,7 +93,7 @@
   },
   "glory-of-greece-8": {
     "goals": [
-      {"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- ", "says": "{} enemies defeated, or no Wonder of theirs left"},
+      {"line": 0, "fallen": [2, 3, 4], "or no wonders": true, "count": ["Enemies defeated"], "mark": "- ", "says": "{} enemies defeated, or no Wonder of theirs left", "full": "This alone does not win: only a Wonder does."},
       {"line": 1, "conditions": [0]}
     ]
   },

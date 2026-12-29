@@ -25,6 +25,7 @@ ADD = 2  # The operation of a trigger.
 RESOURCES = range(4)  # Food, wood, stone and gold have these numbers.
 SHIPS = frozenset({"Scout Ship", "War Galley", "Trireme", "Fire Galley", "Catapult Trireme"})
 NO_WARSHIPS = frozenset({"Light Transport", "Heavy Transport", "Fishing Boat"})
+CIVILIAN, FEW = 3, 4  # A town that gets them does so only while it has no more civilians than these.
 SELDOM, OFTEN = 120, 30  # Seconds between two gifts, at most and at least. A trigger counts whole numbers, so one
 SHARE = 4  # building brings about so many units at a time, where that fits between the two.
 
@@ -32,10 +33,12 @@ SHARE = 4  # building brings about so many units at a time, where that fits betw
 def gets_resources(settings: Settings) -> bool:
     """Say whether an opponent gets them: he attacks by himself, trains, and has no town that gathers.
 
-    Whoever `follows` a thing leaves only when the person takes it.
+    Whoever `follows` a thing leaves only when the person takes it. A town gets them beside what it gathers only when
+    its sheet says so, and only while it has few villagers left.
     """
     attack = settings.get("attack")
-    if attack is None or "town" in settings or not settings.get("trains"):
+    fed = "town" in settings and not settings["town"].get("trickle", False)
+    if attack is None or fed or not settings.get("trains"):
         return False
     return "follows" not in attack or "raids" in settings
 
@@ -49,6 +52,7 @@ class Gift:
     seconds: int  # So often they bring it.
     levels: dict[str, tuple[int, int, int, int]]  # Food, wood, stone and gold of all buildings together, each time.
     limits: dict[str, tuple[int, int, int, int]]  # With so much of a resource in stock, he gets none of it.
+    town: bool = False  # He has a town, which lives by itself while it has villagers enough.
 
     def a_minute(self, level: str) -> tuple[float, ...]:
         return tuple(amount * MINUTE / self.seconds for amount in self.levels[level])
@@ -99,7 +103,7 @@ def cost(player: Player, settings: Settings, level: str) -> tuple[list[float], f
     values = numbers(level, settings)
     size, pause = (values["gl-wave-size"] + values["gl-largest"]) / 2, values["gl-pause"]
     if raids := settings.get("raids"):
-        size, pause = sum(raids["size"]) / 2 * SHARES[level].size, round(raids["pause"] * MINUTE)
+        size, pause = sum(raids["size"][list(SHARES).index(level)]) / 2, round(raids["pause"] * MINUTE)
     found = [size * each for each in of_one(player, trains, leave)]
     if "landing" in settings:
         aboard = values["gl-landing-holds"] * pause / values["gl-landing-rests"]
@@ -134,7 +138,7 @@ def gift(player: Player, mission: str) -> Gift | None:
         level: (round(rate[0] * seconds), round(rate[1] * seconds), round(rate[2] * seconds), round(rate[3] * seconds))
         for level, rate in rates.items()
     }
-    return Gift(player, buildings, seconds, levels, limits)
+    return Gift(player, buildings, seconds, levels, limits, "town" in settings)
 
 
 def trickle(scenario: Scenario, original: Original, numbers_: dict[int, int], mission: str) -> None:
@@ -168,6 +172,10 @@ def _payers(scenario: Scenario, given: Gift, numbers_: dict[int, int], level: st
             _ = gives.new_condition.accumulate_attribute(
                 quantity=given.limits[level][resource], attribute=resource, source_player=player.number, inverted=1
             )
+            if given.town:
+                _ = gives.new_condition.own_fewer_objects(
+                    quantity=FEW, object_type=CIVILIAN, source_player=player.number
+                )
             _ = gives.new_effect.modify_resource(
                 quantity=amount, tribute_list=resource, source_player=player.number, operation=ADD
             )

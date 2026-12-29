@@ -7,19 +7,21 @@ from ror_missions.army import brings_siege
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
-from ror_missions.following import GUARDS_WITHIN, call, reach, stay
+from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, joins_later, reach, stay
 from ror_missions.goals import PERSONS
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
 from ror_missions.our_scripts import Rules, script
-from ror_missions.overdue import a_few_go
+from ror_missions.overdue import a_few_go, no_wait_with_a_wonder
 from ror_missions.raids import takes_all
 from ror_missions.rally import Door
 from ror_missions.roaming import onward, provoked, tour
+from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
+from ror_missions.sighting import heading, looked, remember
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
 
@@ -74,6 +76,7 @@ class Leader:
     doors: tuple[Door, ...] = ()  # Each building that trains and has a place.
     guards: tuple[tuple[int, int], ...] = ()  # Where soldiers start who guard one of these doors.
     gold: int = 0  # The gold of one of his largest waves, where his attacks press (gatherers.py).
+    slingers: bool = False  # He has Slingers, or trains them.
 
 
 def leader(original: Original, player: Player, mission: str) -> Leader:
@@ -85,7 +88,9 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     heroes = sorted({new_object(thing.kind) for thing in player.objects if object_name(thing.kind) in PERSONS})
     if len(heroes) > 1:
         raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
-    attack = all_settings().get(mission, {}).get(str(player.number), {}).get("attack", {})
+    his = all_settings().get(mission, {}).get(str(player.number), {})
+    attack = his.get("attack", {})
+    slings = "Slinger" in {*(object_name(thing.kind) for thing in player.objects), *his.get("trains", {})}
     if things := followed(original, player, mission):
         goal = _goal_of(original, things[0])
     elif place := attack.get("camp"):
@@ -97,7 +102,7 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     else:
         goal = beside(original, player, camp(original))
     home = beside(original, player, camp(original)) if "rival" in attack else (0, 0)
-    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home)
+    return Leader(player.number, goal, heroes[0] if heroes else NOBODY, person=home, slingers=slings)
 
 
 def _seat(player: Player) -> tuple[int, int]:
@@ -162,6 +167,7 @@ def _stays(settings: Settings, leads: Leader) -> list[str]:
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
     if _boards(settings) and leads.over_water:
         boarding.append("up-remove-objects search-local object-data-group-flag == errand")
+    boarding += spares(settings)
     return ["up-remove-objects search-local object-data-type == hero", *boarding, *_ashore(settings, leads)]
 
 
@@ -212,30 +218,17 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
     if _ashore(settings, leads):
         rules.constant("gl-shore-x", 120)
         rules.constant("gl-shore-y", 121)
-    guards = 0 if settings.get("attack", {}).get("how") == "skirmish" else settings.get("guards", 0)
-    kept = settings.get("attack", {}).get("stays", [])
-    if kept and guards:  # Whoever never leaves is a guard, so so many fewer of the others stay.
-        rules.constant("gl-hold", 90)
-        rules.rule(
-            ["true"],
-            [
-                "up-full-reset-search",
-                *(f"up-find-local c: {name}-class c: 40" for name in kept),
-                "up-get-search-state gl-found",
-                f"set-goal gl-hold {guards}",
-                "up-modify-goal gl-hold g:- gl-found",
-                "up-modify-goal gl-hold c:max 0",
-            ],
-        )
+    guards = guards_of(settings)
     found = _found(settings, leads, "c: 40")
     counts = [
         "up-get-search-state gl-found",
         "up-modify-goal gl-ready g:= gl-found",
-        "up-modify-goal gl-ready g:- gl-hold" if kept and guards else f"up-modify-goal gl-ready c:- {guards}",
+        f"up-modify-goal gl-ready {'g:- gl-watch-lack' if guards else 'c:- 0'}",
     ]
     # Too long for one rule on a map with beaches. What the search found stays for the next.
     one = len(found) + len(counts) < LONGEST
-    for actions in [[*found, *counts]] if one else [found, counts]:
+    parts = [found[start : start + LONGEST - 1] for start in range(0, len(found), LONGEST - 1)]
+    for actions in [[*found, *counts]] if one else [*parts, counts]:
         rules.rule(["true"], actions)
     rules.rule(["true"], ["up-modify-goal gl-next-wave g:= gl-first", "disable-self"])
     rules.rule(
@@ -263,7 +256,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
@@ -278,6 +271,8 @@ def _free(rules: Rules, *, waits_it_out: bool, pressing: bool) -> None:
             rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
     else:  # A weak or calm town waits a whole pause longer, and no more.
         rules.rule(["true"], [f"up-modify-goal gl-patience {how}" for how in ("g:= gl-pause", f"c:max {PATIENCE}")])
+    if wonder:
+        no_wait_with_a_wonder(rules)
     held = ["up-modify-goal gl-held g:= gl-time", "up-modify-goal gl-held g:- gl-next-wave"]
     rules.rule(["true"], ["set-goal gl-free 0", *held])
     rules.rule(["up-group-size c: wave < 1"], ["set-goal gl-free 1"])
@@ -301,27 +296,33 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     if attack.get("after") in {"town", "war"}:
         seen = ["goal gl-begin 1"]
     if attack.get("waits"):
-        seen = ["up-compare-goal gl-found-others > 0"]
-        look = ["up-full-reset-search", *_targets(attack), *_away(attack), "up-get-search-state gl-found"]
-        rules.rule(["true"], look)
-    if skirmish:
-        # A pick that found nobody is forgotten. It runs before the next one, when the game has counted the group.
-        rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
+        seen = remember(rules, settings.get("foe", PERSONS_NUMBER), [*_targets(attack), *_away(attack)])
+    a_few_go(rules, PATIENCE, seen)
+    # A pick that found nobody, or whose men are all dead, is forgotten: no wave was ever picked after it otherwise.
+    # It runs before the next pick, when the game has counted the group.
+    rules.rule(["goal gl-left 1", "up-group-size c: wave < 1"], ["set-goal gl-left 0"])
     # Survivors hold the next wave only for a time. Mounted archers are joined while they are out.
     holds = not skirmish and _held_back(settings)
-    _free(rules, waits_it_out=not skirmish and not holds, pressing=presses(settings))
-    a_few_go(rules, PATIENCE)
+    _free(
+        rules,
+        waits_it_out=not skirmish and not holds,
+        pressing=presses(settings),
+        wonder="wonder" in settings.get("town", {}),
+    )
     when = [
         *cut_off_by_water(rules, leads.number, settings),
         "up-compare-goal gl-time g:>= gl-next-wave",
         # Mounted archers are joined while they are out, but never before the game has counted who just left.
         "goal gl-left 0" if skirmish else "up-group-size c: wave < 1" if holds else "goal gl-free 1",
         "up-compare-goal gl-ready g:>= gl-wave-size",
+        *([] if skirmish else ["goal gl-left 0"]),  # A wave that has just left is not picked again.
         # In the pass in which the passengers are picked, their group and its flag do not count yet.
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
     ]
     add_the_spare(rules, settings)
+    join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
+    fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
         kinds = _kinds(attack)
         for name, value in goals(kinds).items():
@@ -341,25 +342,34 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         for start in range(0, len(picks), room):
             rules.rule(when, picks[start : start + room])
         picks = []
-    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 1"])
+    joining = joins_later(_finds(settings) if _counts_home(settings) else [])
+    rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
     first, largest = attack.get("size", [1, 1])
     if first > largest:
         later = attack.get("smallest", 1)
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], [f"set-goal gl-smallest {later}"])
+    give_back(rules, _finds(settings) if _counts_home(settings) else [])
     take_the_spare_off(rules, settings)
     # The few did not make his waves small for good.
     left = ["goal gl-left 1", "up-group-size c: wave > 0", "up-compare-goal gl-short > 0"]
     rules.rule(left, ["up-modify-goal gl-wave-size g:= gl-short", "set-goal gl-short 0"])
 
 
+def _finds(settings: Settings) -> list[str]:
+    """Search for every kind of soldier that can be out with a wave."""
+    kinds = dict.fromkeys(("siege-weapon-class", *_kinds(settings.get("attack", {}))))
+    scouts = [f"up-find-local c: {rome_id('Scout')} c: 240"] if settings.get("attack", {}).get("takes_scouts") else []
+    return [*(f"up-find-local c: {kind} c: 240" for kind in kinds), *scouts]
+
+
 def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[str]]:
     """Give the search for a wave, and what stands before the group of it. The group is made anew.
 
-    Where only those at home count, those still out keep their mark until the search has looked.
+    Where only those at home count, those still out keep their mark and join the new group (following.py).
     """
-    return (list(search), list(ANEW)) if _counts_home(settings) else ([*ANEW, *search], [])
+    return (list(search), []) if _counts_home(settings) else ([*ANEW, *search], [])
 
 
 def _nearest() -> list[str]:
@@ -567,11 +577,13 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     yield script("general/wave")
     yield script(FIGHTS[how])
     rules.lines = []
-    if attack.get("waits"):  # When nobody is seen any more, the wave goes home.
-        rules.rule(["timer-triggered 2", "goal gl-order 1"], ["up-copy-point gl-goal-x gl-home-x"])
+    if attack.get("waits"):
+        heading(rules)
     if follows:
         stay(rules)
     _aim(rules, leads, attack)
+    if attack.get("waits"):
+        looked(rules)
     onward(rules, attack)
     if follows:
         reach(rules)

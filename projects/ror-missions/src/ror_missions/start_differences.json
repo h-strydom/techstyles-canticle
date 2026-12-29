@@ -1,0 +1,28 @@
+{
+  "reasons": {
+    "comfort": "Comfort (comfort.md): everybody may have 200, because many opponents start with more than 50 and could train nobody.",
+    "stronger": "A stronger start for an enemy who began poor. The owner, 2026-12-28: \"Yes, all but Greece 1\".",
+    "ionia": "Both towns of Colonization of Ionia start stronger (the owner, 2026-12-28). The pirates also need food for their first villagers, because no berries grow near their town.",
+    "ships": "Naval Warfare: without this food and wood his town would have no ships (the sheet of the mission).",
+    "food for villagers": "No berries grow near the Minoan Scouts, so they could not train their first villagers (the sheet of the mission).",
+    "gutians": "The Gutians of Raid on Babylon never attacked. Food for their first villagers, and wood for the Granary that their Market needs.",
+    "nineveh": "Nineveh could not replace a dead villager without food (the sheet of the mission)."
+  },
+  "everywhere": {"population": 200, "why": "comfort"},
+  "missions": {
+    "ascent-of-egypt-10": {"2": {"food": 300, "wood": 1700, "why": "ships"}},
+    "ascent-of-egypt-6": {"2": {"wood": 400, "why": "stronger"}},
+    "ascent-of-egypt-7": {"3": {"food": 320, "wood": 400, "why": "stronger"}},
+    "ascent-of-egypt-8": {"2": {"food": 280, "wood": 350, "why": "stronger"}},
+    "glory-of-greece-3": {"4": {"food": 600, "why": "food for villagers"}},
+    "glory-of-greece-5": {"2": {"food": 300, "wood": 450, "why": "ionia"}, "3": {"food": 400, "wood": 350, "why": "ionia"}},
+    "glory-of-greece-8": {"2": {"food": 440, "wood": 550, "why": "stronger"}, "3": {"food": 400, "wood": 500, "why": "stronger"}, "4": {"food": 400, "wood": 500, "why": "stronger"}},
+    "reign-of-the-hittites-1": {"2": {"food": 400, "wood": 500, "why": "stronger"}},
+    "reign-of-the-hittites-2": {"3": {"food": 540, "wood": 675, "why": "stronger"}, "4": {"food": 360, "wood": 450, "why": "stronger"}, "5": {"food": 550, "wood": 320, "why": "gutians"}},
+    "voices-of-babylon-1": {"3": {"wood": 250, "why": "stronger"}},
+    "voices-of-babylon-7": {"2": {"food": 360, "wood": 450, "why": "stronger"}, "3": {"food": 540, "wood": 675, "why": "stronger"}},
+    "voices-of-babylon-8": {"2": {"food": 200, "why": "nineveh"}},
+    "yamato-4": {"3": {"wood": 250, "why": "stronger"}, "4": {"food": 300, "wood": 375, "why": "stronger"}},
+    "yamato-6": {"2": {"food": 320, "wood": 400, "why": "stronger"}}
+  }
+}

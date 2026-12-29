@@ -69,7 +69,8 @@ def test_the_table_names_lines_and_conditions_that_every_mission_has() -> None:
 def test_each_goal_is_an_objective_of_its_own_with_the_original_words(name: str) -> None:
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     lines = goal_lines(kept_texts(KEPT)[load(mission).messages[0]])
-    for each, goal in zip(_objectives(name), table()[name]["goals"], strict=True):
+    goals = table()[name]["goals"]
+    for each, goal in zip(_objectives(name)[: len(goals)], goals, strict=True):  # Ours stand below them.
         original = lines[goal["line"]].removeprefix("•").strip()
         if "says" in goal:  # Its number stands on the screen, and the original below it in the full list.
             assert each.description == f"{each.short_description}\n{original}"
@@ -100,7 +101,7 @@ def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
 
 def test_a_goal_that_can_be_undone_waits_anew() -> None:
     triggers = _built("glory-of-greece-4").trigger_manager.triggers
-    hector, _, treasure = _objectives("glory-of-greece-4")
+    hector, _, treasure, *_ = _objectives("glory-of-greece-4")
     assert [each.effect_type for each in hector.effects] == []  # Nobody comes back from the dead.
     (undone,) = (each for each in triggers if each.name == f"{treasure.name}: undone")
     assert not undone.enabled
@@ -198,7 +199,7 @@ def test_alexander_has_his_goal_also_when_the_wonders_are_gone() -> None:
         for each in triggers
         if each.name.endswith(": is so")
         and [condition.condition_type for condition in each.conditions]
-        == [ConditionId.OWN_FEWER_OBJECTS] * 3 + [ConditionId.VARIABLE_VALUE] * 2
+        == [ConditionId.OWN_FEWER_OBJECTS] * 3 + [ConditionId.VARIABLE_VALUE] * 4  # Two, by two.
     ]
     assert gone
     assert {condition.source_player for condition in gone[0].conditions[:3]} == {2, 3, 4}

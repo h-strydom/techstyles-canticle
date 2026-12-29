@@ -1,0 +1,126 @@
+{
+  "reign-of-the-hittites-1": {
+    "2": {
+      "town": {
+        "food": 350,
+        "wood": 250,
+        "villagers": 20,
+        "gather": [55, 30, 15, 0],
+        "builds": {"Barracks": 1, "Archery Range": 1, "Stable": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Battle Axe", "Woodworking"],
+      "trains": {"Clubman": 12, "Bowman": 5, "Scout": 1},
+      "guards": 3,
+      "attack": {"first": 12, "pause": 5, "size": [6, 12], "smallest": 4, "grows": 2, "at": ["buildings"]}
+    },
+    "3": {
+      "town": {"villagers": 10, "gather": [70, 30, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "trains": {"Clubman": 6},
+      "guards": 6
+    }
+  },
+  "reign-of-the-hittites-2": {
+    "2": {
+      "attack": {"follows": "War Chest"},
+      "researches": ["Broad Sword", "Long Sword"],
+      "trains": {"Short Swordsman": 8, "Hoplite": 4},
+      "raids": {"first": [35, 30, 25], "pause": 6, "size": [[2, 4], [3, 6], [3, 8]], "grows": 1, "keep": 8, "home": [64, 122, 12]}
+    },
+    "3": {
+      "town": {
+        "food": 340,
+        "wood": 475,
+        "villagers": 18,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Siege Workshop": 1, "Stable": 1, "Barracks": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Woodworking"],
+      "trains": {"Cavalry": 7, "Stone Thrower": 2, "Slinger": 3},
+      "guards": 2,
+      "attack": {
+        "first": 15,
+        "pause": 5,
+        "size": [5, 7], "smallest": 3,
+        "grows": 1,
+        "stays": ["slinger"],
+        "at": ["towers", "houses", "villagers"],
+        "siege": 1
+      },
+      "levels": {
+        "standard": {"first": 22, "size": [3, 5], "siege": 0},
+        "hard": {"first": 10, "size": [5, 8], "siege": 2}
+      }
+    },
+    "4": {
+      "town": {
+        "food": 160,
+        "wood": 250,
+        "villagers": 18,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Archery Range": 1, "Stable": 1, "Barracks": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Wheel", "Woodworking"],
+      "trains": {"Chariot Archer": 5, "Bowman": 4, "Short Swordsman": 5},
+      "guards": 4,
+      "attack": {
+        "first": 9,
+        "pause": 3,
+        "size": [1, 3],
+        "grows": 1,
+        "at": ["villagers"],
+        "how": "skirmish",
+        "avoids": [113, 30, 20]
+      },
+      "levels": {"standard": {"first": 14, "size": [1, 1]}, "hard": {"first": 5, "pause": 2.5, "size": [2, 5]}}
+    },
+    "5": {
+      "town": {
+        "weak": true,
+        "food": 150,
+        "wood": 120,
+        "villagers": 14,
+        "gather": [60, 40, 0, 0],
+        "builds": {"Barracks": 1, "Market": 1},
+        "ages": {},
+        "farms_at_once": true,
+        "trickle": true
+      },
+      "researches": ["Battle Axe"],
+      "trains": {"Clubman": 12},
+      "guards": 4,
+      "attack": {"first": 12, "pause": 6, "size": [3, 6], "grows": 1, "at": ["villagers"], "waits": true}
+    }
+  },
+  "reign-of-the-hittites-3": {
+    "2": {
+      "army": [],
+      "town": {
+        "weak": true,
+        "villagers": 18,
+        "gather": [45, 35, 20, 0],
+        "builds": {"Stable": 1, "Archery Range": 1, "Barracks": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Wheel"],
+      "trains": {"Chariot": 9, "Bowman": 4},
+      "guards": 3,
+      "attack": {"first": 6, "pause": 5, "size": [6, 9], "smallest": 4, "grows": 1, "at": ["villagers"]}
+    },
+    "3": {
+      "town": {
+        "crowded": true,
+        "villagers": 20,
+        "gather": [45, 30, 25, 0],
+        "builds": {"Siege Workshop": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Market": 1},
+        "ages": {}
+      },
+      "researches": ["Wheel", "Woodworking"],
+      "trains": {"Stone Thrower": 2, "Bowman": 10, "Short Swordsman": 8, "Chariot": 6},
+      "guards": 5,
+      "attack": {"first": 15, "pause": 6, "size": [11, 16], "smallest": 6, "grows": 2, "at": ["towers", "buildings"], "siege": 2}
+    }
+  }
+}

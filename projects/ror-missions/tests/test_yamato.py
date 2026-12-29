@@ -171,7 +171,7 @@ def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
     }
     assert yours in near
     assert his not in near
-    seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule]
+    seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule and "gl-stuck" not in rule]
     assert len(seen) == 2  # Whether he leaves, and where to.
     assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)
 

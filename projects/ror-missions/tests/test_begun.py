@@ -222,7 +222,8 @@ def test_no_wonders_is_not_ticked_while_one_is_being_built() -> None:
     triggers = _with_objectives().trigger_manager.triggers
     watched: dict[int, int] = {}  # For each builder, the variable that is 1 while his Wonder is begun and not lost.
     for number in (3, 4):
-        (begun,) = (each for each in triggers if _signals(each) == [BEGUN + number])
+        (begun,) = (each for each in triggers if each.name == f"player {number} has begun a Wonder")
+        assert _signals(begun) == [BEGUN + number]
         ((variable, value),) = ((each.variable, each.quantity) for each in begun.effects)
         assert value == 1
         ends = [

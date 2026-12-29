@@ -11,10 +11,12 @@ from dataclasses import dataclass, replace
 
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
+from ror_missions.boat_wood import WAIT, boat_wood, keeps
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
-from ror_missions.gatherers import balance, balances, feeding
+from ror_missions.food_race import FIRST_VILLAGERS, gather, keep_food
+from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import Landing, by_level, by_sea, reach
@@ -29,9 +31,9 @@ from ror_missions.raids import raids
 from ror_missions.rally import Door, doors, hears, places, ring, walking
 from ror_missions.scouting import search, way
 from ror_missions.seeing import peek
+from ror_missions.sentries import guards_of, sentries, sentry_names
 from ror_missions.settings import (
     RESEARCHES,
-    SAVING_STEPS,
     Settings,
     Town,
     Transport,
@@ -58,14 +60,14 @@ from ror_missions.shores import (
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
+from ror_missions.wonder_hold import held
+from ror_missions.wonder_sites import sites
 
 # The commands count levels backwards: 4 is the easiest and -1 the hardest of all.
 LEVELS = {"standard": "difficulty >= 3", "moderate": "difficulty == 2", "hard": "difficulty <= 1"}
-FIRST_VILLAGERS = 7  # So many come before everything else.
 AGE_GOLD = 800  # What the Iron Age costs in gold, as in the game that we port. Its tree names no price.
 TOWN_FIRST = 6  # So many stand before a town that is left in peace trains a soldier.
 GOALS_OF_COUNTS = 50  # The numbers of the goals from 51 on.
-RESOURCES = ("food", "wood", "gold", "stone")
 LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farms wait with them.
 WOODEN = WARSHIPS | {"Ballista"}  # They cost wood, which a transport needs first. A Stone Thrower is cargo.
 
@@ -78,15 +80,16 @@ def _by_level(rules: Rules, settings: Settings) -> None:
         rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in values[level].items()), "disable-self"])
 
 
+ONE_EACH = "up-compare-goal gl-farms g:< gl-farmers"  # No further Farm before each has its farmer.
+SAVES_UNDER = 500  # Food from which on the villagers are trained on Hard, whatever a wave still lacks.
+
+
 def _saving(rules: Rules, settings: Settings) -> None:
     """Stop the villagers for what cannot wait: what the soldiers need first, and the soldiers of the next wave."""
     enough = f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}"
     for name in settings.get("researches", [])[:1]:
         rules.rule([enough, f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-        rules.rule(
-            [enough, f"up-research-status c: {RESEARCHES[name]} == research-available"],
-            ["set-goal gl-saving 1", "set-goal gl-holding 1"],
-        )
+        waits_a_while(rules, enough, RESEARCHES[name], pressing=presses(settings))
     if "attack" in settings:
         _saves_for_the_wave(rules, settings, enough)
 
@@ -116,9 +119,12 @@ def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
         ]
         rules.rule(["goal gl-sent 1"], after)
         enough = "up-compare-goal gl-villagers g:>= gl-floor"
+    # On Hard nothing is gained by stopping them while food lies: what a wave then lacks is not food.
+    lacking = [f"or (food-amount < {SAVES_UNDER}) (difficulty >= 2)"] if presses(settings) else []
     rules.rule(
         [
             enough,
+            *lacking,
             "up-compare-goal gl-time g:> gl-saves-from",
             "up-compare-goal gl-time g:<= gl-next-wave",
             "up-compare-goal gl-ready g:< gl-wave-size",
@@ -127,43 +133,13 @@ def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
     )
 
 
-def _keep_food(rules: Rules, town: Town) -> None:
-    """Keep the food for a goal of the mission: an eighth of it from the first minute on, and all of it at the end.
-
-    What comes in above that he may spend, so his attacks go on. Whoever has lost most villagers replaces them first.
-    He may not be done before the last minute either. So when only an eighth is missing, his villagers cut wood.
-    """
-    if "keeps_food" not in town:
-        return
-    amount = round(town["keeps_food"][0])
-    rules.constant("gl-keeps-mark", 38)
-    rules.rule(["true"], ["up-modify-goal gl-keeps-mark g:= gl-keeps-from"])
-    for step in range(1, SAVING_STEPS + 1):
-        rules.rule(
-            [
-                f"up-compare-goal gl-villagers >= {FIRST_VILLAGERS}",
-                "up-compare-goal gl-time g:>= gl-keeps-mark",
-                f"food-amount < {amount * step // SAVING_STEPS}",
-            ],
-            ["set-goal gl-saving 1", "set-goal gl-holding 1"],
-        )
-        rules.rule(["true"], ["up-modify-goal gl-keeps-mark g:+ gl-keeps-step"])
-    nearly = amount * (SAVING_STEPS - 1) // SAVING_STEPS
-    rules.rule(["true"], _gather(town.get("gather", [100, 0, 0, 0])))
-    rules.rule(["up-compare-goal gl-time g:< gl-keeps-end", f"food-amount >= {nearly}"], _gather([0, 100, 0, 0]))
-
-
-def _gather(shares: list[int]) -> list[str]:
-    return [
-        f"set-strategic-number sn-{name}-gatherer-percentage {part}"
-        for name, part in zip(RESOURCES, shares, strict=True)
-    ]
-
-
 def _town(rules: Rules, town: Town, waits: list[str]) -> None:
+    if town.get("farms_at_once"):  # One at a time: with 2 villagers, two builders left no farmer.
+        farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 1", ONE_EACH]
+        rules.rule([*waits, *farm, "can-build farm-first"], ["build farm-first"])
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
-        rules.rule(["true"], [*_gather(town.get("gather", [100, 0, 0, 0])), *once])
+        rules.rule(["true"], [*gather(town.get("gather", [100, 0, 0, 0])), *once])
     for name, number in town.get("builds", {}).items():
         kind = rome_id(name)
         first = waits if name in LATER else []
@@ -183,9 +159,12 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     sheet = settings.copy()
     _ = sheet.pop("paid", None)
     enough = min(TOWN_FIRST, numbers("standard", sheet)["gl-villagers-wanted"])
+    town = settings.get("town", {})
+    # Whoever is fed by his buildings trains his soldiers however few villagers are left.
+    manned = [] if town.get("trickle") else [f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)"]
     ready = (
         [
-            f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",
+            *manned,
             # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
             "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
             if "keeps_food" in settings["town"]
@@ -246,6 +225,9 @@ def _spares_food(rules: Rules, settings: Settings) -> dict[str, list[str]]:
     rules.rule(["true"], ["up-modify-goal gl-spare-at g:= gl-villagers-wanted"])
     for fact in (LEVELS["standard"], "town-under-attack"):
         rules.rule([fact], ["set-goal gl-spare-at 0"])
+    rules.rule(
+        [LEVELS["hard"], "food-amount >= 500"], ["set-goal gl-spare-at 0"]
+    )  # With food to spare nobody has to wait.
     wait = "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at)"
     return {name: [wait] for name in leaving(settings)[0]}
 
@@ -271,7 +253,7 @@ def _wood_of_the_landings(settings: Settings) -> list[str]:
     """
     landing = settings.get("landing", {})
     if "wood" not in landing:
-        return []
+        return [WAIT] if keeps(settings) else []
     done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
     return [f"or ({done}) (wood-amount >= {landing['wood']})"]
 
@@ -414,11 +396,15 @@ def general(
     parts = [script("general/start"), "\n".join(rules.lines)]
     parts += _first(settings, ships)
     rules = Rules()
+    sentry_names(rules, settings)
     if "attack" in settings:
         ready(rules, leads, settings)
+    sentries(rules, settings)
     if "town" in settings:
         _saving(rules, settings)
-        _keep_food(rules, settings["town"])
+        farmers(rules, settings)
+        boat_wood(rules, settings)
+        keep_food(rules, settings["town"])
     if "scouts" in settings:
         search(rules, stops)
     _helps(rules, settings)
@@ -428,14 +414,23 @@ def general(
         waits = _until_the_transport(settings)
         _town(rules, settings["town"], waits)
         age = AGE_GOLD if "Iron Age" in settings["town"].get("ages", {}) else 0
-        moving = [balance(waits, leads.gold, _gold_share(settings), age)] if balances(settings) else []
-        moving.append(feeding(settings, waits))
-        parts += [_town_script(waits), "\n".join(rules.lines), script("general/flee"), *moving]
+        farms = [
+            *waits,
+            *(NO_FARM if balances(settings) and presses(settings) else ()),
+            *((ONE_EACH,) if settings["town"].get("farms_at_once") else ()),
+        ]  # What a further Farm waits for.
+        moving = (
+            [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]
+            if balances(settings)
+            else []
+        )
+        moving.append(feeding(settings, farms))
+        parts += [_town_script(farms), "\n".join(rules.lines), script("general/flee"), *moving]
         parts.append(build(settings, _wood_of_a_transport(settings)))
     if any(plan in settings.get("town", {}) for plan in ("wonder", "monument")):
         parts.append(watch(leads.number))
     if "wonder" in settings.get("town", {}):
-        parts.append(wonder(leads.number))
+        parts.append(wonder(leads.number, settings.get("sites", []), paid=_paid(settings)))
     if plan := settings.get("town", {}).get("monument"):
         parts.append(_monument(plan))
     rules = Rules()
@@ -449,10 +444,21 @@ def general(
     beaches = leads.beaches if "landing" in settings else ()
     parts += [
         walking([place for place, _ in leads.gathers], hears(settings), leads.doors),
-        going_home(homes, settings.get("helps", 0), beaches, AtHome(leads.gathers, leads.doors, leads.guards)),
+        going_home(
+            homes,
+            settings.get("helps", 0),
+            beaches,
+            AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
+        ),
     ]
     text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
+
+
+def _paid(settings: Settings) -> bool:
+    """Say whether he is given what he lacks of the price of his Wonder."""
+    return bool(settings.get("town", {}).get("wonder", {}).get("paid"))
 
 
 def has_town(player: Player, mission: str) -> bool:
@@ -507,6 +513,9 @@ def script_for(original: Original, mission: str, number: int) -> str:
     if posts := dict(Counter(outposts(player, settings)) + Counter(_better(player, settings))):
         settings = settings.copy()
         settings["posts"] = posts
+    if "wonder" in settings.get("town", {}):
+        settings = settings.copy()
+        settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
     ships = _shipping(original, player, settings)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))

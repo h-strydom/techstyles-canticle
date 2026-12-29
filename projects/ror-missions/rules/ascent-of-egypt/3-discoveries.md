@@ -2,7 +2,7 @@
 
 [Ascent of Egypt](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 8a4e64b42ad28285 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: b0c31ad341dc8e1b -->
 
 ## 1. Factions
 
@@ -10,8 +10,8 @@ Map: 48 x 48 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
-| Libyans (2) | red | Egyptian | Stone Age | 50 | 200, 200, 0, 100 |
+| **You**, Your Tribe (1) | blue | Egyptian | Stone Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Libyans (2) | red | Egyptian | Stone Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Libyans (2)
 
@@ -66,6 +66,7 @@ Read from the original with the SHA-256 `5b6c333330c852c4bfd6ffb8b8501a00c2951ab
 
 ### Differences from the original
 
+- The narrator tells of a white horse, and the slide of the ruins of a stone circle. A hint says why ([our_words.json](../../src/ror_missions/our_words.json)).
 - A Discovery: Return of Rome has the object, but in the owner's playtest its count stayed at 0. A trigger sees who comes near, and counts for each player. How near one must come in the original is not known. We take 3 tiles, because the ruins that stand for it fill the nearest ones.
 
 ## 4. Intended behaviour

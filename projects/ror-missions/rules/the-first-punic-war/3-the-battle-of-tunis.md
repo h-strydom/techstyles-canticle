@@ -2,7 +2,7 @@
 
 [The First Punic War](../README.md), mission 3.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: c517ff5956eeef04 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7809527a46159e20 -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 200 x 200 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 | 200, 200, 0, 100 |
-| Regulus (2) | red | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Romans (3) | yellow | Roman | Iron Age | 50 | 200, 200, 0, 100 |
-| Consul's Guard (4) | brown (here purple) | Roman | Iron Age | 50 | 200, 200, 0, 100 |
+| **You**, Carthaginians (1) | blue | Carthaginian | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Regulus (2) | red | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Romans (3) | yellow | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Consul's Guard (4) | brown (here purple) | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Regulus (2), Romans (3), Consul's Guard (4)
 - Regulus (2): ally of Romans (3), Consul's Guard (4)

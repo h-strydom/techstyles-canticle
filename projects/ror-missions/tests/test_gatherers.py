@@ -17,6 +17,7 @@ from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings
 
 CANAAN = "ascent-of-egypt-12"
+MODERATE = 2  # As the game numbers the level.
 SHEETS = Path(__file__).parent.parent / "rules"
 WEAK = "- **Does** (assumed): Weak town. It keeps the shares of its settings."  # In these words, so that it is read.
 
@@ -58,6 +59,10 @@ class Town:
 
     def _room_for_a_farm(self, words: list[str]) -> bool:
         match words:
+            case ["difficulty", how, level]:
+                return {"<=": int(level) >= MODERATE, ">=": int(level) <= MODERATE}[how]
+            case ["up-compare-goal", "gl-farms", "g:<", "gl-farmers"]:
+                return False  # More Farms than farmers is stopped on Hard alone (test_glut.py).
             case ["up-compare-goal", "gl-farms", "g:<", "gl-farms-short"]:
                 return self.farms < 18  # Two thirds of the 27 villagers on Hard.
             case ["up-pending-objects", "c:", "farm-first", "<", _] | ["can-build", "farm-first"]:

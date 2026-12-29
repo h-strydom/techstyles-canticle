@@ -2,7 +2,7 @@
 
 [Imperium Romanum](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 40cf98cb07047213 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 0a89e21575a3b8df -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Octavius (1) | blue | Roman | Iron Age | 50 | 200, 200, 0, 150 |
-| Marc Antony (2) | red | Roman | Iron Age | 50 | 5000, 5000, 5000, 2000 |
-| Cleopatra (3) | yellow | Egyptian | after the Iron Age | 50 | 0, 0, 0, 0 |
-| Egyptian Forces (4) | brown (here purple) | Egyptian | Iron Age | 50 | 200, 2000, 200, 150 |
+| **You**, Octavius (1) | blue | Roman | Iron Age | 50 (ours 200) | 200, 200, 0, 150 |
+| Marc Antony (2) | red | Roman | Iron Age | 50 (ours 200) | 5000, 5000, 5000, 2000 |
+| Cleopatra (3) | yellow | Egyptian | after the Iron Age | 50 (ours 200) | 0, 0, 0, 0 |
+| Egyptian Forces (4) | brown (here purple) | Egyptian | Iron Age | 50 (ours 200) | 200, 2000, 200, 150 |
 
 - You: enemy of Marc Antony (2), Cleopatra (3), Egyptian Forces (4)
 - Marc Antony (2): ally of Cleopatra (3), Egyptian Forces (4)

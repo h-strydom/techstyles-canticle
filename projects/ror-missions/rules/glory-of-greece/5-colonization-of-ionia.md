@@ -2,7 +2,7 @@
 
 [Glory of Greece](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 7f1a6af9fe6e819d -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 07bff6249acedf6f -->
 
 ## 1. Factions
 
@@ -10,10 +10,10 @@ Map: 144 x 144 tiles. Places are (x, y).
 
 | Player | Colour | Civilization | Starts in | Population limit | Food, wood, gold, stone |
 |---|---|---|---|---|---|
-| **You**, Athenian Settlers (1) | blue | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
-| Luwians (2) | red | Hittite | Bronze Age | 50 | 200, 200, 0, 100 |
-| Aegean Pirates (3) | yellow | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
-| Athens (4) | brown (here purple) | Greek | Bronze Age | 50 | 200, 200, 0, 100 |
+| **You**, Athenian Settlers (1) | blue | Greek | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
+| Luwians (2) | red | Hittite | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 300, 450, 0, 100) |
+| Aegean Pirates (3) | yellow | Greek | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 (ours 400, 350, 0, 100) |
+| Athens (4) | brown (here purple) | Greek | Bronze Age | 50 (ours 200) | 200, 200, 0, 100 |
 
 - You: enemy of Luwians (2), Aegean Pirates (3); ally of Athens (4)
 - Luwians (2): ally of Aegean Pirates (3); enemy of Athens (4)

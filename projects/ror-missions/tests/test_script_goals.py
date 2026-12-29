@@ -43,7 +43,7 @@ def test_no_goal_is_used_twice(mission: str, number: int) -> None:
     text = _script(mission, number)
     searched, owners = _searched(text), dict[int, str]()
     for name, first in _numbers(text).items():
-        if name == "gl-found-others" or (name.endswith("-y") and f"{name[:-1]}x" in _numbers(text)):
+        if name.endswith("-others") or (name.endswith("-y") and f"{name[:-1]}x" in _numbers(text)):
             continue  # The second half of what a search or a point holds.
         width = FOUND if name in searched else 2 if name.endswith("-x") else 1
         for each in range(first, first + width):

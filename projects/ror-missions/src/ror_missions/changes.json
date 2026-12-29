@@ -14,15 +14,15 @@
   },
   "war when the alliance ends": {
     "ascent-of-egypt-7": [3],
-    "voices-of-babylon-1": [2, 3],
     "voices-of-babylon-5": [2]
   },
+  "war when you take or destroy": {"voices-of-babylon-1": {"2": [0, 49], "3": [50, 95]}},
   "Wonder victory of the game": [],
   "peace until war": {
     "voices-of-babylon-3": [[2, 3], [3, 2]],
     "ascent-of-egypt-7": [[1, 3], [3, 1], [2, 3], [3, 2], [2, 4], [4, 2], [3, 4], [4, 3]],
     "reign-of-the-hittites-1": [[2, 3], [3, 2]],
-    "voices-of-babylon-1": [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]],
+    "voices-of-babylon-1": [[2, 1], [3, 1], [2, 3], [3, 2]],
     "voices-of-babylon-5": [[1, 2], [2, 1]]
   },
   "goes without": {
