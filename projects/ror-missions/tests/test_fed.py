@@ -93,9 +93,11 @@ def _gutians(level: str, food: int, villagers: int) -> list[tuple[float, int]]:
     original, built = _built(GUTIANS)
     his, player = all_settings()[GUTIANS]["5"], built.players[4]
     names = [object_name(thing.kind) for thing in player.objects]
+    town = his.get("town", {})
     start = {
-        **{"food": food, "wood": original.players[4].wood, "villagers": villagers, "farms": 0, "markets": 0},
-        "soldiers": names.count("Axeman") - his.get("guards", 0),
+        **{"food": food + town.get("food", 0), "wood": original.players[4].wood + town.get("wood", 0)},
+        **{"villagers": villagers, "farms": 0, "markets": 0, "granaries": names.count("Granary")},
+        "soldiers": max(0, names.count("Axeman") - his.get("guards", 0)) if food else 0,  # Seen: all five were dead.
     }
     return waves(his, level, start, script_for(built, GUTIANS, 5), minutes=40)
 
@@ -103,11 +105,11 @@ def _gutians(level: str, food: int, villagers: int) -> list[tuple[float, int]]:
 @pytest.mark.parametrize("level", SHARES)
 @pytest.mark.parametrize(("food", "villagers"), [(300, 2), (0, 2), (0, 4)])
 def test_the_gutians_send_their_small_waves(level: str, food: int, villagers: int) -> None:
-    """300 food is what is left after their Battle Axe. With none left, as seen, the first wave is late but comes."""
+    """300 food is what is left after their Battle Axe. With none left and nobody at arms, as seen, it still comes."""
     first = {"standard": 18, "moderate": 12, "hard": 9}[level]
     sent = _gutians(level, food, villagers)
     assert sent, "no wave at all"
-    assert sent[0][0] <= first + (3 if food else 10)
+    assert sent[0][0] <= first + (3 if food else 6)
     assert len(sent) >= 3
     assert max(size for _, size in sent) <= {"standard": 4, "moderate": 6, "hard": 8}[level]
 

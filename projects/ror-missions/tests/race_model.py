@@ -17,7 +17,7 @@ from mission_reading import rules
 from ror_missions.settings import Settings, numbers
 
 FOOD, WOOD, FARM_WOOD_A_FOOD = 27 / 60, 18 / 60, 75 / 250
-VILLAGER, SOLDIER, FARM, MARKET = 50, 50, 75, 150  # Food, food, wood, wood.
+VILLAGER, SOLDIER, FARM, MARKET, GRANARY = 50, 50, 75, 150, 120  # Food, food, and wood for the others.
 VILLAGER_SECONDS, SOLDIER_SECONDS, BUILD_SECONDS, WALK = 25, 26, 40, 30
 BY_HAND, THERE = 2, 600.0  # Who works at what grows beside the town, and the food that lies there.
 
@@ -113,6 +113,7 @@ class _Town:
     second: int = 0
     saving: bool = False
     market_asked: bool = True
+    granaries: int = 1
     farms_at_once: bool = False  # His Farms do not wait for 8 villagers.
     sent: list[tuple[float, int]] = field(default_factory=list[tuple[float, int]])
     villager_at: int = 0
@@ -130,6 +131,7 @@ class _Town:
             self.building.remove(done)
             self.farms += done[1] == "farm"
             self.markets += done[1] == "market"
+            self.granaries += done[1] == "granary"
 
     def keep(self) -> None:
         self.saving = self.script.run(self.second, self.food, len(self.villagers))
@@ -146,7 +148,10 @@ class _Town:
 
     def build(self) -> None:
         kinds = [kind for _, kind in self.building]
-        if self.market_asked and not self.markets and "market" not in kinds and self.wood >= MARKET:
+        if not self.granaries and "granary" not in kinds and self.wood >= GRANARY:  # town.per builds one by itself,
+            self.wood -= GRANARY  # and no Market can be built without it.
+            self.building.append((self.second + BUILD_SECONDS, "granary"))
+        if self.market_asked and self.granaries and not self.markets and "market" not in kinds and self.wood >= MARKET:
             self.wood -= MARKET
             self.building.append((self.second + BUILD_SECONDS, "market"))
         enough = self.farms_at_once or len(self.villagers) >= min(8, self.found["gl-villagers-wanted"])
@@ -218,6 +223,7 @@ def waves(his: Settings, level: str, start: dict[str, int], script: str, minutes
         found["gl-wave-size"],
         found["gl-first"],
         lies=0.0,
+        granaries=start["granaries"],
         market_asked="(build 84)" in script,
         farms_at_once=any(
             "(build farm-first)" in rule and "gl-farms-wanted" in rule and "gl-villagers" not in rule
