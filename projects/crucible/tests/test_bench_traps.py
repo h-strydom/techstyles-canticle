@@ -104,3 +104,13 @@ def test_the_scenario_does_not_give_what_is_withheld(tmp_path: Path) -> None:
         (False, True),
         (True, False),
     ]
+
+
+def test_a_match_whose_players_have_no_room_for_a_trap_gets_one_more_player() -> None:
+    catalogue = load()
+    same = _chosen(catalogue, TRAP)
+
+    (match,) = matches([same], traps=[same])
+
+    assert sorted(each.trap for _, held in match.players for each in held) == ["", "shifted", "withheld"]
+    assert len({number for number, _ in match.players}) == 3

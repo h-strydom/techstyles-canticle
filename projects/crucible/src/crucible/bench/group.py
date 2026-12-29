@@ -158,6 +158,13 @@ def _set_trap(match: _Open, traps: Sequence[Chosen], kind: str) -> None:
             if civ != owner and all(_Bin({slot(m.key) for m in c.measures}, []).takes(trap) for c in chosen):
                 chosen.append(replace(trap, trap=kind, civilization=civ))
                 return
+    for trap in traps:  # Else a player for it alone, if a seat is left.
+        owner = trap.key.split("/")[0].upper()
+        civilizations = {civ for civ, _ in match.players}
+        for civ in (*sorted(civilizations), *CIVILIZATIONS):
+            if civ != owner and len(match.players) + 1 + len(civilizations | {civ}) <= PLAYERS:
+                match.players.append((civ, [replace(trap, trap=kind, civilization=civ)]))
+                return
     raise ValueError("No player of a match has room for a trap.")
 
 
