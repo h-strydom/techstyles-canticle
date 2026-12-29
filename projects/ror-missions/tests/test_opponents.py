@@ -408,7 +408,8 @@ def test_nobody_waits_for_more_villagers_than_he_wants() -> None:
             his = settle(MISSIONS[mission].players[number - 1], his)  # He may want more than the sheet says.
             text = script_for(MISSIONS[mission], mission, number)
             waits = {int(each[1]) for each in re.finditer(r"gl-villagers >= (\d+)\) \(town-under-attack\)", text)}
-            assert max(waits) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
+            # Whoever his buildings feed waits for none (the Gutians, #4319).
+            assert max(waits, default=0) <= numbers("standard", his)["gl-villagers-wanted"], (mission, number)
 
 
 def test_a_poor_opponent_sends_fewer_on_the_lowest_level_too() -> None:

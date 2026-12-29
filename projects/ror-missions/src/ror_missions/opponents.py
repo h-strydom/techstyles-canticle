@@ -79,6 +79,7 @@ def _by_level(rules: Rules, settings: Settings) -> None:
         rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in values[level].items()), "disable-self"])
 
 
+ONE_EACH = "up-compare-goal gl-farms g:< gl-farmers"  # No further Farm before each has its farmer.
 SAVES_UNDER = 500  # Food from which on the villagers are trained on Hard, whatever a wave still lacks.
 
 
@@ -132,8 +133,8 @@ def _saves_for_the_wave(rules: Rules, settings: Settings, enough: str) -> None:
 
 
 def _town(rules: Rules, town: Town, waits: list[str]) -> None:
-    if town.get("farms_at_once"):
-        farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 2"]
+    if town.get("farms_at_once"):  # One at a time: with 2 villagers, two builders left no farmer.
+        farm = ["up-compare-goal gl-farms g:< gl-farms-wanted", "up-pending-objects c: farm-first < 1", ONE_EACH]
         rules.rule([*waits, *farm, "can-build farm-first"], ["build farm-first"])
     if "keeps_food" not in town:
         once = [] if "wonder" in town else ["disable-self"]  # Whoever builds a Wonder goes back to these shares.
@@ -157,9 +158,12 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     sheet = settings.copy()
     _ = sheet.pop("paid", None)
     enough = min(TOWN_FIRST, numbers("standard", sheet)["gl-villagers-wanted"])
+    town = settings.get("town", {})
+    # Whoever is fed by his buildings trains his soldiers however few villagers are left.
+    manned = [] if town.get("trickle") else [f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)"]
     ready = (
         [
-            f"or (up-compare-goal gl-villagers >= {enough}) (town-under-attack)",
+            *manned,
             # Whoever saves for a goal still pays for the soldiers of his next attack, and saves what is beyond.
             "or (goal gl-holding 0) (up-compare-goal gl-ready g:< gl-wave-size)"
             if "keeps_food" in settings["town"]
@@ -411,6 +415,7 @@ def general(
         farms = [
             *waits,
             *(NO_FARM if balances(settings) and presses(settings) else []),
+            *([ONE_EACH] if settings["town"].get("farms_at_once") else []),
         ]  # What a further Farm waits for.
         moving = (
             [balance(farms, leads.gold, _gold_share(settings), age, unused=presses(settings))]

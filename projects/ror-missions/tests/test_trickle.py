@@ -12,7 +12,7 @@ from ror_missions.layout import short_name
 from ror_missions.limits import price
 from ror_missions.names import object_name
 from ror_missions.settings import SHARES, all_settings, rome_id
-from ror_missions.trickle import Gift, cost, gift
+from ror_missions.trickle import CIVILIAN, FEW, Gift, cost, gift
 from scenarios.library import Trigger
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
@@ -43,14 +43,20 @@ def test_whoever_attacks_without_a_town_and_can_train_gets_them() -> None:
         makers = {"Dock"} if his.get("attack", {}).get("how") == "ships" else MAKERS
         attack = his.get("attack")
         # Whoever only leaves when you take his thing does not attack by himself, unless he raids beside it.
-        if attack is not None and ("follows" not in attack or "raids" in his) and "town" not in his and owns & makers:
+        if (
+            attack is not None
+            and ("follows" not in attack or "raids" in his)
+            and ("town" not in his or his.get("town", {}).get("trickle"))
+            and owns & makers
+        ):
             owed.add((mission, number))
     assert set(TAKERS) == owed
     assert ("ascent-of-egypt-11", 2) in owed  # So the list is not empty.
 
 
 def test_whoever_has_a_town_gets_none() -> None:
-    assert not [each for each in TAKERS if "town" in all_settings()[each[0]][str(each[1])]]
+    towns = [each for each in TAKERS if "town" in all_settings()[each[0]][str(each[1])]]
+    assert towns == [("reign-of-the-hittites-2", 5)]  # The Gutians, who lived on nothing (#4319).
     assert ("glory-of-greece-6", 2) not in TAKERS  # The Spartan Army builds nothing.
     assert ("reign-of-the-hittites-2", 2) in TAKERS  # Babylon raids late, and its buildings pay for it (#4308).
 
@@ -164,7 +170,8 @@ def test_each_building_has_a_trigger_that_gives_while_it_is_his(mission: str) ->
         for each in theirs:
             assert not each.enabled
             assert each.looping
-            _, his, stock = each.conditions
+            _, his, stock, *few = each.conditions
+            assert [(one.quantity, one.object_type) for one in few] == ([(FEW, CIVILIAN)] if given.town else [])
             (gives,) = each.effects
             assert his.source_player == stock.source_player == gives.source_player == number
             assert stock.inverted == 1  # Only while he has less.
