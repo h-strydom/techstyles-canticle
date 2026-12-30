@@ -8,14 +8,24 @@ import math
 import re
 from dataclasses import dataclass, field
 
+import pytest
 from mission_reading import MISSIONS, rules
 
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
+from ror_missions.settings import all_settings
 
 MISSION = ("voices-of-babylon-3", 4)
 BABYLON, WEST = (22, 101), (12, 27)  # Where the landed march.
 AT_BABYLON, IN_THE_WEST = (36, 93), (18, 41)  # The beaches.
+pytestmark = pytest.mark.usefixtures("unapproved", "both_shores")
+
+
+@pytest.fixture
+def both_shores(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Turn the second shore on: the user has not yet said whether he wants it."""
+    mission, number = MISSION
+    monkeypatch.setitem(all_settings()[mission][str(number)].get("landing", {}), "both_shores", True)
 
 
 def _script() -> list[str]:

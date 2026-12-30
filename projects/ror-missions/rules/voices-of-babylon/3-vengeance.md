@@ -133,7 +133,7 @@ Status: proposed
 - **Does** (assumed): Its army does not get better with time, because it has few soldiers.
 - **You** (shown): Burn the camp. Win the river first.
 - **Does** (assumed): Attacks your shore with ships, more of them each time. A patrol of its soldiers walks round its own island.
-- **Settings** (assumed): first attack minute 15; size 2 to 6; target your Docks, boats and warships, and from minute 22 a few soldiers set ashore below the walls of Babylon at (36, 93) or in the west at (18, 41): where it has seen something of you, and in turn, the west first, when that is so for both or neither (nobody in the west met the landing at Babylon in the game on 2026-12-30); never lands in your camp.
+- **Settings** (assumed): first attack minute 15; size 2 to 6; target your Docks, boats and warships, and from minute 22 a few soldiers set ashore at (36, 93), below the walls of Babylon, which nobody in the west met in the game on 2026-12-30; never lands in your camp.
 
 **Watch in the original:** whether the Looters burn the villages, and whether they come to your camp.
 

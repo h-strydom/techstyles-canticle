@@ -70,7 +70,7 @@ def shipping(original: Original, player: Player, settings: Settings, *, brisk: b
         landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
         if escorts and start:
             landing = replace(landing, aside=aside(original, player, start))
-        if "other" in plan:
+        if plan.get("both_shores"):
             landing = _with_other(original, player, landing, plan["other"], harbour)
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
 

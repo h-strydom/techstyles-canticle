@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from ror_missions.appended import appended
+from ror_missions.approved import approved
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import WAIT, boat_wood, keeps
@@ -437,9 +438,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         settings = settings.copy()
         settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
-    # A mission that is perfect as it was keeps the pace of all its landings, also of who has no such mark (4354).
-    perfect = any("as_in_930" in each for each in all_settings().get(mission, {}).values())
-    ships = shipping(original, player, settings, brisk=not perfect)
+    ships = shipping(original, player, settings, brisk=mission not in approved())
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
