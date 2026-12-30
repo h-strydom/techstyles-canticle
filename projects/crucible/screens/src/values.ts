@@ -9,6 +9,11 @@ const isRewardKind = oneOf("glory", "shard", "crown", "item");
 
 const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void");
 
+const isKind = oneOf("uu", "ut", "bonus", "team");
+
+const isLevel = oneOf("normal", "improved", "perfect");
+export type Level = Checked<typeof isLevel>;
+
 const isWins = record({
   count: count,
   of: count,
@@ -98,3 +103,78 @@ export const isMatch = record({
   watch: flag,
 });
 export type Match = Checked<typeof isMatch>;
+
+const isCivCard = record({
+  name: text,
+  art: text,
+  owned: flag,
+  changed: flag,
+  bonuses: list(text),
+  units: text,
+  techs: text,
+  team: text,
+});
+export type CivCard = Checked<typeof isCivCard>;
+
+const isRaise = record({
+  level: isLevel,
+  text: text,
+  shards: count,
+  lock: text,
+});
+
+const isPlace = record({
+  key: text,
+  kind: isKind,
+  label: text,
+  name: text,
+  text: text,
+  tag: text,
+  tag_name: text,
+  civ: text,
+  art: text,
+  picture: text,
+  swapped: flag,
+  fixed: flag,
+  shut: flag,
+  level: isLevel,
+  tiers: list(isLevel),
+  age: text,
+  next: optional(isRaise),
+});
+export type Place = Checked<typeof isPlace>;
+
+export const isYourCivs = record({
+  sample: flag,
+  notice: text,
+  civ: text,
+  art: text,
+  civs: list(isCivCard),
+  changes: list(text),
+  used: count,
+  limit: count,
+  crowns: count,
+  shards: count,
+  any_age: flag,
+  places: list(isPlace),
+  lost_art: text,
+});
+export type YourCivs = Checked<typeof isYourCivs>;
+
+const isOption = record({
+  key: text,
+  civ: text,
+  name: text,
+  text: text,
+  tag: text,
+  tag_name: text,
+  picture: text,
+  own: flag,
+  current: flag,
+  lock: text,
+});
+export type Option = Checked<typeof isOption>;
+
+export const isOptions = record({
+  options: list(isOption),
+});

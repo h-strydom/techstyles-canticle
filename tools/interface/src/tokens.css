@@ -23,6 +23,7 @@
   --off: #d9c9a0;
   --off-ink: #4a3a22;
   --edge: #b8862b;
+  --edge-tile: #d8c597;
   --edge-dark: #8a6a2e;
   --gold: #d4a64a;
   --gold-bright: #f0c75a;
@@ -36,6 +37,7 @@
   --action-ink: #ffe9b4;
   --action-off-ink: #cdb48a;
   --chosen: #8e1a11;
+  --chosen-ground: #f6e3b0;
   --passed: #c8704a;
 
   /* Dark grounds */

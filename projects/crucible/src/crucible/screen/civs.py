@@ -1,0 +1,236 @@
+"""Your Civs as the screen asks for it: the words of each place and piece, and what the player does with them."""
+
+from functools import cached_property
+from typing import final
+
+from AoE2ScenarioParser.datasets.units import UnitInfo
+
+from crucible.civs.load import load
+from crucible.civs.model import VERSIONS, Piece
+from crucible.civs.words import Words
+from crucible.melee.save import Save
+from crucible.mixing import change, facts
+from crucible.mixing.have import Have, have
+from crucible.mixing.places import FIXED, Place, best
+from crucible.mixing.stock import Stock
+from crucible.screen import values
+from crucible.screen.board import art
+from crucible.screen.melee import Melee
+
+KINDS: dict[str, values.Kind] = {"unit": "uu", "technology": "ut", "bonus": "bonus", "team": "team"}
+ORDER = ("uu", "ut", "bonus", "team")
+LABELS = {"uu": "Castle unit", "bonus": "Civ bonus", "team": "Team bonus"}
+TAGS = {"cavalry_archer": "Cavalry archer", "naval": "Navy", "defensive": "Defence"}
+TEAM = "You and your allies: "
+# The sign that the game gives a unique technology of each age.
+TECH_SIGNS = {"castle": "t33", "imperial": "t107"}
+NO_LOST_ART = "Needs Lost Arts, from the Crown Shop, which is not built yet"
+
+
+@final
+class Civs:
+    """One player on Your Civs. The save is that of the table, which holds it."""
+
+    def __init__(self, melee: Melee) -> None:
+        self._melee = melee
+
+    # Read at the first look, as the table needs none of it.
+    @cached_property
+    def _stock(self) -> Stock:
+        return self._melee.stock or Stock(load(), frozenset(), frozenset())
+
+    @cached_property
+    def _facts(self) -> facts.Facts:
+        return facts.load()
+
+    @cached_property
+    def _words(self) -> Words:
+        return Words(self._stock.catalogue)
+
+    @cached_property
+    def _by_civ(self) -> dict[str, tuple[Piece, ...]]:
+        """Give each civilization's pieces that have a place: of the unique units only the Castle's, the first."""
+        found: dict[str, list[Piece]] = {}
+        for piece in self._stock.catalogue.pieces.values():
+            mine = found.setdefault(piece.civ, [])
+            if piece.slot != "unit" or all(each.slot != "unit" for each in mine):
+                mine.append(piece)
+        return {civ: tuple(sorted(found[civ], key=_order)) for civ in sorted(found)}
+
+    def _have(self, save: Save) -> Have:
+        return have(save.mixing, frozenset(self._by_civ))
+
+    def _said(self, piece: Piece, version: str) -> tuple[str, str]:
+        """Give the name of a piece, which a bonus has none of, and what it does."""
+        if piece.slot == "unit":
+            return piece.versions["normal"][0].on[0], self._facts.pieces[piece.key].said
+        card = self._words.card(piece, version)
+        if piece.slot == "technology":
+            return piece.technology, card.split(" Age). ", 1)[-1]
+        return "", card.removeprefix(TEAM)
+
+    def _picture(self, piece: Piece, age: str = "") -> str:
+        if piece.slot == "unit":
+            number = self._stock.catalogue.things[piece.versions["normal"][0].on[0]][0]
+            return f"u{UnitInfo.from_id(number).ICON_ID}"
+        return TECH_SIGNS.get(age or piece.age, "")
+
+    def _tag(self, piece: Piece) -> tuple[str, str]:
+        tag = self._facts.pieces[piece.key].tag
+        return tag, TAGS.get(tag, tag.capitalize())
+
+    def _raise(self, save: Save, slot: Place) -> values.Raise | None:
+        piece = slot.piece
+        version = change.next_version(save.mixing, piece)
+        if not version or piece.slot == "unit":
+            return None
+        lock = change.improve_lock(save, self._stock, self._have(save), self._facts, slot.own.key)
+        level = _level(version)
+        return values.Raise(level, self._said(piece, version)[1], self._facts.shards(piece.key, version), lock)
+
+    def _place(self, save: Save, slot: Place) -> values.Place:
+        piece = slot.piece
+        kind = KINDS[slot.own.slot]
+        label = f"{slot.own.age.capitalize()} tech" if kind == "ut" else LABELS[kind]
+        name, text = self._said(piece, slot.version)
+        tiers = () if piece.slot == "unit" else tuple(_level(each) for each in VERSIONS if each in piece.versions)
+        tag, tag_name = self._tag(piece)
+        return values.Place(
+            key=slot.own.key,
+            kind=kind,
+            label=label,
+            name=name,
+            text=text,
+            tag=tag,
+            tag_name=tag_name,
+            civ=piece.civ,
+            art=art(piece.civ),
+            picture=self._picture(piece, slot.age),
+            swapped=piece.key != slot.own.key,
+            fixed=slot.own.slot in FIXED,
+            shut=slot.own.slot not in self._have(save).places,
+            level=_level(slot.version),
+            tiers=tiers if len(tiers) > 1 else (),
+            age=slot.age,
+            next=self._raise(save, slot),
+        )
+
+    def _slots(self, save: Save, civ: str) -> list[Place]:
+        """Give the places of a civilization as the screen lays them out."""
+        own = {each.key for each in self._by_civ[civ]}
+        found = change.places(self._stock, self._have(save), save.mixing, civ)
+        return sorted((each for each in found if each.own.key in own), key=lambda each: _order(each.own))
+
+    def _changes(self, save: Save, civ: str) -> tuple[str, ...]:
+        """Say what your version of a civilization changes, a line each."""
+        found: list[str] = []
+        for slot in self._slots(save, civ):
+            if not slot.changed:
+                continue
+            name, text = self._said(slot.piece, slot.version)
+            notes = [f"from the {slot.piece.civ}"] if slot.piece.key != slot.own.key else []
+            notes += [slot.version.capitalize()] if slot.version != "normal" else []
+            notes += [f"in the {slot.age.capitalize()} Age"] if slot.age != slot.piece.age else []
+            found.append(f"{f'{name}: {text}' if name else text} ({', '.join(notes)})")
+        return tuple(found)
+
+    def _card(self, save: Save, mine: Have, civ: str) -> values.CivCard:
+        pieces = self._by_civ[civ]
+        every = [each for each in self._stock.catalogue.pieces.values() if each.civ == civ]
+        return values.CivCard(
+            name=civ,
+            art=art(civ),
+            owned=civ in mine.civs,
+            changed=bool(self._changes(save, civ)),
+            bonuses=tuple(self._said(each, "normal")[1] for each in pieces if each.slot == "bonus"),
+            units=", ".join(self._said(each, "normal")[0] for each in every if each.slot == "unit"),
+            techs=", ".join(each.technology for each in pieces if each.slot == "technology"),
+            team=", ".join(self._said(each, "normal")[1] for each in pieces if each.slot == "team"),
+        )
+
+    def _shown(self, save: Save, notice: str) -> values.YourCivs:
+        mine, civ = self._have(save), save.mixing.civ
+        return values.YourCivs(
+            sample=self._melee.sample,
+            notice=notice,
+            civ=civ,
+            art=art(civ),
+            civs=tuple(self._card(save, mine, each) for each in self._by_civ),
+            changes=self._changes(save, civ),
+            used=sum(each.own.key != each.piece.key for each in self._slots(save, civ)),
+            limit=mine.swaps,
+            crowns=save.purse.get("crowns", 0),
+            shards=change.shards(save),
+            any_age=mine.any_age,
+            places=tuple(self._place(save, each) for each in self._slots(save, civ)),
+            lost_art="" if mine.lost_arts else NO_LOST_ART,
+        )
+
+    def your_civs(self) -> values.YourCivs:
+        """Give what Your Civs shows."""
+        return self._shown(*self._melee.change(lambda save: save))
+
+    def choose(self, civ: str) -> values.YourCivs:
+        """Take another civilization to change and to play."""
+        return self._shown(*self._melee.change(lambda save: change.choose(save, self._have(save), civ)))
+
+    def swap(self, place: str, key: str) -> values.YourCivs:
+        """Lock a piece into a place. With the place's own it goes back."""
+        made = self._melee.change(lambda save: change.swap(save, self._stock, self._have(save), place, key))
+        return self._shown(*made)
+
+    def set_age(self, place: str, age: str) -> values.YourCivs:
+        """Move a unique technology to another age."""
+        made = self._melee.change(lambda save: change.set_age(save, self._stock, self._have(save), place, age))
+        return self._shown(*made)
+
+    def improve(self, place: str) -> values.YourCivs:
+        """Pay shards for the next version of the piece in a place."""
+        made = self._melee.change(lambda save: change.improve(save, self._stock, self._have(save), self._facts, place))
+        return self._shown(*made)
+
+    def options(self, place: str) -> values.Options:
+        """Give every piece of the kind of a place, the civilization's own first, then every other civilization's."""
+        save, _ = self._melee.change(lambda save: save)
+        mine = self._have(save)
+        slot = next((each for each in self._slots(save, save.mixing.civ) if each.own.key == place), None)
+        if slot is None:
+            raise ValueError("No such place.")
+        others = [
+            piece
+            for civ, pieces in self._by_civ.items()
+            if civ != save.mixing.civ
+            for piece in pieces
+            if piece.slot == slot.own.slot
+        ]
+        return values.Options(tuple(self._option(save, mine, slot, each) for each in (slot.own, *others)))
+
+    def _option(self, save: Save, mine: Have, slot: Place, piece: Piece) -> values.Option:
+        own = piece.key == slot.own.key
+        current = piece.key == slot.piece.key
+        finest = VERSIONS[-1] if own else mine.finest
+        version = slot.version if current else best(self._stock, save.mixing, piece, finest) or "normal"
+        name, text = self._said(piece, version)
+        tag, tag_name = self._tag(piece)
+        lock = "" if own else change.lock(self._stock, mine, save.mixing, slot.own.key, piece.key)
+        return values.Option(
+            key=piece.key,
+            civ=piece.civ,
+            name=name,
+            text=text,
+            tag=tag,
+            tag_name=tag_name,
+            picture=self._picture(piece) if slot.own.slot in ("unit", "technology") else "",
+            own=own,
+            current=current,
+            lock="" if current else lock,
+        )
+
+
+def _level(version: str) -> values.Level:
+    return "perfect" if version == "perfect" else "improved" if version == "improved" else "normal"
+
+
+def _order(piece: Piece) -> tuple[int, bool]:
+    """Sort the places as the screen has them: unit, Castle tech, Imperial tech, bonuses, team bonus."""
+    return ORDER.index(KINDS[piece.slot]), piece.age == "imperial"

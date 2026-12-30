@@ -5,38 +5,38 @@ from dataclasses import replace
 
 from crucible.melee.curses import chosen
 from crucible.melee.model import Kind, Rolled
-from crucible.mixing.deals import deal as deal_pieces
-from crucible.mixing.model import Deal, Mix, Mixing, Swap
+from crucible.mixing.fits import refused
+from crucible.mixing.model import Mix, Mixing, Swap
 from crucible.mixing.places import standing
-from crucible.mixing.preview import preview
 from crucible.run.model import Card, Run
+from crucible.run.pieces import Deal
+from crucible.run.pieces import deal as deal_pieces
 from crucible.run.rules import Rules
 
 
 def _base(rules: Rules, mixing: Mixing, deal: Deal, rng: random.Random) -> str:
     """Name the slot that a piece goes into, or nothing if none takes it."""
     assert rules.stock  # only a stock deals pieces
-    places = standing(rules.stock, rules.mixing, mixing, mixing.mixes[mixing.current])
+    mix = mixing.of(mixing.civ)
+    places = standing(rules.stock, mixing, mix)
     if here := next((each.own.key for each in places if each.piece.key == deal.piece), ""):
         return here
-    taken = {swap.base for swap in mixing.mixes[mixing.current].swaps}
+    taken = {swap.base for swap in mix.swaps}
+    piece = rules.stock.catalogue.piece(deal.piece)
     fit = [
         each.own.key
         for each in places
-        if not each.held
-        and each.own.key not in taken
-        and not preview(rules.stock, rules.mixing, mixing, each.own.key, deal).refused
+        if each.own.key not in taken and not refused(rules.stock, places, each, piece, deal.version)
     ]
     return rng.choice(fit) if fit else ""
 
 
 def _pieces(rules: Rules, run: Run, rng: random.Random) -> list[Card]:
-    if rules.stock is None or not run.mixing.mixes:
+    if rules.stock is None:
         return []
-    mix = run.mixing.mixes[run.mixing.current]
     found: list[Card] = []
-    # The mixing of a save has one seed for good, so the deals of a run are seeded with the run's own.
-    for deal in deal_pieces(rules.stock, rules.mixing, replace(run.mixing, seed=run.seed), mix, run.stage):
+    # Seeded with the run's own seed, so that a run deals the same cards again.
+    for deal in deal_pieces(rules.stock, run.mixing, f"{run.seed}:{run.stage}"):
         if base := _base(rules, run.mixing, deal, rng):
             found.append(Card(piece=deal.piece, version=deal.version, base=base))
     return found
@@ -58,12 +58,12 @@ def cards(rules: Rules, run: Run) -> tuple[Card, ...]:
 
 def taken(mixing: Mixing, card: Card) -> Mixing:
     """Put the piece of a card into your civilization of this run."""
-    mix: Mix = mixing.mixes[mixing.current]
+    mix: Mix = mixing.of(mixing.civ)
     swaps = tuple(each for each in mix.swaps if each.base != card.base)
     if card.piece != card.base:
         swaps = (*swaps, Swap(card.base, card.piece))
-    mixes = tuple(replace(each, swaps=swaps) if n == mixing.current else each for n, each in enumerate(mixing.mixes))
-    return replace(mixing, mixes=mixes, owned={**mixing.owned, card.piece: card.version})
+    mixes = mixing.keeping(replace(mix, swaps=swaps))
+    return replace(mixing, mixes=mixes, raised={**mixing.raised, card.piece: card.version})
 
 
 def with_boons(battle: Rolled, run: Run) -> Rolled:

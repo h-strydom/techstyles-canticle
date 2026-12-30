@@ -1,0 +1,416 @@
+@import "../tokens.css";
+
+.yc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+.yc-lockin.yc-back {
+  width: var(--yc-back);
+  font-size: var(--yc-text);
+}
+.yc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  line-height: 1;
+  white-space: nowrap;
+}
+.yc-head h2 {
+  font-size: var(--yc-head);
+}
+.yc-end {
+  margin-left: auto;
+}
+.yc-sec {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--yc-sec);
+  font-weight: normal;
+}
+.yc-sec::after {
+  content: "";
+  flex: 1;
+  height: var(--line);
+  background: var(--yc-rule);
+}
+.yc-lockin {
+  padding: var(--space-1) var(--space-4);
+  font-size: inherit;
+  font-variant: small-caps;
+  white-space: nowrap;
+  color: var(--logo-ink);
+  background: var(--action);
+  border: var(--line-strong) solid var(--gold);
+}
+.yc-lockin:hover {
+  background: var(--action-hover);
+  border-color: var(--gold);
+}
+.yc-lockin[aria-disabled="true"],
+.yc-lockin[aria-disabled="true"]:hover {
+  opacity: 0.5;
+  background: var(--action);
+  border-color: var(--gold);
+}
+
+/* The civilisation that is changed, the swaps and what can be spent */
+.yc-civbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: var(--yc-civbox);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+  text-align: left;
+  border: var(--line-strong) solid var(--edge);
+}
+.yc-civbox-art {
+  width: var(--yc-emblem);
+  height: var(--yc-emblem);
+}
+.yc-civbox small,
+.yc-civbox b {
+  display: block;
+}
+.yc-civbox small {
+  font-size: var(--yc-tiny);
+  font-variant: small-caps;
+  color: var(--muted);
+}
+.yc-civbox b {
+  font-size: var(--text-large);
+  font-variant: small-caps;
+}
+.yc-civbox-art img,
+.yc-civbox-art svg,
+.yc-tile-art img,
+.yc-tile-art svg,
+.yc-emblem img,
+.yc-emblem svg,
+.yc-icon img,
+.yc-icon svg,
+.yc-from-art img,
+.yc-from-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.yc-swaps {
+  font-size: var(--yc-small);
+  color: var(--muted);
+}
+.yc-swaps i {
+  display: inline-block;
+  width: var(--yc-mark);
+  height: var(--yc-mark);
+  margin-right: var(--space-2);
+  background: var(--light);
+  border: var(--line-strong) solid var(--yc-mine);
+  rotate: 45deg;
+}
+.yc-swaps i.on {
+  background: var(--yc-mine);
+}
+.yc-purse {
+  display: flex;
+  gap: var(--space-4);
+  margin-left: auto;
+  font-size: var(--yc-sec);
+  font-weight: bold;
+}
+.yc-purse img {
+  width: var(--yc-crown);
+  vertical-align: middle;
+}
+.yc-shard::before {
+  content: "";
+  display: inline-block;
+  width: var(--yc-mark);
+  height: var(--yc-mark);
+  margin-right: var(--space-2);
+  background: var(--action-current);
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+}
+
+/* Uniques: tiles as in the technology tree of the game */
+.yc-uniq {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.yc-u {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+.yc-u small {
+  font-size: var(--yc-small);
+  color: var(--muted);
+}
+.yc-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: var(--yc-tile);
+  padding: var(--space-2) var(--space-1) var(--space-1);
+  color: var(--yc-tile-ink);
+  text-shadow: 0 var(--line) var(--line) var(--yc-tile-shade);
+  background: var(--yc-tile-unit);
+  border: var(--yc-tile-edge) solid var(--gold-bright);
+  box-shadow: var(--yc-tile-glow);
+}
+.yc-tile:hover {
+  filter: brightness(1.04);
+  border-color: var(--gold-bright);
+}
+.yc-tile.tech {
+  background: var(--yc-tile-tech);
+}
+.yc-tile.empty {
+  filter: grayscale(0.8);
+}
+.yc-tile-art {
+  width: 70%;
+  aspect-ratio: 1;
+  background: var(--yc-tile-under);
+  border: var(--line) solid var(--yc-tile-shade);
+}
+.yc-tile-name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--yc-tile-line);
+  overflow: hidden;
+  font-size: var(--yc-tile-text);
+  line-height: 1.05;
+}
+.yc-tile.swapped,
+.yc-row.swapped {
+  outline: var(--line-strong) dashed var(--yc-mine);
+  outline-offset: var(--line);
+}
+.yc-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--yc-badge);
+  height: var(--yc-badge);
+  font-size: var(--yc-tiny);
+  font-weight: bold;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: none;
+  background: var(--gold-bright);
+  border: var(--line) solid var(--yc-badge-edge);
+  border-radius: 50%;
+  translate: 50% -50%;
+}
+.yc-shut {
+  font-size: var(--yc-tiny);
+  font-style: italic;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* Bonuses: a row each */
+.yc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.yc-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--yc-row-pad);
+  font-size: var(--yc-text);
+  line-height: 1.15;
+  text-align: left;
+  border: var(--line) solid var(--edge-tile);
+  border-left: var(--yc-row-edge) solid var(--gold-bright);
+}
+.yc-row.fixed {
+  border-left-color: var(--yc-rule);
+}
+.yc-row:hover {
+  filter: brightness(1.04);
+}
+.yc-txt {
+  flex: 1;
+}
+.yc-tag {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--yc-tag);
+  height: var(--yc-tag-height);
+  font-size: var(--yc-tiny);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--tag-ink);
+  border-radius: var(--round);
+  background: var(--tag-defensive);
+}
+.yc-tag.economy {
+  background: var(--tag-economy);
+}
+.yc-tag.military {
+  background: var(--tag-military);
+}
+.yc-tag.cavalry {
+  background: var(--tag-cavalry);
+}
+.yc-tag.elephant {
+  background: var(--tag-elephant);
+}
+.yc-tag.archer {
+  background: var(--tag-archer);
+}
+.yc-tag.cavalry_archer {
+  background: var(--tag-cavalry-archer);
+}
+.yc-tag.infantry {
+  background: var(--tag-infantry);
+}
+.yc-tag.siege {
+  background: var(--tag-siege);
+}
+.yc-tag.gunpowder {
+  background: var(--tag-gunpowder);
+}
+.yc-tag.naval {
+  background: var(--tag-naval);
+}
+.yc-tag.monk {
+  background: var(--tag-monk);
+}
+.yc-tag.building {
+  background: var(--tag-building);
+}
+.yc-from {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--yc-tiny);
+  white-space: nowrap;
+  color: var(--muted);
+}
+.yc-from-art {
+  width: var(--yc-from);
+  height: var(--yc-from);
+}
+.yc-pips {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: var(--yc-pips-height);
+}
+.yc-row .yc-pips {
+  width: var(--yc-pips-width);
+}
+.yc-row .yc-badge {
+  position: static;
+  translate: none;
+}
+/* One width for the mark at the end of a row, so that the diamonds stand under each other. */
+.yc-mark {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: var(--yc-mark-room);
+}
+.yc-pips i {
+  width: var(--yc-pip-size);
+  height: var(--yc-pip-size);
+  border: var(--line-strong) solid var(--yc-pip);
+  rotate: 45deg;
+}
+.yc-pips .normal.on {
+  background: var(--normal);
+  border-color: var(--normal);
+}
+.yc-pips .improved.on {
+  background: var(--improved);
+  border-color: var(--improved);
+}
+.yc-pips .perfect.on {
+  background: var(--perfect);
+  border-color: var(--perfect);
+}
+
+/* One place: the piece in it */
+.yc-inplace {
+  font-size: var(--yc-text);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.2;
+  background: var(--light);
+  border: var(--line) solid var(--yc-rule);
+}
+.yc-inplace .yc-pips {
+  justify-self: end;
+}
+.yc-rar {
+  display: inline-block;
+  width: var(--yc-rar);
+  font-weight: bold;
+  font-variant: small-caps;
+  color: var(--normal);
+}
+.yc-rar.improved {
+  color: var(--improved);
+}
+.yc-rar.perfect {
+  color: var(--perfect);
+}
+.yc-improve,
+.yc-ages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.yc-improve small {
+  color: var(--muted);
+}
+.yc-ages {
+  grid-column: 1 / -1;
+}
+.yc-age {
+  width: var(--yc-age);
+  padding: 0 var(--space-2);
+  font-variant: small-caps;
+  border-color: var(--edge);
+}
+.yc-age.on {
+  color: var(--action-ink);
+  background: var(--action);
+}
+.yc-age[aria-disabled="true"]:not(.on) {
+  opacity: 0.45;
+}
+.yc-none {
+  font-style: italic;
+  color: var(--muted);
+}
+.yc-pickinfo .yc-lockin {
+  width: 100%;
+  white-space: normal;
+}

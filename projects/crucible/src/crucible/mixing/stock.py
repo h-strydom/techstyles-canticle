@@ -3,15 +3,19 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from crucible.bench.group import Chosen, choose
 from crucible.civs.ladder import Key, strengths
 from crucible.civs.load import Catalogue
 from crucible.civs.model import SLOTS, Effect, Piece
 from crucible.civs.offer import offered, removal_fault
+from crucible.give.commands import UndeliverableError
+from crucible.give.sent import sent
+from crucible.give.take import REMOVED, effects_of
 
 
 @dataclass(frozen=True)
 class Stock:
-    """Mixing takes from this and from nothing else."""
+    """Your Civs takes from this and from nothing else."""
 
     catalogue: Catalogue
     offered: frozenset[tuple[str, str]]  # key and version
@@ -19,7 +23,7 @@ class Stock:
     _known: dict[tuple[Effect, ...], dict[Key, float]] = field(default_factory=dict, compare=False)
 
     def strengths(self, effects: tuple[Effect, ...]) -> dict[Key, float]:
-        """Give what a list of effects is worth. Dealing an offer asks this thousands of times."""
+        """Give what a list of effects is worth. Dealing a run's cards asks this thousands of times."""
         if effects not in self._known:
             self._known[effects] = strengths(self.catalogue, effects)
         return self._known[effects]
@@ -36,4 +40,29 @@ def stock(catalogue: Catalogue, repository: Path) -> Stock:
         catalogue,
         frozenset((piece.key, version) for piece, version in offered(catalogue, repository)),
         frozenset(key for key, piece in catalogue.pieces.items() if not removal_fault(catalogue, piece, repository)),
+    )
+
+
+def _givable(catalogue: Catalogue, piece: Piece, version: str) -> bool:
+    if not isinstance(choose(catalogue, piece.key, version), Chosen):
+        return False
+    try:
+        _ = sent(catalogue, effects_of(piece, version))
+    except UndeliverableError:
+        return False
+    return True
+
+
+def unproven(catalogue: Catalogue) -> Stock:
+    """Give all that the script can give, seen or not. Only for made-up data, of which nothing goes to the game."""
+    taken = {key for key, piece in catalogue.pieces.items() if not piece.proposed}
+    return Stock(
+        catalogue,
+        frozenset(
+            (key, version)
+            for key in taken
+            for version in catalogue.pieces[key].versions
+            if _givable(catalogue, catalogue.pieces[key], version)
+        ),
+        frozenset(key for key in taken if _givable(catalogue, catalogue.pieces[key], REMOVED)),
     )

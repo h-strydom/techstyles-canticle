@@ -69,7 +69,7 @@ def test_a_run_has_to_be_due_and_test_data_opens_none() -> None:
     with pytest.raises(ValueError, match="due"):
         _ = progress.open_run(due(0), RULES, 1)
     with pytest.raises(NothingToOfferError):
-        _ = progress.open_run(due(), Rules(POOL, PRICES, RULES.run, RULES.mixing), 1)
+        _ = progress.open_run(due(), Rules(POOL, PRICES, RULES.run), 1)
 
 
 def test_the_difficulty_can_be_set_until_the_run_starts() -> None:
@@ -81,7 +81,7 @@ def test_the_difficulty_can_be_set_until_the_run_starts() -> None:
 
 
 def test_with_nothing_seen_it_says_how_much_is_missing() -> None:
-    empty = Rules(pool.Pool(), PRICES, RULES.run, RULES.mixing)
+    empty = Rules(pool.Pool(), PRICES, RULES.run)
     said = " ".join(missing(empty))
     assert "3 of 3 enemy civilizations" in said
     assert "boss" in said
@@ -94,6 +94,6 @@ def test_with_nothing_seen_it_says_how_much_is_missing() -> None:
 @pytest.mark.parametrize("lost", ["horde", "plan"])
 def test_without_the_boss_or_the_rules_there_is_no_run(lost: str) -> None:
     modifiers = tuple(m for m in LIVE.modifiers if not (m.id == lost or (lost == "plan" and m.plan)))
-    rules = Rules(replace(LIVE, modifiers=modifiers), PRICES, RULES.run, RULES.mixing)
+    rules = Rules(replace(LIVE, modifiers=modifiers), PRICES, RULES.run)
     with pytest.raises(NothingToOfferError):
         _ = deal(rules, 1)

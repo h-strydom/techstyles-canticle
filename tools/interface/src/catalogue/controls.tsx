@@ -1,5 +1,19 @@
 import { type ReactNode, useState } from "react";
-import { Button, Card, Dialog, Frame, Hint, PickCard, Slot, Steady, Stepper, Tip } from "../index.ts";
+import {
+  Button,
+  Card,
+  Choice,
+  Dialog,
+  Frame,
+  Hint,
+  PickCard,
+  Slot,
+  Steady,
+  Stepper,
+  Tile,
+  Tiles,
+  Tip,
+} from "../index.ts";
 import type { Entry } from "./entry.ts";
 
 const SCALE = ["Lowest", "Low", "Middle", "High", "Higher", "Highest"] as const;
@@ -68,6 +82,48 @@ function FrameSample(): ReactNode {
 }
 
 const CONTROLS: Entry[] = [
+  {
+    part: Tiles,
+    use: "A grid of pictures that shares the height there is.",
+    states: {
+      "two by one": (
+        <Tiles label="Things" shape="2x1">
+          <Tile name="One" picture={null} onPick={nothing} />
+          <Tile name="Two" picture={null} onPick={nothing} />
+        </Tiles>
+      ),
+    },
+  },
+  {
+    part: Tile,
+    use: "A picture with its name. One of them is picked.",
+    states: {
+      plain: <Tile name="A name" picture={null} onPick={nothing} />,
+      picked: <Tile name="Picked" picture={null} picked onPick={nothing} />,
+      "not yours": <Tile name="Not yours" picture={null} faded onPick={nothing} />,
+    },
+  },
+  {
+    part: Choice,
+    use: "A whole block is the button. The screen that uses it gives it its look.",
+    states: {
+      plain: (
+        <Choice look="plain" onPick={nothing}>
+          A choice
+        </Choice>
+      ),
+      chosen: (
+        <Choice look="plain" chosen onPick={nothing}>
+          Chosen
+        </Choice>
+      ),
+      "cannot be used": (
+        <Choice look="plain" off onPick={nothing}>
+          Not open yet
+        </Choice>
+      ),
+    },
+  },
   {
     part: Button,
     use: "Red for the thing to do, parchment for the rest, dashed when it cannot be used, and it says why.",

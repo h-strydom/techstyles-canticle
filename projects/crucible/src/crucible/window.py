@@ -9,6 +9,7 @@ from typing import Protocol, cast, final
 import webview
 
 from crucible.page import PAGE
+from crucible.screen.civs import Civs
 from crucible.screen.melee import Melee
 from crucible.screen.values import Pretended
 from crucible.session import Session
@@ -51,6 +52,7 @@ class Table:
 
     def __init__(self, melee: Melee) -> None:
         self._melee = melee
+        self._civs = Civs(melee)
 
     def screen(self) -> dict[str, object]:
         return asdict(self._melee.screen())
@@ -84,6 +86,24 @@ class Table:
 
     def pretend(self, outcome: Pretended) -> dict[str, object]:
         return asdict(self._melee.pretend(outcome))
+
+    def your_civs(self) -> dict[str, object]:
+        return asdict(self._civs.your_civs())
+
+    def choose_civ(self, civ: str) -> dict[str, object]:
+        return asdict(self._civs.choose(civ))
+
+    def options(self, place: str) -> dict[str, object]:
+        return asdict(self._civs.options(place))
+
+    def swap(self, place: str, key: str) -> dict[str, object]:
+        return asdict(self._civs.swap(place, key))
+
+    def set_age(self, place: str, age: str) -> dict[str, object]:
+        return asdict(self._civs.set_age(place, age))
+
+    def improve(self, place: str) -> dict[str, object]:
+        return asdict(self._civs.improve(place))
 
 
 def _typed(module: object) -> Webview:

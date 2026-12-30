@@ -14,6 +14,11 @@ function Drawn({ civilisation }: { civilisation: string }): ReactNode {
   );
 }
 
+/** A picture that fills its room, or a drawn shield with the start of the name. It only shows. */
+export function Emblem({ name, art }: { name: string; art?: string | undefined }): ReactNode {
+  return art === undefined ? <Drawn civilisation={name} /> : <img src={art} alt="" />;
+}
+
 /** The shield of a civilisation. Its name shows on hover and on focus. */
 export function Shield({
   civilisation,

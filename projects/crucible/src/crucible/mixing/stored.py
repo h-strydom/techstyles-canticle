@@ -1,9 +1,9 @@
-"""Reads mixing back from the save file."""
+"""Reads the player's civilizations back from the save file."""
 
 from typing import TypedDict
 
-from crucible.civs.model import VERSIONS
-from crucible.mixing.model import Deal, Mix, Mixing, Swap
+from crucible.civs.model import AGES, VERSIONS
+from crucible.mixing.model import Mix, Mixing, Moved, Swap
 
 
 class _Swap(TypedDict):
@@ -11,49 +11,51 @@ class _Swap(TypedDict):
     piece: str
 
 
+class _Moved(TypedDict):
+    base: str
+    age: str
+
+
 class _Mix(TypedDict):
     civ: str
     swaps: list[_Swap]
-
-
-class _Deal(TypedDict):
-    piece: str
-    version: str
+    moved: list[_Moved]
 
 
 class StoredMixing(TypedDict):
     """Mixing as it stands in the file."""
 
-    seed: int
+    civ: str
     mixes: list[_Mix]
-    current: int
-    owned: dict[str, str]
-    offer: list[_Deal]
-    number: int
-    swaps_used: int
+    raised: dict[str, str]
+    beaten: dict[str, str]
+    unlocked: list[str]
 
 
-def _version(value: str) -> str:
-    if value not in VERSIONS:
-        raise ValueError(f"No version {value}.")
+def _one_of(value: str, known: tuple[str, ...]) -> str:
+    if value not in known:
+        raise ValueError(f"No {value} among {', '.join(known)}.")
     return value
+
+
+def _mix(raw: _Mix) -> Mix:
+    return Mix(
+        str(raw["civ"]),
+        tuple(Swap(str(s["base"]), str(s["piece"])) for s in raw["swaps"]),
+        tuple(Moved(str(m["base"]), _one_of(m["age"], AGES)) for m in raw["moved"]),
+    )
+
+
+def _versions(raw: dict[str, str]) -> dict[str, str]:
+    return {str(key): _one_of(value, VERSIONS) for key, value in raw.items()}
 
 
 def mixing(raw: StoredMixing) -> Mixing:
     """Convert each value, so that a wrong one is found when the save is read."""
-    mixes = tuple(
-        Mix(str(each["civ"]), tuple(Swap(str(s["base"]), str(s["piece"])) for s in each["swaps"]))
-        for each in raw["mixes"]
-    )
-    current = int(raw["current"])
-    if not 0 <= current <= max(len(mixes) - 1, 0):
-        raise ValueError("No mix of this number.")
     return Mixing(
-        seed=int(raw["seed"]),
-        mixes=mixes,
-        current=current,
-        owned={str(key): _version(value) for key, value in raw["owned"].items()},
-        offer=tuple(Deal(str(each["piece"]), _version(each["version"])) for each in raw["offer"]),
-        number=int(raw["number"]),
-        swaps_used=int(raw["swaps_used"]),
+        civ=str(raw["civ"]),
+        mixes=tuple(_mix(each) for each in raw["mixes"]),
+        raised=_versions(raw["raised"]),
+        beaten=_versions(raw["beaten"]),
+        unlocked=tuple(str(each) for each in raw["unlocked"]),
     )

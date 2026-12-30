@@ -5,7 +5,7 @@ from pathlib import Path
 
 from crucible.civs import load as civs
 from crucible.melee import pool, prices
-from crucible.mixing.stock import stock
+from crucible.mixing.stock import stock, unproven
 from crucible.screen.melee import Melee
 from crucible.session import Session
 
@@ -30,7 +30,8 @@ def melee(profile: Path | None, folder: Path, sample: Path | None = None) -> Mel
     """
     if sample:
         found = replace(pool.load(sample), test=False)
-        return Melee(Session(profile), found, prices.load(), folder / SAMPLE_SAVE, sample=True)
+        given = unproven(civs.load())
+        return Melee(Session(profile), found, prices.load(), folder / SAMPLE_SAVE, sample=True, stock=given)
     found = pool.offered(pool.load(), results_folder())
     mixed = stock(civs.load(), results_folder())
     return Melee(Session(profile), found, prices.load(), folder / SAVE, stock=mixed)

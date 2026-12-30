@@ -1,6 +1,16 @@
 /* The only way from the screens to the core. What the window offers is `Table` in window.py. */
 import type { Check } from "./shape.ts";
-import { isMatch, isScreen, type Match, type Pretended, type Screen } from "./values.ts";
+import {
+  isMatch,
+  isOptions,
+  isScreen,
+  isYourCivs,
+  type Match,
+  type Option,
+  type Pretended,
+  type Screen,
+  type YourCivs,
+} from "./values.ts";
 
 type Call = (...given: (string | number)[]) => Promise<unknown>;
 
@@ -22,6 +32,12 @@ export interface Door {
   drop: () => Promise<Match>;
   again: () => Promise<Match>;
   takeLoss: () => Promise<Match>;
+  yourCivs: () => Promise<YourCivs>;
+  chooseCiv: (civ: string) => Promise<YourCivs>;
+  options: (place: string) => Promise<readonly Option[]>;
+  swap: (place: string, key: string) => Promise<YourCivs>;
+  setAge: (place: string, age: string) => Promise<YourCivs>;
+  improve: (place: string) => Promise<YourCivs>;
 }
 
 /* pywebview puts its calls into the page a moment after it is loaded, and then says so. */
@@ -62,5 +78,11 @@ export function openDoor(): Door {
     drop: () => ask("drop", isMatch),
     again: () => ask("again", isMatch),
     takeLoss: () => ask("take_loss", isMatch),
+    yourCivs: () => ask("your_civs", isYourCivs),
+    chooseCiv: (civ) => ask("choose_civ", isYourCivs, civ),
+    options: async (place) => (await ask("options", isOptions, place)).options,
+    swap: (place, key) => ask("swap", isYourCivs, place, key),
+    setAge: (place, age) => ask("set_age", isYourCivs, place, age),
+    improve: (place) => ask("improve", isYourCivs, place),
   };
 }

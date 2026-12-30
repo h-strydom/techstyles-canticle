@@ -21,6 +21,12 @@ const CALLS = [
   "drop",
   "again",
   "take_loss",
+  "your_civs",
+  "choose_civ",
+  "options",
+  "swap",
+  "set_age",
+  "improve",
 ];
 const POOL = "projects/crucible/tests/data/melee_pool.json";
 
@@ -128,4 +134,28 @@ test("a match that ended without a winner can be loaded again, or taken as a los
   await until(() => dialog()?.querySelector("h2")?.textContent === "Defeat");
   await next();
   expect(dialog()).toBeNull();
+});
+
+const tile = (name: string): HTMLElement =>
+  document.querySelector(`.tile span[title="${name}"]`)?.closest("button") ?? button(name);
+
+/* Your Civs with the real core: what arrives passes its checks, and only the unique unit's place is open. */
+test("your civilisation's places open on the grid of all civilisations, and a shut one locks nothing in", async () => {
+  await press(button("Your Civs"));
+  await until(() => document.querySelector(".yc-row") !== null);
+  expect(document.querySelectorAll(".yc-tile.unit, .yc-tile.tech")).not.toHaveLength(0);
+  await press(document.querySelector<HTMLElement>(".yc-row") ?? document.body);
+  await until(() => document.querySelector(".yc-pickinfo button") !== null);
+  expect(document.querySelectorAll(".tile")).toHaveLength(56);
+  await press(tile("Franks"));
+  const lock = document.querySelector<HTMLElement>(".yc-pickinfo button");
+  expect(lock?.getAttribute("aria-disabled")).toBe("true");
+  expect(document.querySelectorAll(".yc-piece")).not.toHaveLength(0);
+  await press(button("Back"));
+  await press(document.querySelector<HTMLElement>(".yc-civbox") ?? document.body);
+  await press(tile("Goths"));
+  await press(button("Change the Goths"));
+  await until(() => document.querySelector(".yc-civbox")?.textContent.includes("Goths") === true);
+  await press(button("Grand Melee"));
+  await until(() => document.querySelector(".melee")?.textContent.includes("Your Goths") === true);
 });

@@ -1,0 +1,54 @@
+.tiles {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tiles.by-8x7 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+}
+.tiles.by-2x1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2) var(--space-1);
+  cursor: pointer;
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge-tile);
+}
+.tile img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+.tile span {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tile:hover {
+  background: var(--raised);
+  border-color: var(--head);
+}
+.tile[aria-pressed="true"] {
+  background: var(--chosen-ground);
+  border-color: var(--edge);
+  box-shadow: inset 0 0 0 var(--line) var(--edge);
+}
+.tile.faded {
+  filter: grayscale(1);
+  opacity: 0.6;
+}

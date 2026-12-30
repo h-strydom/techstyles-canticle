@@ -1,4 +1,4 @@
-import { BoonSlot, Dials, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
+import { BoonSlot, Dials, Emblem, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
 import { ART } from "./art.ts";
 import type { Entry } from "interface/catalogue";
 
@@ -7,6 +7,14 @@ const GOAL = { name: "Kill the King", text: "Kill every enemy King", art: ART.re
 const AXEMAN = { title: "Throwing Axeman", lines: ["Castle unit of the Franks", "Click to swap"] };
 
 export const PIECES: Entry[] = [
+  {
+    part: Emblem,
+    use: "A picture that fills its room, on a tile or in a grid.",
+    states: {
+      "with its picture": <Emblem name="Franks" art={ART.franks} />,
+      "without its picture": <Emblem name="Britons" />,
+    },
+  },
   {
     part: Shield,
     use: "Three sizes. The name shows on hover and on focus.",

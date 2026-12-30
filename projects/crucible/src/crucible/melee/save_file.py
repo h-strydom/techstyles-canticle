@@ -10,16 +10,15 @@ import tempfile
 from dataclasses import asdict, dataclass
 from enum import Enum
 from pathlib import Path
-from typing import NotRequired, TypedDict, cast
+from typing import TypedDict, cast
 
 from crucible.melee.model import Item, Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
-from crucible.mixing.model import Mixing
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
-VERSION = 1
+VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -74,8 +73,8 @@ class _Save(TypedDict):
     runs: int
     purse: dict[str, int]
     items: list[_Item]
-    mixing: NotRequired[StoredMixing]  # a save from before mixing has none
-    run: NotRequired[StoredRun | None]  # nor one from before the Crucible a run
+    mixing: StoredMixing
+    run: StoredRun | None
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -96,8 +95,8 @@ def _save(raw: _Save) -> Save:
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
-        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
-        run=run(stored) if (stored := raw.get("run")) else None,
+        mixing=mixing(raw["mixing"]),
+        run=run(stored) if (stored := raw["run"]) else None,
     )
 
 

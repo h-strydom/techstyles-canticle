@@ -1,45 +1,49 @@
-"""What stands in each slot of a mixed civilization."""
+"""What stands in each slot of a civilization."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from crucible.civs.model import VERSIONS, Piece
 from crucible.mixing.model import Mix, Mixing
-from crucible.mixing.prices import Prices
 from crucible.mixing.stock import Stock
+
+FIXED = ("team",)  # a team bonus stays with its civilization
 
 
 @dataclass(frozen=True)
 class Place:
-    """One slot. `held` says why nothing else can stand in it."""
+    """One slot. `held` says why nothing else can stand in it. `age` is that of a unique technology, or nothing."""
 
     own: Piece
     piece: Piece
     version: str = "normal"
     held: str = ""
+    age: str = ""
 
     @property
     def changed(self) -> bool:
         """Whether the game has to be told anything: the own piece in Normal is what it does by itself."""
-        return self.piece.key != self.own.key or self.version != "normal"
+        return self.piece.key != self.own.key or self.version != "normal" or self.age != self.piece.age
 
 
-def best(stock: Stock, mixing: Mixing, piece: Piece) -> str:
-    """Give the highest version that the player owns and that can still be given, or nothing."""
-    owned = VERSIONS.index(mixing.owned.get(piece.key, "normal"))
-    found = [each for each in VERSIONS[: owned + 1] if (piece.key, each) in stock.offered]
+def best(stock: Stock, mixing: Mixing, piece: Piece, finest: str = VERSIONS[-1]) -> str:
+    """Give the highest version that the player raised it to and that can be given, or nothing."""
+    level = min(VERSIONS.index(mixing.raised.get(piece.key, "normal")), VERSIONS.index(finest))
+    found = [each for each in VERSIONS[: level + 1] if (piece.key, each) in stock.offered]
     return found[-1] if found else ""
 
 
-def _held(stock: Stock, prices: Prices, own: Piece) -> str:
-    if own.slot in prices.fixed_slots:
+def _held(stock: Stock, own: Piece) -> str:
+    if own.slot in FIXED:
         return "a team bonus stays with its civilization"
     if own.key not in stock.removable:
         return "it cannot be taken away in the game yet"
     return ""
 
 
-def _swapped(stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str]) -> dict[str, tuple[Piece, str]]:
+def _swapped(
+    stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str], finest: str
+) -> dict[str, tuple[Piece, str]]:
     """Give the pieces of others that stand, by the key of the own piece whose slot each has.
 
     The save is not trusted here: a proof can go away and come back, and a swap that did nothing meanwhile must not
@@ -52,24 +56,26 @@ def _swapped(stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str]) ->
         piece, slot = stock.catalogue.pieces.get(swap.piece), own.get(swap.base)
         if not piece or not slot or held[swap.base] or swap.base in found or swap.piece in taken:
             continue
-        fits = piece.civ != mix.civ and piece.slot == slot.slot and piece.key in mixing.owned
-        if fits and (version := best(stock, mixing, piece)):
+        fits = piece.civ != mix.civ and piece.slot == slot.slot
+        if fits and (version := best(stock, mixing, piece, finest)):
             found[swap.base] = piece, version
             taken.add(piece.key)
     return found
 
 
-def standing(stock: Stock, prices: Prices, mixing: Mixing, mix: Mix) -> tuple[Place, ...]:
-    """Give the slots of a mix, in the order of the civilization's own pieces."""
-    held = {own.key: _held(stock, prices, own) for own in stock.own(mix.civ)}
-    swapped = _swapped(stock, mixing, mix, held)
+def standing(stock: Stock, mixing: Mixing, mix: Mix, finest: str = VERSIONS[-1]) -> tuple[Place, ...]:
+    """Give the slots of a civilization, in the order of its own pieces. `finest` limits borrowed pieces."""
+    held = {own.key: _held(stock, own) for own in stock.own(mix.civ)}
+    swapped = _swapped(stock, mixing, mix, held, finest)
+    moved = {each.base: each.age for each in mix.moved}
     found: list[Place] = []
     for own in stock.own(mix.civ):
         if own.key in swapped:
-            found.append(Place(own, *swapped[own.key]))
+            piece, version = swapped[own.key]
         else:
-            version = "normal" if held[own.key] else best(stock, mixing, own) or "normal"
-            found.append(Place(own, own, version, held[own.key]))
+            piece, version = own, "normal" if held[own.key] else best(stock, mixing, own) or "normal"
+        age = piece.age and (piece.age if held[own.key] else moved.get(own.key, piece.age))
+        found.append(Place(own, piece, version, held[own.key], age))
     return tuple(found)
 
 
