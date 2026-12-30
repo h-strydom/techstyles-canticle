@@ -22,6 +22,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Added
 
+- The player's Horse Archers and Composite Bowmen do 5 more damage to buildings.
 - A wave stopped at a closed wall or gate for half a minute, without fighting, attacks it.
 - At a wall, melee units attack one piece together, and archers shoot towers and defenders.
 - A wave that breaks through a wall attacks towers first.
