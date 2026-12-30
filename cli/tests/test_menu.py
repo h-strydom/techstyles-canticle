@@ -8,10 +8,11 @@ from made_home import EGYPT, HITTITES
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from canticle import checkout
+from canticle import campaigns, checkout
 from canticle.asker import Choice, Terminal
 from canticle.menu import ALL, installable, menu
 from canticle.options import Options
+from ror_missions.live import Live
 
 UP, DOWN, ENTER, SPACE, ESCAPE, CTRL_C = "\x1b[A", "\x1b[B", "\r", " ", "\x1b", "\x03"
 THREE = [Choice("a", "A"), Choice("b", "B"), Choice("c", "C")]
@@ -108,12 +109,18 @@ def test_after_an_update_the_menu_ends(code: int, questions: int, monkeypatch: p
     assert len(ask.asked) == questions
 
 
-def test_two_quick_enters_do_not_build_everything() -> None:
+def test_two_quick_enters_build_neither_everything_nor_a_published_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The campaign that would be first by its own order.
+    first = Live("ascent-of-egypt", 1, EGYPT, "egypt", "https://example.invalid/egypt")
+    monkeypatch.setattr(campaigns, "live_campaigns", lambda: [first])
     with create_pipe_input() as pipe:
         pipe.send_text(ENTER)
         chosen = Terminal(pipe, DummyOutput()).several("?", installable())
-    assert chosen != [ALL]
+    assert chosen not in ([ALL], [EGYPT])
     assert installable()[-1].value == ALL
+    marks = [("unfinished" in each.label, "on the mod site" in each.label) for each in installable()[:-1]]
+    assert marks == sorted(marks)
+    assert (False, True) in marks
 
 
 def _typed(keys: str, *, several: bool = False) -> object:

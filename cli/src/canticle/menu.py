@@ -29,11 +29,15 @@ KINDS = {
 
 
 def installable() -> list[Choice]:
-    """Each one, the finished first. All at once stands last: the first line is what two quick Enters take."""
+    """Each one, then all finished at once.
+
+    The first line is what two quick Enters take, so it is neither all of them nor a published one.
+    """
+    things = [thing for part in registry.PARTS for thing in part.things()]
     choices: list[Choice] = []
-    for thing in (thing for part in registry.PARTS for thing in part.things()):
+    for thing in sorted(things, key=lambda each: (not each.finished, each.published)):
         note = "" if thing.finished else " (unfinished)"
-        note += " (published: better subscribe)" if thing.published else ""
+        note += " (on the mod site)" if thing.published else ""
         choices.append(Choice(thing.title, thing.name + note))
     return [*choices, Choice(ALL, "All finished campaigns")]
 
