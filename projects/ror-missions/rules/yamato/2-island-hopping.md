@@ -81,7 +81,7 @@ Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3
 
 ### Differences from the original
 
-- **Red trains, researches and builds nothing**, villagers included. The owner: "Red should not be able to train any units." Its script has no such order. A scenario of ours cannot switch off single units.
+- **Red trains, researches and builds nothing**, villagers included. The owner: "Red should not be able to train any units." Its script has no such order.
 - **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when both are gone and an Artifact lies on an island where you have nothing. A ship of war may be able to take an Artifact near the water (our guess: within 5 tiles), so for those the War Galleys must be gone too. Else the message says only that no Transport is left.
 
 ## 4. Intended behaviour

@@ -153,7 +153,7 @@ The three Hittite missions come first, because they are built first.
 
 **2. [Island Hopping](yamato/2-island-hopping.md)**
 
-- How often does a new War Galley come from the Dock in the south?
+- Does a new War Galley ever come from the Dock in the south? The owner wants none in ours.
   - Answer: ____
 
 **3. [Capture](yamato/3-capture.md)**
