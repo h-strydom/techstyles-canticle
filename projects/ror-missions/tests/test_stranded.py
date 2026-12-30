@@ -15,6 +15,7 @@ from AoE2ScenarioParser.objects.data_objects.condition import (  # pyright: igno
 )
 from AoE2ScenarioParser.objects.data_objects.effect import Effect  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from ror_missions.changes import found_later
 from ror_missions.comfort import switched_on
 from ror_missions.conversion import new_object
 from ror_missions.ending import end
@@ -72,8 +73,9 @@ def _stands(thing: Object) -> _Stands:
 def _start(name: str, *without: str) -> _State:
     """Take the start of a mission, with everything dead whose name holds one of `without`."""
     mine, nobody = _objects(name)
+    waiting = found_later(load(MISSIONS[name]), name)
     dead = {t.id for t in (*mine, *nobody) if any(word in object_name(t.kind) for word in without)}
-    yours = [_stands(t) for t in mine if t.id not in dead and object_name(t.kind) != "Flag"]
+    yours = [_stands(t) for t in mine if t not in waiting and t.id not in dead and object_name(t.kind) != "Flag"]
     return _State(dead, yours, {t.id: (t.x, t.y) for t in (*mine, *nobody)})
 
 
@@ -138,11 +140,6 @@ def _stranded(name: str) -> _State:
     state = _start(name, "Transport", "Galley", "Trireme", "Juggernaught", "Scout Ship")
     if name == "ave-caesar-2":
         return _start(name, "Transport", "Galley", "Trireme", "Juggernaught", "Scout Ship", "Priest")
-    if name == "yamato-1":  # One Priest stands on the far shore from the start.
-        mine, _ = _objects(name)
-        priests = [t for t in mine if "Priest" in object_name(t.kind)]
-        over_there = min(priests, key=lambda t: abs(t.x - 53) + abs(t.y - 9))  # Near the chieftain.
-        state.yours = [t for t in state.yours if t.number != over_there.id]
     return state
 
 
@@ -169,6 +166,17 @@ def test_who_is_already_across_does_not_lose(name: str) -> None:
         state.lies[chest] = (93, 85)
     state.yours += [_Stands(-1, "Legion", x, y, -1) for x, y in across[name]]
     assert _said(name, state) == [ONLY_SAID]
+
+
+def test_a_priest_who_has_not_joined_does_not_keep_the_assassins_going() -> None:
+    """One stands on the chieftain's island. Without the Transport nobody can come to him."""
+    assert _said("yamato-1", _start("yamato-1", "Transport")) == [LOST]
+
+
+def test_a_priest_who_has_joined_over_there_keeps_the_assassins_going() -> None:
+    state = _start("yamato-1", "Transport")
+    state.yours.append(_Stands(-1, "Priest", 12, 6, -1))
+    assert _said("yamato-1", state) == [ONLY_SAID]
 
 
 def test_an_artifact_that_has_crossed_is_not_stranded() -> None:

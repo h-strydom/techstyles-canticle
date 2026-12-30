@@ -2,7 +2,7 @@
 
 The story on the slides is read by the original's voice, so it stays word for word, but for the look of a Discovery
 (texts.md). our_words.json holds what we say beside it: an objective that no goal of the file has, a hint, a message in
-the middle of the screen, and a counter for what you may not lose.
+the middle of the screen, and an objective for who must survive.
 """
 
 import json
@@ -19,13 +19,13 @@ from scenarios.library import FOREVER, Scenario, Trigger, new_trigger
 BELOW_THE_GOALS = 50  # The goals have the order 100 and down (objectives.py).
 SAID_AT_START, SHOWN = 3, 20  # Seconds. The version is said after it (layout.py).
 READ_BEFORE_THE_END = 8  # Seconds. A victory ends the game at once, and takes every message with it.
-ADD = 2
+SET, SUBTRACT = 1, 3  # Operations on a variable.
 _VICTORY, _ACTIVATE = 13, 8  # Effects.
 _DESTROYED, _DEFEATED = 6, 13  # Conditions.
 
 
 class _Lost(TypedDict):
-    screen: str  # With {} for the counter.
+    screen: str  # With {} where those who still live are counted.
     full: str
     message: str
 
@@ -100,14 +100,17 @@ def _dear(wins: list[Trigger]) -> list[int]:
     )
 
 
-def _count(scenario: Scenario, reader: Reader, things: list[int], words: _Lost) -> None:
+def _living(scenario: Scenario, reader: Reader, things: list[int]) -> str:
+    """Count how many of the things are left, and return what shows the number."""
     variable = reader.variable()
-    _ = scenario.trigger_manager.add_variable("Lost", variable)
+    _ = scenario.trigger_manager.add_variable("Alive", variable)
+    all_there = new_trigger(scenario, "All are alive at the start")
+    _ = all_there.new_effect.change_variable(quantity=len(things), operation=SET, variable=variable)
     for thing in things:
-        dead = new_trigger(scenario, "Lost counted")
+        dead = new_trigger(scenario, "One has died")
         _ = dead.new_condition.destroy_object(unit_object=thing)
-        _ = dead.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
-    _objective(scenario, words["screen"].format(f"<Lost>/{len(things)}"), BELOW_THE_GOALS, words["full"])
+        _ = dead.new_effect.change_variable(quantity=1, operation=SUBTRACT, variable=variable)
+    return f"<Alive>/{len(things)}"
 
 
 def _tell_before_the_end(scenario: Scenario, person: int, lost: Trigger, message: str) -> Trigger:
@@ -155,10 +158,13 @@ def _whoever_is_first(scenario: Scenario, person: int, told: list[Trigger], over
 
 
 def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None:
-    """Show how many of those are dead whose death wins for an opponent, and say why when he wins."""
+    """Say who must survive, because their death wins for an opponent, and why when he wins."""
     wins = _wins_for_others(scenario, person)
     things = _dear(wins)
-    _count(scenario, reader, things, words)
+    says = words["screen"]
+    if "{}" in says:
+        says = says.format(_living(scenario, reader, things))
+    _objective(scenario, says, BELOW_THE_GOALS, words["full"])
     told = [
         trigger
         for trigger in wins

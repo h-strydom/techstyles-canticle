@@ -68,6 +68,8 @@ LINES: dict[str, list[tuple[str, str]]] = {
         ("A village has joined you", "A village has joined you"),
         ("Axemen have joined you", "An Axeman has joined you"),
         ("A Light Transport has joined you", "A Light Transport has joined you"),
+        ("A Blind Lame Priest has joined you", "A Blind Lame Priest has joined you"),
+        ("A Blind Lame Priest has joined you", "A Blind Lame Priest has joined you"),
     ],
     "yamato-3": [
         ("A House, a Heavy Transport and a Priest have joined you", "A camp has joined you"),
@@ -403,9 +405,9 @@ def _group_of(mission: str, text: str) -> tuple[list[Thing], tuple[Trigger, ...]
     return _wanted(mission, group), _switched(mission, group)
 
 
-@pytest.mark.parametrize(("mission", "text"), [("yamato-1", "A Light Transport"), ("imperium-romanum-2", "Villagers")])
+@pytest.mark.parametrize(("mission", "text"), [("imperium-romanum-2", "Villagers")])
 def test_what_is_yours_from_the_start_is_not_news(mission: str, text: str) -> None:
-    """The Assassins: a Priest sees the Light Transport from the start, and its line stood there before any move."""
+    """Villagers near a tower of yours are yours at once, and their line stood there before any move."""
     things, started = _group_of(mission, text)
     for second in range(5):
         assert _played(mission, {second: _having(things)}, started) == []

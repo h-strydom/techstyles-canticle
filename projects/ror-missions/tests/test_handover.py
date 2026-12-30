@@ -13,6 +13,7 @@ from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignor
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions.camps import BUILDINGS, CAPTURED, NATURE, WALLS, gaia
+from ror_missions.changes import found_later
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
 from ror_missions.goals import you
@@ -25,11 +26,11 @@ from scenarios.library import Scenario, Trigger, blank
 
 MISSIONS = {short_name(mission): load(mission) for mission in all_missions(KEPT)}
 CRETE = "glory-of-greece-3"
-# The missions with a camp of nobody that has a building, and how many such camps each has.
+# The missions with a camp of nobody that has a building, and how many camps a trigger hands over in each.
 CAMPS = {
     **{CRETE: 1, "reign-of-the-hittites-2": 4, "glory-of-greece-5": 1},
     **{"voices-of-babylon-2": 1, "voices-of-babylon-5": 1, "voices-of-babylon-6": 5},
-    **{"yamato-1": 1, "yamato-3": 4, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
+    **{"yamato-1": 3, "yamato-3": 4, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
 WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
@@ -119,7 +120,7 @@ def test_the_person_gets_every_building_of_nobody_and_nothing_else_of_nature(mis
     neutral = MISSIONS[mission].neutral
     given = _given(scenario, triggers)
     assert {ids[thing.id] for thing in neutral if object_name(thing.kind) in BUILDINGS} <= given
-    assert given <= {ids[thing.id] for thing in gaia(neutral)[0]}
+    assert given <= {ids[thing.id] for thing in (*gaia(neutral)[0], *found_later(MISSIONS[mission], mission))}
     owned = _named(scenario, triggers, EffectId.CHANGE_OWNERSHIP)
     removed = _named(scenario, triggers, EffectId.REMOVE_OBJECT)
     assert len(owned) + len(removed) == len(given)  # Nothing twice, and nothing in both ways.
@@ -132,7 +133,8 @@ def test_a_camp_comes_from_4_tiles_beside_each_of_its_things_and_from_no_farther
     """One rectangle round the camp of Crete gave it from 17 tiles away, before the person had found it."""
     scenario, ids, triggers = _handed(mission)
     original = MISSIONS[mission]
-    places = {ids[thing.id]: (int(thing.x), int(thing.y)) for thing in original.neutral if thing.id in ids}
+    nobodys = (*original.neutral, *found_later(original, mission))
+    places = {ids[thing.id]: (int(thing.x), int(thing.y)) for thing in nobodys if thing.id in ids}
     for trigger in triggers:
         camp = [places[number] for number in _given(scenario, [trigger])]
         seen = {tile for area in _areas(trigger) for tile in area}
@@ -165,7 +167,8 @@ def test_the_town_of_crete_comes_whole() -> None:
 def test_it_waits_for_the_person_to_come_near(mission: str) -> None:
     """It goes only from nobody to the person, and no thing of his stands near enough at the start."""
     _, _, triggers = _handed(mission)
-    mine = MISSIONS[mission].players[0].objects
+    waiting = found_later(MISSIONS[mission], mission)
+    mine = [thing for thing in MISSIONS[mission].players[0].objects if thing not in waiting]
     for trigger in triggers:
         kinds = [each.condition_type for each in trigger.conditions]
         assert kinds[::2] == [ConditionId.OBJECTS_IN_AREA] * len(kinds[::2])

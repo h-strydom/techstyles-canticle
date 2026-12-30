@@ -4,9 +4,6 @@
   },
   "yamato-2": {
     "2": {
-      "town": {"villagers": 3, "gather": [0, 100, 0, 0], "builds": {}, "ages": {}},
-      "researches": ["War Galley"],
-      "trains": {"Scout Ship": 3},
       "guards": 1,
       "attack": {
         "first": 4,

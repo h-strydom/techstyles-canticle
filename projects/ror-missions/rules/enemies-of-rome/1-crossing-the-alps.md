@@ -114,7 +114,7 @@ Read from the original with the SHA-256 `66f583265cceff132649cf52c812de523dfb895
 
 ### Differences from the original
 
-- An objective counts Hannibal and the elephants lost from the start, and a message says why when one dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
+- An objective says from the start that Hannibal and both elephants must survive, and a message says why when one dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
 - The Discovery becomes Ruins. No goal depends on it.
 
 ## 4. Intended behaviour
