@@ -51,11 +51,11 @@ Commits that someone else may have are never rewritten: no rebase and no forced 
 
 ### COM-6
 
-Agents commit at sensible points. Only the owner pushes to GitHub.
+Agents commit at sensible points. The agent that hands a version over pushes it to GitHub too: only `main`, and only the commit that `exchange` has accepted.
 
-- Source: none. See decisions [0002](decisions/0002-agents-commit-owner-pushes.md) and [0008](decisions/0008-owners-copy-is-on-the-pc.md).
+- Source: none. See decisions [0002](decisions/0002-agents-commit-owner-pushes.md), [0042](decisions/0042-agents-push-checked-versions.md) and [0008](decisions/0008-owners-copy-is-on-the-pc.md).
 - Mark: our own judgement
-- Check: reviewer. The agents' copy also has no working push address.
+- Check: reviewer. `exchange` runs all checks before it accepts a commit.
 
 ### COM-7
 

@@ -28,7 +28,7 @@ Can a computer player that sees only what a player can see stay competent in sit
 2. An agent does the work on its own branch and commits it with tests. For research, it first writes a plan.
 3. The checks run. Another agent reviews changes to the tools.
 4. Finished work goes to the owner's copy when the owner takes it.
-5. The owner plays or runs it, and pushes to GitHub.
+5. It goes to GitHub, and the owner plays or runs it.
 
 ## Check your work
 
