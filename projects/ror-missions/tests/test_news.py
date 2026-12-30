@@ -12,7 +12,7 @@ from ror_missions.release import misnumbered
 HEAD = "# Changelog\n\n- A rule, not a line.\n\n## Unreleased\n"
 OLD = HEAD + "\n## 1 - 2027-01-01\n\n### Added\n\n- Rocks differ.\n"
 ONE = "\n## 3 - 2027-01-03\n\n### Added\n\n- Fish are found.\n"
-TWO = "\n## 2 - 2027-01-02\n\n### Fixed\n\n- Trade: the trade works.\n"
+TWO = "\n## 2 - 2027-01-02\n\n### Fixed\n\n- Harbour: the harbour works.\n"
 NEW = OLD.replace(HEAD, HEAD + ONE + TWO)
 
 
@@ -39,7 +39,7 @@ def test_a_take_prints_every_version_since_the_last_one_with_its_headings(root: 
         "- Fish are found.",
         "## 2 - 2027-01-02",
         "### Fixed",
-        "- Trade: the trade works.",
+        "- Harbour: the harbour works.",
     ]
     assert _take_again(root) == ["Version 3. Nothing new since your last `git take`."]
 

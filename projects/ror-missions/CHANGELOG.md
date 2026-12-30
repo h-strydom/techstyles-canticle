@@ -44,8 +44,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Enemy warships wait beside their transport while it loads, except in Voices of Babylon.
 - Enemy transports wait for Slingers, and 30 seconds longer once half loaded, except in Voices of Babylon.
 - Alexander the Great: the Satrapy of Eber-Nari begins its Wonder at minute 35 on every level.
-- Reign of the Hittites is on the mod site; subscribe there to play it.
-- `git take` no longer installs or updates Reign of the Hittites, and shows how to remove it.
+- Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
+- `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
 
 ### Fixed
 
