@@ -24,7 +24,7 @@ LANDERS = [
 ]
 MISSION = ("voices-of-babylon-7", 3)
 PAUSE = 360
-PERFECT = ("voices-of-babylon-2", "voices-of-babylon-4")
+pytestmark = pytest.mark.usefixtures("unapproved")  # The pace of a mission that is not yet approved.
 
 
 @dataclass
@@ -288,13 +288,7 @@ def test_the_warships_wait_at_the_harbour_while_the_men_board() -> None:
     assert "(up-target-point gl-harbour-x " not in sent  # Beside the ship, not where it loads (4354).
 
 
-@pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] in PERFECT])
-def test_a_mission_that_is_perfect_keeps_the_pace_of_its_landings(mission: str, number: int) -> None:
-    """The user calls The Tigris Valley and I Shall Return perfect, with their landings."""
-    assert "timer-triggered 8" not in script_for(load(MISSIONS[mission]), mission, number)
-
-
-@pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] not in PERFECT])
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
 def test_every_kind_that_is_picked_for_a_ship_is_counted_and_ordered_onward(mission: str, number: int) -> None:
     """A Slinger on his way was counted as living and never as on land, so the ship sailed without him."""
     mine = [r.partition("(defconst")[0] for r in rules(script_for(load(MISSIONS[mission]), mission, number))]

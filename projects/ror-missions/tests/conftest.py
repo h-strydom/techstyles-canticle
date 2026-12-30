@@ -4,7 +4,7 @@ import pytest
 from made_mods import build_writes, stand_in
 from made_up import Invented, Person, install, mission_file
 
-from ror_missions import command, layout
+from ror_missions import command, layout, opponents
 
 NOWHERE = (0.0, 0.0, 0.0, 0.0)
 
@@ -45,3 +45,9 @@ def no_news(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(command, "news", list[str])
     monkeypatch.setattr(command, "remember_installed", str)
     monkeypatch.setattr(command, "still_installed", str)
+
+
+@pytest.fixture
+def unapproved(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No mission is approved, so that what was built since then is in its script."""
+    monkeypatch.setattr(opponents, "approved", dict)

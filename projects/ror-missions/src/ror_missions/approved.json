@@ -1,0 +1,67 @@
+{
+  "voices-of-babylon-1": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "2": "7f213b1b6b40d892d4bdbe02deb98d935471b4a6fcaf0be1152ae5a2a29965d7",
+      "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
+    }
+  },
+  "voices-of-babylon-2": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "2": "277425a247305efc9430f91fea954df74272e3bf2fc738309afdec4b4c7cd941",
+      "3": "2ede170f45c16767858df26f74712bbe4fbb30ae46b4eb7261a852c446b4e11b",
+      "4": "f283c5269478d5fbcc7eac51c300ad042cefe47d939ba81ae2f15cbeed13f431"
+    }
+  },
+  "voices-of-babylon-3": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "4": "c82f3d49648b5dbaaef6b4b0847813fee2598b6bbf099ff2589987cc120496a8"
+    }
+  },
+  "voices-of-babylon-4": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "2": "78fc787d277591c9c5960379a930e77a295d00b1286c6fd22bf76234f559869e"
+    }
+  },
+  "voices-of-babylon-5": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {}
+  },
+  "voices-of-babylon-6": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {}
+  },
+  "voices-of-babylon-7": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "2": "dec586616acb0fa7e690f7155539227274475ec321997a0806935ea79d1aded8",
+      "3": "93851ceb92cf8958d106591bea798dcd12b16f330d1452b8a5635a8ca0cd5547"
+    }
+  },
+  "voices-of-babylon-8": {
+    "date": "2026-12-30",
+    "version": 1024,
+    "reason": "The owner answered \"Right\" for this mission.",
+    "scripts": {
+      "2": "f47129ff8b8c46cee7b561296d5602361f38f6e06f66b5b0bf0dc27bb82596d1",
+      "3": "37a577704f54ed1a6ecbfeb0593b2c4123a820dbd9a1e8620ec60ebad65c331e"
+    }
+  }
+}
