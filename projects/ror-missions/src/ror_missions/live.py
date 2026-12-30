@@ -13,7 +13,7 @@ from ror_missions.installed import InstallError, added_files, inspect, names_of
 
 LIST = Path(__file__).with_name("live.json")
 # As it is typed in the top folder, in cmd and in PowerShell. It stands on a line of its own, to be copied.
-REMOVE = "\n    .\\projects\\ror-missions\\install.cmd --remove --only {only}"
+REMOVE = "\n    uv run canticle remove {only}"
 STILL_LOCAL = "{title} is published now, and you still have the local version. {online} {remove}"
 TWICE = "You are subscribed already; until you remove the local one, the game lists it twice."
 ONLINE = "Get it online: {address} (Subscribe)."
@@ -44,7 +44,7 @@ def live_campaigns() -> list[Live]:
     ]
 
 
-def _subscribed(mods: Path, number: int) -> bool:
+def subscribed(mods: Path, number: int) -> bool:
     """Say whether the game has the mod of this number. It calls the folder `<number>_<title>`."""
     return any(folder.is_dir() for folder in (mods / "subscribed").glob(f"{number}_*"))
 
@@ -67,14 +67,14 @@ def _removal(folder: Path, only: str) -> str:
 
 
 def _reminder(mods: Path, live: Live, *, named: bool) -> str | None:
-    local, subscribed = _local(mods, live.title), _subscribed(mods, live.number)
+    local, online_too = _local(mods, live.title), subscribed(mods, live.number)
     online = ONLINE.format(address=live.address)
     if local is None:
-        return None if subscribed or named else f"{live.title} is published now. {online}"
-    if named and not subscribed:  # A version that is not published yet, installed to be tried.
+        return None if online_too or named else f"{live.title} is published now. {online}"
+    if named and not online_too:  # A version that is not published yet, installed to be tried.
         return None
     remove = _removal(local, live.only)
-    return STILL_LOCAL.format(title=live.title, remove=remove, online=TWICE if subscribed else online)
+    return STILL_LOCAL.format(title=live.title, remove=remove, online=TWICE if online_too else online)
 
 
 def reminders(mods: Path, published: list[Live], *, named: bool) -> list[str]:

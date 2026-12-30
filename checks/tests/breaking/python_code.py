@@ -34,6 +34,12 @@ def project_uses_the_checks(repo: Repo) -> None:
     repo.package("projects/crucible", "from checks import size\n")
 
 
+@refused("LAY-1", "imports", "tools/ may not use cli/")
+def tool_uses_the_command(repo: Repo) -> None:
+    repo.package("cli", "")
+    _add(repo, "import cli\n")
+
+
 @refused("LAY-2", "imports", "Move the shared part to tools/")
 def project_uses_project(repo: Repo) -> None:
     repo.package("projects/crucible", "")

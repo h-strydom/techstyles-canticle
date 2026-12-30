@@ -13,8 +13,11 @@ LATER = " (published: the online mod may not have this yet)"
 
 
 def said_by_git(root: Path, *words: str) -> str | None:
-    """Return what git says, or nothing when it refuses."""
-    done = subprocess.run(["git", *words], cwd=root, capture_output=True, check=False, encoding="utf-8")
+    """Return what git says, or nothing when it refuses or is not there."""
+    try:
+        done = subprocess.run(["git", *words], cwd=root, capture_output=True, check=False, encoding="utf-8")
+    except FileNotFoundError:
+        return None
     return done.stdout if done.returncode == 0 else None
 
 

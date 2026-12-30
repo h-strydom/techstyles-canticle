@@ -18,6 +18,7 @@ from ror_missions.installed import InstallError, Old, inspect, is_current, names
 from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.live import live_campaigns, reminders
 from ror_missions.mod import check
+from ror_missions.news import version
 from ror_missions.screens import screen_of
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
@@ -36,7 +37,7 @@ class Wishes:
 
     game: Path | None
     profile: str
-    only: str
+    only: tuple[str, ...]  # Empty for the finished ones.
     remove: bool
     dry_run: bool
     after_take: bool = False  # `git take` runs it, so it says less.
@@ -67,10 +68,10 @@ def build(missions: tuple[Mission, ...], game: Path, work: Path) -> Path:
         print()
 
 
-def _chosen(only: str, *, unfinished: bool = False) -> list[tuple[Mission, ...]]:
+def _chosen(only: tuple[str, ...], *, unfinished: bool = False) -> list[tuple[Mission, ...]]:
     missions = all_missions(KEPT)
     if only:
-        return [one_campaign(missions, only)]
+        return [one_campaign(missions, each) for each in only]
     names = dict.fromkeys(mission.campaign for mission in missions)
     wanted = [name for name in names if unfinished or screen_of(campaign_slug(name)).get("finished", False)]
     return [one_campaign(missions, name) for name in wanted]
@@ -86,7 +87,7 @@ def _game_is_running(*, dry_run: bool) -> bool:
     return bool(runs) and not dry_run
 
 
-def _ours_to_remove(only: str, local: Path) -> list[Old]:
+def _ours_to_remove(only: tuple[str, ...], local: Path) -> list[Old]:
     found: list[Old] = []
     for missions in _chosen(only, unfinished=True):
         for name in names_of(missions[0].campaign):
@@ -157,7 +158,7 @@ def _put_in(wanted: list[Wanted], game: Path, mods: Path) -> None:
         if _game_is_running(dry_run=False):  # The build takes so long that the game may have been started.
             raise InstallError(RUNNING)
         for each, folder, olds in zip(wanted, built, replaced, strict=True):
-            write_marker(folder, campaign_slug(each.title), each.inputs)
+            write_marker(folder, campaign_slug(each.title), each.inputs, version())
             exchange(mods, olds, (folder, local / folder.name), print)
             print(f"{each.title}: {'updated' if olds else 'installed, new'}")
 
@@ -182,7 +183,7 @@ def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
     out = taken_out(mods)
     staying = [each[0].campaign for each in campaigns if campaign_slug(each[0].campaign) in out]
     if staying:
-        print(f"{', '.join(staying)}: taken out by you, install.cmd brings it back.")
+        print(f"{', '.join(staying)}: taken out by you, `uv run canticle install --all` brings it back.")
     return [each for each in campaigns if each[0].campaign not in staying]
 
 
