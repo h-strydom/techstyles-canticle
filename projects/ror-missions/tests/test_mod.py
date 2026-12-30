@@ -1,5 +1,6 @@
 """Makes a campaign with a small book instead of the game's, and reads its files back."""
 
+import gc
 import json
 import shutil
 import struct
@@ -36,6 +37,12 @@ def _other_pins() -> set[str]:
         for pin in screen_of(slug)["missions"]
     )
     return {pin["icon"] for pin in pins if "icon" in pin} - set(HITTITE_PINS)
+
+
+@pytest.fixture(autouse=True)
+def _nothing_stays() -> None:
+    """Collect what the test before built. A campaign leaves millions of objects in circles, and all count as one."""
+    _ = gc.collect()
 
 
 @pytest.fixture
