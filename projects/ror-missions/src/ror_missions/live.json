@@ -4,6 +4,7 @@
   "number": 616710,
   "title": "Reign of the Hittites",
   "only": "hittites",
-  "address": "https://www.ageofempires.com/mods/details/616710/"
+  "address": "https://www.ageofempires.com/mods/details/616710/",
+  "missions": ["Opening Moves", "Raid on Babylon", "The Battle of Kadesh"]
  }
 ]
