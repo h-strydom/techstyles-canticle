@@ -97,8 +97,9 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 - To defeat both tribes is no way of its own: you can never build here ([the rule](../README.md#comfort)). The chieftain is the goal.
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
 - You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.
+- **The two Blind Lame Priests and the Light Transport wait for you as nobody's.** In the file the Priests are yours from the start, and the Transport is nobody's. The owner: "The transport and 2 priests should be gaia units as well". A Priest is yours when a villager, a soldier or a Priest of yours is within 4 tiles of him. The Transport comes by the game's own way, when something of yours sees it: a Priest who has joined does, from 11 tiles away.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
-- **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when the Light Transport that joins you is gone and nothing of yours stands on the chieftain's island. While somebody stands there, the message says only that no Transport is left. Your Blind Lame Priest stands there from the start, at (12, 6), so the mission is lost only once he is gone too.
+- **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when the Light Transport that joins you is gone and nothing of yours stands on the chieftain's island. While somebody stands there, the message says only that no Transport is left. The Priest at (12, 6) is on that island, but while he belongs to nobody he does not count, and without a Transport nobody can come to him.
 
 ## 4. Intended behaviour
 
@@ -118,7 +119,7 @@ Status: proposed
 - **Does** (shown): 59 soldiers in seven groups on the island, the largest around the chieftain at (53, 9).
 - **Does** (assumed): Guard at every place.
 - **Does** (described, Full guide): Follows a single shooter out of its place, so you can lure one group after the other to the Priest who heals you.
-- **You** (shown): Use the hills. Xu Fu cannot do it alone, so find the two disciples who can heal him.
+- **You** (shown): Use the hills. Xu Fu cannot do it alone, so find the two disciples who can heal him. Each waits as nobody's until you come to him.
 - **Settings** (assumed): first attack none; size none, all stand guard; target who comes near; never moves the chieftain.
 
 **Watch in the original:** who comes for Xu Fu at the start, if anybody.
@@ -126,5 +127,7 @@ Status: proposed
 ## 5. Open doubts and known faults
 
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
-- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Both were seen in the game on 2026-12-28. The Light Transport that a Priest sees from the start is yours at once and gets no message.
-- **Seen in the game on 2026-12-28:** the campaign screen, the slide with its voice before and after, and the view on Xu Fu. Both villages and the Axemen join. No attack came until 14:23. It is won by the Chieftain and lost with Xu Fu, and mission 2 opens after the win.
+- **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Both were seen in the game on 2026-12-28. The Priests and the Light Transport get the same message ("A Blind Lame Priest has joined you"), not yet seen in the game.
+- **Seen in the game on 2026-12-28:** the campaign screen, the slide with its voice before and after, and the view on Xu Fu. Both villages and the Axemen join. No attack came until 14:23. It is won by the Chieftain and lost with Xu Fu, and mission 2 opens after the win. The two Priests were yours from the start then, and so was the Transport.
+- **The southern Priest stands in a closed grove** of 11 tiles at (61, 81), as in the original. You reach its edge from the north-east, around (63, 77), which is within 4 tiles of him. Whether that is near enough for him to heal from there is not seen.
+- **Yellow's Temple stands 1.6 tiles from the northern Priest.** Yellow runs the script that stands still, which takes nothing of nobody and has no Priest, and its nearest soldier is 17 tiles away. Not seen in the game.
