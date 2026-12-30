@@ -32,6 +32,7 @@ from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
+from userfolder.profile import NoProfileError
 
 
 class _Options(argparse.Namespace):
@@ -282,7 +283,7 @@ def _installed(wishes: Wishes) -> int:
         if wishes.after_take and done == 0 and (now := remember_installed()):
             print(now)
         return done  # noqa: TRY300 the rest is about what went wrong
-    except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, InstallError, NoProfileError, OSError) as problem:
         if not wishes.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
@@ -337,6 +338,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, NoProfileError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2

@@ -29,6 +29,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- A new tool, `tools/userfolder/clear.cmd`, moves scenarios, campaigns, data mods and campaign banks out of the game, and `clear.cmd --put-back` brings them back.
 - Reign of the Hittites is on the mod site now: subscribe there. `git take` no longer installs or updates it. If you still have the local version, the last line of the take says how to remove it.
 - You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
 - The objectives no longer explain that an enemy Wonder wins when its counter ends.

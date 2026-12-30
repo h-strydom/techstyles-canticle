@@ -18,12 +18,12 @@ from ror_missions.installed import InstallError, Old, inspect, is_current, names
 from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.live import live_campaigns, reminders
 from ror_missions.mod import check
-from ror_missions.profile_folder import find_profile, games_folder
-from ror_missions.removed import keep_out, let_in, taken_out
-from ror_missions.running import game_runs
 from ror_missions.screens import screen_of
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
+from userfolder.profile import NoProfileError, find_profile, games_folder
+from userfolder.removed import keep_out, let_in, taken_out
+from userfolder.running import game_runs
 
 __all__ = ["InstallError", "Wishes", "install", "published_reminders"]
 
@@ -250,5 +250,5 @@ def published_reminders(wishes: Wishes) -> list[str]:
     try:
         profile, _ = find_profile(games_folder(), wishes.profile)
         return reminders(profile / "mods", live_campaigns(), named=bool(wishes.only))
-    except (UnreadableError, InstallError, OSError):  # The install has said why already.
+    except (NoProfileError, InstallError, OSError):  # The install has said why already.
         return []

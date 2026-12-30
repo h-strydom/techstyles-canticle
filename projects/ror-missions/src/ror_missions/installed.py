@@ -12,8 +12,8 @@ from typing import cast
 
 from ror_missions.contents import files_in, fingerprint
 from ror_missions.documents import campaign_slug
+from userfolder.marker import MARKER
 
-MARKER = "canticle-install.json"
 OURS = "Canticle"
 SOUND = "canticle_"  # The name of every sound of ours begins like this.
 FORMER_NAMES: dict[str, tuple[str, ...]] = {}  # Folders that we gave a campaign before. A rename of ours adds here.
