@@ -35,7 +35,7 @@
       "trains": {"Cavalry": 10, "Scout": 5},
       "guards": 2,
       "attack": {
-        "first": 14,
+        "first": 15,
         "pause": 6,
         "size": [3, 8],
         "grows": 1,
@@ -105,7 +105,7 @@
         "camp": [132, 97]
       },
       "fleet": {"first": 6, "pause": 5, "size": 3, "at": ["warships", "boats", "docks"]},
-      "landing": {"first": 9, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4, "wood": 300}
+      "landing": {"first": 14, "pause": 7, "size": 8, "near": 50, "room": 10, "guards": 4, "wood": 300}
     }
   },
   "the-rise-of-rome-3": {
@@ -274,7 +274,7 @@
         "at": ["docks", "boats", "warships"],
         "how": "ships"
       },
-      "landing": {"harbour": [94, 96], "first": 10, "pause": 6, "size": 5, "guards": 4, "wood": 300, "keeps_yards": true}
+      "landing": {"harbour": [94, 96], "first": 14, "pause": 6, "size": 5, "guards": 4, "wood": 300, "keeps_yards": true}
     },
     "3": {
       "town": {"villagers": 12, "gather": [45, 40, 15, 0], "builds": {"Government Center": 1, "Barracks": 1, "Dock": 1}, "ages": {"Iron Age": 22}},

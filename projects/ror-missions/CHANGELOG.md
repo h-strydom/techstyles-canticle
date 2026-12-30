@@ -55,6 +55,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The Mountain Temple: the first attack comes at minute 10 on Moderate and 7:30 on Hard, the first landing at minute 14 and 10:30.
 - Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
 - `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
+- The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
+- Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
 
 ### Fixed
