@@ -257,6 +257,10 @@ The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to ene
 
 Nobody wins by an alliance: our maps count only the goals of the mission. In [our second look](../tries.md#the-second-look) an order to attack an ally did nothing, so attacking cannot begin the war. Not known before a test: what an ally shows you of his land.
 
+### Locked alliances
+
+**Alliances are locked in every mission** (the owner, 2026-12-30: "otherwise you can unfriend red and cheat the map"): no stance can be changed by hand. Coup is the one exception, because there you may end your alliance with the Soga yourself. The goals of every mission are triggers of ours, so a won mission does not depend on the game's allied victory, and no mission but Coup asks you to send anything or changes a stance by a trigger. What the lock does in the game must be seen ([try 115](../tries.md)).
+
 ### Landings
 
 **Computer players must be able to land soldiers from ships.** The owner saw two missions where they do, and guides tell it of thirteen more. So this is no wish for later. Without it these missions lose their main danger, or much of it. Our orders to transports landed nobody in earlier tests ([F-0013](../../../research/findings/F-0013-transports-do-not-land-by-order.md)). In [a rehearsal](../tries.md#what-the-rehearsal-showed) a script of ours landed four soldiers on a beach. The game did not do it by itself. The part for the missions is written, and its [test](../tries.md#landing) was good on 2026-12-27. Seventeen opponents in fifteen missions use it, so that a look in the game shows it: Ascent of Egypt 10 and 11, Glory of Greece 5, Voices of Babylon 2, 4 and 7, Yamato 4 and 6, The Rise of Rome 2, The First Punic War 2 and 3, Ave Caesar 1, and Imperium Romanum 1, 2 and 4.

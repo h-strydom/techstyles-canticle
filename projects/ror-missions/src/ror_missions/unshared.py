@@ -18,6 +18,7 @@ from scenarios.library import Scenario, new_trigger
 def part(scenario: Scenario, one: int, other: int) -> None:
     """Write the trigger that stops the shared sight of two players."""
     trigger = new_trigger(scenario, f"players {one} and {other} do not share what they see")
+    _ = trigger.new_condition.timer(timer=1)
     for source, target in ((one, other), (other, one)):
         _ = trigger.new_effect.set_player_visibility(
             source_player=source, target_player=target, visibility_state=VisibilityState.INVISIBLE

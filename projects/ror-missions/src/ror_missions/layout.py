@@ -89,6 +89,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
         size, [_seat(player, script_for(original, mission, player.number)) for player in original.players]
     )
     _set_stances(scenario, original.players)
+    scenario.option_manager.lock_teams = changes.tribute(mission) is None  # Or an ally could be cheated.
     for player in original.players:
         set_colour(scenario, player.number, colour_in_rome(player, original.players))
         scenario.player_manager.players[player.number].allied_victory = player.wins_with_allies
