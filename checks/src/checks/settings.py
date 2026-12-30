@@ -3,7 +3,7 @@
 import re
 
 # LAY-6. A new top folder needs a decision record, and then its name here.
-TOP_FOLDERS = frozenset({".github", "ai", "borrowed", "checks", "projects", "research", "standards", "tools"})
+TOP_FOLDERS = frozenset({".github", "ai", "borrowed", "checks", "cli", "projects", "research", "standards", "tools"})
 REFUSED_FOLDER_NAMES = frozenset({"common", "helper", "helpers", "misc", "util", "utils"})
 
 # SIZ-1. Blank lines and comments do not count.
@@ -109,10 +109,8 @@ KNOWN_FILES = frozenset(
         *("package-lock.json", "tsconfig.json", "biome.json", ".oxlintrc.json", ".npmrc"),
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
-        # A player double-clicks it on Windows. It only starts the install command; `private` and `secrets` read it.
-        "projects/ror-missions/install.cmd",
-        # The same for the tool that clears the player's folder.
-        "tools/userfolder/clear.cmd",
+        # A player double-clicks it on Windows. It only starts `uv run canticle`; `private` and `secrets` read it.
+        "canticle.cmd",
         # `git take` runs it with git's own sh. It only starts the install command (decision 0020).
         "after-take.sh",
     }
@@ -151,6 +149,7 @@ MAY_USE = {
     "projects": frozenset({"projects", "tools"}),
     "research": frozenset({"research", "ai", "tools"}),
     "checks": frozenset({"checks"}),
+    "cli": frozenset({"cli", "tools", "projects"}),  # Decision 0043. Nothing imports from it.
 }
 
 # BOR-5. The one folder for the games' own art.

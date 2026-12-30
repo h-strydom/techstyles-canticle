@@ -44,13 +44,14 @@ def _files(mod: Path) -> dict[str, Path]:
     return {name: path for name, path in files_in(mod).items() if name != MARKER}
 
 
-def write_marker(mod: Path, campaign: str, inputs: str) -> None:
+def write_marker(mod: Path, campaign: str, inputs: str, version: str | None = None) -> None:
     """Mark a built mod as ours, with its name, what it was built from, and every file that it has."""
     marker = {
         "installed_by": OURS,
         "campaign": campaign,
         "folder": mod.name,
         "inputs": inputs,
+        "version": version,
         "files": {name: fingerprint(path) for name, path in _files(mod).items()},
     }
     _ = (mod / MARKER).write_text(json.dumps(marker, indent=1) + "\n", encoding="utf-8")
@@ -67,6 +68,15 @@ def _marker(mod: Path) -> dict[str, object] | None:
     if values.get("installed_by") != OURS or not named or not isinstance(values.get("files"), dict):
         return None
     return values
+
+
+def installed_version(mod: Path) -> str:
+    """Return the version that our marker names. Nothing for a folder without one, or an older install."""
+    try:
+        marker = _marker(mod)
+    except OSError:
+        return ""
+    return str((marker or {}).get("version") or "")
 
 
 def _stays(mod: Path, why: str) -> InstallError:

@@ -21,9 +21,9 @@ from userfolder.words import left_alone, listing
 
 RUNNING = "The game is running. Close Age of Empires II DE, then try again. Nothing was changed."
 UNKNOWN = "Windows did not say whether the game runs. Make sure that it is closed."
-CLEAR = r".\tools\userfolder\clear.cmd"  # As it is typed in the top folder, in cmd and in PowerShell.
+CANTICLE = "uv run canticle"  # As it is typed in the top folder.
 STAYS_OUT = "`git take` does not bring back a campaign of ours that you cleared."
-BRING_BACK = r"projects\ror-missions\install.cmd does, a published one only with --only NAME. Better subscribe to it."
+BRING_BACK = f"`{CANTICLE} install --all` does, a published one only by its name. Better subscribe to it."
 
 
 class _Options(argparse.Namespace):
@@ -110,7 +110,7 @@ def _bank(options: _Options, profile: Path) -> tuple[Values | None, list[str]]:
 def _command(options: _Options, profile: Path, choice: str, words: str) -> str:
     """Return the command as it is typed, for the same folder as this run."""
     which = f' --profile "{profile.absolute()}"' if options.profile or choice else ""
-    return f"    {CLEAR} {words}{which}"
+    return f"    {CANTICLE} {words}{which}"
 
 
 def _clear(options: _Options) -> int:
@@ -139,7 +139,7 @@ def _move(options: _Options, profile: Path, choice: str, items: list[Item], valu
     if _in_the_way(dry_run=False):  # It may have been started while the question waited.
         print(RUNNING)
         return 2
-    back = _command(options, profile, choice, "--put-back")
+    back = _command(options, profile, choice, "put-back")
     try:
         folder = clear(profile, items, values, datetime.now().astimezone())
     except ChangedError as problem:
@@ -175,10 +175,10 @@ def _put_back(options: _Options) -> int:
         print(f"Not put back, and still in {folder}:")
         print("\n".join(f"  {each}" for each in done.not_back))
         print("To try these again:")
-        print(_command(options, profile, choice, f"--put-back {folder.name}"))
+        print(_command(options, profile, choice, f"put-back {folder.name}"))
     if older := len([each for each in folders if each != folder]):
         print(f"Other runs that are still cleared: {older}. For the one before:")
-        print(_command(options, profile, choice, "--put-back"))
+        print(_command(options, profile, choice, "put-back"))
     return 0
 
 

@@ -289,7 +289,7 @@ def test_a_run_with_something_in_the_way_does_not_hide_the_older_one(
     _write(profile, TAKEN[4], b"new")
     _ = capsys.readouterr()
     assert _run(profile, "--put-back") == 0
-    assert f"--put-back {newest}" in capsys.readouterr().out
+    assert f"uv run canticle put-back {newest}" in capsys.readouterr().out
     assert _run(profile, "--put-back") == 0
     assert (profile / SCENARIO).is_file()
     shutil.rmtree(profile / DATA)
@@ -316,7 +316,7 @@ def test_the_printed_command_names_the_folder_that_was_asked_for(
 ) -> None:
     assert _run(profile) == 0
     said = capsys.readouterr().out.splitlines()
-    assert [line for line in said if "--put-back" in line and f'--profile "{profile}"' in line]
+    assert [line for line in said if "canticle put-back" in line and f'--profile "{profile}"' in line]
 
 
 def test_a_stop_half_way_keeps_git_take_from_installing_it_again(

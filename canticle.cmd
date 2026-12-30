@@ -1,10 +1,10 @@
 @echo off
-rem Double-click: builds the finished campaigns and installs them in Age of Empires II DE.
-rem Options go through, for example: install.cmd --remove
-pushd "%~dp0..\.."
+rem Double-click: opens the menu that installs, removes and clears.
+rem Words go through, for example: canticle.cmd install egypt
+pushd "%~dp0"
 where uv >nul 2>nul
 if errorlevel 1 goto no_uv
-uv run --package ror-missions ror-missions install %*
+uv run canticle %*
 set "result=%errorlevel%"
 goto done
 :no_uv

@@ -18,7 +18,7 @@ def test_git_take_does_not_bring_back_what_was_taken_out(profile: Path, capsys: 
     assert _ours(profile) == []
     said = [line for line in capsys.readouterr().out.splitlines() if HITTITES in line]
     assert len(said) == 1
-    assert "install.cmd" in said[0]
+    assert "canticle install" in said[0]
 
 
 @pytest.mark.parametrize("by_hand", [[], ["--only", "hittites"]])
