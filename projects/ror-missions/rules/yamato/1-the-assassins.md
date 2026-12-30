@@ -2,7 +2,7 @@
 
 [Yamato, Empire of the Rising Sun](../README.md), mission 1.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 757b0d5d7e3d7a76 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 3a4336bc85167242 -->
 
 ## 1. Factions
 
@@ -22,8 +22,8 @@ Here the stances differ from the original:
 
 | Who | Towards | In the original | Here | Why |
 |---|---|---|---|---|
-| **You**, Xu Fu (1) | Jomon Tribes (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 | **You**, Xu Fu (1) | Jomon Tribes (3) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| Jomon Tribes (2) | **You**, Xu Fu (1) | enemy | neutral | The owner: "Red can be neutral". The villages have no soldier and train none. |
 
 On the map for **You**, Xu Fu (1):
 
@@ -96,7 +96,9 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 - An objective says from the start that Xu Fu must survive, and a message says why when he dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
 - To defeat both tribes is no way of its own: you can never build here ([the rule](../README.md#comfort)). The chieftain is the goal.
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
-- You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.
+- You see both tribes as neutral, and they see you as an enemy. Yellow is your enemy here both ways, because your units would not fight back in Return of Rome.
+- **Red is neutral both ways**, by the owner's word: "Red can be neutral". It stays the ally of yellow, and the death of Xu Fu still wins for it.
+- **Red trains nothing.** The file gives it no soldier, and ours gives it none either. Its script orders nothing.
 - **The two Blind Lame Priests and the Light Transport wait for you as nobody's.** In the file the Priests are yours from the start, and the Transport is nobody's. The owner: "The transport and 2 priests should be gaia units as well". A Priest is yours when a villager, a soldier or a Priest of yours is within 4 tiles of him. The Transport comes by the game's own way, when something of yours sees it: a Priest who has joined does, from 11 tiles away.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 - **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when the Light Transport that joins you is gone and nothing of yours stands on the chieftain's island. While somebody stands there, the message says only that no Transport is left. The Priest at (12, 6) is on that island, but while he belongs to nobody he does not count, and without a Transport nobody can come to him.
@@ -109,9 +111,8 @@ Status: proposed
 
 - **Goal** (shown): Kill Xu Fu and his soldiers.
 - **Does** (shown): Owns the villages, with 83 Houses and four Barracks. Nobody works or fights there at the start.
-- **Does** (assumed): Trains a few soldiers with its first resources, and defends the villages.
 - **Does** (described, Full guide): Its empty Barracks and Archery Range in the west become yours when you come, and you can train Archers there.
-- **Settings** (assumed): first attack none; size none, and it trains up to 4 Clubmen from what it has; target who enters a village; never goes looking for you.
+- **Settings** (assumed): first attack none; size none; target nobody; never trains, attacks or goes looking for you.
 
 ### Jomon Tribes (3), yellow, Yamato
 
@@ -126,6 +127,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
+- **A neutral red is not seen in the game.** Its Watch Tower is all that could fight, and nobody has seen what it does to a neutral ([try 113](../../tries.md#what-the-tests-answer)). Nor whether your soldiers attack its villages by themselves, which they must not ([try 114](../../tries.md#what-the-tests-answer)), or whether the death of Xu Fu still ends the game when its winner is neutral ([try 115](../../tries.md#what-the-tests-answer)).
 - **Since 2026-12-27 the town that you find looks like your own**, in architecture and age: its buildings are made anew as yours, and the chat names each one. Walls keep the look of nobody ([Gaia](../README.md#gaia)). Not seen in this mission.
 - **When something joins you**, a message in the middle of the screen says so: "A village has joined you", "Axemen have joined you". With one of a group it names one ([Gaia](../README.md#gaia)). Both were seen in the game on 2026-12-28. The Priests and the Light Transport get the same message ("A Blind Lame Priest has joined you"), not yet seen in the game.
 - **Seen in the game on 2026-12-28:** the campaign screen, the slide with its voice before and after, and the view on Xu Fu. Both villages and the Axemen join. No attack came until 14:23. It is won by the Chieftain and lost with Xu Fu, and mission 2 opens after the win. The two Priests were yours from the start then, and so was the Transport.

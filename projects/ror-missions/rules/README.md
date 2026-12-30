@@ -248,7 +248,8 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 In the original, a neutral player answers an attack, and you attack him as he is. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. So:
 
 - **An opponent who is neutral in the original starts as your enemy**, both ways, except where a mission is about peace. The owner, 2026-12-29: "Babylon 1: start as enemies", and of the Canaanites in [Trade](ascent-of-egypt/7-trade.md): "make them enemies here as well".
-- The one exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
+- One exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
+- The other is red of [The Assassins](yamato/1-the-assassins.md), neutral both ways by the owner's word: "Red can be neutral". It has no soldier and trains none, so only its buildings stand there.
 - Computer players who are neutral to each other are allies.
 
 Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.

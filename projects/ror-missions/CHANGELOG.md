@@ -37,6 +37,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 ### Changed
 
 - All missions have far fewer small plants, and none beside units or buildings at the start.
+- The Assassins: red is neutral and trains no soldiers.
 - Island Hopping: red trains nothing and attacks only with the ships it starts with.
 - Objectives say who must survive, and Xenophon's March counts the first villagers alive.
 - The Assassins: both Blind Lame Priests and the Light Transport join only when you reach them.

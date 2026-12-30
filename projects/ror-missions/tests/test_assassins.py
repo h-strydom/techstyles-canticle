@@ -5,21 +5,28 @@ The owner: "The transport and 2 priests should be gaia units as well".
 
 from functools import cache
 
+from alliance_reading import built_of
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from built_missions import readings
 from mission_reading import MISSIONS
 
+from ror_missions.changes import ALLY, NEUTRAL
 from ror_missions.comfort import Comfort
 from ror_missions.ending import end
+from ror_missions.goals import ENEMY
 from ror_missions.kept import load
 from ror_missions.layout import laid_out, wanted
 from ror_missions.names import object_name
+from ror_missions.opponents import script_for
 from ror_missions.originals import Object
+from ror_missions.our_scripts import script
 from ror_missions.reach import Ground, pieces
 from scenarios.library import Scenario, Trigger
 
 NAME = "yamato-1"
 ORIGINAL = load(MISSIONS[NAME])
+RED, YELLOW = 2, 3
 NEAR = 4  # Tiles around a Priest, as for all that waits (handover.py).
 
 
@@ -99,3 +106,27 @@ def test_no_camp_takes_the_transport_along() -> None:
     assert not [trigger.name for trigger, given in _handing_over() if number in given]
     conditions = [each for trigger, _ in _handing_over() for each in trigger.conditions]
     assert {each.source_player for each in conditions if each.condition_type == ConditionId.OBJECTS_IN_AREA} == {1}
+
+
+def test_red_is_neutral_and_yellow_stays_your_enemy_and_its_ally() -> None:
+    """The owner: "Red can be neutral"."""
+    stances = built_of(readings({NAME: MISSIONS[NAME]})[NAME]).stances
+    assert (stances[1, RED], stances[RED, 1]) == (NEUTRAL, NEUTRAL)
+    assert (stances[1, YELLOW], stances[YELLOW, 1]) == (ENEMY, ENEMY)
+    assert (stances[RED, YELLOW], stances[YELLOW, RED]) == (ALLY, ALLY)
+
+
+def test_red_has_nobody_to_fight_with_and_orders_nothing() -> None:
+    assert script_for(wanted(ORIGINAL, NAME, Comfort()), NAME, RED) == script("still")
+
+
+def test_the_death_of_xu_fu_still_wins_for_red() -> None:
+    triggers: list[Trigger] = _built()[0].trigger_manager.triggers
+    (hero,) = (each for each in ORIGINAL.players[0].objects if object_name(each.kind) == "Xu Fu")
+    number = _built()[1][hero.id]
+    told = [
+        each for each in triggers if any(c.unit_object == number for c in each.conditions) and " wins: " in each.name
+    ]
+    assert told
+    for lost in told:
+        assert [e.source_player for e in lost.effects if e.effect_type == EffectId.DECLARE_VICTORY] == [RED]
