@@ -3,6 +3,7 @@
 import math
 import re
 from functools import cache
+from typing import cast
 
 import pytest
 from mission_reading import campaign_missions, ended, land_of, piece_at
@@ -115,7 +116,8 @@ def test_the_landed_hittites_leave_your_island_alone() -> None:
         r"set-goal gl-errand-off-x (\d+)\)\s*\(set-goal gl-errand-off-y (\d+)\)\s*"
         r"\(up-set-target-point gl-errand-off-x\)\s*\(up-remove-objects 2 44 < (\d+)\)"
     )
-    circles = [tuple(int(str(each)) for each in found) for found in re.findall(drop, _script("3", 4))]
+    drops = cast("list[tuple[str, str, str]]", re.findall(drop, _script("3", 4)))
+    circles = [tuple(int(each) for each in found) for found in drops]
     yours = MISSIONS["3"].players[0].objects
     island = [(each.x, each.y) for each in yours if object_name(each.kind) == "Villager"]
     camp = [(each.x, each.y) for each in yours if each.y > 60]
