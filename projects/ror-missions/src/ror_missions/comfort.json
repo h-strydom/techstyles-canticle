@@ -4,6 +4,7 @@
     "limit": 200,
     "exceptions": {}
   },
+  "damage against buildings": {"on": true, "damage": 5},
   "defeat of all enemies": {
     "on": true,
     "missions": {

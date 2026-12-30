@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
+from ror_missions.against_buildings import hit_buildings_harder
 from ror_missions.allowed import WONDER, wonder_builders
 from ror_missions.changes import Ends, counts_wonders_itself, ends
 from ror_missions.comfort import Comfort
@@ -559,5 +560,6 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             last_longer(scenario, player.number, label(player))
     fast_wonder(scenario, mission)
     find_fish(scenario, original)
+    hit_buildings_harder(scenario, you(original).number, comfort.against_buildings)
     grant(scenario, original, mission)
     return reader

@@ -111,7 +111,10 @@ def test_converts_and_compares(raid: Invented, tmp_path: Path, capsys: pytest.Ca
         out / "the-raids-1.differences.txt"
     ).read_text(encoding="utf-8")
     assert main(["compare", "--campaign", "raids", "--original", "--from", str(game), str(out)]) == 2
-    assert "the population limit is not the original's" in capsys.readouterr().err
+    _ = capsys.readouterr()  # The line shows the first difference only, and the file all of them.
+    assert "the population limit is not the original's" in (out / "the-raids-1.differences.txt").read_text(
+        encoding="utf-8"
+    )
     assert main(["compare", "--campaign", "raids", "--from", str(game), str(out)]) == 0
     assert main(["convert", "--from", str(game), str(out)]) == 2
     assert main(["convert", "--campaign", "nothing", "--from", str(game), str(out)]) == 2

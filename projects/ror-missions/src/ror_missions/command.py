@@ -23,7 +23,7 @@ from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sou
 from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.release import ReleaseError, release
-from ror_missions.suite import beaten
+from ror_missions.suite import beaten, besieged
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.suite.turned import BY_HAND
@@ -205,11 +205,9 @@ def _rules(options: _Options) -> int:
 
 
 def _suite(options: _Options) -> int:
-    played = (*BY_HAND, beaten.ENTRY)
+    played = (*BY_HAND, beaten.ENTRY, besieged.ENTRY)
     # A name before a colon stands for all tests that begin with it.
-    every = (
-        (*ENTRIES, *BY_HAND, beaten.ENTRY) if options.test else ENTRIES
-    )  # A map for a person only when it is asked for.
+    every = (*ENTRIES, *played) if options.test else ENTRIES  # A map for a person only when it is asked for.
     chosen = [entry for entry in every if options.test in ("", entry.name, entry.name.partition(":")[0])]
     if not chosen:
         raise UnreadableError(
