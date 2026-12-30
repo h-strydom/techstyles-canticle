@@ -6,6 +6,7 @@ Sumerians' first wave left four minutes late for want of one who shoots, whom no
 
 import math
 import re
+from typing import cast
 
 import pytest
 from script_model.model import Model
@@ -49,7 +50,7 @@ def test_the_akkadians_hunt_the_gazelles_beside_their_town() -> None:
         if object_name(each.kind) == "Gazelle"
     )
     script = script_for(original, MISSION, 3)
-    reaches = [int(str(each)) for each in re.findall(r"sn-maximum-hunt-drop-distance (\d+)", script)]
+    reaches = [int(each) for each in cast("list[str]", re.findall(r"sn-maximum-hunt-drop-distance (\d+)", script))]
     assert reaches
     assert min(reaches) >= herd[4]
 

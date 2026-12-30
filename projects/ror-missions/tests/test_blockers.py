@@ -140,11 +140,12 @@ def test_a_new_wave_leaves_nobody_of_the_last_one_without_orders(mission: str, n
     (joined,) = (rule for rule in mine if "(up-create-group 0 0 c: joined)" in rule)  # and join.
     assert "!= wave)" in joined
     his = all_settings()[mission][str(number)]
-    if his["attack"].get("how") == "ships" and "as_in_930" not in his:
+    attack = his.get("attack", {})
+    if attack.get("how") == "ships" and "as_in_930" not in his:
         # The ships that are out fill the number of the new wave, so they are searched and not counted on top. The
         # limit of ships keeps all that he has far under what a group holds (ship_limit.py).
         assert "object-data-group-flag == wave" not in pick
-        assert his["attack"].get("size", [1, 1])[1] + his.get("guards", 0) + 4 < HOLDS
+        assert attack.get("size", [1, 1])[1] + his.get("guards", 0) + 4 < HOLDS
         return
     # A group holds 40: the new wave is cut to what fits, and waits where hardly anybody would fit.
     (cut,) = (place for place, rule in enumerate(mine) if "(up-modify-goal gl-wave-size g:- gl-cut)" in rule)

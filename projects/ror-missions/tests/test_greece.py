@@ -2,6 +2,7 @@
 
 import re
 from functools import cache
+from typing import cast
 
 import pytest
 from mission_reading import campaign_missions, ended, picking, rules, sending
@@ -66,7 +67,8 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
     # Only one who shoots may stand before them (bowmen.py).
-    found = [each for each in re.findall(r"up-find-local c: (\S+)", picking(_script("2", 2))) if "class" not in each]
+    searched = cast("list[str]", re.findall(r"up-find-local c: (\S+)", picking(_script("2", 2))))
+    found = [each for each in searched if "class" not in each]
     assert next(each for each in found if each not in {"900", "936", "944"}) == "448"
     assert "up-find-local c: 448 " not in picking(_script("1", 2))
 

@@ -2,6 +2,7 @@
 
 import math
 from pathlib import Path
+from typing import final
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -85,6 +86,7 @@ def test_each_wonder_has_a_counter_of_its_own() -> None:
 FOUNDATION, FINISHED = 0, 2  # The states of a building that goes up and of one that stands.
 
 
+@final
 class _Sight:
     """The triggers of the sight, played with the Wonder of one opponent at a spot, or with none."""
 
