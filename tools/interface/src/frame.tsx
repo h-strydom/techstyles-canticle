@@ -50,12 +50,15 @@ export function Frame({
   title,
   note,
   entries,
+  last,
   foot,
   children,
 }: {
   title: string;
   note: string;
   entries: readonly MenuEntry[];
+  /** Stands apart below the others, such as Exit. */
+  last?: MenuEntry;
   foot?: ReactNode;
   children: ReactNode;
 }): ReactNode {
@@ -69,6 +72,11 @@ export function Frame({
         {entries.map((entry) => (
           <Entry key={entry.label} {...entry} />
         ))}
+        {last === undefined ? null : (
+          <div className="menu-end">
+            <Entry {...last} />
+          </div>
+        )}
         {foot === undefined ? null : <div className="menu-foot">{foot}</div>}
       </nav>
       <main className="stage">

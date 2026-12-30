@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   min-height: var(--control);
-  padding: var(--space-1) var(--space-4) var(--space-2);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
   font-size: var(--text-large);
   font-variant: small-caps;
@@ -12,6 +12,10 @@
   background: var(--action);
   border: var(--line-strong) solid var(--gold);
   box-shadow: var(--shadow);
+}
+/* Centred by the capitals, not by the line, which has room for tails that small capitals do not have. */
+.button .steady > span {
+  text-box: trim-both cap alphabetic;
 }
 .button:hover {
   background: var(--action-hover);

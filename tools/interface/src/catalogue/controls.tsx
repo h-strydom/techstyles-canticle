@@ -1,5 +1,21 @@
 import { type ReactNode, useState } from "react";
-import { Button, Card, Dialog, Frame, Hint, PickCard, Slot, Steady, Stepper, Tip } from "../index.ts";
+import {
+  Button,
+  Card,
+  Dialog,
+  Frame,
+  Heading,
+  Hint,
+  NameField,
+  PasteBox,
+  PickCard,
+  Row,
+  Rows,
+  Slot,
+  Steady,
+  Stepper,
+  Tip,
+} from "../index.ts";
 import type { Entry } from "./entry.ts";
 
 const SCALE = ["Lowest", "Low", "Middle", "High", "Higher", "Highest"] as const;
@@ -37,6 +53,37 @@ function DialogSample({ mustAnswer, wide }: { mustAnswer: boolean; wide: boolean
   );
 }
 
+function NameSample({ start }: { start: string }): ReactNode {
+  const [name, setName] = useState(start);
+  return <NameField label="Name of the sample" name={name} onName={setName} />;
+}
+
+function PasteSample(): ReactNode {
+  const [text, setText] = useState("");
+  return (
+    <PasteBox
+      label="A long text"
+      placeholder="Paste it, or drop its file"
+      text={text}
+      onText={setText}
+      onFile={(file) => setText(file.name)}
+    />
+  );
+}
+
+function RowSample({ marked, name }: { marked: boolean; name: string }): ReactNode {
+  return (
+    <Row
+      marked={marked}
+      picture={<span className="sample-picture" />}
+      name={<NameSample start={name} />}
+      about="One line about it, which is cut when it is too long for its row"
+      figures={<b>12</b>}
+      actions={<Button label="Use" look="quiet" onPress={nothing} />}
+    />
+  );
+}
+
 const LONG = "A place with a name that is far too long for the menu";
 
 function FrameSample(): ReactNode {
@@ -58,6 +105,7 @@ function FrameSample(): ReactNode {
           entry(LONG, 120),
           { label: "Closed", unavailable: "Not open yet" },
         ]}
+        last={{ label: "Apart", onOpen: nothing }}
         foot="The foot of the menu"
       >
         <h2>{place}</h2>
@@ -68,6 +116,58 @@ function FrameSample(): ReactNode {
 }
 
 const CONTROLS: Entry[] = [
+  {
+    part: Heading,
+    wide: true,
+    use: "The top of a screen: its name, one line about it, and what can be done with all of it.",
+    states: {
+      "a name alone": <Heading title="Name" />,
+      "with a line and a button": (
+        <Heading title="Name" about="One line about the screen.">
+          <Button label="For all of it" look="quiet" onPress={nothing} />
+        </Heading>
+      ),
+    },
+  },
+  {
+    part: NameField,
+    use: "A name that is changed where it stands. Enter or leaving keeps it, Escape brings the old one back.",
+    states: {
+      short: <NameSample start="A name" />,
+      "too long for it": <NameSample start="A name that is far too long" />,
+    },
+  },
+  {
+    part: PasteBox,
+    wide: true,
+    use: "One line that takes a long text, or a file dropped anywhere in the window.",
+    states: { empty: <PasteSample /> },
+  },
+  {
+    part: Rows,
+    wide: true,
+    use: "Things of one kind under each other, whose columns line up.",
+    states: {
+      "two rows": (
+        <Rows label="Sample rows">
+          <RowSample marked name="The one in use" />
+          <RowSample marked={false} name="Another" />
+        </Rows>
+      ),
+    },
+  },
+  {
+    part: Row,
+    wide: true,
+    use: "A picture, a name with a line about it, figures and buttons. It stands in Rows.",
+    states: {
+      marked: (
+        <Rows label="A marked row">
+          <RowSample marked name="Marked" />
+        </Rows>
+      ),
+    },
+  },
   {
     part: Button,
     use: "Red for the thing to do, parchment for the rest, dashed when it cannot be used, and it says why.",

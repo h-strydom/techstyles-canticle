@@ -73,3 +73,11 @@ A web page is only the frame of a program: an `index.html` in the `src/` of a pa
 - Source: [Vite, index.html](https://vite.dev/guide/#index-html-and-project-root)
 - Mark: our own judgement
 - Check: in place (`pages`) for what a page holds, and the full run builds each page. A settings file of the builder is refused as for the other programs ([CHK-4](checks.md#chk-4)).
+
+### UI-10
+
+Screens are square and ordered: what belongs together shares its left and right edges, buttons of one kind have one width and height in every row, text stands in the middle of its button, and equal gaps come from named values. Measure the boxes; the eye is not enough.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer

@@ -1,6 +1,36 @@
 /* What every page of ours shares. The font, the text and the focus ring. */
 @import "./tokens.css";
 
+/* The letters of every screen come along, so that each computer draws the same widths. */
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src: url("../../../borrowed/tex-gyre-pagella/texgyrepagella-regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: italic;
+  font-weight: normal;
+  font-display: block;
+  src: url("../../../borrowed/tex-gyre-pagella/texgyrepagella-italic.otf") format("opentype");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: normal;
+  font-weight: bold;
+  font-display: block;
+  src: url("../../../borrowed/tex-gyre-pagella/texgyrepagella-bold.otf") format("opentype");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: italic;
+  font-weight: bold;
+  font-display: block;
+  src: url("../../../borrowed/tex-gyre-pagella/texgyrepagella-bolditalic.otf") format("opentype");
+}
+
 * {
   box-sizing: border-box;
 }

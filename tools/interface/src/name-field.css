@@ -1,0 +1,21 @@
+.name-field {
+  width: min(100%, var(--name-width));
+  margin-left: calc(-1 * var(--space-2) - var(--line));
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: var(--text-figure);
+  font-variant: small-caps;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  background: transparent;
+  border: var(--line) solid transparent;
+  border-bottom: var(--line) dashed var(--edge);
+}
+.name-field:hover {
+  background: var(--raised);
+}
+.name-field:focus {
+  background: var(--raised);
+  border: var(--line) solid var(--edge-dark);
+  outline: var(--focus);
+}
