@@ -20,8 +20,10 @@ SIZE = 120
 WEST, EAST, NORTH, SOUTH = 70, 100, 45, 75
 # The kinds of the original.
 TOWN_CENTER, HOUSE, VILLAGER, WALL, TOWER, CLUBMAN = 109, 70, 83, 72, 79, 73
-BARRACKS, RANGE, SIEGE_WORKSHOP, STORAGE_PIT, GRANARY = 12, 87, 49, 103, 68
-VARIANTS = {"plain": (False, False), "siege": (True, False), "defenders": (False, True)}  # Siege, and men at the wall.
+BARRACKS, RANGE, SIEGE_WORKSHOP, STORAGE_PIT, GRANARY, ACADEMY = 12, 87, 49, 103, 68, 0
+# Without siege weapons and with Hoplites and Bowmen, the wave breaks the wall by hand (#4335).
+VARIANTS = ("plain", "siege", "defenders", "hoplites", "gap")
+GAP = range(WEST + 4, WEST + 7)  # Tiles of the north side that are open in `gap`, beside the corner that waves reach.
 
 
 def _wall() -> Iterator[tuple[int, int]]:
@@ -41,18 +43,18 @@ def _towers() -> Iterator[tuple[int, int]]:
         yield (EAST - 2, y)
 
 
-def _town(defenders: bool) -> Iterator[tuple[int, int, int]]:
+def _town(defenders: bool, *, gap: bool) -> Iterator[tuple[int, int, int]]:
     yield TOWN_CENTER, 87, 60
     yield from ((HOUSE, x, y) for x in (78, 82, 92) for y in (50, 70))
     yield from ((VILLAGER, x, y) for x in range(82, 92, 2) for y in (54, 56, 65, 67))
-    yield from ((WALL, x, y) for x, y in _wall())
+    yield from ((WALL, x, y) for x, y in _wall() if not (gap and y == NORTH and x in GAP))
     yield from ((TOWER, x, y) for x, y in _towers())
     # Without them nobody of the town stands within 7 tiles of the wall, where a wave fights who is nearest.
     if defenders:
         yield from ((CLUBMAN, WEST + 4, y) for y in range(56, 65, 2))
 
 
-def _camp(siege: bool) -> Iterator[tuple[int, int, int]]:
+def _camp(siege: bool, *, hoplites: bool) -> Iterator[tuple[int, int, int]]:
     yield TOWN_CENTER, 24, 60
     yield BARRACKS, 30, 52
     yield RANGE, 30, 68
@@ -63,15 +65,18 @@ def _camp(siege: bool) -> Iterator[tuple[int, int, int]]:
     yield from ((CLUBMAN, 36, y) for y in range(54, 66))
     if siege:
         yield SIEGE_WORKSHOP, 30, 60
+    if hoplites:
+        yield ACADEMY, 24, 70
 
 
-def _his(siege: bool) -> Settings:
+def _his(siege: bool, *, hoplites: bool) -> Settings:
     attack: Attack = {"first": 3, "pause": 4, "size": [6, 12], "grows": 2, "at": ["villagers", "buildings"]}
     if siege:
         attack["siege"] = 2
+    throwers = {"Stone Thrower": 3} if siege else {}
     return {
         "town": {"villagers": 10, "gather": [50, 30, 20, 0], "builds": {}, "ages": {}},
-        "trains": {"Clubman": 14, **({"Stone Thrower": 3} if siege else {})},
+        "trains": {"Hoplite": 8, "Bowman": 8} if hoplites else {"Clubman": 14, **throwers},
         "attack": attack,
     }
 
@@ -82,11 +87,13 @@ def _objects(things: Iterator[tuple[int, int, int]], first: int) -> tuple[Object
 
 def made(variant: str) -> tuple[Original, Settings]:
     """Give the map of a variant as a mission of the original would be read, and what the attacker does."""
-    siege, defenders = VARIANTS[variant]
+    siege, defenders = variant == "siege", variant == "defenders"
+    hoplites, gap = variant in {"hoplites", "gap"}, variant == "gap"
     base = load(all_missions(KEPT)[0])  # For what a test of its own does not care about.
     one = replace(base.players[0], switched_off=(), switched_off_unknown=(), conditions=(), population=200)
-    town = replace(one, number=1, name="Town", human=True, age="Tool Age", objects=_objects(_town(defenders), 1))
-    age = "Bronze Age" if siege else "Tool Age"
+    things = _objects(_town(defenders, gap=gap), 1)
+    town = replace(one, number=1, name="Town", human=True, age="Tool Age", objects=things)
+    age = "Bronze Age" if siege or hoplites else "Tool Age"
     foe: Player = replace(
         one,
         number=2,
@@ -97,7 +104,8 @@ def made(variant: str) -> tuple[Original, Settings]:
         wood=4000,
         gold=1000,
         stone=200,
-        objects=_objects(_camp(siege), 1000),
+        objects=_objects(_camp(siege, hoplites=hoplites), 1000),
+        switched_off=() if siege else ("Siege Workshop",),  # Or he would get siege weapons at the wall (siege.py).
     )
     original = replace(
         base,
@@ -109,7 +117,7 @@ def made(variant: str) -> tuple[Original, Settings]:
         neutral=(),
         ownerless=(),
     )
-    return original, _his(siege)
+    return original, _his(siege, hoplites=hoplites)
 
 
 def built(variant: str) -> Scenario:

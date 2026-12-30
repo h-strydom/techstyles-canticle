@@ -18,7 +18,7 @@ from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, in
 from ror_missions.facts import facts, summary
 from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
-from ror_missions.install import InstallError, Wishes, install
+from ror_missions.install import InstallError, Wishes, install, published_reminders
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
 from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
@@ -33,6 +33,7 @@ from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
+from userfolder.profile import NoProfileError
 
 
 class _Options(argparse.Namespace):
@@ -274,13 +275,20 @@ def _install(options: _Options) -> int:
     )
     for line in news() if options.after_take else ():
         print(line)
+    done = _installed(wishes)
+    for line in published_reminders(wishes):  # Last, so that it is seen.
+        print(line)
+    return done
+
+
+def _installed(wishes: Wishes) -> int:
     try:
         done = install(wishes)
-        if options.after_take and done == 0 and (now := remember_installed()):
+        if wishes.after_take and done == 0 and (now := remember_installed()):
             print(now)
         return done  # noqa: TRY300 the rest is about what went wrong
-    except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
-        if not options.after_take:
+    except (UnreadableError, DamagedDocumentError, InstallError, NoProfileError, OSError) as problem:
+        if not wishes.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
         why = " ".join(str(problem).split())
@@ -288,7 +296,7 @@ def _install(options: _Options) -> int:
         return 0
     except Exception as problem:  # noqa: BLE001 a player cannot read a traceback, and the file keeps all of it
         print(logged(problem))
-        return 0 if options.after_take else 2
+        return 0 if wishes.after_take else 2
 
 
 _DOERS: dict[str, Callable[[_Options], int]] = {
@@ -334,6 +342,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, NoProfileError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2

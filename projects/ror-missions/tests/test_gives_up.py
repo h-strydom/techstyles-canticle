@@ -4,15 +4,14 @@ The owner, 2026-12-29: "What happens now is it has a full complete town, but no 
 it stays in until you defeat every house." The rules of a script run here on a model of what he has.
 """
 
-import operator
 import re
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from rule_facts import COMPARE, of_goals
 from test_opponents import has_no_mistake
 
 from ror_missions import layout
@@ -50,14 +49,6 @@ SEARCHES = frozenset(
         "reset-group",
     )
 )
-COMPARE: dict[str, Callable[[int, int], bool]] = {
-    "<": operator.lt,
-    ">=": operator.ge,
-    ">": operator.gt,
-    "==": operator.eq,
-    "<=": operator.le,
-    "!=": operator.ne,
-}
 TOWN, BARRACKS = rome_id("Town Center"), rome_id("Barracks")
 HOUSE, TOWER, WONDER = rome_id("House"), rome_id("Watch Tower"), rome_id("Wonder")
 CLUBMAN = str(rome_id("Clubman"))
@@ -91,9 +82,9 @@ class _Player:
 
     def _true(self, fact: str) -> bool:  # noqa: PLR0911 one return for each kind of fact
         words = fact.split()
+        if (held := of_goals(words, self._value)) is not None:
+            return held
         match words:
-            case ["true"]:
-                return True
             case ["can-train" | "can-afford-unit", _]:
                 return self.can
             case ["unit-available", _]:
@@ -102,10 +93,6 @@ class _Player:
                 return COMPARE[how](10, int(value))
             case ["up-group-size", "c:", "wave", how, value]:
                 return COMPARE[how](self.group or 0, int(value))
-            case ["goal", name, value]:
-                return self._value(name) == int(value)
-            case ["up-compare-goal", name, how, value]:
-                return COMPARE[how.removeprefix("c:").removeprefix("g:")](self._value(name), self._value(value))
             case [name, how, value]:
                 return COMPARE[how](
                     {"game-time": self.time, "food-amount": self.food}.get(name, self._army(name)), int(value)

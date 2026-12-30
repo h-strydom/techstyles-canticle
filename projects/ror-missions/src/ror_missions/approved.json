@@ -2,36 +2,39 @@
   "voices-of-babylon-1": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "7f213b1b6b40d892d4bdbe02deb98d935471b4a6fcaf0be1152ae5a2a29965d7",
+      "2": "0b8a60a19889632f7820a44e66d6faf616a4f3dce2c58b10f429adb83376198c",
       "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
-    }
+    },
+    "could_have_siege": [
+      "2"
+    ]
   },
   "voices-of-babylon-2": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission.",
     "scripts": {
-      "2": "29f393e8373a574901f48caecb654a768da79cbe7d585c945644e1bab07d84da",
-      "3": "44a2663fe1432c9b59ac3c195e847ba151733534fd5dbdf73cf512cc8e635407",
-      "4": "0e5e01ff3b58c39fda687f5ce9df7bef14023cc44576fca5c8fed4cfd0aa5662"
+      "2": "277425a247305efc9430f91fea954df74272e3bf2fc738309afdec4b4c7cd941",
+      "3": "2ede170f45c16767858df26f74712bbe4fbb30ae46b4eb7261a852c446b4e11b",
+      "4": "f283c5269478d5fbcc7eac51c300ad042cefe47d939ba81ae2f15cbeed13f431"
     }
   },
   "voices-of-babylon-3": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission.",
     "scripts": {
-      "4": "b136861b021e543004d7631ee7c48f883ea5ea6c7cd7197b47ab8bb4297dee84"
+      "4": "c82f3d49648b5dbaaef6b4b0847813fee2598b6bbf099ff2589987cc120496a8"
     }
   },
   "voices-of-babylon-4": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "78fc787d277591c9c5960379a930e77a295d00b1286c6fd22bf76234f559869e"
+      "2": "29ca212a810be557dbbd4dad304aec9bc215ed207027d44e8011b13ec99c025d"
     }
   },
   "voices-of-babylon-5": {
@@ -49,19 +52,22 @@
   "voices-of-babylon-7": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "818dfe040bf68976da02ab5f25cd06d39af3d7f76b7e093b315e83f6428fd590",
-      "3": "39278b1290b365ad58df4c93dfcd16fab21b48abb584e686e85c4824d9a4316a"
-    }
+      "2": "f20de00b978c83c8df6bf303da6a2c393606b9be42548099dc12b77d8a51a0d4",
+      "3": "93851ceb92cf8958d106591bea798dcd12b16f330d1452b8a5635a8ca0cd5547"
+    },
+    "could_have_siege": [
+      "2"
+    ]
   },
   "voices-of-babylon-8": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "fd641820f281752ae3949bc9273767f9d9915ac6b8302fe7ec44930b51cd2790",
-      "3": "20a53bb75b0c4f4da0313b2904a8fab7cba3a197dbecf95bc98dd705da5f8f98"
+      "2": "f47129ff8b8c46cee7b561296d5602361f38f6e06f66b5b0bf0dc27bb82596d1",
+      "3": "80883178fd3220e5bff98b9981853157c567346fea024a1d09bcbc5389ae3b59"
     }
   }
 }

@@ -12,6 +12,7 @@ members = [
     "tools/orders",
     "tools/scenarios",
     "tools/techtree",
+    "tools/userfolder",
 ]
 
 [tool.ruff]
