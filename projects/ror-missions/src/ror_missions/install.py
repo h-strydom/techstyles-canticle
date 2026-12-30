@@ -250,5 +250,5 @@ def published_reminders(wishes: Wishes) -> list[str]:
     try:
         profile, _ = find_profile(games_folder(), wishes.profile)
         return reminders(profile / "mods", live_campaigns(), named=bool(wishes.only))
-    except (NoProfileError, InstallError, OSError):  # The install has said why already.
+    except (NoProfileError, OSError):  # The install has said why already.
         return []

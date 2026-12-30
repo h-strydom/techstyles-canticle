@@ -79,6 +79,18 @@ def _nothing_added(mod: Path, there: dict[str, Path], ours: set[str]) -> None:
         raise _stays(mod, ADDED.format(file=there[added[0]].relative_to(mod).as_posix()))
 
 
+def added_files(mod: Path) -> list[str]:
+    """Name the files in a mod of ours that we did not put there. None when the folder cannot be read."""
+    try:
+        marker, there = _marker(mod), _files(mod)
+    except OSError:
+        return []
+    if marker is None:
+        return []
+    added = there.keys() - cast("dict[str, object]", marker["files"]).keys()
+    return sorted(there[name].relative_to(mod).as_posix() for name in added)
+
+
 def _looked_at(mod: Path, built: Path | None) -> Old | None:
     there = _files(mod)
     marker = _marker(mod)

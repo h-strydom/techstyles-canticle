@@ -9,11 +9,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from ror_missions.installed import inspect, names_of
+from ror_missions.installed import InstallError, added_files, inspect, names_of
 
 LIST = Path(__file__).with_name("live.json")
-REMOVE = 'uv run --package ror-missions ror-missions install --remove --only "{title}"'
-STILL_LOCAL = "{title} is published now, and you still have the local version. {remove} {online}"
+# As it is typed in the top folder, in cmd and in PowerShell. It stands on a line of its own, to be copied.
+REMOVE = "\n    .\\projects\\ror-missions\\install.cmd --remove --only {only}"
+STILL_LOCAL = "{title} is published now, and you still have the local version. {online} {remove}"
 TWICE = "You are subscribed already; until you remove the local one, the game lists it twice."
 ONLINE = "Get it online: {address} (Subscribe)."
 
@@ -23,13 +24,15 @@ class Live:
     campaign: str
     number: int
     title: str
+    only: str  # What `install --only` takes for it.
     address: str
 
 
 def live_campaigns() -> list[Live]:
     entries = cast("list[dict[str, str | int]]", json.loads(LIST.read_text(encoding="utf-8")))
     return [
-        Live(str(each["campaign"]), int(each["number"]), str(each["title"]), str(each["address"])) for each in entries
+        Live(str(each["campaign"]), int(each["number"]), str(each["title"]), str(each["only"]), str(each["address"]))
+        for each in entries
     ]
 
 
@@ -43,11 +46,16 @@ def _local(mods: Path, title: str) -> Path | None:
     return next((folder for folder in folders if os.path.lexists(folder)), None)
 
 
-def _removal(folder: Path, title: str) -> str:
+def _removal(folder: Path, only: str) -> str:
+    command = REMOVE.format(only=only)
+    try:
+        ours = inspect(folder, None)
+    except InstallError as problem:  # The command would refuse, so say what to do first.
+        added = ", ".join(added_files(folder))
+        first = f"First move your own files out of {folder}: {added}." if added else str(problem)
+        return f"{first} Then remove it with:{command}"
     # `--remove` leaves a folder without our mark alone, so it would be no advice for one.
-    if inspect(folder, None) is None:
-        return f"Remove it: delete the folder {folder}."
-    return f"Remove it: {REMOVE.format(title=title)}"
+    return f"Remove it: delete the folder {folder}." if ours is None else f"Remove it with:{command}"
 
 
 def _reminder(mods: Path, live: Live, *, named: bool) -> str | None:
@@ -57,7 +65,7 @@ def _reminder(mods: Path, live: Live, *, named: bool) -> str | None:
         return None if subscribed or named else f"{live.title} is published now. {online}"
     if named and not subscribed:  # A version that is not published yet, installed to be tried.
         return None
-    remove = _removal(local, live.title)
+    remove = _removal(local, live.only)
     return STILL_LOCAL.format(title=live.title, remove=remove, online=TWICE if subscribed else online)
 
 

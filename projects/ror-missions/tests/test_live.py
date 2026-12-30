@@ -6,14 +6,16 @@ import pytest
 from made_mods import EGYPT, HITTITES, build_writes, files_of, run
 
 from ror_missions import install
-from ror_missions.installed import MARKER
+from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.live import Live, live_campaigns
 from ror_missions.news import new_lines
+from userfolder.marker import MARKER
 
 ADDRESS = "https://www.ageofempires.com/mods/details/616710/"
-LIVE = Live("reign-of-the-hittites", 616710, HITTITES, ADDRESS)
+LIVE = Live("reign-of-the-hittites", 616710, HITTITES, "hittites", ADDRESS)
 SUBSCRIBED = "616710_Reign of the Hittites (AoE1 DE campaign for Return of Rome)"
-REMOVE = ("--remove", "--only", HITTITES)
+REMOVE = ("--remove", "--only", "hittites")
+TYPED = r".\projects\ror-missions\install.cmd --remove --only hittites"
 
 
 def _publish(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -47,10 +49,10 @@ def test_a_take_keeps_the_local_copy_and_says_last_how_to_remove_it(
     for _ in range(2):  # At every take, until the local copy is gone.
         said = _take(profile, capsys)
         assert files_of(profile / "mods" / "local") == before
-        assert [HITTITES in line for line in said] == [False] * (len(said) - 1) + [True]
-        assert f'--remove --only "{HITTITES}"' in said[-1]
-        assert (ADDRESS in said[-1]) is not subscribed
-        assert ("twice" in said[-1]) is subscribed
+        assert said[-1].strip() == TYPED  # On a line of its own, to be copied.
+        assert [HITTITES in line for line in said] == [False] * (len(said) - 2) + [True, False]
+        assert (ADDRESS in said[-2]) is not subscribed
+        assert ("twice" in said[-2]) is subscribed
 
 
 @pytest.mark.parametrize("folder", ["", "6167100_Something else", "616710"])
@@ -139,3 +141,23 @@ def test_the_news_does_not_promise_it_for_the_online_mod() -> None:
     assert headings[0].startswith(HITTITES)
     assert headings[0] != HITTITES
     assert headings[1] == "All missions"
+
+
+def test_each_published_campaign_is_named_as_install_takes_it() -> None:
+    missions = all_missions(KEPT)
+    for live in live_campaigns():
+        assert one_campaign(missions, live.only)[0].campaign == live.title
+
+
+def test_a_folder_with_an_added_file_names_it_and_hides_no_other(
+    profile: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(profile) == 0
+    other = Live("ascent-of-egypt", 1, EGYPT, "egypt", "https://example.invalid/egypt")
+    monkeypatch.setattr(install, "live_campaigns", lambda: [LIVE, other])
+    _ = (profile / "mods" / "local" / HITTITES / "my notes.txt").write_text("mine", encoding="utf-8")
+    said = "\n".join(_take(profile, capsys))
+    assert "my notes.txt" in said
+    assert "out" in said
+    assert TYPED in said
+    assert other.address in said
