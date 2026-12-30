@@ -354,7 +354,7 @@
         "gather": [45, 30, 25, 0],
         "builds": {"Siege Workshop": 1},
         "ages": {},
-        "wonder": {"latest": 25, "starts_with": 10, "paid": 1}
+        "wonder": {"latest": 35, "starts_with": 10, "paid": 1}
       },
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 18},

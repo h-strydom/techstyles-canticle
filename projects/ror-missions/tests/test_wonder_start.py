@@ -124,7 +124,7 @@ def _latest(number: int, level: str) -> int:
 
 
 @pytest.mark.parametrize("level", LEVELS)
-@pytest.mark.parametrize(("number", "minute"), [(PERSIA, 20), (EBER_NARI, 25)])
+@pytest.mark.parametrize(("number", "minute"), [(PERSIA, 20), (EBER_NARI, 35)])
 def test_he_begins_at_his_minute_on_every_level(number: int, minute: int, level: str) -> None:
     """The owner, 2026-12-29: "Have wonders build at predetermined times, not after destroying one"."""
     found = numbers(level, all_settings()[GREECE][str(number)])
