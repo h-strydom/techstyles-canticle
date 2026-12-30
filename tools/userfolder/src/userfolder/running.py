@@ -21,6 +21,13 @@ def _task_list() -> bytes | None:
 
 
 def game_runs(listing: Callable[[], bytes | None] = _task_list) -> bool | None:
-    """Say whether the game runs, or nothing when that cannot be seen."""
+    """Say whether the game runs.
+
+    Args:
+        listing: gives the list of programs, or nothing when Windows does not say.
+
+    Returns:
+        Nothing when that cannot be seen.
+    """
     found = listing()
     return None if found is None else GAME in found.lower()

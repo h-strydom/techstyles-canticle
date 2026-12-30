@@ -12,8 +12,8 @@ from typing import cast
 
 from ror_missions.contents import files_in, fingerprint
 from ror_missions.documents import campaign_slug
+from userfolder.marker import MARKER
 
-MARKER = "canticle-install.json"
 OURS = "Canticle"
 SOUND = "canticle_"  # The name of every sound of ours begins like this.
 FORMER_NAMES: dict[str, tuple[str, ...]] = {}  # Folders that we gave a campaign before. A rename of ours adds here.
@@ -77,6 +77,18 @@ def _nothing_added(mod: Path, there: dict[str, Path], ours: set[str]) -> None:
     added = sorted(there.keys() - ours)
     if added:
         raise _stays(mod, ADDED.format(file=there[added[0]].relative_to(mod).as_posix()))
+
+
+def added_files(mod: Path) -> list[str]:
+    """Name the files in a mod of ours that we did not put there. None when the folder cannot be read."""
+    try:
+        marker, there = _marker(mod), _files(mod)
+    except OSError:
+        return []
+    if marker is None:
+        return []
+    added = there.keys() - cast("dict[str, object]", marker["files"]).keys()
+    return sorted(there[name].relative_to(mod).as_posix() for name in added)
 
 
 def _looked_at(mod: Path, built: Path | None) -> Old | None:

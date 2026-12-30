@@ -4,6 +4,8 @@ import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 
+from ror_missions.live import live_campaigns
+
 TAKEN = "refs/canticle/taken"  # Where the last take ended. Only this copy has it.
 INSTALLED = "refs/canticle/installed"  # What the last install that worked was built from.
 CHANGELOG = "projects/ror-missions/CHANGELOG.md"
@@ -33,7 +35,9 @@ def new_lines(before: str, now: str) -> list[str]:
     for part, line in _lines(now):
         if line not in known:
             parts.setdefault(part, []).append(line)
-    return [said for part, lines in parts.items() for said in ("", part, *lines)]
+    published = {live.title for live in live_campaigns()}
+    later = " (published: the online mod may not have this yet)"
+    return [said for part, lines in parts.items() for said in ("", part + later if part in published else part, *lines)]
 
 
 def version(root: Path = ROOT, of: str = "HEAD") -> str | None:

@@ -16,15 +16,16 @@ from ror_missions.game_folder import find_game
 from ror_missions.inputs import inputs_of
 from ror_missions.installed import InstallError, Old, inspect, is_current, names_of, write_marker
 from ror_missions.kept import KEPT, all_missions, one_campaign
+from ror_missions.live import live_campaigns, reminders
 from ror_missions.mod import check
-from ror_missions.profile_folder import find_profile, games_folder
-from ror_missions.removed import keep_out, let_in, taken_out
-from ror_missions.running import game_runs
 from ror_missions.screens import screen_of
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
+from userfolder.profile import NoProfileError, find_profile, games_folder
+from userfolder.removed import keep_out, let_in, taken_out
+from userfolder.running import game_runs
 
-__all__ = ["InstallError", "Wishes", "install"]
+__all__ = ["InstallError", "Wishes", "install", "published_reminders"]
 
 RUNNING = "The game is running. Close Age of Empires II DE, then try again. Nothing was changed."
 
@@ -168,8 +169,14 @@ def _current(title: str, local: Path, inputs: str) -> bool:
 
 
 def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
-    """Return the campaigns to install. After a take, what somebody took out stays out."""
+    """Return the campaigns to install.
+
+    A published one is installed only when it is named. After a take, what somebody took out stays out.
+    """
     campaigns = _chosen(wishes.only)
+    if not wishes.only:
+        published = {live.campaign for live in live_campaigns()}
+        campaigns = [each for each in campaigns if campaign_slug(each[0].campaign) not in published]
     if not wishes.after_take:
         return campaigns
     out = taken_out(mods)
@@ -234,3 +241,14 @@ def install(wishes: Wishes) -> int:
     if wishes.dry_run:
         print("Nothing was changed.")
     return 0
+
+
+def published_reminders(wishes: Wishes) -> list[str]:
+    """Return what to say last, after all else, about campaigns that are published."""
+    if wishes.remove:
+        return []
+    try:
+        profile, _ = find_profile(games_folder(), wishes.profile)
+        return reminders(profile / "mods", live_campaigns(), named=bool(wishes.only))
+    except (NoProfileError, OSError):  # The install has said why already.
+        return []
