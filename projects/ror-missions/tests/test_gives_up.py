@@ -20,7 +20,7 @@ from test_opponents import has_no_mistake
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
-from ror_missions.gives_up import GONE_GOAL, HELD, LAST, SIGNAL, stays, told_as
+from ror_missions.gives_up import GONE_GOAL, HELD, LAST, SIGNAL, around_the_last_attack, stays, told_as
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
@@ -696,6 +696,12 @@ def test_the_last_attack_forgets_all_that_a_new_wave_forgets(mission: str, numbe
         if facts.strip() in {"(goal gl-left 1)", "(goal gl-left 2)"} and "set-goal gl-left" not in actions:
             for action in actions.split("\n"):
                 assert action in done, action
+
+
+def test_what_a_new_wave_forgets_is_read_past_a_comment() -> None:
+    reset = "(defrule\n    (goal gl-left 2)  ; Not 1.\n=>\n    (set-goal gl-stuck 0)  ; As anew.\n)\n"
+    send = "(defrule\n    (true)\n=>\n    (set-goal gl-quit-gone -2)\n    (set-goal gl-quit-told -1)\n)\n"
+    assert around_the_last_attack(reset + send).count("(set-goal gl-stuck 0)") == 2
 
 
 def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:

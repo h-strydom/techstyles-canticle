@@ -333,7 +333,7 @@ def _new_wave(parts: list[str]) -> list[str]:
     """Give what a script forgets when a wave has just left: a stuck count, a breach, that it found nobody."""
     found: dict[str, None] = {}
     for part in parts:
-        facts, _, actions = part.partition("\n)")[0].partition("=>")
+        facts, _, actions = re.sub(r";.*", "", part).partition("\n)")[0].partition("=>")
         if facts.strip() in {"(goal gl-left 1)", "(goal gl-left 2)"} and "set-goal gl-left" not in actions:
             found |= dict.fromkeys(re.findall(r"^\s*\((.*)\)\s*$", actions, re.MULTILINE))
     return list(found)
