@@ -87,8 +87,9 @@ def test_the_roman_fleet_of_mithridates_goes_for_pontus_and_not_for_the_person()
 
 
 def test_syracuse_comes_by_sea_alone() -> None:
-    (leaves,) = (rule for rule in _rules(OURS.script("3", 2)) if "up-create-group 0 0 c: wave" in rule)
-    assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
+    picks = [rule for rule in _rules(OURS.script("3", 2)) if "up-create-group 0 0 c: wave" in rule]
+    assert picks  # Each wave, and the last attack (gives_up.py).
+    assert all(re.findall(r"up-find-local c: (\S+)", rule) == ["922"] for rule in picks)
 
 
 @pytest.mark.parametrize(("level", "size"), [("standard", 12), ("moderate", 18), ("hard", 36)])

@@ -64,6 +64,8 @@ def siege_rules(settings: Settings) -> str:
 
     They wait for saved food and the wood of a first transport, as all his other spending does.
     """
+    if not settings.get("attack", {}).get("wall_siege"):
+        return ""
     holding = "or (goal gl-holding 0) (town-under-attack)"
     waits = list(dict.fromkeys([holding, *wood_of_the_landings(settings), *until_the_transport(settings)]))
     rules = Rules()
