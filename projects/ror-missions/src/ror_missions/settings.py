@@ -107,6 +107,7 @@ class Town(TypedDict, total=False):
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
     farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     trickle: bool  # His buildings bring the food of one wave in each pause beside what he gathers (trickle.py).
+    forages: bool  # On Hard it goes for food farther away when it has none and may not farm (forage.py).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
     converted: bool  # You are meant to convert it: its last villager ends it, whatever else it has (gives_up.py).
 

@@ -67,6 +67,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Claiming Territory, Hard: when the Danaans or the Achaeans run out of food, their villagers now go for food farther away instead of all cutting wood.
 - Alexander the Great: the Wonders that the Persians and Eber-Nari build are shown to you from their foundation on. The ground there stays in your sight.
 - Alexander the Great: the Persian Army begins its Wonder at minute 20 and the Satrapy of Eber-Nari at minute 25, on every level. Destroying a Wonder no longer brings the next one sooner, and until their minute they go on training and attacking. Before, they came at minute 14 and 26 on Moderate, 10.5 and 19.5 on Hard, or sooner.
 - Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.

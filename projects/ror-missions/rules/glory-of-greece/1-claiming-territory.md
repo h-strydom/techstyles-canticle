@@ -73,6 +73,7 @@ Read from the original with the SHA-256 `0397fb705e9bc08a20e7f69330ecfc96f532b5e
 ### Differences from the original
 
 None known.
+- **On Hard the Danaans and the Achaeans go for food farther away** (#4353). They may not farm. After two minutes without new food, three villagers go to food that their people have seen, and while they have seen none, one walks around the town to look. Easy and Moderate are as they were.
 
 ## 4. Intended behaviour
 
