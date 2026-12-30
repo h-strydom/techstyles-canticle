@@ -20,6 +20,8 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 - **age** of a unique technology is printed on its card.
 - **proofs** names, for each version, a result file, the match in it and the digest of the effects that the match showed. A version is offered only if the file is there, names the match and the effects are still the same (`offer.py`). For a piece, the script that gives it, the numbers of its targets and the game version in `data/game.json` must be the same too. The test bench writes its proofs into `data/proofs/`, apart from the pieces, with the version of the game and the date ([the bench](../../../README.md#the-test-bench)). Today no version has a proof.
 
+`data/elites.json` holds, for each unit with an Elite form, the numbers of its research, of what switches it on and of what the research does. It is taken from the data of the game: `uv run python -m crucible.civs.elites TREE`, where `TREE` is the file that [the technology tree](../../../../../tools/techtree/README.md) writes. Take it anew with every version in `data/game.json`; the bench refuses to work otherwise.
+
 A higher version is at least as strong as the one below it, takes nothing away and has another card. `ladder.py` checks this for all pieces.
 
 ## Proposals

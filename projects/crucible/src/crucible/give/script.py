@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 
-from crucible.give.commands import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift
 
 GIFTS_IN_A_ROW = 20
 _PER_FUNCTION = 40  # A long function is a risk that no source speaks of.

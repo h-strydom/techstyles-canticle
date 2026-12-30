@@ -1,6 +1,7 @@
 """The Grand Melee as the screen asks for it. It holds the save, and writes it after each change."""
 
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import final
@@ -13,7 +14,8 @@ from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError, unlock
-from crucible.melee.yours import yours
+from crucible.melee.yours import Yours, yours
+from crucible.mixing.have import have
 from crucible.mixing.stock import Stock
 from crucible.screen import result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
@@ -58,6 +60,27 @@ class Melee:
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
         if pool.opponents:
             self._ahead.prepare(self._save.potential_max)
+
+    @property
+    def sample(self) -> bool:
+        """Whether this is made-up data, of which nothing goes to the game."""
+        return self._sample
+
+    @property
+    def stock(self) -> Stock | None:
+        """What can be given of the pieces."""
+        return self._stock
+
+    def change(self, make: Callable[[Save], Save]) -> tuple[Save, str]:
+        """Change the save, for another screen of the same player. Give it, and what he has to be told."""
+        with self._lock:
+            made = make(self._save)
+            if made != self._save:
+                self._keep(made)
+            return self._save, self._unwritten or self._notice
+
+    def _mine(self) -> Yours:
+        return yours(self._save.mixing, self._stock, have(self._save.mixing, frozenset()).finest)
 
     def _keep(self, save: Save) -> None:
         self._save = save
@@ -104,9 +127,9 @@ class Melee:
             self._empty = f"{error} So no battle can be rolled."
 
     def _own(self) -> Own:
-        mine = yours(self._save.mixing, self._stock)
+        mine = self._mine()
         counted = f"{mine.changed} {'piece' if mine.changed == 1 else 'pieces'} changed."
-        pieces = counted if self._save.mixing.mixes else "Unchanged: mixing has no screen yet."
+        pieces = counted if mine.changed else "Unchanged."
         return Own(mine.civ, art(mine.civ), "No items yet.", pieces)
 
     def _shown(self) -> Screen:
@@ -195,7 +218,7 @@ class Melee:
     def _start(self, started: Save, found: Rolled) -> Match:
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark, yours(self._save.mixing, self._stock))
+                battle = battle_of(found, self._pool, started.mark, self._mine())
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error

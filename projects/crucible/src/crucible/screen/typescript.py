@@ -13,27 +13,22 @@ from typing import Literal, cast, get_args, get_origin, get_type_hints
 from crucible.screen import values
 
 TARGET = Path(__file__).parents[3] / "screens" / "src" / "values.ts"
-ROOTS = (values.Screen, values.Match, values.Home, values.Export, values.Choice, values.Shop)
+ROOTS = (
+    *(values.Screen, values.Match, values.Home, values.Export, values.Choice, values.Shop),
+    *(values.YourCivs, values.Options),
+)
 NAMED: dict[str, object] = {
     "Much": values.Much,
     "RewardKind": values.RewardKind,
     "MatchState": values.MatchState,
+    "Kind": values.Kind,
+    "Level": values.Level,
 }
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
-CHECKS = ("Screen", "Match", "Home", "Export", "Choice", "Shop")
+CHECKS = ("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Options")
 TYPES = (
-    "Screen",
-    "Match",
-    "Board",
-    "Seat",
-    "Modifier",
-    "Home",
-    "SaveLine",
-    "Export",
-    "Choice",
-    "CivCard",
-    "Shop",
-    "Offer",
+    *("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export", "Choice", "CivCard", "Shop"),
+    *("Offer", "YourCivs", "Place", "Option", "YourCiv", "Level"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

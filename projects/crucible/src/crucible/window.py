@@ -11,7 +11,9 @@ import webview
 from crucible.page import PAGE
 from crucible.saves import transfer
 from crucible.screen.choose import choice
+from crucible.screen.civs import Civs
 from crucible.screen.desk import Desk
+from crucible.screen.melee import Melee
 from crucible.screen.values import Pretended
 from crucible.session import Session
 
@@ -79,6 +81,7 @@ class Table:
     def __init__(self, desk: Desk) -> None:
         self._desk = desk
         self._window: Window | None = None
+        self._civs: tuple[Melee, Civs] | None = None
 
     def shown_in(self, window: Window) -> None:
         """Keep the window, for its file dialogs and to close it."""
@@ -132,6 +135,13 @@ class Table:
     def unlock(self, civ: str) -> dict[str, object]:
         return asdict(self._desk.table().unlock(civ))
 
+    def _your(self) -> Civs:
+        """Give Your Civs of the open save."""
+        table = self._desk.table()
+        if self._civs is None or self._civs[0] is not table:
+            self._civs = (table, Civs(table))
+        return self._civs[1]
+
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
 
@@ -164,6 +174,24 @@ class Table:
 
     def pretend(self, outcome: Pretended) -> dict[str, object]:
         return asdict(self._desk.table().pretend(outcome))
+
+    def your_civs(self) -> dict[str, object]:
+        return asdict(self._your().your_civs())
+
+    def choose_civ(self, civ: str) -> dict[str, object]:
+        return asdict(self._your().choose(civ))
+
+    def options(self, place: str) -> dict[str, object]:
+        return asdict(self._your().options(place))
+
+    def swap(self, place: str, key: str) -> dict[str, object]:
+        return asdict(self._your().swap(place, key))
+
+    def set_age(self, place: str, age: str) -> dict[str, object]:
+        return asdict(self._your().set_age(place, age))
+
+    def improve(self, place: str) -> dict[str, object]:
+        return asdict(self._your().improve(place))
 
 
 def _typed(module: object) -> Webview:

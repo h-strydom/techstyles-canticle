@@ -7,6 +7,7 @@ run. Lost battles end the run, as many as `data/run.json` says, and what was won
 from dataclasses import replace
 
 from crucible.battle import new_mark
+from crucible.civs.model import VERSIONS
 from crucible.melee.model import Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
@@ -14,7 +15,8 @@ from crucible.melee.progress import Result, paid_into
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours, yours
-from crucible.mixing.model import Mix, Mixing
+from crucible.mixing.have import have, main_civ
+from crucible.mixing.model import Mixing
 from crucible.run.deal import deal
 from crucible.run.lapsed import Changes, LapsedError, adjusted
 from crucible.run.model import Run
@@ -59,9 +61,17 @@ def set_difficulty(save: Save, difficulty: str) -> Save:
 
 
 def _own_civilization(mixing: Mixing) -> Mixing:
-    """Give the mix that is in use, or the civilization of the game, apart from the other mixes."""
-    mix = mixing.mixes[mixing.current] if mixing.mixes else Mix(mixing.civ)
-    return Mixing(civ=mixing.civ, seed=mixing.seed, mixes=(mix,), owned=mixing.owned)
+    """Give your version of your main civilization, apart from the others."""
+    civ = main_civ(mixing)
+    mix = mixing.of(civ)
+    # A borrowed piece comes as far as Finer Pieces lets it, also here.
+    finest = VERSIONS.index(have(mixing, frozenset()).finest)
+    borrowed = {swap.piece for swap in mix.swaps}
+    raised = {
+        key: VERSIONS[min(VERSIONS.index(version), finest)] if key in borrowed else version
+        for key, version in mixing.raised.items()
+    }
+    return Mixing(civ=civ, mixes=(mix,), raised=raised)
 
 
 def play(save: Save) -> Save:

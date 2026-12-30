@@ -6,6 +6,7 @@ from typing import final
 
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
+from crucible.mixing.have import main_civ
 from crucible.mixing.stock import Stock
 from crucible.saves.shelf import KEPT_DAYS
 from crucible.screen import choose
@@ -96,7 +97,13 @@ class Rows:
             ValueError: it names a civilization that there is none of. Also the others of `save_file.DAMAGE`.
         """
         battles = [each for each in (save.current, save.previous) if each]
-        named = {self.civ(save), save.mixing.civ, *save.mixing.unlocked, *(mix.civ for mix in save.mixing.mixes)}
+        named = {
+            self.civ(save),
+            save.mixing.civ,
+            main_civ(save.mixing),
+            *save.mixing.unlocked,
+            *(mix.civ for mix in save.mixing.mixes),
+        }
         for found in battles:
             _ = self._cards.board(found)
             named |= {enemy.civ for enemy in found.enemies} | ({found.ally} if found.ally else set())

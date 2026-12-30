@@ -1,0 +1,129 @@
+@import "../tokens.css";
+
+/* The grid of all civilisations (Tiles), the pick beside it, and a box under the pick. The rows are those of the
+   grid, with its gap, so that both boxes end where a tile ends. */
+.yc-starter {
+  font-size: var(--yc-text);
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) var(--yc-side);
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-5);
+  min-height: 0;
+}
+.yc-starter .tiles {
+  grid-row: 1 / -1;
+}
+.yc-starter .tile span {
+  font-size: var(--yc-cell-text);
+}
+.yc-emblem {
+  display: block;
+  font-style: normal;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.tile:has(.has) {
+  box-shadow: inset 0 0 0 var(--line-strong) var(--yc-mine);
+}
+.tile:has(.changed) {
+  position: relative;
+}
+.tile:has(.changed)::after {
+  content: "";
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: var(--yc-dot);
+  height: var(--yc-dot);
+  background: var(--yc-mine);
+  border: var(--line) solid var(--yc-tile-ink);
+  border-radius: 50%;
+}
+.yc-pickinfo {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / 4;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--space-3);
+  text-align: center;
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.yc-pickinfo .yc-emblem {
+  width: 100%;
+  max-height: var(--yc-pick-emblem);
+  min-height: 0;
+}
+.yc-pickinfo h3 {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-figure);
+}
+.yc-bonuses,
+.yc-pieces {
+  grid-row: 4 / -1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--light);
+  border: var(--line-strong) solid var(--yc-rule);
+}
+.yc-bonuses {
+  padding: var(--space-3);
+  font-size: var(--yc-tile-text);
+  line-height: 1.25;
+}
+.yc-bonuses ul {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-5);
+}
+.yc-bonuses dl {
+  margin: 0;
+}
+.yc-bonuses dt {
+  font-variant: small-caps;
+  color: var(--head);
+}
+.yc-bonuses dd {
+  margin: 0 0 var(--space-1);
+}
+.yc-pieces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+.yc-piece {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--yc-text);
+  line-height: 1.15;
+  text-align: left;
+  background: var(--raised);
+  border-color: var(--edge-tile);
+}
+.yc-piece.on {
+  background: var(--chosen-ground);
+  border-color: var(--edge);
+}
+.yc-piece small {
+  font-weight: bold;
+  white-space: nowrap;
+}
+.yc-icon {
+  flex: none;
+  width: var(--yc-icon);
+  height: var(--yc-icon);
+  background: var(--yc-tile-under);
+}
+/* Too much to say for the box: only the chosen piece in full, two lines of the others */
+.yc-pieces.long .yc-piece:not(.on) .yc-txt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

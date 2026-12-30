@@ -54,7 +54,8 @@ export const SHOP: Shop = {
 
 type SaveCalls = Omit<
   Door,
-  "screen" | "roll" | "back" | "difficulty" | "play" | "match" | "pretend" | "seen" | "drop" | "again" | "takeLoss"
+  | ("screen" | "roll" | "back" | "difficulty" | "play" | "match" | "pretend" | "seen" | "drop" | "again" | "takeLoss")
+  | ("yourCivs" | "chooseCiv" | "options" | "swap" | "setAge" | "improve")
 >;
 
 export function saveCalls(): SaveCalls {

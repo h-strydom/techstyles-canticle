@@ -2,11 +2,13 @@ import { type ReactNode, useState } from "react";
 import {
   Button,
   Card,
+  Choice,
   Dialog,
   Facts,
   Frame,
   Heading,
   Hint,
+  Meter,
   NameField,
   PasteBox,
   PickCard,
@@ -15,7 +17,6 @@ import {
   Slot,
   Steady,
   Stepper,
-  Meter,
   Tile,
   Tiles,
   Tip,
@@ -91,7 +92,7 @@ function RowSample({ marked, name }: { marked: boolean; name: string }): ReactNo
 function TilesSample(): ReactNode {
   const [picked, setPicked] = useState("First");
   return (
-    <Tiles label="Sample tiles">
+    <Tiles label="Sample tiles" shape="8x7">
       {["First", "Second", "A name that is too long for its tile"].map((name) => (
         <Tile
           key={name}
@@ -140,20 +141,51 @@ const CONTROLS: Entry[] = [
   {
     part: Tiles,
     wide: true,
-    use: "Pictures with a name, eight in a row, which share the height that there is.",
-    states: { "one picked": <TilesSample /> },
+    use: "A grid of pictures that shares the height there is.",
+    states: {
+      "eight in a row, one picked": <TilesSample />,
+      "two by one": (
+        <Tiles label="Things" shape="2x1">
+          <Tile name="One" picture={null} onPick={nothing} />
+          <Tile name="Two" picture={null} onPick={nothing} />
+        </Tiles>
+      ),
+    },
   },
   {
     part: Tile,
     wide: true,
-    use: "One of them. Faded, it is not yours yet and can still be looked at. It stands in Tiles.",
+    use: "A picture with its name. One of them is picked, and a faded one is not yours yet. It stands in Tiles.",
     states: {
+      plain: <Tile name="A name" picture={null} onPick={nothing} />,
+      picked: <Tile name="Picked" picture={null} picked onPick={nothing} />,
       faded: (
-        <Tiles label="A faded tile">
+        <Tiles label="A faded tile" shape="2x1">
           <Tile name="Not yours" picture={<span className="sample-picture" />} faded onPick={nothing}>
             <b>Below the name</b>
           </Tile>
         </Tiles>
+      ),
+    },
+  },
+  {
+    part: Choice,
+    use: "A whole block is the button. The screen that uses it gives it its look.",
+    states: {
+      plain: (
+        <Choice look="plain" onPick={nothing}>
+          A choice
+        </Choice>
+      ),
+      chosen: (
+        <Choice look="plain" chosen onPick={nothing}>
+          Chosen
+        </Choice>
+      ),
+      "cannot be used": (
+        <Choice look="plain" off onPick={nothing}>
+          Not open yet
+        </Choice>
       ),
     },
   },

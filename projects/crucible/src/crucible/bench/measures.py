@@ -72,9 +72,11 @@ def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     """Give what a match reads for one effect.
 
     Raises:
-        UndeliverableError: nothing gives the effect, so there is nothing to read.
+        UndeliverableError: nothing gives the effect, or these numbers cannot show it.
     """
     _ = commands.commands(catalogue, effect)
+    if effect.do in ("train", "forbid") and catalogue.elite_of(effect.on):
+        raise commands.UndeliverableError("a unit with an Elite form is tried in a castle match")
     value, age = effect.value or 0.0, commands.age_of(effect)
     if effect.do in commands.NUMBERS:
         return _attribute(catalogue, effect)

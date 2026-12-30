@@ -107,6 +107,12 @@ CIVILISATIONS = (
 )
 # The game has another name for these.
 IN_THE_GAME = {"berbers": "berber", "hindustanis": "indians", "maya": "mayans"}
+# The icon of each civilisation's Castle unit, by the number that the game gives it.
+CASTLE_UNITS = (
+    *(35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 50, 97, 99, 105, 106, 108, 110, 114, 117, 133),
+    *(190, 191, 195, 197, 230, 231, 232, 233, 249, 251, 252, 253, 355, 356, 369, 370, 385, 386, 389),
+    *(390, 405, 407, 408, 432, 434, 436, 461, 463, 543, 545, 549, 904, 906, 908),
+)
 PICTURES: dict[str, Picture] = {
     **{f"civs/{name}": _civilisation(IN_THE_GAME.get(name, name)) for name in CIVILISATIONS},
     "maps/arabia": _map("arabia"),
@@ -119,7 +125,10 @@ PICTURES: dict[str, Picture] = {
     "items/compass": _icon("tech", "004_cartography.DDS", 128),
     "items/jerkin": _icon("tech", "116_gambesons.dds", 128),
     "items/glass": _icon("tech", "033_unique_tech_castle.DDS", 128),
-    "tech/u46": _icon("units", "046_50730.DDS", 64),
+    **{f"tech/u{number}": _icon("units", f"{number:03d}_*", 64) for number in CASTLE_UNITS},
+    # The sign of a unique technology of the Castle Age and of the Imperial Age.
+    "tech/t33": _icon("tech", "033_*", 64),
+    "tech/t107": _icon("tech", "107_*", 64),
     "menu/background": Picture(f"{RESOURCES}/mainmenu/mainmenu_bg.jpg", 1600),
 }
 
@@ -129,7 +138,9 @@ def keep(installation: Path, folder: Path) -> list[str]:
     for name, picture in PICTURES.items():
         target = folder / f"{name}.webp"
         target.parent.mkdir(parents=True, exist_ok=True)
-        with Image.open(installation / picture.source) as image:
+        # A star stands for the part of a file name that only the game knows.
+        source = min(installation.glob(picture.source), default=installation / picture.source)
+        with Image.open(source) as image:
             small = image.convert("RGBA")
             small.thumbnail((picture.size, picture.size), Image.Resampling.LANCZOS)
             small.save(target, "WEBP", quality=80, method=6)

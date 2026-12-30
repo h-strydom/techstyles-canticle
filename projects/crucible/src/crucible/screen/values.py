@@ -216,3 +216,101 @@ class Shop:
     owned: int
     first: str
     said: str
+
+
+Kind = Literal["uu", "ut", "bonus", "team"]
+Level = Literal["normal", "improved", "perfect"]
+
+
+@dataclass(frozen=True)
+class Raise:
+    """The next version of the piece in a place. `lock` says what stops it, or nothing."""
+
+    level: Level
+    text: str
+    shards: int
+    lock: str
+
+
+@dataclass(frozen=True)
+class Place:
+    """One place of your civilization and what is in it: `civ` is whose piece it is.
+
+    A fixed one keeps its own; a shut one is not open to swaps yet. `name` is empty for a bonus, and `text` says of
+    a unique unit its class. `tiers` are the versions that it comes in, none for a unit. `age` is that of a unique
+    technology, or empty.
+    """
+
+    key: str
+    kind: Kind
+    label: str
+    name: str
+    text: str
+    tag: str
+    tag_name: str
+    civ: str
+    art: str
+    picture: str
+    swapped: bool
+    fixed: bool
+    shut: bool
+    level: Level
+    tiers: tuple[Level, ...]
+    age: str
+    next: Raise | None
+
+
+@dataclass(frozen=True)
+class YourCiv:
+    """A civilization in the grid, and its own pieces in words. `changed`: your version of it differs."""
+
+    name: str
+    art: str
+    owned: bool
+    changed: bool
+    bonuses: tuple[str, ...]
+    units: str
+    techs: str
+    team: str
+
+
+@dataclass(frozen=True)
+class YourCivs:
+    """All that Your Civs shows: the civilization that is chosen, changed in place."""
+
+    sample: bool
+    notice: str
+    civ: str
+    art: str
+    civs: tuple[YourCiv, ...]
+    changes: tuple[str, ...]
+    used: int
+    limit: int
+    crowns: int
+    shards: int
+    any_age: bool
+    places: tuple[Place, ...]
+    lost_art: str
+
+
+@dataclass(frozen=True)
+class Option:
+    """A piece that could go into a place. `own`: your civilization's own; `lock`: why it cannot go in now."""
+
+    key: str
+    civ: str
+    name: str
+    text: str
+    tag: str
+    tag_name: str
+    picture: str
+    own: bool
+    current: bool
+    lock: str
+
+
+@dataclass(frozen=True)
+class Options:
+    """The pieces of every civilization that are of a place's kind, your own first."""
+
+    options: tuple[Option, ...]

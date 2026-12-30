@@ -50,6 +50,17 @@ class Proof:
 
 
 @dataclass(frozen=True)
+class Elite:
+    """What the data of the game says about a unit with an Elite form. All are numbers of the game."""
+
+    research: int  # The technology that brings the Elite form.
+    made_by: tuple[int, ...]  # The technologies that let its civilization train the unit.
+    units: tuple[int, ...]  # What they switch on.
+    at: int  # The building where it is researched, and the unit trained.
+    does: tuple[tuple[int, int, int, int, float], ...]  # The effects of the research, as the game stores them.
+
+
+@dataclass(frozen=True)
 class Piece:
     """A part of a civilization that can be given to another one."""
 

@@ -3,7 +3,7 @@
 from crucible.civs.origins import origins
 from crucible.melee.save import Save
 from crucible.melee.unlock import held
-from crucible.mixing.have import owned
+from crucible.mixing.have import main_civ, owned
 from crucible.screen import choose
 from crucible.screen.values import CivCard, Offer, Shop, Topic
 
@@ -29,5 +29,5 @@ def shop(save: Save, cost: int, said: str = "") -> Shop:
         toward = cost if yours else have.toward(cost)
         region = origins()[card.name].region
         offers.append(Offer(_short(card), region, yours, have.own, have.region, toward, not yours and toward >= cost))
-    first = next((each.card.name for each in offers if each.ready), save.mixing.civ)
+    first = next((each.card.name for each in offers if each.ready), main_civ(save.mixing))
     return Shop(tuple(offers), cost, sum(each.owned for each in offers), first, said)

@@ -2,7 +2,8 @@
 
 from crucible.civs.load import load
 from crucible.civs.model import Effect
-from crucible.give.commands import Change, UndeliverableError, commands
+from crucible.give.commands import UndeliverableError, commands
+from crucible.give.model import Change
 from crucible.melee import pool
 
 # The player resources that have a value without any bonus: food in a Farm, and gold a minute from a Relic.

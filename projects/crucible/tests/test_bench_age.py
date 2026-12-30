@@ -10,7 +10,7 @@ from crucible.bench.plan import Line
 from crucible.bench.result import read
 from crucible.civs.load import load
 from crucible.civs.model import AGES
-from crucible.give.commands import Change
+from crucible.give.model import Change
 from crucible.give.versions import of_versions
 
 CHIVALRY = "franks/chivalry"  # Work rate of the Stable times 1.4, a technology of the Imperial Age.

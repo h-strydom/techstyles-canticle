@@ -1,0 +1,12 @@
+.choice {
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line) solid var(--edge);
+}
+.choice:hover {
+  border-color: var(--head);
+}
+.choice[aria-disabled="true"] {
+  cursor: default;
+}

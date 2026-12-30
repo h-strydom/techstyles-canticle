@@ -104,7 +104,7 @@ class Desk:
         with self._lock:
             if civ not in choose.civs():
                 return self.home(f"There is no civilization of the name {civ}.")
-            save = Save(mixing=Mixing(civ=civ), name=shown.free_name(civ, self._names()))
+            save = Save(mixing=Mixing(civ=civ, main=civ), name=shown.free_name(civ, self._names()))
             try:
                 return self.open(self._shelf.add(save))
             except OSError as error:

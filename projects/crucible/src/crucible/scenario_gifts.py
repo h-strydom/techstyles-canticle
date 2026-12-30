@@ -3,7 +3,8 @@
 from crucible.battle import Battle, Player
 from crucible.civs.load import Catalogue, load
 from crucible.field import YOU, Field
-from crucible.give.commands import Change, Command, Gift, commands
+from crucible.give.commands import commands
+from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
 from crucible.give.script import GIFTS_IN_A_ROW
 from crucible.give.versions import of_versions

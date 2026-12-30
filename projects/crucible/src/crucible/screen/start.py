@@ -5,7 +5,7 @@ from pathlib import Path
 
 from crucible.civs import load as civs
 from crucible.melee import pool, prices
-from crucible.mixing.stock import stock
+from crucible.mixing.stock import stock, unproven
 from crucible.saves.shelf import Shelf
 from crucible.screen.board import Cards
 from crucible.screen.desk import Desk
@@ -30,7 +30,8 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None) -> Desk
         BadDataError: the sample file has no meaning.
     """
     offered = replace(pool.load(sample), test=False) if sample else pool.offered(pool.load(), results_folder())
-    mixed = None if sample else stock(civs.load(), results_folder())
+    # With made-up data, all that the script can give counts as seen.
+    mixed = unproven(civs.load()) if sample else stock(civs.load(), results_folder())
     priced = prices.load()
 
     def table(path: Path) -> Melee:  # each with a wait of its own for the game

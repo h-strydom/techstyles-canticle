@@ -61,7 +61,7 @@ export function Choose({ door, onLock }: { door: Door; onLock: (civ: string) => 
       {failed === "" ? null : <p role="alert">{failed}</p>}
       {choice === null || picked === undefined ? null : (
         <div className="choose">
-          <Tiles label="Civilisations">
+          <Tiles label="Civilisations" shape="8x7">
             {choice.civs.map((civ) => (
               <Tile
                 key={civ.name}

@@ -81,4 +81,63 @@
   --moves-name: 6.8em;
   --moves-row: 2.5em;
   --busy-top: 2.6em;
+
+  /* Your Civs, after the old Crucible of the owner. Its sizes are those of a window of 1080, in em. */
+  --yc-rule: #c9b07a;
+  --yc-mine: #2f7418;
+  --yc-tile-unit: #7a3d9c;
+  --yc-tile-tech: #1fa01f;
+  --yc-tile-under: #4a4a48;
+  --yc-tile-ink: #fff;
+  --yc-tile-shade: rgb(0 0 0 / 60%);
+  --yc-tile-glow: 0 0 0 1px #6b4a10, 0 0 9px rgb(240 199 90 / 60%);
+  --yc-badge-edge: #6b4a10;
+  --yc-pip: #a08a5c;
+  --yc-text: 0.94em;
+  --yc-small: 0.79em;
+  --yc-tiny: 0.66em;
+  --yc-sec: 1em;
+  --yc-head: 1.75em;
+  --yc-tile: 5.85em;
+  --yc-tile-text: 0.73em;
+  --yc-tile-line: 2.2em;
+  --yc-tile-edge: 3px;
+  --yc-row-pad: 0.54em 0.73em;
+  --yc-row-edge: 4px;
+  --yc-tag: 7.5em;
+  --yc-tag-height: 1.5em;
+  --yc-pips-height: 1em;
+  --yc-pips-width: 4em;
+  --yc-mark-room: 4.5em;
+  --yc-back: 5em;
+  --yc-rar: 6em;
+  --yc-age: 8em;
+  --yc-badge: 1.5em;
+  --yc-pip-size: 0.47em;
+  --yc-mark: 0.57em;
+  --yc-civbox: 12em;
+  --yc-emblem: 3.1em;
+  --yc-from: 0.94em;
+  --yc-crown: 1.1em;
+  --yc-side: 24em;
+  --yc-cell-text: 0.73em;
+  --yc-dot: 0.52em;
+  --yc-pick-emblem: 6.8em;
+  --yc-icon: 1.88em;
+
+  /* The kinds of a piece */
+  --tag-ink: #fff;
+  --tag-economy: #6b8f2a;
+  --tag-military: #8a3b2a;
+  --tag-cavalry: #2f5f9a;
+  --tag-elephant: #5a4a8a;
+  --tag-archer: #3d7a4a;
+  --tag-cavalry-archer: #2f7a6a;
+  --tag-infantry: #9a5a1e;
+  --tag-siege: #6b5a3a;
+  --tag-gunpowder: #444;
+  --tag-naval: #1f6f8a;
+  --tag-monk: #8a6a14;
+  --tag-defensive: #6a6a6a;
+  --tag-building: #8a6a2e;
 }

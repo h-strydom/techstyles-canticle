@@ -96,27 +96,31 @@ The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: 
 
 **Not built:** rules that the game cannot be given today (no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
 
-## Mixing a civilization
+## Your Civs
 
-The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
+The screen "Your Civs" of the owner's older Crucible, built again in today's. Its rules are in `src/crucible/mixing/`, what the screen is told in `src/crucible/screen/civs.py`. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
 
 | What | How |
 |---|---|
-| A mix | One of the 56 civilizations. Each of its own pieces is a slot, and a piece of the same kind of another civilization can stand there. Several mixes are kept, one is in use |
-| Owned | What was bought stays, for every mix. Putting an owned piece in and putting the own one back are free |
-| Offer | Three cards, one of them an improvement when there is one. It stays, also after a restart, until a card is taken or it is paid to be dealt anew |
-| Paying | A won battle earns one swap, which takes any card. Without one a card costs Glory, and shards of its civilization pay a part |
-| Refused | A slot whose own piece cannot be taken away, the team bonus, a second copy, and a piece that gives this civilization nothing |
-| Before a swap | The card of what is lost, the card of what is won, and what adds up or is then left without use |
-| Unique technology | Of another civilization, it comes free and by itself in the age that its card names |
+| Version | Each civilization has one version of the player's. The save's main one, chosen at New game, is the one that goes into battle. Your Civs changes the version of any that the player has |
+| Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. The team bonus always stays |
+| What the player has | `mixing/have.py` alone says it: one swap, of the unique unit only, borrowed pieces at Normal, no other age and no Lost Art. The shops will change that file. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all |
+| Swapping | Free, and the own piece can always go back |
+| Improving | One version at a time, for shards, after an enemy with that version was beaten. No enemy has a higher version yet |
+| Refused | What stops a piece is said on the button, never hidden |
 | Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
 
-Only what a match has shown is offered, so today nothing can be mixed. The numbers are in `mixing/data/prices.json` and are guesses.
+Only what a match has shown can be locked in, and two things stand in the way today:
+
+- No unique unit has a proof yet ([Castle matches](#castle-matches)), so nothing can be swapped outside `--sample`.
+- No piece has a proof that it can be taken away ([The test bench](#the-test-bench)).
+
+With `--sample`, everything that the script can give counts as seen. The prices in shards and the kind of each piece are in `mixing/data/pieces.json`, taken from the older Crucible.
 
 **Not handled:**
 
 - Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
-- What is bought out stays bought out. Glory, shards and swaps then only pile up.
+- Portuguese and Romans have no team bonus in our data, and six civilizations have fewer than two unique technologies.
 - Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.
 
 ## Maps
@@ -182,6 +186,29 @@ uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed brit
 ```
 
 `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+
+### Castle matches
+
+A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0045](../../standards/decisions/0045-crucible-a-borrowed-castle-unit.md)). One match tries two units. **None has been played yet.**
+
+```
+uv run python -m crucible.bench castle --out FOLDER [goths/huskarl huns/tarkan ...]
+uv run python -m crucible.bench read FOLDER/canticle-bench-castle-1.plan.json PROFILE/canticle-bench-castle-1.xsdat --game 101.103.57257
+```
+
+Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
+
+| Player | Has | What the match shows |
+|---|---|---|
+| Control, one for each unit | the unit's own civilization, nothing given | the orders work, and what the Elite form changes |
+| Taken, one for each unit | the same civilization without the unit | it cannot be trained, and its Elite research is off |
+| Borrowed | another civilization, the units with their research | it trains them, researches the Elite form, and they change as the control's did |
+| By itself | another civilization, the Elite form coming by itself | the same, without the research |
+| Nothing | another civilization with nothing | it cannot train them. If it can, the whole match proves nothing |
+
+`read` judges both ways of the Elite form and writes the proof only of the one that battles use (`WAY` in [`give/elite.py`](src/crucible/give/elite.py)). After a change of `WAY`, the same result file is read once more. A proof of the unit is `KEY:normal`, one of the taking away `KEY:removed`.
+
+`uv run python -m crucible.bench arrival --out FOLDER [goths/huskarl]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
 
 What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 

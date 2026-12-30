@@ -60,6 +60,8 @@ const out = (state: Match["state"], more: Partial<Match> = {}): Match => match(s
 const title = (): string | undefined => dialog()?.querySelector("h2")?.textContent ?? undefined;
 const seen = async (): Promise<Match> => match("none");
 
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
 function fake(more: Partial<Door> = {}): Door {
   const screen = async (): Promise<Screen> => SCREEN;
   const none = async (): Promise<Match> => match("none");
@@ -74,6 +76,12 @@ function fake(more: Partial<Door> = {}): Door {
     drop: none,
     again: none,
     takeLoss: none,
+    yourCivs: never,
+    chooseCiv: never,
+    options: never,
+    swap: never,
+    setAge: never,
+    improve: never,
     ...more,
   };
 }

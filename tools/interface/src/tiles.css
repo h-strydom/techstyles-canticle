@@ -1,13 +1,18 @@
 .tiles {
   display: grid;
-  grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
   gap: var(--space-2);
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+.tiles.by-8x7 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+}
+.tiles.by-2x1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .tile {
   position: relative;

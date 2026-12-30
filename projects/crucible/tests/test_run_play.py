@@ -13,7 +13,6 @@ from crucible.melee.pay import won as melee_pay
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
-from crucible.mixing import civs
 from crucible.mixing.model import Mixing
 from crucible.run import progress
 from crucible.run.rules import Rules
@@ -131,7 +130,7 @@ def test_every_card_and_every_battle_can_be_given_to_the_game(pieces: Rules) -> 
 
 def test_picks_hold_for_this_run_only(pieces: Rules) -> None:
     assert pieces.stock
-    mine = civs.create(opened(2, pieces), pieces.stock, pieces.mixing, "Britons")
+    mine = opened(2, pieces)
     save = mine
     for _ in range(3):
         save = progress.play(save)

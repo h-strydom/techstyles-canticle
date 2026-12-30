@@ -12,18 +12,20 @@ import { Side } from "./melee/side.tsx";
 import { Table } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
 import { Store } from "./store/store.tsx";
+import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
-const current = (): void => undefined;
+/* A page of the open save. */
+type Place = "melee" | "civs" | "store";
 
-function menu(runs: number, shop: () => void): MenuEntry[] {
+function menu(runs: number, place: Place, open: (place: Place) => void): MenuEntry[] {
   const count = runs > 0 ? { count: { number: runs, of: "runs waiting" } } : {};
   return [
-    { label: "Grand Melee", current: true, onOpen: current },
+    { label: "Grand Melee", current: place === "melee", onOpen: () => open("melee") },
     { label: "The Crucible", unavailable: "Not built yet. Runs that you open are kept.", ...count },
-    { label: "My Civilisations", unavailable: "Not built yet: mixing comes first." },
+    { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") },
     { label: "Items", unavailable: "Not built yet: there are no items." },
-    { label: "Store", onOpen: shop },
+    { label: "Store", onOpen: () => open("store") },
     { label: "History", unavailable: "Not built yet." },
   ];
 }
@@ -49,30 +51,43 @@ function Told({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
+function Grand({ melee }: { melee: Melee }): ReactNode {
+  const { screen } = melee;
+  if (screen === null) {
+    return <output className="waiting-first">{melee.slow ? "Rolling the first map" : ""}</output>;
+  }
+  return (
+    <div className="melee">
+      <Table screen={screen} slow={melee.slow} />
+      <Side screen={screen} melee={melee} />
+    </div>
+  );
+}
+
 /* The open save at the table. */
 function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode {
   const melee = useMelee(door);
   const { screen } = melee;
-  const [shopping, setShopping] = useState(false);
-  if (shopping) {
-    return <Store door={door} back={() => setShopping(false)} />;
+  const [place, setPlace] = useState<Place>("melee");
+  // What was done elsewhere shows on the table.
+  const open = (next: Place): void => {
+    if (next === "melee" && place !== next) {
+      melee.refresh();
+    }
+    setPlace(next);
+  };
+  if (place === "store") {
+    return <Store door={door} back={() => open("melee")} />;
   }
   return (
     <Frame
       title="Crucible"
       note="for Age of Empires II"
-      entries={menu(screen?.wins.runs ?? 0, () => setShopping(true))}
+      entries={menu(screen?.wins.runs ?? 0, place, open)}
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >
-      {screen === null ? (
-        <output className="waiting-first">{melee.slow ? "Rolling the first map" : ""}</output>
-      ) : (
-        <div className="melee">
-          <Table screen={screen} slow={melee.slow} />
-          <Side screen={screen} melee={melee} />
-        </div>
-      )}
+      {place === "melee" ? <Grand melee={melee} /> : <YourCivsScreen door={door} />}
       <MatchDialog melee={melee} />
       <Told melee={melee} />
     </Frame>

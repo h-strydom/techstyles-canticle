@@ -17,6 +17,9 @@ from test_session import game_writes, mark_in, player_folder
 from crucible.civs.origins import origins
 from crucible.melee import save_file
 from crucible.melee.save import Save
+from crucible.mixing import change
+from crucible.mixing.have import have, main_civ, owned
+from crucible.mixing.model import Mixing
 from crucible.saves import transfer
 from crucible.saves.shelf import KEPT_DAYS, Shelf
 from crucible.scenario_players import library_civ
@@ -166,7 +169,7 @@ CROWD: dict[str, object] = {**BATTLE, **NOTHING, "enemies": [ENEMY] * 500}
         ("hello", transfer.NOT_A_SAVE),
         ("CRUCIBLE1.eJyrVkrLz1eyUkpKLFKqBQA", "old Crucible"),
         ("CRUCIBLE3:eJyrVkrLz1eyUkpKLFKqBQA", transfer.NEWER),
-        (packed({**whole(), "version": 2}), transfer.NEWER),
+        (packed({**whole(), "version": save_file.VERSION + 1}), transfer.NEWER),
         (packed({**whole(), "version": "1"}), transfer.NOT_A_SAVE),
         (packed([1]), transfer.NOT_A_SAVE),
         (GOOD[:-20], transfer.CUT),
@@ -337,3 +340,23 @@ def test_an_import_with_a_civilization_that_there_is_none_of_is_refused(tmp_path
     home = desk_of(tmp_path).import_text(packed(raw))
     assert home.said == transfer.DAMAGED
     assert not Shelf(tmp_path).names()
+
+
+def test_a_save_of_the_former_version_gets_in_with_its_civilization(tmp_path: Path) -> None:
+    save_file.write(Save(won=4, purse={"glory": 90}), tmp_path / "save.json")
+    old = cast("dict[str, object]", json.loads((tmp_path / "save.json").read_text(encoding="utf-8")))
+    del old["name"], old["played"]
+    old["version"] = save_file.FORMER
+    old["mixing"] = {"civ": "Franks", "seed": 3, "mixes": [], "current": 0, "owned": {}, "offer": []}
+    _ = (tmp_path / "save.json").write_text(json.dumps(old), encoding="utf-8")
+    [row] = desk_of(tmp_path).home().saves
+    assert not row.problem
+    assert (row.civ, row.glory) == ("Franks", 90)
+
+
+def test_the_main_civilization_stays_when_another_is_changed_on_your_civs() -> None:
+    save = Save(mixing=Mixing(civ="Franks", unlocked=("Maya",)))
+    changed = change.choose(save, have(save.mixing, choose.civs()), "Maya")
+    assert changed.mixing.civ == "Maya"
+    assert main_civ(changed.mixing) == "Franks"
+    assert owned(changed.mixing) == {"Franks", "Maya"}

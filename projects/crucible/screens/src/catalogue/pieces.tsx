@@ -19,6 +19,14 @@ const AXEMAN = { title: "Throwing Axeman", lines: ["Castle unit of the Franks", 
 
 export const PIECES: Entry[] = [
   {
+    part: Emblem,
+    use: "A picture that fills its room, on a tile or in a grid.",
+    states: {
+      "with its picture": <Emblem name="Franks" art={ART.franks} />,
+      "without its picture": <Emblem name="Britons" />,
+    },
+  },
+  {
     part: Shield,
     use: "Three sizes. The name shows on hover and on focus.",
     states: {
@@ -26,14 +34,6 @@ export const PIECES: Entry[] = [
       medium: <Shield civilisation="Celts" art={ART.celts} />,
       small: <Shield civilisation="Goths" art={ART.goths} size="small" />,
       "without its picture": <Shield civilisation="Britons" size="large" />,
-    },
-  },
-  {
-    part: Emblem,
-    use: "A civilisation's picture alone, which only shows, such as inside a button.",
-    states: {
-      "with its picture": <Emblem name="Franks" art={ART.franks} />,
-      "without it": <Emblem name="Britons" />,
     },
   },
   {

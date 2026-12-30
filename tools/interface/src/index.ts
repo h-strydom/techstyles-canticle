@@ -1,6 +1,7 @@
 /** The shared parts of our screens. What each looks like, in every state, is in the catalogue: `uv run catalogue`. */
 export { Button, type ButtonProps } from "./button.tsx";
 export { Card, type CardTone, PickCard, type PickCardProps } from "./card.tsx";
+export { Choice } from "./choice.tsx";
 export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Facts } from "./facts.tsx";
 export { Frame, type MenuEntry } from "./frame.tsx";

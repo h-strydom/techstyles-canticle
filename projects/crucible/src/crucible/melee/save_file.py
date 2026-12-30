@@ -15,11 +15,12 @@ from typing import NotRequired, TypedDict, cast
 from crucible.melee.model import Item, Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
-from crucible.mixing.model import Mixing
+from crucible.mixing.model import FIRST
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
-VERSION = 1
+VERSION = 2
+FORMER = 1  # its civilizations were kept another way, and no screen could change them
 
 
 @dataclass(frozen=True)
@@ -74,9 +75,9 @@ class _Save(TypedDict):
     runs: int
     purse: dict[str, int]
     items: list[_Item]
-    mixing: NotRequired[StoredMixing]  # a save from before mixing has none
-    run: NotRequired[StoredRun | None]  # nor one from before the Crucible a run
-    name: NotRequired[str]  # nor one from before there were several saves
+    mixing: StoredMixing
+    run: StoredRun | None
+    name: NotRequired[str]  # a save from before there were several saves has none
     played: NotRequired[str]
 
 
@@ -98,8 +99,8 @@ def _save(raw: _Save) -> Save:
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
-        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
-        run=run(stored) if (stored := raw.get("run")) else None,
+        mixing=mixing(raw["mixing"]),
+        run=run(stored) if (stored := raw["run"]) else None,
         name=str(raw.get("name", "")),
         played=str(raw.get("played", "")),
     )
@@ -122,9 +123,20 @@ def parse(content: bytes) -> Save:
     raw = cast("object", json.loads(content))
     if not isinstance(raw, dict):
         raise TypeError("No save.")
-    if cast("dict[str, object]", raw).get("version") != VERSION:
+    found = cast("dict[str, object]", raw)
+    if found.get("version") == FORMER:
+        found = _brought_on(found)
+    elif found.get("version") != VERSION:
         raise OtherVersionError("Another version.")
-    return _save(cast("_Save", cast("object", raw)))
+    return _save(cast("_Save", cast("object", found)))
+
+
+def _brought_on(raw: dict[str, object]) -> dict[str, object]:
+    """Give a save of the former version in the form of today. The civilization that it played is its main one."""
+    before = cast("dict[str, object]", raw.get("mixing", {}))
+    kept = {"civ": before.get("civ", FIRST), "mixes": [], "raised": {}, "beaten": {}}
+    kept["unlocked"] = before.get("unlocked", [])
+    return {**raw, "mixing": kept, "run": None}  # no screen could open a run then
 
 
 def _set_aside(path: Path, why: str) -> Loaded:

@@ -2,9 +2,18 @@ import type { ReactNode } from "react";
 import "./tiles.css";
 
 /** Pictures with a name, to pick one of. They share the height that there is, so nothing scrolls. */
-export function Tiles({ label, children }: { label: string; children: ReactNode }): ReactNode {
+export function Tiles({
+  label,
+  shape,
+  children,
+}: {
+  label: string;
+  /** Columns by rows. A screen may set no style, so each shape has its rule in the style sheet. */
+  shape: "8x7" | "2x1";
+  children: ReactNode;
+}): ReactNode {
   return (
-    <fieldset className="tiles" aria-label={label}>
+    <fieldset className={`tiles by-${shape}`} aria-label={label}>
       {children}
     </fieldset>
   );

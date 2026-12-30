@@ -24,6 +24,8 @@ export interface Melee {
   again: () => void;
   takeLoss: () => void;
   close: () => void;
+  /** Asks for the table again, after something else changed what it shows. */
+  refresh: () => void;
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -105,5 +107,6 @@ export function useMelee(door: Door): Melee {
     again: () => run(door.again(), answer),
     takeLoss: () => run(door.takeLoss(), answer),
     close,
+    refresh: () => run(door.screen(), show),
   };
 }

@@ -7,19 +7,17 @@ from crucible.goals import GOALS
 from crucible.melee.model import Kind
 from crucible.melee.pool import Modifier, Opponent, Pool
 from crucible.melee.prices import Prices
-from crucible.mixing.prices import Prices as MixPrices
 from crucible.mixing.stock import Stock
 from crucible.run.prices import Boss, RunPrices
 
 
 @dataclass(frozen=True)
 class Rules:
-    """The pool and the numbers of the Grand Melee, those of a run, and what mixing can give."""
+    """The pool and the numbers of the Grand Melee, those of a run, and the pieces that can be given."""
 
     pool: Pool
     prices: Prices
     run: RunPrices
-    mixing: MixPrices
     stock: Stock | None = None  # without one no piece was seen
 
 

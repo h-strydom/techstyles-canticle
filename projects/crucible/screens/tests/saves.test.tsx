@@ -23,6 +23,8 @@ const SCREEN: Screen = {
   can_bring_back: false,
 };
 
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
 function fake(more: Partial<Door> = {}): Door {
   const screen = async (): Promise<Screen> => SCREEN;
   const match = async (): Promise<Match> => NO_MATCH;
@@ -39,6 +41,12 @@ function fake(more: Partial<Door> = {}): Door {
     drop: match,
     again: match,
     takeLoss: match,
+    yourCivs: never,
+    chooseCiv: never,
+    options: never,
+    swap: never,
+    setAge: never,
+    improve: never,
     ...more,
   };
 }

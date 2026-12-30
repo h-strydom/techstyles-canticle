@@ -86,7 +86,7 @@ function Civilisations({
   const picked = shop.offers.find((offer) => offer.card.name === name);
   return (
     <div className="choose">
-      <Tiles label="Civilisations">
+      <Tiles label="Civilisations" shape="8x7">
         {shop.offers.map((offer) => (
           <Tile
             key={offer.card.name}
