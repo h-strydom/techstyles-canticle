@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Dialog,
+  Facts,
   Frame,
   Heading,
   Hint,
@@ -14,6 +15,8 @@ import {
   Slot,
   Steady,
   Stepper,
+  Tile,
+  Tiles,
   Tip,
 } from "../index.ts";
 import type { Entry } from "./entry.ts";
@@ -84,6 +87,23 @@ function RowSample({ marked, name }: { marked: boolean; name: string }): ReactNo
   );
 }
 
+function TilesSample(): ReactNode {
+  const [picked, setPicked] = useState("First");
+  return (
+    <Tiles label="Sample tiles">
+      {["First", "Second", "A name that is too long for its tile"].map((name) => (
+        <Tile
+          key={name}
+          name={name}
+          picture={<span className="sample-picture" />}
+          picked={name === picked}
+          onPick={() => setPicked(name)}
+        />
+      ))}
+    </Tiles>
+  );
+}
+
 const LONG = "A place with a name that is far too long for the menu";
 
 function FrameSample(): ReactNode {
@@ -116,6 +136,38 @@ function FrameSample(): ReactNode {
 }
 
 const CONTROLS: Entry[] = [
+  {
+    part: Tiles,
+    wide: true,
+    use: "Pictures with a name, eight in a row, which share the height that there is.",
+    states: { "one picked": <TilesSample /> },
+  },
+  {
+    part: Tile,
+    wide: true,
+    use: "One of them. Faded, it is not yours yet and can still be looked at. It stands in Tiles.",
+    states: {
+      faded: (
+        <Tiles label="A faded tile">
+          <Tile name="Not yours" picture={<span className="sample-picture" />} faded onPick={nothing} />
+        </Tiles>
+      ),
+    },
+  },
+  {
+    part: Facts,
+    use: "Short facts under small headings.",
+    states: {
+      "two groups": (
+        <Facts
+          groups={[
+            { title: "One heading", lines: ["A first fact", "A second fact"] },
+            { title: "Another", lines: ["One fact alone"] },
+          ]}
+        />
+      ),
+    },
+  },
   {
     part: Heading,
     wide: true,

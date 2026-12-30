@@ -1,0 +1,50 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge-tile);
+}
+.tile img,
+.tile svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+.tile span {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tile:hover {
+  background: var(--raised);
+  border-color: var(--head);
+}
+.tile[aria-pressed="true"] {
+  background: var(--chosen-ground);
+  border-color: var(--edge);
+  box-shadow: inset 0 0 0 var(--line) var(--edge);
+}
+.tile.faded {
+  filter: grayscale(1);
+  opacity: 0.6;
+}

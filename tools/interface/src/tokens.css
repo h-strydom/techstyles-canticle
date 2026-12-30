@@ -24,6 +24,7 @@
   --off: #d9c9a0;
   --off-ink: #4a3a22;
   --edge: #b8862b;
+  --edge-tile: #d8c597;
   --edge-dark: #8a6a2e;
   --gold: #d4a64a;
   --gold-bright: #f0c75a;
@@ -87,6 +88,7 @@
   --slot-tall: 4.2em;
   --slot-short: 2.6em;
   --name-width: 16em;
+  --tile-columns: 8;
   --dialog: 32em;
   --dialog-wide: 64em;
   --tip-width: 22em;
