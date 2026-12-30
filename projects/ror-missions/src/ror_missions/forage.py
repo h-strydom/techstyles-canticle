@@ -11,7 +11,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 from ror_missions.originals import Player
 from ror_missions.our_scripts import Rules, in_numbers
-from ror_missions.settings import Settings
+from ror_missions.settings import Settings, rome_id
 
 HARD = "difficulty <= 1"
 # Foraging and a landing are alternatives: no town has both, so their parts never stand in one script and may keep
@@ -25,6 +25,8 @@ WOOD = 200  # With less, wood is what he lacks.
 REACH = 40  # Tiles from home within which food that he has seen is near enough.
 WALKS = (20, 30)  # Tiles from home of the places to look around, the nearer ones first.
 WAYS = ((1, 0), (0, 1), (-1, 0), (0, -1))
+# A villager on foot gathers nothing from these. Counted as food that he has seen, they would keep everybody at home.
+DEEP_WATER = ("Salmon", "Tuna", "Whale")
 
 
 def _places(home: tuple[int, int], size: int) -> list[tuple[int, int]]:
@@ -73,6 +75,7 @@ def forage(player: Player, settings: Settings, size: int) -> str:
             "up-filter-status c: status-ready c: list-active",
             "up-find-resource c: food c: 10",
             "up-remove-objects search-remote object-data-class == farm-class",
+            *(f"up-remove-objects search-remote object-data-type == {rome_id(fish)}" for fish in DEEP_WATER),
             "up-clean-search search-remote object-data-distance search-order-asc",
             "up-get-search-state gl-found",
         ],
