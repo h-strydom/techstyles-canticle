@@ -29,6 +29,7 @@
   "stands still": {"ave-caesar-3": [4]},
   "holds back": {"ascent-of-egypt-8": {"2": ["Stone Thrower"]}},
   "storms": {"glory-of-greece-6": {"player": 2, "first": 60, "fields": [78, 18], "then": 210, "city": [78, 38], "every": 60}},
+  "only live there": {"yamato-3": [2]},
   "stands guard": {
     "glory-of-greece-6": [4],
     "ave-caesar-1": [2, 4],
@@ -225,6 +226,7 @@
         [83, 21.5, 92.5]
       ]
     },
+    "yamato-3": {"2": [[83, 45.5, 36.5], [83, 49.5, 35.5], [83, 46.5, 38.5]]},
     "yamato-6": {
       "2": [
         [50, 38.5, 39.5],

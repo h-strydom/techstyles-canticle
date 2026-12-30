@@ -22,6 +22,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Added
 
+- Capture: three Villagers live in the big village of your ally.
 - A wave stopped at a closed wall or gate for half a minute, without fighting, attacks it.
 - At a wall, melee units attack one piece together, and archers shoot towers and defenders.
 - A wave that breaks through a wall attacks towers first.
@@ -48,6 +49,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- Capture: your ally Villagers is no longer defeated at the start.
 - Landed enemy Slingers march on, except in Voices of Babylon.
 
 ## 1024 - 2026-12-30

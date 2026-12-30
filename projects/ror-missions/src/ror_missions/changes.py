@@ -69,6 +69,7 @@ _Changes = TypedDict(
         "stands still": dict[str, list[int]],
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
+        "only live there": dict[str, list[int]],  # Players whose villagers do no work.
         "Wonder victory of the game": list[str],  # Its own banner and countdown, in place of our triggers.
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
@@ -114,6 +115,11 @@ def seconds_for_wonder(mission: str) -> int | None:
 def still(mission: str) -> list[int]:
     """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
     return _changes()["stands still"].get(mission, [])
+
+
+def only_live_there(mission: str) -> list[int]:
+    """Give the players whose villagers gather, build and defend nothing."""
+    return _changes()["only live there"].get(mission, [])
 
 
 def held_back(mission: str, player: int) -> list[str]:
