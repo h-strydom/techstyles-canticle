@@ -8,7 +8,7 @@ from typing import cast
 
 from checks.context import Context
 from checks.problem import Problem
-from checks.settings import GAME_ART, PICTURES
+from checks.settings import FONT, GAME_ART, PICTURES
 from checks.source import SCRIPTS, STYLES, line_of, without_comments
 
 PACKAGE_FILE = "package.json"
@@ -66,8 +66,12 @@ def _judge(path: str, name: str, packages: dict[str, str], wrong: Wrong) -> tupl
     if name.startswith("."):
         home = max((folder for folder in packages.values() if path.startswith(f"{folder}/")), key=len, default="")
         target = posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
-        # The games' art is in no package (BOR-5), so a picture from there is imported by its path.
-        if target.startswith(f"{home}/") or (target.startswith(GAME_ART) and target.endswith(PICTURES)):
+        # The games' art is in no package (BOR-5), so a picture from there is imported by its path, and so are the
+        # letters of the screens (decision 0044).
+        borrowed = (target.startswith(GAME_ART) and target.endswith(PICTURES)) or (
+            target.startswith(FONT) and target.endswith(".otf")
+        )
+        if target.startswith(f"{home}/") or borrowed:
             return None
         return "LAY-7", "A relative import stays in its package. Import the other package by name, and declare it."
     parts = name.split("/")
