@@ -431,5 +431,15 @@ def test_the_town_that_you_convert_gives_up_although_its_clubmen_stand() -> None
     assert town.signals == [SIGNAL + number]
 
 
+def test_nobody_hunts_the_last_villager_of_the_town_that_you_convert() -> None:
+    script = _script("voices-of-babylon-1", 3)
+    town = _Player(units={"villager": 2}, buildings={str(TOWN): 1, str(BARRACKS): 1, str(HOUSE): 3})
+    town.run(script, 5 * 60)
+    town.buildings = {str(HOUSE): 3}
+    town.run(script, 10 * 60)
+    assert town.gone_at is not None
+    assert 6 * 60 <= town.gone_at <= 7 * 60
+
+
 def test_the_town_that_you_convert_sends_no_wave() -> None:
     assert "up-create-group 0 0 c: wave" not in _script("voices-of-babylon-1", 3)

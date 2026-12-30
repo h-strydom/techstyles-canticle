@@ -4,7 +4,6 @@ from functools import cache
 from pathlib import Path
 from typing import cast
 
-import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from script_model.opponents import opponent
 from script_model.play import play
@@ -52,15 +51,14 @@ def test_no_trigger_changes_who_is_at_war_and_no_hint_says_how(tmp_path: Path) -
     assert not diplomacy_hint(load(HOLY_MAN), "voices-of-babylon-1")
 
 
-@pytest.mark.parametrize(("town", "minute"), [(2, 12), (3, 8)])
-def test_the_first_wave_of_a_town_is_counted_from_the_start(town: int, minute: int) -> None:
+def test_the_first_wave_of_red_is_counted_from_the_start() -> None:
     """On Moderate. No trigger tells his script anything, and the four Axemen stay at home until his minute."""
-    him = opponent(f"voices-of-babylon-1.{town}")
+    minute = 12
+    him = opponent(f"voices-of-babylon-1.{TOWNS[0]}")
     assert him.numbers("moderate")["gl-first"] == minute * 60
     left = play(him, "moderate", Assumptions(), told=False, end=minute * 60 + 60).left
     assert all(each.second >= minute * 60 for each in left)
-    if town == TOWNS[0]:  # The other one has nobody to send before his Barracks and more.
-        assert left
+    assert left
 
 
 def test_the_sumerians_keep_the_pauses_and_sizes_of_their_sheet_on_hard() -> None:

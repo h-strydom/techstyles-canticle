@@ -198,12 +198,17 @@ def quits_after(seconds: int, number: int) -> str:
 def _without_villagers(rules: Rules, number: int) -> None:
     """Give up a minute after the last villager, although soldiers stand and his stock pays for another one.
 
+    A minute after the last building that trains as well, so that nobody hunts a villager who hides.
+
     The clock is not set back: the one whom he may still train keeps him in no longer (the owner, 2026-12-30).
     """
     since, on = _goal("soon-since"), _goal("on")
     rules.rule(["true"], [f"set-goal {since} -1", _set("told", 0), "disable-self"])
-    none = ["unit-type-count-total villager < 1", f"up-compare-goal {since} < 0"]
-    rules.rule(none, [f"up-get-fact game-time 0 {since}"])
+    rules.rule(["true"], [_set("trainer", 0)])
+    for kind in sorted({each for name in TRAINERS for each in _buildings(name)}):
+        rules.rule([f"building-type-count-total {kind} >= 1"], [_set("trainer", 1)])
+    for gone in ("unit-type-count-total villager < 1", _is("trainer", 0)):
+        rules.rule([gone, f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
     rules.rule(["true"], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {since}"])
     due = [f"up-compare-goal {since} >= 0", f"up-compare-goal {on} >= {SOON}", f"game-time >= {FIRST_MINUTES}"]
     _leaves(rules, due, number)
