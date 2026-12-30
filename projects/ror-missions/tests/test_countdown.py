@@ -95,6 +95,7 @@ class _Sight:
         self.signals: set[int] = set()  # What his script has sent.
         self.variables: dict[int, int] = {}
         self.revealers: set[tuple[int, int]] = set()
+        self.misses_foundations = False  # "No foundation is there" holds although one is.
 
     def _holds(self, trigger: Trigger, spot: tuple[int, int], state: int | None) -> bool:
         branches: list[list[bool]] = [[]]
@@ -108,7 +109,8 @@ class _Sight:
                     and each.area_x1 <= spot[0] <= each.area_x2
                     and each.area_y1 <= spot[1] <= each.area_y2
                 )
-                branches[-1].append(there != (each.inverted == 1))
+                missed = self.misses_foundations and state == FOUNDATION and each.inverted == 1
+                branches[-1].append(missed or there != (each.inverted == 1))
             elif each.condition_type == ConditionId.AI_SIGNAL:
                 branches[-1].append(each.ai_signal in self.signals)
             elif each.condition_type == ConditionId.VARIABLE_VALUE:
@@ -209,8 +211,20 @@ def test_you_see_the_wonder_of_an_enemy_from_its_foundation_on(mission: str, num
     for state in (FOUNDATION, FINISHED):
         _sees_around(sight.play(spot, state), spot, original.width)
     assert all(0 <= x < original.width and 0 <= y < original.width for x, y in sight.revealers)
-    assert sight.play(spot, None) == set()  # Gone with it.
+    if spot == lydia:
+        assert sight.play(spot, None) == set()  # Gone with it.
     _sees_around(sight.play(spot, FOUNDATION), spot, original.width)  # A foundation that is given again.
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in _builders() if not _ordered(*each)])
+def test_the_sight_of_a_searched_wonder_is_not_taken_while_it_goes_up(mission: str, number: int) -> None:
+    """At version 930 the site of a foundation stayed black: something took the sight as fast as it was given."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    spot = _spot(mission, number)
+    sight = _Sight(_ended(mission), number)
+    sight.misses_foundations = True
+    _sees_around(sight.play(spot, FOUNDATION), spot, original.width)
 
 
 def test_your_own_wonder_needs_no_sight_and_the_enemy_gets_none() -> None:

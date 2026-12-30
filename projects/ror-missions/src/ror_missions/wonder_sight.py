@@ -4,7 +4,8 @@ The owner, 2026-12-29: "you also need to give us vision of the building wonder".
 taken away when the Wonder is gone. A Wonder that stands from the start gets it there. So does one that a script builds
 at a set place, from the moment the script says that it is begun: at version 982 no condition showed the foundation of
 Nineveh. Where a script builds its Wonder wherever it finds room, no trigger knows the place, so triggers search the map
-for it: first the large squares, then the small ones of the square in which it is.
+for it: first the large squares, then the small ones of the square in which it is. That sight stays: nothing takes it
+on a condition that no Wonder is there, because such a condition may hold although a foundation stands (F-0054).
 
 Two Wonders can be near each other, and the revealers of both are yours. So whatever takes those of one away then has
 those of every other one made again.
@@ -113,24 +114,17 @@ def _stands(trigger: Trigger, number: int, area: Area, *, gone: bool = False, af
 
 def _watch(scenario: Scenario, original: Original, person: int, player: Player) -> Sight:
     """Return the sight of a Wonder that a script builds wherever it finds room, which the map is searched for."""
-    starts, removals = list[Trigger](), list[Trigger]()
+    starts = list[Trigger]()
     for block in _squares((0, 0, original.width - 1, original.height - 1), BLOCK):
         looks = new_trigger(scenario, f"sight of {label(player)}: in the square at {block[0]}, {block[1]}?")
         _stands(looks, player.number, block)
         starts.append(looks)
         for cell in _squares(block, CELL):
             found = _disabled(scenario, f"sight of {label(player)}: at {cell[0]}, {cell[1]}")
-            gone = _disabled(scenario, f"sight of {label(player)}: gone from {cell[0]}, {cell[1]}")
             _stands(found, player.number, cell)
-            _stands(gone, player.number, cell, gone=True)
-            spots = _spots(original, (cell[0] + CELL // 2, cell[1] + CELL // 2))
-            _make(found, person, spots)
-            _take(gone, person, spots)
-            removals.append(gone)
-            _ = found.new_effect.activate_trigger(trigger_id=gone.trigger_id)
+            _make(found, person, _spots(original, (cell[0] + CELL // 2, cell[1] + CELL // 2)))
             _ = looks.new_effect.activate_trigger(trigger_id=found.trigger_id)
-            _ = gone.new_effect.activate_trigger(trigger_id=looks.trigger_id)
-    return Sight(_again(scenario, player, starts), removals)
+    return Sight(_again(scenario, player, starts), [])
 
 
 def _placed(player: Player) -> list[tuple[int, int]]:
@@ -190,7 +184,10 @@ def _again(scenario: Scenario, player: Player, starts: list[Trigger]) -> Trigger
 
 
 def see_wonder(scenario: Scenario, original: Original, mission: str, player: Player) -> Sight | None:
-    """Show you his Wonder from the moment its foundation lies there, until it is gone."""
+    """Show you his Wonder from the moment its foundation lies there.
+
+    Where its place is known, the sight goes with the Wonder.
+    """
     person = you(original).number
     if player.number == person:
         return None
