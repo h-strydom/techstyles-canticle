@@ -169,6 +169,7 @@ class CivCard:
 
     name: str
     art: str
+    about: str
     topics: tuple[Topic, ...]
 
 

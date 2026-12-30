@@ -4,6 +4,7 @@ from functools import cache
 
 from crucible.civs.load import load
 from crucible.civs.model import AGES, Piece
+from crucible.civs.origins import origins
 from crucible.civs.words import Words
 from crucible.mixing.model import FIRST
 from crucible.screen.board import art
@@ -47,7 +48,7 @@ def choice() -> Choice:
     civs: dict[str, list[Piece]] = {}
     for piece in catalogue.pieces.values():
         civs.setdefault(piece.civ, []).append(piece)
-    cards = tuple(CivCard(civ, art(civ), _topics(words, civs[civ])) for civ in sorted(civs))
+    cards = tuple(CivCard(civ, art(civ), origins()[civ].line, _topics(words, civs[civ])) for civ in sorted(civs))
     return Choice(cards, FIRST)
 
 

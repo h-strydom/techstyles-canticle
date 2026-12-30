@@ -32,6 +32,10 @@
   height: var(--choose-picture);
   object-fit: contain;
 }
+.choose-picked p {
+  font-style: italic;
+  color: var(--muted);
+}
 .choose-facts {
   flex: 1;
   min-height: 0;

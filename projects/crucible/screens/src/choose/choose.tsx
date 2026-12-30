@@ -16,6 +16,7 @@ function Picked({ civ, onLock }: { civ: CivCard; onLock: () => void }): ReactNod
         <div className="choose-picked">
           {emblem(civ)}
           <h2>{civ.name}</h2>
+          <p>{civ.about}</p>
         </div>
       </Card>
       <Card label={`What the ${civ.name} have`}>

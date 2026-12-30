@@ -14,6 +14,7 @@ from melee_battles import PRICES
 from test_screen import DUELS, FRANKS
 from test_session import game_writes, mark_in, player_folder
 
+from crucible.civs.origins import origins
 from crucible.melee import save_file
 from crucible.melee.save import Save
 from crucible.saves import transfer
@@ -319,6 +320,7 @@ def test_every_civilization_can_be_chosen_shown_and_written_into_a_scenario() ->
         assert library_civ(card.name)  # the scenario knows it
         assert f"civs/{card.art}" in PICTURES
         assert card.topics
+        assert origins()[card.name].region in card.about
         said = [line for topic in card.topics for line in topic.lines]
         assert said
         assert not [line for line in said if "Only of use" in line or "Only for a" in line]

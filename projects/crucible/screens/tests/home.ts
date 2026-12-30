@@ -19,8 +19,18 @@ export const HOME: Home = { sample: false, saves: [SAVE], last: "a", opened: fal
 
 export const CHOICE: Choice = {
   civs: [
-    { name: "Britons", art: "britons", topics: [{ title: "Bonuses", lines: ["Shepherds are quick"] }] },
-    { name: "Nobodies", art: "nobodies", topics: [{ title: "Team bonus", lines: ["Nothing at all"] }] },
+    {
+      name: "Britons",
+      art: "britons",
+      about: "Archer",
+      topics: [{ title: "Bonuses", lines: ["Shepherds are quick"] }],
+    },
+    {
+      name: "Nobodies",
+      art: "nobodies",
+      about: "Nothing",
+      topics: [{ title: "Team bonus", lines: ["Nothing at all"] }],
+    },
   ],
   first: "Britons",
 };

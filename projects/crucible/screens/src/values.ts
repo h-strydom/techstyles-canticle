@@ -137,6 +137,7 @@ const isTopic = record({
 const isCivCard = record({
   name: text,
   art: text,
+  about: text,
   topics: list(isTopic),
 });
 export type CivCard = Checked<typeof isCivCard>;
