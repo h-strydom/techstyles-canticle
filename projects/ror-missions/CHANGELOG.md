@@ -12,7 +12,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Babylon 1: yellow is the town that you convert. It does not attack, and gives up a minute after its last villager, also while its few Clubmen stand. Red is the enemy, and its waves leave at their minutes.
 - Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
 - Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
-- Vengeance: from about minute 22 on Moderate the Hittites also set soldiers ashore near your camp, and again every few minutes.
+- Vengeance: from about minute 22 on Moderate the Hittites also set a few soldiers ashore below the walls of Babylon, and again every few minutes. They do not come to a camp in the west.
 - Vengeance: the Hittites see where you are, so their ships head for your island.
 - The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
 
