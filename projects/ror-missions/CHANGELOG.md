@@ -35,16 +35,16 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 ### Changed
 
 - A defeated enemy without villagers holds out only with a Town Center and resources for a villager or soldier.
-- A defeated enemy with 3 or more soldiers attacks once, then resigns.
+- A defeated enemy with waves of its own and 3 or more soldiers attacks once, then resigns.
 - A defeated enemy with fewer than 3 soldiers resigns at once.
 - A defeated enemy's last attack ends after 10 minutes at the latest, also at a wall.
-- A wave that gets nowhere for two minutes goes home.
+- A wave that gets nowhere at a wall for two minutes goes home.
 - Enemy transports sail once loaded and return once unloaded, except in Voices of Babylon.
 - Enemy warships wait beside their transport while it loads, except in Voices of Babylon.
 - Enemy transports wait for Slingers, and 30 seconds longer once half loaded, except in Voices of Babylon.
 - Alexander the Great: the Satrapy of Eber-Nari begins its Wonder at minute 35 on every level.
 - Reign of the Hittites is on the mod site; subscribe there to play it.
-- Reign of the Hittites: `git take` no longer installs or updates it, and shows how to remove a local copy.
+- `git take` no longer installs or updates Reign of the Hittites, and shows how to remove it.
 
 ### Fixed
 
