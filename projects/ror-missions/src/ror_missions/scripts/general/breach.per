@@ -1,0 +1,214 @@
+; A wave before a closed wall breaks it (#4335). There is no question in this game whether a way is open. So it is taken
+; for closed when a piece of a wall or a gate is in sight, the first man hardly moves and gets no nearer to the goal for
+; half a minute, or he stands. Who fights by hand then takes the piece nearest to him, all the same one, and who shoots
+; takes a tower or whoever is behind. Once that piece is gone the wave goes on, and the towers near it come first. A wave
+; on its way to a gap moves 4 tiles or more between two orders, so it leaves the wall alone.
+(defconst gl-breach-x 461)
+(defconst gl-breach-blocked 463)
+(defconst gl-breach-best 464)
+(defconst gl-breach-has 465)
+(defconst gl-breach-done 466)
+(defconst gl-breach-walled 468)
+(defconst gl-breach-gain 469)
+(defconst gl-breach-id 470)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-breach-blocked 0)
+    (set-goal gl-breach-best 9999)
+    (set-goal gl-breach-has 0)
+    (set-goal gl-breach-done 0)
+    (set-goal gl-breach-walled 0)
+    (set-goal gl-breach-gain 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-left 1)
+=>
+    (set-goal gl-breach-blocked 0)
+    (set-goal gl-breach-best 9999)
+    (set-goal gl-breach-has 0)
+    (set-goal gl-breach-done 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: wall-class c: 20)
+    (up-find-remote c: gate-class c: 5)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+    (up-modify-goal gl-breach-gain g:= gl-distance)
+    (up-modify-goal gl-breach-gain c:+ 2)
+)
+
+; Wall pieces have been seen: now siege weapons are worth their price (siege.py).
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-found-others > 0)
+=>
+    (set-goal gl-breach-walled 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-distance > 8)
+    (up-compare-goal gl-found-others > 0)
+    (up-compare-goal gl-moved < 4)
+    (up-compare-goal gl-breach-gain g:>= gl-breach-best)
+=>
+    (up-modify-goal gl-breach-blocked c:+ 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-breach-gain g:< gl-breach-best)
+=>
+    (up-modify-goal gl-breach-best g:= gl-distance)
+    (set-goal gl-breach-blocked 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-distance > 8)
+    (up-compare-goal gl-found-others > 0)
+    (up-compare-goal gl-moved < 2)
+=>
+    (set-goal gl-breach-blocked 5)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (up-compare-goal gl-breach-blocked >= 5)
+    (goal gl-breach-has 0)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-breach-x)
+    (up-get-object-data object-data-id gl-breach-id)
+    (set-goal gl-breach-has 2)
+)
+
+; A piece that lies farther from the goal than the wave does is not in its way.
+(defrule
+    (goal gl-breach-has 2)
+=>
+    (up-get-point-distance gl-breach-x gl-goal-x gl-breach-gain)
+)
+
+(defrule
+    (goal gl-breach-has 2)
+    (up-compare-goal gl-breach-gain g:<= gl-distance)
+=>
+    (set-goal gl-breach-has 1)
+)
+
+(defrule
+    (goal gl-breach-has 2)
+=>
+    (set-goal gl-breach-has 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-breach-x)
+    (up-filter-distance c: -1 c: 1)
+    (up-find-remote c: wall-class c: 1)
+    (up-find-remote c: gate-class c: 1)
+    (up-remove-objects search-remote object-data-id g:!= gl-breach-id)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+    (up-compare-goal gl-found-others < 1)
+=>
+    (set-goal gl-breach-has 0)
+    (set-goal gl-breach-blocked 0)
+    (set-goal gl-breach-best 9999)
+    (set-goal gl-breach-done 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (goal gl-breach-has 1)
+=>
+    (up-reset-search 1 1 0 0)
+    (up-set-group search-local c: wave)
+    (up-remove-objects search-local object-data-class == archery-class)
+    (up-remove-objects search-local object-data-class == cavalry-archer-class)
+    (up-remove-objects search-local object-data-class == slinger-class)
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-order 0)
+    (goal gl-breach-has 1)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-remove-objects search-local object-data-class == infantry-class)
+    (up-remove-objects search-local object-data-class == cavalry-class)
+    (up-remove-objects search-local object-data-class == siege-weapon-class)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: tower-class c: 5)
+    (up-find-remote c: villager-class c: 5)
+    (up-find-remote c: infantry-class c: 5)
+    (up-find-remote c: archery-class c: 5)
+    (up-target-objects 1 action-default -1 -1)
+)
+
+; Through the wall: the towers first, then the goal of the wave.
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (goal gl-breach-done 1)
+    (goal gl-breach-has 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 16)
+    (up-find-remote c: tower-class c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-order >= 1)
+    (up-compare-goal gl-order <= 2)
+    (goal gl-breach-done 1)
+    (goal gl-breach-has 0)
+    (up-compare-goal gl-found-others > 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)

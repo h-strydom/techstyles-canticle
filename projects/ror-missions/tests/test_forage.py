@@ -4,14 +4,13 @@ The rules of its script run here on a model of its food and of what it has seen.
 """
 
 import math
-import operator
 import re
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
 
 import pytest
+from rule_facts import COMPARE, of_goals
 
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
@@ -22,9 +21,6 @@ from ror_missions.settings import all_settings, rome_id
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 FORAGERS = [("glory-of-greece-1", 3), ("glory-of-greece-1", 4)]
 HARD, MODERATE, STANDARD = 1, 2, 3
-COMPARE: dict[str, Callable[[int, int], bool]] = {
-    **{"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq}
-}
 SEARCHES = ("up-full-reset", "up-find", "up-filter", "up-clean", "up-remove", "up-get-search-state")
 SHORE_FISH, SALMON, TUNA, WHALE = (rome_id(name) for name in ("Shore Fish", "Salmon", "Tuna", "Whale"))
 BUSHES = (rome_id("Berry Bush"),) * 3
@@ -65,17 +61,13 @@ class _Town:
             return self.time
         return self.goals.get(word, 0) if word.startswith("gl-") else int(word)
 
-    def _true(self, fact: str) -> bool:  # noqa: PLR0911 one case each
+    def _true(self, fact: str) -> bool:
         words = fact.split()
+        if (held := of_goals(words, self._value)) is not None:
+            return held
         match words:
-            case ["true"]:
-                return True
             case ["difficulty", how, value]:
                 return COMPARE[how](self.level, int(value))
-            case ["goal", name, value]:
-                return self._value(name) == int(value)
-            case ["up-compare-goal", name, how, value]:
-                return COMPARE[how.removeprefix("c:").removeprefix("g:")](self._value(name), self._value(value))
             case ["food-amount", how, value]:
                 return COMPARE[how](self.food, int(value))
             case ["wood-amount", how, value]:

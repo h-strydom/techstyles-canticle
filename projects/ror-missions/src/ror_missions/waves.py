@@ -10,6 +10,7 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
 from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, joins_later, reach, stay
 from ror_missions.goals import PERSONS
+from ror_missions.marching import march
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
@@ -122,7 +123,11 @@ def _first(settings: Settings, each: str) -> list[str]:
     """Find the siege weapons of a wave, and the Scouts who leave with it."""
     attack = settings.get("attack", {})
     return [
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
+        *(
+            ["up-find-local c: siege-weapon-class g: gl-siege"]
+            if attack.get("siege") or attack.get("wall_siege") or brings_siege(settings)
+            else []
+        ),
         *([f"up-find-local c: {rome_id('Scout')} {each}"] if attack.get("takes_scouts") else []),
     ]
 
@@ -536,14 +541,6 @@ def across(circles: tuple[tuple[int, int, int], ...], at: str = "gl-off") -> lis
     ]
 
 
-def march(attack: Attack, *, siege: bool) -> str:
-    """Give the orders of a wave on the way. Only one by land with siege weapons has a part for them."""
-    part = script("general/siege-walls") + "\n" if siege and not attack.get("how") else ""
-    # Who follows a thing stands at it on purpose, and ships and archers on horses have orders of their own.
-    stuck = script("general/stuck") + "\n" if not attack.get("how") and "follows" not in attack else ""
-    return script("general/march").replace("; siege-at-walls\n", part).replace("; stuck\n", stuck)
-
-
 def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     """Give the parts of a script that send the waves, one after the other."""
     attack = settings.get("attack", {})
@@ -590,4 +587,5 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         reach(rules)
     yield "\n".join(rules.lines)
-    yield march(attack, siege=bool(attack.get("siege")) or brings_siege(settings))
+    siege = bool(attack.get("siege") or attack.get("wall_siege")) or brings_siege(settings)
+    yield march(attack, siege=siege, breaches="calls" not in settings)  # The calls have the goals of a breach.

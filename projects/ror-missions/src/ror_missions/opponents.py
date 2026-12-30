@@ -48,6 +48,7 @@ from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.ship_limit import limited
 from ror_missions.shipping import Shipping, alone, shipping
 from ror_missions.shores import WARSHIPS, cut_off, over_water
+from ror_missions.siege import wants_siege
 from ror_missions.signals import watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.turned import only_his_own
@@ -437,6 +438,9 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
     if "wonder" in settings.get("town", {}):
         settings = settings.copy()
         settings["sites"] = sites(original, player)
+    if mission not in approved() and wants_siege(settings, player):
+        settings = settings.copy()
+        settings["attack"] = {**settings.get("attack", {}), "wall_siege": True}
     stops = way(original, player) if "scouts" in settings else []
     ships = shipping(original, player, settings, brisk=mission not in approved())
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))

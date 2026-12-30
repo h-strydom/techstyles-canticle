@@ -10,9 +10,9 @@ from dataclasses import dataclass, field
 
 from stand_in import COMPARE
 
+from ror_missions.marching import march
 from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.ranges import RANGES
-from ror_missions.waves import march
 
 IDLE, ATTACKS = -1, 600
 THROWER, RIDER = NUMBERS["siege-weapon-class"], NUMBERS["cavalry-class"]

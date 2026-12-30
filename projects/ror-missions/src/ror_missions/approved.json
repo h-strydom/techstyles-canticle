@@ -2,11 +2,14 @@
   "voices-of-babylon-1": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "7f213b1b6b40d892d4bdbe02deb98d935471b4a6fcaf0be1152ae5a2a29965d7",
+      "2": "0b8a60a19889632f7820a44e66d6faf616a4f3dce2c58b10f429adb83376198c",
       "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
-    }
+    },
+    "could_have_siege": [
+      "2"
+    ]
   },
   "voices-of-babylon-2": {
     "date": "2026-12-30",
@@ -29,9 +32,9 @@
   "voices-of-babylon-4": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "78fc787d277591c9c5960379a930e77a295d00b1286c6fd22bf76234f559869e"
+      "2": "29ca212a810be557dbbd4dad304aec9bc215ed207027d44e8011b13ec99c025d"
     }
   },
   "voices-of-babylon-5": {
@@ -49,19 +52,22 @@
   "voices-of-babylon-7": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "dec586616acb0fa7e690f7155539227274475ec321997a0806935ea79d1aded8",
+      "2": "f20de00b978c83c8df6bf303da6a2c393606b9be42548099dc12b77d8a51a0d4",
       "3": "93851ceb92cf8958d106591bea798dcd12b16f330d1452b8a5635a8ca0cd5547"
-    }
+    },
+    "could_have_siege": [
+      "2"
+    ]
   },
   "voices-of-babylon-8": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
       "2": "f47129ff8b8c46cee7b561296d5602361f38f6e06f66b5b0bf0dc27bb82596d1",
-      "3": "37a577704f54ed1a6ecbfeb0593b2c4123a820dbd9a1e8620ec60ebad65c331e"
+      "3": "80883178fd3220e5bff98b9981853157c567346fea024a1d09bcbc5389ae3b59"
     }
   }
 }
