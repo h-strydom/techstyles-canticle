@@ -6,11 +6,13 @@ it stays in until you defeat every house." The rules of a script run here on a m
 
 import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
+from typing import cast
 
 import pytest
-from AoE2ScenarioParser.datasets.effects import EffectId
+from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
@@ -33,7 +35,13 @@ MISSIONS: dict[str, Original] = {
 }
 OPPONENTS = [(mission, player.number) for mission, original in MISSIONS.items() for player in original.players[1:]]
 QUITTERS = [each for each in OPPONENTS if stays(MISSIONS[each[0]], *each) is None]
-COMPARE = {"<": operator.lt, ">=": operator.ge, ">": operator.gt, "==": operator.eq, "<=": operator.le}
+COMPARE: dict[str, Callable[[int, int], bool]] = {
+    "<": operator.lt,
+    ">=": operator.ge,
+    ">": operator.gt,
+    "==": operator.eq,
+    "<=": operator.le,
+}
 TOWN, BARRACKS = rome_id("Town Center"), rome_id("Barracks")
 HOUSE, TOWER, WONDER = rome_id("House"), rome_id("Watch Tower"), rome_id("Wonder")
 CLUBMAN = str(rome_id("Clubman"))
@@ -81,7 +89,8 @@ class _Player:
             case [name, kind, how, value]:
                 have = self.units if name == "unit-type-count-total" else self.buildings
                 return COMPARE[how](have.get(kind, 0), int(value))
-        raise ValueError(fact)
+            case _:
+                raise ValueError(fact)
 
     def _army(self, name: str) -> int:
         return {"military-population": self.soldiers, "warboat-count": self.ships}.get(name, 0)
@@ -110,7 +119,10 @@ class _Player:
         rules = [rule for rule in text.split("(defrule")[1:] if "gl-quit" in rule.split("\n)")[0]]
         assert rules
         parsed = [
-            tuple(re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE) for part in rule.split("\n)")[0].split("=>"))
+            tuple(
+                cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE))
+                for part in rule.split("\n)")[0].split("=>")
+            )
             for rule in rules
         ]
         while self.time < until and self.gone_at is None:
@@ -152,7 +164,9 @@ TOWNSMAN = next(each for each in QUITTERS if each[0] == "glory-of-greece-8")
 def _gone_after(player: _Player, seconds: int = 1200) -> int | None:
     """Play until minute 10 as he is now changed, and say how long after that he gives up."""
     text = _script(*TOWNSMAN)
-    change = {name: getattr(player, name) for name in ("units", "buildings", "soldiers", "ships", "food", "can")}
+    change: dict[str, object] = {
+        name: getattr(player, name) for name in ("units", "buildings", "soldiers", "ships", "food", "can")
+    }
     played = _town()
     played.run(text, 600)
     assert played.gone_at is None
@@ -254,7 +268,7 @@ def test_the_user_case_and_an_undisturbed_game(mission: str, number: int, level:
     beaten = _start(mission, number)
     beaten.run(text, 600)
     beaten.units, beaten.soldiers, beaten.ships, beaten.food, beaten.can = {}, 0, 0, 0, False
-    beaten.buildings.pop(str(WONDER), None)
+    _ = beaten.buildings.pop(str(WONDER), None)
     if gift(MISSIONS[mission].players[number - 1], mission):  # What feeds him would else build him new ones.
         beaten.buildings = {str(HOUSE): 9}
     beaten.run(text, 900)

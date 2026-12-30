@@ -1,5 +1,6 @@
 """Builds the mod of one campaign. The result carries nothing about this PC, so it can be installed or published."""
 
+import gc
 from collections.abc import Callable
 from pathlib import Path
 
@@ -22,5 +23,6 @@ def build(missions: tuple[Mission, ...], game: Path, folder: Path, say: Callable
     scenarios = folder / "scenarios"
     for mission in missions:
         _ = say(converted(mission, scenarios, comfort, texts))
+        _ = gc.collect()  # A scenario is millions of objects in circles. Left to itself, a campaign passes 1 GB.
     paths = tuple(scenarios / f"{short_name(mission)}{ENDING}" for mission in missions)
     return make(Campaign(missions[0].campaign, missions, paths), texts, (KEPT, game), folder)

@@ -7,6 +7,7 @@ ordered only shortly before it. What his wood buys beyond that goes to everythin
 """
 
 import re
+from typing import cast
 
 from ror_missions.limits import later_forms
 from ror_missions.our_scripts import Rules, in_numbers
@@ -94,7 +95,7 @@ def limited(text: str, settings: Settings) -> str:
     if "as_in_930" in settings:
         return text
     kinds = _kinds(settings)
-    trained = sorted({int(str(found)) for found in re.findall(r"\(train (\d+)\)", text)} & kinds)
+    trained = sorted({int(found) for found in cast("list[str]", re.findall(r"\(train (\d+)\)", text))} & kinds)
     if not trained or not (count := _count(settings, trained)):
         return text
     head, *rules = text.split("(defrule")
