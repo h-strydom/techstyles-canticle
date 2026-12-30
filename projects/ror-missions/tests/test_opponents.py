@@ -33,6 +33,7 @@ LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nob
 FACTS = {
     **dict.fromkeys(("true", "town-under-attack"), 0),
     **dict.fromkeys(("can-build", "can-research", "can-train", "timer-triggered"), 1),
+    **dict.fromkeys(("can-afford-unit", "unit-available"), 1),
     **dict.fromkeys(
         (
             "difficulty",
@@ -130,7 +131,7 @@ def _wrong(command: "str | _Tree", known: dict[str, int], names: set[str]) -> li
 
 @each_opponent
 def test_the_script_has_no_mistake_that_can_be_seen(mission: str, number: int) -> None:
-    _has_no_mistake(script_for(MISSIONS[mission], mission, number))
+    has_no_mistake(script_for(MISSIONS[mission], mission, number))
 
 
 def test_neither_have_those_of_the_suite() -> None:
@@ -143,10 +144,10 @@ def test_neither_have_those_of_the_suite() -> None:
     ]
     assert len(texts) == 10
     for text in texts:
-        _has_no_mistake(text)
+        has_no_mistake(text)
 
 
-def _has_no_mistake(text: str) -> None:
+def has_no_mistake(text: str) -> None:
     rules = _read(text)
     names = [str(rule[1]) for rule in rules if rule[0] == "defconst"]
     assert len(names) == len(set(names))
