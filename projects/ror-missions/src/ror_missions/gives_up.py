@@ -15,7 +15,7 @@ from ror_missions.originals import Original
 from ror_missions.our_scripts import Rules
 from ror_missions.production import TRAINS_AT
 from ror_missions.settings import Settings, all_settings, rome_id
-from ror_missions.signals import CITIES, PEOPLES
+from ror_missions.signals import CITIES
 from scenarios.library import Scenario, new_trigger
 
 SIGNAL = 90  # The number of the player is added. See signals.py for the others.
@@ -234,7 +234,7 @@ def told_as(called: str) -> str:
     """Give the message that says it of the player of this name."""
     name = called.replace("\u00a0", " ")
     who = name if name in CITIES else f"The {name}"
-    return f"{who} {'give' if name in PEOPLES else 'gives'} up."
+    return f"{who} gave up."
 
 
 def announce(scenario: Scenario, person: int, number: int, name: str) -> None:

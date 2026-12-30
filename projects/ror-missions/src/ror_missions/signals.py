@@ -33,7 +33,27 @@ SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 SET, ADD = 1, 2
 CHANGE_VARIABLE = 56  # The effect in a trigger.
 CENTER = 109  # The one that stands from the start. Villagers build the others.
-CITIES = frozenset({"Nineveh"})  # A player who is named after his city has no article.
+# A player who is named after a city, a country or one person has no article.
+CITIES = frozenset(
+    {
+        *(
+            "Nineveh",
+            "Athens",
+            "Babylon",
+            "Carthage",
+            "Larissa",
+            "Nimrud",
+            "Rome",
+            "Susa",
+            "Syracuse",
+            "Tiryns",
+            "Troy",
+        ),
+        *("Artaxiad Armenia", "Lower Egypt", "Macedonia", "Persia", "Pontus", "Shikoku", "Yamhad"),
+        *("Cassivellaunus", "Cleopatra", "Crassus", "Emperor Kobun", "Galba", "Hannibal", "Hasdrubal", "Marc Antony"),
+        *("Metellus Scipio", "Otho", "Pompey", "Queen Zenobia", "Ramesses", "Regulus", "Vercingetorix", "Vitellius"),
+    }
+)
 PEOPLES = frozenset({"Huns"})  # A name in the plural.
 
 

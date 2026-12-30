@@ -25,6 +25,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.settings import SHARES, all_settings, rome_id
+from ror_missions.signals import CITIES
 from ror_missions.suite.goods import GOODS
 from ror_missions.suite.maps import built
 from ror_missions.trickle import SHIPS, gift
@@ -328,19 +329,26 @@ def test_the_suite_shows_our_message_when_one_gives_up(name: str) -> None:
         for trigger in scenario.trigger_manager.triggers
         for condition in trigger.conditions
         for effect in trigger.effects
-        if "gives up" in effect.message
+        if "gave up" in effect.message
     ]
     (number,) = (
         place
         for place, player in enumerate(scenario.player_manager.players)
         if (player.tribe_name or "").startswith("Quitter")
     )
-    assert said == [(90 + number, f"The Quitter {name} gives up.")]
+    assert said == [(90 + number, f"The Quitter {name} gave up.")]
     assert f"(set-signal {90 + number})" in str(scenario.player_manager.players[number].ai_script)
 
 
 def test_the_message_names_him() -> None:
-    assert told_as(MISSIONS["glory-of-greece-8"].players[3].name) == "The Persian Army gives up."
+    assert told_as(MISSIONS["glory-of-greece-8"].players[3].name) == "The Persian Army gave up."
+    assert told_as("Akkadians") == "The Akkadians gave up."
+    assert told_as("Marc\u00a0Antony") == "Marc Antony gave up."
+
+
+def test_who_has_no_article_is_somebody_in_the_missions() -> None:
+    called = {player.name.replace("\u00a0", " ") for mission in MISSIONS.values() for player in mission.players}
+    assert called >= CITIES
 
 
 @pytest.mark.parametrize("name", list(MISSIONS))
