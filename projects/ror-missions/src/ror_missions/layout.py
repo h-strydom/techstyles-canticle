@@ -61,6 +61,7 @@ def _seat(player: Player, runs: str) -> Seat:
         population=player.population,
         without_buildings=switched(player.switched_off, "buildings"),
         without_technologies=switched(player.switched_off, "technologies"),
+        without_units=switched(player.switched_off, "units"),
     )
 
 

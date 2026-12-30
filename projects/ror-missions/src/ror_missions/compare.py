@@ -111,7 +111,7 @@ def _asked(player: Player) -> Taker:
         stock=(player.food, player.wood, player.gold, player.stone),
         population=player.population,
         stances=player.stances,
-        without_units=(),
+        without_units=switched(player.switched_off, "units"),
         without_buildings=switched(player.switched_off, "buildings"),
         without_technologies=switched(player.switched_off, "technologies"),
         wins_with_allies=player.wins_with_allies,
@@ -129,7 +129,7 @@ def _player(player: Player, taker: Taker, others: int) -> Iterator[str]:
         "stock": (asked.stock, taker.stock),
         "allied victory": (asked.wins_with_allies, taker.wins_with_allies),
         "population limit": (asked.population, taker.population),
-        "list of forbidden units": ([], list(taker.without_units)),
+        "list of forbidden units": (sorted(asked.without_units), sorted(taker.without_units)),
         "list of forbidden buildings": (sorted(asked.without_buildings), sorted(taker.without_buildings)),
         "list of forbidden technologies": (sorted(asked.without_technologies), sorted(taker.without_technologies)),
     }

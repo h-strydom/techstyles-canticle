@@ -50,6 +50,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 ### Fixed
 
 - Capture: your ally Villagers is no longer defeated at the start.
+- Capture: your Temple trains no Priest and researches nothing.
+- Capture: you and your ally Villagers do not share sight.
 - Landed enemy Slingers march on, except in Voices of Babylon.
 
 ## 1024 - 2026-12-30

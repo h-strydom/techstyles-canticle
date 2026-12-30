@@ -88,7 +88,7 @@ def civilization(number: int) -> str:
 
 
 def switched(names: tuple[str, ...], what: str) -> tuple[int, ...]:
-    """Return the ids of the buildings or technologies that a limit switches off.
+    """Return the ids of the buildings, technologies or units that a limit switches off.
 
     A building has another id in each age, so all of them belong to it. What it trains is never listed
     (decision 0016).
