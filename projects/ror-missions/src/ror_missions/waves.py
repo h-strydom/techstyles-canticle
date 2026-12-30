@@ -318,7 +318,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         *wanted_at_home(rules, settings, _stays(settings, leads), "gl-wave-size"),
     ]
     add_the_spare(rules, settings)
-    join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
+    join(rules, _finds(settings) if _joins(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
         kinds = shooters_first(_kinds(attack))
@@ -343,7 +343,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
             rules.rule(when, picks[start:end])
             start = end
         picks = []
-    joining = joins_later(_finds(settings) if _counts_home(settings) else [])
+    joining = joins_later(_finds(settings) if _joins(settings) else [])
     rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
@@ -365,12 +365,20 @@ def _finds(settings: Settings) -> list[str]:
     return [*(f"up-find-local c: {kind} c: 240" for kind in kinds), *scouts]
 
 
+def _joins(settings: Settings) -> bool:
+    """Say whether those still out follow the next wave: unless it waits until they are gone, or turns are taken.
+
+    At sea they fill its number too (ship_limit.py), and who is left over once it is full follows it all the same.
+    """
+    return not (_held_back(settings) or settings.get("attack", {}).get("how") == "skirmish")
+
+
 def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[str]]:
     """Give the search for a wave, and what stands before the group of it. The group is made anew.
 
-    Where only those at home count, those still out keep their mark and join the new group (following.py).
+    Those still out keep their mark where they join the new group (following.py).
     """
-    return (list(search), []) if _counts_home(settings) else ([*ANEW, *search], [])
+    return (list(search), []) if _joins(settings) else ([*ANEW, *search], [])
 
 
 def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
