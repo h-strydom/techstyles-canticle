@@ -22,12 +22,14 @@ def _short(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def sent(catalogue: Catalogue, effects: tuple[Effect, ...]) -> Sent:
+def sent(catalogue: Catalogue, effects: tuple[Effect, ...], way: str = "") -> Sent:
     """Give the digests of a version. The player and his place on the map do not count.
+
+    `way` is how an Elite form comes, if not as `elite.WAY` says.
 
     Raises:
         UndeliverableError: nothing gives one of the effects.
     """
-    given = [command for effect in effects for command in commands(catalogue, effect)]
+    given = [command for effect in effects for command in commands(catalogue, effect, way)]
     targets = [(numbers_of(catalogue, each), technologies_of(catalogue, each)) for each in effects]
     return Sent(_short(script({0: given}, {0: (0, 0)})), _short(json.dumps(targets)))

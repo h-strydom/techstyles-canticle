@@ -46,10 +46,10 @@ def load(path: Path = FILE) -> Facts:
     """Read the facts."""
     raw = cast("_File", json.loads(path.read_text(encoding="utf-8")))
     prices = {
-        (key, version): int(cast("int", each[version]))
+        (key, version): price
         for key, each in raw["pieces"].items()
-        for version in ("improved", "perfect")
-        if version in each
+        for version, price in (("improved", each.get("improved")), ("perfect", each.get("perfect")))
+        if price is not None
     }
     pieces = {key: Fact(each["tag"], each.get("said", "")) for key, each in raw["pieces"].items()}
     return Facts(pieces, prices, raw["shards"])

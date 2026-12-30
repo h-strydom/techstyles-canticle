@@ -1,5 +1,6 @@
 """Writes a battle as a scenario of AoE2 DE."""
 
+from collections.abc import Callable
 from pathlib import Path
 
 from AoE2ScenarioParser.datasets.trigger_lists import Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -41,8 +42,14 @@ def _defeats(scenario: Scenario, players: int) -> None:
         _ = trigger.new_effect.change_variable(quantity=1, operation=Operation.SET, variable=variable)
 
 
-def write(battle: Battle, path: Path) -> None:
-    """Save the scenario of a battle. A file that stands there is replaced in one step."""
+type Probe = Callable[[Scenario, Field], None]
+
+
+def write(battle: Battle, path: Path, probe: Probe | None = None) -> None:
+    """Save the scenario of a battle. A file that stands there is replaced in one step.
+
+    `probe` adds what the test bench reads. It takes the place of the report, as a scenario has one result file.
+    """
     field = battle.field()
     scenario = blank()
     scenario.map_manager.map_size = field.size
@@ -53,10 +60,13 @@ def write(battle: Battle, path: Path) -> None:
     scenario.option_manager.lock_teams = True
     scenario.option_manager.allow_players_choose_teams = False
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
-    scenario.xs_manager.add_script(xs_string=report.script(battle.mark, battle.teams))
+    if not probe:
+        scenario.xs_manager.add_script(xs_string=report.script(battle.mark, battle.teams))
     scenario_gifts.add(scenario, battle, field)
     scenario_goals.add(scenario, battle, kings, towns)
     _defeats(scenario, len(battle.players))
+    if probe:
+        probe(scenario, field)
     part = path.with_name(f"{path.stem}-new{path.suffix}")
     try:
         saved(scenario, part)

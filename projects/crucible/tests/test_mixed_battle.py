@@ -9,7 +9,7 @@ from test_screen import DUELS, FRANKS
 from test_session import player_folder
 from test_your_civs import NEW, SHEPHERDS, open_to
 
-from crucible.give.commands import Change
+from crucible.give.model import Change
 from crucible.melee import save_file
 from crucible.melee.save import Save
 from crucible.mixing import change, gifts

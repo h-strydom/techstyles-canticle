@@ -12,9 +12,6 @@ from crucible.mixing.model import FIRST, Mixing
 
 # The kinds of slot whose piece can be swapped from the start.
 OPEN_PLACES = frozenset({"unit"})
-# Nothing unlocks a civilization yet, so all are the player's.
-EVERY_CIVILIZATION = True
-
 MORE_SWAPS = 0
 FINER_PIECES = 0  # 1: a borrowed piece can be Improved. 2: Perfect.
 OUT_OF_TIME = False
@@ -33,10 +30,23 @@ class Have:
     lost_arts: bool = False
 
 
-def have(mixing: Mixing, every: frozenset[str]) -> Have:
-    """Say what the player of this save has. `every` names all civilizations."""
+def main_civ(mixing: Mixing) -> str:
+    """Give the civilization that goes into battle.
+
+    It is the one last chosen on Your Civs, until a new game chooses the save's main civilization. Then this gives
+    that one, and Your Civs edits any civilization that the player has.
+    """
+    return mixing.civ
+
+
+def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False) -> Have:
+    """Say what the player of this save has. `every` names all civilizations.
+
+    One civilization is the player's from the start, and the save holds those unlocked since. `all_civs` gives all of
+    them, to try the screens with made-up data.
+    """
     return Have(
-        civs=every if EVERY_CIVILIZATION else frozenset({FIRST, *mixing.unlocked}) & every,
+        civs=every if all_civs else frozenset({FIRST, main_civ(mixing), *mixing.unlocked}) & every,
         places=OPEN_PLACES,
         swaps=1 + MORE_SWAPS,
         finest=("normal", "improved", "perfect")[FINER_PIECES],

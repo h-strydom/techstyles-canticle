@@ -1,0 +1,176 @@
+"""A castle match: tries units that have an Elite form. Each player trains and researches what he can.
+
+The script orders the training and the research at the Castle as a player would, so nobody has to click. What the
+players of one match are:
+
+- control: the civilization of the unit, with nothing. It shows that the orders work, and what the Elite form changes.
+- taken: the same civilization, with the unit taken away.
+- borrowed: another civilization, given the unit with the research of its Elite form.
+- by itself: another civilization, given the unit with the Elite form that comes by itself.
+- nothing: another civilization with nothing. It must not be able to train the unit, else the match proves nothing.
+"""
+
+import json
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from typing import NotRequired, TypedDict, cast
+
+from crucible.bench.plan import Subject
+from crucible.civs.load import Catalogue
+from crucible.civs.model import Piece
+from crucible.civs.offer import digest
+from crucible.give import elite
+from crucible.give.commands import UndeliverableError
+from crucible.give.sent import sent
+from crucible.give.take import REMOVED, effects_of
+
+CONTROL, TAKEN, BORROWED, BY_ITSELF, NOTHING = "control", "taken", "borrowed", "by itself", "nothing"
+KIND = "castle"
+# Two units in a match: a foot and a mounted one that are also trained elsewhere, then two that have two forms.
+DEFAULT = (("goths/huskarl", "huns/tarkan"), ("bengalis/ratha", "bulgarians/konnik"))
+PER_MATCH = 2
+_DOCK = 45  # The bench has no water.
+_UPGRADE = 3  # The number of this effect in the game's data.
+_BORROWERS = ("BRITONS", "FRANKS")  # The first that is not the unit's own civilization.
+_PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
+
+
+@dataclass(frozen=True)
+class Unit:
+    """One unit of a match, by the numbers of the game."""
+
+    key: str
+    base: int
+    form: int  # The Elite form.
+    research: int
+    at: int
+
+
+@dataclass(frozen=True)
+class Holder:
+    """One player of the match."""
+
+    player: int
+    role: str
+    civilization: str
+    units: tuple[str, ...]  # Keys of the pieces that are read for him.
+
+
+@dataclass(frozen=True)
+class CastlePlan:
+    """One castle match. `subjects` are the versions that its proofs are about."""
+
+    name: str
+    mark: int
+    units: tuple[Unit, ...]
+    holders: tuple[Holder, ...]
+    subjects: tuple[Subject, ...]
+    kind: str = KIND
+
+    @property
+    def arrival(self) -> bool:
+        """Say whether this is a look into a real battle, which has no control and proves no piece."""
+        return all(each.role != CONTROL for each in self.holders)
+
+    def unit(self, key: str) -> Unit:
+        """Find a unit of the match."""
+        return next(each for each in self.units if each.key == key)
+
+
+def civilization(piece: Piece) -> str:
+    """Give the parser's name of the civilization of a piece."""
+    return _PARSER_NAMES.get(piece.civ.upper(), piece.civ.upper())
+
+
+def unit_of(catalogue: Catalogue, key: str) -> Unit:
+    """Give the numbers of a unit piece.
+
+    Raises:
+        UndeliverableError: a castle match cannot try it.
+    """
+    piece = catalogue.piece(key)
+    trained = [each for each in piece.versions["normal"] if each.do == "train"]
+    found = catalogue.elite_of(trained[0].on) if trained else None
+    if piece.slot != "unit" or not found or not found.units:
+        raise UndeliverableError(f"{key} is not a unit with an Elite form")
+    if found.at == _DOCK:
+        raise UndeliverableError(f"{key} comes from the Dock, and the bench has no water")
+    base = found.units[0]
+    form = next(second for kind, first, second, *_ in found.does if first == base and kind == _UPGRADE)
+    return Unit(key, base, form, found.research, found.at)
+
+
+def subject(catalogue: Catalogue, player: int, key: str, version: str, way: str = "") -> Subject:
+    """Give what a proof of this version would hold, if it is given this way."""
+    effects = effects_of(catalogue.piece(key), version)
+    now = sent(catalogue, effects, way)
+    return Subject(player, key, version, digest(effects), delivered=now.delivered, targets=now.targets)
+
+
+def way_of(role: str) -> str:
+    """Give the way of the Elite form that a player of this role is given."""
+    return elite.BY_ITSELF if role == BY_ITSELF else elite.RESEARCH
+
+
+def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> CastlePlan:
+    """Give the plan of a match for up to two units.
+
+    Raises:
+        UndeliverableError: a castle match cannot try one of them.
+    """
+    units = tuple(unit_of(catalogue, key) for key in keys)
+    owners = [civilization(catalogue.piece(key)) for key in keys]
+    borrower = next(each for each in _BORROWERS if each not in owners)
+    seats: list[tuple[str, str, tuple[str, ...]]] = []
+    for key, owner in zip(keys, owners, strict=True):
+        seats += [(CONTROL, owner, (key,)), (TAKEN, owner, (key,))]
+    seats += [(role, borrower, tuple(keys)) for role in (BORROWED, BY_ITSELF, NOTHING)]
+    holders = tuple(Holder(number, *seat) for number, seat in enumerate(seats, start=2))
+    subjects: list[Subject] = []
+    for each in holders:
+        if each.role == TAKEN:
+            subjects += [subject(catalogue, each.player, key, REMOVED) for key in each.units]
+        if each.role in (BORROWED, BY_ITSELF):
+            way = way_of(each.role)
+            subjects += [subject(catalogue, each.player, key, "normal", way) for key in each.units]
+    return CastlePlan(name, mark, units, holders, tuple(subjects))
+
+
+class Stored(TypedDict):
+    """A castle plan as it stands in a file."""
+
+    name: str
+    mark: int
+    units: list[dict[str, object]]
+    holders: list[dict[str, object]]
+    subjects: list[dict[str, object]]
+    kind: NotRequired[str]
+
+
+def as_stored(found: CastlePlan) -> dict[str, object]:
+    """Give a plan as a file holds it. A unit and a subject name their `piece`, as in the other plans."""
+    whole: dict[str, object] = dict(asdict(found))
+    for part in ("units", "subjects"):
+        listed = cast("Sequence[dict[str, object]]", whole[part])
+        whole[part] = [{"piece" if name == "key" else name: value for name, value in s.items()} for s in listed]
+    return whole
+
+
+def from_stored(raw: Stored) -> CastlePlan:
+    """Turn what a file holds into a plan."""
+
+    def named(listed: list[dict[str, object]]) -> list[dict[str, object]]:
+        return [{"key" if name == "piece" else name: value for name, value in s.items()} for s in listed]
+
+    units = tuple(Unit(**each) for each in named(raw["units"]))  # pyright: ignore[reportArgumentType] written by `stored`
+    holders = tuple(
+        Holder(cast("int", h["player"]), str(h["role"]), str(h["civilization"]), tuple(cast("list[str]", h["units"])))
+        for h in raw["holders"]
+    )
+    subjects = tuple(Subject(**each) for each in named(raw["subjects"]))  # pyright: ignore[reportArgumentType] written by `stored`
+    return CastlePlan(raw["name"], raw["mark"], units, holders, subjects)
+
+
+def stored(found: CastlePlan) -> str:
+    """Write a plan as text, on one line."""
+    return json.dumps(as_stored(found), separators=(",", ":")) + "\n"

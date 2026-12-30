@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 
-from crucible.give.commands import Command
+from crucible.give.model import Command
 from crucible.give.script import script
 from scenarios.library import Scenario
 

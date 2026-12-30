@@ -12,7 +12,8 @@ from crucible.bench.record import Places, record, unbacked
 from crucible.bench.result import read
 from crucible.civs.load import load
 from crucible.civs.offer import removal_fault
-from crucible.give.commands import Change, commands
+from crucible.give.commands import commands
+from crucible.give.model import Change
 from crucible.give.take import removal
 
 SHEPHERDS = "britons/shepherds"
@@ -48,15 +49,16 @@ def test_a_bonus_that_stays_is_no_proof(left: float, verdict: str) -> None:
     assert said.what == verdict
 
 
-@pytest.mark.parametrize("key", ["britons/longbowman", "britons/yeomen"])
-def test_a_unit_and_a_technology_are_switched_off(key: str) -> None:
+# What a unit with an Elite form loses is read in a castle match, not here.
+@pytest.mark.parametrize(("key", "read_here"), [("britons/longbowman", False), ("britons/yeomen", True)])
+def test_a_unit_and_a_technology_are_switched_off(key: str, read_here: bool) -> None:
     catalogue = load()
 
     found = [c for effect in removal(catalogue.piece(key)) for c in commands(catalogue, effect)]
 
     assert found
     assert all(isinstance(c, Change) for c in found)
-    assert isinstance(choose(catalogue, key, "removed"), Chosen)
+    assert isinstance(choose(catalogue, key, "removed"), Chosen) == read_here
 
 
 def test_the_script_compares_the_state_with_the_constant_of_the_game() -> None:

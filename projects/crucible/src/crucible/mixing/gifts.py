@@ -2,7 +2,8 @@
 
 from dataclasses import replace
 
-from crucible.give.commands import Command, commands
+from crucible.give.commands import commands
+from crucible.give.model import Command
 from crucible.give.take import effects_of, removal
 from crucible.mixing.model import Mix, Mixing
 from crucible.mixing.places import in_order, standing

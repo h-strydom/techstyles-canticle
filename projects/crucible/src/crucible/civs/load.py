@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Group, Piece, Proof
+from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Elite, Group, Piece, Proof
 
 DATA = Path(__file__).parent / "data"
 CLASS = "class:"
@@ -32,6 +32,13 @@ class Catalogue:
     # Numbers of units without a class, by "attribute:class". The game reads -1 for those, and also for a real -1.
     lacks: Mapping[str, list[int]] = field(default_factory=dict[str, list[int]])
     lacks_game: str = ""  # The version of the game whose data `lacks` comes from.
+
+    elites: Mapping[str, Elite] = field(default_factory=dict[str, Elite])  # By the first unit that the piece names.
+    elites_game: str = ""  # The version of the game whose data `elites` comes from.
+
+    def elite_of(self, units: tuple[str, ...]) -> Elite | None:
+        """Find the Elite form of the units that an effect names, if the game has one."""
+        return next((self.elites[name] for name in units if name in self.elites), None)
 
     def piece(self, key: str) -> Piece:
         """Find a piece such as "britons/shepherds".
@@ -155,6 +162,36 @@ def _lacks(folder: Path) -> _Lacks:
     return cast("_Lacks", _read(path)) if path.exists() else {"version": "", "units": {}}
 
 
+class _Elite(TypedDict):
+    research: int
+    made_by: list[int]
+    units: list[int]
+    at: int
+    does: list[tuple[int, int, int, int, float]]
+
+
+class _Elites(TypedDict):
+    version: str
+    units: dict[str, _Elite]
+
+
+def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
+    path = folder / "elites.json"
+    if not path.exists():
+        return "", {}
+    found = cast("_Elites", _read(path))
+    return found["version"], {
+        name: Elite(
+            each["research"],
+            tuple(each["made_by"]),
+            tuple(each["units"]),
+            each["at"],
+            tuple((kind, a, b, c, d) for kind, a, b, c, d in each["does"]),
+        )
+        for name, each in found["units"].items()
+    }
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -203,6 +240,7 @@ def load(folder: Path = DATA) -> Catalogue:
         for key, raw in cast("dict[str, _Group]", _read(folder / "groups.json")).items()
     }
     lacks = _lacks(folder)
+    elites_game, elites = _elites(folder)
     return Catalogue(
         pieces=pieces,
         groups=groups,
@@ -210,6 +248,8 @@ def load(folder: Path = DATA) -> Catalogue:
         costs=_costs(folder),
         lacks=lacks["units"],
         lacks_game=lacks["version"],
+        elites=elites,
+        elites_game=elites_game,
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

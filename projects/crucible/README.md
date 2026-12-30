@@ -80,7 +80,7 @@ The screen "Your Civs" of the owner's older Crucible, built again in today's. It
 |---|---|
 | Version | Each civilization has one version of the player's. The one chosen on Your Civs is the one that goes into battle. Britons at first |
 | Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. The team bonus always stays |
-| What the player has | `mixing/have.py` alone says it: one swap, of the unique unit only, borrowed pieces at Normal, no other age and no Lost Art. The shops will change that file. Until there is one, every civilization is the player's |
+| What the player has | `mixing/have.py` alone says it: one swap, of the unique unit only, borrowed pieces at Normal, no other age and no Lost Art. The shops will change that file. One civilization is the player's from the start; the save holds those unlocked since, and nothing unlocks one yet. `--sample` gives all |
 | Swapping | Free, and the own piece can always go back |
 | Improving | One version at a time, for shards, after an enemy with that version was beaten. No enemy has a higher version yet |
 | Refused | What stops a piece is said on the button, never hidden |
@@ -88,7 +88,7 @@ The screen "Your Civs" of the owner's older Crucible, built again in today's. It
 
 Only what a match has shown can be locked in, and two things stand in the way today:
 
-- No unique unit can be given at all, as how another civilization gets the Elite form is not decided. So nothing can be swapped with what the player has now.
+- No unique unit has a proof yet ([Castle matches](#castle-matches)), so nothing can be swapped outside `--sample`.
 - No piece has a proof that it can be taken away ([The test bench](#the-test-bench)).
 
 With `--sample`, everything that the script can give counts as seen. The prices in shards and the kind of each piece are in `mixing/data/pieces.json`, taken from the older Crucible.
@@ -162,6 +162,29 @@ uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed brit
 ```
 
 `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
+
+### Castle matches
+
+A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0045](../../standards/decisions/0045-crucible-a-borrowed-castle-unit.md)). One match tries two units. **None has been played yet.**
+
+```
+uv run python -m crucible.bench castle --out FOLDER [goths/huskarl huns/tarkan ...]
+uv run python -m crucible.bench read FOLDER/canticle-bench-castle-1.plan.json PROFILE/canticle-bench-castle-1.xsdat --game 101.103.57257
+```
+
+Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
+
+| Player | Has | What the match shows |
+|---|---|---|
+| Control, one for each unit | the unit's own civilization, nothing given | the orders work, and what the Elite form changes |
+| Taken, one for each unit | the same civilization without the unit | it cannot be trained, and its Elite research is off |
+| Borrowed | another civilization, the units with their research | it trains them, researches the Elite form, and they change as the control's did |
+| By itself | another civilization, the Elite form coming by itself | the same, without the research |
+| Nothing | another civilization with nothing | it cannot train them. If it can, the whole match proves nothing |
+
+`read` judges both ways of the Elite form and writes the proof only of the one that battles use (`WAY` in [`give/elite.py`](src/crucible/give/elite.py)). After a change of `WAY`, the same result file is read once more. A proof of the unit is `KEY:normal`, one of the taking away `KEY:removed`.
+
+`uv run python -m crucible.bench arrival --out FOLDER [goths/huskarl]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
 
 What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 

@@ -58,7 +58,7 @@ class Civs:
         return {civ: tuple(sorted(found[civ], key=_order)) for civ in sorted(found)}
 
     def _have(self, save: Save) -> Have:
-        return have(save.mixing, frozenset(self._by_civ))
+        return have(save.mixing, frozenset(self._by_civ), all_civs=self._melee.sample)
 
     def _said(self, piece: Piece, version: str) -> tuple[str, str]:
         """Give the name of a piece, which a bonus has none of, and what it does."""
@@ -93,7 +93,9 @@ class Civs:
         kind = KINDS[slot.own.slot]
         label = f"{slot.own.age.capitalize()} tech" if kind == "ut" else LABELS[kind]
         name, text = self._said(piece, slot.version)
-        tiers = () if piece.slot == "unit" else tuple(_level(each) for each in VERSIONS if each in piece.versions)
+        tiers: tuple[values.Level, ...] = (
+            () if piece.slot == "unit" else tuple(_level(each) for each in VERSIONS if each in piece.versions)
+        )
         tag, tag_name = self._tag(piece)
         return values.Place(
             key=slot.own.key,

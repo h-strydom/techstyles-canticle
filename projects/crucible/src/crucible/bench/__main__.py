@@ -1,6 +1,7 @@
 """`python -m crucible.bench make|read`: writes the matches of the bench, and reads what the game wrote."""
 
 import argparse
+import json
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -8,15 +9,17 @@ from pathlib import Path
 from typing import cast
 
 from crucible.battle import new_mark
-from crucible.bench import fresh, result, scenario
+from crucible.bench import arrival, castle, castle_judge, fresh, result, scenario
 from crucible.bench.fresh import StaleError
 from crucible.bench.group import CONTROL, Chosen, Refused, choose, matches
+from crucible.bench.judge import PROVEN
 from crucible.bench.measures import ATTRIBUTE, Key
 from crucible.bench.plan import Line, Plan, load_plan, plan, probing, stored
 from crucible.bench.record import Places, TrapError, record
 from crucible.bench.result import UnreadableError
 from crucible.civs.load import Catalogue, load
 from crucible.civs.offer import proof_fault
+from crucible.give.commands import UndeliverableError
 from crucible.give.take import REMOVED
 
 NAME = "canticle-bench"
@@ -105,16 +108,71 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
         _say(f"  {count}: {why}")
 
 
+def _make_castle(catalogue: Catalogue, pieces: list[str], out: Path) -> None:
+    """Write the castle matches: two units in each."""
+    fresh.check(catalogue)
+    groups = [pieces[i : i + castle.PER_MATCH] for i in range(0, len(pieces), castle.PER_MATCH)] or castle.DEFAULT
+    out.mkdir(parents=True, exist_ok=True)
+    for number, keys in enumerate(groups, start=1):
+        name = f"{NAME}-castle-{number}"
+        found = castle.plan(catalogue, keys, name, new_mark())
+        scenario.write_castle(catalogue, found, out / f"{name}.aoe2scenario")
+        _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
+        _say(f"{name}: {', '.join(keys)}; " + ", ".join(f"{h.player} {h.civilization} {h.role}" for h in found.holders))
+
+
+def _castle_todo(catalogue: Catalogue) -> list[str]:
+    """Name the units that a castle match can try and that lack a proof that holds."""
+    found: list[str] = []
+    for key, piece in catalogue.pieces.items():
+        try:
+            _ = castle.unit_of(catalogue, key)
+        except UndeliverableError:
+            continue
+        if any(proof_fault(catalogue, piece, version, REPOSITORY) for version in ("normal", REMOVED)):
+            found.append(key)
+    return found
+
+
+def _make_arrival(catalogue: Catalogue, key: str, out: Path) -> None:
+    fresh.check(catalogue)
+    out.mkdir(parents=True, exist_ok=True)
+    name = f"{NAME}-arrival"
+    found = arrival.write(catalogue, key, out / f"{name}.aoe2scenario", new_mark())
+    _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
+    _say(f"{name}: a Grand Melee battle in which Britons train {key}")
+
+
+def _say_arrival(found: castle.CastlePlan, result_file: Path) -> None:
+    """Say what a look into a battle showed. It writes no proof."""
+    values = result.read(result_file.read_bytes(), found.mark)
+    for each in castle_judge.judge(found, values):
+        said = "arrived" if each.what == PROVEN else each.what
+        _say(f"{each.subject.key}: {said}{': ' if each.why else ''}{each.why}")
+
+
+def _plan_of(plan_file: Path) -> Plan | castle.CastlePlan:
+    raw = cast("dict[str, object]", json.loads(plan_file.read_text(encoding="utf-8")))
+    if raw.get("kind") == castle.KIND:
+        return castle.from_stored(cast("castle.Stored", cast("object", raw)))
+    return load_plan(plan_file)
+
+
 def _read(catalogue: Catalogue, plan_file: Path, result_file: Path, game: str) -> int:
     try:
-        found = load_plan(plan_file)
+        found = _plan_of(plan_file)
+        if isinstance(found, castle.CastlePlan) and found.arrival:
+            _say_arrival(found, result_file)
+            return 0
         verdicts = record(catalogue, found, result_file, game, Places(REPOSITORY))
-        _say_probes(found, result_file)
+        if isinstance(found, Plan):
+            _say_probes(found, result_file)
     except (StaleError, TrapError, UnreadableError, OSError) as problem:
         _say(f"Nothing was written. {problem}")
         return 1
     for each in verdicts:
-        _say(f"{each.subject.key}:{each.subject.version}: {each.what}{': ' if each.why else ''}{each.why}")
+        who = f" (player {each.subject.player})" if isinstance(found, castle.CastlePlan) else ""
+        _say(f"{each.subject.key}:{each.subject.version}{who}: {each.what}{': ' if each.why else ''}{each.why}")
     _say(", ".join(f"{what} {count}" for what, count in Counter(v.what for v in verdicts).most_common()))
     return 0
 
@@ -132,6 +190,15 @@ def main(arguments: list[str] | None = None) -> int:
     _ = make.add_argument("--first", action="append", default=[], help="key:version to put into the first match")
     _ = make.add_argument("--trap", action="store_true", help="add to each match two traps that have to come out wrong")
     _ = make.add_argument("--out", type=Path, required=True)
+    units = commands.add_parser("castle", help="write matches that try units with an Elite form")
+    _ = units.add_argument(
+        "pieces", nargs="*", help="unit pieces, such as goths/huskarl. None: the four that cover all cases"
+    )
+    _ = units.add_argument("--todo", action="store_true", help="every unit without a holding proof, two in a match")
+    _ = units.add_argument("--out", type=Path, required=True)
+    arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
+    _ = arrive.add_argument("piece", nargs="?", default="goths/huskarl")
+    _ = arrive.add_argument("--out", type=Path, required=True)
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)
     _ = read.add_argument("result", type=Path, help="the .xsdat file of the match")
@@ -140,7 +207,13 @@ def main(arguments: list[str] | None = None) -> int:
     catalogue = load()
     if found["command"] == "read":
         return _read(catalogue, cast("Path", found["plan"]), cast("Path", found["result"]), str(found["game"]))
+    if found["command"] == "arrival":
+        _make_arrival(catalogue, str(found["piece"]), cast("Path", found["out"]))
+        return 0
     wanted = cast("list[str]", found["pieces"])
+    if found["command"] == "castle":
+        _make_castle(catalogue, _castle_todo(catalogue) if found["todo"] else wanted, cast("Path", found["out"]))
+        return 0
     if found["removals"]:
         wanted = [f"{key}:{REMOVED}" for key, piece in catalogue.pieces.items() if piece.slot != "team"]
     if found["todo"]:

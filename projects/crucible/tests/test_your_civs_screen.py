@@ -38,7 +38,8 @@ def test_every_piece_has_its_facts() -> None:
 
 
 def test_every_civilization_can_be_chosen_and_shows_its_places(tmp_path: Path) -> None:
-    civs = opened(tmp_path, None)
+    every = tuple({piece.civ for piece in load().pieces.values()})
+    civs = opened(tmp_path, None, Save(mixing=Mixing(unlocked=every)))
 
     for each in civs.your_civs().civs:
         shown = civs.choose(each.name)

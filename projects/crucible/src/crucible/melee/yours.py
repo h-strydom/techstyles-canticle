@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass
 
-from crucible.give.commands import Command
+from crucible.give.model import Command
 from crucible.mixing.gifts import gifts
+from crucible.mixing.have import main_civ
 from crucible.mixing.model import FIRST, Mixing
 from crucible.mixing.places import standing
 from crucible.mixing.stock import Stock
@@ -21,7 +22,7 @@ class Yours:
 def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours:
     """Give what you play. Without a stock nothing was seen that could be given. `finest` limits borrowed pieces."""
     if stock is None:
-        return Yours(mixing.civ)
-    mix = mixing.of(mixing.civ)
+        return Yours(main_civ(mixing))
+    mix = mixing.of(main_civ(mixing))
     changed = sum(place.changed for place in standing(stock, mixing, mix, finest))
     return Yours(mix.civ, tuple(gifts(stock, mixing, mix, finest)), changed)

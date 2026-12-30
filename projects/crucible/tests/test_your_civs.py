@@ -7,7 +7,7 @@ import pytest
 from mixing_proofs import REAL, proven
 
 from crucible.civs.model import AGES
-from crucible.give.commands import Change
+from crucible.give.model import Change
 from crucible.melee import save_file
 from crucible.melee.save import Save
 from crucible.mixing import change, facts, gifts, stock
@@ -170,14 +170,20 @@ def test_a_new_player_has_one_swap_of_the_unique_unit_only(made_up: Stock) -> No
     assert change.lock(made_up, found, Mixing(), "britons/longbowman", "franks/throwing_axeman") != change.NOT_OPEN
 
 
+def test_one_civilization_is_yours_and_the_save_holds_the_others() -> None:
+    assert has.have(Mixing(), EVERY).civs == {"Britons"}
+    assert has.have(Mixing(unlocked=("Franks",)), EVERY).civs == {"Britons", "Franks"}
+    assert has.have(Mixing(), EVERY, all_civs=True).civs == EVERY
+
+
 def test_the_unique_unit_is_swapped_and_put_back(made_up: Stock) -> None:
-    # No unit can be given yet (its Elite form is undecided), so this stock claims one to try the rule.
+    # The made-up stock has no unit: a castle match proves those. So this one claims it to try the rule.
     shown = replace(
         made_up,
         offered=made_up.offered | {("franks/throwing_axeman", "normal")},
         removable=made_up.removable | {"britons/longbowman"},
     )
-    mine = has.have(Mixing(), EVERY)
+    mine = has.have(Mixing(unlocked=("Franks",)), EVERY)
 
     after = change.swap(Save(), shown, mine, "britons/longbowman", "franks/throwing_axeman")
 
