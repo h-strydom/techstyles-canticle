@@ -45,6 +45,7 @@
   "voices-of-babylon-2": {
     "2": {"attack": {"follows": "Artifact"}},
     "3": {
+      "as_in_930": "The user calls the mission perfect in version 930 (2026-12-30): the limit moved late ship waves on Moderate.",
       "army": [],
       "town": {
         "crowded": true,
@@ -90,6 +91,7 @@
   },
   "voices-of-babylon-4": {
     "2": {
+      "as_in_930": "The user calls the mission perfect in version 930 (2026-12-30): with the limit his ships fell from 9 to 4.",
       "town": {
         "villagers": 16,
         "gather": [45, 30, 25, 0],

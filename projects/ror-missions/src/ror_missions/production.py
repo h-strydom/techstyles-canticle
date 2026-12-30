@@ -101,6 +101,7 @@ def build(settings: Settings, waits: list[str]) -> str:
     pending = [f"up-pending-objects c: {rome_id(each)} < 1" for each in found]
     wanted = order(found)
     docks = max(2, settings.get("town", {}).get("builds", {}).get("Dock", 0))  # More than his ships ever need.
+    docks = len(wanted) if "as_in_930" in settings else docks
     for place, building in enumerate(wanted):
         if building == "Dock" and wanted[: place + 1].count(building) > docks:
             continue

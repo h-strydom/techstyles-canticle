@@ -91,6 +91,8 @@ def _transport_first(rules: list[str], place: int) -> None:
 
 def limited(text: str, settings: Settings) -> str:
     """Write the limit into a script: every rule that trains a warship asks for it first."""
+    if "as_in_930" in settings:
+        return text
     kinds = _kinds(settings)
     trained = sorted({int(str(found)) for found in re.findall(r"\(train (\d+)\)", text)} & kinds)
     if not trained or not (count := _count(settings, trained)):

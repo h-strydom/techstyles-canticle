@@ -34,6 +34,7 @@ class Landing:
     inland: int = ASHORE  # Whoever is so near to the beach is ashore.
     spare: Tile | None = None  # Where it goes when the person has built on the beach.
     escort: bool = False  # The warships go with the ship.
+    stays_with: bool = True  # They go where it is until it is near the beach, as they are faster.
     harbour: Tile | None = None  # Water where the ship waits for its passengers, when not where it is built.
     waits: tuple[int, ...] = ()  # The numbers of the triggers that must all have come before the first landing.
     off: tuple[tuple[int, int, int], ...] = ()  # Circles over what cannot be reached on foot from the beach.
@@ -81,7 +82,9 @@ def by_sea(plan: Landing) -> str:
         # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
         part = _into(part, in_numbers("    (up-get-point position-object gl-harbour-x)\n"), "")
     # In front of the rules that turn the timer.
-    part = _into(part, "; escort\n", _escort(plan.firing) + _clears() if plan.escort else "")
+    part = _into(
+        part, "; escort\n", _escort(plan.firing, stays_with=plan.stays_with) + _clears() if plan.escort else ""
+    )
     if plan.waits:
         part = _into(part, "    ; waits\n", "    (goal gl-landing-waits 0)\n")
         _wait_for(rules, plan.waits)
@@ -241,7 +244,7 @@ def _harbour(tile: Tile) -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _escort(coast: tuple[Tile, ...]) -> str:
+def _escort(coast: tuple[Tile, ...], *, stays_with: bool) -> str:
     """Return the rules that send the warships with the transport.
 
     They wait off the beach, never on it. Once something of the person is known within their reach from the water
@@ -276,7 +279,8 @@ def _escort(coast: tuple[Tile, ...]) -> str:
         [*sails, "goal gl-aim 1"],
         ["up-modify-goal gl-dest-x g:= gl-aim-x", "up-modify-goal gl-dest-y g:= gl-aim-y"],
     )
-    _keep_with_the_ship(rules, sails)
+    if stays_with:
+        _keep_with_the_ship(rules, sails)
     moved = "(up-compare-goal gl-dest-{0} g:!= gl-sent-{0})"
     rules.rule(
         [*sails, f"or {moved.format('x')} {moved.format('y')}"],

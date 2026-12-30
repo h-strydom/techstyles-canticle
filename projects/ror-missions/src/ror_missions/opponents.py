@@ -309,6 +309,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             spare=others[0] if others else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
+            stays_with="as_in_930" not in settings,
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
             harbour=harbour,
             waits=_waits(player, settings),

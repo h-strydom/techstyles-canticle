@@ -26,7 +26,7 @@ LIMITED = [
     (mission, int(number))
     for mission, players in all_settings().items()
     for number, his in players.items()
-    if "town" in his and set(his.get("trains", {})) & SHIPS and _uses_ships(his)
+    if "town" in his and "as_in_930" not in his and set(his.get("trains", {})) & SHIPS and _uses_ships(his)
 ]
 
 
@@ -48,7 +48,6 @@ def test_no_warship_is_trained_beyond_the_limit(mission: str, number: int) -> No
     ("mission", "number", "beyond_the_wave"),
     [
         ("voices-of-babylon-7", 3, 5),  # A guard, the escort and two.
-        ("voices-of-babylon-2", 3, 3),  # A guard and two: his landing has no escort.
         ("ascent-of-egypt-10", 2, 3),
     ],
 )
@@ -62,9 +61,9 @@ def test_the_limit_is_the_next_wave_and_what_else_has_a_use(mission: str, number
 
 
 def test_he_raises_no_more_docks_than_his_ships_need() -> None:
-    """Babylon 2 on Hard had 4 Docks."""
+    """Babylon 2 on Hard had 4 Docks, and Egypt 10 is built to as many."""
     dock = f"(build {rome_id('Dock')})"
-    assert len([r for r in _rules("voices-of-babylon-2", 3) if dock in r and "gl-built" in r]) <= 2
+    assert len([r for r in _rules("ascent-of-egypt-10", 2) if dock in r and "gl-built" in r]) <= 3
 
 
 def test_the_limit_is_written_in_the_numbers_of_the_game() -> None:

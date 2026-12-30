@@ -22,6 +22,7 @@ WALKING = [
     and "follows" not in attack
     and not attack.get("within")
     and "helps" not in his
+    and "as_in_930" not in his
 ]
 
 
@@ -32,9 +33,17 @@ def test_those_at_home_do_not_walk_after_a_wave(mission: str, number: int) -> No
     assert picks
     assert all("(set-goal gl-stay 1)" in r for r in picks)
     (leaves,) = (r for r in mine if "(goal gl-stay 1)" in r)
+    assert "(difficulty >= 2)" in leaves  # On Hard they follow as before: its attacks are to be hard.
     assert FAR.format(12) in leaves
     (over,) = (r for r in mine if "(goal gl-stay 2)" in r)
     assert "(town-under-attack)" in over  # Attacked at home, all fight as before.
     assert "(up-compare-goal gl-time g:>= gl-stay-until)" in over
     assert FAR.format(25) in over
     assert mine.index(leaves) < mine.index(picks[0])  # The number holds before they have their orders.
+
+
+@pytest.mark.parametrize(("mission", "number"), [("voices-of-babylon-2", 3), ("voices-of-babylon-4", 2)])
+def test_who_is_perfect_as_he_was_attacks_as_in_930(mission: str, number: int) -> None:
+    """The user calls The Tigris Valley and I Shall Return perfect."""
+    mine = rules(script_for(load(MISSIONS[mission]), mission, number))
+    assert not [r for r in mine if "gl-stay-until" in r or "gl-ship-cap" in r or "gl-escort-far" in r]

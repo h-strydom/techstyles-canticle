@@ -149,13 +149,13 @@ def _boards(settings: Settings) -> bool:
 
 def _held_back(settings: Settings) -> bool:
     """Say whether he waits for his last wave on purpose: it guards a thing, or he fights for a war."""
-    attack = settings.get("attack", {})
-    return "follows" in attack or attack.get("after") == "war"
+    return "follows" in (his := settings.get("attack", {})) or his.get("after") == "war"
 
 
 def _counts_home(settings: Settings) -> bool:
     """Say whether only those at home count: where the next wave does not wait for the last (#4285), not at sea."""
-    return not _held_back(settings) and settings.get("attack", {}).get("how") not in {"skirmish", "ships"}
+    at_sea = "-" if "as_in_930" in settings else "ships"  # As in 930 only those at home count there too.
+    return not (_held_back(settings) or settings.get("attack", {}).get("how") in ("skirmish", at_sea))
 
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:

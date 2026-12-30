@@ -151,7 +151,7 @@ Where a town stands behind the attacks, the pause between two of them is shorter
 
 ### No more warships than they use
 
-The owner, 2026-12-29, of Lord of the Euphrates: "yellow overbuilds navy". In every mission and on every level, a town with a harbour owns at most its next ship wave, its guards, two ships that go with a transport and two more ([ship_limit.py](../src/ror_missions/ship_limit.py)). Ships of an earlier wave that still live at sea count, and the next wave takes them, so only the lost ones are built anew. The ships of a wave are ordered only shortly before it: 45 seconds for each, and 90 more. A town raises at most two Docks beyond need, or as many as the document gives it. Minutes and sizes of the ship waves stay. Ships that stand on the map at the start are not taken away.
+The owner, 2026-12-29, of Lord of the Euphrates: "yellow overbuilds navy". In every mission and on every level, a town with a harbour owns at most its next ship wave, its guards, two ships that go with a transport and two more ([ship_limit.py](../src/ror_missions/ship_limit.py)). Ships of an earlier wave that still live at sea count, and the next wave takes them, so only the lost ones are built anew. The ships of a wave are ordered only shortly before it: 45 seconds for each, and 90 more. A town raises at most two Docks beyond need, or as many as the document gives it. Minutes and sizes of the ship waves stay. Ships that stand on the map at the start are not taken away. The Tigris Valley and I Shall Return are left as in version 930, which the owner calls perfect (2026-12-30): no limit there.
 
 ### Transports leave with soldiers
 
@@ -159,7 +159,7 @@ The owner, 2026-12-29, of Lord of the Euphrates: "en sends empty transports". Th
 
 ### Who is not in a wave stays at home
 
-The owner saw it in the Libyans of Religion (2026-12-29), and a tester in Lord of the Euphrates: a wave of 4 left and about 14 came. The game has a computer player's soldiers help each other within 25 tiles, so those at home walked after the wave. Now they go 12 tiles only while a wave on land leaves and for a minute after. When the town is attacked, it is 25 again at once ([stay_home.py](../src/ror_missions/stay_home.py), #4330). Not seen in the game.
+The owner saw it in the Libyans of Religion (2026-12-29), and a tester in Lord of the Euphrates: a wave of 4 left and about 14 came. The game has a computer player's soldiers help each other within 25 tiles, so those at home walked after the wave. Now they go 12 tiles only while a wave on land leaves and for a minute after. When the town is attacked, it is 25 again at once. On Easy and Moderate only: on Hard they follow as before, since the owner found attacks on Hard still too easy (2026-12-28). Nor in The Tigris Valley and I Shall Return ([stay_home.py](../src/ror_missions/stay_home.py), #4330). Not seen in the game.
 
 **Survivors** of a wave hold the next one up past its time for two minutes on Standard, one on Moderate and not at all on Hard; where a town keeps its times, a weak or calm one, for one pause. Nobody calls them home: the next wave may take them along. Only who goes after a stolen thing, takes turns or waits for a war holds back until his wave is gone, at most 15 minutes. **No attacker stops for good** (2026-12-29, after Ramesses stopped): a wave that is a whole pause late goes with the men there are, from three on, and the next one is as large as planned again. A wave on land that stands for about a minute with nothing in front of it to hit goes home.
 
