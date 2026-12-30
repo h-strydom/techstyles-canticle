@@ -55,6 +55,8 @@
   --pip-small: 0.45em;
   --mark: 0.8em;
   --reward-sign: 1em;
+  --reward-figure: 2em;
+  --ready-mark: 1.5em;
   --purse-one: 4.4em;
   /* The buttons of the saves: one width, and twice that with the gap between, in the letters of a button. */
   --action-width: 5.2em;

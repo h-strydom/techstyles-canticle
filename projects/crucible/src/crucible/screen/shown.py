@@ -96,7 +96,7 @@ class Rows:
             ValueError: it names a civilization that there is none of. Also the others of `save_file.DAMAGE`.
         """
         battles = [each for each in (save.current, save.previous) if each]
-        named = {self.civ(save), save.mixing.civ, *(mix.civ for mix in save.mixing.mixes)}
+        named = {self.civ(save), save.mixing.civ, *save.mixing.unlocked, *(mix.civ for mix in save.mixing.mixes)}
         for found in battles:
             _ = self._cards.board(found)
             named |= {enemy.civ for enemy in found.enemies} | ({found.ally} if found.ally else set())
@@ -106,7 +106,7 @@ class Rows:
     def line(self, name: str, save: Save) -> SaveLine:
         """Give the row of a save."""
         civ, won = self.civ(save), _wins(save.won)
-        shards = sum(amount for key, amount in save.purse.items() if key.partition(":")[0] == "shards")
+        shards = sum(amount for key, amount in save.purse.items() if key.partition(":")[0] in {"shards", "region"})
         return SaveLine(
             id=name,
             name=self.name(save),

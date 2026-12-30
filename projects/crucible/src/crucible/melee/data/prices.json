@@ -7,6 +7,8 @@
   "steps": [70, 140, 280, 480],
   "glory": 0.8,
   "shards": 0.1,
+  "region_chance": 0.25,
+  "unlock_cost": 15,
   "crown_every": 100,
   "item_every": 400,
   "item_most": 0.75,

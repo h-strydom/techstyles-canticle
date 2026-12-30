@@ -32,6 +32,7 @@ class StoredMixing(TypedDict):
     offer: list[_Deal]
     number: int
     swaps_used: int
+    unlocked: NotRequired[list[str]]  # a save from before the Store has none
 
 
 def _version(value: str) -> str:
@@ -58,4 +59,5 @@ def mixing(raw: StoredMixing) -> Mixing:
         offer=tuple(Deal(str(each["piece"]), _version(each["version"])) for each in raw["offer"]),
         number=int(raw["number"]),
         swaps_used=int(raw["swaps_used"]),
+        unlocked=tuple(str(each) for each in raw.get("unlocked", ())),
     )

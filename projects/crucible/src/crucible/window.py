@@ -126,6 +126,12 @@ class Table:
         if self._window:
             self._window.destroy()
 
+    def store(self) -> dict[str, object]:
+        return asdict(self._desk.table().shop())
+
+    def unlock(self, civ: str) -> dict[str, object]:
+        return asdict(self._desk.table().unlock(civ))
+
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
 

@@ -12,12 +12,13 @@ from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
+from crucible.melee.unlock import RefusedError, unlock
 from crucible.melee.yours import yours
 from crucible.mixing.stock import Stock
-from crucible.screen import result
+from crucible.screen import result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Match, Own, Pretended, Screen
+from crucible.screen.values import Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -77,6 +78,21 @@ class Melee:
         """Change what the save is called, and when it was last opened."""
         with self._lock:
             self._keep(replace(self._save, name=name, played=played))
+
+    def shop(self) -> Shop:
+        """Give the Store of this save."""
+        with self._lock:
+            return store.shop(self._save, self._prices.unlock_cost)
+
+    def unlock(self, civ: str) -> Shop:
+        """Buy a civilization for Shards, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(unlock(self._save, civ, self._prices.unlock_cost))
+            except RefusedError as error:
+                said = str(error)
+            return store.shop(self._save, self._prices.unlock_cost, self._unwritten or said)
 
     def _roll(self) -> None:
         potential = self._save.potential_max

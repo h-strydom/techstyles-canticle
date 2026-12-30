@@ -147,3 +147,23 @@ export const isChoice = record({
   first: text,
 });
 export type Choice = Checked<typeof isChoice>;
+
+const isOffer = record({
+  card: isCivCard,
+  region: text,
+  owned: flag,
+  own: count,
+  regional: count,
+  toward: count,
+  ready: flag,
+});
+export type Offer = Checked<typeof isOffer>;
+
+export const isShop = record({
+  offers: list(isOffer),
+  cost: count,
+  owned: count,
+  first: text,
+  said: text,
+});
+export type Shop = Checked<typeof isShop>;

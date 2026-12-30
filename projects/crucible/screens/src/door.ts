@@ -9,9 +9,11 @@ import {
   isHome,
   isMatch,
   isScreen,
+  isShop,
   type Match,
   type Pretended,
   type Screen,
+  type Shop,
 } from "./values.ts";
 
 type Call = (...given: (string | number)[]) => Promise<unknown>;
@@ -35,6 +37,8 @@ export interface Door {
   importFile: () => Promise<Home>;
   copy: (text: string) => Promise<void>;
   exit: () => Promise<void>;
+  store: () => Promise<Shop>;
+  unlock: (civ: string) => Promise<Shop>;
   screen: () => Promise<Screen>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
@@ -90,6 +94,8 @@ export function openDoor(): Door {
       await ready();
       await window.pywebview?.api["exit"]?.();
     },
+    store: () => ask("store", isShop),
+    unlock: (civ) => ask("unlock", isShop, civ),
     screen: () => ask("screen", isScreen),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),

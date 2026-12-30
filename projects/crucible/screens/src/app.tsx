@@ -11,18 +11,19 @@ import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
 import { Table } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
+import { Store } from "./store/store.tsx";
 import "./melee/melee.css";
 
 const current = (): void => undefined;
 
-function menu(runs: number): MenuEntry[] {
+function menu(runs: number, shop: () => void): MenuEntry[] {
   const count = runs > 0 ? { count: { number: runs, of: "runs waiting" } } : {};
   return [
     { label: "Grand Melee", current: true, onOpen: current },
     { label: "The Crucible", unavailable: "Not built yet. Runs that you open are kept.", ...count },
     { label: "My Civilisations", unavailable: "Not built yet: mixing comes first." },
     { label: "Items", unavailable: "Not built yet: there are no items." },
-    { label: "Store", unavailable: "Not built yet." },
+    { label: "Store", onOpen: shop },
     { label: "History", unavailable: "Not built yet." },
   ];
 }
@@ -52,11 +53,15 @@ function Told({ melee }: { melee: Melee }): ReactNode {
 function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode {
   const melee = useMelee(door);
   const { screen } = melee;
+  const [shopping, setShopping] = useState(false);
+  if (shopping) {
+    return <Store door={door} back={() => setShopping(false)} />;
+  }
   return (
     <Frame
       title="Crucible"
       note="for Age of Empires II"
-      entries={menu(screen?.wins.runs ?? 0)}
+      entries={menu(screen?.wins.runs ?? 0, () => setShopping(true))}
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >

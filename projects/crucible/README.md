@@ -68,6 +68,13 @@ Each save is a game of its own, in a file of its own under `saves/` in the playe
 
 The one `save.json` of before becomes the first of these files at the next start.
 
+## The Store
+
+Its menu at the table opens it on Civilisations, the only part built. A save has its main civilisation and those
+that were unlocked since (`mixing/have.py`). One costs `unlock_cost` Shards: its own are paid first, then those of its
+region, to which a share of the Shards of each win goes (`region_chance`). Both numbers stand with every other price
+and yield in `melee/data/prices.json`, to be tuned while playing.
+
 ## The Crucible
 
 The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).

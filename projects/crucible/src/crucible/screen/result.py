@@ -8,7 +8,13 @@ from crucible.melee.save import Save
 from crucible.screen.values import Match, Paid, RewardKind, Wins
 from crucible.session import View
 
-KINDS: dict[str, RewardKind] = {"glory": "glory", "shards": "shard", "crowns": "crown", "item": "item"}
+KINDS: dict[str, RewardKind] = {
+    "glory": "glory",
+    "shards": "shard",
+    "region": "shard",
+    "crowns": "crown",
+    "item": "item",
+}
 
 
 def wins(save: Save, prices: Prices, *, count: int | None = None) -> Wins:
@@ -76,7 +82,10 @@ def ended(  # noqa: PLR0913 what a result is told from, each named
     before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool, played: str = ""
 ) -> Match:
     """Say how a battle ended and exactly what was paid. `played` is the difficulty that the game named."""
-    paid = tuple(Paid(KINDS[each.kind], each.amount, each.civ) for each in rewards)
+    paid = tuple(
+        Paid(KINDS[each.kind], each.amount, f"{each.civ} region" if each.kind == "region" else each.civ)
+        for each in rewards
+    )
     if after.won > before.won:
         opened = after.runs > before.runs
         marks = wins(after, prices, count=prices.wins_for_a_run if opened else None)

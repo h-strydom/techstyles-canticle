@@ -8,9 +8,11 @@ you when he is defeated and you broke much of him yourself: whom others beat, or
 
 import math
 import random
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from crucible.civs.origins import origins
 from crucible.melee.model import Item, Rolled
 from crucible.melee.prices import Prices
 from crucible.melee.worth import worth
@@ -18,7 +20,7 @@ from crucible.melee.worth import worth
 
 @dataclass(frozen=True)
 class Reward:
-    """So much of one thing. Shards are of one civilization."""
+    """So much of one thing. Shards are of one civilization, and those of kind `region` of one region."""
 
     kind: str
     amount: int
@@ -34,12 +36,19 @@ def _glory(_rolled: Rolled, value: float, prices: Prices, _rng: random.Random) -
 
 
 def _shards(rolled: Rolled, value: float, prices: Prices, rng: random.Random) -> list[Reward]:
-    """Shards of the civilizations you beat, dealt out one by one."""
+    """Shards of the civilizations you beat, dealt out one by one. Some land as Shards of the civilization's region."""
     total = math.floor(value * prices.shards)
     civs = rng.sample([e.civ for e in rolled.enemies], len(rolled.enemies))
     each, more = divmod(total, len(civs))
     dealt = ((civ, each + (place < more)) for place, civ in enumerate(civs))
-    return [Reward("shards", amount, civ) for civ, amount in dealt if amount]
+    split = random.Random(f"{rolled.seed}:{rolled.number}:regions")  # leaves the chance of an item as it was
+    found: Counter[tuple[str, str]] = Counter()
+    for civ, amount in dealt:
+        origin = origins().get(civ)  # made-up battles have civilizations of no region
+        for _ in range(amount):
+            regional = split.random() < prices.region_chance and origin is not None
+            found[("region", origin.region) if regional and origin else ("shards", civ)] += 1
+    return [Reward(kind, amount, of) for (kind, of), amount in found.items()]
 
 
 def _crowns(_rolled: Rolled, value: float, prices: Prices, _rng: random.Random) -> list[Reward]:

@@ -21,7 +21,8 @@ ROLLED = [
 def amounts(rewards: list[Reward]) -> dict[str, int]:
     found: dict[str, int] = {}
     for each in rewards:
-        found[each.kind] = found.get(each.kind, 0) + each.amount
+        kind = "shards" if each.kind == "region" else each.kind  # Shards of a region are Shards all the same
+        found[kind] = found.get(kind, 0) + each.amount
     return found
 
 

@@ -22,6 +22,8 @@ class Prices:
     steps: tuple[int, ...]  # the worth from which each next step of the estimate starts
     glory: float  # per point of worth, as are shards
     shards: float
+    region_chance: float  # of each Shard that a win pays, to count for any civilization of the region instead
+    unlock_cost: int  # Shards for one more civilization
     crown_every: int  # points of worth for one Crown
     item_every: int  # points of worth for a sure item, up to item_most
     item_most: float

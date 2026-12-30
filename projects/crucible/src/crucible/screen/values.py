@@ -192,3 +192,27 @@ class Match:
     paid: tuple[Paid, ...] = ()
     wins: Wins | None = None
     watch: bool = False
+
+
+@dataclass(frozen=True)
+class Offer:
+    """A civilization in the Store. `own` and `regional` are Shards, and `toward` is how much of the price they are."""
+
+    card: CivCard
+    region: str
+    owned: bool
+    own: int
+    regional: int
+    toward: int
+    ready: bool  # it can be unlocked now
+
+
+@dataclass(frozen=True)
+class Shop:
+    """The page Civilisations of the Store. `first` is picked when it opens, and `said` is told once."""
+
+    offers: tuple[Offer, ...]
+    cost: int
+    owned: int
+    first: str
+    said: str

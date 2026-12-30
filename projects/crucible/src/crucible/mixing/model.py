@@ -46,3 +46,4 @@ class Mixing:
     offer: tuple[Deal, ...] = ()
     number: int = 0
     swaps_used: int = 0
+    unlocked: tuple[str, ...] = ()  # the civilizations that he has besides `civ`

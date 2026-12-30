@@ -1,4 +1,15 @@
-import { BoonSlot, Dials, Emblem, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
+import {
+  BoonSlot,
+  Dials,
+  Emblem,
+  ItemSlot,
+  MapTile,
+  PieceSlot,
+  Picture,
+  Rarity,
+  Shield,
+  ShardBar,
+} from "../parts/index.ts";
 import { ART } from "./art.ts";
 import type { Entry } from "interface/catalogue";
 
@@ -23,6 +34,15 @@ export const PIECES: Entry[] = [
     states: {
       "with its picture": <Emblem name="Franks" art={ART.franks} />,
       "without it": <Emblem name="Britons" />,
+    },
+  },
+  {
+    part: ShardBar,
+    use: "How far the Shards reach toward a price. Green, they are enough.",
+    states: {
+      "part of the way": <ShardBar toward={6} cost={15} />,
+      enough: <ShardBar toward={15} cost={15} ready />,
+      "bought already": <ShardBar toward={15} cost={15} owned />,
     },
   },
   {
