@@ -9,7 +9,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from ror_missions import gives_up
+from ror_missions.appended import appended
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import WAIT, boat_wood, keeps
@@ -17,7 +17,6 @@ from ror_missions.bowmen import spared_wait
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
-from ror_missions.forage import forage
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
@@ -65,7 +64,6 @@ from ror_missions.shores import (
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
-from ror_missions.trickle import gift
 from ror_missions.turned import only_his_own
 from ror_missions.two_shores import Shore
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
@@ -577,10 +575,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         guards=_guards(player, found),
     )
     text = limited(general(settings, leads, stops, ships, homes), settings)
-    if foraging := forage(player, settings, original.width):
-        text = f"{text}\n{foraging}\n"
-    if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
-        text = f"{text}\n{quits}\n"
+    text = appended(text, original, mission, number, settings)
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
