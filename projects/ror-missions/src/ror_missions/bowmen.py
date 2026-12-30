@@ -155,6 +155,10 @@ def wanted_at_home(rules: Rules, settings: Settings, stays: Sequence[str], size:
     else:
         kept.insert(0, "up-modify-goal gl-others g:= gl-bows")
     rules.rule(["true"], [*kept, "up-modify-goal gl-others c:* -1", f"up-modify-goal gl-others g:+ {size}"])
+    # A wave waits only for one who is on the way. With none alive and none in training, nobody is: whoever trains
+    # them only in a later age sent his waves a whole pause late (#4310).
+    nobody = [f"unit-type-count-total {kind} < 1" for kind in CLASSES]
+    rules.rule(["goal gl-bows 0", *nobody], ["set-goal gl-bows 1"])
     return ["or (up-compare-goal gl-bows > 0) (up-compare-goal gl-time g:>= gl-late)"]
 
 
