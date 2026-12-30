@@ -7,6 +7,7 @@
     "food for villagers": "No berries grow near the Minoan Scouts, so they could not train their first villagers (the sheet of the mission).",
     "gutians": "The Gutians of Raid on Babylon never attacked. Food for their first villagers, and wood for the Granary that their Market needs.",
     "slingers": "His waves need soldiers who shoot and he has no Archery Range. A Slinger costs 10 stone, and he mines none. Yamato 4 also starts stronger in wood, as before.",
+    "akkadians": "A stronger start, and food for the Akkadians of Holy Man until they farm: in the game they stood at 15 food in the Stone Age and did not hunt (#4310).",
     "nineveh": "Nineveh could not replace a dead villager without food (the sheet of the mission)."
   },
   "everywhere": {"population": 200, "why": "comfort"},
@@ -20,7 +21,7 @@
     "glory-of-greece-8": {"2": {"food": 440, "wood": 550, "why": "stronger"}, "3": {"food": 400, "wood": 500, "why": "stronger"}, "4": {"food": 400, "wood": 500, "why": "stronger"}},
     "reign-of-the-hittites-1": {"2": {"food": 400, "wood": 500, "why": "stronger"}},
     "reign-of-the-hittites-2": {"3": {"food": 540, "wood": 675, "why": "stronger"}, "4": {"food": 360, "wood": 450, "why": "stronger"}, "5": {"food": 550, "wood": 320, "why": "gutians"}},
-    "voices-of-babylon-1": {"3": {"wood": 250, "why": "stronger"}},
+    "voices-of-babylon-1": {"3": {"food": 1200, "wood": 250, "why": "akkadians"}},
     "voices-of-babylon-7": {"2": {"food": 380, "wood": 500, "why": "stronger"}, "3": {"food": 540, "wood": 675, "why": "stronger"}},
     "voices-of-babylon-8": {"2": {"food": 200, "why": "nineveh"}},
     "the-rise-of-rome-1": {"4": {"stone": 750, "why": "slingers"}},

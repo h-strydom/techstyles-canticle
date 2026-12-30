@@ -41,6 +41,7 @@ class Attack(TypedDict, total=False):
     follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
     keeps_pace: bool  # His waves keep the pace of his sheet, also on Hard: nothing is added for pressing.
+    on_time: bool  # A wave leaves at its minute, although men of the last one still live.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
     finds: float  # Of who has a rival: at the latest at this minute he goes for the person, seen or not.

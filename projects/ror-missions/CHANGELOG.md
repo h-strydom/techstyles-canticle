@@ -9,8 +9,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Voices of Babylon
 
 - Vengeance: Hittites who came ashore no longer walk to your shore for a building on your island, which they cannot reach.
-- Babylon 1: neither town stands still any more. The Akkadians hunt the gazelles beside their town and train three Clubmen before the Tool Age. The first waves of the Sumerians leave at their minutes, although nobody there can train one who shoots yet.
-- In every mission the towns hunt what lives within 30 tiles, not only within 8.
+- Babylon 1: neither town stands still any more. The Akkadians begin with food enough for their villagers, a few Clubmen and the Tool Age, and attack with the Clubmen. The Sumerians' waves leave at their minutes.
 - Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
 - Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
 - Vengeance: from about minute 22 on Moderate the Hittites also set soldiers ashore near your camp, and again every few minutes.
