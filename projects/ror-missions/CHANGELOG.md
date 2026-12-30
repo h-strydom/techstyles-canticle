@@ -8,7 +8,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
-- A wave that stands before a closed wall now breaks it: who fights by hand attacks one piece together, archers shoot at towers and at who is behind, and then the wave goes through, to the towers first. Opponents who may have Stone Throwers build them once their men have seen a wall, except in Voices of Babylon.
+- A wave that stands half a minute before a closed wall, without a fight, now attacks it: who fights by hand takes one piece together, archers shoot at towers and at who is behind, and through the wall the towers come first. A wave that gets nowhere for two minutes goes home. Opponents who may have Stone Throwers build them once their men have seen a wall, except in Voices of Babylon. On Hard the throwers come on top of a wave.
 
 ### Voices of Babylon
 

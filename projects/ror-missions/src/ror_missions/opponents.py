@@ -13,7 +13,7 @@ from ror_missions.appended import appended
 from ror_missions.approved import approved
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
-from ror_missions.boat_wood import WAIT, boat_wood, keeps
+from ror_missions.boat_wood import boat_wood, until_the_transport, wood_of_the_landings
 from ror_missions.bowmen import spared_wait
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
@@ -149,7 +149,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-    waits = _wood_of_the_landings(settings)
+    waits = wood_of_the_landings(settings)
     # A town that never has six villagers waits for those that it can have on the easiest level, by its sheet: the
     # villagers that pay for attacks (economy.py) may never come on a small island.
     sheet = settings.copy()
@@ -232,26 +232,6 @@ def _wood_of_a_transport(settings: Settings) -> list[str]:
     return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
 
 
-def _wood_of_the_landings(settings: Settings) -> list[str]:
-    """Give what a warship or a Ballista waits for, so that the wood of a landing is not spent on it.
-
-    It is kept while he has no transport.
-    """
-    landing = settings.get("landing", {})
-    if "wood" not in landing:
-        return [WAIT] if keeps(settings) else []
-    done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
-    return [f"or ({done}) (wood-amount >= {landing['wood']})"]
-
-
-def _until_the_transport(settings: Settings) -> list[str]:
-    """Give what a Market, a Siege Workshop and the farms wait for, so that the first transport is built before them."""
-    landing = settings.get("landing", {})
-    if "wood" not in landing or not landing.get("keeps_yards"):
-        return []
-    return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
-
-
 def _town_script(waits: list[str]) -> str:
     """Return the standing rules of a town."""
     text = script("general/town")
@@ -323,7 +303,7 @@ def general(
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
-        waits = _until_the_transport(settings)
+        waits = until_the_transport(settings)
         _town(rules, settings["town"], waits)
         ages = settings["town"].get("ages", {})
         farms = [

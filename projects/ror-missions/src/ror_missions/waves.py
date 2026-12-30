@@ -23,6 +23,7 @@ from ror_missions.roaming import onward, provoked, tour
 from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
+from ror_missions.siege import before_the_pick, on_top
 from ror_missions.sighting import heading, looked, remember
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
@@ -328,6 +329,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     add_the_spare(rules, settings)
     join(rules, _finds(settings) if _joins(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
+    before_the_pick(rules, settings)
     if _mixes(attack):
         kinds = shooters_first(_kinds(attack))
         for name, value in goals(kinds).items():
@@ -341,6 +343,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
     picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
+    picks += on_top(settings, _stays(settings, leads))
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + len(anew) + 2 > LONGEST:
         room = LONGEST - len(when)

@@ -56,7 +56,8 @@ def _alternatives(names: set[str]) -> bool:
     """Say whether these are one goal of a landing and one of raids or foraging, which never stand in one script."""
     if len(names) == 2 and len(names & set(two_shores.GOALS)) == 1 and len(names & set(forage.GOALS)) == 1:
         return True
-    breach = {each for each in names if each.startswith("gl-breach-")}
+    # Siege weapons for a wall come to nobody with calls either (siege.py).
+    breach = {each for each in names if each.startswith(("gl-breach-", "gl-throwers", "gl-siege-top"))}
     calls = {each for each in names if each.startswith(("gl-call-", "gl-post-", "gl-next-")) or each in CALL_GOALS}
     if len(names) == 2 and len(breach) == 1 and len(calls) == 1:  # A script with calls has no breach (waves.py).
         return True

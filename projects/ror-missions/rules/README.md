@@ -87,7 +87,7 @@ Where a document says "General opponent", nothing in the mission asks for more t
 
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
-- An army before a closed wall or gate breaks through it. Where a wave with a wall in sight hardly moves and comes no nearer for half a minute, who fights by hand attacks one piece together, who shoots takes a tower or who is behind, and through the wall the towers come first ([breach.per](../src/ror_missions/scripts/general/breach.per), not seen in the game). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
+- An army before a closed wall or gate is meant to break through it. Where a wave with a wall in sight neither walks nor comes nearer for half a minute and nobody fights, who fights by hand attacks one piece together, who shoots takes a tower or who is behind, and through the wall the towers come first; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per), not seen in the game). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
 
 #### Giving up

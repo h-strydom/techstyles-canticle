@@ -109,7 +109,7 @@ class _Town:
                 self.goals[name] = self.food
             case [search, *_] if search.startswith(SEARCHES):
                 self._search(words)
-            case ["up-target-objects", *_]:
+            case ["up-target-objects", "0", *_]:  # At the list of the search. 1 is at what was chosen last.
                 self.gathered.append(self.time)
             case ["up-target-point", name, *_]:
                 assert name == "gl-goal-x"

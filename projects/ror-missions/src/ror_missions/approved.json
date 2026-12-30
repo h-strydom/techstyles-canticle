@@ -4,7 +4,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "0b8a60a19889632f7820a44e66d6faf616a4f3dce2c58b10f429adb83376198c",
+      "2": "25ab2d288c544e89b27905758fb55c44b07cd8abeef4d14c19145897403e3592",
       "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
     },
     "could_have_siege": [
@@ -34,7 +34,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "29ca212a810be557dbbd4dad304aec9bc215ed207027d44e8011b13ec99c025d"
+      "2": "f9f00faf59a1b2b2c1a32c43aef4428325a3f369ae2128621fc6565c56a205bf"
     }
   },
   "voices-of-babylon-5": {
@@ -54,7 +54,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "5d7bbbc05682e93f365c604a07790c19b60cd8c8eada58bd6e4fb50eef6e0f5c",
+      "2": "3ef51c79035195dbcd7131135c72abe72ca422923a5d482e91e36586e816d186",
       "3": "1ce089ebf501b5d71eef333ad66d5ca48da5dfea1a5de625113b4cbb3ef43324"
     },
     "could_have_siege": [
@@ -67,7 +67,7 @@
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
       "2": "f27bb3647c58dd378ca5f219a6cbfa440b4c0478793371792f3833c77e051ec7",
-      "3": "0ec9c0c3063fa56e4c5a5bba95ed4d8c9232c778823d9a3e09e38933fe59c9ff"
+      "3": "92be732ba73c08725a5df72bf0d5076d5b5a9ee64383e11d75afc49b9ed7bceb"
     }
   }
 }
