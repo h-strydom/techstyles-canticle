@@ -14,7 +14,7 @@ APART = 12  # Tiles. Beyond that nobody sees two rocks as the same one.
 type Spot = tuple[float, float]
 
 
-def _mixed(spot: Spot) -> int:
+def mixed(spot: Spot) -> int:
     """Give a number that looks random, and is the same for the same place in every build."""
     number = (int(spot[0] * 2) * 73856093) ^ (int(spot[1] * 2) * 19349663)
     number = (number ^ (number >> 13)) * 1274126177
@@ -28,7 +28,7 @@ def looks(things: Iterable[Object]) -> Mapping[Spot, float]:
     """
     choices = {(thing.x, thing.y): found for thing in things if (found := pictures(thing.kind))}
     picked: dict[Spot, float] = {}
-    for spot in sorted(choices, key=lambda each: (_mixed(each), each)):
+    for spot in sorted(choices, key=lambda each: (mixed(each), each)):
         shapes = choices[spot]
         twin = dict.fromkeys(shapes, float(APART))
         for other, shape in picked.items():
@@ -36,7 +36,7 @@ def looks(things: Iterable[Object]) -> Mapping[Spot, float]:
                 twin[shape] = min(twin[shape], math.dist(spot, other))
         farthest = max(twin.values())
         free = [shape for shape in shapes if twin[shape] == farthest]
-        picked[spot] = free[_mixed(spot) // 7 % len(free)]
+        picked[spot] = free[mixed(spot) // 7 % len(free)]
     return picked
 
 

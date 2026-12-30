@@ -23,6 +23,7 @@ from ror_missions.limits import check_limits
 from ror_missions.originals import AGES, Object, Original, Player, colour_in_rome
 from ror_missions.reach import Ground, changed_ways
 from ror_missions.rocks import Spot, direction, looks
+from ror_missions.undergrowth import left_bare
 from ror_missions.written import Taker, Written
 
 type _Place = tuple[int, int, float, float, float, float]
@@ -74,9 +75,13 @@ def _things(original: Original, written: Written, found: Comparison) -> None:
     there = Counter((each.owner, each.kind, each.x, each.y, each.z, each.rotation) for each in written.objects)
     owners = [(0, original.neutral), *((player.number, player.objects) for player in original.players)]
     shown = looks(thing for _, things in owners for thing in things)
+    bare = left_bare(original)
     for owner, things in owners:
-        for thing in things:
+        for at, thing in enumerate(things):
             change = object_change(thing.kind)
+            if not owner and at in bare:
+                found.left_out["small plants are left out, so that units and buildings are easy to see"] += 1
+                continue
             if left_out(thing.kind):
                 found.left_out[f"object {change}"] += 1
                 continue
