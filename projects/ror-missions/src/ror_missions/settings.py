@@ -71,6 +71,7 @@ class Transport(TypedDict, total=False):
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
     beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.
+    other: dict[str, list[int]]  # A second land that it goes to when the person is there: beach, spare, goal.
     goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
     escort: bool  # The warships go with the transport.
     harbour: list[int]  # Water beside his barracks, where the ship waits, when one of his docks is far from them.
