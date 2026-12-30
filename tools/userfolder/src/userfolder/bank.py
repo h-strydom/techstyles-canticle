@@ -63,11 +63,16 @@ def _record(raw: bytes, place: int) -> tuple[Record, int]:
 def _start(raw: bytes) -> int:
     """Return where the count stands."""
     first = raw.find(MARK)
-    # With no value saved there is no name to find, only the number and a count of nothing.
-    count = first - 12 if first >= 0 else raw.rfind(BEFORE + bytes(4)) + len(BEFORE)
-    if count < len(BEFORE) or raw[count - len(BEFORE) : count] != BEFORE:
-        raise BankError("The list of saved values was not found.")
-    return count
+    if first >= 0:
+        count = first - 12
+        if count < len(BEFORE) or raw[count - len(BEFORE) : count] != BEFORE:
+            raise BankError("The list of saved values was not found.")
+        return count
+    # With no value saved there is no name to find, only the number and a count of nothing. Other lists look alike.
+    nothing = BEFORE + bytes(4)
+    if raw.count(nothing) != 1:
+        raise BankError("Which list holds the saved values cannot be told.")
+    return raw.index(nothing) + len(BEFORE)
 
 
 def read(data: bytes) -> Profile:

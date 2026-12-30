@@ -25,15 +25,25 @@ def load(file: Path) -> Profile:
     return read(file.read_bytes())
 
 
+def checked(profile: Profile) -> bytes:
+    """Return the content to write.
+
+    Raises:
+        BankError: it would not read back as the same, so it must not be written.
+    """
+    data = profile.packed()
+    if read(data) != profile:
+        raise BankError("The new content does not read back.")
+    return data
+
+
 def save(file: Path, profile: Profile) -> None:
     """Write the file in one step, so a stop leaves the old or the new one.
 
     Raises:
-        BankError: what we would write does not read back, so nothing was written.
+        BankError: as `checked`, and nothing was written.
     """
-    data = profile.packed()
-    if read(data) != profile:
-        raise BankError("The new content does not read back, so the file was left as it was.")
+    data = checked(profile)
     new = file.with_name(f"{NAME}.canticle-new")
     try:
         _ = new.write_bytes(data)

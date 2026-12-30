@@ -16,11 +16,11 @@ from ror_missions.book import BAR, BOOK, FONT, GOLD, on_page
 from ror_missions.command import main
 from ror_missions.cursor import UnreadableError
 from ror_missions.documents import campaign_slug
-from ror_missions.installed import MARKER
 from ror_missions.kept import KEPT, all_missions, one_mission
 from ror_missions.mod import RESOURCES, SOUNDS, WIDGETS, campaign_file, game_files
 from ror_missions.pins import HUES, LIST, MODE, STATES, painted, recoloured
 from ror_missions.screens import screen_of
+from userfolder.marker import MARKER
 
 BOOK_SIZE = (5120, 2160)
 TITLE = "Reign of the Hittites"
