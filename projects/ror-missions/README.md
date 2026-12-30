@@ -13,7 +13,7 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 | [rules/](rules/README.md) | One document for each mission: who plays, what is limited, how it is won, and what every opponent does |
 | [design.md](design.md) | How a mission is read, built, given an AI and handed to the owner |
 | [substitutes.md](substitutes.md) | What differs from the original, how often, and what is doubtful |
-| [CHANGELOG.md](CHANGELOG.md) | What a player notices, change by change. `git take` prints what is new |
+| [CHANGELOG.md](CHANGELOG.md) | What a player notices, version by version. `git take` prints the versions since the last one |
 | [comfort.md](comfort.md) | What we add for comfort |
 | [texts.md](texts.md) | How our missions write their texts |
 | [tries.md](tries.md) | What must be tried in the game first |

@@ -42,7 +42,7 @@ Search for an existing part before you write a new one, and [search the findings
 - Read [commits](standards/commits.md). Stage files by name.
 - Run `uv run check`. The hook before a commit runs only the quick part. The hook before a push runs everything, and a red result stops it.
 - A fix has a test that you saw fail first ([TST-1](standards/tests.md#tst-1)).
-- A change that a player of the missions notices has a line in [the changelog](projects/ror-missions/CHANGELOG.md). `git take` shows it to the owner. When the owner reports a fault in a version, look first whether a later version or a branch in work has the fix.
+- A change that a player of the missions notices has a line in [the changelog](projects/ror-missions/CHANGELOG.md), under Unreleased, in the form on top of the file: one sentence, what happens now. Good: "Claiming Territory: the Pelasgians build a Dock." Bad: "The Pelasgians can now build a Dock, where before they could not, which you asked for." `git take` shows it to the owner. When the owner reports a fault in a version, look first whether a later version or a branch in work has the fix.
 - A decision that needs a record has one ([DEC-1](standards/decisions.md#dec-1)).
 
 ## Handing over work
@@ -51,7 +51,8 @@ Remotes: `exchange` is the only place you push to. `origin` is GitHub, for readi
 
 1. `git fetch exchange` and `git fetch origin`. Merge `exchange/main`, and `origin/main` when it exists, into your branch.
 2. `uv run check` gives 0 problems, and the review that [REV-1](standards/review.md#rev-1) asks for is done.
-3. Merge into `main` with `--no-ff`, then `git push exchange main`. If the push is refused, start again at step 1.
+3. When Unreleased in the changelog has lines: `uv run ror-missions release`, and commit that file alone. It is the last commit before the merge, because the number counts it and the merge.
+4. Merge into `main` with `--no-ff`, then `git push exchange main`. If the push is refused, start again at step 1. A test fails on a number that no longer fits; then take the new heading out and release again.
 
 The owner takes it with `git take`, which only moves forward and then installs the finished campaigns ([decision 0020](standards/decisions/0020-git-take-installs.md)). It refuses when the owner has commits that you have not merged. Then the owner pushes first, you start again at step 1, and the owner takes it.
 
