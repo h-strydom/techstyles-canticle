@@ -1,5 +1,6 @@
 """Reads the scripts and triggers of Yamato: the tribute of the Soga, the two foes of the Emperor, and who stays."""
 
+import itertools
 import re
 from functools import cache
 from pathlib import Path
@@ -174,6 +175,15 @@ def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
     seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule and "gl-stuck" not in rule]
     assert len(seen) == 2  # Whether he leaves, and where to.
     assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)
+
+
+def test_nobody_comes_to_the_mountain_temple_before_you_can_build_a_defence() -> None:
+    """Three attacks came before minute 5 on Hard, and the player starts with three villagers (4384)."""
+    his = settings.all_settings()["yamato-4"]
+    yellow, brown = (settings.numbers("hard", his[number]) for number in ("3", "4"))
+    times = (yellow["gl-first"], brown["gl-first"], brown["gl-landing-starts"])
+    assert min(times) >= 7 * settings.MINUTE
+    assert all(later - sooner >= settings.MINUTE for sooner, later in itertools.pairwise(times))
 
 
 def test_the_brown_kibi_land_beside_your_camp() -> None:
