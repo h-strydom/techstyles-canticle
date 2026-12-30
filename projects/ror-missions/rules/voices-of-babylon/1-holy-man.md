@@ -92,7 +92,7 @@ Status: proposed
 - **Does** (described, Full guide): Gives up when enough of its villagers are yours.
 - **You** (shown): Convert its villagers first. They are your way to a base.
 - **Does** (assumed): Weak town. It keeps the shares of its settings.
-- **Settings** (assumed): first attack none, you convert them; a few Clubmen at home; gives up a minute after the last villager. They build a Market, so that they can farm when they come so far.
+- **Settings** (assumed): first attack none, since you are to convert them; size none, a few Clubmen stay at home; target nobody; never sends a wave. They give up a minute after their last villager, and build a Market, so that they can farm when they come so far.
 
 **Watch in the original:** in which minute the first Sumerians (red) come, and whether they come although you left them alone.
 
