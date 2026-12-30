@@ -1,21 +1,26 @@
 """An opponent of ours who is beaten gives up, so that nobody has to hunt his last house.
 
 The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete
-town, but no units, no resources, no villagers and it stays in until you defeat every house." The rule in words is in
-rules/README.md. Who gives up counts as defeated (F-0053), so it wins no mission that a defeat does not win.
+town, but no units, no resources, no villagers and it stays in until you defeat every house." And 2026-12-30: "It
+should only stay in the game if it has a active economy, has the ability to get back a economy, or has resources left to
+field an army." and "If the army gets small to the point where they can't produce more they should do a final hail mary
+attack and if it fails resign." The rule in words is in rules/README.md. Who gives up counts as defeated (F-0053), so it
+wins no mission that a defeat does not win.
 """
 
 from ror_missions.changes import reinforcements, tribute
 from ror_missions.conversion import switched
+from ror_missions.following import HOLDS
 from ror_missions.goals import ENEMY, you
 from ror_missions.joined import MIDDLE, SHOWN
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.originals import Original
-from ror_missions.our_scripts import Rules
+from ror_missions.our_scripts import Rules, in_numbers
 from ror_missions.production import TRAINS_AT
 from ror_missions.settings import Settings, all_settings, rome_id
 from ror_missions.signals import CITIES
+from ror_missions.waves import LEAVERS
 from scenarios.library import Scenario, new_trigger
 
 SIGNAL = 90  # The number of the player is added. See signals.py for the others.
@@ -33,11 +38,19 @@ QUITS = "; One who gives up at a set time, with our words."  # The head of his s
 # Goals of the script. All begin with gl-quit, by which the tests find the rules. `army`: 2 no soldier, warship or one
 # in training; 1 few; 0 more, or a Wonder of his stands. `means`: 2 villagers, or his buildings feed one that trains his
 # soldiers; 1 none, but food or stock for one; 0 nothing. `trainer`: 2 a building that trains; 1 none any more; 0 never
-# had one. `on` says whether a clock runs, and holds its seconds after that. These four are worked out anew in each
-# pass, but for what `trainer` remembers.
+# had one. `gone`, only for who had an economy: 0 he has one or can get it or a soldier back; above that the passes
+# since he cannot; LAST while his last attack is on. `army` and `means` are worked out anew in each pass. So is `ON`,
+# which says whether a clock runs and holds its seconds after that; it is the goal of a search, which nobody keeps.
 CLOCKS = {"soon": SOON, "late": LATE, "last": LATE}
-NAMES = ("army", "means", "trainer", "on", *(f"{name}-since" for name in CLOCKS), "told")
+NAMES = ("army", "means", "trainer", "gone", *(f"{name}-since" for name in CLOCKS), "told")
 NUMBERS = (87, 433, 472, 478, 198, 389, 493, 512)  # Goals that no other part of a script has.
+ON = "gl-found"
+LOOKS = 2  # So many passes in a row make sure that he cannot go on.
+LAST, FOUGHT = -2, 100_000  # FOUGHT: a time that never comes, so whoever has fought is not sent home for that.
+FEWEST = 3  # For fewer soldiers no last attack is made: nobody waits for one man.
+STUCK, UNFOUGHT = 60, 300  # Seconds without a step or a foe near, and without ever having met one.
+NEAR = 10  # Tiles from the first man of the last attack within which a foe or a building means that it fights.
+NOT_SOLDIERS = frozenset({"Light Transport", "Fishing Boat"})
 
 
 def _must_take(original: Original, number: int) -> bool:
@@ -103,14 +116,21 @@ def _is(name: str, value: int) -> str:
     return f"goal {_goal(name)} {value}"
 
 
-def _makers(settings: Settings) -> list[int]:
-    """Give every id of the buildings that train what he trains."""
+def _names(settings: Settings) -> list[str]:
     names = set(settings.get("trains", {}))
     for step in settings.get("army", []):
         names |= set(step.get("instead", {})) | set(step.get("trains", {}))
-    makers = {building for building, kinds in TRAINS_AT.items() if names & set(kinds)}
-    makers |= {"Temple"} if "Priest" in names else set()
-    return sorted({each for name in makers for each in _buildings(name)})
+    return sorted(names)
+
+
+def _maker(name: str) -> str | None:
+    return "Temple" if name == "Priest" else next((each for each, kinds in TRAINS_AT.items() if name in kinds), None)
+
+
+def _makers(settings: Settings) -> list[int]:
+    """Give every id of the buildings that train what he trains."""
+    makers = {_maker(name) for name in _names(settings)}
+    return sorted({each for name in makers if name for each in _buildings(name)})
 
 
 def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
@@ -140,15 +160,25 @@ def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
         rules.rule([f"building-type-count-total {kind} >= 1"], [_set("trainer", 2)])
 
 
-def _whether(*, fed: bool) -> dict[str, list[list[str]]]:
-    """Give when each clock runs. Whom his buildings feed is never held to have no stock for good."""
-    beaten = [_is("trainer", 1), *([] if fed else [_is("means", 0)])]
+def _whether(*, fed: bool, economy: bool) -> dict[str, list[list[str]]]:
+    """Give when each clock runs. Whom his buildings feed is never held to have no stock for good.
+
+    Who had an economy and can pay for no soldier is seen to by `_economy`, and only his `late` clock waits for the
+    villager whom he can still pay for.
+    """
+    beaten = [_is("trainer", 1), *([] if fed or economy else [_is("means", 0)])]
     some = f"up-compare-goal {_goal('army')} >= 1"
-    return {
+    short = f"up-compare-goal {_goal('means')} < 2"
+    late = (
+        [_is("gone", 0), short, f"food-amount >= {VILLAGER_PRICE}"] if economy and not fed else [_is("army", 2), short]
+    )
+    found = {
         "soon": [[_is("army", 2), each] for each in beaten],
-        "late": [[_is("army", 2), f"up-compare-goal {_goal('means')} < 2"]],
+        "late": [late],
         "last": [[some, each] for each in beaten],
     }
+    on = f"up-compare-goal {_goal('gone')} != {LAST}"  # Nothing but the attack itself ends the last attack.
+    return {name: [[*facts, on] for facts in each] for name, each in found.items()} if economy else found
 
 
 def _leaves(rules: Rules, due: list[str], number: int) -> None:
@@ -157,24 +187,103 @@ def _leaves(rules: Rules, due: list[str], number: int) -> None:
     rules.rule([*due, _is("told", 0)], [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}"])
 
 
-def _clocks(rules: Rules, number: int, *, fed: bool) -> None:
-    """Run the clocks one after the other, all with the same goal `on`."""
-    on = _goal("on")
-    for name, whether in _whether(fed=fed).items():
+def _clocks(rules: Rules, number: int, *, fed: bool, economy: bool) -> None:
+    """Run the clocks one after the other, all with the same goal `ON`."""
+    for name, whether in _whether(fed=fed, economy=economy).items():
         since = _goal(f"{name}-since")
-        rules.rule(["true"], [_set("on", 0)])
+        rules.rule(["true"], [f"set-goal {ON} 0"])
         for facts in whether:
-            rules.rule(facts, [_set("on", 1)])
-        rules.rule([_is("on", 0)], [f"set-goal {since} -1"])
-        rules.rule([_is("on", 1), f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
-        rules.rule([_is("on", 1)], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {since}"])
-        due = [f"up-compare-goal {on} >= {CLOCKS[name]}", f"game-time >= {FIRST_MINUTES}"]
+            rules.rule(facts, [f"set-goal {ON} 1"])
+        keeps = [f"up-compare-goal {_goal('gone')} != {LAST}"] if economy else []
+        rules.rule([f"goal {ON} 0", *keeps], [f"set-goal {since} -1"])
+        rules.rule([f"goal {ON} 1", f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
+        running = [f"goal {ON} 1"]
+        rules.rule(running, [f"up-get-fact game-time 0 {ON}", f"up-modify-goal {ON} g:- {since}"])
+        # `ON` is 1 or seconds here, and no clock is due after one second.
+        due = [f"up-compare-goal {ON} >= {CLOCKS[name]}", f"game-time >= {FIRST_MINUTES}"]
         _leaves(rules, due, number)
+
+
+def _elapsed(rules: Rules, facts: list[str], since: str) -> None:
+    rules.rule(facts, [f"up-get-fact game-time 0 {ON}", f"up-modify-goal {ON} g:- {_goal(since)}"])
+
+
+def _affords(rules: Rules, settings: Settings) -> None:
+    """Set `ON` when he has a building of his and the price of a soldier that it trains.
+
+    `can-train` alone would say no while the building is busy.
+    """
+    for name in _names(settings):
+        if name in NOT_SOLDIERS or not (maker := _maker(name)):
+            continue
+        for form in sorted({rome_id(name), *later_forms(rome_id(name))}):
+            for building in _buildings(maker):
+                facts = [f"building-type-count-total {building} >= 1", f"unit-available {form}"]
+                facts += [f"can-afford-unit {form}", "housing-headroom > 0"]
+                rules.rule(facts, [f"set-goal {ON} 1"])
+
+
+def _economy(rules: Rules, settings: Settings, *, fed: bool) -> None:
+    """Count in `gone` the passes in which he has no villager and can get neither one nor a soldier."""
+    gone, means = _goal("gone"), _goal("means")
+    rules.rule([f"up-compare-goal {gone} >= 0"], [f"up-modify-goal {gone} c:+ 1"])
+    rules.rule([f"goal {means} 2"], [_set("gone", 0)])  # Also calls off the last attack.
+    if fed:
+        return
+    rules.rule(["true"], [f"set-goal {ON} 0"])
+    rules.rule([f"food-amount >= {VILLAGER_PRICE}"], [f"set-goal {ON} 1"])
+    _affords(rules, settings)
+    for center in _buildings("Town Center"):
+        rules.rule([f"goal {ON} 1", f"building-type-count-total {center} >= 1"], [_set("gone", 0)])
+
+
+def _attacks(settings: Settings) -> bool:
+    """Say whether he has waves of his own to make a last one of. Who guards a thing or waits for a war makes none."""
+    attack = settings.get("attack")
+    return attack is not None and "follows" not in attack and attack.get("after") != "war"
+
+
+def _leaves_beaten(rules: Rules, settings: Settings, number: int) -> None:
+    """Make him go who cannot go on: at once, or after one last attack with all his soldiers."""
+    gone = _goal("gone")
+    wonder = f"building-type-count-total {rome_id('Wonder')} < 1"
+    due = [f"up-compare-goal {gone} >= {LOOKS}", wonder, f"game-time >= {FIRST_MINUTES}"]
+    if not _attacks(settings):
+        _leaves(rules, due, number)
+        return
+    by_sea = settings.get("attack", {}).get("how") == "ships"
+    count = "warboat-count" if by_sea else "military-population"
+    stand = f"goal {gone} {LAST}"
+    held = [stand, wonder]  # A Wonder keeps him here as everywhere.
+    # What ends the last attack stands before what starts it: the game counts a new group only a pass later.
+    _elapsed(rules, [stand], "late-since")
+    _leaves(rules, [*held, f"up-compare-goal {ON} >= {STUCK}"], number)
+    _elapsed(rules, [stand], "soon-since")
+    _leaves(rules, [*held, f"up-compare-goal {ON} >= {UNFOUGHT}"], number)
+    _leaves(rules, [*held, f"up-group-size c: wave < {FEWEST}"], number)
+    foes = ("building-class", "villager-class", *LEAVERS[""], "warship-class")
+    look = ["up-full-reset-search", "up-set-target-point gl-own-x", f"up-filter-distance c: -1 c: {NEAR}"]
+    look += [f"up-find-remote c: {kind} c: 1" for kind in foes]
+    rules.rule([stand], [*look, f"up-get-search-state {ON}"])
+    moves = "up-compare-goal gl-moved >= 2"
+    rules.rule([stand, moves], [f"up-get-fact game-time 0 {_goal('late-since')}"])
+    fights = [stand, f"up-compare-goal {ON}-others > 0"]
+    rules.rule(fights, [f"up-get-fact game-time 0 {_goal('late-since')}", _set("soon-since", FOUGHT)])
+    _leaves(rules, [*due, f"{count} < {FEWEST}"], number)
+    kinds = ("warship-class",) if by_sea else (*LEAVERS[""], "siege-weapon-class")
+    send = [_set("gone", LAST), *(f"up-get-fact game-time 0 {_goal(f'{name}-since')}" for name in ("late", "soon"))]
+    send += ["up-full-reset-search", *(f"up-find-local c: {kind} c: 240" for kind in kinds)]
+    send += ["up-remove-objects search-local object-data-type == hero"]
+    send += ["up-reset-group c: guard"] if settings.get("guards") else []
+    # From here on it is a wave like any other: general/wave.per marks them and orders them to his target.
+    # As many as a group holds. Written with their number, so the pick of the waves stays the one with "0 0".
+    send += [f"up-create-group 0 {HOLDS} c: wave", "set-goal gl-left 1"]
+    rules.rule([*due, f"{count} >= {FEWEST}", _is("told", 0)], send)
 
 
 def _resigns(rules: Rules) -> None:
     """Resign a moment after the message."""
-    on, told = _goal("on"), _goal("told")
+    on, told = ON, _goal("told")
     gone = f"up-compare-goal {told} > 0"
     rules.rule([gone], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {told}"])
     rules.rule([gone, f"up-compare-goal {on} >= {TOLD}"], ["resign", "disable-self"])
@@ -189,6 +298,7 @@ def quits_after(seconds: int, number: int) -> str:
     """Return the script of one who gives up at a set time, with our own words and signal. The suite looks at him."""
     rules = Rules()
     _goals(rules)
+    rules.constant(ON, 91)
     rules.rule(["true"], [_set("told", 0), "disable-self"])
     _leaves(rules, [f"game-time >= {seconds}"], number)
     _resigns(rules)
@@ -202,7 +312,7 @@ def _without_villagers(rules: Rules, number: int) -> None:
 
     The clock is not set back: the one whom he may still train keeps him in no longer (the owner, 2026-12-30).
     """
-    since, on = _goal("soon-since"), _goal("on")
+    since, on = _goal("soon-since"), ON
     rules.rule(["true"], [f"set-goal {since} -1", _set("told", 0), "disable-self"])
     rules.rule(["true"], [_set("trainer", 0)])
     for kind in sorted({each for name in TRAINERS for each in _buildings(name)}):
@@ -227,12 +337,17 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
     if settings.get("town", {}).get("converted"):
         _without_villagers(rules, number)
         return "\n".join(rules.lines)
+    economy = fed or "town" in settings  # Whom the mission only stands there never had one.
     start = [_set(f"{name}-since", -1) for name in CLOCKS]
-    rules.rule(["true"], [*start, _set("trainer", 0), _set("told", 0), "disable-self"])
+    start += [_set("trainer", 0), _set("gone", 0 if economy else -1), _set("told", 0)]
+    rules.rule(["true"], [*start, "disable-self"])
     _look(rules, settings, fed=fed)
-    _clocks(rules, number, fed=fed)
+    if economy:
+        _economy(rules, settings, fed=fed)
+        _leaves_beaten(rules, settings, number)
+    _clocks(rules, number, fed=fed, economy=economy)
     _resigns(rules)
-    return "\n".join(rules.lines)
+    return in_numbers("\n".join(rules.lines))
 
 
 def told_as(called: str) -> str:

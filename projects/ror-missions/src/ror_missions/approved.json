@@ -11,19 +11,19 @@
   "voices-of-babylon-2": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "277425a247305efc9430f91fea954df74272e3bf2fc738309afdec4b4c7cd941",
-      "3": "2ede170f45c16767858df26f74712bbe4fbb30ae46b4eb7261a852c446b4e11b",
-      "4": "f283c5269478d5fbcc7eac51c300ad042cefe47d939ba81ae2f15cbeed13f431"
+      "2": "29f393e8373a574901f48caecb654a768da79cbe7d585c945644e1bab07d84da",
+      "3": "44a2663fe1432c9b59ac3c195e847ba151733534fd5dbdf73cf512cc8e635407",
+      "4": "0e5e01ff3b58c39fda687f5ce9df7bef14023cc44576fca5c8fed4cfd0aa5662"
     }
   },
   "voices-of-babylon-3": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "4": "c82f3d49648b5dbaaef6b4b0847813fee2598b6bbf099ff2589987cc120496a8"
+      "4": "b136861b021e543004d7631ee7c48f883ea5ea6c7cd7197b47ab8bb4297dee84"
     }
   },
   "voices-of-babylon-4": {
@@ -49,19 +49,19 @@
   "voices-of-babylon-7": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "dec586616acb0fa7e690f7155539227274475ec321997a0806935ea79d1aded8",
-      "3": "93851ceb92cf8958d106591bea798dcd12b16f330d1452b8a5635a8ca0cd5547"
+      "2": "818dfe040bf68976da02ab5f25cd06d39af3d7f76b7e093b315e83f6428fd590",
+      "3": "39278b1290b365ad58df4c93dfcd16fab21b48abb584e686e85c4824d9a4316a"
     }
   },
   "voices-of-babylon-8": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission.",
+    "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "f47129ff8b8c46cee7b561296d5602361f38f6e06f66b5b0bf0dc27bb82596d1",
-      "3": "37a577704f54ed1a6ecbfeb0593b2c4123a820dbd9a1e8620ec60ebad65c331e"
+      "2": "fd641820f281752ae3949bc9273767f9d9915ac6b8302fe7ec44930b51cd2790",
+      "3": "20a53bb75b0c4f4da0313b2904a8fab7cba3a197dbecf95bc98dd705da5f8f98"
     }
   }
 }

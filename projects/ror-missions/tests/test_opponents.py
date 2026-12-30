@@ -33,6 +33,7 @@ LONGEST_RULE = 20  # Facts and actions. A very long rule gives an error, and nob
 FACTS = {
     **dict.fromkeys(("true", "town-under-attack"), 0),
     **dict.fromkeys(("can-build", "can-research", "can-train", "timer-triggered"), 1),
+    **dict.fromkeys(("can-afford-unit", "unit-available"), 1),
     **dict.fromkeys(
         (
             "difficulty",
