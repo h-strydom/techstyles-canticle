@@ -85,7 +85,7 @@ def by_sea(plan: Landing) -> str:
     part = _into(part, "    ; errand-near\n", _near_the_goal() if plan.other else "")
     other = (plan.other.looks or (plan.other.goal,)) if plan.other else ()
     part = _into(part, "; round\n", _round(plan.looks or (plan.goal,), other))
-    part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
+    part = _into(part, "; stragglers\n", _stragglers(brisk=plan.brisk) if plan.ships_only else "")
     if plan.harbour:
         part = _into(part, "; guards-stay\n", _harbour(plan.harbour) + "; guards-stay\n")
         # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
@@ -95,6 +95,9 @@ def by_sea(plan: Landing) -> str:
         "; escort\n",
         _escort(plan.firing, stays_with=plan.stays_with, brisk=plan.brisk) + _clears() if plan.escort else "",
     )
+    # Where the landed are ordered on, a Slinger is one of them: he stayed on the beach. Not in the perfect missions.
+    slingers = "    (up-find-local c: slinger-class c: 40)\n" if plan.brisk else ""
+    part = part.replace("    ; slingers\n", slingers)
     if plan.other:  # In front of the rule that begins a voyage.
         part = _into(part, "; guards-stay\n", chosen((plan.beach, plan.goal), plan.other) + "; guards-stay\n")
     if plan.waits:
@@ -169,7 +172,7 @@ def reach(plan: Landing) -> int:
     return max(math.ceil(math.dist(each, goal)) for goal, shores in lands for each in shores if each) + 8
 
 
-def _stragglers() -> str:
+def _stragglers(*, brisk: bool) -> str:
     """Return the rule that marks whoever is over there without the mark of a landing, whatever he missed it by."""
     rules = Rules()
     rules.rule(
@@ -178,6 +181,7 @@ def _stragglers() -> str:
             "up-full-reset-search",
             *(f"up-find-local c: {kind}-class c: 40" for kind in ("siege-weapon", "infantry", "archery")),
             *(f"up-find-local c: {kind}-class c: 40" for kind in ("cavalry", "cavalry-archer")),
+            *(["up-find-local c: slinger-class c: 40"] if brisk else []),
             "up-set-target-point gl-inland-x",
             "up-remove-objects search-local object-data-distance c:> landed-reach",
             "up-remove-objects search-local object-data-group-flag c:!= -2",  # Without a mark it reads -2.

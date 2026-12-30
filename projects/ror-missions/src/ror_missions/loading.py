@@ -189,7 +189,10 @@ def _departure(*, brisk: bool) -> str:
     if brisk:  # Nobody of them stands on land, now and five seconds ago.
         nobody = ["up-compare-goal gl-onshore < 1", "up-compare-goal gl-ashore-before < 1"]
         rules.rule([NOW, "goal gl-landing-step 3", *nobody, "up-compare-goal gl-living > 0"], sails)
-    rules.rule([*DUE, "up-compare-goal gl-aboard g:>= gl-least"], sails)
+    # Half a ship, when the time to board is over. A brisk landing gives who still walks that time once more: with 3 of
+    # 6 aboard the ship left the others (Vengeance). All aboard sail at once, by the rule above.
+    once_more = ["up-compare-goal gl-tries >= 1"] if brisk else []
+    rules.rule([*DUE, "up-compare-goal gl-aboard g:>= gl-least", *once_more], sails)
     later = ["up-modify-goal gl-landing-at g:= gl-time"]
     again = ["up-modify-goal gl-tries c:+ 1", *later, f"up-modify-goal gl-landing-at c:+ {AGAIN}", *_board_again()]
     rules.rule([*DUE, f"up-compare-goal gl-tries < {WAITS}"], again)
