@@ -311,5 +311,5 @@ def test_every_kind_that_is_picked_for_a_ship_is_counted_and_ordered_onward(miss
 
 
 def _kinds(found: Iterable[str]) -> set[str]:
-    named = (kind for rule in found for kind in re.findall(r"\(up-find-local c: (\S+) c: \d+\)", rule))
+    named = [str(kind[1]) for rule in found for kind in re.finditer(r"\(up-find-local c: (\S+) c: \d+\)", rule)]
     return {"slinger-class" if kind == "944" else kind for kind in named} - {"920"}  # The ship.
