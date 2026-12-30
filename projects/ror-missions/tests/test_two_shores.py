@@ -43,7 +43,10 @@ class _Chooser:
             r
             for r in _script()
             if "gl-sailed" in r
-            or ("(goal gl-landing-step 0)" in r and re.search("gl-side|gl-seen-there|set-goal gl-inland", r))
+            or (
+                "(goal gl-landing-step 0)" in r
+                and re.search("gl-side|gl-seen-there|set-goal gl-inland|gl-round-until 0", r)
+            )
         ]
         mine = [r for r in mine if "(true)" not in r.partition("=>")[0]]
         for step in (0, 4):
@@ -59,7 +62,10 @@ class _Chooser:
         kind, name, *rest = words
         if kind == "timer-triggered" or name == "gl-time":  # A voyage is due.
             return True
-        held, against = self.goals.get(name, 0), int(rest[-1])
+        held = self.goals.get(name, 0)
+        if rest[0] == "g:!=":
+            return held != self.goals.get(rest[1], 0)
+        against = int(rest[-1])
         if kind == "goal":
             return held == against
         assert kind == "up-compare-goal", words
@@ -98,6 +104,17 @@ def test_with_nobody_or_both_in_sight_the_voyages_take_turns() -> None:
     for seen in ((), ((8, 24), (20, 105))):
         chooser = _Chooser(seen=seen)
         assert [chooser.voyage() for _ in range(3)] == [IN_THE_WEST, AT_BABYLON, IN_THE_WEST], seen
+
+
+def test_a_voyage_to_the_other_land_names_a_place_of_the_round_anew() -> None:
+    """For up to a minute the idle ones on the new shore walked toward the place on the other one."""
+    chooser = _Chooser(seen=((8, 24),))
+    chooser.goals["gl-round-until"] = 999
+    _ = chooser.voyage()  # From Babylon, where the script begins, to the west.
+    assert chooser.goals["gl-round-until"] == 0
+    chooser.goals["gl-round-until"] = 999
+    _ = chooser.voyage()  # To the west again.
+    assert chooser.goals["gl-round-until"] == 999
 
 
 def test_the_landed_get_no_errand_on_the_other_land() -> None:

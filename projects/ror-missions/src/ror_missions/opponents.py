@@ -7,7 +7,7 @@ script waits for. Whoever is not in opponents.json stands still.
 import math
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 from ror_missions import gives_up
 from ror_missions.army import count, counted, grow, kinds, train
@@ -21,7 +21,7 @@ from ror_missions.forage import forage
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
-from ror_missions.landing import Landing, by_level, by_sea, reach
+from ror_missions.landing import by_level, by_sea
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.neighbours import calling
@@ -39,7 +39,6 @@ from ror_missions.settings import (
     RESEARCHES,
     Settings,
     Town,
-    Transport,
     all_settings,
     numbers,
     presses,
@@ -47,27 +46,12 @@ from ror_missions.settings import (
 )
 from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.ship_limit import limited
-from ror_missions.shores import (
-    APART,
-    WARSHIPS,
-    beaches,
-    boarding,
-    camp,
-    circle,
-    cut_off,
-    firing,
-    looks,
-    moored,
-    offshore,
-    over_water,
-    shore,
-    voyage,
-)
-from ror_missions.signals import MOVED, WAR, signal, watch, wonder
+from ror_missions.shipping import Shipping, alone, shipping
+from ror_missions.shores import WARSHIPS, cut_off, over_water
+from ror_missions.signals import watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.trickle import gift
 from ror_missions.turned import only_his_own
-from ror_missions.two_shores import Shore
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
@@ -290,103 +274,6 @@ def _monument(plan: dict[str, int]) -> str:
     return in_numbers("\n".join(rules.lines))
 
 
-@dataclass(frozen=True)
-class Shipping:
-    """Where a transport lands and a fleet goes. The map tells it, and only who has one of them needs it."""
-
-    landing: Landing | None = None
-    water: tuple[int, int] = (0, 0)
-
-
-def _shipping(original: Original, player: Player, settings: Settings, *, brisk: bool) -> Shipping:
-    plan, landing = settings.get("landing"), None
-    if plan is not None:
-        goal = plan.get("goal")
-        first, *others = _beaches(original, player, plan)
-        haven = plan.get("harbour")
-        harbour = (haven[0], haven[1]) if haven else moored(original, player)
-        landing = Landing(
-            beach=first,
-            spare=others[0] if others else None,
-            goal=(goal[0], goal[1]) if goal else camp(original),
-            escort=plan.get("escort", False),
-            stays_with="as_in_930" not in settings,
-            brisk=brisk,
-            looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
-            harbour=harbour,
-            waits=_waits(player, settings),
-            first=0,  # The level sets the times and the size.
-            pause=0,
-            siege=plan.get("siege", 0),
-            near=plan.get("near", 30),
-        )
-        if start := boarding(player, harbour):
-            shores = [first, *others[:1]]
-            landing = replace(
-                landing,
-                inland=circle(original, player, shores, start),
-                sails=max(landing.sails, *(voyage(original, player, start, each) for each in shores)),
-            )
-        shores = [first, *others[:1]]
-        escorts = landing.escort
-        start = boarding(player, harbour)
-        waiting = tuple(offshore(original, player, shores, each, start) for each in shores) if escorts else ()
-        coast = firing(original, player, shores, start) if escorts else ()
-        landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
-        if "other" in plan:
-            landing = _with_other(original, player, landing, plan["other"], harbour)
-    return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
-
-
-def _with_other(
-    original: Original,
-    player: Player,
-    landing: Landing,
-    plan: dict[str, list[int]],
-    harbour: tuple[int, int] | None,
-) -> Landing:
-    """Add the second land: its beaches, the longer of the voyages, and what is ashore on both."""
-    beach, goal, spare = ((plan[name][0], plan[name][1]) for name in ("beach", "goal", "spare"))
-    other = Shore(beach, goal, spare, tuple(cut_off(original, player, beach)), looks(original, goal))
-    if start := boarding(player, harbour):
-        longest = max(voyage(original, player, start, each) for each in (beach, spare))
-        landing = replace(
-            landing,
-            inland=min(landing.inland, circle(original, player, [beach, spare], start)),
-            sails=max(landing.sails, longest),
-        )
-    return replace(landing, other=other)
-
-
-def _waits(player: Player, settings: Settings) -> tuple[int, ...]:
-    """Give what a transport waits for: the move of the person, and with it the war, when his army waits for one."""
-    if "moved" not in settings.get("landing", {}):
-        return ()
-    war = (signal(WAR, player.number),) if settings.get("attack", {}).get("after") == "war" else ()
-    return (signal(MOVED, player.number), *war)
-
-
-def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[int, int]]:
-    """Give where he lands, and the beach for when the person has built there.
-
-    The settings may name the first, and the place that those who are ashore go to. Without a name, both beaches lie
-    nearest to that place, or else to the camp of the person.
-    """
-    named = plan.get("beach")
-    first = (named[0], named[1]) if named else None
-    found = beaches(original, player, plan.get("goal"), first)  # A named beach also says whose water it is.
-    if first is None:
-        return found
-    return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
-
-
-def _alone(player: Player, landing: Landing, *, wet: bool) -> Landing:
-    """Say in a landing whether only a ship brings him to its goal: over the water, where nothing of his stands."""
-    far = reach(landing)
-    near = any(math.dist((each.x, each.y), landing.goal) <= far for each in player.objects)
-    return replace(landing, ships_only=wet and not near)
-
-
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:
     """Return what stands before the waves: whom he goes for, and the transport."""
     parts: list[str] = []
@@ -554,7 +441,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
     stops = way(original, player) if "scouts" in settings else []
     # A mission that is perfect as it was keeps the pace of all its landings, also of who has no such mark (4354).
     perfect = any("as_in_930" in each for each in all_settings().get(mission, {}).values())
-    ships = _shipping(original, player, settings, brisk=not perfect)
+    ships = shipping(original, player, settings, brisk=not perfect)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
@@ -564,7 +451,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         if other := ships.landing.other:
             spare += (other.beach,)
         leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
-        ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
+        ships = replace(ships, landing=alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = ("follows" not in attack or "raids" in settings) and attack.get("how") != "skirmish"

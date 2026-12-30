@@ -45,6 +45,7 @@ class Landing:
     firing: tuple[Tile, ...] = ()  # Water from which the escort goes for what it knows of the person.
     other: Shore | None = None  # A second land, when the person may be on either (two_shores.py).
     brisk: bool = True  # What waits for the ship looks every 5 seconds (loading.py).
+    aside: Tile | None = None  # Water beside where they board, where the escort waits for them.
 
 
 def by_level() -> str:
@@ -80,7 +81,7 @@ def by_sea(plan: Landing) -> str:
     if plan.other:
         declare(rules)
     sieged = _siege(plan, _errand(plan, script("general/landing")))
-    part = loaded(sieged, brisk=plan.brisk, escort=plan.escort)
+    part = loaded(sieged, brisk=plan.brisk, aside=plan.aside)
     part = _into(part, "    ; errand-near\n", _near_the_goal() if plan.other else "")
     other = (plan.other.looks or (plan.other.goal,)) if plan.other else ()
     part = _into(part, "; round\n", _round(plan.looks or (plan.goal,), other))
