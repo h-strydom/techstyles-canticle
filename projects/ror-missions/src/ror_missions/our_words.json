@@ -39,7 +39,7 @@
     "hints": ["The captive villagers are in the orange town just south of your camp, west of the river. Fetch them early: you cannot do without them."]
   },
   "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."},
-  "the-rise-of-rome-3": {"defeat": "Alternatively, defeat all enemies."},
+  "the-rise-of-rome-3": {"lost": {"message": "Archimedes is dead. The mission is lost."}, "defeat": "Alternatively, defeat all enemies."},
   "the-rise-of-rome-5": {
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- Scipio must survive", "full": "If Scipio dies, the mission is lost.", "message": "Scipio is dead. The mission is lost."}
@@ -52,5 +52,12 @@
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- Hannibal and both elephants must survive", "full": "The first of the three who dies loses the mission.", "message": "Hannibal or one of his elephants is dead. The mission is lost."}
   },
-  "ave-caesar-2": {"hints": ["Keep your Transports alive. You cannot build new ones."]}
+  "ave-caesar-2": {"lost": {"message": "Caesar is dead. The mission is lost."}, "hints": ["Keep your Transports alive. You cannot build new ones."]},
+  "ave-caesar-1": {"lost": {"message": "Caesar is dead. The mission is lost."}},
+  "ave-caesar-3": {"lost": {"message": "Caesar is dead. The mission is lost."}},
+  "ave-caesar-4": {"lost": {"message": "Caesar is dead. The mission is lost."}},
+  "the-rise-of-rome-2": {"lost": {"message": "Both your Town Centers are destroyed. The mission is lost."}},
+  "imperium-romanum-2": {"lost": {"message": "Your Wonder is destroyed. The mission is lost."}},
+  "imperium-romanum-4": {"lost": {"message": "One of your Town Centers is destroyed. The mission is lost."}},
+  "the-first-punic-war-1": {"lost": {"message": "Your Government Center is destroyed. The mission is lost."}}
 }

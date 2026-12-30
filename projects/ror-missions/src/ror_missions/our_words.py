@@ -25,8 +25,8 @@ _DESTROYED, _DEFEATED = 6, 13  # Conditions.
 
 
 class _Lost(TypedDict):
-    screen: str  # With {} where those who still live are counted.
-    full: str
+    screen: NotRequired[str]  # Our objective, with {} where those who live are counted. Not where a line says it.
+    full: NotRequired[str]
     message: str
 
 
@@ -161,10 +161,10 @@ def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None
     """Say who must survive, because their death wins for an opponent, and why when he wins."""
     wins = _wins_for_others(scenario, person)
     things = _dear(wins)
-    says = words["screen"]
-    if "{}" in says:
-        says = says.format(_living(scenario, reader, things))
-    _objective(scenario, says, BELOW_THE_GOALS, words["full"])
+    if says := words.get("screen", ""):
+        if "{}" in says:
+            says = says.format(_living(scenario, reader, things))
+        _objective(scenario, says, BELOW_THE_GOALS, words.get("full", ""))
     told = [
         trigger
         for trigger in wins

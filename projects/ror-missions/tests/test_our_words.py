@@ -112,6 +112,15 @@ def test_no_objective_offers_a_defeat_that_does_not_win(name: str) -> None:
 
 
 SPARED = [("glory-of-greece-7", 1), ("yamato-1", 2), ("the-rise-of-rome-5", 1), ("enemies-of-rome-1", 3)]
+SPARED += [
+    ("ave-caesar-1", 3),
+    ("ave-caesar-2", 4),
+    ("ave-caesar-3", 4),
+    ("ave-caesar-4", 2),
+    ("the-rise-of-rome-3", 2),
+]
+# Buildings that you may not lose, with the number of those who win by it. The original names each in its own words.
+HELD = [("imperium-romanum-2", 4), ("imperium-romanum-4", 3), ("the-first-punic-war-1", 2), ("the-rise-of-rome-2", 1)]
 
 
 def _spared(triggers: list[Trigger]) -> Trigger:
@@ -130,6 +139,15 @@ def test_what_you_may_not_lose_is_named_from_the_start_and_its_loss_is_told(name
     assert not [
         each.short_description for each in triggers if each.display_as_objective and "lost" in each.short_description
     ]
+    _assert_told_before_the_end(triggers, ends)
+
+
+@pytest.mark.parametrize(("name", "ends"), HELD)
+def test_the_loss_of_a_building_that_you_need_is_told(name: str, ends: int) -> None:
+    _assert_told_before_the_end(_triggers(name), ends)
+
+
+def _assert_told_before_the_end(triggers: list[Trigger], ends: int) -> None:
     told = [
         each
         for each in triggers
@@ -146,7 +164,10 @@ def test_what_you_may_not_lose_is_named_from_the_start_and_its_loss_is_told(name
         assert [e for e in over.effects if e.effect_type == EffectId.DECLARE_VICTORY]
 
 
-@pytest.mark.parametrize("name", ["yamato-1", "the-rise-of-rome-5", "enemies-of-rome-1"])
+_NAMED_PEOPLE = ["yamato-1", "the-rise-of-rome-5", "enemies-of-rome-1", "ave-caesar-1", "the-rise-of-rome-3"]
+
+
+@pytest.mark.parametrize("name", _NAMED_PEOPLE)
 def test_one_who_must_survive_has_no_counter(name: str) -> None:
     assert "<" not in _spared(_triggers(name)).short_description
 

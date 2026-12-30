@@ -55,6 +55,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The Mountain Temple: the first attack comes at minute 10 on Moderate and 7:30 on Hard, the first landing at minute 14 and 10:30.
 - Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
 - `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
+- Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
 
 ### Fixed
 
@@ -63,6 +64,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Capture: your Temple trains no Priest and researches nothing.
 - Capture: you and your ally Villagers do not share sight.
 - Landed enemy Slingers march on, except in Voices of Babylon.
+- The Roman campaigns: a message says why when you lose somebody or a building that you need.
 
 ### Removed
 
