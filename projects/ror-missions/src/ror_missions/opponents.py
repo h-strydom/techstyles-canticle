@@ -67,6 +67,7 @@ from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.trickle import gift
 from ror_missions.turned import only_his_own
+from ror_missions.two_shores import Shore
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
@@ -297,7 +298,7 @@ class Shipping:
     water: tuple[int, int] = (0, 0)
 
 
-def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
+def _shipping(original: Original, player: Player, settings: Settings, *, brisk: bool) -> Shipping:
     plan, landing = settings.get("landing"), None
     if plan is not None:
         goal = plan.get("goal")
@@ -310,6 +311,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
             stays_with="as_in_930" not in settings,
+            brisk=brisk,
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
             harbour=harbour,
             waits=_waits(player, settings),
@@ -331,7 +333,29 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
         waiting = tuple(offshore(original, player, shores, each, start) for each in shores) if escorts else ()
         coast = firing(original, player, shores, start) if escorts else ()
         landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
+        if "other" in plan:
+            landing = _with_other(original, player, landing, plan["other"], harbour)
     return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
+
+
+def _with_other(
+    original: Original,
+    player: Player,
+    landing: Landing,
+    plan: dict[str, list[int]],
+    harbour: tuple[int, int] | None,
+) -> Landing:
+    """Add the second land: its beaches, the longer of the voyages, and what is ashore on both."""
+    beach, goal, spare = ((plan[name][0], plan[name][1]) for name in ("beach", "goal", "spare"))
+    other = Shore(beach, goal, spare, tuple(cut_off(original, player, beach)), looks(original, goal))
+    if start := boarding(player, harbour):
+        longest = max(voyage(original, player, start, each) for each in (beach, spare))
+        landing = replace(
+            landing,
+            inland=min(landing.inland, circle(original, player, [beach, spare], start)),
+            sails=max(landing.sails, longest),
+        )
+    return replace(landing, other=other)
 
 
 def _waits(player: Player, settings: Settings) -> tuple[int, ...]:
@@ -528,13 +552,17 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         settings = settings.copy()
         settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
-    ships = _shipping(original, player, settings)
+    # A mission that is perfect as it was keeps the pace of all its landings, also of who has no such mark (4354).
+    perfect = any("as_in_930" in each for each in all_settings().get(mission, {}).values())
+    ships = _shipping(original, player, settings, brisk=not perfect)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
         by_land = settings.get("attack", {}).get("how") != "ships"
         cut = tuple(cut_off(original, player)) if by_land else ()
         wet = over_water(original, player, ships.landing.beach)
+        if other := ships.landing.other:
+            spare += (other.beach,)
         leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
         ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.

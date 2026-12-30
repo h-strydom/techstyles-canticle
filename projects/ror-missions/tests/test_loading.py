@@ -23,6 +23,7 @@ LANDERS = [
 ]
 MISSION = ("voices-of-babylon-7", 3)
 PAUSE = 360
+PERFECT = ("voices-of-babylon-2", "voices-of-babylon-4")
 
 
 @dataclass
@@ -83,7 +84,7 @@ class Harbour:
 
     def _holds(self, words: list[str]) -> bool:
         match words:
-            case ["timer-triggered", _]:
+            case ["timer-triggered", _] | ["or", "(timer-triggered", *_]:
                 return True
             case ["goal", name, value]:
                 return self.goals.get(name, 0) == int(value)
@@ -204,8 +205,9 @@ def test_every_one_who_lands_counts_who_is_aboard(mission: str, number: int) -> 
     mine = rules(script_for(load(MISSIONS[mission]), mission, number))
     sailing = [r for r in mine if "(set-goal gl-landing-step 4)" in r]
     assert sailing
-    for rule in sailing:
-        assert "(up-compare-goal gl-aboard g:>= gl-least)" in rule
+    for rule in sailing:  # Half a ship at least, or nobody of the picked on land for two looks.
+        early = "(up-compare-goal gl-onshore < 1)" in rule and "(up-compare-goal gl-living > 0)" in rule
+        assert "(up-compare-goal gl-aboard g:>= gl-least)" in rule or early
 
 
 @pytest.mark.parametrize("ships", [(0.7, 3.3), (1.0, 3.0, 8.0, 15.0, 30.0)])
@@ -254,3 +256,27 @@ def test_the_transport_is_trained_before_another_warship() -> None:
     """With 1918 wood and no transport he built none: his one Dock was busy with warships."""
     text = _script()
     assert 0 <= text.find("(train 545)") < text.find("(train 539)")
+
+
+@pytest.mark.parametrize("found_aboard", [False, True])
+def test_it_sails_as_soon_as_all_are_aboard(found_aboard: bool) -> None:
+    """Seen 2026-12-30: the loaded ship lay still for 50 to 60 seconds."""
+    harbour = Harbour(picked=5, aboard=5, found_aboard=found_aboard)
+    harbour.goals |= {"gl-landing-at": 500, "gl-onshore": 5}
+    harbour.wait(_script(), seconds=40)
+    assert harbour.sailed == 1
+    waiting = Harbour(picked=5, aboard=4, found_aboard=found_aboard)
+    waiting.goals |= {"gl-landing-at": 500, "gl-onshore": 5}
+    waiting.wait(_script(), seconds=40)
+    assert waiting.sailed == 0  # One is still on his way.
+
+
+def test_the_warships_wait_at_the_harbour_while_the_men_board() -> None:
+    boarding = [r for r in rules(_script()) if "(goal gl-landing-step 3)" in r and "(up-find-local c: 922 " in r]
+    assert [r for r in boarding if "(up-target-point gl-harbour-x 1 " in r]
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] in PERFECT])
+def test_a_mission_that_is_perfect_keeps_the_pace_of_its_landings(mission: str, number: int) -> None:
+    """The user calls The Tigris Valley and I Shall Return perfect, with their landings."""
+    assert "timer-triggered 8" not in script_for(load(MISSIONS[mission]), mission, number)

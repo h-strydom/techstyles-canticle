@@ -80,7 +80,15 @@
       "patrols": {"round": [[96, 74], [90, 60], [85, 68], [89, 79], [96, 90], [108, 80]]},
       "guards": 3,
       "attack": {"first": 15, "pause": 6, "size": [2, 6], "grows": 1, "at": ["docks", "boats", "warships"], "how": "ships"},
-      "landing": {"beach": [36, 93], "harbour": [86, 76], "first": 22, "pause": 8, "size": 6, "wood": 300}
+      "landing": {
+        "beach": [36, 93],
+        "other": {"beach": [18, 41], "spare": [14, 51], "goal": [12, 27]},
+        "harbour": [86, 76],
+        "first": 22,
+        "pause": 8,
+        "size": 6,
+        "wood": 300
+      }
     }
   },
   "voices-of-babylon-4": {
