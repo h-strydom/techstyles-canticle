@@ -26,3 +26,5 @@ class Save:
     items: tuple[Item, ...] = ()
     mixing: Mixing = field(default_factory=Mixing)
     run: Run | None = None  # the Crucible run that is open
+    name: str = ""  # what the player calls this save; without one it goes by its civilization
+    played: str = ""  # when it was last opened, in UTC as ISO 8601, or never

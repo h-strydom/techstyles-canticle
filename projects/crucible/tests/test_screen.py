@@ -15,6 +15,7 @@ from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Setup, Side
 from crucible.melee.pool import Opponent, Pool
 from crucible.melee.roll import roll
+from crucible.saves.shelf import Shelf
 from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
 from crucible.screen.board import Cards
@@ -33,6 +34,12 @@ def seeds() -> Iterator[int]:
 def table(folder: Path, profile: Path | None = None, pool: Pool = FRANKS) -> Melee:
     given = seeds()
     return Melee(Session(profile), pool, DUELS, folder / "save.json", draw=lambda: next(given))
+
+
+def sample_table(folder: Path) -> Melee:
+    desk = start.desk(None, folder, POOL_FILE)
+    assert desk.new_game().opened
+    return desk.table()
 
 
 def saved(folder: Path):
@@ -170,18 +177,20 @@ def test_a_damaged_save_is_told_and_kept_aside(tmp_path: Path) -> None:
     [("won", "won", True), ("lost", "lost", True), ("gave up", "lost", False), ("no result", "void", False)],
 )
 def test_made_up_results_of_sample_data(tmp_path: Path, outcome: Pretended, state: str, paid: bool) -> None:
-    melee = start.melee(None, tmp_path, POOL_FILE)
+    melee = sample_table(tmp_path)
     assert melee.screen().sample
     assert melee.pretend("won").state == "none"
     assert melee.play().state == "waiting"
     assert melee.match().state == "waiting"
     end = melee.pretend(outcome)
     assert (end.state, bool(end.paid)) == (state, paid)
-    assert not (tmp_path / start.SAVE).exists()  # nothing made up reaches the real save
+    assert not Shelf(tmp_path).names()  # nothing made up reaches the real saves
 
 
 def test_the_shipped_pool_never_takes_a_made_up_result(tmp_path: Path) -> None:
-    assert start.melee(None, tmp_path).pretend("won").state == "none"
+    desk = start.desk(None, tmp_path)
+    assert desk.new_game().opened
+    assert desk.table().pretend("won").state == "none"
 
 
 def test_each_modifier_on_the_table_says_what_it_does() -> None:
@@ -291,7 +300,9 @@ def test_the_packed_file_starts_from_a_temporary_folder_near_the_root(
     monkeypatch.setattr(
         start, "__file__", str(Path(tmp_path.anchor) / "tmp" / "_MEI1" / "crucible" / "screen" / "s.py")
     )
-    assert start.melee(None, tmp_path).screen()
+    desk = start.desk(None, tmp_path)
+    assert desk.new_game().opened
+    assert desk.table().screen()
 
 
 def test_a_loss_after_a_fight_pays_by_how_far_the_enemy_was_broken(tmp_path: Path) -> None:

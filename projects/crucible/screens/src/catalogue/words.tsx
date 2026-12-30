@@ -6,6 +6,7 @@ import {
   Marks,
   Modifier,
   NoModifier,
+  Purse,
   RewardKinds,
   Sign,
 } from "../parts/index.ts";
@@ -104,6 +105,14 @@ export const WORDS: Entry[] = [
           ]}
         />
       ),
+    },
+  },
+  {
+    part: Purse,
+    use: "What a player has. Each figure keeps its column.",
+    states: {
+      nothing: <Purse glory={0} shards={0} crowns={0} />,
+      much: <Purse glory={12480} shards={1600} crowns={70} />,
     },
   },
   {

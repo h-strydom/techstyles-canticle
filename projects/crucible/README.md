@@ -25,7 +25,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
 | Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell (defeated, and at least half broken by you) any loss stays under half of a plain duel won on Moderate |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
-| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
+| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
 The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
 
@@ -50,6 +50,22 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 ### Proofs in the packed file
 
 Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+
+## Saves
+
+Each save is a game of its own, in a file of its own under `saves/` in the player's data folder. The rules are in `src/crucible/saves/` and `src/crucible/screen/desk.py`.
+
+| What | How |
+|---|---|
+| Name | Starts as the civilization, with a number when another save has it, and is changed where it stands |
+| Continue | Opens the save that was opened last |
+| Battle out | A result is read by the save that started the battle, by the mark of the load. The game has one place for a battle: while one of another save runs, or ended without a winner, no other is started. One that the game never reported gives its place up to the new one |
+| Export | A file that ends in `.crucible`, and the same text on the clipboard: `CRUCIBLE2:` and the save as compressed base64 |
+| Import | A text, or a chosen or dropped file. It always adds a save. A battle that was out is not taken along. The text is checked as a whole, also for its size once unpacked. An export of the old Crucible is refused |
+| Delete | Asks once, and moves the file to `recycle/`. What is there for more than 30 days goes at the next start |
+| A file that cannot be read | Stays as it is. Its row says why, and it can only be deleted |
+
+The one `save.json` of before becomes the first of these files at the next start.
 
 ## The Crucible
 
@@ -169,7 +185,7 @@ uv run crucible --sample projects/crucible/tests/data/melee_pool.json   # made-u
 uv run crucible --trial                                             # one small battle to the game, without pay
 ```
 
-With `--sample` nothing goes to the game: after Play you say what the game would have said. Its save is `sample-save.json`, so nothing made up reaches the real one.
+With `--sample` nothing goes to the game: after Play you say what the game would have said. Its saves are under `sample-saves/`, so nothing made up reaches the real ones.
 
 ## Play a battle
 

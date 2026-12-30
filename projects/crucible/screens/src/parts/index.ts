@@ -1,6 +1,7 @@
 /** Crucible's own parts, on top of the shared ones. The catalogue shows both: `uv run catalogue`. */
 export { Dials, type Goal, MapTile } from "./map.tsx";
 export { Marks } from "./marks.tsx";
+export { Purse } from "./purse.tsx";
 export {
   ForEveryone,
   type GlobalModifier,

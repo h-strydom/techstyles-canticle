@@ -10,6 +10,8 @@ import { button, dialog, press, until } from "./drive.ts";
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const CALLS = [
+  "home",
+  "new_game",
   "screen",
   "roll",
   "back",
@@ -77,6 +79,8 @@ beforeAll(async () => {
   Object.assign(window, { pywebview: { api } });
   document.body.innerHTML = '<div id="root"></div>';
   await act(() => import("../src/main.tsx"));
+  await until(() => document.querySelector(".heading") !== null);
+  await press(button("New game"));
   await until(() => document.querySelector(".melee") !== null);
 });
 

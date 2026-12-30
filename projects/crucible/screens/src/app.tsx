@@ -1,18 +1,14 @@
-import type { ReactNode } from "react";
-import { Button, Dialog, Frame, Hint, type MenuEntry } from "interface";
+import { type ReactNode, useCallback, useState } from "react";
+import { Button, Dialog, Frame, type MenuEntry } from "interface";
+import { ArtNotice } from "./art-notice.tsx";
 import type { Door } from "./door.ts";
+import { SavesPage } from "./home/saves.tsx";
+import { useHome } from "./home/use-home.ts";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
 import { Table } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
 import "./melee/melee.css";
-
-/* BOR-6: an app that shows art of the game carries Microsoft's notice. */
-const NOTICE = [
-  "Age of Empires II: Definitive Edition © Microsoft Corporation.",
-  "Crucible was created under Microsoft's Game Content Usage Rules using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.",
-  "https://www.xbox.com/en-US/developers/rules",
-];
 
 const current = (): void => undefined;
 
@@ -32,9 +28,7 @@ function Foot({ sample }: { sample: boolean }): ReactNode {
   return (
     <>
       {sample ? <p>Sample data: nothing here was seen in the game.</p> : null}
-      <Hint tip={{ title: "Art of the game", lines: NOTICE }} label="Art of the game" className="art-notice">
-        Art © Microsoft
-      </Hint>
+      <ArtNotice />
     </>
   );
 }
@@ -51,7 +45,8 @@ function Told({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
-export function App({ door }: { door: Door }): ReactNode {
+/* The open save at the table. */
+function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode {
   const melee = useMelee(door);
   const { screen } = melee;
   return (
@@ -59,6 +54,7 @@ export function App({ door }: { door: Door }): ReactNode {
       title="Crucible"
       note="for Age of Empires II"
       entries={menu(screen?.wins.runs ?? 0)}
+      last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >
       {screen === null ? (
@@ -73,4 +69,19 @@ export function App({ door }: { door: Door }): ReactNode {
       <Told melee={melee} />
     </Frame>
   );
+}
+
+export function App({ door }: { door: Door }): ReactNode {
+  // Each visit of the table starts anew, so that nothing of another save stays on it.
+  const [{ visit, table }, setAt] = useState({ visit: 0, table: false });
+  const enter = useCallback(() => setAt((before) => ({ visit: before.visit + 1, table: true })), []);
+  const saves = useHome(door, enter);
+  if (!table) {
+    return <SavesPage saves={saves} />;
+  }
+  const leave = (): void => {
+    saves.refresh();
+    setAt({ visit, table: false });
+  };
+  return <Playing key={visit} door={door} leave={leave} />;
 }

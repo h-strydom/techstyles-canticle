@@ -1,7 +1,7 @@
 """The window: the web view of the system, through pywebview. It passes on what the page asks."""
 
 import html
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Protocol, cast, final
@@ -9,7 +9,8 @@ from typing import Protocol, cast, final
 import webview
 
 from crucible.page import PAGE
-from crucible.screen.melee import Melee
+from crucible.saves import transfer
+from crucible.screen.desk import Desk
 from crucible.screen.values import Pretended
 from crucible.session import Session
 
@@ -17,12 +18,26 @@ from crucible.session import Session
 SCREENS = Path(__file__).parent / "dist" / "index.html"
 
 
+class Window(Protocol):
+    """What we use of a window of pywebview."""
+
+    def create_file_dialog(
+        self, dialog_type: int, *, save_filename: str = "", file_types: tuple[str, ...] = ()
+    ) -> str | Sequence[str] | None:
+        """Ask the player for a file."""
+        ...
+
+    def destroy(self) -> None:
+        """Close the window."""
+        ...
+
+
 class Webview(Protocol):
     """The two calls of pywebview that we use. It has no types of its own."""
 
     def create_window(  # noqa: PLR0913 the names are pywebview's
         self, title: str, url: str | None = None, *, html: str | None = None, js_api: object, width: int, height: int
-    ) -> object:
+    ) -> "Window":
         """Make the window."""
         ...
 
@@ -45,45 +60,100 @@ class Bridge:
         return asdict(self._session.view())
 
 
+# `webview.FileDialog.OPEN` and `SAVE`.
+OPEN_FILE, SAVE_FILE = 10, 30
+FILE_TYPES = (f"Crucible save (*{transfer.ENDING})",)
+
+
+def _chosen(found: str | Sequence[str] | None) -> Path | None:
+    """Give the one file of a dialog, which some systems answer as a text and others as a list."""
+    first = found if isinstance(found, str) else next(iter(found or ()), "")
+    return Path(first) if first else None
+
+
 @final
 class Table:
     """What the screens can call. Their `door.ts` names the same."""
 
-    def __init__(self, melee: Melee) -> None:
-        self._melee = melee
+    def __init__(self, desk: Desk) -> None:
+        self._desk = desk
+        self._window: Window | None = None
+
+    def shown_in(self, window: Window) -> None:
+        """Keep the window, for its file dialogs and to close it."""
+        self._window = window
+
+    def home(self) -> dict[str, object]:
+        return asdict(self._desk.home())
+
+    def new_game(self) -> dict[str, object]:
+        return asdict(self._desk.new_game())
+
+    def open(self, name: str) -> dict[str, object]:
+        return asdict(self._desk.open(name))
+
+    def rename(self, name: str, wanted: str) -> dict[str, object]:
+        return asdict(self._desk.rename(name, wanted))
+
+    def delete(self, name: str) -> dict[str, object]:
+        return asdict(self._desk.delete(name))
+
+    def export_text(self, name: str) -> dict[str, object]:
+        return asdict(self._desk.export(name))
+
+    def export_file(self, name: str) -> dict[str, object]:
+        found = None
+        if self._window:
+            offered = self._desk.file_name(name)
+            answer = self._window.create_file_dialog(SAVE_FILE, save_filename=offered, file_types=FILE_TYPES)
+            found = _chosen(answer)
+        return asdict(self._desk.export_to(name, found))
+
+    def import_text(self, text: str) -> dict[str, object]:
+        return asdict(self._desk.import_text(text))
+
+    def import_file(self) -> dict[str, object]:
+        found = None
+        if self._window:
+            found = _chosen(self._window.create_file_dialog(OPEN_FILE, file_types=(*FILE_TYPES, "All files (*.*)")))
+        return asdict(self._desk.import_file(found))
+
+    def exit(self) -> None:
+        if self._window:
+            self._window.destroy()
 
     def screen(self) -> dict[str, object]:
-        return asdict(self._melee.screen())
+        return asdict(self._desk.table().screen())
 
     def roll(self) -> dict[str, object]:
-        return asdict(self._melee.roll())
+        return asdict(self._desk.table().roll())
 
     def back(self) -> dict[str, object]:
-        return asdict(self._melee.back())
+        return asdict(self._desk.table().back())
 
     def difficulty(self, at: int) -> dict[str, object]:
-        return asdict(self._melee.difficulty(at))
+        return asdict(self._desk.table().difficulty(at))
 
     def play(self) -> dict[str, object]:
-        return asdict(self._melee.play())
+        return asdict(self._desk.play())
 
     def match(self) -> dict[str, object]:
-        return asdict(self._melee.match())
+        return asdict(self._desk.table().match())
 
     def seen(self) -> dict[str, object]:
-        return asdict(self._melee.seen())
+        return asdict(self._desk.table().seen())
 
     def drop(self) -> dict[str, object]:
-        return asdict(self._melee.drop())
+        return asdict(self._desk.table().drop())
 
     def again(self) -> dict[str, object]:
-        return asdict(self._melee.again())
+        return asdict(self._desk.table().again())
 
     def take_loss(self) -> dict[str, object]:
-        return asdict(self._melee.take_loss())
+        return asdict(self._desk.table().take_loss())
 
     def pretend(self, outcome: Pretended) -> dict[str, object]:
-        return asdict(self._melee.pretend(outcome))
+        return asdict(self._desk.table().pretend(outcome))
 
 
 def _typed(module: object) -> Webview:
@@ -104,11 +174,12 @@ def say(text: str, load: Callable[[], Webview] = _pywebview) -> None:
     webview.start()
 
 
-def show(melee: Melee, load: Callable[[], Webview] = _pywebview) -> None:
+def show(desk: Desk, load: Callable[[], Webview] = _pywebview) -> None:
     """Open the window with the screens, and wait until it is closed."""
     webview = load()
+    table = Table(desk)
     # pywebview serves a file of this computer by itself, on this computer only.
-    _ = webview.create_window("Crucible", str(SCREENS), js_api=Table(melee), width=1600, height=900)
+    table.shown_in(webview.create_window("Crucible", str(SCREENS), js_api=table, width=1600, height=900))
     webview.start()
 
 

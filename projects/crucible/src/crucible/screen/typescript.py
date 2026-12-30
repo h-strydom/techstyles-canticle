@@ -13,15 +13,15 @@ from typing import Literal, cast, get_args, get_origin, get_type_hints
 from crucible.screen import values
 
 TARGET = Path(__file__).parents[3] / "screens" / "src" / "values.ts"
-ROOTS = (values.Screen, values.Match)
+ROOTS = (values.Screen, values.Match, values.Home, values.Export)
 NAMED: dict[str, object] = {
     "Much": values.Much,
     "RewardKind": values.RewardKind,
     "MatchState": values.MatchState,
 }
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
-CHECKS = ("Screen", "Match")
-TYPES = ("Screen", "Match", "Board", "Seat", "Modifier")
+CHECKS = ("Screen", "Match", "Home", "Export")
+TYPES = ("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export")
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}
 HEAD = """// Made by `uv run python -m crucible.screen.typescript` from screen/values.py. Do not edit.

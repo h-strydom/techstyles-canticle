@@ -17,7 +17,7 @@ from crucible.screen import start
 
 def answer(pool: Path, folder: Path) -> None:
     """Answer until the page hangs up."""
-    table = window.Table(start.melee(None, folder, pool))
+    table = window.Table(start.desk(None, folder, pool))
     for line in sys.stdin:
         asked = cast("dict[str, object]", json.loads(line))
         call = cast("Callable[..., object]", getattr(table, str(asked["call"])))

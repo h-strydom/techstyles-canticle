@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../src/app.tsx";
 import { type Door, openDoor } from "../src/door.ts";
 import type { Board, Match, Modifier, Screen } from "../src/values.ts";
+import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
 const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
@@ -64,6 +65,7 @@ function fake(more: Partial<Door> = {}): Door {
   const none = async (): Promise<Match> => match("none");
   const calls = { screen, roll: screen, back: screen, difficulty: screen };
   return {
+    ...saveCalls(),
     ...calls,
     play: none,
     match: none,
@@ -82,6 +84,7 @@ async function open(door: Door): Promise<string> {
   document.body.innerHTML = "<div></div>";
   root = createRoot(document.querySelector("div") ?? document.body);
   await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
   return document.body.textContent;
 }
 
@@ -175,7 +178,7 @@ test("a battle that cannot be played says so in a sentence", async () => {
 
 test("an answer of another form is not taken", async () => {
   vi.useRealTimers();
-  Object.assign(window, { pywebview: { api: { screen: async () => ({ board: 3 }) } } });
+  Object.assign(window, { pywebview: { api: { home: 1, screen: async () => ({ board: 3 }) } } });
   await expect(openDoor().screen()).rejects.toThrow("screen");
   await expect(openDoor().roll()).rejects.toThrow("roll");
 });
@@ -184,7 +187,7 @@ test("the screens wait until the window offers its calls", async () => {
   Object.assign(window, { pywebview: undefined });
   const asked = openDoor().match();
   await wait(10);
-  Object.assign(window, { pywebview: { api: { screen: 1, match: async () => match("none") } } });
+  Object.assign(window, { pywebview: { api: { home: 1, match: async () => match("none") } } });
   window.dispatchEvent(new Event("pywebviewready"));
   await expect(asked).resolves.toEqual(match("none"));
 });

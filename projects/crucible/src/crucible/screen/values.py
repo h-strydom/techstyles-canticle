@@ -117,6 +117,45 @@ class Paid:
 
 
 @dataclass(frozen=True)
+class SaveLine:
+    """One save on the home page. With a `problem` it can only be deleted. `parting` is asked before that."""
+
+    id: str
+    name: str
+    civ: str
+    art: str
+    about: str
+    glory: int
+    shards: int
+    crowns: int
+    problem: str
+    parting: str
+
+
+@dataclass(frozen=True)
+class Home:
+    """The saves, the last played first. `last` is the one that Continue opens.
+
+    `opened`: the call opened a save. `added`: it added one. `said` is told to the player once.
+    """
+
+    sample: bool
+    saves: tuple[SaveLine, ...]
+    last: str
+    opened: bool
+    added: bool
+    said: str
+
+
+@dataclass(frozen=True)
+class Export:
+    """A save as a text, or nothing and why."""
+
+    text: str
+    said: str
+
+
+@dataclass(frozen=True)
 class Match:
     """The battle that was taken into the game, and how it ended. `watch`: one is out and has no result yet."""
 

@@ -98,3 +98,33 @@ export const isMatch = record({
   watch: flag,
 });
 export type Match = Checked<typeof isMatch>;
+
+const isSaveLine = record({
+  id: text,
+  name: text,
+  civ: text,
+  art: text,
+  about: text,
+  glory: count,
+  shards: count,
+  crowns: count,
+  problem: text,
+  parting: text,
+});
+export type SaveLine = Checked<typeof isSaveLine>;
+
+export const isHome = record({
+  sample: flag,
+  saves: list(isSaveLine),
+  last: text,
+  opened: flag,
+  added: flag,
+  said: text,
+});
+export type Home = Checked<typeof isHome>;
+
+export const isExport = record({
+  text: text,
+  said: text,
+});
+export type Export = Checked<typeof isExport>;

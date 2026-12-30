@@ -1,6 +1,16 @@
 /* The only way from the screens to the core. What the window offers is `Table` in window.py. */
 import type { Check } from "./shape.ts";
-import { isMatch, isScreen, type Match, type Pretended, type Screen } from "./values.ts";
+import {
+  type Export,
+  type Home,
+  isExport,
+  isHome,
+  isMatch,
+  isScreen,
+  type Match,
+  type Pretended,
+  type Screen,
+} from "./values.ts";
 
 type Call = (...given: (string | number)[]) => Promise<unknown>;
 
@@ -11,6 +21,17 @@ declare global {
 }
 
 export interface Door {
+  home: () => Promise<Home>;
+  newGame: () => Promise<Home>;
+  open: (id: string) => Promise<Home>;
+  rename: (id: string, name: string) => Promise<Home>;
+  delete: (id: string) => Promise<Home>;
+  exportText: (id: string) => Promise<Export>;
+  exportFile: (id: string) => Promise<Home>;
+  importText: (text: string) => Promise<Home>;
+  importFile: () => Promise<Home>;
+  copy: (text: string) => Promise<void>;
+  exit: () => Promise<void>;
   screen: () => Promise<Screen>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
@@ -27,7 +48,7 @@ export interface Door {
 /* pywebview puts its calls into the page a moment after it is loaded, and then says so. */
 function ready(): Promise<void> {
   return new Promise((done) => {
-    if (window.pywebview?.api["screen"] === undefined) {
+    if (window.pywebview?.api["home"] === undefined) {
       window.addEventListener("pywebviewready", () => done(), { once: true });
     } else {
       done();
@@ -51,6 +72,20 @@ export function openDoor(): Door {
     return reply;
   }
   return {
+    home: () => ask("home", isHome),
+    newGame: () => ask("new_game", isHome),
+    open: (id) => ask("open", isHome, id),
+    rename: (id, name) => ask("rename", isHome, id, name),
+    delete: (id) => ask("delete", isHome, id),
+    exportText: (id) => ask("export_text", isExport, id),
+    exportFile: (id) => ask("export_file", isHome, id),
+    importText: (text) => ask("import_text", isHome, text),
+    importFile: () => ask("import_file", isHome),
+    copy: (text) => navigator.clipboard.writeText(text),
+    exit: async () => {
+      await ready();
+      await window.pywebview?.api["exit"]?.();
+    },
     screen: () => ask("screen", isScreen),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),

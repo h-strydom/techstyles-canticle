@@ -76,6 +76,8 @@ class _Save(TypedDict):
     items: list[_Item]
     mixing: NotRequired[StoredMixing]  # a save from before mixing has none
     run: NotRequired[StoredRun | None]  # nor one from before the Crucible a run
+    name: NotRequired[str]  # nor one from before there were several saves
+    played: NotRequired[str]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -98,7 +100,31 @@ def _save(raw: _Save) -> Save:
         items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
         mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
         run=run(stored) if (stored := raw.get("run")) else None,
+        name=str(raw.get("name", "")),
+        played=str(raw.get("played", "")),
     )
+
+
+class OtherVersionError(ValueError):
+    """The save is of another version of Crucible."""
+
+
+# What reading a damaged save can end in.
+DAMAGE = (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError)
+
+
+def parse(content: bytes) -> Save:
+    """Make the save that stands in the content of a file.
+
+    Raises:
+        OtherVersionError: it is of another version. Any other of `DAMAGE`: it is damaged.
+    """
+    raw = cast("object", json.loads(content))
+    if not isinstance(raw, dict):
+        raise TypeError("No save.")
+    if cast("dict[str, object]", raw).get("version") != VERSION:
+        raise OtherVersionError("Another version.")
+    return _save(cast("_Save", cast("object", raw)))
 
 
 def _set_aside(path: Path, why: str) -> Loaded:
@@ -121,11 +147,8 @@ def read(path: Path) -> Loaded:
     except OSError as error:
         return Loaded(None, f"The save cannot be opened: {error}")
     try:
-        raw = cast("object", json.loads(content))
-        if not isinstance(raw, dict):
-            return _set_aside(path, "is damaged")
-        if cast("dict[str, object]", raw).get("version") != VERSION:
-            return _set_aside(path, "is of another version of Crucible")
-        return Loaded(_save(cast("_Save", cast("object", raw))))
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+        return Loaded(parse(content))
+    except OtherVersionError:
+        return _set_aside(path, "is of another version of Crucible")
+    except DAMAGE:
         return _set_aside(path, "is damaged")

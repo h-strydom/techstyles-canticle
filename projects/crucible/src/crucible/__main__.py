@@ -33,7 +33,7 @@ def self_test() -> int:
             return 1
         if packed() and not window.SCREENS.is_file():
             return 1
-        _ = start.melee(Path(folder), Path(folder)).screen()
+        _ = start.desk(Path(folder), Path(folder)).home()
     # On Windows this also loads .NET and the parts of WebView2, which the window is made of.
     windows = ("webview.platforms.winforms",) if sys.platform == "win32" else ()
     for name in windows:
@@ -54,11 +54,11 @@ def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
         window.say("The screens could not be built. The console says why.")
         return 2
     try:
-        melee = start.melee(profile, data_folder.find(), sample)
+        desk = start.desk(profile, data_folder.find(), sample)
     except (BadDataError, OSError, ValueError, KeyError) as error:
         window.say(f"Crucible cannot read {sample or 'its own data'}: {error}")
         return 2
-    window.show(melee)
+    window.show(desk)
     return 0
 
 

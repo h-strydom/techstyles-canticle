@@ -69,6 +69,15 @@ class Melee:
         else:
             self._unwritten = ""
 
+    def kept(self) -> Save:
+        """Give the save as it is now."""
+        return self._save
+
+    def label(self, name: str, played: str) -> None:
+        """Change what the save is called, and when it was last opened."""
+        with self._lock:
+            self._keep(replace(self._save, name=name, played=played))
+
     def _roll(self) -> None:
         potential = self._save.potential_max
         try:
