@@ -7,14 +7,17 @@ time: nobody is sent to a place because the map holds food there. It runs on Har
 
 from itertools import product
 
+from ror_missions.cursor import UnreadableError
 from ror_missions.names import object_name
 from ror_missions.originals import Player
 from ror_missions.our_scripts import Rules, in_numbers
 from ror_missions.settings import Settings
 
 HARD = "difficulty <= 1"
-# The last free numbers for goals.
-LAST, NEXT, TURN = 179, 256, 467
+# Foraging and a landing are alternatives: no town has both, so their parts never stand in one script and may keep
+# numbers in the same goals (two_shores.py), of which none is free for each of them.
+NEVER_WITH = "landing"
+GOALS = {"gl-forage-last": 179, "gl-forage-next": 256, "gl-forage-turn": 467}
 PATIENCE, AGAIN = 120, 60  # Seconds without any new food, and until the next try.
 FEW = 3  # So many villagers go.
 AGE_PRICE, PRICE = 500, 100  # Under so much food he lacks what he wants next: the Tool Age, or a villager and a man.
@@ -34,10 +37,12 @@ def forage(player: Player, settings: Settings, size: int) -> str:
     town = settings.get("town", {})
     if not town.get("forages"):
         return ""
+    if NEVER_WITH in settings:
+        raise UnreadableError("A town forages or has a landing, never both: their goals are the same numbers.")
     center = next(each for each in player.objects if object_name(each.kind) == "Town Center")
     places = _places((int(center.x), int(center.y)), size)
     rules = Rules()
-    for name, goal in {"gl-forage-last": LAST, "gl-forage-next": NEXT, "gl-forage-turn": TURN}.items():
+    for name, goal in GOALS.items():
         rules.constant(name, goal)
     start = ["set-goal gl-forage-last 0", f"set-goal gl-forage-next {PATIENCE}", "set-goal gl-forage-turn 0"]
     rules.rule(["true"], [*start, "disable-self"])

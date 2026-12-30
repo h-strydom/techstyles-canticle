@@ -6,8 +6,10 @@ The rules of its script run here on a model of its food and of what it has seen.
 import math
 import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
+from typing import cast
 
 import pytest
 
@@ -20,7 +22,9 @@ from ror_missions.settings import all_settings
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 FORAGERS = [("glory-of-greece-1", 3), ("glory-of-greece-1", 4)]
 HARD, MODERATE, STANDARD = 1, 2, 3
-COMPARE = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq}
+COMPARE: dict[str, Callable[[int, int], bool]] = {
+    **{"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq}
+}
 HOME = (900, 900)  # A mark for the point of his home, which the script reads from the game.
 
 
@@ -30,11 +34,13 @@ def _script(mission: str, number: int) -> str:
 
 
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
-    found = []
+    found: list[tuple[list[str], list[str]]] = []
     for rule in text.split("(defrule")[1:]:
         body = rule.split("\n)")[0]
         if "gl-forage" in body or "food-amount 0 gl-goal-x" in body:
-            facts, actions = (re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE) for part in body.split("=>"))
+            facts, actions = (
+                cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)) for part in body.split("=>")
+            )
             found.append((facts, actions))
     return found
 
@@ -73,7 +79,8 @@ class _Town:
                 return COMPARE[how](self.wood, int(value))
             case ["unit-type-count-total", _, how, value]:
                 return COMPARE[how](8, int(value))
-        raise ValueError(fact)
+            case _:
+                raise ValueError(fact)
 
     def _goal(self, words: list[str]) -> None:
         match words:
