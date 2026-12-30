@@ -2,10 +2,10 @@
   "voices-of-babylon-1": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "25ab2d288c544e89b27905758fb55c44b07cd8abeef4d14c19145897403e3592",
-      "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
+      "2": "c88ea8159f8b3e9d572d979d657fa58a69680b8a3e704bbf8aeee25fae173218",
+      "3": "f78153a946997a67d0c5be76a01f9f8b5a64d8c92a4359f2197fc2cbfe87d7c2"
     },
     "could_have_siege": [
       "2"
@@ -16,9 +16,9 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "29f393e8373a574901f48caecb654a768da79cbe7d585c945644e1bab07d84da",
-      "3": "28bca3a9675a5a8721956177a666c73b4d5d247c11821b01137af5751b054c04",
-      "4": "44488edb00b57b553bbe1366bddce7169379d624670eb3902eff8d7013b24e08"
+      "2": "1b3805fa07df537f8f05d4f0b082b4455a4c0e0da961ddf437945a40d7c75ccf",
+      "3": "1f307d140dccdde7fe34c4734a21a672f84b7a947015382f4f8bb723c07965ad",
+      "4": "78fa5a9773c2be2a41b43c778ff862ee00a32f04d02d09dd50432bfb6878fe70"
     }
   },
   "voices-of-babylon-3": {
@@ -26,15 +26,15 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "4": "b66372be333cad936af0ab0a23ef4f1fc12961fba509dbb76734c6d88bac7198"
+      "4": "f96019b24fc237c43514f6422b5f2af9cc23cf75b017de616f0735b8410f07a6"
     }
   },
   "voices-of-babylon-4": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "f9f00faf59a1b2b2c1a32c43aef4428325a3f369ae2128621fc6565c56a205bf"
+      "2": "8ba49413af40975235e6a2bd42942d39e2a4f5c27e32f868c6568bdf0e75ccbc"
     }
   },
   "voices-of-babylon-5": {
@@ -54,8 +54,8 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "3ef51c79035195dbcd7131135c72abe72ca422923a5d482e91e36586e816d186",
-      "3": "1ce089ebf501b5d71eef333ad66d5ca48da5dfea1a5de625113b4cbb3ef43324"
+      "2": "1943de923e70bdf181d45c3b27f91192b56efdbee05148881178b24bd0d95a32",
+      "3": "38358adbaff53f6a0c4435b0c0d50fe75b81ea0e9159447a6456b88dbd1a158f"
     },
     "could_have_siege": [
       "2"
@@ -66,8 +66,8 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
     "scripts": {
-      "2": "f27bb3647c58dd378ca5f219a6cbfa440b4c0478793371792f3833c77e051ec7",
-      "3": "92be732ba73c08725a5df72bf0d5076d5b5a9ee64383e11d75afc49b9ed7bceb"
+      "2": "cdfd9c48a28c7c0268ed2cff2736fa84f589cbab7df4b531ff03c9c8221d91da",
+      "3": "468aa1adf1a42a805ebbdc26e4550867a12405228faaae6f7ea13e87c9c60384"
     }
   }
 }
