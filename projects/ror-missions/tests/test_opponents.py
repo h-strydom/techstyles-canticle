@@ -8,6 +8,7 @@ import pytest
 
 from ror_missions import opponents
 from ror_missions.allowed import reached
+from ror_missions.bowmen import with_bowmen
 from ror_missions.comfort import Comfort
 from ror_missions.cursor import UnreadableError
 from ror_missions.economy import settle
@@ -40,7 +41,10 @@ FACTS = {
             "gold-amount",
             "wood-amount",
             "stone-amount",
+            "game-time",
             "goal",
+            "military-population",
+            "warboat-count",
             "housing-headroom",
             "population-headroom",
         ),
@@ -63,12 +67,12 @@ FACTS = {
     "up-pending-placement": 2,
 }
 ACTIONS = {
-    **dict.fromkeys(("disable-self", "up-full-reset-search"), 0),
+    **dict.fromkeys(("disable-self", "resign", "up-full-reset-search"), 0),
     **dict.fromkeys(
         ("build", "disable-timer", "research", "set-signal", "train", "up-set-target-point", "up-get-search-state"), 1
     ),
     **dict.fromkeys(("acknowledge-event", "enable-timer", "set-goal", "set-strategic-number", "up-copy-point"), 2),
-    **dict.fromkeys(("up-get-point", "up-reset-group"), 2),
+    **dict.fromkeys(("up-get-object-data", "up-get-point", "up-reset-group"), 2),
     **dict.fromkeys(
         ("up-clean-search", "up-get-point-distance", "up-set-group", "up-get-fact", "up-modify-group-flag"), 3
     ),
@@ -208,7 +212,7 @@ def _leaves(name: str, attack: Attack) -> bool:
 @each_opponent
 def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> None:
     """Whoever trains nobody sends those who stand on the map, and no level gives him more."""
-    settings = all_settings()[mission][str(number)]
+    settings = with_bowmen(all_settings()[mission][str(number)], MISSIONS[mission].players[number - 1])
     attack = settings.get("attack", {})
     if "size" not in attack or attack.get("how") == "skirmish":
         return
@@ -228,7 +232,8 @@ def test_he_trains_enough_for_his_largest_wave(mission: str, number: int) -> Non
             for place, name in enumerate(settings.get("trains", {}), start=1)
             if name.lower() in attack.get("stays", [])
         )
-        assert soldiers >= values["gl-largest"] + max(settings.get("guards", 0) - kept, 0)
+        guards = 0 if attack.get("how") == "ships" else settings.get("guards", 0)  # A guard takes no ship (waves.py).
+        assert soldiers >= values["gl-largest"] + max(guards - kept, 0)
 
 
 @each_opponent

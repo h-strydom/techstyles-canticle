@@ -17,8 +17,8 @@
         "grows": 2,
         "leads": "infantry",
         "at": ["villagers", "buildings"],
-        "turns": true,
-        "war_latest": 5,
+        "keeps_pace": true,
+        "on_time": true,
         "tour": [[4, 88], [72, 72], [45, 55]]
       }
     },
@@ -26,27 +26,20 @@
       "town": {
         "wood": 50,
         "weak": true,
+        "converted": true,
         "villagers": 10,
         "gather": [60, 40, 0, 0],
-        "builds": {"Barracks": 1, "Archery Range": 1, "Market": 1},
+        "builds": {"Barracks": 1, "Market": 1},
         "ages": {"Tool Age": 10}
       },
-      "trains": {"Bowman": 8},
-      "guards": 2,
-      "attack": {
-        "first": 8,
-        "pause": 6,
-        "size": [2, 5],
-        "grows": 1,
-        "at": ["villagers", "buildings"],
-        "after": "war",
-        "tour": [[72, 72], [4, 88], [45, 55]]
-      }
+      "trains": {"Clubman": 3},
+      "guards": 2
     }
   },
   "voices-of-babylon-2": {
     "2": {"attack": {"follows": "Artifact"}},
     "3": {
+      "as_in_930": "The user calls the mission perfect in version 930 (2026-12-30): the limit moved late ship waves on Moderate.",
       "army": [],
       "town": {
         "crowded": true,
@@ -78,27 +71,21 @@
     "4": {
       "army": [],
       "town": {
-        "villagers": 14,
-        "gather": [45, 35, 20, 0],
-        "builds": {"Dock": 1, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Academy": 1, "Market": 1},
+        "villagers": 16,
+        "gather": [35, 50, 15, 0],
+        "builds": {"Dock": 2, "Barracks": 1, "Archery Range": 1, "Stable": 1, "Academy": 1, "Market": 1},
         "ages": {}
       },
-      "trains": {"Scout Ship": 3, "Bowman": 6, "Hoplite": 5},
+      "trains": {"Scout Ship": 8, "Bowman": 8, "Hoplite": 8, "Light Transport": 1},
+      "patrols": {"round": [[96, 74], [90, 60], [85, 68], [89, 79], [96, 90], [108, 80]]},
       "guards": 3,
-      "attack": {
-        "first": 25,
-        "pause": 7,
-        "size": [2, 6],
-        "grows": 1,
-        "at": ["villagers", "buildings"],
-        "waits": true,
-        "camp": [99, 72],
-        "avoids": [10, 64, 45]
-      }
+      "attack": {"first": 15, "pause": 6, "size": [2, 6], "grows": 1, "at": ["docks", "boats", "warships"], "how": "ships"},
+      "landing": {"beach": [36, 93], "harbour": [86, 76], "first": 22, "pause": 8, "size": 6, "wood": 300}
     }
   },
   "voices-of-babylon-4": {
     "2": {
+      "as_in_930": "The user calls the mission perfect in version 930 (2026-12-30): with the limit his ships fell from 9 to 4.",
       "town": {
         "villagers": 16,
         "gather": [45, 30, 25, 0],
@@ -122,8 +109,8 @@
   "voices-of-babylon-7": {
     "2": {
       "town": {
-        "food": 160,
-        "wood": 250,
+        "food": 180,
+        "wood": 300,
         "villagers": 16,
         "gather": [45, 30, 25, 0],
         "builds": {"Archery Range": 1, "Stable": 1, "Barracks": 1, "Market": 1},
@@ -132,7 +119,7 @@
       "researches": ["Battle Axe", "Wheel"],
       "trains": {"Clubman": 8, "Cavalry": 4, "Chariot": 4, "Chariot Archer": 4},
       "guards": 3,
-      "attack": {"first": 8, "pause": 5, "size": [4, 10], "grows": 1, "at": ["villagers", "buildings"]}
+      "attack": {"first": 12, "pause": 5, "size": [4, 10], "grows": 1, "at": ["villagers", "buildings"]}
     },
     "3": {
       "town": {

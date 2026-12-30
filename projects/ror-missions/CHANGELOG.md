@@ -6,12 +6,42 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### Voices of Babylon
+
+- Vengeance: Hittites who came ashore no longer walk to your shore for a building on your island, which they cannot reach.
+- Babylon 1: yellow is the town that you convert. It does not attack, and gives up a minute after its last villager, also while its few Clubmen stand. Red is the enemy, and its waves leave at their minutes.
+- Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
+- Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
+- Vengeance: from about minute 22 on Moderate the Hittites also set a few soldiers ashore below the walls of Babylon, and again every few minutes. They do not come to a camp in the west.
+- Vengeance: the Hittites see where you are, so their ships head for your island.
+- The Caravan: defeating all enemies no longer wins, and the objective that said so is gone. You can never build there, so only the goal of the mission wins.
+
+### Yamato
+
+- Fujiwara Revolts, Hard: the Fujiwara wait 3 minutes between their waves, 15 seconds longer than before, because their new archers cost more.
+- Island Hopping, Capture and The Canyon of Death: defeating all enemies no longer wins, for the same reason. In The Assassins nothing changes for you.
+- The Assassins, Island Hopping, Capture and The Canyon of Death: when your last Transport is gone and you can no longer win, the mission is lost, and a message says why. When it cannot be said for sure, the message only tells you that no Transport is left. A hint asks you to keep the Transports. Before, you could play on without a way to win.
+
+### Ave Caesar
+
+- The Invasion of Britain: defeating all enemies no longer wins, for the same reason.
+- The Invasion of Britain: the same for your Transports. It is lost when nobody of yours is in Britain any more and nothing can take you there, and a hint asks you to keep the Transports.
+
 ### All missions
 
+- You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
+- The objectives no longer explain that an enemy Wonder wins when its counter ends.
+- A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Also a town whose buildings you must destroy gives up, and its buildings stay. Allies, guards without a town of ours and enemies from whom you must take something never do. Nor does the enemy to whom a defeat of yours is given as his victory, as when Caesar dies or your last Transport is gone.
+- Whoever waits for you stands on the map from the start again, and no white flag stands for him. In Raid on Babylon the four captive villagers can be killed before you come, so fetch them early; their hint says where they are.
+- An enemy soldier or ship whom your Priest converts is yours at once: the enemy gives him no more orders. Before, one who was out in a wave, a raid or a landing could still be sent on or home. In The Siege of Athens the same goes for the Spartans who storm the city.
+- An enemy with a harbour keeps no more warships than its next wave, its guards and its landing need, and two more. Ships that survive a wave take part in the next one. Its wood goes to soldiers and buildings, and it raises fewer Docks. Ship waves come at the same minute with the same number. The Tigris Valley and I Shall Return are not changed by this limit.
+- Enemy transports no longer sail empty: one leaves only with soldiers aboard, and tries again later when they do not get there. With two or more transports the order to land goes to the loaded one. Before, it sailed after 40 seconds whether or not anybody was on it.
+- Enemy waves on land bring soldiers who shoot, about a third of each, as soon as the enemy can train them. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.
 - The Battle of Kadesh: red digs no gold any more and cuts more wood, so that on Hard it no longer sits on food and gold with no wood.
 - Enemies who attack by ship keep their ship waves when their soldiers at home are lost, and no ship is held back for a missing guard. A transport waits on the water beside its dock, not on it.
+- A soldier who stands as far from two posts of guards is called back to one of them, where before each left him to the other. A soldier set ashore is not sent with a wave at the same moment.
 - An enemy who lands soldiers lands again after the first time: the guards he leaves at home are so many of his soldiers, not everybody near them, and his ship fetches the next ones from his Dock.
 - An enemy who waits until he has seen you now remembers it, on every level, and attacks at his time also after he has lost sight of you; his wave goes to where he last saw you. Before, you had to be in sight at that very moment, and often no attack ever came (seen in the Raid on Babylon).
 - An enemy who lands soldiers keeps the wood for a transport from a few minutes before a landing is due, also after he has lost one. Before, his warships could take it all, and no soldiers ever came (seen in the Tigris Valley, yellow).
@@ -19,6 +49,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Ascent of Egypt
 
+- Trade: the yellow Canaanites are your enemy from the first second, not your ally, so there is nothing to change in the window for diplomacy any more. Their first attack comes at minute 20 on Moderate and 16 on Hard. The Minoans stay your ally and trade partner.
 - Farming: Lower Egypt can no longer win by its food, and its farmers stay on their Farms. Before, you lost when it had stored 2000.
 - Naval Warfare, on Hard: the enemy keeps no more warships than its waves need, so it no longer fills the sea or leaves its landings without wood.
 - Naval Warfare and Siege in Canaan, on Hard: the room for people of an enemy without land counts all the ships and soldiers that its buildings add, so that its waves stay as large to the end.
@@ -34,6 +65,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Glory of Greece
 
+- Alexander the Great: the Wonders that the Persians and Eber-Nari build are shown to you from their foundation on. The ground there stays in your sight.
 - Alexander the Great: the Persian Army begins its Wonder at minute 20 and the Satrapy of Eber-Nari at minute 25, on every level. Destroying a Wonder no longer brings the next one sooner, and until their minute they go on training and attacking. Before, they came at minute 14 and 26 on Moderate, 10.5 and 19.5 on Hard, or sooner.
 - Xenophon's March: an objective counts your first four villagers that are dead, from the start. When the fourth dies, a message says why the mission is lost, and it ends 8 seconds later. Before, nothing told you. In those seconds you can no longer win.
 - Alexander the Great: the hints and the objectives say that defeating your enemies alone does not win, that any Wonder of yours wins when its counter ends, and that one of theirs does too.
@@ -48,6 +80,9 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Voices of Babylon
 
+- The Great Hunt: the red Elamites are your enemy from the first second, not your ally. Their posts stand where they did, so nobody fights before you move, and you can still walk past them.
+- Holy Man: you and both towns are enemies from the first second, so there is no peace to break any more and no hint about diplomacy. The first attack of the Sumerians comes at minute 12 and that of the Akkadians at minute 8, counted from the start (on Moderate).
+- Lord of the Euphrates: red's first attack comes at minute 12 on Moderate, 18 on Easy and 9 on Hard. Before, it was 8, 12 and 6.
 - The Tigris Valley, Vengeance, The Great Hunt and The Caravan: an objective says that defeating all enemies wins too.
 - The Conquest of Nineveh: an objective says that an enemy Wonder wins when its counter ends.
 

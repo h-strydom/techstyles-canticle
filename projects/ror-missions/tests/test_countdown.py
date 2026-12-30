@@ -1,13 +1,14 @@
 """The owner, 2026-12-28, on the end of Greece: "Standard wonder counter and vision of the wonder not there"."""
 
 import math
-from collections.abc import Iterator
 from pathlib import Path
+from typing import final
 
 import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.trigger_lists import TimeUnit  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.objects.data_objects.effect import Effect  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions import changes, countdown, ending
 from ror_missions import converted as converted_by
@@ -18,6 +19,8 @@ from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import convert, short_name
 from ror_missions.original_files import kept_texts
 from ror_missions.seeing import REVEALER
+from ror_missions.settings import all_settings
+from ror_missions.signals import BEGUN, LOST, builds_wonder, signal
 from scenarios.library import Scenario, Trigger, blank, opened
 
 HOLDERS = ["Macedonians", "Satrapy of Lydia", "Satrapy of Eber-Nari", "Persian Army"]
@@ -80,86 +83,155 @@ def test_each_wonder_has_a_counter_of_its_own() -> None:
     assert lines == []  # One counter, not two.
 
 
-def _inside(trigger: Trigger, spot: tuple[int, int]) -> bool:
-    """Say whether the conditions of a search hold while the only Wonder stands at the spot."""
-    x, y = spot
-    return all(
-        (each.area_x1 <= x <= each.area_x2 and each.area_y1 <= y <= each.area_y2) != (each.inverted == 1)
-        for each in trigger.conditions
-        if each.condition_type == ConditionId.OBJECTS_IN_AREA
-    )
+FOUNDATION, FINISHED = 0, 2  # The states of a building that goes up and of one that stands.
 
 
-def _run(scenario: Scenario, first: Trigger, spot: tuple[int, int]) -> Iterator[Trigger]:
-    """Give the triggers of the sight that fire after `first` while the Wonder stands at the spot."""
-    triggers = {each.trigger_id: each for each in scenario.trigger_manager.triggers}
-    waiting = [first]
-    while waiting:
-        for effect in waiting.pop().effects:
-            if effect.effect_type != EffectId.ACTIVATE_TRIGGER:
-                continue
-            found = triggers[effect.trigger_id]
-            if "sight of" in found.name and _inside(found, spot):
-                waiting.append(found)
-                yield found
+@final
+class _Sight:
+    """The triggers of the sight, played with the Wonder of one opponent at a spot, or with none."""
+
+    def __init__(self, scenario: Scenario, player: int) -> None:
+        self.triggers = {each.trigger_id: each for each in scenario.trigger_manager.triggers}
+        self.player = player
+        self.on = {key for key, each in self.triggers.items() if _of_the_sight(each.name, player) and each.enabled}
+        self.signals: set[int] = set()  # What his script has sent.
+        self.variables: dict[int, int] = {}
+        self.revealers: set[tuple[int, int]] = set()
+        self.misses_foundations = False  # "No foundation is there" holds although one is.
+
+    def _holds(self, trigger: Trigger, spot: tuple[int, int], state: int | None) -> bool:
+        branches: list[list[bool]] = [[]]
+        for each in trigger.conditions:
+            if each.condition_type == ConditionId.OR:
+                branches.append([])
+            elif each.condition_type == ConditionId.OBJECTS_IN_AREA:
+                there = (
+                    each.source_player == self.player
+                    and state == each.object_state
+                    and each.area_x1 <= spot[0] <= each.area_x2
+                    and each.area_y1 <= spot[1] <= each.area_y2
+                )
+                missed = self.misses_foundations and state == FOUNDATION and each.inverted == 1
+                branches[-1].append(missed or there != (each.inverted == 1))
+            elif each.condition_type == ConditionId.AI_SIGNAL:
+                branches[-1].append(each.ai_signal in self.signals)
+            elif each.condition_type == ConditionId.VARIABLE_VALUE:
+                branches[-1].append(self.variables.get(each.variable, 0) == each.quantity)
+        return any(all(branch) for branch in branches)
+
+    def play(self, spot: tuple[int, int], state: int | None) -> set[tuple[int, int]]:
+        """Run until nothing more fires, and give where revealers stand then. `state` is None without a Wonder."""
+        for _ in range(20):
+            fired = [key for key in sorted(self.on) if self._holds(self.triggers[key], spot, state)]
+            if not fired:
+                return self.revealers
+            for key in fired:
+                self.on.discard(key)
+                for effect in self.triggers[key].effects:
+                    self._do(effect)
+        raise AssertionError("The sight never comes to rest.")
+
+    def _do(self, effect: Effect) -> None:
+        if effect.effect_type == EffectId.ACTIVATE_TRIGGER and _of_the_sight(
+            self.triggers[effect.trigger_id].name, self.player
+        ):
+            self.on.add(effect.trigger_id)
+        elif effect.effect_type == EffectId.DEACTIVATE_TRIGGER:
+            self.on.discard(effect.trigger_id)
+        elif effect.effect_type == EffectId.CHANGE_VARIABLE:
+            self.variables[effect.variable] = int(effect.quantity)
+        elif effect.effect_type == EffectId.CREATE_OBJECT:
+            assert (effect.object_list_unit_id, effect.source_player) == (REVEALER, YOU)
+            self.revealers.add((effect.location_x, effect.location_y))
+        elif effect.effect_type == EffectId.REMOVE_OBJECT:
+            assert (effect.object_list_unit_id, effect.source_player) == (REVEALER, YOU)
+            self.revealers = {
+                (x, y)
+                for x, y in self.revealers
+                if not (effect.area_x1 <= x <= effect.area_x2 and effect.area_y1 <= y <= effect.area_y2)
+            }
 
 
-def _revealers(triggers: list[Trigger]) -> list[tuple[int, int]]:
-    effects = [each for trigger in triggers for each in trigger.effects if each.effect_type == EffectId.CREATE_OBJECT]
-    assert {(each.object_list_unit_id, each.source_player) for each in effects} <= {(REVEALER, YOU)}
-    return [(each.location_x, each.location_y) for each in effects]
+def _of_the_sight(name: str, player: int) -> bool:
+    """Say whether a trigger makes or takes the sight, or hears the script for it."""
+    return "sight of" in name or name.startswith((f"player {player} has begun", f"player {player} has lost"))
 
 
-def _sees_around(revealers: list[tuple[int, int]], spot: tuple[int, int], size: int) -> None:
+def _sees_around(revealers: set[tuple[int, int]], spot: tuple[int, int], size: int) -> None:
     for x in range(max(0, spot[0] - 4), min(size, spot[0] + 5)):
         for y in range(max(0, spot[1] - 4), min(size, spot[1] + 5)):
             assert min(math.dist((x, y), each) for each in revealers) <= 4.5, (x, y)
 
 
+def _builders() -> list[tuple[str, int]]:
+    """Give every opponent whose script builds a Wonder."""
+    return [
+        (name, int(number))
+        for name, players in sorted(all_settings().items())
+        for number in players
+        if builds_wonder(name, int(number))
+    ]
+
+
+def _spot(mission: str, number: int) -> tuple[int, int]:
+    plan = all_settings()[mission][str(number)].get("town", {}).get("monument")
+    return (plan["x"], plan["y"]) if plan else (99, 100)
+
+
+def _ordered(mission: str, number: int) -> bool:
+    """Say whether his script builds it at a set place."""
+    return "monument" in all_settings()[mission][str(number)].get("town", {})
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in _builders() if _ordered(*each)])
+def test_you_see_the_site_at_which_his_script_begins_a_wonder(mission: str, number: int) -> None:
+    """Seen at version 982: no condition showed the foundation of Nineveh, so the site stayed black."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    spot = _spot(mission, number)
+    sight = _Sight(_ended(mission), number)
+    assert sight.play(spot, None) == set()
+    sight.signals.add(signal(BEGUN, number))  # No condition counts what only goes up.
+    _sees_around(sight.play(spot, None), spot, original.width)
+    _sees_around(sight.play(spot, FINISHED), spot, original.width)
+    sight.signals.add(signal(LOST, number))
+    assert sight.play(spot, None) == set()
+
+
 @pytest.mark.parametrize(
-    ("mission", "who", "spot", "size"),
-    [
-        ("glory-of-greece-8", "Satrapy of Lydia", (136, 58), 200),  # It stands from the start.
-        ("glory-of-greece-8", "Persian Army", (171, 140), 200),  # Built where its builder finds room.
-        ("glory-of-greece-8", "Satrapy of Eber-Nari", (0, 199), 200),
-        ("imperium-romanum-5", "Huns", (99, 100), 200),
-        ("voices-of-babylon-8", "Nineveh", (97, 32), 120),
-    ],
+    ("mission", "number"),
+    [*(each for each in _builders() if not _ordered(*each)), ("glory-of-greece-8", 2)],  # Lydia's stands.
 )
-def test_you_see_the_wonder_of_an_enemy_while_it_counts(
-    mission: str, who: str, spot: tuple[int, int], size: int
-) -> None:
-    scenario = _ended(mission)
-    begins, lost = _hold(scenario, who)
-    seen = list(_run(scenario, begins, spot))
-    revealers = _revealers(seen)
-    _sees_around(revealers, spot, size)
-    assert all(0 <= x < size and 0 <= y < size for x, y in revealers)
-    triggers = {each.trigger_id: each for each in scenario.trigger_manager.triggers}
-    takers = [lost] + [  # Where the place was searched, a trigger of the square sees that it is gone.
-        triggers[effect.trigger_id]
-        for trigger in seen
-        for effect in trigger.effects
-        if effect.effect_type == EffectId.ACTIVATE_TRIGGER
-    ]
-    removals = [
-        each
-        for trigger in takers
-        for each in trigger.effects
-        if each.effect_type == EffectId.REMOVE_OBJECT and each.object_list_unit_id == REVEALER
-    ]
-    assert all(
-        any(
-            each.source_player == YOU and each.area_x1 <= x <= each.area_x2 and each.area_y1 <= y <= each.area_y2
-            for each in removals
-        )
-        for x, y in revealers
-    )
+def test_you_see_the_wonder_of_an_enemy_from_its_foundation_on(mission: str, number: int) -> None:
+    """The owner, 2026-12-29: "you also need to give us vision of the building wonder"."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    lydia = (136, 58)
+    spot = lydia if (mission, number) == ("glory-of-greece-8", 2) else _spot(mission, number)
+    sight = _Sight(_ended(mission), number)
+    assert sight.play(spot, None) == set()
+    for state in (FOUNDATION, FINISHED):
+        _sees_around(sight.play(spot, state), spot, original.width)
+    assert all(0 <= x < original.width and 0 <= y < original.width for x, y in sight.revealers)
+    if spot == lydia:
+        assert sight.play(spot, None) == set()  # Gone with it.
+    _sees_around(sight.play(spot, FOUNDATION), spot, original.width)  # A foundation that is given again.
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in _builders() if not _ordered(*each)])
+def test_the_sight_of_a_searched_wonder_is_not_taken_while_it_goes_up(mission: str, number: int) -> None:
+    """At version 982 the site of a foundation stayed black: we read that the sight was taken at once."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    spot = _spot(mission, number)
+    sight = _Sight(_ended(mission), number)
+    sight.misses_foundations = True
+    _sees_around(sight.play(spot, FOUNDATION), spot, original.width)
 
 
 def test_your_own_wonder_needs_no_sight_and_the_enemy_gets_none() -> None:
     scenario = _ended("glory-of-greece-8")
-    assert list(_run(scenario, _hold(scenario, HOLDERS[0])[0], (5, 170))) == []
+    assert _Sight(scenario, YOU).play((5, 170), FINISHED) == set()
     makes = [
         effect
         for trigger in scenario.trigger_manager.triggers

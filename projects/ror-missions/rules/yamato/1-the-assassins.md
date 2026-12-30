@@ -94,10 +94,11 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 ### Differences from the original
 
 - An objective counts Xu Fu lost from the start, and a message says why when he dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
-- To defeat both tribes wins, as [comfort](../README.md#comfort). The file names no enemy.
+- To defeat both tribes is no way of its own: you can never build here ([the rule](../README.md#comfort)). The chieftain is the goal.
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
 - You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
+- **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when the Light Transport that joins you is gone and nothing of yours stands on the chieftain's island. While somebody stands there, the message says only that no Transport is left. Your Blind Lame Priest stands there from the start, at (12, 6), so the mission is lost only once he is gone too.
 
 ## 4. Intended behaviour
 

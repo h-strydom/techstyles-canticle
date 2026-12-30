@@ -11,6 +11,7 @@ from test_army import ARMIES, MISSIONS, army, every_army
 
 from ror_missions import tree
 from ror_missions.army_defaults import with_army
+from ror_missions.bowmen import with_bowmen
 from ror_missions.conversion import left_out, new_object
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import load
@@ -28,7 +29,7 @@ STAY = {
         *(("imperium-romanum-2", 3), ("reign-of-the-hittites-3", 2), ("voices-of-babylon-2", 3)),
         ("voices-of-babylon-3", 4),
     },
-    "a race for food, in a mission that teaches": {("ascent-of-egypt-6", 2)},
+    "a mission that teaches farming": {("ascent-of-egypt-6", 2)},
     "in the Stone Age for good": {("glory-of-greece-1", 3)},
     "the Shang lack the one step of their ships": {("yamato-2", 2)},
     "after the Iron Age they have every upgrade": {("the-rise-of-rome-2", 2), ("the-rise-of-rome-6", 3)},
@@ -148,7 +149,8 @@ def test_at_the_start_he_trains_as_many_as_without_the_steps(mission: str, numbe
     standing = Counter(new_object(thing.kind) for thing in player.objects if not left_out(thing.kind))
     his = _his(mission, number)
     text = script_for(load(MISSIONS[mission]), mission, number)
-    without = numbers(level, {**all_settings()[mission][str(number)], "posts": outposts(player, his)})
+    sheet = with_bowmen(all_settings()[mission][str(number)], player)  # Whom he trains, without the steps.
+    without = numbers(level, {**sheet, "posts": outposts(player, his)})
     for place, name in enumerate(his.get("trains", {}), start=1):
         before = max(0, without[f"gl-wanted-{place}"] - standing[rome_id(name)])
         counted = sum(standing[form] for form in _script_counts(text, place))

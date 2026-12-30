@@ -19,6 +19,7 @@ from ror_missions.gentle import go_easy
 from ror_missions.goals import (
     asks_for_conquest,
     asks_for_everything,
+    can_build,
     enemies,
     goal_text,
     label,
@@ -36,13 +37,12 @@ from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP, show
-from ror_missions.signals import heard_lost, tell
+from ror_missions.signals import heard_lost, tell, unused_variable
 from ror_missions.sources import fast_wonder, find_fish, last_longer
 from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
-from ror_missions.war import wake
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -54,7 +54,6 @@ RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 EQUAL = 0
-_CHANGE_VARIABLE = 56  # The effect in a trigger.
 
 type Step = Callable[[Trigger], object]
 
@@ -122,9 +121,13 @@ class Reader:
             raise UnreadableError(f"A goal needs object {thing}, which is not on the new map.")
         return self._numbers[thing]
 
+    def number(self, thing: Object) -> int:
+        """Give the number of a thing on the new map."""
+        return self._number(thing.id)
+
     def variable(self) -> int:
         """Give the number of a variable that nothing uses yet."""
-        number = max(self._variables, _unused(self._scenario))
+        number = max(self._variables, unused_variable(self._scenario))
         self._variables = number + 1
         return number
 
@@ -394,6 +397,8 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
             yield Way(player, tuple(reader.goal(player, each) for each in dict.fromkeys(player.conditions)))
     # When the file asks for all goals together, the objectives still name only the player's own.
     strict = asks_for_everything(original) and bool(person.conditions)
+    if not can_build(original):
+        return
     wanted = asks_for_conquest(original) and not must_build(original)
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
@@ -421,17 +426,6 @@ def _write(scenario: Scenario, way: Way) -> None:
         _ = end.new_effect.declare_victory(source_player=way.winner.number, enabled=1)
 
 
-def _unused(scenario: Scenario) -> int:
-    """Return the number of a variable that no trigger changes yet."""
-    used = [
-        effect.variable
-        for trigger in scenario.trigger_manager.triggers
-        for effect in trigger.effects
-        if effect.effect_type == _CHANGE_VARIABLE
-    ]
-    return max(used, default=-1) + 1
-
-
 def _hold(
     scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]
 ) -> tuple[Trigger, list[Trigger]]:
@@ -441,7 +435,7 @@ def _hold(
     and whoever loses the thing begins at 0.
     """
     held, lost = steps
-    time = _unused(scenario)
+    time = unused_variable(scenario)
     begins = new_trigger(scenario, f"{label(player)} holds {what}")
     counts = new_trigger(scenario, f"{label(player)} still holds {what}")
     wins = new_trigger(scenario, f"{label(player)} wins: holds {what} for 2000 years")
@@ -452,7 +446,8 @@ def _hold(
     _ = begins.new_effect.display_instructions(
         source_player=person,
         display_time=20,
-        message=f"{player.name}: {what}. This wins when the counter runs out.",
+        # The owner, 2026-12-29: "no need to mention how a wonder victory works".
+        message=f"{player.name}: {what}." + ("" if what == "a Wonder" else " This wins when the counter runs out."),
     )
     counts.enabled, counts.looping = False, True
     _ = counts.new_condition.timer(timer=COUNTED_IN)
@@ -489,8 +484,8 @@ def _hold_wonder(scenario: Scenario, original: Original, mission: str, player: P
 
     steps = ([finished(inverted=False)], [finished(inverted=True)])
     person = you(original).number
-    held = _hold(scenario, person, player, "a Wonder", steps)
-    return see_wonder(scenario, original, mission, player, held)
+    _ = _hold(scenario, person, player, "a Wonder", steps)
+    return see_wonder(scenario, original, mission, player)
 
 
 def _standard(scenario: Scenario, original: Original, numbers: dict[int, int], mission: str) -> list[Sight | None]:
@@ -554,8 +549,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     trickle(scenario, original, numbers, mission)
     make_room(scenario, original, mission)
     go_easy(scenario, original, numbers, mission)
-    send_all(scenario, original, numbers, mission)
-    wake(scenario, original, numbers, mission)
+    send_all(scenario, original, mission)
     ask(scenario, original, mission)
     _call(scenario, original, numbers, mission)
     tell(scenario, original, mission)

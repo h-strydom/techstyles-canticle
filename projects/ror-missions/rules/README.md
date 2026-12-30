@@ -51,8 +51,10 @@ Part 3 of a document always tells what the file says, because a command writes i
 | [Claiming Territory](glory-of-greece/1-claiming-territory.md) | To defeat all enemies does not win: only the Farms do, five of yours and none of the Pelasgians |
 | [Acropolis](glory-of-greece/2-acropolis.md) | To defeat Tiryns does not win: only the two Sentry Towers and the Ruins do |
 | [Alexander the Great](glory-of-greece/8-alexander-the-great.md) | To defeat all enemies does not win: only a Wonder does |
-| [The Caravan](voices-of-babylon/6-the-caravan.md) | You lose with your last unit, also while the buildings of a camp are yours |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | You lose with your last unit, also while the buildings of a camp are yours. To defeat all enemies does not win: you can never build |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | You also win when the unfinished Wonder is destroyed (assumed), and lose when the finished one has stood through its countdown |
+| [Island Hopping](yamato/2-island-hopping.md) | To defeat all enemies does not win: you can never build |
+| [Capture](yamato/3-capture.md) | To defeat all enemies does not win: you can never build |
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |
 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | To defeat all enemies does not win: only the twelve Sentry Towers do |
@@ -79,7 +81,7 @@ StrategyWiki and Age of Empires Heaven refuse automated readers too. A doubt nam
 
 ### General opponent
 
-Where a document says "General opponent", nothing in the mission asks for more than this. Where it attacks, and while it has under 100 of food, wood or gold and over 800 of another (1500 of food), some of its villagers change over: 15%, only from a resource that has so many, to wood first, to a mine or wood within 30 tiles, and to the food only with 300 wood for a Farm ([gatherers.py](../src/ror_missions/gatherers.py), one match of an older form). It cannot sell at a Market, as nobody could in the original. Not where it saves food for a goal or builds a Wonder, and not where the mission's sheet says `Weak town.` of it. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers, and does not resign. *Settings* holds the rest. On Hard it also moves them when more than 1000 of one lies there while another is under 500, no further Farm is built from 1000 food on, a House is built before the room runs out, and with 500 food nobody waits for villagers. The food of an age that he has still to pay stays where it is, and a move is taken back after two and a half minutes at the soonest. A weak town has one emergency of its own, on every level: with under 50 food, 300 wood and fewer villagers than it wants, some of those at the wood gather food until 200 food lie there or the wood is down to 100.
+Where a document says "General opponent", nothing in the mission asks for more than this. Where it attacks, and while it has under 100 of food, wood or gold and over 800 of another (1500 of food), some of its villagers change over: 15%, only from a resource that has so many, to wood first, to a mine or wood within 30 tiles, and to the food only with 300 wood for a Farm ([gatherers.py](../src/ror_missions/gatherers.py), one match of an older form). It cannot sell at a Market, as nobody could in the original. Not where it saves food for a goal or builds a Wonder, and not where the mission's sheet says `Weak town.` of it. The player gathers, builds Houses and what its army needs, advances as far as its limits allow, and rebuilds what it loses. It defends its own places first. From its first attack on, it sends groups of the given size at the given target, and each next group is a little larger. It trains from what it gathers, never from nothing. It does not scout with villagers. It gives up only as [below](#giving-up). *Settings* holds the rest. On Hard it also moves them when more than 1000 of one lies there while another is under 500, no further Farm is built from 1000 food on, a House is built before the room runs out, and with 500 food nobody waits for villagers. The food of an age that he has still to pay stays where it is, and a move is taken back after two and a half minutes at the soonest. A weak town has one emergency of its own, on every level: with under 50 food, 300 wood and fewer villagers than it wants, some of those at the wood gather food until 200 food lie there or the wood is down to 100.
 
 **His army gets better** as the mission goes on, when he has a town and attacks. His own kinds grow along their lines (Clubman to Short, Broad and Long Swordsman, Bowman to Improved and Composite Bowman), his ships and siege weapons too (War Galley, Trireme, Catapult), and Heavy Cavalry and Phalanx. Weapon, armour and shield technologies come with them in four steps, at minutes 15, 20, 25 and 30 on Moderate, as far as his people and his ages allow. Nothing comes that his people lack. A better soldier who stands at the start does not count against how many he trains. A newer kind needs Bronze Age and gold, and without it he trains the older one. No minute, size or target of a wave changes. Who starts after the Iron Age has every upgrade already. Where a document names other steps or none, they count, and they may add kinds on top. The minutes and numbers follow [the level](#difficulty). **The technologies are a gift:** a trigger gives each one at its minute, at no price and at once, as long as the opponent owns the building where it is researched, and only in the age that it asks for. Destroy that building, and it waits until there is one again. So a technology takes nothing from a wave. **Kinds of soldiers are paid for,** as all soldiers are: one on top is trained only while food for one whole wave of the largest size, and a fifth more, stays over, and one of a kind at a time. In a model of what comes in and what is paid, no wave of [Siege in Canaan](ascent-of-egypt/12-siege-in-canaan.md) and [Acropolis](glory-of-greece/2-acropolis.md), which have their own steps, is later or smaller than without them, and each kind on top comes at the income that we assume. Nobody has seen it in the game. The owner asked for it on 2026-12-27.
 
@@ -87,6 +89,40 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 - An army before a closed wall or gate breaks through it.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
+
+#### Giving up
+
+The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete town, but no units, no resources, no villagers and it stays in until you defeat every house." A beaten opponent of ours gives up, so that nobody hunts his last House. A message in the middle of the screen says so. He counts as defeated, so this wins no mission that his defeat does not win ([gives_up.py](../src/ror_missions/gives_up.py)). He leaves by resigning alone: nothing of ours destroys, removes or gives away what he leaves standing, so that its Market and Dock may still serve for trade. Seen at ef65ce5: his Dock, Market and Tower stay his, you can trade with the Dock and the Market at war and at peace, and his Tower goes on shooting ([try 107](../tries.md#what-the-tests-answer)).
+
+**A town that you are meant to convert** (`converted`, yellow of [Holy Man](voices-of-babylon/1-holy-man.md)) gives up a minute after its last villager or its last building that trains, whatever soldiers and stock it has.
+
+Elsewhere **beaten** is one of these, however many Houses and other buildings stand, and Towers too:
+
+- **No villagers and no new one:** he has no Town Center with 50 food, and cannot train a soldier. Not counted for whoever gets [resources from his buildings](#resources-from-buildings).
+- **Nothing that trains:** no Town Center, Barracks, Archery Range, Stable, Siege Workshop, Temple, Academy, Government Center or Dock is left, even with villagers. Only for who had one before.
+
+**When he goes:**
+
+| What he has | He goes after |
+|---|---|
+| No soldier, no warship and nothing in training, and he is beaten | 1 minute |
+| Up to 2 soldiers and 2 warships, and he is beaten | 3 minutes |
+| No soldier, no warship, no villager and nothing in training, but food or stock that he does not turn into anything | 3 minutes |
+
+The last line does not count for whoever gets [resources from his buildings](#resources-from-buildings), as long as a building stands that trains his soldiers: a fleet may need 7 minutes for one ship.
+
+Never in the first 5 minutes, and never while a Wonder of his stands. Who has more soldiers than that plays on, and so does a town that lives, also with its army lost.
+
+**A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
+
+**Who never gives up:**
+
+- Whom no script of ours plays: he only stands and guards.
+- Who is not your enemy from the start, also one who becomes it later.
+- Who holds a War Chest, an Artifact or Ruins: whether you can still take it from one who resigned is not yet seen ([try 101](../tries.md#what-the-tests-answer)).
+- Who has a thing that a goal of yours takes or brings (the Stone Thrower of the Libyan Raiders).
+- Who gets new soldiers sent to him (Carthage, yellow, in the fifth mission of The Rise of Rome).
+- One enemy for each defeat of yours that is declared as his victory, as when Caesar dies or your last Transport is gone: whether that still ends the game once he resigned is not yet seen ([try 109](../tries.md#what-the-tests-answer)).
 
 ### Guard
 
@@ -115,6 +151,14 @@ The mission, its map, its stocks and its goals are the same on every level. *Set
 
 Where a town stands behind the attacks, the pause between two of them is shorter than the document says (2026-12-28, after most of an army stood at home in Siege in Canaan): 0.8 times the pause of the level on Standard, two thirds of it on Moderate and half on Hard, and never under two and a half minutes unless the document says less. A town that could not pay for its attacks at that rate waits longer, at most as long as the document says ([Attacks are paid for](#attacks-are-paid-for)). It counts for waves, landings and fleets, and stands in [settings.py](../src/ror_missions/settings.py) alone. First attacks and the sizes of the waves stay. A wave still grows by so much with each wave, so it reaches its largest size earlier. The larger waves late on Hard grow by the minute. **As before:** a weak town, a town that saves for a goal of its own (Farming, a Wonder), an enemy who is at first no enemy (the trade of Trade, the tribute of Coup, Holy Man) and everybody without a town.
 
+### No more warships than they use
+
+The owner, 2026-12-29, of Lord of the Euphrates: "yellow overbuilds navy". In every mission and on every level, a town with a harbour owns at most its next ship wave, its guards, two ships that go with a transport and two more ([ship_limit.py](../src/ror_missions/ship_limit.py)). Ships of an earlier wave that still live at sea count, and the next wave takes them, so only the lost ones are built anew. The ships of a wave are ordered only shortly before it: 45 seconds for each, and 90 more. A town raises at most two Docks beyond need, or as many as the document gives it. Minutes and sizes of the ship waves stay. Ships that stand on the map at the start are not taken away. The Tigris Valley and I Shall Return are left as in version 930, which the owner calls perfect (2026-12-30): no limit there.
+
+### Transports leave with soldiers
+
+The owner, 2026-12-29, of Lord of the Euphrates: "en sends empty transports". The ship sailed 40 seconds after its soldiers were told to board, whether or not anybody was aboard. Now it leaves only with half a ship or with all who were picked, when those are fewer. Otherwise they are told again, three times with 30 seconds each, then those on land go home and it is tried again after the pause; who is aboard stays aboard and counts for the next voyage. It counts as aboard whoever is no longer found on land, so one who died on the way counts too ([loading.py](../src/ror_missions/loading.py)). Every opponent who lands does this. Not seen in the game.
+
 **Survivors** of a wave hold the next one up past its time for two minutes on Standard, one on Moderate and not at all on Hard; where a town keeps its times, a weak or calm one, for one pause. Nobody calls them home: the next wave may take them along. Only who goes after a stolen thing, takes turns or waits for a war holds back until his wave is gone, at most 15 minutes. **No attacker stops for good** (2026-12-29, after Ramesses stopped): a wave that is a whole pause late goes with the men there are, from three on, and the next one is as large as planned again. A wave on land that stands for about a minute with nothing in front of it to hit goes home.
 
 #### Attacks are paid for
@@ -127,7 +171,7 @@ Idle soldiers do not stay around the building that trained them, where villagers
 
 #### Buildings that train
 
-On Hard a town whose attacks press (above) goes for as many buildings that train as its economy can feed (2026-12-28, after playing: 4 or 5 on a full economy, fewer on a smaller one, more on a larger one). By the villagers who work: up to 15, two; up to 22, three; up to 32, four; up to 39, five; from 40, six. A full economy is that of a town on Hard, mostly 23 to 36 villagers; six is for the few largest. No more than the villagers can feed, a building for every 100 that they bring in a minute. Only kinds that it trains from the start, the ones it uses most first, and Docks alone for who attacks by ship. What stands and what the sheet builds counts, and is the least. A building or a kind of soldier that a condition of the mission wants razed or killed is not added to, and his other buildings take the places; where all of them are wanted razed, as with the Fujiwara of Yamato 8, he gets nothing more. Siege weapons, healers and transports keep the document's numbers, and the extra soldiers stop while the free places in the population are no more than what those still lack. One at a time, and only with 300 wood or more, after the wood of a first transport. They train at once, and each number of soldiers grows by a quarter for every building that the town goes for beyond two, as far as the population allows ([production.py](../src/ror_missions/production.py)). Where nothing can be placed, nothing is built. Easy and Moderate are as before. Not seen in the game.
+On Hard a town whose attacks press (above) goes for as many buildings that train as its economy can feed (2026-12-28, after playing: 4 or 5 on a full economy, fewer on a smaller one, more on a larger one). By the villagers who work: up to 15, two; up to 22, three; up to 32, four; up to 39, five; from 40, six. A full economy is that of a town on Hard, mostly 23 to 36 villagers; six is for the few largest. No more than the villagers can feed, a building for every 100 that they bring in a minute. Only kinds that it trains from the start, the ones it uses most first, and Docks alone for who attacks by ship, two of them at most or as many as the document gives. What stands and what the sheet builds counts, and is the least. A building or a kind of soldier that a condition of the mission wants razed or killed is not added to, and his other buildings take the places; where all of them are wanted razed, as with the Fujiwara of Yamato 8, he gets nothing more. Siege weapons, healers and transports keep the document's numbers, and the extra soldiers stop while the free places in the population are no more than what those still lack. One at a time, and only with 300 wood or more, after the wood of a first transport. They train at once, and each number of soldiers grows by a quarter for every building that the town goes for beyond two, as far as the population allows ([production.py](../src/ror_missions/production.py)). Where nothing can be placed, nothing is built. Easy and Moderate are as before. Not seen in the game.
 
 #### Room for people
 
@@ -157,7 +201,7 @@ An opponent gets more out of each tree, mine, bush and farm than you do, and gat
 
 **On Hard its sources last half as long again**, at the same income: 100 wood in a tree give 225, and the villagers take 40% as fast. The owner, 2026-12-27: "for all hard missions can we make then enemies resources last 50% longer? We should decrease the rate to compensate, just so they don't run out of steam". We read "hard missions" as the level Hard.
 
-**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate. In a race, such as [Farming](ascent-of-egypt/6-farming.md), the opponent reaches its goal about a tenth later than the original, and the build must check that.
+**The rule behind the numbers:** the income of a villager is never above yours, on no level. So this is no gift, and Hard gets its strength from more villagers. What is left in a source when you take it is yours at your own rate.
 
 **How the build does it:** by two kinds of trigger, without a script of the game. The data gives each player a factor for what he gets out of a source, and each trade of a villager its own speed. The technologies "Resources last +15%" to "+300%" of the game change the same numbers, and leave the income of all trades but farmers as it is. **Not known:** whether triggers change both in play. [Try 11](../tries.md#sources-that-last-longer) asks that. The missions have it already. If only the speed changes, it goes out again, because slower villagers alone would only weaken the opponent.
 
@@ -189,18 +233,15 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 
 ### Players who are neutral
 
-In the original, a neutral player answers an attack. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. The owner decided on 2026-12-25 that whoever should live in peace is an ally until war begins. The closest substitute depends on the mission, and its document says which one:
+In the original, a neutral player answers an attack, and you attack him as he is. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. So:
 
-- When the mission is a fight from the start, both sides are enemies from the start.
-- When the player can choose peace, both sides are allies. War begins when you end the alliance in the window for diplomacy, to neutral or to enemy, and you are then enemies both ways. Attacking does not begin it. A trigger sees that you have him no longer as an ally.
-- When the player has to convert them first, only they call him an ally, and he sees them as neutral: a Priest cannot convert an ally. So it is in [Holy Man](voices-of-babylon/1-holy-man.md), where war begins when he takes or destroys something of theirs, or sets them to enemy. His own soldiers attack them on sight. The owner, 2026-12-29, of that mission: "Babylon 1: you start allied to both. Alliances should have a test in each map we make."
+- **An opponent who is neutral in the original starts as your enemy**, both ways, except where a mission is about peace. The owner, 2026-12-29: "Babylon 1: start as enemies", and of the Canaanites in [Trade](ascent-of-egypt/7-trade.md): "make them enemies here as well".
+- The one exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
 - Computer players who are neutral to each other are allies.
 
 Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.
 
-The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them, that is also usually the queue for them to be "they've turned on us" is chaning the diplo". And: "enemy or neutral should trigger it, as neutral you can force attack them".
-
-A war that an opponent begins himself, by his own clock or a missed payment, still begins that way.
+The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them". So it is with the Soga: neutral or enemy ends the alliance.
 
 Nobody wins by an alliance: our maps count only the goals of the mission. In [our second look](../tries.md#the-second-look) an order to attack an ally did nothing, so attacking cannot begin the war. Not known before a test: what an ally shows you of his land.
 
@@ -234,7 +275,7 @@ Return of Rome has two of these campaigns already. The studio [added Ascent of E
 
 Many missions hold soldiers, villagers or whole towns of Gaia. They are there for the person, who gets them by finding them. **A computer player never gets them**, unless the mission shows that it should, and today none does. The facts list them. Artifacts, Ruins, Discoveries and War Chests of Gaia are another thing: they belong to whoever captures them, and a goal of a computer player can ask for them.
 
-**Who waits for you lives until you come** (#4321). The owner, 2026-12-29: "We should be able to use gaia units as either a "capture these" or as placeholder for buildings we swap out." Seen the same day in Raid on Babylon on Hard: the four captive villagers were gone after a wave with Stone Throwers had walked by. Why is not known: our waves search only your things, so it is the game's own doing, a shot at them or a stone that hit beside its aim. So where a computer player has or trains something that hits an area (Stone Throwers and Catapults, also on ships), the people and machines of Gaia who are meant for you are not on the map until you come. A flag of Gaia stands on the tile of each. When something of yours comes within 4 tiles, the flag goes and the man is there, yours and like any other, also beside an enemy. A flag blocks no building ([F-0006](../../../research/findings/F-0006-create-object-needs-free-ground.md)), so somebody may have built where he should appear. Whoever is not on his tile after 5 seconds is tried on up to three spare tiles within 3 of it, 2 seconds each: free on the map at the start, on the same side of cliffs and water, and nobody else's. Where many wait side by side or behind walls, some have only two. That nobody is created on a tile with a building is assumed. Nobody is made on a tile with rocks either: he appears beside them ([held.py](../src/ror_missions/held.py), [standing.py](../src/ror_missions/standing.py)). The line "has joined you" comes at once. A group of which you see one at the start is yours at once and stays as it is. Elsewhere they stand as in the original, because people of Gaia were seen to stand unharmed beside an enemy. Buildings stand, and ships too: a flag on water was never tried. The flags were seen to work in version 775. The later tries have not run in the game.
+**Who waits for you stands there from the start** (#4341). The owner, 2026-12-29: "For things like this just place gaia units, the only thing we need to do weird is for buildings." and "For buildings we can use gaia as well, just swap the buildings out when it's time". So people, animals and machines of nobody who are meant for you stand on the map as Gaia units, in every mission, and join you by the game's own way or by the trigger of their camp, with one line. A building stands as Gaia's and is made anew as yours when you come. For a short time on 2026-12-29 a white flag stood for each of them where an enemy throws stones (#4321); that is gone. What we lose: a stone or a shot can hit them before you come. In Raid on Babylon the four captives are gone early then. The owner: "you need to grab them early, you can't survive without them so that's fine". Its hint says where they are and to fetch them early.
 
 In Return of Rome single soldiers of Gaia also join a player who finds them, as far as we know. Buildings may not: in the owner's old version a trigger had to hand over the town in [Caesar's Revenge](ave-caesar/1-caesars-revenge.md). Such a trigger is the substitute where the game does not do it. Every build has it for each camp of nobody with a building, as one whole: when a villager, a soldier or a Priest of yours comes within 4 tiles of the camp, what still belongs to nobody there is yours ([handover.py](../src/ror_missions/handover.py)). [The third look](../tries.md#the-third-look) saw it work in The Conquest of Crete and Raid on Babylon, before the trigger looked at several areas. **It says so.** The owner, 2026-12-28, of "A village has joined you": "Never in normal chat, make it a notification - a message in the middle of the screen." A line stands there for 10 seconds, on a panel of its own so that it replaces no objective, demand or version ([joined.py](../src/ror_missions/joined.py)). A camp with a building says it when its trigger hands it over: a town with a Town Center, a village with three Houses or more, one kind of building by its name, two or three different things one by one, and else a camp. All other men and ships of nobody are named when they become yours, also by the game's own way: by their kind, or as soldiers or ships when they are of several. Those who stand within 10 tiles of each other are one group, and a group says one line, once, so those who join it later are not named again. No line names a number, and it says more than one only when you have two of them. Nothing is said when nothing comes. Two lines never stand at once: the second waits the 10 seconds of the first. A condition that asks who has a dead thing spoils its whole trigger, so each thing that is counted has a trigger of its own ([F-0051](../../../research/findings/F-0051-a-condition-on-a-dead-object-spoils-its-trigger.md)). What is yours in the first seconds is not news and gets no line.
 
@@ -336,12 +377,14 @@ The original limits every player in every mission to a population of 50. The own
 
 **Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
 
+**Who can never build wins only by the goals.** The owner, 2026-12-29, of The Caravan: "The caravan is a no build mission so defeating all enemies isn't an alternative". So where you have no villager and no Town Center, and find none that belongs to nobody, the defeat of all others does not win, also when the file counts it. A Priest who could convert a villager of an enemy does not count. A goal to defeat somebody stays, as in [Skirmish](ascent-of-egypt/5-skirmish.md).
+
 **To defeat all enemies wins, where it makes sense.** The owner wants this as an item of comfort. Most files count it already, and part 3 of a document then says so. This table holds the missions where the file does not count it, or gives you no enemy at the start. The owner agreed to all of them. The players are named, because the bare condition "all enemies are defeated" would be true in the first second where you have no enemy.
 
 | Mission | Does it win? | Why |
 |---|---|---|
 | [Discoveries](ascent-of-egypt/3-discoveries.md) | no | The Libyans are three units. Their early death would skip the search, which is the mission |
-| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins or to win the race |
+| [Farming](ascent-of-egypt/6-farming.md) | yes, Lower Egypt (2) | Nobody is left to take the Ruins |
 | [Trade](ascent-of-egypt/7-trade.md) | no | Nobody is an enemy, and the others are there to trade with |
 | [Naval Warfare](ascent-of-egypt/10-naval-warfare.md) | yes, Libyan Raiders (2) | Nobody can stop the Artifact any more |
 | [A Wonder of the World](ascent-of-egypt/11-a-wonder-of-the-world.md) | no | The Wonder is the mission |
@@ -349,14 +392,14 @@ The original limits every player in every mission to a population of 50. The own
 | [The Conquest of Crete](glory-of-greece/3-the-conquest-of-crete.md) | yes, Pelasgians (2), Minoans (3), Minoan Scouts (4) | The Artifact is then only a walk away |
 | [The Trojan War](glory-of-greece/4-the-trojan-war.md) | yes, Troy (2), Trojan Defenders (3) | It includes Hector and Paris. The file calls both neutral to you, so they must be named |
 | [Xenophon's March](glory-of-greece/7-xenophons-march.md) | no | The march home is the mission |
-| [The Caravan](voices-of-babylon/6-the-caravan.md) | yes, Elamites (2), (3), (4), (5) | The road is then free |
+| [The Caravan](voices-of-babylon/6-the-caravan.md) | no | You can never build. The owner, 2026-12-29 |
 | [The Conquest of Nineveh](voices-of-babylon/8-the-conquest-of-nineveh.md) | yes, Nineveh (2), Nimrud (3), Assyrian Defenders (4) | Without Nineveh nobody builds the Wonder that you must destroy, so you could never win |
-| [The Assassins](yamato/1-the-assassins.md) | yes, Jomon Tribes (2), (3) | It includes the chieftain. The file calls both neutral to you, so they must be named |
-| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | yes, Mononobe (2) | The road is then free. The file calls him neutral to you, so he must be named |
+| [The Assassins](yamato/1-the-assassins.md) | no | You can never build. The chieftain is the goal |
+| [The Canyon of Death](yamato/5-the-canyon-of-death.md) | no | You can never build. The owner, 2026-12-29 |
 | [Coup](yamato/6-coup.md) | yes, Soga (2) | It includes the goal. All are allies at the start, so he must be named, and the Fujiwara (3) do not count |
 | [Raid on Babylon](reign-of-the-hittites/2-raid-on-babylon.md) | yes, Babylon (2), Babylon (3), Yamhad (4), Gutians (5) | The chest is then only a walk away |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | yes, Carthage (2), (3) | It includes the Docks, and nobody is left to stop Scipio |
-| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | yes, Veneti (2), Cassivellaunus (3), Brigantes (4), Picts (5) | Nobody is left to hold the Ruins |
+| [The Invasion of Britain](ave-caesar/2-the-invasion-of-britain.md) | no | You can never build. The owner, 2026-12-29 |
 | [The Battle of Actium](imperium-romanum/1-the-battle-of-actium.md) | yes, Marc Antony (2), Cleopatra (3), Egyptian Forces (4) | It includes all three goals |
 | [The Year of the Four Emperors](imperium-romanum/2-the-year-of-the-four-emperors.md) | no | Your own Wonder in Rome is the mission |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | no | Your own Wonder is the mission |
@@ -364,6 +407,8 @@ The original limits every player in every mission to a population of 50. The own
 ### Losing something that you need
 
 Some goals need one thing, such as a hero or a War Chest. The file names no defeat when it is lost, and the original may then go on without a way to win. We copy that, and say so under the doubts of a mission. The owner would accept a defeat there, as an item of comfort with low priority: one general rule for all missions, and only where it is certain that nothing can win any more.
+
+**The last Transport** (#4343) is that case where nobody of yours can ever build a Dock: The Assassins, Island Hopping, Capture, The Canyon of Death and The Invasion of Britain. The mission is lost when your last Transport and every one of Gaia that could join you are gone, and what the goal needs cannot be reached on foot from where your people stand. A message says so, and the end comes 8 seconds later. A hint asks you to keep the Transports. Where the triggers cannot be sure, the message says only that you have no Transport left. Which thing must be reached in which mission stands in [stranded.json](../src/ror_missions/stranded.json). The game itself has not shown it ([try 95](../tries.md)). In the other missions with Transports somebody of yours can build a Dock.
 
 ### Players that never build
 

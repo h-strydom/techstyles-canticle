@@ -93,3 +93,8 @@ def test_one_ship_looks_there_before_the_first_wave(mission: str, number: int) -
     for rule in looks:  # Only a ship that neither the guards nor the first wave need.
         assert "(up-compare-goal gl-found g:> gl-wave-size)" in rule
         assert "(up-compare-goal gl-time g:< gl-first)" in rule
+
+
+def test_a_harbour_that_is_built_in_play_gives_sight_from_the_start() -> None:
+    """The Hittites of Vengeance have no ship and no Dock on the map, and their waves come by ship."""
+    assert _given("voices-of-babylon-3", 4)

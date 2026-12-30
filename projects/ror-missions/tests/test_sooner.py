@@ -26,7 +26,7 @@ def test_the_waves_of_a_town_come_more_often() -> None:
 
 
 @pytest.mark.parametrize(("mission", "number"), AS_BEFORE)
-def test_who_is_at_first_no_enemy_or_has_a_weak_town_keeps_his_times(mission: str, number: str) -> None:
+def test_who_keeps_the_pace_of_his_sheet_or_has_a_weak_town_keeps_his_times(mission: str, number: str) -> None:
     his = _his(mission, number)
     pause = his.get("attack", {}).get("pause", 5)
     for level, share in SHARES.items():

@@ -32,12 +32,10 @@ from ror_missions.changes import found_later, handed_over
 from ror_missions.conversion import left_out, new_object
 from ror_missions.goals import you
 from ror_missions.grid import on_grid
-from ror_missions.held import held, plant_flags
 from ror_missions.joined import Screen, groups, lines, seen_at_the_start
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP
-from ror_missions.standing import Tile, stands_up, tiles
 from scenarios.library import Scenario, Trigger, new_trigger
 
 NEAR = 4  # Tiles around each thing of the camp. A soldier of nobody joins from 4 tiles away (suite/gaia.py).
@@ -120,25 +118,6 @@ def _anew(scenario: Scenario, person: int, others: list[int], thing: Object, num
     return trigger
 
 
-def _stand(
-    scenario: Scenario,
-    original: Original,
-    found: Trigger,
-    waiting: list[tuple[Object, list[Tile]]],
-    numbers: dict[int, int],
-) -> None:
-    """Take away the flags of those who wait, and switch on the triggers that make them for the person (held.py)."""
-    if not waiting:
-        return
-    _ = found.new_effect.remove_object(
-        source_player=NOBODY, selected_object_ids=[numbers[thing.id] for thing, _ in waiting]
-    )
-    for thing, spots in waiting:
-        players = [player.number for player in original.players]
-        for made in stands_up(scenario, you(original).number, players, thing, spots):
-            _ = found.new_effect.activate_trigger(trigger_id=made.trigger_id)
-
-
 def _give(scenario: Scenario, original: Original, found: Trigger, there: list[Object], numbers: dict[int, int]) -> None:
     """Give the person what is in a camp, and switch on the triggers that make its buildings anew."""
     person = you(original).number
@@ -178,43 +157,21 @@ def hand_over(screen: Screen, scenario: Scenario, original: Original, numbers: d
     """
     person = you(original).number
     places = handed_over(mission)
-    off_the_map = held(original, mission)
-    plant_flags(scenario, numbers, off_the_map)
-    spots = tiles(original, off_the_map)
     towns = [
         camp
         for camp in camps(gaia(original.neutral)[0])
-        if any(
-            object_name(thing.kind) in BUILDINGS or (int(thing.x), int(thing.y)) in places or thing in off_the_map
-            for thing in camp
-        )
+        if any(object_name(thing.kind) in BUILDINGS or (int(thing.x), int(thing.y)) in places for thing in camp)
     ]
     later = [camp for camp in camps(found_later(original, mission)) if camp[0] not in [t for c in towns for t in c]]
     for camp in [*towns, *later]:
         there = [thing for thing in camp if not left_out(thing.kind)]
         found = new_trigger(scenario, f"you come to what belongs to nobody at {place(camp[0])}")
         _come(found, person, _cover(_near(there, original.width)))
-        waiting = [thing for thing in there if thing in off_the_map]
-        for each in _says(screen, there, numbers, mission, waiting):
-            _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
-        _stand(scenario, original, found, [(thing, spots[thing.id]) for thing in waiting], numbers)
-        _give(scenario, original, found, [each for each in there if each not in waiting], numbers)
+        if _built(there):
+            for each in screen.say(lines(tuple(there), mission), numbers, handed=True, seen=frozenset()):
+                _ = found.new_effect.activate_trigger(trigger_id=each.trigger_id)
+        _give(scenario, original, found, there, numbers)
     _others_say(screen, original, numbers, mission, towns)
-
-
-def _says(
-    screen: Screen, there: list[Object], numbers: dict[int, int], mission: str, waiting: list[Object]
-) -> list[Trigger]:
-    """Give the triggers of the lines of a camp that its own trigger starts.
-
-    Where somebody waits under a flag, nothing can ask who has him, so the line is said as the camp comes. A camp with a
-    building says what it is. The others are named in _others_say.
-    """
-    if waiting:
-        return [screen.announce(lines(tuple(there), mission)[0].text)]
-    if _built(there):
-        return screen.say(lines(tuple(there), mission), numbers, handed=True, seen=frozenset())
-    return []
 
 
 def _built(camp: list[Object]) -> bool:
@@ -225,9 +182,7 @@ def _others_say(
     screen: Screen, original: Original, numbers: dict[int, int], mission: str, towns: list[list[Object]]
 ) -> None:
     """Name the men and ships of nobody who are in no camp with a building, when they become the person's."""
-    off_the_map = held(original, mission)
-    spoken = [camp for camp in towns if _built(camp) or any(thing in off_the_map for thing in camp)]
-    inside = {thing.id for camp in spoken for thing in camp} | {thing.id for thing in off_the_map}
+    inside = {thing.id for camp in towns if _built(camp) for thing in camp}
     later = found_later(original, mission)
     nobodys = (*gaia(original.neutral)[0], *later)
     loose = {thing.id: thing for thing in nobodys if thing.id not in inside and not left_out(thing.kind)}

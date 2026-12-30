@@ -100,12 +100,11 @@ def test_a_script_leads_one_scout_and_no_more() -> None:
         _ = way(original, original.players[0])
 
 
-def test_the_canaanites_begin_the_war_before_their_first_wave_leaves() -> None:
-    (war,) = (rule for rule in rules(_script("7", 3)) if "gl-time g:>= gl-war" in rule)
-    assert "(set-signal 3)" in war
-    assert "(up-modify-goal gl-war c:- 60)" in _script("7", 3)
-    assert "gl-war" not in _script("7", 4)
-    assert min(_values(_script("7", 3), "gl-first")) - 60 >= 15 * 60  # Never before the first quarter of an hour.
+def test_the_canaanites_attack_at_their_minute_with_no_war_to_begin() -> None:
+    """The owner, 2026-12-29: "make them enemies here as well". On Hard they press no sooner than before."""
+    text = _script("7", 3)
+    assert "gl-war" not in text
+    assert sorted(set(_values(text, "gl-first"))) == [16 * 60, 20 * 60, 30 * 60]
 
 
 def test_siege_weapons_that_wait_stay_at_home_in_the_first_attack() -> None:
@@ -137,8 +136,9 @@ def test_ships_go_to_water_near_the_dock_of_the_person() -> None:
     assert far("11", 2) <= 4
 
 
-def test_a_player_without_a_ship_has_no_water() -> None:
-    original = MISSIONS["8"]
+def test_a_player_without_a_ship_or_a_town_has_no_water() -> None:
+    """A town without a ship builds its Dock on the water beside it. Who has no town either has no water of his own."""
+    original = MISSIONS["3"]
     with pytest.raises(UnreadableError, match="no ship and no Dock"):
         _ = shore(original, original.players[1])
 

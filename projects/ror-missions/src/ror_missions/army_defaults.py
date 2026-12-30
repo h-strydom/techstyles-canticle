@@ -7,6 +7,7 @@ changes. An entry `army` in opponents.json takes the place of this table, and an
 
 from dataclasses import dataclass
 
+from ror_missions.bowmen import with_bowmen
 from ror_missions.cursor import UnreadableError
 from ror_missions.limits import later_forms, researched_at
 from ror_missions.names import civilization_name, object_name
@@ -135,7 +136,12 @@ def steps(settings: Settings, player: Player) -> list[Step]:
 
 
 def with_army(settings: Settings, player: Player) -> Settings:
-    """Return the settings with the steps of the table, unless they name their own."""
+    """Return the settings with those who shoot (bowmen.py), and with the steps of the table or their own."""
+    return with_steps(with_bowmen(settings, player), player)
+
+
+def with_steps(settings: Settings, player: Player) -> Settings:
+    """Return the settings with the steps of the table or their own, and nobody added who shoots."""
     if "army" in settings or not (found := steps(settings, player)):
         return settings
     return {**settings, "army": found}

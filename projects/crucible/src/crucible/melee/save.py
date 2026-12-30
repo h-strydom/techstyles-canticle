@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 from crucible.melee.model import Item, Rolled
 from crucible.mixing.model import Mixing
+from crucible.run.model import Run
 
 
 @dataclass(frozen=True)
@@ -24,3 +25,4 @@ class Save:
     purse: Mapping[str, int] = field(default_factory=dict[str, int])
     items: tuple[Item, ...] = ()
     mixing: Mixing = field(default_factory=Mixing)
+    run: Run | None = None  # the Crucible run that is open

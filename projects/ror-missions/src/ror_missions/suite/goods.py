@@ -3,11 +3,13 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from ror_missions.gives_up import announce, quits_after, told_as
 from ror_missions.our_scripts import script
+from ror_missions.settings import rome_id
 from ror_missions.sources import last_longer
 from ror_missions.suite.cell import Area, Cell, Window
 from ror_missions.suite.entry import FOE, FRIEND, PERSON, Entry, Part, ours
-from ror_missions.suite.seen import has, there
+from ror_missions.suite.seen import captured, defeated, destroyed, has, there
 from scenarios.library import Trigger
 from scenarios.rome import Seat
 
@@ -21,12 +23,18 @@ SET, ADD, MULTIPLY = 1, 2, 4
 LARGER_OR_EQUAL = 4
 FRUIT = 3  # The state of a bush with berries. The game calls it dead, and counts it in no other state.
 CLEARLY_MORE = 3  # Trees or bushes. A tree holds 80 wood, and a bush 150 food.
+HOUSE, TOWER = 70, 79
+GONE = 120  # Seconds after which he resigns.
 WORKERS = 8  # Four took too little in the time to tell the two apart.
 IN_THEIR_HANDS = 5  # Percent, about: up to 8 loads of 10 are not home yet, of some 1500 (guessed from one picture).
 
 PAID_TO_FIRST, PAID_BY_FIRST = 451, 476  # What a player gave to player 1, and what he got from player 1.
 
 PAYER = Part(Seat("Payer", "ASSYRIAN-CIV", gold=1000, script=script("payer")))
+# A trader and one who gives up, once at war and once at peace. Each pair has a stance of its own.
+AT_WAR = (ours("Trader at war"), ours("Quitter at war"))
+AT_PEACE = (ours("Trader at peace"), ours("Quitter at peace"))
+HOLDER = ours("Quitter with goods")
 END_OF_WORK = 600
 
 
@@ -52,6 +60,68 @@ def trade_by_sea(cell: Cell) -> None:
         source_player=cell.number(FOE), selected_object_ids=boat, location_object_reference=dock
     )
     cell.must("trade brings gold", Window(10, 300), has(cell.number(FOE), GOLD, 1))
+
+
+def trade_after_giving_up(trader_part: Part, quitter_part: Part) -> Callable[[Cell], None]:
+    """See what is left of one who resigned, and whether another can still trade with it and shoot it down."""
+
+    def build(cell: Cell) -> None:
+        trader, quitter = cell.number(trader_part), cell.number(quitter_part)
+        cell.runs(quitter_part, quits_after(GONE, quitter))  # With our message, which the person is to see.
+        announce(cell.scenario, cell.number(PERSON), quitter, told_as(quitter_part.seat.name))
+        cell.ground(WATER, cell.area(0, 0, 39, 7))
+        (dock,) = cell.put(quitter_part, DOCK, (4, 6))
+        _ = cell.put(trader_part, DOCK, (34, 6))
+        boat = cell.put(trader_part, TRADE_BOAT, (30, 4))
+        (market,) = cell.put(quitter_part, MARKET, (4, 12))
+        _ = cell.put(trader_part, MARKET, (34, 12))
+        cart = cell.put(trader_part, TRADE_CART, (30, 12))
+        _ = cell.put(quitter_part, TOWER, (5, 30))
+        _ = cell.put(quitter_part, VILLAGER, (16, 30))
+        (house,) = cell.put(quitter_part, HOUSE, (28, 30))
+        man = cell.put(trader_part, CLUBMAN, (16, 22))
+        breakers = cell.put(trader_part, AXEMAN, (26, 24), (28, 24), (30, 24))
+        cell.needs("he is out", Window(GONE, GONE + 40), defeated(quitter))
+        spots = {DOCK: (4, 6), MARKET: (4, 12), TOWER: (5, 30), VILLAGER: (16, 30), HOUSE: (28, 30)}
+        for kind, name in ((DOCK, "Dock"), (MARKET, "Market"), (TOWER, "Tower"), (VILLAGER, "Villager")):
+            spot = cell.around(*spots[kind], 2)
+            cell.note(f"the {name} is still his", Window(150, 160), there(quitter, kind, spot)(1))
+            cell.note(f"the {name} belongs to nobody", Window(150, 160), there(0, kind, spot)(1))
+        order = cell.at(160, "the cart trades")
+        _ = order.new_effect.task_object(
+            source_player=trader, selected_object_ids=cart, location_object_reference=market
+        )
+        cell.note("the cart brings gold from his Market", Window(160, 340), has(trader, GOLD, 1))
+        empty = cell.at(345, "the cart goes, and the gold with it")
+        _ = empty.new_effect.kill_object(source_player=trader, selected_object_ids=cart)
+        _ = empty.new_effect.modify_resource(quantity=0, tribute_list=GOLD, source_player=trader, operation=SET)
+        order = cell.at(350, "the boat trades")
+        _ = order.new_effect.task_object(source_player=trader, selected_object_ids=boat, location_object_reference=dock)
+        cell.must("something of his still stands", Window(150, 160), there(quitter, DOCK, cell.whole)(1))
+        cell.note("the boat brings gold from his Dock", Window(350, 560), has(trader, GOLD, 1))
+        cell.send(160, trader_part, man, (7, 30), fight=False)
+        cell.note("his Tower kills the man beside it", Window(200, 260), destroyed(man[0]))
+        cell.send(160, trader_part, breakers, (27, 29))
+        cell.note("soldiers can destroy his House", Window(160, 400), destroyed(house))
+
+    return build
+
+
+def take_after_giving_up(cell: Cell) -> None:
+    """See whether you can still take what one held who resigned, as a goal of a mission asks."""
+    person, quitter = cell.number(PERSON), cell.number(HOLDER)
+    cell.runs(HOLDER, quits_after(GONE, quitter))
+    announce(cell.scenario, person, quitter, told_as(HOLDER.seat.name))
+    cell.needs("he is out", Window(GONE, GONE + 40), defeated(quitter))
+    kinds = {"War Chest": WAR_CHEST, "Artifact": rome_id("Artifact"), "Ruins": rome_id("Ruins")}
+    for place, (name, kind) in enumerate(kinds.items()):
+        spot = (6 + 8 * place, 4)
+        (thing,) = cell.put(HOLDER, kind, spot)
+        man = cell.put(PERSON, CLUBMAN, (spot[0], 16))
+        cell.send(GONE + 40, PERSON, man, (spot[0], 6), fight=False)
+        yours = captured(thing, person)
+        cell.note(f"his {name} becomes yours", Window(GONE + 40, GONE + 160), yours)
+    cell.must("your men are there", Window(GONE + 40, GONE + 160), there(person, CLUBMAN, cell.area(0, 0, 27, 10))(1))
 
 
 def ship_over_a_beach(cell: Cell) -> None:
@@ -184,6 +254,25 @@ GOODS = (
         (38, 12),
         (PERSON, FRIEND),
         trade_by_land,
+    ),
+    *(
+        Entry(
+            f"trade with one who gave up, {name}",
+            "What a player who resigned leaves behind can still be seen",
+            (40, 34),
+            pair,
+            trade_after_giving_up(*pair),
+            enemies=(pair,) if name == "at war" else (),
+        )
+        for name, pair in (("at war", AT_WAR), ("at peace", AT_PEACE))
+    ),
+    Entry(
+        "take from one who gave up",
+        "A War Chest, an Artifact and Ruins of a player who resigned can still be seen",
+        (28, 20),
+        (PERSON, HOLDER),
+        take_after_giving_up,
+        enemies=((PERSON, HOLDER),),
     ),
     Entry(
         "trade by sea",

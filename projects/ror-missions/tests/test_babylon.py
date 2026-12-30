@@ -1,17 +1,16 @@
 """Reads the scripts and triggers of Voices of Babylon: who waits for a war, who lands, who guards, and the Wonder."""
 
 import math
+import re
 from functools import cache
+from typing import cast
 
 import pytest
-from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
-from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from mission_reading import campaign_missions, ended, land_of, piece_at, rules, sending
+from mission_reading import campaign_missions, ended, land_of, piece_at
 
 from ror_missions import changes, settings
 from ror_missions.changes import ALLY, ENEMY, on_top_of
 from ror_missions.comfort import Comfort
-from ror_missions.ending import end
 from ror_missions.goals import you
 from ror_missions.layout import laid_out, wanted
 from ror_missions.names import object_name
@@ -56,28 +55,9 @@ def test_guards_stand_at_their_places(mission: str, guards: list[int]) -> None:
     assert [each.effects[0].source_player for each in told] == guards
 
 
-def test_the_sumerians_come_by_themselves_and_sooner_when_you_begin() -> None:
-    text = _script("1", 2)
-    assert "(set-signal 2)" in text
-    assert "(event-detected trigger 32)" in text
-    assert "(up-modify-goal gl-next-wave g:min gl-soon)" in text
-    levels = [numbers(level, settings.all_settings()[f"{CAMPAIGN}-1"]["2"]) for level in settings.SHARES]
-    assert [each["gl-war-latest"] for each in levels] == [450, 300, 225]
-    assert levels[1]["gl-wave-size"] == 1  # A single Axeman comes first.
-    scenario, _ = _ended("1")
-    (told,) = sending(scenario, 32)
-    assert [(each.source_player, each.target_player) for each in told.conditions if each.source_player > 0] == [(2, 1)]
-
-
-def test_the_akkadians_attack_only_after_you_begin_the_war() -> None:
-    text = _script("1", 3)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
-    assert "(goal gl-begin 1)" in leaves
-    (hears,) = (rule for rule in rules(text) if "(event-detected trigger 33)" in rule)
-    assert "(up-modify-goal gl-next-wave g:+ gl-first)" in hears
-    assert "(set-signal 3)" not in text  # That one would begin the war by itself.
-    scenario, _ = _ended("1")
-    assert len(sending(scenario, 33)) == 1
+def test_a_single_axeman_of_the_sumerians_comes_first() -> None:
+    his = settings.all_settings()[f"{CAMPAIGN}-1"]["2"]
+    assert numbers("moderate", his)["gl-wave-size"] == 1
 
 
 def test_the_elba_raiders_go_for_who_takes_their_artifact() -> None:
@@ -130,23 +110,31 @@ def test_the_wonder_has_room_where_nineveh_begins_it() -> None:
     assert -1 not in under
 
 
-def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
-    text = _script("3", 4)
-    searches = [rule for rule in rules(text) if "up-find-remote c: 904 c: 40" in rule and "gl-stuck" not in rule]
-    assert searches
-    assert all("up-remove-objects 2 44 < 45" in rule for rule in searches)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
-    assert "(goal gl-seen 1)" in leaves
-    (saw,) = (rule for rule in rules(text) if "(set-goal gl-seen 1)" in rule)
-    assert "(up-compare-goal gl-found-others > 0)" in saw
-    assert "(set-goal gl-camp-x 99)" in text
+def test_the_landed_hittites_leave_your_island_alone() -> None:
+    """You begin without a building, and your villagers stand on an island that nobody walks to from their beach."""
+    drop = (
+        r"set-goal gl-errand-off-x (\d+)\)\s*\(set-goal gl-errand-off-y (\d+)\)\s*"
+        r"\(up-set-target-point gl-errand-off-x\)\s*\(up-remove-objects 2 44 < (\d+)\)"
+    )
+    drops = cast("list[tuple[str, str, str]]", re.findall(drop, _script("3", 4)))
+    circles = [tuple(int(each) for each in found) for found in drops]
+    yours = MISSIONS["3"].players[0].objects
+    island = [(each.x, each.y) for each in yours if object_name(each.kind) == "Villager"]
+    camp = [(each.x, each.y) for each in yours if each.y > 60]
+
+    def left_out(place: tuple[float, float]) -> bool:
+        return any(math.dist(place, (x, y)) < far for x, y, far in circles)
+
+    assert island
+    assert all(left_out(each) for each in island)
+    assert not any(left_out(each) for each in camp)
 
 
 def _his(mission: str, number: int) -> settings.Settings:
     return settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
 
 
-@pytest.mark.parametrize(("mission", "number"), [("1", 2), ("1", 3)])
+@pytest.mark.parametrize(("mission", "number"), [("1", 2)])
 def test_the_towns_of_holy_man_look_for_you_where_you_may_have_settled(mission: str, number: int) -> None:
     """You start with a Priest and settle far from him. A wave went to his corner and found nobody."""
     original = MISSIONS[mission]
@@ -230,44 +218,6 @@ def test_the_looters_leave_the_villages_of_your_ally_alone() -> None:
     assert players[2].stances[1] == ALLY
     assert players[1].stances[2] == ALLY
     assert players[2].stances[0] == ENEMY  # Yours they stay.
-
-
-def test_a_trigger_gives_you_each_group_of_your_archers_when_you_come() -> None:
-    """The game may not give them: each stands near a Looter, and a computer player was there first."""
-    mine = wanted(MISSIONS["3"], f"{CAMPAIGN}-3", Comfort())
-    waiting = [each for each in mine.neutral if object_name(each.kind) == "Composite Bowman" and each.y > 60]
-    scenario, numbers = laid_out(mine, f"{CAMPAIGN}-3")
-    _ = end(scenario, MISSIONS["3"], numbers, f"{CAMPAIGN}-3", Comfort())
-    every = scenario.trigger_manager.triggers
-    given = [
-        (trigger, effect)
-        for trigger in every
-        for effect in trigger.effects
-        if effect.effect_type == EffectId.REMOVE_OBJECT
-        and set(effect.selected_object_ids) & {numbers[each.id] for each in waiting}
-    ]
-    assert len(given) == 2  # One for each group. Until then a flag stands for each (#4321).
-    for trigger, effect in given:
-        group = [each for each in waiting if numbers[each.id] in effect.selected_object_ids]
-        started = [every[each.trigger_id] for each in trigger.effects if each.effect_type == EffectId.ACTIVATE_TRIGGER]
-        made = {
-            (each.location_x, each.location_y)
-            for one in started
-            for each in one.effects
-            if each.effect_type == EffectId.CREATE_OBJECT and each.source_player == 1
-        }
-        assert {(int(each.x), int(each.y)) for each in group} <= made
-        assert not trigger.looping
-        assert (ConditionId.OBJECTS_IN_AREA, 1) in {
-            (each.condition_type, each.source_player) for each in trigger.conditions
-        }
-        for member in group:
-            x, y = int(member.x) + 4, int(member.y)  # Somebody of yours, 4 tiles beside it.
-            assert any(
-                area.area_x1 <= x <= area.area_x2 and area.area_y1 <= y <= area.area_y2
-                for area in trigger.conditions
-                if area.condition_type == ConditionId.OBJECTS_IN_AREA
-            )
 
 
 def test_babylon_stays_your_ally_and_the_looters_your_enemy() -> None:

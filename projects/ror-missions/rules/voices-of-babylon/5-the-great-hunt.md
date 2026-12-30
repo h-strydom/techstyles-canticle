@@ -2,7 +2,7 @@
 
 [Voices of Babylon](../README.md), mission 5.
 
-<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: f43ed60a63e0b996 -->
+<!-- Facts, made by `ror-missions rules`. Do not edit them. Check: 17820f36253b40f4 -->
 
 ## 1. Factions
 
@@ -23,10 +23,8 @@ Here the stances differ from the original:
 
 | Who | Towards | In the original | Here | Why |
 |---|---|---|---|---|
-| **You**, Babylonians (1) | Elamites (2) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
-| Elamites (2) | **You**, Babylonians (1) | neutral | ally | You can choose peace with them. Neutral soldiers fight on sight, so you are allies until war. |
-| **You**, Babylonians (1) | Elamites (2) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
-| Elamites (2) | **You**, Babylonians (1) | neutral | enemy later | War begins in the mission, by a trigger. The original has none, because a neutral player is attacked as he is. |
+| **You**, Babylonians (1) | Elamites (2) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
+| Elamites (2) | **You**, Babylonians (1) | neutral | enemy | A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here. |
 
 On the map for **You**, Babylonians (1):
 
@@ -106,8 +104,7 @@ Read from the original with the SHA-256 `f33e3405f5182e668cf81d7167d0770d2a38a52
 
 ### Differences from the original
 
-- The first Elamites are neutral. Here you are allies, because neutral soldiers fought on sight in [a rehearsal](../../tries.md#what-the-rehearsal-showed) of Return of Rome. They go to war when you make them neutral or an enemy in the window for diplomacy. So a Priest whom you find can convert none of them before that.
-- **A hint of ours** says how war begins: "To go to war with the Elamites, open Diplomacy and set them to Neutral or Enemy." The original does not have it.
+- **The first Elamites are your enemy from the first second**, both ways (the owner, 2026-12-29: "The great hunt: red is allied with you"). They are neutral in the original. Their nearest man stands 17 tiles from your eight Composite Bowmen and no tower of theirs within 60, so nobody fights before you move. Their posts stand still and guard. A way through the valley stays more than 11 tiles from all of their soldiers and towers, by the ground of the original.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 
 ## 4. Intended behaviour
@@ -118,7 +115,7 @@ Status: proposed
 
 - **Goal** (shown): Hold the long valley that you walk through first.
 - **Does** (shown): Four posts behind a wall, with three villagers, 18 soldiers and no resources.
-- **Does** (assumed): Lets you pass as long as you do not fight.
+- **Does** (assumed): Fights whoever comes near a post. A way through the valley passes them all at a distance.
 - **Does** (described, Full guide): Never attacks your camp.
 - **Settings** (assumed): first attack none; size one post; target who comes near; never starts a fight.
 

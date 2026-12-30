@@ -1,0 +1,7 @@
+{
+  "yamato-1": {"reach": [[53, 9]], "say": true},
+  "yamato-2": {"reach": [[85, 15], [44, 9], [25, 3], [11, 31], [22, 60], [46, 73]], "say": true},
+  "yamato-3": {"carry": [[81, 46], [93, 87]], "say": true},
+  "yamato-5": {"carry": [[48, 12], [3, 39]]},
+  "ave-caesar-2": {"reach": [[118, 59], [95, 49], [25, 29]], "priests": true, "say": true}
+}

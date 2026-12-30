@@ -24,8 +24,10 @@ from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
+from ror_missions.suite.turned import BY_HAND
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
+from ror_missions.walled import save as save_walled
 from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
@@ -95,6 +97,8 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     words = commands.add_parser("wording", help="make the test of what the game shows of formatted text")
     _ = words.add_argument("game", type=Path, help="the folder of the installed AoE2 DE, which has the book")
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    walled = commands.add_parser("walled", help="make the test of waves against a town behind a closed wall")
+    _ = walled.add_argument("folder", type=Path, help="where to save it, outside every repository")
     goals = commands.add_parser("goals", help="make the test of the forms of objectives")
     _ = goals.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
@@ -196,10 +200,11 @@ def _rules(options: _Options) -> int:
 
 def _suite(options: _Options) -> int:
     # A name before a colon stands for all tests that begin with it.
-    chosen = [entry for entry in ENTRIES if options.test in ("", entry.name, entry.name.partition(":")[0])]
+    every = (*ENTRIES, *BY_HAND) if options.test else ENTRIES  # A map for a person only when it is asked for.
+    chosen = [entry for entry in every if options.test in ("", entry.name, entry.name.partition(":")[0])]
     if not chosen:
         raise UnreadableError(
-            f"No test is called {options.test}. The names: {', '.join(each.name for each in ENTRIES)}."
+            f"No test is called {options.test}. The names: {', '.join(each.name for each in (*ENTRIES, *BY_HAND))}."
         )
     for number, entries in enumerate(planned(chosen), start=1):
         target, made = save(entries, options.folder, "alone" if options.test else str(number))
@@ -213,6 +218,12 @@ def _suite(options: _Options) -> int:
 
 def _goals(options: _Options) -> int:
     for path in make_goals(options.folder):
+        print(path)
+    return 0
+
+
+def _walled(options: _Options) -> int:
+    for path in save_walled(options.folder):
         print(path)
     return 0
 
@@ -283,6 +294,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "campaign": _campaign,
     "wording": _wording,
     "goals": _goals,
+    "walled": _walled,
     "counts": _counts,
     "listen": _listen,
     "install": _install,

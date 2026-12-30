@@ -63,6 +63,7 @@ class Shore:
 
     def __init__(self, *men: Man, mission: str = SOGA, number: int = 2) -> None:
         self.men = list(men)
+        self.own = number  # Every man here is still his (turned.py).
         self.yours: dict[str, list[Place]] = {}  # What he sees of yours, by kind.
         self.goals: dict[str, int] = {}
         self.groups: dict[str, list[Man]] = {}
@@ -198,6 +199,8 @@ class Shore:
             case ["up-find-remote", "c:", kind, *_]:
                 seen = self.yours.get(kind, [])
                 self.remote += [each for each in seen if math.dist(each, self.target) <= self.within]
+            case ["up-clean-search", "1", "44", _]:  # The transport. No ship stands on this shore.
+                pass
             case ["up-clean-search", "2", "44", _]:
                 self.remote.sort(key=lambda each: math.dist(each, self.target))
             case ["up-target-objects", *_]:
@@ -211,7 +214,13 @@ class Shore:
 
     def _meets(self, man: Man, data: str, how: str, value: str) -> bool:
         place = self.local.index(man)
-        have = {"73": man.flag, "5": man.action, "44": int(math.dist(man.at, self.target)), "-1": place}[data]
+        have = {
+            "20": self.own,
+            "73": man.flag,
+            "5": man.action,
+            "44": int(math.dist(man.at, self.target)),
+            "-1": place,
+        }[data]
         want = FLAGS[value] if value in FLAGS else self._value(value)
         kind = how.partition(":")[2] or how
         return {"==": have == want, "!=": have != want, ">": have > want, "<": have < want, "<=": have <= want}[kind]

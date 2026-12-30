@@ -53,7 +53,7 @@ def _sea(original: Original, player: Player, beside: tuple[int, int] | None = No
     """Give every tile that the ships of a player reach, or those of the water beside a place.
 
     Raises:
-        UnreadableError: he has neither a warship nor a Dock on the map.
+        UnreadableError: he has neither a warship, a Dock nor a Town Center on the map.
     """
     everything = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
     ground = Ground(
@@ -67,6 +67,8 @@ def _sea(original: Original, player: Player, beside: tuple[int, int] | None = No
     ]
     if beside is None:
         his = [thing for thing in player.objects if object_name(thing.kind) in WARSHIPS | {"Dock"}]
+        # Who has neither yet builds his Dock on the water nearest to his town (Vengeance).
+        his = his or [thing for thing in player.objects if object_name(thing.kind) == "Town Center"]
         if not his:
             raise UnreadableError(f"{player.name} has no ship and no Dock, so we do not know his water.")
         beside = (int(his[0].x), int(his[0].y))
@@ -374,7 +376,12 @@ def cut_off(original: Original, player: Player, from_tile: tuple[int, int] | Non
         return int(thing.y) * size + int(thing.x)
 
     home = land[from_tile[1] * size + from_tile[0]] if from_tile else _home(land, size, player)
-    buildings = [at(each) for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
+    theirs_now = original.players[0].objects
+    # Who begins with no building settles where his villagers stand, which may be an island (Vengeance, #4339).
+    built_on = [each for each in theirs_now if object_name(each.kind) in BUILDINGS] or [
+        each for each in theirs_now if object_name(each.kind) == "Villager"
+    ]
+    buildings = [at(each) for each in built_on]
     islands = {land[each] for each in buildings} - {home, CLOSED}
     islands = {piece for piece in islands if land.count(piece) >= SMALLEST}
     if not islands:

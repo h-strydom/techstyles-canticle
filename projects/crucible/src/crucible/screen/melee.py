@@ -140,7 +140,11 @@ class Melee:
                 return now
             if found is None:
                 return Match("none", self._sample)
-            return self._load(progress.start(self._save), found)
+            try:
+                started = progress.start(self._save)
+            except ValueError as error:
+                return Match("refused", sample=self._sample, title="Not now", lines=(str(error),))
+            return self._load(started, found)
 
     def again(self) -> Match:
         """Write the battle that ended without a winner anew, as it was."""

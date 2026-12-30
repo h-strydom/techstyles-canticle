@@ -15,7 +15,8 @@ from script_model.state import GROUP_HOLDS, State
 type Act = Callable[[], None]
 
 # The numbers of what can be read of a man (our_scripts.NUMBERS).
-INDEX, TYPE, CLASS_OF, ACTION, DISTANCE, FLAG = -1, 1, 2, 5, 44, 73
+ID, INDEX, TYPE, CLASS_OF, ACTION, DISTANCE, FLAG = 0, -1, 1, 2, 5, 44, 73
+PLAYER, PERSON = 20, 1
 BUSY, IDLE = 600, -1
 GUARDED_GROUPS = ("wave", "raid", "raid-two", "landing", "fleet")
 
@@ -31,7 +32,14 @@ def _read(state: State, what: int, thing: Man | Spot, index: int) -> int:
         return camp.get(what, 903 if what == CLASS_OF else 0)
     if what == FLAG:
         return state.assumed.ungrouped if thing.flag == -2 else thing.flag
-    values = {INDEX: index, TYPE: thing.unit, CLASS_OF: thing.kind, ACTION: BUSY if thing.to else IDLE}
+    values = {
+        PLAYER: PERSON if thing.converted else state.own,
+        ID: thing.number,
+        INDEX: index,
+        TYPE: thing.unit,
+        CLASS_OF: thing.kind,
+        ACTION: BUSY if thing.to else IDLE,
+    }
     return int(_away(state, thing.at)) if what == DISTANCE else values.get(what, 0)
 
 
@@ -68,8 +76,20 @@ def _narrow(state: State, words: Words, seen: frozenset[int]) -> Act | None:  # 
             return _sort(state, state.value(side), state.value(what), order != "1")
         case ["up-get-search-state", name]:
             return _search_state(state, state.value(name))
+        case ["up-get-object-data", what, name]:
+            return _object_data(state, state.value(what), state.value(name))
         case _:
             return None
+
+
+def _object_data(state: State, what: int, goal: int) -> Act:
+    """Read a value of the object that is targeted. Without one the goal stays as it is (an assumption)."""
+
+    def act() -> None:
+        if state.target is not None:
+            state.goals[goal] = _read(state, what, state.target, 0)
+
+    return act
 
 
 def _reset_part(state: State, ours: bool, theirs: bool) -> None:

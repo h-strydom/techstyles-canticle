@@ -9,9 +9,11 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from ror_missions import gives_up
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import WAIT, boat_wood, keeps
+from ror_missions.bowmen import spared_wait
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
@@ -24,6 +26,7 @@ from ror_missions.names import object_name
 from ror_missions.neighbours import calling
 from ror_missions.originals import Original, Player
 from ror_missions.our_scripts import Rules, in_numbers, script
+from ror_missions.patrols import kept_out, patrol, patrol_start
 from ror_missions.placement import clearing
 from ror_missions.production import build, razed_by_condition, train_more
 from ror_missions.raids import raids
@@ -42,6 +45,7 @@ from ror_missions.settings import (
     rome_id,
 )
 from ror_missions.shares import FIRST_VILLAGERS, gather
+from ror_missions.ship_limit import limited
 from ror_missions.shores import (
     APART,
     WARSHIPS,
@@ -60,6 +64,8 @@ from ror_missions.shores import (
 )
 from ror_missions.signals import MOVED, WAR, signal, watch, wonder
 from ror_missions.surplus import RICH
+from ror_missions.trickle import gift
+from ror_missions.turned import only_his_own
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
 from ror_missions.wonder_sites import sites
@@ -72,12 +78,17 @@ LATER = ("Market", "Siege Workshop")  # A transport needs their wood first. Farm
 WOODEN = WARSHIPS | {"Ballista"}  # They cost wood, which a transport needs first. A Stone Thrower is cargo.
 
 
+AT_A_TIME = 18
+
+
 def _by_level(rules: Rules, settings: Settings) -> None:
     values = {level: numbers(level, settings) for level in LEVELS}
     for number, name in enumerate(values["moderate"], start=11):
         rules.constant(name, number)
     for level, fact in LEVELS.items():
-        rules.rule([fact], [*(f"set-goal {name} {value}" for name, value in values[level].items()), "disable-self"])
+        goals = [f"set-goal {name} {value}" for name, value in values[level].items()]
+        for start in range(0, len(goals), AT_A_TIME):  # A rule holds 20 facts and actions.
+            rules.rule([fact], [*goals[start : start + AT_A_TIME], "disable-self"])
 
 
 ONE_EACH = "up-compare-goal gl-farms g:< gl-farmers"  # No further Farm before each has its farmer.
@@ -218,7 +229,7 @@ def _spares_food(rules: Rules, settings: Settings) -> dict[str, list[str]]:
         [LEVELS["hard"], "food-amount >= 500"], ["set-goal gl-spare-at 0"]
     )  # With food to spare nobody has to wait.
     wait = "or (up-compare-goal gl-ready g:< gl-wave-size) (up-compare-goal gl-villagers g:>= gl-spare-at)"
-    return {name: [wait] for name in leaving(settings)[0]}
+    return {name: [spared_wait(settings, name, wait)] for name in leaving(settings)[0]}
 
 
 def _gold_share(settings: Settings) -> int:
@@ -297,6 +308,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             spare=others[0] if others else None,
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
+            stays_with="as_in_930" not in settings,
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
             harbour=harbour,
             waits=_waits(player, settings),
@@ -380,6 +392,7 @@ def general(
     """Return the script of our general opponent with these settings. `stops` are the places that a scout looks for."""
     rules = Rules()
     _by_level(rules, settings)
+    patrol_start(rules, settings, LEVELS)  # Before every part that leaves the patrol out.
     parts = [script("general/start"), "\n".join(rules.lines)]
     parts += _first(settings, ships)
     rules = Rules()
@@ -387,6 +400,7 @@ def general(
     if "attack" in settings:
         ready(rules, leads, settings)
     sentries(rules, settings)
+    patrol(rules, settings)
     if "town" in settings:
         _saving(rules, settings)
         farmers(rules, settings)
@@ -437,7 +451,9 @@ def general(
             AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
         ),
     ]
-    text = in_numbers("\n".join(part.strip("\n") + "\n" for part in parts if part))
+    text = "\n".join(part.strip("\n") + "\n" for part in parts if part)
+    text = kept_out(in_numbers(text)) if "patrols" in settings else in_numbers(text)
+    text = only_his_own(text, leads.number)
     text = held(text) if _paid(settings) else text
     return "\n".join(part for part in (text, clearing(text)) if part)
 
@@ -494,8 +510,11 @@ def _better(player: Player, settings: Settings) -> dict[str, int]:
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    if settings is None:
-        return script("still")
+    return script("still") if settings is None else script_of(original, mission, number, settings)
+
+
+def script_of(original: Original, mission: str, number: int, settings: Settings) -> str:
+    """Return the script of an opponent about whom these settings say what he does."""
     player = original.players[number - 1]
     settings = with_army(settle(player, settings), player)
     if razed := razed_by_condition(original, number):
@@ -528,7 +547,9 @@ def script_for(original: Original, mission: str, number: int) -> str:
         doors=(found := tuple(doors(original, player, settings, gathers))),
         guards=_guards(player, found),
     )
-    text = general(settings, leads, stops, ships, homes)
+    text = limited(general(settings, leads, stops, ships, homes), settings)
+    if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
+        text = f"{text}\n{quits}\n"
     if "calls" not in settings:
         return text
     return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"

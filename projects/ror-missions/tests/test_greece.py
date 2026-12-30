@@ -2,6 +2,7 @@
 
 import re
 from functools import cache
+from typing import cast
 
 import pytest
 from mission_reading import campaign_missions, ended, picking, rules, sending
@@ -11,6 +12,7 @@ from ror_missions.changes import ENEMY, guards, on_top_of, storm
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.reach import Ground, pieces
+from ror_missions.settings import rome_id
 from ror_missions.shores import camp
 from scenarios.library import Scenario
 
@@ -64,7 +66,10 @@ def test_the_first_spartan_wave_is_the_nearest_men_of_all() -> None:
 
 
 def test_the_scouts_of_tiryns_leave_first() -> None:
-    assert re.findall(r"up-find-local c: (\d+)", picking(_script("2", 2)))[0] == "448"
+    # Only one who shoots may stand before them (bowmen.py).
+    searched = cast("list[str]", re.findall(r"up-find-local c: (\S+)", picking(_script("2", 2))))
+    found = [each for each in searched if "class" not in each]
+    assert next(each for each in found if each not in {"900", "936", "944"}) == "448"
     assert "up-find-local c: 448 " not in picking(_script("1", 2))
 
 
@@ -123,13 +128,15 @@ def test_the_thebans_are_an_enemy_who_guards_the_camp() -> None:
 
 def test_all_spartans_storm_athens_from_the_first_minute() -> None:
     """The owner, 2026-12-27: "the spartans should attack with all they have forcing you away, but they idle"."""
-    scenario, ids = _ended("6")
+    scenario, _ = _ended("6")
     storms = [each for each in scenario.trigger_manager.triggers if "storms" in each.name]
-    soldiers = {ids[each.id] for each in MISSIONS["6"].players[1].objects if object_name(each.kind) in SOLDIERS}
-    assert len(soldiers) == 54
-    orders = [one for each in storms for one in each.effects if one.selected_object_ids]
-    assert len(orders) == 2
-    assert all(set(one.selected_object_ids) == soldiers for one in orders)
+    orders = [one for each in (storms[0], storms[2]) for one in each.effects]
+    # By kind and owner, so that one who was converted is not ordered any more (#4337).
+    assert not any(one.selected_object_ids for one in orders)
+    assert {one.source_player for one in orders} == {2}
+    kinds = {rome_id(name) for name in SOLDIERS}
+    for storm_ in (storms[0], storms[2]):
+        assert {one.object_list_unit_id for one in storm_.effects} == kinds
     assert [each.conditions[0].timer for each in storms] == [60, 210, 60]
     assert [bool(each.looping) for each in storms] == [False, False, True]
     assert [bool(each.enabled) for each in storms] == [True, True, False]

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import pytest
 
+from ror_missions.bowmen import with_bowmen
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.names import object_name
@@ -76,7 +77,7 @@ class _Script:
                 new = (at for at, man in enumerate(self.home) if man.kind == word[2] and at not in self.taken)
                 self.taken = [*self.taken, *new][:limit]
             case "up-remove-objects" if word[2] == "-1":  # By the place in the list.
-                del self.taken[self.value("g:", word[4]) :]
+                del self.taken[self.value(word[3][:2], word[4]) :]
             case "up-remove-objects" if word[2] == "73":  # Whoever has the flag of the landing's group.
                 self.taken = [at for at in self.taken if not self.home[at].boarding]
             case "up-remove-objects" if word[2] == "44":  # Whoever is near a beach.
@@ -106,6 +107,13 @@ def _wave(text: str, home: list[Man], size: int, siege: int = 0) -> list[Man]:
     rules = _rules(text)
     (when,) = (facts for facts, actions in rules if "up-create-group 0 0 c: wave" in actions)
     script = _Script(home, {"gl-wave-size": size, "gl-siege": siege})
+    # Who shoots is counted before the pick, in one rule or more: all from the full search to what reads it.
+    always = [action for facts, actions in rules if facts == ["true"] for action in actions]
+    reads = next((at for at, action in enumerate(always) if action.startswith("up-modify-goal gl-bows ")), None)
+    if reads is not None:
+        starts = max(at for at, action in enumerate(always[:reads]) if action == "up-full-reset-search")
+        for action in [*always[starts : reads + 1], *(each for each in always if " gl-others " in f"{each} ")]:
+            script.run(action)
     for action in (action for facts, actions in rules if facts == when for action in actions):
         script.run(action)
     return script.wave
@@ -114,6 +122,7 @@ def _wave(text: str, home: list[Man], size: int, siege: int = 0) -> list[Man]:
 def _army(mission: str, number: int, settings: Settings, level: str) -> list[Man]:
     """Give the soldiers of an opponent: those on the map, and as many as he trains."""
     there = [object_name(thing.kind) for thing in MISSIONS[mission].players[number - 1].objects]
+    settings = with_bowmen(settings, MISSIONS[mission].players[number - 1])  # With those who shoot.
     wanted = numbers(level, settings)
     for place, name in enumerate(settings.get("trains", {}), start=1):
         there += [name] * wanted[f"gl-wanted-{place}"]
@@ -163,7 +172,8 @@ def test_a_wave_holds_each_kind_about_as_they_stand_at_home(mission: str, number
                 wave = Counter(man.kind for man in _wave(text, home, size, siege))
                 assert wave.total() == min(size, first + sum(kinds.values()))
                 assert set(wave) <= set(kinds) | {"913", CLASSES["Scout"]}
-                assert wave["913"] == min(siege, at_home["913"], size)
+                shoots = any(at_home[kind] for kind in ("900", "936", "slinger-class"))  # One has a place for sure.
+                assert wave["913"] == min(siege, at_home["913"], size - shoots)
                 if size - first < len(kinds):
                     continue
                 assert set(kinds) <= set(wave), (level, size, kinds, dict(wave))
@@ -204,7 +214,9 @@ def test_whoever_boards_is_kept_back_until_the_ship_has_unloaded(mission: str, n
     """The flag comes off at the end of step 4, by the clock alone, so that a sunk ship takes it off as well."""
     text = script_for(MISSIONS[mission], mission, number)
     ((facts, actions),) = (
-        (facts, actions) for facts, actions in _rules(text) if "up-modify-group-flag 0 c: landing" in str(actions)
+        (facts, actions)
+        for facts, actions in _rules(text)
+        if "up-modify-group-flag 0 c: landing" in str(actions) and "goal gl-landing-step 3" not in facts  # loading.py
     )
     assert "goal gl-landing-step 4" in facts
     assert "up-compare-goal gl-time g:>= gl-landing-at" in facts
@@ -246,11 +258,12 @@ def test_babylon_never_leaves_its_farms_without_a_guard(slingers: int) -> None:
     assert len(home) - slingers - len(wave) == max(2 - slingers, 0)
 
 
-def test_the_sumerians_send_a_single_axeman_first() -> None:
+def test_the_sumerians_send_a_single_man_first_who_shoots() -> None:
+    """Their sheet says one Axeman. Every wave brings one who shoots, and that goes before (bowmen.py)."""
     mission, number = "voices-of-babylon-1", 2
     text = script_for(MISSIONS[mission], mission, number)
     home = [Man("936"), Man("912"), Man("906"), Man("906")]
-    assert [man.kind for man in _wave(text, home, 1)] == ["906"]
+    assert [man.kind for man in _wave(text, home, 1)] == ["936"]
 
 
 def _any_mixed() -> tuple[str, Settings]:

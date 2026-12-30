@@ -31,8 +31,29 @@ STEPS = 100  # Ten for each step of an army that grows, and the number of the pl
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 SET, ADD = 1, 2
+CHANGE_VARIABLE = 56  # The effect in a trigger.
 CENTER = 109  # The one that stands from the start. Villagers build the others.
-CITIES = frozenset({"Nineveh"})  # A player who is named after his city has no article.
+# A player who is named after a city, a country or one person has no article.
+CITIES = frozenset(
+    {
+        *(
+            "Nineveh",
+            "Athens",
+            "Babylon",
+            "Carthage",
+            "Larissa",
+            "Nimrud",
+            "Rome",
+            "Susa",
+            "Syracuse",
+            "Tiryns",
+            "Troy",
+        ),
+        *("Artaxiad Armenia", "Lower Egypt", "Macedonia", "Persia", "Pontus", "Shikoku", "Yamhad"),
+        *("Cassivellaunus", "Cleopatra", "Crassus", "Emperor Kobun", "Galba", "Hannibal", "Hasdrubal", "Marc Antony"),
+        *("Metellus Scipio", "Otho", "Pompey", "Queen Zenobia", "Ramesses", "Regulus", "Vercingetorix", "Vitellius"),
+    }
+)
 PEOPLES = frozenset({"Huns"})  # A name in the plural.
 
 
@@ -77,6 +98,17 @@ def heard_lost(number: int) -> Callable[[Trigger], None]:
 
 def _heard(trigger: Trigger, number: int) -> None:
     _ = trigger.new_condition.ai_signal(ai_signal=number)
+
+
+def unused_variable(scenario: Scenario) -> int:
+    """Return the number of a variable that no trigger changes yet."""
+    used = [
+        effect.variable
+        for trigger in scenario.trigger_manager.triggers
+        for effect in trigger.effects
+        if effect.effect_type == CHANGE_VARIABLE
+    ]
+    return max(used, default=-1) + 1
 
 
 def keep_begun(scenario: Scenario, number: int, variable: int) -> None:
@@ -147,7 +179,8 @@ def _war(scenario: Scenario, person: int, number: int) -> None:
 def _gift(scenario: Scenario, number: int, town: Town) -> None:
     """Give what a town could not begin without: food for its first villagers, or wood for its ships."""
     food = ("food for his first villagers", 0, town.get("food", 0))
-    for what, resource, amount in (food, ("wood for his ships", 1, town.get("wood", 0))):
+    wood = ("wood for his ships", 1, town.get("wood", 0))
+    for what, resource, amount in (food, wood, ("stone for his Slingers", 2, town.get("stone", 0))):
         if amount:
             gift = new_trigger(scenario, f"player {number} has {what}")
             _ = gift.new_condition.timer(timer=SETTLED)
@@ -252,7 +285,7 @@ def tell(scenario: Scenario, original: Original, mission: str) -> None:
         attack = his.get("attack", {})
         if attack.get("after") == "town":
             _town(scenario, you(original).number, player.number)
-        if attack.get("after") == "war" or "war_latest" in attack:
+        if attack.get("after") == "war":
             _war(scenario, you(original).number, player.number)
         if place := his.get("landing", {}).get("moved"):
             _moved(scenario, you(original).number, player.number, place)

@@ -4,6 +4,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from ror_missions.army import brings_siege
+from ror_missions.bowmen import nearest, room_for_one, shooters_first, wanted_at_home, with_bowmen
 from ror_missions.conversion import new_object, switched
 from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
@@ -54,7 +55,6 @@ FIGHTS = {"skirmish": "general/skirmish", "ships": "general/seafight", "": "gene
 CIRCLES_A_RULE = 4  # So many fit into one rule.
 TOWER = 10  # Mounted archers want no target so near to a tower, in tiles.
 SAVES = 4 * MINUTE  # So long before a wave its soldiers come before more villagers.
-WARNS = MINUTE  # So long before his first wave somebody begins the war, because an ally does not fight.
 NOBODY = -1  # No unit has this id.
 PERSONS_NUMBER = 1  # The player whom a person leads.
 ALL_OF_OURS = 240  # As many as a search of our own things can hold. That of others holds 40.
@@ -88,7 +88,7 @@ def leader(original: Original, player: Player, mission: str) -> Leader:
     heroes = sorted({new_object(thing.kind) for thing in player.objects if object_name(thing.kind) in PERSONS})
     if len(heroes) > 1:
         raise UnreadableError(f"{player.name} has {len(heroes)} heroes, and the script keeps one at home.")
-    his = all_settings().get(mission, {}).get(str(player.number), {})
+    his = with_bowmen(all_settings().get(mission, {}).get(str(player.number), {}), player)
     attack = his.get("attack", {})
     slings = "Slinger" in {*(object_name(thing.kind) for thing in player.objects), *his.get("trains", {})}
     if things := followed(original, player, mission):
@@ -148,20 +148,21 @@ def _boards(settings: Settings) -> bool:
 
 
 def _held_back(settings: Settings) -> bool:
-    """Say whether he waits for his last wave on purpose: it guards a thing, or he fights by turns or for a war."""
-    attack = settings.get("attack", {})
-    return "follows" in attack or bool(attack.get("turns")) or attack.get("after") == "war"
+    """Say whether he waits for his last wave on purpose: it guards a thing, or he fights for a war."""
+    return "follows" in (his := settings.get("attack", {})) or his.get("after") == "war"
 
 
 def _counts_home(settings: Settings) -> bool:
-    """Say whether only those at home count for a wave: where the next one does not wait for the last (#4285)."""
-    return not _held_back(settings) and settings.get("attack", {}).get("how") != "skirmish"
+    """Say whether only those at home count: where the next wave does not wait for the last (#4285), not at sea."""
+    at_sea = "-" if "as_in_930" in settings else "ships"  # As in 930 only those at home count there too.
+    return not (_held_back(settings) or settings.get("attack", {}).get("how") in ("skirmish", at_sea))
 
 
 def _stays(settings: Settings, leads: Leader) -> list[str]:
     """Take out of a search who does not leave."""
-    # The group of the landing has its flag while it goes aboard (scripts/general/landing.per).
-    boarding = ["up-remove-objects search-local object-data-group-flag == landing"] if _boards(settings) else []
+    # landing.per: who goes aboard has a flag, and who was set ashore has orders of his own, which a wave would cross.
+    flags = ("landing", "landed") if _boards(settings) else ()
+    boarding = [f"up-remove-objects search-local object-data-group-flag == {name}" for name in flags]
     if _counts_home(settings):  # Who is still out from the last wave is not at home.
         boarding.append("up-remove-objects search-local object-data-group-flag == wave")
     # Who is on an errand over the water would mislead a wave, which is ordered from the place of its first man.
@@ -245,19 +246,13 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules.rule(
             ["true"], [f"set-strategic-number sn-enemy-sighted-response-distance {GUARDS_WITHIN}", "disable-self"]
         )
-    if settings.get("attack", {}).get("turns"):
-        rules.constant("gl-war", 37)
-        rules.rule(
-            ["true"], ["up-modify-goal gl-war g:= gl-first", f"up-modify-goal gl-war c:- {WARNS}", "disable-self"]
-        )
-        rules.rule(["up-compare-goal gl-time g:>= gl-war"], [f"set-signal {leads.number}", "disable-self"])
 
 
 # Left out of a group that is made anew, a man keeps its number (tries.md, row 45). So it is taken off first.
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool, on_time: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
@@ -266,7 +261,9 @@ def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> 
         return
     for name, goal in {"gl-free": 494, "gl-held": 495, "gl-patience": 276}.items():
         rules.constant(name, goal)
-    if pressing:
+    if on_time:
+        rules.rule(["true"], ["set-goal gl-patience 0", "disable-self"])
+    elif pressing:
         rules.rule(["true"], [f"set-goal gl-patience {PATIENCE}", "disable-self"])
         for fact, seconds in SHORTER.items():
             rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
@@ -308,6 +305,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules,
         waits_it_out=not skirmish and not holds,
         pressing=presses(settings),
+        on_time=attack.get("on_time", False),
         wonder="wonder" in settings.get("town", {}),
     )
     when = [
@@ -320,30 +318,35 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         # In the pass in which the passengers are picked, their group and its flag do not count yet.
         *(["up-compare-goal gl-landing-step != 2"] if _boards(settings) else []),
         *seen,
+        *wanted_at_home(rules, settings, _stays(settings, leads), "gl-wave-size"),
     ]
     add_the_spare(rules, settings)
-    join(rules, _finds(settings) if _counts_home(settings) else [])  # In front of the pick: a pass of its own.
+    join(rules, _finds(settings) if _joins(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
     if _mixes(attack):
-        kinds = _kinds(attack)
+        kinds = shooters_first(_kinds(attack))
         for name, value in goals(kinds).items():
             rules.constant(name, value)
-        first = _first(settings, f"c: {ALL_OF_OURS}")
+        first = [*_first(settings, f"c: {ALL_OF_OURS}"), *room_for_one(settings, _stays(settings, leads))]
         picking = Picking(_near(settings), first, _stays(settings, leads), kinds)
         picks, anew = _anew(settings, mixed(picking))
     else:
         picks, anew = _anew(settings, _found(settings, leads, f"c: {ALL_OF_OURS}"))
-        picks += _nearest() if attack.get("nearest") else []
+        picks += nearest(settings, _stays(settings, leads)) if attack.get("nearest") else []
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
     picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + len(anew) + 2 > LONGEST:
         room = LONGEST - len(when)
-        for start in range(0, len(picks), room):
-            rules.rule(when, picks[start : start + room])
+        start = 0
+        while start < len(picks):
+            end = start + room
+            end -= end < len(picks) and picks[end - 1].startswith("up-set-target-point")  # Not without its question.
+            rules.rule(when, picks[start:end])
+            start = end
         picks = []
-    joining = joins_later(_finds(settings) if _counts_home(settings) else [])
+    joining = joins_later(_finds(settings) if _joins(settings) else [])
     rules.rule(when, [*picks, *anew, "up-create-group 0 0 c: wave", "set-goal gl-left 2", *joining])
     if attack.get("siege_waits"):
         rules.rule(["goal gl-left 1", "up-group-size c: wave > 0"], ["up-modify-goal gl-siege g:= gl-siege-later"])
@@ -365,16 +368,20 @@ def _finds(settings: Settings) -> list[str]:
     return [*(f"up-find-local c: {kind} c: 240" for kind in kinds), *scouts]
 
 
+def _joins(settings: Settings) -> bool:
+    """Say whether those still out follow the next wave: unless it waits until they are gone, or turns are taken.
+
+    At sea they fill its number too (ship_limit.py), and who is left over once it is full follows it all the same.
+    """
+    return not (_held_back(settings) or settings.get("attack", {}).get("how") == "skirmish")
+
+
 def _anew(settings: Settings, search: Sequence[str]) -> tuple[list[str], list[str]]:
     """Give the search for a wave, and what stands before the group of it. The group is made anew.
 
-    Where only those at home count, those still out keep their mark and join the new group (following.py).
+    Those still out keep their mark where they join the new group (following.py).
     """
-    return (list(search), []) if _counts_home(settings) else ([*ANEW, *search], [])
-
-
-def _nearest() -> list[str]:
-    return ["up-set-target-point gl-camp-x", "up-clean-search search-local object-data-distance search-order-asc"]
+    return (list(search), []) if _joins(settings) else ([*ANEW, *search], [])
 
 
 def _wait(rules: Rules, leads: Leader, attack: Attack) -> None:
@@ -431,26 +438,20 @@ def _turns(rules: Rules, leads: Leader, rival: int) -> None:
 
 def _war(rules: Rules, leads: Leader, attack: Attack) -> None:
     """Hear from a trigger that the person has begun the war."""
-    waits, latest = attack.get("after") == "war", "war_latest" in attack
-    if not waits and not latest:
+    if attack.get("after") != "war":
         return
     war = f"event-detected trigger {signal(WAR, leads.number)}"
-    if waits:
-        rules.constant("gl-begin", 41)
-        rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
-        later = [
-            "up-modify-goal gl-next-wave g:= gl-time",
-            "up-modify-goal gl-next-wave g:+ gl-first",
-            "up-modify-goal gl-saves-from g:= gl-next-wave",
-            f"up-modify-goal gl-saves-from c:- {SAVES}",
-            "up-modify-goal gl-late g:= gl-next-wave",
-            "up-modify-goal gl-late g:+ gl-pause",
-        ]
-        rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
-        return
-    rules.constant("gl-soon", 42)
-    sooner = ["up-modify-goal gl-soon g:= gl-time", "up-modify-goal gl-soon g:+ gl-war-latest"]
-    rules.rule([war], [*sooner, "up-modify-goal gl-next-wave g:min gl-soon", "disable-self"])
+    rules.constant("gl-begin", 41)
+    rules.rule(["true"], ["set-goal gl-begin 0", "disable-self"])
+    later = [
+        "up-modify-goal gl-next-wave g:= gl-time",
+        "up-modify-goal gl-next-wave g:+ gl-first",
+        "up-modify-goal gl-saves-from g:= gl-next-wave",
+        f"up-modify-goal gl-saves-from c:- {SAVES}",
+        "up-modify-goal gl-late g:= gl-next-wave",
+        "up-modify-goal gl-late g:+ gl-pause",
+    ]
+    rules.rule([war], ["set-goal gl-begin 1", *later, "disable-self"])
 
 
 def _away(attack: Attack) -> list[str]:

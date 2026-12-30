@@ -36,13 +36,13 @@ class Attack(TypedDict, total=False):
     siege_waits: bool  # The siege weapons stay at home in the first wave.
     within: int  # Tiles. Who stands farther from home than this is a guard of his place, and never leaves.
     around: list[int]  # A place on the map. `within` counts from it, and not from home.
-    turns: bool  # He is no enemy yet, and begins the war himself a minute before his first wave.
     waits: bool  # He attacks nobody before he has seen a target.
     follows: str  # He stays at home until the person has this thing of his. Then all of his soldiers go for it.
     follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
+    keeps_pace: bool  # His waves keep the pace of his sheet, also on Hard: nothing is added for pressing.
+    on_time: bool  # A wave leaves at its minute, although men of the last one still live.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
-    war_latest: float  # At the latest so many minutes after the person began the war, a wave leaves.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
     finds: float  # Of who has a rival: at the latest at this minute he goes for the person, seen or not.
     camp: list[int]  # A place on the map. A wave goes there while it sees no target.
@@ -102,10 +102,12 @@ class Town(TypedDict, total=False):
     monument: dict[str, int]
     food: int  # A gift at the start, for a town that could not train its first villager without it.
     wood: int  # A gift at the start, for a town that would have no ships without it.
+    stone: int  # A gift at the start, for a town whose soldiers who shoot are Slingers and that mines none.
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
     farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     trickle: bool  # His buildings bring the food of one wave in each pause beside what he gathers (trickle.py).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
+    converted: bool  # You are meant to convert it: its last villager ends it, whatever else it has (gives_up.py).
 
 
 class Scouting(TypedDict):
@@ -155,9 +157,16 @@ class Raids(TypedDict):
     home: list[int]  # A place and the tiles around it: where the trained ones wait, inside the walls.
 
 
+class Patrol(TypedDict):
+    """Soldiers who walk a round over his island (patrols.py)."""
+
+    round: list[tuple[int, int]]  # The places, in the order in which they are walked.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
+    as_in_930: str  # Why his attacks stay as in version 930: no limit of ships, no new escort order.
     town: Town
     trains: dict[str, int]
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
@@ -170,6 +179,7 @@ class Settings(TypedDict, total=False):
     counted: list[str]  # Never written by hand: what a condition of the mission wants razed (production.py).
     posts: dict[str, int]  # From the map, never written by hand: soldiers of each kind who never leave.
     guards: int
+    patrols: Patrol
     attack: Attack
     helps: int  # Tiles. So far his soldiers go to help whoever of his is hit. 25 without it.
     calls: Calls
@@ -272,13 +282,14 @@ def presses(settings: Settings) -> bool:
     """Say whether his attacks come more often than his sheet says, and grow late on Hard.
 
     Only where a town stands behind them. A weak town stays as it was, and so does who farms or saves for a goal of
-    his own, or is at first no enemy: the trade, the tributes and the stories. So does an army that goes after a stolen
-    thing.
+    his own, or keeps the pace of his sheet: the trade, the tributes and the stories. So does an army that goes after a
+    stolen thing.
     """
     town, attack = settings.get("town"), settings.get("attack", {})
     if town is None or town.get("weak") or town.get("farming") or "wonder" in town:
         return False
-    return not ("follows" in attack or attack.get("turns") or attack.get("after") == "war")
+    kept = attack.get("after") == "war" or attack.get("keeps_pace")
+    return not ("follows" in attack or kept)
 
 
 def _sooner(level: str, settings: Settings, pause: float) -> float:
@@ -326,7 +337,6 @@ def numbers(level: str, settings: Settings) -> dict[str, int]:
             for age, when in town.get("ages", {}).items()
         },
         **_wonder(town, level, share.minutes * minute, villagers),
-        **_war_latest(settings, share.minutes * minute),
         **_finds(settings, share.minutes * minute),
         **_scouted(settings, level, minute),
         **_shipped(settings, level, minute),
@@ -366,11 +376,6 @@ def _wonder(town: Town, level: str, minute: float, villagers: int) -> dict[str, 
     if level == "hard":  # Where more villagers at the start would have him begin to save earlier (#4287).
         lead = int(town["wonder"].get("lead_on_hard", lead))
     return {**times, "gl-wonder-lead": lead}
-
-
-def _war_latest(settings: Settings, minute: float) -> dict[str, int]:
-    attack = settings.get("attack", {})
-    return {"gl-war-latest": round(attack.get("war_latest", 0) * minute)} if "war_latest" in attack else {}
 
 
 def _finds(settings: Settings, minute: float) -> dict[str, int]:

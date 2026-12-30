@@ -39,6 +39,7 @@
 (defconst gl-thrower-pick 227)
 
 ; siege-start
+; loading
 (defrule
     (true)
 =>
@@ -229,11 +230,11 @@
     (goal gl-landing-step 2)
     (up-group-size c: landing > 0)
 =>
-    (up-full-reset-search)
-    (up-find-local c: transport-ship-class c: 1)
+    ; the-ship-to-board
     (up-set-target-object search-local c: 0)
     (up-reset-search 1 1 0 0)
     (up-set-group search-local c: landing)
+    ; picked
     (up-modify-group-flag 1 c: landing)
     (up-target-objects 1 action-garrison -1 -1)
     (set-goal gl-landing-step 3)
@@ -279,7 +280,6 @@
     ; A wave that has just left is marked in the next pass, so nobody is picked before that.
     (or (goal gl-left 0) (up-group-size c: wave < 1))
 =>
-    (up-get-point position-object gl-harbour-x)
     (up-reset-search 1 1 0 0)
     (up-set-target-point gl-harbour-x)
     (up-filter-distance c: -1 c: landing-near)
@@ -294,6 +294,19 @@
 )
 
 ; siege-picked
+
+; A third of those who go shoot, as far as so many stand at the harbour.
+(defrule
+    (goal gl-picking 1)
+=>
+    (up-find-local c: archery-class c: 40)
+    (up-find-local c: cavalry-archer-class c: 40)
+    (up-find-local c: slinger-class c: 40)
+    (up-remove-objects search-local object-data-group-flag == wave)
+    (up-remove-objects search-local object-data-group-flag == errand)
+    (up-remove-objects search-local object-data-group-flag g:== gl-guard-mark)
+    (up-remove-objects search-local object-data-index c:>= landing-shooters)
+)
 
 ; Too long for one rule. What a search found stays for this one.
 (defrule
@@ -312,26 +325,17 @@
     (set-goal gl-landing-step 2)
 )
 
-; Step 3 waits until they are aboard, and step 4 sails. The order to unload comes again and again, until time is up.
-(defrule
-    (timer-triggered 6)
-    (goal gl-landing-step 3)
-    (up-compare-goal gl-time g:>= gl-landing-at)
-=>
-    (set-goal gl-landing-step 4)
-    ; Also when nobody made it aboard. That keeps nobody back who waits to board, because no beach lies near what
-    ; trains his soldiers (shores.py).
-    (set-goal gl-ashore landing-inland)
-    (up-modify-goal gl-landing-at c:+ landing-sails)
-)
+; Step 3 waits until they are aboard, and step 4 sails (loading.py). The order to unload comes again and again, until
+; time is up.
+; departure
 
 (defrule
     (timer-triggered 6)
     (goal gl-landing-step 4)
     (up-compare-goal gl-time g:< gl-landing-at)
+    (goal gl-emptied 0)
 =>
-    (up-full-reset-search)
-    (up-find-local c: transport-ship-class c: 1)
+    ; the-ship-at-sea
     (up-target-point gl-beach-x action-unload -1 -1)
 )
 
@@ -356,8 +360,7 @@
     (goal gl-landing-step 4)
     (up-compare-goal gl-time g:>= gl-landing-at)
 =>
-    (up-full-reset-search)
-    (up-find-local c: transport-ship-class c: 1)
+    ; the-ship-at-sea
     (up-target-point gl-harbour-x action-move -1 -1)
     ; They are ashore, or never got aboard, or the ship was sunk. A wave may take them again.
     (up-modify-group-flag 0 c: landing)

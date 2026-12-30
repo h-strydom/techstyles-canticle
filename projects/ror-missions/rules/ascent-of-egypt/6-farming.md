@@ -62,7 +62,7 @@ Read from the original with the SHA-256 `5c872a005a0a548d69b3c3f7e82c7c3b43848a0
 
 ### Won and lost otherwise than the file says
 
-- **Lower Egypt cannot win by its food** ([changes.json](../../src/ror_missions/changes.json)). The owner, 2026-12-29: "just remove that defeat condition". A hint of ours says so, because the story names the race. Before, it won with 2000 food, and three ways to hold its food to the approved minutes failed in the game.
+- **Lower Egypt cannot win by its food** ([changes.json](../../src/ror_missions/changes.json)). The owner, 2026-12-29: "just remove that defeat condition". Before, it won with 2000 food, and three ways to hold its food to the approved minutes failed in the game.
 
 ### Differences from the original
 
