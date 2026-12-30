@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
-# What a player types: it installs only what a player needs. `uv run canticle` brings the whole workspace.
-TYPED = "uv run --package canticle canticle"
+TYPED = "uv run canticle"  # As the program names itself.
 
 
 @dataclass(frozen=True)

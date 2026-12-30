@@ -10,7 +10,7 @@ It covers two games, Age of Empires II: Definitive Edition and its Return of Rom
 
 | Folder | What is in it |
 |---|---|
-| [cli/](cli/) | `uv run --package canticle canticle`, one way into the parts |
+| [cli/](cli/) | `uv run canticle`, one way into the parts |
 | [tools/](tools/) | Parts that more than one project can use |
 | [ai/](ai/) | The computer player |
 | [projects/](projects/) | Missions, Crucible and other things to play |
@@ -26,6 +26,8 @@ With [uv](https://docs.astral.sh/uv/), in the top folder:
 ```
 uv run --package canticle canticle
 ```
+
+The longer form installs only what playing needs, about 50 MB; `uv run canticle` brings all that development needs, about 500 MB.
 
 It shows what is installed, and leads through installing, removing and clearing. On Windows you can double-click [canticle.cmd](canticle.cmd). More: [cli/](cli/README.md).
 

@@ -130,7 +130,7 @@ def test_clear_asks_once_and_put_back_brings_it_back(
     monkeypatch.setattr("builtins.input", yes)
     code, shown = _said(capsys, "clear", "scenarios", "banks")
     assert (code, len(asked), scenario.is_file()) == (0, 1, False)
-    assert "uv run --package canticle canticle put-back" in shown
+    assert "uv run canticle put-back" in shown
     assert _said(capsys, "put-back")[0] == 0
     assert scenario.is_file()
     assert len(asked) == 1

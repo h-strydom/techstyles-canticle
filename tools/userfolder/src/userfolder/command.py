@@ -21,7 +21,7 @@ from userfolder.words import left_alone, listing
 
 RUNNING = "The game is running. Close Age of Empires II DE, then try again. Nothing was changed."
 UNKNOWN = "Windows did not say whether the game runs. Make sure that it is closed."
-CANTICLE = "uv run --package canticle canticle"  # As a player types it in the top folder.
+CANTICLE = "uv run canticle"  # As it is typed in the top folder.
 STAYS_OUT = "`git take` does not bring back a campaign of ours that you cleared."
 BRING_BACK = f"`{CANTICLE} install --all` does, a published one only by its name. Better subscribe to it."
 

@@ -5,19 +5,19 @@ from collections.abc import Sequence
 
 from canticle.options import TYPED, Options
 
-HELP = f"""\
+HELP = """\
 Installs and removes the parts of Canticle, and clears the game. Without a word it opens a menu.
-The words stand after: {TYPED}
 
 examples:
-  status
-  install egypt            one or more names, finished or not
-  install --all            all finished campaigns
-  remove hittites          or remove --all
-  clear                    or clear scenarios campaigns datamods banks
-  put-back                 what the last clear took out
-  update                   what git take does
-  setup                    for development, and: dev
+  uv run canticle                          status and menu
+  uv run canticle status
+  uv run canticle install egypt            one or more names, finished or not
+  uv run canticle install --all            all finished campaigns
+  uv run canticle remove hittites          or remove --all
+  uv run canticle clear                    or clear scenarios campaigns datamods banks
+  uv run canticle put-back                 what the last clear took out
+  uv run canticle update                   what git take does
+  uv run canticle setup                    for development, and: canticle dev
 """
 
 

@@ -89,7 +89,7 @@ def test_clear_keeps_its_own_question(profile: Path, monkeypatch: pytest.MonkeyP
 
 
 def test_finished_campaigns_come_first_and_unfinished_are_marked() -> None:
-    labels = [choice.label for choice in installable()][1:]
+    labels = [choice.label for choice in installable()][:-1]
     unfinished = ["unfinished" in label for label in labels]
     assert unfinished == sorted(unfinished)
     assert any(unfinished)
@@ -106,6 +106,14 @@ def test_after_an_update_the_menu_ends(code: int, questions: int, monkeypatch: p
     ask = Script("update", None)
     assert menu(ask, Options()) == 0
     assert len(ask.asked) == questions
+
+
+def test_two_quick_enters_do_not_build_everything() -> None:
+    with create_pipe_input() as pipe:
+        pipe.send_text(ENTER)
+        chosen = Terminal(pipe, DummyOutput()).several("?", installable())
+    assert chosen != [ALL]
+    assert installable()[-1].value == ALL
 
 
 def _typed(keys: str, *, several: bool = False) -> object:

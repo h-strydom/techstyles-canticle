@@ -15,7 +15,7 @@ MISSIONS = ("Opening Moves", "Raid on Babylon", "The Battle of Kadesh")
 LIVE = Live("reign-of-the-hittites", 616710, HITTITES, "hittites", ADDRESS, MISSIONS)
 SUBSCRIBED = "616710_Reign of the Hittites (AoE1 DE campaign for Return of Rome)"
 REMOVE = ("--remove", "--only", "hittites")
-TYPED = "uv run --package canticle canticle remove hittites"
+TYPED = "uv run canticle remove hittites"
 
 
 def _publish(monkeypatch: pytest.MonkeyPatch) -> None:

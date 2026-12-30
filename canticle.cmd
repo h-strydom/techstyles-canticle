@@ -1,5 +1,6 @@
 @echo off
 rem Double-click: opens the menu that installs, removes and clears.
+rem It names the package, so that uv installs only what playing needs, not what development needs.
 rem Words go through, for example: canticle.cmd install egypt
 rem One block, which cmd reads as a whole: an update can replace this file while it runs.
 (

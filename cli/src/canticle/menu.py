@@ -29,13 +29,13 @@ KINDS = {
 
 
 def installable() -> list[Choice]:
-    """All finished ones at once, then each, the finished first."""
-    choices = [Choice(ALL, "All finished campaigns")]
+    """Each one, the finished first. All at once stands last: the first line is what two quick Enters take."""
+    choices: list[Choice] = []
     for thing in (thing for part in registry.PARTS for thing in part.things()):
         note = "" if thing.finished else " (unfinished)"
         note += " (published: better subscribe)" if thing.published else ""
         choices.append(Choice(thing.title, thing.name + note))
-    return choices
+    return [*choices, Choice(ALL, "All finished campaigns")]
 
 
 def removable(states: list[State]) -> list[Choice]:

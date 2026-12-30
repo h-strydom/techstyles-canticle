@@ -29,9 +29,9 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - On Hard, Stone Throwers come in addition to a wave's usual soldiers.
 - Claiming Territory, Hard: Danaans and Achaeans without food send three villagers to distant food they have seen.
 - Claiming Territory, Hard: with no such food seen, one Danaan or Achaean villager scouts for it.
-- `uv run --package canticle canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
-- `uv run --package canticle canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
-- `uv run --package canticle canticle put-back` restores what `clear` moved out.
+- `uv run canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
+- `uv run canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
+- `uv run canticle put-back` restores what `clear` moved out.
 
 ### Changed
 
@@ -53,7 +53,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Removed
 
-- `install.cmd`; use `canticle.cmd` or `uv run --package canticle canticle`.
+- `install.cmd`; use `canticle.cmd` or `uv run canticle`.
 
 ## 1024 - 2026-12-30
 
