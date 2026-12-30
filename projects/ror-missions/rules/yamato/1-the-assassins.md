@@ -93,7 +93,7 @@ Read from the original with the SHA-256 `c5df2514fddf7112992ce91ca572ab1cce8c07b
 
 ### Differences from the original
 
-- An objective counts Xu Fu lost from the start, and a message says why when he dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
+- An objective says from the start that Xu Fu must survive, and a message says why when he dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
 - To defeat both tribes is no way of its own: you can never build here ([the rule](../README.md#comfort)). The chieftain is the goal.
 - The two Blind Lame Priests do not exist in Return of Rome. Ordinary Priests stand in.
 - You see both tribes as neutral, and they see you as an enemy. Both sides are enemies here, because your units would not fight back in Return of Rome.

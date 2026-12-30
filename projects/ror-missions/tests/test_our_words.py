@@ -28,6 +28,7 @@ from scenarios.library import Scenario, Trigger, blank, new_trigger, opened
 NAMED = cast(
     "dict[str, dict[str, dict[str, str]]]", json.loads(Path(__file__).with_name("ways.json").read_text("utf-8"))
 )
+SET, SUBTRACT = 1, 3  # Operations on a variable.
 MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 
 
@@ -110,20 +111,25 @@ def test_no_objective_offers_a_defeat_that_does_not_win(name: str) -> None:
     assert "alternatively" not in _objectives(_built(name, comfort_on=False))
 
 
-@pytest.mark.parametrize(
-    ("name", "of", "ends"),
-    [("glory-of-greece-7", 4, 1), ("yamato-1", 1, 2), ("the-rise-of-rome-5", 1, 1), ("enemies-of-rome-1", 3, 3)],
-)
-def test_what_you_may_not_lose_is_counted_from_the_start_and_its_loss_is_told(name: str, of: int, ends: int) -> None:
+SPARED = [("glory-of-greece-7", 1), ("yamato-1", 2), ("the-rise-of-rome-5", 1), ("enemies-of-rome-1", 3)]
+
+
+def _spared(triggers: list[Trigger]) -> Trigger:
+    (line,) = (each for each in triggers if each.display_as_objective and "surviv" in each.short_description)
+    return line
+
+
+@pytest.mark.parametrize(("name", "ends"), SPARED)
+def test_what_you_may_not_lose_is_named_from_the_start_and_its_loss_is_told(name: str, ends: int) -> None:
+    """The owner: "0/1 Xu FU lost should be 'Xu Fu must Survive'"."""
     triggers = _triggers(name)
-    (line,) = (each for each in triggers if each.display_as_objective and "lost" in each.short_description)
+    line = _spared(triggers)
     assert line.enabled
     assert line.display_on_screen
-    assert line.short_description.startswith(f"- <Lost>/{of} ")
-    counted = [
-        each for each in triggers for e in each.effects if e.effect_type == EffectId.CHANGE_VARIABLE and each.enabled
+    assert line.short_description.startswith("- ")
+    assert not [
+        each.short_description for each in triggers if each.display_as_objective and "lost" in each.short_description
     ]
-    assert len(counted) >= of
     told = [
         each
         for each in triggers
@@ -138,6 +144,27 @@ def test_what_you_may_not_lose_is_counted_from_the_start_and_its_loss_is_told(na
         (after,) = (e.trigger_id for e in lost.effects if e.effect_type == EffectId.ACTIVATE_TRIGGER)
         (over,) = (each for each in triggers if each.trigger_id == after)
         assert [e for e in over.effects if e.effect_type == EffectId.DECLARE_VICTORY]
+
+
+@pytest.mark.parametrize("name", ["yamato-1", "the-rise-of-rome-5", "enemies-of-rome-1"])
+def test_one_who_must_survive_has_no_counter(name: str) -> None:
+    assert "<" not in _spared(_triggers(name)).short_description
+
+
+def test_the_first_villagers_of_xenophon_are_counted_while_they_live() -> None:
+    triggers = _triggers("glory-of-greece-7")
+    assert "/4 " in _spared(triggers).short_description
+    counting = [each for each in triggers for e in each.effects if e.effect_type == EffectId.CHANGE_VARIABLE]
+    (start,) = (e for each in counting for e in each.effects if e.operation == SET and e.quantity == 4)
+    deaths = [
+        each
+        for each in counting
+        if [c for c in each.conditions if c.condition_type == ConditionId.DESTROY_OBJECT]
+        and [e for e in each.effects if e.variable == start.variable]
+    ]
+    assert len({each.conditions[0].unit_object for each in deaths}) == 4
+    assert {(e.operation, e.quantity) for each in deaths for e in each.effects} == {(SUBTRACT, 1)}
+    assert all(each.enabled and not each.looping for each in deaths)
 
 
 def test_the_hint_of_farming_names_the_egypt_that_is_the_enemy() -> None:
