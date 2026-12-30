@@ -218,7 +218,7 @@ def test_you_see_the_wonder_of_an_enemy_from_its_foundation_on(mission: str, num
 
 @pytest.mark.parametrize(("mission", "number"), [each for each in _builders() if not _ordered(*each)])
 def test_the_sight_of_a_searched_wonder_is_not_taken_while_it_goes_up(mission: str, number: int) -> None:
-    """At version 930 the site of a foundation stayed black: something took the sight as fast as it was given."""
+    """At version 982 the site of a foundation stayed black: we read that the sight was taken at once."""
     (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
     original = load(found)
     spot = _spot(mission, number)
