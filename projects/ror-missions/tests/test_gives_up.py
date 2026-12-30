@@ -13,7 +13,7 @@ from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
-from test_opponents import _has_no_mistake
+from test_opponents import has_no_mistake
 
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
@@ -611,4 +611,4 @@ def test_whom_the_mission_only_stands_there_makes_no_last_attack() -> None:
 def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
     script = str(built([beaten.ENTRY]).scenario.player_manager.players[2].ai_script)  # Gaia, you, then him.
     assert "up-create-group 0 40 c: wave" in script
-    _has_no_mistake(script)
+    has_no_mistake(script)
