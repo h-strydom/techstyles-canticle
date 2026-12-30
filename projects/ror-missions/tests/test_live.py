@@ -8,11 +8,11 @@ from made_mods import EGYPT, HITTITES, build_writes, files_of, run
 from ror_missions import install
 from ror_missions.kept import KEPT, all_missions, one_campaign
 from ror_missions.live import Live, live_campaigns
-from ror_missions.news import new_lines
 from userfolder.marker import MARKER
 
 ADDRESS = "https://www.ageofempires.com/mods/details/616710/"
-LIVE = Live("reign-of-the-hittites", 616710, HITTITES, "hittites", ADDRESS)
+MISSIONS = ("Opening Moves", "Raid on Babylon", "The Battle of Kadesh")
+LIVE = Live("reign-of-the-hittites", 616710, HITTITES, "hittites", ADDRESS, MISSIONS)
 SUBSCRIBED = "616710_Reign of the Hittites (AoE1 DE campaign for Return of Rome)"
 REMOVE = ("--remove", "--only", "hittites")
 TYPED = r".\projects\ror-missions\install.cmd --remove --only hittites"
@@ -135,18 +135,12 @@ def test_by_hand_it_installs_only_when_named_and_warns_of_two(
     assert ("twice" in capsys.readouterr().out) is subscribed
 
 
-def test_the_news_does_not_promise_it_for_the_online_mod() -> None:
-    new = f"## Not published yet\n\n### {HITTITES}\n\n- Better.\n\n### All missions\n\n- Fish.\n"
-    headings = [line for line in new_lines("", new) if line and not line.startswith("- ")]
-    assert headings[0].startswith(HITTITES)
-    assert headings[0] != HITTITES
-    assert headings[1] == "All missions"
-
-
 def test_each_published_campaign_is_named_as_install_takes_it() -> None:
     missions = all_missions(KEPT)
     for live in live_campaigns():
-        assert one_campaign(missions, live.only)[0].campaign == live.title
+        ours = one_campaign(missions, live.only)
+        assert ours[0].campaign == live.title
+        assert live.missions == tuple(mission.title for mission in ours)
 
 
 def test_a_folder_with_an_added_file_names_it_and_hides_no_other(

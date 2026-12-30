@@ -22,6 +22,7 @@ from ror_missions.install import InstallError, Wishes, install, published_remind
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
 from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
+from ror_missions.release import ReleaseError, release
 from ror_missions.suite import beaten
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -67,6 +68,7 @@ def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = put.add_argument(
         "--profile", metavar="FOLDER", default="", help="your folder in Games/Age of Empires 2 DE, or its number"
     )
+    _ = commands.add_parser("release", help="give the Unreleased lines of the changelog their version, at a handover")
 
 
 def _from(command: argparse.ArgumentParser) -> None:
@@ -281,6 +283,16 @@ def _install(options: _Options) -> int:
     return done
 
 
+def _release(_: _Options) -> int:
+    try:
+        number = release()
+    except ReleaseError as problem:
+        print(problem)
+        return 2
+    print(f"Version {number}. Commit CHANGELOG.md alone, then merge into main with --no-ff, and nothing in between.")
+    return 0
+
+
 def _installed(wishes: Wishes) -> int:
     try:
         done = install(wishes)
@@ -310,6 +322,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "counts": _counts,
     "listen": _listen,
     "install": _install,
+    "release": _release,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),

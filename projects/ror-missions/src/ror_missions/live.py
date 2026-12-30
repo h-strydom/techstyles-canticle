@@ -26,12 +26,20 @@ class Live:
     title: str
     only: str  # What `install --only` takes for it.
     address: str
+    missions: tuple[str, ...] = ()  # Their names. The changelog puts one in front of a line.
 
 
 def live_campaigns() -> list[Live]:
-    entries = cast("list[dict[str, str | int]]", json.loads(LIST.read_text(encoding="utf-8")))
+    entries = cast("list[dict[str, str | int | list[str]]]", json.loads(LIST.read_text(encoding="utf-8")))
     return [
-        Live(str(each["campaign"]), int(each["number"]), str(each["title"]), str(each["only"]), str(each["address"]))
+        Live(
+            str(each["campaign"]),
+            int(cast("int", each["number"])),
+            str(each["title"]),
+            str(each["only"]),
+            str(each["address"]),
+            tuple(cast("list[str]", each["missions"])),
+        )
         for each in entries
     ]
 
