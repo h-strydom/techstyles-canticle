@@ -183,7 +183,8 @@ def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
     out = taken_out(mods)
     staying = [each[0].campaign for each in campaigns if campaign_slug(each[0].campaign) in out]
     if staying:
-        print(f"{', '.join(staying)}: taken out by you, `uv run canticle install --all` brings it back.")
+        back = "uv run --package canticle canticle install --all"
+        print(f"{', '.join(staying)}: taken out by you, `{back}` brings it back.")
     return [each for each in campaigns if each[0].campaign not in staying]
 
 

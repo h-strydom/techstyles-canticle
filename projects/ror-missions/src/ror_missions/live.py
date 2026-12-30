@@ -13,7 +13,7 @@ from ror_missions.installed import InstallError, added_files, inspect, names_of
 
 LIST = Path(__file__).with_name("live.json")
 # As it is typed in the top folder, in cmd and in PowerShell. It stands on a line of its own, to be copied.
-REMOVE = "\n    uv run canticle remove {only}"
+REMOVE = "\n    uv run --package canticle canticle remove {only}"
 STILL_LOCAL = "{title} is published now, and you still have the local version. {online} {remove}"
 TWICE = "You are subscribed already; until you remove the local one, the game lists it twice."
 ONLINE = "Get it online: {address} (Subscribe)."

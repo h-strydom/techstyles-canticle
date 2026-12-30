@@ -9,6 +9,7 @@ from canticle.arguments import Typed, parse
 from canticle.asker import Terminal
 from canticle.menu import ALL, menu
 from canticle.names import UnknownNameError, matched_all
+from canticle.options import TYPED
 from canticle.status import status
 from userfolder.profile import NoProfileError
 
@@ -45,7 +46,7 @@ def _menu(typed: Typed) -> int:
     if sys.stdin.isatty() and sys.stdout.isatty():
         return menu(Terminal(), typed.options())
     _ = _status(typed)
-    print("\nThe words: uv run canticle --help")
+    print(f"\nThe words: {TYPED} --help")
     return 0
 
 

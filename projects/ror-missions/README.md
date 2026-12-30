@@ -20,13 +20,13 @@ The campaigns of Age of Empires: Definitive Edition (AoE1 DE), playable in Retur
 
 ## Play
 
-On your Windows PC, with Age of Empires II: Definitive Edition, Return of Rome and [uv](https://docs.astral.sh/uv/): close the game, and run `uv run canticle install --all` in the top folder of the repository, or double-click [canticle.cmd](../../canticle.cmd) and choose ([canticle](../../cli/README.md)). It needs no AoE1 DE.
+On your Windows PC, with Age of Empires II: Definitive Edition, Return of Rome and [uv](https://docs.astral.sh/uv/): close the game, and run `uv run --package canticle canticle install --all` in the top folder of the repository, or double-click [canticle.cmd](../../canticle.cmd) and choose ([canticle](../../cli/README.md)). It needs no AoE1 DE.
 
 After an update, `git take` does the same by itself ([decision 0020](../../standards/decisions/0020-git-take-installs.md)). It prints what is new, and a version: the number of commits that it holds (`git rev-list --count HEAD`). A report names the version that was played. This lists which commit each one was: `git log --first-parent -40 --format=%h | while read c; do echo "$(git rev-list --count $c) $c"; done`. Run `uv run check --setup` once to get that. When it cannot install, for example while the game runs, it says so, and the update still counts: close the game and run `git take` again.
 
 It builds the finished campaigns and puts each as a mod into your user folder, except those that are [published](#published-campaigns). So far the finished ones are Reign of the Hittites, Ascent of Egypt, Glory of Greece, Voices of Babylon and Yamato. A campaign that is up to date is not built again. What you took out with `remove` stays out: `git take` says so and does not bring it back, until you install by hand. An earlier version that it installed is replaced, and no other mod is touched, also not a copy of ours under another name. A folder of the same name that you unpacked from a zip by hand is taken over, when it holds nothing but files of our mod. It deletes no work of yours: a folder with a file that you added stays, and the command says which. A mod with a changed file goes to `mods/canticle-kept`. It says how to switch a mod on in the game, which you do once. The first time, uv downloads Python and some libraries.
 
-| To | Type after `uv run canticle` |
+| To | Type after `uv run --package canticle canticle` |
 |---|---|
 | install one campaign, also an unfinished one | `install egypt` |
 | take our campaigns out again | `remove --all`, or `remove egypt` |
@@ -40,9 +40,9 @@ A campaign is finished when [screens.json](src/ror_missions/screens.json) says `
 
 Reign of the Hittites is [on the mod site](https://www.ageofempires.com/mods/details/616710/): subscribe there and play that one ([decision 0040](../../standards/decisions/0040-published-campaigns-are-played-online.md)). `git take` neither builds nor updates it, and it removes nothing. While you still have a local copy, the last line of each take says so and gives the command:
 
-    uv run canticle remove hittites
+    uv run --package canticle canticle remove hittites
 
-A copy in which you changed a file moves to `mods/canticle-kept`. To try a version that is not published yet, run `uv run canticle install hittites`. When you are subscribed too, the game then lists the campaign twice, until you remove the local one again.
+A copy in which you changed a file moves to `mods/canticle-kept`. To try a version that is not published yet, run `uv run --package canticle canticle install hittites`. When you are subscribed too, the game then lists the campaign twice, until you remove the local one again.
 
 A newly published campaign is one more entry in [live.json](src/ror_missions/live.json).
 

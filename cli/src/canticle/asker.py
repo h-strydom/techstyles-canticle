@@ -11,6 +11,7 @@ from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent, merge_key_bin
 from prompt_toolkit.keys import Keys
 from prompt_toolkit.output import ColorDepth, Output
 from prompt_toolkit.styles import Style
+from questionary.prompts.common import InquirerControl
 
 # One colour, for what is chosen. All else is plain.
 STYLE = Style(
@@ -47,8 +48,23 @@ def _go_back(event: KeyPressEvent) -> None:
     event.app.exit(result=None)
 
 
-def _with_back(question: questionary.Question) -> object:
-    keys = KeyBindings()
+def _take_the_marked(question: questionary.Question, keys: KeyBindings) -> None:
+    """Let Enter with nothing ticked take the marked line. Else it looks done, and nothing happens."""
+    (lines,) = (each for each in question.application.layout.find_all_controls() if isinstance(each, InquirerControl))
+
+    def enter(event: KeyPressEvent) -> None:
+        ticked = [str(each.value) for each in lines.get_selected_values()]
+        if not ticked:
+            lines.selected_options = [cast("object", lines.get_pointed_at().value)]
+            ticked = [str(each.value) for each in lines.get_selected_values()]
+        lines.is_answered = True
+        event.app.exit(result=ticked)
+
+    _ = keys.add(Keys.ControlM, eager=True)(enter)
+
+
+def _with_back(question: questionary.Question, keys: KeyBindings | None = None) -> object:
+    keys = keys or KeyBindings()
     for key in (Keys.Escape, "q"):
         _ = keys.add(key, eager=True)(_go_back)
     application = question.application
@@ -86,8 +102,10 @@ class Terminal:
             [questionary.Choice(each.label, each.value, checked=each.checked) for each in choices],
             qmark="",
             pointer=">",
-            instruction="(Space chooses, Enter takes; Esc or q goes back)",
+            instruction="(Enter takes the marked line, Space ticks several; Esc or q goes back)",
             style=STYLE,
             **self._settings(),  # pyright: ignore[reportArgumentType] they go to the Application
         )
-        return cast("list[str] | None", _with_back(question))
+        keys = KeyBindings()
+        _take_the_marked(question, keys)
+        return cast("list[str] | None", _with_back(question, keys))

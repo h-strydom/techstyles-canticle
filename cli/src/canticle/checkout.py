@@ -1,8 +1,10 @@
 """This copy of the repository: its version, what it can take, and the commands that stay its own."""
 
+import shutil
 import subprocess
 from pathlib import Path
 
+from canticle.options import TYPED
 from ror_missions.news import ROOT, said_by_git, version
 
 THERE = "refs/remotes/agents/main"  # Where `git take` takes from, as far as the last fetch saw it.
@@ -24,7 +26,7 @@ def summary(root: Path = ROOT) -> str:
     said = f"Canticle, version {number}." if number else "Canticle, version unknown (no git here)."
     newer = said_by_git(root, "rev-list", "--count", f"HEAD..{THERE}", "--") if number else None
     if newer and int(newer):
-        said += f" Version {version(root, THERE)} is there to take: uv run canticle update"
+        said += f" Version {version(root, THERE)} is there to take: {TYPED} update"
     return said
 
 
@@ -37,6 +39,9 @@ def _run(words: list[str], root: Path) -> int:
 
 
 def update(*, dry_run: bool, root: Path = ROOT) -> int:
+    if not shutil.which("git"):
+        print("There is no git here, so nothing can be taken. Install git, and open a new terminal.")
+        return 2
     if not said_by_git(root, "config", "--get", "alias.take"):
         print("This copy has no `git take`. Update it with: git pull")
         return 2

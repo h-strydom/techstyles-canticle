@@ -8,14 +8,14 @@ The player's folder of the game, `Games/Age of Empires 2 DE/<a long number>`.
 
 ## Clear the game
 
-Close the game, and run `uv run canticle clear` in the top folder, or choose it in the menu of [canticle](../../cli/README.md). It lists what it found, and moves it only after you type `yes`.
+Close the game, and run `uv run --package canticle canticle clear` in the top folder, or choose it in the menu of [canticle](../../cli/README.md). It lists what it found, and moves it only after you type `yes`.
 
 | To | Type |
 |---|---|
-| clear all kinds | `uv run canticle clear` |
-| clear some kinds | `uv run canticle clear scenarios campaigns datamods banks`, with any of these words |
-| see what would happen | `uv run canticle clear --dry-run` |
-| put back what the last run took out | `uv run canticle put-back` |
+| clear all kinds | `uv run --package canticle canticle clear` |
+| clear some kinds | `uv run --package canticle canticle clear scenarios campaigns datamods banks`, with any of these words |
+| see what would happen | `uv run --package canticle canticle clear --dry-run` |
+| put back what the last run took out | `uv run --package canticle canticle put-back` |
 | choose the user folder | `--profile NUMBER` |
 
 | Kind | What it is |
@@ -31,6 +31,6 @@ Never touched: saved games, recordings, hotkeys, xs and random map folders, subs
 
 ## The campaign bank
 
-The saved choices of the game's own campaigns stay, and the list says how many. `uv run canticle clear banks --official` takes them too. The file names only the campaign, so a campaign counts as custom only when a campaign file of its name is in your folder or its mods, also one that was cleared before. Values of a campaign that is found nowhere stay as well, and are named: `--unknown` takes them.
+The saved choices of the game's own campaigns stay, and the list says how many. `uv run --package canticle canticle clear banks --official` takes them too. The file names only the campaign, so a campaign counts as custom only when a campaign file of its name is in your folder or its mods, also one that was cleared before. Values of a campaign that is found nowhere stay as well, and are named: `--unknown` takes them.
 
 The bank is not a file of its own. It stands in `profile/Player.nfp`, among settings and progress. The tool removes the saved values only, and keeps a copy of the whole file as `Player.nfp.before` in the dated folder. A file of another form is left alone. The form is described in [bank.py](src/userfolder/bank.py). That the game loads a file that we have packed again is not yet tried. When it does not, close the game and copy `Player.nfp.before` back over it. Steam Cloud or the game's server may bring old values back.

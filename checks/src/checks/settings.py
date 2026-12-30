@@ -109,7 +109,7 @@ KNOWN_FILES = frozenset(
         *("package-lock.json", "tsconfig.json", "biome.json", ".oxlintrc.json", ".npmrc"),
         # Git starts its hooks with its own small shell, also on Windows. They only start the check command.
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
-        # A player double-clicks it on Windows. It only starts `uv run canticle`; `private` and `secrets` read it.
+        # A player double-clicks it on Windows. It only starts the command `canticle`; `private` and `secrets` read it.
         "canticle.cmd",
         # `git take` runs it with git's own sh. It only starts the install command (decision 0020).
         "after-take.sh",

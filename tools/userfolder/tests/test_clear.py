@@ -289,7 +289,7 @@ def test_a_run_with_something_in_the_way_does_not_hide_the_older_one(
     _write(profile, TAKEN[4], b"new")
     _ = capsys.readouterr()
     assert _run(profile, "--put-back") == 0
-    assert f"uv run canticle put-back {newest}" in capsys.readouterr().out
+    assert f"uv run --package canticle canticle put-back {newest}" in capsys.readouterr().out
     assert _run(profile, "--put-back") == 0
     assert (profile / SCENARIO).is_file()
     shutil.rmtree(profile / DATA)

@@ -1,16 +1,16 @@
 @echo off
 rem Double-click: opens the menu that installs, removes and clears.
 rem Words go through, for example: canticle.cmd install egypt
-pushd "%~dp0"
-where uv >nul 2>nul
-if errorlevel 1 goto no_uv
-uv run canticle %*
-set "result=%errorlevel%"
-goto done
-:no_uv
-echo The program uv is missing. Install it from https://docs.astral.sh/uv/ and then start this file again.
-set "result=1"
-:done
-popd
-pause
-exit /b %result%
+rem One block, which cmd reads as a whole: an update can replace this file while it runs.
+(
+    pushd "%~dp0"
+    where uv >nul 2>nul
+    if errorlevel 1 (
+        echo The program uv is missing. Install it from https://docs.astral.sh/uv/ and then start this file again.
+    ) else (
+        uv run --package canticle canticle %*
+    )
+    popd
+    pause
+    exit /b
+)

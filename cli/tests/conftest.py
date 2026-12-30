@@ -4,10 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from canticle import status
-from ror_missions import install
+from canticle import campaigns, status
+from ror_missions import command, install
 from ror_missions.campaigns import Mission
+from ror_missions.live import Live
 from userfolder import command as userfolder_command
+
+# Made up, so that publishing a campaign changes no test.
+PUBLISHED = Live("reign-of-the-hittites", 616710, "Reign of the Hittites", "hittites", "https://example.invalid/1")
 
 
 def _build(missions: tuple[Mission, ...], _game: Path, work: Path) -> Path:
@@ -44,6 +48,14 @@ def profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runs: list[bool]) -
     def fine(_campaign: str, _game: Path) -> None:
         pass
 
+    for module in (install, campaigns):
+        monkeypatch.setattr(module, "live_campaigns", lambda: [PUBLISHED])
+
+    def here(words: list[str]) -> int:
+        """Run the installer in this process, where its stand-ins are."""
+        return command.main(words[words.index("ror_missions") + 1 :])
+
+    monkeypatch.setattr(campaigns, "_waited", here)
     monkeypatch.setattr(install, "find_game", found)
     monkeypatch.setattr(install, "inputs_of", inputs)
     monkeypatch.setattr(install, "check", fine)

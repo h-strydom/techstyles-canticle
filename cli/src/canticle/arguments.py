@@ -3,21 +3,21 @@
 import argparse
 from collections.abc import Sequence
 
-from canticle.options import Options
+from canticle.options import TYPED, Options
 
-HELP = """\
+HELP = f"""\
 Installs and removes the parts of Canticle, and clears the game. Without a word it opens a menu.
+The words stand after: {TYPED}
 
 examples:
-  uv run canticle                          status and menu
-  uv run canticle status
-  uv run canticle install egypt            one or more names, finished or not
-  uv run canticle install --all            all finished campaigns
-  uv run canticle remove hittites          or remove --all
-  uv run canticle clear                    or clear scenarios campaigns datamods banks
-  uv run canticle put-back                 what the last clear took out
-  uv run canticle update                   what git take does
-  uv run canticle setup                    for development, and: canticle dev
+  status
+  install egypt            one or more names, finished or not
+  install --all            all finished campaigns
+  remove hittites          or remove --all
+  clear                    or clear scenarios campaigns datamods banks
+  put-back                 what the last clear took out
+  update                   what git take does
+  setup                    for development, and: dev
 """
 
 
@@ -49,12 +49,12 @@ def parse(arguments: Sequence[str] | None) -> Typed:
     shared = _shared()
     parser = argparse.ArgumentParser(
         prog="canticle",
-        usage="uv run canticle [word] [names] [options]",
+        usage=f"{TYPED} [word] [names] [options]",
         description=HELP,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         parents=[shared],
     )
-    words = parser.add_subparsers(dest="what", title="words", metavar="word", prog="uv run canticle")
+    words = parser.add_subparsers(dest="what", title="words", metavar="word", prog=TYPED)
 
     def word(name: str, text: str) -> argparse.ArgumentParser:
         return words.add_parser(name, help=text, description=text, parents=[shared])

@@ -1,6 +1,8 @@
 """The campaigns of `ror-missions`, as a part. All work is done by its own command."""
 
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 from canticle.options import Options
@@ -38,11 +40,25 @@ def states(mods: Path) -> list[State]:
     return [_state(mods, thing, numbers.get(thing.title)) for thing in things()]
 
 
-def _ror_missions(words: list[str]) -> int:
-    # Imported late: Windows cannot replace a loaded compiled library, and `git take` from the menu may have to.
-    from ror_missions.command import main  # noqa: PLC0415 it loads compiled libraries, see above
+def _waited(words: list[str]) -> int:
+    """Run a process to its end, also through Ctrl+C: it gets that too, and has to tidy up before it goes."""
+    stopped = False
+    with subprocess.Popen(words) as child:
+        while True:
+            try:
+                done = child.wait()
+                break
+            except KeyboardInterrupt:
+                stopped = True
+    if stopped:
+        raise KeyboardInterrupt
+    return done
 
-    return main(["install", *words])
+
+def _ror_missions(words: list[str]) -> int:
+    # A process of its own, so that this one holds no compiled library that a take from the menu has to replace.
+    _ = sys.stdout.flush()
+    return _waited([sys.executable, "-m", "ror_missions", "install", *words])
 
 
 def _only(titles: tuple[str, ...]) -> list[str]:

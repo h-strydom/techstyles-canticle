@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from canticle import checkout, clearing, registry
 from canticle.asker import Asker, Choice
-from canticle.options import Options
+from canticle.options import TYPED, Options
 from canticle.parts import State
 from canticle.status import status
 from userfolder.kinds import Kind
@@ -111,7 +111,7 @@ def menu(ask: Asker, options: Options) -> int:
             if done or options.dry_run:
                 continue
             # The code that runs here is the old one now.
-            print("For the menu of the new version, start it again: uv run canticle")
+            print(f"For the menu of the new version, start it again: {TYPED}")
             return 0
         if chosen and DOERS[chosen](ask, options):
             print()

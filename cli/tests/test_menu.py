@@ -125,7 +125,14 @@ def test_one_is_chosen_with_arrows(keys: str, chosen: str | None) -> None:
 
 @pytest.mark.parametrize(
     ("keys", "chosen"),
-    [(SPACE + DOWN + DOWN + SPACE + ENTER, ["a", "c"]), (ENTER, []), (ESCAPE, None), (SPACE + "q", None)],
+    [
+        (SPACE + DOWN + DOWN + SPACE + ENTER, ["a", "c"]),
+        (SPACE + DOWN + ENTER, ["a"]),
+        (ENTER, ["a"]),
+        (DOWN + ENTER, ["b"]),
+        (ESCAPE, None),
+        (SPACE + "q", None),
+    ],
 )
 def test_several_are_ticked_with_space(keys: str, chosen: list[str] | None) -> None:
     assert _typed(keys, several=True) == chosen

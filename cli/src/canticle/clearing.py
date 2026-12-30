@@ -2,11 +2,11 @@
 
 from collections.abc import Sequence
 
-from canticle.options import Options
+from canticle.options import TYPED, Options
 from userfolder.command import main
 from userfolder.kinds import Kind
 
-STOPPED = "A clear that was stopped in the middle is undone with: uv run canticle put-back"
+STOPPED = f"A clear that was stopped in the middle is undone with: {TYPED} put-back"
 
 
 def clear(words: Sequence[str], options: Options) -> int:
