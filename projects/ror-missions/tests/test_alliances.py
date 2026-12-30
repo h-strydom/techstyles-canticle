@@ -48,6 +48,12 @@ def test_you_can_fight_whom_you_must_defeat_and_convert_whom_only_a_priest_wins(
     assert not cannot_convert(his), f"{name}: your allies {cannot_convert(his)} can only be won over by a Priest"
 
 
+@pytest.mark.parametrize("name", MISSIONS)
+def test_alliances_are_locked_unless_you_have_to_change_them(name: str, built: dict[str, Built]) -> None:
+    needed = bool(built[name].later)  # A war that a trigger can begin is one that you can begin by hand.
+    assert built[name].locked is not needed
+
+
 def test_every_reason_says_something() -> None:
     named = {why for name in MISSIONS for why in alliances.lines(name).values()}
     assert named

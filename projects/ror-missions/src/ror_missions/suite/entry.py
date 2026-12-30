@@ -45,3 +45,4 @@ class Entry:
     build: Callable[[Cell], None]
     enemies: tuple[tuple[Part, Part], ...] = ()
     broken: bool = False  # It has to come out as failed. Otherwise the suite cannot find a failure.
+    locked: bool = False  # Its map locks the alliances, so it shares one only with others that do.

@@ -25,6 +25,7 @@ class Built:
     owners: dict[int, int]  # The player of each object.
     your_kinds: frozenset[int]
     triggers: tuple[Read, ...]
+    locked: bool
 
 
 def built_of(reading: Reading) -> Built:
@@ -47,6 +48,7 @@ def built_of(reading: Reading) -> Built:
         owners=reading.owners,
         your_kinds=frozenset(each.kind for each in written.objects if each.owner == YOU),
         triggers=triggers,
+        locked=reading.locked,
     )
 
 

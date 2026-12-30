@@ -30,6 +30,7 @@ from ror_missions.goals import (
 )
 from ror_missions.handover import hand_over
 from ror_missions.joined import Screen
+from ror_missions.kept_off import keep_off
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
@@ -44,6 +45,7 @@ from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
+from ror_missions.unshared import part_all
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -562,4 +564,6 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     find_fish(scenario, original)
     hit_buildings_harder(scenario, you(original).number, comfort.against_buildings)
     grant(scenario, original, mission)
+    keep_off(scenario, mission)
+    part_all(scenario, mission)
     return reader

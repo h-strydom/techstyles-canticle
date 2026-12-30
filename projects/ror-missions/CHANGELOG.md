@@ -23,6 +23,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 ### Added
 
 - The player's Horse Archers and Composite Bowmen do 5 more damage to buildings.
+- Capture: three Villagers live in the big village of your ally.
 - A wave stopped at a closed wall or gate for half a minute, without fighting, attacks it.
 - At a wall, melee units attack one piece together, and archers shoot towers and defenders.
 - A wave that breaks through a wall attacks towers first.
@@ -41,6 +42,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Island Hopping: red trains nothing and attacks only with the ships it starts with.
 - Objectives say who must survive, and Xenophon's March counts the first villagers alive.
 - The Assassins: both Blind Lame Priests and the Light Transport join only when you reach them.
+- Alliances are locked in every mission except Coup.
 - A defeated enemy without villagers holds out only with a Town Center and resources for a villager or soldier.
 - A defeated enemy with waves and 3 or more soldiers, or warships if it sails, attacks once, then resigns.
 - A defeated enemy with fewer than 3 of them resigns at once.
@@ -56,6 +58,9 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- Capture: your ally Villagers is no longer defeated at the start.
+- Capture: your Temple trains no Priest and researches nothing.
+- Capture: you and your ally Villagers do not share sight.
 - Landed enemy Slingers march on, except in Voices of Babylon.
 
 ### Removed

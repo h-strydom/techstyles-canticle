@@ -15,6 +15,7 @@ from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
 from ror_missions.boat_wood import boat_wood, until_the_transport, wood_of_the_landings
 from ror_missions.bowmen import spared_wait
+from ror_missions.changes import only_live_there
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
@@ -403,7 +404,9 @@ def _better(player: Player, settings: Settings) -> dict[str, int]:
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    return script("still") if settings is None else script_of(original, mission, number, settings)
+    if settings is not None:
+        return script_of(original, mission, number, settings)
+    return script("still") + (script("idle") if number in only_live_there(mission) else "")
 
 
 def script_of(original: Original, mission: str, number: int, settings: Settings) -> str:

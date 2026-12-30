@@ -77,7 +77,12 @@ def planned(entries: Sequence[Entry]) -> list[list[Entry]]:
     for entry in entries:
         for tests in maps:
             more = [*tests, entry]
-            if len(more) <= MOST_LINES and len(_people(more)) <= PLAYERS and _size(more):
+            if (
+                entry.locked == tests[0].locked
+                and len(more) <= MOST_LINES
+                and len(_people(more)) <= PLAYERS
+                and _size(more)
+            ):
                 tests.append(entry)
                 break
         else:
@@ -115,6 +120,9 @@ def built(entries: Sequence[Entry]) -> Map:
     if size is None or len(people) > PLAYERS:
         raise ValueError("These tests do not fit on one map.")
     scenario = for_rome(size, [part.seat for part in people])
+    if len({entry.locked for entry in entries}) > 1:
+        raise ValueError("Locked and unlocked tests cannot share a map.")
+    scenario.option_manager.lock_teams = entries[0].locked
     seats: dict[object, int] = {part: number for number, part in enumerate(people, start=1)}
     for one, other, stance in _stances(entries):
         set_stance(scenario, seats[one], seats[other], stance)
