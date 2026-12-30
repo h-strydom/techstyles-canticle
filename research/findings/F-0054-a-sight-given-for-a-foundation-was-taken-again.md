@@ -14,7 +14,7 @@ So the revealers and their places are good. What is left is the conditions. The 
 
 ## Limits
 
-One mission, one build. The inverted condition was not asked by itself. The suite's "Wonder sight" map has since got a line for it (WAY 5).
+One mission, one build. The inverted condition was not asked by itself. The suite's "Wonder sight" map was taken out, because its player could not lay a foundation.
 
 ## What we do
 

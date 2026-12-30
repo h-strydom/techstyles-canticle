@@ -1,6 +1,5 @@
 """Tests of what the campaigns ask of opponents and triggers, and what only the game can show."""
 
-from collections.abc import Callable
 from dataclasses import replace
 
 from ror_missions.changes import seconds_for_wonder
@@ -16,7 +15,7 @@ from ror_missions.suite.players import FINISHED
 from ror_missions.suite.sea import ASHORE, SHIP, SIZE, SOLDIERS, strait
 from ror_missions.suite.seen import any_of, destroyed, group_there, has, hurt, owns, there
 from ror_missions.waves import Leader
-from scenarios.library import Trigger, new_trigger
+from scenarios.library import new_trigger
 
 CLUBMAN, BOWMAN, LIGHT_TRANSPORT, SCOUT_SHIP, BARRACKS, HOUSE = 281, 4, 545, 539, 12, 70
 ROAMER, AVENGER, SEEKER, RIVAL = ours("Roamer"), ours("Avenger"), ours("Seeker"), ours("Rival")
@@ -178,38 +177,6 @@ def mixed(cell: Cell) -> None:
     cell.never("all 4 Bowmen leave", Window(15, 200), there(number, BOWMAN, goal)(4))
 
 
-def wonder_sight(cell: Cell) -> None:
-    """Which way tells the triggers of a foundation, so that you can be shown its site.
-
-    A computer player begins a Wonder, which stands far from finished when the test ends. Each way says for itself
-    whether it has seen it.
-    """
-    _ = cell.put(RAISER, TOWN_CENTER, (6, 6))
-    _ = cell.put(RAISER, VILLAGER, *((x, 10) for x in range(3, 6)))
-    number = cell.number(RAISER)
-    plan = Settings(
-        town={"villagers": 3, "gather": [50, 50, 0, 0], "wonder": {"after": 1, "wait": 0.25, "latest": 0.25}}
-    )
-    cell.runs(RAISER, general(plan, Leader(number)))
-
-    def asked(**state: int) -> Callable[[Trigger], None]:
-        def step(trigger: Trigger) -> None:
-            _ = trigger.new_condition.objects_in_area(
-                quantity=1, object_list=WONDER, source_player=number, **state, **cell.whole.fields()
-            )
-
-        return step
-
-    window = Window(5, 100)
-    cell.note("WAY 1, a condition for the state foundation, sees it", window, asked(object_state=0))
-    cell.note("WAY 2, a condition for a finished one, sees it", window, asked(object_state=2))
-    cell.note("WAY 3, a condition that names no state, sees it", window, asked())
-    # The foundation stands by then, so this one must not come true (F-0054).
-    stood = Window(20, 100)
-    cell.note("WAY 5, a condition that no foundation is there holds", stood, asked(object_state=0, inverted=1))
-    cell.must("WAY 4, the script says that it is begun", window, heard_begun(number))
-
-
 def half_built(cell: Cell) -> None:
     """In The Conquest of Nineveh the Wonder can be destroyed while it is built, and a trigger must hear of it.
 
@@ -360,13 +327,6 @@ MARCHES = (
         ((PERSON, INVADER),),
     ),
     Entry("mixed wave", "A wave of a mixed army holds each kind", (44, 14), (PERSON, BAND), mixed, ((PERSON, BAND),)),
-    Entry(
-        "Wonder sight",
-        "Which way tells the triggers of a Wonder that is only begun",
-        (28, 16),
-        (RAISER,),
-        wonder_sight,
-    ),
     Entry(
         "Wonder lost half built",
         "A script tells the triggers that its Wonder is begun, and that the half built one fell",

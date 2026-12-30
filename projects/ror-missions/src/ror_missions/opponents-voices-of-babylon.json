@@ -18,12 +18,14 @@
         "leads": "infantry",
         "at": ["villagers", "buildings"],
         "keeps_pace": true,
+        "on_time": true,
         "tour": [[4, 88], [72, 72], [45, 55]]
       }
     },
     "3": {
       "town": {
         "wood": 50,
+        "food": 1000,
         "weak": true,
         "villagers": 10,
         "gather": [60, 40, 0, 0],
@@ -31,7 +33,6 @@
         "ages": {"Tool Age": 10}
       },
       "trains": {"Clubman": 3, "Bowman": 8},
-      "guards": 2,
       "attack": {
         "first": 8,
         "pause": 6,

@@ -252,7 +252,7 @@ def ready(rules: Rules, leads: Leader, settings: Settings) -> None:
 ANEW = ("up-modify-group-flag 0 c: wave", "up-reset-group c: wave")
 
 
-def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> None:
+def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool, on_time: bool) -> None:
     """Say whether the next wave may leave: the last one is over, or only holds it up.
 
     Who is left of an old wave gets no order home. The next wave takes off his number and may take him along.
@@ -261,7 +261,9 @@ def _free(rules: Rules, *, waits_it_out: bool, pressing: bool, wonder: bool) -> 
         return
     for name, goal in {"gl-free": 494, "gl-held": 495, "gl-patience": 276}.items():
         rules.constant(name, goal)
-    if pressing:
+    if on_time:
+        rules.rule(["true"], ["set-goal gl-patience 0", "disable-self"])
+    elif pressing:
         rules.rule(["true"], [f"set-goal gl-patience {PATIENCE}", "disable-self"])
         for fact, seconds in SHORTER.items():
             rules.rule([fact], [f"set-goal gl-patience {seconds}", "disable-self"])
@@ -303,6 +305,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
         rules,
         waits_it_out=not skirmish and not holds,
         pressing=presses(settings),
+        on_time=attack.get("on_time", False),
         wonder="wonder" in settings.get("town", {}),
     )
     when = [
