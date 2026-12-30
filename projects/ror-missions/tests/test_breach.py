@@ -10,13 +10,14 @@ from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
 
+import pytest
 from rule_facts import of_goals
 
 from ror_missions.opponents import script_of
 from ror_missions.walled import made
 
-INFANTRY, ARCHER, WALL, TOWER, VILLAGER = 906, 900, 927, 952, 904
-NAMES = {"gl-order": 0, "gl-left": 0}
+INFANTRY, ARCHER, WALL, TOWER, VILLAGER, BUILDING, SIEGE = 906, 900, 927, 952, 904, 903, 913
+HITPOINTS = "10"
 type Spot = tuple[int, int]
 
 
@@ -27,18 +28,14 @@ def _script(variant: str = "plain") -> str:
 
 
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
-    pairs = cast("list[tuple[str, str]]", re.findall(r"\(defconst (gl-[\w-]+) (\d+)\)", text))
-    constants = dict(pairs)
+    """Give the rules of the breach, which stand in one piece in front of the older order onto a wall."""
+    part = text[text.index("(defconst gl-breach-x") : text.index("; The first ability")]
     found: list[tuple[list[str], list[str]]] = []
-    for rule in text.split("(defrule")[1:]:
-        body = rule.split("\n)")[0]
-        if "gl-breach" not in body:
-            continue
-        for name in sorted(constants, key=len, reverse=True):
-            if not name.startswith("gl-breach") and name not in {"gl-order", "gl-left"}:
-                body = re.sub(rf"{name}(?![\w-])", name, body)
+    passes = cast("list[str]", re.findall(r"\(defconst breach-passes (\d+)\)", part))
+    for rule in part.replace("c:>= breach-passes", f"c:>= {passes[0]}").split("(defrule")[1:]:
         facts, actions = (
-            cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)) for part in body.split("=>")
+            cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE))
+            for side in rule.split("\n)")[0].split("=>")
         )
         found.append((facts, actions))
     return found
@@ -46,13 +43,23 @@ def _rules(text: str) -> list[tuple[list[str], list[str]]]:
 
 @dataclass
 class _Wave:
-    """The wave, where its first man stands, and what there is to see."""
+    """The wave, where its first man stands, and what there is to see.
+
+    `up-target-objects 1` sends at what `up-set-target-object` chose last, and 0 at the list of the search.
+    """
 
     at: Spot = (60, 60)
     goal: Spot = (90, 60)
     walls: set[Spot] = field(default_factory=set)
     towers: set[Spot] = field(default_factory=set)
     villagers: set[Spot] = field(default_factory=set)
+    soldiers: set[Spot] = field(default_factory=set)
+    houses: set[Spot] = field(default_factory=set)
+    busy: set[int] = field(default_factory=set)  # The classes of the wave that do something.
+    hitpoints: dict[Spot, int] = field(default_factory=dict)
+    chosen: tuple[int, Spot] | None = None  # It stays chosen until another is, over rules and passes.
+    home: bool = False
+    left: int = 0
     men: tuple[int, ...] = (INFANTRY, ARCHER)
     goals: dict[str, int] = field(default_factory=dict)
     local: list[int] = field(default_factory=list)
@@ -69,6 +76,8 @@ class _Wave:
         fixed = {"gl-moved": self.moved, "gl-distance": int(math.dist(self.at, self.goal))}
         if word in fixed:
             return fixed[word]
+        if word == "gl-left":
+            return self.left
         return self.goals.get(word, 0) if word.startswith("gl-") else int(word)
 
     def _place(self, name: str) -> Spot:
@@ -85,6 +94,8 @@ class _Wave:
             case ["timer-triggered", _]:
                 return True
             case ["up-set-target-object", "2", "c:", "0"]:
+                if self.remote:
+                    self.chosen = self.remote[0]
                 return bool(self.remote)
             case ["up-group-size", *_]:
                 return True
@@ -104,8 +115,8 @@ class _Wave:
                 self.centre = self._place(name)
             case ["up-filter-distance", "c:", "-1", "c:", far]:
                 self.radius = int(far)
-            case ["up-find-remote", "c:", kind, "c:", _]:
-                self._find(int(kind))
+            case ["up-find-remote", "c:", kind, "c:", most]:
+                self._find(int(kind), int(most))
             case ["up-clean-search", "2", *_]:
                 self.remote.sort(key=lambda each: math.dist(each[1], self.centre))
             case ["up-remove-objects", *rest]:
@@ -115,9 +126,11 @@ class _Wave:
             case _:
                 raise ValueError(words)
 
-    def _find(self, kind: int) -> None:
-        things = {WALL: self.walls, TOWER: self.towers, VILLAGER: self.villagers}.get(kind, set())
-        near = sorted(each for each in things if math.dist(each, self.centre) <= self.radius)
+    def _find(self, kind: int, most: int) -> None:
+        things = {WALL: self.walls, TOWER: self.towers, VILLAGER: self.villagers}
+        things |= {INFANTRY: self.soldiers, BUILDING: self.houses}
+        # The game promises no order: a search for few can give the neighbours of the one that is meant.
+        near = sorted(each for each in things.get(kind, set()) if math.dist(each, self.centre) <= self.radius)[:most]
         self.remote += [(kind, each) for each in near]
         for each in near:
             _ = self.numbers.setdefault(each, len(self.numbers) + 1)
@@ -128,6 +141,10 @@ class _Wave:
                 pass
             case ["1", "2", "==", kind]:
                 self.local = [each for each in self.local if str(each) != kind]
+            case ["1", "2", "!=", kind]:
+                self.local = [each for each in self.local if str(each) == kind]
+            case ["1", "5", "==", "-1"]:
+                self.local = [each for each in self.local if each in self.busy]
             case ["2", "0", "g:!=", name]:
                 self.remote = [each for each in self.remote if self.numbers[each[1]] == self._value(name)]
             case _:
@@ -146,7 +163,11 @@ class _Wave:
             case ["up-get-point", "12", name]:
                 self.goals[name], self.goals[f"{name}-y"] = self.remote[0][1]
             case ["up-get-object-data", "0", name]:
-                self.goals[name] = self.numbers[self.remote[0][1]]
+                assert self.chosen
+                self.goals[name] = self.numbers[self.chosen[1]]
+            case ["up-get-object-data", data, name] if data == HITPOINTS:
+                assert self.chosen
+                self.goals[name] = self.hitpoints.get(self.chosen[1], 100)
             case ["up-get-point-distance", one, other, name]:
                 self.goals[name] = int(math.dist(self._place(one), self._place(other)))
             case _:
@@ -157,9 +178,13 @@ class _Wave:
         match words:
             case ["disable-self"]:
                 self.off.add(rule)
-            case ["up-target-objects", *_]:
-                if self.remote:
-                    self.orders += [(man, self.remote[0][0]) for man in self.local]
+            case ["up-target-objects", option, *_]:
+                aims = self.remote[:1] if option == "0" else [self.chosen] if self.chosen else []
+                self.orders += [(man, kind) for man in self.local for kind, _ in aims]
+            case ["up-target-point", "gl-home-x", *_]:
+                self.home = True
+            case ["up-modify-group-flag" | "up-reset-group", *_]:
+                pass
             case ["set-goal" | "up-modify-goal" | "up-get-point" | "up-get-point-distance" | "up-get-object-data", *_]:
                 self._set(words)
             case _:
@@ -171,12 +196,22 @@ class _Wave:
         assert rules
         self.orders = []
         for _ in range(count):
-            self.goals["gl-order"] = 1
-            for place, (facts, actions) in enumerate(rules):
-                if place not in self.off and all(self._true(fact) for fact in facts):
-                    for action in actions:
-                        self._do(action, place)
+            # In the pass after a pick, start.per turns the 2 into 1 and wave.per turns that into 0, both in front.
+            self.left = 0
+            self._pass(rules)
         return self.orders
+
+    def new_wave(self, *, variant: str = "plain") -> None:
+        """Play the pass of a pick: the pick stands in front of these rules and says 2."""
+        self.left, self.home, self.orders = 2, False, []
+        self._pass(_rules(_script(variant)))
+
+    def _pass(self, rules: list[tuple[list[str], list[str]]]) -> None:
+        self.goals["gl-order"] = 1
+        for place, (facts, actions) in enumerate(rules):
+            if place not in self.off and all(self._true(fact) for fact in facts):
+                for action in actions:
+                    self._do(action, place)
 
 
 def _closed() -> _Wave:
@@ -216,3 +251,51 @@ def test_once_the_piece_is_gone_the_wave_goes_on_and_takes_the_tower() -> None:
 def test_a_wave_that_sees_no_wall_gets_no_order_of_these_rules() -> None:
     wave = _Wave(towers={(63, 60)}, villagers={(62, 60)})
     assert not wave.passes(20)
+
+
+def test_a_new_wave_knows_nothing_of_the_wall_that_the_last_one_broke() -> None:
+    wave = _closed()
+    _ = wave.passes(6)
+    wave.walls.clear()
+    _ = wave.passes(3)
+    wave.new_wave()
+    assert not wave.passes(20)
+
+
+def test_a_wave_before_a_wall_that_it_cannot_reach_goes_home_after_about_two_minutes() -> None:
+    wave = _closed()
+    _ = wave.passes(15)
+    assert not wave.home
+    _ = wave.passes(15)
+    assert wave.home
+
+
+def test_a_wave_that_is_bringing_a_piece_down_stays() -> None:
+    wave = _closed()
+    for left in range(60, 0, -1):
+        wave.hitpoints = dict.fromkeys(wave.walls, left)
+        _ = wave.passes(1)
+    assert not wave.home
+
+
+def test_a_wave_that_stops_now_and_then_on_its_way_breaks_nothing() -> None:
+    wave = _closed()
+    for moved in (0, 6, 0, 0, 6, 0, 0, 0, 6, 0, 0, 6):
+        wave.moved = moved
+        assert not wave.passes(1)
+
+
+@pytest.mark.parametrize(
+    "fight",
+    [
+        {"soldiers": {(67, 60)}},  # Beside an open road.
+        {"villagers": {(66, 62)}},
+        {"houses": {(66, 58)}},
+        {"men": (SIEGE, INFANTRY), "busy": {SIEGE}},  # A thrower shoots at what is farther off.
+    ],
+)
+def test_a_wave_that_stands_to_fight_beside_a_wall_leaves_the_wall_alone(fight: dict[str, object]) -> None:
+    wave = _closed()
+    for name, value in fight.items():
+        setattr(wave, name, value)
+    assert not [each for each in wave.passes(20) if each[1] == WALL]

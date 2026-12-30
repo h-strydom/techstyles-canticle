@@ -4,7 +4,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "0b8a60a19889632f7820a44e66d6faf616a4f3dce2c58b10f429adb83376198c",
+      "2": "25ab2d288c544e89b27905758fb55c44b07cd8abeef4d14c19145897403e3592",
       "3": "a2a68b6e01948e07109402bf1c99f376af19ddb8faf1d28ee04c94add9282b50"
     },
     "could_have_siege": [
@@ -34,7 +34,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "29ca212a810be557dbbd4dad304aec9bc215ed207027d44e8011b13ec99c025d"
+      "2": "f9f00faf59a1b2b2c1a32c43aef4428325a3f369ae2128621fc6565c56a205bf"
     }
   },
   "voices-of-babylon-5": {
@@ -54,7 +54,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
-      "2": "f20de00b978c83c8df6bf303da6a2c393606b9be42548099dc12b77d8a51a0d4",
+      "2": "30acc545df579e1513e3b105099a465643a76b040039d3e6564b931625201ae9",
       "3": "93851ceb92cf8958d106591bea798dcd12b16f330d1452b8a5635a8ca0cd5547"
     },
     "could_have_siege": [
@@ -67,7 +67,7 @@
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335).",
     "scripts": {
       "2": "f47129ff8b8c46cee7b561296d5602361f38f6e06f66b5b0bf0dc27bb82596d1",
-      "3": "80883178fd3220e5bff98b9981853157c567346fea024a1d09bcbc5389ae3b59"
+      "3": "1d8c3dd5b7416c6a78704ed9f959fa56966b56612bf0ccbbee6964fab2c3b47e"
     }
   }
 }

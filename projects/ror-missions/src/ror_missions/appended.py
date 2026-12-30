@@ -13,7 +13,7 @@ def appended(text: str, original: Original, mission: str, number: int, settings:
     """Return his script with these parts behind it."""
     player = original.players[number - 1]
     if settings.get("attack", {}).get("wall_siege"):
-        text = f"{text}\n{in_numbers(siege_rules())}\n"
+        text = f"{text}\n{in_numbers(siege_rules(settings))}\n"
     if foraging := forage(player, settings, original.width):
         text = f"{text}\n{foraging}\n"
     if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
