@@ -89,7 +89,9 @@ def test_a_town_of_three_villagers_still_trains_its_ships() -> None:
 
 
 def test_the_brown_kibi_come_by_water_alone() -> None:
-    assert re.findall(r"up-find-local c: (\S+)", _leaves("4", 4)) == ["922"]
+    picks = [rule for rule in _rules(_script("4", 4)) if "up-create-group 0 0 c: wave" in rule]
+    assert picks  # Each wave, and his last attack (gives_up.py).
+    assert all(re.findall(r"up-find-local c: (\S+)", rule) == ["922"] for rule in picks)
 
 
 def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
@@ -171,7 +173,9 @@ def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
     }
     assert yours in near
     assert his not in near
-    seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule and "gl-stuck" not in rule]
+    # A wave that stands, fights at a wall or makes a last attack looks around itself, and marches nowhere by that.
+    looks = ("gl-stuck", "gl-breach", "gl-quit")
+    seen = [r for r in _rules(_script("4", 2)) if "up-find-remote c: 904" in r and not any(each in r for each in looks)]
     assert len(seen) == 2  # Whether he leaves, and where to.
     assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)
 
