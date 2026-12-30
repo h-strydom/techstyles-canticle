@@ -94,7 +94,9 @@ Two abilities belong to every general opponent, and no document repeats them. Bo
 
 The owner, 2026-12-29: "no production buildings should also cause a resign. What happens now is it has a full complete town, but no units, no resources, no villagers and it stays in until you defeat every house." A beaten opponent of ours gives up, so that nobody hunts his last House. A message in the middle of the screen says so. He counts as defeated, so this wins no mission that his defeat does not win ([gives_up.py](../src/ror_missions/gives_up.py)). He leaves by resigning alone: nothing of ours destroys, removes or gives away what he leaves standing, so that its Market and Dock may still serve for trade. Seen at ef65ce5: his Dock, Market and Tower stay his, you can trade with the Dock and the Market at war and at peace, and his Tower goes on shooting ([try 107](../tries.md#what-the-tests-answer)).
 
-**Beaten** is one of these, however many Houses and other buildings stand, and Towers too:
+**A town that you are meant to convert** (`converted`, yellow of [Holy Man](voices-of-babylon/1-holy-man.md)) gives up a minute after its last villager, whatever soldiers and stock it has.
+
+Elsewhere **beaten** is one of these, however many Houses and other buildings stand, and Towers too:
 
 - **No villagers and no new one:** he has no Town Center with 50 food, and cannot train a soldier. Not counted for whoever gets [resources from his buildings](#resources-from-buildings).
 - **Nothing that trains:** no Town Center, Barracks, Archery Range, Stable, Siege Workshop, Temple, Academy, Government Center or Dock is left, even with villagers. Only for who had one before.

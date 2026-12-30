@@ -404,3 +404,24 @@ def test_every_defeat_has_a_winner_who_never_resigns(name: str, monkeypatch: pyt
     settled = all_settings().get(name, {})
     for defeat, players in winners.items():
         assert any(str(each) not in settled or "(resign)" not in _script(name, each) for each in players), defeat
+
+
+def test_the_town_that_you_convert_gives_up_although_its_clubmen_stand() -> None:
+    """The owner, 2026-12-30: you convert yellow, it resigns, and then it is you against red."""
+    number, lost = 3, 5 * 60
+    script = _script("voices-of-babylon-1", number)
+    town = _Player(units={"villager": 7, CLUBMAN: 4}, buildings={str(TOWN): 1, str(BARRACKS): 1}, soldiers=4, food=120)
+    town.run(script, lost)
+    assert town.gone_at is None
+    town.units["villager"] = 0
+    town.run(script, lost + 30)
+    assert town.gone_at is None
+    town.units["villager"] = 1  # His food buys one more, which keeps him in no longer.
+    town.run(script, lost + 10 * 60)
+    assert town.gone_at is not None
+    assert town.gone_at <= lost + 2 * 60
+    assert town.signals == [SIGNAL + number]
+
+
+def test_the_town_that_you_convert_sends_no_wave() -> None:
+    assert "up-create-group 0 0 c: wave" not in _script("voices-of-babylon-1", 3)

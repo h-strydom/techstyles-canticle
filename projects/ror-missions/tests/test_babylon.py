@@ -132,7 +132,7 @@ def _his(mission: str, number: int) -> settings.Settings:
     return settings.all_settings()[f"{CAMPAIGN}-{mission}"][str(number)]
 
 
-@pytest.mark.parametrize(("mission", "number"), [("1", 2), ("1", 3)])
+@pytest.mark.parametrize(("mission", "number"), [("1", 2)])
 def test_the_towns_of_holy_man_look_for_you_where_you_may_have_settled(mission: str, number: int) -> None:
     """You start with a Priest and settle far from him. A wave went to his corner and found nobody."""
     original = MISSIONS[mission]
