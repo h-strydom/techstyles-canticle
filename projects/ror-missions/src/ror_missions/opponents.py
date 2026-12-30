@@ -19,7 +19,7 @@ from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
-from ror_missions.gives_up import held_back
+from ror_missions.gives_up import around_the_last_attack
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
 from ror_missions.landing import by_level, by_sea
@@ -449,4 +449,4 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
     text = appended(text, original, mission, number, settings)
     if "calls" in settings:
         text = f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
-    return held_back(text)
+    return around_the_last_attack(text)

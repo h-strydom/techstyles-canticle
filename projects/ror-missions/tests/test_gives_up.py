@@ -673,6 +673,31 @@ def test_nobody_who_attacks_by_ship_can_walk_to_your_town() -> None:
     assert checked
 
 
+def test_the_last_attack_marches_although_the_wave_before_found_nobody() -> None:
+    played, text = _town(), _script("ave-caesar-2", 3)  # Who goes home when he finds nobody.
+    played.run(text, 600)
+    played.units, played.soldiers, played.food, played.can = {}, 12, 0, False
+    played.goals |= {"gl-gave-up": 1}
+    played.run(text, 610)
+    assert played.group == 12
+    assert played.goals["gl-left"] == 2  # As every new wave says.
+    assert played.goals["gl-gave-up"] == 0
+
+
+@pytest.mark.parametrize(("mission", "number"), QUITTERS)
+def test_the_last_attack_forgets_all_that_a_new_wave_forgets(mission: str, number: int) -> None:
+    text = _script(mission, number)
+    if f"set-goal gl-quit-gone {LAST}" not in text:
+        return
+    parts = [rule.partition("\n)")[0].partition("=>") for rule in text.split("(defrule")[1:]]
+    sends = {facts for facts, _, actions in parts if "(set-goal gl-quit-told -1)" in actions}
+    done = "".join(actions for facts, _, actions in parts if facts in sends)
+    for facts, _, actions in parts:
+        if facts.strip() in {"(goal gl-left 1)", "(goal gl-left 2)"} and "set-goal gl-left" not in actions:
+            for action in actions.split("\n"):
+                assert action in done, action
+
+
 def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
     script = str(built([beaten.ENTRY]).scenario.player_manager.players[2].ai_script)  # Gaia, you, then him.
     assert "set-goal gl-quit-gone -2" in script

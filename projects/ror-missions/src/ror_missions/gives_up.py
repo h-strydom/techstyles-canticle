@@ -21,7 +21,7 @@ from ror_missions.our_scripts import Rules, in_numbers
 from ror_missions.production import TRAINS_AT
 from ror_missions.settings import Settings, all_settings, rome_id
 from ror_missions.signals import CITIES
-from ror_missions.waves import LEAVERS
+from ror_missions.waves import LEAVERS, LONGEST
 from scenarios.library import Scenario, new_trigger
 
 SIGNAL = 90  # The number of the player is added. See signals.py for the others.
@@ -274,7 +274,7 @@ def _send(rules: Rules, settings: Settings, due: list[str], state: int) -> None:
     send += ["up-full-reset-search", *(f"up-find-local c: {kind} c: 240" for kind in kinds)]
     send += ["up-remove-objects search-local object-data-type == hero"]
     send += ["up-reset-group c: guard"] if settings.get("guards") else []
-    send += ["up-create-group 0 0 c: wave", "set-goal gl-left 1"]
+    send += ["up-create-group 0 0 c: wave", "set-goal gl-left 2"]
     rules.rule([*due, f"{_counted(settings)} >= {FEWEST}", _is("told", 0)], send)
     rules.rule([_is("gone", state), _is("told", 0)], [_set("told", SENT)])  # The rule above is as long as one may be.
 
@@ -329,11 +329,22 @@ def _leaves_beaten(rules: Rules, settings: Settings, number: int) -> None:
     _last_attack(rules, settings, number, due, LAST)
 
 
-def held_back(text: str) -> str:
-    """Make every group but the last attack's wait while that is on.
+def _new_wave(parts: list[str]) -> list[str]:
+    """Give what a script forgets when a wave has just left: a stuck count, a breach, that it found nobody."""
+    found: dict[str, None] = {}
+    for part in parts:
+        facts, _, actions = part.partition("\n)")[0].partition("=>")
+        if facts.strip() in {"(goal gl-left 1)", "(goal gl-left 2)"} and "set-goal gl-left" not in actions:
+            found |= dict.fromkeys(re.findall(r"^\s*\((.*)\)\s*$", actions, re.MULTILINE))
+    return list(found)
 
-    A group made anew would take its soldiers, or leave them without orders. Rules that share their facts with one
-    that makes a group go together with it.
+
+def around_the_last_attack(text: str) -> str:
+    """Make the last attack start as a new wave, and every other pick wait while it is on.
+
+    Its rules stand behind the general script, where the 2 of a new wave is a 1 before anybody reads it. So what a new
+    wave forgets is done again where the last attack is sent. A group made anew would take its soldiers, or leave them
+    without orders. Rules that share their facts with one that makes a group go together with it.
     """
     if f"set-goal {_goal('gone')} {LAST}" not in text:
         return text
@@ -345,8 +356,16 @@ def held_back(text: str) -> str:
     # A wave waits of itself: the last attack holds back the time of the next one.
     held = {each for each in held if "g:>= gl-next-wave)" not in each} - {"\n    (true)\n"}
     fact = f"\n    (up-compare-goal {GONE_GOAL} >= -1)"
-    parts = [f"{fact}{part}" if each in held else part for each, part in zip(facts, parts, strict=True)]
-    return "(defrule".join([head, *parts])
+    anew = _new_wave(parts)
+    done: list[str] = []
+    for each, part in zip(facts, parts, strict=True):
+        if f"(set-goal {_goal('told')} {SENT})" in part and anew:
+            room = LONGEST - each.count("\n    (")
+            for start in range(0, len(anew), room):
+                actions = "".join(f"    ({action})\n" for action in anew[start : start + room])
+                done.append(f"{each}=>\n{actions})\n\n")
+        done.append(f"{fact}{part}" if each in held else part)
+    return "(defrule".join([head, *done])
 
 
 def _resigns(rules: Rules) -> None:
