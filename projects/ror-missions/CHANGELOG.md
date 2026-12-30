@@ -39,6 +39,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 - Vengeance: the enemy no longer lands only below the walls of Babylon. Its soldiers come ashore in the west as well, where it has seen something of you, or in turn, the west first.
 - Enemy landings waste less time: a transport sails as soon as its soldiers are aboard and turns home as soon as they are ashore, and its warships wait beside it while they board. The Tigris Valley and I Shall Return are not changed.
 - Enemy transports wait for their Slingers too, and no longer sail without them.
+- An enemy transport with half its soldiers aboard waits 30 seconds longer for the rest, and its Slingers march on once they are ashore.
 - Enemy waves on land bring soldiers who shoot, about a third of each, as soon as the enemy can train them. Enemies who trained none now train Bowmen, or Slingers where the mission allows no Archery Range.
 - On Hard, an enemy that still has an age to pay keeps its farmers for it, and its villagers change between food and wood less often.
 - An enemy with a weak town that has no food left for a villager, with wood to spare, now moves some of its woodcutters to food, so that it can recover after a fight.

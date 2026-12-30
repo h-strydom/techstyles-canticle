@@ -191,6 +191,16 @@ def test_it_leaves_with_half_a_ship_or_all_who_were_picked(
     assert harbour.sailed == int(sails)
 
 
+def test_men_who_still_walk_when_the_time_to_board_is_over_get_once_more() -> None:
+    """With 3 of 6 aboard the ship sailed at once and left the others (Vengeance, 2026-12-30)."""
+    harbour = Harbour(picked=6, aboard=3)
+    harbour.goals |= {"gl-landing-size": 6, "gl-onshore": 6}
+    harbour.wait(_script(), seconds=20)  # The time to board is over at once.
+    assert (harbour.sailed, harbour.orders) == (0, 1)  # They are told again.
+    harbour.wait(_script())
+    assert harbour.sailed == 1  # With half a ship, at the second end.
+
+
 def test_who_is_aboard_a_ship_that_stayed_counts_for_the_next_voyage() -> None:
     text = _script()
     harbour = Harbour(picked=5, aboard=2)
@@ -285,7 +295,7 @@ def test_a_mission_that_is_perfect_keeps_the_pace_of_its_landings(mission: str, 
 
 
 @pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] not in PERFECT])
-def test_every_kind_that_is_picked_for_a_ship_is_counted(mission: str, number: int) -> None:
+def test_every_kind_that_is_picked_for_a_ship_is_counted_and_ordered_onward(mission: str, number: int) -> None:
     """A Slinger on his way was counted as living and never as on land, so the ship sailed without him."""
     mine = [r.partition("(defconst")[0] for r in rules(script_for(load(MISSIONS[mission]), mission, number))]
     picked = _kinds(r for r in mine if "(goal gl-picking 1)" in r or "(set-goal gl-picking 1)" in r)
@@ -293,7 +303,13 @@ def test_every_kind_that_is_picked_for_a_ship_is_counted(mission: str, number: i
     assert picked
     assert len([each for each in counts if each]) == 2
     assert all(each >= picked for each in counts if each)
+    # A landed Slinger stayed on the beach: every rule that takes foot soldiers takes each kind, siege weapons apart.
+    ashore = [r for r in mine if "(up-compare-goal gl-ashore > 0)" in r.partition("=>")[0]]
+    takers = [_kinds([r]) for r in ashore if "(up-find-local c: 906 " in r]
+    assert takers
+    assert all(each >= picked - {"913"} for each in takers), takers
 
 
 def _kinds(found: Iterable[str]) -> set[str]:
-    return {kind for rule in found for kind in re.findall(r"\(up-find-local c: (\S+) c: \d+\)", rule)} - {"920"}
+    named = (kind for rule in found for kind in re.findall(r"\(up-find-local c: (\S+) c: \d+\)", rule))
+    return {"slinger-class" if kind == "944" else kind for kind in named} - {"920"}  # The ship.
