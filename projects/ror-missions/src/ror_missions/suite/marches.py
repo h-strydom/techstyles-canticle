@@ -204,6 +204,9 @@ def wonder_sight(cell: Cell) -> None:
     cell.note("WAY 1, a condition for the state foundation, sees it", window, asked(object_state=0))
     cell.note("WAY 2, a condition for a finished one, sees it", window, asked(object_state=2))
     cell.note("WAY 3, a condition that names no state, sees it", window, asked())
+    # The foundation stands by then, so this one must not come true (F-0054).
+    stood = Window(20, 100)
+    cell.note("WAY 5, a condition that no foundation is there holds", stood, asked(object_state=0, inverted=1))
     cell.must("WAY 4, the script says that it is begun", window, heard_begun(number))
 
 
