@@ -30,7 +30,8 @@
   object-fit: contain;
 }
 .tile > span {
-  max-width: 100%;
+  /* A name may use the border too: at a small window the longest one is a fraction of a letter too wide. */
+  max-width: calc(100% + 2 * var(--line-strong));
   overflow: hidden;
   line-height: 1.2;
   white-space: nowrap;
