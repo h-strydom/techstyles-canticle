@@ -57,6 +57,7 @@ Each save is a game of its own, in a file of its own under `saves/` in the playe
 
 | What | How |
 |---|---|
+| New game | Every civilization of the data can be the one that is played, unchanged, and its card shows its own pieces in Normal. The save starts with it |
 | Name | Starts as the civilization, with a number when another save has it, and is changed where it stands |
 | Continue | Opens the save that was opened last |
 | Battle out | A result is read by the save that started the battle, by the mark of the load. The game has one place for a battle: while one of another save runs, or ended without a winner, no other is started. One that the game never reported gives its place up to the new one |

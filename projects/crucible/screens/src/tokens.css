@@ -67,6 +67,8 @@
 
   /* The table of the Grand Melee. The map is as wide as the free corners allow. */
   --side: 24em;
+  --choose-side: 25em;
+  --choose-picture: 6em;
   --map-big: 27em;
   --seat: 11.5em;
   --seat-middle: 5.3em;

@@ -128,3 +128,21 @@ export const isExport = record({
   said: text,
 });
 export type Export = Checked<typeof isExport>;
+
+const isTopic = record({
+  title: text,
+  lines: list(text),
+});
+
+const isCivCard = record({
+  name: text,
+  art: text,
+  topics: list(isTopic),
+});
+export type CivCard = Checked<typeof isCivCard>;
+
+export const isChoice = record({
+  civs: list(isCivCard),
+  first: text,
+});
+export type Choice = Checked<typeof isChoice>;

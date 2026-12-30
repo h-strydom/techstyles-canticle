@@ -1,27 +1,15 @@
 import { type ReactNode, useState } from "react";
-import { Button, Dialog, Frame, Heading, type MenuEntry, NameField, Row, Rows } from "interface";
-import { ArtNotice } from "../art-notice.tsx";
+import { Button, Dialog, Heading, NameField, Row, Rows } from "interface";
 import { civArt } from "../melee/art.ts";
 import { Purse, Shield } from "../parts/index.ts";
 import type { SaveLine } from "../values.ts";
+import { HomeFrame } from "./home-frame.tsx";
 import { Import } from "./import.tsx";
+import type { Page } from "./menu.ts";
 import type { Saves } from "./use-home.ts";
 import "./saves.css";
 
 const ANSWERS = ["Keep it", "Delete"];
-
-const current = (): void => undefined;
-
-function menu(saves: Saves): MenuEntry[] {
-  const last = saves.home?.last ?? "";
-  const onward: MenuEntry[] = last === "" ? [] : [{ label: "Continue", onOpen: () => saves.open(last) }];
-  return [
-    ...onward,
-    { label: "New game", onOpen: saves.newGame },
-    { label: "Saves", current: true, onOpen: current },
-    { label: "How it works", unavailable: "Not written yet." },
-  ];
-}
 
 /* The buttons of one row. A file that cannot be read can only be deleted. */
 function Actions({ save, saves, onDelete }: { save: SaveLine; saves: Saves; onDelete: () => void }): ReactNode {
@@ -99,23 +87,12 @@ function Parting({
 }
 
 /** The home page: every save, and the way to add one. */
-export function SavesPage({ saves }: { saves: Saves }): ReactNode {
+export function SavesPage({ saves, go }: { saves: Saves; go: (page: Page) => void }): ReactNode {
   const [going, setGoing] = useState<SaveLine | null>(null);
   const all = saves.home?.saves;
   const close = (): void => setGoing(null);
   return (
-    <Frame
-      title="Crucible"
-      note="for Age of Empires II"
-      entries={menu(saves)}
-      last={{ label: "Exit", onOpen: saves.exit }}
-      foot={
-        <>
-          {saves.home?.sample === true ? <p>Sample data: nothing here was seen in the game.</p> : null}
-          <ArtNotice />
-        </>
-      }
-    >
+    <HomeFrame saves={saves} page="saves" go={go}>
       <Heading title="Saves" about="Each one is a game of its own." />
       <div className="saves-scroll">
         {all === undefined || all.length > 0 ? null : <p>No save yet. New game starts one.</p>}
@@ -138,6 +115,6 @@ export function SavesPage({ saves }: { saves: Saves }): ReactNode {
           }}
         />
       )}
-    </Frame>
+    </HomeFrame>
   );
 }

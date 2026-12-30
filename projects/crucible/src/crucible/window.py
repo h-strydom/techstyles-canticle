@@ -10,6 +10,7 @@ import webview
 
 from crucible.page import PAGE
 from crucible.saves import transfer
+from crucible.screen.choose import choice
 from crucible.screen.desk import Desk
 from crucible.screen.values import Pretended
 from crucible.session import Session
@@ -86,8 +87,11 @@ class Table:
     def home(self) -> dict[str, object]:
         return asdict(self._desk.home())
 
-    def new_game(self) -> dict[str, object]:
-        return asdict(self._desk.new_game())
+    def civs(self) -> dict[str, object]:
+        return asdict(choice())
+
+    def new_game(self, civ: str) -> dict[str, object]:
+        return asdict(self._desk.new_game(civ))
 
     def open(self, name: str) -> dict[str, object]:
         return asdict(self._desk.open(name))

@@ -14,7 +14,7 @@ export {
 } from "./modifier.tsx";
 export { type ItemLevel, type PieceLevel, Picture, Rarity, type RarityProps } from "./rarity.tsx";
 export { Amounts, Estimate, type Paid, type RewardKind, RewardKinds } from "./reward.tsx";
-export { Shield } from "./shield.tsx";
+export { Emblem, Shield } from "./shield.tsx";
 export {
   BoonSlot,
   type BoonSlotProps,

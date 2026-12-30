@@ -1,6 +1,6 @@
 /* A home page with one save, and calls that answer it, for the tests of what comes after it. */
 import type { Door } from "../src/door.ts";
-import type { Home, SaveLine } from "../src/values.ts";
+import type { Choice, Home, SaveLine } from "../src/values.ts";
 
 export const SAVE: SaveLine = {
   id: "a",
@@ -17,6 +17,14 @@ export const SAVE: SaveLine = {
 
 export const HOME: Home = { sample: false, saves: [SAVE], last: "a", opened: false, added: false, said: "" };
 
+export const CHOICE: Choice = {
+  civs: [
+    { name: "Britons", art: "britons", topics: [{ title: "Bonuses", lines: ["Shepherds are quick"] }] },
+    { name: "Nobodies", art: "nobodies", topics: [{ title: "Team bonus", lines: ["Nothing at all"] }] },
+  ],
+  first: "Britons",
+};
+
 type SaveCalls = Omit<
   Door,
   "screen" | "roll" | "back" | "difficulty" | "play" | "match" | "pretend" | "seen" | "drop" | "again" | "takeLoss"
@@ -27,6 +35,7 @@ export function saveCalls(): SaveCalls {
   const open = async (): Promise<Home> => ({ ...HOME, opened: true });
   return {
     home,
+    civs: async () => CHOICE,
     newGame: open,
     open,
     rename: home,

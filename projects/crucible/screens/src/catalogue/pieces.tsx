@@ -1,4 +1,4 @@
-import { BoonSlot, Dials, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
+import { BoonSlot, Dials, Emblem, ItemSlot, MapTile, PieceSlot, Picture, Rarity, Shield } from "../parts/index.ts";
 import { ART } from "./art.ts";
 import type { Entry } from "interface/catalogue";
 
@@ -15,6 +15,14 @@ export const PIECES: Entry[] = [
       medium: <Shield civilisation="Celts" art={ART.celts} />,
       small: <Shield civilisation="Goths" art={ART.goths} size="small" />,
       "without its picture": <Shield civilisation="Britons" size="large" />,
+    },
+  },
+  {
+    part: Emblem,
+    use: "A civilisation's picture alone, which only shows, such as inside a button.",
+    states: {
+      "with its picture": <Emblem name="Franks" art={ART.franks} />,
+      "without it": <Emblem name="Britons" />,
     },
   },
   {

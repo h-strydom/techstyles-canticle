@@ -202,7 +202,7 @@ def test_the_screens_are_built_from_source_and_brought_by_the_packed_file(monkey
 
 def test_the_window_passes_on_each_call(tmp_path: Path) -> None:
     calls = window.Table(start.desk(None, tmp_path, POOL_FILE))
-    assert calls.new_game()["opened"]
+    assert calls.new_game("Franks")["opened"]
     answers = [calls.screen(), calls.roll(), calls.difficulty(1), calls.back()]
     answers += [calls.play(), calls.match(), calls.pretend("won")]
     assert all(json.dumps(each) for each in answers)
@@ -213,7 +213,8 @@ def test_the_window_passes_on_the_calls_of_the_home_page(tmp_path: Path) -> None
     window.show(start.desk(None, tmp_path), load=lambda: webview)
     calls = webview.api
     assert isinstance(calls, window.Table)
-    name = str(calls.new_game()["last"])
+    assert calls.civs()["civs"]
+    name = str(calls.new_game("Franks")["last"])
     exported = str(calls.export_text(name)["text"])
     path = tmp_path / "out.crucible"
     webview.window.answer = str(path)  # one system answers a text
@@ -235,7 +236,7 @@ def test_the_window_passes_on_the_calls_of_the_home_page(tmp_path: Path) -> None
 
 def test_without_a_window_there_is_no_dialog_and_nothing_to_close(tmp_path: Path) -> None:
     calls = window.Table(start.desk(None, tmp_path))
-    name = str(calls.new_game()["last"])
+    name = str(calls.new_game("Franks")["last"])
     assert calls.export_file(name)["said"]
     assert not calls.import_file()["added"]
     calls.exit()

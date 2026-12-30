@@ -7,7 +7,7 @@ import { App } from "../src/app.tsx";
 import { type Door, openDoor } from "../src/door.ts";
 import type { Home, Match, Screen } from "../src/values.ts";
 import { button, dialog, press } from "./drive.ts";
-import { HOME, SAVE, saveCalls } from "./home.ts";
+import { CHOICE, HOME, SAVE, saveCalls } from "./home.ts";
 
 const NO_MATCH: Match = { state: "none", sample: false, title: "", lines: [], paid: [], wins: null, watch: false };
 
@@ -97,7 +97,7 @@ test("without a save there is nothing to continue", async () => {
   expect(document.querySelectorAll(".row")).toHaveLength(0);
 });
 
-test.each(["Continue", "New game", "Play"])("%s leads to the table, and Saves leads back", async (label) => {
+test.each(["Continue", "Play"])("%s leads to the table, and Saves leads back", async (label) => {
   const home = vi.fn<Door["home"]>(async () => HOME);
   await open(fake({ home }));
   await press(button(label));
@@ -218,17 +218,55 @@ test("a file is chosen, and Exit closes the window", async () => {
 test.each([
   ["Exit", "exit"],
   ["Export", "exportText"],
-  ["New game", "newGame"],
+  ["New game", "civs"],
 ] as const)("when %s fails, the page says why", async (label, call) => {
   await open(fake({ [call]: () => Promise.reject(new Error("The core is gone.")) }));
   await press(button(label));
-  expect(said()).toBe("The core is gone.");
+  expect(document.body.textContent).toContain("The core is gone.");
+});
+
+const tiles = (): string[] => [...document.querySelectorAll(".tile")].map((each) => each.textContent);
+
+test("New game shows the civilisations, and Lock in starts one and goes to the table", async () => {
+  const newGame = vi.fn<Door["newGame"]>(async () => ({ ...HOME, opened: true }));
+  await open(fake({ newGame }));
+  await press(button("New game"));
+  expect(tiles()).toHaveLength(CHOICE.civs.length);
+  expect(button("Lock in").textContent).toContain("Britons");
+  await press(document.querySelectorAll<HTMLElement>(".tile")[1] ?? document.body);
+  expect(document.querySelectorAll('.tile[aria-pressed="true"]')).toHaveLength(1);
+  expect(document.body.textContent).toContain("Nothing at all");
+  expect(newGame).not.toHaveBeenCalled();
+  await press(button("Lock in"));
+  expect(newGame).toHaveBeenCalledWith("Nobodies");
+  expect(document.body.textContent).toContain("Nobody to fight.");
+});
+
+test("Lock in pressed twice makes one save, and Saves leads back without one", async () => {
+  const newGame = vi.fn<Door["newGame"]>(() => new Promise<Home>(() => undefined));
+  await open(fake({ newGame }));
+  await press(button("New game"));
+  await press(button("Saves"));
+  expect(tiles()).toHaveLength(0);
+  expect(newGame).not.toHaveBeenCalled();
+  await press(button("New game"));
+  await press(button("Lock in"));
+  await press(button("Lock in"));
+  expect(newGame).toHaveBeenCalledTimes(1);
+});
+
+test("a save that could not be made is told on the saves page", async () => {
+  await open(fake({ newGame: async () => ({ ...HOME, said: "Disk full." }) }));
+  await press(button("New game"));
+  await press(button("Lock in"));
+  expect(said()).toBe("Disk full.");
 });
 
 test("the door asks the core under the names of the window, and copies", async () => {
   const api = {
     home: vi.fn<() => Promise<Home>>(async () => HOME),
-    new_game: async () => HOME,
+    civs: async () => CHOICE,
+    new_game: vi.fn<(civ: string) => Promise<Home>>(async () => HOME),
     open: async () => HOME,
     rename: async () => HOME,
     delete: async () => HOME,
@@ -241,11 +279,13 @@ test("the door asks the core under the names of the window, and copies", async (
   Object.assign(window, { pywebview: { api } });
   const written = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   const door = openDoor();
-  const all = [door.home(), door.newGame(), door.open("a"), door.rename("a", "b"), door.delete("a")];
+  const all = [door.home(), door.newGame("Britons"), door.open("a"), door.rename("a", "b"), door.delete("a")];
   await expect(Promise.all([...all, door.exportFile("a"), door.importText("t"), door.importFile()])).resolves.toEqual(
     Array(8).fill(HOME),
   );
   await expect(door.exportText("a")).resolves.toEqual({ text: "t", said: "" });
+  await expect(door.civs()).resolves.toEqual(CHOICE);
+  expect(api.new_game).toHaveBeenCalledWith("Britons");
   await door.copy("t");
   await door.exit();
   expect(written).toHaveBeenCalledWith("t");

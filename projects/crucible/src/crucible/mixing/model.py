@@ -3,6 +3,8 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+FIRST = "Britons"  # what everybody starts with who chose nothing else
+
 
 @dataclass(frozen=True)
 class Swap:
@@ -36,6 +38,7 @@ class Mixing:
     restart, and `number` tells it from all others, so that it is paid for only once.
     """
 
+    civ: str = FIRST  # the civilization that was chosen for this game, which it plays while nothing is mixed
     seed: int = 0
     mixes: tuple[Mix, ...] = ()
     current: int = 0

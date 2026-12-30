@@ -13,9 +13,10 @@ from pathlib import Path
 from typing import final
 
 from crucible.melee.save import Save
+from crucible.mixing.model import FIRST, Mixing
 from crucible.saves import transfer
 from crucible.saves.shelf import Shelf
-from crucible.screen import shown
+from crucible.screen import choose, shown
 from crucible.screen.melee import Melee
 from crucible.screen.values import Export, Home, Match, SaveLine
 
@@ -98,11 +99,12 @@ class Desk:
     def _names(self) -> set[str]:
         return {line.name for _, line in self._lines()}
 
-    def new_game(self) -> Home:
-        """Start a save and open it."""
+    def new_game(self, civ: str = FIRST) -> Home:
+        """Start a save with this civilization, and open it."""
         with self._lock:
-            save = Save()  # everything that a new game starts with: a choice of civilization goes here
-            save = replace(save, name=shown.free_name(self._rows.civ(save), self._names()))
+            if civ not in choose.civs():
+                return self.home(f"There is no civilization of the name {civ}.")
+            save = Save(mixing=Mixing(civ=civ), name=shown.free_name(civ, self._names()))
             try:
                 return self.open(self._shelf.add(save))
             except OSError as error:

@@ -1,8 +1,10 @@
 /* The only way from the screens to the core. What the window offers is `Table` in window.py. */
 import type { Check } from "./shape.ts";
 import {
+  type Choice,
   type Export,
   type Home,
+  isChoice,
   isExport,
   isHome,
   isMatch,
@@ -22,7 +24,8 @@ declare global {
 
 export interface Door {
   home: () => Promise<Home>;
-  newGame: () => Promise<Home>;
+  civs: () => Promise<Choice>;
+  newGame: (civ: string) => Promise<Home>;
   open: (id: string) => Promise<Home>;
   rename: (id: string, name: string) => Promise<Home>;
   delete: (id: string) => Promise<Home>;
@@ -73,7 +76,8 @@ export function openDoor(): Door {
   }
   return {
     home: () => ask("home", isHome),
-    newGame: () => ask("new_game", isHome),
+    civs: () => ask("civs", isChoice),
+    newGame: (civ) => ask("new_game", isHome, civ),
     open: (id) => ask("open", isHome, id),
     rename: (id, name) => ask("rename", isHome, id, name),
     delete: (id) => ask("delete", isHome, id),

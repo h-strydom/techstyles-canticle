@@ -1,7 +1,10 @@
 import { type ReactNode, useCallback, useState } from "react";
 import { Button, Dialog, Frame, type MenuEntry } from "interface";
 import { ArtNotice } from "./art-notice.tsx";
+import { Choose } from "./choose/choose.tsx";
 import type { Door } from "./door.ts";
+import { HomeFrame } from "./home/home-frame.tsx";
+import type { Page } from "./home/menu.ts";
 import { SavesPage } from "./home/saves.tsx";
 import { useHome } from "./home/use-home.ts";
 import { MatchDialog } from "./melee/match.tsx";
@@ -73,15 +76,29 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
 
 export function App({ door }: { door: Door }): ReactNode {
   // Each visit of the table starts anew, so that nothing of another save stays on it.
-  const [{ visit, table }, setAt] = useState({ visit: 0, table: false });
-  const enter = useCallback(() => setAt((before) => ({ visit: before.visit + 1, table: true })), []);
+  const [{ visit, at }, setAt] = useState<{ visit: number; at: Page | "table" }>({ visit: 0, at: "saves" });
+  const enter = useCallback(() => setAt((before) => ({ visit: before.visit + 1, at: "table" })), []);
   const saves = useHome(door, enter);
-  if (!table) {
-    return <SavesPage saves={saves} />;
+  const go = (page: Page): void => setAt({ visit, at: page });
+  if (at === "table") {
+    const leave = (): void => {
+      saves.refresh();
+      go("saves");
+    };
+    return <Playing key={visit} door={door} leave={leave} />;
   }
-  const leave = (): void => {
-    saves.refresh();
-    setAt({ visit, table: false });
+  if (at === "saves") {
+    return <SavesPage saves={saves} go={go} />;
+  }
+  // A save that could not be made is told on the saves page.
+  const lock = async (civ: string): Promise<void> => {
+    if (!(await saves.newGame(civ))) {
+      go("saves");
+    }
   };
-  return <Playing key={visit} door={door} leave={leave} />;
+  return (
+    <HomeFrame saves={saves} page={at} go={go}>
+      <Choose door={door} onLock={lock} />
+    </HomeFrame>
+  );
 }

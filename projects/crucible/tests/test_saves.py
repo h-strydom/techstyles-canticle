@@ -18,11 +18,15 @@ from crucible.melee import save_file
 from crucible.melee.save import Save
 from crucible.saves import transfer
 from crucible.saves.shelf import KEPT_DAYS, Shelf
-from crucible.screen import shown
+from crucible.scenario_players import library_civ
+from crucible.screen import choose, shown
 from crucible.screen.board import Cards
 from crucible.screen.desk import Desk
 from crucible.screen.melee import Melee
 from crucible.session import Session
+from interface_art.keep import PICTURES as ALL_PICTURES
+
+PICTURES = {name for name in ALL_PICTURES if name.startswith("civs/")}
 
 
 def desk_of(folder: Path, profile: Path | None = None) -> Desk:
@@ -286,3 +290,48 @@ def test_an_old_save_that_cannot_be_moved_is_told_once(tmp_path: Path, monkeypat
     desk = desk_of(tmp_path)
     assert "held" in desk.home().said
     assert not desk.home().said
+
+
+def test_a_new_game_plays_the_civilization_that_was_chosen(tmp_path: Path) -> None:
+    profile = player_folder(tmp_path / "player")
+    desk = desk_of(tmp_path, profile.folder)
+    home = desk.new_game("Maya")
+    [row] = home.saves
+    assert (row.name, row.civ, row.art) == ("Maya", "Maya", "maya")
+    assert desk.new_game("Maya").saves[0].name == "Maya 2"
+    assert desk.table().screen().own.name == "Maya"
+    assert desk.play().state == "waiting"
+    assert desk_of(tmp_path).home().saves[0].civ == "Maya"
+
+
+def test_a_new_game_with_no_civilization_of_ours_makes_no_save(tmp_path: Path) -> None:
+    home = desk_of(tmp_path).new_game("Atlanteans")
+    assert not home.opened
+    assert home.said
+    assert not Shelf(tmp_path).names()
+
+
+def test_every_civilization_can_be_chosen_shown_and_written_into_a_scenario() -> None:
+    choice = choose.choice()
+    assert choice.first in choose.civs()
+    assert len(choice.civs) == len(PICTURES)
+    for card in choice.civs:
+        assert library_civ(card.name)  # the scenario knows it
+        assert f"civs/{card.art}" in PICTURES
+        assert card.topics
+        said = [line for topic in card.topics for line in topic.lines]
+        assert said
+        assert not [line for line in said if "Only of use" in line or "Only for a" in line]
+
+
+@pytest.mark.parametrize("place", ["mixing", "enemy"])
+def test_an_import_with_a_civilization_that_there_is_none_of_is_refused(tmp_path: Path, place: str) -> None:
+    raw = whole()
+    if place == "mixing":
+        raw["mixing"] = {**cast("dict[str, object]", raw["mixing"]), "civ": "Atlanteans"}
+    else:
+        enemy: dict[str, object] = {"civ": "Atlanteans", "curses": list[object]()}
+        raw["current"] = {**BATTLE, **NOTHING, "enemies": [enemy]}
+    home = desk_of(tmp_path).import_text(packed(raw))
+    assert home.said == transfer.DAMAGED
+    assert not Shelf(tmp_path).names()

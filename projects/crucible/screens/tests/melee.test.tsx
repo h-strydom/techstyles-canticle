@@ -11,6 +11,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const CALLS = [
   "home",
+  "civs",
   "new_game",
   "screen",
   "roll",
@@ -81,6 +82,8 @@ beforeAll(async () => {
   await act(() => import("../src/main.tsx"));
   await until(() => document.querySelector(".heading") !== null);
   await press(button("New game"));
+  await until(() => document.querySelector(".tiles") !== null);
+  await press(button("Lock in"));
   await until(() => document.querySelector(".melee") !== null);
 });
 

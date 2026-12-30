@@ -8,7 +8,8 @@ export interface Saves {
   /** What the last action says, or nothing. */
   said: string;
   refresh: () => void;
-  newGame: () => void;
+  /** True when the new save was opened. */
+  newGame: (civ: string) => Promise<boolean>;
   open: (id: string) => void;
   rename: (id: string, name: string) => void;
   remove: (id: string) => void;
@@ -26,7 +27,7 @@ export function useHome(door: Door, onOpen: () => void): Saves {
   const [said, setSaid] = useState("");
 
   const take = useCallback(
-    (asked: Promise<Home>, more = ""): Promise<boolean> =>
+    (asked: Promise<Home>, more = ""): Promise<Home | null> =>
       asked.then(
         (next) => {
           setHome(next);
@@ -34,11 +35,11 @@ export function useHome(door: Door, onOpen: () => void): Saves {
           if (next.opened) {
             onOpen();
           }
-          return next.added;
+          return next;
         },
         (error: unknown) => {
           setSaid(why(error));
-          return false;
+          return null;
         },
       ),
     [onOpen],
@@ -65,12 +66,12 @@ export function useHome(door: Door, onOpen: () => void): Saves {
     home,
     said,
     refresh: () => void take(door.home()),
-    newGame: () => void take(door.newGame()),
+    newGame: (civ) => take(door.newGame(civ)).then((next) => next?.opened === true),
     open: (id) => void take(door.open(id)),
     rename: (id, name) => void take(door.rename(id, name)),
     remove: (id) => void take(door.delete(id)),
     exportSave: (id) => void exportSave(id).catch((error: unknown) => setSaid(why(error))),
-    importText: (text) => take(door.importText(text)),
+    importText: (text) => take(door.importText(text)).then((next) => next?.added === true),
     importFile: () => void take(door.importFile()),
     exit: () => void door.exit().catch((error: unknown) => setSaid(why(error))),
   };

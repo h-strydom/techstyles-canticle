@@ -156,6 +156,31 @@ class Export:
 
 
 @dataclass(frozen=True)
+class Topic:
+    """Some short lines under one heading."""
+
+    title: str
+    lines: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CivCard:
+    """A civilization that a new game can be started with."""
+
+    name: str
+    art: str
+    topics: tuple[Topic, ...]
+
+
+@dataclass(frozen=True)
+class Choice:
+    """All of them, and the one that is picked when the screen opens."""
+
+    civs: tuple[CivCard, ...]
+    first: str
+
+
+@dataclass(frozen=True)
 class Match:
     """The battle that was taken into the game, and how it ended. `watch`: one is out and has no result yet."""
 

@@ -13,7 +13,7 @@ from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.progress import Result, paid_into
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.melee.yours import FIRST, Yours, yours
+from crucible.melee.yours import Yours, yours
 from crucible.mixing.model import Mix, Mixing
 from crucible.run.deal import deal
 from crucible.run.lapsed import Changes, LapsedError, adjusted
@@ -59,9 +59,9 @@ def set_difficulty(save: Save, difficulty: str) -> Save:
 
 
 def _own_civilization(mixing: Mixing) -> Mixing:
-    """Give the mix that is in use, or the civilization that everybody starts with, apart from the other mixes."""
-    mix = mixing.mixes[mixing.current] if mixing.mixes else Mix(FIRST)
-    return Mixing(seed=mixing.seed, mixes=(mix,), owned=mixing.owned)
+    """Give the mix that is in use, or the civilization of the game, apart from the other mixes."""
+    mix = mixing.mixes[mixing.current] if mixing.mixes else Mix(mixing.civ)
+    return Mixing(civ=mixing.civ, seed=mixing.seed, mixes=(mix,), owned=mixing.owned)
 
 
 def play(save: Save) -> Save:

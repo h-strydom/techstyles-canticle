@@ -1,9 +1,9 @@
 """Reads mixing back from the save file."""
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from crucible.civs.model import VERSIONS
-from crucible.mixing.model import Deal, Mix, Mixing, Swap
+from crucible.mixing.model import FIRST, Deal, Mix, Mixing, Swap
 
 
 class _Swap(TypedDict):
@@ -24,6 +24,7 @@ class _Deal(TypedDict):
 class StoredMixing(TypedDict):
     """Mixing as it stands in the file."""
 
+    civ: NotRequired[str]  # a save from before there was a choice has none
     seed: int
     mixes: list[_Mix]
     current: int
@@ -49,6 +50,7 @@ def mixing(raw: StoredMixing) -> Mixing:
     if not 0 <= current <= max(len(mixes) - 1, 0):
         raise ValueError("No mix of this number.")
     return Mixing(
+        civ=str(raw.get("civ", FIRST)),
         seed=int(raw["seed"]),
         mixes=mixes,
         current=current,

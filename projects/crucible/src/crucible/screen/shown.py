@@ -8,6 +8,7 @@ from crucible.melee.save import Save
 from crucible.melee.yours import yours
 from crucible.mixing.stock import Stock
 from crucible.saves.shelf import KEPT_DAYS
+from crucible.screen import choose
 from crucible.screen.board import Cards, art
 from crucible.screen.values import SaveLine
 
@@ -89,11 +90,18 @@ class Rows:
         return save.name or self.civ(save)
 
     def check(self, save: Save) -> None:
-        """Make all that the screens make of a save, so that one that they cannot show is found now."""
-        _ = self.civ(save)
-        for found in (save.current, save.previous):
-            if found:
-                _ = self._cards.board(found)
+        """Make all that the screens make of a save, so that one that they cannot show or play is found now.
+
+        Raises:
+            ValueError: it names a civilization that there is none of. Also the others of `save_file.DAMAGE`.
+        """
+        battles = [each for each in (save.current, save.previous) if each]
+        named = {self.civ(save), save.mixing.civ, *(mix.civ for mix in save.mixing.mixes)}
+        for found in battles:
+            _ = self._cards.board(found)
+            named |= {enemy.civ for enemy in found.enemies} | ({found.ally} if found.ally else set())
+        if unknown := named - choose.civs():
+            raise ValueError(f"No civilization of the name {min(unknown)}.")
 
     def line(self, name: str, save: Save) -> SaveLine:
         """Give the row of a save."""
