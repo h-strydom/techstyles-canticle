@@ -35,8 +35,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 ### Changed
 
 - A defeated enemy without villagers holds out only with a Town Center and resources for a villager or soldier.
-- A defeated enemy with waves of its own and 3 or more soldiers attacks once, then resigns.
-- A defeated enemy with fewer than 3 soldiers resigns at once.
+- A defeated enemy with waves and 3 or more soldiers, or warships if it sails, attacks once, then resigns.
+- A defeated enemy with fewer than 3 of them resigns at once.
 - A defeated enemy's last attack ends after 10 minutes at the latest, also at a wall.
 - A wave that gets nowhere at a wall for two minutes goes home.
 - Enemy transports sail once loaded and return once unloaded, except in Voices of Babylon.

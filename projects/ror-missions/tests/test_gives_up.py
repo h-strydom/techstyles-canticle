@@ -28,6 +28,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.settings import SHARES, all_settings, rome_id
+from ror_missions.shores import over_water
 from ror_missions.signals import CITIES
 from ror_missions.suite import beaten
 from ror_missions.suite.goods import GOODS
@@ -654,6 +655,22 @@ def test_no_other_group_is_picked_while_the_last_attack_is_on(mission: str, numb
         if re.search(r"up-create-group \S+ \S+ c:", actions) and "(true)" not in facts:
             waits = (f"(up-compare-goal {GONE_GOAL} >= -1)", "g:>= gl-next-wave)")
             assert any(each in facts for each in waits), rule
+
+
+def test_nobody_who_attacks_by_ship_can_walk_to_your_town() -> None:
+    """So only his warships make his last attack. Who could walk would have to send his soldiers too."""
+    checked = 0
+    for mission, players in all_settings().items():
+        original = MISSIONS[mission]
+        town = [each for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
+        town = town or [each for each in original.players[0].objects if object_name(each.kind) == "Villager"]
+        for number, settings in players.items():
+            if settings.get("attack", {}).get("how") != "ships" or stays(original, mission, int(number)):
+                continue
+            player = original.players[int(number) - 1]
+            assert all(over_water(original, player, (int(each.x), int(each.y))) for each in town), (mission, number)
+            checked += 1
+    assert checked
 
 
 def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
