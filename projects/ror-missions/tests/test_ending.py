@@ -321,6 +321,7 @@ def test_nobody_is_neutral_who_should_live_in_peace() -> None:
         ("the-rise-of-rome", 5, 2, 4),  # Those see them as an enemy.
         ("the-rise-of-rome", 5, 3, 4),
         ("imperium-romanum", 2, 2, 1),  # Nobody of Rome can fight.
+        *(("yamato", 1, 1, 2), ("yamato", 1, 2, 1)),  # The owner: "Red can be neutral". Red has no soldier.
     }
 
 

@@ -3,6 +3,7 @@
     "fight": "A fight from the start. Neutral soldiers fight on sight in Return of Rome, and no peace is offered here.",
     "neighbours": "Computer players who should live in peace are allies, because neutral soldiers fight on sight.",
     "your ally's houses": "Babylon is only the houses of your ally. It and the Looters leave each other alone.",
+    "quiet villages": "The owner: \"Red can be neutral\". The villages have no soldier and train none.",
     "tribute": "The Soga ask for tribute again and again. A missed payment or ending the alliance begins the war."
   },
   "missions": {
@@ -22,7 +23,7 @@
     "voices-of-babylon-3": {"your ally's houses": ["2>3 enemy ally", "3>2 enemy ally"]},
     "voices-of-babylon-4": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
     "voices-of-babylon-5": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
-    "yamato-1": {"fight": ["1>2 neutral enemy", "1>3 neutral enemy"]},
+    "yamato-1": {"fight": ["1>3 neutral enemy"], "quiet villages": ["2>1 enemy neutral"]},
     "yamato-5": {"fight": ["1>2 neutral enemy", "2>1 neutral enemy"]},
     "yamato-6": {"tribute": ["1>2 later enemy", "2>1 later enemy", "2>3 later enemy", "3>2 later enemy"]},
     "reign-of-the-hittites-1": {"neighbours": ["2>3 neutral ally", "3>2 neutral ally"]}

@@ -185,7 +185,7 @@ def _start(mission: str, number: int) -> _Player:
     town = all_settings()[mission][str(number)].get("town")
     if town is not None and str(TOWN) in player.buildings and player.food >= 50:
         _ = player.units.setdefault("villager", 1)  # A town that begins without one trains it in its first minute.
-    if not player.soldiers and player.food:  # A camp that begins empty, such as the Jomon of The Assassins, trains.
+    if not player.soldiers and player.food:  # A camp that begins empty trains.
         player.soldiers = sum(all_settings()[mission][str(number)].get("trains", {}).values())
     return player
 

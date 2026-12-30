@@ -61,6 +61,7 @@ _Changes = TypedDict(
     {
         "war from the start": dict[str, list[list[int]]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "neutral from the start": dict[str, list[list[int]]],  # Both ways.
         "handed over by a trigger": dict[str, list[list[int]]],  # A place in a camp of nobody without a building.
         "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
         "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
@@ -206,6 +207,8 @@ def on_top_of(original: Original, mission: str) -> Original:
     pairs = _changes()["war from the start"].get(mission, [])
     at_war = {(one, other) for one, other in pairs} | {(other, one) for one, other in pairs}
     in_peace = peaceful(mission)
+    spared = _changes()["neutral from the start"].get(mission, [])
+    neutral = {(one, other) for one, other in spared} | {(other, one) for one, other in spared}
     without = _changes()["goes without"].get(mission, {})
     builders = {player.number for player in wonder_builders(original)}
     original = _waiting(_placed(original, mission), mission)
@@ -213,7 +216,13 @@ def on_top_of(original: Original, mission: str) -> Original:
         replace(
             player,
             stances=tuple(
-                ENEMY if (player.number, other) in at_war else ALLY if (player.number, other) in in_peace else stance
+                ENEMY
+                if (player.number, other) in at_war
+                else ALLY
+                if (player.number, other) in in_peace
+                else NEUTRAL
+                if (player.number, other) in neutral
+                else stance
                 for other, stance in enumerate(player.stances, start=1)
             ),
             switched_off=(
