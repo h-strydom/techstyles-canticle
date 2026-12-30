@@ -12,31 +12,44 @@ from ror_missions.our_scripts import Rules
 
 WAITS, AGAIN = 3, 30  # So often the order to board is given again, and so many seconds it has each time.
 EMPTIED = 390
-DESCENDING = "2"  # The order of a search from the farthest on. The game takes the number as it takes the name.
+BY_THE_HARBOUR = 12  # A transport farther from it than this was left somewhere, in tiles.
+_SHIPS = ("up-full-reset-search", "up-find-local c: transport-ship-class c: 10")
 GOALS = {
     **{"gl-picked": 171, "gl-onshore": 175},  # Each four numbers that a search writes: the first is the count.
     **{"gl-ship-x": 59, "gl-ship-y": 60},
     **{"gl-aboard": 37, "gl-least": 38, "gl-tries": 42, "gl-kept": 90},
+    **{"gl-ship-id": 499, "gl-harbour-kept": 500, "gl-ashore-before": 501, "gl-ship-seen": 502},
+    **{"gl-living": 506},  # Both searches write four numbers.
 }
 ON_FOOT = ("siege-weapon", "infantry", "archery", "cavalry", "cavalry-archer")
 DUE = ["timer-triggered 6", "goal gl-landing-step 3", "up-compare-goal gl-time g:>= gl-landing-at"]
 
 
-def the_ship(place: str, order: str = "search-order-asc") -> list[str]:
-    """Return the actions that leave one transport in the list: the nearest to a place, or the farthest from it."""
+def the_ship() -> list[str]:
+    """Return the actions that leave the transport of the voyage in the list, and no other.
+
+    It is kept by its number: a search by where it lies gave the orders at sea to a second ship of his. A ship that was
+    sunk or converted is not found.
+    """
+    return [*_SHIPS, "up-remove-objects search-local object-data-id g:!= gl-ship-id"]
+
+
+def _chosen() -> list[str]:
+    """Return the actions that choose the ship at the harbour and keep its number."""
     return [
-        "up-full-reset-search",
-        "up-find-local c: transport-ship-class c: 10",
-        f"up-set-target-point {place}",
-        f"up-clean-search search-local object-data-distance {order}",
+        *_SHIPS,
+        "up-set-target-point gl-harbour-x",
+        "up-clean-search search-local object-data-distance search-order-asc",
         "up-remove-objects search-local object-data-index c:>= 1",
+        "up-set-target-object search-local c: 0",
+        "up-get-object-data object-data-id gl-ship-id",
     ]
 
 
 def _board_again() -> list[str]:
     """Return the actions that give the order to board once more."""
     return [
-        *the_ship("gl-harbour-x"),
+        *the_ship(),
         "up-set-target-object search-local c: 0",
         "up-reset-search 1 1 0 0",
         "up-set-group search-local c: landing",
@@ -44,8 +57,28 @@ def _board_again() -> list[str]:
     ]
 
 
+def _harbour_and_others() -> str:
+    """Return the rules that keep where the harbour is, and bring every other transport home to it."""
+    rules = Rules()
+    found = ["timer-triggered 6", "goal gl-harbour-kept 0", "unit-type-count-total 545 >= 1"]
+    where = [*_SHIPS, "up-set-target-object search-local c: 0", "up-get-point position-object gl-harbour-x"]
+    rules.rule(found, [*where, "set-goal gl-harbour-kept 1"])
+    far = ["up-set-target-point gl-harbour-x"]
+    far += [f"up-remove-objects search-local object-data-distance c:<= {BY_THE_HARBOUR}"]
+    far += ["up-target-point gl-harbour-x action-move -1 -1"]
+    known = ["timer-triggered 6", "goal gl-harbour-kept 1"]
+    rules.rule([*known, "up-compare-goal gl-landing-step != 4"], [*_SHIPS, *far])
+    others = [*_SHIPS, "up-remove-objects search-local object-data-id g:== gl-ship-id"]
+    rules.rule([*known, "goal gl-landing-step 4"], [*others, *far])
+    return "\n".join(rules.lines) + "\n\n"
+
+
 def _emptied() -> str:
-    """Return the rules that send the ship home as soon as all who were aboard stand by the goal of the landing."""
+    """Return the rules that send the ship home as soon as nobody is left aboard.
+
+    That is when all who live stand ashore, or when those ashore have become no more since the last look: one who fell
+    on the beach is not waited for.
+    """
     rules = Rules()  # `gl-emptied` has its number from the rules of loading, which stand before these.
     at_beach = [
         "timer-triggered 6",
@@ -53,35 +86,31 @@ def _emptied() -> str:
         "goal gl-emptied 0",
         "up-compare-goal gl-time g:< gl-landing-at",
     ]
-    ashore = [
-        *the_ship("gl-harbour-x", DESCENDING),
-        "up-set-target-object search-local c: 0",
-        "up-get-point position-object gl-ship-x",
-        "up-reset-search 1 1 0 0",
-    ]
+    living = ["up-full-reset-search", "up-set-group search-local c: landing", "up-get-search-state gl-living"]
+    rules.rule(at_beach, ["up-modify-goal gl-ashore-before g:= gl-onshore", *living])
+    ashore = [*the_ship(), "up-set-target-object search-local c: 0", "up-get-point position-object gl-ship-x"]
+    ashore += ["up-reset-search 1 1 0 0"]
     ashore += [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
+    first = len(ashore)  # In two rules, or one is longer than the game takes.
     ashore += ["up-remove-objects search-local object-data-group-flag != landing"]
     ashore += ["up-set-target-point gl-ship-x", "up-remove-objects search-local object-data-distance c:<= 1"]
-    ashore += [
-        "up-set-target-point gl-inland-x",
-        "up-remove-objects search-local object-data-distance c:> landed-reach",
-    ]
-    count = [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
-    first = ashore.index(count[-1]) + 1  # In two rules, or one is longer than the game takes.
+    ashore += ["up-set-target-point gl-inland-x"]
+    ashore += ["up-remove-objects search-local object-data-distance c:> landed-reach"]
     rules.rule(at_beach, ashore[:first])
     rules.rule(at_beach, [*ashore[first:], "up-get-search-state gl-onshore"])
-    home = [*the_ship("gl-harbour-x", DESCENDING), "up-target-point gl-harbour-x action-move -1 -1"]
-    rules.rule(
-        [*at_beach, "up-compare-goal gl-aboard > 0", "up-compare-goal gl-onshore g:>= gl-aboard"],
-        ["set-goal gl-emptied 1", *home],
-    )
+    home = ["set-goal gl-emptied 1", *the_ship(), "up-target-point gl-harbour-x action-move -1 -1"]
+    some = [*at_beach, "up-compare-goal gl-onshore > 0"]
+    rules.rule([*some, "up-compare-goal gl-onshore g:>= gl-living"], home)
+    rules.rule([*some, "up-compare-goal gl-onshore g:== gl-ashore-before"], home)
     return "\n".join(rules.lines) + "\n\n"
 
 
 def _departure() -> str:
     """Return the rules that stand where the ship left, whoever was aboard."""
     rules = Rules()
-    count = [*the_ship("gl-harbour-x"), "up-set-target-object search-local c: 0"]
+    living = ["up-full-reset-search", "up-set-group search-local c: landing", "up-get-search-state gl-living"]
+    rules.rule(DUE, living)
+    count = [*the_ship(), "up-set-target-object search-local c: 0"]
     count += ["up-get-point position-object gl-ship-x", "up-reset-search 1 1 0 0"]
     count += [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
     count += ["up-remove-objects search-local object-data-group-flag != landing"]
@@ -91,20 +120,25 @@ def _departure() -> str:
         DUE,
         [
             "up-get-search-state gl-onshore",
-            "up-modify-goal gl-aboard g:= gl-picked",
+            "up-modify-goal gl-aboard g:= gl-living",  # Who fell on the way is not aboard.
             "up-modify-goal gl-aboard g:- gl-onshore",
             # Half a ship, or all who were picked where those are fewer. Never nobody.
             "up-modify-goal gl-least g:= gl-landing-size",
             "up-modify-goal gl-least c:+ 1",
             "up-modify-goal gl-least c:/ 2",
-            "up-modify-goal gl-least g:min gl-picked",
+            "up-modify-goal gl-least g:min gl-living",
             "up-modify-goal gl-least c:max 1",
             "up-modify-goal gl-aboard g:+ gl-kept",
         ],
     )
     sails = ["set-goal gl-landing-step 4", "set-goal gl-ashore landing-inland", "set-goal gl-tries 0"]
-    sails += ["set-goal gl-kept 0", "set-goal gl-emptied 0", "up-modify-goal gl-landing-at c:+ landing-sails"]
-    sails += [*the_ship("gl-harbour-x"), "up-target-point gl-beach-x action-unload -1 -1"]
+    sails += [
+        "set-goal gl-kept 0",
+        "set-goal gl-emptied 0",
+        "set-goal gl-onshore 0",
+        "up-modify-goal gl-landing-at c:+ landing-sails",
+    ]
+    sails += [*the_ship(), "up-target-point gl-beach-x action-unload -1 -1"]
     rules.rule([*DUE, "up-compare-goal gl-aboard g:>= gl-least"], sails)
     later = ["up-modify-goal gl-landing-at g:= gl-time"]
     again = ["up-modify-goal gl-tries c:+ 1", *later, f"up-modify-goal gl-landing-at c:+ {AGAIN}", *_board_again()]
@@ -124,17 +158,30 @@ def loaded(part: str) -> str:
     first = ["set-goal gl-tries 0", "set-goal gl-kept 0", "set-goal gl-aboard 0", "set-goal gl-least 0"]
     rules.constant("gl-emptied", EMPTIED)
     rules.rule(["true"], [*first, "set-goal gl-emptied 0", "set-goal gl-onshore 0", "disable-self"])
-    # A ship that was sunk took whoever was aboard with it.
     rules.rule(
-        ["timer-triggered 6", "up-compare-goal gl-kept > 0", "unit-type-count-total 545 < 1"], ["set-goal gl-kept 0"]
+        ["true"],
+        [
+            "set-goal gl-harbour-kept 0",
+            "set-goal gl-ship-id -1",
+            "set-goal gl-living 0",
+            "set-goal gl-ashore-before 0",
+            "set-goal gl-ship-seen 0",
+            "set-goal gl-landing-step 0",
+            "disable-self",
+        ],
     )
+    # A ship that was sunk or converted took whoever was aboard with it.
+    kept = ["timer-triggered 6", "up-compare-goal gl-kept > 0"]
+    rules.rule(kept, [*the_ship(), "up-get-search-state gl-ship-seen"])
+    rules.rule([*kept, "up-compare-goal gl-ship-seen < 1"], ["set-goal gl-kept 0"])
+    # A ship with men aboard from before stays the ship of the voyage.
+    rules.rule(["goal gl-landing-step 2", "goal gl-kept 0"], _chosen())
     marks = {
-        "; loading\n": "\n".join(rules.lines) + "\n\n",
+        "; loading\n": "\n".join(rules.lines) + "\n\n" + _harbour_and_others(),
         "; departure\n": _emptied() + _departure(),
-        "    ; the-ship-to-board\n": "".join(f"    ({each})\n" for each in the_ship("gl-harbour-x")),
+        "    ; the-ship-to-board\n": "".join(f"    ({each})\n" for each in the_ship()),
         "    ; picked\n": "    (up-get-search-state gl-picked)\n",
-        # The one that is on the way is the farthest from the harbour. A second transport stays.
-        "    ; the-ship-at-sea\n": "".join(f"    ({each})\n" for each in the_ship("gl-harbour-x", DESCENDING)),
+        "    ; the-ship-at-sea\n": "".join(f"    ({each})\n" for each in the_ship()),
     }
     for mark, text in marks.items():
         if not (times := part.count(mark)):

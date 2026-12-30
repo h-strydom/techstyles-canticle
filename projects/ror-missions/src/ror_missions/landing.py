@@ -6,7 +6,7 @@ Every opponent with `landing` in his settings has it. The game has not yet shown
 import math
 from dataclasses import dataclass
 
-from ror_missions.loading import DESCENDING, loaded, the_ship
+from ror_missions.loading import loaded, the_ship
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.shores import ASHORE, CLEAR, COAST
 from ror_missions.waves import CIRCLES_A_RULE, across
@@ -80,7 +80,6 @@ def by_sea(plan: Landing) -> str:
     if plan.harbour:
         part = _into(part, "; guards-stay\n", _harbour(plan.harbour) + "; guards-stay\n")
         # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
-        part = _into(part, in_numbers("    (up-get-point position-object gl-harbour-x)\n"), "")
     # In front of the rules that turn the timer.
     part = _into(
         part, "; escort\n", _escort(plan.firing, stays_with=plan.stays_with) + _clears() if plan.escort else ""
@@ -318,7 +317,7 @@ def _keep_with_the_ship(rules: Rules, sails: list[str]) -> None:
         rules.constant(name, goal)
     rules.rule(["true"], ["set-goal gl-escort-far 0", "disable-self"])
     under_way = [*sails, "goal gl-emptied 0"]
-    where = [*the_ship("gl-harbour-x", DESCENDING), "up-set-target-object search-local c: 0"]
+    where = [*the_ship(), "up-set-target-object search-local c: 0"]
     where += ["up-get-point position-object gl-escort-x", "up-get-point-distance gl-escort-x gl-water-x gl-escort-far"]
     rules.rule(under_way, where)
     rules.rule(

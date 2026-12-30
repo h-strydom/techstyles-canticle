@@ -280,7 +280,6 @@
     ; A wave that has just left is marked in the next pass, so nobody is picked before that.
     (or (goal gl-left 0) (up-group-size c: wave < 1))
 =>
-    (up-get-point position-object gl-harbour-x)
     (up-reset-search 1 1 0 0)
     (up-set-target-point gl-harbour-x)
     (up-filter-distance c: -1 c: landing-near)
