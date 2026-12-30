@@ -30,7 +30,7 @@
         "builds": {"Barracks": 1, "Archery Range": 1, "Market": 1},
         "ages": {"Tool Age": 10}
       },
-      "trains": {"Bowman": 8},
+      "trains": {"Clubman": 3, "Bowman": 8},
       "guards": 2,
       "attack": {
         "first": 8,

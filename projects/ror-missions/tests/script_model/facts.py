@@ -16,6 +16,7 @@ OPS: dict[str, Callable[[int, int], bool]] = {
     ">": operator.gt,
     "<": operator.lt,
 }
+FIRST_CLASS = 900  # From this number on a script means a class of the game.
 STOCK = 500  # What lies unused, of each kind: never rich, never poor (left out: prices and stocks).
 TRAINS_EVERY = 20  # Seconds (left out: prices, buildings).
 
@@ -94,7 +95,10 @@ def _economy(state: State, words: Words, trained: dict[int, str]) -> Ask | bool:
             unit = state.value(kind)
             return lambda: state.time >= state.trains_at.get(unit, 0)
         case ["unit-type-count-total", kind, how, value]:
-            name, holds = trained.get(state.value(kind), ""), comparison(state, how, value)
+            number, holds = state.value(kind), comparison(state, how, value)
+            if number >= FIRST_CLASS:
+                return lambda: holds(sum(man.kind == number for man in state.men))
+            name = trained.get(number, "")
             return lambda: holds(state.count(name))
         case ["food-amount" | "wood-amount" | "gold-amount" | "stone-amount", how, value]:
             return comparison(state, how, value)(STOCK)
