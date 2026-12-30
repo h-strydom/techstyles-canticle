@@ -4,6 +4,10 @@ import re
 from collections import defaultdict
 from functools import cache
 
+import pytest
+
+from ror_missions import loading, raids
+from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
 from ror_missions.opponents import script_for
@@ -44,4 +48,24 @@ def test_a_goal_of_one_part_is_not_that_of_another() -> None:
         for name, value in _goals(text).items():
             if value >= FIXED:
                 names[value].add(name)
-    assert not {value: each for value, each in names.items() if len(each) > 1}
+    assert not {value: each for value, each in names.items() if len(each) > 1 and not _alternatives(each)}
+
+
+def _alternatives(names: set[str]) -> bool:
+    """Say whether these are one goal of a landing and one of the raids, which never stand in one script."""
+    of_raids = set(raids.GOALS | raids.POINTS | raids.OF_A_PARTY)
+    of_raids |= {f"{name[:-2]}-y" for name in raids.POINTS if name.endswith("-x")}
+    of_raids |= {f"{name}-{party}" for name in raids.OF_A_PARTY for party in raids.PARTIES}
+    return len(names) == 2 and len(names & set(loading.GOALS)) == 1 and len(names & of_raids) == 1
+
+
+def test_no_player_has_both_of_two_alternatives() -> None:
+    both = [
+        his for players in all_settings().values() for his in players.values() if "raids" in his and "landing" in his
+    ]
+    assert not both
+    for players in all_settings().values():
+        for his in players.values():
+            if "raids" in his:
+                with pytest.raises(UnreadableError):
+                    _ = raids.raids({**his, raids.NEVER_WITH: {}}, {})

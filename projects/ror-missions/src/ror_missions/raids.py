@@ -5,6 +5,7 @@ late in the mission a few of them walk out against the person, never so many tha
 takes the thing, whoever is out belongs to the wave that goes after it (waves.py).
 """
 
+from ror_missions.cursor import UnreadableError
 from ror_missions.our_scripts import Rules
 from ror_missions.settings import MINUTE, Raids, Settings
 
@@ -19,6 +20,9 @@ SOLDIERS = tuple(
     f"up-find-local c: {name}-class c: 40" for name in ("infantry", "archery", "cavalry", "cavalry-archer")
 )
 UNSPENT = "up-remove-objects search-local object-data-group-flag > 0"  # Not a guard, and not out already.
+# Raids and a landing are alternatives: one player never has both, so their parts never stand in one script and may
+# keep numbers in the same goals, of which none is free for each of them (4344).
+NEVER_WITH = "landing"
 GOALS = {
     "gl-raid-found": 383,
     "gl-raid-mark": 388,
@@ -50,6 +54,8 @@ def raids(settings: Settings, levels: dict[str, str]) -> str:
     """
     if not (plan := settings.get("raids")):
         return ""
+    if NEVER_WITH in settings:
+        raise UnreadableError("An opponent has raids or a landing, never both: their goals are the same numbers.")
     rules = Rules()
     for name, value in (GOALS | POINTS | PARTIES).items():
         rules.constant(name, value)
