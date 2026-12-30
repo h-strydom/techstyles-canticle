@@ -15,6 +15,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### Yamato
 
+- Fujiwara Revolts, Hard: the Fujiwara wait 3 minutes between their waves, 15 seconds longer than before, because their new archers cost more.
 - Island Hopping, Capture and The Canyon of Death: defeating all enemies no longer wins, for the same reason. In The Assassins nothing changes for you.
 - The Assassins, Island Hopping, Capture and The Canyon of Death: when your last Transport is gone and you can no longer win, the mission is lost, and a message says why. When it cannot be said for sure, the message only tells you that no Transport is left. A hint asks you to keep the Transports. Before, you could play on without a way to win.
 
