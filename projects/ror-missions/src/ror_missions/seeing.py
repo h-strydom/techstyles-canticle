@@ -51,8 +51,11 @@ def show(scenario: Scenario, original: Original, mission: str) -> None:
     for player in original.players:
         number = player.number
         settings = all_settings().get(mission, {}).get(str(number), {})
-        # Without a ship or a Dock on the map we do not know his water. Each of ours has one.
+        # Without a ship or a Dock on the map we do not know his water. Each of ours has one, or builds its harbour and
+        # sends its waves where his sheet names.
         afloat = any(object_name(thing.kind) in WARSHIPS | {"Dock"} for thing in player.objects)
+        builds = settings.get("town", {}).get("builds", {})
+        afloat = afloat or ("Dock" in builds and settings.get("attack", {}).get("how") == "ships")
         if not (afloat and by_sea(settings)):
             continue
         seen = new_trigger(scenario, f"player {number} knows where you are")
