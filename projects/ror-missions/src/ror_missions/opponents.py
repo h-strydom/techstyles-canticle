@@ -297,7 +297,7 @@ class Shipping:
     water: tuple[int, int] = (0, 0)
 
 
-def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
+def _shipping(original: Original, player: Player, settings: Settings, *, brisk: bool) -> Shipping:
     plan, landing = settings.get("landing"), None
     if plan is not None:
         goal = plan.get("goal")
@@ -310,6 +310,7 @@ def _shipping(original: Original, player: Player, settings: Settings) -> Shippin
             goal=(goal[0], goal[1]) if goal else camp(original),
             escort=plan.get("escort", False),
             stays_with="as_in_930" not in settings,
+            brisk=brisk,
             looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
             harbour=harbour,
             waits=_waits(player, settings),
@@ -550,7 +551,9 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         settings = settings.copy()
         settings["sites"] = sites(original, player)
     stops = way(original, player) if "scouts" in settings else []
-    ships = _shipping(original, player, settings)
+    # A mission that is perfect as it was keeps the pace of all its landings, also of who has no such mark (4354).
+    perfect = any("as_in_930" in each for each in all_settings().get(mission, {}).values())
+    ships = _shipping(original, player, settings, brisk=not perfect)
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()

@@ -6,7 +6,7 @@ Every opponent with `landing` in his settings has it. The game has not yet shown
 import math
 from dataclasses import dataclass
 
-from ror_missions.loading import loaded, the_ship
+from ror_missions.loading import SOON, loaded, the_ship, turn
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.shores import ASHORE, CLEAR, COAST
 from ror_missions.two_shores import MARCHES, Shore, chosen, declare
@@ -44,6 +44,7 @@ class Landing:
     looks: tuple[Tile, ...] = ()  # Where the landed look around when they see nothing of the person.
     firing: tuple[Tile, ...] = ()  # Water from which the escort goes for what it knows of the person.
     other: Shore | None = None  # A second land, when the person may be on either (two_shores.py).
+    brisk: bool = True  # What waits for the ship looks every 5 seconds (loading.py).
 
 
 def by_level() -> str:
@@ -78,7 +79,8 @@ def by_sea(plan: Landing) -> str:
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
     if plan.other:
         declare(rules)
-    part = loaded(_siege(plan, _errand(plan, script("general/landing"))))
+    sieged = _siege(plan, _errand(plan, script("general/landing")))
+    part = loaded(sieged, brisk=plan.brisk, escort=plan.escort)
     part = _into(part, "    ; errand-near\n", _near_the_goal() if plan.other else "")
     other = (plan.other.looks or (plan.other.goal,)) if plan.other else ()
     part = _into(part, "; round\n", _round(plan.looks or (plan.goal,), other))
@@ -88,7 +90,9 @@ def by_sea(plan: Landing) -> str:
         # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
     # In front of the rules that turn the timer.
     part = _into(
-        part, "; escort\n", _escort(plan.firing, stays_with=plan.stays_with) + _clears() if plan.escort else ""
+        part,
+        "; escort\n",
+        _escort(plan.firing, stays_with=plan.stays_with, brisk=plan.brisk) + _clears() if plan.escort else "",
     )
     if plan.other:  # In front of the rule that begins a voyage.
         part = _into(part, "; guards-stay\n", chosen((plan.beach, plan.goal), plan.other) + "; guards-stay\n")
@@ -98,7 +102,7 @@ def by_sea(plan: Landing) -> str:
     spares = _spare(plan.spare, _waits_at(plan, -1), _on(plan, 0)) if plan.spare else ""
     if plan.other and plan.other.spare:
         spares += _spare(plan.other.spare, plan.other.spare, _on(plan, 1))
-    return in_numbers("\n".join(rules.lines) + "\n\n" + part + spares)
+    return in_numbers("\n".join(rules.lines) + "\n\n" + part + spares + (turn() if plan.brisk else ""))
 
 
 def _on(plan: Landing, side: int) -> list[str]:
@@ -271,7 +275,7 @@ def _harbour(tile: Tile) -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _escort(coast: tuple[Tile, ...], *, stays_with: bool) -> str:
+def _escort(coast: tuple[Tile, ...], *, stays_with: bool, brisk: bool) -> str:
     """Return the rules that send the warships with the transport.
 
     They wait off the beach, never on it. Once something of the person is known within their reach from the water
@@ -295,7 +299,8 @@ def _escort(coast: tuple[Tile, ...], *, stays_with: bool) -> str:
         ["timer-triggered 6", "up-compare-goal gl-landing-step != 4"],
         ["set-goal gl-aim 0", "set-goal gl-sent-x -1"],
     )
-    sails = ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"]
+    look = SOON if brisk else "timer-triggered 6"  # Beside the ship, and not where it was 20 seconds ago.
+    sails = [look, "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"]
     if coast:
         _aim_at(rules, sails, coast)
     rules.rule(
