@@ -29,6 +29,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ### All missions
 
+- Reign of the Hittites is on the mod site now: subscribe there. `git take` no longer installs or updates it. If you still have the local version, the last line of the take says how to remove it.
 - You see an enemy's Wonder from the moment its foundation lies there, and no longer only once it is finished.
 - The objectives no longer explain that an enemy Wonder wins when its counter ends.
 - A beaten enemy now gives up, and a message says so: after about a minute without soldiers, villagers and the means for new ones, or without any building that trains, however many houses and towers still stand. With one or two soldiers left it takes three minutes. Also a town whose buildings you must destroy gives up, and its buildings stay. Allies, guards without a town of ours and enemies from whom you must take something never do. Nor does the enemy to whom a defeat of yours is given as his victory, as when Caesar dies or your last Transport is gone.
