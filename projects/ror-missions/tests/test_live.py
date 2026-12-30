@@ -15,7 +15,7 @@ MISSIONS = ("Opening Moves", "Raid on Babylon", "The Battle of Kadesh")
 LIVE = Live("reign-of-the-hittites", 616710, HITTITES, "hittites", ADDRESS, MISSIONS)
 SUBSCRIBED = "616710_Reign of the Hittites (AoE1 DE campaign for Return of Rome)"
 REMOVE = ("--remove", "--only", "hittites")
-TYPED = r".\projects\ror-missions\install.cmd --remove --only hittites"
+TYPED = "uv run canticle remove hittites"
 
 
 def _publish(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -92,7 +92,7 @@ def test_the_named_command_removes_it_for_good(
     assert (profile / "mods" / "canticle-kept").exists() is changed
     said = _take(profile, capsys)
     assert not mod.exists()
-    assert not any("--remove" in line for line in said)
+    assert not any("canticle remove" in line for line in said)
 
 
 def test_a_folder_without_our_mark_is_to_be_deleted_by_hand(
@@ -103,7 +103,7 @@ def test_a_folder_without_our_mark_is_to_be_deleted_by_hand(
     mod.mkdir()
     said = _take(profile, capsys)
     assert str(mod) in said[-1]
-    assert "--remove" not in said[-1]
+    assert "canticle remove" not in said[-1]
 
 
 def test_a_take_that_cannot_install_still_reminds(
@@ -116,7 +116,7 @@ def test_a_take_that_cannot_install_still_reminds(
         raise OSError("disk")
 
     monkeypatch.setattr(install, "recover", broken)
-    assert "--remove --only" in _take(profile, capsys)[-1]
+    assert TYPED in _take(profile, capsys)[-1]
 
 
 @pytest.mark.parametrize("subscribed", [False, True])

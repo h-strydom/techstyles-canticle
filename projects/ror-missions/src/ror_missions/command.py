@@ -47,6 +47,7 @@ class _Options(argparse.Namespace):
     data: Path = Path()
     game: Path = Path()
     only: str = ""
+    wanted: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     test: str = ""
     recording: Path = Path()
     times: list[float] = []  # noqa: RUF012 argparse replaces it, nothing changes it
@@ -60,7 +61,8 @@ class _Options(argparse.Namespace):
 
 def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
     put = commands.add_parser("install", help="put the finished campaigns into the game on this PC")
-    _ = put.add_argument("--only", metavar="CAMPAIGN", default="", help="only this campaign, finished or not")
+    only = "only this campaign, finished or not; can be given again"
+    _ = put.add_argument("--only", dest="wanted", metavar="CAMPAIGN", action="append", default=[], help=only)
     _ = put.add_argument("--remove", action="store_true", help="take our campaigns out of the game again")
     _ = put.add_argument("--dry-run", action="store_true", help="change nothing, and say what would happen")
     _ = put.add_argument("--after-take", action="store_true", help="for after-take.sh: say less, and never fail")
@@ -270,7 +272,7 @@ def _install(options: _Options) -> int:
     wishes = Wishes(
         options.game_folder,
         options.profile,
-        options.only,
+        tuple(options.wanted),
         remove=options.remove,
         dry_run=options.dry_run,
         after_take=options.after_take,

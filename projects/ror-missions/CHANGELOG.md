@@ -29,8 +29,9 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - On Hard, Stone Throwers come in addition to a wave's usual soldiers.
 - Claiming Territory, Hard: Danaans and Achaeans without food send three villagers to distant food they have seen.
 - Claiming Territory, Hard: with no such food seen, one Danaan or Achaean villager scouts for it.
-- `tools/userfolder/clear.cmd` moves scenarios, campaigns, data mods and campaign banks out of the game.
-- `clear.cmd --put-back` restores what `clear.cmd` moved out.
+- `uv run canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
+- `uv run canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
+- `uv run canticle put-back` restores what `clear` moved out.
 
 ### Changed
 
@@ -46,12 +47,17 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Enemy warships wait beside their transport while it loads, except in Voices of Babylon.
 - Enemy transports wait for Slingers, and 30 seconds longer once half loaded, except in Voices of Babylon.
 - Alexander the Great: the Satrapy of Eber-Nari begins its Wonder at minute 35 on every level.
+- The Mountain Temple: the first attack comes at minute 10 on Moderate and 7:30 on Hard, the first landing at minute 14 and 10:30.
 - Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
 - `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
 
 ### Fixed
 
 - Landed enemy Slingers march on, except in Voices of Babylon.
+
+### Removed
+
+- `install.cmd`; use `canticle.cmd` or `uv run canticle`.
 
 ## 1024 - 2026-12-30
 

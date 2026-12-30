@@ -1,0 +1,23 @@
+[project]
+name = "canticle"
+version = "0.1.0"
+description = "The command `canticle`: one way into the parts of the repository"
+license = "GPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "prompt-toolkit>=3.0.53",
+    "questionary>=2.1.1",
+    "ror-missions",
+    "userfolder",
+]
+
+[project.scripts]
+canticle = "canticle.command:main"
+
+[tool.uv.sources]
+ror-missions = { workspace = true }
+userfolder = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"

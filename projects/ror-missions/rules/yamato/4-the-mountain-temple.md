@@ -80,6 +80,7 @@ Read from the original with the SHA-256 `f38940c0d256f4b3c8cc3a95c6543be29a1425c
 
 ### Differences from the original
 
+- **The first attacks come later.** The sources tell of raids from the first minutes on. The owner played it on Hard on 2026-12-30: "can't even get 1 tower up never mind train defenders". There 14 soldiers of both Kibi came before minute 5. Now the yellow Kibi come first, at minute 10 on Moderate and 7:30 on Hard, then the ships of the brown Kibi, then their landing.
 - **A stronger start.** The owner, 2026-12-28, of the enemies who start about as poor as those of Colonization of Ionia: "Yes, all but Greece 1". The yellow Kibi get 2 villagers more, and 50 wood by a trigger. The brown Kibi get 4 villagers and 3 Farms more, and 100 food and 175 wood by a trigger. All of it stands on free ground, and nothing of the original moves. On Easy a trigger takes some of the added villagers away at the start, so that the yellow Kibi begin with 4.
 - **Water lies between you and the brown Kibi** on our map. So the brown Kibi send Scout Ships at your boats and Docks, and a transport lands their soldiers beside your camp ([Landings](../README.md#landings)).
 
@@ -103,7 +104,7 @@ Status: proposed
 - **Does** (assumed): Gathers, and trains Clubmen until its Barracks falls.
 - **Does** (described, Full guide): Raids your camp from the first minutes on, and has nearly nothing to defend itself.
 - **You** (shown): Attack it early, before the resources are gone.
-- **Settings** (assumed): first attack minute 4; size 3 to 7; target your miners and villagers; never grows beyond its town.
+- **Settings** (assumed): first attack minute 10; size 3 to 7; target your miners and villagers; never grows beyond its town.
 
 ### Kibi (4), brown (here purple), Shang
 
@@ -112,7 +113,7 @@ Status: proposed
 - **Does** (assumed): General opponent within these limits.
 - **Does** (described, Wiki excerpt): Comes after a minute or two with its few Axemen and Bowmen.
 - **Does** (described, Wiki excerpt): War Galleys of the brown Kibi patrol the river and attack villagers who build a Dock.
-- **Settings** (assumed): first attack minute 5; size 1 to 3 ships, and a transport with up to 5 of its soldiers from minute 2; target your boats and Docks, and ashore your camp; never leaves its town without a guard.
+- **Settings** (assumed): first attack minute 12; size 1 to 3 ships, and a transport with up to 5 of its soldiers from minute 14; target your boats and Docks, and ashore your camp; never leaves its town without a guard.
 
 **Watch in the original:** whether the brown Kibi come on foot or by ship, and whether Izumo attacks before you come.
 
@@ -120,8 +121,8 @@ Status: proposed
 
 - The brown Kibi build a lost Barracks, Archery Range or Dock again, as a general opponent does. The yellow Kibi may build none of them. While the brown Kibi have no transport, a ship of war is trained only with 300 wood.
 - The place for your Temple is 8 by 9 tiles. The old Temple must be gone before a new one fits well.
-- How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. The map has no ford, so **the build's choice** is that they land: one transport from their Docks, first at minute 2 and then every 6 minutes.
+- How do the brown Kibi come to you? The full guide needs a transport to reach them, and the wiki says that they attack after a minute or two. The map has no ford, so **the build's choice** is that they land: one transport from their Docks, first at minute 14 and then every 6 minutes.
 - Cliffs part the land of the Izumo from your start, on the original map too, so no army of theirs walks to you, and no cutter or breaker opens a way. Their waves go only after villagers on their own side, and stay at home until one is seen there. So they stay on their mountain, as far as the wiki tells. They have a shore and a Dock, so a landing over the water can follow.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it. No water of theirs lies nearer to your town than 37 tiles, so they do not see the town itself.
 - **Resources from buildings** (our choice, [the rule](../README.md#resources-from-buildings)): the Izumo get 70 food and 59 gold a minute on Moderate from their 149 standing buildings, 32 food and 27 gold on Standard and 122 food and 104 gold on Hard. They train Composite Bowmen again, as many as stand at the start. Each building that falls takes its share with it.
-- **Seen in the game on 2026-12-28:** it can be won and lost, without a script error. The brown Kibi land at 4:41 and attack at 5:13 on Moderate. To defeat all enemies does not win.
+- **Seen in the game on 2026-12-28:** it can be won and lost, without a script error. The brown Kibi landed at 4:41 and attacked at 5:13 on Moderate, before their first landing moved to minute 14. To defeat all enemies does not win.
