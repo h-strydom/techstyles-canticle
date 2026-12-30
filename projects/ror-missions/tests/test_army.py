@@ -53,6 +53,7 @@ MAKERS = {
 DIFFICULTY = {"standard": 3, "moderate": 2, "hard": 1}
 COMPARE: dict[str, Callable[[int, int], bool]] = {
     ">=": operator.ge,
+    ">": operator.gt,
     "<": operator.lt,
     "<=": operator.le,
     "==": operator.eq,
@@ -126,6 +127,13 @@ def _parts(text: str) -> list[str]:
     return found
 
 
+def _without_a_wall(words: list[str], goals: dict[str, int]) -> bool:
+    """Say whether a fact about throwers holds: nobody here has a wall in his way (siege.py)."""
+    if words[1] == "gl-throwers":
+        return COMPARE[words[2]](goals.get(words[1], 0), int(words[3]))
+    return False
+
+
 def _holds(fact: str, level: str, second: int, goals: dict[str, int]) -> bool:
     """Say whether a fact holds when nothing is short: money, buildings, and soldiers for the next wave."""
     words = fact.split()
@@ -134,6 +142,8 @@ def _holds(fact: str, level: str, second: int, goals: dict[str, int]) -> bool:
         return any(parts) if words[0] == "or" else not any(parts)
     if words[0] == "difficulty":
         return COMPARE[words[1]](DIFFICULTY[level], int(words[2]))
+    if "gl-breach-walled" in words or "gl-throwers" in words:
+        return _without_a_wall(words, goals)
     if words[0] != "up-compare-goal":
         return words[0] not in {"up-research-status", "event-detected", "timer-triggered"}
     name, how, value = words[1:]

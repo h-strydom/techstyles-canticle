@@ -49,7 +49,7 @@ from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.ship_limit import limited
 from ror_missions.shipping import Shipping, alone, shipping
 from ror_missions.shores import WARSHIPS, cut_off, over_water
-from ror_missions.siege import wants_siege
+from ror_missions.siege import siege_rules, wants_siege
 from ror_missions.signals import watch, wonder
 from ror_missions.surplus import RICH
 from ror_missions.turned import only_his_own
@@ -344,7 +344,8 @@ def general(
             AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
         ),
     ]
-    text = "\n".join(part.strip("\n") + "\n" for part in parts if part)
+    # The siege rules stand in front of `clearing`: their buildings are ordered like all others.
+    text = "\n".join(part.strip("\n") + "\n" for part in [*parts, siege_rules(settings)] if part)
     text = kept_out(in_numbers(text)) if "patrols" in settings else in_numbers(text)
     text = only_his_own(text, leads.number)
     text = held(text) if _paid(settings) else text
