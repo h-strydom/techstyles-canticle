@@ -5,6 +5,7 @@ export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Facts } from "./facts.tsx";
 export { Frame, type MenuEntry } from "./frame.tsx";
 export { Heading } from "./heading.tsx";
+export { Meter } from "./meter.tsx";
 export { NameField } from "./name-field.tsx";
 export { PasteBox } from "./paste-box.tsx";
 export { Row, Rows } from "./row.tsx";

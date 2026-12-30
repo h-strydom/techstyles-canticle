@@ -15,6 +15,7 @@ import {
   Slot,
   Steady,
   Stepper,
+  Meter,
   Tile,
   Tiles,
   Tip,
@@ -149,9 +150,19 @@ const CONTROLS: Entry[] = [
     states: {
       faded: (
         <Tiles label="A faded tile">
-          <Tile name="Not yours" picture={<span className="sample-picture" />} faded onPick={nothing} />
+          <Tile name="Not yours" picture={<span className="sample-picture" />} faded onPick={nothing}>
+            <b>Below the name</b>
+          </Tile>
         </Tiles>
       ),
+    },
+  },
+  {
+    part: Meter,
+    use: "How far one number reaches toward another. A screen gives it its colour.",
+    states: {
+      "part of the way": <Meter className="sample-meter" value={2} max={5} />,
+      full: <Meter className="sample-meter" value={5} max={5} />,
     },
   },
   {

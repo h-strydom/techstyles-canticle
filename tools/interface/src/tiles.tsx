@@ -16,6 +16,7 @@ export function Tile({
   picked = false,
   faded = false,
   onPick,
+  children,
 }: {
   name: string;
   picture: ReactNode;
@@ -23,11 +24,14 @@ export function Tile({
   /** Not yours yet. It can still be looked at. */
   faded?: boolean;
   onPick: () => void;
+  /** What stands below the name, or in a corner of the tile. */
+  children?: ReactNode;
 }): ReactNode {
   return (
     <button type="button" className={faded ? "tile faded" : "tile"} aria-pressed={picked} onClick={onPick}>
       {picture}
       <span title={name}>{name}</span>
+      {children}
     </button>
   );
 }
