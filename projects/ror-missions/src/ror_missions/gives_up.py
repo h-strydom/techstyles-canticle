@@ -332,12 +332,17 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
     """
     if stays(original, mission, number) is not None:
         return ""
+    economy = fed or "town" in settings  # Whom the mission only stands there never had one.
+    return rules_for(settings, number, fed=fed, economy=economy)
+
+
+def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool) -> str:
+    """Return the rules with which one who may give up does so. A map of the suite has no mission to ask."""
     rules = Rules()
     _goals(rules)
     if settings.get("town", {}).get("converted"):
         _without_villagers(rules, number)
         return "\n".join(rules.lines)
-    economy = fed or "town" in settings  # Whom the mission only stands there never had one.
     start = [_set(f"{name}-since", -1) for name in CLOCKS]
     start += [_set("trainer", 0), _set("gone", 0 if economy else -1), _set("told", 0)]
     rules.rule(["true"], [*start, "disable-self"])

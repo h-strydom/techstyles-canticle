@@ -13,6 +13,7 @@ from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from test_opponents import _has_no_mistake
 
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
@@ -26,6 +27,7 @@ from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.settings import SHARES, all_settings, rome_id
 from ror_missions.signals import CITIES
+from ror_missions.suite import beaten
 from ror_missions.suite.goods import GOODS
 from ror_missions.suite.maps import built
 from ror_missions.trickle import SHIPS, gift
@@ -604,3 +606,9 @@ def test_whom_the_mission_only_stands_there_makes_no_last_attack() -> None:
     assert "up-create-group 0 40 c: wave" not in "".join(
         rule for rule in _script(*guard).split("(defrule") if "gl-quit" in rule
     )
+
+
+def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
+    script = str(built([beaten.ENTRY]).scenario.player_manager.players[2].ai_script)  # Gaia, you, then him.
+    assert "up-create-group 0 40 c: wave" in script
+    _has_no_mistake(script)
