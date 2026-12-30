@@ -195,6 +195,21 @@ def quits_after(seconds: int, number: int) -> str:
     return "\n".join([QUITS, *rules.lines])
 
 
+def _without_villagers(rules: Rules, number: int) -> None:
+    """Give up a minute after the last villager, although soldiers stand and his stock pays for another one.
+
+    The clock is not set back: the one whom he may still train keeps him in no longer (the owner, 2026-12-30).
+    """
+    since, on = _goal("soon-since"), _goal("on")
+    rules.rule(["true"], [f"set-goal {since} -1", _set("told", 0), "disable-self"])
+    none = ["unit-type-count-total villager < 1", f"up-compare-goal {since} < 0"]
+    rules.rule(none, [f"up-get-fact game-time 0 {since}"])
+    rules.rule(["true"], [f"up-get-fact game-time 0 {on}", f"up-modify-goal {on} g:- {since}"])
+    due = [f"up-compare-goal {since} >= 0", f"up-compare-goal {on} >= {SOON}", f"game-time >= {FIRST_MINUTES}"]
+    _leaves(rules, due, number)
+    _resigns(rules)
+
+
 def part(original: Original, mission: str, number: int, settings: Settings, *, fed: bool) -> str:
     """Return the rules with which he gives up, or nothing for one who never does.
 
@@ -204,6 +219,9 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
         return ""
     rules = Rules()
     _goals(rules)
+    if settings.get("town", {}).get("converted"):
+        _without_villagers(rules, number)
+        return "\n".join(rules.lines)
     start = [_set(f"{name}-since", -1) for name in CLOCKS]
     rules.rule(["true"], [*start, _set("trainer", 0), _set("told", 0), "disable-self"])
     _look(rules, settings, fed=fed)

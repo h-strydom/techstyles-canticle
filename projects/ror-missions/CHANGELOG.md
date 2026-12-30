@@ -9,7 +9,7 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 ### Voices of Babylon
 
 - Vengeance: Hittites who came ashore no longer walk to your shore for a building on your island, which they cannot reach.
-- Babylon 1: neither town stands still any more. The Akkadians begin with food enough for their villagers, a few Clubmen and the Tool Age, and attack with the Clubmen. The Sumerians' waves leave at their minutes.
+- Babylon 1: yellow is the town that you convert. It does not attack, and gives up a minute after its last villager, also while its few Clubmen stand. Red is the enemy, and its waves leave at their minutes.
 - Vengeance: the purple Hittite Army now attacks with ships, on Moderate from about minute 15. Before, it never came.
 - Vengeance: a few Hittite soldiers walk a round over their island all the time. Land, and you meet them.
 - Vengeance: from about minute 22 on Moderate the Hittites also set soldiers ashore near your camp, and again every few minutes.
