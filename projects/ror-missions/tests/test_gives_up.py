@@ -13,13 +13,14 @@ from typing import cast
 
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
+from mission_reading import rules
 from rule_facts import COMPARE, of_goals
 from test_opponents import has_no_mistake
 
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
-from ror_missions.gives_up import HELD, SIGNAL, stays, told_as
+from ror_missions.gives_up import GONE_GOAL, HELD, LAST, SIGNAL, around_the_last_attack, stays, told_as
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
@@ -27,6 +28,7 @@ from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.originals import Original
 from ror_missions.settings import SHARES, all_settings, rome_id
+from ror_missions.shores import over_water
 from ror_missions.signals import CITIES
 from ror_missions.suite import beaten
 from ror_missions.suite.goods import GOODS
@@ -496,7 +498,7 @@ def test_nobody_hunts_the_last_villager_of_the_town_that_you_convert() -> None:
 
 
 def test_the_town_that_you_convert_sends_no_wave() -> None:
-    assert "up-create-group 0 40 c: wave" not in _script("voices-of-babylon-1", 3)
+    assert "set-goal gl-quit-gone -2" not in _script("voices-of-babylon-1", 3)
 
 
 def _beaten(**left: object) -> tuple[_Player, str]:
@@ -605,14 +607,106 @@ def test_whom_the_mission_only_stands_there_makes_no_last_attack() -> None:
         and gift(MISSIONS[each[0]].players[each[1] - 1], each[0]) is None
     )
     assert "gl-quit-gone -1" in _script(*guard)
-    assert "up-create-group 0 40 c: wave" not in "".join(
+    assert "set-goal gl-quit-gone -2" not in "".join(
         rule for rule in _script(*guard).split("(defrule") if "gl-quit" in rule
     )
 
 
+def test_a_fed_town_with_a_town_center_and_food_has_the_same_chance_as_others() -> None:
+    mission, number = "reign-of-the-hittites-2", 5
+    town = _start(mission, number)
+    town.run(_script(mission, number), 600)
+    town.units, town.buildings, town.food, town.soldiers = {}, {str(TOWN): 1}, 900, 0
+    town.run(_script(mission, number), 700)
+    assert town.gone_at is None
+
+
+def test_the_last_attack_is_made_once() -> None:
+    """A villager who comes and dies does not send them again: he goes when he is beaten after that."""
+    played, text = _beaten(soldiers=12)
+    played.near = 3
+    played.run(text, 620)
+    assert played.group == 12
+    played.units, played.group = {"villager": 1}, None
+    played.run(text, 700)
+    played.units = {}
+    played.run(text, 900)
+    assert played.group is None
+    assert played.gone_at is not None
+    assert played.gone_at - 700 <= AT_ONCE
+
+
+def test_a_wonder_keeps_a_town_that_only_guards_also_with_food() -> None:
+    mission, number = "glory-of-greece-3", 3
+    town = _Player(buildings={str(TOWN): 1, str(WONDER): 1}, food=400)
+    town.run(_script(mission, number), 1500)
+    assert town.gone_at is None
+
+
+@pytest.mark.parametrize(("mission", "number"), QUITTERS)
+def test_no_other_group_is_picked_while_the_last_attack_is_on(mission: str, number: int) -> None:
+    """A wave of the usual kind would take its place, and those of the last one would stand without orders."""
+    text = _script(mission, number)
+    if f"set-goal gl-quit-gone {LAST}" not in text:
+        return
+    assert "(up-modify-goal gl-next-wave g:+ gl-pause)\n)" in text
+    for rule in rules(text):
+        facts, _, actions = rule.partition("=>")
+        if re.search(r"up-create-group \S+ \S+ c:", actions) and "(true)" not in facts:
+            waits = (f"(up-compare-goal {GONE_GOAL} >= -1)", "g:>= gl-next-wave)")
+            assert any(each in facts for each in waits), rule
+
+
+def test_nobody_who_attacks_by_ship_can_walk_to_your_town() -> None:
+    """So only his warships make his last attack. Who could walk would have to send his soldiers too."""
+    checked = 0
+    for mission, players in all_settings().items():
+        original = MISSIONS[mission]
+        town = [each for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
+        town = town or [each for each in original.players[0].objects if object_name(each.kind) == "Villager"]
+        for number, settings in players.items():
+            if settings.get("attack", {}).get("how") != "ships" or stays(original, mission, int(number)):
+                continue
+            player = original.players[int(number) - 1]
+            assert all(over_water(original, player, (int(each.x), int(each.y))) for each in town), (mission, number)
+            checked += 1
+    assert checked
+
+
+def test_the_last_attack_marches_although_the_wave_before_found_nobody() -> None:
+    played, text = _town(), _script("ave-caesar-2", 3)  # Who goes home when he finds nobody.
+    played.run(text, 600)
+    played.units, played.soldiers, played.food, played.can = {}, 12, 0, False
+    played.goals |= {"gl-gave-up": 1}
+    played.run(text, 610)
+    assert played.group == 12
+    assert played.goals["gl-left"] == 2  # As every new wave says.
+    assert played.goals["gl-gave-up"] == 0
+
+
+@pytest.mark.parametrize(("mission", "number"), QUITTERS)
+def test_the_last_attack_forgets_all_that_a_new_wave_forgets(mission: str, number: int) -> None:
+    text = _script(mission, number)
+    if f"set-goal gl-quit-gone {LAST}" not in text:
+        return
+    parts = [rule.partition("\n)")[0].partition("=>") for rule in text.split("(defrule")[1:]]
+    sends = {facts for facts, _, actions in parts if "(set-goal gl-quit-told -1)" in actions}
+    done = "".join(actions for facts, _, actions in parts if facts in sends)
+    for facts, _, actions in parts:
+        if facts.strip() in {"(goal gl-left 1)", "(goal gl-left 2)"} and "set-goal gl-left" not in actions:
+            for action in actions.split("\n"):
+                assert action in done, action
+
+
+def test_what_a_new_wave_forgets_is_read_past_a_comment() -> None:
+    reset = "(defrule\n    (goal gl-left 2)  ; Not 1.\n=>\n    (set-goal gl-stuck 0)  ; As anew.\n)\n"
+    send = "(defrule\n    (true)\n=>\n    (set-goal gl-quit-gone -2)\n    (set-goal gl-quit-told -1)\n)\n"
+    assert around_the_last_attack(reset + send).count("(set-goal gl-stuck 0)") == 2
+
+
 def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
     script = str(built([beaten.ENTRY]).scenario.player_manager.players[2].ai_script)  # Gaia, you, then him.
-    assert "up-create-group 0 40 c: wave" in script
+    assert "set-goal gl-quit-gone -2" in script
     has_no_mistake(script)
 
 

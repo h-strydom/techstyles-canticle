@@ -107,7 +107,7 @@ The owner, 2026-12-30 (ticket 4338): "No resources and no villagers: instantly g
 A building whose soldiers he never trains, such as a Dock or a Temple of a land army, counts for nothing. Whether soldiers of his still stand does not matter. Otherwise he is **beaten**:
 
 - **With fewer than 3 soldiers**, or without waves of his own (a town that only guards, one who goes after a thing or waits for a war), he goes at once.
-- **With 3 or more**, all of them, guards too, leave together for his usual target, ships for that of his ships, once. No message announces it. He goes when 2 or fewer of them are left. Before they have met anybody, he goes when they have not moved for a minute (a closed wall, another island) or 5 minutes after they left. Once they have met somebody, he goes when nothing has changed for 2 minutes: none of his fell, nobody came nearer and nothing of yours fell near them. 10 minutes after they left he goes in any case. Who gets a villager again calls it off and plays on.
+- **With 3 or more**, all of them, guards too, leave together for his usual target, ships for that of his ships, once. No message announces it. He goes when 2 or fewer of them are left. Before they have met anybody, he goes when they have not moved for a minute (a closed wall, another island) or 5 minutes after they left. Once they have met somebody, he goes when nothing has changed for 2 minutes: none of his fell, nobody came nearer and nothing of yours fell near them. 10 minutes after they left he goes in any case. No wave, raid, landing or call is picked meanwhile. Who gets a villager again calls it off and plays on; beaten again, he goes without a second one.
 - **With villagers but no building that trains**, he goes after a minute, or 3 minutes with up to 2 soldiers and 2 warships, as before.
 
 **Who never had an economy**, because the mission only stands him there as guards, or with villagers and buildings that you are meant to convert, is no beaten economy. The owner, 2026-12-30, of red in The Great Hunt: "They don't technically have a economy, the villagers and buildings are there to be converted." He makes no last attack and goes only as before: after a minute with no soldier and no way to a new one, and 3 minutes with up to 2 soldiers and warships.
@@ -120,6 +120,7 @@ Where this is less than one might expect:
 - The last attack takes guards from their posts.
 - A group holds 40. Whoever is beyond that stays at home.
 - Soldiers aboard a ship do not count and join no last attack.
+- Who attacks by ship lives across the water from your town in every mission: only his warships count and sail. His soldiers stay, also the few whom a mission posts on your land, so he may resign with soldiers standing.
 - With fewer than 3 left he goes, also while a wave of his stands at your gate.
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.

@@ -21,7 +21,8 @@ def campaign_missions(campaign: str) -> dict[str, Original]:
 
 
 def rules(text: str) -> list[str]:
-    return text.split("(defrule")[1:]
+    """Give the rules of a script, without those of giving up: their last attack picks a "wave" of its own."""
+    return [rule for rule in text.split("(defrule")[1:] if "gl-quit" not in rule.partition("(defconst")[0]]
 
 
 def picking(text: str) -> str:
