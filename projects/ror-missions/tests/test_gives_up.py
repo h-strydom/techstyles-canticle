@@ -262,7 +262,11 @@ def test_nobody_gives_up_in_the_first_five_minutes() -> None:
 def test_the_user_case_and_an_undisturbed_game(mission: str, number: int, level: str) -> None:
     """The rules ask nothing about the level, so it is the same on all three."""
     text = _script(mission, number)
-    assert "difficulty" not in "".join(rule for rule in text.split("(defrule") if "gl-quit" in rule)
+    # The names of the next part follow a rule and are not of it.
+    each_rule = [rule.partition("(defconst")[0] for rule in text.split("(defrule")]
+    mine = [rule for rule in each_rule if "gl-quit" in rule]
+    assert mine
+    assert "difficulty" not in "".join(mine)
     quiet = _start(mission, number)
     quiet.run(text, 45 * 60)
     assert quiet.gone_at is None, level

@@ -216,8 +216,9 @@ def test_antony_keeps_his_two_opening_groups_for_the_second_minute() -> None:
     text = _script("imperium-romanum-1", 2)
     assert goal_values(text, "gl-wave-size")[:3] == [8, 8, 8]
     assert "(set-goal gl-ashore 0)" in text
-    (sails,) = (rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule)
-    assert "(set-goal gl-ashore landing-inland)" in sails
+    sails = [rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule]
+    assert len(sails) == 2  # As soon as all are aboard, and at the latest when his patience ends.
+    assert all("(set-goal gl-ashore landing-inland)" in rule for rule in sails)
     (charges,) = (rule for rule in rules_of(text) if "up-target-point gl-inland-x" in rule and "gl-ashore" in rule)
     assert "(up-compare-goal gl-ashore > 0)" in charges
     picks = [rule for rule in rules_of(text) if "up-set-target-point gl-shore-x" in rule]
