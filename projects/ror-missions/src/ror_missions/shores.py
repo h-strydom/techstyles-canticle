@@ -376,7 +376,12 @@ def cut_off(original: Original, player: Player, from_tile: tuple[int, int] | Non
         return int(thing.y) * size + int(thing.x)
 
     home = land[from_tile[1] * size + from_tile[0]] if from_tile else _home(land, size, player)
-    buildings = [at(each) for each in original.players[0].objects if object_name(each.kind) in BUILDINGS]
+    theirs_now = original.players[0].objects
+    # Who begins with no building settles where his villagers stand, which may be an island (Vengeance, #4339).
+    built_on = [each for each in theirs_now if object_name(each.kind) in BUILDINGS] or [
+        each for each in theirs_now if object_name(each.kind) == "Villager"
+    ]
+    buildings = [at(each) for each in built_on]
     islands = {land[each] for each in buildings} - {home, CLOSED}
     islands = {piece for piece in islands if land.count(piece) >= SMALLEST}
     if not islands:

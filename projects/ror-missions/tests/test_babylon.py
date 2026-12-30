@@ -1,10 +1,11 @@
 """Reads the scripts and triggers of Voices of Babylon: who waits for a war, who lands, who guards, and the Wonder."""
 
 import math
+import re
 from functools import cache
 
 import pytest
-from mission_reading import campaign_missions, ended, land_of, piece_at, rules
+from mission_reading import campaign_missions, ended, land_of, piece_at
 
 from ror_missions import changes, settings
 from ror_missions.changes import ALLY, ENEMY, on_top_of
@@ -108,16 +109,23 @@ def test_the_wonder_has_room_where_nineveh_begins_it() -> None:
     assert -1 not in under
 
 
-def test_the_hittite_army_waits_and_leaves_your_islands_alone() -> None:
-    text = _script("3", 4)
-    searches = [rule for rule in rules(text) if "up-find-remote c: 904 c: 40" in rule and "gl-stuck" not in rule]
-    assert searches
-    assert all("up-remove-objects 2 44 < 45" in rule for rule in searches)
-    (leaves,) = (rule for rule in rules(text) if "up-create-group 0 0 c: wave" in rule)
-    assert "(goal gl-seen 1)" in leaves
-    (saw,) = (rule for rule in rules(text) if "(set-goal gl-seen 1)" in rule)
-    assert "(up-compare-goal gl-found-others > 0)" in saw
-    assert "(set-goal gl-camp-x 99)" in text
+def test_the_landed_hittites_leave_your_island_alone() -> None:
+    """You begin without a building, and your villagers stand on an island that nobody walks to from their beach."""
+    drop = (
+        r"set-goal gl-errand-off-x (\d+)\)\s*\(set-goal gl-errand-off-y (\d+)\)\s*"
+        r"\(up-set-target-point gl-errand-off-x\)\s*\(up-remove-objects 2 44 < (\d+)\)"
+    )
+    circles = [tuple(int(str(each)) for each in found) for found in re.findall(drop, _script("3", 4))]
+    yours = MISSIONS["3"].players[0].objects
+    island = [(each.x, each.y) for each in yours if object_name(each.kind) == "Villager"]
+    camp = [(each.x, each.y) for each in yours if each.y > 60]
+
+    def left_out(place: tuple[float, float]) -> bool:
+        return any(math.dist(place, (x, y)) < far for x, y, far in circles)
+
+    assert island
+    assert all(left_out(each) for each in island)
+    assert not any(left_out(each) for each in camp)
 
 
 def _his(mission: str, number: int) -> settings.Settings:
