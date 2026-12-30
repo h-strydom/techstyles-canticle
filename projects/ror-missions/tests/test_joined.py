@@ -124,6 +124,7 @@ LINES: dict[str, list[tuple[str, str]]] = {
     "enemies-of-rome-1": [
         ("Broad Swordsmen have joined you", "A Broad Swordsman has joined you"),
         ("Broad Swordsmen have joined you", "A Broad Swordsman has joined you"),
+        ("Villagers have joined you", "A Villager has joined you"),
     ],
     "the-first-punic-war-1": [("Cavalry have joined you", "A Cavalryman has joined you")],
     "the-first-punic-war-3": [("Soldiers have joined you", "A soldier has joined you")],

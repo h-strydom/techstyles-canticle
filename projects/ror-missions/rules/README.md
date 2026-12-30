@@ -58,6 +58,7 @@ Part 3 of a document always tells what the file says, because a command writes i
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |
 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | To defeat all enemies does not win: only the twelve Sentry Towers do |
+| [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md) | To defeat all enemies does not win: that takes the death of Archimedes, so only the ten Legions do |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | You win with both Wonder goals, also when Romans still live |
 
@@ -394,7 +395,7 @@ The original limits every player in every mission to a population of 50. The own
 
 **Your mounted and composite archers hurt buildings.** Horse Archers and Composite Bowmen of yours do 5 more damage to buildings, walls and towers, in every mission. No opponent gets it, and no document names it.
 
-**Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
+**Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere are no building.
 
 **Who can never build wins only by the goals.** The owner, 2026-12-29, of The Caravan: "The caravan is a no build mission so defeating all enemies isn't an alternative". So where you have no villager and no Town Center, and find none that belongs to nobody, the defeat of all others does not win, also when the file counts it. A Priest who could convert a villager of an enemy does not count. A goal to defeat somebody stays, as in [Skirmish](ascent-of-egypt/5-skirmish.md).
 

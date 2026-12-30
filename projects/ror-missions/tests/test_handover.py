@@ -33,7 +33,8 @@ CAMPS = {
     **{"yamato-1": 3, "yamato-3": 4, "yamato-6": 1, "the-rise-of-rome-4": 3, "ave-caesar-1": 1},
     **{"imperium-romanum-2": 8, "imperium-romanum-3": 2},
 }
-WAITING = {"voices-of-babylon-3": 2}  # Your groups without a building that we make wait (test_babylon.py).
+# Your groups without a building that we make wait (test_babylon.py, test_rome_decided.py).
+WAITING = {"voices-of-babylon-3": 2, "enemies-of-rome-1": 1}
 NEAR = 4
 BEACH = 2  # A terrain.
 DOCK = 45

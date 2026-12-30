@@ -116,6 +116,7 @@ Read from the original with the SHA-256 `66f583265cceff132649cf52c812de523dfb895
 
 - An objective says from the start that Hannibal and both elephants must survive, and a message says why when one dies. The mission ends 8 seconds later, so that the message can be read ([our_words.json](../../src/ror_missions/our_words.json)).
 - The Discovery becomes Ruins. No goal depends on it.
+- **Your four villagers at (126, 184) are nobody's** until something of yours comes near, and a message says when they join. In the file they are yours from the start (our choice, 4394, as the Priests of Yamato).
 
 ## 4. Intended behaviour
 

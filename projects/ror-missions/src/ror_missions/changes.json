@@ -1,6 +1,6 @@
 {
   "handed over by a trigger": {"reign-of-the-hittites-2": [[113, 28]], "voices-of-babylon-6": [[20, 66]], "yamato-3": [[77, 91], [59, 16]]},
-  "found, not yours at the start": {"voices-of-babylon-3": {"Composite Bowman": [60]}, "yamato-1": {"Blind Lame Priest": [0]}},
+  "found, not yours at the start": {"voices-of-babylon-3": {"Composite Bowman": [60]}, "yamato-1": {"Blind Lame Priest": [0]}, "enemies-of-rome-1": {"Villager": [0]}},
   "war from the start": {
     "ascent-of-egypt-5": [[1, 2]],
     "ascent-of-egypt-6": [[1, 2]],
@@ -32,7 +32,13 @@
   "holds back": {"ascent-of-egypt-8": {"2": ["Stone Thrower"]}},
   "storms": {"glory-of-greece-6": {"player": 2, "first": 60, "fields": [78, 18], "then": 210, "city": [78, 38], "every": 60}},
   "only live there": {"yamato-3": [2]},
-  "no shared sight": {"yamato-3": [[1, 2]]},
+  "no shared sight": {
+    "yamato-3": [[1, 2]],
+    "the-rise-of-rome-5": [[1, 4]],
+    "imperium-romanum-3": [[1, 5]],
+    "imperium-romanum-5": [[1, 3], [1, 4]],
+    "enemies-of-rome-2": [[1, 5]]
+  },
   "stands guard": {
     "glory-of-greece-6": [4],
     "ave-caesar-1": [2, 4],
@@ -295,6 +301,7 @@
     "voices-of-babylon-6": {"lost without units": true},
     "voices-of-babylon-8": {"a Wonder wins for": [2]},
     "yamato-1": {"lost with": "Xu Fu"},
+    "the-rise-of-rome-3": {"only the goals": true},
     "the-rise-of-rome-5": {"lost with": "Scipio"}
   }
 }

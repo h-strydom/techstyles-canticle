@@ -60,6 +60,9 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
 - Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
+- The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
+- Crossing the Alps: your four far villagers join you only when you reach them.
+- Zama, Ransom at Ctesiphon, The Coming of the Huns and The Third Macedonian War: you and your allies do not share sight.
 
 ### Fixed
 

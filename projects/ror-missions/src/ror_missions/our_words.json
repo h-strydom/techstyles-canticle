@@ -39,7 +39,7 @@
     "hints": ["The captive villagers are in the orange town just south of your camp, west of the river. Fetch them early: you cannot do without them."]
   },
   "reign-of-the-hittites-3": {"defeat": "Alternatively, defeat all enemies."},
-  "the-rise-of-rome-3": {"lost": {"message": "Archimedes is dead. The mission is lost."}, "defeat": "Alternatively, defeat all enemies."},
+  "the-rise-of-rome-3": {"lost": {"message": "Archimedes is dead. The mission is lost."}},
   "the-rise-of-rome-5": {
     "defeat": "Alternatively, defeat all enemies.",
     "lost": {"screen": "- Scipio must survive", "full": "If Scipio dies, the mission is lost.", "message": "Scipio is dead. The mission is lost."}

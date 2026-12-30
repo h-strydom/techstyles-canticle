@@ -406,7 +406,7 @@ def test_who_has_to_build_something_does_not_win_by_conquest() -> None:
     assert {name for name, original in everything.items() if must_build(original)} == BUILD
 
 
-@pytest.mark.parametrize("name", [*sorted(BUILD), "the-rise-of-rome-3"])
+@pytest.mark.parametrize("name", [*sorted(BUILD), "the-rise-of-rome-5"])
 def test_only_who_builds_nothing_wins_by_the_defeat_of_all(name: str) -> None:
     (mission,) = (each for each in all_missions(KEPT) if short_name(each) == name)
     original = load(mission)
@@ -415,7 +415,7 @@ def test_only_who_builds_nothing_wins_by_the_defeat_of_all(name: str) -> None:
     ways = _wins(scenario.trigger_manager.triggers)
     fallen = [way for way in ways if way and all(step.startswith("PLAYER_DEFEATED") for step in way)]
     assert ways
-    assert bool(fallen) == (name not in BUILD)  # Marcellus needs ten Legions in Syracuse, and those are soldiers.
+    assert bool(fallen) == (name not in BUILD)  # Scipio is to be brought somewhere, and he is no building.
 
 
 @pytest.mark.parametrize("mission", [*all_missions(KEPT)], ids=short_name)

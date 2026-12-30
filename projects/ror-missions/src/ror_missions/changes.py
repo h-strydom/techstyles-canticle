@@ -30,7 +30,13 @@ class Reinforcements(TypedDict):
 
 Ends = TypedDict(
     "Ends",
-    {"a Wonder wins for": list[int], "lost with": str, "lost without units": bool, "no way to win for": list[int]},
+    {
+        "a Wonder wins for": list[int],
+        "lost with": str,
+        "lost without units": bool,
+        "no way to win for": list[int],
+        "only the goals": bool,
+    },
     total=False,
 )
 
