@@ -180,3 +180,12 @@ def test_keeps_the_unpacked_folder_until_the_new_one_stands(profile: Path, monke
     monkeypatch.setattr("ror_missions.swap.PAUSE", 0)
     assert run(profile) == 2
     assert (mod / "info.json").read_text(encoding="utf-8") == "old"
+
+
+def test_a_take_updates_an_unfinished_campaign_that_you_installed(
+    profile: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(profile, "--only", "egypt") == 0
+    build_writes(monkeypatch, "second")
+    assert run(profile, "--after-take") == 0
+    assert files_of(profile / "mods" / "local" / EGYPT) == sorted([MARKER, "second.txt"])

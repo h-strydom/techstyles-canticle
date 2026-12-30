@@ -27,9 +27,11 @@ def described(state: State) -> str:
 
 def table(states: list[State]) -> list[str]:
     """One line for each, and one for all the unfinished that are nowhere."""
-    nowhere = [each for each in states if not (each.thing.finished or each.here or each.subscribed)]
+    nowhere = [
+        each for each in states if not (each.thing.finished or each.thing.testing or each.here or each.subscribed)
+    ]
     shown = [each for each in states if each not in nowhere]
-    titles = {each: each.thing.name + ("" if each.thing.finished else " (unfinished)") for each in shown}
+    titles = {each: each.thing.name + each.thing.note for each in shown}
     width = max(map(len, titles.values()), default=0)
     lines = [f"  {titles[each]:<{width}}  {described(each)}" for each in shown]
     if nowhere:

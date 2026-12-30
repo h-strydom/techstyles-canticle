@@ -34,6 +34,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - `uv run canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
 - `uv run canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
 - `uv run canticle put-back` restores what `clear` moved out.
+- The menu lists The Rise of Rome, Ave Caesar, Imperium Romanum, Enemies of Rome and The First Punic War as for testing.
 
 ### Changed
 
@@ -55,6 +56,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The Mountain Temple: the first attack comes at minute 10 on Moderate and 7:30 on Hard, the first landing at minute 14 and 10:30.
 - Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
 - `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
+- `git take` also updates an unfinished campaign that you installed.
 - The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
 - Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.

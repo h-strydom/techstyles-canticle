@@ -89,11 +89,16 @@ def test_clear_keeps_its_own_question(profile: Path, monkeypatch: pytest.MonkeyP
     assert scenario.is_file()
 
 
-def test_finished_campaigns_come_first_and_unfinished_are_marked() -> None:
+def test_finished_campaigns_come_first_and_the_others_are_marked() -> None:
     labels = [choice.label for choice in installable()][:-1]
-    unfinished = ["unfinished" in label for label in labels]
-    assert unfinished == sorted(unfinished)
-    assert any(unfinished)
+    marked = ["unfinished" in label or "for testing" in label for label in labels]
+    assert marked == sorted(marked)
+    assert any(marked)
+
+
+def test_a_campaign_that_waits_for_a_test_says_so() -> None:
+    labels = [choice.label for choice in installable()]
+    assert any("Ave Caesar" in label and "for testing" in label for label in labels)
 
 
 @pytest.mark.usefixtures("profile")
@@ -118,7 +123,10 @@ def test_two_quick_enters_build_neither_everything_nor_a_published_one(monkeypat
         chosen = Terminal(pipe, DummyOutput()).several("?", installable())
     assert chosen not in ([ALL], [EGYPT])
     assert installable()[-1].value == ALL
-    marks = [("unfinished" in each.label, "on the mod site" in each.label) for each in installable()[:-1]]
+    marks = [
+        ("unfinished" in each.label or "for testing" in each.label, "on the mod site" in each.label)
+        for each in installable()[:-1]
+    ]
     assert marks == sorted(marks)
     assert (False, True) in marks
 

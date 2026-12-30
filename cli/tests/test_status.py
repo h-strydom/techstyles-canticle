@@ -34,3 +34,8 @@ def test_unfinished_that_are_nowhere_share_a_line() -> None:
     assert "Ave Caesar, Crete" in lines[1]
     here = table([State(ROUGH, here=True, ours=True)])
     assert "unfinished" in here[0]
+
+
+def test_a_campaign_for_testing_has_its_own_line_also_when_it_is_nowhere() -> None:
+    lines = table([State(Thing("Crete", finished=False)), State(Thing("Ave Caesar", finished=False, testing=True))])
+    assert any("Ave Caesar" in line and "for testing" in line for line in lines)
