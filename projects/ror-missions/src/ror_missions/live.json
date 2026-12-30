@@ -6,5 +6,26 @@
   "only": "hittites",
   "address": "https://www.ageofempires.com/mods/details/616710/",
   "missions": ["Opening Moves", "Raid on Babylon", "The Battle of Kadesh"]
+ },
+ {
+  "campaign": "ascent-of-egypt",
+  "number": 616892,
+  "title": "Ascent of Egypt",
+  "only": "egypt",
+  "address": "https://www.ageofempires.com/mods/details/616892/",
+  "missions": [
+   "Hunting",
+   "Foraging",
+   "Discoveries",
+   "The Dawn of a New Age",
+   "Skirmish",
+   "Farming",
+   "Trade",
+   "Religion",
+   "The River Outpost",
+   "Naval Warfare",
+   "A Wonder of the World",
+   "Siege in Canaan"
+  ]
  }
 ]
