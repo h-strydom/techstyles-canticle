@@ -4,9 +4,10 @@ from dataclasses import replace
 
 from ror_missions.changes import seconds_for_wonder
 from ror_missions.landing import Landing, by_sea
-from ror_missions.opponents import Shipping, general
+from ror_missions.opponents import general
 from ror_missions.reinforcements import March, send_soldiers
 from ror_missions.settings import Attack, Settings, Transport
+from ror_missions.shipping import Shipping
 from ror_missions.signals import WONDER_FALLEN, heard_begun, heard_lost, signal
 from ror_missions.sources import wonder_takes
 from ror_missions.suite.cell import Cell, Window

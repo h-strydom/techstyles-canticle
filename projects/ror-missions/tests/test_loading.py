@@ -6,6 +6,7 @@ finds him where the ship is.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 import pytest
@@ -273,10 +274,26 @@ def test_it_sails_as_soon_as_all_are_aboard(found_aboard: bool) -> None:
 
 def test_the_warships_wait_at_the_harbour_while_the_men_board() -> None:
     boarding = [r for r in rules(_script()) if "(goal gl-landing-step 3)" in r and "(up-find-local c: 922 " in r]
-    assert [r for r in boarding if "(up-target-point gl-harbour-x 1 " in r]
+    (sent,) = (r for r in boarding if "(up-target-point " in r)
+    assert "(up-target-point gl-harbour-x " not in sent  # Beside the ship, not where it loads (4354).
 
 
 @pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] in PERFECT])
 def test_a_mission_that_is_perfect_keeps_the_pace_of_its_landings(mission: str, number: int) -> None:
     """The user calls The Tigris Valley and I Shall Return perfect, with their landings."""
     assert "timer-triggered 8" not in script_for(load(MISSIONS[mission]), mission, number)
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in LANDERS if each[0] not in PERFECT])
+def test_every_kind_that_is_picked_for_a_ship_is_counted(mission: str, number: int) -> None:
+    """A Slinger on his way was counted as living and never as on land, so the ship sailed without him."""
+    mine = [r.partition("(defconst")[0] for r in rules(script_for(load(MISSIONS[mission]), mission, number))]
+    picked = _kinds(r for r in mine if "(goal gl-picking 1)" in r or "(set-goal gl-picking 1)" in r)
+    counts = [_kinds([r]) for r in mine if "(up-get-point 12 gl-ship-x)" in r]  # At the harbour and at the beach.
+    assert picked
+    assert len([each for each in counts if each]) == 2
+    assert all(each >= picked for each in counts if each)
+
+
+def _kinds(found: Iterable[str]) -> set[str]:
+    return {kind for rule in found for kind in re.findall(r"\(up-find-local c: (\S+) c: \d+\)", rule)} - {"920"}

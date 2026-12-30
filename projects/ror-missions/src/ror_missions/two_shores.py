@@ -63,6 +63,8 @@ def chosen(first: tuple[Tile, Tile], other: Shore) -> str:
     rules.rule(only_there, ["set-goal gl-side 1"])
     only_here = [*DUE, "up-compare-goal gl-found-others < 1", "goal gl-seen-there 1"]
     rules.rule(only_here, ["set-goal gl-side 0"])
+    # The place of the round was one of the other land, and would hold for up to a minute.
+    rules.rule([*DUE, "up-compare-goal gl-side g:!= gl-sailed"], ["set-goal gl-round-until 0"])
     for side, (beach, goal) in enumerate((first, (other.beach, other.goal))):
         places = [*_set("gl-beach", beach), *_set("gl-inland", goal), *_set("gl-water", beach)]
         rules.rule([*DUE, f"goal gl-side {side}"], places)

@@ -91,6 +91,7 @@ APART = 10  # Tiles between the two beaches, so that one building does not take 
 # where the men stand, and 2 more the first of their way inland. A War Galley shoots 6 tiles, so it reaches the beach.
 CLEAR = 6
 OPEN = 2  # So many tiles of water around the place of a waiting ship, when there is such water near.
+BESIDE_THE_SHIP = 7  # So far at least from where they board an escort waits, in tiles.
 BESIDE = 1.5  # So near to a beach is the water from which a ship unloads there.
 FAR = 9  # Tiles from its beach at most where a ship waits.
 COAST = 24  # So far from a beach the water lies from which the escort goes for what it knows.
@@ -205,6 +206,24 @@ def moored(original: Original, player: Player) -> tuple[int, int] | None:
     ]
     water = [(x, y) for x, y in around if land[y * size + x] < 0 and (x, y) not in docks]
     return min(water, key=lambda tile: math.dist(tile, at), default=at)
+
+
+def aside(original: Original, player: Player, at: tuple[int, int]) -> tuple[int, int]:
+    """Give water some tiles off where passengers board, with room for warships that leave the place to the transport.
+
+    Raises:
+        UnreadableError: there is no such water.
+    """
+    sea = set(_sea(original, player, at))
+    size = original.width
+    found = [each for each in sea if BESIDE_THE_SHIP <= math.dist(each, at) <= 2 * BESIDE_THE_SHIP]
+    if not found:
+        raise UnreadableError(f"{player.name} has no water beside {at} where warships could wait.")
+
+    def room(tile: tuple[int, int]) -> int:
+        return sum((each % size, each // size) in sea for each in _around(tile, size, OPEN))
+
+    return max(found, key=lambda tile: (room(tile), -math.dist(tile, at), tile))
 
 
 def _on_foot(thing: Object) -> bool:
