@@ -166,7 +166,7 @@ class Patrol(TypedDict):
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
-    as_in_930: str  # Why his attacks stay as in version 930: no limit of ships, nobody kept home, no new escort order.
+    as_in_930: str  # Why his attacks stay as in version 930: no limit of ships, no new escort order.
     town: Town
     trains: dict[str, int]
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).

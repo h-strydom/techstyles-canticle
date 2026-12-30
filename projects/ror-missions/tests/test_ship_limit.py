@@ -34,6 +34,12 @@ def _rules(mission: str, number: int) -> list[str]:
     return rules(script_for(load(MISSIONS[mission]), mission, number))
 
 
+@pytest.mark.parametrize(("mission", "number"), [("voices-of-babylon-2", 3), ("voices-of-babylon-4", 2)])
+def test_who_is_perfect_as_he_was_attacks_as_in_930(mission: str, number: int) -> None:
+    """The user calls The Tigris Valley and I Shall Return perfect."""
+    assert not [r for r in _rules(mission, number) if "gl-ship-cap" in r or "gl-escort-far" in r]
+
+
 @pytest.mark.parametrize(("mission", "number"), LIMITED)
 def test_no_warship_is_trained_beyond_the_limit(mission: str, number: int) -> None:
     ships = {f"(train {rome_id(name)})" for name in SHIPS & set(all_settings()[mission][str(number)].get("trains", {}))}

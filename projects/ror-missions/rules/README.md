@@ -159,10 +159,6 @@ The owner, 2026-12-29, of Lord of the Euphrates: "yellow overbuilds navy". In ev
 
 The owner, 2026-12-29, of Lord of the Euphrates: "en sends empty transports". The ship sailed 40 seconds after its soldiers were told to board, whether or not anybody was aboard. Now it leaves only with half a ship or with all who were picked, when those are fewer. Otherwise they are told again, three times with 30 seconds each, then those on land go home and it is tried again after the pause; who is aboard stays aboard and counts for the next voyage. It counts as aboard whoever is no longer found on land, so one who died on the way counts too ([loading.py](../src/ror_missions/loading.py)). Every opponent who lands does this. Not seen in the game.
 
-### Who is not in a wave stays at home
-
-The owner saw it in the Libyans of Religion (2026-12-29), and a tester in Lord of the Euphrates: a wave of 4 left and about 14 came. The game has a computer player's soldiers help each other within 25 tiles, so those at home walked after the wave. Now they go 12 tiles only while a wave on land leaves and for a minute after. When the town is attacked, it is 25 again at once. On Easy and Moderate only: on Hard they follow as before, since the owner found attacks on Hard still too easy (2026-12-28). Nor in The Tigris Valley and I Shall Return ([stay_home.py](../src/ror_missions/stay_home.py), #4330). Not seen in the game.
-
 **Survivors** of a wave hold the next one up past its time for two minutes on Standard, one on Moderate and not at all on Hard; where a town keeps its times, a weak or calm one, for one pause. Nobody calls them home: the next wave may take them along. Only who goes after a stolen thing, takes turns or waits for a war holds back until his wave is gone, at most 15 minutes. **No attacker stops for good** (2026-12-29, after Ramesses stopped): a wave that is a whole pause late goes with the men there are, from three on, and the next one is as large as planned again. A wave on land that stands for about a minute with nothing in front of it to hit goes home.
 
 #### Attacks are paid for
