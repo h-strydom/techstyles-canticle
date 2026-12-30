@@ -38,7 +38,7 @@ A campaign is finished when [screens.json](src/ror_missions/screens.json) says `
 
 ### Published campaigns
 
-Reign of the Hittites is [on the mod site](https://www.ageofempires.com/mods/details/616710/): subscribe there and play that one ([decision 0040](../../standards/decisions/0040-published-campaigns-are-played-online.md)). `git take` neither builds nor updates it, and it removes nothing. While you still have a local copy, the last line of each take says so and gives the command:
+[Reign of the Hittites](https://www.ageofempires.com/mods/details/616710/) and [Ascent of Egypt](https://www.ageofempires.com/mods/details/616892/) are on the mod site: subscribe there and play those ([decision 0040](../../standards/decisions/0040-published-campaigns-are-played-online.md)). `git take` neither builds nor updates it, and it removes nothing. While you still have a local copy, the last line of each take says so and gives the command:
 
     uv run canticle remove hittites
 
