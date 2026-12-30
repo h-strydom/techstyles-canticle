@@ -17,6 +17,7 @@ from ror_missions.bowmen import spared_wait
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
+from ror_missions.forage import forage
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
@@ -548,6 +549,8 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         guards=_guards(player, found),
     )
     text = limited(general(settings, leads, stops, ships, homes), settings)
+    if foraging := forage(player, settings, original.width):
+        text = f"{text}\n{foraging}\n"
     if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
         text = f"{text}\n{quits}\n"
     if "calls" not in settings:
