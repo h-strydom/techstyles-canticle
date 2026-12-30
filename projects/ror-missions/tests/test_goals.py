@@ -15,6 +15,7 @@ from ror_missions.settings import all_settings
 
 # From 29 on, a goal has one name in every script. Below that, each script deals them out to the numbers of its levels.
 FIXED = 29
+CALL_GOALS = {"gl-step", "gl-due"}  # And those that begin with what names a call.
 
 
 @cache
@@ -54,6 +55,10 @@ def test_a_goal_of_one_part_is_not_that_of_another() -> None:
 def _alternatives(names: set[str]) -> bool:
     """Say whether these are one goal of a landing and one of raids or foraging, which never stand in one script."""
     if len(names) == 2 and len(names & set(two_shores.GOALS)) == 1 and len(names & set(forage.GOALS)) == 1:
+        return True
+    breach = {each for each in names if each.startswith("gl-breach-")}
+    calls = {each for each in names if each.startswith(("gl-call-", "gl-post-", "gl-next-")) or each in CALL_GOALS}
+    if len(names) == 2 and len(breach) == 1 and len(calls) == 1:  # A script with calls has no breach (waves.py).
         return True
     of_raids = set(raids.GOALS | raids.POINTS | raids.OF_A_PARTY)
     of_raids |= {f"{name[:-2]}-y" for name in raids.POINTS if name.endswith("-x")}

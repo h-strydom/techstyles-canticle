@@ -47,7 +47,7 @@ def _stays(settings: Settings, kind: str) -> bool:
     return kind.lower() in settings.get("attack", {}).get("stays", [])
 
 
-def _can(settings: Settings, player: Player, kind: str) -> bool:
+def can_train(settings: Settings, player: Player, kind: str) -> bool:
     """See whether he comes to train a kind, with what stands, what he builds and what he researches."""
     town = settings.get("town", {})
     taker = Taker(
@@ -94,7 +94,7 @@ def with_bowmen(settings: Settings, player: Player) -> Settings:
         if following:
             most = max(trains, key=lambda each: trains[each])
             found["trains"][most] -= share
-        if _can(found, player, kind):
+        if can_train(found, player, kind):
             return found
     return settings
 

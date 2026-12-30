@@ -6,6 +6,10 @@ Whoever changes what a player sees adds a line here in the same commit, in plain
 
 ## Not published yet
 
+### All missions
+
+- A wave that stands before a closed wall now breaks it: who fights by hand attacks one piece together, archers shoot at towers and at who is behind, and then the wave goes through, to the towers first. Opponents who may have Stone Throwers build them once their men have seen a wall, except in Voices of Babylon.
+
 ### Voices of Babylon
 
 - Vengeance: Hittites who came ashore no longer walk to your shore for a building on your island, which they cannot reach.

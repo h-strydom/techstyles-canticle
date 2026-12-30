@@ -3,7 +3,7 @@
 import json
 from functools import cache
 from importlib.resources import files
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 
 class Approval(TypedDict):
@@ -11,6 +11,7 @@ class Approval(TypedDict):
     version: int
     reason: str
     scripts: dict[str, str]  # The number of each opponent and the SHA-256 of his script in that version.
+    could_have_siege: NotRequired[list[str]]  # Who could have siege weapons for a wall and gets none (siege.py).
 
 
 @cache
