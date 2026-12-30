@@ -45,6 +45,7 @@ def test_whoever_attacks_without_a_town_and_can_train_gets_them() -> None:
         # Whoever only leaves when you take his thing does not attack by himself, unless he raids beside it.
         if (
             attack is not None
+            and his.get("trains")  # Red in Island Hopping trains nobody (the owner), so he needs nothing.
             and ("follows" not in attack or "raids" in his)
             and ("town" not in his or his.get("town", {}).get("trickle"))
             and owns & makers
