@@ -18,7 +18,7 @@ from importlib.resources import files
 from typing import NotRequired, TypedDict, cast
 
 from ror_missions.ending import EQUAL, Reader
-from ror_missions.goals import you
+from ror_missions.goals import label, you
 from ror_missions.opposite import turn_around
 from ror_missions.originals import Condition, Original
 from ror_missions.signals import builds_wonder, keep_begun, keep_had
@@ -51,6 +51,7 @@ _Goal = TypedDict(
         "count": NotRequired[list[str]],  # One name: one counter over them.
         "each": NotRequired[list[str | None]],  # A counter for each condition.
         "fallen": NotRequired[list[int]],
+        "for good": NotRequired[bool],  # What was gone once stays counted, and the full counter wins.
         "or no wonders": NotRequired[bool],  # Of those who are to fall: it is also met while none of them has one.
         "owns": NotRequired[str],
         "kinds": NotRequired[list[str]],
@@ -259,12 +260,32 @@ class _Writer:
             self.follow(part, variable, f"{name} counted")
         return f"<{name}>/{sum(part.weight for part in parts)}"
 
+    def for_good(self, name: str, parts: list[Part]) -> Part:
+        """Count each part once, for good, and let the person win when all have been true, not only all at one time."""
+        variable = self.variable(name)
+        for part in parts:
+            (form,) = part.forms
+            once = new_trigger(self.scenario, f"{name} counted: once and for good")
+            _ = form(once)
+            _ = once.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+
+        def all_counted(trigger: Trigger) -> None:
+            _ = trigger.new_condition.variable_value(quantity=len(parts), variable=variable, comparison=AT_LEAST)
+
+        won = new_trigger(self.scenario, f"{label(you(self.original))} wins: {name}, all {len(parts)}")
+        all_counted(won)
+        _ = won.new_effect.declare_victory(source_player=self.person, enabled=1)
+        return Part((all_counted,))
+
     def goal(self, goal: _Goal) -> tuple[list[Part], int, list[str]]:
         """Give what the game must see for a goal, how much of it, and its counters."""
         conditions = [self.conditions[number] for number in goal.get("conditions", [])]
         fallen = goal.get("fallen", [])
         parts = [self.part(condition) for condition in conditions]
         parts += [Part((self.reader.beaten(number),)) for number in fallen]
+        if goal.get("for good"):
+            (name,) = goal.get("count", [])
+            return [self.for_good(name, parts)], 1, [f"<{name}>/{len(parts)}"]
         counted = [self.conditions[number] for number in goal.get("counted", goal.get("conditions", []))]
         counters = [self.counter(name, counted, fallen) for name in goal.get("count", [])]
         counters += [

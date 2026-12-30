@@ -59,7 +59,7 @@ def test_everybody_with_a_wish_has_settings() -> None:
     """Who only stands guard, and the peaceful villages, have none."""
     mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
     named = {name.rpartition("-")[2]: sorted(int(number) for number in players) for name, players in mine.items()}
-    assert named == {"1": [2], "2": [2], "4": [2, 3, 4], "5": [2], "6": [2, 3], "7": [2, 3], "8": [2]}
+    assert named == {"2": [2], "4": [2, 3, 4], "5": [2], "6": [2, 3], "7": [2, 3], "8": [2]}
 
 
 @pytest.mark.parametrize(("mission", "number"), [("1", 3), ("2", 2), ("3", 3), ("5", 2)])
@@ -81,11 +81,8 @@ def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
     assert all("difficulty <= 1" in rule for rule in _rules(text) if "up-create-group" in rule)
 
 
-def test_a_town_of_three_villagers_still_trains_its_ships() -> None:
-    """It waited for six villagers, whom Shikoku never has."""
-    text = _script("2", 2)
-    (ships,) = (rule for rule in _rules(text) if "(train 539)" in rule)
-    assert "(up-compare-goal gl-villagers >= 2)" in ships
+def test_shikoku_trains_nothing_and_sends_the_ships_it_has() -> None:
+    assert "(train " not in _script("2", 2)
     assert "(up-find-local c: 922" in _leaves("2", 2)
 
 

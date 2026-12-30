@@ -25,6 +25,7 @@ from ror_missions.scouting import SEEN_FROM
 from scenarios.library import Scenario, Trigger, blank, opened
 
 DISCOVERY = 10
+ADD = 2
 
 
 @lru_cache(maxsize=4)  # A scenario takes more than 10 MB, so not all of them stay.
@@ -97,6 +98,24 @@ def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
         "+ <Villagers>/7 villagers trained"
     ]
     assert len(_objectives("ascent-of-egypt-4")) == 3
+
+
+def test_a_kind_of_building_counts_for_good_and_six_of_six_win() -> None:
+    """The Fujiwara build theirs again. The counter fell back each time, and only conquest won."""
+    triggers = _built("yamato-8").trigger_manager.triggers
+    counted = [each for each in triggers if each.name.startswith("Revolt buildings destroyed counted")]
+    assert len(counted) == 6
+    for each in counted:
+        assert each.enabled
+        assert {condition.condition_type for condition in each.conditions} == {ConditionId.OWN_FEWER_OBJECTS}
+        (up,) = each.effects
+        assert (up.effect_type, up.quantity, up.operation) == (EffectId.CHANGE_VARIABLE, 1, ADD)
+    variable = counted[0].effects[0].variable
+    (won,) = (each for each in triggers if each.name.endswith("wins: Revolt buildings destroyed, all 6"))
+    (full,) = won.conditions
+    assert (full.condition_type, full.variable, full.quantity) == (ConditionId.VARIABLE_VALUE, variable, 6)
+    assert [each.effect_type for each in won.effects] == [EffectId.DECLARE_VICTORY]
+    assert not [each for each in triggers if "Revolt buildings" in each.name and "no more" in each.name]
 
 
 def test_a_goal_that_can_be_undone_waits_anew() -> None:

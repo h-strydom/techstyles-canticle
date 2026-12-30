@@ -77,6 +77,7 @@ Read from the original with the SHA-256 `417f9865ea0f37800c207e3c0a67cd2599c836a
 
 ### Differences from the original
 
+- **A kind of building that was gone once stays counted, and six of six wins** (the owner, 2026-12-30: "the building count doesn't work, you end up needing to defeat them"). In the original all six must be gone at the same time. The Fujiwara build theirs again, so the counter fell back and only conquest won. Not seen in the game.
 - **On Hard the Fujiwara pause 180 seconds between waves, 15 more than before.** Since every wave has soldiers who shoot, they train Chariot Archers for it, and their 40 villagers on Hard, the most that they get, do not bring the price of a wave in 165 seconds. Moderate and Easy keep their pauses. Not seen in the game.
 
 ## 4. Intended behaviour
