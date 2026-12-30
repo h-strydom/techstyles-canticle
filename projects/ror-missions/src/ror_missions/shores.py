@@ -53,7 +53,7 @@ def _sea(original: Original, player: Player, beside: tuple[int, int] | None = No
     """Give every tile that the ships of a player reach, or those of the water beside a place.
 
     Raises:
-        UnreadableError: he has neither a warship nor a Dock on the map.
+        UnreadableError: he has neither a warship, a Dock nor a Town Center on the map.
     """
     everything = [*original.neutral, *(thing for each in original.players for thing in each.objects)]
     ground = Ground(
