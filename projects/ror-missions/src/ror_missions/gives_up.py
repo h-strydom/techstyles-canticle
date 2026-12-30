@@ -39,16 +39,22 @@ QUITS = "; One who gives up at a set time, with our words."  # The head of his s
 # in training; 1 few; 0 more, or a Wonder of his stands. `means`: 2 villagers, or his buildings feed one that trains his
 # soldiers; 1 none, but food or stock for one; 0 nothing. `trainer`: 2 a building that trains; 1 none any more; 0 never
 # had one. `gone`, only for who had an economy: 0 he has one or can get it or a soldier back; above that the passes
-# since he cannot; LAST while his last attack is on. `army` and `means` are worked out anew in each pass. So is `ON`,
+# since he cannot; LAST or BLOCKED while his last attack is on. During it the clocks rest, and `late-since` is when
+# something last changed, `last-since` when it left, and `soon-since` what it saw last when it had met somebody (-1
+# before). `army` and `means` are worked out anew in each pass, and hold that sight during the attack. So is `ON`,
 # which says whether a clock runs and holds its seconds after that; it is the goal of a search, which nobody keeps.
 CLOCKS = {"soon": SOON, "late": LATE, "last": LATE}
 NAMES = ("army", "means", "trainer", "gone", *(f"{name}-since" for name in CLOCKS), "told")
 NUMBERS = (87, 433, 472, 478, 198, 389, 493, 512)  # Goals that no other part of a script has.
 ON = "gl-found"
 LOOKS = 2  # So many passes in a row make sure that he cannot go on.
-LAST, FOUGHT = -2, 100_000  # FOUGHT: a time that never comes, so whoever has fought is not sent home for that.
+# The last attack of one who has nothing left, and of one whose villager does not come: that one stays blocked until a
+# villager is there, whatever food he has.
+LAST, BLOCKED = -2, -3
 FEWEST = 3  # For fewer soldiers no last attack is made: nobody waits for one man.
-STUCK, UNFOUGHT = 60, 300  # Seconds without a step or a foe near, and without ever having met one.
+# Seconds. Without ever having met a foe the last attack ends after STUCK without a step, and UNFOUGHT after it left.
+# Who has met one ends after QUIET without any change, and everybody ends HARD_END after he left.
+STUCK, UNFOUGHT, QUIET, HARD_END = 60, 300, 120, 600
 NEAR = 10  # Tiles from the first man of the last attack within which a foe or a building means that it fights.
 NOT_SOLDIERS = frozenset({"Light Transport", "Fishing Boat"})
 
@@ -177,7 +183,7 @@ def _whether(*, fed: bool, economy: bool) -> dict[str, list[list[str]]]:
         "late": [late],
         "last": [[some, each] for each in beaten],
     }
-    on = f"up-compare-goal {_goal('gone')} != {LAST}"  # Nothing but the attack itself ends the last attack.
+    on = f"up-compare-goal {_goal('gone')} >= -1"  # Nothing but the attack itself ends the last attack.
     return {name: [[*facts, on] for facts in each] for name, each in found.items()} if economy else found
 
 
@@ -187,21 +193,27 @@ def _leaves(rules: Rules, due: list[str], number: int) -> None:
     rules.rule([*due, _is("told", 0)], [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}"])
 
 
-def _clocks(rules: Rules, number: int, *, fed: bool, economy: bool) -> None:
+def _clocks(rules: Rules, settings: Settings, number: int, *, fed: bool, economy: bool) -> None:
     """Run the clocks one after the other, all with the same goal `ON`."""
     for name, whether in _whether(fed=fed, economy=economy).items():
         since = _goal(f"{name}-since")
         rules.rule(["true"], [f"set-goal {ON} 0"])
         for facts in whether:
             rules.rule(facts, [f"set-goal {ON} 1"])
-        keeps = [f"up-compare-goal {_goal('gone')} != {LAST}"] if economy else []
+        keeps = [f"up-compare-goal {_goal('gone')} >= -1"] if economy else []
         rules.rule([f"goal {ON} 0", *keeps], [f"set-goal {since} -1"])
         rules.rule([f"goal {ON} 1", f"up-compare-goal {since} < 0"], [f"up-get-fact game-time 0 {since}"])
         running = [f"goal {ON} 1"]
         rules.rule(running, [f"up-get-fact game-time 0 {ON}", f"up-modify-goal {ON} g:- {since}"])
         # `ON` is 1 or seconds here, and no clock is due after one second.
         due = [f"up-compare-goal {ON} >= {CLOCKS[name]}", f"game-time >= {FIRST_MINUTES}"]
-        _leaves(rules, due, number)
+        if name == "late" and economy and not fed and _attacks(settings):
+            # No villager comes: he cannot come back, so those who are left attack once like all others.
+            wonder = f"building-type-count-total {rome_id('Wonder')} < 1"
+            _leaves(rules, [*due, wonder, f"{_counted(settings)} < {FEWEST}"], number)
+            _send(rules, settings, [*due, wonder], BLOCKED)
+        else:
+            _leaves(rules, due, number)
 
 
 def _elapsed(rules: Rules, facts: list[str], since: str) -> None:
@@ -234,13 +246,55 @@ def _economy(rules: Rules, settings: Settings, *, fed: bool) -> None:
     rules.rule([f"food-amount >= {VILLAGER_PRICE}"], [f"set-goal {ON} 1"])
     _affords(rules, settings)
     for center in _buildings("Town Center"):
-        rules.rule([f"goal {ON} 1", f"building-type-count-total {center} >= 1"], [_set("gone", 0)])
+        facts = [f"goal {ON} 1", f"building-type-count-total {center} >= 1"]
+        rules.rule([*facts, f"up-compare-goal {gone} != {BLOCKED}"], [_set("gone", 0)])
 
 
 def _attacks(settings: Settings) -> bool:
     """Say whether he has waves of his own to make a last one of. Who guards a thing or waits for a war makes none."""
     attack = settings.get("attack")
     return attack is not None and "follows" not in attack and attack.get("after") != "war"
+
+
+def _by_sea(settings: Settings) -> bool:
+    return settings.get("attack", {}).get("how") == "ships"
+
+
+def _counted(settings: Settings) -> str:
+    """Name the count of those who can make his last attack."""
+    return "warboat-count" if _by_sea(settings) else "military-population"
+
+
+def _send(rules: Rules, settings: Settings, due: list[str], state: int) -> None:
+    """Send everybody who can fight, once. From here on it is a wave like any other: general/wave.per orders it."""
+    kinds = ("warship-class",) if _by_sea(settings) else (*LEAVERS[""], "siege-weapon-class")
+    send = [_set("gone", state), _set("soon-since", -1)]
+    send += [f"up-get-fact game-time 0 {_goal(f'{name}-since')}" for name in ("late", "last")]
+    send += ["up-full-reset-search", *(f"up-find-local c: {kind} c: 240" for kind in kinds)]
+    send += ["up-remove-objects search-local object-data-type == hero"]
+    send += ["up-reset-group c: guard"] if settings.get("guards") else []
+    # As many as a group holds. Written with their number, so the pick of the waves stays the one with "0 0".
+    send += [f"up-create-group 0 {HOLDS} c: wave", "set-goal gl-left 1"]
+    rules.rule([*due, f"{_counted(settings)} >= {FEWEST}", _is("told", 0)], send)
+
+
+def _sees(rules: Rules, stand: str) -> None:
+    """Note when something last changed in the last attack: a step of its first man, or what it sees near him.
+
+    Seen are the foes and buildings near him, up to five of a kind, and how many soldiers he still has.
+    """
+    army, means, seen, now = _goal("army"), _goal("means"), _goal("soon-since"), _goal("late-since")
+    foes = ("building-class", "villager-class", *LEAVERS[""], "warship-class")
+    look = ["up-full-reset-search", "up-set-target-point gl-own-x", f"up-filter-distance c: -1 c: {NEAR}"]
+    look += [f"up-find-remote c: {kind} c: 5" for kind in foes]
+    rules.rule([stand], [*look, f"up-get-search-state {ON}"])
+    rules.rule([stand, "up-compare-goal gl-moved >= 2"], [f"up-get-fact game-time 0 {now}"])
+    near = [stand, f"up-compare-goal {ON}-others > 0"]
+    sight = [f"up-modify-goal {army} g:= {ON}-others", f"up-modify-goal {army} c:* 256"]
+    sight += [f"up-get-fact military-population 0 {means}", f"up-modify-goal {army} g:+ {means}"]
+    rules.rule(near, sight)
+    rules.rule([*near, f"up-compare-goal {army} g:!= {seen}"], [f"up-get-fact game-time 0 {now}"])
+    rules.rule(near, [f"up-modify-goal {seen} g:= {army}"])
 
 
 def _leaves_beaten(rules: Rules, settings: Settings, number: int) -> None:
@@ -251,34 +305,18 @@ def _leaves_beaten(rules: Rules, settings: Settings, number: int) -> None:
     if not _attacks(settings):
         _leaves(rules, due, number)
         return
-    by_sea = settings.get("attack", {}).get("how") == "ships"
-    count = "warboat-count" if by_sea else "military-population"
-    stand = f"goal {gone} {LAST}"
+    stand = f"up-compare-goal {gone} <= {LAST}"
     held = [stand, wonder]  # A Wonder keeps him here as everywhere.
+    unmet = f"up-compare-goal {_goal('soon-since')} < 0"
     # What ends the last attack stands before what starts it: the game counts a new group only a pass later.
-    _elapsed(rules, [stand], "late-since")
-    _leaves(rules, [*held, f"up-compare-goal {ON} >= {STUCK}"], number)
-    _elapsed(rules, [stand], "soon-since")
-    _leaves(rules, [*held, f"up-compare-goal {ON} >= {UNFOUGHT}"], number)
+    _sees(rules, stand)
+    for since, unmet_after, after in (("late-since", STUCK, QUIET), ("last-since", UNFOUGHT, HARD_END)):
+        _elapsed(rules, [stand], since)
+        _leaves(rules, [*held, unmet, f"up-compare-goal {ON} >= {unmet_after}"], number)
+        _leaves(rules, [*held, f"up-compare-goal {ON} >= {after}"], number)
     _leaves(rules, [*held, f"up-group-size c: wave < {FEWEST}"], number)
-    foes = ("building-class", "villager-class", *LEAVERS[""], "warship-class")
-    look = ["up-full-reset-search", "up-set-target-point gl-own-x", f"up-filter-distance c: -1 c: {NEAR}"]
-    look += [f"up-find-remote c: {kind} c: 1" for kind in foes]
-    rules.rule([stand], [*look, f"up-get-search-state {ON}"])
-    moves = "up-compare-goal gl-moved >= 2"
-    rules.rule([stand, moves], [f"up-get-fact game-time 0 {_goal('late-since')}"])
-    fights = [stand, f"up-compare-goal {ON}-others > 0"]
-    rules.rule(fights, [f"up-get-fact game-time 0 {_goal('late-since')}", _set("soon-since", FOUGHT)])
-    _leaves(rules, [*due, f"{count} < {FEWEST}"], number)
-    kinds = ("warship-class",) if by_sea else (*LEAVERS[""], "siege-weapon-class")
-    send = [_set("gone", LAST), *(f"up-get-fact game-time 0 {_goal(f'{name}-since')}" for name in ("late", "soon"))]
-    send += ["up-full-reset-search", *(f"up-find-local c: {kind} c: 240" for kind in kinds)]
-    send += ["up-remove-objects search-local object-data-type == hero"]
-    send += ["up-reset-group c: guard"] if settings.get("guards") else []
-    # From here on it is a wave like any other: general/wave.per marks them and orders them to his target.
-    # As many as a group holds. Written with their number, so the pick of the waves stays the one with "0 0".
-    send += [f"up-create-group 0 {HOLDS} c: wave", "set-goal gl-left 1"]
-    rules.rule([*due, f"{count} >= {FEWEST}", _is("told", 0)], send)
+    _leaves(rules, [*due, f"{_counted(settings)} < {FEWEST}"], number)
+    _send(rules, settings, due, LAST)
 
 
 def _resigns(rules: Rules) -> None:
@@ -350,7 +388,7 @@ def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool) -> s
     if economy:
         _economy(rules, settings, fed=fed)
         _leaves_beaten(rules, settings, number)
-    _clocks(rules, number, fed=fed, economy=economy)
+    _clocks(rules, settings, number, fed=fed, economy=economy)
     _resigns(rules)
     return in_numbers("\n".join(rules.lines))
 

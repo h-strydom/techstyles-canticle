@@ -4,7 +4,9 @@ The owner, 2026-12-29: "What happens now is it has a full complete town, but no 
 it stays in until you defeat every house." The rules of a script run here on a model of what he has.
 """
 
+import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
@@ -49,6 +51,10 @@ SEARCHES = frozenset(
         "reset-group",
     )
 )
+MODIFY: dict[str, Callable[[int, int], int]] = {
+    **{"g:=": lambda _, new: new, "g:-": operator.sub, "c:-": operator.sub},
+    **{"g:+": operator.add, "c:+": operator.add, "c:*": operator.mul},
+}
 TOWN, BARRACKS = rome_id("Town Center"), rome_id("Barracks")
 HOUSE, TOWER, WONDER = rome_id("House"), rome_id("Watch Tower"), rome_id("Wonder")
 CLUBMAN = str(rome_id("Clubman"))
@@ -111,18 +117,12 @@ class _Player:
         match words:
             case ["set-goal", name, value]:
                 self.goals[name] = self._value(value)
-            case ["up-get-fact", "game-time", _, name]:
-                self.goals[name] = self.time
-            case ["up-modify-goal", name, "g:=", value]:
-                self.goals[name] = self._value(value)
-            case ["up-modify-goal", name, "g:-", value]:
-                self.goals[name] -= self._value(value)
-            case ["up-modify-goal", name, "c:+", value]:
-                self.goals[name] += int(value)
+            case ["up-get-fact", fact, _, name]:
+                self.goals[name] = {"game-time": self.time, "military-population": self.soldiers}[fact]
+            case ["up-modify-goal", name, how, value]:
+                self.goals[name] = MODIFY[how](self.goals.get(name, 0), self._value(value))
             case ["up-create-group", _, _, "c:", "wave"]:
                 self.group = self.soldiers + self.ships
-            case ["up-get-search-state", name]:
-                self.goals[f"{name}-others"] = self.near
             case ["up-get-search-state", name]:
                 self.goals[f"{name}-others"] = self.near
             case _:
@@ -257,10 +257,25 @@ def test_a_villager_in_training_keeps_him() -> None:
     assert _gone_after(town) is None
 
 
-def test_soldiers_who_still_stand_do_not_keep_him_when_no_villager_comes() -> None:
-    after = _gone_after(_lost(food=400, soldiers=3))
+def test_two_soldiers_do_not_keep_him_when_no_villager_comes() -> None:
+    after = _gone_after(_lost(food=400, soldiers=2))
     assert after is not None
     assert 180 <= after <= 195
+
+
+def test_with_no_villager_to_be_had_three_minutes_long_three_make_the_last_attack() -> None:
+    """Whoever cannot come back attacks once, also with food that he cannot turn into anybody."""
+    played, text = _beaten(food=300, soldiers=12)
+    played.near, played.goals["gl-moved"] = 0, 5
+    played.run(text, 770)
+    assert played.group is None
+    played.run(text, 800)
+    assert played.group == 12
+    assert played.gone_at is None  # Food for a villager does not call it off: none comes.
+    played.soldiers, played.group = 2, 2
+    played.run(text, 900)
+    assert played.gone_at is not None
+    assert played.gone_at - 800 <= AT_ONCE
 
 
 def test_two_soldiers_left_of_a_beaten_player_do_not_keep_him() -> None:
@@ -545,13 +560,13 @@ def test_a_building_whose_soldiers_he_never_trains_counts_for_nothing() -> None:
 def test_the_last_twelve_attack_once_and_he_resigns_when_they_have_fallen() -> None:
     played, text = _beaten(soldiers=12)
     played.near = 3  # They fight in your town.
-    played.run(text, 1500)
+    played.run(text, 700)
     assert played.group == 12
     assert played.gone_at is None
     played.soldiers, played.group = 2, 2
-    played.run(text, 1600)
+    played.run(text, 800)
     assert played.gone_at is not None
-    assert played.gone_at - 1500 <= AT_ONCE
+    assert played.gone_at - 700 <= AT_ONCE
     assert played.signals == [SIGNAL + TOWNSMAN[1]]
 
 
@@ -599,3 +614,25 @@ def test_the_map_of_the_last_attack_gives_the_beaten_one_our_rules() -> None:
     script = str(built([beaten.ENTRY]).scenario.player_manager.players[2].ai_script)  # Gaia, you, then him.
     assert "up-create-group 0 40 c: wave" in script
     has_no_mistake(script)
+
+
+def test_a_last_attack_at_your_wall_ends_when_nothing_changes_for_two_minutes() -> None:
+    """Your buildings behind the wall are near, so he has met somebody, and nothing more happens."""
+    played, text = _beaten(soldiers=12)
+    played.near, played.goals["gl-moved"] = 3, 0
+    played.run(text, 1500)
+    assert played.gone_at is not None
+    assert 120 <= played.gone_at - 600 <= 130
+
+
+@pytest.mark.parametrize("changes", ["near", "soldiers"])
+def test_a_last_attack_ends_ten_minutes_after_it_left_whatever_happens(changes: str) -> None:
+    played, text = _beaten(soldiers=40)
+    played.near, played.goals["gl-moved"] = 9, 0
+    for second in range(690, 1180, 90):  # Something changes every time before two minutes are over.
+        played.run(text, second)
+        assert played.gone_at is None, second
+        setattr(played, changes, getattr(played, changes) - 1)
+    played.run(text, 1500)
+    assert played.gone_at is not None
+    assert 600 <= played.gone_at - 600 <= 610
