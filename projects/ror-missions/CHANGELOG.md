@@ -48,6 +48,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- A new wave forgets that the last one stood still or found nobody.
 - Landed enemy Slingers march on, except in Voices of Babylon.
 
 ## 1024 - 2026-12-30

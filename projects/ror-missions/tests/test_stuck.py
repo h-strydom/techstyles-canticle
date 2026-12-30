@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from rule_facts import of_goals
 from stand_in import COMPARE
+from wave_passes import Passes
 
 from ror_missions.marching import march
 from ror_missions.our_scripts import NUMBERS, script
@@ -165,3 +166,18 @@ def test_a_wave_without_siege_weapons_has_the_orders_of_before() -> None:
     before = script("general/march").replace("; siege-at-walls\n", "")
     assert march({}, siege=False) == before.replace("; stuck\n", script("general/stuck") + "\n")
     assert march({}, siege=False).count("up-find-remote c: 927") == 1
+
+
+def test_a_new_wave_gets_its_whole_minute_after_one_that_stood() -> None:
+    play = Passes("ave-caesar-2", 3, "gl-stuck", gl_order=1, gl_moved=0, gl_distance=0)
+    minute = play.constants["stuck-passes"]
+    play.run(picks=True)
+    for _ in range(minute - 2):  # The first wave stands, one pass short of going home.
+        play.run()
+    assert not play.sent_home
+    play.run(picks=True)
+    for _ in range(minute - 2):
+        play.run()
+    assert not play.sent_home
+    play.run()
+    assert play.sent_home

@@ -11,7 +11,7 @@ from functools import cache
 from typing import cast
 
 import pytest
-from rule_facts import of_goals
+from rule_facts import of_goals, sides
 
 from ror_missions.opponents import script_of
 from ror_missions.walled import made
@@ -33,10 +33,7 @@ def _rules(text: str) -> list[tuple[list[str], list[str]]]:
     found: list[tuple[list[str], list[str]]] = []
     passes = cast("list[str]", re.findall(r"\(defconst breach-passes (\d+)\)", part))
     for rule in part.replace("c:>= breach-passes", f"c:>= {passes[0]}").split("(defrule")[1:]:
-        facts, actions = (
-            cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE))
-            for side in rule.split("\n)")[0].split("=>")
-        )
+        facts, actions = sides(rule)
         found.append((facts, actions))
     return found
 
