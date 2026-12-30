@@ -130,7 +130,7 @@ def test_persia_goes_to_your_far_camps_before_your_town() -> None:
 
 def test_cassivellaunus_waits_until_he_sees_you() -> None:
     his = rules_of(_script("ave-caesar-2", 3))
-    (leaves,) = (rule for rule in his if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (rule for rule in his if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule)
     assert "(goal gl-seen 1)" in leaves
     (saw,) = (rule for rule in his if "(set-goal gl-seen 1)" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in saw
@@ -141,7 +141,11 @@ def test_cassivellaunus_waits_until_he_sees_you() -> None:
     [("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("ave-caesar-2", 2), ("imperium-romanum-1", 4)],
 )
 def test_navies_send_only_warships(mission: str, number: int) -> None:
-    (leaves,) = (rule for rule in rules_of(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (
+        rule
+        for rule in rules_of(_script(mission, number))
+        if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule
+    )
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -200,7 +204,7 @@ def test_larissa_comes_with_ballistas_and_priests() -> None:
 
 def test_the_persian_raiders_chase_the_tribute() -> None:
     text = _script("imperium-romanum-3", 4)
-    (leaves,) = (rule for rule in rules_of(text) if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (rule for rule in rules_of(text) if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule)
     assert "(goal gl-called 1)" in leaves
     scenario = _ended("imperium-romanum-3")
     told = [each for each in scenario.trigger_manager.triggers if each.name.startswith("Persian Raiders (4) hears")]

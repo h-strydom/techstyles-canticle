@@ -8,9 +8,10 @@ attack and if it fails resign." The rule in words is in rules/README.md. Who giv
 wins no mission that a defeat does not win.
 """
 
+import re
+
 from ror_missions.changes import reinforcements, tribute
 from ror_missions.conversion import switched
-from ror_missions.following import HOLDS
 from ror_missions.goals import ENEMY, you
 from ror_missions.joined import MIDDLE, SHOWN
 from ror_missions.limits import later_forms
@@ -46,11 +47,13 @@ QUITS = "; One who gives up at a set time, with our words."  # The head of his s
 CLOCKS = {"soon": SOON, "late": LATE, "last": LATE}
 NAMES = ("army", "means", "trainer", "gone", *(f"{name}-since" for name in CLOCKS), "told")
 NUMBERS = (87, 433, 472, 478, 198, 389, 493, 512)  # Goals that no other part of a script has.
+GONE_GOAL = NUMBERS[NAMES.index("gone")]
 ON = "gl-found"
 LOOKS = 2  # So many passes in a row make sure that he cannot go on.
 # The last attack of one who has nothing left, and of one whose villager does not come: that one stays blocked until a
 # villager is there, whatever food he has.
 LAST, BLOCKED = -2, -3
+SENT = -1  # In `told`: the last attack was made.
 FEWEST = 3  # For fewer soldiers no last attack is made: nobody waits for one man.
 # Seconds. Without ever having met a foe the last attack ends after STUCK without a step, and UNFOUGHT after it left.
 # Who has met one ends after QUIET without any change, and everybody ends HARD_END after he left.
@@ -175,9 +178,7 @@ def _whether(*, fed: bool, economy: bool) -> dict[str, list[list[str]]]:
     beaten = [_is("trainer", 1), *([] if fed or economy else [_is("means", 0)])]
     some = f"up-compare-goal {_goal('army')} >= 1"
     short = f"up-compare-goal {_goal('means')} < 2"
-    late = (
-        [_is("gone", 0), short, f"food-amount >= {VILLAGER_PRICE}"] if economy and not fed else [_is("army", 2), short]
-    )
+    late = [_is("gone", 0), short, f"food-amount >= {VILLAGER_PRICE}"] if economy else [_is("army", 2), short]
     found = {
         "soon": [[_is("army", 2), each] for each in beaten],
         "late": [late],
@@ -190,7 +191,9 @@ def _whether(*, fed: bool, economy: bool) -> dict[str, list[list[str]]]:
 def _leaves(rules: Rules, due: list[str], number: int) -> None:
     """Tell the triggers that he gives up, once, and note when."""
     told = _goal("told")
-    rules.rule([*due, _is("told", 0)], [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}"])
+    rules.rule(
+        [*due, f"up-compare-goal {told} <= 0"], [f"set-signal {SIGNAL + number}", f"up-get-fact game-time 0 {told}"]
+    )
 
 
 def _clocks(rules: Rules, settings: Settings, number: int, *, fed: bool, economy: bool) -> None:
@@ -207,11 +210,11 @@ def _clocks(rules: Rules, settings: Settings, number: int, *, fed: bool, economy
         rules.rule(running, [f"up-get-fact game-time 0 {ON}", f"up-modify-goal {ON} g:- {since}"])
         # `ON` is 1 or seconds here, and no clock is due after one second.
         due = [f"up-compare-goal {ON} >= {CLOCKS[name]}", f"game-time >= {FIRST_MINUTES}"]
-        if name == "late" and economy and not fed and _attacks(settings):
+        if name == "late" and economy:
+            due.append(f"building-type-count-total {rome_id('Wonder')} < 1")
+        if name == "late" and economy and _attacks(settings):
             # No villager comes: he cannot come back, so those who are left attack once like all others.
-            wonder = f"building-type-count-total {rome_id('Wonder')} < 1"
-            _leaves(rules, [*due, wonder, f"{_counted(settings)} < {FEWEST}"], number)
-            _send(rules, settings, [*due, wonder], BLOCKED)
+            _last_attack(rules, settings, number, due, BLOCKED)
         else:
             _leaves(rules, due, number)
 
@@ -235,13 +238,11 @@ def _affords(rules: Rules, settings: Settings) -> None:
                 rules.rule(facts, [f"set-goal {ON} 1"])
 
 
-def _economy(rules: Rules, settings: Settings, *, fed: bool) -> None:
+def _economy(rules: Rules, settings: Settings) -> None:
     """Count in `gone` the passes in which he has no villager and can get neither one nor a soldier."""
     gone, means = _goal("gone"), _goal("means")
     rules.rule([f"up-compare-goal {gone} >= 0"], [f"up-modify-goal {gone} c:+ 1"])
     rules.rule([f"goal {means} 2"], [_set("gone", 0)])  # Also calls off the last attack.
-    if fed:
-        return
     rules.rule(["true"], [f"set-goal {ON} 0"])
     rules.rule([f"food-amount >= {VILLAGER_PRICE}"], [f"set-goal {ON} 1"])
     _affords(rules, settings)
@@ -273,9 +274,16 @@ def _send(rules: Rules, settings: Settings, due: list[str], state: int) -> None:
     send += ["up-full-reset-search", *(f"up-find-local c: {kind} c: 240" for kind in kinds)]
     send += ["up-remove-objects search-local object-data-type == hero"]
     send += ["up-reset-group c: guard"] if settings.get("guards") else []
-    # As many as a group holds. Written with their number, so the pick of the waves stays the one with "0 0".
-    send += [f"up-create-group 0 {HOLDS} c: wave", "set-goal gl-left 1"]
+    send += ["up-create-group 0 0 c: wave", "set-goal gl-left 1"]
     rules.rule([*due, f"{_counted(settings)} >= {FEWEST}", _is("told", 0)], send)
+    rules.rule([_is("gone", state), _is("told", 0)], [_set("told", SENT)])  # The rule above is as long as one may be.
+
+
+def _last_attack(rules: Rules, settings: Settings, number: int, due: list[str], state: int) -> None:
+    """Send those who are left, once. With too few, or when they were sent before, he goes at once."""
+    _leaves(rules, [*due, _is("told", SENT)], number)  # A villager came and died: once is once.
+    _leaves(rules, [*due, f"{_counted(settings)} < {FEWEST}"], number)
+    _send(rules, settings, due, state)
 
 
 def _sees(rules: Rules, stand: str) -> None:
@@ -310,13 +318,35 @@ def _leaves_beaten(rules: Rules, settings: Settings, number: int) -> None:
     unmet = f"up-compare-goal {_goal('soon-since')} < 0"
     # What ends the last attack stands before what starts it: the game counts a new group only a pass later.
     _sees(rules, stand)
+    # No wave is picked while it is on: every pick of a wave waits for its time.
+    later = ["up-modify-goal gl-next-wave g:= gl-time", "up-modify-goal gl-next-wave g:+ gl-pause"]
+    rules.rule([stand], later)
     for since, unmet_after, after in (("late-since", STUCK, QUIET), ("last-since", UNFOUGHT, HARD_END)):
         _elapsed(rules, [stand], since)
         _leaves(rules, [*held, unmet, f"up-compare-goal {ON} >= {unmet_after}"], number)
         _leaves(rules, [*held, f"up-compare-goal {ON} >= {after}"], number)
     _leaves(rules, [*held, f"up-group-size c: wave < {FEWEST}"], number)
-    _leaves(rules, [*due, f"{_counted(settings)} < {FEWEST}"], number)
-    _send(rules, settings, due, LAST)
+    _last_attack(rules, settings, number, due, LAST)
+
+
+def held_back(text: str) -> str:
+    """Make every group but the last attack's wait while that is on.
+
+    A group made anew would take its soldiers, or leave them without orders. Rules that share their facts with one
+    that makes a group go together with it.
+    """
+    if f"set-goal {_goal('gone')} {LAST}" not in text:
+        return text
+    head, *parts = text.split("(defrule")
+    facts = [part.partition("=>")[0] for part in parts]
+    taking = re.compile(r"\((?:up-create-group|up-reset-group|up-modify-group-flag|attack-now)\b")
+    pairs = zip(facts, parts, strict=True)
+    held = {each for each, part in pairs if "gl-quit" not in part and taking.search(part)}
+    # A wave waits of itself: the last attack holds back the time of the next one.
+    held = {each for each in held if "g:>= gl-next-wave)" not in each} - {"\n    (true)\n"}
+    fact = f"\n    (up-compare-goal {GONE_GOAL} >= -1)"
+    parts = [f"{fact}{part}" if each in held else part for each, part in zip(facts, parts, strict=True)]
+    return "(defrule".join([head, *parts])
 
 
 def _resigns(rules: Rules) -> None:
@@ -386,7 +416,7 @@ def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool) -> s
     rules.rule(["true"], [*start, "disable-self"])
     _look(rules, settings, fed=fed)
     if economy:
-        _economy(rules, settings, fed=fed)
+        _economy(rules, settings)
         _leaves_beaten(rules, settings, number)
     _clocks(rules, settings, number, fed=fed, economy=economy)
     _resigns(rules)

@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import pytest
+from mission_reading import rules as mission_rules
 
 from ror_missions.bowmen import with_bowmen
 from ror_missions.kept import KEPT, all_missions, load
@@ -42,7 +43,7 @@ class Man:
 
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
     found: list[tuple[list[str], list[str]]] = []
-    for part in text.split("(defrule")[1:]:
+    for part in mission_rules(text):
         facts, _, actions = part.partition("=>")
         lines = [re.findall(r"^\s*\((.*)\)\s*$", block, re.MULTILINE) for block in (facts, actions)]
         found.append((lines[0], lines[1]))
