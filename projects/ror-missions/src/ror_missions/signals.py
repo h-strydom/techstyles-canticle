@@ -31,6 +31,7 @@ STEPS = 100  # Ten for each step of an army that grows, and the number of the pl
 BESIDE = 8  # Tiles around a place.
 SETTLED = 2  # Seconds. So late the stances of the start are set for sure.
 SET, ADD = 1, 2
+CHANGE_VARIABLE = 56  # The effect in a trigger.
 CENTER = 109  # The one that stands from the start. Villagers build the others.
 CITIES = frozenset({"Nineveh"})  # A player who is named after his city has no article.
 PEOPLES = frozenset({"Huns"})  # A name in the plural.
@@ -77,6 +78,17 @@ def heard_lost(number: int) -> Callable[[Trigger], None]:
 
 def _heard(trigger: Trigger, number: int) -> None:
     _ = trigger.new_condition.ai_signal(ai_signal=number)
+
+
+def unused_variable(scenario: Scenario) -> int:
+    """Return the number of a variable that no trigger changes yet."""
+    used = [
+        effect.variable
+        for trigger in scenario.trigger_manager.triggers
+        for effect in trigger.effects
+        if effect.effect_type == CHANGE_VARIABLE
+    ]
+    return max(used, default=-1) + 1
 
 
 def keep_begun(scenario: Scenario, number: int, variable: int) -> None:

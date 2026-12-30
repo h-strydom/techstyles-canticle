@@ -19,7 +19,7 @@ from ror_missions.layout import convert, short_name
 from ror_missions.original_files import kept_texts
 from ror_missions.seeing import REVEALER
 from ror_missions.settings import all_settings
-from ror_missions.signals import builds_wonder
+from ror_missions.signals import BEGUN, LOST, builds_wonder, signal
 from scenarios.library import Scenario, Trigger, blank, opened
 
 HOLDERS = ["Macedonians", "Satrapy of Lydia", "Satrapy of Eber-Nari", "Persian Army"]
@@ -91,7 +91,9 @@ class _Sight:
     def __init__(self, scenario: Scenario, player: int) -> None:
         self.triggers = {each.trigger_id: each for each in scenario.trigger_manager.triggers}
         self.player = player
-        self.on = {key for key, each in self.triggers.items() if "sight of" in each.name and each.enabled}
+        self.on = {key for key, each in self.triggers.items() if _of_the_sight(each.name, player) and each.enabled}
+        self.signals: set[int] = set()  # What his script has sent.
+        self.variables: dict[int, int] = {}
         self.revealers: set[tuple[int, int]] = set()
 
     def _holds(self, trigger: Trigger, spot: tuple[int, int], state: int | None) -> bool:
@@ -107,6 +109,10 @@ class _Sight:
                     and each.area_y1 <= spot[1] <= each.area_y2
                 )
                 branches[-1].append(there != (each.inverted == 1))
+            elif each.condition_type == ConditionId.AI_SIGNAL:
+                branches[-1].append(each.ai_signal in self.signals)
+            elif each.condition_type == ConditionId.VARIABLE_VALUE:
+                branches[-1].append(self.variables.get(each.variable, 0) == each.quantity)
         return any(all(branch) for branch in branches)
 
     def play(self, spot: tuple[int, int], state: int | None) -> set[tuple[int, int]]:
@@ -122,10 +128,14 @@ class _Sight:
         raise AssertionError("The sight never comes to rest.")
 
     def _do(self, effect: Effect) -> None:
-        if effect.effect_type == EffectId.ACTIVATE_TRIGGER and "sight of" in self.triggers[effect.trigger_id].name:
+        if effect.effect_type == EffectId.ACTIVATE_TRIGGER and _of_the_sight(
+            self.triggers[effect.trigger_id].name, self.player
+        ):
             self.on.add(effect.trigger_id)
         elif effect.effect_type == EffectId.DEACTIVATE_TRIGGER:
             self.on.discard(effect.trigger_id)
+        elif effect.effect_type == EffectId.CHANGE_VARIABLE:
+            self.variables[effect.variable] = int(effect.quantity)
         elif effect.effect_type == EffectId.CREATE_OBJECT:
             assert (effect.object_list_unit_id, effect.source_player) == (REVEALER, YOU)
             self.revealers.add((effect.location_x, effect.location_y))
@@ -136,6 +146,11 @@ class _Sight:
                 for x, y in self.revealers
                 if not (effect.area_x1 <= x <= effect.area_x2 and effect.area_y1 <= y <= effect.area_y2)
             }
+
+
+def _of_the_sight(name: str, player: int) -> bool:
+    """Say whether a trigger makes or takes the sight, or hears the script for it."""
+    return "sight of" in name or name.startswith((f"player {player} has begun", f"player {player} has lost"))
 
 
 def _sees_around(revealers: set[tuple[int, int]], spot: tuple[int, int], size: int) -> None:
@@ -159,7 +174,30 @@ def _spot(mission: str, number: int) -> tuple[int, int]:
     return (plan["x"], plan["y"]) if plan else (99, 100)
 
 
-@pytest.mark.parametrize(("mission", "number"), [*_builders(), ("glory-of-greece-8", 2)])  # Lydia's stands.
+def _ordered(mission: str, number: int) -> bool:
+    """Say whether his script builds it at a set place."""
+    return "monument" in all_settings()[mission][str(number)].get("town", {})
+
+
+@pytest.mark.parametrize(("mission", "number"), [each for each in _builders() if _ordered(*each)])
+def test_you_see_the_site_at_which_his_script_begins_a_wonder(mission: str, number: int) -> None:
+    """Seen at version 982: no condition showed the foundation of Nineveh, so the site stayed black."""
+    (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)
+    original = load(found)
+    spot = _spot(mission, number)
+    sight = _Sight(_ended(mission), number)
+    assert sight.play(spot, None) == set()
+    sight.signals.add(signal(BEGUN, number))  # No condition counts what only goes up.
+    _sees_around(sight.play(spot, None), spot, original.width)
+    _sees_around(sight.play(spot, FINISHED), spot, original.width)
+    sight.signals.add(signal(LOST, number))
+    assert sight.play(spot, None) == set()
+
+
+@pytest.mark.parametrize(
+    ("mission", "number"),
+    [*(each for each in _builders() if not _ordered(*each)), ("glory-of-greece-8", 2)],  # Lydia's stands.
+)
 def test_you_see_the_wonder_of_an_enemy_from_its_foundation_on(mission: str, number: int) -> None:
     """The owner, 2026-12-29: "you also need to give us vision of the building wonder"."""
     (found,) = (each for each in all_missions(KEPT) if short_name(each) == mission)

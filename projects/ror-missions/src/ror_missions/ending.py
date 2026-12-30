@@ -37,7 +37,7 @@ from ror_missions.reinforcements import reinforce, send_all
 from ror_missions.room import make_room
 from ror_missions.scouting import SEEN_FROM
 from ror_missions.seeing import CIVILIAN, MILITARY, PRIEST_GROUP, show
-from ror_missions.signals import heard_lost, tell
+from ror_missions.signals import heard_lost, tell, unused_variable
 from ror_missions.sources import fast_wonder, find_fish, last_longer
 from ror_missions.stances import stand
 from ror_missions.sure import grant
@@ -54,7 +54,6 @@ RESOURCES = range(4)  # Food, wood, stone and gold have the same numbers in both
 COUNTED_IN = 10  # Seconds. A trigger that starts again and again loses a little each time, so it starts seldom.
 LARGER_OR_EQUAL, SET, ADD = 4, 1, 2
 EQUAL = 0
-_CHANGE_VARIABLE = 56  # The effect in a trigger.
 
 type Step = Callable[[Trigger], object]
 
@@ -128,7 +127,7 @@ class Reader:
 
     def variable(self) -> int:
         """Give the number of a variable that nothing uses yet."""
-        number = max(self._variables, _unused(self._scenario))
+        number = max(self._variables, unused_variable(self._scenario))
         self._variables = number + 1
         return number
 
@@ -427,17 +426,6 @@ def _write(scenario: Scenario, way: Way) -> None:
         _ = end.new_effect.declare_victory(source_player=way.winner.number, enabled=1)
 
 
-def _unused(scenario: Scenario) -> int:
-    """Return the number of a variable that no trigger changes yet."""
-    used = [
-        effect.variable
-        for trigger in scenario.trigger_manager.triggers
-        for effect in trigger.effects
-        if effect.effect_type == _CHANGE_VARIABLE
-    ]
-    return max(used, default=-1) + 1
-
-
 def _hold(
     scenario: Scenario, person: int, player: Player, what: str, steps: tuple[list[Step], list[Step]]
 ) -> tuple[Trigger, list[Trigger]]:
@@ -447,7 +435,7 @@ def _hold(
     and whoever loses the thing begins at 0.
     """
     held, lost = steps
-    time = _unused(scenario)
+    time = unused_variable(scenario)
     begins = new_trigger(scenario, f"{label(player)} holds {what}")
     counts = new_trigger(scenario, f"{label(player)} still holds {what}")
     wins = new_trigger(scenario, f"{label(player)} wins: holds {what} for 2000 years")

@@ -1,9 +1,10 @@
 """Lets you see the Wonder of an enemy and the ground around it, from its foundation on.
 
 The owner, 2026-12-29: "you also need to give us vision of the building wonder". A Map Revealer is made for you, and
-taken away when the Wonder is gone. A Wonder that stands from the start, or that is
-built at a set place, gets it there. Where a script builds its Wonder wherever it finds room, no trigger knows the
-place, so triggers search the map for it: first the large squares, then the small ones of the square in which it is.
+taken away when the Wonder is gone. A Wonder that stands from the start gets it there. So does one that a script builds
+at a set place, from the moment the script says that it is begun: at version 982 no condition showed the foundation of
+Nineveh. Where a script builds its Wonder wherever it finds room, no trigger knows the place, so triggers search the map
+for it: first the large squares, then the small ones of the square in which it is.
 
 Two Wonders can be near each other, and the revealers of both are yours. So whatever takes those of one away then has
 those of every other one made again.
@@ -11,6 +12,7 @@ those of every other one made again.
 Nobody gets sight of your Wonder. Ships go for what their owner has seen (seeing.py), so it would change his attacks.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import permutations, product
 
@@ -21,14 +23,17 @@ from ror_missions.names import object_name
 from ror_missions.originals import Original, Player
 from ror_missions.seeing import REVEALER
 from ror_missions.settings import all_settings
+from ror_missions.signals import keep_begun, unused_variable
 from scenarios.library import Scenario, Trigger, new_trigger
 
 BLOCK, CELL = 40, 10  # Tiles of a side of the squares that are searched.
 OFFSETS = (-6, 0, 6)  # Of the revealers around the middle. Each sees 4 tiles, and a Wonder may lie at an edge.
 SETTLED = 2  # Seconds, as for all that a trigger does at the start.
 FOUNDATION, FINISHED = 0, 2  # The states of a building that still goes up, and of one that stands.
+EQUAL = 0  # How a variable is compared.
 
 type Area = tuple[int, int, int, int]  # From x and y, to x and y.
+type Ask = Callable[[Trigger], None]  # Puts conditions on a trigger.
 
 
 @dataclass(frozen=True)
@@ -128,28 +133,53 @@ def _watch(scenario: Scenario, original: Original, person: int, player: Player) 
     return Sight(_again(scenario, player, starts), removals)
 
 
-def _known(mission: str, player: Player) -> list[tuple[int, int]]:
-    """Give where his Wonder stands from the start, or where his script begins it."""
-    found = [(int(each.x), int(each.y)) for each in player.objects if object_name(each.kind) == WONDER]
-    town = all_settings().get(mission, {}).get(str(player.number), {}).get("town", {})
-    if monument := town.get("monument"):
-        found.append((monument["x"], monument["y"]))
-    return found
+def _placed(player: Player) -> list[tuple[int, int]]:
+    """Give where his Wonder stands from the start."""
+    return [(int(each.x), int(each.y)) for each in player.objects if object_name(each.kind) == WONDER]
 
 
-def _set_at(scenario: Scenario, original: Original, player: Player, place: tuple[int, int]) -> tuple[Trigger, Trigger]:
-    """Return the triggers that make the revealers at a known place, and take them away again."""
+def _set_at(
+    scenario: Scenario, original: Original, player: Player, place: tuple[int, int], asks: tuple[Ask, Ask]
+) -> tuple[Trigger, Trigger]:
+    """Return the triggers that make the revealers at a known place, and take them away again.
+
+    `asks` puts the conditions for "it is there" and for "it is gone" on them.
+    """
     person = you(original).number
-    whole = (0, 0, original.width - 1, original.height - 1)
     sees = new_trigger(scenario, f"sight of {label(player)} at {place[0]}, {place[1]}")
     gone = _disabled(scenario, f"sight of {label(player)}: gone from {place[0]}, {place[1]}")
-    _stands(sees, player.number, whole, after=SETTLED)
-    _stands(gone, player.number, whole, gone=True)
+    there, away = asks
+    there(sees)
+    away(gone)
     _make(sees, person, _spots(original, place))
     _take(gone, person, _spots(original, place))
     _ = sees.new_effect.activate_trigger(trigger_id=gone.trigger_id)
     _ = gone.new_effect.activate_trigger(trigger_id=sees.trigger_id)
     return sees, gone
+
+
+def _standing(original: Original, player: Player) -> tuple[Ask, Ask]:
+    """Ask the map whether a Wonder of his is anywhere."""
+    whole = (0, 0, original.width - 1, original.height - 1)
+    return (
+        lambda trigger: _stands(trigger, player.number, whole, after=SETTLED),
+        lambda trigger: _stands(trigger, player.number, whole, gone=True),
+    )
+
+
+def _told(scenario: Scenario, player: Player) -> tuple[Ask, Ask]:
+    """Ask what his script has said of the Wonder that it builds."""
+    variable = unused_variable(scenario)
+    _ = scenario.trigger_manager.add_variable(f"Wonder of player {player.number} ordered", variable)
+    keep_begun(scenario, player.number, variable)
+
+    def says(value: int) -> Ask:
+        def ask(trigger: Trigger) -> None:
+            _ = trigger.new_condition.variable_value(quantity=value, variable=variable, comparison=EQUAL)
+
+        return ask
+
+    return says(1), says(0)
 
 
 def _again(scenario: Scenario, player: Player, starts: list[Trigger]) -> Trigger:
@@ -165,8 +195,11 @@ def see_wonder(scenario: Scenario, original: Original, mission: str, player: Pla
     if player.number == person:
         return None
     town = all_settings().get(mission, {}).get(str(player.number), {}).get("town", {})
-    if places := _known(mission, player):
-        made = [_set_at(scenario, original, player, place) for place in places]
+    made = [_set_at(scenario, original, player, place, _standing(original, player)) for place in _placed(player)]
+    if monument := town.get("monument"):
+        place = (monument["x"], monument["y"])
+        made.append(_set_at(scenario, original, player, place, _told(scenario, player)))
+    if made:
         return Sight(_again(scenario, player, [sees for sees, _ in made]), [gone for _, gone in made])
     return _watch(scenario, original, person, player) if "wonder" in town else None
 
