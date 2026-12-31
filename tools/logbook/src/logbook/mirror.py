@@ -1,6 +1,9 @@
 """Copies the logs to the folder of the player's choice, from a thread that nothing ever waits long for."""
 
 import contextlib
+import hashlib
+import platform
+import re
 import shutil
 import threading
 from pathlib import Path
@@ -12,36 +15,55 @@ EVERY = 5.0  # seconds between two looks for what is new
 LAST_WAIT = 1.5  # seconds that the end of a program waits for the last copy
 
 
+def own_folder(local: Path) -> str:
+    """Name the folder in the shared one for the logs of one folder of one computer.
+
+    So the limit holds for each apart: the repository, the packed program and a second computer can share one folder.
+    """
+    mark = hashlib.sha256(str(local.resolve()).encode()).hexdigest()[:4]
+    return f"{re.sub(r'[^A-Za-z0-9-]+', '-', platform.node()) or 'computer'}-{mark}"
+
+
+def _copy(source: Path, target: Path, known: dict[Path, tuple[int, float]]) -> bool:
+    have = source.stat()
+    state = have.st_size, have.st_mtime
+    if known.get(source) == state:
+        return False
+    got = target.stat() if target.exists() else None
+    if got and got.st_size == have.st_size and got.st_mtime >= have.st_mtime - 2:  # FAT keeps even seconds
+        known[source] = state
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    part = target.with_name(f"{target.name}.part")
+    _ = shutil.copyfile(source, part)
+    _ = part.replace(target)
+    known[source] = state
+    return True
+
+
 def copy_new(local: Path, shared: Path, known: dict[Path, tuple[int, float]]) -> None:
-    """Copy each file of our starts that is missing there or differs in size or is newer.
+    """Copy each file of our starts that is missing there or differs in size or is newer, the newest start first.
 
     `known` holds what was seen there, so that a slow folder is asked only about what changed here.
 
     Raises:
-        OSError: the folder cannot be written. What was not copied follows next time.
+        OSError: the folder, or a file, cannot be written. What was not copied follows next time.
     """
-    shared.mkdir(parents=True, exist_ok=True)
-    found = list(starts(local).values())
-    copied = False
-    for entries in found:
+    there = shared / own_folder(local)
+    there.mkdir(parents=True, exist_ok=True)
+    copied, failed = False, list[str]()
+    for entries in reversed(starts(local).values()):
         for entry in entries:
             for source in (entry,) if entry.is_file() else sorted(p for p in entry.rglob("*") if p.is_file()):
-                target = shared / source.relative_to(local)
-                have = source.stat()
-                state = have.st_size, have.st_mtime
-                if known.get(source) == state:
-                    continue
-                got = target.stat() if target.exists() else None
-                if got and got.st_size == have.st_size and got.st_mtime >= have.st_mtime - 2:  # FAT keeps even seconds
-                    known[source] = state
-                    continue
-                target.parent.mkdir(parents=True, exist_ok=True)
-                part = target.with_name(f"{target.name}.part")
-                _ = shutil.copyfile(source, part)
-                _ = part.replace(target)
-                known[source], copied = state, True
+                try:
+                    copied = _copy(source, there / source.relative_to(local), known) or copied
+                except OSError as error:
+                    failed.append(f"{source.name}: {error}")
     if copied:
-        prune(shared)
+        prune(there)
+    if failed:
+        message = f"{len(failed)} not copied, the first {failed[0]}"
+        raise OSError(message)
 
 
 @final

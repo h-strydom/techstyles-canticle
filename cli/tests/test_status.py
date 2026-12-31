@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 from canticle.parts import State, Thing
-from canticle.status import described, table
+from canticle.status import described, old_copies, table
 
 PLAIN = Thing("Ascent of Egypt")
 ONLINE = Thing("Reign of the Hittites", published=True)
@@ -34,3 +36,14 @@ def test_unfinished_that_are_nowhere_share_a_line() -> None:
     assert "Ave Caesar, Crete" in lines[1]
     here = table([State(ROUGH, here=True, ours=True)])
     assert "unfinished" in here[0]
+
+
+def test_the_copies_that_are_kept_aside_are_counted_and_measured(tmp_path: Path) -> None:
+    assert old_copies(tmp_path) == []
+    for number in ("1", "2"):
+        mod = tmp_path / "canticle-kept" / number / "Yamato"
+        mod.mkdir(parents=True)
+        _ = (mod / "data").write_bytes(b"x" * 1_000_000)
+    (line,) = [each for each in old_copies(tmp_path) if each]
+    assert line.startswith("2 ")
+    assert "2.0 MB" in line

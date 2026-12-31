@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import final
 
 import logbook
-from crucible import game_folder, report, scenario_file
+from crucible import game_folder, melee_log, report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.give.commands import UndeliverableError
 from crucible.maps.make import NoMapError
@@ -125,13 +125,15 @@ class Session:
                 found = report.read(content, battle.mark, cut=True)
             self._unread = content
         if found.outcome is not Outcome.NOT_SEEN:  # the game may be in the middle of writing it
-            self._write_down(found, file, battle.mark, content)
+            self._write_down(found, battle.mark, content)
             self._report = found
 
-    def _write_down(self, found: Report, file: Path, mark: int, content: bytes) -> None:
-        """Log a report once for each change of what was made of it, and keep its file beside the log."""
+    def _write_down(self, found: Report, mark: int, content: bytes) -> None:
+        """Log a report once for each change of what was made of it, and keep its bytes beside the log."""
         judged = (found.outcome, found.defeated, found.said)
-        if judged == (self._report.outcome, self._report.defeated, self._report.said):
+        changed = judged != (self._report.outcome, self._report.defeated, self._report.said)
+        melee_log.report(mark, content, changed)
+        if not changed:
             return
         logbook.event(
             "report",
@@ -144,4 +146,3 @@ class Session:
             players=found.players,
             sha256=hashlib.sha256(content).hexdigest(),
         )
-        logbook.copy(file, f"battle-{mark}", "report.xsdat")

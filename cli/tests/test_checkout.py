@@ -54,17 +54,20 @@ def test_set_up_runs_the_check_and_a_dry_run_does_not(
 ) -> None:
     ran: list[list[str]] = []
 
-    real = subprocess.Popen
-
-    def popen(words: list[str], **_: object) -> "subprocess.Popen[str]":
+    def run(words: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         ran.append(words)
-        return real([sys.executable, "-c", "print('a line of the check')"], stdout=subprocess.PIPE, text=True)
+        return subprocess.CompletedProcess(words, 0)
 
-    monkeypatch.setattr(subprocess, "Popen", popen)
+    monkeypatch.setattr(subprocess, "run", run)
     assert checkout.set_up(dry_run=True, root=root) == 0
     assert not ran
     assert checkout.set_up(dry_run=False, root=root) == 0
     assert "--setup" in ran[0]
-    said = capsys.readouterr().out
-    assert "uv run" in said
-    assert "a line of the check" in said
+    assert "uv run" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("capfd")
+def test_a_program_that_is_run_writes_to_the_console_itself(tmp_path: Path) -> None:
+    # Through a pipe it would show a line only when it is whole, and no colours.
+    piped = "import os, stat, sys; sys.exit(stat.S_ISFIFO(os.fstat(1).st_mode))"
+    assert checkout._run([sys.executable, "-c", piped], tmp_path) == 0  # pyright: ignore[reportPrivateUsage] the one place that runs a program

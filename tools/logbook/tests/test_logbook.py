@@ -1,8 +1,10 @@
 import io
+import logging
 import sys
 import threading
 import time
 from pathlib import Path
+from typing import override
 
 import pytest
 
@@ -48,7 +50,8 @@ def test_the_copies_go_to_the_chosen_folder(tmp_path: Path) -> None:
     logbook.event("hello")
     book.close()
 
-    assert "hello" in (tmp_path / "shared" / file.name).read_text(encoding="utf-8")
+    (copy,) = (tmp_path / "shared").rglob(file.name)
+    assert "hello" in copy.read_text(encoding="utf-8")
 
 
 def test_a_folder_that_hangs_holds_up_neither_the_start_nor_the_end(
@@ -82,7 +85,7 @@ def test_a_folder_that_fails_costs_nothing_and_is_copied_to_later(tmp_path: Path
     assert second
     book.close()
 
-    assert {each.name for each in shared.iterdir()} == {first.name, second.name}
+    assert {each.name for each in shared.rglob("*.log")} == {first.name, second.name}
 
 
 def test_a_folder_that_gives_no_answer_counts_as_not_writable(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -136,3 +139,76 @@ def test_what_is_printed_is_kept_and_the_screen_stays_reachable(
 
 def test_a_folder_without_git_has_no_version(tmp_path: Path) -> None:
     assert not logbook.version(tmp_path)
+
+
+class _Full(io.StringIO):
+    """A drive with no room left."""
+
+    @override
+    def write(self, s: str) -> int:
+        raise OSError(28, "No space left on device")
+
+    @override
+    def flush(self) -> None:
+        raise OSError(28, "No space left on device")
+
+
+def test_a_full_drive_stops_nothing_that_prints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out, err = io.StringIO(), io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(sys, "stderr", err)
+
+    def full(_handler: logging.FileHandler) -> io.StringIO:
+        return _Full()
+
+    monkeypatch.setattr(logging.FileHandler, "_open", full)
+    _ = _start(tmp_path / "logs")
+    logbook.keep_output()
+
+    print("still here")
+    print("and here", file=sys.stderr)
+    book.close()
+
+    assert "still here" in out.getvalue()
+    assert "and here" in err.getvalue()
+
+
+def test_a_program_without_a_console_keeps_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "stderr", None)
+    _ = _start(tmp_path / "logs")
+    logbook.keep_output()
+
+    print("into nothing")
+
+
+def _starts(folder: Path, program: str, count: int) -> None:
+    folder.mkdir()
+    for number in range(count):
+        _ = (folder / f"20260101-0000{number:02}-1-{program}-1192-3bfc7fd5.log").write_text("x", encoding="utf-8")
+
+
+def test_one_file_that_cannot_be_copied_stops_no_other(tmp_path: Path) -> None:
+    _starts(tmp_path / "logs", "crucible", 3)
+    oldest = min((tmp_path / "logs").iterdir()).name
+    mirror.copy_new(tmp_path / "logs", tmp_path / "first", {})
+    (there,) = (tmp_path / "first").rglob(oldest)
+    there.unlink()
+    there.mkdir()  # nothing can be put here
+    for each in (tmp_path / "first").rglob("*.log"):
+        if each.is_file():
+            each.unlink()
+
+    with pytest.raises(OSError, match=oldest):
+        mirror.copy_new(tmp_path / "logs", tmp_path / "first", {})
+
+    assert len([each for each in (tmp_path / "first").rglob("*.log") if each.is_file()]) == 2
+
+
+def test_two_folders_of_logs_do_not_delete_each_others_copies(tmp_path: Path) -> None:
+    _starts(tmp_path / "repository", "canticle", 30)
+    _starts(tmp_path / "packed", "crucible", 30)
+    for local in ("repository", "packed"):
+        mirror.copy_new(tmp_path / local, tmp_path / "shared", {})
+
+    assert len(list((tmp_path / "shared").rglob("*.log"))) == 60

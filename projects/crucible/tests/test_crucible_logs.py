@@ -6,16 +6,16 @@ from pathlib import Path
 import pytest
 from melee_battles import PRICES
 from test_screen import FRANKS
-from test_session import player_folder
+from test_session import game_writes, mark_in, player_folder
 from won_battle import win
 
 import logbook
 from crucible import __main__ as program
-from crucible import data_folder, release
+from crucible import data_folder, melee_log, release
 from crucible.door_log import logged
 from crucible.screen import start
 from crucible.screen.melee import Melee
-from crucible.session import Session
+from crucible.session import SCENARIO, Session
 from logbook import book
 
 
@@ -81,3 +81,20 @@ def test_the_packed_program_names_itself_packed(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert program.logs_folder().parent == data_folder.find()
     assert release.packed_name().endswith("packed")
+
+
+def test_a_battle_that_stays_open_keeps_its_first_and_its_latest_report(tmp_path: Path, log: Path) -> None:
+    profile = player_folder(tmp_path / "player")
+    melee = Melee(Session(profile.folder), FRANKS, PRICES, tmp_path / "save.json", draw=lambda: 5)
+    _ = melee.screen()
+    _ = melee.play()
+    mark = mark_in(profile)
+    written: list[bytes] = []
+    for second in (30, 300):
+        game_writes(profile, mark, 1, 1, 2, second, 0, 0)
+        written.append(profile.report(SCENARIO).read_bytes())
+        assert melee.match().state == "playing"
+    melee_log.end()
+
+    (battle,) = log.with_suffix("").iterdir()
+    assert [(battle / name).read_bytes() for name in ("report-first.xsdat", "report.xsdat")] == written

@@ -57,3 +57,15 @@ def test_old_copies_that_nobody_changed_are_cleared_away(
     assert run(profile) == 0
     assert [path.name for path in kept.iterdir()] == ["9"]
     assert "Cleared away 2 old copies" in capsys.readouterr().out
+
+
+def test_says_that_it_looks_through_many_copies_before_it_clears_them(
+    profile: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mod = _with_info(profile, monkeypatch, "written by the game")
+    for number in range(8):
+        _ = shutil.copytree(mod, profile / "mods" / KEPT_ASIDE / str(number) / HITTITES)
+    _ = capsys.readouterr()
+    assert run(profile) == 0
+    said = capsys.readouterr().out
+    assert said.index("8 old copies") < said.index("Cleared away 8")

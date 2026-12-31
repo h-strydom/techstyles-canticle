@@ -16,7 +16,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 from types import TracebackType
-from typing import TextIO, cast, final
+from typing import TextIO, cast, final, override
 
 from logbook.folders import shared as shared_folder
 from logbook.kept import prune
@@ -34,6 +34,17 @@ class _Now:
     file: Path | None = None
     mirror: Mirror | None = None
     handler: logging.Handler | None = None
+
+
+class _Quiet(logging.FileHandler):
+    """A log that cannot be written is left out, without a word.
+
+    `logging` would print the fault to the error output, which is logged too, and so on until the program fails.
+    """
+
+    @override
+    def handleError(self, record: logging.LogRecord) -> None:
+        """Say nothing."""
 
 
 def version(root: Path) -> str:
@@ -130,7 +141,7 @@ def start(program: str, local: Path, release: str, *, words: tuple[str, ...] = (
     stem = f"{datetime.now():%Y%m%d-%H%M%S}-{os.getpid()}-{program}" + (f"-{release}" if release else "")
     try:
         local.mkdir(parents=True, exist_ok=True)
-        handler = logging.FileHandler(local / f"{stem}.log", encoding="utf-8", errors="backslashreplace")
+        handler = _Quiet(local / f"{stem}.log", encoding="utf-8", errors="backslashreplace")
     except OSError:
         return None
     handler.setFormatter(logging.Formatter("%(asctime)s.%(msecs)03d %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
@@ -154,11 +165,13 @@ def close() -> None:
         return
     mirror = _Now.mirror
     event("end", copy_problem=mirror.problem if mirror else "")
-    _Now.handler.flush()
+    with contextlib.suppress(OSError):
+        _Now.handler.flush()
     if mirror:
         mirror.close()
     LOG.removeHandler(_Now.handler)
-    _Now.handler.close()
+    with contextlib.suppress(OSError):
+        _Now.handler.close()
     _Now.file = _Now.mirror = _Now.handler = None
 
 
@@ -195,5 +208,8 @@ def screen() -> TextIO:
 
 def keep_output() -> None:
     """From now on, what is printed goes into the log too."""
-    sys.stdout = cast("TextIO", cast("object", Tee(sys.stdout, "out")))
-    sys.stderr = cast("TextIO", cast("object", Tee(sys.stderr, "err")))
+    out, err = cast("TextIO | None", sys.stdout), cast("TextIO | None", sys.stderr)
+    if out:  # a program without a console has none
+        sys.stdout = cast("TextIO", cast("object", Tee(out, "out")))
+    if err:
+        sys.stderr = cast("TextIO", cast("object", Tee(err, "err")))

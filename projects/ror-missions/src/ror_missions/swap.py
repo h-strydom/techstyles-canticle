@@ -19,6 +19,7 @@ NOTE = "canticle-work.txt"
 HELD = """Windows does not let go of {folder}
 Close the game and every window that shows this folder, then try again."""
 STILL_THERE = "Your old mod is still here: {holding}\nTo use it again, move it to {folder}"
+MANY = 5  # So many old copies take long enough to say so.
 TRIES, PAUSE = 5, 0.5  # A virus scanner of Windows holds new files for a moment.
 
 type Say = Callable[[str], None]
@@ -118,10 +119,17 @@ def exchange(mods: Path, olds: Sequence[Old], new: tuple[Path, Path] | None, say
     _tidy(mods / WAITING)
 
 
+def kept_copies(mods: Path) -> list[Path]:
+    """Name the old mods that are kept aside."""
+    return sorted((mods / KEPT_ASIDE).glob("*/*"))
+
+
 def _clear_kept(mods: Path, say: Say) -> None:
     """Clear away the copies that nobody changed. Earlier versions kept one at nearly every install."""
-    cleared = 0
-    for kept in sorted((mods / KEPT_ASIDE).glob("*/*")):
+    cleared, found = 0, kept_copies(mods)
+    if len(found) > MANY:
+        say(f"Looking through {len(found)} old copies of mods. This can take a while.")
+    for kept in found:
         with suppress(InstallError, OSError):  # A file was added to it, or Windows holds it: it stays.
             old = inspect(kept, None)
             if old and not old.changed:

@@ -2,9 +2,9 @@
 
 import sys
 
-from ror_missions.command import main
+from ror_missions.command import run
 
 try:
-    sys.exit(main())
+    sys.exit(run())
 except KeyboardInterrupt:  # What was half done is put back by now, and a traceback would tell the player nothing.
     sys.exit(130)

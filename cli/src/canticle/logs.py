@@ -25,5 +25,8 @@ def logs(folder: str = "") -> int:
         print(f"No copy goes anywhere else. To have one: {TYPED} logs FOLDER")
         return 0
     why = can_write(copies)
-    print(f"A copy goes to {copies}. " + (f"It cannot be written now: {why}" if why else "It can be written."))
+    print(
+        f"A copy goes to a folder of its own in {copies}. "
+        + (f"It cannot be written now: {why}" if why else "It can be written.")
+    )
     return 0

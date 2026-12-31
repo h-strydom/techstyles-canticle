@@ -371,13 +371,14 @@ def _run(options: _Options) -> int:
 
 
 def run() -> int:
-    """Run the command as typed. What `git take` runs writes a log, as the player does not read its lines twice."""
+    """Run the command as typed. An install writes a log, whether `git take`, `canticle` or the player started it."""
     words = tuple(sys.argv[1:])
-    if "--after-take" not in words:
+    if words[:1] != ("install",):
         return main()
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(errors="replace")
-    _ = logbook.start("take", ROOT / "logs", logbook.version(ROOT), words=words)
+    name = "take" if "--after-take" in words else "install"
+    _ = logbook.start(name, ROOT / "logs", logbook.version(ROOT), words=words)
     logbook.keep_output()
     code = main()
     logbook.event("exit", code=code)
