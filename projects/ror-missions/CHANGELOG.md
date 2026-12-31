@@ -62,10 +62,11 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
 - The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
 - Crossing the Alps: your four far villagers join you only when you reach them.
-- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon, The Coming of the Huns and The Third Macedonian War: you and your allies do not share sight.
+- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon and The Coming of the Huns: you see what your allies see only after researching Writing.
 
 ### Fixed
 
+- Jinshin War: you see what your ally Asuka sees only after researching Writing.
 - Fujiwara Revolts: a destroyed kind of building stays counted when red rebuilds it, and six of six wins.
 - Capture: your ally Villagers is no longer defeated at the start.
 - Capture: your Temple trains no Priest and researches nothing.

@@ -32,15 +32,6 @@
   "holds back": {"ascent-of-egypt-8": {"2": ["Stone Thrower"]}},
   "storms": {"glory-of-greece-6": {"player": 2, "first": 60, "fields": [78, 18], "then": 210, "city": [78, 38], "every": 60}},
   "only live there": {"yamato-3": [2]},
-  "no shared sight": {
-    "yamato-3": [[1, 2]],
-    "the-rise-of-rome-5": [[1, 4]],
-    "the-rise-of-rome-6": [[1, 5]],
-    "imperium-romanum-2": [[1, 2]],
-    "imperium-romanum-3": [[1, 5]],
-    "imperium-romanum-5": [[1, 3], [1, 4]],
-    "enemies-of-rome-2": [[1, 5]]
-  },
   "stands guard": {
     "glory-of-greece-6": [4],
     "ave-caesar-1": [2, 4],

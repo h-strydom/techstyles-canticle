@@ -129,4 +129,4 @@ Status: proposed
 - This mission plays with large stocks. A limit of 50 is part of how it feels in the original. Our build gives 200 to everybody, so armies grow much larger on both sides.
 - The file holds no change of alliance, and the full guide says that the allies never leave you without a reason of your own. So the hint only frightens, and we build no change of sides.
 - The standard rules count for every player, so the Huns win by a Wonder that stands long enough. Two guides saw them start it. Whether the other three ever do is not known.
-- **You do not see what your ally sees,** and he not what you see (our choice, 4394, as in Capture).
+- **You see what your ally sees only after you research Writing** at your Government Center ([the rule](../README.md#an-allys-sight)). Writing is off in your options and on again by a trigger.

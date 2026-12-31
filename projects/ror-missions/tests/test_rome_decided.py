@@ -5,7 +5,6 @@ from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignor
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import MISSIONS
 
-from ror_missions.changes import ALLY
 from ror_missions.comfort import switched_on
 from ror_missions.ending import end
 from ror_missions.kept import load
@@ -14,28 +13,6 @@ from ror_missions.names import object_name
 from scenarios.library import Trigger
 
 YOU = 1
-ROMAN = ("the-rise-of-rome", "ave-caesar", "imperium-romanum", "enemies-of-rome", "the-first-punic-war")
-# Allies whose sight stays shared, each with its reason.
-SIGHT_STAYS = {
-    (
-        "enemies-of-rome-3",
-        3,
-    ): "The hint asks you to research Writing to see through him, and a cut might stop that too.",
-}
-
-
-def _allies() -> list[tuple[str, int]]:
-    """Give every computer player of a Roman mission whom you see as an ally, or who sees you as one."""
-    found: list[tuple[str, int]] = []
-    for name in (each for each in MISSIONS if each.startswith(ROMAN)):
-        players = wanted(load(MISSIONS[name]), name, switched_on()).players
-        you = players[0]
-        found += [
-            (name, other.number)
-            for other in players[1:]
-            if ALLY in (you.stances[other.number - 1], other.stances[you.number - 1])
-        ]
-    return found
 
 
 def _ended(mission: str) -> tuple[list[Trigger], dict[int, int], dict[int, int]]:
@@ -46,16 +23,27 @@ def _ended(mission: str) -> tuple[list[Trigger], dict[int, int], dict[int, int]]
     return scenario.trigger_manager.triggers, numbers, owners
 
 
-@pytest.mark.parametrize(("mission", "ally"), _allies())
-def test_your_sight_and_that_of_an_ally_are_cut_unless_a_reason_is_written(mission: str, ally: int) -> None:
-    hidden = {
-        (effect.source_player, effect.target_player)
+# Whether you can have a Government Center there, and so research Writing.
+LATE_WITH_AN_ALLY = {
+    "the-rise-of-rome-5": True,
+    "the-rise-of-rome-6": True,
+    "imperium-romanum-2": True,  # Villagers of nobody join you.
+    "imperium-romanum-3": True,
+    "imperium-romanum-5": True,
+}
+WRITING = 19
+
+
+@pytest.mark.parametrize(("mission", "again"), LATE_WITH_AN_ALLY.items())
+def test_an_ally_of_a_late_start_is_seen_only_after_writing(mission: str, again: bool) -> None:
+    you = wanted(load(MISSIONS[mission]), mission, switched_on()).players[0]
+    assert "Writing" in you.switched_off
+    given_back = any(
+        effect.effect_type == EffectId.ENABLE_DISABLE_TECHNOLOGY and effect.technology == WRITING and effect.enabled
         for trigger in _ended(mission)[0]
         for effect in trigger.effects
-        if effect.effect_type == EffectId.SET_PLAYER_VISIBILITY
-    }
-    cut = {(YOU, ally), (ally, YOU)} <= hidden
-    assert cut != ((mission, ally) in SIGHT_STAYS)
+    )
+    assert given_back == again
 
 
 def test_the_far_villagers_of_the_alps_join_you_when_you_reach_them_and_you_are_told() -> None:

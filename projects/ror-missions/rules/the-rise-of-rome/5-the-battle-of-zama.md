@@ -133,4 +133,4 @@ Status: proposed
 - New Centurions and Armored Elephants come by triggers: one of each every 4 minutes, up to 8 of a kind, at (60, 22). The Centurions stop with the camp at (55, 24), the elephants with that at (35, 74). Times, numbers and places are our guesses.
 - Carthage (3) builds a Barracks or Stable again when none is left, as long as it has villagers.
 - **When something joins you**, a message in the middle of the screen says so: "Heavy Horse Archers have joined you" (3 groups). With one of a group it names one ([Gaia](../README.md#gaia)). Not seen in the game.
-- **You do not see what your ally sees,** and he not what you see (our choice, 4394, as in Capture).
+- **You see what your ally sees only after you research Writing** at your Government Center ([the rule](../README.md#an-allys-sight)). Writing is off in your options and on again by a trigger.
