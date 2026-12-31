@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from crucible.field import DECORATION, Kind, Thing
 from crucible.maps.rim import Rim
-from crucible.maps.seats import Seat
+from crucible.maps.seats import EDGE, Seat
 from crucible.maps.shapes import Tile
 
 
@@ -22,12 +22,15 @@ class Canvas:
     size: int
     seats: tuple[Seat, ...]
     rim: Rim | None = None  # the forest at the edge of the map
+    edge: int = EDGE  # tiles from the ring of starts to the edge of the map
     things: list[Thing] = field(default_factory=list[Thing])
     forest: set[Tile] = field(default_factory=set[Tile])
     water: set[Tile] = field(default_factory=set[Tile])
     taken: set[Tile] = field(default_factory=set[Tile])  # where an object is
     kept: set[Tile] = field(default_factory=set[Tile])  # where no forest and no pond may grow
     pit: set[Tile] = field(default_factory=set[Tile])
+    ways: set[Tile] = field(default_factory=set[Tile])  # left open, to walk on
+    flat: set[Tile] = field(default_factory=set[Tile])  # under buildings, where no hill rises
 
     def free_of_the_edge(self, tile: Tile) -> bool:
         """Say whether a tile is on the map, not on its outermost row and not in or close to the rim."""
@@ -37,7 +40,7 @@ class Canvas:
 
     def free(self, tile: Tile) -> bool:
         """Say whether an object can be put here."""
-        used = tile in self.taken or tile in self.forest or tile in self.water
+        used = tile in self.taken or tile in self.forest or tile in self.water or tile in self.ways
         return not used and self.free_of_the_edge(tile)
 
     def free_for_water(self, tile: Tile) -> bool:
@@ -60,7 +63,11 @@ class Canvas:
 
     def add(self, kind: Kind, x: float, y: float, player: int = 0, *, margin: int = 1) -> None:
         """Put an object on the map."""
-        thing = Thing(kind, x, y, player)
+        self.put(Thing(kind, x, y, player), margin=margin)
+
+    def put(self, thing: Thing, *, margin: int = 1) -> None:
+        """Put an object on the map that says itself which picture it shows."""
+        kind = thing.kind
         self.things.append(thing)
         self.keep(thing.tiles(), margin)
         if kind not in DECORATION:  # animals too, so that nothing is put on them later

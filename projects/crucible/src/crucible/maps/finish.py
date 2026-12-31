@@ -54,18 +54,19 @@ def ground(canvas: Canvas) -> bytes:
 def _flat(canvas: Canvas) -> set[Tile]:
     towns = {tile for s in canvas.seats for tile in Blob(s.x, s.y, TOWN, (), 0).tiles(canvas.size)}
     shores = {(x + dx, y + dy) for x, y in canvas.water for dx in range(-2, 3) for dy in range(-2, 3)}
-    return towns | shores
+    return towns | shores | canvas.flat
 
 
-def _level(heights: list[int], size: int) -> None:
+def smooth(heights: list[int], size: int) -> None:
     """Lower what rises by more than one step from a neighbour, corners too, which the game cannot draw."""
     for order in (range(size * size), range(size * size - 1, -1, -1)):
         for n in order:
+            if heights[n] <= 1:  # nothing lies below 0, so it cannot rise by more than one step
+                continue
             y, x = divmod(n, size)
+            first, end = max(0, x - 1), min(size, x + 2)
             lowest = min(
-                heights[b * size + a]
-                for b in range(max(0, y - 1), min(size, y + 2))
-                for a in range(max(0, x - 1), min(size, x + 2))
+                min(heights[b * size + first : b * size + end]) for b in range(max(0, y - 1), min(size, y + 2))
             )
             heights[n] = min(heights[n], lowest + 1)
 
@@ -90,7 +91,7 @@ def heights(canvas: Canvas, archetype: Archetype) -> bytes:
             found[y * size + x] = (
                 base if (x, y) not in canvas.water and not canvas.pit else min(found[y * size + x], base)
             )
-    _level(found, size)
+    smooth(found, size)
     return bytes(found)
 
 

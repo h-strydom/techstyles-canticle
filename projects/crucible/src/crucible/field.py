@@ -37,21 +37,33 @@ class Kind(Enum):
     WALL = "stone wall"
     GATE_X = "stone gate along x"
     GATE_Y = "stone gate along y"
+    RELIC = "relic"
+    CLIFF = "cliff"
+    ROCK = "rock"
+    WOLF = "wolf"
     TUFT = "tuft of grass"
     PLANT = "plant"
+    FORTIFIED_PALISADE = "fortified palisade"
+    OUTPOST = "outpost"
+    TOWER = "watch tower"
+    CASTLE = "castle"
+    ARCHERY_RANGE = "archery range"
+    STABLE = "stable"
 
 
 GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
-WALLS = frozenset({Kind.PALISADE, Kind.WALL}) | GATES
-DECORATION = frozenset({Kind.TUFT, Kind.PLANT})  # nobody gathers it and it is in nobody's way
+WALLS = frozenset({Kind.PALISADE, Kind.FORTIFIED_PALISADE, Kind.WALL}) | GATES
+DECORATION = frozenset({Kind.TUFT, Kind.PLANT, Kind.ROCK})  # nobody gathers it and it is in nobody's way
 
 # Half the width along x and y of what fills its place. What is not listed walks, or lies flat.
 BLOCKS: dict[Kind, tuple[float, float]] = {
     Kind.TOWN_CENTER: (2.0, 2.0),
     Kind.HOUSE: (1.0, 1.0),
-    Kind.BARRACKS: (1.5, 1.5),
-    Kind.BLACKSMITH: (1.5, 1.5),
-    **dict.fromkeys((Kind.MILL, Kind.LUMBER_CAMP, Kind.MINING_CAMP), (1.0, 1.0)),
+    **dict.fromkeys((Kind.BARRACKS, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.BLACKSMITH), (1.5, 1.5)),
+    Kind.CASTLE: (2.0, 2.0),
+    **dict.fromkeys((Kind.LUMBER_CAMP, Kind.MINING_CAMP, Kind.MILL), (1.0, 1.0)),
+    **dict.fromkeys((Kind.OUTPOST, Kind.TOWER, Kind.FORTIFIED_PALISADE), (0.5, 0.5)),
+    Kind.CLIFF: (1.5, 1.5),
     **dict.fromkeys((Kind.TREE, Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.PALISADE, Kind.WALL), (0.5, 0.5)),
     **dict.fromkeys((Kind.PALISADE_GATE_X, Kind.GATE_X), (2.0, 0.5)),
     **dict.fromkeys((Kind.PALISADE_GATE_Y, Kind.GATE_Y), (0.5, 2.0)),
@@ -79,6 +91,11 @@ class Thing:
     x: float
     y: float
     player: int = NOBODY
+    frame: int = 0  # which picture it shows, where that is its shape: a cliff
+
+    def half(self) -> float:
+        """Return half its width, of what fills its place."""
+        return BLOCKS.get(self.kind, (0.5, 0.5))[0]
 
     def tiles(self) -> Iterator[tuple[int, int]]:
         """Give the tiles that it stands on."""
@@ -97,6 +114,7 @@ class Field:
     ground: bytes = b""
     heights: bytes = b""
     teams: tuple[int, ...] = ()  # of player 1, 2 and so on; empty means everyone against everyone
+    biome: str = ""  # of `maps/biomes.py`, for the look only; empty means meadow
 
     def start(self, player: int) -> Thing:
         """Return the Town Center of a player."""

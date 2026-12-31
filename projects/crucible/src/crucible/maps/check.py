@@ -4,11 +4,13 @@ It reads only the finished map, and takes nothing for granted about how the map 
 """
 
 import math
+from collections import Counter
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, replace
 
-from crucible.field import BLOCKS, DECORATION, GATES, WALLS, Field, Kind
+from crucible.field import BLOCKS, DECORATION, GATES, WALLS, Field, Kind, Thing
 from crucible.maps.check_ways import around, walking_problems
-from crucible.maps.measure import Found, near
+from crucible.maps.measure import NEAR, Found, near
 from crucible.maps.shapes import Tile
 from crucible.maps.start import FOOD_OF
 from crucible.maps.walk import reachable
@@ -30,6 +32,7 @@ def _stacked(field: Field) -> Iterator[str]:
     if outside:
         yield f"{outside} tiles of objects lie outside the map."
     taken: set[Tile] = set()
+    cliffs: set[Tile] = set()
     water = field.water()
     for thing in field.things:
         if thing.kind in DECORATION:
@@ -38,9 +41,11 @@ def _stacked(field: Field) -> Iterator[str]:
         if tiles & water:
             yield f"A {thing.kind.value} stands in water."
         if thing.kind in BLOCKS:
-            if tiles & taken:
+            # The pieces of a cliff are one rock, and reach into each other at its corners.
+            if tiles & (taken - cliffs if thing.kind is Kind.CLIFF else taken):
                 yield f"A {thing.kind.value} stands on another object."
             taken |= tiles
+            cliffs |= tiles if thing.kind is Kind.CLIFF else set()
     moving = [t for t in field.things if t.kind not in BLOCKS and t.kind not in DECORATION]
     if any(set(t.tiles()) & taken for t in moving):
         yield "An animal or unit stands inside an object."
@@ -61,31 +66,42 @@ def _steep(field: Field) -> bool:
     )
 
 
-def _needs(player: int, found: Mapping[Kind, Found], room: int, *, woods: bool) -> Iterator[str]:
+@dataclass(frozen=True)
+class Needs:
+    """What each player needs near the start. A map with levels asks for less where a level is low."""
+
+    gold: int = GOLD
+    stone: int = STONE
+    food: int = FOOD
+
+
+def _needs(player: int, found: Mapping[Kind, Found], room: int, *, woods: bool, needs: Needs) -> Iterator[str]:
     if room < ROOM:
         yield f"Player {player} has {room} free tiles around the start, and needs {ROOM}."
     for name, kind, least in (
         ("trees", Kind.TREE, TREES if woods else 0),
-        ("gold mines", Kind.GOLD, GOLD),
-        ("stone mines", Kind.STONE, STONE),
+        ("gold mines", Kind.GOLD, needs.gold),
+        ("stone mines", Kind.STONE, needs.stone),
     ):
         if found[kind].count < least:
             yield f"Player {player} can reach {found[kind].count} {name} near the start, and needs {least}."
     if found[Kind.SHEEP].count < SHEEP:
         yield f"Player {player} can reach {found[Kind.SHEEP].count} sheep near the start, and needs {SHEEP}."
     food = sum(found[kind].count * each for kind, each in FOOD_OF.items())
-    if food < FOOD:
-        yield f"Player {player} can reach {food} food near the start, and needs {FOOD}."
+    if food < needs.food:
+        yield f"Player {player} can reach {food} food near the start, and needs {needs.food}."
 
 
-def _unfair(all_found: Mapping[int, Mapping[Kind, Found]]) -> Iterator[str]:
+def _unfair(all_found: Mapping[int, Mapping[Kind, Found]], beside: Mapping[int, int]) -> Iterator[str]:
+    """`beside` are the trees of a feature near each start: they may make up for wood, but make nobody rich."""
     for kind in next(iter(all_found.values())):
         ways = [found[kind].nearest for found in all_found.values()]
         if min(ways) < math.inf and max(ways) - min(ways) > UNFAIR_WAY:
             yield f"The nearest {kind.value} is {min(ways):.0f} tiles away for one and {max(ways):.0f} for another."
-    trees = [found[Kind.TREE].count for found in all_found.values()]
-    if max(trees) > UNFAIR_WOOD * min(trees):
-        yield f"One player has {max(trees)} trees near the start and another {min(trees)}."
+    most = max(found[Kind.TREE].count for found in all_found.values())
+    least = min(found[Kind.TREE].count + beside.get(player, 0) for player, found in all_found.items())
+    if most > UNFAIR_WOOD * least:
+        yield f"One player has {most} trees near the start and another {least}."
     for kind in (Kind.GOLD, Kind.STONE, Kind.BERRIES):
         counts = [found[kind].count for found in all_found.values()]
         if max(counts) - min(counts) > UNFAIR_PILES:
@@ -108,12 +124,22 @@ def _units(field: Field, player: int, *, woods: bool) -> Iterator[str]:
         yield f"Player {player} has {stands} trees inside the walls, and needs {INSIDE_WALLS}."
 
 
-def problems(field: Field, *, woods: bool = True) -> list[str]:
+def _close_to(start: Thing) -> Iterator[Tile]:
+    """Give the tiles whose middle lies within `ROOM_WITHIN` of a start."""
+    reach = range(-ROOM_WITHIN - 2, ROOM_WITHIN + 3)
+    for x, y in ((int(start.x) + dx, int(start.y) + dy) for dx in reach for dy in reach):
+        if math.dist((x + 0.5, y + 0.5), (start.x, start.y)) <= ROOM_WITHIN:
+            yield x, y
+
+
+def problems(
+    field: Field, *, woods: bool = True, needs: Needs | None = None, apart: frozenset[Tile] | None = None
+) -> list[str]:
     """Return what is wrong with a map. An empty list means that it can be offered."""
     players = field.players()
-    centres = sum(t.kind is Kind.TOWN_CENTER for t in field.things)
-    if len(players) < FEWEST_PLAYERS or centres != len(players) or players != tuple(range(1, len(players) + 1)):
-        return ["Each player needs exactly one Town Center, and there are at least two players."]
+    centres = Counter(t.player for t in field.things if t.kind is Kind.TOWN_CENTER)
+    if len(players) < FEWEST_PLAYERS or len(set(centres.values())) > 1 or players != tuple(range(1, len(players) + 1)):
+        return ["Each player needs as many Town Centers as the others, and there are at least two players."]
     found = list(_stacked(field))
     if found:
         return found
@@ -124,11 +150,19 @@ def problems(field: Field, *, woods: bool = True) -> list[str]:
     found.extend(walking_problems(field, blocked))
     gates = {tile for t in field.things if t.kind in GATES for tile in t.tiles()}
     all_found: dict[int, dict[Kind, Found]] = {}
+    # What a feature holds lies where the feature is, not at anybody's start.
+    held = apart or frozenset[Tile]()
+    own = replace(field, things=tuple(t for t in field.things if (int(t.x), int(t.y)) not in held))
+    wood = [(t.x, t.y) for t in field.things if t.kind is Kind.TREE and (int(t.x), int(t.y)) in held]
+    beside = {p: sum(math.dist(at, (s.x, s.y)) <= NEAR for at in wood) for p, s in zip(players, starts, strict=True)}
+    here: set[Tile] = set()
     for player, start in zip(players, starts, strict=True):
         found.extend(_units(field, player, woods=woods))
-        all_found[player] = near(field, start, blocked - gates)
-        here = reachable(field.size, blocked, around(start))
-        room = sum(math.dist((x + 0.5, y + 0.5), (start.x, start.y)) <= ROOM_WITHIN for x, y in here)
-        found.extend(_needs(player, all_found[player], room, woods=woods))
-    found.extend(_unfair(all_found))
+        all_found[player] = near(own, start, blocked - gates)
+        door = around(start)
+        if here.isdisjoint(door):  # most starts share their land, which need not be walked once for each
+            here = reachable(field.size, blocked, door)
+        room = sum(tile in here for tile in _close_to(start))
+        found.extend(_needs(player, all_found[player], room, woods=woods, needs=needs or Needs()))
+    found.extend(_unfair(all_found, beside))
     return found

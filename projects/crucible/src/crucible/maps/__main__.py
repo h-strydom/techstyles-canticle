@@ -13,26 +13,27 @@ from pathlib import Path
 from typing import cast
 
 from crucible.maps import preview
-from crucible.maps.archetypes import ARCHETYPES
+from crucible.maps.archetypes import ALL, ARCHETYPES
 from crucible.maps.dials import rolled, words
+from crucible.maps.land.levels import said
 from crucible.maps.make import NoMapError, Spec, make
 
 
 def shown(spec: Spec) -> preview.Shown:
     """Make one map and write above it what it is."""
-    archetype = ARCHETYPES[spec.archetype]
+    archetype = ALL[spec.archetype]
     before = time.perf_counter()
     field = make(spec)
     seconds = time.perf_counter() - before
     title = f"{archetype.name}, {len(spec.teams)} players, seed {spec.seed}, {seconds:.1f} s"
-    return preview.Shown(field, (title, ", ".join(words(archetype.dials, spec.dials)) or "Usual"))
+    return preview.Shown(field, (title, ", ".join(words(archetype.dials, said(spec.dials))) or "Usual"))
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
     """Run the command."""
     parser = argparse.ArgumentParser(prog="crucible.maps", description=__doc__)
     _ = parser.add_argument("file", type=Path)
-    _ = parser.add_argument("--kind", choices=list(ARCHETYPES), action="append")
+    _ = parser.add_argument("--kind", choices=list(ALL), action="append")
     _ = parser.add_argument("--players", type=int, default=2)
     _ = parser.add_argument("--count", type=int, default=4)
     _ = parser.add_argument("--seed", type=int, default=1)
@@ -42,7 +43,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     chosen = dict(each.split("=", 1) for each in cast("list[str]", values["dial"]))
     maps: list[preview.Shown] = []
     for kind in cast("list[str] | None", values["kind"]) or list(ARCHETYPES):
-        dials = ARCHETYPES[kind].dials
+        dials = ALL[kind].dials
         for seed in range(first, first + count):
             drawn = rolled(dials, random.Random(f"{kind}:{seed}"))
             drawn |= {name: value for name, value in chosen.items() if name in drawn}

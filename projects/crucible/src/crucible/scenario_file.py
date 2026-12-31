@@ -5,11 +5,11 @@ from pathlib import Path
 
 from AoE2ScenarioParser.datasets.trigger_lists import Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from crucible import report, scenario_gifts, scenario_goals, scenario_players
+from crucible import report, scenario_biomes, scenario_gifts, scenario_goals, scenario_players
 from crucible.battle import COMPUTER_POPULATION, POPULATION, Battle
 from crucible.field import YOU, Field, Ground, Kind
 from crucible.goals import KING
-from crucible.scenario_objects import OBJECTS, TERRAINS
+from crucible.scenario_objects import CLIFFS
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
 
@@ -17,20 +17,23 @@ from scenarios.rome import Spot, lay, place
 def ground_of(scenario: Scenario, field: Field) -> None:
     tiles = field.size * field.size
     ground = field.ground or bytes(tiles)
-    lay(scenario, [int(TERRAINS[Ground(each)]) for each in ground], list(field.heights or bytes(tiles)))
+    looks = scenario_biomes.terrains(field.biome)
+    lay(scenario, [int(looks[Ground(each)]) for each in ground], list(field.heights or bytes(tiles)))
 
 
 def objects(scenario: Scenario, field: Field) -> tuple[dict[int, int], dict[int, int]]:
     """Put every object down. Return the numbers of the Kings and Town Centers by player."""
+    looks = scenario_biomes.objects(field.biome)
     kings: dict[int, int] = {}
     towns: dict[int, int] = {}
     for thing in field.things:
         height = field.heights[int(thing.y) * field.size + int(thing.x)] if field.heights else 0
-        number = place(scenario, thing.player, OBJECTS[thing.kind], Spot(thing.x, thing.y, height))
+        const = CLIFFS.get(thing.frame, looks[thing.kind]) if thing.kind is Kind.CLIFF else looks[thing.kind]
+        number = place(scenario, thing.player, const, Spot(thing.x, thing.y, height, thing.frame))
         if thing.kind is Kind.KING:
             kings[thing.player] = number
         elif thing.kind is Kind.TOWN_CENTER:
-            towns[thing.player] = number
+            _ = towns.setdefault(thing.player, number)  # the one at home stands first
     return kings, towns
 
 

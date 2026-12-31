@@ -249,7 +249,35 @@ Every map passes [`check.py`](src/crucible/maps/check.py) before it is offered. 
 
 To look at many maps at once, seen from above: `uv run python -m crucible.maps maps.png`. `--kind`, `--players`, `--count`, `--seed` and `--dial name=value` choose what is drawn.
 
-**Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about.
+### Maps with levels
+
+`LAND` in [`archetypes.py`](src/crucible/maps/archetypes.py) holds four more kinds, `arabia-2`, `divide`, `pit` and `black-forest-2`. **A roll takes none of them yet**: each waits for a match that showed it. Why the old three stay beside them: [decision 0057](../../standards/decisions/0057-crucible-maps-with-levels.md).
+
+| Dial | Values |
+|---|---|
+| `wood`, `food`, `gold`, `stone` | `low`, `normal`, `high`. Black Forest has no wood level |
+| `relics` | `low`, `normal`, `high` |
+| `band` (Divide) | `forest`, `gold`, `stone`, `cliffs`, with `passages` `1`, `2` or `3` |
+| `centre` (Pit) | `gold`, `stone`, `wood`, `animals`, `mountain` |
+
+Normal is what the Arabia of the game holds. All amounts stand in [`land/amounts.py`](src/crucible/maps/land/amounts.py). The resource that a feature holds is very low at the starts, and most of it lies in the feature.
+
+A band runs from the middle to the edge between each two neighbours of different teams. So it can be had for every number of players: two teams get one line, and without teams each player gets a slice. A passage lies where the dial says on the one line, and on each arm of a star. A band of gold or stone is a cliff with patches of mines in its gaps, so that it closes too. A mine patch that joins a cliff was not yet seen in the game.
+
+Loose cliffs stand each by itself, a few on a map, away from a band and from the rim of a pit. Where forests would shut a pile or a herd in by chance, a few trees go (`land/pockets.py`).
+
+Six biomes change the look only (`maps/biomes.py`): grounds, trees, and animals with the same food. Nothing moves. Only the meadow was seen in the game.
+
+A map with levels can be walled with palisade, fortified palisade or stone. Two more dials give every player the same head start (`land/holdings.py`), each level on the one below: Outposts, Towers, Castle; and drop-off sites at their resources, military buildings, a second Town Center. A building has a free tile all around, so it shuts nothing in. None of this was seen in the game.
+
+The way out of a walled start is at least three tiles wide, and the check asks for it. `tests/test_mixed.py` holds a fixed set of mixed maps to being drawn in few tries. `uv run python -m crucible.maps.soak --count 200` draws that many of each kind with all dials mixed and prints what was refused or slow.
+
+```
+uv run python -m crucible.maps maps.png --kind divide --players 4 --dial band=gold --dial passages=1
+uv run crucible-look FOLDER --map pit --dial centre=animals --enemy Franks --difficulty hard
+```
+
+**Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about. Of the maps with levels also the cliffs (which frame joins which pieces), the wolves, the Relics and the rocks.
 
 ## The test bench
 

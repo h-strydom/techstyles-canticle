@@ -26,10 +26,10 @@ class Seat:
         return self.angle + math.pi
 
 
-def seats(rng: random.Random, teams: Sequence[int]) -> tuple[Seat, ...]:
+def seats(rng: random.Random, teams: Sequence[int], edge: int = EDGE) -> tuple[Seat, ...]:
     """Place the players in the order of the ring. Player n is in the team `teams[n - 1]`."""
     size = SIZES[len(teams)]
-    ring = size / 2 - EDGE
+    ring = size / 2 - edge
     first = rng.uniform(0, math.tau)
     order = sorted(range(len(teams)), key=lambda n: (teams[n], n))
     found: list[Seat] = []

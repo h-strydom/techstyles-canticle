@@ -1,23 +1,22 @@
 """Makes the map of a spec. A try that finds no room or fails the check is followed by another one."""
 
-import math
 import random
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from crucible.field import Field, Kind
-from crucible.maps import finish, groups, ponds, start, terrain, walls
-from crucible.maps.archetypes import ARCHETYPES
+from crucible.maps import finish, groups, ponds, start, terrain, town, walls
+from crucible.maps.archetypes import ALL, ARCHETYPES, LAND
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import problems
 from crucible.maps.dials import filled
+from crucible.maps.land import draw
+from crucible.maps.land.levels import feature_of
 from crucible.maps.rim import Rim
-from crucible.maps.seats import SIZES, Seat, seats
+from crucible.maps.seats import SIZES, seats
 
 TRIES = 20
 NO_ROOM = "there was no room for all objects"
-# Three Villagers beside the Town Center and the Scout, seen by a player who looks along the x axis.
-AT_HOME = ((Kind.VILLAGER, 2.5, -1.5), (Kind.VILLAGER, 2.5, -0.5), (Kind.VILLAGER, 2.5, 0.5), (Kind.SCOUT, 0.5, 3.5))
 
 
 class NoMapError(Exception):
@@ -37,30 +36,19 @@ class Spec:
 
 def can_be_bare(archetype: str, dials: Mapping[str, str]) -> bool:
     """Say whether this map still is one without its trees: not a closed one, nor one that has wood to fight for."""
-    return not ARCHETYPES[archetype].closed and dials.get("middle") != "wood"
+    return not ALL[archetype].closed and dials.get("middle") != "wood" and feature_of(dials) != "wood"
 
 
 def _dials(spec: Spec) -> dict[str, str]:
-    archetype = ARCHETYPES[spec.archetype]
+    archetype = ALL[spec.archetype]
     dials = filled(archetype.dials, spec.dials)
     if not spec.woods and not can_be_bare(spec.archetype, dials):
         raise ValueError(f"The map {archetype.name} cannot be without trees like this.")
     return dials
 
 
-def _town(canvas: Canvas, seat: Seat) -> None:
-    canvas.add(Kind.TOWN_CENTER, seat.x, seat.y, seat.player)
-    # Three Villagers below the Town Center and the Scout beside it, turned by quarters towards the middle.
-    quarters = round(seat.facing / (math.pi / 2)) % 4
-    for kind, x, y in AT_HOME:
-        dx, dy = x, y
-        for _ in range(quarters):
-            dx, dy = -dy, dx
-        canvas.add(kind, seat.x + dx, seat.y + dy, seat.player)
-
-
 def attempt(spec: Spec, number: int) -> Field:
-    """Draw one try, unchecked.
+    """Draw one try of a map of the old dials, unchecked.
 
     Raises:
         NoPlaceError: something found no room.
@@ -80,11 +68,11 @@ def attempt(spec: Spec, number: int) -> Field:
         terrain.close(canvas, walled=walled, ways=int(dials["ways"]))
     ring = walls.Shape.of(rng)
     for seat in canvas.seats:
-        _town(canvas, seat)
+        town.put(canvas, seat)
         if walled:
             walls.build(canvas, seat, dials["start"], ring)
     if archetype.closed:
-        terrain.pockets(canvas)
+        _ = terrain.pockets(canvas)
     wanted = start.groups(dials, pond=rng.randint(16, 28), woods=spec.woods)
     reach = (terrain.WALLED_CLEARING if walled else terrain.CLEARING) - 4 if archetype.closed else 28.0
     designs = groups.design(canvas, wanted, walled=walled, reach=reach)
@@ -103,6 +91,16 @@ def attempt(spec: Spec, number: int) -> Field:
     return Field(canvas.size, tuple(canvas.things), soil, heights, spec.teams)
 
 
+def _tried(spec: Spec, number: int) -> tuple[Field, list[str]]:
+    """Draw one try and say what is wrong with it."""
+    if spec.archetype not in LAND or len(spec.teams) not in SIZES:
+        made = attempt(spec, number)
+        return made, problems(made, woods=spec.woods)
+    rng = random.Random(f"{spec.seed}:{number}")
+    drawn = draw.draw(rng, LAND[spec.archetype], _dials(spec), spec.teams, has_woods=spec.woods)
+    return drawn.field, draw.wrong(drawn, has_woods=spec.woods)
+
+
 def make(spec: Spec) -> Field:
     """Return the map of a spec, which passed every check. The same spec gives the same map.
 
@@ -112,10 +110,9 @@ def make(spec: Spec) -> Field:
     last = NO_ROOM
     for number in range(TRIES):
         try:
-            made = attempt(spec, number)
+            made, found = _tried(spec, number)
         except NoPlaceError:
             continue
-        found = problems(made, woods=spec.woods)
         if not found:
             return made
         last = found[0]

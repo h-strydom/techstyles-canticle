@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 
 from crucible.field import Kind
 from crucible.maps.canvas import Canvas, NoPlaceError
-from crucible.maps.seats import EDGE, Seat
+from crucible.maps.seats import Seat
 from crucible.maps.shapes import Point, Tile, turned
 from crucible.maps.start import Group
 from crucible.maps.walls import RADIUS
@@ -59,10 +59,10 @@ def _bounded(group: Group, *, walled: bool, reach: float) -> Group:
 def _room_behind(canvas: Canvas) -> float:
     """Return how far behind a start objects can lie, the same for all."""
     if canvas.rim is None:
-        return EDGE - 3
+        return canvas.edge - 3
     first = canvas.seats[0]
     ring = math.dist((first.x, first.y), (canvas.size / 2, canvas.size / 2))
-    return min(EDGE - 3, canvas.rim.depth_at(first.angle) - ring - 4)
+    return min(canvas.edge - 3, canvas.rim.depth_at(first.angle) - ring - 4)
 
 
 def _placed(canvas: Canvas, groups: Sequence[Group], gap: float) -> list[Design] | None:
@@ -115,15 +115,16 @@ def _spiral(quarters: int, far: int) -> list[Tile]:
     return [_quarter(step, quarters) for step in near]
 
 
-def stamp(canvas: Canvas, seat: Seat, designs: Sequence[Design]) -> None:
-    """Put the designed groups around one start.
+def stamp(canvas: Canvas, seat: Seat, designs: Sequence[Design], facing: float | None = None) -> None:
+    """Put the designed groups around one start, turned as the seat looks unless `facing` says otherwise.
 
     Raises:
         NoPlaceError: a group does not fit, also not a few tiles aside.
     """
-    quarters = round(seat.facing / (math.pi / 2))
+    facing = seat.facing if facing is None else facing
+    quarters = round(facing / (math.pi / 2))
     for each in designs:
-        dx, dy = turned(each.at, seat.facing)
+        dx, dy = turned(each.at, facing)
         anchor = (math.floor(seat.x + dx), math.floor(seat.y + dy))
         shape = [_quarter(tile, quarters) for tile in each.shape]
         fits = canvas.free_for_water if each.group.kind is None else canvas.free

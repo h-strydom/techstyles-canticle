@@ -14,7 +14,7 @@ from pathlib import Path
 from crucible import report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.goals import CONQUER, GOALS
-from crucible.maps.archetypes import ARCHETYPES
+from crucible.maps.archetypes import ALL
 from crucible.melee import glory
 from crucible.melee import pool as pools
 from crucible.melee.battle_of import CannotPlayError, battle_of
@@ -55,7 +55,7 @@ def _parser() -> argparse.ArgumentParser:
     _ = parser.add_argument("folder", nargs="?", type=Path, help="where the scenario is written")
     _ = parser.add_argument("--name", default=SCENARIO, help="of the file; the game names the report like it")
     _ = parser.add_argument("--seed", type=int, default=1, help="what the map follows from")
-    _ = parser.add_argument("--map", default="arabia", choices=sorted(ARCHETYPES))
+    _ = parser.add_argument("--map", default="arabia", choices=sorted(ALL))
     _ = parser.add_argument("--dial", action="append", default=[], metavar="NAME=VALUE")
     _ = parser.add_argument("--enemy", action="append", default=[], metavar="CIV", help="once for each enemy")
     _ = parser.add_argument("--ally", default="", metavar="CIV")

@@ -10,7 +10,7 @@ from crucible.maps.walk import beside, reachable, way_to
 RING_WITHIN = 30  # tiles from a Town Center beyond which nobody gets who is shut in by a wall
 FRONT = 1.1  # a player whose enemy is at most this much further than anybody's has an enemy next door
 UNFAIR_ENEMY = 1.25  # times as long a way to the nearest enemy as another such player
-GATHERED = (Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.SHEEP, Kind.DEER, Kind.BOAR)
+GATHERED = (Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.SHEEP, Kind.DEER, Kind.BOAR, Kind.RELIC)
 MINED = (Kind.GOLD, Kind.STONE, Kind.BERRIES)  # gone once they are gathered, so a way leads through them
 
 

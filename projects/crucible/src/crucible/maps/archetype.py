@@ -18,3 +18,5 @@ class Archetype:
     rim: bool = False  # forest along the edge of the map
     pit: float = 0  # radius of the round pit in the middle, as a part of the size of the map
     extra_piles: int = 0  # small piles of gold and of stone in the open, per player
+    levels: bool = False  # amounts by level (`land/`), not by the old dials
+    feature: str = ""  # "band" or "centre": what a level map has across it or in its middle

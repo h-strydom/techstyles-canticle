@@ -34,9 +34,24 @@ OBJECTS: dict[Kind, int] = {
     Kind.GATE_X: BuildingInfo.GATE_SOUTHWEST_TO_NORTHEAST.ID,
     Kind.GATE_Y: BuildingInfo.GATE_NORTHWEST_TO_SOUTHEAST.ID,
     # What lies about was seen in the game. Flowers 1 was too, and looks like forage bushes.
+    Kind.RELIC: OtherInfo.RELIC.ID,
+    # Of a cliff, the frame says which piece it is (`CLIFFS`).
+    Kind.CLIFF: OtherInfo.CLIFF_DEFAULT_1.ID,
+    Kind.WOLF: UnitInfo.GREY_WOLF.ID,
+    Kind.ROCK: OtherInfo.ROCK_1.ID,
+    # Not yet seen in the game, as the fortified palisade with its gates of plain palisade.
+    Kind.FORTIFIED_PALISADE: BuildingInfo.FORTIFIED_PALISADE_WALL.ID,
+    Kind.OUTPOST: BuildingInfo.OUTPOST.ID,
+    Kind.TOWER: BuildingInfo.WATCH_TOWER.ID,
+    Kind.CASTLE: BuildingInfo.CASTLE.ID,
+    Kind.ARCHERY_RANGE: BuildingInfo.ARCHERY_RANGE.ID,
+    Kind.STABLE: BuildingInfo.STABLE.ID,
     Kind.TUFT: OtherInfo.GRASS_GREEN.ID,
     Kind.PLANT: OtherInfo.PLANT.ID,
 }
+# The frames that are not of the first piece of a cliff: its two other corners. Read from the cliffs of the kept
+# missions of AoE1, and not yet seen in AoE2.
+CLIFFS: dict[int, int] = {6: OtherInfo.CLIFF_DEFAULT_5.ID, 0: OtherInfo.CLIFF_DEFAULT_7.ID}
 TERRAINS: dict[Ground, int] = {
     Ground.GRASS: TerrainId.GRASS_1,
     Ground.GRASS_LUSH: TerrainId.GRASS_2,
