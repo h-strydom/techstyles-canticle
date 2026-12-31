@@ -260,12 +260,14 @@ To look at many maps at once, seen from above: `uv run python -m crucible.maps m
 |---|---|
 | `wood`, `food`, `gold`, `stone` | `low`, `normal`, `high`. Black Forest has no wood level |
 | `relics` | `low`, `normal`, `high` |
-| `band` (Divide) | `forest`, `gold`, `stone`, `cliffs`, with `passages` `1`, `2` or `3` |
-| `centre` (Pit) | `gold`, `stone`, `wood`, `animals`, `mountain` |
+| `band` (Divide) | `forest`, `gold`, `stone`, `cliffs` (Hills), `everything` (Passes), with `passages` `1`, `2` or `3` |
+| `centre` (Pit) | `gold`, `stone`, `wood`, `animals`, `mountain`, `everything` (Treasure pit) |
 
 Normal is what the Arabia of the game holds. All amounts stand in [`land/amounts.py`](src/crucible/maps/land/amounts.py). The resource that a feature holds is very low at the starts, and most of it lies in the feature.
 
 A band runs from the middle to the edge between each two neighbours of different teams. So it can be had for every number of players: two teams get one line, and without teams each player gets a slice. A passage lies where the dial says on the one line, and on each arm of a star. A band of gold or stone is a cliff with patches of mines in its gaps, so that it closes too. A mine patch that joins a cliff was not yet seen in the game.
+
+Three features are after maps of the first game, their shapes built by our own rules. **Hills** is a row of hills ringed by cliffs, with the passages between them. **Passes** is a strip between two lines of cliffs with gaps, forest along their outer side. **Treasure pit** is a round middle ringed by cliffs, with arms of cliff between the lands of different teams and one or two openings for each land, so every way to an enemy leads through the middle. Passes and the Treasure pit hold most of all four resources: the starts have each very low, and the total is that of the rolled levels. What a map cannot hold for some players is in `maps/fitted.py`.
 
 Loose cliffs stand each by itself, a few on a map, away from a band and from the rim of a pit. Where forests would shut a pile or a herd in by chance, a few trees go (`land/pockets.py`).
 
@@ -284,7 +286,7 @@ uv run crucible-look FOLDER --map pit --dial centre=animals --enemy Franks --dif
 
 ## Sites
 
-A monument and ruins change hands (`sites/`, decision 0061). A player takes one with a soldier at it while no enemy has one there, and keeps it when he walks away. A player who is defeated or gone loses it. A monument gives 60 of a resource a minute and 50 population room. A ruin gives one small bonus (`sites/data.py`). The dial `sites` of a map with levels puts a monument near the middle and a ruin between each two neighbours, one or two between two sides; `maps/fitted.py` holds which maps have no place for a monument. `--lure` sends computer players to the sites, which no match has shown. The bonus is written over the site, a line in the middle of the screen says who holds it, and the chat says nothing. No roll offers them yet. To look at them:
+A monument and ruins change hands (`sites/`, decision 0061). A player takes one with a soldier at it while no enemy has one there, and keeps it when he walks away. A player who is defeated or gone loses it. A monument gives 60 of a resource a minute and 50 population room. A ruin gives one small bonus (`sites/data.py`). The ruin for +1 range and the one for +5% hit points each roll the group of units that they are for, which the words over the ruin name. No group of ships is among them yet, as no map has water. The dial `sites` of a map with levels puts a monument near the middle and a ruin between each two neighbours, one or two between two sides; `maps/fitted.py` holds which maps have no place for a monument. `--lure` sends computer players to the sites, which no match has shown. The bonus is written over the site, a line in the middle of the screen says who holds it, and the chat says nothing. No roll offers them yet. To look at them:
 
 ```bash
 uv run crucible-look FOLDER --map arabia-2 --monument gold --ruin villagers --enemy Franks --difficulty hard

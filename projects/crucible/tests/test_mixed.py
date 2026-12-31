@@ -29,6 +29,6 @@ def test_a_band_with_one_passage_and_sites_is_drawn_in_few_tries(
     band: str, team: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     drawn = counted(monkeypatch)
-    dials = fitted("divide", {"band": band, "passages": "1", "sites": "both"}, 2)
+    dials = fitted("divide", {"band": band, "passages": "1", "sites": "both"}, (0, 1))
     assert make.make(make.Spec(3, "divide", (0,) * team + (1,) * team, dials))
     assert len(drawn) <= 2, drawn

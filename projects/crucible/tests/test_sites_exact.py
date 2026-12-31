@@ -28,7 +28,7 @@ CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" 
 @pytest.mark.parametrize("rounding", [half_up, math.floor], ids=["half up", "cut off"])
 @pytest.mark.parametrize("start", [45, 50, 51, 70, 130, 7])
 def test_taking_and_losing_a_ruin_over_and_over_changes_nothing(start: int, rounding: Callable[[float], float]) -> None:
-    game = Game(script([BY_ID["siege"]], 2), rounding)
+    game = Game(script([BY_ID["health-siege"]], 2), rounding)
     game.points.update({(1, unit): start for unit in UNITS})
     for _ in range(10):
         game.hand(0, 1)
@@ -39,7 +39,7 @@ def test_taking_and_losing_a_ruin_over_and_over_changes_nothing(start: int, roun
     assert [game.hit_points(1, unit) for unit in UNITS] == [start] * len(UNITS)
 
 
-@pytest.mark.parametrize("site", ["siege", "infantry"])
+@pytest.mark.parametrize("site", ["health-siege", "health-infantry", "health-villagers"])
 def test_a_technology_while_the_ruin_is_held_keeps_all_it_adds(site: str) -> None:
     game = Game(script([BY_ID[site]], 2))
     game.hand(0, 1)
@@ -50,7 +50,7 @@ def test_a_technology_while_the_ruin_is_held_keeps_all_it_adds(site: str) -> Non
 
 
 def test_nothing_is_given_twice_after_a_saved_game_is_loaded() -> None:
-    game = Game(script([BY_ID["villagers"], BY_ID["siege"], BY_ID["monument-gold"]], 2))
+    game = Game(script([BY_ID["villagers"], BY_ID["health-siege"], BY_ID["monument-gold"]], 2))
     for site in range(3):
         game.hand(site, 1)
     before = dict(game.points), dict(game.added), game.resources[1, "cAttributePopulationCap"]
@@ -72,9 +72,12 @@ def test_a_holder_who_left_holds_nothing_any_more() -> None:
     assert not any(game.added.values())
 
 
-def test_every_ruin_and_monument_fits_into_the_variables() -> None:
-    game = Game(script(range(len(SITES)), 8))
-    for site in range(len(SITES)):
+def test_the_most_that_one_map_can_hold_fits_into_the_variables() -> None:
+    health = sorted((n for n, s in enumerate(SITES) if s.share), key=lambda n: len(script([n], 2)), reverse=True)
+    others = [n for n, s in enumerate(SITES) if not s.share and not s.monument]
+    held = [BY_ID["monument-gold"], *health[:2], *others][:9]
+    game = Game(script(held, 8))
+    for site in range(len(held)):
         game.hand(site, 1)
     assert max(game.variables) < 256
 

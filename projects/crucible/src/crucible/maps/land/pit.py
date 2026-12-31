@@ -73,7 +73,7 @@ def _mountain(canvas: Canvas, far: float) -> Feature:
         if canvas.free((x, y)) and math.dist((x, y), (middle, middle)) < far - 7:
             canvas.add(Kind.ROCK, x + 0.5, y + 0.5, margin=0)
     canvas.taken |= inside
-    return Feature(None, inside, _around(canvas, far))
+    return Feature(None, inside, _around(canvas, far), peak=inside)
 
 
 def _evened(canvas: Canvas, wood: set[Tile]) -> set[Tile]:

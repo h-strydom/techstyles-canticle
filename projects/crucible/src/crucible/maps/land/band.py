@@ -26,8 +26,9 @@ def _half(canvas: Canvas, course: Course) -> float:
 
 
 def build(canvas: Canvas, band: str, passages: str) -> Feature:
-    """Lay the band and keep its passages open: nothing is put there and no forest grows there."""
-    course = Course(canvas.size, borders(canvas), canvas.random.uniform(0, 6.283), canvas.random.uniform(34, 52))
+    """Lay a band of forest or mines and keep its passages open: nothing is put there and no forest grows there."""
+    phase, wave = canvas.random.uniform(0, 6.283), canvas.random.uniform(34, 52)
+    course = Course(canvas.size, borders(canvas), phase, wave)
     ways = openings(canvas, course, passages)
     half = _half(canvas, course) if band == "forest" else ROCK_HALF
     clear = {(x, y) for x in range(canvas.size) for y in range(canvas.size) if is_open((x, y), ways, half)}
@@ -38,10 +39,7 @@ def build(canvas: Canvas, band: str, passages: str) -> Feature:
         # A pile in a notch of the ragged edge would be shut in by trees that stay.
         canvas.taken |= course.within(half + NOTCH) - held
     else:
-        if band == "cliffs":
-            rock.bare(canvas, course, ways)
-        else:
-            held = rock.mines(canvas, course, ways, band, clear)
+        held = rock.mines(canvas, course, ways, band, clear)
         rock.seal(canvas, course, clear)
     # So that the band reads as one, and no wood beside a passage narrows it.
     canvas.keep(clear | course.within(half + CLEAN), 0)

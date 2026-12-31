@@ -40,6 +40,9 @@ PICTURES: Mapping[str, str] = {
     "middle=wood": "wood",
     "middle=hunt": "meat",
     "ponds": "ponds",
+    "band=cliffs": "hills",
+    "band=everything": "passes",
+    "centre=everything": "treasure",
 }
 # Where the words of a map card are too long to stand under a sign.
 SHORT: Mapping[str, str] = {"middle=gold": "Gold pit", "middle=wood": "Wooded middle", "middle=hunt": "Game in middle"}

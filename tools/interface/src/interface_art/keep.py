@@ -315,6 +315,10 @@ PICTURES: dict[str, Picture] = {
     "signs/gold": Picture(f"{RESOURCES}/ingame/icons/tribute_gold.png", 112),
     "signs/wood": Picture(f"{RESOURCES}/ingame/icons/tribute_wood.png", 112),
     "signs/meat": Picture(f"{RESOURCES}/ingame/icons/tribute_food.png", 112),
+    # Of what lies across a map or in its middle: a goat, a signpost and a store of goods.
+    "signs/hills": _icon("units", "267_50730.DDS", 128),
+    "signs/passes": _icon("units", "189_50730.DDS", 128),
+    "signs/treasure": _icon("buildings", "053_feitoria.DDS", 128),
     "icons/crown": Picture(f"{RESOURCES}/campaign/campaign_selection/campaign_icons/crown_gold.png", 64),
     "items/boots": _icon("tech", "067_tracking.DDS", 128),
     "items/compass": _icon("tech", "004_cartography.DDS", 128),

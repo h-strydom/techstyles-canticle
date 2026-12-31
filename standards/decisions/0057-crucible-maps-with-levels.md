@@ -12,6 +12,7 @@ The owner asked for Arabia, Divide, Pit and Black Forest with amounts in levels,
 - The maps with levels are new kinds (`LAND`), and the three old kinds and their generator stay as they are. A test holds old maps to what they were.
 - The amounts and distances come from the random map scripts of the installed game, read as facts and written down in our own form in `crucible/maps/land/amounts.py`. No file of the game and no text of it comes into the repository, and no AI file was opened.
 - All maps with levels take their amounts from that one place.
+- Hills, Passes and the Treasure pit are features of Divide and Pit after maps of the first game that the owner knows: their shapes are built by our own rules and nothing of that game is in the repository. Passes and the Treasure pit hold most of all four resources.
 - A biome is for the look only: it is applied where a map is written or drawn, so it moves nothing. Which animals go with which land is read from the game's script for that.
 
 ## Consequences

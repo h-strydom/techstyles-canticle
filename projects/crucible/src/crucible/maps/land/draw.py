@@ -11,7 +11,21 @@ from crucible.maps.archetype import Archetype
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import Needs, problems
 from crucible.maps.dials import Dials
-from crucible.maps.land import amounts, band, cliffs, holdings, mountain, outskirts, pit, pockets, start, woods
+from crucible.maps.land import (
+    amounts,
+    band,
+    cliffs,
+    hills,
+    holdings,
+    mountain,
+    outskirts,
+    passes,
+    pit,
+    pockets,
+    rich_pit,
+    start,
+    woods,
+)
 from crucible.maps.land.check import feature_problems, share_problems
 from crucible.maps.land.feature import Feature
 from crucible.maps.land.levels import levels
@@ -50,8 +64,14 @@ def _needs(dials: Dials, given: tuple[int, int]) -> Needs:
 
 def _feature(canvas: Canvas, archetype: Archetype, dials: Dials) -> Feature:
     if archetype.feature == "band":
+        if dials["band"] == "cliffs":
+            return hills.build(canvas, dials["passages"])
+        if dials["band"] == "everything":
+            return passes.build(canvas, dials)
         return band.build(canvas, dials["band"], dials["passages"])
     if archetype.feature == "centre":
+        if dials["centre"] == "everything":
+            return rich_pit.build(canvas, dials)
         return pit.build(canvas, archetype, dials["centre"], walled=dials["start"] != "open")
     return Feature()
 
@@ -147,7 +167,7 @@ def draw(rng: random.Random, archetype: Archetype, dials: Dials, teams: Sequence
     pockets.open_up(canvas, feature.zone)
     heights = finish.heights(canvas, replace(archetype, hills=0 if archetype.closed else max(1, round(share))))
     soil = finish.ground(canvas)
-    soil, heights = mountain.raised(canvas, feature if dials.get("centre") == "mountain" else Feature(), soil, heights)
+    soil, heights = mountain.raised(canvas, feature, soil, heights)
     for x, y in sorted(canvas.forest):
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
     finish.decorate(canvas)

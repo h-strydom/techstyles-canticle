@@ -21,6 +21,8 @@ Since 2026-12-29 the command uses Pillow 13.0.0, which makes `modes/regicide` an
 | `feats/` | Pictures of the feats of Crucible |
 | `menu/` | The picture behind the side menu |
 
+On 2026-12-31 the signs `hills`, `passes` and `treasure` came from the same build, for three features of the Crucible's maps.
+
 On 2026-12-31 the shields of the other civilisations came from the same build, for the New game screen of Crucible.
 
 On 2026-12-31 the icons of the owner's new list for the Glory Store came from the same build, and three icons that no upgrade has any more were removed.

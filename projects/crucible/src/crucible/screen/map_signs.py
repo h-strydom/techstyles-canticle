@@ -2,7 +2,8 @@
 
 The data says for each dial in which row and order its icon stands, which picture each value shows, and its medal
 (1 bronze, 2 silver, 3 gold) with the words for the hover. A value or a whole dial that the data does not name still
-shows, under the words that its dial gives it, so that a new feature of a map appears by itself.
+shows, under the words that its dial gives it, so that a new feature of a map appears by itself. A value without a
+picture here has the sign that the map gives it (`corners.PICTURES`).
 """
 
 import json
@@ -13,6 +14,7 @@ from typing import NotRequired, TypedDict, cast
 
 from crucible.maps.dials import Dial, Dials, filled
 from crucible.maps.land.levels import feature_of, said
+from crucible.screen.corners import PICTURES
 from crucible.screen.values import MapRow, MapSign
 
 FILE = Path(__file__).parent / "data" / "map_signs.json"
@@ -35,9 +37,11 @@ def _rules() -> Mapping[str, list[_Rule]]:
     return cast("dict[str, list[_Rule]]", json.loads(FILE.read_text(encoding="utf-8")))
 
 
-def _art(rule: _Rule, value: str) -> str:
+def _art(rule: _Rule, dial: str, value: str) -> str:
     art = rule["art"]
-    return art if isinstance(art, str) else art.get(value, ANY_ART)
+    if isinstance(art, str):
+        return art
+    return art.get(value) or PICTURES.get(f"{dial}={value}", ANY_ART)
 
 
 def _sign(rule: _Rule, dial: Dial, value: str, dials: Mapping[str, Dial], values: Dials) -> MapSign | None:
@@ -51,7 +55,9 @@ def _sign(rule: _Rule, dial: Dial, value: str, dials: Mapping[str, Dial], values
     if not words:
         return None
     more = [dials[name].choices[values[name]] for name in rule.get("also", []) if name in dials]
-    return MapSign(_art(rule, value), ", ".join((words, *(each.lower() for each in more))), medal, rule["row"])
+    return MapSign(
+        _art(rule, dial.name, value), ", ".join((words, *(each.lower() for each in more))), medal, rule["row"]
+    )
 
 
 def _very_low(rule: _Rule, chosen: Dials) -> MapSign:
@@ -59,7 +65,7 @@ def _very_low(rule: _Rule, chosen: Dials) -> MapSign:
     where = "pit" if "centre" in chosen else "divide"
     name = rule.get("resource", "")
     words = f"Very low {name}: most of it is in the {where}"
-    return MapSign(_art(rule, ""), words, 0, rule["row"])
+    return MapSign(_art(rule, "", ""), words, 0, rule["row"])
 
 
 def _order(rule: _Rule) -> tuple[int, int]:

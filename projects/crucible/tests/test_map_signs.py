@@ -14,7 +14,7 @@ from crucible.screen.board import Cards
 from crucible.screen.map_signs import signs
 from crucible.screen.values import MapSign
 
-PICTURES = Path(__file__).parents[3] / "borrowed" / "game-art" / "rolls"
+ART = Path(__file__).parents[3] / "borrowed" / "game-art"
 
 
 def said(kind: str, **chosen: str) -> dict[str, tuple[str, int]]:
@@ -83,7 +83,9 @@ def test_every_value_of_every_map_has_a_picture_that_is_here() -> None:
         for dial in dials:
             for value in dial.choices:
                 every |= set(signs(dials, filled(dials, {}) | {dial.name: value}))
-    assert {each.art for each in every} <= {each.stem for each in PICTURES.glob("*.webp")}
+    assert {each.art for each in every} <= {
+        each.stem for folder in ("rolls", "signs") for each in ART.glob(f"{folder}/*.webp")
+    }
     assert len({each.words for each in signs(ALL["pit"].dials, {"sites": "both", "ponds": "ponds"})}) == 9
 
 
@@ -126,3 +128,18 @@ def test_the_signs_come_row_by_row_in_one_order_and_what_did_not_roll_takes_no_p
         ("start", "stone-wall"),
         ("start", "town-center"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("kind", "dial", "value", "words", "art"),
+    [
+        ("divide", "band", "cliffs", "Hills, two passages", "hills"),
+        ("divide", "band", "everything", "Passes, two passages", "passes"),
+        ("pit", "centre", "everything", "Treasure pit", "treasure"),
+    ],
+)
+def test_a_new_feature_shows_once_with_its_name_and_the_sign_of_the_map(
+    kind: str, dial: str, value: str, words: str, art: str
+) -> None:
+    found = signs(ALL[kind].dials, {dial: value})
+    assert [(each.art, each.words) for each in found if each.row == "map"] == [(art, words)]

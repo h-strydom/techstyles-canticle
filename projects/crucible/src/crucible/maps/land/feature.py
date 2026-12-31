@@ -17,3 +17,6 @@ class Feature:
     zone: frozenset[Tile] = frozenset()
     clear: frozenset[Tile] = frozenset()
     short: int = 0  # trees that found no room in it, which grow elsewhere
+    hills: frozenset[Tile] = frozenset()  # that rise above the land
+    peak: frozenset[Tile] = frozenset()  # of a mountain, round, in the middle
+    sand: frozenset[Tile] = frozenset()  # bare ground, which shows where the feature lies

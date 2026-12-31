@@ -7,6 +7,8 @@ holds most of it itself. Very low is never rolled. The owner decided this on 202
 from crucible.maps.dials import Dial, Dials
 
 VERY_LOW, NORMAL = "very low", "normal"
+# A feature that holds all four. The rolled levels then say how much lies in it, so a card says them.
+EVERYTHING = "everything"
 
 
 def _level(name: str, thing: str) -> Dial:
@@ -29,13 +31,20 @@ WALLS = Dial(
 )
 BAND = Dial(
     "band",
-    {"forest": "Forest divide", "gold": "Gold divide", "stone": "Stone divide", "cliffs": "Cliff divide"},
+    {
+        "forest": "Forest divide",
+        "gold": "Gold divide",
+        "stone": "Stone divide",
+        "cliffs": "Hills",
+        "everything": "Passes",
+    },
     "forest",
 )
 PASSAGES = Dial("passages", {"1": "One passage", "2": "Two passages", "3": "Three passages"}, "2")
 CENTRE = Dial(
     "centre",
-    {"gold": "Gold pit", "stone": "Stone pit", "wood": "Wooded pit", "animals": "Game pit", "mountain": "Mountain"},
+    {"gold": "Gold pit", "stone": "Stone pit", "wood": "Wooded pit", "animals": "Game pit", "mountain": "Mountain"}
+    | {"everything": "Treasure pit"},
     "gold",
 )
 
@@ -60,4 +69,6 @@ def levels(dials: Dials) -> dict[str, str]:
     held = feature_of(dials)
     if held:
         found[held] = VERY_LOW
+    if EVERYTHING in (dials.get("band"), dials.get("centre")):
+        found = dict.fromkeys(found, VERY_LOW)
     return found
