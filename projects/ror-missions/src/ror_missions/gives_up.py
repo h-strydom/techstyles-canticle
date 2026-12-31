@@ -11,7 +11,7 @@ wins no mission that a defeat does not win.
 import re
 
 from ror_missions.changes import reinforcements, tribute
-from ror_missions.conversion import switched
+from ror_missions.conversion import new_object, switched
 from ror_missions.goals import ENEMY, you
 from ror_missions.joined import MIDDLE, SHOWN
 from ror_missions.limits import later_forms
@@ -149,12 +149,19 @@ def _traders() -> set[int]:
     return {form for name in TRADERS for form in (rome_id(name), *later_forms(rome_id(name)))}
 
 
+def has_trading_ships(original: Original, mission: str, number: int) -> bool:
+    """Say whether an opponent has fishing or trade ships at the start, or trains them."""
+    if set(all_settings().get(mission, {}).get(str(number), {}).get("trains", {})) & set(TRADERS):
+        return True
+    return any(new_object(each.kind) in _traders() for each in original.players[number - 1].objects)
+
+
 def _with_a_dock(rules: Rules, facts: list[str], action: str) -> None:
     for dock in every_building("Dock"):
         rules.rule([*facts, f"building-type-count-total {dock} >= 1"], [action])
 
 
-def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
+def _look(rules: Rules, settings: Settings, *, fed: bool, fishes: bool) -> None:
     """Say in each pass what he still has. A later rule overrides an earlier one."""
     rules.rule(["true"], [_set("army", 2), _set("means", 0)])
     rules.rule([_is("trainer", 2)], [_set("trainer", 1)])  # He had one. The rules below say whether he has.
@@ -177,7 +184,11 @@ def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
         due = [f"building-type-count-total {kind} >= 1", f"food-amount >= {VILLAGER_PRICE}"]
         rules.rule(due, [_set("means", 1)])
     rules.rule(["unit-type-count-total villager >= 1"], [_set("means", 2)])
-    _with_a_dock(rules, [f"unit-type-count-total {rome_id('Fishing Boat')} >= 1"], _set("means", 2))
+    boat = [f"unit-type-count-total {rome_id('Fishing Boat')} >= 1"]
+    if fishes:
+        _with_a_dock(rules, boat, _set("means", 2))
+    else:  # He has none to lose his Dock with, so his script stays as it is, also where you approved it.
+        rules.rule(boat, [_set("means", 2)])
     # What his buildings bring may take minutes for a ship, so he is never held to have nothing while one can be built.
     for kind in _makers(settings) if fed else []:
         rules.rule([f"building-type-count-total {kind} >= 1"], [_set("means", 2)])
@@ -436,10 +447,11 @@ def part(original: Original, mission: str, number: int, settings: Settings, *, f
     if stays(original, mission, number) is not None:
         return ""
     economy = fed or "town" in settings  # Whom the mission only stands there never had one.
-    return rules_for(settings, number, fed=fed, economy=economy)
+    fishes = has_trading_ships(original, mission, number)
+    return rules_for(settings, number, fed=fed, economy=economy, fishes=fishes)
 
 
-def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool) -> str:
+def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool, fishes: bool = False) -> str:
     """Return the rules with which one who may give up does so. A map of the suite has no mission to ask."""
     rules = Rules()
     _goals(rules)
@@ -449,7 +461,7 @@ def rules_for(settings: Settings, number: int, *, fed: bool, economy: bool) -> s
     start = [_set(f"{name}-since", -1) for name in CLOCKS]
     start += [_set("trainer", 0), _set("gone", 0 if economy else -1), _set("told", 0)]
     rules.rule(["true"], [*start, "disable-self"])
-    _look(rules, settings, fed=fed)
+    _look(rules, settings, fed=fed, fishes=fishes)
     if economy:
         _economy(rules, settings)
         _leaves_beaten(rules, settings, number)

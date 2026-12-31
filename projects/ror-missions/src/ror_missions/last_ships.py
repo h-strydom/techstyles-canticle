@@ -5,13 +5,12 @@ himself (gives_up.py). Of the others this is for those whose defeat you need, on
 Houses, walls and towers keep nobody (F-0016).
 """
 
-from ror_missions.conversion import new_object
-from ror_missions.gives_up import HELD, TRADERS, every_building, stays
+from ror_missions.gives_up import HELD, TRADERS, every_building, has_trading_ships, stays
 from ror_missions.goals import you
 from ror_missions.limits import later_forms
-from ror_missions.originals import SWITCHED, Original, Player
+from ror_missions.originals import SWITCHED, Original
 from ror_missions.seeing import MILITARY, PRIEST_GROUP
-from ror_missions.settings import all_settings, rome_id
+from ror_missions.settings import rome_id
 from ror_missions.shores import WARSHIPS
 from ror_missions.tree import BUILDINGS
 from scenarios.library import Scenario, Trigger, new_trigger
@@ -29,11 +28,6 @@ def _forms(name: str) -> list[int]:
 
 def _trading() -> set[int]:
     return {form for name in TRADERS for form in _forms(name)}
-
-
-def _has_ships(mission: str, player: Player) -> bool:
-    trains = all_settings().get(mission, {}).get(str(player.number), {}).get("trains", {})
-    return bool(set(trains) & set(TRADERS)) or any(new_object(each.kind) in _trading() for each in player.objects)
 
 
 def _victories(scenario: Scenario, winner: int) -> list[Trigger]:
@@ -89,7 +83,7 @@ def take_last_ships(scenario: Scenario, original: Original, mission: str) -> Non
     """Write the triggers. Call it after all triggers that end the mission."""
     for player in original.players[1:]:
         number = player.number
-        if stays(original, mission, number) is None or not _has_ships(mission, player):
+        if stays(original, mission, number) is None or not has_trading_ships(original, mission, number):
             continue
         if not _wanted(scenario, original, number):
             continue
