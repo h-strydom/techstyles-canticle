@@ -13,6 +13,7 @@ from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[repo
 from melee_battles import battle
 
 from crucible.civs import load as civs
+from crucible.give import elite
 from crucible.give.commands import commands
 from crucible.give.model import Change
 from crucible.goals import GOALS
@@ -94,6 +95,9 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     catalogue = civs.load()
     you = made.players[0]
     wanted = [*you.commands, *(command for effect in you.effects for command in commands(catalogue, effect))]
+    for each in you.effects:  # who does without the Elite gets no research of it opened
+        if each.do == "no_elite" and (form := catalogue.elite_of(each.on)):
+            wanted = elite.never(wanted, form)
     changes = sorted(
         (each for each in wanted if isinstance(each, Change)),
         key=lambda each: (each.age, not (each.effect == "cModifyTech" and each.what.startswith("cAttrAdd"))),

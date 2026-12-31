@@ -52,7 +52,7 @@ def opened(raw: dict[str, object], path: Path) -> Save:
 def test_a_save_of_an_older_version_keeps_all_it_had(version: int, tmp_path: Path) -> None:
     before = node(cast("object", json.loads(old(version))))
     after = written(save_file.parse(old(version)), tmp_path / "save")
-    assert after["version"] == save_file.VERSION
+    assert after["version"] == 4  # none of them holds an open run, which alone needs a newer build
     for name in ("purse", "won", "rolls", "current", "potential_max"):
         assert name != "current" or after[name], name
         if name != "current":
