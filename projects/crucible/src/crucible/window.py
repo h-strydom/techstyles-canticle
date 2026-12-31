@@ -135,6 +135,12 @@ class Table:
     def unlock(self, civ: str) -> dict[str, object]:
         return asdict(self._desk.table().unlock(civ))
 
+    def glory_store(self) -> dict[str, object]:
+        return asdict(self._desk.table().glory())
+
+    def buy_upgrade(self, upgrade: str) -> dict[str, object]:
+        return asdict(self._desk.table().buy(upgrade))
+
     def _your(self) -> Civs:
         """Give Your Civs of the open save."""
         table = self._desk.table()

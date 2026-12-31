@@ -79,6 +79,8 @@ class _Save(TypedDict):
     run: StoredRun | None
     name: NotRequired[str]  # a save from before there were several saves has none
     played: NotRequired[str]
+    upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
+    mastered: NotRequired[list[str]]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -103,6 +105,8 @@ def _save(raw: _Save) -> Save:
         run=run(stored) if (stored := raw["run"]) else None,
         name=str(raw.get("name", "")),
         played=str(raw.get("played", "")),
+        upgrades={str(key): int(value) for key, value in raw.get("upgrades", {}).items()},
+        mastered=tuple(str(each) for each in raw.get("mastered", ())),
     )
 
 

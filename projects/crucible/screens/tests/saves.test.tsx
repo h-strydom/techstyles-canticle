@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 /* The home page: what each press asks of the core, and what is said when something does not work. */
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { App } from "../src/app.tsx";
 import { type Door, openDoor } from "../src/door.ts";
 import type { Home, Match, Screen } from "../src/values.ts";
-import { button, dialog, press } from "./drive.ts";
+import { button, dialog, press, show } from "./drive.ts";
 import { CHOICE, HOME, SAVE, saveCalls } from "./home.ts";
 
 const NO_MATCH: Match = { state: "none", sample: false, title: "", lines: [], paid: [], wins: null, watch: false };
@@ -51,21 +50,7 @@ function fake(more: Partial<Door> = {}): Door {
   };
 }
 
-let root: Root;
-
-async function open(door: Door): Promise<void> {
-  document.body.innerHTML = "<div></div>";
-  root = createRoot(document.querySelector("div") ?? document.body);
-  await act(async () => root.render(<App door={door} />));
-}
-
-beforeEach(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-});
-
-afterEach(() => {
-  act(() => root.unmount());
-});
+const open = (door: Door): Promise<void> => show(<App door={door} />);
 
 const said = (): string => document.querySelector("output")?.textContent ?? "";
 const menu = (): string[] => [...document.querySelectorAll("nav button")].map((each) => each.textContent);
@@ -175,7 +160,6 @@ test("an export says when the clipboard takes nothing, and why a save cannot be 
   await open(fake({ copy: () => Promise.reject(new Error("no")) }));
   await press(button("Export"));
   expect(said()).toContain("could not");
-  act(() => root.unmount());
   const exportFile = vi.fn<Door["exportFile"]>();
   await open(fake({ exportText: async () => ({ text: "", said: "Cannot be read." }), exportFile }));
   await press(button("Export"));

@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from crucible.battle import new_mark
 from crucible.civs.model import VERSIONS
+from crucible.melee.glory import with_upgrades
 from crucible.melee.model import Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
@@ -109,7 +110,7 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
     battle = with_boons(run.battles[run.stage], run)
     found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}")
-    return found, yours(mixing, rules.stock), changes
+    return found, with_upgrades(yours(mixing, rules.stock), save), changes
 
 
 def withdraw(save: Save, rules: Rules) -> Save:

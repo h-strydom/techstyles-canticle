@@ -314,3 +314,34 @@ class Options:
     """The pieces of every civilization that are of a place's kind, your own first."""
 
     options: tuple[Option, ...]
+
+
+@dataclass(frozen=True)
+class Upgrade:
+    """An upgrade of the Glory Store. `max` is 0 for one without an end, `price` 0 when there is nothing to buy.
+
+    `now` is empty before the first level, and `after` at the highest. `action` is what the button says, and `lock`
+    why it cannot be pressed, or nothing.
+    """
+
+    id: str
+    name: str
+    art: str
+    level: int
+    max: int
+    now: str
+    after: str
+    price: int
+    action: str
+    lock: str
+    mastery: str
+    mastery_text: str
+
+
+@dataclass(frozen=True)
+class Glory:
+    """The page Glory Store. `said` is told to the player once."""
+
+    upgrades: tuple[Upgrade, ...]
+    glory: int
+    said: str

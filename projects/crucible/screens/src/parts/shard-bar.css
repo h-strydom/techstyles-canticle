@@ -9,3 +9,9 @@
 .shard-bar.owned::-webkit-progress-value {
   background: var(--edge);
 }
+.shard-bar.glory {
+  width: 100%;
+}
+.shard-bar.glory::-webkit-progress-value {
+  background: var(--glory);
+}

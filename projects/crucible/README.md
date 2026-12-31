@@ -75,6 +75,8 @@ that were unlocked since (`mixing/have.py`). One costs `unlock_cost` Shards: its
 region, to which a share of the Shards of each win goes (`region_chance`). Both numbers stand with every other price
 and yield in `melee/data/prices.json`, to be tuned while playing.
 
+**Glory Store.** Its upgrades, their steps and their prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. An upgrade with a mastery ends and can be mastered once; an endless one goes on with its last step. What was bought goes into the next battle's script for the player alone. So far only plain ones are offered: starting resources and villagers, population, villager and military training speed, and villager hit points. **None of them, and none of the masteries, was seen in the game yet.**
+
 ## The Crucible
 
 The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).

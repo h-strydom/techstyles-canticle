@@ -3,9 +3,11 @@ import type { Check } from "./shape.ts";
 import {
   type Choice,
   type Export,
+  type Glory,
   type Home,
   isChoice,
   isExport,
+  isGlory,
   isHome,
   isMatch,
   isOptions,
@@ -43,6 +45,8 @@ export interface Door {
   exit: () => Promise<void>;
   store: () => Promise<Shop>;
   unlock: (civ: string) => Promise<Shop>;
+  gloryStore: () => Promise<Glory>;
+  buyUpgrade: (id: string) => Promise<Glory>;
   screen: () => Promise<Screen>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
@@ -106,6 +110,8 @@ export function openDoor(): Door {
     },
     store: () => ask("store", isShop),
     unlock: (civ) => ask("unlock", isShop, civ),
+    gloryStore: () => ask("glory_store", isGlory),
+    buyUpgrade: (id) => ask("buy_upgrade", isGlory, id),
     screen: () => ask("screen", isScreen),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),

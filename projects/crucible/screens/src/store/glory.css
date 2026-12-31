@@ -1,0 +1,28 @@
+@import "../tokens.css";
+
+.wallet,
+.price dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-figure);
+}
+.wallet i,
+.price i,
+.ware-corner i {
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+}
+.price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: var(--line) solid var(--edge);
+}
+.upgrade-picture {
+  object-fit: cover;
+  border: var(--line-strong) solid var(--edge);
+}

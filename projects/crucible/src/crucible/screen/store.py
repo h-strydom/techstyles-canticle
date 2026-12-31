@@ -1,11 +1,12 @@
 """The Store as the screen asks for it."""
 
 from crucible.civs.origins import origins
+from crucible.melee import glory
 from crucible.melee.save import Save
 from crucible.melee.unlock import held
 from crucible.mixing.have import main_civ, owned
 from crucible.screen import choose
-from crucible.screen.values import CivCard, Offer, Shop, Topic
+from crucible.screen.values import CivCard, Glory, Offer, Shop, Topic, Upgrade
 
 
 def _short(card: CivCard) -> CivCard:
@@ -31,3 +32,36 @@ def shop(save: Save, cost: int, said: str = "") -> Shop:
         offers.append(Offer(_short(card), region, yours, have.own, have.region, toward, not yours and toward >= cost))
     first = next((each.card.name for each in offers if each.ready), main_civ(save.mixing))
     return Shop(tuple(offers), cost, sum(each.owned for each in offers), first, said)
+
+
+def _action(save: Save, upgrade: glory.Upgrade) -> str:
+    at = glory.level(save, upgrade)
+    if at != upgrade.top:
+        return "Buy" if at == 0 else "Raise"
+    return "Mastered" if upgrade.id in save.mastered else "Master"
+
+
+def _upgrade(save: Save, upgrade: glory.Upgrade) -> Upgrade:
+    at, price = glory.level(save, upgrade), glory.cost(save, upgrade)
+    lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
+    mastery = upgrade.mastery
+    return Upgrade(
+        upgrade.id,
+        upgrade.name,
+        upgrade.art,
+        at,
+        upgrade.top or 0,
+        upgrade.said(at) if at else "",
+        upgrade.said(at + 1) if at != upgrade.top else "",
+        price or 0,
+        _action(save, upgrade),
+        lock if price is not None else "You have all of it",
+        mastery.name if mastery else "",
+        mastery.text if mastery else "",
+    )
+
+
+def glory_store(save: Save, said: str = "") -> Glory:
+    """Give every upgrade as the player has it. `said` is told to him once."""
+    offered = tuple(_upgrade(save, each) for each in glory.upgrades().values())
+    return Glory(offered, save.purse.get("glory", 0), said)

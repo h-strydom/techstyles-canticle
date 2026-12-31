@@ -1,29 +1,13 @@
 // @vitest-environment happy-dom
 /* The Store: what can be unlocked, and what a press on Unlock asks of the core. */
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { type Door, openDoor } from "../src/door.ts";
 import { Store } from "../src/store/store.tsx";
 import type { Shop } from "../src/values.ts";
-import { button, press } from "./drive.ts";
+import { button, press, show } from "./drive.ts";
 import { SHOP } from "./home.ts";
 
-let root: Root;
-
-async function open(door: Door): Promise<void> {
-  document.body.innerHTML = "<div></div>";
-  root = createRoot(document.querySelector("div") ?? document.body);
-  await act(async () => root.render(<Store door={door} back={() => undefined} />));
-}
-
-beforeEach(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-});
-
-afterEach(() => {
-  act(() => root.unmount());
-});
+const open = (door: Door): Promise<void> => show(<Store door={door} back={() => undefined} />);
 
 const unlockButton = (): HTMLButtonElement | null => document.querySelector(".card button");
 const tile = (name: string): HTMLElement => {

@@ -1,6 +1,6 @@
 /* A home page with one save, and calls that answer it, for the tests of what comes after it. */
 import type { Door } from "../src/door.ts";
-import type { Choice, Home, Offer, SaveLine, Shop } from "../src/values.ts";
+import type { Choice, Glory, Home, Offer, SaveLine, Shop, Upgrade } from "../src/values.ts";
 
 export const SAVE: SaveLine = {
   id: "a",
@@ -52,6 +52,22 @@ export const SHOP: Shop = {
   said: "",
 };
 
+function upgrade(name: string, more: Partial<Upgrade>): Upgrade {
+  const same = { id: name, name, art: "food", level: 0, max: 5, now: "", after: "more", price: 10 };
+  return { ...same, action: "Buy", lock: "", mastery: "A mastery", mastery_text: "What it gives", ...more };
+}
+
+export const GLORY: Glory = {
+  upgrades: [
+    upgrade("near", {}),
+    upgrade("dear", { price: 999, lock: "Not enough Glory" }),
+    upgrade("forever", { max: 0 }),
+    ...Array.from({ length: 20 }, (_, at) => upgrade(`more ${at}`, {})),
+  ],
+  glory: 50,
+  said: "",
+};
+
 type SaveCalls = Omit<
   Door,
   | ("screen" | "roll" | "back" | "difficulty" | "play" | "match" | "pretend" | "seen" | "drop" | "again" | "takeLoss")
@@ -66,6 +82,8 @@ export function saveCalls(): SaveCalls {
     civs: async () => CHOICE,
     store: async () => SHOP,
     unlock: async () => SHOP,
+    gloryStore: async () => GLORY,
+    buyUpgrade: async () => GLORY,
     newGame: open,
     open,
     rename: home,

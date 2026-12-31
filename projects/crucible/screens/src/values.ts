@@ -173,6 +173,29 @@ export const isShop = record({
 });
 export type Shop = Checked<typeof isShop>;
 
+const isUpgrade = record({
+  id: text,
+  name: text,
+  art: text,
+  level: count,
+  max: count,
+  now: text,
+  after: text,
+  price: count,
+  action: text,
+  lock: text,
+  mastery: text,
+  mastery_text: text,
+});
+export type Upgrade = Checked<typeof isUpgrade>;
+
+export const isGlory = record({
+  upgrades: list(isUpgrade),
+  glory: count,
+  said: text,
+});
+export type Glory = Checked<typeof isGlory>;
+
 const isYourCiv = record({
   name: text,
   art: text,

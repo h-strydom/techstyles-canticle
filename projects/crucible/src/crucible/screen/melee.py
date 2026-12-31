@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import final
 
-from crucible.melee import progress, save_file
+from crucible.melee import glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
@@ -20,7 +20,7 @@ from crucible.mixing.stock import Stock
 from crucible.screen import result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Match, Own, Pretended, Screen, Shop
+from crucible.screen.values import Glory, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -116,6 +116,21 @@ class Melee:
             except RefusedError as error:
                 said = str(error)
             return store.shop(self._save, self._prices.unlock_cost, self._unwritten or said)
+
+    def glory(self) -> Glory:
+        """Give the Glory Store of this save."""
+        with self._lock:
+            return store.glory_store(self._save)
+
+    def buy(self, upgrade: str) -> Glory:
+        """Buy the next level of an upgrade, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(glory.buy(self._save, upgrade))
+            except RefusedError as error:
+                said = str(error)
+            return store.glory_store(self._save, self._unwritten or said)
 
     def _roll(self) -> None:
         potential = self._save.potential_max
@@ -218,7 +233,7 @@ class Melee:
     def _start(self, started: Save, found: Rolled) -> Match:
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark, self._mine())
+                battle = battle_of(found, self._pool, started.mark, glory.with_upgrades(self._mine(), self._save))
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error
