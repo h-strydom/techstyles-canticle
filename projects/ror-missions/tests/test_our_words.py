@@ -111,13 +111,16 @@ def test_no_objective_offers_a_defeat_that_does_not_win(name: str) -> None:
     assert "alternatively" not in _objectives(_built(name, comfort_on=False))
 
 
-SPARED = [("glory-of-greece-7", 1), ("yamato-1", 2), ("the-rise-of-rome-5", 1), ("enemies-of-rome-1", 3)]
-SPARED += [
+SPARED = [
+    ("glory-of-greece-7", 1),
+    ("yamato-1", 2),
+    ("the-rise-of-rome-3", 2),
+    ("the-rise-of-rome-5", 1),
     ("ave-caesar-1", 3),
     ("ave-caesar-2", 4),
     ("ave-caesar-3", 4),
     ("ave-caesar-4", 2),
-    ("the-rise-of-rome-3", 2),
+    ("enemies-of-rome-1", 3),
 ]
 # What you may not lose and the original names in its own words, with the number of those who win by it.
 HELD = [

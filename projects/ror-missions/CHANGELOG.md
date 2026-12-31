@@ -20,6 +20,24 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Added
+
+- The menu lists The Rise of Rome, Ave Caesar, Imperium Romanum, Enemies of Rome and The First Punic War as for testing.
+
+### Changed
+
+- `git take` also updates an unfinished campaign that you installed.
+- The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
+- Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
+- Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
+- The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
+- Crossing the Alps: your four far villagers join you only when you reach them.
+- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon and The Coming of the Huns: you see what your allies see only after researching Writing.
+
+### Fixed
+
+- The Roman campaigns: a message says why when you lose somebody or a building that you need.
+
 ## 1130 - 2026-12-31
 
 ### Added
@@ -34,7 +52,6 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - `uv run canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
 - `uv run canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
 - `uv run canticle put-back` restores what `clear` moved out.
-- The menu lists The Rise of Rome, Ave Caesar, Imperium Romanum, Enemies of Rome and The First Punic War as for testing.
 
 ### Changed
 
@@ -56,13 +73,6 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The Mountain Temple: the first attack comes at minute 10 on Moderate and 7:30 on Hard, the first landing at minute 14 and 10:30.
 - Reign of the Hittites and Ascent of Egypt are on the mod site; subscribe there to play them.
 - `git take` no longer installs or updates campaigns on the mod site, and shows how to remove them.
-- `git take` also updates an unfinished campaign that you installed.
-- The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
-- Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
-- Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
-- The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
-- Crossing the Alps: your four far villagers join you only when you reach them.
-- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon and The Coming of the Huns: you see what your allies see only after researching Writing.
 
 ### Fixed
 
@@ -72,7 +82,6 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Capture: your Temple trains no Priest and researches nothing.
 - Capture: you and your ally Villagers do not share sight.
 - Landed enemy Slingers march on, except in Voices of Babylon.
-- The Roman campaigns: a message says why when you lose somebody or a building that you need.
 
 ### Removed
 
