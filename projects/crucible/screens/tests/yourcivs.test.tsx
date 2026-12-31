@@ -172,3 +172,43 @@ test("a version that you have is chosen for the place", async () => {
   await press(document.querySelector<HTMLElement>(".yc-version:not(.on)") ?? button("no version"));
   expect(setVersion).toHaveBeenCalledWith(UNIT.key, "improved");
 });
+
+test("a bonus is let count twice from its place, and a lock says why it cannot", async () => {
+  const twice = vi.fn<Door["twice"]>(async () => YOURS);
+  const bonus: Place = { ...UNIT, double: "x2" };
+  await open({ twice, yourCivs: async () => ({ ...YOURS, places: [bonus] }) });
+  await press(button("x2"));
+  expect(twice).toHaveBeenCalledWith(UNIT.key);
+
+  act(() => root.unmount());
+  twice.mockClear();
+  const shut: Place = { ...bonus, double_lock: "A second time gives nothing more" };
+  await open({ twice, yourCivs: async () => ({ ...YOURS, places: [shut] }) });
+  await press(button("x2"));
+  expect(twice).not.toHaveBeenCalled();
+});
+
+test("what stands beside your own is taken out again", async () => {
+  const added: Place = { ...UNIT, added: true };
+  const back = [option("Longbowman", "Britons", { own: true, key: UNIT.key })];
+  const swap = vi.fn<Door["swap"]>(async () => YOURS);
+  await open({ swap, options: async () => back, yourCivs: async () => ({ ...YOURS, places: [added] }) });
+  expect(lockIn().textContent).toBe("Take it out");
+  await press(lockIn());
+  expect(swap).toHaveBeenCalledWith(UNIT.key, UNIT.key);
+});
+
+test("a Lost Art is picked from its tile and given back", async () => {
+  const art = { why: "", picked: "Paladin", choices: ["Paladin", "Parthian Tactics"] };
+  const has = { ...YOURS, lost_art: art };
+  const lostArt = vi.fn<Door["lostArt"]>(async () => has);
+  await open({ lostArt, yourCivs: async () => has });
+  await press(button("Back"));
+  const tileOfArt = (): HTMLElement => [...document.querySelectorAll<HTMLElement>(".yc-tile")].at(-1) ?? button("none");
+  await press(tileOfArt());
+  await press(button("Parthian Tactics"));
+  expect(lostArt).toHaveBeenCalledWith("Parthian Tactics");
+  await press(tileOfArt());
+  await press(button("Give it back"));
+  expect(lostArt).toHaveBeenLastCalledWith("");
+});
