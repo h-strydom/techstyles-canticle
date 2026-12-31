@@ -67,6 +67,8 @@ class StoredFought(TypedDict):
     report: int
     length: NotRequired[int | None]
     players: list[_Tally]
+    run: NotRequired[int]
+    cleared: NotRequired[bool]
 
 
 def item(raw: StoredItem) -> Item:
@@ -119,4 +121,6 @@ def fought(raw: StoredFought) -> Fought:
         report=int(raw["report"]),
         length=None if length is None else int(length),
         players=tuple(_tally(each) for each in raw["players"]),
+        run=int(raw.get("run", 0)),
+        cleared=bool(raw.get("cleared", False)),
     )

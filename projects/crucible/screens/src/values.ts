@@ -282,9 +282,21 @@ const isFeatCard = record({
 });
 export type FeatCard = Checked<typeof isFeatCard>;
 
+const isGoalCard = record({
+  name: text,
+  art: text,
+  tier: count,
+  text: text,
+  buff: text,
+  done: flag,
+  waits: flag,
+});
+export type GoalCard = Checked<typeof isGoalCard>;
+
 export const isFeatsPage = record({
   feats: list(isFeatCard),
   civs: list(isFeatCard),
+  achievements: list(isGoalCard),
 });
 export type FeatsPage = Checked<typeof isFeatsPage>;
 

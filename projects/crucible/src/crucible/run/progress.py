@@ -7,10 +7,12 @@ run. A lost battle ends a run that has no life left, and what was won before sta
 import random
 from dataclasses import replace
 
+from crucible.achievements.held import kept
 from crucible.battle import new_mark
 from crucible.feats import pay as feats
-from crucible.melee import items
-from crucible.melee.glory import with_upgrades
+from crucible.melee import field_map, items
+from crucible.melee.fought import Fought, Taken
+from crucible.melee.glory import earned, with_upgrades
 from crucible.melee.model import Enemy, Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
@@ -51,7 +53,8 @@ def open_run(save: Save, rules: Rules, seed: int) -> Save:
     if rules.pool.test:
         raise NothingToOfferError("Test data was not seen in the game.")
     theme, battles = deal(rules, seed)
-    return replace(save, run=Run(seed=seed, theme=theme.id, battles=battles, upgrades=dict(save.upgrades)))
+    run = Run(seed=seed, theme=theme.id, battles=battles, upgrades=dict(save.upgrades))
+    return replace(save, run=replace(run, extra_boons=earned(save).boons))
 
 
 def set_difficulty(save: Save, difficulty: str) -> Save:
@@ -187,7 +190,7 @@ def claim(save: Save, place: int, rules: Rules) -> Save:
     if not 0 <= place < len(save.prizes):
         return save
     rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place], sure=True)], rules.items)
-    return feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=()))
+    return kept(feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=())))
 
 
 def raised(difficulty: str) -> str:
@@ -227,7 +230,7 @@ def _ended(save: Save) -> Save:
 def _cleared(save: Save, run: Run, item: Item, rules: Rules, rewards: list[Reward]) -> tuple[Save, list[Reward]]:
     """End a run that was won: Crowns, and an item or the pick of one."""
     count = rules.run.allowed(run.upgrades, "items")
-    crowns = Reward("crowns", rules.run.crowns[item.difficulty])
+    crowns = Reward("crowns", rules.run.crowns[item.difficulty] + earned(save).crowns)
     if count == 1:
         drawn, owned = which(save, [*rewards, Reward("item", 1, item=item, sure=True)], rules.items)
         rewards = [*drawn, crowns]
@@ -254,8 +257,37 @@ def _paid(run: Run, result: Result, rules: Rules) -> tuple[Rolled, list[Reward]]
     return battle, rewards
 
 
+def _record(run: Run, battle: Rolled, result: Result, rewards: list[Reward], rules: Rules) -> Fought:
+    """Keep a battle of a run with what it was fought with, for the achievements."""
+    mine = yours(run.mixing, rules.stock)
+    shown = with_boons(battle, run)
+    return Fought(
+        rolled=shown,
+        taken=Taken(mine.civ, mine.swaps, field_map.spec(shown).archetype),
+        won=result.won,
+        played=result.played,
+        defeated=result.defeated,
+        paid=tuple(rewards),
+        report=result.report,
+        length=result.length,
+        players=result.players,
+        run=run.seed,
+        cleared=result.won and run.stage + 1 == len(run.battles),
+    )
+
+
 def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]]:
-    """Count a result of the run's battle once, and pay it with the feats that it reaches."""
+    """Count a result of the run's battle once, and pay it with the feats and achievements that it reaches."""
+    run = save.run
+    if run is None or not run.mark or result.mark != run.mark:
+        return save, []
+    after, rewards = _settled(save, result, rules)
+    battle = _paid(run, result, rules)[0]
+    fought = _record(run, battle, result, rewards, rules)
+    return kept(replace(after, run_battles=(*after.run_battles, fought))), rewards
+
+
+def _settled(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]]:
     run = save.run
     if run is None or not run.mark or result.mark != run.mark:
         return save, []

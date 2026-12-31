@@ -64,6 +64,7 @@ def _spelled(*said: str) -> tuple[str, ...]:
 
 
 def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
+    more = glory.earned(save).upgrades.get(upgrade.id, 0)
     at, price = glory.level(save, upgrade), glory.cost(save, upgrade, sample=sample)
     lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
     mastery = upgrade.mastery
@@ -75,8 +76,8 @@ def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
         upgrade.art,
         at,
         upgrade.top or 0,
-        upgrade.said(at) if at or upgrade.base else "",
-        upgrade.said(at + 1) if at != upgrade.top and price is not None else "",
+        upgrade.said(at, more) if at or more or upgrade.base else "",
+        upgrade.said(at + 1, more) if at != upgrade.top and price is not None else "",
         price or 0,
         _action(save, upgrade, price),
         lock if price is not None else "You have all of it",

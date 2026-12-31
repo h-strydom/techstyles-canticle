@@ -123,6 +123,7 @@ class Match:
             ),
             *("crucibleKingFell", "crucibleKings", "crucibleKingStart", "crucibleKingTrickle", "crucibleRazedOf"),
             *("crucibleStock", "crucibleGathered", "crucibleKeep", "crucibleShares", "crucibleCleared"),
+            "crucibleRelics",
         ):
             exec(_function(text, name, names), self._space)
 
@@ -166,6 +167,7 @@ class Match:
         self._space["crucibleSecond"] = now
         cast("Callable[[], None]", self._space["crucibleHold"])()
         cast("Callable[[], None]", self._space["crucibleShares"])()
+        cast("Callable[[], None]", self._space["crucibleRelics"])()
         cast("Callable[[], None]", self._space["crucibleNote"])()
         cast("Callable[[], None]", self._space["crucibleTally"])()
         cast("Callable[[], None]", self._space["crucibleMinute"])()

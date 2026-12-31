@@ -33,3 +33,4 @@ class Run(Record):
     more: int = 0  # picks that still follow the one that waits
     gone: tuple[str, ...] = ()  # boons that Trade-In took, the last one last; none of them is offered again
     redone: tuple[int, ...] = ()  # battles that could not be made as they were shown, and were rolled anew
+    extra_boons: int = 0  # more to pick from, of the achievements when it was opened

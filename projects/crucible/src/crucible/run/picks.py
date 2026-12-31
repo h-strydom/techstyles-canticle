@@ -38,7 +38,7 @@ def cards(rules: Rules, run: Run) -> tuple[Chosen, ...]:
     further = f":{len(run.picks)}:{len(run.gone)}" if run.cards or run.more else ""
     rng = random.Random(f"{run.seed}:cards:{run.stage}{further}")
     free = offerable_now(rules, run, yours(run.mixing, rules.stock))
-    shown = rules.run.allowed(run.upgrades, "boons_offered")
+    shown = rules.run.allowed(run.upgrades, "boons_offered") + run.extra_boons
     wild = [each for each in free if each.wild]
     common = [each for each in free if not each.wild]
     one = [rng.choice(wild)] if wild and rng.randrange(100) < rules.run.wild_percent else []

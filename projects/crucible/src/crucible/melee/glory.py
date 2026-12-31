@@ -16,6 +16,7 @@ from typing import NotRequired, TypedDict, cast
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from crucible.achievements import buffs
 from crucible.battle import POPULATION
 from crucible.civs.load import effect
 from crucible.civs.load import shipped as catalogue
@@ -96,11 +97,11 @@ class Upgrade:
             return self.prices[level]
         return round(self.prices[-1] * self.price_growth**past / 5) * 5
 
-    def said(self, level: int) -> str:
-        """Say what the player has at a level, as he really gets it."""
+    def said(self, level: int, more: int = 0) -> str:
+        """Say what the player has at a level, as he really gets it: `more` is what achievements add."""
         if self.builds:
             return self.text.format(", ".join(self.builds[: self.total(level)]))
-        return self.text.format(self.base + self.total(level))
+        return self.text.format(self.base + self.total(level) + more)
 
     def every(self) -> str:
         """Say what every level comes to, or for one without an end what every further level adds."""
@@ -110,9 +111,10 @@ class Upgrade:
         found = self.builds or tuple(f"{self.base + value}{sign}" for value in self.values)
         return " · ".join(found)
 
-    def effects(self, level: int) -> tuple[Effect, ...]:
-        """Give what the script does for that many levels."""
-        return tuple(_at(each, self.total(level)) for each in self.gives) if level > 0 else ()
+    def effects(self, level: int, more: int = 0) -> tuple[Effect, ...]:
+        """Give what the script does for that many levels, and `more` on top."""
+        total = self.total(level) + more
+        return tuple(_at(each, total) for each in self.gives) if total > 0 else ()
 
 
 def _at(gives: Effect, total: int) -> Effect:
@@ -229,6 +231,11 @@ def for_sale(part: Upgrade | Mastery, *, sample: bool = False) -> bool:
     return part.can_be_given and (sample or bool(part.seen))
 
 
+def earned(save: Save) -> buffs.Bonus:
+    """Give what the achievements of a save add."""
+    return buffs.bonus(save, lambda name: bool(upgrades()[name].seen))
+
+
 def level(save: Save, upgrade: Upgrade) -> int:
     """Give the level that the save has of an upgrade, never more than there is."""
     found = max(0, save.upgrades.get(upgrade.id, 0))
@@ -281,9 +288,12 @@ def with_upgrades(mine: Yours, save: Save) -> Yours:
     found: list[Effect] = []
     builds: list[str] = []
     wild: list[str] = []
+    won = earned(save)
+    found += won.effects
     for upgrade in upgrades().values():
-        if at := level(save, upgrade):
-            found += upgrade.effects(at)
+        at, more = level(save, upgrade), won.upgrades.get(upgrade.id, 0)
+        found += upgrade.effects(at, more)
+        if at:
             builds += upgrade.builds[: upgrade.total(at)]
         if upgrade.mastery and upgrade.id in save.mastered:
             found += upgrade.mastery.effects

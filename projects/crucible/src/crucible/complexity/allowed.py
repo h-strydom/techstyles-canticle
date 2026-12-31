@@ -7,7 +7,7 @@ from crucible.complexity.stands import Stands
 
 _SHOP = "from the Crown Shop"
 EXCHANGE, ANY_AGE = 4, 5  # Levels of Unique Techs.
-_MOST_BONUSES = 3
+MOST_BONUSES = 3
 _MOST_TEAM = 2
 
 
@@ -77,8 +77,8 @@ def _bonuses(levels: Levels, stands: Sequence[Stands]) -> str:
     if _added(bonuses):
         return "A civ bonus takes the place of one of your own"
     needed = len(_swapped(bonuses))
-    if needed > _MOST_BONUSES:
-        return f"Only {_MOST_BONUSES} civ bonuses can be swapped"
+    if needed > MOST_BONUSES:
+        return f"Only {MOST_BONUSES} civ bonuses can be swapped"
     return _needs("Civ Bonuses", needed, levels.civ_bonuses)
 
 

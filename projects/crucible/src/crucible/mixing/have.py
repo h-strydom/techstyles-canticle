@@ -9,7 +9,7 @@ this file only.
 
 from dataclasses import dataclass, replace
 
-from crucible.complexity.allowed import EXCHANGE, swaps
+from crucible.complexity.allowed import EXCHANGE, MOST_BONUSES, swaps
 from crucible.complexity.levels import Levels
 from crucible.mixing.model import Mixing
 
@@ -66,12 +66,14 @@ def play_as(mixing: Mixing, civ: str) -> Mixing:
     return replace(mixing, civ=civ, main=civ, unlocked=tuple(each for each in others if each != civ))
 
 
-def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False) -> Have:
-    """Say what the player of this save has. `every` names all civilizations.
+def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False, more_swaps: int = 0) -> Have:
+    """Say what the player of this save has. `every` names all civilizations. A swap of an achievement is one civ
+    bonus more, as nothing else refuses or allows a swap but its kind.
 
     `all_civs` gives all civilizations, to try the screens with made-up data.
     """
     return Have(
         civs=every if all_civs else owned(mixing) & every,
+        levels=replace(LEVELS, civ_bonuses=min(LEVELS.civ_bonuses + more_swaps, MOST_BONUSES)),
         lost_arts=LOST_ARTS,
     )

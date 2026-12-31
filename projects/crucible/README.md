@@ -63,17 +63,19 @@ The packed program has no result files. `crucible-pack` checks every proof again
 
 ## Feats and achievements
 
-The rules are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
+The feats are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
 
 | What | How |
 |---|---|
 | Feat | Steps of one number of all kept battles, and one feat for each civilisation: its wins. A step pays Glory, or for a civilisation its Shards |
 | Paid | With the result that reaches it, once. The save keeps the steps that were paid, so one put into the list later pays too. `pay.earned` names what one result paid, for the dialog at its end, and `pay.standing` how each feat stands |
 | The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and pays it with the next result |
-| Page | In the menu once a battle has a result: the feats, and one tab by civilisation, for those that can be played or were won with. A feat of runs comes with the first run, one of items with the first item. Achievements have no tab until one pays. Its pictures are in `borrowed/game-art/feats/`, `modes/` and `signs/` |
-| Achievement | A condition on the battles, in four tiers, in `data/achievements.json`. It pays nothing yet |
+| Page | In the menu once a battle has a result: the feats, a tab by civilisation, and the achievements in four tiers. A feat of runs comes with the first run, one of items with the first item. Pictures are in `borrowed/game-art/feats/`, `modes/`, `signs/`, `store/` and `boons/` |
+| Achievement | A goal on the kept battles, run battles included, met once: `src/crucible/achievements/`, the list in its `data/achievements.json`. One that asks for a number or a run that cannot be had yet is not shown |
+| Its buff | In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
+| Relic in the Monastery | A trigger (`scenario_relic.py`), not yet seen. `python -m crucible.achievement_match` writes the matches that try it, the gold of Relics and the Scout |
 
-The battles of a Crucible run are not kept, so only the runs themselves count. The numbers that the game is asked for were not yet seen in a match.
+The feats count no battle of a Crucible run; the achievements do, from `run_battles` in the save. The numbers that the game is asked for were not yet seen in a match.
 
 ## Saves
 

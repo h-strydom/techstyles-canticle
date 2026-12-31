@@ -113,7 +113,7 @@ export function saveCalls(): SaveCalls {
     unlock: async () => SHOP,
     gloryStore: async () => GLORY,
     buyUpgrade: async () => GLORY,
-    feats: async () => ({ feats: [], civs: [] }),
+    feats: async () => ({ feats: [], civs: [], achievements: [] }),
     newGame: open,
     open,
     rename: home,
