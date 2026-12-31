@@ -7,8 +7,10 @@ none, as for a King that was converted or deleted, nobody is named and nobody ge
 
 from dataclasses import dataclass
 
+from crucible.variables import KINGS
+
 KING = 434  # the number of this unit in the game
-VARIABLE = 8  # the trigger variable of player 1's King, which holds who killed it; 0 to 7 hold the defeats
+VARIABLE = KINGS.start  # the trigger variable of player 1's King, which holds who killed it
 MOST_POPULATION = 500  # no player's limit goes beyond this, whatever gives him room
 
 

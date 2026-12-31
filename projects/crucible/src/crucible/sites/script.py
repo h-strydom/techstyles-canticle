@@ -7,12 +7,13 @@ scenario, not in its own, so that a loaded game gives nothing twice.
 
 from collections.abc import Sequence
 
+from crucible import variables
 from crucible.civs.load import load
 from crucible.give.caps import VILLAGERS
 from crucible.sites.data import SITES, Gift, Share, Site
 
 PLAYERS = 8
-FIRST_VARIABLE = 8  # who holds each site; 0 to 7 hold the defeats
+FIRST_VARIABLE = variables.SITES.start  # who holds each site
 FIRST_HELD = FIRST_VARIABLE + len(SITES)  # whose bonus of each site the script has given
 FIRST_GONE = FIRST_HELD + len(SITES)  # 1 for a player who is no longer in the game
 FIRST_GIVEN = FIRST_GONE + PLAYERS  # hit points given to each unit of the ruins that give a part of them

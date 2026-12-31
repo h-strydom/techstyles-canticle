@@ -7,6 +7,8 @@ import math
 import re
 from collections.abc import Callable
 
+from crucible.sites.script import FIRST_VARIABLE
+
 START = 45.0  # hit points of every unit before anything
 
 
@@ -109,5 +111,5 @@ class Game:
 
     def hand(self, site: int, player: int) -> None:
         """Let the triggers give a site to a player, and the script see it."""
-        self.variables[8 + site] = player
+        self.variables[FIRST_VARIABLE + site] = player
         self.second()

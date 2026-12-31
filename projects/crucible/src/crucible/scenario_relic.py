@@ -12,12 +12,13 @@ from AoE2ScenarioParser.datasets.trigger_lists import (  # pyright: ignore[repor
     Operation,
 )
 
+from crucible import variables
 from crucible.battle import Battle
 from crucible.field import YOU
 from scenarios.library import Scenario, new_trigger
 
 EFFECT = "relic_in_monastery"
-GIVEN = 255  # the trigger variable that the report reads, far above those of defeats, Kings and sites
+GIVEN = variables.RELIC  # the trigger variable that the report reads
 
 
 def put(scenario: Scenario, unit: int, name: str) -> None:
