@@ -97,10 +97,11 @@ class Melee:
         """Give the save as it is now."""
         return self._save
 
-    def label(self, name: str, played: str) -> None:
-        """Change what the save is called, and when it was last opened."""
+    def label(self, name: str, played: str) -> str:
+        """Change what the save is called, and when it was last opened. Say if that could not be written."""
         with self._lock:
             self._keep(replace(self._save, name=name, played=played))
+            return self._unwritten
 
     def shop(self) -> Shop:
         """Give the Store of this save."""

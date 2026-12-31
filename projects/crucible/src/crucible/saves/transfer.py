@@ -13,6 +13,7 @@ from enum import Enum
 from typing import cast
 
 from crucible.melee import save_file
+from crucible.melee.model import Chosen, Rolled
 from crucible.melee.save import Save
 
 FORM = 2  # the old Crucible had the first one, with the data of another game
@@ -25,6 +26,11 @@ MAX_NUMBER = 10**12
 MAX_WORD = 200
 MAX_ENEMIES = 7
 MAX_POTENTIAL = 1000
+# These are counted out one by one when a battle is paid and written, so they stay small.
+MAX_LEVEL = 10  # of a modifier
+MAX_POINTS = 1000  # of a modifier
+MAX_MODIFIERS = 30  # of one kind in a battle, or for one enemy
+MAX_UPGRADE_LEVEL = 1000  # of the Glory Store
 
 DAMAGED = "That save is damaged. Copy the whole text again, or choose its file."
 CUT = "That save is cut short. Copy the whole text again, or choose its file."
@@ -124,6 +130,36 @@ def _refusal(raw: object) -> str:
     return "" if _sane(cast("object", raw)) else DAMAGED
 
 
+def _modifiers(found: tuple[Chosen, ...], lowest: int) -> bool:
+    return len(found) <= MAX_MODIFIERS and all(
+        1 <= each.level <= MAX_LEVEL and lowest <= each.points <= MAX_POINTS for each in found
+    )
+
+
+def _battle(rolled: Rolled) -> bool:
+    """Say whether a roll could have made this. Only a Global may have points below 0: it helps the player."""
+    return (
+        0 <= rolled.potential <= MAX_POTENTIAL
+        and len(rolled.enemies) <= MAX_ENEMIES
+        and all(_modifiers(each.curses, 0) for each in rolled.enemies)
+        and _modifiers(rolled.boons, 0)
+        and _modifiers(rolled.globals, -MAX_POINTS)
+    )
+
+
+def _possible(save: Save) -> bool:
+    """Say whether the numbers that the program counts with are those of a game."""
+    run = save.run
+    battles = [each for each in (save.current, save.previous, save.playing, *(run.battles if run else ())) if each]
+    cards = (*run.cards, *run.picks) if run else ()
+    return (
+        0 <= save.potential_max <= MAX_POTENTIAL
+        and all(map(_battle, battles))
+        and _modifiers(tuple(card.boon for card in cards if card.boon), 0)
+        and all(0 <= level <= MAX_UPGRADE_LEVEL for level in save.upgrades.values())
+    )
+
+
 def _checked(content: bytes) -> Save:
     try:
         raw = cast("object", json.loads(content))
@@ -135,8 +171,7 @@ def _checked(content: bytes) -> Save:
         raise RefusedError(DAMAGED) from error
     if save is None or refused:
         raise RefusedError(refused)
-    rolled = (save.current, save.previous, save.playing)
-    if save.potential_max > MAX_POTENTIAL or any(len(each.enemies) > MAX_ENEMIES for each in rolled if each):
+    if not _possible(save):
         raise RefusedError(DAMAGED)
     return save
 

@@ -160,6 +160,7 @@ BATTLE = {"number": 1, "seed": 1, "difficulty": "hard", "potential": 0, "side": 
 NOTHING: dict[str, object] = {"globals": list[object](), "boons": list[object](), "goal": "conquer"}
 ENEMY: dict[str, object] = {"civ": "Franks", "curses": list[object]()}
 CROWD: dict[str, object] = {**BATTLE, **NOTHING, "enemies": [ENEMY] * 500}
+BOON: dict[str, object] = {"id": "b", "name": "B", "level": 1, "points": 10}
 
 
 @pytest.mark.parametrize(
@@ -360,3 +361,57 @@ def test_the_main_civilization_stays_when_another_is_changed_on_your_civs() -> N
     assert changed.mixing.civ == "Maya"
     assert main_civ(changed.mixing) == "Franks"
     assert owned(changed.mixing) == {"Franks", "Maya"}
+
+
+def with_battle(**more: object) -> str:
+    """An export with a battle whose Boon, or whose other values, are made up."""
+    boon = {"id": "b", "name": "B", "level": 1, "points": 10} | more
+    battle = {**BATTLE, **NOTHING, "enemies": [ENEMY], "boons": [boon]}
+    return packed({**whole(), "current": battle})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        with_battle(points=10**12),
+        with_battle(level=10**12),
+        with_battle(points=-100),
+        with_battle(level=0),
+        packed({**whole(), "potential_max": -1}),
+        packed({**whole(), "current": {**BATTLE, **NOTHING, "potential": -1, "enemies": [ENEMY]}}),
+        packed({**whole(), "current": {**BATTLE, **NOTHING, "enemies": [ENEMY], "boons": [BOON] * 500}}),
+        packed({**whole(), "upgrades": {"drill": 10**12}}),
+    ],
+)
+def test_a_number_that_no_battle_has_is_refused(text: str) -> None:
+    with pytest.raises(transfer.RefusedError):
+        _ = transfer.read(text)
+
+
+def test_a_battle_as_the_game_rolls_it_is_imported() -> None:
+    assert transfer.read(with_battle()).current
+
+
+def unwritable(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(_save: Save, _path: Path) -> None:
+        raise OSError("disk is full")
+
+    monkeypatch.setattr(save_file, "write", refuse)
+
+
+def test_a_new_name_that_could_not_be_written_is_told(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    desk = desk_of(tmp_path)
+    name = desk.new_game("Britons").saves[0].id
+    unwritable(monkeypatch)
+    assert "disk is full" in desk.rename(name, "Another").said
+
+
+def test_the_save_of_before_that_moved_is_not_said_to_be_where_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_file.write(Save(won=3), tmp_path / "save.json")
+    unwritable(monkeypatch)
+    home = desk_of(tmp_path).home()
+    assert len(home.saves) == 1
+    assert not (tmp_path / "save.json").exists()
+    assert not home.said

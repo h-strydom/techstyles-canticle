@@ -105,6 +105,8 @@ class Shelf:
     def adopt(self) -> None:
         """Make the one save of before the first of the saves. A damaged one moves too, and its row says so.
 
+        When it moved but could not be written anew, it lacks only when it was played.
+
         Raises:
             OSError: it could not be moved, and stays where it was.
         """
@@ -116,4 +118,5 @@ class Shelf:
         _ = self._single.replace(path)
         found = self.read(path.stem)
         if found.save:
-            save_file.write(replace(found.save, played=played), path)
+            with suppress(OSError):  # it has moved, and all it held is there
+                save_file.write(replace(found.save, played=played), path)

@@ -117,7 +117,7 @@ class Desk:
             if save is None:
                 return self.home(f"This save cannot be opened. {problem}")
             table = self._of(name)
-            table.label(table.kept().name, _now())
+            _ = table.label(table.kept().name, _now())
             self._current = name
             return self.home(opened=True)
 
@@ -125,10 +125,11 @@ class Desk:
         """Give a save another name. An empty one changes nothing."""
         with self._lock:
             wanted = shown.clean_name(wanted)
+            said = ""
             if wanted and name in self._shelf.names() and self._save(name)[0]:
                 table = self._of(name)
-                table.label(wanted, table.kept().played)
-            return self.home()
+                said = table.label(wanted, table.kept().played)
+            return self.home(said)
 
     def delete(self, name: str) -> Home:
         """Move a save to the recycle folder."""
