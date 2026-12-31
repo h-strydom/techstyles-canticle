@@ -32,6 +32,7 @@ _BY_THE_SCRIPT = (
     "population_limit",
     "kills_cleared",
     "razings_cleared",
+    "relics_on_map",  # what nobody held in the first second, written for player 1 alone
 )
 
 _GROWS = {

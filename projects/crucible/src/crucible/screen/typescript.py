@@ -42,7 +42,7 @@ TYPES = (
     *("Glory", "Upgrade", "CrownShop", "CrownUpgrade", "Entry"),
     *("History", "Past", "Figure", "Group", "ItemsPage", "ItemCard"),
     *("RunPage", "RunBattle", "RunBoon", "RunTheme"),
-    *("FeatCard", "FeatsPage"),
+    *("FeatCard", "GoalCard", "FeatsPage"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

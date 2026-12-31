@@ -93,9 +93,8 @@ class Melee:
 
     def _battle_mine(self) -> Yours:
         """Give what of yours goes into a battle now."""
-        mine = glory.with_upgrades(self._mine(), self._save)
-        mine = replace(mine, effects=items.effects_of(items.load(), self._worn()))
-        return crown.with_crowns(mine, self._save)
+        worn = items.effects_of(items.load(), self._worn())
+        return crown.with_crowns(glory.with_upgrades(self._mine(), self._save, worn), self._save)
 
     def _usable(self) -> crown.Usable:
         return crown.Usable(self._stock, self._items)

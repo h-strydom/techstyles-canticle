@@ -8,6 +8,7 @@ from crucible.civs.load import load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
+from crucible.melee.glory import earned
 from crucible.melee.save import Save
 from crucible.mixing import beside, change, facts, limits, lost
 from crucible.mixing.double import in_all
@@ -61,7 +62,13 @@ class Civs:
         return {civ: tuple(sorted(found[civ], key=_order)) for civ in sorted(found)}
 
     def _have(self, save: Save) -> Have:
-        return have(save.mixing, frozenset(self._by_civ), save.upgrades, all_civs=self._melee.sample)
+        return have(
+            save.mixing,
+            frozenset(self._by_civ),
+            save.upgrades,
+            all_civs=self._melee.sample,
+            more_swaps=earned(save).swaps,
+        )
 
     def _said(self, piece: Piece, version: str) -> tuple[str, str]:
         """Give the name of a piece, which a bonus has none of, and what it does."""

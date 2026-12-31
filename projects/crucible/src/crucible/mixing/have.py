@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from crucible.complexity import levels as bought
-from crucible.complexity.allowed import EXCHANGE, swaps
+from crucible.complexity.allowed import EXCHANGE, MOST_BONUSES, swaps
 from crucible.complexity.levels import Levels
 from crucible.mixing.model import Mixing
 
@@ -67,15 +67,22 @@ def play_as(mixing: Mixing, civ: str) -> Mixing:
 
 
 def have(
-    mixing: Mixing, every: frozenset[str], upgrades: Mapping[str, int] | None = None, *, all_civs: bool = False
+    mixing: Mixing,
+    every: frozenset[str],
+    upgrades: Mapping[str, int] | None = None,
+    *,
+    all_civs: bool = False,
+    more_swaps: int = 0,
 ) -> Have:
-    """Say what the player of this save has. `every` names all civilizations, `upgrades` what he bought.
+    """Say what the player of this save has. `every` names all civilizations, `upgrades` what he bought. A swap of
+    an achievement is one civ bonus more, as nothing else refuses or allows a swap but its kind.
 
     `all_civs` gives all civilizations, to try the screens with made-up data.
     """
     upgrades = upgrades or {}
+    levels = bought.of(upgrades)
     return Have(
         civs=every if all_civs else owned(mixing) & every,
-        levels=bought.of(upgrades),
+        levels=replace(levels, civ_bonuses=min(levels.civ_bonuses + more_swaps, MOST_BONUSES)),
         lost_arts=upgrades.get(LOST_ARTS, 0) > 0,
     )

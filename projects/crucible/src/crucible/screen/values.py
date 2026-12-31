@@ -555,8 +555,22 @@ class FeatCard:
 
 
 @dataclass(frozen=True)
+class GoalCard:
+    """One achievement. `tier` goes from 0, easy, to 3, extreme. `waits`: done, but no battle gives its buff yet."""
+
+    name: str
+    art: str
+    tier: int
+    text: str
+    buff: str
+    done: bool
+    waits: bool
+
+
+@dataclass(frozen=True)
 class FeatsPage:
-    """The feats of the open save, and those of the civilisations."""
+    """The feats of the open save, those of the civilisations, and the achievements that it can work on."""
 
     feats: tuple[FeatCard, ...]
     civs: tuple[FeatCard, ...]
+    achievements: tuple[GoalCard, ...]

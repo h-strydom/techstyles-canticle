@@ -45,3 +45,5 @@ class Save(Record):
     feats_paid: Mapping[str, tuple[int, ...]] = field(default_factory=dict[str, tuple[int, ...]])  # steps, by feat
     runs_started: int = 0  # Crucible runs, which `runs` cannot tell: it holds those that wait
     runs_finished: int = 0  # of them, those that were won to the end
+    run_battles: tuple[Fought, ...] = ()  # of the Crucible; the feats and History read `battles` alone
+    achieved: tuple[str, ...] = ()  # achievements that were met

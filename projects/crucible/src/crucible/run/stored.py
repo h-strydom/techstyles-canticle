@@ -24,6 +24,7 @@ class StoredRun(TypedDict):
     more: NotRequired[int]
     gone: NotRequired[list[str]]
     redone: NotRequired[list[int]]
+    extra_boons: NotRequired[int]
     battles: list[StoredRolled]
     stage: int
     started: bool
@@ -71,4 +72,5 @@ def run(raw: StoredRun) -> Run | None:
         more=int(raw.get("more", 0)),
         gone=tuple(map(str, raw.get("gone", []))),
         redone=tuple(map(int, raw.get("redone", []))),
+        extra_boons=int(raw.get("extra_boons", 0)),
     )

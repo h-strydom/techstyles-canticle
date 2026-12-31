@@ -93,6 +93,8 @@ class _Save(TypedDict):
     feats_paid: NotRequired[dict[str, list[int]]]  # nor one from before the feats
     runs_started: NotRequired[int]
     runs_finished: NotRequired[int]
+    run_battles: NotRequired[list[StoredFought]]
+    achieved: NotRequired[list[str]]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -127,6 +129,8 @@ def _save(raw: _Save) -> Save:
         feats_paid={str(key): tuple(map(int, steps)) for key, steps in raw.get("feats_paid", {}).items()},
         runs_started=int(raw.get("runs_started", 0)),
         runs_finished=int(raw.get("runs_finished", 0)),
+        run_battles=tuple(map(fought, raw.get("run_battles", []))),
+        achieved=tuple(str(each) for each in raw.get("achieved", ())),
         prizes=tuple(map(item, raw.get("prizes", []))),
         mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
         run=run(stored) if (stored := raw.get("run")) else None,

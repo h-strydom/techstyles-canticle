@@ -63,17 +63,19 @@ The packed program has no result files. `crucible-pack` checks every proof again
 
 ## Feats and achievements
 
-The rules are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
+The feats are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
 
 | What | How |
 |---|---|
 | Feat | Steps of one number of all kept battles, and one feat for each civilisation: its wins. A step pays Glory, or for a civilisation its Shards |
 | Paid | With the result that reaches it, once. The save keeps the steps that were paid, so one put into the list later pays too. `pay.earned` names what one result paid, for the dialog at its end, and `pay.standing` how each feat stands |
 | The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and pays it with the next result |
-| Page | In the menu once a battle has a result: the feats, and one tab by civilisation, for those that can be played or were won with. A feat of runs comes with the first run, one of items with the first item. Achievements have no tab until one pays. Its pictures are in `borrowed/game-art/feats/`, `modes/` and `signs/` |
-| Achievement | A condition on the battles, in four tiers, in `data/achievements.json`. It pays nothing yet |
+| Page | In the menu once a battle has a result: the feats, a tab by civilisation, and the achievements in four tiers. A feat of runs comes with the first run, one of items with the first item. Pictures are in `borrowed/game-art/feats/`, `modes/`, `signs/`, `store/` and `boons/` |
+| Achievement | A goal on the kept battles, run battles included, met once: `src/crucible/achievements/`, the list in its `data/achievements.json`. One that asks for a number or a run that cannot be had yet is not shown |
+| Its buff | In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
+| Relic in the Monastery | A trigger (`scenario_relic.py`), not yet seen. `python -m crucible.achievement_match` writes the matches that try it, the gold of Relics and the Scout |
 
-The battles of a Crucible run are not kept, so only the runs themselves count. The numbers that the game is asked for were not yet seen in a match.
+The feats count no battle of a Crucible run; the achievements do, from `run_battles` in the save. The numbers that the game is asked for were not yet seen in a match.
 
 ## Saves
 
@@ -171,7 +173,7 @@ The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` a
 | Due | Every 3 wins in the Grand Melee. It stays due until the run has ended, whatever happens to the program |
 | Theme | One for the whole run, shown before anything is locked in: The Horde, Iron Riders, Rain of Arrows, Walls of Stone or Lean Years. It names the enemy civilizations, what holds in all five, what each battle adds, the boss and the answers. All of it is in [`run/data/themes.json`](src/crucible/run/data/themes.json); see [decision 0051](../../standards/decisions/0051-crucible-a-run-has-one-theme.md) |
 | Open | Five battles are built from one seed and the theme, and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started. From then on your civilisation and your items are fixed; Prepare on the page leads to them before that |
-| Battles | Each weighs at least a tenth more than the one before. From a duel to four players, all enemies on one side. Nothing of an earlier battle is gone or weaker in a later one. A map comes at most twice, and not twice in a row where another is possible |
+| Battles | Each weighs at least a tenth more than the one before. From a duel to four players, all enemies on one side. Nothing of an earlier battle is gone or weaker in a later one. A map comes at most three times, and not twice in a row where another is possible |
 | Boss | Of the theme, in the last battle, with a goal and curses of his own |
 | Pick | After each won battle but the last, 1 of 3 boons, for this run only. A boon is common or wild; a wild one takes something for what it gives, is in about every second pick, never two: [decision 0058](../../standards/decisions/0058-crucible-wild-boons.md). All you get from boons, pieces and rules lowers a price by 80% at most |
 | Loss | One lost battle ends a run that has no life left. It pays as a lost battle does, and what was won stays. Without a result nothing changes |

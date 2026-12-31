@@ -11,7 +11,7 @@ from crucible.melee.curses import chosen
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
-from crucible.run.deal import breaks, deal, fits, keeping_maps, map_of
+from crucible.run.deal import deal, fits, map_of
 from crucible.run.model import Run
 from crucible.run.picks import boons, offerable_now
 from crucible.run.progress import asked, raised
@@ -50,10 +50,9 @@ def swap(save: Save, rules: Rules, place: int) -> Save:
     rolled = [replace(old, seed=rng.randrange(1, 10**9)) for _ in range(_TRIES)]
     fitting = [each for each in rolled if each.seed != old.seed and fits(rules, each)]
     other = [each for each in fitting if map_of(each) != map_of(old)]
-    kept = [each for each in keeping_maps(run.battles, place, other) if not breaks(run.battles, place, map_of(each))[0]]
-    if not kept:
-        raise UpgradeError("Every other map is in this run twice already.")
-    found: Rolled = kept[0]
+    if not other:
+        raise UpgradeError("No other map fits this battle.")
+    found: Rolled = other[0]
     battles = tuple(found if n == place else each for n, each in enumerate(run.battles))
     return replace(save, run=replace(run, battles=battles, swaps=run.swaps + 1))
 
