@@ -1,16 +1,14 @@
 """The wild boons: what each gives and takes, how two that meet are settled, and when one can be picked."""
 
-import subprocess
 from dataclasses import replace
 from functools import cache
-from importlib.resources import files
 from itertools import combinations
 from pathlib import Path
 
 import pytest
 from melee_battles import battle
 from run_rules import RULES
-from test_scripts_in_game_language import CHECKER
+from xs_checker import judged
 
 from crucible.civs.load import load
 from crucible.civs.official import ATTRIBUTES
@@ -100,8 +98,7 @@ def test_the_script_of_all_of_them_at_once_is_sound(tmp_path: Path) -> None:
     scenario = opened_scenario(tmp_path / "battle.aoe2scenario")
     script = tmp_path / "battle.xs"
     _ = script.write_text("\n".join(e.message for e in scenario.trigger_manager.triggers[0].effects), encoding="utf-8")
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+    found = judged(script)
     assert found.returncode == 0, found.stdout
 
 

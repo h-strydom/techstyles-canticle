@@ -1,12 +1,10 @@
 """Boons are shown by matches of their own, so that the two battle matches stay as they are."""
 
-import subprocess
-from importlib.resources import files
 from pathlib import Path
 
 from seen_reports import CATALOGUE, MATCH, POOL, numbers
 from test_melee_seen_record import file_of, places_in
-from test_scripts_in_game_language import CHECKER
+from xs_checker import judged
 
 from crucible.bench.judge import PROVEN, WRONG
 from crucible.melee import pool as pools
@@ -65,6 +63,5 @@ def test_their_scripts_are_sound(tmp_path: Path) -> None:
         script = tmp_path / "match.xs"
         effects = opened(path).trigger_manager.triggers[0].effects
         _ = script.write_text("\n".join(each.message for each in effects), encoding="utf-8")
-        checker = str(files("AoE2ScenarioParser") / CHECKER)
-        found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+        found = judged(script)
         assert found.returncode == 0, found.stdout

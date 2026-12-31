@@ -1,16 +1,14 @@
 """The scripts of a battle, read by the XS checker that comes with the scenario library. It cannot run them."""
 
 import re
-import subprocess
-import sys
 from dataclasses import replace
-from importlib.resources import files
 from itertools import cycle
 from pathlib import Path
 
 import pytest
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
 from melee_battles import battle
+from xs_checker import judged
 
 from crucible.civs import load as civs
 from crucible.give import elite
@@ -27,16 +25,6 @@ from crucible.mixing.model import Mix, Mixing, Swap
 from crucible.mixing.stock import unproven
 from crucible.scenario_file import write
 from scenarios.library import opened
-
-CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" else "")
-
-
-def judged(script: Path) -> subprocess.CompletedProcess[str]:
-    """Let the checker read a script. A fresh installation holds it as a file that cannot be run, so this is a copy."""
-    checker = script.with_name(Path(CHECKER).name)
-    _ = checker.write_bytes((files("AoE2ScenarioParser") / CHECKER).read_bytes())
-    checker.chmod(0o700)
-    return subprocess.run([str(checker), str(script)], capture_output=True, text=True, check=False)
 
 
 def every(kind: str) -> tuple[Chosen, ...]:

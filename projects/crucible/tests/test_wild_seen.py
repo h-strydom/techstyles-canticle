@@ -1,12 +1,10 @@
 """The one match that shows the wild boons: who gets what, what a good report proves and that its script is sound."""
 
-import subprocess
-from importlib.resources import files
 from pathlib import Path
 
 from seen_reports import CATALOGUE, POOL
 from test_melee_seen_record import file_of, places_in
-from test_scripts_in_game_language import CHECKER
+from xs_checker import judged
 
 from crucible.bench.expected import applied
 from crucible.bench.judge import PROVEN, WRONG
@@ -113,7 +111,6 @@ def test_the_match_is_written_and_its_script_is_sound(tmp_path: Path) -> None:
     scenario = opened(tmp_path / "canticle-melee-wild.aoe2scenario")
     script = tmp_path / "wild.xs"
     _ = script.write_text("\n".join(e.message for e in scenario.trigger_manager.triggers[0].effects), encoding="utf-8")
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+    found = judged(script)
     assert found.returncode == 0, found.stdout
     print("lines", len(script.read_text(encoding="utf-8").splitlines()))

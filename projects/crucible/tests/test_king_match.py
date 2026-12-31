@@ -1,17 +1,14 @@
 """The short match for the tester: written into the folder of a player, and its report read back."""
 
-import subprocess
-import sys
-from importlib.resources import files
 from pathlib import Path
 
 from report_files import written
 from test_session import player_folder
+from xs_checker import judged
 
 from crucible import king_match, report
 from scenarios.library import opened
 
-CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" else "")
 CHAMPION, CREATE_OBJECT, CREATE_GARRISONED = 567, 11, 49
 
 
@@ -70,5 +67,4 @@ def test_the_scripts_of_the_match_pass_the_check_of_the_game(tmp_path: Path) -> 
     assert "rule crucibleAim" in text
     script = tmp_path / "match.xs"
     _ = script.write_text(text, encoding="utf-8")
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    assert subprocess.run([checker, str(script)], capture_output=True, check=False).returncode == 0
+    assert judged(script).returncode == 0

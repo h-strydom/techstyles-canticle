@@ -3,14 +3,12 @@
 import json
 import shutil
 import struct
-import subprocess
-from importlib.resources import files
 from pathlib import Path
 from typing import cast
 
 import pytest
 from seen_reports import CATALOGUE, MATCH, POOL, good
-from test_scripts_in_game_language import CHECKER
+from xs_checker import judged
 
 from crucible.bench.reading import MAGIC, VERSION
 from crucible.bench.result import Values
@@ -109,6 +107,5 @@ def test_the_script_of_a_match_is_sound(tmp_path: Path) -> None:
         effects = opened(tmp_path / f"canticle-melee-{number}.aoe2scenario").trigger_manager.triggers[0].effects
         script = tmp_path / "match.xs"
         _ = script.write_text("\n".join(each.message for each in effects), encoding="utf-8")
-        checker = str(files("AoE2ScenarioParser") / CHECKER)
-        found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+        found = judged(script)
         assert found.returncode == 0, found.stdout

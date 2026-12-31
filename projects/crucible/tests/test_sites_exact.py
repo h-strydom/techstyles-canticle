@@ -2,14 +2,12 @@
 
 import math
 import re
-import subprocess
-import sys
 from collections.abc import Callable
 from dataclasses import replace
-from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from xs_checker import judged
 from xs_run import Game, half_up
 
 from crucible.battle import Battle, Player
@@ -22,7 +20,6 @@ from crucible.sites.script import script
 from scenarios.library import opened
 
 UNITS = (35, 36, 42)  # of the siege weapons
-CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" else "")
 
 
 @pytest.mark.parametrize("rounding", [half_up, math.floor], ids=["half up", "cut off"])
@@ -118,8 +115,7 @@ def test_the_villager_ruin_stays_within_the_cap_on_discounts(tmp_path: Path) -> 
     text = "\n".join(str(each.message) for each in scenario.trigger_manager.triggers[0].effects)
     script_file = tmp_path / "battle.xs"
     _ = script_file.write_text(text, encoding="utf-8")
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    assert subprocess.run([checker, str(script_file)], capture_output=True, check=False).returncode == 0
+    assert judged(script_file).returncode == 0
     assert 0.21 * _villager_cost(text, 1) == pytest.approx(0.2)  # you
     assert _villager_cost(text, 2) == pytest.approx(1)  # a computer that is at its end of 90 percent
     assert _villager_cost(text, 3) == pytest.approx(0.9)
