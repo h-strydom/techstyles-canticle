@@ -20,6 +20,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+## 1130 - 2026-12-31
+
 ### Added
 
 - The player's Horse Archers and Composite Bowmen do 5 more damage to buildings.
