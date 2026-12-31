@@ -76,7 +76,7 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     after = melee.screen()
     assert after.board
     assert after.board.number != first.board.number
-    assert table(tmp_path).screen().wins.count == int(won)  # a new start of the app
+    assert table(tmp_path).kept().wins == int(won)  # a new start of the app
 
 
 def test_the_third_win_opens_a_run(tmp_path: Path) -> None:
@@ -91,10 +91,7 @@ def test_the_third_win_opens_a_run(tmp_path: Path) -> None:
         game_writes(profile, mark_in(profile), 0, 0, 1, 600, 0, 1)
         ends.append(melee.match())
         _ = melee.seen()
-    last = ends[-1].wins
-    assert last
-    assert (last.count, last.runs) == (last.of, 1)
-    assert melee.screen().wins.count == 0
+    assert (ends[-1].state, melee.kept().wins, melee.kept().runs) == ("won", 0, 1)
 
 
 def test_a_match_without_a_winner_counts_nothing(tmp_path: Path) -> None:

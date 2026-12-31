@@ -191,6 +191,9 @@ class Table:
     def pretend(self, outcome: Pretended) -> dict[str, object]:
         return asdict(self._desk.table().pretend(outcome))
 
+    def play_as(self, civ: str) -> dict[str, object]:
+        return asdict(self._desk.table().play_as(civ))
+
     def your_civs(self) -> dict[str, object]:
         return asdict(self._your().your_civs())
 

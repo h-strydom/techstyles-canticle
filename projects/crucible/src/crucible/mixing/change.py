@@ -37,7 +37,7 @@ def _place(stock: Stock, have: Have, mixing: Mixing, base: str) -> Place:
 
 
 def choose(save: Save, have: Have, civ: str) -> Save:
-    """Take another civilization to change, The one that goes into battle stays.
+    """Take another civilization to change. The one that goes into battle stays.
 
     Raises:
         ValueError: it is not the player's.

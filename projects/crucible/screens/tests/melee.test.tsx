@@ -29,6 +29,7 @@ const CALLS = [
   "take_loss",
   "your_civs",
   "choose_civ",
+  "play_as",
   "options",
   "swap",
   "set_age",

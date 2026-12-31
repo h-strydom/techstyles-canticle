@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
+from crucible.civs.origins import origins
 from crucible.melee import field_map, glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.entries import ALL, entries
@@ -17,8 +18,8 @@ from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError, unlock
-from crucible.melee.yours import Yours, yours
-from crucible.mixing.have import have
+from crucible.melee.yours import Yours, castle_unit, yours
+from crucible.mixing.have import have, play_as
 from crucible.mixing.stock import Stock
 from crucible.screen import history, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
@@ -56,6 +57,7 @@ class Melee:
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
+        self._written: Yours | None = None  # what the battle that is out was written with, as far as we know
         self._fought: Rolled | None = None  # the battle of that result, to be played again if wanted
         self._left: View | None = None  # what the game said at an end without a winner
         self._pretended_left: View | None = None  # the same, made up
@@ -83,6 +85,10 @@ class Melee:
 
     def _mine(self) -> Yours:
         return yours(self._save.mixing, self._stock, have(self._save.mixing, frozenset()).finest)
+
+    def _battle_mine(self) -> Yours:
+        """Give what of yours goes into a battle now."""
+        return glory.with_upgrades(self._mine(), self._save)
 
     def _keep(self, save: Save) -> None:
         self._save = save
@@ -157,11 +163,29 @@ class Melee:
         except NothingToOfferError as error:
             self._empty = f"{error} So no battle can be rolled."
 
+    def _civs(self) -> frozenset[str]:
+        return have(self._save.mixing, frozenset(origins()), all_civs=self._sample).civs
+
     def _own(self) -> Own:
         mine = self._mine()
         counted = f"{mine.changed} {'piece' if mine.changed == 1 else 'pieces'} changed."
         pieces = counted if mine.changed else "Unchanged."
-        return Own(mine.civ, art(mine.civ), "No items yet.", pieces)
+        lock = "" if self._save.playing is None else "A battle is out"
+        return Own(mine.civ, art(mine.civ), castle_unit(mine), pieces, len(self._civs()) > 1, lock)
+
+    def play_as(self, civ: str) -> Screen:
+        """Let another civilization of yours go into battle from now on. Roll and pay stay.
+
+        Raises:
+            ValueError: it is not the player's, or a battle is out.
+        """
+        with self._lock:
+            if self._save.playing is not None:
+                raise ValueError("A battle is out")
+            if civ not in self._civs():
+                raise ValueError(f"Unlock the {civ} first")
+            self._keep(replace(self._save, mixing=play_as(self._save.mixing, civ)))
+            return self._shown()
 
     def _shown(self) -> Screen:
         found = self._save.current
@@ -170,7 +194,7 @@ class Melee:
             notice=self._unwritten or self._notice,
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
-            wins=result.wins(self._save, self._prices),
+            wins=result.wins(self._save, self._prices) if result.RUNS_SHOWN else None,
             own=self._own(),
             board=self._cards.board(found, self._save.dry) if found else None,
             empty="" if found else self._empty,
@@ -221,6 +245,9 @@ class Melee:
                 return now
             if found is None:
                 return Match("none", self._sample)
+            # Pressed again while the game loads it: a new mark would leave the match that loads without pay.
+            if now.state == "waiting" and self._save.playing == found and self._written in (None, self._battle_mine()):
+                return replace(now, watch=True)
             try:
                 started = progress.start(self._save)
             except ValueError as error:
@@ -251,7 +278,7 @@ class Melee:
     def _start(self, started: Save, found: Rolled) -> Match:
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark, glory.with_upgrades(self._mine(), self._save))
+                battle = battle_of(found, self._pool, started.mark, self._battle_mine())
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error
@@ -261,6 +288,7 @@ class Melee:
         mine = self._mine()
         had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype)
         self._keep(replace(started, playing_as=had))
+        self._written = self._battle_mine()
         return result.waiting(found.difficulty, sample=self._sample)
 
     def match(self) -> Match:

@@ -110,8 +110,10 @@ class Own:
 
     name: str
     art: str
-    items: str
+    unit: str  # the unique unit that your Castle trains, or nothing
     pieces: str
+    change: bool  # there is another civilization to play
+    lock: str  # why it cannot be changed now, or nothing
 
 
 @dataclass(frozen=True)
@@ -130,7 +132,7 @@ class Screen:
     notice: str
     difficulties: tuple[str, ...]
     difficulty: int
-    wins: Wins
+    wins: Wins | None  # nothing while the runs have no page
     own: Own
     board: Board | None
     empty: str

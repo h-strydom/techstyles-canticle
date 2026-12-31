@@ -6,7 +6,7 @@ that Your Civs is open from the start with one swap, of the unique unit only. Up
 later; which one opens what is not decided. The shops change this file only.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from crucible.mixing.model import Mixing
 
@@ -33,7 +33,8 @@ class Have:
 def main_civ(mixing: Mixing) -> str:
     """Give the main civilization of the save, which goes into battle.
 
-    A new game chooses it, and Your Civs does not change it: there any civilization that the player has is edited.
+    A new game chooses it, and the table changes it (`play_as`). Your Civs does not: there any civilization that the
+    player has is edited.
     """
     return mixing.main or mixing.civ
 
@@ -41,6 +42,12 @@ def main_civ(mixing: Mixing) -> str:
 def owned(mixing: Mixing) -> frozenset[str]:
     """Give the main civilization of the save, and those that were unlocked since."""
     return frozenset({main_civ(mixing), *mixing.unlocked})
+
+
+def play_as(mixing: Mixing, civ: str) -> Mixing:
+    """Let one of the player's civilizations go into battle. The one before stays his, and Your Civs opens on `civ`."""
+    others = dict.fromkeys((*mixing.unlocked, main_civ(mixing)))
+    return replace(mixing, civ=civ, main=civ, unlocked=tuple(each for each in others if each != civ))
 
 
 def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False) -> Have:

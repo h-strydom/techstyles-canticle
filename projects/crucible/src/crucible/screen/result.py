@@ -19,6 +19,10 @@ KINDS: dict[str, RewardKind] = {
 }
 
 
+# The runs have no page yet, so nothing says that there are any. They are counted and kept all the same.
+RUNS_SHOWN = False
+
+
 def wins(save: Save, prices: Prices, *, count: int | None = None) -> Wins:
     """Say how far the next Crucible run is. `count` shows other marks than the save holds."""
     left = prices.wins_for_a_run - save.wins
@@ -105,8 +109,8 @@ def ended(  # noqa: PLR0913 what a result is told from, each named
     fallen = tuple(Fallen(civ, art(civ), _paid(each)) for civ, each in fell)
     paid = tuple(_paid(each) for each in rewards if each.by is None)
     if after.won > before.won:
-        marks = wins(after, prices)
-        if after.runs > before.runs:
+        marks = wins(after, prices) if RUNS_SHOWN else None
+        if marks and after.runs > before.runs:
             said = f"A Crucible run is open. {after.runs} waiting."
             marks = replace(wins(after, prices, count=prices.wins_for_a_run), words=said)
         return Match("won", sample, "Victory", _easier(before, played), fallen, paid, marks)
@@ -114,4 +118,4 @@ def ended(  # noqa: PLR0913 what a result is told from, each named
         lines = ("What you brought down is yours all the same.", *_easier(before, played))
     else:
         lines = ("No enemy fell, so nothing is paid.",)
-    return Match("lost", sample, "Defeat", lines, fallen, wins=wins(after, prices))
+    return Match("lost", sample, "Defeat", lines, fallen, wins=wins(after, prices) if RUNS_SHOWN else None)

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from crucible.civs.load import shipped
 from crucible.give.model import Command
 from crucible.melee.fought import Swapped
 from crucible.mixing.gifts import gifts
@@ -38,3 +39,13 @@ def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours
     places = standing(stock, mixing, mix, finest)
     swaps = tuple(Swapped(each.own.key, each.piece.key, each.version) for each in places if each.changed)
     return Yours(mix.civ, tuple(gifts(stock, mixing, mix, finest)), swaps)
+
+
+def castle_unit(mine: Yours) -> str:
+    """Name the unique unit that your Castle trains, the swapped one if it is, or nothing."""
+    pieces = shipped().pieces
+    own = next((each for each in pieces.values() if each.civ == mine.civ and each.slot == "unit"), None)
+    if own is None:
+        return ""
+    key = next((each.piece for each in mine.swaps if each.base == own.key), own.key)
+    return pieces[key].versions["normal"][0].on[0]

@@ -25,8 +25,10 @@ const isWins = record({
 const isOwn = record({
   name: text,
   art: text,
-  items: text,
+  unit: text,
   pieces: text,
+  change: flag,
+  lock: text,
 });
 
 const isCorner = record({
@@ -97,7 +99,7 @@ export const isScreen = record({
   notice: text,
   difficulties: list(text),
   difficulty: count,
-  wins: isWins,
+  wins: optional(isWins),
   own: isOwn,
   board: optional(isBoard),
   empty: text,
