@@ -27,7 +27,12 @@ NAMES: dict[str, tuple[RewardKind, str, str]] = {
 
 
 # A map with levels has the picture of the map that it is one of.
-MAP_ART = {"arabia-2": "arabia", "black-forest-2": "black-forest", "pit-gold": "golden-pit"}
+MAP_ART = {
+    "arabia-2": "arabia",
+    "black-forest-2": "black-forest",
+    "pit-gold": "golden-pit",
+    "divide-everything": "divide-passes",
+}
 
 
 def _map_art(spec: Spec) -> str:

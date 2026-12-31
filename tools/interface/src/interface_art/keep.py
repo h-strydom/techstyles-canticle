@@ -124,7 +124,7 @@ FEATURE_MAPS = {
     "divide-gold": "rm_mountain_range",
     "divide-stone": "sm_border-stones",
     "divide-cliffs": "rm_ravines",
-    "divide-everything": "rm_acclivity",
+    "divide-passes": "rm_mountain-pass",
     "pit-stone": "rm_crater",
     "pit-wood": "rm_marketplace",
     "pit-animals": "rm_chaos_pit",
