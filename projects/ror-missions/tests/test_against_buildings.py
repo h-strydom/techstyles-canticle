@@ -19,7 +19,14 @@ ARMOUR = {
     "House": {11: 0},
     "Town Center": {11: 0},
     "Small Wall": {11: 0, 13: 0, 22: 0},
+    "Medium Wall": {11: 0, 13: 0, 22: 0},
+    "Fortified Wall": {11: 0, 13: 0, 22: 0},
+    "Watch Tower": {11: 90, 13: 0, 21: 0},
+    "Sentry Tower": {11: 90, 13: 0, 21: 0},
     "Guard Tower": {11: 90, 13: 0, 21: 0},
+    "Ballista Tower": {11: 90, 13: 0, 21: 0},
+    "Wonder": {11: 0},
+    "Dock": {11: 0},
     "Clubman": {},
     "Scout Ship": {},
 }
@@ -48,9 +55,14 @@ def _attacks(scenario: Scenario) -> dict[tuple[int, int], dict[int, int]]:
     return found
 
 
-def _more(attacks: dict[int, int], building: str) -> int:
-    """What one arrow does more: the game adds, for each class that both have, the attack above the armour."""
-    return sum(max(0, value - ARMOUR[building][each]) for each, value in attacks.items() if each in ARMOUR[building])
+def _more(attacks: dict[int, int], building: str) -> float:
+    """What one arrow does more: for each class that both have, the attack above the armour.
+
+    Of an arrow against a building Return of Rome takes only a fifth. That is not in its data. It was measured in
+    version 1107 (tries.md, try 113).
+    """
+    found = sum(max(0, value - ARMOUR[building][each]) for each, value in attacks.items() if each in ARMOUR[building])
+    return found / 5
 
 
 def test_each_of_your_shooters_does_five_more_to_every_building_and_nothing_to_others() -> None:
