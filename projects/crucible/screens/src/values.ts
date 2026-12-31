@@ -218,6 +218,7 @@ const isUpgrade = record({
   mastery: text,
   mastery_text: text,
   every: text,
+  spelled: list(text),
 });
 export type Upgrade = Checked<typeof isUpgrade>;
 
