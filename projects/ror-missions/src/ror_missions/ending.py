@@ -562,7 +562,7 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             last_longer(scenario, player.number, label(player))
     fast_wonder(scenario, mission)
     find_fish(scenario, original)
-    hit_buildings_harder(scenario, you(original).number, comfort.against_buildings)
+    hit_buildings_harder(scenario, you(original).number, comfort.against_buildings.get(mission, 0))
     grant(scenario, original, mission)
     keep_off(scenario, mission)
     give_back(scenario, on_top_of(original, mission))

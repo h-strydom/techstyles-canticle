@@ -20,6 +20,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Changed
+
+- The extra damage of Horse Archers and Composite Bowmen to buildings is only in The Canyon of Death.
+
 ## 1130 - 2026-12-31
 
 ### Added

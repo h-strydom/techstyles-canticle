@@ -1,4 +1,4 @@
-"""The Horse Archers and Composite Bowmen of the person do more to every building, and to nothing else (comfort.md)."""
+"""In The Canyon of Death alone, your Horse Archers and Composite Bowmen do more to every building (comfort.md)."""
 
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
@@ -38,6 +38,18 @@ def _ended(comfort: Comfort) -> tuple[Scenario, int]:
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     _ = end(scenario, original, {thing.id: thing.id for thing in things}, MISSION, comfort)
     return scenario, you(original).number
+
+
+def test_the_canyon_of_death_alone_has_it() -> None:
+    with_it: list[str] = []
+    for mission in all_missions(KEPT):
+        name, original, scenario = short_name(mission), load(mission), blank()
+        asked = wanted(original, name, switched_on())
+        things = [*asked.neutral, *(thing for player in asked.players for thing in player.objects)]
+        _ = end(scenario, original, {thing.id: thing.id for thing in things}, name, switched_on())
+        if _attacks(scenario):
+            with_it.append(name)
+    assert with_it == ["yamato-5"]
 
 
 def _attacks(scenario: Scenario) -> dict[tuple[int, int], dict[int, int]]:
