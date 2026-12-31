@@ -16,6 +16,10 @@ class Kind(Enum):
     TOWN_CENTER = "town center"
     HOUSE = "house"
     BARRACKS = "barracks"
+    MILL = "mill"
+    LUMBER_CAMP = "lumber camp"
+    MINING_CAMP = "mining camp"
+    BLACKSMITH = "blacksmith"
     VILLAGER = "villager"
     SCOUT = "scout"
     MILITIA = "militia"
@@ -46,6 +50,8 @@ BLOCKS: dict[Kind, tuple[float, float]] = {
     Kind.TOWN_CENTER: (2.0, 2.0),
     Kind.HOUSE: (1.0, 1.0),
     Kind.BARRACKS: (1.5, 1.5),
+    Kind.BLACKSMITH: (1.5, 1.5),
+    **dict.fromkeys((Kind.MILL, Kind.LUMBER_CAMP, Kind.MINING_CAMP), (1.0, 1.0)),
     **dict.fromkeys((Kind.TREE, Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.PALISADE, Kind.WALL), (0.5, 0.5)),
     **dict.fromkeys((Kind.PALISADE_GATE_X, Kind.GATE_X), (2.0, 0.5)),
     **dict.fromkeys((Kind.PALISADE_GATE_Y, Kind.GATE_Y), (0.5, 2.0)),

@@ -9,7 +9,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
-from crucible import data_folder, only_one, window
+import logbook
+from crucible import data_folder, only_one, release, window
 from crucible.civs.load import BadDataError
 from crucible.game_folder import Profile
 from crucible.screen import start
@@ -31,9 +32,9 @@ def self_test() -> int:
         written.parent.mkdir(parents=True)
         if Session(Path(folder)).play().error or not written.is_file():
             return 1
-        if packed() and not window.SCREENS.is_file():
+        if packed() and not (window.SCREENS.is_file() and start.results_folder().is_file()):
             return 1
-        _ = start.melee(Path(folder), Path(folder)).screen()
+        _ = start.desk(Path(folder), Path(folder)).home()
     # On Windows this also loads .NET and the parts of WebView2, which the window is made of.
     windows = ("webview.platforms.winforms",) if sys.platform == "win32" else ()
     for name in windows:
@@ -54,12 +55,30 @@ def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
         window.say("The screens could not be built. The console says why.")
         return 2
     try:
-        melee = start.melee(profile, data_folder.find(), sample)
+        desk = start.desk(profile, data_folder.find(), sample)
     except (BadDataError, OSError, ValueError, KeyError) as error:
+        logbook.failure("cannot read its data", error)
         window.say(f"Crucible cannot read {sample or 'its own data'}: {error}")
         return 2
-    window.show(melee)
+    window.show(desk)
     return 0
+
+
+def logs_folder() -> Path:
+    """Give where the logs are written: in the repository, or with the save when packed."""
+    return data_folder.find() / "logs" if packed() else start.results_folder() / "logs"
+
+
+def run() -> int:
+    """Start the log of this start, then the program."""
+    words = tuple(sys.argv[1:])
+    if "--self-test" not in words:
+        named = release.packed_name() if packed() else logbook.version(start.results_folder())
+        _ = logbook.start("crucible", logs_folder(), named, words=words)
+        logbook.event("folders", data=data_folder.find(), packed=packed())
+    code = main()
+    logbook.event("exit", code=code)
+    return code
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -82,4 +101,4 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

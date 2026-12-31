@@ -9,11 +9,10 @@ from crucible.give.able import why_not
 from crucible.melee import pool
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
-from crucible.mixing import prices as mix_prices
 from crucible.run import prices, progress
 from crucible.run.rules import Rules
 
-RULES = Rules(LIVE, PRICES, prices.load(), mix_prices.load())
+RULES = Rules(LIVE, PRICES, prices.load())
 
 
 def shipped(rules: Rules) -> Rules:

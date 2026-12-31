@@ -1,0 +1,46 @@
+@import "../tokens.css";
+
+/* The rows and the card under them share one width, also when the list is long enough to scroll. */
+.saves-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: auto;
+  scroll-padding-bottom: var(--sample);
+}
+.saves-scroll > * {
+  flex: none;
+}
+.saves-import {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+}
+.save-unread {
+  font-size: var(--text-figure);
+  font-weight: normal;
+  font-variant: small-caps;
+}
+.import-line {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+/* One column for each action, so that the buttons under the rows share their edges. */
+.import-line .button,
+.saves-scroll .row-actions .button {
+  width: var(--action-width);
+}
+.import-line .button.quiet {
+  width: var(--action-pair);
+}
+.import-note {
+  font-style: italic;
+  color: var(--muted);
+}
+.import-note.said {
+  font-style: normal;
+  color: var(--ink);
+}

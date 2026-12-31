@@ -15,12 +15,15 @@ from crucible import report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.goals import CONQUER, GOALS
 from crucible.maps.archetypes import ARCHETYPES
+from crucible.melee import glory
 from crucible.melee import pool as pools
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.curses import chosen
 from crucible.melee.model import Chosen, Enemy, Kind, Rolled, Side
 from crucible.melee.pool import Modifier, Pool
 from crucible.melee.prices import DIFFICULTIES
+from crucible.melee.save import Save
+from crucible.melee.yours import Yours
 from crucible.session import SCENARIO
 
 
@@ -41,6 +44,8 @@ class Wanted:
     global_: list[str] = field(default_factory=list[str])
     boon: list[str] = field(default_factory=list[str])
     curse: list[str] = field(default_factory=list[str])
+    upgrade: list[str] = field(default_factory=list[str])
+    mastered: list[str] = field(default_factory=list[str])
     read: Path | None = None
     mark: int = 0
 
@@ -60,6 +65,8 @@ def _parser() -> argparse.ArgumentParser:
     _ = parser.add_argument("--global", dest="global_", action="append", default=[], metavar="ID")
     _ = parser.add_argument("--boon", action="append", default=[], metavar="ID")
     _ = parser.add_argument("--curse", action="append", default=[], metavar="ENEMY:ID[:LEVEL]")
+    _ = parser.add_argument("--upgrade", action="append", default=[], metavar="ID:LEVEL", help="of the Glory Store")
+    _ = parser.add_argument("--mastered", action="append", default=[], metavar="ID", help="of the Glory Store")
     _ = parser.add_argument("--read", type=Path, metavar="FILE", help="say what a report file holds")
     _ = parser.add_argument("--mark", type=int, default=0, help="the number of the battle of --read")
     return parser
@@ -102,6 +109,15 @@ def _rolled(wanted: Wanted, pool: Pool) -> Rolled:
     )
 
 
+def _yours(wanted: Wanted) -> Yours:
+    """Give what the player takes along from the Glory Store."""
+    bought = dict(each.split(":", 1) for each in wanted.upgrade)
+    if unknown := (set(bought) | set(wanted.mastered)) - set(glory.upgrades()):
+        raise ValueError(f"There is no upgrade {min(unknown)}. There are: {', '.join(glory.upgrades())}.")
+    levels = {name: int(level) for name, level in bought.items()}
+    return glory.with_upgrades(Yours(), Save(upgrades=levels, mastered=tuple(wanted.mastered)))
+
+
 def battle(wanted: Wanted, pool: Pool) -> Battle:
     """Return the battle as the game gets it, on the map and with the dials that were asked for.
 
@@ -109,7 +125,7 @@ def battle(wanted: Wanted, pool: Pool) -> Battle:
         ValueError: there is no such modifier or enemy.
         CannotPlayError: a modifier cannot be given.
     """
-    found = battle_of(_rolled(wanted, pool), pool, wanted.mark or new_mark())
+    found = battle_of(_rolled(wanted, pool), pool, wanted.mark or new_mark(), _yours(wanted))
     dials = dict(each.split("=", 1) for each in wanted.dial)
     return replace(found, kind=wanted.map, dials=tuple(sorted(dials.items())))
 
@@ -119,12 +135,28 @@ def _said(found: Battle) -> list[str]:
     lines.append(f"Goal: {GOALS[found.goal].name}. Mark: {found.mark}")
     for number, each in enumerate(found.players, start=1):
         who = "you" if number == 1 else "computer"
-        lines.append(f"  {number} {each.civ} ({who}), team {each.team}, {len(each.effects)} effects")
+        changes = f", {len(each.commands)} upgrade commands" if each.commands else ""
+        lines.append(f"  {number} {each.civ} ({who}), team {each.team}, {len(each.effects)} effects{changes}")
+    return lines
+
+
+def _numbers(players: Sequence[report.Tally]) -> list[str]:
+    """Give a line for each name, with one column for each player and "-" for what was not recorded."""
+    names = dict.fromkeys(name for each in players for name in each.numbers)
+    lines = [f"{'':34}" + "".join(f"{f'player {n}':>10}" for n in range(1, len(players) + 1))]
+    lines += [f"{name:34}" + "".join(f"{each.numbers.get(name, '-'):>10}" for each in players) for name in names]
+    for n, each in enumerate(players, start=1):
+        for name, values in each.course.items():
+            points = " ".join("-" if value is None else str(value) for value in values)
+            lines.append(f"player {n}, {name} by the minute: {points}")
     return lines
 
 
 def _read(file: Path, mark: int) -> int:
-    print(report.read(file.read_bytes(), mark))
+    found = report.read(file.read_bytes(), mark)
+    print(f"{found.outcome.value}, second {found.second}, {found.difficulty}, enemies fallen: {found.defeated}")
+    if found.players:
+        print("\n".join(_numbers(found.players)))
     return 0
 
 

@@ -1,14 +1,5 @@
-import {
-  Amounts,
-  Estimate,
-  ForEveryone,
-  KindName,
-  Marks,
-  Modifier,
-  NoModifier,
-  RewardKinds,
-  Sign,
-} from "../parts/index.ts";
+import { Marks, Modifier, OddsBar, PayKinds, Payouts, Purse, Sign, Strip } from "../parts/index.ts";
+import { ART } from "./art.ts";
 import type { Entry } from "interface/catalogue";
 
 const LONG = "A name that is far too long for the room that a chip has beside a shield";
@@ -40,70 +31,86 @@ export const WORDS: Entry[] = [
     },
   },
   {
-    part: KindName,
-    use: "The heading of a group of modifiers.",
-    states: {
-      global: <KindName kind="global" note="here" />,
-      boon: <KindName kind="boon" />,
-      curse: <KindName kind="curse" />,
-    },
-  },
-  {
-    part: NoModifier,
-    use: "Stands where there could be one.",
-    states: { "no curse": <NoModifier text="No curse" /> },
-  },
-  {
-    part: ForEveryone,
+    part: PayKinds,
     wide: true,
-    use: "The bar of what is Global.",
+    use: "What a fallen enemy can pay, as tiles of one size.",
     states: {
-      "with two": (
-        <ForEveryone
-          modifiers={[
-            { kind: "global", name: "No walls", text: "Nobody can build walls or gates", raises: "a little" },
-            { kind: "global", name: "Cheap siege", text: "Siege weapons cost 30% less", raises: "a little" },
+      "three kinds": (
+        <PayKinds
+          kinds={[
+            { kind: "glory", name: "Glory" },
+            { kind: "shard", name: "Shards" },
+            { kind: "item", name: "Item", tip: "Your next win surely brings one." },
           ]}
         />
       ),
-      empty: <ForEveryone modifiers={[]} />,
     },
   },
   {
-    part: Estimate,
+    part: OddsBar,
     wide: true,
-    use: "Before a battle, never a figure. The bars fill without steps, and the word keeps its width.",
+    use: "How often each kind comes. No figure: its label says it in words.",
     states: {
-      modest: <Estimate share={0} />,
-      fair: <Estimate share={0.3} />,
-      good: <Estimate share={0.5} />,
-      generous: <Estimate share={0.68} />,
-      rich: <Estimate share={1} />,
-      large: <Estimate share={0.55} size="large" about={["A guess, until enough battles are played"]} />,
-    },
-  },
-  {
-    part: RewardKinds,
-    use: "What a win can bring, without amounts.",
-    states: {
-      all: <RewardKinds kinds={["glory", "shard", "crown", "item"]} />,
-      "after a loss": <RewardKinds kinds={["glory"]} />,
-    },
-  },
-  {
-    part: Amounts,
-    use: "The exact pay, after a win.",
-    states: {
-      "after a win": (
-        <Amounts
-          paid={[
-            { kind: "glory", amount: 340 },
-            { kind: "shard", amount: 25, of: "Franks" },
-            { kind: "crown", amount: 1 },
-            { kind: "item", name: "Padded Jerkin" },
+      "mostly Glory": (
+        <OddsBar
+          label="Most often Glory, then Shards, then an item"
+          shares={[
+            { kind: "glory", weight: 50 },
+            { kind: "shard", weight: 40 },
+            { kind: "item", weight: 10 },
           ]}
         />
       ),
+    },
+  },
+  {
+    part: Strip,
+    wide: true,
+    use: "Things of one kind side by side, all of one size.",
+    states: {
+      two: (
+        <Strip label="For everyone">
+          <li>
+            <Modifier kind="global" name="High resources" text="Everybody starts with more" />
+          </li>
+          <li>
+            <Modifier kind="global" name={LONG} text={LONG} />
+          </li>
+        </Strip>
+      ),
+    },
+  },
+  {
+    part: Payouts,
+    wide: true,
+    use: "After a battle only: each fallen enemy with what he paid, then what the win added.",
+    states: {
+      "a win": (
+        <Payouts
+          rows={[
+            {
+              who: "Franks fell",
+              enemy: { name: "Franks", art: ART.franks },
+              paid: { kind: "glory", amount: 30, name: "Glory" },
+            },
+            {
+              who: "Goths fell",
+              enemy: { name: "Goths", art: ART.goths },
+              paid: { kind: "shard", amount: 7, name: "Goth Shards" },
+            },
+            { who: "For the win", paid: { kind: "item", name: "Padded Jerkin" } },
+            { who: "And once more", paid: { kind: "crown", amount: 1, name: "Crown" } },
+          ]}
+        />
+      ),
+    },
+  },
+  {
+    part: Purse,
+    use: "What a player has. Each figure keeps its column.",
+    states: {
+      nothing: <Purse glory={0} shards={0} crowns={0} />,
+      much: <Purse glory={12480} shards={1600} crowns={70} />,
     },
   },
   {

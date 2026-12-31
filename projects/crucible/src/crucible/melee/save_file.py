@@ -1,25 +1,31 @@
 """The save as one JSON file. It is written beside the old one and then put in its place, so it is never half.
 
-Until others have the game, a new version may not read an old save. Then it says so, keeps the old file under
-another name, and starts anew.
+A save of every version before is read, as the player's saves have to live through the program's changes. What a
+save holds and this build does not know is kept and written back. A save of a later version is not read and
+not touched.
 """
 
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
-from enum import Enum
+from dataclasses import dataclass
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.melee.model import Item, Rolled
+from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, fought, item, taken
+from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
-from crucible.mixing.model import Mixing
+from crucible.melee.unknown import carried, plain
+from crucible.mixing.model import FIRST
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
-VERSION = 1
+# 1 was the first form, 2 that of the Glory Store, with civilizations kept another way, and 3 that of the feats,
+# with civilizations as in 1. 4 joins them.
+VERSION = 4
+READABLE = (1, 2, 3, VERSION)
+_FIRST_FORM = (1, 3)  # their civilizations are converted, and no screen could change them
 
 
 @dataclass(frozen=True)
@@ -30,10 +36,9 @@ class Loaded:
     said: str = ""
 
 
-def _plain(value: object) -> str:
-    if isinstance(value, Enum):
-        return str(cast("object", value.value))
-    raise TypeError(f"{value!r} cannot be written.")
+def stored(save: Save, *, later: bool = True) -> dict[str, object]:
+    """Give all that the file of a save holds. Without `later`, without what this build does not know."""
+    return {"version": VERSION, **cast("dict[str, object]", plain(save, later=later))}
 
 
 def write(save: Save, path: Path) -> None:
@@ -47,18 +52,12 @@ def write(save: Save, path: Path) -> None:
     fresh = Path(name)
     try:
         with os.fdopen(number, "w", encoding="utf-8") as file:
-            json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, indent=1)
+            json.dump(stored(save), file, separators=(",", ":"))
             file.flush()
             os.fsync(file.fileno())
         _ = fresh.replace(path)
     finally:
         fresh.unlink(missing_ok=True)
-
-
-class _Item(TypedDict):
-    seed: int
-    difficulty: str
-    potential: int
 
 
 class _Save(TypedDict):
@@ -73,9 +72,17 @@ class _Save(TypedDict):
     wins: int
     runs: int
     purse: dict[str, int]
-    items: list[_Item]
-    mixing: NotRequired[StoredMixing]  # a save from before mixing has none
-    run: NotRequired[StoredRun | None]  # nor one from before the Crucible a run
+    items: list[StoredItem]
+    mixing: StoredMixing
+    run: StoredRun | None
+    name: NotRequired[str]  # a save from before there were several saves has none
+    dry: NotRequired[int]  # nor one from before an item was certain
+    played: NotRequired[str]
+    upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
+    mastered: NotRequired[list[str]]
+    opened: NotRequired[list[str]]
+    playing_as: NotRequired[StoredTaken | None]  # nor one from before the battles of the past were kept
+    battles: NotRequired[list[StoredFought]]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -92,13 +99,67 @@ def _save(raw: _Save) -> Save:
         potential_max=int(raw["potential_max"]),
         won=int(raw["won"]),
         lost=int(raw["lost"]),
+        dry=int(raw.get("dry", 0)),
         wins=int(raw["wins"]),
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
-        items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
-        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
-        run=run(stored) if (stored := raw.get("run")) else None,
+        items=tuple(map(item, raw["items"])),
+        playing_as=taken(had) if (had := raw.get("playing_as")) else None,
+        battles=tuple(map(fought, raw.get("battles", []))),
+        mixing=mixing(raw["mixing"]),
+        run=run(stored) if (stored := raw["run"]) else None,
+        name=str(raw.get("name", "")),
+        played=str(raw.get("played", "")),
+        upgrades={str(key): int(value) for key, value in raw.get("upgrades", {}).items()},
+        mastered=tuple(str(each) for each in raw.get("mastered", ())),
+        opened=tuple(str(each) for each in raw.get("opened", ())),
     )
+
+
+class OtherVersionError(ValueError):
+    """The save is of another version of Crucible."""
+
+
+class NewerVersionError(OtherVersionError):
+    """The save is of a later version than this program writes. It is not touched: a newer program opens it."""
+
+
+# What reading a damaged save can end in.
+DAMAGE = (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError)
+
+
+def parse(content: bytes) -> Save:
+    """Make the save that stands in the content of a file.
+
+    Raises:
+        OtherVersionError: it is of another version. Any other of `DAMAGE`: it is damaged.
+    """
+    raw = cast("object", json.loads(content))
+    if not isinstance(raw, dict):
+        raise TypeError("No save.")
+    found = in_todays_form(cast("dict[str, object]", raw))
+    return carried(found, _save(cast("_Save", cast("object", found))))
+
+
+def in_todays_form(raw: dict[str, object]) -> dict[str, object]:
+    """Give what a file holds without its version, as a save of today would hold it.
+
+    Raises:
+        OtherVersionError: it is of a version that is not read.
+    """
+    found = dict(raw)
+    version = found.pop("version", None)
+    if type(version) is int and version > VERSION:
+        raise NewerVersionError("A newer version.")
+    if type(version) is not int or version not in READABLE:
+        raise OtherVersionError("Another version.")
+    if version not in _FIRST_FORM:
+        return found
+    # The civilization that was played is the main one, and no screen could open a run then.
+    before = cast("dict[str, object]", found.get("mixing", {}))
+    kept: dict[str, object] = {"civ": before.get("civ", FIRST), "mixes": [], "raised": {}, "beaten": {}}
+    kept["unlocked"] = before.get("unlocked", [])
+    return {**found, "mixing": kept, "run": None}
 
 
 def _set_aside(path: Path, why: str) -> Loaded:
@@ -121,11 +182,10 @@ def read(path: Path) -> Loaded:
     except OSError as error:
         return Loaded(None, f"The save cannot be opened: {error}")
     try:
-        raw = cast("object", json.loads(content))
-        if not isinstance(raw, dict):
-            return _set_aside(path, "is damaged")
-        if cast("dict[str, object]", raw).get("version") != VERSION:
-            return _set_aside(path, "is of another version of Crucible")
-        return Loaded(_save(cast("_Save", cast("object", raw))))
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+        return Loaded(parse(content))
+    except NewerVersionError:
+        return Loaded(None, "This save was made by a newer Crucible. It is left as it is. Update the program.")
+    except OtherVersionError:
+        return _set_aside(path, "is of another version of Crucible")
+    except DAMAGE:
         return _set_aside(path, "is damaged")

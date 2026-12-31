@@ -1,0 +1,24 @@
+@import "../tokens.css";
+
+.purse {
+  display: flex;
+  gap: var(--space-4);
+}
+.purse-one {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--purse-one);
+  font-size: var(--text-large);
+}
+/* By the figures and not by the line, so that they stand in the middle of the row. */
+.purse-one b {
+  text-box: trim-both cap alphabetic;
+}
+.purse-one i,
+.purse-one img {
+  flex: none;
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+  object-fit: contain;
+}

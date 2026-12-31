@@ -7,18 +7,23 @@ from crucible.civs.load import BadDataError, load
 from crucible.civs.model import Piece
 from crucible.goals import GOALS
 from crucible.maps.archetypes import ARCHETYPES
-from crucible.maps.dials import words as dial_words
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Rolled, Side
+from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
-from crucible.melee.worth import estimate, worth
-from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat
+from crucible.screen.corners import corners
+from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat, Share
 
 A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
 UNSAID = "What it does is not written yet."
-LOSS = "A loss pays a little Glory, if you really fought."
-LEAST_SHARE = 0.05  # of a step, so that the word of the bars is the word of the step
+PAYS = "Each fallen enemy pays one of"
+WIN = "A win pays two more."
+NAMES: dict[str, tuple[RewardKind, str, str]] = {
+    "glory": ("glory", "Glory", "Glory"),
+    "shards": ("shard", "Shards", "Shards"),
+    "item": ("item", "Item", "an item"),
+}
 
 
 def art(civ: str) -> str:
@@ -61,29 +66,24 @@ class Cards:
     def _global(self, chosen: Chosen) -> Modifier:
         return self._modifiers((chosen,), lowers=chosen.points < 0)[0]
 
-    def _share(self, found: Rolled) -> float:
-        """Say how full the bars are: a fifth for each step that was passed, and the way through this one."""
-        value, starts = worth(found, self._prices), self._prices.steps
-        step = sum(value >= start for start in starts)
-        low = starts[step - 1] if step else 0
-        high = starts[step] if step < len(starts) else 2 * low
-        through = (value - low) / (high - low)
-        return (step + max(LEAST_SHARE, min(1.0, through))) / (len(starts) + 1)
+    def _certain(self, dry: int) -> str:
+        """Say how near the item is that comes for sure."""
+        more = self._prices.item_certain_after - dry
+        if more <= 0:
+            return "Your next win surely brings one."
+        return f"After {more} more {'win' if more == 1 else 'wins'} without one, the next surely brings one."
 
-    def _reward(self, found: Rolled) -> Reward:
-        said = estimate(found, self._prices)
-        crowns: tuple[RewardKind, ...] = ("crown",) if worth(found, self._prices) >= self._prices.crown_every else ()
-        return Reward(
-            share=self._share(found),
-            raised=", ".join(said.raised) or "Nothing",
-            lowered=", ".join(said.lowered) or "Nothing",
-            about=("A guess, until enough battles are played",),
-            kinds=("glory", "shard", *crowns, "item"),
-            loss=LOSS,
+    def _reward(self, found: Rolled, dry: int) -> Reward:
+        weights = draw_weights(found, self._prices)
+        tips = {"item": self._certain(dry)}
+        shares = tuple(
+            Share(NAMES[key][0], NAMES[key][1], weight, tips.get(key, "")) for key, weight in weights.items()
         )
+        often = [NAMES[key][2] for key in sorted(weights, key=lambda key: -weights[key])]
+        return Reward(PAYS, shares, f"Most often {', then '.join(often)}", WIN)
 
-    def board(self, found: Rolled) -> Board:
-        """Give the battle as the table shows it."""
+    def board(self, found: Rolled, dry: int = 0) -> Board:
+        """Give the battle as the table shows it. `dry` counts the wins in a row without an item."""
         spec = field_map.spec(found)
         archetype = ARCHETYPES[spec.archetype]
         goal = GOALS[found.goal]
@@ -96,13 +96,13 @@ class Cards:
             number=found.number,
             map=archetype.name,
             map_art=spec.archetype,
-            dials=dial_words(archetype.dials, spec.dials),
-            goal=Goal(goal.name, goal.text, goal.art),
+            corners=corners(goal, archetype.dials, spec.dials),
+            goal=Goal(goal.name, goal.text),
             side=_side(found),
             globals=tuple(self._global(each) for each in found.globals),
             boons=self._modifiers(found.boons, lowers=True),
             seats=(*ally, *enemies),
-            reward=self._reward(found),
+            reward=self._reward(found, dry),
         )
 
 

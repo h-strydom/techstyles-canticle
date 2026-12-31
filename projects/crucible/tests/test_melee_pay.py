@@ -4,14 +4,17 @@ from dataclasses import replace
 from itertools import pairwise
 
 import pytest
-from melee_battles import POOL, PRICES, battle, boon, curse
+from melee_battles import POOL, battle, boon, curse
+from melee_battles import PRICES as LIVE
 
 from crucible.melee.model import Chosen, Enemy, Rolled, Setup, Side
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.roll import roll
-from crucible.melee.worth import Step, estimate, worth
+from crucible.melee.worth import worth
 
+# What a draw is comes apart from the region that some of its Shards count for, which test_store holds.
+PRICES = replace(LIVE, region_chance=0.0)
 ROLLED = [
     roll(POOL, PRICES, Setup(seed, DIFFICULTIES[seed % len(DIFFICULTIES)], potential=seed % 3, number=seed))
     for seed in range(1, 401)
@@ -21,14 +24,22 @@ ROLLED = [
 def amounts(rewards: list[Reward]) -> dict[str, int]:
     found: dict[str, int] = {}
     for each in rewards:
-        found[each.kind] = found.get(each.kind, 0) + each.amount
+        kind = "shards" if each.kind == "region" else each.kind  # Shards of a region are Shards all the same
+        found[kind] = found.get(kind, 0) + each.amount
     return found
 
 
+# The kinds are fixed, and the amounts large enough that rounding does not show.
+FIXED = replace(
+    PRICES, draw={"glory": 1, "shards": 0, "item": 0}, win_sure={"shards": 1, "item": 0}, glory=800.0, shards=160.0
+)
+NO_POTENTIAL = replace(FIXED, item_per_potential=0)
+
+
 def pays_no_less(harder: Rolled, easier: Rolled) -> bool:
-    more, less = amounts(won(harder, PRICES)), amounts(won(easier, PRICES))
+    more, less = amounts(won(harder, NO_POTENTIAL)), amounts(won(easier, NO_POTENTIAL))
     return worth(harder, PRICES) >= worth(easier, PRICES) and all(
-        more.get(kind, 0) >= less.get(kind, 0) for kind in ("glory", "shards", "crowns")
+        more.get(kind, 0) >= less.get(kind, 0) for kind in ("glory", "shards")
     )
 
 
@@ -73,102 +84,64 @@ def test_the_points_tell_a_duel_from_one_against_four() -> None:
 
 
 def test_rolling_for_a_cheap_battle_earns_no_better_rate() -> None:
-    """Glory, shards and Crowns are at most in proportion to the worth, so only harder battles pay better."""
+    """A draw of Glory or shards is never more than the worth times its rate, so only harder battles pay better."""
     for each in ROLLED:
-        value, paid = worth(each, PRICES), amounts(won(each, PRICES))
-        assert paid["glory"] <= max(1, value * PRICES.glory)
-        assert paid.get("shards", 0) <= value * PRICES.shards
-        assert paid.get("crowns", 0) <= value / PRICES.crown_every
+        value = worth(each, PRICES)
+        for reward in won(each, PRICES):
+            assert reward.kind != "glory" or reward.amount <= max(1, value * PRICES.glory)
+            assert reward.kind != "shards" or reward.amount <= max(1, value * PRICES.shards)
     cheapest, dearest = min(ROLLED, key=lambda r: worth(r, PRICES)), max(ROLLED, key=lambda r: worth(r, PRICES))
-    assert amounts(won(dearest, PRICES))["glory"] > 10 * amounts(won(cheapest, PRICES))["glory"]
+    assert amounts(won(dearest, FIXED))["glory"] > 10 * amounts(won(cheapest, FIXED))["glory"]
 
 
-def glory(rewards: list[Reward]) -> int:
-    return amounts(rewards).get("glory", 0)
+def fallen(count: int, of: int) -> tuple[bool, ...]:
+    return (True,) * count + (False,) * (of - count)
 
 
-def fallen(count: int) -> tuple[float, ...]:
-    return (1.0,) * count
-
-
-def loss(rolled: Rolled, broken: tuple[float, ...]) -> list[Reward]:
-    """Pay a loss in which each enemy that is wholly broken was also defeated."""
-    return lost(rolled, PRICES, broken=broken, defeated=tuple(part == 1.0 for part in broken))
-
-
-def test_a_loss_pays_more_the_further_the_enemies_were_broken_and_less_than_the_win() -> None:
+def test_each_fallen_enemy_pays_one_draw_in_a_lost_battle_too() -> None:
     for each in ROLLED:
-        enemies, win = len(each.enemies), glory(won(each, PRICES))
-        ladder = [(part / 4,) * enemies for part in range(5)] + [fallen(count) for count in range(enemies)]
-        ladder.sort(key=lambda broken: (broken.count(1.0), sum(broken)))
-        paid = [glory(loss(each, broken)) for broken in ladder]
-        assert all(amount < win for amount in paid)
-        by_fallen = [glory(loss(each, fallen(count))) for count in range(enemies)]
-        by_part = [glory(lost(each, PRICES, broken=(part / 10,) * enemies)) for part in range(11)]
-        assert by_fallen == sorted(by_fallen)
-        assert by_part == sorted(by_part)
+        enemies = len(each.enemies)
+        for count in range(enemies + 1):
+            paid = lost(each, PRICES, defeated=fallen(count, enemies))
+            assert [reward.by for reward in paid] == list(range(count))
 
 
-def test_resigning_and_a_killed_villager_pay_nothing() -> None:
-    for enemies in (1, 7):
-        assert lost(battle(enemies), PRICES, broken=()) == []
-        assert lost(battle(enemies), PRICES, broken=(0.0,) * enemies) == []
-        assert lost(battle(enemies), PRICES, broken=(0.01,)) == []
+def test_a_win_pays_for_every_enemy_and_two_more() -> None:
+    for each in ROLLED:
+        paid = won(each, PRICES)
+        of_the_fallen = [reward for reward in paid if reward.by is not None]
+        assert of_the_fallen == lost(each, PRICES, defeated=fallen(len(each.enemies), len(each.enemies)))
+        more = [reward for reward in paid if reward.by is None]
+        assert len(more) == 2
+        assert any(reward.kind in ("shards", "item") for reward in more)
 
 
-def test_what_is_no_part_of_an_enemy_is_not_paid_for() -> None:
-    assert lost(battle(1), PRICES, broken=(float("nan"),)) == []
-    assert lost(battle(1), PRICES, broken=(-3.0,)) == []
-    assert lost(battle(1), PRICES, broken=(9.0, 9.0)) == lost(battle(1), PRICES, broken=(1.0,))
+def test_shards_are_of_a_beaten_enemy_and_crowns_never_come_from_a_battle() -> None:
+    for each in ROLLED:
+        paid = won(each, PRICES)
+        of_the_fallen = [reward for reward in paid if reward.kind == "shards" and reward.by is not None]
+        assert [reward.civ for reward in of_the_fallen] == [
+            each.enemies[reward.by or 0].civ for reward in of_the_fallen
+        ]
+        assert all(reward.civ in {e.civ for e in each.enemies} for reward in paid if reward.kind == "shards")
+        assert not any(reward.kind == "crowns" for reward in paid)
 
 
-def test_a_loss_stays_under_half_of_a_plain_duel_while_fewer_than_half_fell() -> None:
-    plain = glory(won(battle(1), PRICES))
-    for enemies in range(1, 8):
-        big = battle(enemies, difficulty="extreme")
-        few = (enemies - 1) // 2
-        for broken in (fallen(count) + (0.99,) * (enemies - count) for count in range(few + 1)):
-            assert glory(loss(big, broken)) < plain / 2
-    assert glory(loss(battle(7, difficulty="extreme"), fallen(4))) > plain / 2
+def test_after_enough_wins_without_an_item_the_next_brings_one() -> None:
+    for each in ROLLED:
+        assert any(reward.item for reward in won(each, PRICES, dry=PRICES.item_certain_after))
+    assert not all(any(reward.item for reward in won(each, PRICES)) for each in ROLLED)
 
 
-def test_a_lost_duel_that_was_fought_pays_a_little() -> None:
-    for difficulty in DIFFICULTIES:
-        duel = battle(1, difficulty=difficulty)
-        win = glory(won(duel, PRICES))
-        for part in (0.15, 0.5, 0.99):
-            assert 0 < glory(lost(duel, PRICES, broken=(part,))) <= max(1, win / 5)
+def items(rolled: list[Rolled]) -> int:
+    return sum(reward.item is not None for each in rolled for reward in won(each, PRICES))
 
 
-def test_an_enemy_counts_as_fallen_when_he_is_defeated_and_you_broke_at_least_half_of_him() -> None:
-    big = battle(3, difficulty="extreme")
-    broken = (0.95, 0.9, 0.0)  # a last building may fall after the last measurement
-
-    def paid(defeated: tuple[bool, ...], parts: tuple[float, ...] = broken) -> int:
-        return glory(lost(big, PRICES, broken=parts, defeated=defeated))
-
-    assert paid((True, True, False)) > paid((False, False, False))
-
-
-def test_an_enemy_whom_others_beat_or_who_resigned_does_not_raise_the_pay() -> None:
-    big = battle(3, difficulty="extreme")
-    for part in (0.0, 0.3, 0.49):
-        broken = (0.95, part, part)
-        beaten = lost(big, PRICES, broken=broken, defeated=(False, True, True))
-        assert beaten == lost(big, PRICES, broken=broken, defeated=(False, False, False))
+def test_potential_brings_more_items() -> None:
+    assert items([replace(each, potential=20) for each in ROLLED]) > items(
+        [replace(each, potential=0) for each in ROLLED]
+    )
 
 
 def test_a_battle_pays_the_same_each_time() -> None:
     assert all(won(each, PRICES) == won(each, PRICES) for each in ROLLED)
-
-
-def test_the_estimate_steps_up_with_the_worth_and_says_why() -> None:
-    ordered = sorted(ROLLED, key=lambda r: worth(r, PRICES))
-    steps = [list(Step).index(estimate(each, PRICES).step) for each in ordered]
-    assert steps == sorted(steps)
-    assert set(steps) == set(range(len(Step)))
-    plain = estimate(battle(1), PRICES)
-    helped = estimate(replace(battle(3), ally="Britons", boons=(boon(),)), PRICES)
-    assert len(helped.raised) > len(plain.raised)
-    assert len(helped.lowered) == 2
-    assert not any(str(boon().points) in reason for reason in helped.lowered)

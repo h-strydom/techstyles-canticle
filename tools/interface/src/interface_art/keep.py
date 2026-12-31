@@ -107,6 +107,12 @@ CIVILISATIONS = (
 )
 # The game has another name for these.
 IN_THE_GAME = {"berbers": "berber", "hindustanis": "indians", "maya": "mayans"}
+# The icon of each civilisation's Castle unit, by the number that the game gives it.
+CASTLE_UNITS = (
+    *(35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 50, 97, 99, 105, 106, 108, 110, 114, 117, 133),
+    *(190, 191, 195, 197, 230, 231, 232, 233, 249, 251, 252, 253, 355, 356, 369, 370, 385, 386, 389),
+    *(390, 405, 407, 408, 432, 434, 436, 461, 463, 543, 545, 549, 904, 906, 908),
+)
 PICTURES: dict[str, Picture] = {
     **{f"civs/{name}": _civilisation(IN_THE_GAME.get(name, name)) for name in CIVILISATIONS},
     "maps/arabia": _map("arabia"),
@@ -114,12 +120,62 @@ PICTURES: dict[str, Picture] = {
     "maps/black-forest": _map("black-forest"),
     "modes/regicide": Picture(f"{RESOURCES}/gamemode/button_image_regicide.png", 176),
     "modes/conquest": Picture(f"{RESOURCES}/Icons/victory.png", 176),
+    "modes/sudden_death": Picture(f"{RESOURCES}/gamemode/button_image_sudden_death.png", 176),
+    # The signs round the map of a rolled battle.
+    "signs/walls": _icon("buildings", "031_stone_wall.DDS", 128),
+    "signs/palisade": _icon("buildings", "030_palisade.DDS", 128),
+    "signs/gate": _icon("buildings", "036_gate.DDS", 128),
+    "signs/ponds": _icon("buildings", "013_dock_1.DDS", 128),
+    "signs/resources": Picture(f"{RESOURCES}/Icons/resources.png", 112),
+    "signs/gold": Picture(f"{RESOURCES}/ingame/icons/tribute_gold.png", 112),
+    "signs/wood": Picture(f"{RESOURCES}/ingame/icons/tribute_wood.png", 112),
+    "signs/meat": Picture(f"{RESOURCES}/ingame/icons/tribute_food.png", 112),
     "icons/crown": Picture(f"{RESOURCES}/campaign/campaign_selection/campaign_icons/crown_gold.png", 64),
     "items/boots": _icon("tech", "067_tracking.DDS", 128),
     "items/compass": _icon("tech", "004_cartography.DDS", 128),
     "items/jerkin": _icon("tech", "116_gambesons.dds", 128),
     "items/glass": _icon("tech", "033_unique_tech_castle.DDS", 128),
-    "tech/u46": _icon("units", "046_50730.DDS", 64),
+    **{f"tech/u{number}": _icon("units", f"{number:03d}_*", 64) for number in CASTLE_UNITS},
+    # The sign of a unique technology of the Castle Age and of the Imperial Age.
+    "tech/t33": _icon("tech", "033_*", 64),
+    "tech/t107": _icon("tech", "107_*", 64),
+    # The upgrades of the Glory Store.
+    **{f"store/{name}": _icon("icons", f"tribute_{name}.png", 104) for name in ("food", "wood", "gold", "stone")},
+    "store/villager": _icon("buildings", "028_*", 104),
+    "store/house": _icon("buildings", "034_*", 104),
+    "store/sheep": _icon("units", "096_*", 104),
+    "store/population": _icon("tech", "110_bloodlines.DDS", 104),
+    "store/town_center": _icon("buildings", "055_krepost.DDS", 104),
+    "store/guard": _icon("units", "008_*", 104),
+    "store/strongholds": _icon("tech", "103_hoardings.DDS", 104),
+    "store/barracks": _icon("buildings", "002_barracks_1.DDS", 104),
+    "store/mason": _icon("buildings", "034_house.DDS", 104),
+    "store/tithes": _icon("tech", "003_banking.DDS", 104),
+    "store/plunder": _icon("tech", "189_raider.dds", 104),
+    "store/trade": _icon("buildings", "089_mule_cart.dds", 104),
+    "store/diplomat": _icon("tech", "003_banking.DDS", 104),
+    "store/lore": _icon("tech", "058_guilds.DDS", 104),
+    "store/cradle": _icon("tech", "124_supplies.DDS", 104),
+    "store/archery_range": _icon("buildings", "001_archery_range_3.DDS", 104),
+    "store/stable": _icon("buildings", "024_stable_3.DDS", 104),
+    "store/siege_workshop": _icon("buildings", "022_siege_workshop_2.DDS", 104),
+    "store/castle": _icon("buildings", "007_castle.DDS", 104),
+    "store/monastery": _icon("buildings", "012_monastery_4.DDS", 104),
+    "store/dock": _icon("buildings", "015_dock_3.DDS", 104),
+    "store/age": Picture(f"{TEXTURES}/menu/techtree/techtree_feudal age.png", 104),
+    "store/blacksmith": _icon("buildings", "005_blacksmith_2.DDS", 104),
+    "store/university": _icon("buildings", "033_university.DDS", 104),
+    "store/scriptorium": _icon("tech", "108_heresy.DDS", 104),
+    "store/squires": _icon("tech", "080_squires.DDS", 104),
+    "store/guild": _icon("tech", "017_forging.DDS", 104),
+    "store/sickle": _icon("tech", "001_heavy_plow.DDS", 104),
+    "store/woodcutting": _icon("buildings", "040_lumber_camp.DDS", 104),
+    "store/mining": _icon("buildings", "039_mining_camp.DDS", 104),
+    "store/resources": Picture(f"{RESOURCES}/Icons/resources.png", 104),
+    "store/farm": _icon("buildings", "035_farm.DDS", 104),
+    "store/cartography": _icon("tech", "004_cartography.DDS", 104),
+    "store/trowel": _icon("tech", "058_guilds.DDS", 104),
+    "store/faith": _icon("tech", "011_faith.DDS", 104),
     "menu/background": Picture(f"{RESOURCES}/mainmenu/mainmenu_bg.jpg", 1600),
 }
 
@@ -129,7 +185,9 @@ def keep(installation: Path, folder: Path) -> list[str]:
     for name, picture in PICTURES.items():
         target = folder / f"{name}.webp"
         target.parent.mkdir(parents=True, exist_ok=True)
-        with Image.open(installation / picture.source) as image:
+        # A star stands for the part of a file name that only the game knows.
+        source = min(installation.glob(picture.source), default=installation / picture.source)
+        with Image.open(source) as image:
             small = image.convert("RGBA")
             small.thumbnail((picture.size, picture.size), Image.Resampling.LANCZOS)
             small.save(target, "WEBP", quality=80, method=6)

@@ -10,7 +10,7 @@ type Much = "a little" | "plainly" | "a lot";
 const AMOUNT: Record<Much, string> = { "a little": " a little", plainly: "", "a lot": " a lot" };
 
 /** A Global falls on everyone. It can raise the reward, lower it or leave it. */
-export type GlobalModifier = { kind: "global"; name: string; text: string; when?: string } & (
+type GlobalModifier = { kind: "global"; name: string; text: string; when?: string } & (
   | { raises?: Much; lowers?: never }
   | { lowers: Much; raises?: never }
 );
@@ -81,17 +81,6 @@ export function Sign({ kind }: { kind: ModifierKind }): ReactNode {
   );
 }
 
-/** The word of a kind with its sign, as a heading for a group of modifiers. */
-export function KindName({ kind, note }: { kind: ModifierKind; note?: string }): ReactNode {
-  return (
-    <span className={`kind-name kind-${kind}`}>
-      <Sign kind={kind} />
-      <span>{NAMES[kind]}</span>
-      {note === undefined ? null : <small>{note}</small>}
-    </span>
-  );
-}
-
 /** One modifier. What it does stands in its tooltip. */
 export function Modifier(modifier: ModifierProps): ReactNode {
   const { kind, name, text } = modifier;
@@ -105,29 +94,5 @@ export function Modifier(modifier: ModifierProps): ReactNode {
       <Sign kind={kind} />
       <span>{name}</span>
     </Hint>
-  );
-}
-
-/** Stands where there could be a modifier and there is none. */
-export function NoModifier({ text }: { text: string }): ReactNode {
-  return <span className="no-modifier">{text}</span>;
-}
-
-/** The bar of what is Global. */
-export function ForEveryone({
-  note = "for everyone",
-  modifiers,
-}: {
-  note?: string;
-  modifiers: readonly GlobalModifier[];
-}): ReactNode {
-  return (
-    <div className="for-everyone">
-      <KindName kind="global" note={note} />
-      {modifiers.length === 0 ? <NoModifier text="Nothing this time" /> : null}
-      {modifiers.map((modifier) => (
-        <Modifier key={modifier.name} {...modifier} />
-      ))}
-    </div>
   );
 }

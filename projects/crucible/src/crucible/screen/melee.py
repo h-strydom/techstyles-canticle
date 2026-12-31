@@ -1,28 +1,35 @@
 """The Grand Melee as the screen asks for it. It holds the save, and writes it after each change."""
 
 import threading
+from collections.abc import Callable
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
-from crucible.melee import progress, save_file
+import logbook
+from crucible import melee_log
+from crucible.civs.origins import origins
+from crucible.melee import field_map, glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
+from crucible.melee.entries import ALL, entries
+from crucible.melee.fought import Taken
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.melee.yours import yours
+from crucible.melee.unlock import RefusedError, unlock
+from crucible.melee.yours import Yours, castle_unit, yours
+from crucible.mixing.have import have, play_as
 from crucible.mixing.stock import Stock
-from crucible.screen import result
+from crucible.screen import history, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Match, Own, Pretended, Screen
+from crucible.screen.values import Entry, Glory, History, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
-# How far each enemy is broken in a made-up loss after a fight.
-PRETENDED_FIGHT = 0.6
 
 
 @final
@@ -44,6 +51,7 @@ class Melee:
         self._sample, self._stock = sample, stock
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
+        melee_log.opened(path, self._save, self._notice)
         self._unwritten = ""  # why the last write failed
         self._writable = loaded.save is not None
         shown = self._save.current or self._save.previous
@@ -52,22 +60,104 @@ class Melee:
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
+        self._written: Yours | None = None  # what the battle that is out was written with, as far as we know
+        self._fought: Rolled | None = None  # the battle of that result, to be played again if wanted
         self._left: View | None = None  # what the game said at an end without a winner
         self._pretended_left: View | None = None  # the same, made up
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
         if pool.opponents:
             self._ahead.prepare(self._save.potential_max)
 
+    @property
+    def sample(self) -> bool:
+        """Whether this is made-up data, of which nothing goes to the game."""
+        return self._sample
+
+    @property
+    def stock(self) -> Stock | None:
+        """What can be given of the pieces."""
+        return self._stock
+
+    def change(self, make: Callable[[Save], Save]) -> tuple[Save, str]:
+        """Change the save, for another screen of the same player. Give it, and what he has to be told."""
+        with self._lock:
+            made = make(self._save)
+            if made != self._save:
+                self._keep(made)
+            return self._save, self._unwritten or self._notice
+
+    def _mine(self) -> Yours:
+        return yours(self._save.mixing, self._stock, have(self._save.mixing, frozenset()).finest)
+
+    def _battle_mine(self) -> Yours:
+        """Give what of yours goes into a battle now."""
+        return glory.with_upgrades(self._mine(), self._save)
+
     def _keep(self, save: Save) -> None:
+        melee_log.changed(self._save, save)
         self._save = save
         if not self._writable:
             return
         try:
             save_file.write(save, self._path)
         except OSError as error:
+            logbook.failure("save not written", error, file=self._path)
             self._unwritten = f"Your save could not be written: {error}"
         else:
             self._unwritten = ""
+
+    def kept(self) -> Save:
+        """Give the save as it is now."""
+        return self._save
+
+    def history(self) -> History:
+        """Give the battles of the past, as the screen shows them."""
+        with self._lock:
+            return history.history(self._save, datetime.now().astimezone())
+
+    def label(self, name: str, played: str) -> str:
+        """Change what the save is called, and when it was last opened. Say if that could not be written."""
+        with self._lock:
+            self._keep(replace(self._save, name=name, played=played))
+            return self._unwritten
+
+    def opened(self, *names: str) -> Screen:
+        """Take note that these entries were opened, and give the table."""
+        with self._lock:
+            fresh = tuple(name for name in names if name in ALL and name not in self._save.opened)
+            if fresh:
+                self._keep(replace(self._save, opened=(*self._save.opened, *fresh)))
+            return self._shown()
+
+    def shop(self) -> Shop:
+        """Give the Store of this save."""
+        with self._lock:
+            return store.shop(self._save, self._prices.unlock_cost)
+
+    def unlock(self, civ: str) -> Shop:
+        """Buy a civilization for Shards, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(unlock(self._save, civ, self._prices.unlock_cost))
+            except RefusedError as error:
+                said = str(error)
+            return store.shop(self._save, self._prices.unlock_cost, self._unwritten or said)
+
+    def glory(self) -> Glory:
+        """Give the Glory Store of this save."""
+        with self._lock:
+            return store.glory_store(self._save, sample=self._sample)
+
+    def buy(self, upgrade: str) -> Glory:
+        """Buy the next level of an upgrade, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(glory.buy(self._save, upgrade, sample=self._sample))
+            except RefusedError as error:
+                said = str(error)
+            return store.glory_store(self._save, self._unwritten or said, sample=self._sample)
 
     def _roll(self) -> None:
         potential = self._save.potential_max
@@ -75,14 +165,35 @@ class Melee:
             setup = Setup(self._ahead.take(potential), self._difficulty, potential)
             self._keep(progress.roll_next(self._save, self._pool, self._prices, setup))
             self._empty = ""
+            if self._save.current:
+                melee_log.rolled(self._save.current)
         except NothingToOfferError as error:
+            logbook.failure("no roll", error)
             self._empty = f"{error} So no battle can be rolled."
 
+    def _civs(self) -> frozenset[str]:
+        return have(self._save.mixing, frozenset(origins()), all_civs=self._sample).civs
+
     def _own(self) -> Own:
-        mine = yours(self._save.mixing, self._stock)
+        mine = self._mine()
         counted = f"{mine.changed} {'piece' if mine.changed == 1 else 'pieces'} changed."
-        pieces = counted if self._save.mixing.mixes else "Unchanged: mixing has no screen yet."
-        return Own(mine.civ, art(mine.civ), "No items yet.", pieces)
+        pieces = counted if mine.changed else "Unchanged."
+        lock = "" if self._save.playing is None else "A battle is out"
+        return Own(mine.civ, art(mine.civ), castle_unit(mine), pieces, len(self._civs()) > 1, lock)
+
+    def play_as(self, civ: str) -> Screen:
+        """Let another civilization of yours go into battle from now on. Roll and pay stay.
+
+        Raises:
+            ValueError: it is not the player's, or a battle is out.
+        """
+        with self._lock:
+            if self._save.playing is not None:
+                raise ValueError("A battle is out")
+            if civ not in self._civs():
+                raise ValueError(f"Unlock the {civ} first")
+            self._keep(replace(self._save, mixing=play_as(self._save.mixing, civ)))
+            return self._shown()
 
     def _shown(self) -> Screen:
         found = self._save.current
@@ -91,11 +202,13 @@ class Melee:
             notice=self._unwritten or self._notice,
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
-            wins=result.wins(self._save, self._prices),
+            wins=result.wins(self._save, self._prices) if result.RUNS_SHOWN else None,
             own=self._own(),
-            board=self._cards.board(found) if found else None,
+            board=self._cards.board(found, self._save.dry) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
+            menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
+            fought=len(self._save.battles),
         )
 
     def screen(self) -> Screen:
@@ -140,6 +253,9 @@ class Melee:
                 return now
             if found is None:
                 return Match("none", self._sample)
+            # Pressed again while the game loads it: a new mark would leave the match that loads without pay.
+            if now.state == "waiting" and self._save.playing == found and self._written in (None, self._battle_mine()):
+                return replace(now, watch=True)
             try:
                 started = progress.start(self._save)
             except ValueError as error:
@@ -170,14 +286,18 @@ class Melee:
     def _start(self, started: Save, found: Rolled) -> Match:
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark, yours(self._save.mixing, self._stock))
+                battle = battle_of(found, self._pool, started.mark, self._battle_mine())
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             failed = self._session.play(battle=battle).error
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
-        self._keep(started)
+        melee_log.going_out(started.mark, found, self._battle_mine(), self._path)
+        mine = self._mine()
+        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype)
+        self._keep(replace(started, playing_as=had))
+        self._written = self._battle_mine()
         return result.waiting(found.difficulty, sample=self._sample)
 
     def match(self) -> Match:
@@ -190,6 +310,14 @@ class Melee:
         with self._lock:
             self._end = None
             return self._match()
+
+    def put_back(self) -> None:
+        """Let go of a result, and put its battle on the table to be played again."""
+        with self._lock:
+            if self._end and self._fought:
+                self._keep(progress.put_back(self._save, self._fought))
+                self._difficulty = self._fought.difficulty
+                self._end = self._fought = None
 
     def drop(self) -> Match:
         """Give up waiting for the battle that is out, when the game will never say how it ended."""
@@ -221,9 +349,20 @@ class Melee:
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save
-        found = progress.Result(before.mark, won, said.broken, said.difficulty, said.defeated)
+        found = progress.Result(
+            before.mark,
+            won,
+            said.defeated,
+            said.difficulty,
+            played=datetime.now(UTC).isoformat(),
+            report=said.version,
+            length=said.second if said.second > 0 else None,
+            players=said.players,
+        )
         after, rewards = progress.settle(before, found, self._prices)
         self._keep(after)
+        melee_log.settled(before.mark, won, rewards, self._path)
+        self._fought = before.playing
         self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)
         return self._end
 
@@ -233,9 +372,10 @@ class Melee:
             out = self._save.playing
             if not self._sample or out is None:
                 return self._match()
-            fought = (PRETENDED_FIGHT,) * len(out.enemies)
+            # In a made-up loss after a fight the first enemy had fallen.
+            fell = tuple(place == 0 for place in range(len(out.enemies)))
             if outcome == "no result":
-                self._pretended_left = View("no winner", broken=fought)
+                self._pretended_left = View("no winner", defeated=fell)
                 return self._match()
-            fought = fought if outcome == "lost" else ()
-            return self._settle(won=outcome == "won", said=View(outcome, broken=fought))
+            fell = fell if outcome == "lost" else ()
+            return self._settle(won=outcome == "won", said=View(outcome, defeated=fell))

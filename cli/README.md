@@ -20,6 +20,7 @@ You need [uv](https://docs.astral.sh/uv/). In the top folder, type `uv run canti
 | undo the last clear | `put-back` |
 | update, as `git take` does | `update` |
 | set the copy up for development | `setup`, and `dev` lists the commands |
+| see where the [logs](../tools/logbook/README.md) are, or have a copy on a network drive | `logs`, or `logs X:\canticle-logs` |
 
 `--dry-run` changes nothing. `--game FOLDER` names the folder of the game when it is not found, and `--profile NUMBER` your user folder. A name may be a part of the title, with or without capitals, blanks and hyphens. It asks nothing, except before `clear` moves your files.
 

@@ -114,9 +114,14 @@ def script(found: Plan, players: tuple[int, ...], hurt_at: dict[int, tuple[int, 
     text += _readers(found, watched=False)
     if found.watched:
         text += _readers(found, watched=True)
-    text += ["rule crucibleBench", "    active", "    highFrequency", "{", "    int now = xsGetGameTime();"]
+    return "\n".join([*text, *timed("crucibleBench", found.mark, steps)])
+
+
+def timed(name: str, mark: int, steps: dict[int, list[str]]) -> list[str]:
+    """Give the rule of a match: it opens the result file, runs the statements of each second once, and says done."""
+    text = [f"rule {name}", "    active", "    highFrequency", "{", "    int now = xsGetGameTime();"]
     text += ["    if (crucibleStep == 0) {", "        xsCreateFile(false);", f"        xsWriteInt({MAGIC});"]
-    text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({found.mark});", "        xsCloseFile();"]
+    text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({mark});", "        xsCloseFile();"]
     text += ["        crucibleStep = 1;", "    }"]
     for place, (second, body) in enumerate(sorted(steps.items()), start=1):
         text += [f"    if ((crucibleStep == {place}) && (now >= {second})) {{"]
@@ -124,4 +129,4 @@ def script(found: Plan, players: tuple[int, ...], hurt_at: dict[int, tuple[int, 
         if second == max(steps):
             text.append('        xsChatData("Crucible bench: done. You can leave the match.");')
         text += [f"        crucibleStep = {place + 1};", "    }"]
-    return "\n".join([*text, "}", ""])
+    return [*text, "}", ""]

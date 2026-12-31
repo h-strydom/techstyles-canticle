@@ -1,28 +1,40 @@
 """Writes the XS that gives players their pieces. A battle and the test bench put the same text in their scenario."""
 
 from collections.abc import Mapping, Sequence
+from typing import cast
 
-from crucible.give.commands import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift
 
 GIFTS_IN_A_ROW = 20
 _PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
 
 
-def _line(command: Command, player: int, at: tuple[int, int], given: int) -> list[str]:
+# Where a player's gifts stand: the tile where rows of them begin, or the tiles themselves, used in turn.
+type Start = tuple[int, int] | Sequence[tuple[int, int]]
+
+
+def _tile(at: Start, number: int) -> tuple[int, int]:
+    if isinstance(at, tuple):
+        y, x = divmod(number, GIFTS_IN_A_ROW)
+        return cast("int", at[0]) + 2 * x, cast("int", at[1]) + 2 * y
+    return at[number % len(at)]
+
+
+def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
     if isinstance(command, Change):
         value = f"{command.value:.6f}"
-        return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"]
-    places = (divmod(given + i, GIFTS_IN_A_ROW) for i in range(command.count))
+        where = "" if command.place is None else f", {command.place}"
+        return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player}{where});"]
     return [
-        f"xsCreateUnit({command.unit}, {player}, xsVectorSet({at[0] + 2 * x}.5, {at[1] + 2 * y}.5, 0.0));"
-        for y, x in places
+        f"xsCreateUnit({command.unit}, {player}, xsVectorSet({x}.5, {y}.5, 0.0));"
+        for x, y in (_tile(at, given + i) for i in range(command.count))
     ]
 
 
-def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, tuple[int, int]], at_second: int = 0) -> str:
+def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], at_second: int = 0) -> str:
     """Return the XS that gives each player his commands, each once, when he has reached the age.
 
-    `starts` is the tile where a player's gifts begin. Nothing is given before `at_second`.
+    `starts` says where each player's gifts stand. Nothing is given before `at_second`.
     """
     flags: list[str] = []
     functions: list[str] = []
@@ -34,7 +46,7 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, tuple[in
             flags.append(f"bool {flag} = false;")
             body: list[str] = []
             for each in (c for c in all_of_his if c.age == age):
-                body += _line(each, player, starts[player], given)
+                body += line(each, player, starts[player], given)
                 given += each.count if isinstance(each, Gift) else 0
             condition = f"({flag} == false) && (xsPlayerAttribute({player}, cAttributeCurrentAge) >= {age}.0)"
             steps += [f"    if ({condition}) {{", f"        {flag} = true;"]

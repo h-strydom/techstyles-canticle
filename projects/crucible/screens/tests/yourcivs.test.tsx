@@ -1,0 +1,153 @@
+// @vitest-environment happy-dom
+/* Locking a piece in, with a core that can give one: today's can give no unit, so this one is made up. */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { Door } from "../src/door.ts";
+import { saveCalls } from "./home.ts";
+import type { YourCiv, Option, Place, YourCivs } from "../src/values.ts";
+import { YourCivsScreen } from "../src/yourcivs/your-civs.tsx";
+import { button, dialog, press } from "./drive.ts";
+
+const civ = (name: string, owned = true): YourCiv => ({
+  name,
+  art: name.toLowerCase(),
+  owned,
+  changed: false,
+  bonuses: [],
+  units: "",
+  techs: "",
+  team: "",
+});
+
+const UNIT: Place = {
+  key: "britons/longbowman",
+  kind: "uu",
+  label: "Castle unit",
+  name: "Longbowman",
+  text: "Foot Archer",
+  tag: "archer",
+  tag_name: "Archer",
+  civ: "Britons",
+  art: "britons",
+  picture: "u41",
+  swapped: false,
+  fixed: false,
+  shut: false,
+  level: "normal",
+  tiers: [],
+  age: "",
+  next: null,
+};
+
+const YOURS: YourCivs = {
+  sample: false,
+  notice: "",
+  civ: "Britons",
+  art: "britons",
+  civs: [civ("Britons"), civ("Franks"), civ("Goths", false)],
+  changes: [],
+  used: 0,
+  limit: 1,
+  crowns: 0,
+  shards: 0,
+  any_age: false,
+  places: [UNIT],
+  lost_art: "why",
+};
+
+const option = (name: string, of: string, more: Partial<Option> = {}): Option => ({
+  key: `${of}/${name}`,
+  civ: of,
+  name,
+  text: "Infantry",
+  tag: "infantry",
+  tag_name: "Infantry",
+  picture: "",
+  own: false,
+  current: false,
+  lock: "",
+  ...more,
+});
+
+const OPTIONS = [
+  option("Longbowman", "Britons", { own: true, current: true, key: "britons/longbowman" }),
+  option("Axeman", "Franks"),
+  option("Huskarl", "Goths", { lock: "Unlock the Goths first" }),
+];
+
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
+let root: Root;
+
+async function open(more: Partial<Door>): Promise<void> {
+  const door: Door = {
+    ...saveCalls(),
+    screen: never,
+    opened: never,
+    roll: never,
+    back: never,
+    difficulty: never,
+    play: never,
+    match: never,
+    pretend: never,
+    seen: never,
+    replay: never,
+    history: never,
+    playAs: never,
+    drop: never,
+    again: never,
+    takeLoss: never,
+    yourCivs: async () => YOURS,
+    chooseCiv: never,
+    options: async () => OPTIONS,
+    swap: never,
+    setAge: never,
+    improve: never,
+    ...more,
+  };
+  document.body.innerHTML = "<div></div>";
+  root = createRoot(document.querySelector("div") ?? document.body);
+  await act(async () => root.render(<YourCivsScreen door={door} />));
+  await press(document.querySelector<HTMLElement>(".yc-tile") ?? document.body);
+}
+
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+});
+
+const tile = (name: string): HTMLElement =>
+  document.querySelector(`.tile span[title="${name}"]`)?.closest("button") ?? button(name);
+
+const lockIn = (): HTMLButtonElement => document.querySelector(".yc-pickinfo button") ?? button("no lock");
+
+test("a piece of another civilisation is locked in, and the screen goes back", async () => {
+  const swap = vi.fn<Door["swap"]>(async () => ({ ...YOURS, used: 1 }));
+  await open({ swap });
+  expect(lockIn().getAttribute("aria-disabled")).toBe("true");
+  await press(tile("Franks"));
+  await press(lockIn());
+  expect(swap).toHaveBeenCalledWith(UNIT.key, "Franks/Axeman");
+  expect(document.querySelector(".yc-civbox")).not.toBeNull();
+});
+
+test("a locked piece says why, and cannot be pressed", async () => {
+  const swap = vi.fn<Door["swap"]>(never);
+  await open({ swap });
+  await press(tile("Goths"));
+  expect(lockIn().textContent).toContain("Unlock the Goths");
+  await press(lockIn());
+  expect(swap).not.toHaveBeenCalled();
+});
+
+test("a swap that the core refuses is told, and the place stays open", async () => {
+  await open({ swap: () => Promise.reject(new Error("No swaps left")) });
+  await press(tile("Franks"));
+  await press(lockIn());
+  expect(dialog()?.textContent).toContain("No swaps left");
+  expect(document.querySelector(".yc-pickinfo")).not.toBeNull();
+});

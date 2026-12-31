@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Tip } from "./tip.tsx";
 import "./frame.css";
 
-/** A place of the menu can be opened, or says why it cannot. */
-export type MenuEntry = { label: string; count?: { number: number; of: string } } & (
+/** A place of the menu can be opened, or says why it cannot. `fresh` marks one that was not opened yet. */
+export type MenuEntry = { label: string; count?: { number: number; of: string }; fresh?: boolean } & (
   | { onOpen: () => void; current?: boolean; unavailable?: never }
   | { unavailable: string; onOpen?: never; current?: never }
 );
@@ -20,7 +20,16 @@ function Count({ number, of }: { number: number; of: string }): ReactNode {
   );
 }
 
-function Entry({ label, count, onOpen, current, unavailable }: MenuEntry): ReactNode {
+function Fresh(): ReactNode {
+  return (
+    <span className="menu-count">
+      <span aria-hidden="true">!</span>
+      <span className="unseen">new</span>
+    </span>
+  );
+}
+
+function Entry({ label, count, fresh, onOpen, current, unavailable }: MenuEntry): ReactNode {
   const item = {
     type: "button",
     className: "menu-entry",
@@ -39,6 +48,7 @@ function Entry({ label, count, onOpen, current, unavailable }: MenuEntry): React
           </span>
           {/* The count sits on the corner, so the name keeps its room and its place. */}
           {count === undefined ? null : <Count {...count} />}
+          {count === undefined && fresh === true ? <Fresh /> : null}
         </button>
       )}
     </Tip>
@@ -50,12 +60,15 @@ export function Frame({
   title,
   note,
   entries,
+  last,
   foot,
   children,
 }: {
   title: string;
   note: string;
   entries: readonly MenuEntry[];
+  /** Stands apart below the others, such as Exit. */
+  last?: MenuEntry;
   foot?: ReactNode;
   children: ReactNode;
 }): ReactNode {
@@ -69,6 +82,11 @@ export function Frame({
         {entries.map((entry) => (
           <Entry key={entry.label} {...entry} />
         ))}
+        {last === undefined ? null : (
+          <div className="menu-end">
+            <Entry {...last} />
+          </div>
+        )}
         {foot === undefined ? null : <div className="menu-foot">{foot}</div>}
       </nav>
       <main className="stage">

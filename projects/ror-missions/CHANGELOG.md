@@ -20,6 +20,24 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+## 1214 - 2026-12-31
+
+### Added
+
+- The Crucible is ready to try: Grand Melee against up to seven opponents. Double-click `crucible.cmd`.
+- `canticle`, `git take` and the Crucible write log files into `logs`, for reporting faults.
+- `uv run canticle logs FOLDER` has a copy of the logs put into another folder too.
+- `uv run canticle status` says how much is kept in `canticle-kept`.
+
+### Changed
+
+- Glory of Greece, Voices of Babylon and Yamato are on the mod site; subscribe there to play them.
+
+### Fixed
+
+- Removing or updating a campaign keeps a copy only if you changed a file, and clears away earlier needless copies.
+- `uv run canticle remove` says first what it removed.
+
 ## 1130 - 2026-12-31
 
 ### Added

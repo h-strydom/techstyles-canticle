@@ -111,6 +111,8 @@ KNOWN_FILES = frozenset(
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
         # A player double-clicks it on Windows. It only starts the command `canticle`; `private` and `secrets` read it.
         "canticle.cmd",
+        # The same for the command `crucible`.
+        "crucible.cmd",
         # `git take` runs it with git's own sh. It only starts the install command (decision 0020).
         "after-take.sh",
     }
@@ -154,6 +156,8 @@ MAY_USE = {
 
 # BOR-5. The one folder for the games' own art.
 GAME_ART = "borrowed/game-art/"
+# LAY-7, decision 0044. The one folder for the letters of our screens. Like the art, it is in no package.
+FONT = "borrowed/tex-gyre-pagella/"
 MISSION_FILES = "borrowed/aoe1-de/"
 # BOR-7: everything that may be there. A mission is text in our own form, so no scenario with an AI in it can come.
 MISSION_FILES_ALLOWED = re.compile(

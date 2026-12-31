@@ -12,7 +12,8 @@ from crucible.melee.battle_of import battle_of
 from crucible.melee.pay import won as melee_pay
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
-from crucible.mixing import civs
+from crucible.melee.yours import yours
+from crucible.mixing.model import Mixing
 from crucible.run import progress
 from crucible.run.rules import Rules
 
@@ -129,7 +130,7 @@ def test_every_card_and_every_battle_can_be_given_to_the_game(pieces: Rules) -> 
 
 def test_picks_hold_for_this_run_only(pieces: Rules) -> None:
     assert pieces.stock
-    mine = civs.create(opened(2, pieces), pieces.stock, pieces.mixing, "Britons")
+    mine = opened(2, pieces)
     save = mine
     for _ in range(3):
         save = progress.play(save)
@@ -152,3 +153,10 @@ def test_every_pick_of_a_run_has_three_cards() -> None:
             assert save.run
             assert len(save.run.cards) == 3
             save = progress.pick(save, save.run.stage, 0)
+
+
+def test_a_run_with_nothing_mixed_is_played_with_the_civilization_of_the_game(pieces: Rules) -> None:
+    save = progress.play(replace(opened(1, pieces), mixing=Mixing(civ="Maya")))
+    assert save.run
+    mixing = save.run.mixing
+    assert yours(mixing, pieces.stock).civ == "Maya"

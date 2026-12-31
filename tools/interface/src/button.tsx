@@ -10,12 +10,22 @@ export type ButtonProps = {
   look?: "main" | "quiet" | "big";
   /** Every label that this button can show, so that it keeps one width. */
   sizedFor?: readonly string[];
+  /** In a dialog, the focus starts here and not on the button that comes first. */
+  first?: boolean;
 } & (
   | { onPress: () => void; hint?: string; unavailable?: never }
   | { unavailable: string; onPress?: never; hint?: never }
 );
 
-export function Button({ label, look = "main", sizedFor = [], onPress, hint, unavailable }: ButtonProps): ReactNode {
+export function Button({
+  label,
+  look = "main",
+  sizedFor = [],
+  first = false,
+  onPress,
+  hint,
+  unavailable,
+}: ButtonProps): ReactNode {
   const note = unavailable ?? hint;
   const content = <Steady now={label} all={sizedFor} />;
   const press = {
@@ -23,6 +33,7 @@ export function Button({ label, look = "main", sizedFor = [], onPress, hint, una
     className: `button ${look}`,
     "aria-disabled": unavailable !== undefined,
     onClick: onPress,
+    "data-first": first ? true : undefined,
   } as const;
   return (
     <Tip title={note}>

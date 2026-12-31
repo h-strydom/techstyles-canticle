@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
+import logbook
 from ror_missions.build import build
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
@@ -20,7 +21,7 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.install import InstallError, Wishes, install, published_reminders
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
-from ror_missions.news import news, remember_installed, still_installed
+from ror_missions.news import ROOT, news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.release import ReleaseError, release
 from ror_missions.sight_ways import save as save_sight_ways
@@ -320,6 +321,7 @@ def _installed(wishes: Wishes) -> int:
         if not wishes.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
+        logbook.failure("not installed", problem)
         why = " ".join(str(problem).split())
         print(f"Not installed: {why} When that is put right, run `git take` again. {still_installed()}".rstrip())
         return 0
@@ -366,6 +368,21 @@ def _run(options: _Options) -> int:
     for line in facts(one_mission(options.installation, options.campaign, options.number)):
         print(line)
     return 0
+
+
+def run() -> int:
+    """Run the command as typed. An install writes a log, whether `git take`, `canticle` or the player started it."""
+    words = tuple(sys.argv[1:])
+    if words[:1] != ("install",):
+        return main()
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
+    name = "take" if "--after-take" in words else "install"
+    _ = logbook.start(name, ROOT / "logs", logbook.version(ROOT), words=words)
+    logbook.keep_output()
+    code = main()
+    logbook.event("exit", code=code)
+    return code
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

@@ -2,7 +2,7 @@
    Sizes are in em, and the root size follows the window, so 1280x720 and 1600x900 share one layout. */
 :root {
   --root-size: clamp(13px, min(1.78vh, 1vw), 20px);
-  --font: "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", Georgia, serif;
+  --font: "TeX Gyre Pagella", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 
   /* Text */
   --ink: #2a1d0e;
@@ -13,6 +13,7 @@
   --text-large: 1.2em;
   --text-figure: 1.45em;
   --text-title: 1.75em;
+  --text-page: 2.1em;
   --text-logo: 2.9em;
 
   /* Parchment */
@@ -23,6 +24,7 @@
   --off: #d9c9a0;
   --off-ink: #4a3a22;
   --edge: #b8862b;
+  --edge-tile: #d8c597;
   --edge-dark: #8a6a2e;
   --gold: #d4a64a;
   --gold-bright: #f0c75a;
@@ -36,6 +38,7 @@
   --action-ink: #ffe9b4;
   --action-off-ink: #cdb48a;
   --chosen: #8e1a11;
+  --chosen-ground: #f6e3b0;
   --passed: #c8704a;
 
   /* Dark grounds */
@@ -61,6 +64,7 @@
   --line: 1px;
   --line-strong: 2px;
   --line-frame: 3px;
+  --stripe: 0.35em;
   --focus: 3px solid #1f5f9a;
   --focus-gap: 2px;
   --round: 1em;
@@ -83,6 +87,12 @@
   --stepper-bar: 0.7em;
   --slot-tall: 4.2em;
   --slot-short: 2.6em;
+  --name-width: 16em;
+  --meter: 0.35em;
+  --blocks: 0.5em;
+  --shelves-side: 25em;
+  --ware-picture: 5em;
+  --ware-price: 4em;
   --dialog: 32em;
   --dialog-wide: 64em;
   --tip-width: 22em;

@@ -7,14 +7,17 @@ run. Lost battles end the run, as many as `data/run.json` says, and what was won
 from dataclasses import replace
 
 from crucible.battle import new_mark
+from crucible.civs.model import VERSIONS
+from crucible.melee.glory import with_upgrades
 from crucible.melee.model import Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.progress import Result, paid_into
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.melee.yours import FIRST, Yours, yours
-from crucible.mixing.model import Mix, Mixing
+from crucible.melee.yours import Yours, yours
+from crucible.mixing.have import have, main_civ
+from crucible.mixing.model import Mixing
 from crucible.run.deal import deal
 from crucible.run.lapsed import Changes, LapsedError, adjusted
 from crucible.run.model import Run
@@ -59,9 +62,17 @@ def set_difficulty(save: Save, difficulty: str) -> Save:
 
 
 def _own_civilization(mixing: Mixing) -> Mixing:
-    """Give the mix that is in use, or the civilization that everybody starts with, apart from the other mixes."""
-    mix = mixing.mixes[mixing.current] if mixing.mixes else Mix(FIRST)
-    return Mixing(seed=mixing.seed, mixes=(mix,), owned=mixing.owned)
+    """Give your version of your main civilization, apart from the others."""
+    civ = main_civ(mixing)
+    mix = mixing.of(civ)
+    # A borrowed piece comes as far as Finer Pieces lets it, also here.
+    finest = VERSIONS.index(have(mixing, frozenset()).finest)
+    borrowed = {swap.piece for swap in mix.swaps}
+    raised = {
+        key: VERSIONS[min(VERSIONS.index(version), finest)] if key in borrowed else version
+        for key, version in mixing.raised.items()
+    }
+    return replace(mixing, civ=civ, mixes=(mix,), raised=raised, beaten={}, unlocked=(), main="")
 
 
 def play(save: Save) -> Save:
@@ -99,7 +110,7 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
     battle = with_boons(run.battles[run.stage], run)
     found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}")
-    return found, yours(mixing, rules.stock), changes
+    return found, with_upgrades(yours(mixing, rules.stock), save), changes
 
 
 def withdraw(save: Save, rules: Rules) -> Save:
@@ -127,15 +138,8 @@ def pick(save: Save, stage: int, place: int) -> Save:
 
 
 def _share(rewards: list[Reward], percent: int) -> list[Reward]:
-    """Give the part of the Grand Melee's pay that a run pays. An item is whole or not at all."""
-    found: list[Reward] = []
-    for each in rewards:
-        amount = each.amount if each.item else each.amount * percent // 100
-        if each.kind == "glory":
-            amount = max(1, amount)
-        if amount:
-            found.append(replace(each, amount=amount))
-    return found
+    """Give the part of the Grand Melee's pay that a run pays. An item is whole, and nothing drops to nothing."""
+    return [each if each.item else replace(each, amount=max(1, each.amount * percent // 100)) for each in rewards]
 
 
 def _ended(save: Save) -> Save:
@@ -151,7 +155,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
     if not result.won:
-        full = lost(battle, rules.prices, broken=result.broken, defeated=result.defeated)
+        full = lost(battle, rules.prices, defeated=result.defeated)
         rewards = _share(full, rules.run.pay_percent)
         paid = paid_into(save, rewards)
         if run.lost + 1 >= rules.run.losses_to_end:
@@ -162,6 +166,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
         rewards.append(Reward("item", 1, item=Item(run.seed, easiest, battle.potential)))
+        rewards.append(Reward("crowns", rules.run.crowns[easiest]))
         return _ended(paid_into(save, rewards)), rewards
     after = replace(after, cards=cards(rules, after))
     return paid_into(replace(save, run=after), rewards), rewards

@@ -1,0 +1,33 @@
+.tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-bottom: var(--line-frame) solid var(--chosen);
+}
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control);
+  cursor: pointer;
+  font-size: var(--text-large);
+  font-variant: small-caps;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+  border-bottom: 0;
+}
+.tabs button + button {
+  border-left: 0;
+}
+.tabs span {
+  text-box: trim-both cap alphabetic;
+}
+.tabs button:hover {
+  background: var(--raised);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--action-ink);
+  background: var(--action);
+  border-color: var(--chosen);
+}

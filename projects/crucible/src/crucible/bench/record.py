@@ -7,12 +7,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict, cast
 
-from crucible.bench import fresh, result
+from crucible.bench import castle, castle_judge, fresh, result
 from crucible.bench.fresh import StaleError
 from crucible.bench.judge import PROVEN, WRONG, Verdict, judge, uncaught
 from crucible.bench.plan import Plan, Stored, as_stored, from_stored
 from crucible.civs.load import DATA, Catalogue
 from crucible.civs.offer import digest
+from crucible.give.commands import UndeliverableError
+from crucible.give.sent import sent
 from crucible.give.take import effects_of
 
 RECORDS = "projects/crucible/proofs"
@@ -20,7 +22,7 @@ RECORDS = "projects/crucible/proofs"
 
 class _Record(TypedDict):
     game: str
-    plan: Stored
+    plan: dict[str, object]
     values: list[tuple[int, int, float]]
 
 
@@ -36,12 +38,15 @@ class TrapError(Exception):
     """A trap of the match did not come out wrong."""
 
 
-def match_name(plan: Plan, verdict: Verdict) -> str:
+type AnyPlan = Plan | castle.CastlePlan
+
+
+def match_name(plan: AnyPlan, verdict: Verdict) -> str:
     """Give what a result file calls the match of one version. Only a proven one is written this way."""
     return f"bench-{plan.mark} {verdict.subject.key} {verdict.subject.version}"
 
 
-def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, data: Path) -> None:
+def _write_proofs(plan: AnyPlan, verdicts: list[Verdict], game: str, date: str, data: Path) -> None:
     folder = data / "proofs"
     for verdict in (v for v in verdicts if v.what in (PROVEN, WRONG)):
         subject = verdict.subject
@@ -72,13 +77,41 @@ def _write_proofs(plan: Plan, verdicts: list[Verdict], game: str, date: str, dat
 type _Borne = set[tuple[str, str, str, str]]  # match, delivery, targets and game
 
 
+def _judged(catalogue: Catalogue, plan: AnyPlan, values: result.Values) -> tuple[list[Verdict], str]:
+    """Give the verdicts, and why nothing of the match can be believed, if so."""
+    if isinstance(plan, castle.CastlePlan):
+        blind = castle_judge.blind(plan, values)
+        return castle_judge.judge(
+            plan, values
+        ), f"A player with nothing could train: {', '.join(blind)}" if blind else ""
+    verdicts = judge(catalogue, plan, values)
+    said = "; ".join(
+        f"{v.subject.key} {v.subject.version} ({'not given' if v.subject.withheld else 'shifted'}): {v.what}"
+        for v in uncaught(verdicts)
+    )
+    return verdicts, f"A trap did not come out wrong: {said}" if said else ""
+
+
+def _as_given(catalogue: Catalogue, verdict: Verdict) -> bool:
+    """Say whether this one was given as a battle gives it now. A castle match tries more than one way."""
+    try:
+        now = sent(catalogue, effects_of(catalogue.piece(verdict.subject.key), verdict.subject.version))
+    except (UndeliverableError, KeyError):
+        return False
+    return now.delivered == verdict.subject.delivered
+
+
 def _borne(catalogue: Catalogue, path: Path) -> _Borne:
     """Give what a record bears out."""
     kept = cast("_Record", json.loads(path.read_text(encoding="utf-8")))
-    plan = from_stored(kept["plan"])
+    plan: AnyPlan = (
+        castle.from_stored(cast("castle.Stored", cast("object", kept["plan"])))
+        if kept["plan"].get("kind") == castle.KIND
+        else from_stored(cast("Stored", cast("object", kept["plan"])))
+    )
     values = {(line, stage): value for line, stage, value in kept["values"]}
-    verdicts = judge(catalogue, plan, values)
-    if uncaught(verdicts):
+    verdicts, unbelieved = _judged(catalogue, plan, values)
+    if unbelieved:
         return set()
     return {
         (match_name(plan, v), v.subject.delivered, v.subject.targets, kept["game"])
@@ -106,7 +139,7 @@ def unbacked(catalogue: Catalogue, repository: Path) -> list[str]:
     return found
 
 
-def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Places) -> list[Verdict]:
+def record(catalogue: Catalogue, plan: AnyPlan, file: Path, game: str, places: Places) -> list[Verdict]:
     """Judge a result file, keep what it said in the repository and write the proofs.
 
     Raises:
@@ -122,13 +155,9 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
         )
     content = file.read_bytes()
     values = result.read(content, plan.mark)
-    verdicts = judge(catalogue, plan, values)
-    if missed := uncaught(verdicts):
-        said = "; ".join(
-            f"{v.subject.key} {v.subject.version} ({'not given' if v.subject.withheld else 'shifted'}): {v.what}"
-            for v in missed
-        )
-        raise TrapError(f"A trap did not come out wrong, so this match proves nothing. {said}")
+    verdicts, unbelieved = _judged(catalogue, plan, values)
+    if unbelieved:
+        raise TrapError(f"This match proves nothing. {unbelieved}")
     date = datetime.fromtimestamp(file.stat().st_mtime, UTC).date().isoformat()
     kept = {
         # First, so that looking a match up does not read through all the numbers.
@@ -136,7 +165,7 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
         "game": game,
         "date": date,
         "file": hashlib.sha256(content).hexdigest(),
-        "plan": as_stored(plan),
+        "plan": castle.as_stored(plan) if isinstance(plan, castle.CastlePlan) else as_stored(plan),
         "values": [[line, stage, value] for (line, stage), value in sorted(values.items())],
         "others": [
             {"piece": v.subject.key, "version": v.subject.version, "what": v.what, "why": v.why}
@@ -147,5 +176,5 @@ def record(catalogue: Catalogue, plan: Plan, file: Path, game: str, places: Plac
     path = places.repository / RECORDS / f"bench-{plan.mark}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     _ = path.write_text(json.dumps(kept, separators=(",", ":")) + "\n", encoding="utf-8")
-    _write_proofs(plan, verdicts, game, date, places.data)
+    _write_proofs(plan, [v for v in verdicts if _as_given(catalogue, v)], game, date, places.data)
     return verdicts

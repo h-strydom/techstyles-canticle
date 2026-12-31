@@ -2,7 +2,7 @@
 
 Source: Age of Empires II: Definitive Edition, Steam, an installed copy of the owner
 Version: build 26272505
-Date: 2026-12-29
+Date: 2026-12-31
 
 The command `uv run interface-art INSTALLATION borrowed/game-art` of [tools/interface](../../tools/interface/README.md) made everything here but this file and the notice. Why it is here: [decision 0007](../../standards/decisions/0007-game-art-is-in-the-repository.md). Each picture is shrunk and saved as WebP.
 
@@ -13,7 +13,13 @@ Since 2026-12-29 the command uses Pillow 13.0.0, which makes `modes/regicide` an
 | `civs/` | Shields of civilisations |
 | `maps/` | Pictures of maps |
 | `modes/`, `icons/` | The sign of a goal, and the crown |
+| `signs/` | What a roll has in the corners of its map |
 | `items/`, `tech/` | Icons of technologies and units, for items and pieces |
+| `store/` | Icons of the upgrades in the Glory Store of Crucible |
 | `menu/` | The picture behind the side menu |
 
-It holds only what the catalogue of the shared parts shows. The command also names what the screens of Crucible show, which its next run brings. A screen that needs more adds it to the command.
+On 2026-12-31 the shields of the other civilisations came from the same build, for the New game screen of Crucible.
+
+On 2026-12-31 the icons of the owner's new list for the Glory Store came from the same build, and three icons that no upgrade has any more were removed.
+
+It holds only what the catalogue and the screens of Crucible show. A screen that needs more adds it to the command, and a new run brings it. Files that were here before stay as they are.

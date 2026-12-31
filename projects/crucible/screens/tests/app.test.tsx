@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../src/app.tsx";
 import { type Door, openDoor } from "../src/door.ts";
 import type { Board, Match, Modifier, Screen } from "../src/values.ts";
+import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
 const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
@@ -15,21 +16,39 @@ const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
   lowers: false,
 });
 
+const corner = (title: string, art = ""): Board["corners"][number] => ({
+  title,
+  name: `${title} word`,
+  more: "",
+  lines: [`${title} word`],
+  art,
+});
+
 const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  dials: ["Ponds"],
-  goal: { name: "Conquer", text: "Defeat every enemy", art: "nothing" },
+  corners: [corner("Goal", "nothing"), corner("Layout"), corner("Resources"), corner("Landmark")],
+  goal: { name: "Conquer", text: "Defeat every enemy" },
   side: "You have an ally",
   globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],
   boons: [curse("Head start", "")],
   seats: [
     { civ: "Britons", art: "britons", ally: true, curses: [] },
-    { civ: "Franks", art: "franks", ally: false, curses: [curse("One"), curse("Two", ""), curse("Three")] },
+    {
+      civ: "Franks",
+      art: "franks",
+      ally: false,
+      curses: [curse("One"), curse("Two", ""), curse("Three"), curse("Four")],
+    },
     { civ: "Goths", art: "goths", ally: false, curses: [] },
   ],
-  reward: { share: 0.5, raised: "up", lowered: "down", about: [], kinds: ["glory"], loss: "A little." },
+  reward: {
+    title: "Each pays",
+    shares: [{ kind: "glory", name: "Glory", weight: 1, tip: "" }],
+    odds: "Glory",
+    win: "Two more",
+  },
 };
 
 const SCREEN: Screen = {
@@ -38,10 +57,12 @@ const SCREEN: Screen = {
   difficulties: ["Easiest", "Hard"],
   difficulty: 0,
   wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2 },
-  own: { name: "Britons", art: "britons", items: "No items.", pieces: "Unchanged." },
+  own: { name: "Britons", art: "britons", unit: "Longbowman", pieces: "Unchanged.", change: false, lock: "" },
   board: BOARD,
   empty: "",
   can_bring_back: false,
+  menu: [],
+  fought: 0,
 };
 
 const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
@@ -49,6 +70,7 @@ const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
   sample: false,
   title: state,
   lines: [],
+  fallen: [],
   paid: [],
   wins: null,
   watch: false,
@@ -59,19 +81,32 @@ const out = (state: Match["state"], more: Partial<Match> = {}): Match => match(s
 const title = (): string | undefined => dialog()?.querySelector("h2")?.textContent ?? undefined;
 const seen = async (): Promise<Match> => match("none");
 
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
 function fake(more: Partial<Door> = {}): Door {
   const screen = async (): Promise<Screen> => SCREEN;
   const none = async (): Promise<Match> => match("none");
   const calls = { screen, roll: screen, back: screen, difficulty: screen };
   return {
+    ...saveCalls(),
+    history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
     ...calls,
     play: none,
     match: none,
     pretend: none,
     seen: none,
+    replay: none,
     drop: none,
     again: none,
+    opened: screen,
     takeLoss: none,
+    yourCivs: never,
+    playAs: never,
+    chooseCiv: never,
+    options: never,
+    swap: never,
+    setAge: never,
+    improve: never,
     ...more,
   };
 }
@@ -82,6 +117,7 @@ async function open(door: Door): Promise<string> {
   document.body.innerHTML = "<div></div>";
   root = createRoot(document.querySelector("div") ?? document.body);
   await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
   return document.body.textContent;
 }
 
@@ -99,10 +135,10 @@ afterEach(() => {
 
 test("a full table names each of a seat's curses, shown or counted", async () => {
   const page = await open(fake());
-  for (const name of ["One", "Two", "Three", "Head start", "Dear", "Cheap", "Your ally", "No curse"]) {
+  for (const name of ["One", "Two", "Three", "Four", "Head start", "Dear", "Cheap", "Your ally", "No curse"]) {
     expect(page).toContain(name);
   }
-  expect(document.querySelectorAll(".seat-curses .modifier")).toHaveLength(1);
+  expect(document.querySelectorAll(".modifier.kind-curse")).toHaveLength(2);
 });
 
 test("an answer is only told to be on its way after half a second", async () => {
@@ -144,7 +180,7 @@ test("a call that fails is told, and so is what the core has to say", async () =
 });
 
 test("a result that arrives after the dialog was closed is not missed", async () => {
-  const answers = [out("playing"), match("won", { paid: [{ kind: "item", amount: 1, of: "" }] })];
+  const answers = [out("playing"), match("won", { paid: [{ kind: "item", amount: 1, name: "An item" }] })];
   const later = vi.fn<Door["match"]>(async () => answers.shift() ?? match("none"));
   await open(fake({ play: async () => out("waiting"), match: later }));
   await press(button("Play this map"));
@@ -153,7 +189,7 @@ test("a result that arrives after the dialog was closed is not missed", async ()
   await wait(1000);
   await wait(1000);
   expect(dialog()?.textContent).toContain("item");
-  await press(button("Roll the next map"));
+  await press(button("Next map"));
   expect(dialog()).toBeNull();
 });
 
@@ -175,7 +211,7 @@ test("a battle that cannot be played says so in a sentence", async () => {
 
 test("an answer of another form is not taken", async () => {
   vi.useRealTimers();
-  Object.assign(window, { pywebview: { api: { screen: async () => ({ board: 3 }) } } });
+  Object.assign(window, { pywebview: { api: { home: 1, screen: async () => ({ board: 3 }) } } });
   await expect(openDoor().screen()).rejects.toThrow("screen");
   await expect(openDoor().roll()).rejects.toThrow("roll");
 });
@@ -184,7 +220,7 @@ test("the screens wait until the window offers its calls", async () => {
   Object.assign(window, { pywebview: undefined });
   const asked = openDoor().match();
   await wait(10);
-  Object.assign(window, { pywebview: { api: { screen: 1, match: async () => match("none") } } });
+  Object.assign(window, { pywebview: { api: { home: 1, match: async () => match("none") } } });
   window.dispatchEvent(new Event("pywebviewready"));
   await expect(asked).resolves.toEqual(match("none"));
 });
@@ -248,4 +284,83 @@ test("a battle that the game will never finish can be given up", async () => {
   await press(button("Give up on this battle"));
   expect(dialog()).toBeNull();
   expect(drop).toHaveBeenCalledTimes(1);
+});
+
+const entries = (): string[] => [...document.querySelectorAll("nav .menu-label")].map((each) => each.textContent);
+
+test("the menu of a new save has the table and the saves alone", async () => {
+  await open(fake());
+  expect(entries()).toEqual(["Grand Melee", "Saves"]);
+});
+
+test("an entry that the save has is marked until it is opened", async () => {
+  const menu = [
+    { id: "your_civs", new: false },
+    { id: "store", new: true },
+    { id: "glory", new: true },
+  ];
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, menu });
+  const opened = vi.fn<Door["opened"]>(screen);
+  await open(fake({ screen, opened }));
+  expect(entries()).toEqual(["Grand Melee", "Your Civs", "Store", "Saves"]);
+  expect(document.querySelectorAll("nav .menu-count")).toHaveLength(1);
+  await press(button("Store"));
+  expect(entries()).toEqual(["Glory Store", "Back"]);
+  expect(opened).toHaveBeenCalledWith("store", "glory");
+});
+
+test("three curses fit a place, and only more than that are counted", async () => {
+  const seats = [{ civ: "Franks", art: "franks", ally: false, curses: [curse("One"), curse("Two"), curse("Three")] }];
+  await open(fake({ screen: async () => ({ ...SCREEN, board: { ...BOARD, seats } }) }));
+  expect(document.querySelectorAll(".modifier.kind-curse")).toHaveLength(3);
+  expect(document.querySelector(".place-more")).toBeNull();
+});
+
+test("an open History page is read again when a result arrived, also on the same battle of the table", async () => {
+  let fought = 1;
+  const history = vi.fn<Door["history"]>(async () => ({ won: "", kept: "", battles: [], statistics: [] }));
+  const later = async (): Promise<Match> => (fought > 1 ? match("won") : out("playing"));
+  const menu = [{ id: "history", new: false }];
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, fought, menu });
+  await open(fake({ screen, history, play: async () => out("waiting"), match: later, seen }));
+  await press(button("Play this map"));
+  await press(button("Back to the table"));
+  await press(button("History"));
+  expect(history).toHaveBeenCalledTimes(1);
+  fought = 2;
+  await wait(1000);
+  await wait(1000);
+  await press(button("Next map"));
+  expect(history).toHaveBeenCalledTimes(2);
+});
+
+test("play cannot be pressed again while the battle is written, and the words say so", async () => {
+  const play = vi.fn<Door["play"]>(never);
+  await open(fake({ play }));
+  await press(button("Play this map"));
+  await press(button("Play this map"));
+  await wait(1000);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(button("Play this map").getAttribute("aria-disabled")).toBe("true");
+  expect(document.querySelector(".melee-busy")?.textContent).toContain("Writing");
+});
+
+test("another of your civilisations is picked on the grid, and the table comes back with it", async () => {
+  const one = { art: "", owned: true, changed: false, bonuses: [], units: "", techs: "", team: "" };
+  const civs = [
+    { ...one, name: "Britons" },
+    { ...one, name: "Goths" },
+  ];
+  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, limit: 1, crowns: 0, shards: 0 };
+  const yourCivs = async () => ({ ...nothing, civ: "Britons", civs, any_age: false, places: [], lost_art: "" });
+  const mine = { ...SCREEN.own, change: true };
+  const playAs = vi.fn<Door["playAs"]>(async () => ({ ...SCREEN, own: { ...mine, name: "Goths" } }));
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, own: mine });
+  await open(fake({ screen, yourCivs, playAs }));
+  await press(button("Change your civilisation"));
+  const goths = document.querySelector<HTMLElement>('.tile span[title="Goths"]')?.closest("button");
+  await press(goths ?? button("Goths"));
+  await press(button("Play the Goths"));
+  expect(playAs).toHaveBeenCalledWith("Goths");
+  expect(document.querySelector(".melee")).not.toBeNull();
 });

@@ -1,11 +1,15 @@
-"""Mixed civilizations and what the player owns for them, as plain values."""
+"""Each civilization of the player in his version of it, and what he has for it, as plain values."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from crucible.record import Record
+
+FIRST = "Britons"  # what everybody starts with
+
 
 @dataclass(frozen=True)
-class Swap:
+class Swap(Record):
     """A piece that stands in the slot of one of the civilization's own pieces."""
 
     base: str  # the key of the own piece, which names the slot
@@ -13,33 +17,43 @@ class Swap:
 
 
 @dataclass(frozen=True)
-class Mix:
-    """A civilization with pieces of others. `swaps` are in the order in which they were put in."""
+class Moved(Record):
+    """A unique technology slot that is researched in another age than its piece says."""
+
+    base: str
+    age: str
+
+
+@dataclass(frozen=True)
+class Mix(Record):
+    """The player's version of a civilization. `swaps` are in the order in which they were put in."""
 
     civ: str
     swaps: tuple[Swap, ...] = ()
+    moved: tuple[Moved, ...] = ()
 
 
 @dataclass(frozen=True)
-class Deal:
-    """A card of the offer: a piece in the version that taking it gives."""
+class Mixing(Record):
+    """All that the save keeps of the player's civilizations.
 
-    piece: str
-    version: str
-
-
-@dataclass(frozen=True)
-class Mixing:
-    """All that the save keeps of mixing.
-
-    Owned pieces count for every mix. The offer stays until a card is taken or it is rolled again, also after a
-    restart, and `number` tells it from all others, so that it is paid for only once.
+    There is one version of each civilization. `raised` holds the best version of a piece that he improved, `beaten`
+    the best of each that an enemy had whom he beat, and `unlocked` the civilizations that he has besides the main one.
+    No enemy has a higher version yet, so nothing writes `beaten`.
     """
 
-    seed: int = 0
+    civ: str = FIRST  # the one that was chosen last on Your Civs, which is changed there
     mixes: tuple[Mix, ...] = ()
-    current: int = 0
-    owned: Mapping[str, str] = field(default_factory=dict[str, str])  # the best version of each piece
-    offer: tuple[Deal, ...] = ()
-    number: int = 0
-    swaps_used: int = 0
+    raised: Mapping[str, str] = field(default_factory=dict[str, str])
+    beaten: Mapping[str, str] = field(default_factory=dict[str, str])
+    unlocked: tuple[str, ...] = ()
+    main: str = ""  # the civilization that goes into battle, if it is another than `civ`
+
+    def of(self, civ: str) -> Mix:
+        """Give the version of a civilization, the unchanged one if nothing was done to it."""
+        return next((each for each in self.mixes if each.civ == civ), Mix(civ))
+
+    def keeping(self, mix: Mix) -> tuple[Mix, ...]:
+        """Give the versions with this one in place of the one of its civilization."""
+        others = tuple(each for each in self.mixes if each.civ != mix.civ)
+        return (*others, mix) if mix.swaps or mix.moved else others

@@ -9,6 +9,7 @@ members = [
     "crucible",
     "first-tests",
     "interface-art",
+    "logbook",
     "matches",
     "orders",
     "ror-missions",
@@ -80,6 +81,7 @@ name = "canticle"
 version = "0.1.0"
 source = { editable = "cli" }
 dependencies = [
+    { name = "logbook" },
     { name = "prompt-toolkit" },
     { name = "questionary" },
     { name = "ror-missions" },
@@ -88,6 +90,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "logbook", editable = "tools/logbook" },
     { name = "prompt-toolkit", specifier = ">=3.0.53" },
     { name = "questionary", specifier = ">=2.1.1" },
     { name = "ror-missions", editable = "projects/ror-missions" },
@@ -230,6 +233,7 @@ version = "0.1.0"
 source = { editable = "projects/crucible" }
 dependencies = [
     { name = "aoe2scenarioparser" },
+    { name = "logbook" },
     { name = "pillow" },
     { name = "pywebview" },
     { name = "scenarios" },
@@ -244,6 +248,7 @@ build = [
 [package.metadata]
 requires-dist = [
     { name = "aoe2scenarioparser", specifier = "==0.9.9" },
+    { name = "logbook", editable = "tools/logbook" },
     { name = "pillow", specifier = ">=13,<14" },
     { name = "pywebview", specifier = "==6.2.1" },
     { name = "scenarios", editable = "tools/scenarios" },
@@ -378,6 +383,11 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/88/9a/115f0689c64c79149961c7008be7c203ed50fcf51cded5d8068828cb896b/jscpd-5.4.4-py3-none-win_amd64.whl", hash = "sha256:37e70cd7ffa1d0bdd2b06bebe53363261e52e5670fffad4b4ad1c5f214c20084", size = 18599610, upload-time = "2026-12-17T17:15:17.325Z" },
     { url = "https://files.pythonhosted.org/packages/a1/16/3a1202a392017af73b7ff9263d6472d924943efd99aae0b8cb5c33b6cf99/jscpd-5.4.4-py3-none-win_arm64.whl", hash = "sha256:74342c262fccae0bb4f4bba076f92a3a50936190470382b098609bc8e980b935", size = 17666389, upload-time = "2026-12-17T17:15:20.361Z" },
 ]
+
+[[package]]
+name = "logbook"
+version = "0.1.0"
+source = { editable = "tools/logbook" }
 
 [[package]]
 name = "lz4"
@@ -814,6 +824,7 @@ version = "0.1.0"
 source = { editable = "projects/ror-missions" }
 dependencies = [
     { name = "genieutils-py" },
+    { name = "logbook" },
     { name = "lz4" },
     { name = "miniaudio" },
     { name = "pillow" },
@@ -825,6 +836,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "genieutils-py", specifier = ">=0.1.2" },
+    { name = "logbook", editable = "tools/logbook" },
     { name = "lz4", specifier = ">=4.4" },
     { name = "miniaudio", specifier = ">=1.73" },
     { name = "pillow", specifier = ">=13" },

@@ -49,7 +49,7 @@ def _missing(mod: Path) -> None:
 
 
 def _changed(mod: Path) -> None:
-    write(mod, BUILT[:1], "mine")
+    write(mod, BUILT[1:2], "mine")
 
 
 def _from_before(mod: Path) -> None:

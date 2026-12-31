@@ -9,6 +9,7 @@ members = [
     "projects/ror-missions",
     "research/first-tests",
     "tools/interface",
+    "tools/logbook",
     "tools/matches",
     "tools/orders",
     "tools/scenarios",
@@ -63,6 +64,7 @@ extraPaths = [
     "projects/crucible/tests",
     "projects/ror-missions/tests",
     "research/first-tests/tests",
+    "tools/logbook/tests",
     "tools/matches/tests",
     "tools/techtree/tests",
 ]

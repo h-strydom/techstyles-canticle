@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from canticle import checkout, clearing, registry
 from canticle.asker import Asker, Choice
+from canticle.logs import logs
 from canticle.options import TYPED, Options
 from canticle.parts import State
 from canticle.status import status
@@ -18,6 +19,7 @@ ENTRIES = (
     Choice("put-back", "Put back what was cleared"),
     Choice("update", "Update"),
     Choice("setup", "Set up for development"),
+    Choice("logs", "Where the logs are"),
     Choice("leave", "Leave"),
 )
 KINDS = {
@@ -91,7 +93,13 @@ def _set_up(_ask: Asker, options: Options) -> bool:
 
 
 # Each says whether the status may have changed.
+def _logs(_ask: Asker, _options: Options) -> bool:
+    _ = logs()
+    return False
+
+
 DOERS: dict[str, Callable[[Asker, Options], bool]] = {
+    "logs": _logs,
     "install": _install,
     "remove": _remove,
     "clear": _clear,

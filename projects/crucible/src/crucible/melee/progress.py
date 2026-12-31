@@ -3,12 +3,14 @@
 from dataclasses import dataclass, replace
 
 from crucible.battle import new_mark
-from crucible.melee.model import Setup
+from crucible.melee.fought import Fought, Taken
+from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.save import Save
+from crucible.report import Tally
 
 
 @dataclass(frozen=True)
@@ -17,9 +19,12 @@ class Result:
 
     mark: int
     won: bool
-    broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed: 0 nothing, 1 he fell
+    defeated: tuple[bool, ...] = ()  # for each enemy, whether he fell while you stood
     difficulty: str = ""  # as the game was played, or nothing when it did not say
-    defeated: tuple[bool, ...] = ()  # for each enemy, whether he is, by whoever
+    played: str = ""  # when the result was seen
+    report: int = 0  # the version of the report that said it
+    length: int | None = None
+    players: tuple[Tally, ...] = ()
 
 
 def roll_next(save: Save, pool: Pool, prices: Prices, setup: Setup) -> Save:
@@ -42,6 +47,16 @@ def bring_back(save: Save) -> Save:
     if save.previous is None:
         return save
     return replace(save, current=save.previous, previous=save.current)
+
+
+def put_back(save: Save, battle: Rolled) -> Save:
+    """Put a battle that was played on the table again, to be played once more: the same map and the same enemies.
+
+    It counts as a new battle, so it is paid with draws of its own. With the old ones, a battle that brought an item
+    would bring it again each time.
+    """
+    again = replace(battle, number=save.rolls + 1)
+    return replace(save, rolls=save.rolls + 1, current=again, previous=save.current)
 
 
 def set_difficulty(save: Save, difficulty: str) -> Save:
@@ -69,7 +84,7 @@ def start(save: Save) -> Save:
         raise ValueError("No battle was rolled.")
     if save.run and save.run.mark:  # both would be written to one scenario and read from one report
         raise ValueError("A battle of the Crucible is out. Finish or give up that one first.")
-    return replace(save, playing=save.current, mark=new_mark())
+    return replace(save, playing=save.current, playing_as=None, mark=new_mark())
 
 
 def load_again(save: Save) -> Save:
@@ -95,18 +110,31 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         return save, []
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
-    rewards = (
-        won(battle, prices) if result.won else lost(battle, prices, broken=result.broken, defeated=result.defeated)
+    rewards = won(battle, prices, dry=save.dry) if result.won else lost(battle, prices, defeated=result.defeated)
+    record = Fought(
+        rolled=battle,
+        taken=save.playing_as or Taken(),
+        won=result.won,
+        played=result.played,
+        defeated=result.defeated,
+        paid=tuple(rewards),
+        report=result.report,
+        length=result.length,
+        players=result.players,
     )
+    found_item = any(each.item for each in rewards)
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max
     return replace(
         paid_into(save, rewards),
         playing=None,
+        playing_as=None,
+        battles=(*save.battles, record),
         current=None if save.current and save.current.number == battle.number else save.current,
         previous=None if save.previous and save.previous.number == battle.number else save.previous,
         potential_max=save.potential_max + opens,
+        dry=0 if found_item else save.dry + result.won,
         won=save.won + result.won,
         lost=save.lost + (not result.won),
         wins=wins % prices.wins_for_a_run,

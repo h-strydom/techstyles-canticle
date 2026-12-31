@@ -1,61 +1,69 @@
 @import "../tokens.css";
 
-.estimate {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: var(--space-3);
+.pay-kind {
+  background: var(--raised);
+  border: var(--line) solid var(--edge);
+}
+.pay-name {
+  text-box: trim-both cap alphabetic;
+}
+.pay-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
   cursor: help;
 }
-.estimate svg {
-  flex: none;
-  width: var(--estimate-width);
-  height: var(--estimate-height);
-}
-.estimate.large svg {
-  width: var(--estimate-width-large);
-  height: var(--estimate-height-large);
-}
-.estimate rect {
-  vector-effect: non-scaling-stroke;
-}
-.estimate-room {
-  fill: var(--sunk);
-  stroke: var(--edge-dark);
-}
-.estimate-fill {
-  fill: var(--estimate);
-}
-.estimate-word {
-  font-size: var(--text-figure);
-  font-weight: bold;
-  font-variant: small-caps;
-  line-height: 1;
-  text-align: left;
-}
-.estimate.large .estimate-word {
-  font-size: var(--text-title);
-}
-.rewards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rewards li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
-}
-.rewards i,
-.rewards img {
+.pay-kind i,
+.pay-kind img,
+.payouts i,
+.payouts li > img {
   flex: none;
   width: var(--reward-sign);
   height: var(--reward-sign);
   object-fit: contain;
+}
+.payouts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.payouts li {
+  display: grid;
+  grid-template-columns: var(--spoil-art) minmax(0, 1fr) var(--reward-sign) var(--spoil-what);
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--spoil-height);
+  padding: 0 var(--space-3);
+  text-align: left;
+  background: var(--raised);
+  border: var(--line) solid var(--edge);
+}
+.payouts li.on-top {
+  background: var(--chosen-ground);
+}
+.payout-who,
+.payout-what {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.payout-art,
+.payout-art > * {
+  display: block;
+  width: var(--spoil-art);
+  height: var(--spoil-art);
+  object-fit: contain;
+}
+.payout-star {
+  font-size: var(--text-figure);
+  line-height: 1;
+  text-align: center;
+  color: var(--glory);
 }
 .reward-glory {
   background: var(--glory);
@@ -68,10 +76,4 @@
 .reward-item {
   background: var(--item);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.amounts {
-  column-gap: var(--space-5);
-}
-.amounts li {
-  font-size: var(--text-large);
 }

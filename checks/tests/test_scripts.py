@@ -103,6 +103,17 @@ def test_a_picture_of_the_games_is_imported_by_its_path(repo: Repo) -> None:
     assert _refused(repo, "imports") == [(f"{APP}/art.ts", "LAY-7")]
 
 
+def test_the_letters_of_the_screens_are_loaded_by_their_path(repo: Repo) -> None:
+    add_screens(repo)
+    sheet = f"{APP}/letters.css"
+    font = "../../../borrowed/tex-gyre-pagella/texgyrepagella-regular.otf"
+    repo.write(sheet, f'@font-face {{\n  src: url("{font}");\n}}\n')
+    assert _refused(repo, "imports") == []
+    for other in (font.replace(".otf", ".ts"), font.replace("tex-gyre-pagella", "other")):
+        repo.write(sheet, f'@font-face {{\n  src: url("{other}");\n}}\n')
+        assert _refused(repo, "imports") == [(sheet, "LAY-7")]
+
+
 def test_a_project_has_its_own_colours_and_its_page_is_the_one_shown(repo: Repo) -> None:
     add_screens(repo)
     assert catalogue_command.page_folder(repo.root) == "tools/interface/src/catalogue/"

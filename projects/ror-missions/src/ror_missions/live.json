@@ -27,5 +27,56 @@
    "A Wonder of the World",
    "Siege in Canaan"
   ]
+ },
+ {
+  "campaign": "glory-of-greece",
+  "number": 636970,
+  "title": "Glory of Greece",
+  "only": "greece",
+  "address": "https://www.ageofempires.com/mods/details/636970/",
+  "missions": [
+   "Claiming Territory",
+   "Acropolis",
+   "The Conquest of Crete",
+   "The Trojan War",
+   "Colonization of Ionia",
+   "The Siege of Athens",
+   "Xenophon's March",
+   "Alexander the Great"
+  ]
+ },
+ {
+  "campaign": "voices-of-babylon",
+  "number": 636971,
+  "title": "Voices of Babylon",
+  "only": "babylon",
+  "address": "https://www.ageofempires.com/mods/details/636971/",
+  "missions": [
+   "Holy Man",
+   "The Tigiris Valley",
+   "Vengeance",
+   "I Shall Return",
+   "The Great Hunt",
+   "The Caravan",
+   "Lord of the Euphrates",
+   "The Conquest of Nineveh"
+  ]
+ },
+ {
+  "campaign": "yamato",
+  "number": 636972,
+  "title": "Yamato, Empire of the Rising Sun",
+  "only": "yamato",
+  "address": "https://www.ageofempires.com/mods/details/636972/",
+  "missions": [
+   "The Assassins",
+   "Island Hopping",
+   "Capture",
+   "The Mountain Temple",
+   "The Canyon of Death",
+   "Coup",
+   "Jinshin War",
+   "Fujiwara Revolts"
+  ]
  }
 ]

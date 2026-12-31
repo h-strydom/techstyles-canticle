@@ -11,6 +11,8 @@ export interface Melee {
   screen: Screen | null;
   /** The answer takes longer than half a second. */
   slow: boolean;
+  /** A battle is being written into the game. */
+  writing: boolean;
   /** The battle whose dialog is open, or none. */
   match: Match | null;
   told: string;
@@ -24,6 +26,12 @@ export interface Melee {
   again: () => void;
   takeLoss: () => void;
   close: () => void;
+  /** Asks for the table again, after something else changed what it shows. */
+  refresh: () => void;
+  /** Takes the mark off entries of the menu that were opened. */
+  opened: (...entries: string[]) => void;
+  /** The battle of the result once more. */
+  replay: () => void;
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -58,6 +66,8 @@ export function useMelee(door: Door): Melee {
   const [told, tell] = useState("");
   const [slow, run] = useCalls(tell);
   const rolling = useRef(false);
+  const busy = useRef(false);
+  const [writing, setWriting] = useState(false);
   const noticed = useRef(new Set<string>());
   const { shown, answer, close: shut } = useBattle(door, screen?.sample ?? false);
 
@@ -70,6 +80,8 @@ export function useMelee(door: Door): Melee {
   }, []);
   useEffect(() => run(door.screen(), show), [door, run, show]);
 
+  const opened = useCallback((...entries: string[]) => run(door.opened(...entries), show), [door, run, show]);
+
   const roll = (): void => {
     if (!rolling.current) {
       rolling.current = true;
@@ -80,6 +92,21 @@ export function useMelee(door: Door): Melee {
         show,
       );
     }
+  };
+  // Writing takes seconds, and a second press would write the battle anew while the game loads the first.
+  const write = (ask: () => Promise<Match>): void => {
+    if (busy.current) {
+      return;
+    }
+    busy.current = true;
+    setWriting(true);
+    run(
+      ask().finally(() => {
+        busy.current = false;
+        setWriting(false);
+      }),
+      answer,
+    );
   };
   const close = (): void => {
     shut();
@@ -93,17 +120,25 @@ export function useMelee(door: Door): Melee {
   return {
     screen,
     slow,
+    writing,
     match: shown,
     told,
     dismiss: () => tell(""),
     roll,
     back: () => run(door.back(), show),
     difficulty: (at) => run(door.difficulty(at), show),
-    play: () => run(door.play(), answer),
+    play: () => write(door.play),
     pretend: (outcome) => run(door.pretend(outcome), answer),
     drop: () => run(door.drop(), answer),
-    again: () => run(door.again(), answer),
+    again: () => write(door.again),
     takeLoss: () => run(door.takeLoss(), answer),
     close,
+    refresh: () => run(door.screen(), show),
+    opened,
+    replay: () => {
+      shut();
+      write(door.replay);
+      run(door.screen(), show);
+    },
   };
 }

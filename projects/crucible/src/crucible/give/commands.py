@@ -4,13 +4,15 @@ The names starting with "c" are constants of XS, from https://ugc.aoe2.rocks/gen
 functions from https://ugc.aoe2.rocks/general/xs/functions/functions/. None of it was yet seen in AoE2 DE.
 """
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from typing import cast
 
 from crucible.civs.delivery import Way, of_effect
 from crucible.civs.load import CLASS, Catalogue
 from crucible.civs.model import AGES, Effect
 from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
+from crucible.give import elite
+from crucible.give.model import Change, Command, Gift
 
 NUMBERS = ("times", "add", "faster")
 COSTS = ("Food", "Wood", "Stone", "Gold")  # In the order of the game's resource numbers.
@@ -24,29 +26,6 @@ _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technol
 
 class UndeliverableError(Exception):
     """Nothing gives this effect yet. The message says why."""
-
-
-@dataclass(frozen=True)
-class Change:
-    """One `xsEffectAmount`, from an age on (0 is the Dark Age)."""
-
-    age: int
-    effect: str
-    target: int
-    what: str
-    value: float
-
-
-@dataclass(frozen=True)
-class Gift:
-    """Units that stand at the player's start."""
-
-    age: int
-    unit: int
-    count: int
-
-
-type Command = Change | Gift
 
 
 def things_of(catalogue: Catalogue, names: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
@@ -150,16 +129,31 @@ def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
     ]
 
 
-def _units(catalogue: Catalogue, effect: Effect) -> list[Command]:
+def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
     things = things_of(catalogue, effect.on)
+    if found := catalogue.elite_of(effect.on):
+        if effect.do == "train":
+            if found.at != elite.CASTLE:
+                raise UndeliverableError("only a Castle is known to have a free button for it")
+            if elite.HELD.intersection(found.units) and way not in elite.TRIED:
+                raise UndeliverableError("the game was not seen to train it for another civilization")
+            return list(elite.given(found, way))
+        return list(elite.taken(found, (n for each in things.values() for n in each)))
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):
-        raise UndeliverableError("how another civilization gets the Elite form is not decided")
+        raise UndeliverableError("the data names no research for its Elite form")
     how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
-    return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
+    moved: list[Command] = []
+    age = age_of(effect)
+    if effect.do == "train" and not catalogue.then:  # An earlier match was given the unit as soon as it began.
+        if not (where := catalogue.trained_of(effect.on)):
+            raise UndeliverableError("the data names no building that trains it")
+        age = max(age, where.age)  # no sooner than its own civilization has it
+        moved = list(elite.placed(where, age))
+    return moved + [Change(age, "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
-def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
-    """Give what the script does for one effect.
+def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Command]:
+    """Give what the script does for one effect. `way` is how an Elite form comes, if not as `elite.WAY` says.
 
     Raises:
         UndeliverableError: nothing gives it yet.
@@ -178,7 +172,7 @@ def commands(catalogue: Catalogue, effect: Effect) -> list[Command]:
     if effect.do in ("techs_cost", "techs_time", "forbid_research"):
         return _research(catalogue, effect)
     if effect.do in ("train", "forbid"):
-        return _units(catalogue, effect)
+        return _units(catalogue, effect, way)
     if effect.do == "start_units":
         things = things_of(catalogue, effect.on)
         if "Forage Bush" in things:

@@ -1,0 +1,43 @@
+@import "../tokens.css";
+
+.choose {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--choose-side);
+  /* The rows of the tiles, so that the cards beside them end where a row ends. */
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  min-height: 0;
+}
+.choose > .tiles {
+  grid-row: 1 / -1;
+}
+.choose > .card:nth-child(2) {
+  grid-row: 1 / 3;
+}
+.choose > .card:nth-child(3) {
+  grid-row: 3 / -1;
+}
+.choose-picked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+}
+.choose-picked img,
+.choose-picked svg {
+  width: var(--choose-picture);
+  height: var(--choose-picture);
+  object-fit: contain;
+}
+.choose-picked p {
+  font-style: italic;
+  color: var(--muted);
+}
+.choose-facts {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}

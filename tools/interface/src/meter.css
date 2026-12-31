@@ -1,0 +1,17 @@
+@import "./tokens.css";
+
+.meter {
+  display: block;
+  flex: none;
+  width: 80%;
+  height: var(--meter);
+  appearance: none;
+  background: var(--sunk);
+  border: 0;
+}
+.meter::-webkit-progress-bar {
+  background: var(--sunk);
+}
+.meter::-webkit-progress-value {
+  background: var(--edge);
+}

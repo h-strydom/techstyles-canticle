@@ -9,6 +9,11 @@ const isRewardKind = oneOf("glory", "shard", "crown", "item");
 
 const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void");
 
+const isKind = oneOf("uu", "ut", "bonus", "team");
+
+const isLevel = oneOf("normal", "improved", "perfect");
+export type Level = Checked<typeof isLevel>;
+
 const isWins = record({
   count: count,
   of: count,
@@ -20,14 +25,23 @@ const isWins = record({
 const isOwn = record({
   name: text,
   art: text,
-  items: text,
+  unit: text,
   pieces: text,
+  change: flag,
+  lock: text,
+});
+
+const isCorner = record({
+  title: text,
+  name: text,
+  more: text,
+  lines: list(text),
+  art: text,
 });
 
 const isGoal = record({
   name: text,
   text: text,
-  art: text,
 });
 
 const isModifier = record({
@@ -46,20 +60,25 @@ const isSeat = record({
 });
 export type Seat = Checked<typeof isSeat>;
 
+const isShare = record({
+  kind: isRewardKind,
+  name: text,
+  weight: count,
+  tip: text,
+});
+
 const isReward = record({
-  share: count,
-  raised: text,
-  lowered: text,
-  about: list(text),
-  kinds: list(isRewardKind),
-  loss: text,
+  title: text,
+  shares: list(isShare),
+  odds: text,
+  win: text,
 });
 
 const isBoard = record({
   number: count,
   map: text,
   map_art: text,
-  dials: list(text),
+  corners: list(isCorner),
   goal: isGoal,
   side: text,
   globals: list(isModifier),
@@ -69,23 +88,37 @@ const isBoard = record({
 });
 export type Board = Checked<typeof isBoard>;
 
+const isEntry = record({
+  id: text,
+  new: flag,
+});
+export type Entry = Checked<typeof isEntry>;
+
 export const isScreen = record({
   sample: flag,
   notice: text,
   difficulties: list(text),
   difficulty: count,
-  wins: isWins,
+  wins: optional(isWins),
   own: isOwn,
   board: optional(isBoard),
   empty: text,
   can_bring_back: flag,
+  menu: list(isEntry),
+  fought: count,
 });
 export type Screen = Checked<typeof isScreen>;
 
 const isPaid = record({
   kind: isRewardKind,
   amount: count,
-  of: text,
+  name: text,
+});
+
+const isFallen = record({
+  civ: text,
+  art: text,
+  paid: isPaid,
 });
 
 export const isMatch = record({
@@ -93,8 +126,217 @@ export const isMatch = record({
   sample: flag,
   title: text,
   lines: list(text),
+  fallen: list(isFallen),
   paid: list(isPaid),
   wins: optional(isWins),
   watch: flag,
 });
 export type Match = Checked<typeof isMatch>;
+
+const isSaveLine = record({
+  id: text,
+  name: text,
+  civ: text,
+  art: text,
+  about: text,
+  glory: count,
+  shards: count,
+  crowns: count,
+  problem: text,
+  parting: text,
+});
+export type SaveLine = Checked<typeof isSaveLine>;
+
+export const isHome = record({
+  sample: flag,
+  saves: list(isSaveLine),
+  last: text,
+  opened: flag,
+  added: flag,
+  said: text,
+});
+export type Home = Checked<typeof isHome>;
+
+export const isExport = record({
+  text: text,
+  said: text,
+});
+export type Export = Checked<typeof isExport>;
+
+const isTopic = record({
+  title: text,
+  lines: list(text),
+});
+
+const isCivCard = record({
+  name: text,
+  art: text,
+  about: text,
+  topics: list(isTopic),
+});
+export type CivCard = Checked<typeof isCivCard>;
+
+export const isChoice = record({
+  civs: list(isCivCard),
+  first: text,
+});
+export type Choice = Checked<typeof isChoice>;
+
+const isOffer = record({
+  card: isCivCard,
+  region: text,
+  owned: flag,
+  own: count,
+  regional: count,
+  toward: count,
+  ready: flag,
+});
+export type Offer = Checked<typeof isOffer>;
+
+export const isShop = record({
+  offers: list(isOffer),
+  cost: count,
+  owned: count,
+  first: text,
+  said: text,
+});
+export type Shop = Checked<typeof isShop>;
+
+const isUpgrade = record({
+  id: text,
+  name: text,
+  art: text,
+  level: count,
+  max: count,
+  now: text,
+  after: text,
+  price: count,
+  action: text,
+  lock: text,
+  mastery: text,
+  mastery_text: text,
+  every: text,
+});
+export type Upgrade = Checked<typeof isUpgrade>;
+
+export const isGlory = record({
+  upgrades: list(isUpgrade),
+  glory: count,
+  said: text,
+});
+export type Glory = Checked<typeof isGlory>;
+
+const isMark = record({
+  name: text,
+  art: text,
+  down: flag,
+});
+
+const isPast = record({
+  art: text,
+  name: text,
+  won: flag,
+  about: text,
+  marks: list(isMark),
+  glory: count,
+  shards: count,
+  items: text,
+});
+export type Past = Checked<typeof isPast>;
+
+const isFigure = record({
+  name: text,
+  value: text,
+  note: text,
+  art: text,
+});
+export type Figure = Checked<typeof isFigure>;
+
+const isGroup = record({
+  title: text,
+  figures: list(isFigure),
+});
+export type Group = Checked<typeof isGroup>;
+
+export const isHistory = record({
+  won: text,
+  kept: text,
+  battles: list(isPast),
+  statistics: list(isGroup),
+});
+export type History = Checked<typeof isHistory>;
+
+const isYourCiv = record({
+  name: text,
+  art: text,
+  owned: flag,
+  changed: flag,
+  bonuses: list(text),
+  units: text,
+  techs: text,
+  team: text,
+});
+export type YourCiv = Checked<typeof isYourCiv>;
+
+const isRaise = record({
+  level: isLevel,
+  text: text,
+  shards: count,
+  lock: text,
+});
+
+const isPlace = record({
+  key: text,
+  kind: isKind,
+  label: text,
+  name: text,
+  text: text,
+  tag: text,
+  tag_name: text,
+  civ: text,
+  art: text,
+  picture: text,
+  swapped: flag,
+  fixed: flag,
+  shut: flag,
+  level: isLevel,
+  tiers: list(isLevel),
+  age: text,
+  next: optional(isRaise),
+});
+export type Place = Checked<typeof isPlace>;
+
+export const isYourCivs = record({
+  sample: flag,
+  notice: text,
+  civ: text,
+  art: text,
+  civs: list(isYourCiv),
+  changes: list(text),
+  used: count,
+  limit: count,
+  crowns: count,
+  shards: count,
+  any_age: flag,
+  places: list(isPlace),
+  lost_art: text,
+});
+export type YourCivs = Checked<typeof isYourCivs>;
+
+const isOption = record({
+  key: text,
+  civ: text,
+  name: text,
+  text: text,
+  tag: text,
+  tag_name: text,
+  picture: text,
+  own: flag,
+  current: flag,
+  lock: text,
+});
+export type Option = Checked<typeof isOption>;
+
+export const isOptions = record({
+  options: list(isOption),
+});

@@ -2,8 +2,10 @@
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
+import logbook
 from canticle.options import TYPED
 from ror_missions.news import ROOT, said_by_git, version
 
@@ -31,11 +33,19 @@ def summary(root: Path = ROOT) -> str:
 
 
 def _run(words: list[str], root: Path) -> int:
+    """Run a program that writes to the console itself, so that it shows at once, with its colours and progress.
+
+    What `ror-missions install` does, also for `git take`, stands in a log of its own.
+    """
+    logbook.event("run", words=" ".join(words))
+    _ = sys.stdout.flush()
     try:
-        return subprocess.run(words, cwd=root, check=False).returncode
+        code = subprocess.run(words, cwd=root, check=False).returncode
     except FileNotFoundError:
         print(f"The program {words[0]} was not found.")
         return 2
+    logbook.event("ran", words=" ".join(words), code=code)
+    return code
 
 
 def update(*, dry_run: bool, root: Path = ROOT) -> int:

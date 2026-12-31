@@ -11,10 +11,15 @@ def check(catalogue: Catalogue) -> None:
     """Refuse data of the game that was taken from another version.
 
     Raises:
-        StaleError: `lacks.json` is of another game than `game.json` names.
+        StaleError: `lacks.json`, `elites.json` or `trained.json` is of another game than `game.json` names.
     """
-    if catalogue.lacks_game != catalogue.game:
-        raise StaleError(
-            f"civs/data/lacks.json is from the game {catalogue.lacks_game}, and game.json names {catalogue.game}. "
-            + "Take it anew from the data of that game."
-        )
+    for name, game in (
+        ("lacks.json", catalogue.lacks_game),
+        ("elites.json", catalogue.elites_game),
+        ("trained.json", catalogue.trained_game),
+    ):
+        if game != catalogue.game:
+            raise StaleError(
+                f"civs/data/{name} is from the game {game}, and game.json names {catalogue.game}. "
+                + "Take it anew from the data of that game."
+            )

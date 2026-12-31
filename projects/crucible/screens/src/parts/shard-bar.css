@@ -1,0 +1,11 @@
+@import "../tokens.css";
+
+.shard-bar::-webkit-progress-value {
+  background: var(--shard);
+}
+.shard-bar.ready::-webkit-progress-value {
+  background: var(--improved);
+}
+.shard-bar.owned::-webkit-progress-value {
+  background: var(--edge);
+}

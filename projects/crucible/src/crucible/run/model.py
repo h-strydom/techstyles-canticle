@@ -4,10 +4,11 @@ from dataclasses import dataclass, field
 
 from crucible.melee.model import Chosen, Rolled
 from crucible.mixing.model import Mixing
+from crucible.record import Record
 
 
 @dataclass(frozen=True)
-class Card:
+class Card(Record):
     """One of the three after a win: a Boon, or a piece in a version that goes into the slot of `base`."""
 
     boon: Chosen | None = None
@@ -17,7 +18,7 @@ class Card:
 
 
 @dataclass(frozen=True)
-class Run:
+class Run(Record):
     """All of one run. Its battles are rolled when it is opened, and `stage` of them are won."""
 
     seed: int

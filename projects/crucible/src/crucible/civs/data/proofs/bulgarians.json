@@ -10,6 +10,26 @@
    "targets": "9895afa86827a2e2"
   }
  },
+ "bulgarians/konnik": {
+  "normal": {
+   "date": "2026-12-31",
+   "delivered": "7a2272c96beb06fe",
+   "effects": "cc08b516d623c486",
+   "game": "101.103.57257",
+   "match": "bench-937302127 bulgarians/konnik normal",
+   "results": "projects/crucible/proofs/bench-937302127.json",
+   "targets": "7aa076fe77fee985"
+  },
+  "removed": {
+   "date": "2026-12-31",
+   "delivered": "23682bc4b9cd95b8",
+   "effects": "6ef56aa299f21182",
+   "game": "101.103.57257",
+   "match": "bench-937302127 bulgarians/konnik removed",
+   "results": "projects/crucible/proofs/bench-937302127.json",
+   "targets": "7aa076fe77fee985"
+  }
+ },
  "bulgarians/smith_work": {
   "normal": {
    "date": "2026-12-29",

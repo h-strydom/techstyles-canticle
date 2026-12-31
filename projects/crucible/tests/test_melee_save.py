@@ -127,7 +127,7 @@ def test_a_wrong_value_in_a_battle_is_found_when_reading(tmp_path: Path) -> None
 def test_a_number_without_end_is_damage_too(tmp_path: Path) -> None:
     path = tmp_path / "melee.json"
     save_file.write(full(), path)
-    _ = path.write_text(path.read_text(encoding="utf-8").replace('"rolls": 2', '"rolls": Infinity'), encoding="utf-8")
+    _ = path.write_text(path.read_text(encoding="utf-8").replace('"rolls":2', '"rolls":Infinity'), encoding="utf-8")
     assert save_file.read(path).said
 
 
@@ -136,3 +136,17 @@ def test_a_file_that_cannot_be_opened_is_left_alone(tmp_path: Path) -> None:
     assert found.save is None
     assert found.said
     assert tmp_path.is_dir()
+
+
+def test_the_save_of_a_later_version_is_left_where_it_is_and_nothing_calls_it_damaged(tmp_path: Path) -> None:
+    path = tmp_path / "melee.json"
+    content = json.dumps({"version": save_file.VERSION + 1, "a_later": "form"}).encode()
+    _ = path.write_bytes(content)
+
+    found = save_file.read(path)
+
+    assert found.save is None  # so nothing is written over it
+    assert "newer" in found.said
+    assert "damaged" not in found.said
+    assert [each.name for each in tmp_path.iterdir()] == ["melee.json"]
+    assert path.read_bytes() == content

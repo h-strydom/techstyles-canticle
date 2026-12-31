@@ -1,5 +1,31 @@
 import { type ReactNode, useState } from "react";
-import { Button, Card, Dialog, Frame, Hint, PickCard, Slot, Steady, Stepper, Tip } from "../index.ts";
+import {
+  Blocks,
+  Button,
+  Card,
+  Choice,
+  Dialog,
+  Facts,
+  Frame,
+  Heading,
+  Hint,
+  Meter,
+  NameField,
+  PasteBox,
+  Pager,
+  PickCard,
+  Row,
+  Rows,
+  Shelves,
+  Slot,
+  Steady,
+  Stepper,
+  Tabs,
+  Tile,
+  Tiles,
+  Tip,
+  Ware,
+} from "../index.ts";
 import type { Entry } from "./entry.ts";
 
 const SCALE = ["Lowest", "Low", "Middle", "High", "Higher", "Highest"] as const;
@@ -37,6 +63,84 @@ function DialogSample({ mustAnswer, wide }: { mustAnswer: boolean; wide: boolean
   );
 }
 
+function NameSample({ start }: { start: string }): ReactNode {
+  const [name, setName] = useState(start);
+  return <NameField label="Name of the sample" name={name} onName={setName} />;
+}
+
+function PasteSample(): ReactNode {
+  const [text, setText] = useState("");
+  return (
+    <PasteBox
+      label="A long text"
+      placeholder="Paste it, or drop its file"
+      text={text}
+      onText={setText}
+      onFile={(file) => setText(file.name)}
+    />
+  );
+}
+
+function RowSample({ marked, name }: { marked: boolean; name: string }): ReactNode {
+  return (
+    <Row
+      marked={marked}
+      picture={<span className="sample-picture" />}
+      name={<NameSample start={name} />}
+      about="One line about it, which is cut when it is too long for its row"
+      figures={<b>12</b>}
+      actions={<Button label="Use" look="quiet" onPress={nothing} />}
+    />
+  );
+}
+
+function TilesSample(): ReactNode {
+  const [picked, setPicked] = useState("First");
+  return (
+    <Tiles label="Sample tiles" shape="8x7">
+      {["First", "Second", "A name that is too long for its tile"].map((name) => (
+        <Tile
+          key={name}
+          name={name}
+          picture={<span className="sample-picture" />}
+          picked={name === picked}
+          onPick={() => setPicked(name)}
+        />
+      ))}
+    </Tiles>
+  );
+}
+
+const PICTURE = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+
+const ware = (name: string, picked: boolean, dim = false): ReactNode => (
+  <Ware
+    key={name}
+    art={PICTURE}
+    name={name}
+    corner={<b>60</b>}
+    line="One line about what it gives"
+    foot="Level 2"
+    picked={picked}
+    dim={dim}
+    onPick={nothing}
+  />
+);
+
+function PagerSample(): ReactNode {
+  const [page, setPage] = useState(0);
+  return <Pager page={page} pages={3} onPage={setPage} />;
+}
+
+function TabsSample(): ReactNode {
+  const [open, setOpen] = useState("first");
+  const tabs = [
+    { id: "first", name: "The first" },
+    { id: "second", name: "The second" },
+  ];
+  return <Tabs label="Sample tabs" tabs={tabs} open={open} onOpen={setOpen} />;
+}
+
 const LONG = "A place with a name that is far too long for the menu";
 
 function FrameSample(): ReactNode {
@@ -56,8 +160,10 @@ function FrameSample(): ReactNode {
           entry("First place"),
           entry("Second", 2),
           entry(LONG, 120),
+          { ...entry("Not opened yet"), fresh: true },
           { label: "Closed", unavailable: "Not open yet" },
         ]}
+        last={{ label: "Apart", onOpen: nothing }}
         foot="The foot of the menu"
       >
         <h2>{place}</h2>
@@ -68,6 +174,179 @@ function FrameSample(): ReactNode {
 }
 
 const CONTROLS: Entry[] = [
+  {
+    part: Tiles,
+    wide: true,
+    use: "A grid of pictures that shares the height there is.",
+    states: {
+      "eight in a row, one picked": <TilesSample />,
+      "two by one": (
+        <Tiles label="Things" shape="2x1">
+          <Tile name="One" picture={null} onPick={nothing} />
+          <Tile name="Two" picture={null} onPick={nothing} />
+        </Tiles>
+      ),
+    },
+  },
+  {
+    part: Tile,
+    wide: true,
+    use: "A picture with its name. One of them is picked, and a faded one is not yours yet. It stands in Tiles.",
+    states: {
+      plain: <Tile name="A name" picture={null} onPick={nothing} />,
+      picked: <Tile name="Picked" picture={null} picked onPick={nothing} />,
+      faded: (
+        <Tiles label="A faded tile" shape="2x1">
+          <Tile name="Not yours" picture={<span className="sample-picture" />} faded onPick={nothing}>
+            <b>Below the name</b>
+          </Tile>
+        </Tiles>
+      ),
+    },
+  },
+  {
+    part: Choice,
+    use: "A whole block is the button. The screen that uses it gives it its look.",
+    states: {
+      plain: (
+        <Choice look="plain" onPick={nothing}>
+          A choice
+        </Choice>
+      ),
+      chosen: (
+        <Choice look="plain" chosen onPick={nothing}>
+          Chosen
+        </Choice>
+      ),
+      "cannot be used": (
+        <Choice look="plain" off onPick={nothing}>
+          Not open yet
+        </Choice>
+      ),
+    },
+  },
+  {
+    part: Blocks,
+    use: "Levels of one thing, a block for each. A screen gives the filled ones its colour.",
+    states: {
+      "three of four": <Blocks className="sample-meter" filled={3} total={4} label="3 of 4" />,
+      "none of twelve": <Blocks className="sample-meter" filled={0} total={12} label="0 of 12" />,
+    },
+  },
+  {
+    part: Meter,
+    use: "How far one number reaches toward another. A screen gives it its colour.",
+    states: {
+      "part of the way": <Meter className="sample-meter" value={2} max={5} />,
+      full: <Meter className="sample-meter" value={5} max={5} />,
+    },
+  },
+  {
+    part: Facts,
+    use: "Short facts under small headings.",
+    states: {
+      "two groups": (
+        <Facts
+          groups={[
+            { title: "One heading", lines: ["A first fact", "A second fact"] },
+            { title: "Another", lines: ["One fact alone"] },
+          ]}
+        />
+      ),
+    },
+  },
+  {
+    part: Heading,
+    wide: true,
+    use: "The top of a screen: its name, one line about it, and what can be done with all of it.",
+    states: {
+      "a name alone": <Heading title="Name" />,
+      "with a line and a button": (
+        <Heading title="Name" about="One line about the screen.">
+          <Button label="For all of it" look="quiet" onPress={nothing} />
+        </Heading>
+      ),
+    },
+  },
+  {
+    part: NameField,
+    use: "A name that is changed where it stands. Enter or leaving keeps it, Escape brings the old one back.",
+    states: {
+      short: <NameSample start="A name" />,
+      "too long for it": <NameSample start="A name that is far too long" />,
+    },
+  },
+  {
+    part: PasteBox,
+    wide: true,
+    use: "One line that takes a long text, or a file dropped anywhere in the window.",
+    states: { empty: <PasteSample /> },
+  },
+  {
+    part: Rows,
+    wide: true,
+    use: "Things of one kind under each other, whose columns line up.",
+    states: {
+      "two rows": (
+        <Rows label="Sample rows">
+          <RowSample marked name="The one in use" />
+          <RowSample marked={false} name="Another" />
+        </Rows>
+      ),
+    },
+  },
+  {
+    part: Row,
+    wide: true,
+    use: "A picture, a name with a line about it, figures and buttons. It stands in Rows.",
+    states: {
+      marked: (
+        <Rows label="A marked row">
+          <RowSample marked name="Marked" />
+        </Rows>
+      ),
+    },
+  },
+  {
+    part: Tabs,
+    wide: true,
+    use: "Two or more lists in one place. The arrow keys go from one to the next.",
+    states: { "two lists": <TabsSample /> },
+  },
+  {
+    part: Pager,
+    wide: true,
+    use: "Turns the pages of a list. It keeps its place when there is one page only.",
+    states: { "three pages": <PagerSample />, "one page": <Pager page={0} pages={1} onPage={nothing} /> },
+  },
+  {
+    part: Ware,
+    use: "A thing on the shelves of a store or a list, with its picture and a few facts.",
+    states: {
+      plain: ware("A name", false),
+      picked: ware("Picked", true),
+      "out of reach": ware("Too dear", false, true),
+    },
+  },
+  {
+    part: Shelves,
+    wide: true,
+    use: "Eighteen places for wares, with tabs, pages and the picked one at the side.",
+    states: {
+      "one ware": (
+        <Shelves
+          tabs={<TabsSample />}
+          wares={[ware("A name", true)]}
+          page={0}
+          onPage={nothing}
+          name="A name"
+          head={<h2>A name</h2>}
+        >
+          <p>What it does.</p>
+        </Shelves>
+      ),
+    },
+  },
   {
     part: Button,
     use: "Red for the thing to do, parchment for the rest, dashed when it cannot be used, and it says why.",

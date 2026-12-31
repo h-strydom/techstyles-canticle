@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). Nothing of it was yet seen on Windows.
+**Status:** the Grand Melee can be played: two to eight players on three kinds of map, with their sides, the goals Conquer, Regicide and Raze, and 22 modifiers. Long matches between computer players have shown the enemies that a real save rolls (`melee/data/pool.json`). No battle that the program rolled was yet played to its end by a person.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -10,7 +10,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
-Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md). What it pays: [decision 0048](../../standards/decisions/0048-crucible-each-fallen-enemy-pays.md).
 
 ## The rules of the Grand Melee
 
@@ -21,13 +21,14 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides. The player may say how many play |
 | Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
-| Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
-| Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell (defeated, and at least half broken by you) any loss stays under half of a plain duel won on Moderate |
+| Before the battle | What a fallen enemy can pay, and how often each comes as a bar. No figure, and no size of the pay |
+| Fallen enemy | Pays one draw: Glory, shards of his civilization or an item, at 50, 40 and 10 in weight, and 2 more for an item with each step of Potential. The amount is his share of the worth of the battle. No time goes into it |
+| Win | Every enemy fell, and two draws come on top, one of them surely shards or an item, at 85 and 15 in weight. They are as large as if the strongest enemy had been alone. After 3 wins in a row without an item, the next brings one. Crowns come from finished runs only |
+| Loss | What the enemies paid who fell while you still stood, whoever brought them down. Nothing where none fell, so giving up at once pays nothing |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
-| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. A file of another version is kept aside, and the player is told |
+| Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
-The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
+The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: each enemy, goal and modifier with the match that has shown it. To see what the rules do with made-up data:
 
 ```
 uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
@@ -42,14 +43,99 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 | Goal | In the game | Pay |
 |---|---|---|
 | Conquer | The game's own conquest | As weighed |
-| Kill the King | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
+| Regicide | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
 | Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
 
 ### Proofs in the packed file
 
-Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+The packed program has no result files. `crucible-pack` checks every proof against them, of the pool and of the pieces, and writes each result file and match that they name into one list that the program carries. Where the repository opens the result file, the program looks the proof up there; effects, targets and the version of the game are checked as always. Packing fails, and names each, when a proof does not hold.
+
+## Saves
+
+Each save is a game of its own, in a file of its own under `saves/` in the player's data folder. The rules are in `src/crucible/saves/` and `src/crucible/screen/desk.py`.
+
+| What | How |
+|---|---|
+| New game | Every civilization of the data can be the one that is played, unchanged, and its card shows its region and kind (`civs/data/origins.json`) and its own pieces in Normal. The save starts with it |
+| Name | Starts as the civilization, with a number when another save has it, and is changed where it stands |
+| Continue | Opens the save that was opened last |
+| Battle out | A result is read by the save that started the battle, by the mark of the load. The game has one place for a battle: while one of another save runs, or ended without a winner, no other is started. One that the game never reported gives its place up to the new one |
+| Export | A file that ends in `.crucible`, and the same text on the clipboard: `CRUCIBLE2:` and the save as compressed base64 |
+| Import | A text, or a chosen or dropped file. It always adds a save. A battle that was out is not taken along. The text is checked as a whole, also for its size once unpacked. An export of the old Crucible is refused |
+| Delete | Asks once, and moves the file to `recycle/`. What is there for more than 30 days goes at the next start |
+| A file that cannot be read | Stays as it is. Its row says why, and it can only be deleted |
+
+The one `save.json` of before becomes the first of these files at the next start.
+
+A save of every version before is read, and what it holds that the program does not know is kept ([decision 0060](../../standards/decisions/0060-crucible-a-save-lives-through-later-versions.md)).
+
+## Logs
+
+Each start writes what happened into a file of its own: every roll, what the save paid and bought, each call of the window, and beside it the files of each battle. Where they are and how to read one: [logbook](../../tools/logbook/README.md).
+
+## The menus
+
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. History comes with the first finished battle. A page that is not built has no entry: the Crucible, Items, Feats and the Crown Shop.
+
+## The Store
+
+Its pages are Civilisations and the Glory Store. A save has its main civilisation and those
+that were unlocked since (`mixing/have.py`). One costs `unlock_cost` Shards: its own are paid first, then those of its
+region, to which a share of the Shards of each win goes (`region_chance`). Both numbers stand with every other price
+and yield in `melee/data/prices.json`, to be tuned while playing.
+
+**Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
+
+**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. A real save is offered only those; with sample data the store sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
+
+Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
+
+**Cannot be given yet**, each with its reason in the data (`why_not`): Lodgings, Tithes, Plunder, Diplomat, Shared Lore, War College, Rich Lands, Deep Soil, Known Lands and Healers, and the masteries of Trade Winds. The buildings of First Foundations and Village Smithy, and the boar of Wild Game, are put on the map, not given by the script.
+
+### Proving the Glory Store
+
+Four matches, written from the repository; `FOLDER` is the game's scenario folder. Each command names the levels, and the right side is what has to be seen. Play the first one, without any upgrade, to have what the others are compared with: count its sheep and boar, and see that the population limit stops at 100.
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-plain
+```
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-start --upgrade granary:8 --mastered granary --upgrade lumber:8 --mastered lumber --upgrade war_chest:6 --mastered war_chest --upgrade quarry:8 --mastered quarry --upgrade flock:5 --mastered flock --upgrade settlers:4 --mastered settlers --upgrade growing_realm:1 --upgrade foundations:6 --mastered foundations --upgrade guard:4 --mastered guard
+```
+
+| Upgrade | In the match |
+|---|---|
+| Granary, Lumber Pile, War Chest, Cut Stone | 500 food, 500 wood, 250 gold, 650 stone at the start |
+| Settlers, Growing Realm | 8 Villagers; population limit 150 |
+| Flock, House Guard | 8 sheep more than in the plain match, on the same seed; 5 Militia |
+| First Foundations | two Houses and a Barracks stand, a Lumber Camp at the wood, a Mill at the bushes and a Mining Camp at the gold, all yours |
+| Masteries | Villagers have 35 health, carry 15 and walk a tenth faster; a second Scout; Outposts cost nothing; a Knight; a Blacksmith stands; one boar more than in the plain match |
+
+The game shows the room for people, not the limit: build Houses until the second number stops growing.
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-training --upgrade granary:8 --upgrade lumber:8 --upgrade war_chest:6 --upgrade quarry:8 --upgrade cradles:16 --upgrade barracks_drill:16 --upgrade archery_drill:16 --upgrade stable_hands:16 --upgrade siege_crews:16 --upgrade castle_levy:16 --upgrade novices:16 --upgrade shipwrights:16 --upgrade golden_age:16 --upgrade hot_forge:16 --upgrade scholars:16 --upgrade scriptorium:16 --upgrade guilds:16
+```
+
+At these levels everything here is twice as fast, so takes half the normal time. Seconds are those of the game's clock, normal and then as expected:
+
+| What | Normal | Here |
+|---|---|---|
+| Villager, Militia, Longbowman (from the Castle: Castle Levy) | 25, 21, 18 | 12.5, 10.5, 9 |
+| Archer, Scout Cavalry, Battering Ram, Monk | 35, 30, 36, 51 | 17.5, 15, 18, 25.5 |
+| Feudal Age, Loom, Wheelbarrow | 130, 25, 75 | 65, 12.5, 37.5 |
+| Fletching (Blacksmith), Ballistics (University), Redemption (Monastery) | 30, 60, 50 | 15, 30, 25 |
+
+Docks need water, which this map has not.
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-work --upgrade masons:6 --mastered masons --upgrade camp_builders:6 --mastered camp_builders --upgrade town_builders:6 --mastered town_builders --upgrade harvesters:91 --upgrade woodcutters:91 --upgrade miners:91 --upgrade repair_crews:16 --upgrade trade_winds:3
+```
+
+With one Villager, a House (25 seconds), a Barracks (50) and a Castle (200) go up in a quarter of the time and have a tenth more health; Villagers gather food, wood, gold and stone and repair twice as fast; a Trade Cart is 15% faster.
 
 ## The Crucible
 
@@ -66,33 +152,37 @@ The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, th
 | Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
 | Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
 | One at a time | While a battle of the run is out, none of the Grand Melee can be started, and the other way round |
-| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played |
+| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played, and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
 
 The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
 
 **Not built:** rules that the game cannot be given today (no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
 
-## Mixing a civilization
+## Your Civs
 
-The rules are in `src/crucible/mixing/`, without a screen. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
+The screen "Your Civs" of the owner's older Crucible, built again in today's. Its rules are in `src/crucible/mixing/`, what the screen is told in `src/crucible/screen/civs.py`. Why a base piece is taken away as it is: [decision 0033](../../standards/decisions/0033-crucible-taking-a-piece-away-and-what-stays-open.md).
 
 | What | How |
 |---|---|
-| A mix | One of the 56 civilizations. Each of its own pieces is a slot, and a piece of the same kind of another civilization can stand there. Several mixes are kept, one is in use |
-| Owned | What was bought stays, for every mix. Putting an owned piece in and putting the own one back are free |
-| Offer | Three cards, one of them an improvement when there is one. It stays, also after a restart, until a card is taken or it is paid to be dealt anew |
-| Paying | A won battle earns one swap, which takes any card. Without one a card costs Glory, and shards of its civilization pay a part |
-| Refused | A slot whose own piece cannot be taken away, the team bonus, a second copy, and a piece that gives this civilization nothing |
-| Before a swap | The card of what is lost, the card of what is won, and what adds up or is then left without use |
-| Unique technology | Of another civilization, it comes free and by itself in the age that its card names |
+| Version | Each civilization has one version of the player's. The save's main one, chosen at New game, is the one that goes into battle. Your Civs changes the version of any that the player has |
+| Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. The team bonus always stays |
+| What the player has | `mixing/have.py` alone says it: one swap, of the unique unit only, borrowed pieces at Normal, no other age and no Lost Art. The shops will change that file. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all |
+| Swapping | Free, and the own piece can always go back |
+| Improving | One version at a time, for shards, after an enemy with that version was beaten. No enemy has a higher version yet |
+| Refused | What stops a piece is said on the button, never hidden |
 | Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
 
-Only what a match has shown is offered, so today nothing can be mixed. The numbers are in `mixing/data/prices.json` and are guesses.
+Only what a match has shown can be locked in, and two things stand in the way today:
+
+- No unique unit has a proof yet ([Castle matches](#castle-matches)), so nothing can be swapped outside `--sample`.
+- No piece has a proof that it can be taken away ([The test bench](#the-test-bench)).
+
+With `--sample`, everything that the script can give counts as seen. The prices in shards and the kind of each piece are in `mixing/data/pieces.json`, taken from the older Crucible.
 
 **Not handled:**
 
 - Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
-- What is bought out stays bought out. Glory, shards and swaps then only pile up.
+- Portuguese and Romans have no team bonus in our data, and six civilizations have fewer than two unique technologies.
 - Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.
 
 ## Maps
@@ -159,7 +249,44 @@ uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed brit
 
 `read` writes what it saw to `proofs/` and each proof to `src/crucible/civs/data/proofs/`. Commit both. A test refuses a proof that its record does not bear out.
 
-What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+### Castle matches
+
+A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0046](../../standards/decisions/0046-crucible-a-castle-unit-judged-by-the-players-own-elite.md)). One match tries two units. A borrowed unit and its Elite form stand on button 9 of the Castle, which nothing else of the game uses: one on a button where another stands, dark ones too, is not shown and cannot be trained. Only a unit that a Castle trains can be brought, and the Huskarl and the Tarkan are not given: the game was not seen to train them for another civilization. The unit is compared with what the same player's own Elite unit has at the same moment, so the bonuses of a civilization do not count against it.
+
+```
+uv run python -m crucible.bench castle --out FOLDER [franks/throwing_axeman japanese/samurai ...]   # named after the units
+uv run python -m crucible.bench read FOLDER/canticle-bench-castle-1.plan.json PROFILE/canticle-bench-castle-1.xsdat --game 101.103.57257
+```
+
+Without units it writes two matches: Longbowman and Throwing Axeman, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof.
+
+A unit without an Elite form (such as the Condottiero or the Warrior Priest) is offered only after such a match too: that it is available says nothing about whether it can be trained. It stands on button 10 of its building (9 of the Castle). It comes no sooner than its own civilization has it (`age` in `civs/data/trained.json`), and the match judges that too. A player never gets two units on one button: the screen and the cards of a run say why, and a save that holds both puts only the later one into a battle. `castle --todo` writes these as `canticle-bench-castle-plain-N`, six in a match: a borrower for each and one player with nothing, and no control. The two ships have no match, as a match has no water, so they are not offered. `castle --held` writes `canticle-bench-castle-held`, which tries two ways to give the Huskarl and the Tarkan. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
+
+| Player | Has | What the match shows |
+|---|---|---|
+| Control, one for each unit | the unit's own civilization, nothing given | the orders work, and what the Elite form changes |
+| Taken, one for each unit | the same civilization without the unit | it cannot be trained, and its Elite research is off |
+| Borrowed, one for each unit | another civilization, the unit with its research | it trains it, researches the Elite form, and the unit is what its own Elite one is |
+| Nothing | another civilization with nothing | it cannot train them. If it can, the whole match proves nothing |
+
+The matches are made for the way of the Elite form that battles use (`WAY` in [`give/elite.py`](src/crucible/give/elite.py)); after a change of it they are written and played anew. A proof of the unit is `KEY:normal`, one of the taking away `KEY:removed`.
+
+`uv run python -m crucible.bench arrival --out FOLDER [franks/throwing_axeman]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
+
+What a proof does not show: any price, neither of training a unit nor of its Elite research, that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+
+## Test matches of the Grand Melee
+
+A battle can only be rolled from enemies, goals and modifiers that a match has shown. These matches show many at once. The rules that judge them are in [decision 0047](../../standards/decisions/0047-crucible-melee-seen-in-shared-matches.md).
+
+```
+uv run python -m crucible.melee.seen make --out FOLDER                  # fourteen civilizations, two matches
+uv run python -m crucible.melee.seen make --rest --out FOLDER           # all others, six matches
+uv run python -m crucible.melee.seen make Franks Goths --out FOLDER     # these, filled up to seven
+uv run python -m crucible.melee.seen read FOLDER/canticle-melee-1.plan.json PROFILE/canticle-melee-1.xsdat --game 101.103.57257
+```
+
+Copy a scenario into `resources/_common/scenario` of the player's folder, start it in Single Player on Hard, and watch nothing: the chat says "Seen: the modifiers are read" after some seconds, the minute every five minutes, and "Seen: done" after 26 minutes of the game. Then leave, and keep `profile/canticle-melee-1.xsdat`. `read` needs the plan that was written with the scenario. When a trap passed or the match was left early, it keeps the numbers as `proofs/melee-NUMBER-not-judged.json` and writes no proof. It writes the record to `proofs/` and the proofs into `melee/data/pool.json`. Commit both.
 
 ## Start it
 
@@ -169,7 +296,7 @@ uv run crucible --sample projects/crucible/tests/data/melee_pool.json   # made-u
 uv run crucible --trial                                             # one small battle to the game, without pay
 ```
 
-With `--sample` nothing goes to the game: after Play you say what the game would have said. Its save is `sample-save.json`, so nothing made up reaches the real one.
+With `--sample` nothing goes to the game: after Play you say what the game would have said. Its saves are under `sample-saves/`, so nothing made up reaches the real ones.
 
 ## Play a battle
 
@@ -186,11 +313,11 @@ With `--sample` nothing goes to the game: after Play you say what the game would
 uv run crucible-look FOLDER --seed 5 --map black-forest --enemy Franks --enemy Goths --goal king --curse 1:war_drums:2
 ```
 
-It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
+It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, `--upgrade ID:LEVEL` and `--mastered ID` give the player what the Glory Store sells, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
 
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner that the game names never wins a battle for you: it may be who leads by score.
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, the second at which he fell or left, and his numbers. The winner that the game names never wins a battle for you: it may be who leads by score.
 
 **A battle is never lost by closing or restarting the game.** "Defeated" alone does not tell that from being destroyed, as a quit among players who fight on reads as defeated. So the report also says what you still had, units and buildings by their worth, when it was last seen while you were in the game.
 
@@ -203,21 +330,31 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | You are defeated or out of the match, and something of yours stood, or the report does not say. **A quit and a resignation end so** | **No result**: load it again, or take it as a loss |
 | Ended in any other way, or over before it was seen running | No result, with the same two choices |
 | Running, you in it, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
-| No file, a file of another battle, or a half written one | Waiting. Nothing counts |
+| No file, a file of another battle, or a half written one | Waiting. Nothing counts. A file whose numbers stay short gives the result without them |
 
 Outside a duel, a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
 
-**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
+**Who fell.** The report holds for each player the second at which he was first seen defeated, by the game or by a goal of the battle. An enemy pays when that second is not later than yours. Enemies who beat each other after you fell pay nothing, also when the report is read long after. A report of an older scenario holds no seconds, and every defeated enemy in it counts.
 
-**Who fell for you.** A loss may pay half of a plain duel or more only when half of the enemies fell. An enemy counts so when he is defeated and you broke at least half of him yourself. The report does not say who beat him, so this takes the cautious side: whom an ally or another enemy beat, or who resigned untouched, does not count, and neither does one whom you beat by his King or his Town Center while most of him still stood.
-
-An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts about 3 seconds after he is out, as seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
-
-In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had and the seconds at which players fell were not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 
+## What a battle keeps
+
+Every battle with a result stays in the save, in `battles`, the oldest first, and nothing removes one (`melee/fought.py`). **The History screen reads these records and nothing else.** A record holds the roll (enemies, ally, goal, curses, boons, and the difficulty and Potential that were played), your civilization and its swapped pieces, the map, whether it was won, which enemies fell, what it paid, its length and the date, and for each player, you first, then your ally, then the enemies, the numbers of the game by name. A name that is missing was not recorded, which does not say 0.
+
+The report holds the numbers (`report_numbers.py` lists them, and the script gets its lines from that list) and, for up to 120 minutes, each player's population, military population and resources gathered. A battle that was taken as a loss keeps what was last told. One that was given up keeps nothing.
+
+**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), who killed a King (only when each player lost his last), and worn items, of which there are none yet. The Crucible run has no screen, so its battles are not recorded.
+
+## History
+
+The menu of an open save has History once a battle is finished. It lists the records of `battles`, eight to a page and the latest first, and has a second tab with what they add up to (`screen/history.py`, `screen/statistics.py`). A number that no battle recorded is left out, and a save from before the records has no History until its next battle. Crucible runs have no tab: nothing records their battles yet.
+
 ## Make the one file for Windows
+
+GitHub makes it after each push, on Windows, and tries it: on the page of the run it is called Crucible. To start the program from this copy instead, double-click [crucible.cmd](../../crucible.cmd).
 
 A Windows program is made on Windows. You need [uv](https://docs.astral.sh/uv/) and this repository on a local disk ([F-0001](../../research/findings/F-0001-checks-fail-on-a-windows-network-drive.md)). In its top folder:
 

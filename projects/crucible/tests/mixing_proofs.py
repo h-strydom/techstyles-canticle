@@ -11,11 +11,9 @@ from crucible.civs.offer import digest
 from crucible.give.commands import UndeliverableError
 from crucible.give.sent import sent
 from crucible.give.take import REMOVED, effects_of
-from crucible.mixing import prices
 from crucible.mixing.stock import Stock, stock
 
 REAL = load()
-PRICES = prices.load()
 _RESULTS = "results.md"
 
 

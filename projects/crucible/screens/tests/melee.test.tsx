@@ -10,7 +10,12 @@ import { button, dialog, press, until } from "./drive.ts";
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const CALLS = [
+  "home",
+  "civs",
+  "new_game",
   "screen",
+  "opened",
+  "history",
   "roll",
   "back",
   "difficulty",
@@ -18,9 +23,17 @@ const CALLS = [
   "match",
   "pretend",
   "seen",
+  "replay",
   "drop",
   "again",
   "take_loss",
+  "your_civs",
+  "choose_civ",
+  "play_as",
+  "options",
+  "swap",
+  "set_age",
+  "improve",
 ];
 const POOL = "projects/crucible/tests/data/melee_pool.json";
 
@@ -47,8 +60,13 @@ function ask(call: string, given: unknown[]): Promise<unknown> {
 
 /* The table and the side, without the line that says after half a second that a roll is on its way. */
 const board = (): string =>
-  [...document.querySelectorAll(".round, .melee-side")].map((each) => each.textContent).join("");
-const reward = (): string => document.querySelector('[aria-label="Reward"] .rewards')?.textContent ?? "";
+  [...document.querySelectorAll(".seat, .melee-map, .side-goal, .side-pay")].map((each) => each.textContent).join("");
+/* What stands on the pay card, without its tooltips: a count of wins may stand in one, never a rate or an amount. */
+function reward(): string {
+  const card = document.querySelector('[aria-label="Reward"]');
+  const tips = [...(card?.querySelectorAll('[role="tooltip"]') ?? [])];
+  return tips.reduce((text, tip) => text.replace(tip.textContent, ""), card?.textContent ?? "");
+}
 
 async function changes(label: string): Promise<void> {
   const before = board();
@@ -67,7 +85,7 @@ async function play(outcome: string, title: string): Promise<string> {
 /* The next battle arrives after its dialog is gone. */
 async function next(): Promise<void> {
   const before = board();
-  await press(button("Roll the next map"));
+  await press(button("Next map"));
   await until(() => dialog() === null && board() !== before);
 }
 
@@ -77,34 +95,59 @@ beforeAll(async () => {
   Object.assign(window, { pywebview: { api } });
   document.body.innerHTML = '<div id="root"></div>';
   await act(() => import("../src/main.tsx"));
+  await until(() => document.querySelector(".heading") !== null);
+  await press(button("New game"));
+  await until(() => document.querySelector(".tiles") !== null);
+  await press(button("Lock in"));
   await until(() => document.querySelector(".melee") !== null);
 });
 
 afterAll(() => core.stdin.end());
 
-test("roll, look, and see only an estimate", async () => {
-  expect(document.querySelectorAll(".seat").length).toBeGreaterThan(0);
+test("roll, look, and see the kinds of reward without a figure", async () => {
+  expect(document.querySelectorAll(".seat")).toHaveLength(8);
+  const menu = (): string => document.querySelector("nav.menu")?.textContent ?? "";
+  expect(menu()).not.toContain("History"); // nothing is finished yet
+  expect(document.querySelectorAll(".corner-sign")).toHaveLength(4);
   expect(reward()).not.toBe("");
   expect(reward()).not.toMatch(/\d/);
-  const first = document.querySelector('[aria-label="The battle"] h2')?.textContent;
+  const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
+  const first = map();
   await changes("Roll again");
   await changes("Last map");
-  expect(document.querySelector('[aria-label="The battle"] h2')?.textContent).toBe(first);
+  expect(map()).toBe(first);
   await changes("Higher");
 });
 
 test("play, win with exact amounts, and roll again", async () => {
   button("Play this map").focus();
   const said = await play("You won", "Victory");
-  expect(said).toMatch(/\d+Glory/);
+  expect(said).toContain("For the win");
+  expect(document.querySelectorAll(".payouts li").length).toBeGreaterThan(2);
   await next();
   expect(button("Play this map").getAttribute("aria-disabled")).toBe("false");
 });
 
-test("a loss after a fight pays some Glory, and giving up pays nothing", async () => {
-  expect(await play("You lost after a fight", "Defeat")).toMatch(/\d+Glory/);
+test("a lost battle pays for the fallen enemy, and giving up pays nothing", async () => {
+  await play("You lost, one enemy had fallen", "Defeat");
+  expect(document.querySelectorAll(".payouts li")).toHaveLength(1);
   await next();
-  expect(await play("You gave up at once", "Defeat")).not.toMatch(/\d/);
+  expect(await play("You gave up at once", "Defeat")).not.toBe("");
+  expect(document.querySelector(".payouts")).toBeNull(); // nobody fell, so a sentence stands in its place
+  expect(button("Try it again")).toBeDefined();
+  await next();
+});
+
+test("a result starts on the next map, and can be played again as it was", async () => {
+  const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
+  const fought = map();
+  await play("You won", "Victory");
+  expect(document.activeElement).toBe(button("Next map"));
+  await press(button("Play it again"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Waiting for the game");
+  expect(map()).toBe(fought);
+  await press(button("You won"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Victory");
   await next();
 });
 
@@ -128,4 +171,37 @@ test("a match that ended without a winner can be loaded again, or taken as a los
   await until(() => dialog()?.querySelector("h2")?.textContent === "Defeat");
   await next();
   expect(dialog()).toBeNull();
+});
+
+const tile = (name: string): HTMLElement =>
+  document.querySelector(`.tile span[title="${name}"]`)?.closest("button") ?? button(name);
+
+/* Your Civs with the real core: what arrives passes its checks, and only the unique unit's place is open. */
+test("your civilisation's places open on the grid of all civilisations, and a shut one locks nothing in", async () => {
+  await press(button("Your Civs"));
+  await until(() => document.querySelector(".yc-row") !== null);
+  expect(document.querySelectorAll(".yc-tile.unit, .yc-tile.tech")).not.toHaveLength(0);
+  await press(document.querySelector<HTMLElement>(".yc-row") ?? document.body);
+  await until(() => document.querySelector(".yc-pickinfo button") !== null);
+  expect(document.querySelectorAll(".tile")).toHaveLength(56);
+  await press(tile("Franks"));
+  const lock = document.querySelector<HTMLElement>(".yc-pickinfo button");
+  expect(lock?.getAttribute("aria-disabled")).toBe("true");
+  expect(document.querySelectorAll(".yc-piece")).not.toHaveLength(0);
+  await press(button("Back"));
+  await press(document.querySelector<HTMLElement>(".yc-civbox") ?? document.body);
+  await press(tile("Goths"));
+  await press(button("Change the Goths"));
+  await until(() => document.querySelector(".yc-civbox")?.textContent.includes("Goths") === true);
+  // What is changed there does not become the civilisation that goes into battle.
+  await press(button("Grand Melee"));
+  await until(() => document.querySelector(".melee")?.textContent.includes("Your Britons") === true);
+});
+
+test("History lists the finished battles, and the table is where it was left", async () => {
+  await press(button("History"));
+  await until(() => document.querySelectorAll(".past").length > 0);
+  expect(document.querySelectorAll(".past").length + document.querySelectorAll(".no-past").length).toBe(8);
+  await press(button("Grand Melee"));
+  expect(document.querySelector(".melee")).not.toBeNull();
 });

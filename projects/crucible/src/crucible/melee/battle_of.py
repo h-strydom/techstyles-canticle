@@ -3,6 +3,7 @@
 from crucible.battle import Battle, Player
 from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Effect
+from crucible.field import NOBODY, YOU, Kind
 from crucible.give.able import why_not
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Rolled
@@ -63,4 +64,8 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
         dials=tuple(sorted(spec.dials.items())),
         goal=found.goal,
         woods=_woods(everyone),
+        stands=(
+            *((Kind(name.lower()), YOU) for name in mine.builds),
+            *((Kind(name.lower()), NOBODY) for name in mine.wild),
+        ),
     )

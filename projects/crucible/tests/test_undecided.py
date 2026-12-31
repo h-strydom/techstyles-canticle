@@ -73,7 +73,13 @@ def game_leaves(profile: game_folder.Profile, content: bytes) -> None:
     _ = profile.report(SCENARIO).write_bytes(content)
 
 
-@pytest.mark.parametrize(("content", "paid"), [(RESIGNED, False), (QUIT_AHEAD, True)], ids=["nothing", "something"])
+# A resignation in a duel, and an end after which the enemy had fallen before you.
+QUIT_AFTER_A_FALL = written(MARK, 700, 2, ((1, 0, 1, 690), (2, 0, 1, 400)), left=300.0)
+
+
+@pytest.mark.parametrize(
+    ("content", "paid"), [(RESIGNED, False), (QUIT_AFTER_A_FALL, True)], ids=["nothing", "something"]
+)
 def test_it_can_be_taken_as_a_loss_which_pays_as_any_loss_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: bytes, paid: bool
 ) -> None:
@@ -82,13 +88,13 @@ def test_it_can_be_taken_as_a_loss_which_pays_as_any_loss_once(
     assert melee.match().state == "void"
     held = saved(tmp_path)
     _, as_a_loss = progress.settle(
-        held, progress.Result(MARK, False, report.read(content, MARK).broken, "moderate"), DUELS
+        held, progress.Result(MARK, False, report.read(content, MARK).defeated, "moderate"), DUELS
     )
 
     end = melee.take_loss()
 
-    assert (end.state, bool(end.paid)) == ("lost", paid)
-    assert [each.amount for each in end.paid] == [each.amount for each in as_a_loss]
+    assert (end.state, bool(end.fallen)) == ("lost", paid)
+    assert [each.paid.amount for each in end.fallen] == [each.amount for each in as_a_loss]
     after = saved(tmp_path)
     assert (after.lost, after.playing, after.current) == (1, None, None)
     assert melee.take_loss() == end
@@ -98,12 +104,12 @@ def test_it_can_be_taken_as_a_loss_which_pays_as_any_loss_once(
 
 
 def running(mark: int) -> bytes:
-    return written(mark, 30, 2, ((1, 1, 0, 0.0), (2, 1, 0, 0.5)))
+    return written(mark, 30, 2, ((1, 1, 0, -1), (2, 1, 0, -1)))
 
 
 @pytest.mark.parametrize(
     "content",
-    [None, running(MARK), written(MARK + 1, 24, 2, ((1, 0, 0, 0.0), (2, 0, 0, 0.9)))],
+    [None, running(MARK), written(MARK + 1, 24, 2, ((1, 0, 0, -1), (2, 0, 0, -1)))],
     ids=["no report", "still running", "of another battle"],
 )
 def test_it_is_offered_only_when_a_report_of_this_battle_says_so(
@@ -168,30 +174,26 @@ def test_giving_up_reads_the_report_once_more(
     assert bool(saved(tmp_path).playing) == (state == "void")
 
 
-def test_a_defeated_enemy_whom_you_broke_counts_as_fallen_in_a_loss(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """From the file of the game to the pay."""
+def test_an_enemy_who_had_fallen_when_you_fell_pays_in_a_loss(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """From the file of the game to the pay. You fell at second 500."""
     monkeypatch.setattr(progress, "new_mark", lambda: MARK)
-    paid: list[int] = []
-    for name, out_of_it in (("fought", 1), ("standing", 0)):
-        profile = player_folder(tmp_path / name)
-        (tmp_path / name / "save.json").parent.mkdir(exist_ok=True)
-        three = replace(battle(3), enemies=tuple(Enemy(civ) for civ in ("Franks", "Goths", "Teutons")))
-        save_file.write(Save(rolls=1, current=three), tmp_path / name / "save.json")
-        melee = Melee(Session(profile.folder), FRANKS, PRICES, tmp_path / name / "save.json")
-        assert melee.play().state == "waiting"
-        others = tuple((2, 0, out_of_it, 0.9) for _ in range(2))
-        game_leaves(profile, written(MARK, 500, 2, ((1, 0, 1, 0.0), *others, (2, 1, 0, 0.0))))
-        end = melee.match()
-        assert end.state == "lost"
-        paid.append(sum(each.amount for each in end.paid))
-    assert paid[0] > paid[1]
+    profile = player_folder(tmp_path / "player")
+    three = replace(battle(3), enemies=tuple(Enemy(civ) for civ in ("Franks", "Goths", "Teutons")))
+    save_file.write(Save(rolls=1, current=three), tmp_path / "save.json")
+    melee = Melee(Session(profile.folder), FRANKS, PRICES, tmp_path / "save.json")
+    assert melee.play().state == "waiting"
+    players = ((1, 0, 1, 500), (2, 0, 1, 400), (2, 0, 1, 501), (2, 1, 0, -1))
+    game_leaves(profile, written(MARK, 600, 2, players))
+
+    end = melee.match()
+
+    assert end.state == "lost"
+    assert [each.civ for each in end.fallen] == ["Franks"]
 
 
 def ally_report(mark: int, *, you: tuple[int, int], left: float, ally: int = 1) -> bytes:
     """Give a report with an ally. `you` is: in the game, defeated. `left` is what you still had."""
-    players = ((1, *you, 0.0), (1, ally, 0, 0.0), (2, 1, 0, 0.3), (2, 1, 0, 0.0))
+    players = ((1, *you, -1), (1, ally, 0, -1), (2, 1, 0, -1), (2, 1, 0, -1))
     return written(mark, 90, 3, players, left=left)
 
 
@@ -202,8 +204,8 @@ def ally_report(mark: int, *, you: tuple[int, int], left: float, ally: int = 1) 
         (ally_report(MARK, you=(0, 1), left=400.0), "void"),
         (ally_report(MARK, you=(0, 1), left=0.0, ally=0), "lost"),
         (ally_report(MARK, you=(0, 1), left=400.0, ally=0), "void"),
-        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=300.0), "lost"),  # the value from before the end
-        (written(MARK, 90, 2, ((1, 0, 1, 0.0), (2, 0, 0, 0.0)), left=0.0), "lost"),
+        (written(MARK, 90, 2, ((1, 0, 1, -1), (2, 0, 0, -1)), left=300.0), "lost"),  # the value from before the end
+        (written(MARK, 90, 2, ((1, 0, 1, -1), (2, 0, 0, -1)), left=0.0), "lost"),
     ],
     ids=["destroyed, ally on", "left, ally on", "destroyed, match over", "left, match over", "duel", "nothing left"],
 )
@@ -219,19 +221,19 @@ def test_your_ally_can_still_win_it(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     profile, melee = out(tmp_path, monkeypatch)
     game_leaves(profile, ally_report(MARK, you=(0, 1), left=0.0))
     assert melee.match().watch
-    game_leaves(profile, written(MARK, 200, 2, ((1, 0, 1, 0.0), (1, 0, 0, 0.0), (2, 0, 1, 0.3), (2, 0, 1, 0.0))))
+    game_leaves(profile, written(MARK, 200, 2, ((1, 0, 1, -1), (1, 0, 0, -1), (2, 0, 1, -1), (2, 0, 1, -1))))
     assert melee.match().state == "won"
 
 
 @pytest.mark.parametrize(
     "players",
-    [((1, 0, 1, 0.0), (2, 0, 0, 0.0), (3, 0, 0, 0.0)), ((1, 0, 1, 0.0), (1, 0, 0, 0.0), (2, 0, 0, 0.0))],
+    [((1, 0, 1, -1), (2, 0, 0, -1), (3, 0, 0, -1)), ((1, 0, 1, -1), (1, 0, 0, -1), (2, 0, 0, -1))],
     ids=["two enemies", "an ally"],
 )
-def test_beyond_a_duel_something_left_still_asks(players: tuple[tuple[int, int, int, float], ...]) -> None:
+def test_beyond_a_duel_something_left_still_asks(players: tuple[tuple[int, int, int, int], ...]) -> None:
     assert report.read(written(MARK, 90, 2, players, left=300.0), MARK).outcome is Outcome.NO_WINNER
 
 
 def test_a_duel_that_still_runs_is_not_lost_with_something_left() -> None:
-    players = ((1, 0, 1, 0.0), (2, 1, 0, 0.0))
+    players = ((1, 0, 1, -1), (2, 1, 0, -1))
     assert report.read(written(MARK, 90, 2, players, left=300.0), MARK).outcome is Outcome.NO_WINNER

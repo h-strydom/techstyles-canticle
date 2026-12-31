@@ -27,13 +27,13 @@ def mark_in(profile: game_folder.Profile) -> int:
     return int(cast("list[str]", re.findall(r"const int cMark = (\d+);", effects[0].message))[0])
 
 
-def game_writes(profile: game_folder.Profile, mark: int, *match: int, broken: float = 0.0) -> None:
+def game_writes(profile: game_folder.Profile, mark: int, *match: int) -> None:
     """Write as the script does in a duel. `match` is: you in the game, the enemy in the game, the winner, the second,
     you defeated, the enemy defeated.
     """
     you, enemy, winner, second, *defeated = match
     you_out, enemy_out = defeated
-    players = ((1, you, you_out, 0.0), (2, enemy, enemy_out, broken))
+    players = ((1, you, you_out, -1), (2, enemy, enemy_out, -1))
     _ = profile.report(SCENARIO).write_bytes(written(mark, second, winner, players))
 
 
@@ -123,10 +123,22 @@ def test_without_a_folder_of_a_player_the_message_says_what_to_do(tmp_path: Path
         _ = game_folder.find(home=tmp_path)
 
 
-def test_a_battle_without_room_for_its_units_says_so(tmp_path: Path) -> None:
+def test_a_battle_with_more_units_than_room_is_written_all_the_same(tmp_path: Path) -> None:
     profile = player_folder(tmp_path)
     many = Effect("start_units", on=("Villager (Male)",), value=20_000)
     battle = Battle(seed=1, mark=5, players=(Player("Britons", 1, (many,)), Player("Franks", 2)))
     view = Session(profile.folder).play(battle=battle)
-    assert "room" in view.error
-    assert not profile.scenario(SCENARIO).exists()
+    assert not view.error
+    assert profile.scenario(SCENARIO).exists()
+
+
+def test_a_report_that_stays_short_of_its_numbers_still_gives_the_result(tmp_path: Path) -> None:
+    """A script that could not write all the numbers must not cost the battle. While the game writes, it waits."""
+    profile = player_folder(tmp_path)
+    session = Session(tmp_path)
+    _ = session.play(short=True)
+    whole = written(mark_in(profile), 700, 1, ((1, 1, 0, -1), (2, 0, 1, 700)))
+    _ = profile.report(SCENARIO).write_bytes(whole[: len(whole) // 2])
+    assert session.view().outcome == "not seen"
+    assert session.view().outcome == "won"
+    assert session.view().players == ()

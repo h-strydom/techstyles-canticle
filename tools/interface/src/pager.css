@@ -1,0 +1,47 @@
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pager-pages {
+  display: flex;
+  gap: var(--space-2);
+}
+.pager-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control);
+  color: var(--muted);
+}
+.pager button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.pager button > span {
+  text-box: trim-both cap alphabetic;
+}
+.pager > button {
+  color: var(--action-ink);
+  background: var(--action);
+  border-color: var(--gold);
+}
+.pager button:disabled {
+  cursor: default;
+  color: var(--off-ink);
+  background: var(--off);
+  border: var(--line-strong) dashed var(--edge-dark);
+}
+.pager button[aria-current="page"] {
+  color: var(--action-ink);
+  background: var(--action);
+  border-color: var(--chosen);
+}

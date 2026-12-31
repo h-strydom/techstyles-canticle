@@ -4,7 +4,7 @@ One home for our Age of Empires work: shared tools, projects, and research on a 
 
 It covers two games, Age of Empires II: Definitive Edition and its Return of Rome expansion.
 
-**Status:** the rules are written, and one command checks them. The first tool reads and compares scenario files. The first project, [the AoE1 missions](projects/ror-missions/README.md), reads the original missions and has a design.
+**Status:** the first campaigns are on the official mod site, the [AoE1 missions](projects/ror-missions/README.md) grow by version, and the [Crucible](projects/crucible/README.md) can be tried. The rules are written, and one command checks them.
 
 ## Layout
 
@@ -30,6 +30,8 @@ uv run --package canticle canticle
 The longer form installs only what playing needs, about 50 MB; `uv run canticle` brings all that development needs, about 500 MB.
 
 It shows what is installed, and leads through installing, removing and clearing. On Windows you can double-click [canticle.cmd](canticle.cmd). More: [cli/](cli/README.md).
+
+The Crucible starts with a double-click on [crucible.cmd](crucible.cmd), or `uv run crucible`.
 
 ## The research question
 

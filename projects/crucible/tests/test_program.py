@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -6,6 +7,7 @@ from pathlib import Path
 from typing import final
 
 import pytest
+import webview
 from melee_battles import POOL_FILE
 
 from crucible import __main__, pack, window
@@ -15,23 +17,44 @@ from crucible.session import Session
 
 
 @final
+class FakeWindow:
+    """Answers its file dialogs with what a test put there."""
+
+    def __init__(self) -> None:
+        self.answer: str | Sequence[str] | None = None
+        self.asked: list[tuple[int, str]] = []
+        self.closed = False
+
+    def create_file_dialog(
+        self, dialog_type: int, *, save_filename: str = "", file_types: tuple[str, ...] = ()
+    ) -> str | Sequence[str] | None:
+        assert file_types
+        self.asked.append((dialog_type, save_filename))
+        return self.answer
+
+    def destroy(self) -> None:
+        self.closed = True
+
+
+@final
 class FakeWebview:
     def __init__(self) -> None:
         self.bridge: window.Bridge | None = None
         self.started = False
         self.shown: str | None = None
         self.api: object = None
+        self.window = FakeWindow()
 
     def create_window(  # noqa: PLR0913 the names are pywebview's
         self, title: str, url: str | None = None, *, html: str | None = None, js_api: object, width: int, height: int
-    ) -> object:
+    ) -> window.Window:
         assert title == "Crucible"
         assert min(width, height) > 0
         self.shown = url or html
         if isinstance(js_api, window.Bridge):
             self.bridge = js_api
         self.api = js_api
-        return object()
+        return self.window
 
     def start(self) -> None:
         self.started = True
@@ -39,7 +62,7 @@ class FakeWebview:
 
 def test_the_window_shows_the_screens(tmp_path: Path) -> None:
     webview = FakeWebview()
-    window.show(start.melee(None, tmp_path), load=lambda: webview)
+    window.show(start.desk(None, tmp_path), load=lambda: webview)
     assert webview.started
     assert webview.shown == str(window.SCREENS)
     assert isinstance(webview.api, window.Table)
@@ -73,10 +96,11 @@ def test_a_message_has_a_window_of_its_own() -> None:
             js_api: object,
             width: int,
             height: int,
-        ) -> object:
+        ) -> window.Window:
             assert (title, url, width, height) == ("Crucible", None, 480, 160)
+            assert js_api  # nothing to call, and pywebview wants one
             pages.append(str(html))
-            return js_api
+            return FakeWindow()
 
         def start(self) -> None:
             pages.append("shown")
@@ -178,7 +202,53 @@ def test_the_screens_are_built_from_source_and_brought_by_the_packed_file(monkey
 
 
 def test_the_window_passes_on_each_call(tmp_path: Path) -> None:
-    calls = window.Table(start.melee(None, tmp_path, POOL_FILE))
+    calls = window.Table(start.desk(None, tmp_path, POOL_FILE))
+    assert calls.new_game("Franks")["opened"]
     answers = [calls.screen(), calls.roll(), calls.difficulty(1), calls.back()]
     answers += [calls.play(), calls.match(), calls.pretend("won")]
     assert all(json.dumps(each) for each in answers)
+
+
+def test_the_window_passes_on_the_calls_of_the_home_page(tmp_path: Path) -> None:
+    webview = FakeWebview()
+    window.show(start.desk(None, tmp_path), load=lambda: webview)
+    calls = webview.api
+    assert isinstance(calls, window.Table)
+    assert calls.civs()["civs"]
+    name = str(calls.new_game("Franks")["last"])
+    exported = str(calls.export_text(name)["text"])
+    path = tmp_path / "out.crucible"
+    webview.window.answer = str(path)  # one system answers a text
+    assert path.name in str(calls.export_file(name)["said"])
+    assert path.read_text(encoding="ascii") == exported
+    webview.window.answer = (str(path),)  # another a list
+    assert calls.import_file()["added"]
+    webview.window.answer = None
+    assert not calls.import_file()["added"]
+    assert calls.import_text(exported)["added"]
+    assert calls.open(name)["opened"]
+    assert calls.rename(name, "Mine")
+    assert calls.delete(name)
+    assert calls.home()
+    assert len({kind for kind, _ in webview.window.asked}) == 2  # one dialog saves, one opens
+    calls.exit()
+    assert webview.window.closed
+
+
+def test_without_a_window_there_is_no_dialog_and_nothing_to_close(tmp_path: Path) -> None:
+    calls = window.Table(start.desk(None, tmp_path))
+    name = str(calls.new_game("Franks")["last"])
+    assert calls.export_file(name)["said"]
+    assert not calls.import_file()["added"]
+    calls.exit()
+
+
+def test_the_dialogs_are_the_ones_of_pywebview() -> None:
+    assert (window.OPEN_FILE, window.SAVE_FILE) == (webview.FileDialog.OPEN, webview.FileDialog.SAVE)
+
+
+def test_the_packed_program_carries_the_licence_of_its_letters() -> None:
+    folder = Path(__file__).parents[1]
+    carried = [each.split("=", 1)[1] for each in pack.command(folder) if each.startswith("--add-data=")]
+    sources = {Path(each.rsplit(os.pathsep, 1)[0]) for each in carried}
+    assert any(each.name == "LICENSE.txt" and each.is_file() for each in sources)

@@ -54,7 +54,11 @@ class Words:
         return target.removeprefix(CLASS).capitalize() if target.startswith(CLASS) else target
 
     def card(self, piece: Piece, version: str) -> str:
-        """Give the text of one version of a piece."""
+        """Give the text of one version of a piece, and to whom it is of use."""
+        return f"{self.text(piece, version)}{self._of_use(piece, version)}"
+
+    def text(self, piece: Piece, version: str) -> str:
+        """Give what one version of a piece does."""
         parts = [self._sentence(effects) for effects in _series(piece.versions[version])]
         text = "; ".join(each[0].upper() + each[1:] for each in _merged(parts))
         text = shots(text)
@@ -62,8 +66,7 @@ class Words:
             text = f"For your whole team: {text}"
         elif piece.slot == "team":
             text = f"You and your allies: {text}"
-        text = f"{piece.technology} ({piece.age.capitalize()} Age). {text}" if piece.technology else text
-        return f"{text}{self._of_use(piece, version)}"
+        return f"{piece.technology} ({piece.age.capitalize()} Age). {text}" if piece.technology else text
 
     def _of_use(self, piece: Piece, version: str) -> str:
         """Say to whom a piece is of use, when most civilizations would get nothing from it."""

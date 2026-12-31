@@ -1,12 +1,17 @@
 // Crucible: tells the app how the battle goes and who won, in the file <name of the scenario>.xsdat.
 // Every value has 4 bytes, little-endian. First the integers magic, version, mark, game second, number of players,
-// difficulty of the game and winner. Then for each of 8 players the integers team, in the game and defeated, and as a
-// float the part of him that player 1 destroyed. Last, as a float, the value of what player 1 still had while he was in
-// the game, or -1 when nothing of it was ever counted. The file is written anew each time, so it stays small.
+// difficulty of the game and winner. Then for each of 8 players the integers team, in the game, defeated, and the game
+// second at which he was first seen defeated or out of the game, or -1. Last, as a float, the value of what player 1 still had while he
+// was in the game, or -1 when nothing of it was ever counted. Then the integer count of numbers for each player and, for
+// each of 8 players, so many floats; the integer count of minutes of the course and, for each of 8 players, for 120
+// minutes, the floats population, military population and resources gathered so far. -1 means not counted. The file is
+// written anew each time, and has one size.
 // "Defeated" comes from triggers of the scenario with the condition "player defeated", in variables 0 to 7.
 // The winner alone says nothing: until somebody has won, the game names who leads.
 const int cMark = 0;  // the number of this battle. The app fills it in.
 const int cPlayers = 2;  // and how many play.
+const int cNumbers = 1;  // and how many numbers are kept for each. The app fills it in.
+const int cMinutes = 120;
 
 // teams: the app fills in this function.
 int crucibleTeam(int p = 1) {
@@ -18,20 +23,94 @@ int crucibleIn = 0;
 int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
 
-// For each player by his number: what he had lost, what of it player 1 destroyed, the most he ever had, which is what
-// he had then and had lost by then, what of that player 1 destroyed, and whether he was out a second ago.
-int crucibleLost = -1;
-int crucibleMine = -1;
-int crucibleBroken = -1;
-int crucibleMost = -1;
-int crucibleOut = -1;
+// For each player by his number: the second at which he fell or left, or -1.
+int crucibleFell = -1;
 float crucibleLeft = -1.0;
-float crucibleDestroyed = 0.0;
 
-float crucibleValueLost(int p = 1) {
-    float found = xsPlayerAttribute(p, cAttributeValueKilledByOthers);
-    found = found + xsPlayerAttribute(p, cAttributeValueRazedByOthers);
-    return (found);
+int crucibleNumbers = -1;  // of all 8 players, cNumbers each
+int crucibleCourse = -1;  // of all 8 players, cMinutes times 3 each
+int crucibleMinutes = 0;  // how far the course goes
+
+void crucibleNow(int at = 0, float value = 0.0) {
+    xsArraySetFloat(crucibleNumbers, at, value);
+}
+
+void crucibleMost(int at = 0, float value = 0.0) {
+    if (value > xsArrayGetFloat(crucibleNumbers, at)) {
+        crucibleNow(at, value);
+    }
+}
+
+// XS passes a whole number on as it is, even where a float is asked for, and gives a sum the type of what stands
+// first. So a whole number becomes a float like this.
+void crucibleFirst(int at = 0) {
+    if (xsArrayGetFloat(crucibleNumbers, at) < 0.0) {
+        float second = 0.0;
+        second = second + crucibleSecond;
+        crucibleNow(at, second);
+    }
+}
+
+// count: the app fills in this function.
+void crucibleCount(int p = 1, bool here = false) {
+}
+
+// The game counts 0 for much of a match in its last tick, so what is of the moment is read only while a player is in
+// the game and has something, and what only grows keeps its highest value.
+void crucibleTally() {
+    if (crucibleNumbers < 0) {
+        crucibleNumbers = xsArrayCreateFloat(8 * cNumbers, -1.0, "crucibleNumbers");
+        crucibleCourse = xsArrayCreateFloat(8 * cMinutes * 3, -1.0, "crucibleCourse");
+    }
+    for (p = 1; <= cPlayers) {
+        bool here = false;
+        if (xsGetPlayerInGame(p) == true) {
+            float held = xsPlayerAttribute(p, cAttributeValueCurrentUnits);
+            held = held + xsPlayerAttribute(p, cAttributeValueCurrentBuildings);
+            if (held > 0.0) {
+                here = true;
+            }
+        }
+        crucibleCount(p, here);
+    }
+}
+
+void crucibleMinute() {
+    int minute = crucibleSecond / 60;
+    if ((minute >= crucibleMinutes) && (minute < cMinutes)) {
+        for (p = 1; <= cPlayers) {
+            if (xsGetPlayerInGame(p) == true) {
+                int at = ((p - 1) * cMinutes + minute) * 3;
+                float gathered = xsPlayerAttribute(p, cAttributeFoodTotal);
+                gathered = gathered + xsPlayerAttribute(p, cAttributeWoodTotal);
+                gathered = gathered + xsPlayerAttribute(p, cAttributeStoneTotal);
+                gathered = gathered + xsPlayerAttribute(p, cAttributeGoldTotal);
+                xsArraySetFloat(crucibleCourse, at, xsPlayerAttribute(p, cAttributePopulation));
+                xsArraySetFloat(crucibleCourse, at + 1, xsPlayerAttribute(p, cAttributeMilitaryPopulation));
+                xsArraySetFloat(crucibleCourse, at + 2, gathered);
+            }
+        }
+        crucibleMinutes = minute + 1;
+    }
+}
+
+void crucibleWriteTally() {
+    xsWriteInt(cNumbers);
+    for (i = 0; < 8 * cNumbers) {
+        float number = -1.0;
+        if (crucibleNumbers >= 0) {
+            number = xsArrayGetFloat(crucibleNumbers, i);
+        }
+        xsWriteFloat(number);
+    }
+    xsWriteInt(crucibleMinutes);
+    for (j = 0; < 8 * cMinutes * 3) {
+        float point = -1.0;
+        if (crucibleCourse >= 0) {
+            point = xsArrayGetFloat(crucibleCourse, j);
+        }
+        xsWriteFloat(point);
+    }
 }
 
 // Whether you were destroyed or left shows only in what you still had. What the game counts for one who is gone was not
@@ -46,64 +125,23 @@ void crucibleHold() {
     }
 }
 
-// The game counts what a player lost, not to whom. So what the enemies lost in a second is player 1's in the part in
-// which his own count of destroyed value grew in that second. What enemies destroy of each other then stays out.
-// What is cleared away after a player is out also raises that count, whoever brought him out. So he is measured a last
-// time when he is first seen out, and a second in which such a player loses something counts for nobody.
-void crucibleMeasure() {
-    if (crucibleLost < 0) {
-        crucibleLost = xsArrayCreateFloat(9, 0.0, "crucibleLost");
-        crucibleMine = xsArrayCreateFloat(9, 0.0, "crucibleMine");
-        crucibleBroken = xsArrayCreateFloat(9, 0.0, "crucibleBroken");
-        crucibleMost = xsArrayCreateFloat(9, 0.0, "crucibleMost");
-        crucibleOut = xsArrayCreateFloat(9, 0.0, "crucibleOut");
+// A player falls once. One who resigns or quits beside others is out without being defeated, and is gone from then on.
+// When the match has ended the game time may read 0, so the last second that was seen counts.
+void crucibleNote() {
+    if (crucibleFell < 0) {
+        crucibleFell = xsArrayCreateInt(9, -1, "crucibleFell");
     }
-    float destroyed = xsPlayerAttribute(1, cAttributeTotalValueOfKills);
-    destroyed = destroyed + xsPlayerAttribute(1, cAttributeTotalValueOfRazings);
-    float grown = destroyed - crucibleDestroyed;
-    crucibleDestroyed = destroyed;
-    float all = 0.0;
-    float cleared = 0.0;
-    for (p = 2; <= cPlayers) {
-        if (crucibleTeam(p) != crucibleTeam(1)) {
-            float more = crucibleValueLost(p) - xsArrayGetFloat(crucibleLost, p);
-            all = all + more;
-            if (xsArrayGetFloat(crucibleOut, p) > 0.0) {
-                cleared = cleared + more;
-            }
+    for (p = 1; <= cPlayers) {
+        bool gone = false;
+        if (xsTriggerVariable(p - 1) > 0) {
+            gone = true;
         }
-    }
-    float share = 0.0;
-    if (all > 0.0) {
-        share = grown / all;
-        if (share > 1.0) {
-            share = 1.0;
+        if (xsGetPlayerInGame(p) == false) {
+            gone = true;
         }
-    }
-    if (cleared > 0.0) {
-        share = 0.0;
-    }
-    for (p = 2; <= cPlayers) {
-        if (crucibleTeam(p) != crucibleTeam(1)) {
-            float lost = crucibleValueLost(p);
-            float mine = xsArrayGetFloat(crucibleMine, p);
-            if (xsArrayGetFloat(crucibleOut, p) < 1.0) {
-                mine = mine + (lost - xsArrayGetFloat(crucibleLost, p)) * share;
-                xsArraySetFloat(crucibleMine, p, mine);
-            }
-            if (xsTriggerVariable(p - 1) > 0) {
-                xsArraySetFloat(crucibleOut, p, 1.0);
-            }
-            xsArraySetFloat(crucibleLost, p, lost);
-            float had = lost + xsPlayerAttribute(p, cAttributeValueCurrentUnits);
-            had = had + xsPlayerAttribute(p, cAttributeValueCurrentBuildings);
-            // Things also vanish without being lost, when he resigns or is cleared, so only the most counts.
-            if (had > xsArrayGetFloat(crucibleMost, p)) {
-                xsArraySetFloat(crucibleMost, p, had);
-            }
-            had = xsArrayGetFloat(crucibleMost, p);
-            if (had > 0.0) {
-                xsArraySetFloat(crucibleBroken, p, mine / had);
+        if (gone == true) {
+            if (xsArrayGetInt(crucibleFell, p) < 0) {
+                xsArraySetInt(crucibleFell, p, crucibleSecond);
             }
         }
     }
@@ -112,7 +150,7 @@ void crucibleMeasure() {
 void crucibleWrite() {
     xsCreateFile(false);
     xsWriteInt(7341);
-    xsWriteInt(5);
+    xsWriteInt(7);
     xsWriteInt(cMark);
     xsWriteInt(crucibleSecond);
     xsWriteInt(cPlayers);
@@ -121,22 +159,23 @@ void crucibleWrite() {
     for (p = 1; <= 8) {
         int team = 0;
         int in = 0;
-        float broken = 0.0;
+        int fell = -1;
         if (p <= cPlayers) {
             team = crucibleTeam(p);
             if (xsGetPlayerInGame(p) == true) {
                 in = 1;
             }
-            if (crucibleBroken >= 0) {
-                broken = xsArrayGetFloat(crucibleBroken, p);
+            if (crucibleFell >= 0) {
+                fell = xsArrayGetInt(crucibleFell, p);
             }
         }
         xsWriteInt(team);
         xsWriteInt(in);
         xsWriteInt(xsTriggerVariable(p - 1));
-        xsWriteFloat(broken);
+        xsWriteInt(fell);
     }
     xsWriteFloat(crucibleLeft);
+    crucibleWriteTally();
     xsCloseFile();
 }
 
@@ -160,13 +199,13 @@ rule crucibleReport
         int now = xsGetGameTime();
         crucibleEndWrites = 0;
         crucibleHold();
-        if (now != crucibleSecond) {
-            crucibleMeasure();
-        }
         if ((now != crucibleSecond) || (in != crucibleIn) || (defeats != crucibleDefeats)) {
             crucibleSecond = now;
             crucibleIn = in;
             crucibleDefeats = defeats;
+            crucibleNote();
+            crucibleTally();
+            crucibleMinute();
             crucibleWrite();
         }
     } else {
@@ -174,6 +213,10 @@ rule crucibleReport
         // when the match was over before the game was seen running. A trigger may set its variable a tick later, so
         // the end is written in each tick that still comes.
         if (crucibleEndWrites < 10) {
+            crucibleNote();
+            if (crucibleSecond >= 0) {
+                crucibleTally();
+            }
             crucibleWrite();
             crucibleEndWrites = crucibleEndWrites + 1;
         }

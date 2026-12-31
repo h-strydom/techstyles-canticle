@@ -1,0 +1,53 @@
+@import "../tokens.css";
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-2) var(--space-3);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.place.mine {
+  background: var(--chosen-ground);
+}
+.place.empty {
+  background: transparent;
+  border: var(--line-strong) dashed var(--edge-soft);
+}
+.place header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--line) solid var(--edge);
+}
+.place header > div {
+  min-width: 0;
+}
+.place header h3 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.place header p,
+.place .quiet-words {
+  font-style: italic;
+  color: var(--muted);
+}
+.place-mods {
+  display: grid;
+  grid-auto-rows: var(--chip);
+  align-items: center;
+  gap: var(--space-2);
+}
+.place-more {
+  cursor: help;
+  font-size: var(--text-small);
+  text-align: center;
+  color: var(--curse);
+}

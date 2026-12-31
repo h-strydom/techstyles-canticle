@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "rolls": 3,
+ "current": {
+  "number": 3,
+  "seed": 3,
+  "difficulty": "moderate",
+  "potential": 0,
+  "side": "apart",
+  "enemies": [
+   {
+    "civ": "Chinese",
+    "curses": [
+     {
+      "id": "hardy_people",
+      "name": "Hardy people",
+      "level": 1,
+      "points": 10
+     }
+    ]
+   },
+   {
+    "civ": "Vikings",
+    "curses": [
+     {
+      "id": "deep_veins",
+      "name": "Deep veins",
+      "level": 1,
+      "points": 10
+     },
+     {
+      "id": "hardy_people",
+      "name": "Hardy people",
+      "level": 1,
+      "points": 10
+     }
+    ]
+   }
+  ],
+  "ally": "",
+  "globals": [
+   {
+    "id": "great_cities",
+    "name": "Great cities",
+    "level": 1,
+    "points": 20
+   }
+  ],
+  "boons": [
+   {
+    "id": "deep_larder",
+    "name": "Deep larder",
+    "level": 1,
+    "points": 10
+   },
+   {
+    "id": "wood_stacks",
+    "name": "Wood stacks",
+    "level": 1,
+    "points": 10
+   }
+  ],
+  "goal": "raze"
+ },
+ "previous": null,
+ "playing": null,
+ "mark": 949718529,
+ "potential_max": 1,
+ "won": 2,
+ "lost": 0,
+ "wins": 2,
+ "runs": 0,
+ "purse": {
+  "glory": 395,
+  "shards:Franks": 14,
+  "shards:Mongols": 6,
+  "shards:Goths": 6,
+  "shards:Chinese": 6,
+  "shards:Byzantines": 5,
+  "shards:Britons": 5,
+  "shards:Turks": 5,
+  "crowns": 3
+ },
+ "items": [
+  {
+   "seed": 7,
+   "difficulty": "hard",
+   "potential": 1
+  }
+ ],
+ "mixing": {
+  "seed": 0,
+  "mixes": [],
+  "current": 0,
+  "owned": {},
+  "offer": [],
+  "number": 0,
+  "swaps_used": 0
+ },
+ "run": null
+}

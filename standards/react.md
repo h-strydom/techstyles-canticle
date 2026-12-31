@@ -73,3 +73,35 @@ A web page is only the frame of a program: an `index.html` in the `src/` of a pa
 - Source: [Vite, index.html](https://vite.dev/guide/#index-html-and-project-root)
 - Mark: our own judgement
 - Check: in place (`pages`) for what a page holds, and the full run builds each page. A settings file of the builder is refused as for the other programs ([CHK-4](checks.md#chk-4)).
+
+### UI-10
+
+Screens are square and ordered: what belongs together shares its left and right edges, buttons of one kind have one width and height in every row, text stands in the middle of its button, and equal gaps come from named values. Measure the boxes; the eye is not enough.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer
+
+### UI-11
+
+A screen states what a thing gives and does not argue for it: an upgrade or a piece shows its values, with no line on why it is worth having and no note beside them.
+
+- Source: the owner's words, 2026-12-31: "we never need to justify an upgrade or piece, it's all factual just state the value"
+- Mark: our own judgement
+- Check: reviewer
+
+### UI-12
+
+How far something is in levels is shown as separate blocks, one for each level, filled up to the level reached (`Blocks`). A bar that fills without steps is for amounts, not for levels.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer
+
+### UI-13
+
+What a thing gives is written with its number first: "+1 range: ...", "+25% training speed: Barracks", "-25% build time: Military Buildings". Who or what gets it is named by a group whose name leaves no doubt what is in it ("Military Units, except Siege"), by the name that the data has for the group where it has one.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer

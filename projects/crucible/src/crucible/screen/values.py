@@ -40,19 +40,41 @@ class Goal:
 
     name: str
     text: str
+
+
+@dataclass(frozen=True)
+class Corner:
+    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
+
+    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
+    for this corner.
+    """
+
+    title: str
+    name: str
+    more: str
+    lines: tuple[str, ...]
     art: str
 
 
 @dataclass(frozen=True)
-class Reward:
-    """The estimate before a battle. `share` fills the bars, from 0 to 1."""
+class Share:
+    """One kind that a fallen enemy can pay, and how often it does next to the others."""
 
-    share: float
-    raised: str
-    lowered: str
-    about: tuple[str, ...]
-    kinds: tuple[RewardKind, ...]
-    loss: str
+    kind: RewardKind
+    name: str
+    weight: int
+    tip: str  # what else there is to know about it, or nothing
+
+
+@dataclass(frozen=True)
+class Reward:
+    """What a battle can pay, without any amount. `odds` says the bar in words."""
+
+    title: str
+    shares: tuple[Share, ...]
+    odds: str
+    win: str
 
 
 @dataclass(frozen=True)
@@ -62,7 +84,7 @@ class Board:
     number: int
     map: str
     map_art: str
-    dials: tuple[str, ...]
+    corners: tuple[Corner, ...]
     goal: Goal
     side: str
     globals: tuple[Modifier, ...]
@@ -88,8 +110,18 @@ class Own:
 
     name: str
     art: str
-    items: str
+    unit: str  # the unique unit that your Castle trains, or nothing
     pieces: str
+    change: bool  # there is another civilization to play
+    lock: str  # why it cannot be changed now, or nothing
+
+
+@dataclass(frozen=True)
+class Entry:
+    """An entry that the save has in its menus. `new`: it was not opened yet."""
+
+    id: str
+    new: bool
 
 
 @dataclass(frozen=True)
@@ -100,20 +132,96 @@ class Screen:
     notice: str
     difficulties: tuple[str, ...]
     difficulty: int
-    wins: Wins
+    wins: Wins | None  # nothing while the runs have no page
     own: Own
     board: Board | None
     empty: str
     can_bring_back: bool
+    menu: tuple[Entry, ...]
+    fought: int  # the finished battles that there are to look back on
 
 
 @dataclass(frozen=True)
 class Paid:
-    """So much of one thing, after a battle. `of` names the civilization of shards."""
+    """So much of one thing, after a battle. `name` is what stands behind the amount; an item has a name only."""
 
     kind: RewardKind
     amount: int
-    of: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Fallen:
+    """An enemy who fell, and what he paid."""
+
+    civ: str
+    art: str
+    paid: Paid
+
+
+@dataclass(frozen=True)
+class SaveLine:
+    """One save on the home page. With a `problem` it can only be deleted. `parting` is asked before that."""
+
+    id: str
+    name: str
+    civ: str
+    art: str
+    about: str
+    glory: int
+    shards: int
+    crowns: int
+    problem: str
+    parting: str
+
+
+@dataclass(frozen=True)
+class Home:
+    """The saves, the last played first. `last` is the one that Continue opens.
+
+    `opened`: the call opened a save. `added`: it added one. `said` is told to the player once.
+    """
+
+    sample: bool
+    saves: tuple[SaveLine, ...]
+    last: str
+    opened: bool
+    added: bool
+    said: str
+
+
+@dataclass(frozen=True)
+class Export:
+    """A save as a text, or nothing and why."""
+
+    text: str
+    said: str
+
+
+@dataclass(frozen=True)
+class Topic:
+    """Some short lines under one heading."""
+
+    title: str
+    lines: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CivCard:
+    """A civilization that a new game can be started with."""
+
+    name: str
+    art: str
+    about: str
+    topics: tuple[Topic, ...]
+
+
+@dataclass(frozen=True)
+class Choice:
+    """All of them, and the one that is picked when the screen opens."""
+
+    civs: tuple[CivCard, ...]
+    first: str
 
 
 @dataclass(frozen=True)
@@ -124,6 +232,215 @@ class Match:
     sample: bool
     title: str = ""
     lines: tuple[str, ...] = ()
-    paid: tuple[Paid, ...] = ()
+    fallen: tuple[Fallen, ...] = ()
+    paid: tuple[Paid, ...] = ()  # on top, for the win
     wins: Wins | None = None
     watch: bool = False
+
+
+@dataclass(frozen=True)
+class Offer:
+    """A civilization in the Store. `own` and `regional` are Shards, and `toward` is how much of the price they are."""
+
+    card: CivCard
+    region: str
+    owned: bool
+    own: int
+    regional: int
+    toward: int
+    ready: bool  # it can be unlocked now
+
+
+@dataclass(frozen=True)
+class Shop:
+    """The page Civilisations of the Store. `first` is picked when it opens, and `said` is told once."""
+
+    offers: tuple[Offer, ...]
+    cost: int
+    owned: int
+    first: str
+    said: str
+
+
+Kind = Literal["uu", "ut", "bonus", "team"]
+Level = Literal["normal", "improved", "perfect"]
+
+
+@dataclass(frozen=True)
+class Raise:
+    """The next version of the piece in a place. `lock` says what stops it, or nothing."""
+
+    level: Level
+    text: str
+    shards: int
+    lock: str
+
+
+@dataclass(frozen=True)
+class Place:
+    """One place of your civilization and what is in it: `civ` is whose piece it is.
+
+    A fixed one keeps its own; a shut one is not open to swaps yet. `name` is empty for a bonus, and `text` says of
+    a unique unit its class. `tiers` are the versions that it comes in, none for a unit. `age` is that of a unique
+    technology, or empty.
+    """
+
+    key: str
+    kind: Kind
+    label: str
+    name: str
+    text: str
+    tag: str
+    tag_name: str
+    civ: str
+    art: str
+    picture: str
+    swapped: bool
+    fixed: bool
+    shut: bool
+    level: Level
+    tiers: tuple[Level, ...]
+    age: str
+    next: Raise | None
+
+
+@dataclass(frozen=True)
+class YourCiv:
+    """A civilization in the grid, and its own pieces in words. `changed`: your version of it differs."""
+
+    name: str
+    art: str
+    owned: bool
+    changed: bool
+    bonuses: tuple[str, ...]
+    units: str
+    techs: str
+    team: str
+
+
+@dataclass(frozen=True)
+class YourCivs:
+    """All that Your Civs shows: the civilization that is chosen, changed in place."""
+
+    sample: bool
+    notice: str
+    civ: str
+    art: str
+    civs: tuple[YourCiv, ...]
+    changes: tuple[str, ...]
+    used: int
+    limit: int
+    crowns: int
+    shards: int
+    any_age: bool
+    places: tuple[Place, ...]
+    lost_art: str
+
+
+@dataclass(frozen=True)
+class Option:
+    """A piece that could go into a place. `own`: your civilization's own; `lock`: why it cannot go in now."""
+
+    key: str
+    civ: str
+    name: str
+    text: str
+    tag: str
+    tag_name: str
+    picture: str
+    own: bool
+    current: bool
+    lock: str
+
+
+@dataclass(frozen=True)
+class Options:
+    """The pieces of every civilization that are of a place's kind, your own first."""
+
+    options: tuple[Option, ...]
+
+
+@dataclass(frozen=True)
+class Upgrade:
+    """An upgrade of the Glory Store. `max` is 0 for one without an end, `price` 0 when there is nothing to buy.
+
+    `every` holds the value of every level, or for one without an end what each further level adds. `mastery` is
+    empty when there is none to have.
+
+    `now` is empty before the first level, and `after` at the highest. `action` is what the button says, and `lock`
+    why it cannot be pressed, or nothing.
+    """
+
+    id: str
+    name: str
+    art: str
+    level: int
+    max: int
+    now: str
+    after: str
+    price: int
+    action: str
+    lock: str
+    mastery: str
+    mastery_text: str
+    every: str
+
+
+@dataclass(frozen=True)
+class Glory:
+    """The page Glory Store. `said` is told to the player once."""
+
+    upgrades: tuple[Upgrade, ...]
+    glory: int
+    said: str
+
+
+@dataclass(frozen=True)
+class Mark:
+    """An enemy of a battle of the past. One who stood is grey."""
+
+    name: str
+    art: str
+    down: bool
+
+
+@dataclass(frozen=True)
+class Past:
+    """One row of History. `about` holds only what was recorded."""
+
+    art: str  # of the map, or nothing
+    name: str
+    won: bool
+    about: str
+    marks: tuple[Mark, ...]
+    glory: int
+    shards: int
+    items: str  # what else it paid, or nothing
+
+
+@dataclass(frozen=True)
+class Figure:
+    """One number of the statistics. Without a `value` the game did not give it, and none is shown."""
+
+    name: str
+    value: str
+    note: str
+    art: str = ""  # of a civilization
+
+
+@dataclass(frozen=True)
+class Group:
+    """A row of figures under one heading."""
+
+    title: str
+    figures: tuple[Figure, ...]
+
+
+@dataclass(frozen=True)
+class History:
+    """The battles of this save, the latest first, and what they add up to."""
+
+    won: str
+    kept: str  # how many battles kept their numbers, or nothing when all did
+    battles: tuple[Past, ...]
+    statistics: tuple[Group, ...]

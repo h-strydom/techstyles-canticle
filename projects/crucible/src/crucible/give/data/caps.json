@@ -1,0 +1,11 @@
+{
+  "guess": "The owner's on 2026-12-31: population, build time and the two discounts; that trade is capped, with a placeholder for how much. `resources` and `villagers` take a number for each when the list of upgrades says one; none has a cap so far. Ages, training and research may reach instant, so they have none.",
+  "resources": {},
+  "villagers": null,
+  "population": 500,
+  "discount_player": 80,
+  "discount_computer": 90,
+  "build_time_saved": 75,
+  "faster_trade": 50,
+  "free": ["Outpost"]
+}
