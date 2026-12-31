@@ -32,6 +32,8 @@ KEEPERS: dict[str, Thing] = {
     "a Priest": (rome_id("Priest"), PRIEST_GROUP, CIVILIAN),
     "a warship": (rome_id("Scout Ship"), None, MILITARY),
     "a Transport": (rome_id("Light Transport"), None, CIVILIAN),
+    "a War Chest": (rome_id("War Chest"), 1, CIVILIAN),
+    "Archimedes": (197, PRIEST_GROUP, CIVILIAN),  # Of the Priests' class in the game's data.
 }
 DONE = [
     ("reign-of-the-hittites-3", 2),
