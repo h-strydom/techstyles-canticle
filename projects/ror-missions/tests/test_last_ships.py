@@ -6,6 +6,7 @@ The owner: "fishing ships shouldn't keep them in the game if there's no dock".
 from functools import cache
 
 import pytest
+from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from ror_missions.comfort import switched_on
@@ -31,6 +32,8 @@ KEEPERS: dict[str, Thing] = {
     "a Priest": (rome_id("Priest"), PRIEST_GROUP, CIVILIAN),
     "a warship": (rome_id("Scout Ship"), None, MILITARY),
     "a Transport": (rome_id("Light Transport"), None, CIVILIAN),
+    "a War Chest": (rome_id("War Chest"), 1, CIVILIAN),
+    "Archimedes": (197, PRIEST_GROUP, CIVILIAN),  # Of the Priests' class in the game's data.
 }
 DONE = [
     ("reign-of-the-hittites-3", 2),
@@ -40,7 +43,10 @@ DONE = [
     ("imperium-romanum-4", 2),
     ("the-first-punic-war-2", 2),
     ("the-first-punic-war-2", 3),
+    ("enemies-of-rome-1", 2),
 ]
+# Whose defeat must have come first: without it a way for you to lose would go missing.
+AFTER = {("enemies-of-rome-1", 2): {3, 4, 5}}
 
 
 @cache
@@ -82,7 +88,12 @@ def test_these_and_no_others_lose_their_trading_ships() -> None:
 def test_they_go_only_when_nothing_else_of_his_is_left(mission: str, number: int) -> None:
     trigger = _removals(mission)[number]
     assert trigger.enabled
-    assert {condition.source_player for condition in trigger.conditions if condition.source_player != -1} == {number}
+    defeated = {each.source_player for each in trigger.conditions if each.condition_type == ConditionId.PLAYER_DEFEATED}
+    assert defeated == AFTER.get((mission, number), set())
+    owners = {
+        each.source_player for each in trigger.conditions if each.condition_type != ConditionId.PLAYER_DEFEATED
+    } - {-1}
+    assert owners == {number}
     assert _fires(trigger, [BOAT])
     assert _fires(trigger, [BOAT, (rome_id("House"), None, 2), (rome_id("Watch Tower"), None, 2)])
     for name, thing in KEEPERS.items():
