@@ -225,6 +225,12 @@ SPECIAL: dict[str, Sentence] = {
         f"+{pct(value_of(e))}", "work speed", f"Villagers within {e.within} tiles of your {who}"
     ),
     "loot": lambda _w, e, who: Part(f"+{round(value_of(e) * 100)}%", "of the cost as loot", f"{who} you destroy"),
+    "research_opens": lambda w, e, _who: Part(
+        number(value_of(e)), "Villagers open research at Town Centers in any age", _technologies(w, e)
+    ),
+    "research_again": lambda w, e, _who: Part(
+        "no", "limit on researching again, at full price each time", _technologies(w, e)
+    ),
     "villagers_to_units": lambda _w, _e, who: Part("", f"all your Villagers become {who}"),
     "reveal": _reveal,
     "enemy_relic_rate": _enemy_relics,

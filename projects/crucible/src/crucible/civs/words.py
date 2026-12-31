@@ -290,6 +290,7 @@ BRINGS = (
     "comes_free",
     "start_units",
     "genitour_at_range",
+    "villagers_to_units",
 )
 _MOST = 28  # Half of the civilizations.
 _NAMED = 5  # Up to here the civilizations are named.

@@ -72,13 +72,19 @@
      "versions": {
       "normal": [
         {"do": "techs_cost", "resources": ["stone"], "technologies": ["Murder Holes"], "value": 0},
-        {"do": "techs_cost", "technologies": ["Herbal Medicine"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Herbal Medicine"], "value": 0},
+        {"do": "techs_time", "technologies": ["Murder Holes"], "value": 0},
+        {"do": "techs_time", "technologies": ["Herbal Medicine"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot"], "value": 0},
+        {"do": "techs_time", "technologies": ["Murder Holes"], "value": 0},
+        {"do": "techs_time", "technologies": ["Herbal Medicine"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot", "Masonry", "Architecture"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Murder Holes", "Herbal Medicine", "Heated Shot", "Masonry", "Architecture"], "value": 0},
+        {"do": "techs_time", "technologies": ["Murder Holes"], "value": 0},
+        {"do": "techs_time", "technologies": ["Herbal Medicine"], "value": 0}
       ]
      }},
     {"id": "hard_to_convert", "slot": "team",

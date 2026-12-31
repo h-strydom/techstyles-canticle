@@ -61,6 +61,8 @@ VERBS: dict[str, Delivery] = {
     **dict.fromkeys(("techs_cost", "techs_time", "techs_cost_all", "gold_to_food"), _TECHNOLOGY),
     **dict.fromkeys(("train", "buildings_available", "units_available", "train_at", "genitour_at_range"), _ENABLE),
     "villagers_to_units": _script("xsEffectAmount with cUpgradeUnit turns one unit into another"),
+    "research_opens": _trigger("a rule counts the Villagers and moves the research to the Town Center, open"),
+    "research_again": _trigger("a rule sets the research to stack once it is done, then turns the Villagers again"),
     "start_techs": _trigger("a trigger or xsResearchTechnology researches it at the start"),
     "start_units": _START,
     "start_relics": _START,

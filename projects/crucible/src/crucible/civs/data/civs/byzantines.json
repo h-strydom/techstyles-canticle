@@ -45,13 +45,16 @@
     {"id": "free_town_watch", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["@town_watch_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@town_watch_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@town_watch_upgrades"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["@town_watch_upgrades", "@tower_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@town_watch_upgrades", "@tower_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@town_watch_upgrades"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@defensive_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@defensive_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@town_watch_upgrades"], "value": 0}
       ]
      }},
     {"id": "cheap_imperial", "slot": "bonus",

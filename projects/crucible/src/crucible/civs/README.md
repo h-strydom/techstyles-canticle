@@ -49,6 +49,8 @@ The higher versions follow the pattern of the first 25:
 
 Where no step fits without being absurd, there is no higher version.
 
+The Flemish Revolution's higher versions are those of the owner's older Crucible: **Improved** opens the research at the Town Centers once you have 50 Villagers, and **Perfect**, which keeps that, lets it be researched again at full price. Every version turns Villagers into Flemish Militia: a Villager can become one kind of unit only.
+
 ## What was decided
 
 - A hero (Liu Bei, Cao Cao, Sun Jian) is not a piece: it is one unit for a whole match.

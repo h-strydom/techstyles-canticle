@@ -26,13 +26,16 @@
     {"id": "free_barracks_extras", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Arson", "Gambesons"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Arson", "Gambesons"], "value": 0},
+        {"do": "techs_time", "technologies": ["Arson", "Gambesons"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Arson", "Gambesons", "Squires"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Arson", "Gambesons", "Squires"], "value": 0},
+        {"do": "techs_time", "technologies": ["Arson", "Gambesons"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@barracks_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@barracks_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["Arson", "Gambesons"], "value": 0}
       ]
      }},
     {"id": "cheap_siege", "slot": "bonus",

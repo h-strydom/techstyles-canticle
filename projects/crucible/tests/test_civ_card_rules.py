@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from crucible.civs.kinds import Kinds
 from crucible.civs.load import load
 from crucible.civs.model import Effect, Piece
 from crucible.civs.page import page
@@ -116,3 +117,60 @@ def test_the_lists_name_each_of_their_members_once() -> None:
 )
 def test_a_card_says_the_research_and_the_number(key: str, version: str, said: str) -> None:
     assert said in card(key, version)
+
+
+def test_no_piece_turns_villagers_into_more_than_one_kind_of_unit() -> None:
+    kinds = Kinds(CATALOGUE.groups)
+    for piece, effect in ALONE:
+        if effect.do != "villagers_to_units":
+            continue
+        names = {name.removeprefix("Elite ").split(" (")[0] for name in kinds.of(effect).names}
+        assert len(names) == 1, f"{piece.key}: {sorted(names)}"
+
+
+def test_the_revolution_opens_with_villagers_and_then_comes_again() -> None:
+    improved, perfect = (card("burgundians/flemish_revolution", each) for each in ("improved", "perfect"))
+    assert "50 Villagers" in improved
+    assert "again" not in improved
+    assert "50 Villagers" in perfect
+    assert "again" in perfect
+    assert "+25%" not in perfect
+
+
+# The older Crucible says "free and instant" for these, or that they research instantly. bulgarians/free_militia is one
+# too, but waits: it is the trap of a bench match, which proves nothing once the piece differs from what it was given.
+INSTANT = (
+    "bohemians/free_mining",
+    "burmese/free_lumber",
+    "byzantines/free_town_watch",
+    "franks/free_mill_techs",
+    "koreans/free_armour_and_towers",
+    "magyars/free_forging",
+    "malay/free_infantry_armour",
+    "muisca/free_trade_techs",
+    "slavs/free_barracks_extras",
+    "tatars/free_thumb_ring",
+    "teutons/free_murder_holes",
+    "turks/armoured_scouts",
+    "turks/cheap_gunpowder_research",
+    "vietnamese/free_conscription",
+    "vikings/free_wheelbarrow",
+    "wu/free_ship_upgrades",
+)
+
+
+@pytest.mark.parametrize("key", INSTANT)
+def test_research_that_the_game_gives_at_once_takes_no_time(key: str) -> None:
+    effects = CATALOGUE.piece(key).versions["normal"]
+    free = {name for e in effects if e.do == "techs_cost" and e.value == 0 for name in e.technologies}
+    at_once = {name for e in effects if e.do == "techs_time" and e.value == 0 for name in e.technologies}
+    assert free
+    assert free == at_once
+    assert "research cost and instant research: " in card(key)
+    assert "Instant research:" not in card(key)
+
+
+def test_timurid_siegecraft_brings_the_flaming_camel_in_every_version() -> None:
+    piece = CATALOGUE.piece("tatars/timurid_siegecraft")
+    for effects in piece.versions.values():
+        assert any(effect.do == "train" and "Flaming Camel" in effect.on for effect in effects)

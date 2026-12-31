@@ -95,11 +95,13 @@
         {"do": "villagers_to_units", "on": ["Flemish Militia"], "value": 1}
       ],
       "improved": [
-        {"do": "villagers_to_units", "on": ["@shock_infantry"], "value": 1}
+        {"do": "villagers_to_units", "on": ["Flemish Militia"], "value": 1},
+        {"do": "research_opens", "technologies": ["Flemish Revolution"], "value": 50}
       ],
       "perfect": [
-        {"do": "villagers_to_units", "on": ["@shock_infantry"], "value": 1},
-        {"do": "times", "stat": "hit_points", "on": ["@shock_infantry"], "value": 1.25}
+        {"do": "villagers_to_units", "on": ["Flemish Militia"], "value": 1},
+        {"do": "research_opens", "technologies": ["Flemish Revolution"], "value": 50},
+        {"do": "research_again", "technologies": ["Flemish Revolution"], "value": 1}
       ]
      }}
   ]

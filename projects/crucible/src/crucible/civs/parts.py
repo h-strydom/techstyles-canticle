@@ -28,7 +28,22 @@ def join(words: list[str]) -> str:
 
 def merged(parts: list[Part]) -> list[Part]:
     """Say each number once: first for all that it changes, then for all who get it."""
-    return _by_who(_by_what(_armour(_arrows(parts))))
+    return _by_who(_at_once(_by_what(_armour(_arrows(parts)))))
+
+
+def _at_once(parts: list[Part]) -> list[Part]:
+    """Say of what is free and instant both in one, as in "no research cost and instant research"."""
+    instant = {replace(each, change="no"): each for each in parts if each.what == "instant research"}
+    found: list[Part] = []
+    joined: list[Part] = []
+    for each in parts:
+        other = instant.get(replace(each, what="instant research"))
+        if other and each.change == "no" and each.what.endswith("research cost"):
+            found.append(replace(each, what=f"{each.what} and instant research"))
+            joined.append(other)
+        else:
+            found.append(each)
+    return [each for each in found if each not in joined]
 
 
 def _arrows(parts: list[Part]) -> list[Part]:

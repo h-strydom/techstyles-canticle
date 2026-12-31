@@ -11,13 +11,16 @@
     {"id": "free_wheelbarrow", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0},
+        {"do": "techs_time", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom"], "value": 0},
+        {"do": "techs_time", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom", "@drop_site_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Wheelbarrow", "Hand Cart", "Loom", "@drop_site_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["Wheelbarrow", "Hand Cart"], "value": 0}
       ]
      }},
     {"id": "tough_infantry", "slot": "bonus",

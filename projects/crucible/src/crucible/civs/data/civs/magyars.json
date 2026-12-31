@@ -29,13 +29,16 @@
     {"id": "free_forging", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@melee_attack_upgrades"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@melee_attack_upgrades"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades", "@infantry_armor_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@melee_attack_upgrades", "@cavalry_blacksmith_upgrades", "@infantry_armor_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@melee_attack_upgrades"], "value": 0}
       ]
      }},
     {"id": "quick_mounted_archers", "slot": "team",

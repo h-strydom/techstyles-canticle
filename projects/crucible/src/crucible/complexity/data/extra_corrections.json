@@ -5,6 +5,8 @@
  "bohemians/free_mining:improved": {"cost": 20, "reason": "The same effect as two others, so the same 40 in all"},
  "bohemians/free_mining:perfect": {"cost": 40, "reason": "Every economy upgrade is free"},
  "britons/shepherds:perfect": {"cost": 45, "reason": "From Shepherds to everybody who brings food"},
+ "burgundians/flemish_revolution:improved": {"cost": 20, "reason": "The Revolution from 50 Villagers in any age"},
+ "burgundians/flemish_revolution:perfect": {"cost": 40, "reason": "The Revolution again and again"},
  "burmese/free_lumber:improved": {"cost": 20, "reason": "The same effect as two others, so the same 40 in all"},
  "burmese/free_lumber:perfect": {"cost": 40, "reason": "Every economy upgrade is free"},
  "celts/lumberjacks:perfect": {"cost": 60, "reason": "From Lumberjacks to every Villager"},

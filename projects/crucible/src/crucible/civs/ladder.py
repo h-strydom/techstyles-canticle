@@ -26,8 +26,6 @@ _GAINS = (
     "accuracy",
     "lasts_longer",
 )
-# A choice of one thing for another: a higher version may choose another, and nothing is lost by that.
-_CHOICES = ("villagers_to_units",)
 # What a higher version may give in place of a thing.
 _BETTER = {"Scouting Horse": "Scout Cavalry"}
 _EVERY = "every "
@@ -116,11 +114,7 @@ def _step(catalogue: Catalogue, piece: Piece, lower: str, higher: str) -> Iterat
     if low == high:
         yield f"{name} same effect as {lower}"
     weaker = sorted(
-        {
-            " ".join(filter(None, key))
-            for key, worth in low.items()
-            if key[0] not in _CHOICES and _covering(high, key) < worth - _CLOSE
-        }
+        {" ".join(filter(None, key)) for key, worth in low.items() if _covering(high, key) < worth - _CLOSE}
     )
     if weaker:
         yield f"{name} weaker than {lower} in {weaker[0]} and {len(weaker) - 1} more"

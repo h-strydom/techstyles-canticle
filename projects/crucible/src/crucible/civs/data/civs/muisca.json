@@ -58,13 +58,16 @@
     {"id": "free_trade_techs", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Caravan", "Guilds"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds"], "value": 0},
+        {"do": "techs_time", "technologies": ["Caravan", "Guilds"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking"], "value": 0},
+        {"do": "techs_time", "technologies": ["Caravan", "Guilds"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking", "@economic_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Caravan", "Guilds", "Coinage", "Banking", "@economic_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["Caravan", "Guilds"], "value": 0}
       ]
      }},
     {"id": "long_gold", "slot": "team",

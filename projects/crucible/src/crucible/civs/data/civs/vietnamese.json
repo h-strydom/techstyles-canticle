@@ -47,13 +47,16 @@
     {"id": "free_conscription", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Conscription"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Conscription"], "value": 0},
+        {"do": "techs_time", "technologies": ["Conscription"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Conscription", "Squires"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Conscription", "Squires"], "value": 0},
+        {"do": "techs_time", "technologies": ["Conscription"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Conscription", "Squires", "Husbandry"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Conscription", "Squires", "Husbandry"], "value": 0},
+        {"do": "techs_time", "technologies": ["Conscription"], "value": 0}
       ]
      }},
     {"id": "imperial_skirmisher", "slot": "team",
