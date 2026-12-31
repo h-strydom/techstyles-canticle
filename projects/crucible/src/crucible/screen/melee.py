@@ -130,17 +130,17 @@ class Melee:
     def glory(self) -> Glory:
         """Give the Glory Store of this save."""
         with self._lock:
-            return store.glory_store(self._save)
+            return store.glory_store(self._save, sample=self._sample)
 
     def buy(self, upgrade: str) -> Glory:
         """Buy the next level of an upgrade, or say why not."""
         with self._lock:
             said = ""
             try:
-                self._keep(glory.buy(self._save, upgrade))
+                self._keep(glory.buy(self._save, upgrade, sample=self._sample))
             except RefusedError as error:
                 said = str(error)
-            return store.glory_store(self._save, self._unwritten or said)
+            return store.glory_store(self._save, self._unwritten or said, sample=self._sample)
 
     def _roll(self) -> None:
         potential = self._save.potential_max

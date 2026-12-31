@@ -43,3 +43,9 @@ test("a press buys the picked one, and one that is too dear asks nothing", async
   await press(buy());
   expect(buyUpgrade).not.toHaveBeenCalled();
 });
+
+test("a finished upgrade shows a block for each level, and a tab is there only once something is in it", async () => {
+  await open({ gloryStore: async () => ({ ...GLORY, upgrades: GLORY.upgrades.filter((one) => one.max > 0) }) });
+  expect(document.querySelector(".ware .blocks")?.querySelectorAll(".block")).toHaveLength(5);
+  expect(document.querySelectorAll('[role="tab"]')).toHaveLength(1);
+});

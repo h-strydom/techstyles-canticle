@@ -27,3 +27,9 @@
   object-fit: cover;
   border: var(--line-strong) solid var(--edge);
 }
+.glory-blocks {
+  width: 100%;
+}
+.glory-blocks .filled {
+  background: var(--glory);
+}

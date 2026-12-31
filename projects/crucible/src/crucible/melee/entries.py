@@ -5,6 +5,7 @@ a name that was ever paid into it, also at 0. No page that is not built has an e
 order of them.
 """
 
+from crucible.melee.glory import offered
 from crucible.melee.save import Save
 from crucible.mixing.have import owned
 
@@ -18,8 +19,8 @@ def entries(save: Save, *, sample: bool = False) -> tuple[str, ...]:
     shards = bool(save.mixing.unlocked) or any(name.startswith(("shards:", "region:")) for name in save.purse)
     there = {
         YOUR_CIVS: sample or len(owned(save.mixing)) > 1,
-        STORE: glory or shards,
+        STORE: shards or (glory and bool(offered(save, sample=sample))),
         CIVILISATIONS: shards,
-        GLORY: glory,
+        GLORY: glory and bool(offered(save, sample=sample)),
     }
     return tuple(name for name in ALL if there[name])

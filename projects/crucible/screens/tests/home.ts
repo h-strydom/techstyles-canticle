@@ -54,7 +54,15 @@ export const SHOP: Shop = {
 
 function upgrade(name: string, more: Partial<Upgrade>): Upgrade {
   const same = { id: name, name, art: "food", level: 0, max: 5, now: "", after: "more", price: 10 };
-  return { ...same, action: "Buy", lock: "", mastery: "A mastery", mastery_text: "What it gives", ...more };
+  return {
+    ...same,
+    action: "Buy",
+    lock: "",
+    mastery: "A mastery",
+    mastery_text: "What it gives",
+    every: "1 · 2",
+    ...more,
+  };
 }
 
 export const GLORY: Glory = {

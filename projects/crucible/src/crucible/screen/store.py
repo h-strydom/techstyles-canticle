@@ -34,36 +34,39 @@ def shop(save: Save, cost: int, said: str = "") -> Shop:
     return Shop(tuple(offers), cost, sum(each.owned for each in offers), first, said)
 
 
-def _action(save: Save, upgrade: glory.Upgrade) -> str:
+def _action(save: Save, upgrade: glory.Upgrade, price: int | None) -> str:
     at = glory.level(save, upgrade)
-    if glory.cost(save, upgrade) is None:
+    if price is None:
         return "Mastered" if upgrade.id in save.mastered else "At its highest"
     if at == upgrade.top:
         return "Master"
     return "Buy" if at == 0 else "Raise"
 
 
-def _upgrade(save: Save, upgrade: glory.Upgrade) -> Upgrade:
-    at, price = glory.level(save, upgrade), glory.cost(save, upgrade)
+def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
+    at, price = glory.level(save, upgrade), glory.cost(save, upgrade, sample=sample)
     lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
     mastery = upgrade.mastery
+    if mastery and upgrade.id not in save.mastered and not glory.for_sale(mastery, sample=sample):
+        mastery = None
     return Upgrade(
         upgrade.id,
         upgrade.name,
         upgrade.art,
         at,
         upgrade.top or 0,
-        upgrade.said(at) if at else "",
+        upgrade.said(at) if at or upgrade.base else "",
         upgrade.said(at + 1) if at != upgrade.top and price is not None else "",
         price or 0,
-        _action(save, upgrade),
+        _action(save, upgrade, price),
         lock if price is not None else "You have all of it",
         mastery.name if mastery else "",
         mastery.text if mastery else "",
+        upgrade.every(),
     )
 
 
-def glory_store(save: Save, said: str = "") -> Glory:
-    """Give every upgrade as the player has it. `said` is told to him once."""
-    offered = tuple(_upgrade(save, each) for each in glory.upgrades().values())
+def glory_store(save: Save, said: str = "", *, sample: bool = False) -> Glory:
+    """Give what the store offers, as the player has it. `said` is told to him once."""
+    offered = tuple(_upgrade(save, each, sample=sample) for each in glory.offered(save, sample=sample))
     return Glory(offered, save.purse.get("glory", 0), said)

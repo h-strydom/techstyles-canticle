@@ -12,11 +12,16 @@ from crucible.mixing.stock import Stock
 
 @dataclass(frozen=True)
 class Yours:
-    """`commands` are what the script does for your version, and `changed` counts its slots that differ."""
+    """`commands` are what the script does for your version, and `changed` counts its slots that differ.
+
+    `builds` are buildings of yours and `wild` what belongs to nobody, put on the map near your Town Center.
+    """
 
     civ: str = FIRST
     commands: tuple[Command, ...] = ()
     changed: int = 0
+    builds: tuple[str, ...] = ()
+    wild: tuple[str, ...] = ()
 
 
 def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours:

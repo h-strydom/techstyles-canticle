@@ -4,7 +4,7 @@ import secrets
 from dataclasses import dataclass, replace
 
 from crucible.civs.model import Effect
-from crucible.field import ENEMY, YOU, Field, Kind, Thing
+from crucible.field import ENEMY, NOBODY, YOU, Field, Kind, Thing
 from crucible.give.model import Command
 from crucible.goals import CONQUER, KING
 from crucible.maps.make import Spec, make
@@ -19,6 +19,8 @@ SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
 KING_AWAY = 5  # tiles from a Town Center to its King
+BUILDINGS_AWAY = 6  # tiles from your Town Center to what stands near it from the start
+WILD_AWAY = 12  # tiles from your Town Center to an animal of nobody
 
 
 def new_mark() -> int:
@@ -57,6 +59,7 @@ class Battle:
     dials: tuple[tuple[str, str], ...] = ()
     goal: str = CONQUER.id
     woods: bool = True
+    stands: tuple[tuple[Kind, int], ...] = ()  # more on the map than it was drawn with, each with its player
 
     @property
     def teams(self) -> tuple[int, ...]:
@@ -76,6 +79,7 @@ class Battle:
         field = make(Spec(self.seed, self.kind, self.teams, dict(self.dials), woods=self.woods))
         if self.short:
             field = _shortened(field)
+        field = _with_stands(field, self.stands)
         return _with_kings(field, self.enemies()) if self.goal == KING.id else field
 
 
@@ -94,6 +98,16 @@ def _shortened(field: Field) -> Field:
             things.append(replace(found, player=player))
             used |= set(found.tiles())
     return replace(field, things=tuple(things))
+
+
+def _with_stands(field: Field, stands: tuple[tuple[Kind, int], ...]) -> Field:
+    """Put more on the map, on free tiles near your Town Center."""
+    start = field.start(YOU)
+    for kind, player in stands:
+        away = WILD_AWAY if player == NOBODY else BUILDINGS_AWAY
+        found = closest_free(closed_to(field, start), field.size, start, kind, away)
+        field = replace(field, things=(*field.things, replace(found, player=player)))
+    return field
 
 
 def _with_kings(field: Field, players: tuple[int, ...]) -> Field:

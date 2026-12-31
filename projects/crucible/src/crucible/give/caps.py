@@ -39,6 +39,7 @@ class Caps:
     discount_computer: int
     build_time_saved: int
     faster_trade: int
+    free: list[str]  # buildings that may cost nothing
 
     def most(self, effect: Effect, population: int) -> int | None:
         """Give the most that effects like this one may add up to, or nothing if there is no end to them.
@@ -73,6 +74,10 @@ def _traders() -> frozenset[int]:
     return frozenset(number for name in found.groups["trade_units"].things for number in found.things[name])
 
 
+def _numbers_of(names: list[str]) -> frozenset[int]:
+    return frozenset(number for name in names for number in catalogue().things[name])
+
+
 def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | None:
     """Name the sum that a command adds to and its end, if it has one."""
     if isinstance(command, Gift):
@@ -89,13 +94,13 @@ def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | 
 
 def _ends_of(command: Change, caps: Caps, *, player: bool) -> tuple[float, float] | None:
     """Give the lowest and the highest that all factors on the same number may come to, if it has an end."""
-    discount = 1 - (caps.discount_player if player else caps.discount_computer) / 100
+    cheaper = (1 - (caps.discount_player if player else caps.discount_computer) / 100, float("inf"))
     if command.effect == "cModifyTech":
-        return (discount, float("inf")) if command.what in _TECH_PRICES else None
+        return cheaper if command.what in _TECH_PRICES else None
     if command.effect != "cMulAttribute":
         return None
     if command.what in _PRICES:
-        return (discount, float("inf"))
+        return None if command.target in _numbers_of(caps.free) else cheaper
     if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
         return (1 - caps.build_time_saved / 100, float("inf"))
     if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():

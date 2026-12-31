@@ -1,9 +1,10 @@
 """The upgrades of the Glory Store, from `data/glory_store.json`: what each level gives, what it costs, and what a
 battle does for those that were bought. They go to the player alone.
 
-Only what the script of a battle can give is in the data. `values` says what each level gives in all. An upgrade
-with `then` goes on past them, each level adding that much, up to the cap of its kind (`give/caps.py`). One without
-ends with its last value, and can then be mastered once.
+`values` says what each level gives in all, on top of `base`. An upgrade with `then` goes on past them, each level
+adding that much, up to the cap of its kind (`give/caps.py`). One without ends with its last value, and can then be
+mastered once. An upgrade, or its mastery, is for sale when the battle can give it and `seen` names what proves that
+in the game.
 """
 
 import json
@@ -29,28 +30,49 @@ FILE = Path(__file__).parent / "data" / "glory_store.json"
 
 @dataclass(frozen=True)
 class Mastery:
-    """What an upgrade that ends gives once more, at its highest."""
+    """What an upgrade that ends gives once more, at its highest.
+
+    `builds` are your buildings and `wild` what belongs to nobody, both put on the map near your Town Center.
+    """
 
     name: str
     text: str
     price: int
     effects: tuple[Effect, ...]
+    builds: tuple[str, ...] = ()
+    wild: tuple[str, ...] = ()
+    why_not: str = ""
+    seen: str = ""
+
+    @property
+    def can_be_given(self) -> bool:
+        """Say whether a battle can give it."""
+        return bool(self.effects or self.builds or self.wild)
 
 
 @dataclass(frozen=True)
 class Upgrade:
-    """One upgrade. `gives` is what it does, without its number."""
+    """One upgrade. `gives` is what it does, without its number, and `builds` the building that each level adds."""
 
     id: str
     name: str
     art: str
     text: str
-    gives: Effect
+    gives: tuple[Effect, ...]
     values: tuple[int, ...]
     prices: tuple[int, ...]
+    base: int = 0  # what a battle starts with anyway
+    builds: tuple[str, ...] = ()
     then: int = 0  # what every level after those of `values` adds; 0: it ends there
-    price_step: int = 0  # how much more each level after those of `prices` costs
+    price_growth: float = 1.0  # how each price after those of `prices` grows from the one before
+    why_not: str = ""
+    seen: str = ""
     mastery: Mastery | None = None
+
+    @property
+    def can_be_given(self) -> bool:
+        """Say whether a battle can give it."""
+        return bool(self.gives or self.builds)
 
     @property
     def top(self) -> int | None:
@@ -62,28 +84,45 @@ class Upgrade:
         if level <= 0:
             return 0
         found = self.values[min(level, len(self.values)) - 1] + self.then * max(0, level - len(self.values))
-        most = caps.load().most(self.gives, POPULATION)
+        most = caps.load().most(self.gives[0], POPULATION) if self.gives else None
         return found if most is None else min(found, most)
 
     def price(self, level: int) -> int:
         """Give what it costs to go from a level to the next."""
-        last = len(self.prices) - 1
-        return self.prices[min(level, last)] + self.price_step * max(0, level - last)
+        past = level - (len(self.prices) - 1)
+        if past <= 0:
+            return self.prices[level]
+        return round(self.prices[-1] * self.price_growth**past / 5) * 5
 
     def said(self, level: int) -> str:
         """Say what the player has at a level, as he really gets it."""
-        base = POPULATION if self.gives.stat == "population_cap" else 0
-        return self.text.format(base + self.total(level))
+        if self.builds:
+            return self.text.format(", ".join(self.builds[: self.total(level)]))
+        return self.text.format(self.base + self.total(level))
 
-    def effect(self, level: int) -> Effect:
-        """Give what a battle does for that many levels."""
-        total = self.total(level)
-        if self.gives.do == "faster":
-            return replace(self.gives, value=1 + total / 100)
-        if self.gives.do in ("times", "techs_cost"):  # a price goes down, all else up
-            less = self.gives.do == "techs_cost" or self.gives.stat.endswith("_cost")
-            return replace(self.gives, value=1 + (-total if less else total) / 100)
-        return replace(self.gives, value=total)
+    def every(self) -> str:
+        """Say what every level comes to, or for one without an end what every further level adds."""
+        sign = "%" if "{}%" in self.text else ""
+        if self.then:
+            return f"+{self.then}{sign}"
+        found = self.builds or tuple(f"{self.base + value}{sign}" for value in self.values)
+        return " · ".join(found)
+
+    def effects(self, level: int) -> tuple[Effect, ...]:
+        """Give what the script does for that many levels."""
+        return tuple(_at(each, self.total(level)) for each in self.gives) if level > 0 else ()
+
+
+def _at(gives: Effect, total: int) -> Effect:
+    """Put a number into what an upgrade does. A price and the time to build go down, all else goes up."""
+    if gives.do == "faster":
+        return replace(gives, value=1 + total / 100)
+    if gives.do == "techs_time":
+        return replace(gives, value=1 / (1 + total / 100))
+    if gives.do == "times":
+        less = gives.stat == "train_time" or gives.stat.endswith("_cost")
+        return replace(gives, value=1 + (-total if less else total) / 100)
+    return replace(gives, value=total)
 
 
 class _Mastery(TypedDict):
@@ -91,6 +130,10 @@ class _Mastery(TypedDict):
     text: str
     price: int
     effects: list[dict[str, object]]
+    builds: NotRequired[list[str]]
+    wild: NotRequired[list[str]]
+    why_not: NotRequired[str]
+    seen: NotRequired[str]
 
 
 class _Upgrade(TypedDict):
@@ -98,12 +141,29 @@ class _Upgrade(TypedDict):
     name: str
     art: str
     text: str
-    gives: dict[str, object]
+    gives: list[dict[str, object]]
     values: list[int]
     prices: list[int]
+    base: NotRequired[int]
+    builds: NotRequired[list[str]]
     then: NotRequired[int]
-    price_step: NotRequired[int]
+    price_growth: NotRequired[float]
+    why_not: NotRequired[str]
+    seen: NotRequired[str]
     mastery: NotRequired[_Mastery]
+
+
+def _mastery(raw: _Mastery) -> Mastery:
+    return Mastery(
+        raw["name"],
+        raw["text"],
+        raw["price"],
+        tuple(map(effect, raw["effects"])),
+        tuple(raw.get("builds", ())),
+        tuple(raw.get("wild", ())),
+        raw.get("why_not", ""),
+        raw.get("seen", ""),
+    )
 
 
 def _upgrade(raw: _Upgrade) -> Upgrade:
@@ -113,14 +173,16 @@ def _upgrade(raw: _Upgrade) -> Upgrade:
         raw["name"],
         raw["art"],
         raw["text"],
-        effect(raw["gives"]),
+        tuple(map(effect, raw["gives"])),
         tuple(raw["values"]),
         tuple(raw["prices"]),
+        raw.get("base", 0),
+        tuple(raw.get("builds", ())),
         raw.get("then", 0),
-        raw.get("price_step", 0),
-        Mastery(mastery["name"], mastery["text"], mastery["price"], tuple(map(effect, mastery["effects"])))
-        if mastery
-        else None,
+        raw.get("price_growth", 1.0),
+        raw.get("why_not", ""),
+        raw.get("seen", ""),
+        _mastery(mastery) if mastery else None,
     )
 
 
@@ -131,21 +193,37 @@ def upgrades() -> Mapping[str, Upgrade]:
     return {each["id"]: _upgrade(each) for each in raw["upgrades"]}
 
 
+def for_sale(part: Upgrade | Mastery, *, sample: bool = False) -> bool:
+    """Say whether it is sold. With made-up data all that a battle can give is, to try the page."""
+    return part.can_be_given and (sample or bool(part.seen))
+
+
 def level(save: Save, upgrade: Upgrade) -> int:
     """Give the level that the save has of an upgrade, never more than there is."""
     found = max(0, save.upgrades.get(upgrade.id, 0))
     return found if upgrade.top is None else min(found, upgrade.top)
 
 
-def cost(save: Save, upgrade: Upgrade) -> int | None:
+def offered(save: Save, *, sample: bool = False) -> tuple[Upgrade, ...]:
+    """Give the upgrades of the store's page: those for sale, and those that the save already has."""
+    return tuple(each for each in upgrades().values() if for_sale(each, sample=sample) or level(save, each))
+
+
+def cost(save: Save, upgrade: Upgrade, *, sample: bool = False) -> int | None:
     """Give the price of the next thing to buy of an upgrade, or nothing when there is no more."""
     at = level(save, upgrade)
-    if at != upgrade.top:  # an endless one stops where the cap of its kind is
+    if at != upgrade.top:
+        if not for_sale(upgrade, sample=sample):
+            return None
+        # an endless one stops where the cap of its kind is
         return None if upgrade.then and upgrade.total(at + 1) == upgrade.total(at) else upgrade.price(at)
-    return None if upgrade.mastery is None or upgrade.id in save.mastered else upgrade.mastery.price
+    mastery = upgrade.mastery
+    if mastery is None or upgrade.id in save.mastered or not for_sale(mastery, sample=sample):
+        return None
+    return mastery.price
 
 
-def buy(save: Save, name: str) -> Save:
+def buy(save: Save, name: str, *, sample: bool = False) -> Save:
     """Pay Glory for the next level of an upgrade, or at its highest for its mastery.
 
     Raises:
@@ -154,7 +232,7 @@ def buy(save: Save, name: str) -> Save:
     upgrade = upgrades().get(name)
     if upgrade is None:
         raise RefusedError("There is no such upgrade.")
-    price = cost(save, upgrade)
+    price = cost(save, upgrade, sample=sample)
     if price is None:
         raise RefusedError(f"{upgrade.name} has nothing more to give.")
     have = save.purse.get("glory", 0)
@@ -167,18 +245,18 @@ def buy(save: Save, name: str) -> Save:
     return replace(save, purse=purse, upgrades={**save.upgrades, name: at + 1})
 
 
-def effects(save: Save) -> tuple[Effect, ...]:
-    """Give what a battle does for everything that was bought."""
-    found: list[Effect] = []
-    for upgrade in upgrades().values():
-        if at := level(save, upgrade):
-            found.append(upgrade.effect(at))
-        if upgrade.mastery and upgrade.id in save.mastered:
-            found += upgrade.mastery.effects
-    return tuple(found)
-
-
 def with_upgrades(mine: Yours, save: Save) -> Yours:
     """Add what was bought to what the player takes into a battle."""
-    found: list[Command] = [command for each in effects(save) for command in commands(catalogue(), each)]
-    return replace(mine, commands=(*mine.commands, *found))
+    found: list[Effect] = []
+    builds: list[str] = []
+    wild: list[str] = []
+    for upgrade in upgrades().values():
+        if at := level(save, upgrade):
+            found += upgrade.effects(at)
+            builds += upgrade.builds[: upgrade.total(at)]
+        if upgrade.mastery and upgrade.id in save.mastered:
+            found += upgrade.mastery.effects
+            builds += upgrade.mastery.builds
+            wild += upgrade.mastery.wild
+    added: list[Command] = [command for each in found for command in commands(catalogue(), each)]
+    return replace(mine, commands=(*mine.commands, *added), builds=tuple(builds), wild=tuple(wild))

@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import {
+  Blocks,
   Button,
   Card,
   Choice,
@@ -222,6 +223,14 @@ const CONTROLS: Entry[] = [
           Not open yet
         </Choice>
       ),
+    },
+  },
+  {
+    part: Blocks,
+    use: "Levels of one thing, a block for each. A screen gives the filled ones its colour.",
+    states: {
+      "three of four": <Blocks className="sample-meter" filled={3} total={4} label="3 of 4" />,
+      "none of twelve": <Blocks className="sample-meter" filled={0} total={12} label="0 of 12" />,
     },
   },
   {

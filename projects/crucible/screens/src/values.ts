@@ -193,6 +193,7 @@ const isUpgrade = record({
   lock: text,
   mastery: text,
   mastery_text: text,
+  every: text,
 });
 export type Upgrade = Checked<typeof isUpgrade>;
 

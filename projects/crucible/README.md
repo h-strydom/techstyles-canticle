@@ -70,16 +70,50 @@ The one `save.json` of before becomes the first of these files at the next start
 
 ## The menus
 
-An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store with the first Glory or Shards, and in it each page with the first of what it takes. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. A page that is not built has no entry: the Crucible, Items, History, Feats and the Crown Shop.
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. A page that is not built has no entry: the Crucible, Items, History, Feats and the Crown Shop.
 
 ## The Store
 
-Its menu at the table opens it on Civilisations, the only part built. A save has its main civilisation and those
+Its pages are Civilisations and the Glory Store. A save has its main civilisation and those
 that were unlocked since (`mixing/have.py`). One costs `unlock_cost` Shards: its own are paid first, then those of its
 region, to which a share of the Shards of each win goes (`region_chance`). Both numbers stand with every other price
 and yield in `melee/data/prices.json`, to be tuned while playing.
 
-**Glory Store.** Its upgrades, their steps and their prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. The data says what each level gives in all; an endless upgrade goes on past its list by its `then` for each level. An upgrade with a mastery ends and can be mastered once. **The list and its numbers are placeholders until the owner has been through them.** Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500, a discount to 80% for a player and 90% for a computer, the time of a building to a quarter, and faster traders to half again (a placeholder). Ages, training and research may reach instant. No upgrade of the Glory Store gives a discount. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted, and a price lowered by a fixed amount is not a discount there. **Not built:** the area revealed around the Town Center, which the owner wants in place of line of sight.
+**Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
+
+**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` once a match below has shown it.
+
+Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500, a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder). Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
+
+**Cannot be given yet**, each with its reason in the data (`why_not`): Lodgings, Tithes, Plunder, Diplomat, Shared Lore, War College, Rich Lands, Deep Soil, Known Lands and Healers, and the masteries of Trade Winds. The buildings of First Foundations and Village Smithy, and the boar of Wild Game, are put on the map, not given by the script.
+
+### Proving the Glory Store
+
+Three matches, written from the repository; `FOLDER` is the game's scenario folder. Each command names the levels, and the right side is what has to be seen.
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-start --upgrade granary:8 --mastered granary --upgrade lumber:8 --mastered lumber --upgrade war_chest:6 --mastered war_chest --upgrade quarry:8 --mastered quarry --upgrade flock:5 --mastered flock --upgrade settlers:4 --mastered settlers --upgrade growing_realm:12 --mastered growing_realm --upgrade foundations:6 --mastered foundations --upgrade guard:4 --mastered guard
+```
+
+| Upgrade | In the match |
+|---|---|
+| Granary, Lumber Pile, War Chest, Cut Stone | 500 food, 500 wood, 250 gold, 650 stone at the start |
+| Settlers, Growing Realm | 8 Villagers; population limit 500 |
+| Flock, House Guard | 8 sheep more than without it; 5 Militia |
+| First Foundations | two Houses, Lumber Camp, Mill, Mining Camp and Barracks stand, and are yours |
+| Masteries | Villagers have 35 health, carry 15 and walk a tenth faster; a second Scout; Outposts cost nothing; a Knight; a Blacksmith stands; one boar more near your Town Center |
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-training --upgrade cradles:16 --upgrade barracks_drill:16 --upgrade archery_drill:16 --upgrade stable_hands:16 --upgrade siege_crews:16 --upgrade castle_levy:16 --upgrade novices:16 --upgrade shipwrights:16 --upgrade golden_age:16 --upgrade hot_forge:16 --upgrade scholars:16 --upgrade scriptorium:16 --upgrade guilds:16
+```
+
+At these levels everything here is twice as fast: a Villager and each building's units train in half the time, and the ages, Loom, a Blacksmith, a University and a Monastery technology and Wheelbarrow are researched in half the time. Docks need water, which this map has not.
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-work --upgrade masons:6 --mastered masons --upgrade camp_builders:6 --mastered camp_builders --upgrade town_builders:6 --mastered town_builders --upgrade harvesters:91 --upgrade woodcutters:91 --upgrade miners:91 --upgrade repair_crews:16 --upgrade trade_winds:3
+```
+
+A House, a Barracks and a Castle go up in a quarter of the time and have a tenth more health; Villagers gather food, wood, gold and stone and repair twice as fast; a Trade Cart is 15% faster.
 
 ## The Crucible
 

@@ -2,7 +2,7 @@
 
 import math
 
-from crucible.field import Field, Kind, Thing
+from crucible.field import BLOCKS, Field, Kind, Thing
 from crucible.maps.check_ways import around
 from crucible.maps.walk import reachable
 
@@ -30,7 +30,8 @@ def closed_to(field: Field, start: Thing) -> set[tuple[int, int]]:
 
 def closest_free(used: set[tuple[int, int]], size: int, start: Thing, kind: Kind, away: float) -> Thing:
     """Return a new object on free tiles, as close to the start as it goes, and at least `away` from it."""
-    middle = 0.0 if kind is Kind.HOUSE else _HALF_TILE  # what is 2 by 2 tiles has its middle on a corner of tiles
+    wide = BLOCKS.get(kind, (_HALF_TILE, _HALF_TILE))[0]
+    middle = 0.0 if wide.is_integer() else _HALF_TILE  # of an even number of tiles it is on a corner of them
     places = (Thing(kind, x + middle, y + middle) for x in range(1, size - 1) for y in range(1, size - 1))
     free = (
         thing

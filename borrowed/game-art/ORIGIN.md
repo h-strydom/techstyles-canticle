@@ -19,4 +19,6 @@ Since 2026-12-29 the command uses Pillow 13.0.0, which makes `modes/regicide` an
 
 On 2026-12-31 the shields of the other civilisations came from the same build, for the New game screen of Crucible.
 
+On 2026-12-31 the icons of the owner's new list for the Glory Store came from the same build, and three icons that no upgrade has any more were removed.
+
 It holds only what the catalogue of the shared parts and the screens of Crucible show. The command also names what they show besides, which its next run brings. A screen that needs more adds it to the command.

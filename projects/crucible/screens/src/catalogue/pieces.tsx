@@ -43,7 +43,6 @@ export const PIECES: Entry[] = [
       "part of the way": <ShardBar toward={6} cost={15} />,
       enough: <ShardBar toward={15} cost={15} ready />,
       "bought already": <ShardBar toward={15} cost={15} owned />,
-      "of Glory": <ShardBar toward={4} cost={10} tone="glory" />,
     },
   },
   {

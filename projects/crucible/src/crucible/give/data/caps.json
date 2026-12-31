@@ -6,5 +6,6 @@
   "discount_player": 80,
   "discount_computer": 90,
   "build_time_saved": 75,
-  "faster_trade": 50
+  "faster_trade": 50,
+  "free": ["Outpost"]
 }

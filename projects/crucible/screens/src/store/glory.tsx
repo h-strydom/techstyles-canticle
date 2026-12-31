@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button, Facts, Heading, Shelves, Tabs, Ware } from "interface";
+import { Blocks, Button, Facts, Heading, Shelves, Tabs, Ware } from "interface";
 import type { Door } from "../door.ts";
-import { ShardBar } from "../parts/index.ts";
 import type { Glory, Upgrade } from "../values.ts";
 import { UPGRADE_ART } from "./art.ts";
 import { worded } from "./worded.ts";
@@ -22,9 +21,14 @@ const figure = (number: number): ReactNode => (
   </>
 );
 
-/* How far an upgrade is: a bar toward its end, or the level of one that has none. */
+/* How far an upgrade is: a block for each level, or the level of one that has no end. */
 function foot(one: Upgrade): ReactNode {
-  return one.max === 0 ? `Level ${one.level}` : <ShardBar toward={one.level} cost={one.max} tone="glory" />;
+  if (one.max === 0) {
+    return `Level ${one.level}`;
+  }
+  return (
+    <Blocks className="glory-blocks" filled={one.level} total={one.max} label={`Level ${one.level} of ${one.max}`} />
+  );
 }
 
 function standing(one: Upgrade): string {
@@ -34,12 +38,9 @@ function standing(one: Upgrade): string {
   return one.max === 0 ? `Level ${one.level}` : `Level ${one.level} of ${one.max}`;
 }
 
-/* What it gives now, what the next level gives, and what comes at the end. */
+/* What it gives now, what the next level gives, what every level does, and the mastery if there is one. */
 function About({ one, onBuy }: { one: Upgrade; onBuy: () => void }): ReactNode {
-  const last =
-    one.max === 0
-      ? { title: "Endless", lines: ["Every level adds a little more, for as long as you like."] }
-      : { title: `Mastery: ${one.mastery}`, lines: [one.mastery_text] };
+  const last = one.mastery === "" ? [] : [{ title: `Mastery: ${one.mastery}`, lines: [one.mastery_text] }];
   return (
     <>
       <div className="choose-facts" key={one.id}>
@@ -47,7 +48,8 @@ function About({ one, onBuy }: { one: Upgrade; onBuy: () => void }): ReactNode {
           groups={[
             { title: "Now", lines: [one.now || "Nothing yet"] },
             { title: "Next level", lines: [one.after || "It is at its highest"] },
-            last,
+            { title: one.max === 0 ? "Every level after" : "Every level", lines: [one.every] },
+            ...last,
           ]}
         />
       </div>
@@ -65,10 +67,14 @@ function About({ one, onBuy }: { one: Upgrade; onBuy: () => void }): ReactNode {
 }
 
 function Upgrades({ found, onBuy }: { found: Glory; onBuy: (id: string) => void }): ReactNode {
-  const [kind, setKind] = useState<Kind>("ending");
+  const [chosen, setKind] = useState<Kind>("ending");
   const [page, setPage] = useState(0);
   const [id, setId] = useState("");
-  const list = found.upgrades.filter((one) => (one.max === 0) === (kind === "endless"));
+  const of = (tab: Kind): Upgrade[] => found.upgrades.filter((one) => (one.max === 0) === (tab === "endless"));
+  // A tab is there only once something is in it.
+  const tabs = TABS.filter((tab) => of(tab.id).length > 0);
+  const kind = of(chosen).length > 0 ? chosen : (tabs[0]?.id ?? chosen);
+  const list = of(kind);
   const picked = list.find((one) => one.id === id) ?? list[0];
   if (picked === undefined) {
     return null;
@@ -79,7 +85,7 @@ function Upgrades({ found, onBuy }: { found: Glory; onBuy: (id: string) => void 
   };
   return (
     <Shelves
-      tabs={<Tabs label="Kinds of upgrades" tabs={TABS} open={kind} onOpen={open} />}
+      tabs={<Tabs label="Kinds of upgrades" tabs={tabs} open={kind} onOpen={open} />}
       page={page}
       onPage={setPage}
       name={picked.name}

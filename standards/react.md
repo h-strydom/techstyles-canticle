@@ -81,3 +81,19 @@ Screens are square and ordered: what belongs together shares its left and right 
 - Source: the owner's wish, 2026-12-31
 - Mark: our own judgement
 - Check: reviewer
+
+### UI-11
+
+A screen states what a thing gives and does not argue for it: an upgrade or a piece shows its values, with no line on why it is worth having and no note beside them.
+
+- Source: the owner's words, 2026-12-31: "we never need to justify an upgrade or piece, it's all factual just state the value"
+- Mark: our own judgement
+- Check: reviewer
+
+### UI-12
+
+How far something is in levels is shown as separate blocks, one for each level, filled up to the level reached (`Blocks`). A bar that fills without steps is for amounts, not for levels.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer
