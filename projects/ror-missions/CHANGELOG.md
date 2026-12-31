@@ -22,15 +22,31 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Added
 
+- The Crucible is ready to try: Grand Melee against up to seven opponents. Double-click `crucible.cmd`.
+- `canticle`, `git take` and the Crucible write log files into `logs`, for reporting faults.
+- `uv run canticle logs FOLDER` has a copy of the logs put into another folder too.
+- `uv run canticle status` says how much is kept in `canticle-kept`.
+
+### Changed
+
+- Glory of Greece, Voices of Babylon and Yamato are on the mod site; subscribe there to play them.
+
+### Fixed
+
+- Removing or updating a campaign keeps a copy only if you changed a file, and clears away earlier needless copies.
+- `uv run canticle remove` says first what it removed.
+
+## 1130 - 2026-12-31
+
+### Added
+
 - The player's Horse Archers and Composite Bowmen do 5 more damage to buildings.
 - Capture: three Villagers live in the big village of your ally.
-- A wave stopped at a closed wall or gate for half a minute, without fighting, attacks it.
+- A wave stopped at a closed wall or gate attacks it within seconds.
 - At a wall, melee units attack one piece together, and archers shoot towers and defenders.
 - A wave that breaks through a wall attacks towers first.
 - Opponents allowed Stone Throwers build them after seeing a wall, except in Voices of Babylon.
 - On Hard, Stone Throwers come in addition to a wave's usual soldiers.
-- Claiming Territory, Hard: Danaans and Achaeans without food send three villagers to distant food they have seen.
-- Claiming Territory, Hard: with no such food seen, one Danaan or Achaean villager scouts for it.
 - `uv run canticle` installs, removes and clears from one menu, or double-click `canticle.cmd`.
 - `uv run canticle clear` moves scenarios, campaigns, data mods and campaign banks out of the game.
 - `uv run canticle put-back` restores what `clear` moved out.
@@ -58,6 +74,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- Jinshin War: you see what your ally Asuka sees only after researching Writing.
 - Fujiwara Revolts: a destroyed kind of building stays counted when red rebuilds it, and six of six wins.
 - Capture: your ally Villagers is no longer defeated at the start.
 - Capture: your Temple trains no Priest and researches nothing.

@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). Nothing of it was yet seen on Windows.
+**Status:** the Grand Melee can be played: two to eight players on three kinds of map, with their sides, the goals Conquer, Regicide and Raze, and 22 modifiers. Long matches between computer players have shown the enemies that a real save rolls (`melee/data/pool.json`). No battle that the program rolled was yet played to its end by a person.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -28,7 +28,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
-The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
+The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: each enemy, goal and modifier with the match that has shown it. To see what the rules do with made-up data:
 
 ```
 uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json
@@ -43,7 +43,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 | Goal | In the game | Pay |
 |---|---|---|
 | Conquer | The game's own conquest | As weighed |
-| Kill the King | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
+| Regicide | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
 | Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
@@ -96,6 +96,10 @@ The one `save.json` of before becomes the first of these files at the next start
 
 A save of every version before is read, and what it holds that the program does not know is kept. While a run is open a save is written as version 5, which an older build leaves alone and calls newer ([decision 0065](../../standards/decisions/0065-crucible-a-save-with-an-open-run-is-version-5.md)).
 
+## Logs
+
+Each start writes what happened into a file of its own: every roll, what the save paid and bought, each call of the window, and beside it the files of each battle. Where they are and how to read one: [logbook](../../tools/logbook/README.md).
+
 ## The menus
 
 An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. Feats and History come with the first finished battle, the Crucible with the first run that opens, and Items with the first item. The Crown Shop comes with the first Crown.
@@ -109,7 +113,7 @@ and yield in `melee/data/prices.json`, to be tuned while playing.
 
 **Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
 
-**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
+**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. A real save is offered only those; with sample data the store sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
 
 Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
 
@@ -482,6 +486,8 @@ Play it as any match of the bench (see below), and commit what `read` writes: th
 The menu of an open save has History once a battle is finished. It lists the records of `battles`, eight to a page and the latest first, and has a second tab with what they add up to (`screen/history.py`, `screen/statistics.py`). A number that no battle recorded is left out, and a save from before the records has no History until its next battle. Crucible runs have no tab: nothing records their battles yet.
 
 ## Make the one file for Windows
+
+GitHub makes it after each push, on Windows, and tries it: on the page of the run it is called Crucible. To start the program from this copy instead, double-click [crucible.cmd](../../crucible.cmd).
 
 A Windows program is made on Windows. You need [uv](https://docs.astral.sh/uv/) and this repository on a local disk ([F-0001](../../research/findings/F-0001-checks-fail-on-a-windows-network-drive.md)). In its top folder:
 

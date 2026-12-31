@@ -10,8 +10,11 @@ from prompt_toolkit.input import Input
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent, merge_key_bindings
 from prompt_toolkit.keys import Keys
 from prompt_toolkit.output import ColorDepth, Output
+from prompt_toolkit.output.defaults import create_output
 from prompt_toolkit.styles import Style
 from questionary.prompts.common import InquirerControl
+
+import logbook
 
 # One colour, for what is chosen. All else is plain.
 STYLE = Style(
@@ -81,7 +84,9 @@ class Terminal:
 
     def _settings(self) -> dict[str, object]:
         depth = ColorDepth.DEPTH_1_BIT if os.environ.get("NO_COLOR") else None
-        given = {"input": self.input, "output": self.output, "color_depth": depth}
+        # The menu is drawn again at each key, which the log does not need: it gets the answer alone.
+        output = self.output or create_output(stdout=logbook.screen())
+        given = {"input": self.input, "output": output, "color_depth": depth}
         return {name: value for name, value in given.items() if value is not None}
 
     def one(self, title: str, choices: Sequence[Choice]) -> str | None:
@@ -94,7 +99,9 @@ class Terminal:
             style=STYLE,
             **self._settings(),  # pyright: ignore[reportArgumentType] they go to the Application
         )
-        return cast("str | None", _with_back(question))
+        chosen = cast("str | None", _with_back(question))
+        logbook.event("menu", question=title, chosen=chosen)
+        return chosen
 
     def several(self, title: str, choices: Sequence[Choice]) -> list[str] | None:
         question = questionary.checkbox(
@@ -108,4 +115,6 @@ class Terminal:
         )
         keys = KeyBindings()
         _take_the_marked(question, keys)
-        return cast("list[str] | None", _with_back(question, keys))
+        ticked = cast("list[str] | None", _with_back(question, keys))
+        logbook.event("menu", question=title, chosen=ticked)
+        return ticked

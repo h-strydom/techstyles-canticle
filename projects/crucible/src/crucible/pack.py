@@ -12,7 +12,8 @@ from collections.abc import Callable, Sequence
 from importlib.resources import files
 from pathlib import Path
 
-from crucible import packed_proofs
+import logbook
+from crucible import packed_proofs, release
 from crucible.civs import load as civs
 from crucible.melee import items, pool
 from crucible.screen import start
@@ -47,6 +48,9 @@ def _list_proofs(folder: Path, repository: Path) -> str:
 
 def command(folder: Path) -> list[str]:
     """Return the call of PyInstaller. It writes only into `dist` and `build` in this folder."""
+    version = folder / "build" / release.FILE_NAME
+    version.parent.mkdir(parents=True, exist_ok=True)
+    _ = version.write_text(logbook.version(folder), encoding="utf-8")  # the packed program has no git to ask
     letters = folder.parents[1] / "borrowed" / "tex-gyre-pagella"
     # The screens hold the letters, so the program carries their licence (BOR-2).
     licences = (
@@ -61,6 +65,7 @@ def command(folder: Path) -> list[str]:
         *BROUGHT,
         *licences,
         f"--add-data={folder / 'build' / packed_proofs.FILE_NAME}{os.pathsep}crucible",
+        f"--add-data={version}{os.pathsep}crucible",
         str(files("crucible") / "__main__.py"),
     ]
 

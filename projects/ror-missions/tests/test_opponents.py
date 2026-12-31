@@ -82,6 +82,7 @@ ACTIONS = {
     **dict.fromkeys(("up-get-threat-data", "up-lerp-tiles", "up-remove-objects", "up-reset-search"), 4),
     **dict.fromkeys(("up-target-objects", "up-target-point", "up-find-local", "up-find-remote"), 4),
     "up-find-resource": 4,
+    "up-chat-data-to-all": 3,
     "up-modify-group-flag": 3,
     "up-modify-sn": 3,
     "up-reset-placement": 2,

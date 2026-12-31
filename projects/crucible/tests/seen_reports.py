@@ -15,6 +15,7 @@ from crucible.melee.seen.plan import (
     FIRST_GONE,
     KING_KILLED,
     KINGS_GONE,
+    LATER,
     MINUTE,
     PLAY,
     TOWN_RAZED,
@@ -69,7 +70,7 @@ def _at_end(player: int, what: str, stage: int, doing: float) -> float:
         return 0 if lost else 9
     if what == "tc109" and razed:  # a second one was made for him, then the first one fell
         return {KINGS_GONE: 2, FIRST_GONE: 1, ALL_GONE: 0}[stage]
-    return 0 if lost and what.startswith("tc") else doing
+    return 0 if lost and (what.startswith("tc") or what in ("villagers", "soldiers")) else doing
 
 
 def playing(found: Plan = MATCH) -> Values:
@@ -83,6 +84,7 @@ def playing(found: Plan = MATCH) -> Values:
                 values[line, MINUTE + minute] = _doing(player, minute).get(what, usual)
             for stage in (KINGS_GONE, FIRST_GONE, ALL_GONE):
                 values[line, stage] = _at_end(player, what, stage, values[line, MINUTE + END])
+            values[line, LATER] = values[line, ALL_GONE]
     return values
 
 

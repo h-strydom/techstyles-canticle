@@ -138,6 +138,8 @@ class _Player:
         match words:
             case [word, *_] if word in SEARCHES:
                 pass
+            case ["set-strategic-number", "262", _]:  # A new wave takes walls by itself no more (breach.per).
+                pass
             case ["up-create-group", _, _, "c:", "wave"]:
                 self.group = self.soldiers + self.ships
             case ["set-signal", value]:

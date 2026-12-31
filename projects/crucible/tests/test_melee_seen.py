@@ -1,6 +1,9 @@
 """A test match proves only what its report shows, and it has to be able to say no."""
 
+import json
 from dataclasses import replace
+from pathlib import Path
+from typing import cast
 
 import pytest
 from seen_reports import CATALOGUE, MATCH, POOL, good
@@ -14,13 +17,18 @@ from crucible.melee.seen.plan import (
     END,
     FIRST_GONE,
     KINGS_GONE,
+    LATER,
     MINUTE,
+    PLAY,
+    TOWN_RAZED,
     Given,
+    Plan,
     as_stored,
     from_stored,
 )
 
 GOTHS = 4  # the player of the Goths in the first match
+FIRST_MATCH = Path(__file__).parents[1] / "proofs" / "melee-795188746.json"
 
 
 def _judged(values: Values) -> Report:
@@ -155,3 +163,51 @@ def test_nothing_is_expected_of_a_class_that_a_unit_lacks() -> None:
     report = judge(replace(CATALOGUE, lacks=lacks), POOL, MATCH, values)
     of_player = {g.id: v.what for g, v in report.numbers.items() if g.player == line.player}
     assert WRONG not in of_player.values()
+
+
+def _played() -> tuple[Plan, Values]:
+    """Give the plan and the values of the first match that the game played."""
+    kept = cast("dict[str, object]", json.loads(FIRST_MATCH.read_text(encoding="utf-8")))
+    rows = cast("list[tuple[int, int, float]]", kept["values"])
+    return from_stored(kept["plan"]), {(line, stage): value for line, stage, value in rows}
+
+
+def _end(change: tuple[int, str, float, int] | None = None) -> dict[str, str]:
+    found, values = _played()
+    if change:
+        player, what, value, stage = change
+        values[found.play_line(player, what), stage] = value
+    return {name: verdict.what for name, verdict in judge(CATALOGUE, POOL, found, values).goals.items()}
+
+
+# The game was seen to count one building more for a moment: 15 seconds after the Kings fell each of the two had 1,
+# and 20 seconds later none. After the last Town Centers fell there is no later reading.
+def test_the_first_match_shows_the_king_and_not_yet_raze() -> None:
+    assert _end() == {"king": PROVEN, "raze": NOT_MEASURABLE}
+
+
+@pytest.mark.parametrize(
+    ("goal", "change"),
+    [
+        ("king", (2, "soldiers", 1, KINGS_GONE)),
+        ("king", (3, "tc109", 1, KINGS_GONE)),
+        ("king", (2, "buildings", 1, FIRST_GONE)),
+        ("king", (3, "villagers", 1, ALL_GONE)),
+        ("king", (2, "out", 0, ALL_GONE)),
+        ("raze", (5, "soldiers", 1, ALL_GONE)),
+        ("raze", (6, "tc109", 1, ALL_GONE)),
+    ],
+)
+def test_what_an_enemy_keeps_or_comes_back_with_is_wrong(goal: str, change: tuple[int, str, float, int]) -> None:
+    assert _end(change)[goal] == WRONG
+
+
+def test_a_reading_after_the_end_shows_raze() -> None:
+    found, values = _played()
+    for what in PLAY:
+        for player in range(1, len(found.civs) + 1):
+            line = found.play_line(player, what)
+            gone = what == "buildings" and player in TOWN_RAZED
+            values[line, LATER] = 0.0 if gone else values[line, ALL_GONE]
+
+    assert judge(CATALOGUE, POOL, found, values).goals["raze"].what == PROVEN

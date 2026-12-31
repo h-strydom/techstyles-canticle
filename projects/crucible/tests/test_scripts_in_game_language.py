@@ -31,6 +31,14 @@ from scenarios.library import opened
 CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" else "")
 
 
+def judged(script: Path) -> subprocess.CompletedProcess[str]:
+    """Let the checker read a script. A fresh installation holds it as a file that cannot be run, so this is a copy."""
+    checker = script.with_name(Path(CHECKER).name)
+    _ = checker.write_bytes((files("AoE2ScenarioParser") / CHECKER).read_bytes())
+    checker.chmod(0o700)
+    return subprocess.run([str(checker), str(script)], capture_output=True, text=True, check=False)
+
+
 def every(kind: str) -> tuple[Chosen, ...]:
     # "No trees" adds nothing to the script, and cannot stand beside "No Markets".
     modifiers = [each for each in pool.load().modifiers if each.kind.value == kind and each.id != "no_trees"]
@@ -54,8 +62,7 @@ def test_the_script_with_every_modifier_and_eight_players_is_sound(tmp_path: Pat
     script = tmp_path / "battle.xs"
     _ = script.write_text("\n".join(each.message for each in effects), encoding="utf-8")
 
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+    found = judged(script)
     assert found.returncode == 0, found.stdout
 
 
@@ -82,8 +89,7 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     script = tmp_path / "battle.xs"
     _ = script.write_text(said, encoding="utf-8")
 
-    checker = str(files("AoE2ScenarioParser") / CHECKER)
-    found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+    found = judged(script)
     assert found.returncode == 0, found.stdout
     assert f"const int cMark = {made.mark};" in said  # the report beside what is given
     assert "const int cCrucibleYours = 100;" in said

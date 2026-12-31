@@ -18,6 +18,7 @@ examples:
   uv run canticle put-back                 what the last clear took out
   uv run canticle update                   what git take does
   uv run canticle setup                    for development, and: canticle dev
+  uv run canticle logs                     where the logs are; with a FOLDER, a copy goes there too
 """
 
 
@@ -73,4 +74,6 @@ def parse(arguments: Sequence[str] | None) -> Typed:
     _ = word("update", "take the new version and install it")
     _ = word("setup", "set this copy up for development")
     _ = word("dev", "list the commands for development")
+    logs = word("logs", "say where the logs are, or choose a folder that gets a copy")
+    _ = logs.add_argument("folder", nargs="?", metavar="FOLDER", help='such as a network drive; "default" for none')
     return parser.parse_args(arguments, Typed())

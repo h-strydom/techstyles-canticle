@@ -1,10 +1,9 @@
-"""Reads Capture (Yamato 3) as it is built: the villages of your ally, your Temple, and what you see of red."""
+"""Reads Capture (Yamato 3) as it is built: the villages of your ally, your Temple, and nothing of red to see."""
 
 from functools import cache
 
-from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from built_missions import readings
-from mission_reading import MISSIONS, ended
+from mission_reading import MISSIONS
 
 from ror_missions.comfort import switched_on
 from ror_missions.kept import load
@@ -40,14 +39,3 @@ def test_your_temple_has_nothing_to_click() -> None:
     standing = [each.kind for each in written.objects if each.owner == YOU]
     assert PRIEST not in reachable(you, standing)
     assert not set(researched(you, standing)) - {"Tool Age", "Bronze Age", "Iron Age"}  # Those are done.
-
-
-def test_neither_of_you_and_the_villages_sees_what_the_other_sees() -> None:
-    scenario, _ = ended(CAPTURE, _asked())
-    hidden = {
-        (effect.source_player, effect.target_player)
-        for trigger in scenario.trigger_manager.triggers
-        for effect in trigger.effects
-        if effect.effect_type == EffectId.SET_PLAYER_VISIBILITY
-    }
-    assert hidden == {(YOU, VILLAGES), (VILLAGES, YOU)}

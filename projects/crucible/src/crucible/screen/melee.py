@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
+import logbook
+from crucible import melee_log
 from crucible.civs.origins import origins
 from crucible.melee import crown, field_map, glory, items, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
@@ -54,6 +56,7 @@ class Melee:
         self._runs = runs  # without it nothing speaks of runs
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
+        melee_log.opened(path, self._save, self._notice)
         self._unwritten = ""  # why the last write failed
         self._writable = loaded.save is not None
         shown = self._save.current or self._save.previous
@@ -100,12 +103,14 @@ class Melee:
         return crown.Usable(self._stock, self._items)
 
     def _keep(self, save: Save) -> None:
+        melee_log.changed(self._save, save)
         self._save = save
         if not self._writable:
             return
         try:
             save_file.write(save, self._path)
         except OSError as error:
+            logbook.failure("save not written", error, file=self._path)
             self._unwritten = f"Your save could not be written: {error}"
         else:
             self._unwritten = ""
@@ -250,7 +255,10 @@ class Melee:
                 rolled = replace(rolled, current=crown.with_kindred(rolled.current, rolled, self._pool.opponents))
             self._keep(rolled)
             self._empty = ""
+            if self._save.current:
+                melee_log.rolled(self._save.current)
         except NothingToOfferError as error:
+            logbook.failure("no roll", error)
             self._empty = f"{error} So no battle can be rolled."
 
     def _worn(self) -> tuple[tuple[str, str], ...]:
@@ -389,6 +397,7 @@ class Melee:
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
+        melee_log.going_out(started.mark, found, self._battle_mine(), self._path)
         mine = self._mine()
         worn = tuple(Worn(*each) for each in self._worn())
         had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws, worn, mine.lost)
@@ -457,6 +466,7 @@ class Melee:
         )
         after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
+        melee_log.settled(before.mark, won, rewards, self._path)
         self._fought = before.playing
         marks = result.wins(after, self._prices) if self._shows_runs(after) else None
         self._end = result.ended(before, after, rewards, marks, sample=self._sample, played=said.difficulty)

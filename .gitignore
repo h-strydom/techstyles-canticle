@@ -6,6 +6,9 @@ target/
 dist/
 build/
 
+# The logs of the programs hold the player's folder names
+/logs/
+
 # Secrets never enter the repository
 .env
 .env.*

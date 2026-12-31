@@ -69,7 +69,7 @@ Read from the original with the SHA-256 `04acd6af132a14a3e61d3d75f743066e7954206
 
 ### Differences from the original
 
-None known.
+- **Writing** is off in your options and on again by a trigger right after the start ([the rule](../README.md#an-allys-sight)). You see what Asuka sees only after you research it at your Government Center.
 
 ## 4. Intended behaviour
 

@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
+import logbook
 from ror_missions.build import build
 from ror_missions.campaigns import Mission
 from ror_missions.comfort import Comfort, switched_on
@@ -20,9 +21,10 @@ from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
 from ror_missions.install import InstallError, Wishes, install, published_reminders
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
-from ror_missions.news import news, remember_installed, still_installed
+from ror_missions.news import ROOT, news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.release import ReleaseError, release
+from ror_missions.sight_ways import save as save_sight_ways
 from ror_missions.suite import beaten, besieged
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -30,6 +32,7 @@ from ror_missions.suite.turned import BY_HAND
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.walled import save as save_walled
+from ror_missions.walled_ways import save as save_ways
 from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
@@ -105,6 +108,10 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
     walled = commands.add_parser("walled", help="make the test of waves against a town behind a closed wall")
     _ = walled.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    ways = commands.add_parser("walled-ways", help="make the test of ways to strike a closed wall")
+    _ = ways.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    sight = commands.add_parser("sight-ways", help="make the test of ways to an ally who shows you nothing")
+    _ = sight.add_argument("folder", type=Path, help="where to save it, outside every repository")
     goals = commands.add_parser("goals", help="make the test of the forms of objectives")
     _ = goals.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
@@ -235,6 +242,17 @@ def _walled(options: _Options) -> int:
     return 0
 
 
+def _walled_ways(options: _Options) -> int:
+    print(save_ways(options.folder))
+    return 0
+
+
+def _sight_ways(options: _Options) -> int:
+    for path in save_sight_ways(options.folder):
+        print(path)
+    return 0
+
+
 def _wording(options: _Options) -> int:
     for path in make_test(options.game, options.folder):
         print(path)
@@ -303,6 +321,7 @@ def _installed(wishes: Wishes) -> int:
         if not wishes.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
+        logbook.failure("not installed", problem)
         why = " ".join(str(problem).split())
         print(f"Not installed: {why} When that is put right, run `git take` again. {still_installed()}".rstrip())
         return 0
@@ -319,6 +338,8 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "wording": _wording,
     "goals": _goals,
     "walled": _walled,
+    "walled-ways": _walled_ways,
+    "sight-ways": _sight_ways,
     "counts": _counts,
     "listen": _listen,
     "install": _install,
@@ -347,6 +368,21 @@ def _run(options: _Options) -> int:
     for line in facts(one_mission(options.installation, options.campaign, options.number)):
         print(line)
     return 0
+
+
+def run() -> int:
+    """Run the command as typed. An install writes a log, whether `git take`, `canticle` or the player started it."""
+    words = tuple(sys.argv[1:])
+    if words[:1] != ("install",):
+        return main()
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
+    name = "take" if "--after-take" in words else "install"
+    _ = logbook.start(name, ROOT / "logs", logbook.version(ROOT), words=words)
+    logbook.keep_output()
+    code = main()
+    logbook.event("exit", code=code)
+    return code
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

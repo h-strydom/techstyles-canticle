@@ -4,10 +4,17 @@ version = "0.1.0"
 description = "Makes one battle for Age of Empires II: Definitive Edition, and reads who won"
 license = "GPL-3.0-only"
 requires-python = ">=3.13,<3.14"
-dependencies = ["AoE2ScenarioParser==0.9.9", "pillow>=13,<14", "pywebview==6.2.1", "scenarios", "techtree"]
+dependencies = [
+    "AoE2ScenarioParser==0.9.9",
+    "logbook",
+    "pillow>=13,<14",
+    "pywebview==6.2.1",
+    "scenarios",
+    "techtree",
+]
 
 [project.scripts]
-crucible = "crucible.__main__:main"
+crucible = "crucible.__main__:run"
 crucible-pack = "crucible.pack:main"
 crucible-look = "crucible.look:main"
 
@@ -15,6 +22,7 @@ crucible-look = "crucible.look:main"
 build = ["pyinstaller==6.22.3"]
 
 [tool.uv.sources]
+logbook = { workspace = true }
 scenarios = { workspace = true }
 techtree = { workspace = true }
 

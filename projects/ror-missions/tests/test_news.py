@@ -87,7 +87,7 @@ def test_the_first_time_it_tells_what_the_merge_brought(root: Path) -> None:
 
 
 def test_a_line_about_a_published_campaign_says_that_the_online_mod_may_lack_it() -> None:
-    lines = ["- Raid on Babylon: more.", "- Reign of the Hittites: more.", "- Vengeance: Raid on Babylon.", "- Fish."]
+    lines = ["- Raid on Babylon: more.", "- Reign of the Hittites: more.", "- Harbour: Raid on Babylon.", "- Fish."]
     text = "## Unreleased\n\n### Added\n\n" + "\n".join(lines) + "\n"
     said = [line for line in printed(sections(text)) if line.startswith("- ")]
     assert [line != given for line, given in zip(said, lines, strict=True)] == [True, True, False, False]

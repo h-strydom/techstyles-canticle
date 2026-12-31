@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
+from won_battle import win
 
 from crucible.feats.pay import earned
 from crucible.goals import GOALS
@@ -87,12 +88,7 @@ def test_the_third_win_opens_a_run(tmp_path: Path) -> None:
     melee = table(tmp_path, profile.folder)
     ends: list[Match] = []
     for _ in range(3):
-        _ = melee.screen()
-        _ = melee.play()
-        game_writes(profile, mark_in(profile), 1, 1, 2, 30, 0, 0)
-        _ = melee.match()
-        game_writes(profile, mark_in(profile), 0, 0, 1, 600, 0, 1)
-        ends.append(melee.match())
+        ends.append(win(melee, profile))
         _ = melee.seen()
     assert (ends[-1].state, melee.kept().wins, melee.kept().runs) == ("won", 0, 1)
 
@@ -222,7 +218,7 @@ def test_the_item_tile_says_how_near_the_certain_item_is() -> None:
 def test_a_corner_shows_what_the_roll_has_and_stays_quiet_otherwise() -> None:
     found = corners(GOALS["king"], GOLDEN_PIT.dials, {"start": "stone", "mines": "rich", "food": "hunting"})
     goal, layout, resources, landmark = found
-    assert (goal.name, goal.art) == ("Kill the King", "regicide")
+    assert (goal.name, goal.art) == ("Regicide", "regicide")
     assert layout.art
     assert (len(resources.lines), bool(resources.more)) == (2, True)
     assert landmark.art  # the middle of Golden Pit is always something
