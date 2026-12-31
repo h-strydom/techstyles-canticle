@@ -55,7 +55,11 @@ def _rules() -> list[tuple[list[str], list[str]]]:
     """Give the rules of the parts that are about a wave before a wall, in the order of the whole script."""
     text = _script()
     passes = cast("list[str]", re.findall(r"\(defconst breach-passes (\d+)\)", text))
-    parts = {body for name in ("breach-hold", "fight", "breach") for body in _bodies(script(f"general/{name}"))}
+    parts = {
+        body
+        for name in ("breach-hold", "fight", "breach", "breach-strike")
+        for body in _bodies(script(f"general/{name}"))
+    }
     found: list[tuple[list[str], list[str]]] = []
     for body in _bodies(text):
         near = "(goal gl-order 2)" in body and "gl-distance <= 8" in body
