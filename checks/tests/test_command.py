@@ -90,6 +90,19 @@ def test_message_hook_during_a_merge(repo: Repo, message: Path) -> None:
     assert _refused(repo, message, "Merge branch 'work'\n") == set()
 
 
+def test_message_hook_when_a_merge_with_a_conflict_is_amended(repo: Repo, message: Path) -> None:
+    _ = repo.git("switch", "--quiet", "--create", "work")
+    repo.write(READER, "ours = 1\n")
+    repo.commit()
+    _ = repo.git("switch", "--quiet", "main")
+    repo.write(READER, "theirs = 1\n")
+    repo.commit()
+    _ = repo.git("merge", "--quiet", "--no-commit", "--strategy=ours", "work")
+    repo.write(READER, "both = 1\n")
+    repo.commit("Merge branch 'work'\n")
+    assert _refused(repo, message, "Merge branch 'work'\n") == set()
+
+
 def test_message_hook_looks_at_the_author(repo: Repo, message: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GIT_AUTHOR_EMAIL", "someone" + "@mail.test")
     assert _refused(repo, message, MESSAGE) == {"COM-7"}

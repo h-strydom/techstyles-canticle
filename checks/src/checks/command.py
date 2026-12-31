@@ -60,11 +60,12 @@ def check_message(repository: Path, file: Path) -> list[Problem]:
         message = git(repository, "stripspace", "--strip-comments", text=message).strip()
     place = "commit message"
     merge = Path(git(repository, "rev-parse", "--git-path", "MERGE_HEAD").strip())
-    is_merge = (repository / merge).exists()
+    again = has_commits(repository) and _is_same_commit_again(repository, message)
+    is_merge = (repository / merge).exists() or (again and _is_a_merge(repository))
     problems = list(commits.check_message(message, place, merge=is_merge))
     if not is_merge:
         changes = read_pending(repository, staged=True)
-        if has_commits(repository) and _is_same_commit_again(repository, message):
+        if again:
             changes += commits.changes_of(repository, "HEAD")
         problems += commits.check_fix(message, changes, place)
     people = [git(repository, "var", f"GIT_{who}_IDENT") for who in ("AUTHOR", "COMMITTER")]
@@ -77,6 +78,11 @@ def check_message(repository: Path, file: Path) -> list[Problem]:
 def _is_same_commit_again(repository: Path, message: str) -> bool:
     """Guess that this is `git commit --amend`: git does not tell a hook, but the first line stays the same."""
     return git(repository, "log", "-1", "--format=%s").strip() == message.partition("\n")[0]
+
+
+def _is_a_merge(repository: Path) -> bool:
+    """Say whether the last commit has more than one parent."""
+    return len(git(repository, "log", "-1", "--format=%P").split()) > 1
 
 
 def format_scripts(repository: Path) -> None:
