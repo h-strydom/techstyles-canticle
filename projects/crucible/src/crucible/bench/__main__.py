@@ -111,14 +111,20 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
 def _make_castle(catalogue: Catalogue, pieces: list[str], out: Path) -> None:
     """Write the castle matches: two units in each."""
     fresh.check(catalogue)
-    groups = [pieces[i : i + castle.PER_MATCH] for i in range(0, len(pieces), castle.PER_MATCH)] or castle.DEFAULT
-    out.mkdir(parents=True, exist_ok=True)
+    groups = [pieces[i : i + castle.PER_MATCH] for i in range(0, len(pieces), castle.PER_MATCH)]
+    usual = not groups  # Chosen units name their matches, so that no result of the usual ones is written over.
+    groups = groups or castle.DEFAULT
     for number, keys in enumerate(groups, start=1):
-        name = f"{NAME}-castle-{number}"
-        found = castle.plan(catalogue, keys, name, new_mark())
-        scenario.write_castle(catalogue, found, out / f"{name}.aoe2scenario")
-        _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
-        _say(f"{name}: {', '.join(keys)}; " + ", ".join(f"{h.player} {h.civilization} {h.role}" for h in found.holders))
+        name = f"{NAME}-castle-{number if usual else '-'.join(key.split('/')[1] for key in keys)}"
+        _write_castle(catalogue, castle.plan(catalogue, keys, name, new_mark()), out)
+
+
+def _write_castle(catalogue: Catalogue, found: castle.CastlePlan, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    scenario.write_castle(catalogue, found, out / f"{found.name}.aoe2scenario")
+    _ = (out / f"{found.name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
+    players = ", ".join(f"{h.player} {h.civilization} {h.role}" for h in found.holders)
+    _say(f"{found.name}: {', '.join(unit.key for unit in found.units)}; {players}")
 
 
 def _castle_todo(catalogue: Catalogue) -> list[str]:
@@ -137,7 +143,7 @@ def _castle_todo(catalogue: Catalogue) -> list[str]:
 def _make_arrival(catalogue: Catalogue, key: str, out: Path) -> None:
     fresh.check(catalogue)
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{NAME}-arrival"
+    name = f"{NAME}-arrival-{key.split('/')[1]}"
     found = arrival.write(catalogue, key, out / f"{name}.aoe2scenario", new_mark())
     _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
     _say(f"{name}: a Grand Melee battle in which Britons train {key}")
@@ -195,9 +201,10 @@ def main(arguments: list[str] | None = None) -> int:
         "pieces", nargs="*", help="unit pieces, such as goths/huskarl. None: the four that cover all cases"
     )
     _ = units.add_argument("--todo", action="store_true", help="every unit without a holding proof, two in a match")
+    _ = units.add_argument("--held", action="store_true", help="one match that tries the units that are not given")
     _ = units.add_argument("--out", type=Path, required=True)
     arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
-    _ = arrive.add_argument("piece", nargs="?", default="goths/huskarl")
+    _ = arrive.add_argument("piece", nargs="?", default="franks/throwing_axeman")
     _ = arrive.add_argument("--out", type=Path, required=True)
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)
@@ -211,6 +218,11 @@ def main(arguments: list[str] | None = None) -> int:
         _make_arrival(catalogue, str(found["piece"]), cast("Path", found["out"]))
         return 0
     wanted = cast("list[str]", found["pieces"])
+    if found["command"] == "castle" and found["held"]:
+        fresh.check(catalogue)
+        name = f"{NAME}-castle-held"
+        _write_castle(catalogue, castle.held_plan(catalogue, name, new_mark()), cast("Path", found["out"]))
+        return 0
     if found["command"] == "castle":
         _make_castle(catalogue, _castle_todo(catalogue) if found["todo"] else wanted, cast("Path", found["out"]))
         return 0

@@ -17,6 +17,9 @@ def working(role: str, stage: int, field: str) -> float:
     age = 2.0 if stage <= 2 else 3.0
     if field == "age":
         return age
+    # Seen in the game: the orders say yes to everybody, also when nothing comes of them.
+    if field in ("trained", "ordered"):
+        return 1.0 if field == "trained" else float(stage >= 4)
     if role == NOTHING:
         return 0.0
     if field.startswith("form_"):
@@ -26,8 +29,6 @@ def working(role: str, stage: int, field: str) -> float:
     upgraded = stage >= (3 if role == BY_ITSELF else 4)
     values = {
         "available": 1.0,
-        "trained": 1.0,
-        "ordered": float(stage >= 4),
         "state": 0.0 if stage == 1 else 1.0 if stage < 4 else 3.0,
         "count": float((stage > 1) + (stage == 5)),
         "object": 41.0,

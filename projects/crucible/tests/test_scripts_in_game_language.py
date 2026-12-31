@@ -90,5 +90,5 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     you = made.players[0]
     wanted = [*you.commands, *(command for effect in you.effects for command in commands(catalogue, effect))]
     changes = sorted((each for each in wanted if isinstance(each, Change)), key=lambda each: each.age)
-    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1\);", said)
+    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1(?:, \d+)?\);", said)
     assert given == [(each.effect, str(each.target), each.what) for each in changes]

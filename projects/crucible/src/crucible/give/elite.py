@@ -8,6 +8,12 @@ Seen in the game on 2026-12-31: a unit on a button where another one stands, dar
 be trained. So a borrowed unit goes to a button that nothing uses, and its Elite form too, as the upgrade to it
 brings the button of the Elite form with it. Seen too: the orders of a script work, and a research that is forced
 (`cAttrSetState` 2) can be started although what it requires was never researched.
+
+The game was also seen not to train the Huskarl or the Tarkan for another civilization (`HELD`). Its data holds, for
+each, a research without requirements that every scenario does and that writes "nowhere" into the place where the unit
+is trained; only the tech tree of its own civilization leaves it out. `TRIED` are ways to write the Castle back, none
+seen to work yet, which a castle match of their own tries. A player is not given a held unit until one does.
+
 """
 
 from collections.abc import Iterable
@@ -18,6 +24,11 @@ from crucible.give.model import Change
 RESEARCH = "research"  # the research of the unit's own civilization is opened, at its usual price
 BY_ITSELF = "by itself"  # in the Imperial Age the script does what the research does, at no price
 WAY = RESEARCH  # The one place to choose.
+
+HELD = frozenset({41, 755})  # the Huskarl and the Tarkan, by their numbers
+ENTRY_FIRST = "entry first"  # the first place is chosen as the one that is written, then written
+OTHER_ENTRY = "other entry"  # the second place is written
+TRIED = (ENTRY_FIRST, OTHER_ENTRY)
 
 _CASTLE, _IMPERIAL = AGES.index("castle"), AGES.index("imperial")
 # No unit and no research of the game stands on this button of the Castle (read from the data of 101.103.57257).
@@ -44,11 +55,29 @@ def _done(elite: Elite) -> list[Change]:
     ]
 
 
+def _moved(elite: Elite, way: str) -> list[Change]:
+    """Put each form of the unit on the free button, where the Castle trains it."""
+
+    def place_at(unit: int, attribute: str, value: int, place: int | None) -> Change:
+        return Change(_CASTLE, "cSetAttribute", unit, attribute, value, place)
+
+    if way not in TRIED:
+        return [place_at(unit, "cTrainButton", BUTTON, place) for unit, place in elite.places]
+    moved: list[Change] = []
+    for unit, _ in elite.places:
+        entry = 1 if way == OTHER_ENTRY else None
+        if way == ENTRY_FIRST:
+            moved.append(place_at(unit, "cTrainLocationsEntryMod", 0, None))
+        moved += [place_at(unit, "cTrainLocation", CASTLE, entry), place_at(unit, "cTrainButton", BUTTON, entry)]
+    return moved
+
+
 def given(elite: Elite, way: str = "") -> list[Change]:
     """Let a player train the unit and reach its Elite form."""
-    moved = [Change(_CASTLE, "cSetAttribute", unit, "cTrainButton", BUTTON, place) for unit, place in elite.places]
-    trained = moved + [Change(_CASTLE, "cEnableObject", unit, "cAttributeEnable", 0) for unit in elite.units]
-    return trained + (_opened(elite) if (way or WAY) == RESEARCH else _done(elite))
+    trained = _moved(elite, way) + [
+        Change(_CASTLE, "cEnableObject", unit, "cAttributeEnable", 0) for unit in elite.units
+    ]
+    return trained + (_done(elite) if (way or WAY) == BY_ITSELF else _opened(elite))
 
 
 def taken(elite: Elite, forms: Iterable[int]) -> list[Change]:

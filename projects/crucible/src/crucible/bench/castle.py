@@ -26,12 +26,13 @@ from crucible.give.take import REMOVED, effects_of
 
 CONTROL, TAKEN, BORROWED, BY_ITSELF, NOTHING = "control", "taken", "borrowed", "by itself", "nothing"
 KIND = "castle"
-# One unit of each kind: the usual one (the Longbowman, whose taking away a new save needs), one with a second place to
-# be trained that a research opens, one of two kinds, and one with a second building.
-DEFAULT = (("britons/longbowman", "goths/huskarl"), ("bengalis/ratha", "bulgarians/konnik"))
+# The usual one (the Longbowman, whose taking away a new save needs), one of the large group that only a Castle trains,
+# one of two kinds, and one with a second building.
+DEFAULT = (("britons/longbowman", "franks/throwing_axeman"), ("bengalis/ratha", "bulgarians/konnik"))
+HELD = ("goths/huskarl", "huns/tarkan")  # the units of `elite.HELD`
 PER_MATCH = 2
 _UPGRADE = 3  # The number of this effect in the game's data.
-_BORROWERS = ("BRITONS", "FRANKS")  # The first that is not the unit's own civilization.
+_BORROWERS = ("BRITONS", "FRANKS", "GOTHS")  # The first that owns none of the units of the match.
 _PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
 
 
@@ -82,7 +83,7 @@ def civilization(piece: Piece) -> str:
     return _PARSER_NAMES.get(piece.civ.upper(), piece.civ.upper())
 
 
-def unit_of(catalogue: Catalogue, key: str) -> Unit:
+def unit_of(catalogue: Catalogue, key: str, *, held: bool = False) -> Unit:
     """Give the numbers of a unit piece.
 
     Raises:
@@ -96,6 +97,8 @@ def unit_of(catalogue: Catalogue, key: str) -> Unit:
     if found.at != elite.CASTLE:
         raise UndeliverableError(f"{key} is not trained at the Castle, where alone a free button is known")
     base = found.units[0]
+    if base in elite.HELD and not held:
+        raise UndeliverableError(f"{key} is not given: the game was not seen to train it, `castle --held` tries it")
     form = next(second for kind, first, second, *_ in found.does if first == base and kind == _UPGRADE)
     return Unit(key, base, form, found.research, found.at)
 
@@ -109,6 +112,8 @@ def subject(catalogue: Catalogue, player: int, key: str, version: str, way: str 
 
 def way_of(role: str) -> str:
     """Give the way of the Elite form that a player of this role is given."""
+    if role in elite.TRIED:
+        return role
     return elite.BY_ITSELF if role == BY_ITSELF else elite.RESEARCH
 
 
@@ -136,6 +141,22 @@ def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> Cas
             way = way_of(each.role)
             subjects += [subject(catalogue, each.player, key, "normal", way) for key in each.units]
     return CastlePlan(name, mark, units, holders, tuple(subjects))
+
+
+def held_plan(catalogue: Catalogue, name: str, mark: int) -> CastlePlan:
+    """Give the match for the units that are not given: each way tried for each, beside their own civilizations."""
+    units = tuple(unit_of(catalogue, key, held=True) for key in HELD)
+    seats = [(CONTROL, civilization(catalogue.piece(key)), (key,)) for key in HELD]
+    seats += [(way, _BORROWERS[0], (key,)) for way in elite.TRIED for key in HELD]
+    seats += [(NOTHING, _BORROWERS[0], HELD)]
+    holders = tuple(Holder(number, *seat) for number, seat in enumerate(seats, start=2))
+    subjects = tuple(
+        subject(catalogue, each.player, key, "normal", each.role)
+        for each in holders
+        if each.role in elite.TRIED
+        for key in each.units
+    )
+    return CastlePlan(name, mark, units, holders, subjects)
 
 
 class Stored(TypedDict):

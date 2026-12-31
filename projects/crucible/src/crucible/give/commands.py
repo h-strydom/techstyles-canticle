@@ -135,6 +135,8 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
         if effect.do == "train":
             if found.at != elite.CASTLE:
                 raise UndeliverableError("only a Castle is known to have a free button for it")
+            if elite.HELD.intersection(found.units) and way not in elite.TRIED:
+                raise UndeliverableError("the game was not seen to train it for another civilization")
             return list(elite.given(found, way))
         return list(elite.taken(found, (n for each in things.values() for n in each)))
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):

@@ -24,11 +24,11 @@ from crucible.give.sent import sent
 from crucible.give.take import REMOVED, effects_of
 from scenarios.library import opened
 
-TARKAN = "huns/tarkan"
+AXEMAN = "franks/throwing_axeman"  # any second unit, beside the Longbowman
 
 
 def _plan(*keys: str) -> CastlePlan:
-    return castle.plan(load(), keys or (TARKAN,), "canticle-bench-castle-1", 77)
+    return castle.plan(load(), keys or (AXEMAN,), "canticle-bench-castle-1", 77)
 
 
 def _by_itself_plan(monkeypatch: pytest.MonkeyPatch) -> CastlePlan:
@@ -49,7 +49,7 @@ def test_a_match_in_which_everything_works_proves_the_unit_and_the_taking_away()
     ("role", "field", "read_instead"),
     [
         (BORROWED, "available", 0.0),
-        (BORROWED, "ordered", 0.0),
+        (BORROWED, "state", 1.0),
         (TAKEN, "available", 1.0),
         (TAKEN, "state", 1.0),
     ],
@@ -62,7 +62,7 @@ def test_what_the_game_does_not_do_is_wrong_for_that_player_only(role: str, fiel
 
 
 def test_a_control_that_cannot_research_leaves_nothing_measured() -> None:
-    said = _said(_plan(), lambda who, _, what, value: 0.0 if (who, what) == (CONTROL, "ordered") else value)
+    said = _said(_plan(), lambda who, _, what, value: 1.0 if (who, what) == (CONTROL, "state") else value)
 
     assert set(said.values()) == {NOT_MEASURABLE}
 
@@ -92,7 +92,7 @@ def test_the_proof_is_of_the_way_that_battles_use_and_holds(
     found = _plan()
     places = _record(found, tmp_path)
     catalogue = load(places.data)
-    piece = catalogue.piece(TARKAN)
+    piece = catalogue.piece(AXEMAN)
 
     for version in ("normal", REMOVED):
         assert proof_fault(catalogue, piece, version, places.repository) == ""
@@ -102,17 +102,17 @@ def test_the_proof_is_of_the_way_that_battles_use_and_holds(
 
 def test_the_two_ways_are_told_apart_by_a_proof() -> None:
     catalogue = load()
-    effects = effects_of(catalogue.piece(TARKAN), "normal")
+    effects = effects_of(catalogue.piece(AXEMAN), "normal")
 
     assert sent(catalogue, effects, elite.RESEARCH) != sent(catalogue, effects, elite.BY_ITSELF)
 
 
 def test_a_civilization_that_loses_the_unit_loses_its_elite_research() -> None:
     catalogue = load()
-    research = catalogue.elite_of(("Tarkan",))
+    research = catalogue.elite_of(("Throwing Axeman",))
     assert research
 
-    (taken,) = effects_of(catalogue.piece(TARKAN), REMOVED)
+    (taken,) = effects_of(catalogue.piece(AXEMAN), REMOVED)
 
     assert research.research in {
         c.target for c in commands(catalogue, taken) if isinstance(c, Change) and c.effect == "cDisableTech"
@@ -126,7 +126,7 @@ def test_a_castle_match_refuses_what_it_cannot_try(key: str) -> None:
 
 
 def test_two_units_share_the_borrowing_players() -> None:
-    found = _plan("goths/huskarl", TARKAN)
+    found = _plan("britons/longbowman", AXEMAN)
 
     assert len(found.holders) <= 7  # player 1 is the person at the game
     assert [len(each.units) for each in found.holders if each.role == BORROWED] == [1, 1]  # as in a battle
@@ -156,7 +156,7 @@ def test_the_units_still_to_prove_are_put_two_in_a_match(tmp_path: Path) -> None
     plans = [castle.from_stored(json.loads(p.read_text(encoding="utf-8"))) for p in tmp_path.glob("*.plan.json")]
     keys = [unit.key for plan in plans for unit in plan.units]
     assert len(set(keys)) == len(keys)
-    assert TARKAN in keys
+    assert AXEMAN in keys
     assert max(len(plan.units) for plan in plans) == castle.PER_MATCH
 
 
@@ -168,17 +168,17 @@ def test_a_look_into_a_battle_says_whether_the_unit_came_and_writes_no_proof(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert main(["arrival", "--out", str(tmp_path)]) == 0
-    plan = tmp_path / "canticle-bench-arrival.plan.json"
+    plan = tmp_path / "canticle-bench-arrival-throwing_axeman.plan.json"
     found = castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
     assert found.arrival
-    assert (tmp_path / "canticle-bench-arrival.aoe2scenario").is_file()
+    assert (tmp_path / "canticle-bench-arrival-throwing_axeman.aoe2scenario").is_file()
     monkeypatch.setattr("crucible.bench.__main__.record", _never)
     result = tmp_path / "match.xsdat"
     _ = result.write_bytes(played(replace(found)))
     _ = capsys.readouterr()
 
     assert main(["read", str(plan), str(result), "--game", GAME]) == 0
-    assert "goths/huskarl" in capsys.readouterr().out
+    assert "franks/throwing_axeman" in capsys.readouterr().out
 
 
 def _scaled(role: str, stage: int, field: str, value: float) -> float:
@@ -236,25 +236,25 @@ def test_a_unit_that_no_castle_trains_is_left_out() -> None:
 
 
 def _arrival(folder: Path) -> tuple[Path, CastlePlan]:
-    assert main(["arrival", "--out", str(folder)]) == 0
-    plan = folder / "canticle-bench-arrival.plan.json"
+    assert main(["arrival", "bengalis/ratha", "--out", str(folder)]) == 0
+    plan = folder / "canticle-bench-arrival-ratha.plan.json"
     return plan, castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
 
 
 def test_the_battle_of_a_look_holds_the_borrowed_unit_and_takes_the_own_one(tmp_path: Path) -> None:
     _ = _arrival(tmp_path)
 
-    scenario = opened(tmp_path / "canticle-bench-arrival.aoe2scenario")
+    scenario = opened(tmp_path / "canticle-bench-arrival-ratha.aoe2scenario")
     said = "".join(e.message for t in scenario.trigger_manager.triggers for e in t.effects)
 
-    assert "xsEffectAmount(cEnableObject, 41, cAttributeEnable, 0.000000, 1);" in said  # the Huskarl
+    assert "xsEffectAmount(cEnableObject, 1759, cAttributeEnable, 0.000000, 1);" in said  # the Ratha
     assert "xsEffectAmount(cEnableObject, 8, cAttributeDisable, 0.000000, 1);" in said  # the Longbowman
 
 
 def test_the_castle_of_a_look_stands_on_free_ground(tmp_path: Path) -> None:
     _ = _arrival(tmp_path)
 
-    units = opened(tmp_path / "canticle-bench-arrival.aoe2scenario").unit_manager.get_all_units()
+    units = opened(tmp_path / "canticle-bench-arrival-ratha.aoe2scenario").unit_manager.get_all_units()
     (site,) = [u for u in units if u.unit_const == 82]
 
     assert not [u for u in units if u is not site and abs(u.x - site.x) < 2 and abs(u.y - site.y) < 2]
@@ -277,3 +277,33 @@ def test_a_look_judges_the_way_that_the_battle_was_given(
 
     assert main(["read", str(plan), str(result), "--game", GAME]) == 0
     assert "arrived" in capsys.readouterr().out
+
+
+def test_matches_for_chosen_units_do_not_take_the_names_of_the_usual_ones(tmp_path: Path) -> None:
+    assert main(["castle", "--out", str(tmp_path)]) == 0
+    usual = set(tmp_path.glob("*.plan.json"))
+
+    assert main(["castle", "franks/throwing_axeman", "japanese/samurai", "--out", str(tmp_path)]) == 0
+
+    assert len(set(tmp_path.glob("*.plan.json"))) == len(usual) + 1
+
+
+def test_a_unit_that_is_not_given_is_in_no_match_for_proofs(tmp_path: Path) -> None:
+    assert main(["castle", "--todo", "--out", str(tmp_path)]) == 0
+
+    plans = [castle.from_stored(json.loads(p.read_text(encoding="utf-8"))) for p in tmp_path.glob("*.plan.json")]
+    assert not {"goths/huskarl", "huns/tarkan"} & {unit.key for plan in plans for unit in plan.units}
+
+
+def test_the_match_for_the_held_units_tries_each_way_for_each_and_writes_no_proof_of_giving(tmp_path: Path) -> None:
+    assert main(["castle", "--held", "--out", str(tmp_path)]) == 0
+    (path,) = tmp_path.glob("*.plan.json")
+    found = castle.from_stored(json.loads(path.read_text(encoding="utf-8")))
+
+    tried = {(each.role, key) for each in found.holders if each.role in elite.TRIED for key in each.units}
+    assert tried == {(way, key) for way in elite.TRIED for key in ("goths/huskarl", "huns/tarkan")}
+    assert max(each.player for each in found.holders) <= 8
+    assert {each.what for each in judge(found, read(played(found), found.mark))} == {PROVEN}
+    places = _record(found, tmp_path / "read")
+    written = [json.loads(p.read_text(encoding="utf-8")) for p in (places.data / "proofs").glob("*.json")]
+    assert not [f for f in written for key in castle.HELD if "normal" in f.get(key, {})]

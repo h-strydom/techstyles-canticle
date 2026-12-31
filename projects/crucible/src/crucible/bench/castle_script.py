@@ -1,7 +1,7 @@
 """Writes the XS of a castle match: it orders the training and the research, and writes down what came of it.
 
-The file is that of the other matches (`reading.py`). A line is one field of one unit of one player. Nothing here was
-yet seen in the game. Functions: https://ugc.aoe2.rocks/general/xs/functions/functions/
+The file is that of the other matches (`reading.py`). A line is one field of one unit of one player. Seen in the
+game on 2026-12-31: the orders work, and say yes also to a player who can do nothing with them. Functions: https://ugc.aoe2.rocks/general/xs/functions/functions/
 """
 
 from crucible.bench.castle import CastlePlan, Holder, Unit
