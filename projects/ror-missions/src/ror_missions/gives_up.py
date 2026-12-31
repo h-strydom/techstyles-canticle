@@ -59,7 +59,9 @@ FEWEST = 3  # For fewer soldiers no last attack is made: nobody waits for one ma
 # Who has met one ends after QUIET without any change, and everybody ends HARD_END after he left.
 STUCK, UNFOUGHT, QUIET, HARD_END = 60, 300, 120, 600
 NEAR = 10  # Tiles from the first man of the last attack within which a foe or a building means that it fights.
-NOT_SOLDIERS = frozenset({"Light Transport", "Fishing Boat"})
+# Without a Dock they are nobody (the owner, 2026-12-31). Whoever could build one has a villager, who keeps him anyway.
+TRADERS = ("Fishing Boat", "Trade Boat")
+NOT_SOLDIERS = frozenset({"Light Transport", *TRADERS})
 
 
 def _must_take(original: Original, number: int) -> bool:
@@ -142,6 +144,15 @@ def _makers(settings: Settings) -> list[int]:
     return sorted({each for name in makers if name for each in _buildings(name)})
 
 
+def _traders() -> set[int]:
+    return {form for name in TRADERS for form in (rome_id(name), *later_forms(rome_id(name)))}
+
+
+def _with_a_dock(rules: Rules, facts: list[str], action: str) -> None:
+    for dock in _buildings("Dock"):
+        rules.rule([*facts, f"building-type-count-total {dock} >= 1"], [action])
+
+
 def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
     """Say in each pass what he still has. A later rule overrides an earlier one."""
     rules.rule(["true"], [_set("army", 2), _set("means", 0)])
@@ -151,7 +162,11 @@ def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
         rules.rule([f"{count} >= 1"], [_set("army", 1)])
     trained = _soldiers(settings)
     for kind in (*trained, rome_id("Priest")):  # Who is in training counts here already.
-        rules.rule([f"unit-type-count-total {kind} >= 1"], [_set("army", 1)])
+        counted = [f"unit-type-count-total {kind} >= 1"]
+        if kind in _traders():
+            _with_a_dock(rules, counted, _set("army", 1))
+        else:
+            rules.rule(counted, [_set("army", 1)])
     for count in counts:
         rules.rule([f"{count} > {FEW}"], [_set("army", 0)])
     rules.rule([f"building-type-count-total {rome_id('Wonder')} >= 1"], [_set("army", 0)])
@@ -160,8 +175,8 @@ def _look(rules: Rules, settings: Settings, *, fed: bool) -> None:
     for kind in _buildings("Town Center"):
         due = [f"building-type-count-total {kind} >= 1", f"food-amount >= {VILLAGER_PRICE}"]
         rules.rule(due, [_set("means", 1)])
-    for kind in ("villager", rome_id("Fishing Boat")):
-        rules.rule([f"unit-type-count-total {kind} >= 1"], [_set("means", 2)])
+    rules.rule(["unit-type-count-total villager >= 1"], [_set("means", 2)])
+    _with_a_dock(rules, [f"unit-type-count-total {rome_id('Fishing Boat')} >= 1"], _set("means", 2))
     # What his buildings bring may take minutes for a ship, so he is never held to have nothing while one can be built.
     for kind in _makers(settings) if fed else []:
         rules.rule([f"building-type-count-total {kind} >= 1"], [_set("means", 2)])

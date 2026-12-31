@@ -125,6 +125,8 @@ Where this is less than one might expect:
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
 
+**Ships without a Dock** (the owner, 2026-12-31: "fishing ships shouldn't keep them in the game if there's no dock"): fishing and trade ships keep a beaten opponent in the game only while he has a Dock. Whoever could still build one has a villager, who keeps him anyway. Warships and Transports count as soldiers as before. This holds for who has a script of ours: whoever only stands and guards never gives up, ships or not.
+
 **Who never gives up:**
 
 - Whom no script of ours plays: he only stands and guards.
