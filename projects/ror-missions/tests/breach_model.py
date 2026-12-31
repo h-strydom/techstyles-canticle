@@ -1,7 +1,8 @@
 """A model of one wave before a wall, which runs the rules of a script that are about it (breach.per).
 
-With them runs the older order of march.per onto a target within 8 tiles: it stands in the same pass, and it sets
-`gl-order` to 0. A model that left it out was green while no wave in the game began a breach (#4335).
+With them run fight.per, which sends a wave at a soldier within 7 tiles, and the older order of march.per onto a
+target within 8: both stand in the same pass and set `gl-order` to 0. A model that left them out was green while no wave
+in the game began a breach (#4335).
 
 What it takes for granted, and what was seen of that in the game on 2026-12-31 (try 121, walled_ways.py):
 - seen: a search finds wall pieces; a default order at the piece chosen last is an attack, and men keep to it while
@@ -11,7 +12,9 @@ What it takes for granted, and what was seen of that in the game on 2026-12-31 (
 """
 
 import math
+import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
@@ -19,10 +22,14 @@ from typing import cast
 from rule_facts import of_goals
 
 from ror_missions.opponents import script_of
+from ror_missions.our_scripts import script
 from ror_missions.walled import made
 
 INFANTRY, ARCHER, WALL, TOWER, VILLAGER, HOUSE, SIEGE = 906, 900, 927, 952, 904, 903, 913
+SLINGER = 923
+FOE = 0  # What a man is told by fight.per: to attack-move onto a soldier.
 HITPOINTS = "10"
+COMPARED: dict[str, Callable[[int, int], bool]] = {"g:<": operator.lt, "g:>": operator.gt, "g:>=": operator.ge}
 type Spot = tuple[int, int]
 
 
@@ -38,18 +45,25 @@ def _script() -> str:
     return script_of(original, "walled-town", 2, his)
 
 
+def _bodies(text: str) -> list[str]:
+    """Give the rules, without the line that the whole script adds to leave out who was converted."""
+    plain = re.sub(r"\n\s*\(up-remove-objects 1 20 != \d+\)", "", text)
+    return [rule.split("\n)")[0] for rule in plain.split("(defrule")[1:]]
+
+
 def _rules() -> list[tuple[list[str], list[str]]]:
+    """Give the rules of the parts that are about a wave before a wall, in the order of the whole script."""
     text = _script()
     passes = cast("list[str]", re.findall(r"\(defconst breach-passes (\d+)\)", text))
+    parts = {body for name in ("breach-hold", "fight", "breach") for body in _bodies(script(f"general/{name}"))}
     found: list[tuple[list[str], list[str]]] = []
-    for rule in text.replace("c:>= breach-passes", f"c:>= {passes[0]}").split("(defrule")[1:]:
-        body = rule.split("\n)")[0]
+    for body in _bodies(text):
         near = "(goal gl-order 2)" in body and "gl-distance <= 8" in body
-        if near or "gl-breach" in body:
-            facts, actions = (
-                cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE)) for side in body.split("=>")
-            )
+        if near or body in parts:
+            sides = body.replace("c:>= breach-passes", f"c:>= {passes[0]}").split("=>")
+            facts, actions = (cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE)) for side in sides)
             found.append((facts, actions))
+    assert parts <= set(_bodies(text))  # A part that the script words otherwise would be left out in silence.
     return found
 
 
@@ -62,7 +76,9 @@ class Wave:
     walls: set[Spot] = field(default_factory=set)
     towers: set[Spot] = field(default_factory=set)
     villagers: set[Spot] = field(default_factory=set)
-    soldiers: set[Spot] = field(default_factory=set)
+    soldiers: set[Spot] = field(default_factory=set)  # Who fights by hand, as `archers` and `slingers` do not.
+    archers: set[Spot] = field(default_factory=set)
+    slingers: set[Spot] = field(default_factory=set)
     houses: set[Spot] = field(default_factory=set)
     hitpoints: dict[Spot, int] = field(default_factory=dict)
     goals: dict[str, int] = field(default_factory=dict)
@@ -98,8 +114,10 @@ class Wave:
                 if side == "2" and self.remote:
                     self.chosen = self.remote[0]
                 return bool(self.local if side == "1" else self.remote)
-            case ["up-group-size", "c:", _, how, "0"]:
-                return (len(self.men) > 0) == (how == ">")
+            case ["up-group-size", "c:", _, ">", "0"]:
+                return bool(self.men)
+            case ["up-group-size", "c:", _, "<", "1"]:
+                return not self.men
             case _:
                 raise ValueError(fact)
 
@@ -117,9 +135,9 @@ class Wave:
             case ["up-filter-distance", "c:", "-1", "c:", far]:
                 self.radius = int(far)
             case ["up-find-remote", "c:", kind, "c:", most]:
-                self._find(int(kind), int(most))
-            case ["up-clean-search", side, "44", _]:
-                self._sort(side)
+                self._find(SLINGER if kind == "slinger-class" else int(kind), int(most))
+            case ["up-clean-search", side, data, _]:
+                self._sort(side, data)
             case ["up-remove-objects", *rest]:
                 self._remove(rest)
             case ["up-get-search-state", "gl-found"]:
@@ -127,16 +145,20 @@ class Wave:
             case _:
                 raise ValueError(words)
 
-    def _sort(self, side: str) -> None:
-        """Put the nearest to the point first."""
+    def _data(self, data: str, at: Spot) -> float:
+        """Give the hit points of a thing, or how far it is from the point."""
+        return self.hitpoints.get(at, 100) if data == HITPOINTS else math.dist(at, self.centre)
+
+    def _sort(self, side: str, data: str) -> None:
+        """Put the nearest to the point first, or who has the fewest hit points."""
         if side == "1":
-            self.local.sort(key=lambda man: math.dist(man.at, self.centre))
+            self.local.sort(key=lambda man: self._data(data, man.at))
         else:
-            self.remote.sort(key=lambda each: math.dist(each[1], self.centre))
+            self.remote.sort(key=lambda each: self._data(data, each[1]))
 
     def _find(self, kind: int, most: int) -> None:
         things = {WALL: self.walls, TOWER: self.towers, VILLAGER: self.villagers}
-        things |= {INFANTRY: self.soldiers, HOUSE: self.houses}
+        things |= {INFANTRY: self.soldiers, ARCHER: self.archers, SLINGER: self.slingers, HOUSE: self.houses}
         # The game promises no order: a search for few can give the neighbours of the one that is meant.
         near = sorted(each for each in things.get(kind, set()) if math.dist(each, self.centre) <= self.radius)[:most]
         self.remote += [(kind, each) for each in near]
@@ -145,10 +167,11 @@ class Wave:
 
     def _remove(self, words: list[str]) -> None:
         match words:
-            case ["1", "20", "!=", _]:  # Nobody was converted.
-                pass
             case ["1", "2", "==", kind]:
                 self.local = [man for man in self.local if str(man.kind) != kind]
+            case ["2", data, how, name] if how in COMPARED and data != "0":
+                against = COMPARED[how]
+                self.remote = [e for e in self.remote if not against(int(self._data(data, e[1])), self._value(name))]
             case ["2", "0", "g:!=", name]:
                 self.remote = [each for each in self.remote if self.numbers[each[1]] == self._value(name)]
             case _:
@@ -189,6 +212,8 @@ class Wave:
             case ["up-target-objects", option, *_]:
                 aims = self.remote[:1] if option == "0" else [self.chosen] if self.chosen else []
                 self.told |= {self.men.index(man): kind for man in self.local for kind, _ in aims}
+            case ["up-target-point", "gl-foe-x", *_]:
+                self.told |= {self.men.index(man): FOE for man in self.local}
             case ["up-target-point", "gl-home-x", *_]:
                 self.home = True
             case ["set-strategic-number", "262", value]:
@@ -203,23 +228,32 @@ class Wave:
                 self._search(words)
 
     def _march(self) -> None:
-        """Play what stands in front: the place of the first man, the nearest target and how far it is."""
-        own = self.men[0].at
+        """Play march.per up to its older order: the nearest target and how far it is."""
+        own = self.points["gl-own-x"]
         targets = [(HOUSE, each) for each in self.houses] + [(TOWER, each) for each in self.towers]
         goal = min(targets, key=lambda each: math.dist(each[1], own), default=None)
-        self.points["gl-own-x"], self.points["gl-goal-x"] = own, goal[1] if goal else self.camp
-        self.chosen = goal or self.chosen
-        self.local, self.remote, self.radius = list(self.men), [], 999  # wave.per gathers the wave anew.
-        self.goals["gl-order"] = 2 if goal else 1
+        if self.goals["gl-order"] == 1 and goal:
+            self.points["gl-goal-x"], self.chosen = goal[1], goal
+            self.goals["gl-order"] = 2
         self.goals["gl-distance"] = int(math.dist(own, self.points["gl-goal-x"]))
+
+    def _gather(self) -> None:
+        """Play wave.per: the wave anew, the place of its first man, and the camp as its goal for now."""
+        self.local, self.remote, self.radius = list(self.men), [], 999
+        self.goals["gl-order"] = int(bool(self.men))
+        if self.men:
+            self.points["gl-own-x"] = self.centre = self.men[0].at
+        self.points["gl-goal-x"] = self.camp
 
     def passes(self, count: int = 1) -> dict[int, int]:
         """Give what each man was told last, after so many passes of the order timer."""
         rules = _rules()
         for _ in range(count):
             self.told = {}
-            self._march()
+            self._gather()
             for place, (facts, actions) in enumerate(rules):
+                if "gl-distance <= 8" in str(facts):
+                    self._march()
                 if place not in self.off and all(self._true(fact) for fact in facts):
                     for action in actions:
                         self._do(action, place)

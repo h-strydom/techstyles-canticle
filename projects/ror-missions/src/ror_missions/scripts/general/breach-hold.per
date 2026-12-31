@@ -1,17 +1,56 @@
 ; While a wall is being broken (breach.per), the older orders of this pass are not given: they sent the wave at whatever
-; stood behind the wall.
+; stood behind the wall. Men answer a soldier near them first (fight.per). One who is nearer to the goal than the piece
+; is behind the wall, where they cannot reach him.
 (defconst gl-breach-has 465)
+(defconst gl-breach-far 444)  ; How far from the goal the wall is that is in the way.
+(defconst gl-breach-foe 445)
+(defconst gl-breach-mark-x 438)  ; 439
 
 (defrule
     (true)
 =>
     (set-goal gl-breach-has 0)
+    (set-goal gl-breach-far 0)
+    (set-goal gl-breach-foe 0)
     (disable-self)
 )
 
 (defrule
     (timer-triggered 2)
+=>
+    (set-goal gl-breach-foe 0)
+)
+
+(defrule
+    (timer-triggered 2)
     (goal gl-breach-has 1)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-filter-distance c: -1 c: 7)
+    (up-find-remote c: infantry-class c: 10)
+    (up-find-remote c: cavalry-class c: 10)
+    (up-find-remote c: archery-class c: 10)
+    (up-find-remote c: slinger-class c: 10)
+    (up-find-remote c: cavalry-archer-class c: 10)
+    (up-set-target-point gl-breach-mark-x)
+    (up-remove-objects search-remote object-data-distance g:< gl-breach-far)
+    (up-get-search-state gl-found)
+    (up-set-target-point gl-own-x)
+    (up-reset-search 0 0 1 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+    (up-compare-goal gl-found-others > 0)
+=>
+    (set-goal gl-breach-foe 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+    (goal gl-breach-foe 0)
 =>
     (set-goal gl-order 0)
 )

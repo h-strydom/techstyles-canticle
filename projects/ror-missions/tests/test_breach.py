@@ -5,7 +5,7 @@ The rules of a script run here on a model of one wave (breach_model.py).
 """
 
 import pytest
-from breach_model import ARCHER, HOUSE, INFANTRY, TOWER, VILLAGER, WALL, Man, Spot, Wave
+from breach_model import ARCHER, FOE, HOUSE, INFANTRY, TOWER, VILLAGER, WALL, Man, Spot, Wave
 
 
 def _men(*places: Spot) -> list[Man]:
@@ -131,3 +131,84 @@ def test_a_wave_that_is_bringing_a_piece_down_stays() -> None:
         wave.hitpoints = dict.fromkeys(wave.walls, left)
         _ = wave.passes()
     assert not wave.home
+
+
+def _hits(wave: Wave, target: Spot, passes: int) -> set[int]:
+    """Give what the men were told while the target loses hit points."""
+    told: set[int] = set()
+    for left in range(passes, 0, -1):
+        wave.hitpoints = {target: left}
+        told |= set(wave.passes().values())
+    return told
+
+
+def _line(x: int, *, gap: tuple[int, ...] = ()) -> set[Spot]:
+    return {(x, y) for y in range(50, 71) if y not in gap}
+
+
+@pytest.mark.parametrize("strikes", [True, False])
+@pytest.mark.parametrize(
+    ("man", "target", "walls", "tower"),
+    [
+        ((69, 60), (70, 60), _line(70, gap=(64, 65, 66)) - {(70, 60)}, True),  # A tower in a line with a gap.
+        ((68, 60), (70, 60), {(72, y) for y in range(58, 63)}, False),  # Five pieces behind a House.
+        ((72, 60), (71, 60), _line(70), False),  # Inside already, a House along the inner side.
+    ],
+)
+def test_a_wave_that_hits_a_target_with_the_way_open_stays_on_it(
+    man: Spot, target: Spot, walls: set[Spot], tower: bool, strikes: bool
+) -> None:
+    wave = Wave(men=_men(man, man), walls=walls)
+    wave.towers, wave.houses = ({target}, set()) if tower else (set(), {target})
+    told = _hits(wave, target, 12) if strikes else set(wave.passes(12).values())
+    assert WALL not in told
+
+
+def test_a_man_who_strikes_a_house_with_a_piece_right_beside_him_is_not_blocked() -> None:
+    wave = Wave(men=_men((71, 60)), walls=_line(70), houses={(73, 60)})
+    assert WALL not in _hits(wave, (73, 60), 12)
+
+
+@pytest.mark.parametrize("who", ["soldiers", "archers", "slingers"])
+def test_men_answer_a_soldier_beside_them_and_go_back_to_the_wall(who: str) -> None:
+    wave = _closed()
+    _ = wave.passes(4)
+    setattr(wave, who, {(65, 60)})  # On their side of the wall.
+    for _ in range(3):
+        assert _of(wave, wave.passes(), INFANTRY) == {FOE}
+    setattr(wave, who, set())
+    assert _of(wave, wave.passes(), INFANTRY) == {WALL}
+
+
+@pytest.mark.parametrize("who", ["soldiers", "archers", "slingers"])
+@pytest.mark.parametrize("behind", [(72, 61), (71, 60)])
+def test_a_soldier_behind_the_closed_wall_whom_they_cannot_reach_leaves_them_at_it(who: str, behind: Spot) -> None:
+    wave = _closed()
+    setattr(wave, who, {behind})
+    for _ in range(5):
+        _ = wave.passes()
+    assert _of(wave, wave.passes(), INFANTRY) == {WALL}
+
+
+def test_archers_who_stand_to_shoot_over_a_wall_do_not_turn_those_still_on_their_way() -> None:
+    wave = Wave(men=[Man(INFANTRY, (40, 60)), Man(ARCHER, (68, 60))], walls={(x, 57) for x in range(60, 80)})
+    wave.houses = {(72, 56)}
+    for step in range(6):
+        wave.men[0].at = 40 + 5 * step, 60  # A man on the march comes this far between two orders.
+        assert WALL not in wave.passes().values()
+
+
+def test_a_wave_that_dies_at_the_wall_leaves_no_walls_to_be_taken_by_themselves() -> None:
+    wave = _closed()
+    _ = wave.passes(4)
+    assert wave.auto_walls
+    wave.men = []
+    _ = wave.passes()
+    assert not wave.auto_walls
+
+
+def test_a_wave_goes_on_at_the_piece_that_is_damaged_if_it_lies_in_its_way() -> None:
+    wave = _closed()
+    wave.hitpoints = {(70, 62): 50, (70, 65): 10}  # The second one is hurt more, and is beside the way.
+    _ = wave.passes(4)
+    assert (wave.goals["gl-breach-x"], wave.goals["gl-breach-x-y"]) == (70, 62)

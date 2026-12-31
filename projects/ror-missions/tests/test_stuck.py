@@ -16,6 +16,7 @@ from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.ranges import RANGES
 
 IDLE, ATTACKS = -1, 600
+SLINGER = 923
 THROWER, RIDER = NUMBERS["siege-weapon-class"], NUMBERS["cavalry-class"]
 WALL = (20, 0)
 
@@ -114,7 +115,8 @@ class _Round:
             case ["up-remove-objects", "2", *_]:  # The one piece of a breach among those found around it.
                 pass
             case ["up-remove-objects", _, data, how, value]:
-                self._leave_out(data, how, float(value))
+                # The game knows this word itself, so the script keeps it. No man here is of that kind.
+                self._leave_out(data, how, float(SLINGER if value == "slinger-class" else value))
             case ["up-get-search-state", _]:
                 self.goals |= {"gl-found": len(self.local), "gl-found-others": len(self.walls)}
             case ["up-target-objects", *_]:
