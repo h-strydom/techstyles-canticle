@@ -77,6 +77,7 @@ class Match:
         self._arrays: list[list[int]] = []
         self._out: set[int] = set()  # the players whose "defeated" variable is set
         self._gone: set[int] = set()  # the players who are no longer in the game
+        self.looks: int = 0  # how often the script asked for all units of a player
         self.fighters: dict[int, dict[int, int]] = {}  # of each player, what each of his units goes for
         self._space: dict[str, object] = {
             "cPlayers": len(teams),
@@ -114,6 +115,7 @@ class Match:
             "cModResource": "cModResource",
             "xsGetPlayerUnitIds": self._unit_ids,
             "xsGetUnitTargetUnitId": self._target,
+            "xsGetUnitOwner": self._owner,
             "xsArrayGetSize": self._size,
         }
         self.counts: dict[tuple[int, str | int], float] = {}  # what the game counts: by player and attribute or object
@@ -162,6 +164,7 @@ class Match:
 
     def _unit_ids(self, player: int, kind: int, array: int) -> int:
         """Give a player's units: his King as the number 1000 and his own, his fighters from 100 times his number."""
+        self.looks += kind < 0
         found = (
             list(self.fighters.get(player, {}))
             if kind < 0
@@ -176,6 +179,9 @@ class Match:
 
     def _target(self, unit: int) -> int:
         return self.fighters[unit // 100].get(unit, -1)
+
+    def _owner(self, unit: int) -> int:
+        return unit - 1000 if unit >= 1000 else 0
 
     def _size(self, array: int) -> int:
         return len(self._arrays[array])

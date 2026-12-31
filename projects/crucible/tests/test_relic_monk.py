@@ -4,6 +4,7 @@ from collections.abc import Callable
 from operator import itemgetter
 from typing import cast
 
+import pytest
 from test_report_numbers import told
 from xs_report import Match, function_of
 
@@ -11,6 +12,7 @@ from crucible import relic_monk, variables
 
 MONASTERY, MONK_WITH_RELIC = 104, 286
 Place = tuple[float, float]
+SIZE = 120
 
 
 class Ground:
@@ -35,6 +37,7 @@ class Ground:
             "xsVectorSet": self._vector,
             "xsCreateUnit": self._create,
             "crucibleMonkList": -1,
+            "cMonkMap": float(SIZE),
             "true": True,
             "false": False,
         }
@@ -141,3 +144,18 @@ def test_his_relic_is_on_the_map_from_the_moment_he_comes() -> None:
     match.variables[variables.RELIC] = 2
     match.second(600)
     assert told(match).players[0].numbers["relics_on_map"] == 5
+
+
+@pytest.mark.parametrize("middle", [(1.5, 1.5), (118.5, 118.5)], ids=["the first corner", "the last corner"])
+def test_no_monk_is_put_outside_the_map(middle: Place) -> None:
+    ground = Ground()
+    finished(ground, at=middle)
+    across = (-1.0, 0.0, 1.0)
+    x, y = middle
+    beside = [
+        *((x + i, y + side) for i in across for side in (-2.0, 2.0)),
+        *((x + s, y + i) for i in across for s in (-2.0, 2.0)),
+    ]
+    ground.taken = {(a, b) for a, b in beside if 0 < a < SIZE and 0 < b < SIZE}
+    ground.look()
+    assert ground.made == []  # every tile inside the map is taken

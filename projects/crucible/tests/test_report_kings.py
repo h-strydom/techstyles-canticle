@@ -336,3 +336,26 @@ def test_a_king_for_whom_nobody_is_named_is_said_on_the_screen(tmp_path: Path) -
     ]
     (line,) = lines
     assert "Franks" in line
+
+
+@pytest.mark.parametrize("way", ["defeated", "gone"])
+def test_a_player_who_is_out_takes_no_king_and_the_next_one_does(way: str) -> None:
+    match = hunt(BONUS)
+    stocked(match)
+    match.aim(3, 4, 12)
+    match.aim(1, 4, 3)
+    look(match)
+    match.is_out(3) if way == "defeated" else match.leave(3)  # his men stand for some seconds yet
+    gone(match, 4, 1, 3)
+    assert killers(match)[3] == 1
+    assert held(match, 1) == [700, 300, 20, 90]
+    assert match.counts.get((3, ROOM), 0) == 0
+
+
+def test_no_unit_is_looked_at_once_no_king_stands() -> None:
+    match = hunt(BONUS)
+    for victim in (2, 3, 4):
+        kill(match, victim, 1)
+    before = match.looks
+    look(match, 8)
+    assert match.looks == before

@@ -261,7 +261,8 @@ void crucibleKingAims() {
     int n = xsArrayGetSize(crucibleKingUnits);
     for (i = 0; < n) {
         int target = xsGetUnitTargetUnitId(xsArrayGetInt(crucibleKingUnits, i));
-        if (target >= 0) {
+        // What a Villager works at, a tree or a mine, is nobody's: that costs one look, not one at each King.
+        if ((target >= 0) && (xsGetUnitOwner(target) > 0)) {
             for (p = 1; <= cPlayers) {
                 if ((p != k) && (xsArrayGetInt(crucibleKingUnit, p) == target)) {
                     xsArraySetInt(crucibleKingNow, p, xsArrayGetInt(crucibleKingNow, p) + 1);
@@ -285,7 +286,9 @@ void crucibleKingFell(int p = 1, bool changed = false) {
     int most = 0;
     int second = 0;
     for (k = 1; <= cPlayers) {
-        if ((k != p) && (xsGetGameTime() - xsArrayGetInt(crucibleKingAim, p * 9 + k) <= cKingAimFor)) {
+        // Who is out takes nothing, though his men stand for some seconds yet: what he took would be lost to all.
+        bool plays = (xsTriggerVariable(k - 1) == 0) && (xsGetPlayerInGame(k) == true);
+        if (plays && (k != p) && (xsGetGameTime() - xsArrayGetInt(crucibleKingAim, p * 9 + k) <= cKingAimFor)) {
             int on = xsArrayGetInt(crucibleKingOn, p * 9 + k);
             if (on > most) {
                 second = most;
@@ -383,7 +386,9 @@ void crucibleKings() {
                 }
             }
         }
-        crucibleKingAims();
+        if (crucibleKingsStanding > 0) {
+            crucibleKingAims();
+        }
         for (f = 1; <= cPlayers) {
             if (xsArrayGetInt(crucibleKingFalls, f) == 1) {
                 crucibleKingFell(f, changed);

@@ -26,9 +26,11 @@ _WAITS, _CAME = 1, 2  # what the trigger variable holds
 
 # The middle of a Monastery of 3 by 3 tiles is the middle of a tile, so two away is the middle of the tile beside it.
 SCRIPT = f"""int crucibleMonkList = -1;
+const float cMonkMap = 0.0;  // the size of the map in tiles. The writer of the scenario fills it in.
 
 void crucibleMonkAt(float x = 0.0, float y = 0.0) {{
-    if (xsTriggerVariable({variables.RELIC}) == {_WAITS}) {{
+    bool inside = (x > 0.0) && (y > 0.0) && (x < cMonkMap) && (y < cMonkMap);
+    if (inside && (xsTriggerVariable({variables.RELIC}) == {_WAITS})) {{
         if (xsCreateUnit({UnitInfo.MONK_WITH_RELIC.ID}, {YOU}, xsVectorSet(x, y, 0.0), false, false, true) >= 0) {{
             xsSetTriggerVariable({variables.RELIC}, {_CAME});
         }}
@@ -74,7 +76,8 @@ def add(scenario: Scenario, battle: Battle) -> None:
     """Add the Monk to a battle that gives him."""
     if all(each.do != EFFECT for each in battle.players[0].effects):
         return
-    scenario.xs_manager.add_script(xs_string=SCRIPT)
+    size = f"const float cMonkMap = {scenario.map_manager.map_size}.0;"
+    scenario.xs_manager.add_script(xs_string=SCRIPT.replace("const float cMonkMap = 0.0;", size))
     stands = new_trigger(scenario, "Crucible: your first Monastery stands")
     _ = stands.new_condition.objects_in_area(
         quantity=1,

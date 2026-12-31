@@ -50,14 +50,16 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 ### The King of a free for all
 
-Who killed each King is told by the report: the player with the most units and buildings on him in the last two game seconds, and nobody at a tie ([decision 0076](../../standards/decisions/0076-crucible-the-killer-of-a-king-has-the-most-on-him.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, without a match that showed it paid: `king_bonus` names that match as its `proof`, and the match of 2026-12-31 did (`proofs/king-4411.json`, which proves the killer as a number too). What a killer takes is not counted by the game as gathered, so no feat of gathering counts it. The match is made and read with:
+Who killed each King is told by the report: the player with the most units and buildings on him in the last two game seconds, and nobody at a tie ([decision 0076](../../standards/decisions/0076-crucible-the-killer-of-a-king-has-the-most-on-him.md)). A player who is out takes no King. The script looks at one player in each tick, so a King who falls to a shot that was aimed for fewer ticks than there are players, under 8, may end with nobody named. In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, without a match that showed it paid: `king_bonus` names that match as its `proof`, and the match of 2026-12-31 did (`proofs/king-4411.json`, which proves the killer as a number too). What a killer takes is not counted by the game as gathered, so no feat of gathering counts it. The match is made and read with:
 
 ```
 uv run python -m crucible.king_match write
 uv run python -m crucible.king_match read
 ```
 
-It is a free for all of eight. The enemy Kings cannot hide: their Town Centers are taken away and they cannot walk. Four fall, each in another way, and the report says whom it names, what stock he took, what the trickle gave him and what his limit of population is, and for each King how many the killer and the next player had on him:
+`king_match crowd` writes a match to watch instead: eight players with 200 Champions each, to see whether the game stutters.
+
+It is a free for all of eight. The enemy Kings cannot hide: their Town Centers are taken away and they cannot walk. Five fall, each in another way, and the report says whom it names, what stock he took, what the trickle gave him and what his limit of population is, and for each King how many the killer and the next player had on him:
 
 | King | How he falls | Who has to be named |
 |---|---|---|
@@ -65,6 +67,7 @@ It is a free for all of eight. The enemy Kings cannot hide: their Town Centers a
 | Goths | Arbalesters of the Persians arrive after half a minute | the Persians |
 | Mongols | a Keep of the Chinese stands by him after a minute | the Chinese |
 | Celts | 12 Champions of yours and 4 of the Turks, your ally, arrive at once after a minute and a half | you |
+| Persians | 10 Champions of the Turks, who are put out in that moment, and 3 of yours arrive after two minutes | you |
 
 The chat also says which players' fighters aimed at each King last (`king_aim.py`), as a check on the report. After a change of how the killer is read or what he gets, the match is played again before the proof stays.
 
