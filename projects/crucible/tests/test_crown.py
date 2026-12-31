@@ -14,6 +14,8 @@ from crucible.give.model import Change
 from crucible.melee import crown, glory, save_file
 from crucible.melee.battle_of import battle_of
 from crucible.melee.entries import CROWNS, GLORY, STORE, entries
+from crucible.melee.model import Chosen, Enemy
+from crucible.melee.pool import Opponent
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError
 from crucible.melee.yours import Yours, yours
@@ -181,8 +183,9 @@ def test_kindred_banners_lets_the_ally_play_one_of_your_civilizations(made_up: S
     save = Save(mixing=Mixing(unlocked=("Franks",)), upgrades={"kindred_banners": 1})
     rolled = replace(battle(), ally="Goths")
 
-    assert crown.with_kindred(rolled, Save(mixing=save.mixing), EVERY).ally == "Goths"
-    found = crown.with_kindred(rolled, save, EVERY)
+    pool = tuple(Opponent(civ) for civ in sorted(EVERY))
+    assert crown.with_kindred(rolled, Save(mixing=save.mixing), pool).ally == "Goths"
+    found = crown.with_kindred(rolled, save, pool)
     assert found.ally == "Franks"
     ally = crown.ally_of(found, save, made_up)
     assert ally
@@ -355,3 +358,19 @@ def test_a_bonus_counts_once_again_when_its_proof_is_gone(made_up: Stock) -> Non
     later = replace(made_up, offered=made_up.offered - {(base, "normal")})
 
     assert not yours(after.mixing, later).commands
+
+
+def test_kindred_banners_picks_only_an_ally_that_passes_the_checks_of_the_roll() -> None:
+    save = Save(mixing=Mixing(unlocked=("Franks", "Goths", "Huns")), upgrades={"kindred_banners": 1})
+    rolled = replace(battle(), ally="Celts", globals=(Chosen("war_drums", "War drums", 1, 0),), goal="kill_the_king")
+    fit: dict[str, None] = {"war_drums": None, "kill_the_king": None}
+    pool = (
+        Opponent("Franks", seen=fit),
+        Opponent("Goths", seen={"war_drums": None}),  # never seen with the goal
+        Opponent("Huns", seen={"kill_the_king": None}),  # nor this one with the global
+    )
+
+    picked = {crown.with_kindred(replace(rolled, seed=seed), save, pool).ally for seed in range(30)}
+    assert picked == {"Franks"}
+    against = replace(rolled, enemies=(Enemy("Franks"),))
+    assert crown.with_kindred(against, save, pool).ally == "Celts"

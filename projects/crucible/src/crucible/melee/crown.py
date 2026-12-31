@@ -11,7 +11,7 @@ in the game. With made-up data all that a battle can be given is sold, to try th
 
 import json
 import random
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
@@ -20,9 +20,11 @@ from typing import NotRequired, TypedDict, cast
 from crucible.civs.load import effect
 from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
+from crucible.goals import CONQUER
 from crucible.melee import glory, items
 from crucible.melee.items import Item, Listed
 from crucible.melee.model import Rolled
+from crucible.melee.pool import Opponent
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError
 from crucible.melee.yours import Yours, yours
@@ -245,12 +247,18 @@ def _kindred(save: Save) -> list[str]:
     return sorted(owned(save.mixing) - {main_civ(save.mixing)})
 
 
-def with_kindred(found: Rolled, save: Save, seen: frozenset[str]) -> Rolled:
-    """Let the ally of a rolled battle play one of your civilizations, of those that were seen with a computer."""
-    mine = [each for each in _kindred(save) if each in seen]
-    if not found.ally or not mine:
+def with_kindred(found: Rolled, save: Save, computers: Sequence[Opponent]) -> Rolled:
+    """Let the ally of a rolled battle play one of your civilizations.
+
+    It passes what the roll asks of an ally: seen with a computer, with the battle's globals and goal, and no enemy's.
+    """
+    needed = {each.id for each in found.globals} | {found.goal} - {CONQUER.id}
+    against = {each.civ for each in found.enemies}
+    mine = set(_kindred(save)) - against
+    fit = sorted(each.civ for each in computers if each.civ in mine and needed <= set(each.seen))
+    if not found.ally or not fit:
         return found
-    return replace(found, ally=random.Random(f"{found.seed}:kindred").choice(mine))
+    return replace(found, ally=random.Random(f"{found.seed}:kindred").choice(fit))
 
 
 def ally_of(found: Rolled, save: Save, stock: Stock | None) -> Yours | None:

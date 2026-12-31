@@ -248,8 +248,7 @@ class Melee:
             setup = Setup(self._ahead.take(potential), self._difficulty, potential)
             rolled = progress.roll_next(self._save, self._pool, self._prices, setup)
             if rolled.current:
-                seen = frozenset(each.civ for each in self._pool.opponents)
-                rolled = replace(rolled, current=crown.with_kindred(rolled.current, rolled, seen))
+                rolled = replace(rolled, current=crown.with_kindred(rolled.current, rolled, self._pool.opponents))
             self._keep(rolled)
             self._empty = ""
         except NothingToOfferError as error:
