@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. No enemy was seen playing yet, so without made-up data nothing can be rolled. One duel was loaded and ended in the game ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). Nothing of it was yet seen on Windows.
+**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. Two long matches have shown eleven enemies, the goals Conquer and Regicide and 22 modifiers, so a real save rolls battles with these. Raze waits for its proof. No battle that the program rolled was yet played to its end by a person, and nothing of it was yet seen on Windows.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -84,7 +84,7 @@ and yield in `melee/data/prices.json`, to be tuned while playing.
 
 **Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
 
-**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
+**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. A real save is offered only those; with sample data the store sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
 
 Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
 
