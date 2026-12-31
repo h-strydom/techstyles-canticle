@@ -297,7 +297,7 @@ It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pa
 
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and the second at which he fell or left. The winner that the game names never wins a battle for you: it may be who leads by score.
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, the second at which he fell or left, and his numbers. The winner that the game names never wins a battle for you: it may be who leads by score.
 
 **A battle is never lost by closing or restarting the game.** "Defeated" alone does not tell that from being destroyed, as a quit among players who fight on reads as defeated. So the report also says what you still had, units and buildings by their worth, when it was last seen while you were in the game.
 
@@ -310,7 +310,7 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 | You are defeated or out of the match, and something of yours stood, or the report does not say. **A quit and a resignation end so** | **No result**: load it again, or take it as a loss |
 | Ended in any other way, or over before it was seen running | No result, with the same two choices |
 | Running, you in it, and then nothing more | Still "in battle". Nothing counts until the player gives it up |
-| No file, a file of another battle, or a half written one | Waiting. Nothing counts |
+| No file, a file of another battle, or a half written one | Waiting. Nothing counts. A file whose numbers stay short gives the result without them |
 
 Outside a duel, a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
 
@@ -319,6 +319,14 @@ Outside a duel, a real defeat that leaves a house or a wall standing, or whose l
 In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had and the seconds at which players fell were not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
+
+## What a battle keeps
+
+Every battle with a result stays in the save, in `battles`, the oldest first, and nothing removes one (`melee/fought.py`). **The History screen reads these records and nothing else.** A record holds the roll (enemies, ally, goal, curses, boons, and the difficulty and Potential that were played), your civilization and its swapped pieces, the map, whether it was won, which enemies fell, what it paid, its length and the date, and for each player, you first, then your ally, then the enemies, the numbers of the game by name. A name that is missing was not recorded, which does not say 0.
+
+The report holds the numbers (`report_numbers.py` lists them, and the script gets its lines from that list) and, for up to 120 minutes, each player's population, military population and resources gathered. A battle that was taken as a loss keeps what was last told. One that was given up keeps nothing.
+
+**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), who killed a King (only when each player lost his last), and worn items, of which there are none yet. The Crucible run has no screen, so its battles are not recorded.
 
 ## Make the one file for Windows
 

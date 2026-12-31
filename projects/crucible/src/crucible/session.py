@@ -10,7 +10,7 @@ from crucible import game_folder, report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.maps.make import NoMapError
 from crucible.places import NoRoomError
-from crucible.report import Outcome, Report
+from crucible.report import Outcome, Report, Tally
 
 SCENARIO = "canticle-crucible"  # The old Crucible writes "Crucible", and that file stays as it is.
 FINAL = (Outcome.WON, Outcome.LOST)  # what a later report does not change
@@ -28,6 +28,8 @@ class View:
     folder: str = ""
     difficulty: str = ""  # as the game played it
     defeated: tuple[bool, ...] = ()  # for each enemy, whether he fell while you stood
+    version: int = 0  # of the report
+    players: tuple[Tally, ...] = ()  # what the report holds of each
 
 
 @final
@@ -41,6 +43,7 @@ class Session:
         self._file: Path | None = None
         self._report = Report(Outcome.NOT_SEEN)
         self._folder = ""
+        self._unread = b""  # a file that could not be read, to see whether it stays so
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
 
     def play(self, *, short: bool = False, battle: Battle | None = None) -> View:
@@ -95,12 +98,19 @@ class Session:
             folder=self._folder,
             difficulty=found.difficulty,
             defeated=found.defeated,
+            version=found.version,
+            players=found.players,
         )
 
     def _read(self, file: Path, battle: Battle) -> None:
         try:
-            found = report.read(file.read_bytes(), battle.mark)
+            content = file.read_bytes()
         except OSError:  # not there yet, or the game holds it just now
             return
+        found = report.read(content, battle.mark)
+        if found.outcome is Outcome.NOT_SEEN:
+            if content == self._unread:  # the game is not in the middle of writing it
+                found = report.read(content, battle.mark, cut=True)
+            self._unread = content
         if found.outcome is not Outcome.NOT_SEEN:  # the game may be in the middle of writing it
             self._report = found

@@ -127,7 +127,7 @@ def test_a_wrong_value_in_a_battle_is_found_when_reading(tmp_path: Path) -> None
 def test_a_number_without_end_is_damage_too(tmp_path: Path) -> None:
     path = tmp_path / "melee.json"
     save_file.write(full(), path)
-    _ = path.write_text(path.read_text(encoding="utf-8").replace('"rolls": 2', '"rolls": Infinity'), encoding="utf-8")
+    _ = path.write_text(path.read_text(encoding="utf-8").replace('"rolls":2', '"rolls":Infinity'), encoding="utf-8")
     assert save_file.read(path).said
 
 

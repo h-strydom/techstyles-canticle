@@ -1,0 +1,44 @@
+"""One battle as the save keeps it for good: what was played, how it ended, what it paid and what each player did.
+
+`Save.battles` holds them, the oldest first, and nothing removes one. The History screen reads these and nothing else.
+A number or a text that is missing or empty was not recorded, which does not say 0.
+"""
+
+from dataclasses import dataclass
+
+from crucible.melee.model import Rolled
+from crucible.melee.pay import Reward
+from crucible.report import Tally
+
+
+@dataclass(frozen=True)
+class Swapped:
+    """A slot of your civilization that did not hold its own piece in Normal."""
+
+    base: str  # the own piece, which names the slot
+    piece: str
+    version: str
+
+
+@dataclass(frozen=True)
+class Taken:
+    """What a battle had besides its roll, as it was taken into the game."""
+
+    civ: str = ""  # yours
+    swaps: tuple[Swapped, ...] = ()
+    map: str = ""
+
+
+@dataclass(frozen=True)
+class Fought:
+    """One battle that has its result."""
+
+    rolled: Rolled  # enemies, ally, goal, curses, boons, and the difficulty and Potential that were played
+    taken: Taken
+    won: bool
+    played: str = ""  # when the result was seen, in UTC as ISO 8601
+    defeated: tuple[bool, ...] = ()  # for each enemy, whether he fell while you stood
+    paid: tuple[Reward, ...] = ()
+    report: int = 0  # the version of the report; 0 when the game told nothing
+    length: int | None = None  # game seconds
+    players: tuple[Tally, ...] = ()  # you, then your ally, then the enemies

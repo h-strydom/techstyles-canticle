@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from crucible.give.model import Command
+from crucible.melee.fought import Swapped
 from crucible.mixing.gifts import gifts
 from crucible.mixing.have import main_civ
 from crucible.mixing.model import FIRST, Mixing
@@ -12,16 +13,21 @@ from crucible.mixing.stock import Stock
 
 @dataclass(frozen=True)
 class Yours:
-    """`commands` are what the script does for your version, and `changed` counts its slots that differ.
+    """`commands` are what the script does for your version, and `swaps` its slots that differ.
 
     `builds` are buildings of yours and `wild` what belongs to nobody, put on the map near your Town Center.
     """
 
     civ: str = FIRST
     commands: tuple[Command, ...] = ()
-    changed: int = 0
+    swaps: tuple[Swapped, ...] = ()
     builds: tuple[str, ...] = ()
     wild: tuple[str, ...] = ()
+
+    @property
+    def changed(self) -> int:
+        """Count the slots that differ."""
+        return len(self.swaps)
 
 
 def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours:
@@ -29,5 +35,6 @@ def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours
     if stock is None:
         return Yours(main_civ(mixing))
     mix = mixing.of(main_civ(mixing))
-    changed = sum(place.changed for place in standing(stock, mixing, mix, finest))
-    return Yours(mix.civ, tuple(gifts(stock, mixing, mix, finest)), changed)
+    places = standing(stock, mixing, mix, finest)
+    swaps = tuple(Swapped(each.own.key, each.piece.key, each.version) for each in places if each.changed)
+    return Yours(mix.civ, tuple(gifts(stock, mixing, mix, finest)), swaps)

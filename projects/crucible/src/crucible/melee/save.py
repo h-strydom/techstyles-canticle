@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from crucible.melee.fought import Fought, Taken
 from crucible.melee.model import Item, Rolled
 from crucible.mixing.model import Mixing
 from crucible.run.model import Run
@@ -16,6 +17,7 @@ class Save:
     current: Rolled | None = None
     previous: Rolled | None = None  # the roll before, which can be brought back
     playing: Rolled | None = None  # the battle in the game, as it was started
+    playing_as: Taken | None = None  # and what it had besides its roll
     mark: int = 0  # of the load of `playing`; its report carries the same
     potential_max: int = 0  # the highest Potential that is open
     won: int = 0
@@ -32,3 +34,4 @@ class Save:
     run: Run | None = None  # the Crucible run that is open
     name: str = ""  # what the player calls this save; without one it goes by its civilization
     played: str = ""  # when it was last opened, in UTC as ISO 8601, or never
+    battles: tuple[Fought, ...] = ()  # all that have a result, the oldest first; never cut

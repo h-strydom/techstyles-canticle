@@ -12,7 +12,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.melee.model import Item, Rolled
+from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, fought, item, taken
+from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.mixing.model import FIRST
@@ -48,18 +49,12 @@ def write(save: Save, path: Path) -> None:
     fresh = Path(name)
     try:
         with os.fdopen(number, "w", encoding="utf-8") as file:
-            json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, indent=1)
+            json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, separators=(",", ":"))
             file.flush()
             os.fsync(file.fileno())
         _ = fresh.replace(path)
     finally:
         fresh.unlink(missing_ok=True)
-
-
-class _Item(TypedDict):
-    seed: int
-    difficulty: str
-    potential: int
 
 
 class _Save(TypedDict):
@@ -74,7 +69,7 @@ class _Save(TypedDict):
     wins: int
     runs: int
     purse: dict[str, int]
-    items: list[_Item]
+    items: list[StoredItem]
     mixing: StoredMixing
     run: StoredRun | None
     name: NotRequired[str]  # a save from before there were several saves has none
@@ -83,6 +78,8 @@ class _Save(TypedDict):
     upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
     mastered: NotRequired[list[str]]
     opened: NotRequired[list[str]]
+    playing_as: NotRequired[StoredTaken | None]  # nor one from before the battles of the past were kept
+    battles: NotRequired[list[StoredFought]]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -103,7 +100,9 @@ def _save(raw: _Save) -> Save:
         wins=int(raw["wins"]),
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
-        items=tuple(Item(int(i["seed"]), str(i["difficulty"]), int(i["potential"])) for i in raw["items"]),
+        items=tuple(map(item, raw["items"])),
+        playing_as=taken(had) if (had := raw.get("playing_as")) else None,
+        battles=tuple(map(fought, raw.get("battles", []))),
         mixing=mixing(raw["mixing"]),
         run=run(stored) if (stored := raw["run"]) else None,
         name=str(raw.get("name", "")),

@@ -140,8 +140,23 @@ def _said(found: Battle) -> list[str]:
     return lines
 
 
+def _numbers(players: Sequence[report.Tally]) -> list[str]:
+    """Give a line for each name, with one column for each player and "-" for what was not recorded."""
+    names = dict.fromkeys(name for each in players for name in each.numbers)
+    lines = [f"{'':34}" + "".join(f"{f'player {n}':>10}" for n in range(1, len(players) + 1))]
+    lines += [f"{name:34}" + "".join(f"{each.numbers.get(name, '-'):>10}" for each in players) for name in names]
+    for n, each in enumerate(players, start=1):
+        for name, values in each.course.items():
+            points = " ".join("-" if value is None else str(value) for value in values)
+            lines.append(f"player {n}, {name} by the minute: {points}")
+    return lines
+
+
 def _read(file: Path, mark: int) -> int:
-    print(report.read(file.read_bytes(), mark))
+    found = report.read(file.read_bytes(), mark)
+    print(f"{found.outcome.value}, second {found.second}, {found.difficulty}, enemies fallen: {found.defeated}")
+    if found.players:
+        print("\n".join(_numbers(found.players)))
     return 0
 
 

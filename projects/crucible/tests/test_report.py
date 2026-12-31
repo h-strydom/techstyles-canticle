@@ -141,10 +141,11 @@ def test_the_script_holds_the_battle() -> None:
 
 def test_the_script_writes_as_many_values_as_are_read() -> None:
     text = report.script(MARK)
-    head, each = text.split("for (p = 1; <= 8)")
+    written = text[text.index("void crucibleWrite() {") :]
+    head, each = written.split("for (p = 1; <= 8)")
     in_head = head.count("xsWriteInt(")
     last = 1  # what you still had, after all the players
-    per_player = each[: each.index("xsCloseFile")].count("xsWrite") - last
+    per_player = each[: each.index("crucibleWriteTally")].count("xsWrite") - last
     assert (in_head + per_player * report.MOST + last) * 4 == report.FORM.size
 
 

@@ -3,12 +3,14 @@
 import threading
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
-from crucible.melee import glory, progress, save_file
+from crucible.melee import field_map, glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.entries import ALL, entries
+from crucible.melee.fought import Taken
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
@@ -250,7 +252,9 @@ class Melee:
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
-        self._keep(started)
+        mine = self._mine()
+        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype)
+        self._keep(replace(started, playing_as=had))
         return result.waiting(found.difficulty, sample=self._sample)
 
     def match(self) -> Match:
@@ -302,7 +306,16 @@ class Melee:
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save
-        found = progress.Result(before.mark, won, said.defeated, said.difficulty)
+        found = progress.Result(
+            before.mark,
+            won,
+            said.defeated,
+            said.difficulty,
+            played=datetime.now(UTC).isoformat(),
+            report=said.version,
+            length=said.second if said.second > 0 else None,
+            players=said.players,
+        )
         after, rewards = progress.settle(before, found, self._prices)
         self._keep(after)
         self._fought = before.playing

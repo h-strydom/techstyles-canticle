@@ -13,14 +13,17 @@ from enum import Enum
 from typing import cast
 
 from crucible.melee import save_file
+from crucible.melee.fought import Fought
 from crucible.melee.model import Chosen, Rolled
 from crucible.melee.save import Save
+from crucible.report_numbers import MINUTES
 
 FORM = 2  # the old Crucible had the first one, with the data of another game
 TAG = f"CRUCIBLE{FORM}:"
 ENDING = ".crucible"
-MAX_TEXT = 1_000_000  # characters
-MAX_UNPACKED = 4_000_000  # bytes
+# A save keeps every battle with its numbers, about 10,000 bytes each, so these hold some thousand battles.
+MAX_TEXT = 16_000_000  # characters
+MAX_UNPACKED = 64_000_000  # bytes
 # No save of a game comes near these. They keep a made-up one from filling the memory or running for ever.
 MAX_NUMBER = 10**12
 MAX_WORD = 200
@@ -31,6 +34,7 @@ MAX_LEVEL = 10  # of a modifier
 MAX_POINTS = 1000  # of a modifier
 MAX_MODIFIERS = 30  # of one kind in a battle, or for one enemy
 MAX_UPGRADE_LEVEL = 1000  # of the Glory Store
+MAX_PLAYERS = MAX_ENEMIES + 1
 
 DAMAGED = "That save is damaged. Copy the whole text again, or choose its file."
 CUT = "That save is cut short. Copy the whole text again, or choose its file."
@@ -150,7 +154,10 @@ def _battle(rolled: Rolled) -> bool:
 def _possible(save: Save) -> bool:
     """Say whether the numbers that the program counts with are those of a game."""
     run = save.run
-    battles = [each for each in (save.current, save.previous, save.playing, *(run.battles if run else ())) if each]
+    past = (each.rolled for each in save.battles)
+    battles = [
+        each for each in (save.current, save.previous, save.playing, *(run.battles if run else ()), *past) if each
+    ]
     cards = (*run.cards, *run.picks) if run else ()
     return (
         0 <= save.potential_max <= MAX_POTENTIAL
@@ -158,6 +165,12 @@ def _possible(save: Save) -> bool:
         and _modifiers(tuple(card.boon for card in cards if card.boon), 0)
         and all(0 <= level <= MAX_UPGRADE_LEVEL for level in save.upgrades.values())
     )
+
+
+def _bounded(battle: Fought) -> bool:
+    """Say whether a battle of the past holds no more than a battle can."""
+    courses = (values for each in battle.players for values in each.course.values())
+    return len(battle.players) <= MAX_PLAYERS and all(len(values) <= MINUTES for values in courses)
 
 
 def _checked(content: bytes) -> Save:
@@ -171,7 +184,7 @@ def _checked(content: bytes) -> Save:
         raise RefusedError(DAMAGED) from error
     if save is None or refused:
         raise RefusedError(refused)
-    if not _possible(save):
+    if not _possible(save) or not all(map(_bounded, save.battles)):
         raise RefusedError(DAMAGED)
     return save
 
@@ -184,4 +197,4 @@ def read(text: str) -> Save:
     """
     save = _checked(_unpacked(_body(text)))
     run = replace(save.run, mark=0) if save.run else None
-    return replace(save, playing=None, mark=0, run=run)
+    return replace(save, playing=None, playing_as=None, mark=0, run=run)

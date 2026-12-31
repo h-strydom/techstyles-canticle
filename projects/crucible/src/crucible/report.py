@@ -12,21 +12,29 @@ left is often from before the last thing fell. In every other end that concerns 
 loaded it again, or take it as a loss.
 """
 
+import math
 import re
 import struct
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from enum import Enum
 from importlib.resources import files
 from typing import cast
 
-MAGIC, VERSION = 7341, 6  # The old Crucible wrote version 1.
+from crucible.report_numbers import COURSE, MINUTES, NAMES, reading
+
+MAGIC, VERSION = 7341, 7  # The old Crucible wrote version 1.
 MOST = 8  # players, all of whom the file always holds
-FORM = struct.Struct("<7i" + "4i" * MOST + "f")
-# Versions 4 and 5 held how much of a player was broken where 6 holds when he fell, and 4 no last number. They are
-# still read, so that a win in an older scenario stays a win.
-_FORMS = {VERSION: FORM, 5: struct.Struct("<7i" + "3if" * MOST + "f"), 4: struct.Struct("<7i" + "3if" * MOST)}
+FORM = struct.Struct("<7i" + "4i" * MOST + "f")  # the start of the file, which says how it ends
+_POINTS = MOST * MINUTES * len(COURSE)  # of the course, behind the numbers
+LARGEST = 10**9  # no number of a match comes near it; one beyond is not kept
+# Version 7 has the numbers of each player behind what version 6 holds. Versions 4 and 5 held how much of a player was
+# broken where 6 holds when he fell, and 4 no last number. They are still read, so that a win in an older scenario stays
+# a win.
+_FORMS = {VERSION: FORM, 6: FORM, 5: struct.Struct("<7i" + "3if" * MOST + "f"), 4: struct.Struct("<7i" + "3if" * MOST)}
 _WITH_LEFT = 5  # the first version that says what you still had
+_WITH_FELL = 6  # and when each one fell
+_WITH_NUMBERS = 7
 _UNKNOWN = -1.0  # what you still had, when the report does not say
 # What the game's script calls each difficulty.
 DIFFICULTY = {4: "easiest", 3: "standard", 2: "moderate", 1: "hard", 0: "hardest", -1: "extreme"}
@@ -45,6 +53,18 @@ class Outcome(Enum):
 
 
 @dataclass(frozen=True)
+class Tally:
+    """What one player did in a battle. A name that is missing was not recorded, which does not say 0.
+
+    `course` holds, under each name of COURSE, one value for each minute from the start, or None for a minute in which
+    it was not recorded.
+    """
+
+    numbers: Mapping[str, int] = field(default_factory=dict[str, int])
+    course: Mapping[str, tuple[int | None, ...]] = field(default_factory=dict[str, tuple[int | None, ...]])
+
+
+@dataclass(frozen=True)
 class Report:
     """The outcome, the last game second that was seen (-1 for none), and at an end what the game said.
 
@@ -57,6 +77,8 @@ class Report:
     said: str = ""
     difficulty: str = ""  # as the match was played, or nothing when the game does not say
     defeated: tuple[bool, ...] = ()
+    version: int = 0  # of the script that wrote it
+    players: tuple[Tally, ...] = ()  # in the order of the players, from version 7 on
 
 
 def script(mark: int, teams: Sequence[int] = (1, 2)) -> str:
@@ -74,6 +96,8 @@ def script(mark: int, teams: Sequence[int] = (1, 2)) -> str:
         f"    if (p == {n}) {{\n        return ({team});\n    }}\n" for n, team in enumerate(teams, start=1)
     )
     for pattern, new in (
+        (r"(?m)^const int cNumbers = 1;", f"const int cNumbers = {len(NAMES)};"),
+        (r"(?ms)^void crucibleCount\(.*?^\}\n", reading()),
         (r"(?m)^const int cMark = 0;", f"const int cMark = {mark};"),
         (r"(?m)^const int cPlayers = 2;", f"const int cPlayers = {len(teams)};"),
         (r"(?m)^    return \(p\);\n", f"{cases}    return (0);\n"),
@@ -96,7 +120,7 @@ def _players(numbers: Sequence[int | float], count: int, version: int) -> list[_
     found: list[_Player] = []
     for place in range(count):
         team, in_game, defeated, last = numbers[_HEAD + _EACH * place : _HEAD + _EACH * (place + 1)]
-        fell = int(last) if version == VERSION else -1
+        fell = int(last) if version >= _WITH_FELL else -1
         found.append(_Player(int(team), bool(in_game), bool(defeated), fell))
     return found
 
@@ -134,16 +158,61 @@ def _outcome(second: int, winner: int, players: Sequence[_Player], left: float) 
     return Outcome.PLAYING if running else Outcome.NO_WINNER
 
 
-def read(content: bytes, mark: int) -> Report:
-    """Read a report file. One that is half written, foreign or of another battle says nothing."""
-    form = _FORMS.get(int.from_bytes(content[4:8], "little"))
-    if form is None or len(content) != form.size:
+def _counted(value: float) -> int | None:
+    return round(value) if math.isfinite(value) and 0 <= value <= LARGEST else None
+
+
+def _course(points: Sequence[float], minutes: int) -> dict[str, tuple[int | None, ...]]:
+    each, end = len(COURSE), minutes * len(COURSE)
+    return {name: tuple(map(_counted, points[at:end:each])) for at, name in enumerate(COURSE)}
+
+
+def _tallies(rest: bytes, players: Sequence[_Player]) -> tuple[Tally, ...] | None:
+    """Give what follows the start of a file: the numbers and the course. None for one that is not whole."""
+    if len(rest) < 4:  # noqa: PLR2004 the count of the numbers
+        return None
+    count = int.from_bytes(rest[:4], "little")
+    form = f"<i{MOST * count}fi{_POINTS}f"
+    if not 0 < count <= len(NAMES) or len(rest) != struct.calcsize(form):
+        return None
+    values = struct.unpack(form, rest)
+    numbers = cast("tuple[float, ...]", values[1 : 1 + MOST * count])
+    minutes = min(max(cast("int", values[1 + MOST * count]), 0), MINUTES)
+    points = cast("tuple[float, ...]", values[2 + MOST * count :])
+    found: list[Tally] = []
+    for place, player in enumerate(players):
+        named = {"team": player.team, "defeated": int(player.defeated)}
+        if player.fell >= 0:
+            named["second_of_fall"] = player.fell
+        for name, value in zip(NAMES, numbers[count * place : count * (place + 1)], strict=False):
+            if (kept := _counted(value)) is not None:
+                named[name] = kept
+        each = MINUTES * len(COURSE)
+        found.append(Tally(named, _course(points[each * place : each * (place + 1)], minutes)))
+    return tuple(found)
+
+
+def read(content: bytes, mark: int, *, cut: bool = False) -> Report:
+    """Read a report file. One that is half written, foreign or of another battle says nothing.
+
+    With `cut`, a file whose start is whole counts though its numbers are not: the battle keeps none then. It is for a
+    file that stays like that, so that a script that could not write them all does not cost the result.
+    """
+    version = int.from_bytes(content[4:8], "little")
+    form = _FORMS.get(version)
+    more = version >= _WITH_NUMBERS
+    if form is None or len(content) < form.size or (not more and len(content) != form.size):
         return Report(Outcome.NOT_SEEN)
-    numbers = cast("tuple[int | float, ...]", form.unpack(content))
+    numbers = cast("tuple[int | float, ...]", form.unpack(content[: form.size]))
     magic, version, its_mark, second, count, difficulty, winner = (int(each) for each in numbers[:_HEAD])
     if (magic, its_mark) != (MAGIC, mark) or not 1 < count <= MOST:
         return Report(Outcome.NOT_SEEN)
     players = _players(numbers, count, version)
+    tallies = _tallies(content[form.size :], players) if more else ()
+    if tallies is None:
+        if not cut:
+            return Report(Outcome.NOT_SEEN)
+        tallies = ()
     left = float(numbers[-1]) if version >= _WITH_LEFT else _UNKNOWN
     if len({each.team for each in players}) < 2:  # noqa: PLR2004 there is nobody to fight
         return Report(Outcome.NOT_SEEN)
@@ -155,4 +224,4 @@ def read(content: bytes, mark: int) -> Report:
         said += "" if left < 0 else f", you had {left:.0f} left"
     you = players[0]
     defeated = tuple(_fell_in_time(you, each) for each in players if each.team != you.team)
-    return Report(outcome, second, said, DIFFICULTY.get(difficulty, ""), defeated)
+    return Report(outcome, second, said, DIFFICULTY.get(difficulty, ""), defeated, version, tallies)

@@ -130,3 +130,15 @@ def test_a_battle_with_more_units_than_room_is_written_all_the_same(tmp_path: Pa
     view = Session(profile.folder).play(battle=battle)
     assert not view.error
     assert profile.scenario(SCENARIO).exists()
+
+
+def test_a_report_that_stays_short_of_its_numbers_still_gives_the_result(tmp_path: Path) -> None:
+    """A script that could not write all the numbers must not cost the battle. While the game writes, it waits."""
+    profile = player_folder(tmp_path)
+    session = Session(tmp_path)
+    _ = session.play(short=True)
+    whole = written(mark_in(profile), 700, 1, ((1, 1, 0, -1), (2, 0, 1, 700)))
+    _ = profile.report(SCENARIO).write_bytes(whole[: len(whole) // 2])
+    assert session.view().outcome == "not seen"
+    assert session.view().outcome == "won"
+    assert session.view().players == ()

@@ -1,0 +1,106 @@
+"""Reads the battles of the past back from the save file."""
+
+from typing import NotRequired, TypedDict
+
+from crucible.melee.fought import Fought, Swapped, Taken
+from crucible.melee.model import Item
+from crucible.melee.pay import Reward
+from crucible.melee.stored import StoredRolled, rolled
+from crucible.report import Tally
+
+
+class StoredItem(TypedDict):
+    """An item as it stands in the file."""
+
+    seed: int
+    difficulty: str
+    potential: int
+
+
+class _Reward(TypedDict):
+    kind: str
+    amount: int
+    civ: str
+    item: StoredItem | None
+    by: int | None
+
+
+class _Swapped(TypedDict):
+    base: str
+    piece: str
+    version: str
+
+
+class StoredTaken(TypedDict):
+    """What a battle had besides its roll."""
+
+    civ: str
+    swaps: list[_Swapped]
+    map: str
+
+
+class _Tally(TypedDict):
+    numbers: dict[str, int]
+    course: dict[str, list[int | None]]
+
+
+class StoredFought(TypedDict):
+    """A battle of the past. What a later version adds has to be `NotRequired`."""
+
+    rolled: StoredRolled
+    taken: StoredTaken
+    won: bool
+    played: str
+    defeated: list[bool]
+    paid: list[_Reward]
+    report: int
+    length: NotRequired[int | None]
+    players: list[_Tally]
+
+
+def item(raw: StoredItem) -> Item:
+    """Convert an item."""
+    return Item(int(raw["seed"]), str(raw["difficulty"]), int(raw["potential"]))
+
+
+def taken(raw: StoredTaken) -> Taken:
+    """Convert what a battle had besides its roll."""
+    swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]))
+
+
+def _reward(raw: _Reward) -> Reward:
+    found, by = raw["item"], raw["by"]
+    return Reward(
+        str(raw["kind"]),
+        int(raw["amount"]),
+        str(raw["civ"]),
+        item(found) if found else None,
+        None if by is None else int(by),
+    )
+
+
+def _tally(raw: _Tally) -> Tally:
+    return Tally(
+        {str(name): int(value) for name, value in raw["numbers"].items()},
+        {
+            str(name): tuple(None if value is None else int(value) for value in values)
+            for name, values in raw["course"].items()
+        },
+    )
+
+
+def fought(raw: StoredFought) -> Fought:
+    """Convert each value, as for all of the save."""
+    length = raw.get("length")
+    return Fought(
+        rolled=rolled(raw["rolled"]),
+        taken=taken(raw["taken"]),
+        won=bool(raw["won"]),
+        played=str(raw["played"]),
+        defeated=tuple(bool(each) for each in raw["defeated"]),
+        paid=tuple(_reward(each) for each in raw["paid"]),
+        report=int(raw["report"]),
+        length=None if length is None else int(length),
+        players=tuple(_tally(each) for each in raw["players"]),
+    )

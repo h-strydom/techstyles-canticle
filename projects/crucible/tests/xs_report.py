@@ -4,6 +4,7 @@ It knows only the few forms that these functions use. A line in another form fai
 """
 
 import re
+import struct
 from collections.abc import Callable
 from typing import cast
 
@@ -15,25 +16,32 @@ _DECLARED = re.compile(r"^(?:int|float|bool) (\w+) = (.+);$")
 def _line(line: str) -> str:
     """Turn one line of XS that opens no block into Python."""
     if found := _DECLARED.match(line):
-        return f"{found[1]} = {found[2].replace('||', 'or').replace('&&', 'and')}"
+        return f"{found[1]} = {_words(found[2])}"
     if not line.endswith(";"):
         raise AssertionError(f"Not understood: {line}")
-    return line[:-1]
+    return _words(line[:-1])
+
+
+def _words(line: str) -> str:
+    """Turn the words of XS into those of Python. A whole number that is divided stays whole."""
+    return line.replace("||", "or").replace("&&", "and").replace(" / 60", " // 60")
 
 
 def _opening(line: str) -> str:
     """Turn a line that opens a block."""
     if found := re.match(r"^for \((\w+) = (.+); <= (.+)\) \{$", line):
         return f"for {found[1]} in range({found[2]}, {found[3]} + 1):"
+    if found := re.match(r"^for \((\w+) = (.+); < (.+)\) \{$", line):
+        return f"for {found[1]} in range({found[2]}, {found[3]}):"
     if found := re.match(r"^if \((.+)\) \{$", line):
-        return f"if {found[1].replace('||', 'or').replace('&&', 'and')}:"
+        return f"if {_words(found[1])}:"
     raise AssertionError(f"Not understood: {line}")
 
 
 def _function(text: str, name: str, names: set[str]) -> str:
     found = re.search(rf"(?ms)^(?:void|int|float) {name}\((.*?)\) \{{\n(.*?)^\}}", text)
     assert found, name
-    arguments = ", ".join(re.findall(r"(?:int|float) (\w+)", found[1]))
+    arguments = ", ".join(re.findall(r"(?:int|float|bool) (\w+)", found[1]))
     body = found[2]
     lines = [f"def {name}({arguments}):"]
     changed = sorted(n for n in names if re.search(rf"(?m)^\s*{n} = ", body))
@@ -59,6 +67,7 @@ class Match:
     def __init__(self, teams: tuple[int, ...]) -> None:
         text = report.script(1, teams)
         self._units: float = 0.0
+        self.written: list[bytes] = []
         self._arrays: list[list[int]] = []
         self._out: set[int] = set()  # the players whose "defeated" variable is set
         self._gone: set[int] = set()  # the players who are no longer in the game
@@ -75,14 +84,40 @@ class Match:
             "xsArrayGetInt": self._get,
             "xsArraySetInt": self._set,
         }
-        declared = cast("list[tuple[str, str]]", re.findall(r"(?m)^(?:int|float) (\w+) = ([-\d.]+);", text))
+        declared = cast("list[tuple[str, str]]", re.findall(r"(?m)^(?:const )?(?:int|float) (\w+) = ([-\d.]+);", text))
         self._space |= {name: float(value) if "." in value else int(value) for name, value in declared}
         names = {name for name, _ in declared}
-        for name in ("crucibleTeam", "crucibleHold", "crucibleNote"):
+        found = cast("list[str]", re.findall(r"\bc(?:Attribute\w+|\w+Class)\b", text))
+        self._space |= {name: name for name in found}
+        self._space |= {"cAttributeValueCurrentUnits": "units", "cAttributeValueCurrentBuildings": "buildings"}
+        self._space |= {
+            "xsArrayCreateFloat": self._create,
+            "xsArrayGetFloat": self._get,
+            "xsArraySetFloat": self._set,
+            "xsGetObjectCount": self._objects,
+            "xsWriteInt": self._write_int,
+            "xsWriteFloat": self._write_float,
+        }
+        self.counts: dict[tuple[int, str | int], float] = {}  # what the game counts: by player and attribute or object
+        for name in (
+            *("crucibleTeam", "crucibleHold", "crucibleNote", "crucibleNow", "crucibleMost"),
+            *("crucibleFirst", "crucibleCount", "crucibleTally", "crucibleMinute", "crucibleWriteTally"),
+        ):
             exec(_function(text, name, names), self._space)
 
-    def _counter(self, _player: int, name: str) -> float:
-        return self._units if name == "units" else 0.0
+    def _counter(self, player: int, name: str) -> float:
+        if name == "units":
+            return self.counts.get((player, name), self._units)
+        return self.counts.get((player, name), 0.0)
+
+    def _write_int(self, value: int) -> None:
+        self.written.append(struct.pack("<i", value))
+
+    def _write_float(self, value: float) -> None:
+        self.written.append(struct.pack("<f", value))
+
+    def _objects(self, player: int, name: str | int) -> int:
+        return int(self.counts.get((player, name), 0))
 
     def _defeated(self, variable: int) -> int:
         return int(variable + 1 in self._out)
@@ -105,6 +140,14 @@ class Match:
         self._space["crucibleSecond"] = now
         cast("Callable[[], None]", self._space["crucibleHold"])()
         cast("Callable[[], None]", self._space["crucibleNote"])()
+        cast("Callable[[], None]", self._space["crucibleTally"])()
+        cast("Callable[[], None]", self._space["crucibleMinute"])()
+
+    def tail(self) -> bytes:
+        """Give what the script writes behind the start of its file."""
+        self.written.clear()
+        cast("Callable[[], None]", self._space["crucibleWriteTally"])()
+        return b"".join(self.written)
 
     def fell(self, player: int) -> int:
         """Give the second that the report holds for a player's fall."""
