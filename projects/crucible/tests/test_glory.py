@@ -99,8 +99,17 @@ def test_the_store_buys_in_the_open_save_and_an_export_takes_it_along(tmp_path: 
     assert transfer.read(desk.export(name).text).upgrades == {"settlers": 1}
 
 
-def test_an_endless_upgrade_stops_at_the_cap_of_its_kind() -> None:
+def test_no_upgrade_and_no_mastery_gives_a_discount() -> None:
+    for upgrade in ALL:
+        for each in (upgrade.effect(5), *(upgrade.mastery.effects if upgrade.mastery else ())):
+            assert not each.stat.endswith("_cost")
+            assert each.do != "techs_cost"
+
+
+def test_an_endless_upgrade_stops_at_the_cap_of_its_kind(monkeypatch: pytest.MonkeyPatch) -> None:
+    limits = replace(caps.load(), resources={"food": 400})
+    monkeypatch.setattr(caps, "load", lambda: limits)
     endless = replace(glory.upgrades()["granary"], then=500, mastery=None)
     level = len(endless.values) + 3
-    assert endless.total(level) == caps.load().resources["food"]
+    assert endless.total(level) == 400
     assert glory.cost(replace(rich(), upgrades={endless.id: level}), endless) is None

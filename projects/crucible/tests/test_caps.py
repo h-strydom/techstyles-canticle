@@ -1,6 +1,9 @@
-"""No sum of everything that gives a thing goes past its end, and no discount past what a player may have."""
+"""No sum of everything that gives a thing goes past its end, and no factor past what all may come to."""
 
+from dataclasses import replace
 from math import prod
+
+import pytest
 
 from crucible.battle import POPULATION
 from crucible.civs.load import load
@@ -16,33 +19,55 @@ def of(*effects: Effect) -> list[Command]:
     return [command for each in effects for command in commands(load(), each)]
 
 
+def capped(found: list[Command], *, player: bool = True) -> list[Command]:
+    return caps.capped(found, player=player, population=POPULATION)
+
+
 def total(found: list[Command]) -> float:
     return sum(each.count if isinstance(each, Gift) else each.value for each in found)
 
 
-def test_what_many_sources_give_ends_at_the_cap() -> None:
-    food = Effect("give", stat="food", value=LIMITS.resources["food"] - 1)
-    assert total(caps.capped(of(food, food, food), player=True, population=POPULATION)) == LIMITS.resources["food"]
-    people = Effect("give", stat="population_cap", value=250)
-    given = total(caps.capped(of(people, people), player=True, population=POPULATION))
-    assert given == LIMITS.population - POPULATION
-    settlers = Effect("start_units", on=("Villager (Male)",), value=LIMITS.villagers)
-    assert total(caps.capped(of(settlers, settlers), player=True, population=POPULATION)) == LIMITS.villagers
+def together(found: list[Command]) -> float:
+    """What all factors on one number of one thing come to."""
+    unit = next(each.target for each in found if isinstance(each, Change))
+    return round(prod(each.value for each in found if isinstance(each, Change) and each.target == unit), 6)
+
+
+def test_population_from_many_sources_ends_at_the_cap() -> None:
+    people = Effect("give", stat="population_cap", value=LIMITS.population)
+    assert total(capped(of(people, people))) == LIMITS.population - POPULATION
+
+
+def test_a_kind_that_has_a_number_ends_there_too(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(caps, "load", lambda: replace(LIMITS, resources={"food": 100}, villagers=5))
+    food = Effect("give", stat="food", value=60)
+    settlers = Effect("start_units", on=("Villager (Male)",), value=3)
+    assert total(capped(of(food, food, food))) == 100
+    assert total(capped(of(settlers, settlers))) == 5
 
 
 def test_a_discount_stops_lower_for_a_player_than_for_a_computer() -> None:
     half = Effect("times", stat="food_cost", on=("@villagers",), value=0.5)
     for player, most in ((True, LIMITS.discount_player), (False, LIMITS.discount_computer)):
-        found = caps.capped(of(half, half, half, half), player=player, population=POPULATION)
-        unit = next(each.target for each in found if isinstance(each, Change))
-        left = prod(each.value for each in found if isinstance(each, Change) and each.target == unit)
-        assert round(left, 6) == round(1 - most / 100, 6)
+        assert together(capped(of(half, half, half, half), player=player)) == round(1 - most / 100, 6)
+
+
+def test_a_building_never_takes_less_than_what_is_left_of_its_time() -> None:
+    fast = Effect("faster", stat="train_time", on=("House",), value=3.0)
+    assert together(capped(of(fast, fast))) == round(1 - LIMITS.build_time_saved / 100, 6)
+    soldiers = Effect("faster", stat="train_time", on=("@all_military",), value=3.0)
+    assert together(capped(of(soldiers, soldiers))) < 1 - LIMITS.build_time_saved / 100  # training may be instant
+
+
+def test_traders_from_many_sources_end_at_the_cap() -> None:
+    fast = Effect("times", stat="speed", on=("@trade_units",), value=1.4)
+    assert together(capped(of(fast, fast))) == round(1 + LIMITS.faster_trade / 100, 6)
 
 
 def test_what_is_under_every_cap_is_left_as_it_was() -> None:
     plain = of(
-        Effect("give", stat="wood", value=5),
+        Effect("give", stat="wood", value=5000),
         Effect("times", stat="food_cost", on=("@villagers",), value=0.9),
-        Effect("faster", stat="train_time", on=("@villagers",), value=3.0),
+        Effect("faster", stat="train_time", on=("House",), value=1.5),
     )
-    assert caps.capped(plain, player=True, population=POPULATION) == plain
+    assert capped(plain) == plain

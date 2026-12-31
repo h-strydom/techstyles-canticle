@@ -12,6 +12,9 @@ from functools import cache
 from pathlib import Path
 from typing import cast
 
+from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+
+from crucible.civs.load import load as catalogue
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, PLAYER_RESOURCES
 from crucible.give.model import Change, Command, Gift
@@ -24,14 +27,18 @@ _TECH_PRICES = frozenset(f"cAttrMul{each}Cost" for each in ("Food", "Wood", "Gol
 
 @dataclass(frozen=True)
 class Caps:
-    """One number for each kind. `population` is the whole of it, with what a battle starts with."""
+    """One number for each kind. `population` is the whole of it, with what a battle starts with.
+
+    The last four are percents: of a price, of the time that a building takes, and of the speed of traders.
+    """
 
     resources: dict[str, int]
+    villagers: int | None
     population: int
-    villagers: int
-    line_of_sight: int
     discount_player: int
     discount_computer: int
+    build_time_saved: int
+    faster_trade: int
 
     def most(self, effect: Effect, population: int) -> int | None:
         """Give the most that effects like this one may add up to, or nothing if there is no end to them.
@@ -44,7 +51,7 @@ class Caps:
             return self.resources.get(effect.stat)
         if effect.do == "start_units" and any("Villager" in each for each in effect.on):
             return self.villagers
-        return self.line_of_sight if effect.do == "add" and effect.stat == "line_of_sight" else None
+        return None
 
 
 @cache
@@ -55,36 +62,55 @@ def load() -> Caps:
     return Caps(**raw)  # pyright: ignore[reportArgumentType] the names are those of the class
 
 
+@cache
+def _buildings() -> frozenset[int]:
+    return frozenset(each.ID for each in BuildingInfo)
+
+
+@cache
+def _traders() -> frozenset[int]:
+    found = catalogue()
+    return frozenset(number for name in found.groups["trade_units"].things for number in found.things[name])
+
+
 def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | None:
     """Name the sum that a command adds to and its end, if it has one."""
     if isinstance(command, Gift):
-        return ("villagers", caps.villagers) if command.unit in VILLAGERS else None
+        limited = command.unit in VILLAGERS and caps.villagers is not None
+        return ("villagers", cast("int", caps.villagers)) if limited else None
     if command.effect == "cModResource" and command.what == "cAttributeAdd":
         if command.target == PLAYER_RESOURCES["population_cap"]:
             return ("population", caps.population - population)
         for name, most in caps.resources.items():
             if command.target == PLAYER_RESOURCES[name]:
                 return (name, most)
-    if command.effect == "cAddAttribute" and command.what == str(ATTRIBUTES["line_of_sight"]):
-        return (f"sight {command.target}", caps.line_of_sight)
     return None
 
 
-def _is_price_factor(command: Change) -> bool:
-    return (command.effect == "cMulAttribute" and command.what in _PRICES) or (
-        command.effect == "cModifyTech" and command.what in _TECH_PRICES
-    )
+def _ends_of(command: Change, caps: Caps, *, player: bool) -> tuple[float, float] | None:
+    """Give the lowest and the highest that all factors on the same number may come to, if it has an end."""
+    discount = 1 - (caps.discount_player if player else caps.discount_computer) / 100
+    if command.effect == "cModifyTech":
+        return (discount, float("inf")) if command.what in _TECH_PRICES else None
+    if command.effect != "cMulAttribute":
+        return None
+    if command.what in _PRICES:
+        return (discount, float("inf"))
+    if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
+        return (1 - caps.build_time_saved / 100, float("inf"))
+    if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():
+        return (0.0, 1 + caps.faster_trade / 100)
+    return None
 
 
 def capped(commands: Sequence[Command], *, player: bool, population: int) -> list[Command]:
-    """Give the commands with no sum past its end and no price below what a discount may leave of it.
+    """Give the commands with no sum past its end and no factor past what all of them may come to.
 
     What comes in a later age is cut first. `population` is what the battle starts with.
     """
     caps = load()
-    lowest = 1 - (caps.discount_player if player else caps.discount_computer) / 100
     sums: dict[str, float] = {}
-    left: dict[tuple[str, int, str], float] = {}
+    factors: dict[tuple[str, int, str], float] = {}
     found = list(commands)
     for at, command in sorted(enumerate(found), key=lambda each: each[1].age):
         if total := _sum_of(command, caps, population):
@@ -97,10 +123,10 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
                 found[at] = replace(command, count=int(max(0, allowed)))
             else:
                 found[at] = replace(command, value=allowed)
-        elif isinstance(command, Change) and _is_price_factor(command):
+        elif isinstance(command, Change) and (ends := _ends_of(command, caps, player=player)):
             key = (command.effect, command.target, command.what)
-            before = left.get(key, 1.0)
-            factor = max(command.value, lowest / before)
-            left[key] = before * factor
+            before = factors.get(key, 1.0)
+            factor = min(max(command.value, ends[0] / before), ends[1] / before)
+            factors[key] = before * factor
             found[at] = replace(command, value=factor)
     return found

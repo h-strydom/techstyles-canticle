@@ -1,9 +1,10 @@
 {
-  "guess": "The owner set the population and the two discounts on 2026-12-31. The other numbers are placeholders until he has been through the list.",
-  "resources": {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000},
+  "guess": "The owner's on 2026-12-31: population, build time and the two discounts; that trade is capped, with a placeholder for how much. `resources` and `villagers` take a number for each when the list of upgrades says one; none has a cap so far. Ages, training and research may reach instant, so they have none.",
+  "resources": {},
+  "villagers": null,
   "population": 500,
-  "villagers": 10,
-  "line_of_sight": 10,
   "discount_player": 80,
-  "discount_computer": 90
+  "discount_computer": 90,
+  "build_time_saved": 75,
+  "faster_trade": 50
 }

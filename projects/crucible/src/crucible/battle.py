@@ -14,7 +14,7 @@ RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
 # Without trees this is all the wood there is until the Market: a Mill, a second building, the Feudal Age, the Market
 # and something left. A guess that a match has to show.
 WOOD_WITHOUT_TREES = 1000
-POPULATION = 200
+POPULATION = 100  # the owner's: without upgrades; all that raises it ends at the cap (give/data/caps.json)
 SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
