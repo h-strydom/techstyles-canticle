@@ -21,6 +21,17 @@
    "targets": "24e6713916be3b75"
   }
  },
+ "goths/huskarl": {
+  "removed": {
+   "date": "2026-12-31",
+   "delivered": "cf4caa657c8c2211",
+   "effects": "330a55b9e2b6845e",
+   "game": "101.103.57257",
+   "match": "bench-565478753 goths/huskarl removed",
+   "results": "projects/crucible/proofs/bench-565478753.json",
+   "targets": "10ae4343b28bd186"
+  }
+ },
  "goths/perfusion": {
   "improved": {
    "date": "2026-12-29",

@@ -388,7 +388,7 @@ class Upgrade:
     """An upgrade of the Glory Store. `max` is 0 for one without an end, `price` 0 when there is nothing to buy.
 
     `every` holds the value of every level, or for one without an end what each further level adds. `mastery` is
-    empty when there is none to have.
+    empty when there is none to have. `spelled` names what is in each group that the words of the upgrade shorten.
 
     `now` is empty before the first level, and `after` at the highest. `action` is what the button says, and `lock`
     why it cannot be pressed, or nothing.
@@ -407,6 +407,7 @@ class Upgrade:
     mastery: str
     mastery_text: str
     every: str
+    spelled: tuple[str, ...]
 
 
 @dataclass(frozen=True)

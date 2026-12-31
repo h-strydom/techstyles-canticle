@@ -18,7 +18,7 @@ from crucible.civs.load import Catalogue, load
 
 LUMBER = "celts/lumberjacks"  # A work rate. Its match plays Britons, who can take a trap of the Franks.
 TRAP = "franks/mounted_hp"  # Hit points times 1.2 and more by age.
-OTHER = "armenians/warrior_priest"  # One player takes both traps only when they read different numbers.
+OTHER = "armenians/cheap_mule_carts"  # One player takes both traps only when they read different numbers.
 
 
 def _chosen(catalogue: Catalogue, key: str) -> Chosen:
@@ -85,10 +85,11 @@ def test_a_match_whose_trap_was_not_caught_writes_nothing(tmp_path: Path) -> Non
     assert not (tmp_path / "repository" / "data" / "proofs").exists()
 
 
-def test_what_a_unit_lacks_is_not_believed_for_another_game(tmp_path: Path) -> None:
+@pytest.mark.parametrize("part", ["lacks_game", "elites_game", "trained_game"])
+def test_data_of_another_game_is_not_believed(part: str, tmp_path: Path) -> None:
     catalogue = load()
     found = _trapped(catalogue)
-    newer = replace(catalogue, lacks_game="101.102.1")
+    newer = replace(catalogue, **{part: "101.102.1"})
 
     with pytest.raises(StaleError):
         _ = _record(tmp_path, found, _played(catalogue, found), newer)
@@ -114,3 +115,12 @@ def test_a_match_whose_players_have_no_room_for_a_trap_gets_one_more_player() ->
 
     assert sorted(each.trap for _, held in match.players for each in held) == ["", "shifted", "withheld"]
     assert len({number for number, _ in match.players}) == 3
+
+
+def test_a_trap_that_was_given_otherwise_than_it_is_now_proves_nothing(tmp_path: Path) -> None:
+    catalogue = load()
+    found = _trapped(catalogue)
+    subjects = tuple(replace(s, delivered="0" * 16) if s.trap else s for s in found.subjects)
+
+    with pytest.raises(TrapError):
+        _ = _record(tmp_path, replace(found, subjects=subjects), _played(catalogue, found))

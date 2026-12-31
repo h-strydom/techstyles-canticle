@@ -1,0 +1,22 @@
+{
+ "bengalis/ratha": {
+  "normal": {
+   "date": "2026-12-31",
+   "delivered": "169a1abf63ac305a",
+   "effects": "a08e229d402395ad",
+   "game": "101.103.57257",
+   "match": "bench-937302127 bengalis/ratha normal",
+   "results": "projects/crucible/proofs/bench-937302127.json",
+   "targets": "e557f472e1f7fbef"
+  },
+  "removed": {
+   "date": "2026-12-31",
+   "delivered": "eec90ea2d1994942",
+   "effects": "082384d5cc76d2d7",
+   "game": "101.103.57257",
+   "match": "bench-937302127 bengalis/ratha removed",
+   "results": "projects/crucible/proofs/bench-937302127.json",
+   "targets": "e557f472e1f7fbef"
+  }
+ }
+}

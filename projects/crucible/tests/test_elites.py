@@ -31,4 +31,6 @@ def test_what_switches_a_unit_on_and_what_upgrades_it_are_found_in_the_tree() ->
 
     (found,) = take(tree, only).values()
 
+    assert found["places"] == []  # a tree without the units says nothing about their places
+
     assert (found["research"], found["made_by"], found["units"], found["at"]) == (2, [1], [base], _CASTLE)

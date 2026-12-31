@@ -9,8 +9,11 @@ from mixing_proofs import proven
 from run_rules import RULES, only, opened
 
 from crucible.civs.load import load
+from crucible.civs.model import Piece
+from crucible.give import buttons
 from crucible.give.able import why_not
 from crucible.give.model import Change
+from crucible.give.take import effects_of
 from crucible.melee import crown, glory, save_file
 from crucible.melee.battle_of import battle_of
 from crucible.melee.entries import CROWNS, GLORY, STORE, entries
@@ -193,7 +196,15 @@ def test_kindred_banners_lets_the_ally_play_one_of_your_civilizations(made_up: S
     assert battle_of(found, POOL, 1, None, ally).players[1].commands == ally.commands
 
 
+def _with_units(made_up: Stock) -> Stock:
+    """Add units, which the made-up proofs have none of: a unit is offered only once a match has trained it."""
+    could = unproven(made_up.catalogue)
+    units = {(key, version) for key, version in could.offered if made_up.catalogue.pieces[key].slot == "unit"}
+    return replace(made_up, offered=made_up.offered | units, removable=made_up.removable | could.removable)
+
+
 def test_second_guard_adds_a_unit_beside_your_own(made_up: Stock) -> None:
+    made_up = _with_units(made_up)
     save = rich(second_guard=1, grand_design=3)
 
     with pytest.raises(ValueError, match="Not open"):
@@ -391,3 +402,36 @@ def test_an_upgrade_for_runs_bought_while_a_run_is_open_says_that_it_is_for_the_
     assert (said["lives"], said["swaps"]) == ("From your next run", "From your next run")
     assert said["second_thoughts"] == ""
     assert set(notes(replace(bought, run=None)).values()) == {""}
+
+
+def test_a_second_unique_unit_shares_the_free_button_of_the_castle_with_no_other(made_up: Stock) -> None:
+    made_up = _with_units(made_up)
+    save = rich(second_guard=1, grand_design=3)
+    own = next(each.key for each in made_up.own("Britons") if each.slot == "unit")
+    units = [
+        key
+        for key, _ in sorted(made_up.offered)
+        if not key.startswith("britons/") and made_up.catalogue.pieces[key].slot == "unit"
+    ]
+    one, other = next(
+        (one, other)
+        for one in units
+        for other in units
+        if not change.lock(made_up, mine(save), save.mixing, own, one)
+        and buttons.clash(made_up.catalogue, (*effects_of(_piece(one), "normal"), *effects_of(_piece(other), "normal")))
+        and not beside.lock(made_up, mine(save), save.mixing, "unit", other)
+    )
+    swapped = change.swap(save, made_up, mine(save), own, one)
+    beside_it = beside.add(save, made_up, mine(save), "unit", other)
+
+    assert "one button" in beside.lock(made_up, mine(save), swapped.mixing, "unit", other)
+    assert "one button" in change.lock(made_up, mine(save), beside_it.mixing, own, one)
+    # A save that holds both all the same gives the one in your own slot.
+    both = replace(swapped.mixing.of("Britons"), added=(other,))
+    places = standing(made_up, swapped.mixing, both)
+    assert not [each for each in places if each.added]
+    assert [each.piece.key for each in places if each.own.key == own] == [one]
+
+
+def _piece(key: str) -> Piece:
+    return CATALOGUE.piece(key)

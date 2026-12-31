@@ -335,26 +335,27 @@ uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed brit
 
 ### Castle matches
 
-A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0046](../../standards/decisions/0046-crucible-a-castle-unit-judged-by-the-players-own-elite.md)). One match tries two units. **None has been played yet.** The unit is compared with what the same player's own Elite unit has at the same moment, so the bonuses of a civilization do not count against it. A unit that a team bonus gives to all allies, the Genitour, cannot be tried.
+A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0046](../../standards/decisions/0046-crucible-a-castle-unit-judged-by-the-players-own-elite.md)). One match tries two units. A borrowed unit and its Elite form stand on button 9 of the Castle, which nothing else of the game uses: one on a button where another stands, dark ones too, is not shown and cannot be trained. Only a unit that a Castle trains can be brought, and the Huskarl and the Tarkan are not given: the game was not seen to train them for another civilization. The unit is compared with what the same player's own Elite unit has at the same moment, so the bonuses of a civilization do not count against it.
 
 ```
-uv run python -m crucible.bench castle --out FOLDER [goths/huskarl huns/tarkan ...]
+uv run python -m crucible.bench castle --out FOLDER [franks/throwing_axeman japanese/samurai ...]   # named after the units
 uv run python -m crucible.bench read FOLDER/canticle-bench-castle-1.plan.json PROFILE/canticle-bench-castle-1.xsdat --game 101.103.57257
 ```
 
-Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
+Without units it writes two matches: Longbowman and Throwing Axeman, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof.
+
+A unit without an Elite form (such as the Condottiero or the Warrior Priest) is offered only after such a match too: that it is available says nothing about whether it can be trained. It stands on button 10 of its building (9 of the Castle). It comes no sooner than its own civilization has it (`age` in `civs/data/trained.json`), and the match judges that too. A player never gets two units on one button: the screen and the cards of a run say why, and a save that holds both puts only the later one into a battle. `castle --todo` writes these as `canticle-bench-castle-plain-N`, six in a match: a borrower for each and one player with nothing, and no control. The two ships have no match, as a match has no water, so they are not offered. `castle --held` writes `canticle-bench-castle-held`, which tries two ways to give the Huskarl and the Tarkan. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
 
 | Player | Has | What the match shows |
 |---|---|---|
 | Control, one for each unit | the unit's own civilization, nothing given | the orders work, and what the Elite form changes |
 | Taken, one for each unit | the same civilization without the unit | it cannot be trained, and its Elite research is off |
-| Borrowed | another civilization, the units with their research | it trains them, researches the Elite form, and they change as the control's did |
-| By itself | another civilization, the Elite form coming by itself | the same, without the research |
+| Borrowed, one for each unit | another civilization, the unit with its research | it trains it, researches the Elite form, and the unit is what its own Elite one is |
 | Nothing | another civilization with nothing | it cannot train them. If it can, the whole match proves nothing |
 
-`read` judges both ways of the Elite form and writes the proof only of the one that battles use (`WAY` in [`give/elite.py`](src/crucible/give/elite.py)). After a change of `WAY`, the same result file is read once more. A proof of the unit is `KEY:normal`, one of the taking away `KEY:removed`.
+The matches are made for the way of the Elite form that battles use (`WAY` in [`give/elite.py`](src/crucible/give/elite.py)); after a change of it they are written and played anew. A proof of the unit is `KEY:normal`, one of the taking away `KEY:removed`.
 
-`uv run python -m crucible.bench arrival --out FOLDER [goths/huskarl]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
+`uv run python -m crucible.bench arrival --out FOLDER [franks/throwing_axeman]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
 
 What a proof does not show: any price, neither of training a unit nor of its Elite research, that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 

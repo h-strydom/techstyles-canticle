@@ -103,5 +103,5 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
         key=lambda each: (each.age, not (each.effect == "cModifyTech" and each.what.startswith("cAttrAdd"))),
     )
     once = "\n".join(re.findall(r"void crucibleGive1Age\d+Part\d+\(\) \{(.*?)\n\}", said, re.DOTALL))
-    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1\);", once)
+    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1(?:, \d+)?\);", once)
     assert given == [(each.effect, str(each.target), each.what) for each in changes]

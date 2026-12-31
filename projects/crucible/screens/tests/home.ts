@@ -62,6 +62,7 @@ function upgrade(name: string, more: Partial<Upgrade>): Upgrade {
     mastery: "A mastery",
     mastery_text: "What it gives",
     every: "1 · 2",
+    spelled: [],
     ...more,
   };
 }

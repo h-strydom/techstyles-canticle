@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from crucible.civs.model import VERSIONS, Piece
+from crucible.civs.model import VERSIONS, Effect, Piece
+from crucible.give.buttons import clash
+from crucible.give.take import effects_of
 from crucible.mixing.double import can_double
 from crucible.mixing.model import Mix, Mixing
 from crucible.mixing.stock import Stock
@@ -62,12 +64,16 @@ def _swapped(stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str]) ->
     chosen = {each.base: each.version for each in mix.versions}
     found: dict[str, tuple[Piece, str]] = {}
     taken: set[str] = set()
+    brought: list[Effect] = []
     for swap in reversed(mix.swaps):
         piece, slot = stock.catalogue.pieces.get(swap.piece), own.get(swap.base)
         if not piece or not slot or held[swap.base] or swap.base in found or swap.piece in taken:
             continue
         fits = piece.civ != mix.civ and piece.slot == slot.slot
         if fits and (version := best(stock, mixing, piece, chosen.get(swap.base, VERSIONS[0]))):
+            if clash(stock.catalogue, [*brought, *effects_of(piece, version)]):
+                continue  # on one button with a swap that was made later
+            brought += effects_of(piece, version)
             found[swap.base] = piece, version
             taken.add(piece.key)
     return found
@@ -106,18 +112,27 @@ def standing(stock: Stock, mixing: Mixing, mix: Mix) -> tuple[Place, ...]:
         twice = mix.twice == own.key and own.slot == "bonus" and can_double(piece.versions[version])
         twice = twice and (piece.key, version) in stock.offered  # asked again, as a proof can go away
         found.append(Place(own, piece, version, held[own.key], age, twice=twice))
-    return (*found, *_added(stock, mixing, mix, {each.piece.key for each in found}))
+    return (*found, *_added(stock, mixing, mix, tuple(found)))
 
 
-def _added(stock: Stock, mixing: Mixing, mix: Mix, taken: set[str]) -> list[Place]:
+def brought(places: tuple[Place, ...]) -> list[Effect]:
+    """Give the effects of what is brought to a civilization. Its own pieces are on the buttons of the game."""
+    others = (each for each in places if each.added or each.piece.key != each.own.key)
+    return [effect for each in others for effect in effects_of(each.piece, each.version)]
+
+
+def _added(stock: Stock, mixing: Mixing, mix: Mix, places: tuple[Place, ...]) -> list[Place]:
     """Give the pieces that stand beside the own ones, one of each kind at most. The save is not trusted here."""
     chosen = {each.base: each.version for each in mix.versions}
+    taken = {each.piece.key for each in places}
     found: dict[str, Place] = {}
     for key in reversed(mix.added):
         piece = stock.catalogue.pieces.get(key)
         if not piece or piece.civ == mix.civ or piece.slot not in ADDABLE or piece.slot in found or key in taken:
             continue
-        if version := best(stock, mixing, piece, chosen.get(key, VERSIONS[0])):
+        version = best(stock, mixing, piece, chosen.get(key, VERSIONS[0]))
+        # One that would share a button with a swap is left out: the swap is in the civilization's own slot.
+        if version and not clash(stock.catalogue, [*brought(places), *effects_of(piece, version)]):
             found[piece.slot] = Place(piece, piece, version, added=True)
     return [found[slot] for slot in ADDABLE if slot in found]
 

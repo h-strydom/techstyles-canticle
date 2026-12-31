@@ -15,6 +15,7 @@ class Change:
     shared: bool = False  # Every ally of the player gets it too.
     of: int = 0  # The player whose age it waits for. 0: the one who gets it.
     uncapped: bool = False  # No cap cuts it.
+    place: int | None = None  # Which of a unit's places to be trained is meant.
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,6 @@
 """The Store as the screen asks for it."""
 
+from crucible.civs import load as civs
 from crucible.civs.origins import origins
 from crucible.melee import crown, glory
 from crucible.melee.save import Save
@@ -43,6 +44,25 @@ def _action(save: Save, upgrade: glory.Upgrade, price: int | None) -> str:
     return "Buy" if at == 0 else "Raise"
 
 
+def _listed(groups: tuple[str, ...]) -> str:
+    """Name what is in these groups of the data, one after the other."""
+    found = civs.shipped().groups
+    *first, last = (name for group in groups for name in found[group].names)
+    return f"{', '.join(first)} and {last}"
+
+
+def _spelled(*said: str) -> tuple[str, ...]:
+    """Say once what is in each group that these words shorten, so that nobody has to guess."""
+    notes = (
+        ("Military Buildings", f"Military Buildings: {_listed(('military_buildings',))}"),
+        (
+            "all other buildings",
+            f"All other buildings: every one but {_listed(('military_buildings', 'castles', 'towers', 'walls'))}",
+        ),
+    )
+    return tuple(line for word, line in notes if any(word in each for each in said))
+
+
 def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
     at, price = glory.level(save, upgrade), glory.cost(save, upgrade, sample=sample)
     lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
@@ -63,6 +83,7 @@ def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
         mastery.name if mastery else "",
         mastery.text if mastery else "",
         upgrade.every(),
+        _spelled(upgrade.text, mastery.text if mastery else ""),
     )
 
 

@@ -69,6 +69,7 @@ class Elite:
     made_by: tuple[int, ...]  # The technologies that let its civilization train the unit.
     units: tuple[int, ...]  # What they switch on.
     at: int  # The building where it is researched, and the unit trained.
+    places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
     does: tuple[tuple[int, int, int, int, float], ...]  # The effects of the research, as the game stores them.
 
 
@@ -81,6 +82,15 @@ class Borrowed:
     commands: tuple[tuple[int, str, int, str, float], ...]
     # The same from the data alone: also what `commands` drops and no other effect of the piece says.
     expects: tuple[tuple[int, str, int, str, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class Trained:
+    """Where the data of the game trains a unit without an Elite form. All are numbers of the game."""
+
+    at: int  # The building.
+    places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
+    age: int = 0  # The age in which its own civilization gets it, by its place in `AGES`.
 
 
 @dataclass(frozen=True)

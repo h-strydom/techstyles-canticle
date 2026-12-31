@@ -42,7 +42,7 @@ def _say_probes(found: Plan, file: Path) -> None:
 
 
 # Versions that loaded and measured as expected in a first match, so that a trap that says no shows a working match.
-TRAPS = ("franks/mounted_hp:normal", "armenians/warrior_priest:normal", "bulgarians/stirrups:normal")
+TRAPS = ("franks/mounted_hp:normal", "armenians/cheap_mule_carts:normal", "bulgarians/stirrups:normal")
 
 
 # Tried first: the items that needed no new way of giving, those of kinds that do not meet side by side.
@@ -167,36 +167,73 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
         _say(f"  {count}: {why}")
 
 
+def _groups(catalogue: Catalogue, pieces: list[str]) -> list[tuple[str, ...]]:
+    """Put two units with an Elite form into a match, and six without."""
+    plain = [key for key in pieces if not castle.unit_of(catalogue, key).research]
+    elite = [key for key in pieces if key not in plain]
+    return [
+        tuple(kind[i : i + size])
+        for kind, size in ((elite, castle.PER_MATCH), (plain, castle.PLAIN_PER_MATCH))
+        for i in range(0, len(kind), size)
+    ]
+
+
 def _make_castle(catalogue: Catalogue, pieces: list[str], out: Path) -> None:
-    """Write the castle matches: two units in each."""
+    """Write the castle matches."""
     fresh.check(catalogue)
-    groups = [pieces[i : i + castle.PER_MATCH] for i in range(0, len(pieces), castle.PER_MATCH)] or castle.DEFAULT
-    out.mkdir(parents=True, exist_ok=True)
+    groups = _groups(catalogue, pieces)
+    usual = not groups  # Chosen units name their matches, so that no result of the usual ones is written over.
+    groups = groups or castle.DEFAULT
+    plain = 0
     for number, keys in enumerate(groups, start=1):
-        name = f"{NAME}-castle-{number}"
-        found = castle.plan(catalogue, keys, name, new_mark())
-        scenario.write_castle(catalogue, found, out / f"{name}.aoe2scenario")
-        _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
-        _say(f"{name}: {', '.join(keys)}; " + ", ".join(f"{h.player} {h.civilization} {h.role}" for h in found.holders))
+        name = f"{NAME}-castle-{number if usual else '-'.join(key.split('/')[1] for key in keys)}"
+        if not castle.unit_of(catalogue, keys[0]).research:
+            plain += 1
+            name = f"{NAME}-castle-plain-{plain}"
+        _write_castle(catalogue, castle.plan(catalogue, keys, name, new_mark()), out)
+
+
+def _write_castle(catalogue: Catalogue, found: castle.CastlePlan, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    scenario.write_castle(catalogue, found, out / f"{found.name}.aoe2scenario")
+    _ = (out / f"{found.name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
+    players = ", ".join(f"{h.player} {h.civilization} {h.role}" for h in found.holders)
+    _say(f"{found.name}: {', '.join(unit.key for unit in found.units)}; {players}")
 
 
 def _castle_todo(catalogue: Catalogue) -> list[str]:
-    """Name the units that a castle match can try and that lack a proof that holds."""
+    """Name the units that a castle match can try and that lack a proof that holds.
+
+    The taking away of a unit without an Elite form is read by the other matches.
+    """
     found: list[str] = []
     for key, piece in catalogue.pieces.items():
         try:
-            _ = castle.unit_of(catalogue, key)
+            unit = castle.unit_of(catalogue, key)
         except UndeliverableError:
             continue
-        if any(proof_fault(catalogue, piece, version, REPOSITORY) for version in ("normal", REMOVED)):
+        versions = ("normal", REMOVED) if unit.research else ("normal",)
+        if any(proof_fault(catalogue, piece, version, REPOSITORY) for version in versions):
             found.append(key)
     return found
+
+
+def _castle(catalogue: Catalogue, found: dict[str, object]) -> int:
+    """Run the `castle` command."""
+    out = cast("Path", found["out"])
+    if found["held"]:
+        fresh.check(catalogue)
+        _write_castle(catalogue, castle.held_plan(catalogue, f"{NAME}-castle-held", new_mark()), out)
+        return 0
+    wanted = _castle_todo(catalogue) if found["todo"] else cast("list[str]", found["pieces"])
+    _make_castle(catalogue, wanted, out)
+    return 0
 
 
 def _make_arrival(catalogue: Catalogue, key: str, out: Path) -> None:
     fresh.check(catalogue)
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{NAME}-arrival"
+    name = f"{NAME}-arrival-{key.split('/')[1]}"
     found = arrival.write(catalogue, key, out / f"{name}.aoe2scenario", new_mark())
     _ = (out / f"{name}.plan.json").write_text(castle.stored(found), encoding="utf-8")
     _say(f"{name}: a Grand Melee battle in which Britons train {key}")
@@ -272,9 +309,10 @@ def main(arguments: list[str] | None = None) -> int:
         "pieces", nargs="*", help="unit pieces, such as goths/huskarl. None: the four that cover all cases"
     )
     _ = units.add_argument("--todo", action="store_true", help="every unit without a holding proof, two in a match")
+    _ = units.add_argument("--held", action="store_true", help="one match that tries the units that are not given")
     _ = units.add_argument("--out", type=Path, required=True)
     arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
-    _ = arrive.add_argument("piece", nargs="?", default="goths/huskarl")
+    _ = arrive.add_argument("piece", nargs="?", default="franks/throwing_axeman")
     _ = arrive.add_argument("--out", type=Path, required=True)
     looking = commands.add_parser("look", help="write the match in which a person looks at what no script can read")
     _ = looking.add_argument("--out", type=Path, required=True)
@@ -299,12 +337,9 @@ def main(arguments: list[str] | None = None) -> int:
     if found["command"] == "arrival":
         _make_arrival(civilizations, str(found["piece"]), cast("Path", found["out"]))
         return 0
-    wanted = cast("list[str]", found["pieces"])
     if found["command"] == "castle":
-        _make_castle(
-            civilizations, _castle_todo(civilizations) if found["todo"] else wanted, cast("Path", found["out"])
-        )
-        return 0
+        return _castle(civilizations, found)
+    wanted = cast("list[str]", found["pieces"])
     if found["removals"]:
         wanted = [f"{key}:{REMOVED}" for key, piece in catalogue.pieces.items() if piece.civ != items.CIV]
     if found["items"]:

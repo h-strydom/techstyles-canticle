@@ -6,13 +6,15 @@ Each takes a save and gives the new one, and what stops it is said as for a swap
 from dataclasses import replace
 
 from crucible.civs.model import VERSIONS, Piece
+from crucible.give.buttons import clash
+from crucible.give.take import effects_of
 from crucible.melee.save import Save
 from crucible.mixing import limits, lost
 from crucible.mixing.change import NOT_OPEN, UNSEEN, places
 from crucible.mixing.double import can_double
 from crucible.mixing.have import Have
 from crucible.mixing.model import Mix, Mixing
-from crucible.mixing.places import ADDABLE, Place, best, standing
+from crucible.mixing.places import ADDABLE, Place, best, brought, standing
 from crucible.mixing.stock import Stock
 from crucible.mixing.use import useless
 from crucible.mixing.versions import taking
@@ -62,6 +64,7 @@ def lock(stock: Stock, have: Have, mixing: Mixing, kind: str, key: str) -> str:
     if any(each.piece.key == key for each in others):
         return "In use"
     said = useless(stock, mixing.civ, others, piece, version)
+    said = said or clash(stock.catalogue, [*brought(others), *effects_of(piece, version)])
     if said:
         return said[:1].upper() + said[1:]
     after = standing(stock, mixing, _with(stock, mixing, kind, key))
