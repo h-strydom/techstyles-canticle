@@ -31,7 +31,6 @@ function named(pictures: Pictures, name: string): string | undefined {
 
 export const civArt = (name: string): string | undefined => named(CIVS, name);
 export const mapArt = (name: string): string | undefined => named(MAPS, name);
-export const goalArt = (name: string): string | undefined => named(SIGNS, name);
 export const techArt = (name: string): string | undefined => named(TECH, name);
 export const iconArt = (name: string): string | undefined => named(ICONS, name);
 export const signArt = (name: string): string | undefined => named(SIGNS, name);

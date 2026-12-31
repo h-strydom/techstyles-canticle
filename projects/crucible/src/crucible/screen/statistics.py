@@ -1,7 +1,7 @@
 """What the battles of the past add up to. A number that no battle recorded is left out, and never shown as 0."""
 
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from crucible.melee.fought import Fought
 from crucible.melee.prices import DIFFICULTIES
@@ -17,7 +17,7 @@ WHOLE = 100  # percent of a map
 
 def _yours(battle: Fought, *names: str) -> int | None:
     """Give your numbers of these names added up, or nothing where one of them was not recorded."""
-    numbers = battle.players[0].numbers if battle.players else {}
+    numbers: Mapping[str, int] = battle.players[0].numbers if battle.players else {}
     return sum(numbers[name] for name in names) if all(name in numbers for name in names) else None
 
 

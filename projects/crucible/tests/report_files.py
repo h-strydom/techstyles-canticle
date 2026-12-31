@@ -32,7 +32,7 @@ def written(  # noqa: PLR0913 each value of the file, named
     tally: list[float] = []
     curve: list[float] = []
     for place in range(report.MOST):
-        named = numbers[place] if place < len(numbers) else {}
+        named: Mapping[str, float] = numbers[place] if place < len(numbers) else {}
         tally += [named.get(name, -1.0) for name in NAMES]
         points = course[place] if place < len(course) else ()
         for minute in range(MINUTES):

@@ -16,7 +16,7 @@ from crucible.mixing.model import Mixing
 
 
 @pytest.fixture(autouse=True)
-def _sold(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction] pytest calls it
+def _sold(monkeypatch: pytest.MonkeyPatch) -> None:
     found = seen(glory.upgrades())
     monkeypatch.setattr(glory, "upgrades", lambda: found)
 

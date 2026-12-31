@@ -110,7 +110,7 @@ def _stage(found: list[Slot], stage: int) -> list[str]:
     text = [f"void crucibleStage{stage}() {{", "    xsCreateFile(true);"]
     text += [
         f"    crucibleSlot({n * len(FIELDS)}, {stage}, {holder.player}, {unit.base}, {unit.form}, {unit.research}, "
-        f"crucibleUnit{n}, crucibleTrained{n}, crucibleOrdered{n});"
+        + f"crucibleUnit{n}, crucibleTrained{n}, crucibleOrdered{n});"
         for n, (holder, unit, _) in enumerate(found)
     ]
     return [

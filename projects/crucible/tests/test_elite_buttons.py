@@ -15,7 +15,9 @@ from crucible.give.take import effects_of
 
 # The buttons of the Castle that units, researches and the game itself fill (read from the game's data).
 _FILLED = {1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15}
-_MOVE = re.compile(r"xsEffectAmount\(cSetAttribute, (\d+), cTrainButton, (\d+)\.0+, 1, (\d+)\);")
+_MOVE = re.compile(
+    r"xsEffectAmount\(cSetAttribute, (?P<unit>\d+), cTrainButton, (?P<button>\d+)\.0+, 1, (?P<entry>\d+)\);"
+)
 
 
 def _said(key: str, way: str = "") -> str:
@@ -26,7 +28,8 @@ def _said(key: str, way: str = "") -> str:
 
 def _moved(key: str) -> dict[int, tuple[int, int]]:
     """Give each unit that is moved: its button, and which of its places to train it is."""
-    return {int(unit): (int(button), int(entry)) for unit, button, entry in _MOVE.findall(_said(key))}
+    found = _MOVE.finditer(_said(key))
+    return {int(move["unit"]): (int(move["button"]), int(move["entry"])) for move in found}
 
 
 # One of each kind: one place, two kinds of the unit, a second building.

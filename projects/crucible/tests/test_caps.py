@@ -80,7 +80,7 @@ def test_a_builder_who_works_faster_counts_toward_the_time_of_a_building() -> No
     fast = Effect("faster", stat="train_time", on=("House",), value=3.0)
     builder = Effect("times", stat="work_rate", on=("Builder",), value=1.6)
     found = capped(of(fast, fast, builder))
-    speed = together([each for each in found if each.what != str(ATTRIBUTES["work_rate"])])  # pyright: ignore[reportAttributeAccessIssue] only changes are there
+    speed = together([each for each in found if isinstance(each, Change) and each.what != str(ATTRIBUTES["work_rate"])])
     assert round(speed * 1 / 1.6, 3) >= round(1 - LIMITS.build_time_saved / 100, 3)
 
 
@@ -96,6 +96,11 @@ def test_the_civilizations_are_not_read_again_for_every_command(monkeypatch: pyt
     _ = capped(found)
     read: list[Path] = []
     real = loading._read  # pyright: ignore[reportPrivateUsage] what every reading of them goes through
-    monkeypatch.setattr(loading, "_read", lambda path: read.append(path) or real(path))
+
+    def noted(path: Path) -> object:
+        read.append(path)
+        return real(path)
+
+    monkeypatch.setattr(loading, "_read", noted)
     _ = capped(found)
     assert not read

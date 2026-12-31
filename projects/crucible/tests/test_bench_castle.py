@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 from bench_matches import GAME, repository
@@ -34,6 +35,10 @@ def _plan(*keys: str) -> CastlePlan:
 def _by_itself_plan(monkeypatch: pytest.MonkeyPatch) -> CastlePlan:
     monkeypatch.setattr(elite, "WAY", elite.BY_ITSELF)
     return _plan()
+
+
+def _planned(path: Path) -> CastlePlan:
+    return castle.from_stored(cast("castle.Stored", json.loads(path.read_text(encoding="utf-8"))))
 
 
 def _said(found: CastlePlan, change: Otherwise | None = None) -> dict[str, str]:
@@ -141,8 +146,12 @@ def test_the_commands_write_matches_and_read_them(tmp_path: Path, monkeypatch: p
 
     root, _ = repository(tmp_path / "repository")
     monkeypatch.setattr("crucible.bench.__main__.REPOSITORY", root)
-    monkeypatch.setattr("crucible.bench.__main__.Places", lambda at: Places(at, tmp_path / "data-written"))
-    found = castle.from_stored(json.loads(plans[0].read_text(encoding="utf-8")))
+
+    def places(at: Path) -> Places:
+        return Places(at, tmp_path / "data-written")
+
+    monkeypatch.setattr("crucible.bench.__main__.Places", places)
+    found = _planned(plans[0])
     result = tmp_path / "match.xsdat"
     _ = result.write_bytes(played(found))
 
@@ -153,7 +162,7 @@ def test_the_commands_write_matches_and_read_them(tmp_path: Path, monkeypatch: p
 def test_the_units_still_to_prove_are_put_two_in_a_match(tmp_path: Path) -> None:
     assert main(["castle", "--todo", "--out", str(tmp_path)]) == 0
 
-    plans = [castle.from_stored(json.loads(p.read_text(encoding="utf-8"))) for p in tmp_path.glob("*.plan.json")]
+    plans = [_planned(p) for p in tmp_path.glob("*.plan.json")]
     keys = [unit.key for plan in plans for unit in plan.units]
     assert len(set(keys)) == len(keys)
     assert AXEMAN in keys
@@ -169,7 +178,7 @@ def test_a_look_into_a_battle_says_whether_the_unit_came_and_writes_no_proof(
 ) -> None:
     assert main(["arrival", "--out", str(tmp_path)]) == 0
     plan = tmp_path / "canticle-bench-arrival-throwing_axeman.plan.json"
-    found = castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
+    found = _planned(plan)
     assert found.arrival
     assert (tmp_path / "canticle-bench-arrival-throwing_axeman.aoe2scenario").is_file()
     monkeypatch.setattr("crucible.bench.__main__.record", _never)
@@ -238,7 +247,7 @@ def test_a_unit_that_no_castle_trains_is_left_out() -> None:
 def _arrival(folder: Path) -> tuple[Path, CastlePlan]:
     assert main(["arrival", "bengalis/ratha", "--out", str(folder)]) == 0
     plan = folder / "canticle-bench-arrival-ratha.plan.json"
-    return plan, castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
+    return plan, _planned(plan)
 
 
 def test_the_battle_of_a_look_holds_the_borrowed_unit_and_takes_the_own_one(tmp_path: Path) -> None:
@@ -268,7 +277,7 @@ def test_a_look_judges_the_way_that_the_battle_was_given(
     plan, found = _arrival(tmp_path)
     result = tmp_path / "match.xsdat"
 
-    def by_way(_: str, stage: int, field: str, value: float) -> float:
+    def by_way(_: str, stage: int, field: str, _value: float) -> float:
         role = BY_ITSELF if way == elite.BY_ITSELF else BORROWED
         return working(role, stage, field)
 
@@ -291,19 +300,22 @@ def test_matches_for_chosen_units_do_not_take_the_names_of_the_usual_ones(tmp_pa
 def test_a_unit_that_is_not_given_is_in_no_match_for_proofs(tmp_path: Path) -> None:
     assert main(["castle", "--todo", "--out", str(tmp_path)]) == 0
 
-    plans = [castle.from_stored(json.loads(p.read_text(encoding="utf-8"))) for p in tmp_path.glob("*.plan.json")]
+    plans = [_planned(p) for p in tmp_path.glob("*.plan.json")]
     assert not {"goths/huskarl", "huns/tarkan"} & {unit.key for plan in plans for unit in plan.units}
 
 
 def test_the_match_for_the_held_units_tries_each_way_for_each_and_writes_no_proof_of_giving(tmp_path: Path) -> None:
     assert main(["castle", "--held", "--out", str(tmp_path)]) == 0
     (path,) = tmp_path.glob("*.plan.json")
-    found = castle.from_stored(json.loads(path.read_text(encoding="utf-8")))
+    found = _planned(path)
 
     tried = {(each.role, key) for each in found.holders if each.role in elite.TRIED for key in each.units}
     assert tried == {(way, key) for way in elite.TRIED for key in ("goths/huskarl", "huns/tarkan")}
     assert max(each.player for each in found.holders) <= 8
     assert {each.what for each in judge(found, read(played(found), found.mark))} == {PROVEN}
     places = _record(found, tmp_path / "read")
-    written = [json.loads(p.read_text(encoding="utf-8")) for p in (places.data / "proofs").glob("*.json")]
+    written = [
+        cast("dict[str, dict[str, object]]", json.loads(p.read_text(encoding="utf-8")))
+        for p in (places.data / "proofs").glob("*.json")
+    ]
     assert not [f for f in written for key in castle.HELD if "normal" in f.get(key, {})]

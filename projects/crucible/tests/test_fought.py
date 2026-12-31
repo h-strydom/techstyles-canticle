@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 from melee_battles import PRICES
@@ -50,7 +51,7 @@ def test_a_number_that_was_added_later_leaves_an_old_battle_as_it_is(tmp_path: P
 
 def test_a_save_from_before_the_battles_were_kept_gets_in(tmp_path: Path) -> None:
     save_file.write(Save(won=2), tmp_path / "save")
-    raw = json.loads((tmp_path / "save").read_text())
+    raw = cast("dict[str, object]", json.loads((tmp_path / "save").read_text()))
     del raw["battles"], raw["playing_as"]
     _ = (tmp_path / "save").write_text(json.dumps(raw))
     assert save_file.read(tmp_path / "save").save == Save(won=2)
