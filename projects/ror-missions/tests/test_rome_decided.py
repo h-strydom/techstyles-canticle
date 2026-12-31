@@ -85,7 +85,7 @@ def test_syracuse_is_won_by_the_legions_alone() -> None:
     assert not [each for each in objectives if "all enemies" in each]
 
 
-def test_the_roman_transport_of_tunis_has_its_warships_beside_it() -> None:
-    """Its sheet: "never sends a transport alone"."""
-    name, fleet = "the-first-punic-war-3", 3
+@pytest.mark.parametrize(("name", "fleet"), [("the-first-punic-war-2", 2), ("the-first-punic-war-3", 3)])
+def test_the_roman_transport_of_mylae_and_tunis_has_its_warships_beside_it(name: str, fleet: int) -> None:
+    """Mylae's source: warships come first, a transport behind them. Tunis: "never sends a transport alone"."""
     assert "gl-escort-far" in script_for(wanted(load(MISSIONS[name]), name, switched_on()), name, fleet)

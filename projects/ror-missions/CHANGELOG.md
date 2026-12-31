@@ -31,7 +31,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
 - The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
-- The Battle of Tunis: the Roman warships go with their transport.
+- The Battle of Mylae and The Battle of Tunis: the Roman warships go with their transport.
 - Crossing the Alps: your four far villagers join you only when you reach them.
 - Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon and The Coming of the Huns: you see what your allies see only after researching Writing.
 

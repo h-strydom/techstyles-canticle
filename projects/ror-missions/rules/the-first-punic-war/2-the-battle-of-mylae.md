@@ -98,4 +98,5 @@ Status: proposed
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
 - Both towns build a lost Barracks or Dock again. While the Romans have no transport, a warship is trained only with 300 wood: a ship costs less than a transport, so their Docks would spend the wood first. Farms wait in the same way.
 - The objective of the other way to win counts the two opponents that are gone.
+- **The warships go with the transport** (4394), as the source says: warships first, a transport behind them.
 - **The first landing** comes at minute 14 on Moderate and not at minute 10 (our choice, 4394): you start in the Tool Age, and the owner had landings too early in Yamato.
