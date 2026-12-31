@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 
 STARTS, BYTES = 50, 200 * 1024 * 1024
-STEM = re.compile(r"\d{8}-\d{6}-\d+-(canticle|crucible|take)(-[\w.]+)?")
+STEM = re.compile(r"\d{8}-\d{6}-\d+-(canticle|crucible|take)(-[\w.-]+)?")
 
 
 def starts(folder: Path) -> dict[str, list[Path]]:

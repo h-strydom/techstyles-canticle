@@ -20,7 +20,7 @@ def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def _start(folder: Path) -> Path:
-    file = logbook.start("crucible", folder, "7")
+    file = logbook.start("crucible", folder, "1192-3bfc7fd5")
     assert file
     return file
 
@@ -78,7 +78,7 @@ def test_a_folder_that_fails_costs_nothing_and_is_copied_to_later(tmp_path: Path
     first = _start(tmp_path / "logs")
     book.close()
     shared.unlink()
-    second = logbook.start("canticle", tmp_path / "logs", "7")
+    second = logbook.start("canticle", tmp_path / "logs", "1192-packed")
     assert second
     book.close()
 
@@ -99,15 +99,15 @@ def test_a_folder_that_gives_no_answer_counts_as_not_writable(monkeypatch: pytes
 
 def test_only_our_oldest_starts_go(tmp_path: Path) -> None:
     for number in range(4):
-        _ = (tmp_path / f"2026010{number + 1}-000000-1-crucible-7.log").write_text("x", encoding="utf-8")
-    (tmp_path / "20260101-000000-1-crucible-7").mkdir()
+        _ = (tmp_path / f"2026010{number + 1}-000000-1-crucible-1192-3bfc7fd5.log").write_text("x", encoding="utf-8")
+    (tmp_path / "20260101-000000-1-crucible-1192-3bfc7fd5").mkdir()
     _ = (tmp_path / "notes.log").write_text("not ours", encoding="utf-8")
 
     kept.prune(tmp_path, most=2)
 
     assert sorted(each.name for each in tmp_path.iterdir()) == [
-        "20260103-000000-1-crucible-7.log",
-        "20260104-000000-1-crucible-7.log",
+        "20260103-000000-1-crucible-1192-3bfc7fd5.log",
+        "20260104-000000-1-crucible-1192-3bfc7fd5.log",
         "notes.log",
     ]
 
