@@ -22,6 +22,7 @@ from crucible import window
 from crucible.melee import field_map, pool, save_file
 from crucible.melee.pool import Pool
 from crucible.melee.save import Save
+from crucible.mixing.model import Mixing
 from crucible.mixing.stock import Stock
 from crucible.run import crown, progress
 from crucible.run.rules import Rules
@@ -145,9 +146,26 @@ def test_a_lost_art_is_an_edit_of_the_civilization(
 def test_a_swap_of_an_achievement_comes_on_top_of_what_was_bought(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, achieved=("patchwork",))
+    others = Mixing(civ="Britons", main="Britons", unlocked=("Franks", "Goths", "Celts", "Mongols", "Vikings"))
+    game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, achieved=("patchwork",), mixing=others)
 
-    assert game.table.your_civs()["limit"] == 3  # the unit, the bought civ bonus and the earned one
+    assert _bonuses_swapped(game) == 2  # the bought civ bonus and the earned one
+
+
+def _bonuses_swapped(game: Game) -> int:
+    """Swap every civ bonus that the table lets you swap, and count them."""
+    swapped = 0
+    for place in [each for each in _listed(game.table.your_civs(), "places") if each["kind"] == "bonus"]:
+        options = _listed(game.table.options(cast("str", place["key"])), "options")
+        if fits := [each for each in options if not (each["lock"] or each["own"] or each["current"])]:
+            fits.sort(key=lambda each: cast("int", each["cost"]))  # the room has to take both
+            _ = game.table.swap(cast("str", place["key"]), cast("str", fits[0]["key"]))
+            swapped += 1
+    return swapped
+
+
+def _listed(answer: Mapping[str, object], name: str) -> list[dict[str, object]]:
+    return cast("list[dict[str, object]]", answer[name])
 
 
 @pytest.mark.parametrize("branch", ["crown_shop", "achievements"])

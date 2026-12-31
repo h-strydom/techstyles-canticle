@@ -116,6 +116,11 @@ class Melee:
             self._unwritten = ""
 
     @property
+    def path(self) -> Path:
+        """The file of the open save."""
+        return self._path
+
+    @property
     def session(self) -> Session:
         """The one wait for the game of this save."""
         return self._session

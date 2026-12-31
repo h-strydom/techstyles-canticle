@@ -9,7 +9,7 @@ from typing import cast
 import logbook
 
 _REFUSALS = ("said", "error", "notice", "empty", "problem")
-_POLLED = ("match", "view")  # asked every second: written when the answer changes
+_POLLED = ("match", "run_match", "view")  # asked every second: written when the answer changes
 _SLOW = 1.0  # seconds
 
 Method = Callable[..., object]

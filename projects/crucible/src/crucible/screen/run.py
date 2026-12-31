@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import final
 
+from crucible import melee_log
 from crucible.civs.load import load
 from crucible.give.later import own_units
 from crucible.goals import GOALS
@@ -365,6 +366,7 @@ class RunTable:
             return self._refused(str(error))
         self._pretended = None
         self._written = found, mine
+        melee_log.going_out(started.run.mark, found, mine, self._table.path)
         self._put(started)
         waiting = result.waiting(found.difficulty, sample=self._sample)
         if started.run.redone == run_before:
@@ -412,6 +414,7 @@ class RunTable:
 
         self._write(count)
         before, after, rewards = counted[-1]
+        melee_log.settled(run.mark, won, rewards, self._table.path)
         fallen, on_top = result.split(run.battles[run.stage].enemies, rewards)
         if after.run is None:
             title = "The run is won" if won else "The run is lost"

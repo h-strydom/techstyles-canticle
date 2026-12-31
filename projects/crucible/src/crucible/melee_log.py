@@ -12,9 +12,10 @@ import logbook
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours
+from crucible.run.model import Run
 
 # Told by events of their own, or too long for a line.
-_OWN_EVENTS = ("current", "previous", "playing", "battles", "played")
+_OWN_EVENTS = ("current", "previous", "playing", "battles", "played", "run")
 
 
 def _whole(value: object) -> logbook.Whole:
@@ -84,8 +85,25 @@ def opened(path: Path, save: Save, problem: str) -> None:
     )
 
 
+def _run_changed(before: Run | None, after: Run | None) -> None:
+    """Say what of the run changed: what was rolled, whole, and each choice."""
+    if after is None:
+        logbook.event("run ended", theme=before.theme if before else "")
+        return
+    if before is None or before.seed != after.seed:
+        logbook.event("run rolled", seed=after.seed, theme=after.theme, rolled=_whole(asdict(after)))
+        return
+    for name in (each.name for each in fields(Run)):
+        had = cast("object", getattr(before, name))
+        has = cast("object", getattr(after, name))
+        if had != has:
+            logbook.event("run changed", field=name, before=_whole(had), now=_whole(has))
+
+
 def changed(before: Save, after: Save) -> None:
     """Say what of the save changed: pay, purchases, swaps."""
+    if before.run != after.run:
+        _run_changed(before.run, after.run)
     for each in fields(Save):
         had = cast("object", getattr(before, each.name))
         has = cast("object", getattr(after, each.name))
