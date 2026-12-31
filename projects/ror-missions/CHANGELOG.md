@@ -20,6 +20,11 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Fixed
+
+- Removing or updating a campaign keeps a copy only if you changed a file, and clears away earlier needless copies.
+- `uv run canticle remove` says first what it removed.
+
 ## 1130 - 2026-12-31
 
 ### Added
