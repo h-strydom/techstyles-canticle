@@ -26,6 +26,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - `uv run canticle logs FOLDER` has a copy of the logs put into another folder too.
 - `uv run canticle status` says how much is kept in `canticle-kept`.
 
+### Changed
+
+- Glory of Greece, Voices of Babylon and Yamato are on the mod site; subscribe there to play them.
+
 ### Fixed
 
 - Removing or updating a campaign keeps a copy only if you changed a file, and clears away earlier needless copies.
