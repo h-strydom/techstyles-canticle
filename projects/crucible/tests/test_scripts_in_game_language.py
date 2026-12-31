@@ -89,10 +89,15 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     assert "const int cCrucibleLimit = 200;" in said
     caps_of = [scenario.player_manager.players[PlayerId(n)].population_cap for n in range(1, players + 1)]
     assert caps_of == [100, *[200] * (players - 1)]
-    # Yours come in this order, age by age: the swapped unit, what was bought, then the modifiers of the battle.
+    # Yours come in this order, age by age: the swapped unit, what was bought, then the modifiers of the battle. What
+    # adds to the price of a research comes before all of its age, so that every discount reaches it.
     catalogue = civs.load()
     you = made.players[0]
     wanted = [*you.commands, *(command for effect in you.effects for command in commands(catalogue, effect))]
-    changes = sorted((each for each in wanted if isinstance(each, Change)), key=lambda each: each.age)
-    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1\);", said)
+    changes = sorted(
+        (each for each in wanted if isinstance(each, Change)),
+        key=lambda each: (each.age, not (each.effect == "cModifyTech" and each.what.startswith("cAttrAdd"))),
+    )
+    once = "\n".join(re.findall(r"void crucibleGive1Age\d+Part\d+\(\) \{(.*?)\n\}", said, re.DOTALL))
+    given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1\);", once)
     assert given == [(each.effect, str(each.target), each.what) for each in changes]
