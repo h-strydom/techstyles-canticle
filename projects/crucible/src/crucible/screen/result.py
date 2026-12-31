@@ -48,6 +48,13 @@ def counted(mark: int, won: bool, said: View) -> progress.Result:
     )
 
 
+def came(rewards: Sequence[Reward], *, sample: bool) -> Match:
+    """Say which items came that a battle had paid before there was a list of items."""
+    title = "Your item has come" if len(rewards) == 1 else "Your items have come"
+    lines = ("Paid to you before there was a list of items.",)
+    return Match("owed", sample, title, lines, paid=tuple(map(paid, rewards)))
+
+
 def waiting(difficulty: str, *, sample: bool) -> Match:
     """Say what to do in the game."""
     how = "In the game, open Single Player, Scenario, pick canticle-crucible and start it."

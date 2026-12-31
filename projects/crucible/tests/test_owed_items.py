@@ -8,9 +8,10 @@ from itertools import count
 from pathlib import Path
 
 from melee_battles import PRICES
+from test_melee_save import rolled
 from test_screen import DUELS, FRANKS
 
-from crucible.melee import items, save_file
+from crucible.melee import items, progress, save_file
 from crucible.melee.items import Item
 from crucible.melee.save import Save
 from crucible.saves import transfer
@@ -72,11 +73,38 @@ def test_each_is_drawn_once_and_belongs_to_the_player(tmp_path: Path) -> None:
     assert (early.items, early.owned) == (after.items, after.owned)
 
 
+def test_with_few_items_on_offer_they_stay_owed(tmp_path: Path) -> None:
+    # Sure draws would pile onto the few, and make Legendaries of them.
+    before = old()
+    assert opened(tmp_path / "a", before, LIST[:2]).kept().items == before.items
+    enough = items.load().rules.owed_from
+    assert opened(tmp_path / "b", before, LIST[: enough - 1]).kept().items == before.items
+    assert all(each.id for each in opened(tmp_path / "c", before, LIST[:enough]).kept().items)
+
+
 def test_an_item_that_nothing_can_take_stays_owed_and_pays_no_shards(tmp_path: Path) -> None:
-    only = LIST[:1]
-    before = replace(old(), owned={only[0].id: only[0].versions[-1]})
-    after = opened(tmp_path, before, only).kept()
+    offered = LIST[: items.load().rules.owed_from]
+    before = replace(old(), owned={each.id: each.versions[-1] for each in offered})
+    after = opened(tmp_path, before, offered).kept()
     assert (after.items, after.purse, after.owned) == (before.items, before.purse, before.owned)
+
+
+def test_the_player_is_told_once_which_items_came(tmp_path: Path) -> None:
+    table = opened(tmp_path, old(), LIST)
+    said = table.match()
+    names = items.by_name(items.load())
+    assert [each.name for each in said.paid] == [names[each.id].name for each in table.kept().items]
+    assert table.match() == said  # until it is answered
+    assert table.seen().state == "none"
+    assert table.match().state == "none"
+    again = desk_with(tmp_path, LIST)
+    assert again.open(Shelf(tmp_path).names()[0]).opened
+    assert again.table().match().state == "none"
+
+
+def test_a_battle_that_is_out_is_told_of_first(tmp_path: Path) -> None:
+    table = opened(tmp_path, progress.start(rolled(old(), 9)), LIST)
+    assert table.match().state != "owed"  # another save asks this to learn whether the game is free
 
 
 def test_the_program_offers_nothing_unproven_to_an_owed_item(tmp_path: Path) -> None:
