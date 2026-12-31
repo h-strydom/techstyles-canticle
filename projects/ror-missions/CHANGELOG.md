@@ -27,6 +27,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Fujiwara Revolts: each kind of building to destroy has its own objective and counter.
 - Caesar's Revenge: the objective says that one of the Cilician Docks does not count.
 - The Battle of the Metaurus: the objective names both enemies, who count only when defeated.
+- All missions: no small plants stand on the faces and top edges of cliffs.
 
 ### Fixed
 
