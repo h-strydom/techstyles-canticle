@@ -1,6 +1,8 @@
 {
  "made_up": "The items of the owner's old Crucible, worded anew. The numbers and odds are guesses. An item is offered to a player only with a proof for every rarity, and only if the script can give all that it does.",
  "slots": 1,
+ "owed_from": 20,
+ "owed_from_why": "An item that 1214 paid is drawn only once this many are offered. Its draw is a sure one, so with few on offer the draws would pile onto them: 2 offered and 10 owed make two Legendaries every time, against 0.12 with ordinary draws, and 0.24 at 28 offered.",
  "odds": {"easiest": [60, 30, 9, 1, 0, 0], "standard": [45, 37, 15, 3, 0, 0], "moderate": [30, 38, 24, 7, 1, 0], "hard": [15, 33, 33, 15, 3, 1], "hardest": [5, 23, 36, 25, 8, 3], "extreme": [0, 12, 33, 33, 15, 7]},
  "potential_odds": {"each": 3, "most": 30},
  "duplicate": {"normal": 2, "magic": 4, "rare": 8, "epic": 15, "legendary": 30, "unique": 40},

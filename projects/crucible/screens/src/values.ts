@@ -7,7 +7,7 @@ const isMuch = oneOf("", "a little", "plainly", "a lot");
 
 const isRewardKind = oneOf("glory", "shard", "crown", "item");
 
-const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void");
+const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void", "owed");
 
 const isKind = oneOf("uu", "ut", "bonus", "team");
 

@@ -71,6 +71,7 @@ class Rules:
     potential_odds: Mapping[str, int]  # "each" percent of Normal and Magic move up for a level of Potential, "most"
     duplicate: Mapping[str, int]  # Shards for an item that cannot be got
     improve: Mapping[str, int]  # Shards to reach a rarity
+    owed_from: int  # so many are offered before an owed item is drawn
 
 
 @dataclass(frozen=True)
@@ -159,6 +160,7 @@ class _File(TypedDict):
     potential_odds: dict[str, int]
     duplicate: dict[str, int]
     improve: dict[str, int]
+    owed_from: int
     types: dict[str, dict[str, _Line]]
     items: list[_Item]
     uniques: list[_Unique]
@@ -188,6 +190,7 @@ def load(path: Path = FILE, proofs: Path = PROOFS) -> Listed:
         raw["potential_odds"],
         raw["duplicate"],
         raw["improve"],
+        raw["owed_from"],
     )
     types = {kind: {key: _line(line) for key, line in lines.items()} for kind, lines in raw["types"].items()}
     found = [

@@ -149,6 +149,7 @@ class Desk:
                 return self.home(f"This save cannot be opened. {problem}")
             table = self._of(name)
             _ = table.label(table.kept().name, _now())
+            table.draw_owed()
             self._current = name
             return self.home(opened=True)
 

@@ -5,6 +5,7 @@ Such an item has a seed, a difficulty and a Potential, and no `id`. It stays so 
 
 from dataclasses import replace
 
+from crucible.melee import items
 from crucible.melee.items import Item
 from crucible.melee.model import Item as Drawn
 from crucible.melee.pay import Reward
@@ -22,6 +23,8 @@ def draw_owed(save: Save, offered: tuple[Item, ...]) -> Save:
 
     It is written where the save names it, among the items and in what its battle paid, so it is drawn only once.
     """
+    if len(offered) < items.load().rules.owed_from:  # sure draws would pile onto the few
+        return save
     held, battles = list(save.items), list(save.battles)
     for place, owed in enumerate(held):
         if owed.id:
@@ -33,3 +36,9 @@ def draw_owed(save: Save, offered: tuple[Item, ...]) -> Save:
         held[place], save = drawn, replace(save, owned=owned)
         battles = [replace(battle, paid=_named(battle.paid, owed, drawn)) for battle in battles]
     return replace(save, items=tuple(held), battles=tuple(battles))
+
+
+def came(before: Save, after: Save) -> tuple[Reward, ...]:
+    """Give the items that the draw brought, as a battle pays them."""
+    drawn = zip(before.items, after.items, strict=True)
+    return tuple(Reward("item", 1, item=new) for old, new in drawn if old != new)

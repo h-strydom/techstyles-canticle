@@ -10,7 +10,7 @@ from typing import Literal
 Much = Literal["", "a little", "plainly", "a lot"]
 RewardKind = Literal["glory", "shard", "crown", "item"]
 # "refused" cannot be played yet; "void" ended without a result; "none" means that no battle is out.
-MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void"]
+MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void", "owed"]
 Pretended = Literal["won", "lost", "gave up", "no result"]
 
 

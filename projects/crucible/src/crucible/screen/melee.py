@@ -16,7 +16,7 @@ from crucible.melee.entries import ALL, entries
 from crucible.melee.fought import Taken, Worn
 from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
-from crucible.melee.owed import draw_owed
+from crucible.melee.owed import came, draw_owed
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
@@ -60,15 +60,13 @@ class Melee:
         melee_log.opened(path, self._save, self._notice)
         self._unwritten = ""  # why the last write failed
         self._writable = loaded.save is not None
-        # Made-up data offers the whole list, which must not decide what a real save owns.
-        if not sample and (drawn := draw_owed(self._save, items)) != self._save:
-            self._keep(drawn)
         shown = self._save.current or self._save.previous
         self._difficulty = shown.difficulty if shown else FIRST_DIFFICULTY
         self._cards = Cards(pool, prices)
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
+        self._came: Match | None = None  # owed items that were drawn, until the player has seen which
         self._written: Yours | None = None  # what the battle that is out was written with, as far as we know
         self._fought: Rolled | None = None  # the battle of that result, to be played again if wanted
         self._left: View | None = None  # what the game said at an end without a winner
@@ -137,6 +135,21 @@ class Melee:
     def kept(self) -> Save:
         """Give the save as it is now."""
         return self._save
+
+    def draw_owed(self) -> None:
+        """Draw the items that are owed, when the player opens the save, and keep what has to be said of them."""
+        with self._lock:
+            # Made-up data offers the whole list, which must not decide what a real save owns.
+            drawn = self._save if self._sample else draw_owed(self._save, self._items)
+            if drawn == self._save:
+                return
+            self._came = result.came(came(self._save, drawn), sample=self._sample)
+            self._keep(drawn)
+
+    def _answer(self) -> Match:
+        """Say how the battle stands, and where there is nothing to say of one, what else waits to be seen."""
+        now = self._match()
+        return self._came if self._came and now.state == "none" else now
 
     def _shows_runs(self, save: Save) -> bool:
         """Say whether the runs have a page. One that has begun, or left an item to pick, is never out of sight."""
@@ -417,13 +430,16 @@ class Melee:
     def match(self) -> Match:
         """Say how the battle that is out stands. A result is paid the first time that it is seen."""
         with self._lock:
-            return self._match()
+            return self._answer()
 
     def seen(self) -> Match:
         """Let go of a result that the player has seen."""
         with self._lock:
-            self._end = None
-            return self._match()
+            if self._end:
+                self._end = None
+            else:
+                self._came = None
+            return self._answer()
 
     def put_back(self) -> None:
         """Let go of a result, and put its battle on the table to be played again."""
@@ -441,7 +457,7 @@ class Melee:
                 return now
             self._keep(replace(self._save, playing=None))
             self._session.forget()
-            return self._match()
+            return self._answer()
 
     def _match(self) -> Match:
         self._left = None

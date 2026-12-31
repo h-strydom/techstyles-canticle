@@ -21,14 +21,17 @@ function paid({ kind, amount, name }: Match["paid"][number]): Paid {
 const ON_TOP = ["For the win", "And once more"];
 
 /* Each fallen enemy with what he paid, then what came on top for the win. */
-export function rows({ fallen, paid: won }: Match): Payout[] {
+export function rows({ state, fallen, paid: won }: Match): Payout[] {
   return [
     ...fallen.map((each) => ({
       who: `${each.civ} fell`,
       enemy: { name: each.civ, art: civArt(each.art) },
       paid: paid(each.paid),
     })),
-    ...won.map((one, index) => ({ who: ON_TOP[index] ?? "For the win", paid: paid(one) })),
+    ...won.map((one, index) => ({
+      who: state === "owed" ? "Owed to you" : (ON_TOP[index] ?? "For the win"),
+      paid: paid(one),
+    })),
   ];
 }
 
@@ -91,6 +94,9 @@ function Actions({ match, melee }: { match: Match; melee: Melee }): ReactNode {
       </>
     );
   }
+  if (match.state === "owed") {
+    return <Button label="Continue" first={true} onPress={melee.close} />;
+  }
   return (
     <>
       <Button label="Back to the table" look="quiet" onPress={melee.close} />
@@ -106,8 +112,10 @@ export function MatchDialog({ melee }: { melee: Melee }): ReactNode {
     return null;
   }
   const out = match.state === "waiting" || match.state === "playing";
-  // A result has to be answered: its battle is gone from the table either way.
-  const how = match.state === "won" || match.state === "lost" ? { mustAnswer: true as const } : { onClose: close };
+  // A result has to be answered: its battle is gone from the table either way. So have items that came, which are
+  // told only here.
+  const told = match.state === "won" || match.state === "lost" || match.state === "owed";
+  const how = told ? { mustAnswer: true as const } : { onClose: close };
   return (
     <Dialog
       // A result is a new dialog, so that the focus goes to what can be done with it.

@@ -110,8 +110,9 @@ export function useMelee(door: Door): Melee {
   };
   const close = (): void => {
     shut();
-    // A paid battle is gone from the table: the core lets go of it and rolls the next one.
-    if (isPaid(shown)) {
+    // A paid battle is gone from the table: the core lets go of it and rolls the next one. Items that came are
+    // told once, and the core lets go of them the same way.
+    if (isPaid(shown) || shown?.state === "owed") {
       run(door.seen(), answer);
       run(door.screen(), show);
     }

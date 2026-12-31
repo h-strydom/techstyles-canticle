@@ -200,3 +200,28 @@ test("your civilisation on the table names what you wear", async () => {
   await until(() => document.querySelector(".side-own") !== null);
   expect(document.querySelector(".side-own")?.textContent).toContain("Boots of the Scout");
 });
+
+test("items that came since the last time are named, once, and answered", async () => {
+  const came: Match = {
+    ...NONE,
+    state: "owed",
+    title: "Your item has come",
+    paid: [{ kind: "item", amount: 1, name: "Boots of the Scout" }],
+  };
+  let seen = 0;
+  const door = {
+    ...doorWith(false),
+    match: async () => came,
+    seen: async () => {
+      seen += 1;
+      return NONE;
+    },
+  };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(() => document.querySelector("dialog") !== null);
+  expect(document.querySelector("dialog")?.textContent).toContain("Boots of the Scout");
+  await press([...document.querySelectorAll<HTMLElement>("dialog button")].at(-1) ?? document.body);
+  expect(seen).toBe(1);
+  expect(document.querySelector("dialog")).toBeNull();
+});
