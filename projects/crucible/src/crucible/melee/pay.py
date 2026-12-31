@@ -9,7 +9,6 @@ less, also when the enemies fight each other. The same battle always pays the sa
 
 import math
 import random
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
@@ -45,17 +44,13 @@ def _alone(rolled: Rolled, prices: Prices) -> float:
     return max(worth(replace(rolled, enemies=(enemy,)), prices) for enemy in rolled.enemies)
 
 
-def _regional(found: Reward, rolled: Rolled, prices: Prices, what: str) -> list[Reward]:
-    """Let some of the Shards of a draw count for any civilization of the region instead."""
+def _regional(found: Reward, rolled: Rolled, prices: Prices, what: str) -> Reward:
+    """Let some draws of Shards count for any civilization of the region instead."""
     origin = origins().get(found.civ) if found.kind == "shards" else None
-    if origin is None:  # made-up battles have civilizations of no region
-        return [found]
     split = _random(rolled, f"{what}:region")  # leaves what is drawn as it was
-    parts = Counter(split.random() < prices.region_chance for _ in range(found.amount))
-    return [
-        replace(found, kind="region", amount=amount, civ=origin.region) if regional else replace(found, amount=amount)
-        for regional, amount in sorted(parts.items())
-    ]
+    if origin is None or split.random() >= prices.region_chance:  # made-up battles have civilizations of no region
+        return found
+    return replace(found, kind="region", civ=origin.region)
 
 
 def _drawn(  # noqa: PLR0913 what one draw is made of, each named
@@ -81,7 +76,7 @@ def lost(rolled: Rolled, prices: Prices, *, defeated: Sequence[bool] = ()) -> li
     for place, (enemy, fell) in enumerate(zip(rolled.enemies, defeated, strict=False)):
         if fell:
             drawn = _drawn(rolled, prices, weights, _random(rolled, str(place)), civ=enemy.civ, value=share)
-            found += _regional(replace(drawn, by=place), rolled, prices, str(place))
+            found.append(_regional(replace(drawn, by=place), rolled, prices, str(place)))
     return found
 
 
@@ -95,5 +90,5 @@ def won(rolled: Rolled, prices: Prices, *, dry: int = 0) -> list[Reward]:
         rng = _random(rolled, what)
         civ = rng.choice(rolled.enemies).civ
         drawn = _drawn(rolled, prices, weights, rng, civ=civ, value=_alone(rolled, prices))
-        found += _regional(drawn, rolled, prices, what)
+        found.append(_regional(drawn, rolled, prices, what))
     return found

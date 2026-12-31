@@ -10,7 +10,7 @@ from test_saves import desk_of, saved
 
 from crucible.civs.origins import origins
 from crucible.melee.model import Enemy
-from crucible.melee.pay import won
+from crucible.melee.pay import lost, won
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError, unlock
 from crucible.mixing.have import owned
@@ -84,3 +84,11 @@ def test_the_store_unlocks_in_the_open_save_and_an_export_takes_it_along(tmp_pat
     assert bought.owned == 2
     assert "Franks" in owned(saved(tmp_path, name).mixing)
     assert "Franks" in owned(transfer.read(desk.export(name).text).mixing)
+
+
+def test_a_draw_that_goes_to_the_region_stays_one_line_of_the_pay() -> None:
+    every = replace(PRICES, region_chance=1.0)
+    for rolled in (battle(1), battle(4)):
+        fell = [True] * len(rolled.enemies)
+        assert len(won(rolled, every)) == len(won(rolled, replace(PRICES, region_chance=0.0)))
+        assert [each.by for each in lost(rolled, every, defeated=fell)] == list(range(len(rolled.enemies)))
