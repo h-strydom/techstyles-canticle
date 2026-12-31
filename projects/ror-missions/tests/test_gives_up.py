@@ -732,3 +732,27 @@ def test_a_last_attack_ends_ten_minutes_after_it_left_whatever_happens(changes: 
     played.run(text, 1500)
     assert played.gone_at is not None
     assert 600 <= played.gone_at - 600 <= 610
+
+
+FISHING_BOAT = str(rome_id("Fishing Boat"))
+DOCKS = (45, 47, 51, 133)  # One for each age.
+TRAINS_BOATS = ("glory-of-greece-5", 3)  # Fishing Boat stands among those whom his script trains.
+
+
+# The owner: "fishing ships shouldn't keep them in the game if there's no dock". Who has a villager stays for him.
+def test_without_a_dock_his_fishing_ships_are_nobody() -> None:
+    after = _gone_after(_lost(buildings=TOWN_AND_BARRACKS, units={FISHING_BOAT: 3}))
+    assert after is not None
+    assert after <= AT_ONCE
+
+
+@pytest.mark.parametrize("dock", DOCKS)
+def test_with_a_dock_of_any_age_they_keep_him(dock: int) -> None:
+    buildings = TOWN_AND_BARRACKS | {str(dock): 1}
+    assert _gone_after(_lost(buildings=buildings, units={FISHING_BOAT: 3})) is None
+
+
+def test_who_trains_fishing_ships_is_not_held_to_have_soldiers_in_them() -> None:
+    played = _Player(units={FISHING_BOAT: 3})
+    played.run(_script(*TRAINS_BOATS), 900)
+    assert played.gone_at is not None
