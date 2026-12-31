@@ -10,12 +10,12 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
 from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, joins_later, reach, stay
 from ror_missions.goals import PERSONS
-from ror_missions.marching import march
+from ror_missions.marching import breaches_walls, in_front, march
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
-from ror_missions.our_scripts import Rules, script
+from ror_missions.our_scripts import Rules
 from ror_missions.overdue import a_few_go, no_wait_with_a_wonder
 from ror_missions.raids import takes_all
 from ror_missions.rally import Door
@@ -576,8 +576,8 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         _turns(rules, leads, rival)
     tour(rules, attack)
     yield "\n".join(rules.lines)
-    yield script("general/wave")
-    yield script(FIGHTS[how])
+    breaches = breaches_walls(attack, settings)
+    yield from in_front(FIGHTS[how], breaches=breaches)
     rules.lines = []
     if attack.get("waits"):
         heading(rules)
@@ -591,4 +591,4 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         reach(rules)
     yield "\n".join(rules.lines)
     siege = bool(attack.get("siege") or attack.get("wall_siege")) or brings_siege(settings)
-    yield march(attack, siege=siege, breaches="calls" not in settings)  # The calls have the goals of a breach.
+    yield march(attack, siege=siege, breaches=breaches)

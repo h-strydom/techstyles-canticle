@@ -1,0 +1,37 @@
+; Says in the chat when a breach begins, on which piece, and what the piece has left. Only the walled test maps have
+; this part (walled.py).
+(defconst gl-report-hp 447)
+(defconst gl-report-told 448)
+(defconst gl-report-y 462)  ; The second number of the point gl-breach-x.
+
+(defrule
+    (true)
+=>
+    (set-goal gl-report-told 0)
+    (disable-self)
+)
+
+(defrule
+    (goal gl-breach-has 1)
+    (goal gl-report-told 0)
+=>
+    (up-chat-data-to-all "breach-x=%d" g: gl-breach-x)
+    (up-chat-data-to-all "breach-y=%d" g: gl-report-y)
+    (up-chat-data-to-all "breach-hp=%d" g: gl-breach-hp)
+    (up-modify-goal gl-report-hp g:= gl-breach-hp)
+    (set-goal gl-report-told 1)
+)
+
+(defrule
+    (goal gl-breach-has 1)
+    (up-compare-goal gl-breach-hp g:!= gl-report-hp)
+=>
+    (up-chat-data-to-all "breach-hp=%d" g: gl-breach-hp)
+    (up-modify-goal gl-report-hp g:= gl-breach-hp)
+)
+
+(defrule
+    (goal gl-breach-has 0)
+=>
+    (set-goal gl-report-told 0)
+)

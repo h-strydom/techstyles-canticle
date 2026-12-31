@@ -1,9 +1,20 @@
 """Gives the orders of a wave on the way: its goal, the walls before it and whoever stands."""
 
 from ror_missions.our_scripts import script
-from ror_missions.settings import Attack
+from ror_missions.settings import Attack, Settings
 
 FIRST_ABILITY = "; The first ability of every opponent."
+
+
+def breaches_walls(attack: Attack, settings: Settings) -> bool:
+    """Say whether his waves break walls: they march by land to a goal. The calls have the goals of a breach."""
+    return not attack.get("how") and "follows" not in attack and "calls" not in settings
+
+
+def in_front(fight: str, *, breaches: bool) -> list[str]:
+    """Give the parts that pick the targets of a wave on the way. A breach stands before what they order."""
+    hold = [script("general/breach-hold")] if breaches else []
+    return [script("general/wave"), *hold, script(fight)]
 
 
 def march(attack: Attack, *, siege: bool, breaches: bool = False) -> str:
