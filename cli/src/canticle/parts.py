@@ -12,6 +12,13 @@ class Thing:
     title: str
     finished: bool = True
     published: bool = False  # On the mod site, where the player can subscribe to it.
+    testing: bool = False  # Not finished, and there to be tried.
+
+    @property
+    def note(self) -> str:
+        if self.finished:
+            return ""
+        return " (for testing)" if self.testing else " (unfinished)"
 
     @property
     def name(self) -> str:

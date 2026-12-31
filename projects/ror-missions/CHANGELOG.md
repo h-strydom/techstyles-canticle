@@ -20,6 +20,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Added
+
+- The menu lists The Rise of Rome, Ave Caesar, Imperium Romanum, Enemies of Rome and The First Punic War as for testing.
+
 ### Changed
 
 - All missions: no small plants stand on the faces and top edges of cliffs.
@@ -29,11 +33,20 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Fujiwara Revolts: each kind of building to destroy has its own objective and counter.
 - Caesar's Revenge: the objective says that one of the Cilician Docks does not count.
 - The Battle of the Metaurus: the objective names both enemies, who count only when defeated.
+- `git take` also updates an unfinished campaign that you installed.
+- The Birth of Rome: the Campanians first attack at minute 15 on Moderate and 11:15 on Hard.
+- Pyrrhus of Epirus and The Battle of Mylae: the first landing comes at minute 14 on Moderate, 10:30 on Hard.
+- Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
+- The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
+- The Battle of Mylae and The Battle of Tunis: the Roman warships go with their transport.
+- Crossing the Alps: your four far villagers join you only when you reach them.
+- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon and The Coming of the Huns: you see what your allies see only after researching Writing.
 
 ### Fixed
 
 - A new wave forgets that the last one stood still or found nobody.
 - A wave beside an open way through a wall goes in without attacking the wall first.
+- The Roman campaigns: a message says why when you lose somebody or a building that you need.
 
 ## 1214 - 2026-12-31
 

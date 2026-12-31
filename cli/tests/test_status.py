@@ -47,3 +47,8 @@ def test_the_copies_that_are_kept_aside_are_counted_and_measured(tmp_path: Path)
     (line,) = [each for each in old_copies(tmp_path) if each]
     assert line.startswith("2 ")
     assert "2.0 MB" in line
+
+
+def test_a_campaign_for_testing_has_its_own_line_also_when_it_is_nowhere() -> None:
+    lines = table([State(Thing("Crete", finished=False)), State(Thing("Ave Caesar", finished=False, testing=True))])
+    assert any("Ave Caesar" in line and "for testing" in line for line in lines)

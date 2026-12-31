@@ -403,7 +403,7 @@ def _ways(original: Original, reader: Reader, also: list[int], otherwise: Ends) 
     strict = asks_for_everything(original) and bool(person.conditions)
     if not can_build(original):
         return
-    wanted = asks_for_conquest(original) and not must_build(original)
+    wanted = asks_for_conquest(original) and not (must_build(original) or otherwise.get("only the goals"))
     if wanted and enemies(original) and not says_the_same(original) and not strict:
         yield Way(person, _defeats(enemies(original)))
     if also:
