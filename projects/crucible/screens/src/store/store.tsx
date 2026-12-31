@@ -4,17 +4,20 @@ import { ArtNotice } from "../art-notice.tsx";
 import type { Door } from "../door.ts";
 import type { Entry } from "../values.ts";
 import { Civilisations } from "./civilisations.tsx";
+import { CrownShopPage } from "./crowns.tsx";
 import { GloryStore } from "./glory.tsx";
 
-type Page = "civilisations" | "glory";
+type Page = "civilisations" | "glory" | "crown_shop";
 
 const PAGES: { page: Page; label: string }[] = [
   { page: "civilisations", label: "Civilisations" },
   { page: "glory", label: "Glory Store" },
+  { page: "crown_shop", label: "Crown Shop" },
 ];
 
-/** The Store of the open save, with a menu of its own. It has the pages that there is something to buy on: the
- * Crown Shop is not built, so it has no entry. */
+const SHOWN = { civilisations: Civilisations, glory: GloryStore, crown_shop: CrownShopPage };
+
+/** The Store of the open save, with a menu of its own. It has the pages that there is something to buy on. */
 export function Store({
   door,
   entries,
@@ -35,6 +38,7 @@ export function Store({
       opened("store", page);
     }
   }, [unseen, page, opened]);
+  const Shown = SHOWN[page];
   const menu = there.map((each): MenuEntry => {
     const fresh = entries.some((entry) => entry.id === each.page && entry.new);
     return { label: each.label, fresh, current: page === each.page, onOpen: () => setPage(each.page) };
@@ -47,7 +51,7 @@ export function Store({
       last={{ label: "Back", onOpen: back }}
       foot={<ArtNotice />}
     >
-      {page === "civilisations" ? <Civilisations door={door} /> : <GloryStore door={door} />}
+      <Shown door={door} />
     </Frame>
   );
 }

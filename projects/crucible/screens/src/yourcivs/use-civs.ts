@@ -8,6 +8,8 @@ export interface Civs {
   options: (place: string) => readonly Option[] | null;
   choose: (civ: string) => void;
   swap: (place: string, key: string) => Promise<boolean>;
+  twice: (place: string) => void;
+  lostArt: (name: string) => void;
   setAge: (place: string, age: string) => void;
   setVersion: (place: string, version: string) => void;
   improve: (place: string) => void;
@@ -47,6 +49,8 @@ export function useCivs(door: Door, open: string): Held {
       load: () => act(door.yourCivs()),
       choose: (civ: string) => void act(door.chooseCiv(civ)),
       swap: (place: string, key: string) => act(door.swap(place, key)),
+      twice: (place: string) => void act(door.twice(place)),
+      lostArt: (name: string) => void act(door.lostArt(name)),
       setAge: (place: string, age: string) => void act(door.setAge(place, age)),
       setVersion: (place: string, version: string) => void act(door.setVersion(place, version)),
       improve: (place: string) => void act(door.improve(place)),

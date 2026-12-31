@@ -95,7 +95,7 @@ def _todo(catalogue: Catalogue) -> list[str]:
         f"{key}:{version}"
         for key, piece in catalogue.pieces.items()
         if piece.civ != items.CIV
-        for version in (*piece.versions, *((REMOVED,) if piece.slot != "team" else ()))
+        for version in (*piece.versions, REMOVED)
         if proof_fault(catalogue, piece, version, REPOSITORY)
     ]
 
@@ -341,11 +341,7 @@ def main(arguments: list[str] | None = None) -> int:
         return _castle(civilizations, found)
     wanted = cast("list[str]", found["pieces"])
     if found["removals"]:
-        wanted = [
-            f"{key}:{REMOVED}"
-            for key, piece in catalogue.pieces.items()
-            if piece.slot != "team" and piece.civ != items.CIV
-        ]
+        wanted = [f"{key}:{REMOVED}" for key, piece in catalogue.pieces.items() if piece.civ != items.CIV]
     if found["items"]:
         wanted = wanted or _items(catalogue)
     if found["todo"]:

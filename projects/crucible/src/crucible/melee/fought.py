@@ -38,6 +38,7 @@ class Taken(Record):
     map: str = ""
     king_draws: int = 0  # more draws that a King that you kill pays; 0 without the bonus for it
     worn: tuple[Worn, ...] = ()
+    lost: str = ""  # the Lost Art that was added
 
 
 @dataclass(frozen=True)
@@ -53,3 +54,7 @@ class Fought(Record):
     report: int = 0  # the version of the report; 0 when the game told nothing
     length: int | None = None  # game seconds
     players: tuple[Tally, ...] = ()  # you, then your ally, then the enemies
+    run: int = 0  # the seed of the Crucible run it was part of; 0 in the Grand Melee
+    cleared: bool = False  # the win that finished that run
+    easiest: str = ""  # with `cleared`: the lowest difficulty that any win of the run counts as
+    played_on: str = ""  # of a run: what was chosen in the game, which All In does not pay by

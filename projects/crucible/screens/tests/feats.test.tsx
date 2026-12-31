@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { App } from "../src/app.tsx";
 import type { Door } from "../src/door.ts";
-import type { FeatCard, FeatsPage, Match, Screen } from "../src/values.ts";
+import type { FeatCard, FeatsPage, GoalCard, Match, Screen } from "../src/values.ts";
 import { button, press, until } from "./drive.ts";
 import { saveCalls } from "./home.ts";
 
@@ -25,7 +25,18 @@ const card = (name: string, more: Partial<FeatCard> = {}): FeatCard => ({
 const PAGE: FeatsPage = {
   feats: [card("Victor", { reached: 2 }), card("Streak", { reached: 4, pays: 0 })],
   civs: Array.from({ length: 30 }, (_, at) => card(`Civ ${at}`, { sign: "shard", reached: 0 })),
+  achievements: [],
 };
+
+const goal = (name: string, tier: number, done = false): GoalCard => ({
+  name,
+  art: "",
+  tier,
+  text: `${name} text`,
+  buff: "+1 thing",
+  done,
+  waits: false,
+});
 
 const screen = (feats: boolean): Screen => ({
   sample: false,
@@ -90,6 +101,8 @@ function doorWith(feats: boolean): Door {
     chooseCiv: never,
     options: never,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
     setVersion: never,
     improve: never,
@@ -142,4 +155,37 @@ test("there are two tabs, and the civilisations go over pages", async () => {
   expect(cards()).toHaveLength(24);
   await press(button("Next page"));
   expect(cards()).toHaveLength(6);
+});
+
+test("the achievements stand in four tiers, each in its own column", async () => {
+  const achievements = [goal("Plain", 0, true), goal("Steep", 3), goal("Second", 0)];
+  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(entry);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  expect(tabs()).toHaveLength(3);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")].map(
+    (each) => each.querySelector("b")?.textContent ?? "",
+  );
+  expect(places).toHaveLength(24);
+  expect([places[0], places[3], places[4]]).toEqual(["Plain", "Steep", "Second"]);
+  expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
+});
+
+test("a done achievement whose buff no match has shown says so only on its buff", async () => {
+  const achievements = [{ ...goal("Waiting", 0, true), waits: true }, goal("Plain", 0, true)];
+  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(entry);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")];
+  expect(places[0]?.querySelector(".goal-done")?.textContent).toBe(places[4]?.querySelector(".goal-done")?.textContent);
+  expect(places[0]?.querySelector('[role="tooltip"]')).not.toBeNull();
+  expect(places[4]?.querySelector('[role="tooltip"]')).toBeNull();
 });

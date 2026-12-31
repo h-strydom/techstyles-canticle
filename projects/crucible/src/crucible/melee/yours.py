@@ -7,7 +7,7 @@ from crucible.civs.model import Effect, Piece
 from crucible.give.later import units_of
 from crucible.give.model import Command
 from crucible.melee.fought import Swapped
-from crucible.mixing.gifts import gifts
+from crucible.mixing.gifts import gifts, team_taken
 from crucible.mixing.have import main_civ
 from crucible.mixing.model import FIRST, Mixing
 from crucible.mixing.places import standing
@@ -27,6 +27,8 @@ class Yours:
     builds: tuple[str, ...] = ()
     wild: tuple[str, ...] = ()
     effects: tuple[Effect, ...] = ()  # of the items that are worn
+    lost: str = ""  # the Lost Art
+    team_taken: tuple[Command, ...] = ()  # those of `commands` that take your own team bonus from your allies
 
     @property
     def changed(self) -> int:
@@ -41,7 +43,8 @@ def yours(mixing: Mixing, stock: Stock | None) -> Yours:
     mix = mixing.of(main_civ(mixing))
     places = standing(stock, mixing, mix)
     swaps = tuple(Swapped(each.own.key, each.piece.key, each.version) for each in places if each.changed)
-    return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps)
+    taken = tuple(team_taken(stock, mixing, mix))
+    return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps, lost=mix.lost, team_taken=taken)
 
 
 def _own_unit(civ: str) -> Piece | None:

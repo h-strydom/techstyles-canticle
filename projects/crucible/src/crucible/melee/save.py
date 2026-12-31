@@ -34,6 +34,7 @@ class Save(Record):
         default_factory=dict[str, int]
     )  # levels bought in the Glory Store, or of Crown upgrades
     mastered: tuple[str, ...] = ()  # those that are mastered besides
+    refunded: int = 0  # the level of Second Thoughts at which the Glory Store was last refunded
     opened: tuple[str, ...] = ()  # entries of the menus that the player has opened, which carry no mark any more
     mixing: Mixing = field(default_factory=Mixing)
     run: Run | None = None  # the Crucible run that is open
@@ -44,3 +45,5 @@ class Save(Record):
     feats_paid: Mapping[str, tuple[int, ...]] = field(default_factory=dict[str, tuple[int, ...]])  # steps, by feat
     runs_started: int = 0  # Crucible runs, which `runs` cannot tell: it holds those that wait
     runs_finished: int = 0  # of them, those that were won to the end
+    run_battles: tuple[Fought, ...] = ()  # of the Crucible; the feats and History read `battles` alone
+    achieved: tuple[str, ...] = ()  # achievements that were met

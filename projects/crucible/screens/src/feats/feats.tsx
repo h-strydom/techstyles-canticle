@@ -1,15 +1,17 @@
-/* The feats of the open save, on two tabs: those of all play, and one for each civilisation. */
+/* The feats of the open save: those of all play, one for each civilisation, and the achievements. */
 import { type ReactNode, useEffect, useState } from "react";
 import { Heading, Pager, Tabs } from "interface";
 import type { Door } from "../door.ts";
 import type { FeatCard, FeatsPage } from "../values.ts";
 import { Card } from "./card.tsx";
+import { Goals } from "./goals.tsx";
 import "./feats.css";
 
 const ROOM = 24;
 const TABS = [
   { id: "feats", name: "Feats" },
   { id: "civs", name: "By civilisation" },
+  { id: "achievements", name: "Achievements" },
 ] as const;
 
 function Grid({ cards, page }: { cards: readonly FeatCard[]; page: number }): ReactNode {
@@ -26,26 +28,38 @@ function Grid({ cards, page }: { cards: readonly FeatCard[]; page: number }): Re
   );
 }
 
+function total(found: FeatsPage, tab: keyof FeatsPage): string {
+  if (tab === "achievements") {
+    return `${found.achievements.filter((one) => one.done).length} of ${found.achievements.length} done`;
+  }
+  return `${found[tab].reduce((sum, one) => sum + one.reached, 0)} done`;
+}
+
 function Lists({ found }: { found: FeatsPage }): ReactNode {
   const [tab, setTab] = useState<keyof FeatsPage>("feats");
   const [page, setPage] = useState(0);
-  const cards = found[tab];
   return (
     <>
       <Heading title="Feats">
-        <b className="feat-total">{`${cards.reduce((sum, one) => sum + one.reached, 0)} done`}</b>
+        <b className="feat-total">{total(found, tab)}</b>
       </Heading>
       <Tabs
         label="Kinds of feats"
-        tabs={TABS}
+        tabs={found.achievements.length === 0 ? TABS.slice(0, 2) : TABS}
         open={tab}
         onOpen={(open) => {
           setTab(open);
           setPage(0);
         }}
       />
-      <Grid cards={cards} page={page} />
-      <Pager page={page} pages={Math.ceil(cards.length / ROOM)} onPage={setPage} />
+      {tab === "achievements" ? (
+        <Goals goals={found.achievements} />
+      ) : (
+        <>
+          <Grid cards={found[tab]} page={page} />
+          <Pager page={page} pages={Math.ceil(found[tab].length / ROOM)} onPage={setPage} />
+        </>
+      )}
     </>
   );
 }

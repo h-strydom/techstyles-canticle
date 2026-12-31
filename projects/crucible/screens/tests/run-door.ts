@@ -47,6 +47,7 @@ export const PAGE: RunPage = {
   action: "Start the run",
   brings_item: true,
   prizes: 0,
+  crown: [],
 };
 
 export const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
@@ -69,6 +70,7 @@ export function runDoor(page: RunPage = PAGE, more: Partial<RunDoor> = {}): RunD
     difficulty: shown,
     pick: shown,
     claim: shown,
+    crown: shown,
     play: none,
     match: none,
     seen: none,

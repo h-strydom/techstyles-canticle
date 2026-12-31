@@ -110,9 +110,19 @@ def test_a_save_of_the_version_before_is_kept_aside(tmp_path: Path) -> None:
     assert list(tmp_path.glob("save.json.old-*"))
 
 
-def test_the_team_bonus_stays(made_up: Stock) -> None:
-    with pytest.raises(ValueError, match="fit"):
+def test_the_team_bonus_stays_until_its_removal_was_seen(made_up: Stock) -> None:
+    with pytest.raises(ValueError, match="keep their own"):
         _ = change.swap(Save(), made_up, ALL, "britons/range_work", "franks/knight_sight")
+
+
+def test_a_swapped_team_bonus_is_taken_from_the_allies_too_and_the_new_one_is_theirs() -> None:
+    every = stock.unproven(REAL)
+    swapped = change.swap(Save(), every, ALL, "britons/range_work", "franks/knight_sight")
+
+    found = given(every, swapped)
+
+    assert found
+    assert all(each.shared for each in found)
 
 
 def test_a_technology_keeps_to_its_age_below_the_exchange(made_up: Stock) -> None:

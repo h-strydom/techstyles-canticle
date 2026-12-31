@@ -6,6 +6,7 @@ from crucible.melee.fought import Fought, Swapped, Taken, Worn
 from crucible.melee.items import RARITIES
 from crucible.melee.model import Item
 from crucible.melee.pay import Reward
+from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.report import Tally
 
@@ -48,6 +49,7 @@ class StoredTaken(TypedDict):
     map: str
     king_draws: NotRequired[int]
     worn: NotRequired[list[_Worn]]  # nor one from before there were items
+    lost: NotRequired[str]  # nor one from before the Crown Shop
 
 
 class _Tally(TypedDict):
@@ -67,6 +69,10 @@ class StoredFought(TypedDict):
     report: int
     length: NotRequired[int | None]
     players: list[_Tally]
+    run: NotRequired[int]
+    cleared: NotRequired[bool]
+    easiest: NotRequired[str]
+    played_on: NotRequired[str]
 
 
 def item(raw: StoredItem) -> Item:
@@ -81,7 +87,7 @@ def taken(raw: StoredTaken) -> Taken:
     """Convert what a battle had besides its roll."""
     swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
     worn = tuple(Worn(str(w["item"]), str(w["rarity"])) for w in raw.get("worn", []))
-    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn)
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn, str(raw.get("lost", "")))
 
 
 def _reward(raw: _Reward) -> Reward:
@@ -106,6 +112,12 @@ def _tally(raw: _Tally) -> Tally:
     )
 
 
+def _difficulty(raw: str) -> str:
+    if raw not in ("", *DIFFICULTIES):
+        raise ValueError(f"No difficulty {raw}.")
+    return raw
+
+
 def fought(raw: StoredFought) -> Fought:
     """Convert each value, as for all of the save."""
     length = raw.get("length")
@@ -119,4 +131,8 @@ def fought(raw: StoredFought) -> Fought:
         report=int(raw["report"]),
         length=None if length is None else int(length),
         players=tuple(_tally(each) for each in raw["players"]),
+        run=int(raw.get("run", 0)),
+        cleared=bool(raw.get("cleared", False)),
+        easiest=_difficulty(raw.get("easiest", "")),
+        played_on=_difficulty(raw.get("played_on", "")),
     )

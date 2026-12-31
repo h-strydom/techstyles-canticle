@@ -1,5 +1,7 @@
 """The one way from a rolled battle to the game. What cannot be written yet is refused here, in a plain sentence."""
 
+from dataclasses import replace
+
 from crucible.battle import Battle, Player
 from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Effect
@@ -7,6 +9,7 @@ from crucible.field import NOBODY, YOU, Kind
 from crucible.give.able import why_not
 from crucible.give.commands import numbers_of
 from crucible.give.later import concrete
+from crucible.give.model import Change, Command
 from crucible.goals import KING
 from crucible.king import KingBonus
 from crucible.melee import field_map
@@ -61,8 +64,20 @@ def _one_way(catalogue: Catalogue, effects: tuple[Effect, ...]) -> tuple[Effect,
     return tuple(e for e in effects if e.do != "gold_into" or not gold & set(numbers_of(catalogue, e)))
 
 
-def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -> Battle:
+def _commands(mine: Yours, ally: str) -> tuple[Command, ...]:
+    """Give your commands. An ally of your own civilization keeps the team bonus that it has by itself."""
+    if ally != mine.civ:
+        return mine.commands
+    return tuple(
+        replace(each, shared=False) if isinstance(each, Change) and each in mine.team_taken else each
+        for each in mine.commands
+    )
+
+
+def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None, ally_as: Yours | None = None) -> Battle:
     """Return the battle that the game gets for this roll: the players in the order of the card, you first.
+
+    `ally_as` is your version of the civilization that the ally plays (Kindred Banners).
 
     Raises:
         CannotPlayError: a modifier cannot be given, or two cannot go together.
@@ -71,14 +86,16 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
     spec = field_map.spec(found)
     everyone = _effects(catalogue, pool, found.globals)
     teams = iter(spec.teams[1:])
-    ally = (Player(found.ally, next(teams), everyone),) if found.ally else ()
+    borrowed = ally_as.commands if ally_as else ()
+    ally = (Player(found.ally, next(teams), everyone, borrowed),) if found.ally else ()
     enemies = tuple(
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )
     mine = mine or Yours()
     held = tuple(sorted(found.boons, key=lambda each: each.id))  # the same Boons give the same, however they came
     boons = concrete(catalogue, _effects(catalogue, pool, held), mine.civ, castle_units(mine), found.seed)
-    you = Player(mine.civ, 1, _one_way(catalogue, (*everyone, *boons, *mine.effects)), mine.commands)
+    commands = _commands(mine, found.ally)
+    you = Player(mine.civ, 1, _one_way(catalogue, (*everyone, *boons, *mine.effects)), commands)
     hunted = found.side is Side.APART and found.goal == KING.id
     return Battle(
         seed=found.seed,

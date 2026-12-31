@@ -62,6 +62,25 @@ function Versions({ place, civs }: { place: Place; civs: Civs }): ReactNode {
   );
 }
 
+/* Twice Blessed: one bonus counts twice. */
+function Twice({ place, civs }: { place: Place; civs: Civs }): ReactNode {
+  if (place.double === "") {
+    return null;
+  }
+  return (
+    <div className="yc-ages">
+      <Choice
+        look="yc-age"
+        off={place.double_lock !== ""}
+        tip={place.double_lock === "" ? undefined : { title: place.double_lock }}
+        onPick={() => civs.twice(place.key)}
+      >
+        {place.double}
+      </Choice>
+    </div>
+  );
+}
+
 function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civs }): ReactNode {
   const { next } = place;
   return (
@@ -71,6 +90,7 @@ function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: 
         {place.name === "" ? null : <b>{place.name}</b>} {place.text}
       </p>
       <Pips tiers={place.tiers} level={place.level} />
+      <Twice place={place} civs={civs} />
       <Versions place={place} civs={civs} />
       {next === null ? null : (
         <>
@@ -125,7 +145,7 @@ function Piece({
 }
 
 /* What the button says: why the piece cannot go in, or what a press does. */
-function lockWords(option: Option | undefined): [boolean, string] {
+function lockWords(option: Option | undefined, added: boolean): [boolean, string] {
   if (option === undefined) {
     return [true, "Nothing that fits"];
   }
@@ -135,7 +155,8 @@ function lockWords(option: Option | undefined): [boolean, string] {
   if (option.lock !== "") {
     return [true, option.lock];
   }
-  return [false, option.own ? "Put the civ's own back" : "Lock in"];
+  const back = added ? "Take it out" : "Put the civ's own back";
+  return [false, option.own ? back : "Lock in"];
 }
 
 type SwapProps = { place: Place; yours: YourCivs; options: readonly Option[]; civs: Civs; onBack: () => void };
@@ -154,7 +175,7 @@ function Swap({ place, yours, options, civs, onBack }: SwapProps): ReactNode {
     mine.find((each) => each.current) ??
     mine.find((each) => each.lock === "") ??
     mine[0];
-  const [off, words] = lockWords(current);
+  const [off, words] = lockWords(current, place.added);
   const long = mine.reduce((sum, each) => sum + each.text.length, 0) > LONG;
   const lockIn = (): void => {
     if (current !== undefined) {

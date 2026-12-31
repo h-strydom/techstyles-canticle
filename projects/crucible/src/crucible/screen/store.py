@@ -2,12 +2,12 @@
 
 from crucible.civs import load as civs
 from crucible.civs.origins import origins
-from crucible.melee import glory
+from crucible.melee import crown, glory
 from crucible.melee.save import Save
 from crucible.melee.unlock import held
 from crucible.mixing.have import main_civ, owned
 from crucible.screen import choose
-from crucible.screen.values import CivCard, Glory, Offer, Shop, Topic, Upgrade
+from crucible.screen.values import CivCard, CrownShop, CrownUpgrade, Glory, Offer, Shop, Topic, Upgrade
 
 
 def _short(card: CivCard) -> CivCard:
@@ -64,6 +64,7 @@ def _spelled(*said: str) -> tuple[str, ...]:
 
 
 def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
+    more = glory.earned(save).upgrades.get(upgrade.id, 0)
     at, price = glory.level(save, upgrade), glory.cost(save, upgrade, sample=sample)
     lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
     mastery = upgrade.mastery
@@ -75,8 +76,8 @@ def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
         upgrade.art,
         at,
         upgrade.top or 0,
-        upgrade.said(at) if at or upgrade.base else "",
-        upgrade.said(at + 1) if at != upgrade.top and price is not None else "",
+        upgrade.said(at, more) if at or more or upgrade.base else "",
+        upgrade.said(at + 1, more) if at != upgrade.top and price is not None else "",
         price or 0,
         _action(save, upgrade, price),
         lock if price is not None else "You have all of it",
@@ -91,3 +92,44 @@ def glory_store(save: Save, said: str = "", *, sample: bool = False) -> Glory:
     """Give what the store offers, as the player has it. `said` is told to him once."""
     offered = tuple(_upgrade(save, each, sample=sample) for each in glory.offered(save, sample=sample))
     return Glory(offered, save.purse.get("glory", 0), said)
+
+
+_NEXT_RUN = "From your next run"
+
+
+def _waits_for_a_run(save: Save, upgrade: crown.Upgrade, at: int) -> bool:
+    """Say whether the open run has this upgrade lower: it keeps the levels that it was opened with."""
+    return upgrade.tab == "runs" and save.run is not None and at > save.run.upgrades.get(upgrade.id, 0)
+
+
+def _crown(save: Save, upgrade: crown.Upgrade, usable: crown.Usable, *, sample: bool) -> CrownUpgrade:
+    at, price = crown.level(save, upgrade.id), crown.cost(save, upgrade, usable, sample=sample)
+    action = "Buy" if at == 0 else "Raise"
+    if price is None:
+        action, lock = "At its highest", "You have all of it"
+    else:
+        lock = "" if price <= save.purse.get("crowns", 0) else "Not enough Crowns"
+    refund = crown.refund_of(save) if upgrade.id == crown.REFUNDS else 0
+    return CrownUpgrade(
+        upgrade.id,
+        upgrade.tab,
+        upgrade.name,
+        upgrade.art,
+        at,
+        upgrade.top,
+        upgrade.levels[at - 1] if at else "",
+        upgrade.levels[at] if at < upgrade.top and price is not None else "",
+        price or 0,
+        action,
+        lock,
+        upgrade.levels,
+        refund,
+        _NEXT_RUN if _waits_for_a_run(save, upgrade, at) else "",
+    )
+
+
+def crown_shop(save: Save, usable: crown.Usable, said: str = "", *, sample: bool = False) -> CrownShop:
+    """Give what the Crown Shop offers, as the player has it. `said` is told to him once."""
+    offered = tuple(_crown(save, each, usable, sample=sample) for each in crown.offered(save, usable, sample=sample))
+    tabs = tuple(Topic(name, (key,)) for key, name in crown.TABS.items() if any(each.tab == key for each in offered))
+    return CrownShop(tabs, offered, save.purse.get("crowns", 0), said)

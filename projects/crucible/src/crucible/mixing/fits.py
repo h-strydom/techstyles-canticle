@@ -3,7 +3,7 @@
 from crucible.civs.model import Piece
 from crucible.give.buttons import clash
 from crucible.give.take import effects_of
-from crucible.mixing.places import Place
+from crucible.mixing.places import Place, brought
 from crucible.mixing.stock import Stock
 from crucible.mixing.use import useless
 
@@ -23,5 +23,4 @@ def refused(stock: Stock, places: tuple[Place, ...], slot: Place, piece: Piece, 
     if said := useless(stock, civ, others, piece, version):
         return said
     # An own piece that stays is on the buttons of the game. Only what is brought shares the free one.
-    brought = [e for each in others if each.piece.key != each.own.key for e in effects_of(each.piece, each.version)]
-    return clash(stock.catalogue, [*brought, *effects_of(piece, version)])
+    return clash(stock.catalogue, [*brought(others), *effects_of(piece, version)])

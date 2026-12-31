@@ -35,7 +35,7 @@ _FROM_ONE = ("monk_heal",)
 RAISE = "cRaiseResource"  # ours: set the resource to the value where it is below it
 _CARRIED = "all buildings"  # An attack class that is added only to units that the data says have it (F-0011).
 # What the script does nothing for: the map gives the first when it is drawn and the scenario the others.
-ELSEWHERE = ("no_woods", "start_age", "relics_at_home")
+ELSEWHERE = ("no_woods", "start_age", "relics_at_home", "relic_in_monastery")
 _UNITS = ("train", "forbid", "keep_off", "gold_only", "gold_into", "elite")  # what names units and buildings
 _NO_VALUE = (*_UNITS, "forbid_research", "no_elite", "no_woods")
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}

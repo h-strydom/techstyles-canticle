@@ -80,7 +80,7 @@ def fits(rules: Rules, found: Rolled) -> bool:
     return all(suits(offered[each.id], found) for each in found.globals if offered[each.id].plan)
 
 
-MOST_OF_A_MAP = 2  # in one run
+MOST_OF_A_MAP = 3  # in a deal: as many as Home Ground asks for. A swap that the player buys is not limited.
 
 
 def map_of(found: Rolled) -> str:
@@ -91,7 +91,7 @@ def map_of(found: Rolled) -> str:
 def breaks(battles: Sequence[Rolled], place: int, name: str) -> tuple[bool, bool]:
     """Say how much the map `name` at `place` would go against the others of the run, the worse first.
 
-    A map comes at most twice, and not twice in a row where another is possible.
+    A map comes at most `MOST_OF_A_MAP` times, and not twice in a row where another is possible.
     """
     others = [map_of(each) for number, each in enumerate(battles) if number != place]
     beside = {map_of(battles[number]) for number in (place - 1, place + 1) if 0 <= number < len(battles)}

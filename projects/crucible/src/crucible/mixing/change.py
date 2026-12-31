@@ -17,7 +17,7 @@ from crucible.mixing.facts import Facts
 from crucible.mixing.fits import refused
 from crucible.mixing.have import Have, main_civ
 from crucible.mixing.model import Mix, Mixing, Moved, Swap
-from crucible.mixing.places import FIXED, Place, best, standing
+from crucible.mixing.places import Place, best, standing
 from crucible.mixing.stock import Stock
 from crucible.mixing.versions import owned, taking
 
@@ -82,7 +82,8 @@ def _with(stock: Stock, have: Have, mixing: Mixing, base: str, key: str) -> Mix:
     # Another technology undoes an exchange of the ages, which would leave two of one age.
     if slot.own.slot == "technology" and have.levels.unique_techs < ANY_AGE:
         moved = ()
-    swapped = replace(mix, swaps=swaps if key == base else (*swaps, Swap(base, key)), moved=moved)
+    twice = "" if mix.twice == base else mix.twice  # what counted twice leaves with its piece
+    swapped = replace(mix, swaps=swaps if key == base else (*swaps, Swap(base, key)), moved=moved, twice=twice)
     return taking(swapped, base, VERSIONS[0])  # What comes into a place comes in Normal.
 
 
@@ -118,7 +119,7 @@ def swap(save: Save, stock: Stock, have: Have, base: str, key: str) -> Save:
     slot = _place(stock, save.mixing, base)
     if key != base:
         piece = stock.catalogue.piece(key)
-        if slot.own.slot in FIXED or piece.civ == save.mixing.civ or piece.slot != slot.own.slot:
+        if piece.civ == save.mixing.civ or piece.slot != slot.own.slot:
             raise ValueError("That piece does not fit there.")
         if said := lock(stock, have, save.mixing, base, key):
             raise ValueError(said)
@@ -154,13 +155,21 @@ def set_age(save: Save, stock: Stock, have: Have, base: str, age: str) -> Save:
         ValueError: it has no age, or the player cannot move it.
     """
     slot = _place(stock, save.mixing, base)
-    if slot.own.slot != "technology" or age not in AGES or slot.held:
+    if slot.own.slot != "technology" or age not in AGES or slot.held or slot.added:
         raise ValueError("Only a unique tech has an age.")
     if slot.own.slot not in have.places:
         raise ValueError(NOT_OPEN)
-    mix = _aged(stock, save.mixing, _exchanged(stock, have, save.mixing, slot, age))
-    if said := limits.not_open(have, standing(stock, save.mixing, mix), slot.own.slot):
+    ages = _exchanged(stock, have, save.mixing, slot, age)
+    mix = _aged(stock, save.mixing, ages)
+    now = places(stock, save.mixing, save.mixing.civ)
+    # What the level does not allow is said first, as if every technology could be delivered.
+    shown = replace(stock, offered=stock.offered | {(each.piece.key, each.version) for each in now})
+    if said := limits.not_open(have, standing(shown, save.mixing, mix), slot.own.slot):
         raise ValueError(said)
+    for each in now:
+        moved = ages.get(each.own.key, each.piece.age) != each.piece.age
+        if moved and (each.piece.key, each.version) not in stock.offered:
+            raise ValueError(UNSEEN)  # in another age the script gives it
     return _kept(save, mix)
 
 

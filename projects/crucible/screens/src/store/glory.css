@@ -28,8 +28,19 @@
   border: var(--line-strong) solid var(--edge);
 }
 /* One width for every price, so that the blocks beside it are one length on every tile. */
-.ware-corner:has(i) {
+.ware-corner:has(i, img) {
   min-width: var(--ware-price);
+}
+/* The crown is a picture, and no tile may draw it as it draws the picture of an upgrade. */
+.wallet img.crown-sign,
+.price img.crown-sign,
+.ware .ware-corner img.crown-sign {
+  grid-area: auto;
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+  border: 0;
+  object-fit: contain;
+  background: none;
 }
 .glory-blocks {
   width: 100%;

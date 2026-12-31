@@ -16,6 +16,7 @@ TARGET = Path(__file__).parents[3] / "screens" / "src" / "values.ts"
 ROOTS = (
     *(values.Screen, values.Match, values.Home, values.Export, values.Choice, values.Shop),
     values.Glory,
+    values.CrownShop,
     values.History,
     values.FeatsPage,
     values.ItemsPage,
@@ -32,15 +33,16 @@ NAMED: dict[str, object] = {
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
 CHECKS = (
     *("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Options", "Glory", "History", "ItemsPage"),
+    "CrownShop",
     *("RunPage", "FeatsPage"),
 )
 TYPES = (
     *("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export", "Choice", "CivCard", "Shop"),
     *("Offer", "YourCivs", "Place", "Option", "YourCiv", "Level"),
-    *("Glory", "Upgrade", "Entry"),
+    *("Glory", "Upgrade", "CrownShop", "CrownUpgrade", "Entry"),
     *("History", "Past", "Figure", "Group", "ItemsPage", "ItemCard"),
     *("RunPage", "RunBattle", "RunBoon", "RunTheme"),
-    *("FeatCard", "FeatsPage"),
+    *("FeatCard", "GoalCard", "FeatsPage"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

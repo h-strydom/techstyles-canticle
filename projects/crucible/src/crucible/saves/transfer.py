@@ -161,7 +161,7 @@ def _battle(rolled: Rolled) -> bool:
 def _possible(save: Save) -> bool:
     """Say whether the numbers that the program counts with are those of a game."""
     run = save.run
-    past = (each.rolled for each in save.battles)
+    past = (each.rolled for each in (*save.battles, *save.run_battles))
     battles = [
         each for each in (save.current, save.previous, save.playing, *(run.battles if run else ()), *past) if each
     ]
@@ -170,6 +170,7 @@ def _possible(save: Save) -> bool:
         0 <= save.potential_max <= MAX_POTENTIAL
         and all(map(_battle, battles))
         and _modifiers(cards, 0)
+        and (run is None or 0 <= run.extra_boons <= MAX_UPGRADE_LEVEL)
         and all(
             0 <= level <= MAX_UPGRADE_LEVEL
             for level in (*save.upgrades.values(), *(run.upgrades.values() if run else ()))
@@ -206,7 +207,7 @@ def _checked(content: bytes) -> tuple[Save, bool]:
         raise RefusedError(DAMAGED) from error
     if save is None or refused:
         raise RefusedError(refused)
-    if not _possible(save) or not all(map(_bounded, save.battles)):
+    if not _possible(save) or not all(map(_bounded, (*save.battles, *save.run_battles))):
         raise RefusedError(DAMAGED)
     return save, lapsed
 

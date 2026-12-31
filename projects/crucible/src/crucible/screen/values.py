@@ -313,6 +313,9 @@ class Place:
     age: str
     next: Raise | None
     owned: tuple[Owned, ...]
+    added: bool  # beside the own ones, as Second Guard and Team Bonus allow it
+    double: str  # what the button for Twice Blessed says, or nothing where there is none
+    double_lock: str
 
 
 @dataclass(frozen=True)
@@ -327,6 +330,15 @@ class YourCiv:
     units: str
     techs: str
     team: str
+
+
+@dataclass(frozen=True)
+class LostArt:
+    """The Lost Art of a civilization. `why` says why none can be picked, or nothing."""
+
+    why: str
+    picked: str
+    choices: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -345,7 +357,7 @@ class YourCivs:
     shards: int
     any_age: bool
     places: tuple[Place, ...]
-    lost_art: str
+    lost_art: LostArt
 
 
 @dataclass(frozen=True)
@@ -404,6 +416,38 @@ class Glory:
 
     upgrades: tuple[Upgrade, ...]
     glory: int
+    said: str
+
+
+@dataclass(frozen=True)
+class CrownUpgrade:
+    """An upgrade of the Crown Shop. `every` says what each level gives, `now` is empty before the first and
+    `after` at the highest. `refund` is the Glory that it would pay back now, or 0.
+    """
+
+    id: str
+    tab: str
+    name: str
+    art: str
+    level: int
+    max: int
+    now: str
+    after: str
+    price: int
+    action: str
+    lock: str
+    every: tuple[str, ...]
+    refund: int
+    note: str = ""  # when what was bought holds, where that is not at once
+
+
+@dataclass(frozen=True)
+class CrownShop:
+    """The page Crown Shop. A tab is its name and, as its one line, its id."""
+
+    tabs: tuple[Topic, ...]
+    upgrades: tuple[CrownUpgrade, ...]
+    crowns: int
     said: str
 
 
@@ -511,8 +555,22 @@ class FeatCard:
 
 
 @dataclass(frozen=True)
+class GoalCard:
+    """One achievement. `tier` goes from 0, easy, to 3, extreme. `waits`: done, but no battle gives its buff yet."""
+
+    name: str
+    art: str
+    tier: int
+    text: str
+    buff: str
+    done: bool
+    waits: bool
+
+
+@dataclass(frozen=True)
 class FeatsPage:
-    """The feats of the open save, and those of the civilisations."""
+    """The feats of the open save, those of the civilisations, and the achievements that it can work on."""
 
     feats: tuple[FeatCard, ...]
     civs: tuple[FeatCard, ...]
+    achievements: tuple[GoalCard, ...]

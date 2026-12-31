@@ -63,17 +63,19 @@ The packed program has no result files. `crucible-pack` checks every proof again
 
 ## Feats and achievements
 
-The rules are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
+The feats are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
 
 | What | How |
 |---|---|
 | Feat | Steps of one number of all kept battles, and one feat for each civilisation: its wins. A step pays Glory, or for a civilisation its Shards |
 | Paid | With the result that reaches it, once. The save keeps the steps that were paid, so one put into the list later pays too. `pay.earned` names what one result paid, for the dialog at its end, and `pay.standing` how each feat stands |
 | The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and pays it with the next result |
-| Page | In the menu once a battle has a result: the feats, and one tab by civilisation, for those that can be played or were won with. A feat of runs comes with the first run, one of items with the first item. Achievements have no tab until one pays. Its pictures are in `borrowed/game-art/feats/`, `modes/` and `signs/` |
-| Achievement | A condition on the battles, in four tiers, in `data/achievements.json`. It pays nothing yet |
+| Page | In the menu once a battle has a result: the feats, a tab by civilisation, and the achievements in four tiers. A feat of runs comes with the first run, one of items with the first item. Pictures are in `borrowed/game-art/feats/`, `modes/`, `signs/`, `store/` and `boons/` |
+| Achievement | A goal on the kept battles, run battles included, met once: `src/crucible/achievements/`, the list in its `data/achievements.json`. One that asks for a number or a run that cannot be had yet is not shown |
+| Its buff | In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
+| Relic in the Monastery | A trigger (`scenario_relic.py`), not yet seen. `python -m crucible.achievement_match` writes the matches that try it, the gold of Relics and the Scout |
 
-The battles of a Crucible run are not kept, so only the runs themselves count. The numbers that the game is asked for were not yet seen in a match.
+The feats count no battle of a Crucible run; the achievements do, from `run_battles` in the save. The numbers that the game is asked for were not yet seen in a match.
 
 ## Saves
 
@@ -96,11 +98,11 @@ A save of every version before is read, and what it holds that the program does 
 
 ## The menus
 
-An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. Feats and History come with the first finished battle, the Crucible with the first run that opens, and Items with the first item. A page that is not built has no entry: the Crown Shop.
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. Feats and History come with the first finished battle, the Crucible with the first run that opens, and Items with the first item. The Crown Shop comes with the first Crown.
 
 ## The Store
 
-Its pages are Civilisations and the Glory Store. A save has its main civilisation and those
+Its pages are Civilisations, the Glory Store and the [Crown Shop](#the-crown-shop). A save has its main civilisation and those
 that were unlocked since (`mixing/have.py`). One costs `unlock_cost` Shards: its own are paid first, then those of its
 region, to which a share of the Shards of each win goes (`region_chance`). Both numbers stand with every other price
 and yield in `melee/data/prices.json`, to be tuned while playing.
@@ -156,6 +158,12 @@ uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-work -
 
 With one Villager, a House (25 seconds), a Barracks (50) and a Castle (200) go up in a quarter of the time and have a tenth more health; Villagers gather food, wood, gold and stone and repair twice as fast; a Trade Cart is 15% faster.
 
+## The Crown Shop
+
+The owner's 27 upgrades, their levels and prices are in `melee/data/crown_shop.json`; rules in `melee/crown.py`, the page in `screens/src/store/crowns.tsx`. Crowns come from finished runs only. An upgrade that works outside the battle is sold as soon as there is something for it to work on. Every other one waits for `seen`, and Old Soldiers cannot be given (`why_not`). Unique Techs has five levels, and the last two cost as much as the third.
+
+To look at one in the game, `crucible-look` takes `--crown ID:LEVEL`, `--civ`, `--swap OWN=PIECE`, `--add PIECE`, `--twice OWN` and `--lost TECH`.
+
 ## The Crucible
 
 The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` and `screens/src/run/`; The Crucible is in the menu from the time that the first run opened. While no theme is whole, neither the menu entry nor the count of wins toward a run is shown; wins are counted all the same. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).
@@ -165,7 +173,7 @@ The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` a
 | Due | Every 3 wins in the Grand Melee. It stays due until the run has ended, whatever happens to the program |
 | Theme | One for the whole run, shown before anything is locked in: The Horde, Iron Riders, Rain of Arrows, Walls of Stone or Lean Years. It names the enemy civilizations, what holds in all five, what each battle adds, the boss and the answers. All of it is in [`run/data/themes.json`](src/crucible/run/data/themes.json); see [decision 0051](../../standards/decisions/0051-crucible-a-run-has-one-theme.md) |
 | Open | Five battles are built from one seed and the theme, and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started. From then on your civilisation and your items are fixed; Prepare on the page leads to them before that |
-| Battles | Each weighs at least a tenth more than the one before. From a duel to four players, all enemies on one side. Nothing of an earlier battle is gone or weaker in a later one. A map comes at most twice, and not twice in a row where another is possible |
+| Battles | Each weighs at least a tenth more than the one before. From a duel to four players, all enemies on one side. Nothing of an earlier battle is gone or weaker in a later one. A map comes at most three times, and not twice in a row where another is possible |
 | Boss | Of the theme, in the last battle, with a goal and curses of his own |
 | Pick | After each won battle but the last, 1 of 3 boons, for this run only. A boon is common or wild; a wild one takes something for what it gives, is in about every second pick, never two: [decision 0058](../../standards/decisions/0058-crucible-wild-boons.md). All you get from boons, pieces and rules lowers a price by 80% at most |
 | Loss | One lost battle ends a run that has no life left. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
@@ -173,7 +181,7 @@ The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` a
 | One at a time | While the game reports a battle of the run, or it ended without a winner, none of the Grand Melee can be started, and the other way round. A battle that the game never reported gives its place up to the new one, and can be given up at no cost |
 | Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played (drawn from the items that are offered, else Shards), and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
 
-The Crown upgrades of a run are in `run/crown.py`, what each level allows in `run/data/run.json`, and all are at level 0: lives, swapped maps, another theme, struck curses, more boons to pick from, a boon before the first battle, banned boons, several items at the end, and All In, which doubles the pay of one battle that is played one difficulty higher.
+The Crown upgrades of a run are in `run/crown.py` and what each level allows in `run/data/run.json`: lives, swapped maps, another theme, struck curses, more boons to pick from, a boon before the first battle, banned boons, several items at the end, and All In, which doubles the pay of one battle that is played one difficulty higher. A run keeps the levels that it was opened with, and its page has one button for those that are used by hand.
 
 The numbers are in `run/data/run.json` and are guesses. A theme is offered when its curses, its boss and enough of its civilizations were seen; `run.rules.missing` says what each still lacks.
 
@@ -186,8 +194,8 @@ The screen "Your Civs" of the owner's older Crucible, built again in today's. It
 | What | How |
 |---|---|
 | Version | Each civilization has one version of the player's. The save's main one, chosen at New game, is the one that goes into battle. Your Civs changes the version of any that the player has |
-| Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. The team bonus always stays |
-| What the player has | `mixing/have.py` alone says it: the level of every upgrade is 0, which leaves the swap of the unique unit, and no Lost Art. The shops will change that file. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all |
+| Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. With the upgrades one unit and one team bonus stand beside the own ones, one bonus counts twice, and a Lost Art is added ([decision 0066](../../standards/decisions/0066-crucible-the-crown-shop.md)) |
+| What the player has | `mixing/have.py` alone says it, from the levels of the save. Without any, only the unique unit can be swapped. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all civilizations |
 | Complexity | A change has to fit the room of the civilization ([Complexity](#complexity)) |
 | Swapping | Free, and the own piece can always go back |
 | Improving | One version at a time, for shards, after an enemy with that version was beaten. It stands in the civilization at once if its room takes it. No enemy has a higher version yet |

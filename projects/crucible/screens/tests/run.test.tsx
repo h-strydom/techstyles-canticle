@@ -156,3 +156,26 @@ test("when the first question on opening the page gets no answer, it is asked ag
     vi.useRealTimers();
   }
 });
+
+test("a Crown upgrade of the run is used on what is picked in its dialog", async () => {
+  const crown = vi.fn<RunDoor["crown"]>(async () => PAGE);
+  const choices = [{ id: "III", text: "Battle III" }];
+  await open(runDoor({ ...PAGE, crown: [{ id: "swaps", name: "Change of Route", left: 2, choices }] }, { crown }));
+  await press(button("Crown upgrades"));
+  await press(button("Change of Route (2)"));
+  await press(button("Battle III"));
+  expect(crown).toHaveBeenCalledWith("swaps", "III");
+  expect(dialog()).toBeNull();
+});
+
+test("a run without Crown upgrades has no button for them", async () => {
+  expect(await open(runDoor())).not.toContain("Crown upgrades");
+});
+
+test("an upgrade with nothing more to use has no number", async () => {
+  const choices = [{ id: "III", text: "Battle III" }];
+  const placed = { id: "all_in", name: "All In on Battle II", left: 0, choices };
+  await open(runDoor({ ...PAGE, crown: [placed] }));
+  await press(button("Crown upgrades"));
+  expect(button("All In on Battle II").textContent).toBe("All In on Battle II");
+});

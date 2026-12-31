@@ -6,6 +6,7 @@ from pathlib import Path
 from feat_battles import fought, save_of
 from test_screen import sample_table
 
+from crucible.achievements.book import achievements
 from crucible.feats.book import BOOK
 from crucible.feats.counts import NEEDS
 from crucible.melee.save import Save
@@ -68,3 +69,21 @@ def test_the_screen_offers_the_feats_once_a_battle_has_a_result(tmp_path: Path) 
     assert melee.play().state != "none"
     assert melee.pretend("won").state == "won"
     assert "feats" in {each.id for each in melee.screen().menu}
+
+
+def test_an_achievement_that_cannot_be_worked_on_yet_is_not_on_the_page() -> None:
+    names = {card.name for card in page(Save(), NOTHING_SEEN).achievements}
+    assert "Two Fronts" in names
+    assert "Untouched" not in names  # its number was not shown
+    assert "First Crown" not in names  # no run yet
+    assert "First Crown" in {card.name for card in page(Save(runs_started=1), NOTHING_SEEN).achievements}
+    every = replace(BOOK, seen=frozenset(name for each in achievements() for name in each.needs))
+    assert len(page(Save(runs_started=1), every).achievements) == len(achievements())
+
+
+def test_a_done_achievement_says_whether_a_battle_gives_it_yet() -> None:
+    save = Save(achieved=("two_fronts", "three_banners"))
+    cards = {card.name: card for card in page(save, NOTHING_SEEN).achievements}
+    assert (cards["Two Fronts"].done, cards["Two Fronts"].waits) == (True, True)
+    assert (cards["Three Banners"].done, cards["Three Banners"].waits) == (True, False)
+    assert not cards["Outmatched"].done

@@ -117,6 +117,8 @@ function fake(more: Partial<Door> = {}): Door {
     chooseCiv: never,
     options: never,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
     setVersion: never,
     improve: never,
@@ -365,7 +367,14 @@ test("another of your civilisations is picked on the grid, and the table comes b
     { ...one, name: "Goths" },
   ];
   const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, limit: 1, crowns: 0, shards: 0 };
-  const yourCivs = async () => ({ ...nothing, civ: "Britons", civs, any_age: false, places: [], lost_art: "" });
+  const yourCivs = async () => ({
+    ...nothing,
+    civ: "Britons",
+    civs,
+    any_age: false,
+    places: [],
+    lost_art: { why: "", picked: "", choices: [] },
+  });
   const mine = { ...SCREEN.own, change: true };
   const playAs = vi.fn<Door["playAs"]>(async () => ({ ...SCREEN, own: { ...mine, name: "Goths" } }));
   const screen = async (): Promise<Screen> => ({ ...SCREEN, own: mine });

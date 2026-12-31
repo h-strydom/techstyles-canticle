@@ -11,10 +11,10 @@ from crucible.melee.curses import chosen
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
-from crucible.run.deal import breaks, deal, fits, keeping_maps, map_of
+from crucible.run.deal import deal, fits, map_of
 from crucible.run.model import Run
 from crucible.run.picks import boons, offerable_now
-from crucible.run.progress import asked, raised
+from crucible.run.progress import has_room, with_room
 from crucible.run.rules import Rules
 
 _TRIES = 200  # seeds from which the other map of a swap is taken
@@ -50,10 +50,9 @@ def swap(save: Save, rules: Rules, place: int) -> Save:
     rolled = [replace(old, seed=rng.randrange(1, 10**9)) for _ in range(_TRIES)]
     fitting = [each for each in rolled if each.seed != old.seed and fits(rules, each)]
     other = [each for each in fitting if map_of(each) != map_of(old)]
-    kept = [each for each in keeping_maps(run.battles, place, other) if not breaks(run.battles, place, map_of(each))[0]]
-    if not kept:
-        raise UpgradeError("Every other map is in this run twice already.")
-    found: Rolled = kept[0]
+    if not other:
+        raise UpgradeError("No other map fits this battle.")
+    found: Rolled = other[0]
     battles = tuple(found if n == place else each for n, each in enumerate(run.battles))
     return replace(save, run=replace(run, battles=battles, swaps=run.swaps + 1))
 
@@ -116,7 +115,7 @@ def first_boon(save: Save, rules: Rules, boon: str) -> Save:
     found = next((each for each in free if each.id == boon), None)
     if found is None:
         raise ValueError(f"There is no boon {boon} to take.")
-    return replace(save, run=replace(run, picks=(chosen(found),)))
+    return replace(save, run=with_room(replace(run, picks=(chosen(found),))))
 
 
 def all_in(save: Save, rules: Rules, place: int) -> Save:
@@ -125,9 +124,10 @@ def all_in(save: Save, rules: Rules, place: int) -> Save:
     _left(rules, run, "all_in", 0)
     if run.all_in and run.all_in <= run.stage:
         raise ValueError("A run has one battle for All In, and it was played.")
+    if run.all_in == run.stage + 1 and run.mark:
+        raise ValueError("The battle with All In is being fought.")
     if not run.stage <= place < len(run.battles) or (place == run.stage and run.mark):
         raise ValueError("Only a battle that is still to come can be picked.")
-    played = asked(run, run.battles[place].difficulty)  # Greedy already asks a step more
-    if raised(played) == played:
+    if not has_room(run, place):  # Greedy already asks a step more
         raise ValueError("Nothing is one step higher than this difficulty.")
     return replace(save, run=replace(run, all_in=place + 1))

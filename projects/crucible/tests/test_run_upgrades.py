@@ -12,6 +12,8 @@ from crucible.melee.pay import won as melee_pay
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
 from crucible.run import crown, progress
+from crucible.screen import run_crown
+from crucible.screen.run import NUMERALS
 
 
 def _with(**levels: int) -> Save:
@@ -195,3 +197,47 @@ def test_nothing_is_above_extreme() -> None:
     raised = progress.set_difficulty(set_first, "extreme")
     assert raised.run
     assert raised.run.all_in == 0
+
+
+def _lose(save: Save, difficulty: str) -> tuple[Save, int]:
+    save = progress.play(save, RULES)
+    assert save.run
+    result = Result(save.run.mark, won=False, difficulty=difficulty, defeated=(True,))
+    save, paid = progress.settle(save, result, RULES)
+    return save, sum(each.amount for each in paid if not each.item and each.kind != "crowns")
+
+
+def test_all_in_is_spent_once_its_battle_was_fought_and_lost_with_a_life_left(tmp_path: Path) -> None:
+    save = crown.all_in(_with(all_in=1, lives=1), RULES, 0)
+    once = _lose(_with(lives=1), "moderate")[1]
+
+    after, paid = _lose(save, "hard")
+    after = _kept(after, tmp_path)
+
+    assert after.run
+    assert after.run.stage == 0
+    assert paid >= 2 * once  # that battle pays double, lost as well
+    assert progress.as_played(after, RULES)[0].difficulty == "moderate"  # the same battle again, as dealt
+    for place in (0, 1):
+        with pytest.raises(ValueError, match="one battle"):
+            _ = crown.all_in(after, RULES, place)
+    assert not run_crown.actions(after, RULES, NUMERALS)
+
+
+def test_all_in_does_not_leave_a_battle_that_is_out() -> None:
+    save = progress.play(crown.all_in(_with(all_in=1), RULES, 0), RULES)
+
+    with pytest.raises(ValueError, match="being fought"):
+        _ = crown.all_in(save, RULES, 1)
+    assert save.run
+    assert not run_crown.actions(save, RULES, NUMERALS)
+
+
+def test_the_dialog_says_on_which_battle_all_in_stands() -> None:
+    save = crown.all_in(_with(all_in=1), RULES, 2)
+    assert save.run
+
+    found = next(each for each in run_crown.actions(save, RULES, NUMERALS) if each.id == "all_in")
+
+    assert found.name == "All In on Battle III: x2 pay, one difficulty higher"
+    assert found.left == 0  # nothing more to put it on; it can be moved

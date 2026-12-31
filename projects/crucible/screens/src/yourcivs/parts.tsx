@@ -7,7 +7,8 @@ export const LEVELS: Record<Level, string> = { normal: "Normal", improved: "Impr
 const ORDER: Level[] = ["normal", "improved", "perfect"];
 
 export function Tag({ kind, name }: { kind: string; name: string }): ReactNode {
-  return <span className={`yc-tag ${kind}`}>{name}</span>;
+  // A place with nothing in it keeps the column and has no sign.
+  return name === "" ? <span /> : <span className={`yc-tag ${kind}`}>{name}</span>;
 }
 
 /** A diamond for each version that a piece comes in, filled up to the one that it has. */

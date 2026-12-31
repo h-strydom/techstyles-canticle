@@ -1,7 +1,7 @@
 /* A home page with one save, and calls that answer it, for the tests of what comes after it. */
 import type { Door } from "../src/door.ts";
 import { runDoor } from "./run-door.ts";
-import type { Choice, Glory, Home, Offer, SaveLine, Shop, Upgrade } from "../src/values.ts";
+import type { Choice, CrownShop, Glory, Home, Offer, SaveLine, Shop, Upgrade } from "../src/values.ts";
 
 export const SAVE: SaveLine = {
   id: "a",
@@ -99,8 +99,43 @@ type SaveCalls = Omit<
       | "again"
       | "takeLoss"
     )
-  | ("yourCivs" | "chooseCiv" | "playAs" | "options" | "swap" | "setAge" | "setVersion" | "improve")
+  | (
+      | "yourCivs"
+      | "chooseCiv"
+      | "playAs"
+      | "options"
+      | "swap"
+      | "setAge"
+      | "setVersion"
+      | "improve"
+      | "twice"
+      | "lostArt"
+    )
 >;
+
+export const CROWNS: CrownShop = {
+  tabs: [{ title: "Your civilisations", lines: ["civs"] }],
+  upgrades: [
+    {
+      id: "civ_bonuses",
+      tab: "civs",
+      name: "Civ Bonuses",
+      art: "store/town_center",
+      level: 0,
+      max: 3,
+      now: "",
+      after: "Swap 1 civ bonus",
+      price: 3,
+      action: "Buy",
+      lock: "",
+      every: ["Swap 1 civ bonus", "Swap 2 civ bonuses", "Swap 3 civ bonuses"],
+      refund: 0,
+      note: "",
+    },
+  ],
+  crowns: 3,
+  said: "",
+};
 
 export function saveCalls(): SaveCalls {
   const home = async (): Promise<Home> => HOME;
@@ -113,7 +148,10 @@ export function saveCalls(): SaveCalls {
     unlock: async () => SHOP,
     gloryStore: async () => GLORY,
     buyUpgrade: async () => GLORY,
-    feats: async () => ({ feats: [], civs: [] }),
+    crownShop: async () => CROWNS,
+    buyCrown: async () => CROWNS,
+    refund: async () => CROWNS,
+    feats: async () => ({ feats: [], civs: [], achievements: [] }),
     newGame: open,
     open,
     rename: home,

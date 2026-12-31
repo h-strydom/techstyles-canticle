@@ -70,7 +70,7 @@ uv run python -m crucible.civs page --out pieces.html
 uv run python -m crucible.civs costs
 ```
 
-`costs` writes `data/costs.json` from the technology tree: which names cost which resource. A test refuses an effect that makes cheaper what costs nothing. No other number that an effect multiplies was nought in the game's data of version 101.103.57257, looked at once by hand.
+`costs` writes `data/costs.json` from the technology tree: which names cost which resource. It writes `data/prices.json` too: the prices that a fixed discount counting twice stops at, at 80%. A test refuses an effect that makes cheaper what costs nothing. No other number that an effect multiplies was nought in the game's data of version 101.103.57257, looked at once by hand.
 
 `page` writes one file with every card, for reading. `compare` needs the file that `techtree make` writes. It compares the Normal versions with that data: values and targets, not ages. Each line has one label:
 

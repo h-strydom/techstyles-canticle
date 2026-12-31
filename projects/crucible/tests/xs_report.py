@@ -123,6 +123,7 @@ class Match:
             ),
             *("crucibleKingFell", "crucibleKings", "crucibleKingStart", "crucibleKingTrickle", "crucibleRazedOf"),
             *("crucibleStock", "crucibleGathered", "crucibleKeep", "crucibleShares", "crucibleCleared"),
+            "crucibleRelics",
         ):
             exec(_function(text, name, names), self._space)
 
@@ -146,7 +147,7 @@ class Match:
         return int(self.counts.get((player, name), 0))
 
     def _defeated(self, variable: int) -> int:
-        return int(variable + 1 in self._out)
+        return self.variables.get(variable, int(variable + 1 in self._out))
 
     def _in_game(self, player: int) -> bool:
         return player not in self._gone
@@ -166,6 +167,7 @@ class Match:
         self._space["crucibleSecond"] = now
         cast("Callable[[], None]", self._space["crucibleHold"])()
         cast("Callable[[], None]", self._space["crucibleShares"])()
+        cast("Callable[[], None]", self._space["crucibleRelics"])()
         cast("Callable[[], None]", self._space["crucibleNote"])()
         cast("Callable[[], None]", self._space["crucibleTally"])()
         cast("Callable[[], None]", self._space["crucibleMinute"])()

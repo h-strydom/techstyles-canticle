@@ -1,0 +1,29 @@
+{
+ "guess": "The owner's list of 2026-12-31. A buff that acts in a battle is given only once a match has shown it: `seen` names what proves it. One that goes into an upgrade of the Glory Store is proven with that upgrade too.",
+ "achievements": [
+  {"id": "untouched", "name": "Untouched", "tier": 0, "text": "Win without losing a building", "art": "boons/house", "buff": "+50 starting food", "needs": ["buildings_lost"], "upgrade": {"granary": 50}},
+  {"id": "royal_hunt", "name": "Royal Hunt", "tier": 0, "text": "Win a Regicide battle", "art": "modes/regicide", "buff": "+50 starting wood", "upgrade": {"lumber": 50}},
+  {"id": "shield_brother", "name": "Shield Brother", "tier": 0, "text": "Win beside an ally", "art": "store/diplomat", "buff": "+25 starting gold", "upgrade": {"war_chest": 25}},
+  {"id": "two_fronts", "name": "Two Fronts", "tier": 0, "text": "Win against two or more enemies", "art": "modes/conquest", "buff": "+1 starting sheep", "upgrade": {"flock": 1}},
+  {"id": "common_folk", "name": "Common Folk", "tier": 0, "text": "Win without training a unique unit", "art": "boons/scout", "buff": "+1 starting Scout Cavalry", "needs": ["most_unique_units"], "effects": [{"do": "start_units", "on": ["Scout Cavalry"], "value": 1}]},
+  {"id": "faithful", "name": "Faithful", "tier": 0, "text": "Win while holding all the Relics", "art": "store/faith", "buff": "+5% gold from Relics", "needs": ["relics", "relics_on_map"], "effects": [{"do": "player_times", "stat": "relic_gold_rate", "value": 1.05}]},
+  {"id": "outmatched", "name": "Outmatched", "tier": 1, "text": "Win against three or more enemies", "art": "feats/swords", "buff": "+10% gather rate: wood", "upgrade": {"woodcutters": 10}},
+  {"id": "curse_breaker", "name": "Curse Breaker", "tier": 1, "text": "Beat an enemy with three curses", "art": "feats/modifiers", "buff": "+25% research speed: Blacksmith", "upgrade": {"hot_forge": 25}},
+  {"id": "late_to_the_feast", "name": "Late to the Feast", "tier": 1, "text": "Win without reaching the Imperial Age", "art": "store/age", "buff": "+25% research speed: Age advances", "needs": ["age"], "upgrade": {"golden_age": 25}},
+  {"id": "first_crown", "name": "First Crown", "tier": 1, "text": "Finish a run", "art": "feats/glory_hound", "buff": "+100 starting wood", "run": true, "upgrade": {"lumber": 100}},
+  {"id": "home_ground", "name": "Home Ground", "tier": 1, "text": "Win three battles of one run on the same map", "art": "store/cartography", "buff": "+125 starting stone", "run": true, "upgrade": {"quarry": 125}},
+  {"id": "own_goal", "name": "Own Goal", "tier": 1, "text": "Win a run battle while one of your boons makes another useless", "art": "boons/gate", "buff": "+25% training speed: Villagers", "run": true, "upgrade": {"cradles": 25}},
+  {"id": "unbroken", "name": "Unbroken", "tier": 2, "text": "Win on Hard without losing a building", "art": "boons/castle", "buff": "+200 starting food", "needs": ["buildings_lost"], "upgrade": {"granary": 200}},
+  {"id": "one_against_all", "name": "One Against All", "tier": 2, "text": "Win against seven enemies", "art": "modes/sudden_death", "buff": "+200 starting wood", "upgrade": {"lumber": 200}},
+  {"id": "against_the_odds", "name": "Against the Odds", "tier": 2, "text": "Win on Hard against three or more", "art": "feats/difficulty", "buff": "+4 starting Militia", "upgrade": {"guard": 4}},
+  {"id": "king_taker", "name": "King Taker", "tier": 2, "text": "Kill every enemy King yourself, three or more", "art": "boons/paladin", "buff": "+250 starting stone", "needs": ["king_killed_by"], "upgrade": {"quarry": 250}},
+  {"id": "silver_tongue", "name": "Silver Tongue", "tier": 2, "text": "Win a battle with 20 conversions", "art": "boons/monk", "buff": "+50% training speed: Monasteries", "needs": ["conversions"], "upgrade": {"novices": 50}},
+  {"id": "iron_crown", "name": "Iron Crown", "tier": 2, "text": "Finish a run on Hard", "art": "feats/war_trophies", "buff": "+100 starting gold", "run": true, "upgrade": {"war_chest": 100}},
+  {"id": "true_colours", "name": "True Colours", "tier": 3, "text": "Finish an Extreme run with an unedited civilisation", "art": "store/guild", "buff": "+1 boon to pick from after each win of a run", "run": true, "boons": 1},
+  {"id": "three_banners", "name": "Three Banners", "tier": 3, "text": "Finish Extreme runs with three civilisations", "art": "boons/imperial_age", "buff": "+1 Crown for each finished run", "run": true, "crowns": 1},
+  {"id": "patchwork", "name": "Patchwork", "tier": 3, "text": "Finish an Extreme run with three swapped pieces", "art": "store/trowel", "buff": "+1 piece swap", "run": true, "swaps": 1},
+  {"id": "against_the_world", "name": "Against the World", "tier": 3, "text": "Win on Extreme, alone against seven allied enemies", "art": "feats/relic", "buff": "+1 Relic in your first Monastery", "effects": [{"do": "relic_in_monastery", "value": 1}]},
+  {"id": "untouchable", "name": "Untouchable", "tier": 3, "text": "Win on Extreme without losing a building", "art": "boons/sanctity", "buff": "+1 starting Monk", "needs": ["buildings_lost"], "effects": [{"do": "start_units", "on": ["Monk"], "value": 1}]},
+  {"id": "plain_steel", "name": "Plain Steel", "tier": 3, "text": "Win on Extreme without training a unique unit", "art": "feats/veteran", "buff": "-10% cost: Military Units", "needs": ["most_unique_units"], "effects": [{"do": "times", "stat": "food_cost", "on": ["@all_military"], "value": 0.9}, {"do": "times", "stat": "wood_cost", "on": ["@all_military"], "value": 0.9}, {"do": "times", "stat": "gold_cost", "on": ["@all_military"], "value": 0.9}, {"do": "times", "stat": "stone_cost", "on": ["@all_military"], "value": 0.9}]}
+ ]
+}

@@ -46,3 +46,8 @@ def test_the_name_of_a_ware_has_the_whole_width_of_its_text_and_is_not_cut() -> 
     assert re.search(r"grid-column:\s*2\s*/\s*-1", name)
     assert "ellipsis" not in name
     assert "nowrap" not in name
+
+
+def test_a_crown_upgrade_of_a_run_has_the_whole_width_of_its_dialog() -> None:
+    # "All In: x2 pay, one difficulty higher (1)" is longer than half of the dialog, and a button does not wrap.
+    assert re.search(r"grid-template-columns:\s*minmax\(0, 1fr\);", _rules(".run-crowns"))

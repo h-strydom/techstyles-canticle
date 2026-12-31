@@ -66,6 +66,8 @@ def test_a_kept_civilization_that_is_over_stays_and_says_so_and_can_go_back(made
 
 def test_exchanging_the_ages_moves_both_technologies(made_up: Stock) -> None:
     mine = Have(CIVS, Levels(unique_techs=4))
+    # Nothing gives Warwolf yet, and the exchange is what is looked at here.
+    made_up = replace(made_up, offered=made_up.offered | {("britons/warwolf", "normal")})
 
     moved = change.set_age(Save(), made_up, mine, "britons/yeomen", "imperial")
 

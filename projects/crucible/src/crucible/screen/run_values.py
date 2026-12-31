@@ -62,6 +62,24 @@ class RunTheme:
 
 
 @dataclass(frozen=True)
+class RunChoice:
+    """One thing that a Crown upgrade of a run can be used on."""
+
+    id: str
+    text: str
+
+
+@dataclass(frozen=True)
+class RunCrown:
+    """A Crown upgrade that can be used on the run now, `left` times, and on what."""
+
+    id: str
+    name: str
+    left: int
+    choices: tuple[RunChoice, ...]
+
+
+@dataclass(frozen=True)
 class RunPage:
     """The whole page. Without a theme there is no run. `said` is what the player is to be told."""
 
@@ -85,3 +103,4 @@ class RunPage:
     action: str
     prizes: int  # items of which one is to be picked
     brings_item: bool  # whether the end of a run can still bring one
+    crown: tuple[RunCrown, ...] = ()
