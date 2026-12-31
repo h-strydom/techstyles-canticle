@@ -112,6 +112,7 @@ Read from the original with the SHA-256 `9c562ee717b641dd67ea12c2e9af04453d5bfe0
 
 ### Differences from the original
 
+- **The objective says that one Cilician Dock does not count** (ticket 4431). The original names eight of the nine Docks, not the Cilician one at (61, 161), the nearest of theirs to where Caesar starts. Whether it left that one out on purpose is not known, so the way to win stays. Not seen in the game.
 - The Flares stand where the original has them. Return of Rome has a flare of its own.
 - **A camp of nobody with a building** comes to you as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
 

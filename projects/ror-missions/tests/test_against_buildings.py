@@ -1,4 +1,4 @@
-"""The Horse Archers and Composite Bowmen of the person do more to every building, and to nothing else (comfort.md)."""
+"""In The Canyon of Death alone, your Horse Archers and Composite Bowmen do more to every building (comfort.md)."""
 
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
@@ -38,6 +38,18 @@ def _ended(comfort: Comfort) -> tuple[Scenario, int]:
     things = [*original.neutral, *(thing for player in original.players for thing in player.objects)]
     _ = end(scenario, original, {thing.id: thing.id for thing in things}, MISSION, comfort)
     return scenario, you(original).number
+
+
+def test_the_canyon_of_death_alone_has_it() -> None:
+    with_it: list[str] = []
+    for mission in all_missions(KEPT):
+        name, original, scenario = short_name(mission), load(mission), blank()
+        asked = wanted(original, name, switched_on())
+        things = [*asked.neutral, *(thing for player in asked.players for thing in player.objects)]
+        _ = end(scenario, original, {thing.id: thing.id for thing in things}, name, switched_on())
+        if _attacks(scenario):
+            with_it.append(name)
+    assert with_it == ["yamato-5"]
 
 
 def _attacks(scenario: Scenario) -> dict[tuple[int, int], dict[int, int]]:
@@ -92,3 +104,16 @@ def test_the_original_keeps_its_arrows() -> None:
 
 def test_the_map_to_look_at_has_it() -> None:
     assert _attacks(built([ENTRY]).scenario)[1, rome_id("Horse Archer")]
+
+
+def test_the_soldier_of_the_map_cannot_walk_out_of_the_count() -> None:
+    scenario = built([ENTRY]).scenario
+    (man,) = (each for each in scenario.unit_manager.get_all_units() if each.unit_const == rome_id("Clubman"))
+    size = scenario.map_manager.map_size
+    around = {
+        scenario.map_manager.terrain[(int(man.y) + down) * size + int(man.x) + right].terrain_id
+        for down in (-1, 0, 1)
+        for right in (-1, 0, 1)
+        if down or right
+    }
+    assert around == {1}  # Water.

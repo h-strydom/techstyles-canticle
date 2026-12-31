@@ -167,12 +167,22 @@ class Patrol(TypedDict):
     round: list[tuple[int, int]]  # The places, in the order in which they are walked.
 
 
+class OnHard(TypedDict, total=False):
+    """What a town gets on Hard alone (on_hard.py)."""
+
+    ages: list[str]
+    researches: list[str]  # Behind the ages, as all that follows.
+    builds: dict[str, int]
+    trains: dict[str, int]  # Kinds on top of those of all levels, with their number on Hard.
+
+
 class Settings(TypedDict, total=False):
     """What opponents.json says of one opponent."""
 
     as_in_930: str  # Why his attacks stay as in version 930: no limit of ships, no new escort order.
     town: Town
     trains: dict[str, int]
+    on_hard: OnHard
     guard: dict[str, int]  # So many of a kind near his town, on every level (home_guard.py).
     researches: list[str]
     knows: list[str]  # He has these from the start, as his soldiers on the map show (sure.py).

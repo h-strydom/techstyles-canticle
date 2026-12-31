@@ -4,7 +4,7 @@
     "limit": 200,
     "exceptions": {}
   },
-  "damage against buildings": {"on": true, "damage": 5},
+  "damage against buildings": {"on": true, "missions": {"yamato-5": 5}},
   "defeat of all enemies": {
     "on": true,
     "missions": {

@@ -139,7 +139,7 @@ Status: proposed
 - **Does** (shown): Has a Stable, two Scouts and 800 gold.
 - **Does** (assumed): General opponent, furthest away, that always goes for riders.
 - **Does** (described, Wiki excerpt): Sends Cavalry, and is mostly spent after three or four waves.
-- **Settings** (assumed): first attack minute 14; size 3 to 8; target the nearest tower; never without riders.
+- **Settings** (assumed): first attack minute 15; size 3 to 8; target the nearest tower; never without riders.
 
 ### Etruscans (5), orange, Roman
 

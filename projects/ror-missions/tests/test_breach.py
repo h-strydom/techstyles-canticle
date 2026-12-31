@@ -219,3 +219,35 @@ def test_the_order_that_comes_after_these_rules_reaches_who_shoots_too() -> None
     wave = Wave(men=_men((60, 60), (61, 60)), houses={(64, 60)})
     _ = wave.passes()
     assert sorted(man.kind for man in wave.local) == sorted(man.kind for man in wave.men)
+
+
+def test_a_wave_that_stops_for_a_moment_beside_a_gap_at_its_tower_goes_in_without_a_blow_at_the_wall() -> None:
+    """Seen on 2026-12-31: the gap two tiles away, the tower in the line of the wall was the target (#4418)."""
+    wave = Wave(men=_men((71, 44), (70, 43)), walls={(x, 45) for x in (70, 71, 72, 77, 78)}, towers={(73, 45)})
+    assert WALL not in wave.passes(2).values()
+
+
+def _through() -> Wave:
+    """Give a wave that has broken its piece."""
+    wave = _closed()
+    _ = wave.passes(4)
+    wave.walls.discard((wave.goals["gl-breach-x"], wave.goals["gl-breach-x-y"]))
+    _ = wave.passes()
+    return wave
+
+
+def test_a_wave_with_a_way_open_breaks_no_second_piece_beside_it() -> None:
+    wave = _through()
+    for man, at in zip(wave.men, ((69, 65), (68, 66)), strict=True):  # Somebody stands at the wall, 5 tiles off.
+        man.at = at
+    for _ in range(6):
+        assert WALL not in wave.passes().values()
+
+
+def test_a_wave_that_is_through_still_breaks_a_wall_that_stands_farther_in() -> None:
+    wave = _through()
+    wave.walls |= {(76, y) for y in range(50, 71)}
+    wave.towers = {(80, 60)}
+    for man, at in zip(wave.men, ((75, 60), (74, 61)), strict=True):
+        man.at = at
+    assert _of(wave, wave.passes(4), INFANTRY) == {WALL}

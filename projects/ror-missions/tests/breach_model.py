@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from typing import cast
 
-from rule_facts import of_goals
+from rule_facts import of_goals, sides
 
 from ror_missions.opponents import script_of
 from ror_missions.our_scripts import script
@@ -55,14 +55,16 @@ def _rules() -> list[tuple[list[str], list[str]]]:
     """Give the rules of the parts that are about a wave before a wall, in the order of the whole script."""
     text = _script()
     passes = cast("list[str]", re.findall(r"\(defconst breach-passes (\d+)\)", text))
-    parts = {body for name in ("breach-hold", "fight", "breach") for body in _bodies(script(f"general/{name}"))}
+    parts = {
+        body
+        for name in ("breach-hold", "fight", "breach", "breach-strike")
+        for body in _bodies(script(f"general/{name}"))
+    }
     found: list[tuple[list[str], list[str]]] = []
     for body in _bodies(text):
         near = "(goal gl-order 2)" in body and "gl-distance <= 8" in body
         if near or body in parts:
-            sides = body.replace("c:>= breach-passes", f"c:>= {passes[0]}").split("=>")
-            facts, actions = (cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE)) for side in sides)
-            found.append((facts, actions))
+            found.append(sides(body.replace("c:>= breach-passes", f"c:>= {passes[0]}")))
     assert parts <= set(_bodies(text))  # A part that the script words otherwise would be left out in silence.
     return found
 

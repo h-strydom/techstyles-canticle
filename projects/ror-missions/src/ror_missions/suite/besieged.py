@@ -1,7 +1,8 @@
 """A map that a person looks at: how long one Horse Archer takes for each building, and for a soldier (comfort.md).
 
 Not part of the whole suite. `suite --test archers` saves it. All targets have the same hit points and each has its own
-archer, who cannot fall. So the seconds on the screen say what an arrow takes: about 1.5 seconds lie between two.
+archer, who cannot fall. So the seconds on the screen say what an arrow takes. The soldier waits on an islet: on open
+ground he walks to his archer before the count starts.
 """
 
 from dataclasses import dataclass
@@ -19,20 +20,20 @@ SET, ADD = 1, 2
 TARGET_HIT_POINTS, STURDY = 100, 2000
 ORDER = 5  # Seconds: when every archer gets his target.
 LATE = 45  # Seconds after that: by then each has fallen, unless an arrow takes much less.
-WATER = 1  # The terrain under a Dock.
+GRASS, WATER = 0, 1  # Terrains.
 APART = 16  # Tiles between two targets, so that no archer reaches that of another.
 
 
 @dataclass(frozen=True)
 class _Target:
     name: str
-    seconds: int  # About what it takes when the trigger does what it says.
+    seconds: int  # About what it took in the game, with the trigger doing what it says.
     early: int = 12  # Seconds after the order: before that, an arrow takes far too much.
 
 
 TARGETS = (
-    *(_Target("Guard Tower", 29), _Target("Small Wall", 27), _Target("House", 24), _Target("Town Center", 24)),
-    *(_Target("Dock", 24), _Target("Wonder", 24), _Target("Clubman", 22)),
+    *(_Target("Guard Tower", 19), _Target("Small Wall", 25), _Target("House", 19), _Target("Town Center", 19)),
+    *(_Target("Dock", 19), _Target("Wonder", 19), _Target("Clubman", 18)),
 )
 
 
@@ -48,6 +49,9 @@ def against_buildings(cell: Cell) -> None:
         x, y = 9 + APART * column, 6 + APART * row
         if target.name == "Dock":
             cell.ground(WATER, cell.area(x - 2, y - 2, x + 2, y + 2))
+        if target.name == "Clubman":
+            cell.ground(WATER, cell.area(x - 1, y - 1, x + 1, y + 1))
+            cell.ground(GRASS, cell.area(x, y, x, y))
         _set(setup, foe, target.name, HIT_POINTS, TARGET_HIT_POINTS)
         (archer,) = cell.put(PERSON, rome_id("Horse Archer"), (x - 5, y))
         (shot,) = cell.put(FOE, rome_id(target.name), (x, y))

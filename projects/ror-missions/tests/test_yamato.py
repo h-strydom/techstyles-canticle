@@ -253,11 +253,8 @@ def test_the_soga_cross_the_water_with_warships_beside_their_transport() -> None
 
 def test_the_revolt_counts_the_kinds_of_buildings_that_are_gone() -> None:
     goal = next(iter(objectives.table()["yamato-8"]["goals"]))
-    assert goal.get("count") == ["Revolt buildings destroyed"]
-    says = goal.get("says", "").format("<x>/6")
-    assert says.startswith("<x>/6")
-    for name in ("Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Dock"):
-        assert name in goal.get("full", "")
+    kinds = {"Town Center", "Barracks", "Archery Range", "Stable", "Siege Workshop", "Docks"}
+    assert set(goal.get("each gone", [])) == kinds
 
 
 def test_every_third_wave_of_the_emperor_goes_to_asuka_again() -> None:

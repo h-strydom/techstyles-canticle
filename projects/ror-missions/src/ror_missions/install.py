@@ -174,12 +174,24 @@ def _current(title: str, local: Path, inputs: str) -> bool:
     return is_current(local / title, inputs) and not former
 
 
+def _unfinished_that_are_in(local: Path) -> list[tuple[Mission, ...]]:
+    return [
+        missions
+        for missions in _chosen((), unfinished=True)
+        if not screen_of(campaign_slug(missions[0].campaign)).get("finished", False)
+        and any(inspect(local / name, None) for name in names_of(missions[0].campaign))
+    ]
+
+
 def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
     """Return the campaigns to install.
 
-    A published one is installed only when it is named. After a take, what somebody took out stays out.
+    A published one is installed only when it is named. After a take, an unfinished one that is in the game is updated
+    too, and what somebody took out stays out.
     """
     campaigns = _chosen(wishes.only)
+    if wishes.after_take and not wishes.only:
+        campaigns += _unfinished_that_are_in(mods / "local")
     if not wishes.only:
         published = {live.campaign for live in live_campaigns()}
         campaigns = [each for each in campaigns if campaign_slug(each[0].campaign) not in published]

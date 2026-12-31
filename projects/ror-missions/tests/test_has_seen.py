@@ -6,6 +6,7 @@ from script_model.opponents import LEVELS, opponent
 from script_model.play import END, TOLD, send
 from script_model.state import PASS, Assumptions
 from script_model.unjudged import CANNOT
+from wave_passes import Passes
 
 from ror_missions.settings import all_settings
 
@@ -42,3 +43,13 @@ def test_who_has_seen_a_target_once_attacks_at_his_minute(name: str) -> None:
 @pytest.mark.parametrize("name", WAITING)
 def test_who_has_seen_nothing_attacks_nobody(name: str) -> None:
     assert _first_wave(name, (1, 0)) is None
+
+
+def test_a_new_wave_forgets_that_the_last_one_found_nobody() -> None:
+    play = Passes("ave-caesar-2", 3, "gl-gave-up", gl_order=1, gl_found_others=0, gl_distance=0)
+    play.run(picks=True)
+    play.run()
+    assert play.goals["gl-gave-up"] == 1  # The first wave has looked where he saw somebody.
+    play.goals["gl-distance"] = 30  # The next one is still on its way there.
+    play.run(picks=True)
+    assert play.goals["gl-gave-up"] == 0

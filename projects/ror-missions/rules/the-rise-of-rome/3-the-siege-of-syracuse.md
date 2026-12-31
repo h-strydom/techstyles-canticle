@@ -87,6 +87,10 @@ Read from the original with the SHA-256 `e1b2415a74584d71fd4143536aa39c7e947c4c6
 
 <!-- End of the facts. The rest is written by hand. -->
 
+### Won and lost otherwise than the file says
+
+- **To defeat all enemies does not win** (our choice, 4394). To defeat everybody takes the death of Archimedes, and that loses. Only the ten Legions win.
+
 ### Differences from the original
 
 - The Flares stand where the original has them. Return of Rome has a flare of its own.

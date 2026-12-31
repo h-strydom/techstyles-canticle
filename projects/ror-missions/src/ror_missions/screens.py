@@ -24,6 +24,7 @@ class Screen(TypedDict):
     colour: str
     missions: list[Pin]
     finished: NotRequired[bool]  # Seen in the game and ready to play: `install` takes it without being named.
+    testing: NotRequired[bool]  # Built for the owner to try. Nobody else gets it unasked.
 
 
 def screen_of(slug: str) -> Screen:

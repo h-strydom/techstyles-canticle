@@ -276,6 +276,25 @@ def _helps(rules: Rules, settings: Settings) -> None:
         rules.rule(["true"], [far, "disable-self"])
 
 
+# The first man of the wave is asked for, and with him it is given its orders.
+FIRST_MAN = "    (up-group-size c: wave > 0)\n    (up-set-target-object 1 c: 0)\n=>\n    (set-goal gl-order 1)\n"
+
+
+def _waves(leads: Leader, settings: Settings, ships: Shipping | None) -> list[str]:
+    """Give the waves. One of ships beside an escort gets no order in the pass in which it is picked.
+
+    The escort of a transport stands before the waves and takes every warship without the mark of the wave. In that
+    pass the new wave has none yet, so its ships would get the escort's order and the wave's own. An approved mission
+    stays as it is.
+    """
+    parts = list(waves(leads, settings))
+    plan = ships.landing if ships else None
+    if not (plan and plan.escort and plan.brisk and settings.get("attack", {}).get("how") == "ships"):
+        return parts
+    later = FIRST_MAN.replace("=>", "    (up-compare-goal gl-left != 2)\n=>")
+    return [part.replace(FIRST_MAN, later) for part in parts]
+
+
 def general(
     settings: Settings,
     leads: Leader,
@@ -332,7 +351,11 @@ def general(
     parts.append("\n".join(rules.lines))
     parts.append(home_guard(settings, [f"up-compare-goal gl-villagers >= {TOWN_FIRST}", "goal gl-holding 0"]))
     if "attack" in settings:
-        parts += [*waves(leads, settings), raids(settings, LEVELS), peek(settings)]  # Raids ask what a wave knows.
+        parts += [
+            *_waves(leads, settings, ships),
+            raids(settings, LEVELS),
+            peek(settings),
+        ]  # Raids ask what a wave knows.
     if ships and (plan := settings.get("fleet")):
         parts.append(fleet(plan, ships.water))
     beaches = leads.beaches if "landing" in settings else ()
