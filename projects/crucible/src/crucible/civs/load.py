@@ -3,6 +3,7 @@
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
@@ -254,3 +255,9 @@ def load(folder: Path = DATA) -> Catalogue:
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},
     )
+
+
+@cache
+def shipped() -> Catalogue:
+    """Give the catalogue that comes with the program, read once. What asks for every command asks here."""
+    return load()

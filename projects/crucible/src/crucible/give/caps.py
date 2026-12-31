@@ -14,7 +14,7 @@ from typing import cast
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from crucible.civs.load import load as catalogue
+from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, PLAYER_RESOURCES
 from crucible.give.model import Change, Command, Gift
