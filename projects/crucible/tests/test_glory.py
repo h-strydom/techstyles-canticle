@@ -41,13 +41,17 @@ def seen(found: Mapping[str, glory.Upgrade]) -> dict[str, glory.Upgrade]:
     }
 
 
+def _id(upgrade: glory.Upgrade) -> str:
+    return upgrade.id
+
+
 @pytest.fixture
 def all_seen(monkeypatch: pytest.MonkeyPatch) -> None:
     found = seen(glory.upgrades())
     monkeypatch.setattr(glory, "upgrades", lambda: found)
 
 
-@pytest.mark.parametrize("upgrade", ALL, ids=lambda each: each.id)
+@pytest.mark.parametrize("upgrade", ALL, ids=_id)
 def test_every_upgrade_has_its_picture_and_is_given_or_says_why_not(upgrade: glory.Upgrade) -> None:
     assert f"store/{upgrade.art}" in PICTURES
     assert (upgrade.top is None) == (upgrade.mastery is None)
@@ -56,7 +60,7 @@ def test_every_upgrade_has_its_picture_and_is_given_or_says_why_not(upgrade: glo
         assert upgrade.mastery.can_be_given != bool(upgrade.mastery.why_not)
 
 
-@pytest.mark.parametrize("upgrade", GIVEN, ids=lambda each: each.id)
+@pytest.mark.parametrize("upgrade", GIVEN, ids=_id)
 def test_what_is_said_to_be_given_reaches_a_battle(upgrade: glory.Upgrade) -> None:
     mastery = upgrade.mastery
     given = [*upgrade.effects(1), *(mastery.effects if mastery else ())]
@@ -65,7 +69,7 @@ def test_what_is_said_to_be_given_reaches_a_battle(upgrade: glory.Upgrade) -> No
     assert mine.commands or mine.builds
 
 
-@pytest.mark.parametrize("upgrade", ALL, ids=lambda each: each.id)
+@pytest.mark.parametrize("upgrade", ALL, ids=_id)
 def test_the_first_step_is_the_largest_and_every_level_gives_and_costs(upgrade: glory.Upgrade) -> None:
     levels = range(upgrade.top or 10)
     steps = [upgrade.total(n + 1) - upgrade.total(n) for n in levels]
