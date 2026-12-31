@@ -31,11 +31,32 @@ def hunt(bonus: KingBonus | None = None, population: tuple[int, int] = (200, 200
     return match
 
 
-def kill(match: Match, victim: int, *killers: int) -> None:
-    """Take the King away, with these players' kills against his owner one higher, all in one tick."""
-    for killer in killers:
-        key = (killer, f"cAttributePlayer{victim}Kills")
-        match.counts[key] = match.counts.get(key, 0) + 1
+def look(match: Match, ticks: int = 4) -> None:
+    """Let the script take as many steps as it needs to look at everybody's fighters."""
+    for _ in range(ticks):
+        match.tick()
+
+
+def kill(match: Match, victim: int, *aimed: int) -> None:
+    """Let these players' fighters go for the King, and take him away.
+
+    The game counts no kill in the tick in which the King is gone: a match showed it, so no count rises here.
+    """
+    go_for(match, victim, *aimed)
+    gone(match, victim, *aimed)
+
+
+def go_for(match: Match, victim: int, *aimed: int) -> None:
+    """Let these players' fighters go for the King, until the script has seen it."""
+    for by in aimed:
+        match.aim(by, victim)
+    look(match)
+
+
+def gone(match: Match, victim: int, *aimed: int) -> None:
+    """Take the King away, in one tick."""
+    for by in aimed:
+        match.aim(by, None)
     match.counts[victim, KING] = 0
     match.tick()
 
@@ -48,27 +69,61 @@ def killers(match: Match) -> list[int | None]:
     return [each.numbers.get("king_killed_by") for each in report.read(content, 1).players]
 
 
-def test_the_one_whose_count_rose_is_the_killer() -> None:
+def test_the_one_who_aimed_at_the_king_is_the_killer_though_no_count_rose() -> None:
     match = hunt()
     kill(match, 2, 1)
     kill(match, 4, 3)
     assert killers(match) == [None, 1, None, 3]
 
 
-@pytest.mark.parametrize("rose", [(1, 3), ()], ids=["two in one tick", "converted or deleted"])
-def test_where_it_is_not_clear_nobody_is_the_killer(rose: tuple[int, ...]) -> None:
+def test_where_nobody_aimed_nobody_is_the_killer() -> None:
     match = hunt()
-    kill(match, 2, *rose)
+    kill(match, 2)  # wolves, or he fell with a building
     assert killers(match)[1] == 0
 
 
-def test_kills_of_an_earlier_tick_and_of_other_players_do_not_count() -> None:
+@pytest.mark.parametrize(
+    ("men", "named", "counts"),
+    [
+        ({1: 3, 3: 12, 4: 2}, 3, (12, 3)),
+        ({1: 12, 3: 4}, 1, (12, 4)),
+        ({1: 1, 3: 1}, 0, (1, 1)),
+        ({1: 5, 3: 5, 4: 2}, 0, (5, 5)),
+    ],
+    ids=["the most of three", "you and another", "one each", "a tie above a third"],
+)
+def test_of_several_the_one_with_the_most_units_on_the_king_is_the_killer(
+    men: dict[int, int], named: int, counts: tuple[int, int]
+) -> None:
     match = hunt()
-    match.counts[1, "cAttributePlayer2Kills"] = 5
-    match.tick()
-    match.counts[4, "cAttributePlayer3Kills"] = 9
+    for by, number in men.items():
+        match.aim(by, 2, number)
+    look(match)
+    gone(match, 2, *men)
+    assert killers(match)[1] == named
+    fallen = numbers(match)[1]
+    assert (fallen["king_aim_most"], fallen["king_aim_second"]) == counts
+
+
+@pytest.mark.parametrize(("pause", "named"), [(0, 0), (30, 3)], ids=["a shot still on its way", "long after"])
+def test_who_aimed_just_before_another_keeps_him_from_being_named(pause: int, named: int) -> None:
+    match = hunt()
+    match.aim(1, 2)
+    look(match)
+    match.aim(1, None)
+    match.tick(pause)
     kill(match, 2, 3)
-    assert killers(match)[1] == 3
+    assert killers(match)[1] == named
+
+
+def test_an_aim_of_long_ago_names_nobody() -> None:
+    match = hunt()
+    match.aim(1, 2)
+    look(match)
+    match.aim(1, None)
+    match.tick(30)
+    kill(match, 2)
+    assert killers(match)[1] == 0
 
 
 def test_the_king_of_a_player_who_already_fell_has_no_killer() -> None:
@@ -81,8 +136,9 @@ def test_the_king_of_a_player_who_already_fell_has_no_killer() -> None:
 
 def test_the_goal_marking_him_out_in_the_same_tick_takes_nothing_from_the_killer() -> None:
     match = hunt()
+    go_for(match, 2, 1)
     match.is_out(2)
-    kill(match, 2, 1)
+    gone(match, 2, 1)
     assert killers(match)[1] == 1
 
 
@@ -211,8 +267,9 @@ def test_a_king_that_somebody_got_later_costs_him_nothing() -> None:
 def test_a_converted_king_has_no_killer_though_a_soldier_fell_in_that_tick() -> None:
     match = hunt(BONUS)
     stocked(match)
+    go_for(match, 4, 3)
     match.counts[3, KING] = 2  # the Goths have the King of the Mongols now
-    kill(match, 4, 3)
+    gone(match, 4, 3)
     assert killers(match)[3] == 0
     assert held(match, 4) == [700, 300, 20, 90]
 
@@ -222,7 +279,9 @@ def test_who_falls_in_the_same_tick_takes_nothing_and_his_stock_goes_to_who_took
     match = hunt(BONUS)
     match.counts |= {(first, FOOD): 100, (second, FOOD): 70}
     match.tick()
-    match.counts |= {(1, f"cAttributePlayer{first}Kills"): 1, (first, f"cAttributePlayer{second}Kills"): 1}
+    match.aim(1, first)
+    match.aim(first, second)
+    look(match)
     match.counts |= {(first, KING): 0, (second, KING): 0}
     match.tick()
     assert [match.counts.get((player, FOOD), 0) for player in (1, first)] == [100, 0]
@@ -263,3 +322,17 @@ def test_room_for_kings_ends_at_the_most_for_each_side_by_its_own_limit() -> Non
     kill(match, 2, 1)
     kill(match, 4, 3)
     assert (match.counts[1, ROOM], match.counts[3, ROOM]) == (400, 300)
+
+
+def test_a_king_for_whom_nobody_is_named_is_said_on_the_screen(tmp_path: Path) -> None:
+    match = hunt(BONUS)
+    kill(match, 2)
+    ((variable, value),) = match.variables.items()
+    lines = [
+        effect.message
+        for trigger in scenario_triggers(tmp_path, "king", BONUS)
+        if [(c.variable, c.quantity) for c in trigger.conditions] == [(variable, value)]
+        for effect in trigger.effects
+    ]
+    (line,) = lines
+    assert "Franks" in line

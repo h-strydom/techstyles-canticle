@@ -41,6 +41,12 @@ def repository(tmp_path: Path) -> Path:
         for part in (upgrade, upgrade.mastery):
             if part and part.seen:
                 _ = (findings / f"{part.seen}-made-up.md").write_text("", encoding="utf-8")
+    # The numbers of the game that are proven name their matches, and each packing checks them.
+    for number in book.proofs().values():
+        result = tmp_path / number.results
+        result.parent.mkdir(parents=True, exist_ok=True)
+        with result.open("a", encoding="utf-8") as file:
+            _ = file.write(f"{number.match}\n")
     return tmp_path
 
 

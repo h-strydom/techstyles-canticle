@@ -13,7 +13,7 @@ from AoE2ScenarioParser.datasets.trigger_lists import Comparison, Operation, Pan
 from crucible.battle import Battle
 from crucible.field import YOU
 from crucible.goals import GOALS, KING, RAZE
-from crucible.king import VARIABLE
+from crucible.king import NOBODY, VARIABLE
 from scenarios.library import Scenario, new_line, new_trigger
 
 # Seconds until what a fallen player left is cleared. The game adds what is cleared to your count of destroyed value.
@@ -43,6 +43,16 @@ def _lines(scenario: Scenario, battle: Battle) -> None:
                 display_time=SHOWN_FOR,
                 instruction_panel_position=PanelLocation.BOTTOM,  # the one nearest the centre of the screen
             )
+        trigger = new_trigger(scenario, f"Crucible: nobody took the King of player {owner}")
+        _ = trigger.new_condition.variable_value(
+            quantity=NOBODY, variable=VARIABLE + owner - YOU, comparison=Comparison.EQUAL
+        )
+        _ = trigger.new_effect.display_instructions(
+            source_player=owner,
+            message=f"The King of the {battle.players[owner - 1].civ} is gone. Nobody is named, so nobody gets a bonus",
+            display_time=SHOWN_FOR,
+            instruction_panel_position=PanelLocation.BOTTOM,
+        )
 
 
 def add(scenario: Scenario, battle: Battle, kings: Mapping[int, int], towns: Mapping[int, int]) -> None:

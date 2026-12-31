@@ -1,6 +1,6 @@
 # 0062: The killer of a King is read from the counts, and a free for all rewards him
 
-Status: accepted
+Status: superseded by 0075
 Date: 2026-12-31
 
 ## Context
