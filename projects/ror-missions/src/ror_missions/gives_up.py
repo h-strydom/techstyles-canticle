@@ -59,7 +59,8 @@ FEWEST = 3  # For fewer soldiers no last attack is made: nobody waits for one ma
 # Who has met one ends after QUIET without any change, and everybody ends HARD_END after he left.
 STUCK, UNFOUGHT, QUIET, HARD_END = 60, 300, 120, 600
 NEAR = 10  # Tiles from the first man of the last attack within which a foe or a building means that it fights.
-# Without a Dock they are nobody (the owner, 2026-12-31). Whoever could build one has a villager, who keeps him anyway.
+# Neither is a soldier. A Fishing Boat still gathers while a Dock stands (the owner, 2026-12-31), and a count of its
+# number holds the Fishing Ship too (F-0048). Whoever could build a Dock has a villager, who keeps him anyway.
 TRADERS = ("Fishing Boat", "Trade Boat")
 NOT_SOLDIERS = frozenset({"Light Transport", *TRADERS})
 
