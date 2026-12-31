@@ -43,7 +43,7 @@ class Session:
         self._file: Path | None = None
         self._report = Report(Outcome.NOT_SEEN)
         self._folder = ""
-        self._unread = b""  # a file that could not be read, to see whether it stays so
+        self._unread: bytes = b""  # a file that could not be read, to see whether it stays so
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
 
     def play(self, *, short: bool = False, battle: Battle | None = None) -> View:

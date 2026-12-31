@@ -12,7 +12,7 @@ from crucible.give.model import Change
 
 RESEARCH = "research"  # the research of the unit's own civilization is opened, at its usual price
 BY_ITSELF = "by itself"  # in the Imperial Age the script does what the research does, at no price
-WAY = RESEARCH  # The one place to choose.
+WAY: str = RESEARCH  # The one place to choose.
 
 _CASTLE, _IMPERIAL = AGES.index("castle"), AGES.index("imperial")
 # The effects of the game's data that a research of an Elite form holds, by their number.
