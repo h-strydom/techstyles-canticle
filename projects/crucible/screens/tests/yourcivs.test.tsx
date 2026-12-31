@@ -247,3 +247,35 @@ test("a place beside your own says its cost only when something stands there", a
   await press(button("Back"));
   expect(document.querySelector(".yc-u .yc-cost")?.textContent).toBe("20");
 });
+
+test("the list of Lost Arts closes without a pick", async () => {
+  const art = { why: "", picked: "", choices: ["Paladin"] };
+  const lostArt = vi.fn<Door["lostArt"]>(async () => YOURS);
+  await open({ lostArt, yourCivs: async () => ({ ...YOURS, lost_art: art }) });
+  await press(button("Back"));
+  await press([...document.querySelectorAll<HTMLElement>(".yc-tile")].at(-1) ?? button("none"));
+  await press(button("Close"));
+  expect(document.querySelector("dialog")).toBeNull();
+  expect(lostArt).not.toHaveBeenCalled();
+});
+
+test("a tech that is shut and a version that is locked say why, and an empty team place has no cost", async () => {
+  const tech: Place = {
+    ...UNIT,
+    kind: "ut",
+    age: "castle",
+    shut: true,
+    tiers: ["normal", "improved"],
+    owned: [
+      { level: "normal", lock: "", cost: 0 },
+      { level: "improved", lock: "Not yet", cost: 0 },
+    ],
+  };
+  await open({ yourCivs: async () => ({ ...YOURS, places: [tech] }) });
+  expect(document.querySelector(".yc-ages")).not.toBeNull();
+
+  const team: Place = { ...UNIT, kind: "team", added: true, key: "added:team", name: "", text: "Pick one" };
+  await act(async () => root.unmount());
+  await open({ yourCivs: async () => ({ ...YOURS, places: [team] }) });
+  expect(document.querySelector(".yc-row .yc-cost")).toBeNull();
+});

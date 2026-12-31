@@ -189,3 +189,14 @@ test("a done achievement whose buff no match has shown says so only on its buff"
   expect(places[0]?.querySelector('[role="tooltip"]')).not.toBeNull();
   expect(places[4]?.querySelector('[role="tooltip"]')).toBeNull();
 });
+
+test("your civilisation on the table names what you wear", async () => {
+  const worn = async (): Promise<Screen> => {
+    const shown = screen(false);
+    return { ...shown, own: { ...shown.own, items: "You wear: Boots of the Scout" } };
+  };
+  await act(async () => root.render(<App door={{ ...doorWith(false), screen: worn, opened: worn }} />));
+  await press(button("Continue"));
+  await until(() => document.querySelector(".side-own") !== null);
+  expect(document.querySelector(".side-own")?.textContent).toContain("Boots of the Scout");
+});

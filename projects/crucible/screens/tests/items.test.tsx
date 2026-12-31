@@ -68,3 +68,30 @@ test("after the last improvement the focus is on the button that stays", async (
   await press(button("Improve"));
   expect(document.activeElement).toBe(button("Put on"));
 });
+
+test("a worn item says what it costs and gives besides, and can be taken off", async () => {
+  const worn = { ...card("boots", "epic"), worn: true, costs: "Less armour", lines: ["And speed"], type: "" };
+  const horse = { ...card("saddle", "magic"), group: "horse" };
+  const tabs = [...PAGE.tabs, { id: "horse", name: "Horse" }];
+  const wear = vi.fn<ItemsDoor["wear"]>(async () => PAGE);
+  const items = async (): Promise<ItemsPage> => ({ tabs, cards: [worn, horse], slots: ["boots"] });
+  await open({ items, wear, improveItem: async () => PAGE });
+  expect(document.body.textContent).toContain("Less armour");
+  expect(document.body.textContent).toContain("And speed");
+  await press(button("Take off"));
+  expect(wear).toHaveBeenCalledWith("boots");
+});
+
+test("another kind of item opens on its tab, and an error from the program is shown", async () => {
+  const horse = { ...card("saddle", "magic"), group: "horse" };
+  const tabs = [...PAGE.tabs, { id: "horse", name: "Horse" }];
+  const wear = async (): Promise<ItemsPage> => {
+    throw new Error("Your save could not be written");
+  };
+  const items = async (): Promise<ItemsPage> => ({ ...PAGE, tabs, cards: [...PAGE.cards, horse] });
+  await open({ items, wear, improveItem: async () => PAGE });
+  await press(button("Horse"));
+  expect(document.body.textContent).toContain("saddle name");
+  await press(button("Put on"));
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("could not be written");
+});
