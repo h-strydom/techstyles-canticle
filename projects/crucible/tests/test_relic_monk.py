@@ -1,6 +1,7 @@
 """The Monk with a Relic of an achievement: beside your first finished Monastery, and only there."""
 
 from collections.abc import Callable
+from operator import itemgetter
 from typing import cast
 
 from test_report_numbers import told
@@ -25,13 +26,13 @@ class Ground:
             "xsTriggerVariable": self.variables.__getitem__,
             "xsSetTriggerVariable": self.variables.__setitem__,
             "xsGetPlayerUnitIds": self._ids,
-            "xsArrayGetSize": lambda _: len(self._found),
-            "xsArrayGetInt": lambda _, n: self._found[n],
-            "xsGetUnitHitpoints": lambda unit: self.monasteries[unit][1],
-            "xsGetUnitPosition": lambda unit: self.monasteries[unit][0],
-            "xsVectorGetX": lambda at: at[0],
-            "xsVectorGetY": lambda at: at[1],
-            "xsVectorSet": lambda x, y, _: (x, y),
+            "xsArrayGetSize": self._size,
+            "xsArrayGetInt": self._at,
+            "xsGetUnitHitpoints": self._hitpoints,
+            "xsGetUnitPosition": self._position,
+            "xsVectorGetX": itemgetter(0),
+            "xsVectorGetY": itemgetter(1),
+            "xsVectorSet": self._vector,
             "xsCreateUnit": self._create,
             "crucibleMonkList": -1,
             "true": True,
@@ -39,7 +40,22 @@ class Ground:
         }
         for name in ("crucibleMonkAt", "crucibleMonkLook"):
             exec(function_of(relic_monk.SCRIPT, name, {"crucibleMonkList"}), space)
-        self.look = cast("Callable[[], None]", space["crucibleMonkLook"])
+        self.look: Callable[[], None] = cast("Callable[[], None]", space["crucibleMonkLook"])
+
+    def _size(self, _: int) -> int:
+        return len(self._found)
+
+    def _at(self, _: int, place: int) -> int:
+        return self._found[place]
+
+    def _hitpoints(self, unit: int) -> float:
+        return self.monasteries[unit][1]
+
+    def _position(self, unit: int) -> Place:
+        return self.monasteries[unit][0]
+
+    def _vector(self, x: float, y: float, _: float) -> Place:
+        return (x, y)
 
     def _ids(self, player: int, kind: int, _: int) -> int:
         self._found = list(self.monasteries) if (player, kind) == (1, MONASTERY) else []
