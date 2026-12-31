@@ -12,10 +12,12 @@ from crucible.civs.load import load as load_civs
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, PLAYER_RESOURCES
 from crucible.give import caps
-from crucible.give.commands import Change, commands
+from crucible.give.commands import commands
+from crucible.give.model import Change
 from crucible.melee import items, progress, save_file
 from crucible.melee.battle_of import battle_of
 from crucible.melee.model import Item, Setup
+from crucible.melee.pay import Reward
 from crucible.melee.progress import Result
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours
@@ -34,7 +36,7 @@ def drawn(owned: dict[str, str], offered: tuple[items.Item, ...], seed: int = 3)
     return items.draw(CATALOGUE, offered, owned, seed=seed, difficulty="moderate", potential=0)
 
 
-def won(save: Save, offered: tuple[items.Item, ...]) -> tuple[Save, list[progress.Reward]]:
+def won(save: Save, offered: tuple[items.Item, ...]) -> tuple[Save, list[Reward]]:
     save = progress.start(progress.roll_next(save, LIVE, ALWAYS, Setup(save.rolls + 1, "moderate")))
     return progress.settle(save, Result(save.mark, won=True), ALWAYS, offered)
 

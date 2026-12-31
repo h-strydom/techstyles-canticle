@@ -16,8 +16,9 @@ from crucible.civs.load import load
 from crucible.civs.official import ATTRIBUTES
 from crucible.field import Field
 from crucible.give.able import why_not
-from crucible.give.commands import Change, Lasting, commands
+from crucible.give.commands import commands
 from crucible.give.later import own_units, strangers
+from crucible.give.model import Change, Lasting
 from crucible.melee import pool
 from crucible.melee.battle_of import battle_of
 from crucible.melee.model import Chosen, Enemy, Side

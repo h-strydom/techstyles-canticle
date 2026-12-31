@@ -19,7 +19,7 @@ from crucible.screen.run_values import RunModifier
 from crucible.session import Session
 
 
-@pytest.mark.parametrize("theme", RULES.themes, ids=lambda theme: theme.id)
+@pytest.mark.parametrize("theme", RULES.themes, ids=[each.id for each in RULES.themes])
 def test_what_is_shown_is_what_the_script_gives_in_all_five_battles(tmp_path: Path, theme: Theme) -> None:
     rules = only(theme.id)
     chosen = rules.themes[0]

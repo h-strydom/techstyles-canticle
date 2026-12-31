@@ -122,7 +122,7 @@ def test_with_real_prices_a_match_can_prove_every_rarity_of_every_item() -> None
         (key, each) for key, piece in catalogue.pieces.items() if piece.civ == items.CIV for each in piece.versions
     ]
     chosen = [found for key, version in versions if isinstance(found := choose(catalogue, key, version), Chosen)]
-    unproven = []
+    unproven: list[str] = []
     for number, match in enumerate(together(chosen), start=1):
         made = plan(catalogue, match, f"match-{number}", number)
         values = read(played(catalogue, made, number), number)

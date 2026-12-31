@@ -11,7 +11,8 @@ from run_rules import RULES, opened
 from crucible.civs.load import load
 from crucible.give import caps
 from crucible.give.able import why_not
-from crucible.give.commands import Change, Command, commands
+from crucible.give.commands import commands
+from crucible.give.model import Change, Command
 from crucible.melee import pool
 from crucible.melee.model import Kind, Setup
 from crucible.melee.roll import roll

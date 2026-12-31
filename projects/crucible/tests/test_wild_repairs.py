@@ -13,8 +13,8 @@ from test_wild_seen import FOUND, numbers
 from crucible.bench.judge import NOT_MEASURABLE, PROVEN
 from crucible.bench.measures import AGE, AVAILABLE
 from crucible.civs.official import PLAYER_RESOURCES
-from crucible.give.commands import Change, Command, Lasting
 from crucible.give.later import concrete, strangers
+from crucible.give.model import Change, Command, Lasting
 from crucible.maps.make import NoMapError
 from crucible.melee.battle_of import battle_of
 from crucible.melee.model import Enemy, Rolled, Side
