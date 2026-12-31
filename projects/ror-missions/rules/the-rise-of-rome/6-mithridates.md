@@ -146,3 +146,4 @@ Status: proposed
 - The build lets the Roman fleet go for the towers and Docks of Pontus, as a script of its own. Where an opponent goes before he has seen you is a place on the coast, which we chose.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)).
 - Pontus builds a lost Barracks, Stable or Dock again. Armenia builds a Market, so that it can farm.
+- **You do not see what your ally sees,** and he not what you see (our choice, 4394, as in Capture).

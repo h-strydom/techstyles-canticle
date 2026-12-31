@@ -53,6 +53,7 @@
     "lost": {"screen": "- Hannibal and both elephants must survive", "full": "The first of the three who dies loses the mission.", "message": "Hannibal or one of his elephants is dead. The mission is lost."}
   },
   "ave-caesar-2": {"lost": {"message": "Caesar is dead. The mission is lost."}, "hints": ["Keep your Transports alive. You cannot build new ones."]},
+  "enemies-of-rome-3": {"lost": {"fallen": 3, "message": "The freed slaves have fallen. The mission is lost."}},
   "ave-caesar-1": {"lost": {"message": "Caesar is dead. The mission is lost."}},
   "ave-caesar-3": {"lost": {"message": "Caesar is dead. The mission is lost."}},
   "ave-caesar-4": {"lost": {"message": "Caesar is dead. The mission is lost."}},

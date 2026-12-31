@@ -62,7 +62,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - Ave Caesar and The Siege of Syracuse: objectives say that Caesar or Archimedes must survive.
 - The Siege of Syracuse: only the ten Legions win, not the defeat of all enemies.
 - Crossing the Alps: your four far villagers join you only when you reach them.
-- Zama, Ransom at Ctesiphon, The Coming of the Huns and The Third Macedonian War: you and your allies do not share sight.
+- Zama, Mithridates, The Year of the Four Emperors, Ransom at Ctesiphon, The Coming of the Huns and The Third Macedonian War: you and your allies do not share sight.
 
 ### Fixed
 

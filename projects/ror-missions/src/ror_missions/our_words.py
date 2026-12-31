@@ -27,6 +27,7 @@ _DESTROYED, _DEFEATED = 6, 13  # Conditions.
 class _Lost(TypedDict):
     screen: NotRequired[str]  # Our objective, with {} where those who live are counted. Not where a line says it.
     full: NotRequired[str]
+    fallen: NotRequired[int]  # The ally whose defeat loses the mission.
     message: str
 
 
@@ -168,7 +169,11 @@ def _lost(scenario: Scenario, reader: Reader, person: int, words: _Lost) -> None
     told = [
         trigger
         for trigger in wins
-        if any(c.condition_type == _DESTROYED and c.unit_object in things for c in trigger.conditions)
+        if any(
+            (c.condition_type == _DESTROYED and c.unit_object in things)
+            or (c.condition_type == _DEFEATED and c.source_player == words.get("fallen"))
+            for c in trigger.conditions
+        )
     ]
     over = [_tell_before_the_end(scenario, person, trigger, words["message"]) for trigger in told]
     _whoever_is_first(scenario, person, told, over)

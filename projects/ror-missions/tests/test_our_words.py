@@ -119,8 +119,14 @@ SPARED += [
     ("ave-caesar-4", 2),
     ("the-rise-of-rome-3", 2),
 ]
-# Buildings that you may not lose, with the number of those who win by it. The original names each in its own words.
-HELD = [("imperium-romanum-2", 4), ("imperium-romanum-4", 3), ("the-first-punic-war-1", 2), ("the-rise-of-rome-2", 1)]
+# What you may not lose and the original names in its own words, with the number of those who win by it.
+HELD = [
+    ("enemies-of-rome-3", 1),
+    ("imperium-romanum-2", 4),
+    ("imperium-romanum-4", 3),
+    ("the-first-punic-war-1", 2),
+    ("the-rise-of-rome-2", 1),
+]
 
 
 def _spared(triggers: list[Trigger]) -> Trigger:
@@ -143,7 +149,7 @@ def test_what_you_may_not_lose_is_named_from_the_start_and_its_loss_is_told(name
 
 
 @pytest.mark.parametrize(("name", "ends"), HELD)
-def test_the_loss_of_a_building_that_you_need_is_told(name: str, ends: int) -> None:
+def test_the_loss_of_what_you_need_is_told(name: str, ends: int) -> None:
     _assert_told_before_the_end(_triggers(name), ends)
 
 
