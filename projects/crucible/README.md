@@ -282,7 +282,7 @@ uv run crucible-look FOLDER --map pit --dial centre=animals --enemy Franks --dif
 
 ## Sites
 
-A monument and ruins change hands (`sites/`, decision 0061). A player takes one with a soldier at it while no enemy has one there, and keeps it when he leaves. A monument gives 60 of a resource a minute and 50 population room. A ruin gives one small bonus (`sites/data.py`). The dial `sites` of a map with levels puts a monument near the middle and a ruin between each two neighbours, one or two between two sides; `maps/fitted.py` holds which maps have no place for a monument. `--lure` sends computer players to the sites, which no match has shown. The bonus is written over the site, a line in the middle of the screen says who holds it, and the chat says nothing. No roll offers them yet. To look at them:
+A monument and ruins change hands (`sites/`, decision 0061). A player takes one with a soldier at it while no enemy has one there, and keeps it when he walks away. A player who is defeated or gone loses it. A monument gives 60 of a resource a minute and 50 population room. A ruin gives one small bonus (`sites/data.py`). The dial `sites` of a map with levels puts a monument near the middle and a ruin between each two neighbours, one or two between two sides; `maps/fitted.py` holds which maps have no place for a monument. `--lure` sends computer players to the sites, which no match has shown. The bonus is written over the site, a line in the middle of the screen says who holds it, and the chat says nothing. No roll offers them yet. To look at them:
 
 ```bash
 uv run crucible-look FOLDER --map arabia-2 --monument gold --ruin villagers --enemy Franks --difficulty hard

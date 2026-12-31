@@ -1,24 +1,28 @@
 """The sites as objects and triggers of a scenario: who holds each, and what the players are told.
 
 A player takes a site when he has a soldier at it, no enemy has one there, and it is not already his or an ally's.
-It stays his when he leaves. The words stand over the site, and a line in the middle of the screen says when it
+It stays his when he leaves. The flag stays Gaia's and takes his colour, so that it keeps nobody alive and dies with
+nobody. A player who is defeated or gone takes nothing, and what one who is gone has standing at a site is cleared
+away, so that another can take it. The words stand over the site, and a line in the middle of the screen says when it
 changes hands. Nothing goes to the chat.
 """
 
 from collections.abc import Sequence
 
 from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.players import PlayerColorId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.trigger_lists import Comparison, ObjectType, Operation  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible.field import YOU, Field, Kind, Thing
 from crucible.sites import script
 from crucible.sites.data import SITES, Site
-from scenarios.library import Scenario, new_trigger
+from scenarios.library import Scenario, Trigger, new_trigger
 from scenarios.rome import Spot, place
 
 FIRST_VARIABLE = script.FIRST_VARIABLE
 REACH = 4  # tiles from the middle of a site within which a soldier counts
 SHOWN = 10  # seconds that a line stays
+MIDDLE = 1  # of the screen; the panel is at the top without it
 # Not yet seen in the game.
 MARKS = {True: OtherInfo.STATUE_COLUMN.ID, False: OtherInfo.ROMAN_RUINS.ID}
 FLAG = OtherInfo.FLAG_A.ID
@@ -40,14 +44,12 @@ def _area(site: Thing) -> dict[str, int]:
 
 
 def _words(site: Site, cut: float) -> str:
-    """Say what a holder gets, when the cap leaves a player less than the ruin says."""
-    if not site.cut or cut == site.cut:
-        return site.words
-    return f"-{round((1 - cut) * 100)}% food cost: Villagers"
+    """Say what a holder gets, when the cap may leave a player less than the ruin says."""
+    return site.words if not site.cut or cut == site.cut else f"up to {site.words}"
 
 
 def _caption(site: Site, cuts: Sequence[float]) -> str:
-    return f"up to {site.words}" if any(_words(site, each) != site.words for each in cuts) else site.words
+    return next((said for each in cuts if (said := _words(site, each)) != site.words), site.words)
 
 
 def _set_up(scenario: Scenario, site: Site, caption: str, mark: int, flag: int) -> None:
@@ -58,6 +60,22 @@ def _set_up(scenario: Scenario, site: Site, caption: str, mark: int, flag: int) 
         _ = trigger.new_effect.disable_unit_targeting(selected_object_ids=[each], source_player=0)
 
 
+def _say(trigger: Trigger, message: str) -> None:
+    _ = trigger.new_effect.display_instructions(
+        source_player=0, display_time=SHOWN, message=message, instruction_panel_position=MIDDLE
+    )
+
+
+def _colour(trigger: Trigger, flag: int, colour: int) -> None:
+    _ = trigger.new_effect.change_object_player_color(selected_object_ids=[flag], source_player=0, player_color=colour)
+
+
+def _is(trigger: Trigger, variable: int, value: int, *, holds: bool = True) -> None:
+    _ = trigger.new_condition.variable_value(
+        variable=variable, quantity=value, comparison=Comparison.EQUAL, inverted=int(not holds)
+    )
+
+
 def _takes(
     scenario: Scenario, spot: tuple[int, Site, Thing, int], player: int, teams: Sequence[int], line: str
 ) -> None:
@@ -65,6 +83,9 @@ def _takes(
     variable = FIRST_VARIABLE + number
     trigger = new_trigger(scenario, f"Crucible: player {player} takes {site.id} {number}")
     trigger.looping = True
+    # The men of one who is out may still stand there, and are not to take it over and over.
+    _is(trigger, player - YOU, 1, holds=False)
+    _is(trigger, script.FIRST_GONE + player - YOU, 1, holds=False)
     for other, team in enumerate(teams, start=YOU):
         friend = team == teams[player - YOU]
         if other == player or not friend:
@@ -76,30 +97,37 @@ def _takes(
                 **_area(thing),
             )
         if friend:
-            _ = trigger.new_condition.variable_value(
-                variable=variable, quantity=other, comparison=Comparison.EQUAL, inverted=1
-            )
+            _is(trigger, variable, other, holds=False)
     _ = trigger.new_effect.change_variable(variable=variable, quantity=player, operation=Operation.SET)
-    for before in (0, *range(YOU, len(teams) + YOU)):
-        if before != player:
-            _ = trigger.new_effect.change_ownership(
-                selected_object_ids=[flag], source_player=before, target_player=player
-            )
-    _ = trigger.new_effect.display_instructions(source_player=0, display_time=SHOWN, message=line)
+    _colour(trigger, flag, player)
+    _say(trigger, line)
 
 
 def _falls(scenario: Scenario, spot: tuple[int, Site, Thing, int], player: int, name: str) -> None:
     number, site, _, flag = spot
     variable = FIRST_VARIABLE + number
-    trigger = new_trigger(scenario, f"Crucible: player {player} loses {site.id} {number} by falling")
+    for way in ("falling", "leaving"):
+        trigger = new_trigger(scenario, f"Crucible: player {player} loses {site.id} {number} by {way}")
+        trigger.looping = True
+        _is(trigger, variable, player)
+        if way == "falling":
+            _ = trigger.new_condition.player_defeated(source_player=player)
+        else:
+            _is(trigger, script.FIRST_GONE + player - YOU, 1)
+        _ = trigger.new_effect.change_variable(variable=variable, quantity=0, operation=Operation.SET)
+        _colour(trigger, flag, PlayerColorId.GRAY)
+        _say(trigger, f"{site.words}: {name} is out, nobody holds it")
+
+
+def _clears(scenario: Scenario, spot: tuple[int, Site, Thing, int], player: int) -> None:
+    number, site, thing, _ = spot
+    trigger = new_trigger(scenario, f"Crucible: clear {site.id} {number} of player {player}, who is gone")
     trigger.looping = True
-    _ = trigger.new_condition.variable_value(variable=variable, quantity=player, comparison=Comparison.EQUAL)
-    _ = trigger.new_condition.player_defeated(source_player=player)
-    _ = trigger.new_effect.change_variable(variable=variable, quantity=0, operation=Operation.SET)
-    _ = trigger.new_effect.change_ownership(selected_object_ids=[flag], source_player=player, target_player=0)
-    _ = trigger.new_effect.display_instructions(
-        source_player=0, display_time=SHOWN, message=f"{site.words}: {name} is out, nobody holds it"
+    _is(trigger, script.FIRST_GONE + player - YOU, 1)
+    _ = trigger.new_condition.objects_in_area(
+        quantity=1, source_player=player, object_type=ObjectType.MILITARY, **_area(thing)
     )
+    _ = trigger.new_effect.remove_object(source_player=player, object_type=ObjectType.MILITARY, **_area(thing))
 
 
 def add(scenario: Scenario, field: Field, names: Sequence[str], *, cuts: Sequence[float] = ()) -> None:
@@ -121,4 +149,5 @@ def add(scenario: Scenario, field: Field, names: Sequence[str], *, cuts: Sequenc
             line = f"{_words(site, of_each[player - YOU])}: {name} holds it now"
             _takes(scenario, (number, site, thing, flag), player, teams, line)
             _falls(scenario, (number, site, thing, flag), player, name)
+            _clears(scenario, (number, site, thing, flag), player)
     scenario.xs_manager.add_script(xs_string=script.script([each.frame for each in found], len(names), cuts))

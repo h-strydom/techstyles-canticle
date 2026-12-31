@@ -1,57 +1,97 @@
-"""What a ruin gave is what it takes, also when a technology was researched in between."""
+"""What a ruin gave is what it takes, in the whole numbers that the game holds."""
 
+import math
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from xs_run import Game, half_up
 
 from crucible.battle import Battle, Player
 from crucible.civs.model import Effect
 from crucible.civs.official import PLAYER_RESOURCES
 from crucible.scenario_file import write
-from crucible.sites.data import BY_ID
+from crucible.sites import script as sites_script
+from crucible.sites.data import BY_ID, SITES
 from crucible.sites.script import script
 from scenarios.library import opened
 
-UNIT = 40.0  # hit points of the unit that is followed
-TECHNOLOGY = 20.0
+UNITS = (35, 36, 42)  # of the siege weapons
 CHECKER = "dependencies/xs-check/xs-check" + (".exe" if sys.platform == "win32" else "")
 
 
-def _block(text: str, when: str) -> list[str]:
-    body = text.split("void crucibleSite0(", 1)[1]
-    return body.split(f"if ({when} > 0) {{", 1)[1].split("}", 1)[0].splitlines()
-
-
-def _run(lines: list[str], points: float, stored: dict[str, float]) -> float:
-    """Do to one unit's hit points what these lines of the script do, taking the first unit that they name."""
-    seen: set[str] = set()
-    for line in lines:
-        if effect := re.search(r"xsEffectAmount\((\w+), \w+, cHitpoints, ([-\d.]+),", line):
-            points = points * float(effect[2]) if effect[1] == "cMulAttribute" else points + float(effect[2])
-        if share := re.search(r"crucible(Give|Take)Share(\d+)\((\d+), (\d+),", line):
-            way, _, _, place = share.groups()
-            if seen:
-                continue
-            seen.add(place)
-            if way == "Give":
-                stored[place] = points * 0.05
-                points += stored[place]
-            else:
-                points -= stored[place]
-    return points
+@pytest.mark.parametrize("rounding", [half_up, math.floor], ids=["half up", "cut off"])
+@pytest.mark.parametrize("start", [45, 50, 51, 70, 130, 7])
+def test_taking_and_losing_a_ruin_over_and_over_changes_nothing(start: int, rounding: Callable[[float], float]) -> None:
+    game = Game(script([BY_ID["siege"]], 2), rounding)
+    game.points.update({(1, unit): start for unit in UNITS})
+    for _ in range(10):
+        game.hand(0, 1)
+        held = [game.hit_points(1, unit) for unit in UNITS]
+        assert all(each > start or start < 10 for each in held), held
+        game.hand(0, 2)
+        game.hand(0, 0)
+    assert [game.hit_points(1, unit) for unit in UNITS] == [start] * len(UNITS)
 
 
 @pytest.mark.parametrize("site", ["siege", "infantry"])
 def test_a_technology_while_the_ruin_is_held_keeps_all_it_adds(site: str) -> None:
-    text, stored = script([BY_ID[site]], 2), dict[str, float]()
-    held = _run(_block(text, "after"), UNIT, stored)
-    assert held == pytest.approx(UNIT * 1.05)
-    assert _run(_block(text, "before"), held + TECHNOLOGY, stored) == pytest.approx(UNIT + TECHNOLOGY)
+    game = Game(script([BY_ID[site]], 2))
+    game.hand(0, 1)
+    unit = next(unit for player, unit in game.points if player == 1)
+    game.points[1, unit] += 20
+    game.hand(0, 2)
+    assert game.hit_points(1, unit) == 45 + 20
+
+
+def test_nothing_is_given_twice_after_a_saved_game_is_loaded() -> None:
+    game = Game(script([BY_ID["villagers"], BY_ID["siege"], BY_ID["monument-gold"]], 2))
+    for site in range(3):
+        game.hand(site, 1)
+    before = dict(game.points), dict(game.added), game.resources[1, "cAttributePopulationCap"]
+    game.load()
+    game.second()
+    assert (game.points, game.added, game.resources[1, "cAttributePopulationCap"]) == before
+    for site in range(3):
+        game.hand(site, 2)
+    assert game.hit_points(1, UNITS[0]) == 45
+    assert not any(value for (player, _, _), value in game.added.items() if player == 1)
+
+
+def test_a_holder_who_left_holds_nothing_any_more() -> None:
+    game = Game(script([BY_ID["villagers"]], 2))
+    game.hand(0, 1)
+    game.gone.add(1)
+    game.second()
+    assert game.variables[sites_script.FIRST_GONE] == 1
+    assert not any(game.added.values())
+
+
+def test_every_ruin_and_monument_fits_into_the_variables() -> None:
+    game = Game(script(range(len(SITES)), 8))
+    for site in range(len(SITES)):
+        game.hand(site, 1)
+    assert max(game.variables) < 256
+
+
+@pytest.mark.parametrize("rounding", [half_up, math.floor], ids=["half up", "cut off"])
+@pytest.mark.parametrize(("price", "cut", "held_at"), [(50, 45 / 50, 45), (25, 0.9, 23), (50, 1.0, 50), (33, 0.9, 30)])
+def test_the_villager_ruin_takes_whole_food_within_the_cap_and_gives_it_back(
+    price: int, cut: float, held_at: int, rounding: Callable[[float], float]
+) -> None:
+    game = Game(script([BY_ID["villagers"]], 2, (cut, cut)), rounding)
+    game.points.update({(player, unit): price for player in (1, 2) for unit in (83, 293)})
+    for _ in range(10):
+        game.hand(0, 1)
+        assert [game.hit_points(1, unit) for unit in (83, 293)] == [held_at] * 2
+        game.hand(0, 2)
+        game.hand(0, 0)
+    assert list(game.points.values()) == [price] * 4
 
 
 def _villager_cost(text: str, player: int) -> float:
@@ -72,7 +112,7 @@ def test_the_villager_ruin_stays_within_the_cap_on_discounts(tmp_path: Path) -> 
     write(battle, tmp_path / "battle.aoe2scenario", sites=[BY_ID["villagers"]])
 
     scenario = opened(tmp_path / "battle.aoe2scenario")
-    text = "\n".join(each.message for each in scenario.trigger_manager.triggers[0].effects)
+    text = "\n".join(str(each.message) for each in scenario.trigger_manager.triggers[0].effects)
     script_file = tmp_path / "battle.xs"
     _ = script_file.write_text(text, encoding="utf-8")
     checker = str(files("AoE2ScenarioParser") / CHECKER)
@@ -89,7 +129,9 @@ def test_the_monument_gives_room_and_never_raises_the_limit_of_the_population(tm
     write(battle, tmp_path / "battle.aoe2scenario", sites=[BY_ID["monument-gold"]])
 
     scenario = opened(tmp_path / "battle.aoe2scenario")
-    text = "\n".join(each.message for each in scenario.trigger_manager.triggers[0].effects)
-    limit = re.findall(rf"cModResource, {PLAYER_RESOURCES['population_cap']}, cAttributeAdd, ([-\d.]+),", text)
+    text = "\n".join(str(each.message) for each in scenario.trigger_manager.triggers[0].effects)
+    limit: list[str] = re.findall(
+        rf"cModResource, {PLAYER_RESOURCES['population_cap']}, cAttributeAdd, ([-\d.]+),", text
+    )
     assert [float(each) for each in limit] == [380]  # the game holds the room of Houses to this, and the site adds none
     assert "cModResource, cAttributePopulationCap, cAttributeAdd, 50" in text

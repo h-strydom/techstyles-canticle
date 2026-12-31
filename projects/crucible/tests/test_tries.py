@@ -4,9 +4,9 @@ Counted and not timed, so that a slow machine does not fail it.
 """
 
 import pytest
+from tries import counted
 
 from crucible.maps import make
-from crucible.maps.land import draw
 
 SLOW = [
     (3, "divide", 6, {"band": "forest"}),
@@ -25,13 +25,6 @@ SLOW = [
 def test_the_first_map_that_is_drawn_to_the_end_is_offered(
     seed: int, kind: str, players: int, dials: dict[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    drawn: list[list[str]] = []
-    checked = draw.wrong
-
-    def spy(found: draw.Drawn, *, has_woods: bool) -> list[str]:
-        drawn.append(checked(found, has_woods=has_woods))
-        return drawn[-1]
-
-    monkeypatch.setattr(draw, "wrong", spy)
+    drawn = counted(monkeypatch)
     _ = make.make(make.Spec(seed, kind, tuple(n * 2 // players for n in range(players)), dials))
     assert len(drawn) == 1, drawn

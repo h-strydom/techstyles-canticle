@@ -17,7 +17,7 @@ from crucible.sites.walks import NEVER, SIDE, Ground
 
 UNFAIR = 10  # tiles on foot that a site may be further for one than for another
 AWAY = 30  # tiles on foot from every start, so that no site is a gift
-APART = 8  # tiles between two sites, so that no soldier stands at both
+APART = 8  # tiles east or south between two sites: the areas are squares, and no soldier may stand in two
 ROOM = 1  # tiles around a site with nothing on them
 EDGE = 8
 TWO_SIDES = 2
@@ -73,7 +73,7 @@ def _read(field: Field) -> _Map:
 
 
 def _clear(tile: Tile, taken: Sequence[Tile]) -> bool:
-    return all(math.dist(tile, other) >= APART for other in taken)
+    return all(max(abs(tile[0] - other[0]), abs(tile[1] - other[1])) >= APART for other in taken)
 
 
 def _monument(found: _Map, taken: Sequence[Tile]) -> Tile:

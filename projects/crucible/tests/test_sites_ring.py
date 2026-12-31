@@ -7,7 +7,7 @@ import pytest
 from crucible.field import BLOCKS, GATES, Field, Kind, Thing
 from crucible.maps import make
 from crucible.maps.walk import beside, distances
-from crucible.sites import place
+from crucible.sites import place, triggers
 from crucible.sites.data import BY_ID, SITES
 from crucible.sites.walks import SIDE, Ground
 
@@ -66,3 +66,11 @@ def test_a_ruin_of_a_duel_stands_out_on_a_flank_and_not_beside_the_monument(ruin
     middle = (field.size / 2, field.size / 2)
     _, *found = [math.dist((t.x, t.y), middle) for t in field.things if t.kind is Kind.SITE]
     assert min(found) > 0.2 * field.size, found
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_no_soldier_stands_at_two_sites(seed: int) -> None:
+    plain = make.make(make.Spec(seed, "black-forest-2", (0, 1)))
+    field = place.on(plain, [BY_ID["monument-gold"], BY_ID["villagers"]])
+    one, other = (t for t in field.things if t.kind is Kind.SITE)
+    assert max(abs(one.x - other.x), abs(one.y - other.y)) >= 2 * triggers.REACH
