@@ -43,21 +43,6 @@ class Goal:
 
 
 @dataclass(frozen=True)
-class Corner:
-    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
-
-    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
-    for this corner.
-    """
-
-    title: str
-    name: str
-    more: str
-    lines: tuple[str, ...]
-    art: str
-
-
-@dataclass(frozen=True)
 class Share:
     """One kind that a fallen enemy can pay, and how often it does next to the others."""
 
@@ -77,6 +62,23 @@ class Reward:
     win: str
 
 
+MapRow = Literal["resources", "map", "start"]
+
+
+@dataclass(frozen=True)
+class MapSign:
+    """An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. `words` are said on hover.
+
+    It stands in the row `row` at the place `at`, from the left.
+    """
+
+    art: str
+    words: str
+    medal: int
+    row: MapRow
+    at: int
+
+
 @dataclass(frozen=True)
 class Board:
     """The rolled battle."""
@@ -84,7 +86,7 @@ class Board:
     number: int
     map: str
     map_art: str
-    corners: tuple[Corner, ...]
+    signs: tuple[MapSign, ...]
     goal: Goal
     side: str
     globals: tuple[Modifier, ...]
@@ -284,6 +286,7 @@ class Owned:
 
     level: Level
     lock: str
+    cost: int  # of the room, what the place would take at this version
 
 
 @dataclass(frozen=True)
@@ -313,6 +316,7 @@ class Place:
     age: str
     next: Raise | None
     owned: tuple[Owned, ...]
+    cost: int  # what it takes of the room now; a piece in its own civilization takes nothing
 
 
 @dataclass(frozen=True)
@@ -339,8 +343,8 @@ class YourCivs:
     art: str
     civs: tuple[YourCiv, ...]
     changes: tuple[str, ...]
-    used: int
-    limit: int
+    used: int  # complexity that the civilization's places take
+    room: int  # what it can take
     crowns: int
     shards: int
     any_age: bool
@@ -362,6 +366,7 @@ class Option:
     own: bool
     current: bool
     lock: str
+    cost: int  # of the room, what the place would take with it
 
 
 @dataclass(frozen=True)

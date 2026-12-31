@@ -4,11 +4,12 @@ Each is shrunk to the size in which it is shown and saved as WebP. Only these pi
 """
 
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 RESOURCES = "resources/_common/wpfg/resources"
 TEXTURES = "widgetui/textures"
@@ -16,10 +17,14 @@ TEXTURES = "widgetui/textures"
 
 @dataclass(frozen=True)
 class Picture:
-    """One picture: where it is in the installation, and the longest side that it keeps."""
+    """One picture: where it is in the installation, and the longest side that it keeps.
+
+    `made` draws a picture that the game does not have out of one that it does.
+    """
 
     source: str
     size: int
+    made: Callable[[Image.Image], Image.Image] | None = None
 
 
 def _civilisation(name: str) -> Picture:
@@ -242,7 +247,54 @@ FEATS = {
     "plunder": _icon("tech", "189_raider.dds", 104),
     "town_center": _icon("buildings", "055_krepost.DDS", 104),
 }
+
+
+def _tunnels(tree: Image.Image) -> Image.Image:
+    """Draw two ways through a dark wood: the crowns of the tree of the game in thick rows, bright paths between."""
+    crown = tree.resize((256, 256)).crop((96, 0, 224, 128))  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+    mask = crown.convert("L").point([0] * 23 + [255] * 233)  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+    mask = mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MedianFilter(5))
+    crown = ImageEnhance.Brightness(crown).enhance(1.35)
+    crown.putalpha(mask)
+    wood = Image.new("RGBA", (256, 256), (206, 170, 108, 255))
+    ground = ImageDraw.Draw(wood)
+    for top, bottom in ((0, 52), (108, 148), (204, 256)):
+        ground.rectangle((0, top, 256, bottom), fill=(22, 40, 16, 255))
+        size = bottom - top + 14
+        small = crown.resize((size, size))  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+        for at, x in enumerate(range(-14, 256, size - 18)):
+            mirrored = small.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if at % 2 else small
+            wood.alpha_composite(mirrored, (max(x, 0), max(top - 7, 0)))
+    return wood
+
+
+def _roll(folder: str, file: str) -> Picture:
+    return _icon(folder, file, 128)
+
+
+# The pictures of the icons of the map card: what a map rolled.
+ROLLS = {
+    **{name: _roll("icons", f"resource_{name}.png") for name in ("wood", "food", "gold", "stone")},
+    "relics": _roll("units", "026_*"),
+    "gold-pile": _roll("units", "014_*"),
+    "palisade": _roll("buildings", "030_*"),
+    "stone-wall": _roll("buildings", "031_*"),
+    "outpost": _roll("buildings", "038_*"),
+    "tower": _roll("buildings", "025_*"),
+    "castle": _roll("buildings", "007_*"),
+    "drop-off": _roll("buildings", "039_*"),
+    "military": _roll("buildings", "002_*"),
+    "town-center": _roll("buildings", "028_*"),
+    "shore-fish": _roll("units", "004_*"),
+    "monument": _roll("buildings", "037_*"),
+    "ruins": _roll("units", "247_*"),
+    "boar": _roll("units", "098_*"),
+    "bushes": _roll("buildings", "019_*"),
+    "cliffs": Picture(f"{TEXTURES}/menu/mapicons/rm_cliffbound.dds", 128),
+    "tunnels": Picture(f"{TEXTURES}/ingame/units/032_*", 128, _tunnels),
+}
 PICTURES: dict[str, Picture] = {
+    **{f"rolls/{name}": picture for name, picture in ROLLS.items()},
     **{f"feats/{name}": picture for name, picture in FEATS.items()},
     **{f"boons/{name}": _icon("units", f"{number:03d}_*", 104) for name, number in SUBJECT_UNITS.items()},
     **{f"boons/{name}": _icon("buildings", f"{number}_*", 104) for name, number in SUBJECT_BUILDINGS.items()},
@@ -323,6 +375,8 @@ def keep(installation: Path, folder: Path) -> list[str]:
         source = min(installation.glob(picture.source), default=installation / picture.source)
         with Image.open(source) as image:
             small = image.convert("RGBA")
+            if picture.made:
+                small = picture.made(small)
             small.thumbnail((picture.size, picture.size), Image.Resampling.LANCZOS)
             small.save(target, "WEBP", quality=80, method=6)
     return list(PICTURES)

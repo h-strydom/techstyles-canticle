@@ -1,9 +1,9 @@
 /* The places around the table, and the map between them. */
 import type { ReactNode } from "react";
 import { Hint } from "interface";
-import { CornerSign, EmptyPlace, MapPicture, Modifier, PlaceCard, Strip } from "../parts/index.ts";
+import { EmptyPlace, MapPicture, Modifier, PlaceCard, RollSign, Strip } from "../parts/index.ts";
 import type { Modifier as Card, Screen, Seat } from "../values.ts";
-import { civArt, mapArt, signArt } from "./art.ts";
+import { civArt, mapArt, rollArt } from "./art.ts";
 
 /* The places row by row, left then right. Yours is the lowest on the left, and your ally sits above you. */
 const PLACES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
@@ -13,7 +13,6 @@ const ALLY = 4;
 const ENEMIES = [0, 1, 2, 3, ALLY, 5, 7] as const;
 /* A place has room for three modifiers. Of more, two are shown and the others are counted. */
 const ROOM = 3;
-const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
 function Chip({ card, on }: { card: Card; on: string }): ReactNode {
   const { name, text, much } = card;
@@ -111,20 +110,16 @@ export function MapCard({ screen }: { screen: Screen }): ReactNode {
   return (
     <section className="melee-map" aria-label="The map">
       <h2 title={board.map}>{board.map}</h2>
-      <div className="map-round">
+      <div className="map-shown">
         <MapPicture name={board.map} art={mapArt(board.map_art)} />
-        {board.corners.map((corner, index) => (
-          <CornerSign
-            key={corner.title}
-            title={corner.title}
-            name={corner.name}
-            more={corner.more}
-            lines={corner.lines}
-            art={signArt(corner.art)}
-            at={CORNERS[index] ?? "top-left"}
-          />
-        ))}
       </div>
+      <ul className="map-rolls" aria-label="What this map rolled">
+        {board.signs.map(({ art, words, medal, row, at }) => (
+          <li key={`${row}-${at}`} className={`roll-${row} roll-at-${at}`}>
+            <RollSign words={words} medal={medal} art={rollArt(art)} />
+          </li>
+        ))}
+      </ul>
       <div className="map-everyone">
         <h3>For everyone</h3>
         <Strip label="For everyone">

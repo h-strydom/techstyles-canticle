@@ -1,6 +1,5 @@
 import {
   BoonSlot,
-  CornerSign,
   Emblem,
   EmptyPlace,
   ItemSlot,
@@ -10,6 +9,7 @@ import {
   PieceSlot,
   PlaceCard,
   Rarity,
+  RollSign,
   ShardBar,
   Shield,
 } from "../parts/index.ts";
@@ -56,24 +56,13 @@ export const PIECES: Entry[] = [
     },
   },
   {
-    part: CornerSign,
-    wide: true,
-    use: "A corner of a map has a fixed meaning. A roll with nothing for it keeps the dashed frame.",
+    part: RollSign,
+    use: "Something that a map rolled. A medal says how much or how strong, and the words show on hover.",
     states: {
-      goal: (
-        <CornerSign title="Goal" name="Regicide" lines={["Kill every enemy King"]} art={ART.regicide} at="top-left" />
-      ),
-      "more than one": (
-        <CornerSign
-          title="Resources"
-          name="Few mines"
-          more="and 2 more"
-          lines={["Few mines", "Rich hunting", "Many boar"]}
-          art={ART.resources}
-          at="bottom-right"
-        />
-      ),
-      nothing: <CornerSign title="Landmark" name="No landmark" lines={["No landmark"]} at="bottom-left" />,
+      low: <RollSign words="Low gold" medal={1} art={ART.gold} />,
+      normal: <RollSign words="Normal gold" medal={2} art={ART.gold} />,
+      high: <RollSign words="High gold" medal={3} art={ART.gold} />,
+      "without a medal": <RollSign words="Ponds" medal={0} art={ART.gold} />,
     },
   },
   {

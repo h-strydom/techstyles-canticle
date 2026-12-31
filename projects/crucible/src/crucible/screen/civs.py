@@ -7,6 +7,7 @@ from crucible.civs.load import load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
+from crucible.complexity.stands import Stands
 from crucible.melee.save import Save
 from crucible.mixing import change, facts, limits
 from crucible.mixing.have import Have, have, main_civ
@@ -111,7 +112,11 @@ class Civs:
             return ()
         mine, base = self._have(save), slot.own.key
         return tuple(
-            values.Owned(_level(each), change.version_lock(self._stock, mine, save.mixing, base, each))
+            values.Owned(
+                _level(each),
+                change.version_lock(self._stock, mine, save.mixing, base, each),
+                limits.takes(self._stock, mine, Stands(slot.piece, slot.own, each, slot.age)),
+            )
             for each in found
         )
 
@@ -145,6 +150,7 @@ class Civs:
             age=slot.age,
             next=self._raise(save, slot),
             owned=self._owned(save, slot),
+            cost=limits.takes(self._stock, self._have(save), Stands(piece, slot.own, slot.version, slot.age)),
         )
 
     def _slots(self, save: Save, civ: str) -> list[Place]:
@@ -189,8 +195,8 @@ class Civs:
             art=art(civ),
             civs=tuple(self._card(save, mine, each) for each in self._by_civ),
             changes=self._changes(save, civ),
-            used=sum(each.own.key != each.piece.key for each in self._slots(save, civ)),
-            limit=mine.swaps,
+            used=limits.used(self._stock, mine, change.places(self._stock, save.mixing, civ)),
+            room=limits.room_of(self._stock, mine, civ),
             crowns=save.purse.get("crowns", 0),
             shards=change.shards(save),
             any_age=mine.any_age,
@@ -261,6 +267,8 @@ class Civs:
             own=own,
             current=current,
             lock="" if current else lock,
+            # What comes into a place comes in Normal.
+            cost=limits.takes(self._stock, mine, Stands(piece, slot.own, version if current else "normal", slot.age)),
         )
 
 

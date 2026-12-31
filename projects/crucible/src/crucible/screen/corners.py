@@ -1,10 +1,26 @@
-"""The four signs round the map: what each says about a roll, and which picture it shows."""
+"""What a roll has, in four signs: the goal, layout, resources and landmark, as the columns of a run show them."""
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from crucible.goals import Goal
 from crucible.maps.dials import Dial, Dials, filled
-from crucible.screen.values import Corner
+
+
+@dataclass(frozen=True)
+class Corner:
+    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
+
+    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
+    for this corner.
+    """
+
+    title: str
+    name: str
+    more: str
+    lines: tuple[str, ...]
+    art: str
+
 
 # Each corner: its title, the dials that it speaks for, and what it says when the roll has nothing for it.
 CORNERS = (

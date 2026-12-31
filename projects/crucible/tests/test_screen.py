@@ -203,7 +203,7 @@ def test_each_modifier_on_the_table_says_what_it_does() -> None:
     said: set[str] = set()
     for seed in range(60):
         board = cards.board(roll(LIVE, PRICES, Setup(seed, "hard", potential=2)))
-        assert [corner.title for corner in board.corners] == ["Goal", "Layout", "Resources", "Landmark"]
+        assert all(each.words for each in board.signs)
         assert {share.kind for share in board.reward.shares} == {"glory", "shard", "item"}
         cursed = [each for seat in board.seats for each in seat.curses]
         said |= {each.text for each in (*board.globals, *board.boons, *cursed)}

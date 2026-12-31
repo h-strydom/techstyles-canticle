@@ -65,9 +65,13 @@
   --side: 24em;
   --choose-side: 25em;
   --choose-picture: 6em;
-  --corner: 5em;
-  --corner-words: 8.5em;
-  --corner-lines: 2.4em;
+  /* The icons of the map card, and their medals. */
+  --roll: 3.7em;
+  --medal: 1.7em;
+  --medal-gap: 0.18em;
+  --bronze: #b8743c;
+  --silver: #cdd3dc;
+  --metal-gold: #f0bc1e;
   --strip-height: 2.4em;
   --odds-height: 0.7em;
   /* A line of what was paid. */
@@ -118,6 +122,13 @@
   --yc-dot: 0.52em;
   --yc-pick-emblem: 6.8em;
   --yc-icon: 1.88em;
+  /* The room of a civilisation: the number used, its bar, and the cost at the end of a piece or version. */
+  --yc-used: 1.5em;
+  --yc-bar: 20em;
+  --yc-bar-height: 1.1em;
+  --yc-cost: 4em;
+  --yc-cost-wide: 5.5em;
+  --yc-version: 9.5em;
 
   /* The kinds of a piece */
   --tag-ink: #fff;

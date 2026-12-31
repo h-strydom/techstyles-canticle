@@ -25,14 +25,14 @@ def _surcharge(prices: Prices, levels: Levels, stands: Stands) -> int:
     return max(-(-extra * left // 4), _LEAST_AFTER_FINER)
 
 
-def _price(prices: Prices, levels: Levels, stands: Stands) -> int:
-    """A bonus that counts twice takes its price a second time."""
+def price(prices: Prices, levels: Levels, stands: Stands) -> int:
+    """Give what a piece takes of the room. A bonus that counts twice takes its price a second time."""
     once = prices.costs[stands.piece.key] + _surcharge(prices, levels, stands)
     return once * (int(stands.borrowed) + int(stands.twice))
 
 
 def total(prices: Prices, levels: Levels, stands: Sequence[Stands]) -> int:
-    return sum(_price(prices, levels, each) for each in stands)
+    return sum(price(prices, levels, each) for each in stands)
 
 
 def room(prices: Prices, levels: Levels, civ: str) -> int:

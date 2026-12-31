@@ -1,0 +1,44 @@
+@import "../tokens.css";
+
+.roll-sign {
+  position: relative;
+  display: block;
+  width: var(--roll);
+  height: var(--roll);
+  background: var(--frame-bg);
+  border: var(--line-strong) solid var(--edge);
+  cursor: help;
+}
+.roll-sign > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.medal {
+  position: absolute;
+  right: calc(-1 * var(--line-strong));
+  bottom: calc(-1 * var(--line-strong));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--medal-gap);
+  width: var(--medal);
+  height: var(--medal);
+  border: var(--line-strong) solid var(--frame-bg);
+  border-radius: 50%;
+}
+.medal b {
+  width: var(--medal-gap);
+  height: calc(var(--medal) / 2);
+  background: var(--frame-bg);
+}
+.medal-1 {
+  background: var(--bronze);
+}
+.medal-2 {
+  background: var(--silver);
+}
+.medal-3 {
+  background: var(--metal-gold);
+}

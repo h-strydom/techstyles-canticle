@@ -231,6 +231,8 @@ After a change of a rule, a piece, its effects or a correction: `uv run python -
 
 Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own.
 
+The table's map card shows an icon for each thing that rolled, with a medal for its level and the words on hover. Which picture, medal and words each dial has is in [`map_signs.json`](src/crucible/screen/data/map_signs.json); a value that it does not name shows under the words of its dial.
+
 An archetype is data ([`archetypes.py`](src/crucible/maps/archetypes.py)):
 
 ```python
