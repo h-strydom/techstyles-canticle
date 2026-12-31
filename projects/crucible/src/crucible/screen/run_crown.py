@@ -52,20 +52,35 @@ def _left(run: Run, rules: Rules, name: str) -> int:
     used = {"swaps": run.swaps, "retheme": run.rethemes, "strikes": len(run.struck), "bans": len(run.banned)}
     if name == "first_boon":
         return allowed  # the pick can be changed until the run is started
-    if name == "all_in":
-        # It can be moved to another battle until the one that it names is played.
-        return 0 if run.all_in and run.all_in <= run.stage else allowed
     return allowed - used[name]
+
+
+def _all_in(run: Run, rules: Rules, said: str, numerals: Sequence[str]) -> tuple[str, int] | None:
+    """Give All In as the dialog names it, with how often it can be used, or nothing once it cannot move.
+
+    It moves from battle to battle until the one that it stands on is taken into the game.
+    """
+    if not rules.run.allowed(run.upgrades, "all_in") or (run.all_in and run.all_in <= run.stage):
+        return None
+    if run.all_in == run.stage + 1 and run.mark:
+        return None
+    if not run.all_in:
+        return said, 1
+    name, _, gives = said.partition(": ")
+    return f"{name} on Battle {numerals[run.all_in - 1]}: {gives}", 0
 
 
 def actions(run: Run, rules: Rules, numerals: Sequence[str]) -> tuple[RunCrown, ...]:
     """Give what can be used on this run now. All but All In end when the run is started."""
     found: list[RunCrown] = []
     for name, said in _NAMES.items():
-        if (run.started and name != "all_in") or (left := _left(run, rules, name)) <= 0:
-            continue
-        if choices := _choices(run, rules, name, numerals):
-            found.append(RunCrown(name, said, left, tuple(choices)))
+        if name == "all_in":
+            shown = _all_in(run, rules, said, numerals)
+        else:
+            left = 0 if run.started else _left(run, rules, name)
+            shown = (said, left) if left > 0 else None
+        if shown and (choices := _choices(run, rules, name, numerals)):
+            found.append(RunCrown(name, *shown, tuple(choices)))
     return tuple(found)
 
 

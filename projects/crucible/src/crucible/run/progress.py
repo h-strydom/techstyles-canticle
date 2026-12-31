@@ -191,6 +191,9 @@ def claim(save: Save, place: int, rules: Rules) -> Save:
     return feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=()))
 
 
+ALL_IN_SPENT = -1  # All In was fought and lost, and the battle is still to be won
+
+
 def raised(difficulty: str) -> str:
     """Give the difficulty one step higher, or the highest."""
     return DIFFICULTIES[min(DIFFICULTIES.index(difficulty) + 1, len(DIFFICULTIES) - 1)]
@@ -265,7 +268,8 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
         paid = paid_into(save, rewards)
         if run.lost >= rules.run.allowed(run.upgrades, "lives"):
             return feats.paid(_ended(paid)), rewards
-        return feats.paid(replace(paid, run=replace(run, lost=run.lost + 1, mark=0))), rewards
+        spent = ALL_IN_SPENT if run.all_in == run.stage + 1 else run.all_in  # it was fought, so it is not again
+        return feats.paid(replace(paid, run=replace(run, lost=run.lost + 1, mark=0, all_in=spent))), rewards
     easiest = min(run.easiest or battle.difficulty, battle.difficulty, key=DIFFICULTIES.index)
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):

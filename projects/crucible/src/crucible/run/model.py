@@ -29,7 +29,7 @@ class Run(Record):
     rethemes: int = 0
     struck: tuple[str, ...] = ()  # curses
     banned: tuple[str, ...] = ()  # boons
-    all_in: int = 0  # the number of the one battle that pays double, or 0
+    all_in: int = 0  # the number of the one battle that pays double, 0, or -1 once lost
     more: int = 0  # picks that still follow the one that waits
     gone: tuple[str, ...] = ()  # boons that Trade-In took, the last one last; none of them is offered again
     redone: tuple[int, ...] = ()  # battles that could not be made as they were shown, and were rolled anew

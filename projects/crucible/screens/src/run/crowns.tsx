@@ -29,7 +29,7 @@ export function Crowns({ page, run }: { page: RunPage; run: Run }): ReactNode {
               ? page.crown.map((each) => (
                   <Button
                     key={each.id}
-                    label={`${each.name} (${each.left})`}
+                    label={each.left > 0 ? `${each.name} (${each.left})` : each.name}
                     look="quiet"
                     onPress={() => setPicked(each.id)}
                   />

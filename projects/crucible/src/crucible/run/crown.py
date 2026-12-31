@@ -125,6 +125,8 @@ def all_in(save: Save, rules: Rules, place: int) -> Save:
     _left(rules, run, "all_in", 0)
     if run.all_in and run.all_in <= run.stage:
         raise ValueError("A run has one battle for All In, and it was played.")
+    if run.all_in == run.stage + 1 and run.mark:
+        raise ValueError("The battle with All In is being fought.")
     if not run.stage <= place < len(run.battles) or (place == run.stage and run.mark):
         raise ValueError("Only a battle that is still to come can be picked.")
     played = asked(run, run.battles[place].difficulty)  # Greedy already asks a step more
