@@ -20,7 +20,7 @@ class Ground:
         self.monasteries: dict[int, tuple[Place, float]] = {}  # by number: its middle and hit points
         self.taken: set[Place] = set()
         self.made: list[tuple[int, int, Place]] = []
-        self.variables = {variables.RELIC: 0}
+        self.variables: dict[int, int] = {variables.RELIC: 0}
         self._found: list[int] = []
         space: dict[str, object] = {
             "xsTriggerVariable": self.variables.__getitem__,
