@@ -1,0 +1,14 @@
+[
+ {"id": "untouched", "name": "Untouched", "tier": 0, "text": "Win without losing a building", "art": "foundations"},
+ {"id": "frugal", "name": "Frugal", "tier": 0, "text": "Win with fewer than 40 units lost", "art": "sheep"},
+ {"id": "common_folk", "name": "Common folk", "tier": 0, "text": "Win without training a unique unit", "art": "peasants"},
+ {"id": "royal_hunt", "name": "Royal hunt", "tier": 0, "text": "Win a battle for the King", "art": "regicide"},
+ {"id": "faithful", "name": "Faithful", "tier": 0, "text": "Win with a Relic in your hands", "art": "faith"},
+ {"id": "two_fronts", "name": "Two fronts", "tier": 1, "text": "Win against three or more enemies", "art": "conquest"},
+ {"id": "lightning", "name": "Lightning", "tier": 1, "text": "Win on Moderate or above within 25 minutes", "art": "scout"},
+ {"id": "late_to_the_feast", "name": "Late to the feast", "tier": 1, "text": "Win without reaching the Imperial Age", "art": "age"},
+ {"id": "accursed", "name": "Accursed", "tier": 1, "text": "Beat an enemy with three curses", "art": "modifiers"},
+ {"id": "first_crown", "name": "First crown", "tier": 1, "text": "Finish a Crucible run", "art": "relic"},
+ {"id": "one_against_all", "name": "One against all", "tier": 2, "text": "Win against seven enemies at once", "art": "sudden_death"},
+ {"id": "against_the_world", "name": "Against the world", "tier": 3, "text": "Win on Extreme against seven allied enemies", "art": "map-fortress"}
+]

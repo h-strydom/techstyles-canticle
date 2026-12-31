@@ -52,6 +52,19 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 The packed program has no result files. `crucible-pack` checks every proof against them, of the pool and of the pieces, and writes each result file and match that they name into one list that the program carries. Where the repository opens the result file, the program looks the proof up there; effects, targets and the version of the game are checked as always. Packing fails, and names each, when a proof does not hold.
 
+## Feats and achievements
+
+The rules are in `src/crucible/feats/`, without a screen. Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
+
+| What | How |
+|---|---|
+| Feat | Steps of one number of all kept battles, and one feat for each civilisation: its wins. A step pays Glory, or for a civilisation its Shards |
+| Paid | With the result that reaches it, once. The save keeps the steps that were paid, so one put into the list later pays too. `pay.earned` names what one result paid, for the dialog at its end, and `pay.standing` how each feat stands |
+| The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and pays it with the next result |
+| Achievement | A condition on the battles, in four tiers, in `data/achievements.json`. It pays nothing yet |
+
+The battles of a Crucible run are not kept, so only the runs themselves count. The numbers that the game is asked for were not yet seen in a match.
+
 ## Saves
 
 Each save is a game of its own, in a file of its own under `saves/` in the player's data folder. The rules are in `src/crucible/saves/` and `src/crucible/screen/desk.py`.

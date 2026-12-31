@@ -17,7 +17,7 @@ from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.melee.unknown import carried, plain
-from crucible.mixing.model import FIRST
+from crucible.mixing.model import FIRST, Mixing
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
@@ -83,6 +83,9 @@ class _Save(TypedDict):
     opened: NotRequired[list[str]]
     playing_as: NotRequired[StoredTaken | None]  # nor one from before the battles of the past were kept
     battles: NotRequired[list[StoredFought]]
+    feats_paid: NotRequired[dict[str, list[int]]]  # nor one from before the feats
+    runs_started: NotRequired[int]
+    runs_finished: NotRequired[int]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -106,8 +109,11 @@ def _save(raw: _Save) -> Save:
         items=tuple(map(item, raw["items"])),
         playing_as=taken(had) if (had := raw.get("playing_as")) else None,
         battles=tuple(map(fought, raw.get("battles", []))),
-        mixing=mixing(raw["mixing"]),
-        run=run(stored) if (stored := raw["run"]) else None,
+        feats_paid={str(key): tuple(map(int, steps)) for key, steps in raw.get("feats_paid", {}).items()},
+        runs_started=int(raw.get("runs_started", 0)),
+        runs_finished=int(raw.get("runs_finished", 0)),
+        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
+        run=run(stored) if (stored := raw.get("run")) else None,
         name=str(raw.get("name", "")),
         played=str(raw.get("played", "")),
         upgrades={str(key): int(value) for key, value in raw.get("upgrades", {}).items()},

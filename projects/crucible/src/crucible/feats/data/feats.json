@@ -1,0 +1,30 @@
+{
+ "guess": "First guesses, none from a played match. The steps follow the amounts that a simulation of made-up battles brought. No step pays under 5 Glory, and a first is a step only where it is an event. Feats are to add a tenth to a fifth of what the battles pay on Moderate. `glory` and `shards` are the pay of the first, second and further steps.",
+ "glory": [5, 7, 12, 20, 32, 48, 70, 100, 135, 175, 225, 285, 350],
+ "shards": [3, 6, 12, 25, 45, 75, 120, 180, 260],
+ "civ_steps": [1, 5, 10, 25, 50, 100, 250, 500, 1000],
+ "feats": [
+  {"id": "victor", "name": "Victor", "counts": "wins", "text": "Win {} battles", "one": "Win a battle", "art": "war_trophies", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]},
+  {"id": "slayer", "name": "Slayer", "counts": "kills", "text": "Defeat {} units", "art": "squires", "steps": [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000]},
+  {"id": "razer", "name": "Razer", "counts": "razings", "text": "Raze {} buildings", "art": "arson", "steps": [250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]},
+  {"id": "kingslayer", "name": "Kingslayer", "counts": "kings", "text": "See {} enemy Kings fall", "one": "See an enemy King fall", "art": "regicide", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "conqueror", "name": "Conqueror", "counts": "fallen", "text": "Bring down {} enemies", "one": "Bring down an enemy", "art": "conquest", "steps": [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]},
+  {"id": "streak", "name": "Streak", "counts": "streak", "text": "Win {} battles in a row", "art": "swords", "steps": [5, 10, 15, 20, 30, 40, 50, 75, 100]},
+  {"id": "woodcutter", "name": "Woodcutter", "counts": "wood", "text": "Gather {} wood", "art": "wood", "steps": [100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},
+  {"id": "farmer", "name": "Farmer", "counts": "food", "text": "Gather {} food", "art": "food", "steps": [50000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},
+  {"id": "gold_digger", "name": "Gold digger", "counts": "gold", "text": "Gather {} gold", "art": "gold", "steps": [50000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000]},
+  {"id": "quarryman", "name": "Quarryman", "counts": "stone", "text": "Gather {} stone", "art": "stone", "steps": [25000, 50000, 100000, 250000, 500000, 1000000, 2500000]},
+  {"id": "founder", "name": "Founder", "counts": "villagers", "text": "Train {} Villagers", "art": "villager", "steps": [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]},
+  {"id": "commander", "name": "Commander", "counts": "army", "text": "Lead an army of {}", "art": "conscription", "steps": [100, 150, 200, 250, 300, 400]},
+  {"id": "scholar", "name": "Scholar", "counts": "technologies", "text": "Research {} technologies", "art": "university", "steps": [500, 1000, 2500, 5000, 10000, 25000]},
+  {"id": "pilgrim", "name": "Pilgrim", "counts": "relics", "text": "Hold {} Relics", "one": "Hold a Relic", "art": "relic", "steps": [1, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "explorer", "name": "Explorer", "counts": "explored_maps", "text": "Uncover {} whole maps", "one": "Uncover a whole map", "art": "cartography", "steps": [5, 10, 25, 50, 100, 250, 500, 1000]},
+  {"id": "veteran", "name": "Veteran", "counts": "hours", "text": "Fight for {} hours", "one": "Fight for an hour", "art": "veteran", "steps": [10, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "challenger", "name": "Challenger", "counts": "hard_wins", "text": "Win {} battles on Hard or above", "one": "Win a battle on Hard or above", "art": "difficulty", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "accursed", "name": "Accursed", "counts": "cursed", "text": "Beat {} cursed enemies", "one": "Beat a cursed enemy", "art": "modifiers", "steps": [25, 50, 100, 250, 500, 1000, 2500, 5000]},
+  {"id": "runner", "name": "Runner", "counts": "runs_started", "text": "Start {} Crucible runs", "one": "Start a Crucible run", "art": "scout_ahead", "steps": [1, 10, 25, 50, 100, 250, 500, 1000]},
+  {"id": "crowned", "name": "Crowned", "counts": "runs_finished", "text": "Finish {} Crucible runs", "one": "Finish a Crucible run", "art": "glory_hound", "steps": [1, 5, 10, 25, 50, 100, 250, 500, 1000]},
+  {"id": "hoarder", "name": "Hoarder", "counts": "items", "text": "Find {} items", "one": "Find an item", "art": "plunder", "steps": [10, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "outnumbered", "name": "Outnumbered", "counts": "outnumbered", "text": "Win {} battles against four or more", "one": "Win a battle against four or more", "art": "town_center", "steps": [10, 25, 50, 100, 250, 500, 1000]}
+ ]
+}

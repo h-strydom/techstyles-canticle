@@ -23,7 +23,7 @@ from crucible.run.model import Card, Run
 from crucible.saves import transfer
 
 # Under these names stands a mapping of the save and not a record.
-MAPS = ("purse", "upgrades", "raised", "beaten", "numbers", "course")
+MAPS = ("purse", "feats_paid", "upgrades", "raised", "beaten", "numbers", "course")
 
 
 def full() -> Save:

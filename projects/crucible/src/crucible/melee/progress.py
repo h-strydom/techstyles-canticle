@@ -3,11 +3,13 @@
 from dataclasses import dataclass, replace
 
 from crucible.battle import new_mark
+from crucible.feats import pay as feats
 from crucible.melee.fought import Fought, Taken
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
+from crucible.melee.purse import paid_into
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.save import Save
 from crucible.report import Tally
@@ -92,19 +94,8 @@ def load_again(save: Save) -> Save:
     return replace(save, mark=new_mark())
 
 
-def paid_into(save: Save, rewards: list[Reward]) -> Save:
-    """Put rewards into what the player keeps."""
-    purse = dict(save.purse)
-    for each in rewards:
-        if each.item:
-            continue
-        name = f"{each.kind}:{each.civ}" if each.civ else each.kind
-        purse[name] = purse.get(name, 0) + each.amount
-    return replace(save, purse=purse, items=(*save.items, *(each.item for each in rewards if each.item)))
-
-
 def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Reward]]:
-    """Count a result once, and pay it. A result of any other load than the last one changes nothing."""
+    """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing."""
     battle = save.playing
     if battle is None or result.mark != save.mark:
         return save, []
@@ -126,7 +117,7 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max
-    return replace(
+    after = replace(
         paid_into(save, rewards),
         playing=None,
         playing_as=None,
@@ -139,4 +130,5 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         lost=save.lost + (not result.won),
         wins=wins % prices.wins_for_a_run,
         runs=save.runs + wins // prices.wins_for_a_run,
-    ), rewards
+    )
+    return feats.paid(after), rewards

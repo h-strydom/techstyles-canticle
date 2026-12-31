@@ -8,11 +8,13 @@ from dataclasses import replace
 
 from crucible.battle import new_mark
 from crucible.civs.model import VERSIONS
+from crucible.feats import pay as feats
 from crucible.melee.glory import with_upgrades
 from crucible.melee.model import Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
-from crucible.melee.progress import Result, paid_into
+from crucible.melee.progress import Result
+from crucible.melee.purse import paid_into
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours, yours
@@ -89,7 +91,8 @@ def play(save: Save) -> Save:
     if run.cards:
         raise ValueError("Pick a card first.")
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
-    return replace(save, run=replace(run, started=True, mixing=mixing, mark=new_mark()))
+    started = save.runs_started + (not run.started)
+    return replace(save, runs_started=started, run=replace(run, started=True, mixing=mixing, mark=new_mark()))
 
 
 def drop(save: Save) -> Save:
@@ -147,7 +150,7 @@ def _ended(save: Save) -> Save:
 
 
 def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]]:
-    """Count a result of the run's battle once, and pay it. A result of any other load changes nothing."""
+    """Count a result of the run's battle once, and pay it with the feats that it reaches."""
     run = save.run
     if run is None or not run.mark or result.mark != run.mark:
         return save, []
@@ -159,14 +162,15 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
         rewards = _share(full, rules.run.pay_percent)
         paid = paid_into(save, rewards)
         if run.lost + 1 >= rules.run.losses_to_end:
-            return _ended(paid), rewards
-        return replace(paid, run=replace(run, lost=run.lost + 1, mark=0)), rewards
+            return feats.paid(_ended(paid)), rewards
+        return feats.paid(replace(paid, run=replace(run, lost=run.lost + 1, mark=0))), rewards
     rewards = _share(won(battle, rules.prices), rules.run.pay_percent)
     easiest = min(run.easiest or battle.difficulty, battle.difficulty, key=DIFFICULTIES.index)
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
         rewards.append(Reward("item", 1, item=Item(run.seed, easiest, battle.potential)))
         rewards.append(Reward("crowns", rules.run.crowns[easiest]))
-        return _ended(paid_into(save, rewards)), rewards
+        ended = replace(_ended(paid_into(save, rewards)), runs_finished=save.runs_finished + 1)
+        return feats.paid(ended), rewards
     after = replace(after, cards=cards(rules, after))
-    return paid_into(replace(save, run=after), rewards), rewards
+    return feats.paid(paid_into(replace(save, run=after), rewards)), rewards

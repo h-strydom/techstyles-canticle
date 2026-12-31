@@ -9,6 +9,7 @@ import pytest
 from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
 
+from crucible.feats.pay import earned
 from crucible.goals import GOALS
 from crucible.maps import make as maps
 from crucible.maps.archetypes import ARABIA, GOLDEN_PIT
@@ -17,6 +18,7 @@ from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Setup, Side
 from crucible.melee.pool import Opponent, Pool
 from crucible.melee.roll import roll
+from crucible.melee.save import Save
 from crucible.saves.shelf import Shelf
 from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
@@ -71,7 +73,8 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     assert bool(end.fallen) is won  # the enemy did not fall in the loss
     assert bool(end.paid) is won
     everything = [*(each.paid for each in end.fallen), *end.paid]
-    assert purse.get("glory", 0) == sum(each.amount for each in everything if each.kind == "glory")
+    feats = sum(each.pay.amount for each in earned(Save(), saved(tmp_path)) if each.pay.kind == "glory")
+    assert purse.get("glory", 0) == feats + sum(each.amount for each in everything if each.kind == "glory")
     assert (saved(tmp_path).won, saved(tmp_path).lost) == (int(won), int(not won))
     after = melee.screen()
     assert after.board

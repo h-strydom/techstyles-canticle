@@ -36,3 +36,6 @@ class Save(Record):
     name: str = ""  # what the player calls this save; without one it goes by its civilization
     played: str = ""  # when it was last opened, in UTC as ISO 8601, or never
     battles: tuple[Fought, ...] = ()  # all that have a result, the oldest first; never cut
+    feats_paid: Mapping[str, tuple[int, ...]] = field(default_factory=dict[str, tuple[int, ...]])  # steps, by feat
+    runs_started: int = 0  # Crucible runs, which `runs` cannot tell: it holds those that wait
+    runs_finished: int = 0  # of them, those that were won to the end
