@@ -212,3 +212,10 @@ def test_a_wave_goes_on_at_the_piece_that_is_damaged_if_it_lies_in_its_way() -> 
     wave.hitpoints = {(70, 62): 50, (70, 65): 10}  # The second one is hurt more, and is beside the way.
     _ = wave.passes(4)
     assert (wave.goals["gl-breach-x"], wave.goals["gl-breach-x-y"]) == (70, 62)
+
+
+def test_the_order_that_comes_after_these_rules_reaches_who_shoots_too() -> None:
+    """march.per orders whoever its search holds: the wave has to be in it, or the archers of a wave get no goal."""
+    wave = Wave(men=_men((60, 60), (61, 60)), houses={(64, 60)})
+    _ = wave.passes()
+    assert sorted(man.kind for man in wave.local) == sorted(man.kind for man in wave.men)
