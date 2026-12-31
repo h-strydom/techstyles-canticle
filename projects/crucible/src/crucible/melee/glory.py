@@ -22,7 +22,7 @@ from crucible.civs.load import effect
 from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
 from crucible.give import caps
-from crucible.give.commands import commands
+from crucible.give.commands import ELSEWHERE, commands
 from crucible.give.model import Command
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError
@@ -283,8 +283,11 @@ def buy(save: Save, name: str, *, sample: bool = False) -> Save:
     return replace(save, purse=purse, upgrades={**save.upgrades, name: at + 1})
 
 
-def with_upgrades(mine: Yours, save: Save) -> Yours:
-    """Add what was bought to what the player takes into a battle."""
+def with_upgrades(mine: Yours, save: Save, worn: tuple[Effect, ...] = ()) -> Yours:
+    """Add what was bought and earned to what the player takes into a battle, with the effects of what is `worn`.
+
+    An effect that no command of the script does goes on as an effect, for the one who writes the scenario.
+    """
     found: list[Effect] = []
     builds: list[str] = []
     wild: list[str] = []
@@ -300,4 +303,5 @@ def with_upgrades(mine: Yours, save: Save) -> Yours:
             builds += upgrade.mastery.builds
             wild += upgrade.mastery.wild
     added: list[Command] = [command for each in found for command in commands(catalogue(), each)]
-    return replace(mine, commands=(*mine.commands, *added), builds=tuple(builds), wild=tuple(wild))
+    effects = (*worn, *(each for each in found if each.do in ELSEWHERE))
+    return replace(mine, commands=(*mine.commands, *added), builds=tuple(builds), wild=tuple(wild), effects=effects)

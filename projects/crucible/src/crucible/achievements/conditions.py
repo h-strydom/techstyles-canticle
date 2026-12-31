@@ -31,6 +31,16 @@ def _hard(difficulty: str, least: str = "hard") -> bool:
     return DIFFICULTIES.index(difficulty) >= DIFFICULTIES.index(least)
 
 
+def _fought_on(fought: Fought, least: str = "hard") -> bool:
+    """Say whether it was played this high. An All In battle keeps the difficulty that set its pay beside that."""
+    return _hard(fought.played_on or fought.rolled.difficulty, least)
+
+
+def _others(fought: Fought) -> int:
+    """Count the slots that held another piece. Your own in a higher version is none."""
+    return sum(each.piece != each.base for each in fought.taken.swaps)
+
+
 def _against(fought: Fought, enemies: int) -> bool:
     return len(fought.rolled.enemies) >= enemies
 
@@ -69,16 +79,14 @@ _WON: Mapping[str, Callable[[Fought], bool]] = {
     "faithful": _all_relics,
     "outmatched": lambda f: _against(f, 3),
     "late_to_the_feast": lambda f: _told(f, "age", lambda n: n < _IMPERIAL),
-    "unbroken": lambda f: _hard(f.rolled.difficulty) and _unbroken(f),
+    "unbroken": lambda f: _fought_on(f) and _unbroken(f),
     "one_against_all": lambda f: _against(f, 7),
-    "against_the_odds": lambda f: _hard(f.rolled.difficulty) and _against(f, 3),
+    "against_the_odds": lambda f: _fought_on(f) and _against(f, 3),
     "king_taker": _king_taker,
     "silver_tongue": lambda f: _told(f, "conversions", lambda n: n >= _CONVERSIONS),
-    "against_the_world": lambda f: (
-        _against(f, 7) and f.rolled.side is Side.ALONE and _hard(f.rolled.difficulty, "extreme")
-    ),
-    "untouchable": lambda f: _hard(f.rolled.difficulty, "extreme") and _unbroken(f),
-    "plain_steel": lambda f: _hard(f.rolled.difficulty, "extreme") and _common(f),
+    "against_the_world": lambda f: _against(f, 7) and f.rolled.side is Side.ALONE and _fought_on(f, "extreme"),
+    "untouchable": lambda f: _fought_on(f, "extreme") and _unbroken(f),
+    "plain_steel": lambda f: _fought_on(f, "extreme") and _common(f),
 }
 
 
@@ -103,13 +111,12 @@ def _runs(save: Save) -> list[list[Fought]]:
 
 
 def _finished(save: Save, difficulty: str) -> list[Fought]:
-    """Give the last battle of each finished run whose every won battle was played this high."""
+    """Give the last battle of each finished run that was nowhere played lower than this.
+
+    The run itself counts the lowest of its wins, so that wins from before its battles were kept are in it.
+    """
     return [
-        last
-        for battles in _runs(save)
-        if all(_hard(each.rolled.difficulty, difficulty) for each in battles)
-        for last in battles
-        if last.cleared
+        each for each in save.run_battles if each.cleared and _hard(each.easiest or each.rolled.difficulty, difficulty)
     ]
 
 
@@ -124,7 +131,7 @@ _OVER_ALL: Mapping[str, Callable[[Save], bool]] = {
     "iron_crown": lambda save: bool(_finished(save, "hard")),
     "true_colours": lambda save: any(not each.taken.swaps for each in _finished(save, "extreme")),
     "three_banners": lambda save: len({each.taken.civ for each in _finished(save, "extreme")}) >= _CIVILISATIONS,
-    "patchwork": lambda save: any(len(each.taken.swaps) >= _SWAPPED for each in _finished(save, "extreme")),
+    "patchwork": lambda save: any(_others(each) >= _SWAPPED for each in _finished(save, "extreme")),
 }
 
 

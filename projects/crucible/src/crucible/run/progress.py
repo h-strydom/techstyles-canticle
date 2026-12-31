@@ -158,9 +158,9 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     listed = items.by_name(items.load())
     gone = tuple(listed[name].name for name, _ in worn if name not in offered and name in listed)
     worn = tuple((name, rarity) for name, rarity in worn if name in offered)
-    mine = with_upgrades(yours(mixing, rules.stock), save)
+    mine = with_upgrades(yours(mixing, rules.stock), save, items.effects_of(items.load(), worn))
     changes = replace(changes, left_out=(*changes.left_out, *gone))
-    return found, replace(mine, effects=items.effects_of(items.load(), worn)), changes
+    return found, mine, changes
 
 
 def withdraw(save: Save, rules: Rules) -> Save:
@@ -257,10 +257,12 @@ def _paid(run: Run, result: Result, rules: Rules) -> tuple[Rolled, list[Reward]]
     return battle, rewards
 
 
-def _record(run: Run, battle: Rolled, result: Result, rewards: list[Reward], rules: Rules) -> Fought:
+def _record(run: Run, result: Result, rewards: list[Reward], rules: Rules) -> Fought:
     """Keep a battle of a run with what it was fought with, for the achievements."""
+    battle = _paid(run, result, rules)[0]
     mine = yours(run.mixing, rules.stock)
     shown = with_boons(battle, run)
+    cleared = result.won and run.stage + 1 == len(run.battles)
     return Fought(
         rolled=shown,
         taken=Taken(mine.civ, mine.swaps, field_map.spec(shown).archetype),
@@ -272,7 +274,9 @@ def _record(run: Run, battle: Rolled, result: Result, rewards: list[Reward], rul
         length=result.length,
         players=result.players,
         run=run.seed,
-        cleared=result.won and run.stage + 1 == len(run.battles),
+        cleared=cleared,
+        easiest=min(filter(None, (run.easiest, battle.difficulty)), key=DIFFICULTIES.index) if cleared else "",
+        played_on=result.difficulty if result.difficulty in DIFFICULTIES else "",
     )
 
 
@@ -282,8 +286,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     if run is None or not run.mark or result.mark != run.mark:
         return save, []
     after, rewards = _settled(save, result, rules)
-    battle = _paid(run, result, rules)[0]
-    fought = _record(run, battle, result, rewards, rules)
+    fought = _record(run, result, rewards, rules)
     return kept(replace(after, run_battles=(*after.run_battles, fought))), rewards
 
 

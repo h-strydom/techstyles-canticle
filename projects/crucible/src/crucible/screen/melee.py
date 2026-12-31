@@ -93,8 +93,7 @@ class Melee:
 
     def _battle_mine(self) -> Yours:
         """Give what of yours goes into a battle now."""
-        mine = glory.with_upgrades(self._mine(), self._save)
-        return replace(mine, effects=items.effects_of(items.load(), self._worn()))
+        return glory.with_upgrades(self._mine(), self._save, items.effects_of(items.load(), self._worn()))
 
     def _keep(self, save: Save) -> None:
         self._save = save

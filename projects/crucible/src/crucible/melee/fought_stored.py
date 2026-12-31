@@ -6,6 +6,7 @@ from crucible.melee.fought import Fought, Swapped, Taken, Worn
 from crucible.melee.items import RARITIES
 from crucible.melee.model import Item
 from crucible.melee.pay import Reward
+from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.report import Tally
 
@@ -69,6 +70,8 @@ class StoredFought(TypedDict):
     players: list[_Tally]
     run: NotRequired[int]
     cleared: NotRequired[bool]
+    easiest: NotRequired[str]
+    played_on: NotRequired[str]
 
 
 def item(raw: StoredItem) -> Item:
@@ -108,6 +111,12 @@ def _tally(raw: _Tally) -> Tally:
     )
 
 
+def _difficulty(raw: str) -> str:
+    if raw not in ("", *DIFFICULTIES):
+        raise ValueError(f"No difficulty {raw}.")
+    return raw
+
+
 def fought(raw: StoredFought) -> Fought:
     """Convert each value, as for all of the save."""
     length = raw.get("length")
@@ -123,4 +132,6 @@ def fought(raw: StoredFought) -> Fought:
         players=tuple(_tally(each) for each in raw["players"]),
         run=int(raw.get("run", 0)),
         cleared=bool(raw.get("cleared", False)),
+        easiest=_difficulty(raw.get("easiest", "")),
+        played_on=_difficulty(raw.get("played_on", "")),
     )
