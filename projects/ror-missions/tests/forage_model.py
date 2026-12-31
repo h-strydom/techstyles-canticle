@@ -152,6 +152,8 @@ class Town:
             case ["1", "-1", how, name]:
                 assert how == "g:>="
                 self.local = self.local[: self._value(name)]
+            case ["1", "20", "!=", _]:  # Who changed sides (turned.py): nobody here does.
+                pass
             case ["1", "5", "!=", "-1"]:
                 self.local = [n for n in self.local if self.villagers[n].idle]
             case ["1", "44", "c:>", far]:
