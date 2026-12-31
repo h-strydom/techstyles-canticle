@@ -20,6 +20,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+## 1214 - 2026-12-31
+
 ### Added
 
 - The Crucible is ready to try: Grand Melee against up to seven opponents. Double-click `crucible.cmd`.
