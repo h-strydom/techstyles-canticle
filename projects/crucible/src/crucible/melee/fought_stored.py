@@ -49,6 +49,7 @@ class StoredTaken(TypedDict):
     map: str
     king_draws: NotRequired[int]
     worn: NotRequired[list[_Worn]]  # nor one from before there were items
+    lost: NotRequired[str]  # nor one from before the Crown Shop
 
 
 class _Tally(TypedDict):
@@ -86,7 +87,7 @@ def taken(raw: StoredTaken) -> Taken:
     """Convert what a battle had besides its roll."""
     swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
     worn = tuple(Worn(str(w["item"]), str(w["rarity"])) for w in raw.get("worn", []))
-    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn)
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn, str(raw.get("lost", "")))
 
 
 def _reward(raw: _Reward) -> Reward:

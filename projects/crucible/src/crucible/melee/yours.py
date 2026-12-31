@@ -27,6 +27,7 @@ class Yours:
     builds: tuple[str, ...] = ()
     wild: tuple[str, ...] = ()
     effects: tuple[Effect, ...] = ()  # of the items that are worn
+    lost: str = ""  # the Lost Art
     team_taken: tuple[Command, ...] = ()  # those of `commands` that take your own team bonus from your allies
 
     @property
@@ -43,7 +44,7 @@ def yours(mixing: Mixing, stock: Stock | None) -> Yours:
     places = standing(stock, mixing, mix)
     swaps = tuple(Swapped(each.own.key, each.piece.key, each.version) for each in places if each.changed)
     taken = tuple(team_taken(stock, mixing, mix))
-    return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps, team_taken=taken)
+    return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps, lost=mix.lost, team_taken=taken)
 
 
 def _own_unit(civ: str) -> Piece | None:

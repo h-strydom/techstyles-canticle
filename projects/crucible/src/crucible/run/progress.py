@@ -269,7 +269,7 @@ def _record(run: Run, result: Result, rewards: list[Reward], rules: Rules) -> Fo
     cleared = result.won and run.stage + 1 == len(run.battles)
     return Fought(
         rolled=shown,
-        taken=Taken(mine.civ, mine.swaps, field_map.spec(shown).archetype),
+        taken=Taken(mine.civ, mine.swaps, field_map.spec(shown).archetype, lost=mine.lost),
         won=result.won,
         played=result.played,
         defeated=result.defeated,

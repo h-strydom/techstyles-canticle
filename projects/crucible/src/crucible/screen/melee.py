@@ -391,7 +391,7 @@ class Melee:
         self._pretended_left = None
         mine = self._mine()
         worn = tuple(Worn(*each) for each in self._worn())
-        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws, worn)
+        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws, worn, mine.lost)
         self._keep(replace(started, playing_as=had))
         self._written = self._battle_mine()
         return result.waiting(found.difficulty, sample=self._sample)

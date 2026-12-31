@@ -1,0 +1,150 @@
+"""What exists only with the Crown Shop and the achievements together, asked through the real table.
+
+The game is made up: it is a report file, written as the script of a won battle would write it.
+"""
+
+import secrets
+from collections import Counter
+from collections.abc import Mapping
+from dataclasses import replace
+from itertools import product
+from pathlib import Path
+from typing import cast, final
+
+import pytest
+from melee_battles import POOL_FILE
+from mixing_proofs import proven
+from report_files import written
+from run_rules import RULES, due
+from test_session import player_folder
+
+from crucible import window
+from crucible.melee import field_map, pool, save_file
+from crucible.melee.pool import Pool
+from crucible.melee.save import Save
+from crucible.mixing.stock import Stock
+from crucible.run import crown, progress
+from crucible.run.rules import Rules
+from crucible.screen import start
+from crucible.session import SCENARIO
+
+_CODES = {"moderate": 2, "hard": 1, "hardest": 0, "extreme": -1}  # what the script calls them
+_BONUS = "britons/shepherds"
+_UPGRADES = {"all_in": 1, "swaps": 3, "twice_blessed": 1, "lost_arts": 1, "grand_design": 3}
+
+
+@final
+class Game:
+    """The real table with a player's folder, and a game that says of each battle that it was won."""
+
+    def __init__(
+        self, folder: Path, monkeypatch: pytest.MonkeyPatch, seed: int, bought: Mapping[str, int], **held: object
+    ) -> None:
+        stock = proven(folder)
+        offered = pool.load(POOL_FILE)
+
+        def rules(*_given: object, **_named: object) -> Rules:
+            return replace(RULES, stock=stock)
+
+        def shown(*_given: object) -> Stock:
+            return stock
+
+        def seen(*_given: object) -> Pool:
+            return replace(offered, test=False)
+
+        def dealt(_most: int) -> int:
+            return seed - 1
+
+        monkeypatch.setattr(start, "stock", shown)
+        monkeypatch.setattr("crucible.screen.start.pool.offered", seen)
+        monkeypatch.setattr(start, "Rules", rules)
+        monkeypatch.setattr(secrets, "randbelow", dealt)
+        self.profile = player_folder(folder / "player")
+        saves = folder / "saves"
+        _ = start.desk(self.profile.folder, saves).new_game()
+        self.path = next(saves.rglob("*.json"))
+        save_file.write(replace(self.save(), upgrades=dict(bought), runs=1, **held), self.path)
+        self.table = window.Table(start.desk(self.profile.folder, saves))
+        _ = self.table.open(self.path.stem)
+
+    def save(self) -> Save:
+        found = save_file.read(self.path).save
+        assert found
+        return found
+
+    def win(self, played: str) -> None:
+        """Take the next battle of the run into the game, win it on `played`, and take a boon if one waits."""
+        said = self.table.run_play()
+        assert said["state"] == "waiting", said
+        run = self.save().run
+        assert run
+        enemies = len(run.battles[run.stage].enemies)
+        players = [(1, 1, 0, -1), *((number + 2, 2, 1, -1) for number in range(enemies))]
+        report = written(run.mark, 600, 1, players, difficulty=_CODES[played])
+        _ = self.profile.report(SCENARIO).write_bytes(report)
+        said = self.table.run_match()
+        assert said["state"] == "won", said
+        _ = self.table.run_seen()
+        if (run := self.save().run) and run.cards:
+            page = self.table.run_page()
+            _ = self.table.run_pick(cast("int", page["offer_number"]), 0)
+
+
+def _maps(save: Save) -> int:
+    assert save.run
+    return max(Counter(field_map.spec(each).archetype for each in save.run.battles).values())
+
+
+def _three_of_a_map_by_a_swap() -> tuple[int, int]:
+    """Find a run that has no map three times as dealt, and the battle whose swap makes it so."""
+    for seed, place in product(range(1, 400), range(5)):
+        opened = progress.open_run(replace(due(), upgrades={"swaps": 3}), RULES, seed)
+        if _maps(opened) < 3 and _maps(crown.swap(opened, RULES, place)) >= 3:
+            return seed, place
+    raise AssertionError("No swap gives a map three times.")
+
+
+def test_a_swapped_map_and_all_in_and_a_doubled_bonus_win_achievements(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed, place = _three_of_a_map_by_a_swap()
+    game = Game(tmp_path, monkeypatch, seed, _UPGRADES)
+    _ = game.table.twice(_BONUS)
+    _ = game.table.run_page()
+    _ = game.table.run_crown("swaps", str(place))
+    _ = game.table.run_difficulty(3)  # hard
+    _ = game.table.run_crown("all_in", "0")
+
+    game.win("hardest")  # All In asks one step more than was chosen
+    for _times in range(4):
+        game.win("hard")
+
+    save = game.save()
+    first = save.run_battles[0]
+    assert (first.played_on, first.rolled.difficulty) == ("hardest", "hard")
+    assert any(each.base == _BONUS for each in first.taken.swaps)
+    assert {"home_ground", "first_crown", "iron_crown"} <= set(save.achieved)
+
+
+@pytest.mark.parametrize(("art", "unedited"), [("", True), ("Paladin", False)])
+def test_a_lost_art_is_an_edit_of_the_civilization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, art: str, *, unedited: bool
+) -> None:
+    game = Game(tmp_path, monkeypatch, 1, _UPGRADES)
+    if art:
+        _ = game.table.lost_art(art)
+    _ = game.table.run_page()
+    _ = game.table.run_difficulty(5)  # extreme
+
+    for _times in range(5):
+        game.win("extreme")
+
+    assert ("true_colours" in game.save().achieved) is unedited
+
+
+def test_a_swap_of_an_achievement_comes_on_top_of_what_was_bought(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, achieved=("patchwork",))
+
+    assert game.table.your_civs()["limit"] == 3  # the unit, the bought civ bonus and the earned one

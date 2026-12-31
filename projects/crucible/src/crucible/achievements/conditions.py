@@ -41,6 +41,10 @@ def _others(fought: Fought) -> int:
     return sum(each.piece != each.base for each in fought.taken.swaps)
 
 
+def _unedited(fought: Fought) -> bool:
+    return not fought.taken.swaps and not fought.taken.lost
+
+
 def _against(fought: Fought, enemies: int) -> bool:
     return len(fought.rolled.enemies) >= enemies
 
@@ -129,7 +133,7 @@ _OVER_ALL: Mapping[str, Callable[[Save], bool]] = {
     ),
     "own_goal": lambda save: any(each.won and _own_goal(each) for each in save.run_battles),
     "iron_crown": lambda save: bool(_finished(save, "hard")),
-    "true_colours": lambda save: any(not each.taken.swaps for each in _finished(save, "extreme")),
+    "true_colours": lambda save: any(map(_unedited, _finished(save, "extreme"))),
     "three_banners": lambda save: len({each.taken.civ for each in _finished(save, "extreme")}) >= _CIVILISATIONS,
     "patchwork": lambda save: any(_others(each) >= _SWAPPED for each in _finished(save, "extreme")),
 }
