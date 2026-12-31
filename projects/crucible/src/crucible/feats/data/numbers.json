@@ -1,5 +1,5 @@
 {
- "guess": "The numbers of the game that a feat or an achievement counts. None was seen in a match yet, so none is used. A number counts once it names the result file and the match that showed it, as \"proof\": {\"results\": \"...\", \"match\": \"...\"}. For kills and razings the match has to show that what a goal clears away is taken off.",
+ "guess": "The numbers of the game that a feat or an achievement counts. None was seen in a match yet, so none is used. A number counts once it names the result file and the match that showed it, as \"proof\": {\"results\": \"...\", \"match\": \"...\"}. For kills and razings the match has to show that what a goal clears away is taken off. `relic_monk` is no number: it stands for the Monk with a Relic of an achievement, seen in a match. `relics_on_map` needs a match with Relics that lie free on the map.",
  "numbers": {
   "kills": {},
   "razings": {},
@@ -19,6 +19,7 @@
   "relics": {},
   "age": {},
   "conversions": {},
-  "relics_on_map": {}
+  "relics_on_map": {},
+  "relic_monk": {}
  }
 }

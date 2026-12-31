@@ -38,18 +38,11 @@ def with_achieved(*names: str) -> Save:
 
 
 def test_nothing_is_given_in_a_battle_that_no_match_has_shown() -> None:
-    save = with_achieved("two_fronts", "common_folk")
+    save = with_achieved("two_fronts", "untouchable")
     found = bonus(save, nothing)
     assert (found.upgrades, found.effects) == ({}, ())
     assert bonus(save, everything).upgrades == {"flock": 1}  # proven with the upgrade that it goes into
     assert bonus(save, nothing, every=PROVEN).effects
-
-
-def test_no_battle_gets_the_relic_that_crashes_the_game() -> None:
-    """The trigger that puts it into the Monastery crashes the game (4404). No match is to be named as its proof."""
-    every = with_achieved(*(each.id for each in achievements()))
-    for given_here in (bonus(every, everything).effects, glory.with_upgrades(Yours(), every).effects):
-        assert "relic_in_monastery" not in {each.do for each in given_here}
 
 
 def test_what_acts_in_the_menus_needs_no_match() -> None:

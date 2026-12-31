@@ -29,7 +29,9 @@ const int cAtRelicsOnMap = 9;
 const int cAtKingAimMost = 10;  // of the one whose King fell: the units on him of who had the most, and of the next
 const int cAtKingAimSecond = 11;
 const int cRelic = 285;
-const int cRelicGiven = 255;  // the trigger variable that says a Relic was put into your Monastery
+const int cMonkWithRelic = 286;  // one who carries a Relic
+const int cRelicsHeld = 7;  // the player attribute: Relics in his Monasteries
+const int cRelicGiven = 255;  // the trigger variable that is 2 once a Monk with a Relic was given (`relic_monk.py`)
 const bool cKingStock = false;  // the bonus for the killer of a King, all off. The app fills it in.
 const int cKingTrickle = 0;
 const int cKingRoom = 0;
@@ -413,15 +415,34 @@ void crucibleKingTrickle() {
     }
 }
 
-// Before anybody has taken one, every Relic of the map is nobody's. One that a trigger puts into a Monastery later
-// is on the map from then on.
+// The game counts a Relic in a Monastery as nobody's still, so those are taken off to give the ones that lie free.
+float crucibleRelicsFree() {
+    float found = 0.0;
+    found = found + xsGetObjectCount(0, cRelic);
+    for (p = 1; <= cPlayers) {
+        found = found - xsPlayerAttribute(p, cRelicsHeld);
+    }
+    return (found);
+}
+
+// A Monk who carries one is no Relic to the game.
+float crucibleRelicsCarried() {
+    float found = 0.0;
+    for (p = 1; <= cPlayers) {
+        found = found + xsGetObjectCount(p, cMonkWithRelic);
+    }
+    return (found);
+}
+
+// All of the map, free, in a Monastery or carried: those of the first second, and one that an achievement brings later.
 void crucibleRelics() {
     if (crucibleRelicsNoted == 0) {
         crucibleRelicsNoted = 1;
         crucibleRelicsFound = crucibleRelicsFound + xsGetObjectCount(0, cRelic);
+        crucibleRelicsFound = crucibleRelicsFound + crucibleRelicsCarried();
     }
     float there = crucibleRelicsFound;
-    if (xsTriggerVariable(cRelicGiven) > 0) {
+    if (xsTriggerVariable(cRelicGiven) > 1) {
         there = there + 1.0;
     }
     crucibleKeep(1, cAtRelicsOnMap, there);
