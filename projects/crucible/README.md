@@ -239,7 +239,7 @@ With `--sample` nothing goes to the game: after Play you say what the game would
 uv run crucible-look FOLDER --seed 5 --map black-forest --enemy Franks --enemy Goths --goal king --curse 1:war_drums:2
 ```
 
-It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
+It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pay, also with what no match has shown yet. `--ally`, `--apart`, `--dial`, `--global`, `--boon` and `--difficulty` choose the rest, `--upgrade ID:LEVEL` and `--mastered ID` give the player what the Glory Store sells, and `--name` the name of the file. `crucible-look --read FILE --mark N` says what the report of that battle holds.
 
 ## What counts
 
