@@ -118,6 +118,19 @@ CASTLE_UNITS = (
     *(190, 191, 195, 197, 230, 231, 232, 233, 249, 251, 252, 253, 355, 356, 369, 370, 385, 386, 389),
     *(390, 405, 407, 408, 432, 434, 436, 461, 463, 543, 545, 549, 904, 906, 908),
 )
+# The map icon that stands for a level map with this feature. A gold pit is the Golden Pit's own.
+FEATURE_MAPS = {
+    "divide-forest": "rm_michi",
+    "divide-gold": "rm_mountain_range",
+    "divide-stone": "sm_border-stones",
+    "divide-cliffs": "rm_ravines",
+    "divide-everything": "rm_acclivity",
+    "pit-stone": "rm_crater",
+    "pit-wood": "rm_marketplace",
+    "pit-animals": "rm_chaos_pit",
+    "pit-mountain": "rm_kilimanjaro",
+    "pit-everything": "rm_sacred_springs",
+}
 # The items of Crucible that have no picture above.
 ITEM_ICONS = {
     "quiver": "034_fletching.DDS",
@@ -303,6 +316,8 @@ PICTURES: dict[str, Picture] = {
     "maps/arabia": _map("arabia"),
     "maps/golden-pit": _map("golden-pit"),
     "maps/black-forest": _map("black-forest"),
+    # The maps with levels: one for each thing that can stand in the middle, the nearest of the game's own maps.
+    **{f"maps/{name}": Picture(f"{RESOURCES}/mapicons/{file}.png", 256) for name, file in FEATURE_MAPS.items()},
     "modes/regicide": Picture(f"{RESOURCES}/gamemode/button_image_regicide.png", 176),
     "modes/conquest": Picture(f"{RESOURCES}/Icons/victory.png", 176),
     "modes/sudden_death": Picture(f"{RESOURCES}/gamemode/button_image_sudden_death.png", 176),

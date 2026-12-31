@@ -143,3 +143,12 @@ def test_a_new_feature_shows_once_with_its_name_and_the_sign_of_the_map(
 ) -> None:
     found = signs(ALL[kind].dials, {dial: value})
     assert [(each.art, each.words) for each in found if each.row == "map"] == [(art, words)]
+
+
+def test_every_level_map_has_a_picture_for_each_thing_in_its_middle(monkeypatch: pytest.MonkeyPatch) -> None:
+    for kind, archetype in ALL.items():
+        for dial in (each for each in archetype.dials if each.name == archetype.feature):
+            for value in dial.choices:
+                played_on(monkeypatch, kind, **{dial.name: value})
+                picture = Cards(LIVE, PRICES).board(battle()).map_art
+                assert (ART / "maps" / f"{picture}.webp").is_file(), (kind, value, picture)

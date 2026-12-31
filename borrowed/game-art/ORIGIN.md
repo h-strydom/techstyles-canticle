@@ -32,5 +32,6 @@ On 2026-12-31 the pictures of `boons/` were added from the installation on the g
 On 2026-12-31 the pictures of the feats of Crucible came from the same build.
 On 2026-12-31 the icons of the map card came from the same build into `rolls/`.
 On 2026-12-31 the icons of the Castle units and of the unique technologies, which the command listed, came from the same build into `tech/`, for Your Civs.
+On 2026-12-31 the icons of the game's maps came from the same build into `maps/`, one for each thing that stands in the middle of a map with levels (`FEATURE_MAPS` in the command names the game's file for each).
 
 It holds only what the catalogue and the screens of Crucible show. A screen that needs more adds it to the command, and a new run brings it. Files that were here before stay as they are.

@@ -27,14 +27,17 @@ NAMES: dict[str, tuple[RewardKind, str, str]] = {
 
 
 # A map with levels has the picture of the map that it is one of.
-MAP_ART = {"arabia-2": "arabia", "black-forest-2": "black-forest"}
+MAP_ART = {"arabia-2": "arabia", "black-forest-2": "black-forest", "pit-gold": "golden-pit"}
 
 
 def _map_art(spec: Spec) -> str:
-    # The picture of the Golden Pit has gold in its middle, so it stands for no other pit.
-    if spec.archetype == "pit" and spec.dials.get("centre", "gold") == "gold":
-        return "golden-pit"
-    return MAP_ART.get(spec.archetype, spec.archetype)
+    """Give the name of the picture of a map: one with something in its middle has a picture for each such thing."""
+    archetype = ALL[spec.archetype]
+    if not archetype.feature:
+        return MAP_ART.get(spec.archetype, spec.archetype)
+    dial = next(each for each in archetype.dials if each.name == archetype.feature)
+    name = f"{spec.archetype}-{spec.dials.get(dial.name, dial.usual)}"
+    return MAP_ART.get(name, name)
 
 
 def art(civ: str) -> str:
