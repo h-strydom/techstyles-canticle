@@ -1,11 +1,10 @@
 """`python -m crucible.king_match write|read`: one short match that shows whether the killer of a King is told right.
 
-A free for all of eight. The bonus is on, though no match has shown it paid: this is that match. The enemy Kings cannot
-hide, as their Town Centers are taken away and they cannot walk. Four fall, each in another way: the Franks' by your
-Champions when you order them; the Goths' after half a minute by the arrows of the Persians; the Mongols' after a
-minute by a Keep of the Chinese; the Celts' after a minute and a half while many Champions of yours and a few of the
-Turks, your ally, hit it at once, so that it is yours. The chat also says who aimed at each last (`king_aim.py`), as a
-check on the report.
+A free for all of eight, the match that proves the bonus (`proofs/king-4411.json`). The enemy Kings cannot hide, as
+their Town Centers are taken away and they cannot walk. Four fall, each in another way: the Franks' by your Champions
+when you order them; the Goths' after half a minute by the arrows of the Persians; the Mongols' after a minute by a Keep
+of the Chinese; the Celts' after a minute and a half while many Champions of yours and a few of the Turks, your ally,
+hit it at once, so that it is yours. The chat also says who aimed at each last (`king_aim.py`), a check on the report.
 """
 
 import argparse
@@ -155,7 +154,7 @@ def _did(name: str, numbers: Mapping[str, int]) -> list[str]:
         before, after = numbers.get("king_stock_before", 0), numbers["king_stock_after"]
         rose = numbers.get("king_gathered_after", 0) - numbers.get("king_gathered_before", 0)
         stock = f"{before} in stock before, {after} after, so {after - before} more"
-        said.append(f"{name}: {stock}. What counts as gathered rose by {rose} meanwhile.")
+        said.append(f"{name}: {stock}. The game does not count this as gathered: that count rose by {rose} meanwhile.")
     return said
 
 

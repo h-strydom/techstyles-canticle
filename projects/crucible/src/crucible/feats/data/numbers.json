@@ -3,7 +3,7 @@
  "numbers": {
   "kills": {},
   "razings": {},
-  "king_killed_by": {},
+  "king_killed_by": {"proof": {"results": "projects/crucible/proofs/king-4411.json", "match": "king-4411 number king_killed_by"}},
   "food_gathered": {},
   "wood_gathered": {},
   "gold_gathered": {},
