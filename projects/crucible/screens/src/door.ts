@@ -72,6 +72,26 @@ export interface Door {
   improve: (place: string) => Promise<YourCivs>;
 }
 
+/* What goes wrong in the page itself is written into the log of the core. At most so many of one start. */
+const MOST_FAULTS = 50;
+
+export function reportFaults(): void {
+  let told = 0;
+  function tell(message: string, where: string, trace: unknown): void {
+    if (told < MOST_FAULTS) {
+      told += 1;
+      void window.pywebview?.api["page_error"]?.(message, where, typeof trace === "string" ? trace : "");
+    }
+  }
+  window.addEventListener("error", (found) => {
+    tell(found.message, `${found.filename}:${found.lineno}`, found.error instanceof Error ? found.error.stack : "");
+  });
+  window.addEventListener("unhandledrejection", (found) => {
+    const reason: unknown = found.reason;
+    tell(String(reason), "a promise", reason instanceof Error ? reason.stack : "");
+  });
+}
+
 /* pywebview puts its calls into the page a moment after it is loaded, and then says so. */
 function ready(): Promise<void> {
   return new Promise((done) => {

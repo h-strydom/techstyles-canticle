@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
+import logbook
+from crucible import melee_log
 from crucible.civs.origins import origins
 from crucible.melee import field_map, glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
@@ -49,6 +51,7 @@ class Melee:
         self._sample, self._stock = sample, stock
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
+        melee_log.opened(path, self._save, self._notice)
         self._unwritten = ""  # why the last write failed
         self._writable = loaded.save is not None
         shown = self._save.current or self._save.previous
@@ -91,12 +94,14 @@ class Melee:
         return glory.with_upgrades(self._mine(), self._save)
 
     def _keep(self, save: Save) -> None:
+        melee_log.changed(self._save, save)
         self._save = save
         if not self._writable:
             return
         try:
             save_file.write(save, self._path)
         except OSError as error:
+            logbook.failure("save not written", error, file=self._path)
             self._unwritten = f"Your save could not be written: {error}"
         else:
             self._unwritten = ""
@@ -160,7 +165,10 @@ class Melee:
             setup = Setup(self._ahead.take(potential), self._difficulty, potential)
             self._keep(progress.roll_next(self._save, self._pool, self._prices, setup))
             self._empty = ""
+            if self._save.current:
+                melee_log.rolled(self._save.current)
         except NothingToOfferError as error:
+            logbook.failure("no roll", error)
             self._empty = f"{error} So no battle can be rolled."
 
     def _civs(self) -> frozenset[str]:
@@ -285,6 +293,7 @@ class Melee:
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
+        melee_log.going_out(started.mark, found, self._battle_mine(), self._path)
         mine = self._mine()
         had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype)
         self._keep(replace(started, playing_as=had))
@@ -352,6 +361,7 @@ class Melee:
         )
         after, rewards = progress.settle(before, found, self._prices)
         self._keep(after)
+        melee_log.settled(before.mark, won, rewards, self._path)
         self._fought = before.playing
         self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)
         return self._end

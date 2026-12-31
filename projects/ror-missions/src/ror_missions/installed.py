@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
+import logbook
 from ror_missions.contents import files_in, fingerprint
 from ror_missions.documents import campaign_slug
 from userfolder.marker import MARKER
@@ -101,20 +102,29 @@ def added_files(mod: Path) -> list[str]:
     return sorted(there[name].relative_to(mod).as_posix() for name in added)
 
 
+def _differs(mod: Path, there: dict[str, Path], made: dict[str, object]) -> bool:
+    """Say whether a file is not as we made it, and write into the log which and how."""
+    changed = [name for name, path in there.items() if fingerprint(path) != made[name]]
+    for name in changed:
+        size = there[name].stat().st_size
+        logbook.event("differs from what we made", mod=mod.name, file=name, size=size, path=there[name])
+    return bool(changed)
+
+
 def _looked_at(mod: Path, built: Path | None) -> Old | None:
     there = _files(mod)
     marker = _marker(mod)
     if marker is not None:
         listed = cast("dict[str, object]", marker["files"])
         _nothing_added(mod, there, set(listed))
-        return Old(mod, any(fingerprint(path) != listed[name] for name, path in there.items()))
+        return Old(mod, _differs(mod, there, listed))
     if built is None:
         return None
     made = _files(built)
     _nothing_added(mod, there, set(made))
     if not any(name.rpartition("/")[2].startswith(SOUND) for name in there):
         raise _stays(mod, NO_SOUND)
-    return Old(mod, any(fingerprint(path) != fingerprint(made[name]) for name, path in there.items()))
+    return Old(mod, _differs(mod, there, {name: fingerprint(made[name]) for name in there}))
 
 
 def inspect(mod: Path, built: Path | None) -> Old | None:

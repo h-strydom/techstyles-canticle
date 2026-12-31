@@ -9,7 +9,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
-from crucible import data_folder, only_one, window
+import logbook
+from crucible import data_folder, only_one, release, window
 from crucible.civs.load import BadDataError
 from crucible.game_folder import Profile
 from crucible.screen import start
@@ -56,10 +57,28 @@ def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
     try:
         desk = start.desk(profile, data_folder.find(), sample)
     except (BadDataError, OSError, ValueError, KeyError) as error:
+        logbook.failure("cannot read its data", error)
         window.say(f"Crucible cannot read {sample or 'its own data'}: {error}")
         return 2
     window.show(desk)
     return 0
+
+
+def logs_folder() -> Path:
+    """Give where the logs are written: in the repository, or with the save when packed."""
+    return data_folder.find() / "logs" if packed() else start.results_folder() / "logs"
+
+
+def run() -> int:
+    """Start the log of this start, then the program."""
+    words = tuple(sys.argv[1:])
+    if "--self-test" not in words:
+        named = release.packed_name() if packed() else logbook.version(start.results_folder())
+        _ = logbook.start("crucible", logs_folder(), named, words=words)
+        logbook.event("folders", data=data_folder.find(), packed=packed())
+    code = main()
+    logbook.event("exit", code=code)
+    return code
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -82,4 +101,4 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

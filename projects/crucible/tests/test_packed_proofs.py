@@ -34,6 +34,12 @@ def _pool(results: str = "results.md") -> Pool:
 @pytest.fixture
 def repository(tmp_path: Path) -> Path:
     _ = (tmp_path / "results.md").write_text("match one, match piece\n", encoding="utf-8")
+    findings = tmp_path / "research" / "findings"  # those that the Glory Store is sold by
+    findings.mkdir(parents=True)
+    for upgrade in glory.upgrades().values():
+        for part in (upgrade, upgrade.mastery):
+            if part and part.seen:
+                _ = (findings / f"{part.seen}-seen.md").write_text("", encoding="utf-8")
     return tmp_path
 
 
@@ -93,6 +99,6 @@ def test_an_upgrade_that_names_no_finding_stops_the_packing(repository: Path, mo
     monkeypatch.setattr(glory, "upgrades", lambda: {upgrade.id: upgrade})
     with pytest.raises(packed_proofs.LapsedProofError, match=upgrade.name):
         _ = packed_proofs.checked(CATALOGUE, _pool(), repository)
-    (repository / "research" / "findings").mkdir(parents=True)
+    (repository / "research" / "findings").mkdir(parents=True, exist_ok=True)
     _ = (repository / "research" / "findings" / "F-0001-seen.md").write_text("", encoding="utf-8")
     assert packed_proofs.checked(CATALOGUE, _pool(), repository)

@@ -1,6 +1,7 @@
 """Version and update, in a made-up repository."""
 
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -53,13 +54,17 @@ def test_set_up_runs_the_check_and_a_dry_run_does_not(
 ) -> None:
     ran: list[list[str]] = []
 
-    def run(words: list[str], **_: object) -> subprocess.CompletedProcess[str]:
-        ran.append(words)
-        return subprocess.CompletedProcess(words, 0)
+    real = subprocess.Popen
 
-    monkeypatch.setattr(subprocess, "run", run)
+    def popen(words: list[str], **_: object) -> "subprocess.Popen[str]":
+        ran.append(words)
+        return real([sys.executable, "-c", "print('a line of the check')"], stdout=subprocess.PIPE, text=True)
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
     assert checkout.set_up(dry_run=True, root=root) == 0
     assert not ran
     assert checkout.set_up(dry_run=False, root=root) == 0
     assert "--setup" in ran[0]
-    assert "uv run" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert "uv run" in said
+    assert "a line of the check" in said

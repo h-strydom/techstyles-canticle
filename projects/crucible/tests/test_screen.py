@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
+from won_battle import win
 
 from crucible.goals import GOALS
 from crucible.maps import make as maps
@@ -84,12 +85,7 @@ def test_the_third_win_opens_a_run(tmp_path: Path) -> None:
     melee = table(tmp_path, profile.folder)
     ends: list[Match] = []
     for _ in range(3):
-        _ = melee.screen()
-        _ = melee.play()
-        game_writes(profile, mark_in(profile), 1, 1, 2, 30, 0, 0)
-        _ = melee.match()
-        game_writes(profile, mark_in(profile), 0, 0, 1, 600, 0, 1)
-        ends.append(melee.match())
+        ends.append(win(melee, profile))
         _ = melee.seen()
     assert (ends[-1].state, melee.kept().wins, melee.kept().runs) == ("won", 0, 1)
 

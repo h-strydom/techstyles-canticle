@@ -8,6 +8,8 @@ from typing import Protocol, cast, final
 
 import webview
 
+import logbook
+from crucible.door_log import logged
 from crucible.page import PAGE
 from crucible.saves import transfer
 from crucible.screen.choose import choice
@@ -50,6 +52,7 @@ class Webview(Protocol):
 
 
 @final
+@logged
 class Bridge:
     """What the first page can call. pywebview offers every public method, so the session stays private."""
 
@@ -75,6 +78,7 @@ def _chosen(found: str | Sequence[str] | None) -> Path | None:
 
 
 @final
+@logged
 class Table:
     """What the screens can call. Their `door.ts` names the same."""
 
@@ -86,6 +90,9 @@ class Table:
     def shown_in(self, window: Window) -> None:
         """Keep the window, for its file dialogs and to close it."""
         self._window = window
+
+    def page_error(self, message: str, where: str, trace: str) -> None:
+        logbook.fault("error in the page", message=message, where=where, trace=logbook.Whole(trace))
 
     def home(self) -> dict[str, object]:
         return asdict(self._desk.home())
@@ -223,6 +230,7 @@ def _pywebview() -> Webview:
 
 def say(text: str, load: Callable[[], Webview] = _pywebview) -> None:
     """Show one message in a window of its own, and wait until it is closed."""
+    logbook.fault("told the player", text=text)
     webview = load()
     page = '<!doctype html><meta charset="utf-8"><body style="background:#16181c;color:#e8e6e1;font:16px sans-serif">'
     _ = webview.create_window(

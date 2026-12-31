@@ -3,7 +3,9 @@
 import shutil
 import subprocess
 from pathlib import Path
+from typing import TextIO, cast
 
+import logbook
 from canticle.options import TYPED
 from ror_missions.news import ROOT, said_by_git, version
 
@@ -31,11 +33,19 @@ def summary(root: Path = ROOT) -> str:
 
 
 def _run(words: list[str], root: Path) -> int:
+    """Run a program, and print what it says, so that the log has it too."""
+    logbook.event("run", words=" ".join(words))
     try:
-        return subprocess.run(words, cwd=root, check=False).returncode
+        with subprocess.Popen(
+            words, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"
+        ) as running:
+            for line in cast("TextIO", running.stdout):
+                print(line, end="", flush=True)
     except FileNotFoundError:
         print(f"The program {words[0]} was not found.")
         return 2
+    logbook.event("ran", words=" ".join(words), code=running.returncode)
+    return running.returncode
 
 
 def update(*, dry_run: bool, root: Path = ROOT) -> int:
