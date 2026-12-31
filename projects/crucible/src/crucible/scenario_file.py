@@ -9,7 +9,7 @@ from crucible import report, scenario_biomes, scenario_gifts, scenario_goals, sc
 from crucible.battle import COMPUTER_POPULATION, POPULATION, Battle
 from crucible.civs import load as catalogue
 from crucible.field import YOU, Field, Ground, Kind
-from crucible.give.caps import further
+from crucible.give.floor import further
 from crucible.goals import KING
 from crucible.scenario_objects import CLIFFS
 from crucible.sites import place as site_places
@@ -58,8 +58,18 @@ def _cuts(battle: Battle, field: Field) -> list[float]:
     ruin = next((SITES[t.frame].cut for t in field.things if t.kind is Kind.SITE and SITES[t.frame].cut), 0.0)
     if not ruin:
         return []
-    gifts = scenario_gifts.gifts_of(catalogue.shipped(), battle)
-    return [further(ruin, gifts[number], player=number == YOU) for number in range(YOU, len(battle.players) + YOU)]
+    shipped = catalogue.shipped()
+    gifts = scenario_gifts.gifts_of(shipped, battle)
+    return [
+        further(
+            shipped,
+            ruin,
+            gifts[number],
+            (battle.players[number - YOU].civ, scenario_gifts.team_of(battle, number)),
+            player=number == YOU,
+        )
+        for number in range(YOU, len(battle.players) + YOU)
+    ]
 
 
 type Probe = Callable[[Scenario, Field], None]

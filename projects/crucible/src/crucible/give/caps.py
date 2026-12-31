@@ -1,8 +1,8 @@
 """The most that each kind of effect gives one player, over everything that gives it, from `data/caps.json`.
 
 A battle's script is cut to these: modifiers, pieces of civilizations and bought upgrades count together. What the
-game itself gives a civilization is not in the script, so it is not counted. A discount counts as one where it is a
-factor on a price; a price that is lowered by a fixed amount is left as it is.
+game itself gives a civilization is not in the script, so it is not counted here, and neither is a fixed amount off a
+price. The end of all discounts on a price, with both of those, is in `give/floor.py`.
 """
 
 import json
@@ -65,7 +65,7 @@ def load() -> Caps:
 
 
 @cache
-def _buildings() -> frozenset[int]:
+def buildings() -> frozenset[int]:
     return frozenset(each.ID for each in BuildingInfo)
 
 
@@ -78,20 +78,6 @@ def _traders() -> frozenset[int]:
 def _end(caps: Caps, *, player: bool) -> float:
     """Give what a price may be lowered to, as a factor on it."""
     return 1 - (caps.discount_player if player else caps.discount_computer) / 100
-
-
-def further(part: float, commands: Sequence[Command], *, player: bool) -> float:
-    """Give the factor that a further cut of the Villagers' food price to `part` of it may take.
-
-    With the factors that these commands already hold, it stays within what all discounts may come to.
-    """
-    food = str(ATTRIBUTES["food_cost"])
-    held = dict.fromkeys((*VILLAGERS, _VILLAGER_CLASS), 1.0)
-    for each in (command for command in commands if isinstance(command, Change)):
-        if each.effect == "cMulAttribute" and each.what == food and each.target in held:
-            held[each.target] *= each.value
-    lowest = min(held[each] for each in VILLAGERS) * held[_VILLAGER_CLASS]
-    return min(1.0, max(part, _end(load(), player=player) / lowest)) if lowest else 1.0
 
 
 def _numbers_of(names: list[str]) -> frozenset[int]:
@@ -132,7 +118,7 @@ def _speed_ends(command: Change, caps: Caps, work: dict[int, float]) -> tuple[fl
         if command.target in _numbers_of(["Builder"]):
             return (0.0, 1 / (1 - caps.build_time_saved / 100))
         return (0.0, 1 + caps.faster_trade / 100) if command.target in _traders() else None
-    if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
+    if command.what == str(ATTRIBUTES["train_time"]) and command.target in buildings():
         builder = max((work.get(number, 1.0) for number in _numbers_of(["Builder"])), default=1.0)
         return ((1 - caps.build_time_saved / 100) * builder, float("inf"))
     if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():

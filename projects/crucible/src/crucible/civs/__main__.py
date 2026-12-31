@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import cast
 
-from crucible.civs.costs import prices, table
+from crucible.civs.costs import bases, prices, table
 from crucible.civs.delivery import of_version
 from crucible.civs.load import DATA, Catalogue, load
 from crucible.civs.model import VERSIONS, Piece
@@ -63,6 +63,7 @@ def main(arguments: list[str] | None = None) -> int:
         read = load_tree(tree)
         _ = (DATA / "costs.json").write_text(table(read, catalogue), encoding="utf-8")
         _ = (DATA / "prices.json").write_text(prices(read, catalogue), encoding="utf-8")
+        _ = (DATA / "bases.json").write_text(bases(read), encoding="utf-8")
     elif command == "page":
         out = Path(str(values["out"]))
         _ = out.write_text(page(catalogue), encoding="utf-8")

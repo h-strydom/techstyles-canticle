@@ -10,6 +10,7 @@ from crucible.give import elite
 from crucible.give.buttons import refuse_clashes
 from crucible.give.caps import capped
 from crucible.give.commands import commands
+from crucible.give.floor import floored
 from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
 from crucible.give.take import effects_of
@@ -63,10 +64,19 @@ def gifts_of(catalogue: Catalogue, battle: Battle) -> dict[int, list[Command]]:
     """Give the commands of each player, with what he has of his allies."""
     own = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
     # Again, as what an ally shares comes on top of what was already cut.
-    return {
-        number: capped(found, player=number == YOU, population=population_of(number))
-        for number, found in shared(own, battle.teams).items()
-    }
+    found: dict[int, list[Command]] = {}
+    for number, commands_of in shared(own, battle.teams).items():
+        player = number == YOU
+        cut = capped(commands_of, player=player, population=population_of(number))
+        civ, team = battle.players[number - YOU].civ, team_of(battle, number)
+        found[number] = floored(catalogue, cut, civ, team, player=player)
+    return found
+
+
+def team_of(battle: Battle, number: int) -> list[str]:
+    """Name the civilizations of a player's team, his own among them."""
+    mine = battle.teams[number - YOU]
+    return [each.civ for each, team in zip(battle.players, battle.teams, strict=True) if team == mine]
 
 
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:

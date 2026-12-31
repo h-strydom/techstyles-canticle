@@ -33,6 +33,11 @@ class Catalogue:
     # What the things cost that a fixed discount names, by resource: `data/prices.json`.
     prices: Mapping[str, Mapping[str, int]] = field(default_factory=dict[str, "Mapping[str, int]"])
 
+    # What everything costs, by kind, resource and number: `data/bases.json`.
+    bases: Mapping[str, Mapping[str, Mapping[int, int]]] = field(
+        default_factory=dict[str, "Mapping[str, Mapping[int, int]]"]
+    )
+
     # Numbers of units without a class, by "attribute:class". The game reads -1 for those, and also for a real -1.
     lacks: Mapping[str, list[int]] = field(default_factory=dict[str, list[int]])
     lacks_game: str = ""  # The version of the game whose data `lacks` comes from.
@@ -168,6 +173,15 @@ def _game(folder: Path) -> str:
 def _costs(folder: Path) -> dict[str, dict[str, list[str]]]:
     path = folder / "costs.json"
     return cast("dict[str, dict[str, list[str]]]", _read(path)) if path.exists() else {}
+
+
+def _bases(folder: Path) -> dict[str, dict[str, dict[int, int]]]:
+    path = folder / "bases.json"
+    read = cast("dict[str, dict[str, dict[str, int]]]", _read(path)) if path.exists() else {}
+    return {
+        kind: {resource: {int(n): price for n, price in found.items()} for resource, found in of.items()}
+        for kind, of in read.items()
+    }
 
 
 def _prices(folder: Path) -> dict[str, dict[str, int]]:
@@ -332,6 +346,7 @@ def load(folder: Path = DATA) -> Catalogue:
         game=_game(folder),
         costs=_costs(folder),
         prices=_prices(folder),
+        bases=_bases(folder),
         lacks=lacks["units"],
         lacks_game=lacks["version"],
         elites=elites,
