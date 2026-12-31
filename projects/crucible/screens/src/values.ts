@@ -40,7 +40,6 @@ const isMapSign = record({
   words: text,
   medal: count,
   row: isMapRow,
-  at: count,
 });
 
 const isGoal = record({

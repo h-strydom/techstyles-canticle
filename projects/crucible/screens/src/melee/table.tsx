@@ -114,8 +114,8 @@ export function MapCard({ screen }: { screen: Screen }): ReactNode {
         <MapPicture name={board.map} art={mapArt(board.map_art)} />
       </div>
       <ul className="map-rolls" aria-label="What this map rolled">
-        {board.signs.map(({ art, words, medal, row, at }) => (
-          <li key={`${row}-${at}`} className={`roll-${row} roll-at-${at}`}>
+        {board.signs.map(({ art, words, medal, row }, at) => (
+          <li key={words} className={board.signs[at - 1]?.row === row ? undefined : "roll-first"}>
             <RollSign words={words} medal={medal} art={rollArt(art)} />
           </li>
         ))}

@@ -21,7 +21,7 @@ const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources", at: 2 }],
+  signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources" }],
   goal: { name: "Conquer", text: "Defeat every enemy" },
   side: "You have an ally",
   globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],

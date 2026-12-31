@@ -66,9 +66,10 @@
   --choose-side: 25em;
   --choose-picture: 6em;
   /* The icons of the map card, and their medals. */
-  --roll: 3.7em;
-  --medal: 1.7em;
-  --medal-gap: 0.18em;
+  --roll: 4em;
+  /* On the map card: five and their four gaps fill the width of the card. */
+  --roll-of-map: 17cqi;
+  --roll-gap: 3.75cqi;
   --bronze: #b8743c;
   --silver: #cdd3dc;
   --metal-gold: #f0bc1e;

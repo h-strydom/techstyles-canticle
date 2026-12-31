@@ -1,8 +1,8 @@
 """The icons of the map card: one for each thing that a map rolled, from `data/map_signs.json` and the map's dials.
 
-The data says for each dial where its icon stands, which picture each value shows, and its medal (1 bronze, 2 silver,
-3 gold) with the words for the hover. A value or a whole dial that the data does not name still shows, under the words
-that its dial gives it, so that a new feature of a map appears by itself.
+The data says for each dial in which row and order its icon stands, which picture each value shows, and its medal
+(1 bronze, 2 silver, 3 gold) with the words for the hover. A value or a whole dial that the data does not name still
+shows, under the words that its dial gives it, so that a new feature of a map appears by itself.
 """
 
 import json
@@ -17,8 +17,8 @@ from crucible.screen.values import MapRow, MapSign
 
 FILE = Path(__file__).parent / "data" / "map_signs.json"
 ANY_ART = "gold-pile"  # where the data has no picture
-PLACES = 5  # in a row
-_UNKNOWN_ROWS: tuple[MapRow, ...] = ("map", "start")
+ROWS: tuple[MapRow, ...] = ("resources", "map", "start")
+_LAST = 99  # the order of what the data does not name
 
 
 class _Rule(TypedDict):
@@ -51,9 +51,7 @@ def _sign(rule: _Rule, dial: Dial, value: str, dials: Mapping[str, Dial], values
     if not words:
         return None
     more = [dials[name].choices[values[name]] for name in rule.get("also", []) if name in dials]
-    return MapSign(
-        _art(rule, value), ", ".join((words, *(each.lower() for each in more))), medal, rule["row"], rule["at"]
-    )
+    return MapSign(_art(rule, value), ", ".join((words, *(each.lower() for each in more))), medal, rule["row"])
 
 
 def _very_low(rule: _Rule, chosen: Dials) -> MapSign:
@@ -61,34 +59,31 @@ def _very_low(rule: _Rule, chosen: Dials) -> MapSign:
     where = "pit" if "centre" in chosen else "divide"
     name = rule.get("resource", "")
     words = f"Very low {name}: most of it is in the {where}"
-    return MapSign(_art(rule, ""), words, 0, rule["row"], rule["at"])
+    return MapSign(_art(rule, ""), words, 0, rule["row"])
 
 
-def _unknown(dial: Dial, value: str, taken: set[tuple[MapRow, int]]) -> MapSign | None:
-    words = dial.choices[value]
-    places: tuple[tuple[MapRow, int], ...] = tuple((row, at) for row in _UNKNOWN_ROWS for at in range(PLACES))
-    free = next((each for each in places if each not in taken), None)
-    return MapSign(ANY_ART, words, 0, free[0], free[1]) if words and free else None
+def _order(rule: _Rule) -> tuple[int, int]:
+    return ROWS.index(rule["row"]), rule["at"]
 
 
 def signs(dials: tuple[Dial, ...], chosen: Dials) -> tuple[MapSign, ...]:
-    """Give the icons of a map with these dials, of which `chosen` were rolled."""
+    """Give the icons of a map with these dials, of which `chosen` were rolled, in the order of the card.
+
+    What did not roll has no icon and leaves no place.
+    """
     values = said(filled(dials, chosen))
     held = feature_of(values)
     known = {dial.name: dial for dial in dials}
-    found: list[MapSign] = []
-    later: list[Dial] = []
+    found: list[tuple[tuple[int, int], MapSign]] = []
     for dial in dials:
         rules = _rules().get(dial.name)
-        if rules is None:
-            later.append(dial)
+        if rules is None:  # after what the map has
+            if words := dial.choices[values[dial.name]]:
+                found.append(((ROWS.index("map"), _LAST), MapSign(ANY_ART, words, 0, "map")))
             continue
         for rule in rules:
             if held and rule.get("resource") == held and dial.name != "mines":
-                found.append(_very_low(rule, values))
+                found.append((_order(rule), _very_low(rule, values)))
             elif sign := _sign(rule, dial, values[dial.name], known, values):
-                found.append(sign)
-    for dial in later:  # after those that have their places
-        if sign := _unknown(dial, values[dial.name], {(each.row, each.at) for each in found}):
-            found.append(sign)
-    return tuple(found)
+                found.append((_order(rule), sign))
+    return tuple(sign for _, sign in sorted(found, key=lambda each: each[0]))

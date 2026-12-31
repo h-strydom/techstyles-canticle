@@ -69,14 +69,13 @@ MapRow = Literal["resources", "map", "start"]
 class MapSign:
     """An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. `words` are said on hover.
 
-    It stands in the row `row` at the place `at`, from the left.
+    The signs come in their order. Those of one `row` follow each other, and each row starts a new line.
     """
 
     art: str
     words: str
     medal: int
     row: MapRow
-    at: int
 
 
 @dataclass(frozen=True)

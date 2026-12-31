@@ -35,13 +35,9 @@ def test_a_plain_arabia_has_the_five_resources_at_silver_and_nothing_else() -> N
     }
 
 
-def test_low_normal_and_high_are_bronze_silver_and_gold_and_each_keeps_its_place() -> None:
+def test_low_normal_and_high_are_bronze_silver_and_gold() -> None:
     found = signs(ALL["arabia-2"].dials, {"wood": "high", "gold": "low", "defence": "castle"})
-    assert {(each.row, each.at, each.medal) for each in found if each.words != "Normal food"} >= {
-        ("resources", 0, 3),
-        ("resources", 2, 1),
-        ("start", 1, 3),
-    }
+    assert {(each.words, each.medal) for each in found} >= {("High wood", 3), ("Low gold", 1)}
     assert [each.words for each in found if each.row == "start"] == ["Fortified: a Castle"]
 
 
@@ -78,7 +74,6 @@ def test_a_new_value_or_dial_appears_with_the_words_of_the_data() -> None:
         ("Marsh divide, two passages", "map", 0),
         ("Fog", "map", 0),
     ]
-    assert found[0].at != found[1].at
 
 
 def test_every_value_of_every_map_has_a_picture_that_is_here() -> None:
@@ -89,7 +84,7 @@ def test_every_value_of_every_map_has_a_picture_that_is_here() -> None:
             for value in dial.choices:
                 every |= set(signs(dials, filled(dials, {}) | {dial.name: value}))
     assert {each.art for each in every} <= {each.stem for each in PICTURES.glob("*.webp")}
-    assert len({(each.row, each.at) for each in signs(ALL["pit"].dials, {"sites": "both", "ponds": "ponds"})}) == 9
+    assert len({each.words for each in signs(ALL["pit"].dials, {"sites": "both", "ponds": "ponds"})}) == 9
 
 
 def test_the_board_carries_the_signs_of_its_map() -> None:
@@ -114,3 +109,20 @@ def test_a_map_with_levels_can_be_shown_on_the_table(monkeypatch: pytest.MonkeyP
     assert "Gold pit" in {each.words for each in board.signs}
     played_on(monkeypatch, "black-forest-2")
     assert Cards(LIVE, PRICES).board(battle()).map_art == "black-forest"
+
+
+def test_the_signs_come_row_by_row_in_one_order_and_what_did_not_roll_takes_no_place() -> None:
+    found = signs(ALL["pit"].dials, {"developed": "town", "start": "stone", "sites": "both", "ponds": "ponds"})
+    assert [(each.row, each.art) for each in found] == [
+        ("resources", "wood"),
+        ("resources", "food"),
+        ("resources", "gold"),
+        ("resources", "stone"),
+        ("resources", "relics"),
+        ("map", "gold-pile"),
+        ("map", "shore-fish"),
+        ("map", "monument"),
+        ("map", "ruins"),
+        ("start", "stone-wall"),
+        ("start", "town-center"),
+    ]

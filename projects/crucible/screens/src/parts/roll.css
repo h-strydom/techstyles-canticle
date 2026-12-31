@@ -1,6 +1,8 @@
 @import "../tokens.css";
 
 .roll-sign {
+  --medal: calc(var(--roll) * 0.42);
+  --medal-gap: calc(var(--medal) * 0.11);
   position: relative;
   display: block;
   width: var(--roll);
