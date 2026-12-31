@@ -76,11 +76,33 @@ def test_the_one_who_aimed_at_the_king_is_the_killer_though_no_count_rose() -> N
     assert killers(match) == [None, 1, None, 3]
 
 
-@pytest.mark.parametrize("aimed", [(1, 3), ()], ids=["two at once", "nobody: wolves, or fell with a building"])
-def test_where_it_is_not_clear_nobody_is_the_killer(aimed: tuple[int, ...]) -> None:
+def test_where_nobody_aimed_nobody_is_the_killer() -> None:
     match = hunt()
-    kill(match, 2, *aimed)
+    kill(match, 2)  # wolves, or he fell with a building
     assert killers(match)[1] == 0
+
+
+@pytest.mark.parametrize(
+    ("men", "named", "counts"),
+    [
+        ({1: 3, 3: 12, 4: 2}, 3, (12, 3)),
+        ({1: 12, 3: 4}, 1, (12, 4)),
+        ({1: 1, 3: 1}, 0, (1, 1)),
+        ({1: 5, 3: 5, 4: 2}, 0, (5, 5)),
+    ],
+    ids=["the most of three", "you and another", "one each", "a tie above a third"],
+)
+def test_of_several_the_one_with_the_most_units_on_the_king_is_the_killer(
+    men: dict[int, int], named: int, counts: tuple[int, int]
+) -> None:
+    match = hunt()
+    for by, number in men.items():
+        match.aim(by, 2, number)
+    look(match)
+    gone(match, 2, *men)
+    assert killers(match)[1] == named
+    fallen = numbers(match)[1]
+    assert (fallen["king_aim_most"], fallen["king_aim_second"]) == counts
 
 
 @pytest.mark.parametrize(("pause", "named"), [(0, 0), (30, 3)], ids=["a shot still on its way", "long after"])

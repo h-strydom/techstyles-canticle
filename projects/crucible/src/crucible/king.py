@@ -1,9 +1,9 @@
 """Kill the King: what the script needs to say who killed each King, and what that brings the killer.
 
 The game does not say who killed a unit, and counts no kill in the tick in which a King is gone, as a match showed.
-It does say what a unit or building goes for, so the killer is the one player who went for the King in the last two
-game seconds. Where several did, or none, as for wolves, a building that fell with the King inside, or a King that was
-converted or deleted, nobody is named and nobody gets a bonus.
+It does say what a unit or building goes for, so the killer is the player with the most of them on the King in the
+last two game seconds. At a tie, or where none was on him, as for wolves or a building that fell with the King inside,
+and for a King that was converted or deleted, nobody is named and nobody gets a bonus.
 """
 
 from dataclasses import dataclass

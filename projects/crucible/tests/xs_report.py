@@ -76,7 +76,7 @@ class Match:
         self._arrays: list[list[int]] = []
         self._out: set[int] = set()  # the players whose "defeated" variable is set
         self._gone: set[int] = set()  # the players who are no longer in the game
-        self.targets: dict[int, int] = {}  # what each unit goes for, by their numbers
+        self.fighters: dict[int, dict[int, int]] = {}  # of each player, what each of his units goes for
         self._space: dict[str, object] = {
             "cPlayers": len(teams),
             "cAttributeValueCurrentUnits": "units",
@@ -160,16 +160,21 @@ class Match:
         return player not in self._gone
 
     def _unit_ids(self, player: int, kind: int, array: int) -> int:
-        """Give a player's units: his King as the number 1000 and his own, and one fighter of his as 100 and his."""
-        fighter = [100 + player]
-        found = fighter if kind < 0 else [1000 + player] if self.counts.get((player, kind), 0) else []
+        """Give a player's units: his King as the number 1000 and his own, his fighters from 100 times his number."""
+        found = (
+            list(self.fighters.get(player, {}))
+            if kind < 0
+            else [1000 + player]
+            if self.counts.get((player, kind), 0)
+            else []
+        )
         if array < 0:
             return self._create_of(found)
         self._arrays[array][:] = found
         return array
 
     def _target(self, unit: int) -> int:
-        return self.targets.get(unit, -1)
+        return self.fighters[unit // 100].get(unit, -1)
 
     def _size(self, array: int) -> int:
         return len(self._arrays[array])
@@ -178,12 +183,9 @@ class Match:
         self._arrays.append(list(found))
         return len(self._arrays) - 1
 
-    def aim(self, by: int, of: int | None) -> None:
-        """Let the fighter of a player go for the King of another, or for nothing."""
-        if of is None:
-            _ = self.targets.pop(100 + by, None)
-        else:
-            self.targets[100 + by] = 1000 + of
+    def aim(self, by: int, of: int | None, men: int = 1) -> None:
+        """Let so many of a player's units go for the King of another, or let all of his go for nothing."""
+        self.fighters[by] = {} if of is None else {100 * by + n: 1000 + of for n in range(men)}
 
     def _get(self, array: int, n: int) -> int:
         return self._arrays[array][n]

@@ -50,21 +50,21 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 ### The King of a free for all
 
-Who killed each King is told by the report: the one player whose unit or building went for him in the last two game seconds ([decision 0075](../../standards/decisions/0075-crucible-the-killer-of-a-king-is-who-aimed-at-him.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, before a match has shown it paid: until then `king_bonus` has no `proof`, and the program leaves it out. The match that shows it is made and read with:
+Who killed each King is told by the report: the player with the most units and buildings on him in the last two game seconds, and nobody at a tie ([decision 0076](../../standards/decisions/0076-crucible-the-killer-of-a-king-has-the-most-on-him.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, before a match has shown it paid: until then `king_bonus` has no `proof`, and the program leaves it out. The match that shows it is made and read with:
 
 ```
 uv run python -m crucible.king_match write
 uv run python -m crucible.king_match read
 ```
 
-It is a free for all of eight. The enemy Kings cannot hide: their Town Centers are taken away and they cannot walk. Four fall, each in another way, and the report says whom it names, what stock he took, what the trickle gave him and what his limit of population is:
+It is a free for all of eight. The enemy Kings cannot hide: their Town Centers are taken away and they cannot walk. Four fall, each in another way, and the report says whom it names, what stock he took, what the trickle gave him and what his limit of population is, and for each King how many the killer and the next player had on him:
 
 | King | How he falls | Who has to be named |
 |---|---|---|
 | Franks | you order the Champions that wait near him | you |
 | Goths | Arbalesters of the Persians arrive after half a minute | the Persians |
 | Mongols | a Keep of the Chinese stands by him after a minute | the Chinese |
-| Celts | your Champions and those of the Turks, your ally, arrive at once after a minute and a half | nobody |
+| Celts | 12 Champions of yours and 4 of the Turks, your ally, arrive at once after a minute and a half | you |
 
 The chat also says which players' fighters aimed at each King last (`king_aim.py`), as a check on the report. With the right names and the pay in the report, the proof goes into `melee/data/pool.json` and battles get the bonus.
 

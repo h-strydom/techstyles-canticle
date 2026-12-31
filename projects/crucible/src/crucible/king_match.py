@@ -3,8 +3,9 @@
 A free for all of eight. The bonus is on, though no match has shown it paid: this is that match. The enemy Kings cannot
 hide, as their Town Centers are taken away and they cannot walk. Four fall, each in another way: the Franks' by your
 Champions when you order them; the Goths' after half a minute by the arrows of the Persians; the Mongols' after a
-minute by a Keep of the Chinese; the Celts' after a minute and a half while your Champions and those of the Turks, your
-ally, hit it at once. The chat also says who aimed at each last (`king_aim.py`), as a check on the report.
+minute by a Keep of the Chinese; the Celts' after a minute and a half while many Champions of yours and a few of the
+Turks, your ally, hit it at once, so that it is yours. The chat also says who aimed at each last (`king_aim.py`), as a
+check on the report.
 """
 
 import argparse
@@ -47,7 +48,8 @@ _FRANKS, _GOTHS, _MONGOLS, _CELTS, _TURKS, _PERSIANS, _CHINESE = range(2, 9)
 _FALL = (_FRANKS, _GOTHS, _MONGOLS, _CELTS)
 # Where each of these Kings stands, from the middle of the map in parts of its size: far from each other.
 _PLACES = ((-0.18, -0.18), (0.18, -0.18), (0.18, 0.18), (-0.18, 0.18))
-_YOURS, _ARCHERS, _BOTH = 15, 8, 8
+_YOURS, _ARCHERS = 15, 8
+_MANY, _FEW = 12, 4  # at the King that two reach at once
 _AWAY = 8  # tiles from the King to yours, far enough that they wait for your order
 _SHOT = 4  # tiles from a King to those who shoot him
 _ARROWS_COME, _KEEP_COMES, _TWO_COME = 30, 60, 90  # seconds
@@ -120,8 +122,8 @@ def _fighters(scenario: Scenario, field: Field) -> None:
     _come(keep, _CHINESE, BuildingInfo.KEEP.ID, _beside(used, field.size, kings[_MONGOLS], 1, _SHOT))
 
     both = _after(scenario, _TWO_COME, "you and the Turks reach the King of the Celts at once")
-    for player in (YOU, _TURKS):
-        _come(both, player, UnitInfo.CHAMPION.ID, _beside(used, field.size, kings[_CELTS], _BOTH, 1))
+    for player, men in ((YOU, _MANY), (_TURKS, _FEW)):
+        _come(both, player, UnitInfo.CHAMPION.ID, _beside(used, field.size, kings[_CELTS], men, 1))
 
     _say(scenario, 2, "Send your Champions onto the King of the Franks, the one they stand by.")
     _say(scenario, _READ_NOW, "Read the report now, before you leave the game: king_match read")
@@ -174,7 +176,8 @@ def read(profile: game_folder.Profile) -> list[str]:
             said.append(f"{name}: the King stands.")
             continue
         by = names[killer - 1] if killer else "nobody"
-        said.append(f"{name}: the King is gone, killed by {by}.")
+        most, second = tally.numbers.get("king_aim_most", 0), tally.numbers.get("king_aim_second", 0)
+        said.append(f"{name}: the King is gone, killed by {by}. On him: {most}, of the next player {second}.")
     for name, tally in zip(names, found.players, strict=False):
         said += _did(name, tally.numbers)
     return said

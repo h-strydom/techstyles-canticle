@@ -1,6 +1,6 @@
 # 0075: The killer of a King is read from who aimed at him
 
-Status: accepted
+Status: superseded by 0076
 Date: 2026-12-31
 
 ## Context
