@@ -49,7 +49,12 @@
   background: var(--light);
   border: var(--line-strong) solid var(--edge-tile);
 }
+/* A name has the whole width of the text, and what stands in the corner is at the foot, at the right. */
+.ware b {
+  grid-column: 2 / -1;
+}
 .ware img {
+  grid-column: 1;
   grid-row: 1 / -1;
   align-self: center;
   width: var(--ware-picture);
@@ -59,12 +64,18 @@
   border: var(--line) solid var(--edge);
 }
 .ware-corner {
+  grid-column: 3;
+  grid-row: 3;
+  justify-self: end;
+  justify-content: flex-end;
+  align-self: center;
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 .ware-line {
   grid-column: 2 / -1;
+  grid-row: 2;
   display: -webkit-box;
   overflow: hidden;
   font-size: var(--text-small);
@@ -73,7 +84,9 @@
   -webkit-line-clamp: 2;
 }
 .ware-foot {
-  grid-column: 2 / -1;
+  grid-column: 2;
+  grid-row: 3;
+  align-self: center;
   font-size: var(--text-small);
 }
 .ware:hover {

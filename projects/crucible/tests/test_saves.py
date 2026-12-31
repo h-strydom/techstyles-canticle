@@ -81,6 +81,21 @@ def test_each_fault_of_a_file_has_its_row(tmp_path: Path, content: str) -> None:
     assert not home.last
 
 
+def test_the_row_of_a_later_version_says_so_and_the_file_stays(tmp_path: Path) -> None:
+    (tmp_path / "saves").mkdir()
+    content = '{"version": 99, "a_later": "form"}'
+    path = tmp_path / "saves" / "later.json"
+    _ = path.write_text(content, encoding="utf-8")
+    desk = desk_of(tmp_path)
+
+    [row] = desk.home().saves
+
+    assert "newer" in row.problem
+    assert "damaged" not in row.problem
+    assert not desk.open(row.id).opened
+    assert path.read_text(encoding="utf-8") == content
+
+
 def test_names_are_numbered_and_changed(tmp_path: Path) -> None:
     desk = desk_of(tmp_path)
     first, second = desk.new_game().last, desk.new_game().last
