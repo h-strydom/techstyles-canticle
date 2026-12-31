@@ -5,7 +5,7 @@ yet seen in the game. Functions: https://ugc.aoe2.rocks/general/xs/functions/fun
 """
 
 from crucible.bench.castle import CastlePlan, Holder, Unit
-from crucible.bench.reading import GIVE_AT, MAGIC, VERSION
+from crucible.bench.reading import GIVE_AT, timed
 
 # What is read of each unit of each player, in this order.
 # By its number of the game, and the damage class where one is needed.
@@ -180,14 +180,4 @@ def script(found: CastlePlan) -> str:
     for second, stage in _STAGES.items():
         found_first = {TRAINED_STAGE: ["crucibleFirst();"], AGAIN_STAGE: ["crucibleNewest();"]}.get(stage, [])
         steps[second] = [*found_first, f"crucibleStage{stage}();"]
-    text += ["rule crucibleBench", "    active", "    highFrequency", "{", "    int now = xsGetGameTime();"]
-    text += ["    if (crucibleStep == 0) {", "        xsCreateFile(false);", f"        xsWriteInt({MAGIC});"]
-    text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({found.mark});", "        xsCloseFile();"]
-    text += ["        crucibleStep = 1;", "    }"]
-    for place, (second, body) in enumerate(sorted(steps.items()), start=1):
-        text += [f"    if ((crucibleStep == {place}) && (now >= {second})) {{"]
-        text += [f"        {each}" for each in body]
-        if second == max(steps):
-            text.append('        xsChatData("Crucible bench: done. You can leave the match.");')
-        text += [f"        crucibleStep = {place + 1};", "    }"]
-    return "\n".join([*text, "}", ""])
+    return "\n".join([*text, *timed("crucibleBench", found.mark, steps)])

@@ -36,7 +36,7 @@ def _zone(player: int) -> tuple[int, int]:
     return 4 + column * _ZONE, 4 + row * _ZONE
 
 
-def _field(players: int, civilizations: dict[int, str], default: str, *, friendly: bool) -> Scenario:
+def field(players: int, civilizations: dict[int, str], default: str, *, friendly: bool) -> Scenario:
     """Give flat grass on which each player has his square with the buildings that make units."""
     seats = [
         Seat(f"Player {n}", "", human=n == 1, without_ai=n != 1, food=STOCK, wood=STOCK, gold=STOCK, stone=STOCK)
@@ -63,7 +63,7 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
     subjects = {each.player for each in found.subjects}
     players = sorted(subjects | {CONTROL} | {each.control for each in found.subjects})
     # A hurt unit of a watching match dies under the arrows of a neighbour, so there all are friends.
-    scenario = _field(max(players), dict(found.civilizations), found.civilization, friendly=found.watched)
+    scenario = field(max(players), dict(found.civilizations), found.civilization, friendly=found.watched)
     gifts = {
         player: of_versions(
             catalogue, [(s.key, s.version) for s in found.subjects if s.player == player and not s.withheld]
@@ -80,7 +80,7 @@ def write(catalogue: Catalogue, found: Plan, path: Path) -> None:
 def write_castle(catalogue: Catalogue, found: CastlePlan, path: Path) -> None:
     """Save the scenario of a castle match. Every player has a second Castle, for a second unit."""
     civilizations = {each.player: each.civilization for each in found.holders}
-    scenario = _field(max(civilizations), civilizations, "BRITONS", friendly=True)
+    scenario = field(max(civilizations), civilizations, "BRITONS", friendly=True)
     for number in civilizations:
         left, top = _zone(number)
         _ = place(scenario, number, BuildingInfo.CASTLE.ID, Spot(left + 28, top + 20))
