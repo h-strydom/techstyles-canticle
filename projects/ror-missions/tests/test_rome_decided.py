@@ -4,6 +4,7 @@ import pytest
 from AoE2ScenarioParser.datasets.conditions import ConditionId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 from mission_reading import MISSIONS
+from script_model.run import look
 
 from ror_missions.comfort import switched_on
 from ror_missions.ending import end
@@ -89,3 +90,10 @@ def test_syracuse_is_won_by_the_legions_alone() -> None:
 def test_the_roman_transport_of_mylae_and_tunis_has_its_warships_beside_it(name: str, fleet: int) -> None:
     """Mylae's source: warships come first, a transport behind them. Tunis: "never sends a transport alone"."""
     assert "gl-escort-far" in script_for(wanted(load(MISSIONS[name]), name, switched_on()), name, fleet)
+
+
+@pytest.mark.parametrize("name", ["the-first-punic-war-2.2", "the-first-punic-war-3.3"])
+def test_no_ship_of_a_new_wave_gets_the_order_of_the_escort_too(name: str) -> None:
+    """The wave was picked in the pass in which the escort had ordered the same ships."""
+    found, _ = look(name)
+    assert not [each for each in found if each.check == "orders"]
