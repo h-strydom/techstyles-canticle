@@ -5,10 +5,9 @@ from pathlib import Path
 import pytest
 from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from ror_missions import unshared
 from ror_missions.sight_rows import RowMap, built
 from ror_missions.sight_ways import MAPS, save
-from scenarios.library import Scenario, opened
+from scenarios.library import Scenario
 
 SIGHT = {EffectId.SET_PLAYER_VISIBILITY, EffectId.MODIFY_RESOURCE}
 
@@ -42,11 +41,7 @@ def test_each_effect_on_sight_has_a_map_of_its_own() -> None:
     assert set(_touched(built(_named("his-50")))) == {EffectId.MODIFY_RESOURCE}
 
 
-def test_capture_is_there_without_the_trigger_that_parts_the_sight(tmp_path: Path) -> None:
-    capture = opened(save(tmp_path)[-1])
-    parting = [
-        trigger
-        for trigger in capture.trigger_manager.triggers
-        if any(each.tribute_list == unshared.SHARES_SIGHT for each in trigger.effects)
-    ]
-    assert [bool(trigger.enabled) for trigger in parting] == [False]
+def test_the_maps_are_saved_once(tmp_path: Path) -> None:
+    assert all(each.exists() for each in save(tmp_path))
+    with pytest.raises(FileExistsError):
+        _ = save(tmp_path)

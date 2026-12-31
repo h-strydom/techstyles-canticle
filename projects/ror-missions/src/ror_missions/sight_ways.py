@@ -1,23 +1,19 @@
-"""Tests of their own: how to hold an ally who shows you nothing (#4382).
+"""Tests of their own: what makes you see what an ally sees (#4382, F-0056, F-0057).
 
-Allies share what they see in Return of Rome, and unshared.py did not part it. A tester saw allies dark on maps without
-a trigger about sight, and lit where a trigger set resource 50, even to 0. So one map has no such trigger, and each
-effect has a map of its own, because one may work for all allies at once. The last map is Capture as it was before the
-trigger.
+Seen in the game: a start in the Iron Age does, and so does a change of your resource 50, even to 0. The visibility
+effect does nothing either way. Each effect has a map of its own, because one may work for all allies at once.
 """
 
 from pathlib import Path
 
-from ror_missions import unshared
-from ror_missions.comfort import switched_on
-from ror_missions.kept import KEPT, all_missions
-from ror_missions.layout import ENDING, convert, short_name
-from ror_missions.original_files import kept_texts
+from ror_missions.layout import ENDING
 from ror_missions.sight_rows import ALLY, BRONZE_AGE, IRON_AGE, NEUTRAL, RowMap, Way, built
 from scenarios.library import Scenario, Trigger, new_trigger, saved
 
 LATER = 20  # Seconds: late enough to see first how it was before.
-MISSION = "yamato-3"
+INVISIBLE = 2  # A state of visibility.
+SHARES_SIGHT = 50  # The resource that Writing sets.
+SET = 1  # The operation of a trigger.
 
 
 def _at(scenario: Scenario, seconds: int, what: str, *, again: bool = False) -> Trigger:
@@ -35,14 +31,12 @@ def _stances(trigger: Trigger, one: int, other: int, stance: int) -> None:
 def _unseen(trigger: Trigger, one: int, other: int) -> None:
     for source, target in ((one, other), (other, one)):
         _ = trigger.new_effect.set_player_visibility(
-            source_player=source, target_player=target, visibility_state=unshared.INVISIBLE
+            source_player=source, target_player=target, visibility_state=INVISIBLE
         )
 
 
 def _no_resource(trigger: Trigger, player: int) -> None:
-    _ = trigger.new_effect.modify_resource(
-        quantity=0, tribute_list=unshared.SHARES_SIGHT, source_player=player, operation=unshared.SET
-    )
+    _ = trigger.new_effect.modify_resource(quantity=0, tribute_list=SHARES_SIGHT, source_player=player, operation=SET)
 
 
 def _ally_later(scenario: Scenario, person: int, number: int) -> None:
@@ -121,31 +115,17 @@ MAPS = (
 )
 
 
-def _without_the_trigger(scenario: Scenario) -> None:
-    for trigger in scenario.trigger_manager.triggers:
-        if trigger.name.endswith("do not share what they see"):
-            trigger.enabled = False
-
-
-def _capture(folder: Path, target: Path) -> None:
-    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == MISSION)
-    made = folder / f"{MISSION}{ENDING}"
-    _ = convert(mission, folder, switched_on(), kept_texts(KEPT), last=_without_the_trigger)
-    _ = made.rename(target)
-
-
 def save(folder: Path) -> list[Path]:
     """Save the maps. It never writes over a file.
 
     Raises:
         FileExistsError: a file is there already.
     """
-    targets = [folder / f"canticle-sight-{name}{ENDING}" for name in (*(each.name for each in MAPS), "capture")]
+    targets = [folder / f"canticle-sight-{name}{ENDING}" for name in (each.name for each in MAPS)]
     for target in targets:
         if target.exists():
             raise FileExistsError(f"{target} exists already. Remove it, or name another folder.")
     folder.mkdir(parents=True, exist_ok=True)
-    for rows, target in zip(MAPS, targets[:-1], strict=True):
+    for rows, target in zip(MAPS, targets, strict=True):
         saved(built(rows), target)
-    _capture(folder, targets[-1])
     return targets

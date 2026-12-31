@@ -11,7 +11,7 @@ from itertools import product
 
 from ror_missions.against_buildings import hit_buildings_harder
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import Ends, counts_wonders_itself, ends
+from ror_missions.changes import Ends, counts_wonders_itself, ends, on_top_of
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.countdown import HELD_SECONDS, show_counter
@@ -45,9 +45,9 @@ from ror_missions.stances import stand
 from ror_missions.sure import grant
 from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
-from ror_missions.unshared import part_all
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
+from ror_missions.writing import give_back
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
@@ -565,5 +565,5 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     hit_buildings_harder(scenario, you(original).number, comfort.against_buildings)
     grant(scenario, original, mission)
     keep_off(scenario, mission)
-    part_all(scenario, mission)
+    give_back(scenario, on_top_of(original, mission))
     return reader

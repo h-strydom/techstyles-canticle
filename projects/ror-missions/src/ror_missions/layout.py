@@ -3,7 +3,7 @@
 Each opponent carries the script that opponents.py writes for him.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 
 from ror_missions import changes, gives_up, our_words, stranded
@@ -25,6 +25,7 @@ from ror_missions.originals import AGES, MESSAGES, Object, Original, Player, col
 from ror_missions.rocks import direction, looks
 from ror_missions.start import in_order, look_at
 from ror_missions.undergrowth import left_bare
+from ror_missions.writing import without_writing
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
@@ -129,7 +130,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
 
 def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
     """Give the mission as we want it in Return of Rome, with what the game and the owner's rules change."""
-    return comfort.on_top_of(changes.on_top_of(original, mission), mission)
+    return comfort.on_top_of(without_writing(changes.on_top_of(original, mission)), mission)
 
 
 def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mapping[int, str] | None = None) -> int:
@@ -177,13 +178,7 @@ def outside_repositories(target: Path, holds: str = "A finished mission holds a 
         raise UnreadableError(f"{holds}, so it may not lie in a repository.")
 
 
-def convert(
-    mission: Mission,
-    folder: Path,
-    comfort: Comfort,
-    texts: Mapping[int, str] | None = None,
-    last: Callable[[Scenario], None] | None = None,
-) -> Path:
+def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:
     """Save the scenario of a mission in a folder outside every repository, and return its path.
 
     Raises:
@@ -203,8 +198,6 @@ def convert(
     gives_up.tell(scenario, asked, name)  # Of the same players as his script, whom we may have made enemies.
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)
-    if last:  # A test that looks at the mission in another way (sight_ways.py).
-        last(scenario)
     refuse_unheeded(scenario)
     saved(scenario, target)
     return target
