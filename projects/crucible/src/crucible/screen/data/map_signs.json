@@ -1,0 +1,20 @@
+{
+  "wood": [{"row": "resources", "at": 0, "art": "wood", "values": {"low": [1, "Low wood"], "normal": [2, "Normal wood"], "high": [3, "High wood"]}, "resource": "wood"}],
+  "food": [{"row": "resources", "at": 1, "art": "food", "values": {"low": [1, "Low food"], "normal": [2, "Normal food"], "high": [3, "High food"], "little": [1, "Low food"], "usual": [2, "Normal food"], "plenty": [3, "High food"], "hunting": [3, "Rich hunting"]}, "resource": "food"}],
+  "gold": [{"row": "resources", "at": 2, "art": "gold", "values": {"low": [1, "Low gold"], "normal": [2, "Normal gold"], "high": [3, "High gold"]}, "resource": "gold"}],
+  "stone": [{"row": "resources", "at": 3, "art": "stone", "values": {"low": [1, "Low stone"], "normal": [2, "Normal stone"], "high": [3, "High stone"]}, "resource": "stone"}],
+  "relics": [{"row": "resources", "at": 4, "art": "relics", "values": {"low": [1, "Low Relics"], "normal": [2, "Normal Relics"], "high": [3, "High Relics"]}}],
+  "mines": [{"row": "resources", "at": 2, "art": "gold", "values": {"few": [1, "Low gold"], "usual": [2, "Normal gold"], "rich": [3, "High gold"]}}, {"row": "resources", "at": 3, "art": "stone", "values": {"few": [1, "Low stone"], "usual": [2, "Normal stone"], "rich": [3, "High stone"]}}],
+  "band": [{"row": "map", "at": 0, "art": {"forest": "wood", "gold": "gold-pile", "stone": "stone"}, "also": ["passages"]}],
+  "centre": [{"row": "map", "at": 0, "art": {"gold": "gold-pile", "stone": "stone", "wood": "wood", "animals": "food", "mountain": "cliffs"}}],
+  "middle": [{"row": "map", "at": 0, "art": {"gold": "gold-pile", "wood": "wood", "hunt": "food"}}],
+  "ways": [{"row": "map", "at": 0, "art": "tunnels"}],
+  "passages": [],
+  "ponds": [{"row": "map", "at": 1, "art": "shore-fish", "values": {"none": null, "ponds": [0, "Ponds"]}}],
+  "sites": [{"row": "map", "at": 2, "art": "monument", "values": {"none": null, "ruins": null, "monument": [0, "Monument that can be captured"], "both": [0, "Monument that can be captured"]}}, {"row": "map", "at": 4, "art": "ruins", "values": {"none": null, "monument": null, "ruins": [0, "Ruins that give small buffs"], "both": [0, "Ruins that give small buffs"]}}],
+  "prey": [{"row": "map", "at": 3, "art": {"boar": "boar", "bushes": "bushes"}, "values": {"usual": null, "boar": [0, "Many boar"], "bushes": [0, "Berry bushes"]}}],
+  "start": [{"row": "start", "at": 0, "art": {"palisade": "palisade", "fortified": "palisade", "stone": "stone-wall"}, "values": {"open": null, "palisade": [1, "Closed: palisade walls"], "fortified": [2, "Closed: fortified palisade walls"], "stone": [3, "Closed: stone walls"]}}],
+  "defence": [{"row": "start", "at": 1, "art": {"outposts": "outpost", "towers": "tower", "castle": "castle"}, "values": {"none": null, "outposts": [1, "Fortified: Outposts"], "towers": [2, "Fortified: Towers"], "castle": [3, "Fortified: a Castle"]}}],
+  "developed": [{"row": "start", "at": 2, "art": {"camps": "drop-off", "military": "military", "town": "town-center"}, "values": {"none": null, "camps": [1, "Developed: drop-off sites"], "military": [2, "Developed: military buildings"], "town": [3, "Developed: a second Town Center"]}}],
+  "biome": []
+}

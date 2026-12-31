@@ -99,22 +99,6 @@
   height: 100%;
   object-fit: contain;
 }
-.yc-swaps {
-  font-size: var(--yc-small);
-  color: var(--muted);
-}
-.yc-swaps i {
-  display: inline-block;
-  width: var(--yc-mark);
-  height: var(--yc-mark);
-  margin-right: var(--space-2);
-  background: var(--light);
-  border: var(--line-strong) solid var(--yc-mine);
-  rotate: 45deg;
-}
-.yc-swaps i.on {
-  background: var(--yc-mine);
-}
 .yc-purse {
   display: flex;
   gap: var(--space-4);

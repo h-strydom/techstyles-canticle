@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vitest";
-import { CornerSign, Modifier, OddsBar, PayKinds, Payouts, PlaceCard } from "../src/parts/index.ts";
+import { Modifier, OddsBar, PayKinds, Payouts, PlaceCard, RollSign } from "../src/parts/index.ts";
 import { find, show } from "./page.ts";
 
 const width = (kind: string): number => Number(find(`.odds-${kind}`).getAttribute("width"));
@@ -21,13 +21,13 @@ test("the bar gives each kind a part by how often it comes, and never a figure",
   expect(find(".odds").getAttribute("aria-label")).toBe("Glory, then an item");
 });
 
-test("a corner with nothing keeps its frame without a picture, and still says what holds", () => {
-  const page = show(<CornerSign title="Landmark" name="No landmark" lines={["No landmark"]} at="top-left" />);
-  expect(page.querySelector("img")).toBeNull();
-  expect(page.querySelector(".corner-picture")).not.toBeNull();
-  expect(find('[role="note"]').getAttribute("aria-label")).toContain("Landmark");
-  show(<CornerSign title="Goal" name="Conquer" lines={["Defeat every enemy"]} art="a.webp" at="top-left" />);
-  expect(find("img.corner-picture").getAttribute("src")).toBe("a.webp");
+test("an icon of a map says its words and its medal to who cannot see them, and has none without one", () => {
+  show(<RollSign words="Low gold" medal={1} art="a.webp" />);
+  expect(find('[role="note"]').getAttribute("aria-label")).toBe("Low gold (Bronze)");
+  expect(document.querySelectorAll(".medal b")).toHaveLength(1);
+  show(<RollSign words="Ponds" medal={0} art="a.webp" />);
+  expect(find('[role="note"]').getAttribute("aria-label")).toBe("Ponds");
+  expect(document.querySelector(".medal")).toBeNull();
 });
 
 test("a place says who sits there and whose it is", () => {

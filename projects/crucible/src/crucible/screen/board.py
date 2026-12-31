@@ -4,14 +4,15 @@ from typing import final
 
 from crucible.civs.load import BadDataError, load
 from crucible.goals import GOALS
-from crucible.maps.archetypes import ARCHETYPES
+from crucible.maps.archetypes import ALL
+from crucible.maps.make import Spec
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Kind, Rolled, Side
 from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
 from crucible.screen import modifier_words
-from crucible.screen.corners import corners
+from crucible.screen.map_signs import signs
 from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat, Share
 
 A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
@@ -23,6 +24,25 @@ NAMES: dict[str, tuple[RewardKind, str, str]] = {
     "shards": ("shard", "Shards", "Shards"),
     "item": ("item", "Item", "an item"),
 }
+
+
+# A map with levels has the picture of the map that it is one of.
+MAP_ART = {
+    "arabia-2": "arabia",
+    "black-forest-2": "black-forest",
+    "pit-gold": "golden-pit",
+    "divide-everything": "divide-passes",
+}
+
+
+def _map_art(spec: Spec) -> str:
+    """Give the name of the picture of a map: one with something in its middle has a picture for each such thing."""
+    archetype = ALL[spec.archetype]
+    if not archetype.feature:
+        return MAP_ART.get(spec.archetype, spec.archetype)
+    dial = next(each for each in archetype.dials if each.name == archetype.feature)
+    name = f"{spec.archetype}-{spec.dials.get(dial.name, dial.usual)}"
+    return MAP_ART.get(name, name)
 
 
 def art(civ: str) -> str:
@@ -95,7 +115,7 @@ class Cards:
         Without `items` there is none left that a win could bring.
         """
         spec = field_map.spec(found)
-        archetype = ARCHETYPES[spec.archetype]
+        archetype = ALL[spec.archetype]
         goal = GOALS[found.goal]
         ally = (Seat(found.ally, art(found.ally), ally=True, curses=()),) if found.ally else ()
         enemies = tuple(
@@ -105,8 +125,8 @@ class Cards:
         return Board(
             number=found.number,
             map=archetype.name,
-            map_art=spec.archetype,
-            corners=corners(goal, archetype.dials, spec.dials),
+            map_art=_map_art(spec),
+            signs=signs(archetype.dials, spec.dials),
             goal=Goal(goal.name, goal.text),
             side=_side(found),
             globals=tuple(self._global(each) for each in found.globals),

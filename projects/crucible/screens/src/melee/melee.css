@@ -71,51 +71,43 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
   overflow: hidden;
   padding: var(--space-3) var(--space-4);
+  container-type: inline-size;
   background: var(--light);
   border: var(--line-strong) solid var(--edge);
 }
-.map-round {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  justify-content: space-between;
+.map-shown {
+  flex: 1;
   width: 100%;
   min-height: 0;
-  margin: auto 0;
-  aspect-ratio: 1 / 1.24;
 }
-.map-round > .map-picture {
-  grid-area: 1 / 1 / -1 / -1;
-  min-height: 0;
-  margin: auto;
+/* Five in a row over the width of the map, which is as wide as the card. Each group starts a row. The room of three
+   rows stays, so that the map stands at the same height whatever rolled. */
+.map-rolls {
+  --roll: var(--roll-of-map);
+  display: grid;
+  grid-template-columns: repeat(5, var(--roll));
+  grid-template-rows: repeat(3, var(--roll));
+  gap: var(--roll-gap);
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
 }
-.map-round .corner-sign {
-  z-index: 1;
-}
-.map-round .top-right,
-.map-round .bottom-right {
-  justify-self: end;
-}
-.map-round .top-left {
-  grid-area: 1 / 1;
-}
-.map-round .top-right {
-  grid-area: 1 / 2;
-}
-.map-round .bottom-left {
-  grid-area: 3 / 1;
-}
-.map-round .bottom-right {
-  grid-area: 3 / 2;
+.roll-first {
+  grid-column-start: 1;
 }
 .map-everyone {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
   width: 100%;
   text-align: center;
+}
+/* One line that ends where the card ends, so that the icons above stand where they do without it. */
+.map-everyone .strip > li {
+  height: auto;
 }
 .map-empty {
   margin: auto;

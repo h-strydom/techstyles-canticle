@@ -4,11 +4,12 @@ Each is shrunk to the size in which it is shown and saved as WebP. Only these pi
 """
 
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 RESOURCES = "resources/_common/wpfg/resources"
 TEXTURES = "widgetui/textures"
@@ -16,10 +17,14 @@ TEXTURES = "widgetui/textures"
 
 @dataclass(frozen=True)
 class Picture:
-    """One picture: where it is in the installation, and the longest side that it keeps."""
+    """One picture: where it is in the installation, and the longest side that it keeps.
+
+    `made` draws a picture that the game does not have out of one that it does.
+    """
 
     source: str
     size: int
+    made: Callable[[Image.Image], Image.Image] | None = None
 
 
 def _civilisation(name: str) -> Picture:
@@ -113,6 +118,19 @@ CASTLE_UNITS = (
     *(190, 191, 195, 197, 230, 231, 232, 233, 249, 251, 252, 253, 355, 356, 369, 370, 385, 386, 389),
     *(390, 405, 407, 408, 432, 434, 436, 461, 463, 543, 545, 549, 904, 906, 908),
 )
+# The map icon that stands for a level map with this feature. A gold pit is the Golden Pit's own.
+FEATURE_MAPS = {
+    "divide-forest": "rm_michi",
+    "divide-gold": "rm_mountain_range",
+    "divide-stone": "sm_border-stones",
+    "divide-cliffs": "rm_ravines",
+    "divide-passes": "rm_mountain-pass",
+    "pit-stone": "rm_crater",
+    "pit-wood": "rm_marketplace",
+    "pit-animals": "rm_chaos_pit",
+    "pit-mountain": "rm_kilimanjaro",
+    "pit-everything": "rm_sacred_springs",
+}
 # The items of Crucible that have no picture above.
 ITEM_ICONS = {
     "quiver": "034_fletching.DDS",
@@ -242,7 +260,54 @@ FEATS = {
     "plunder": _icon("tech", "189_raider.dds", 104),
     "town_center": _icon("buildings", "055_krepost.DDS", 104),
 }
+
+
+def _tunnels(tree: Image.Image) -> Image.Image:
+    """Draw two ways through a dark wood: the crowns of the tree of the game in thick rows, bright paths between."""
+    crown = tree.resize((256, 256)).crop((96, 0, 224, 128))  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+    mask = crown.convert("L").point([0] * 23 + [255] * 233)  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+    mask = mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MedianFilter(5))
+    crown = ImageEnhance.Brightness(crown).enhance(1.35)
+    crown.putalpha(mask)
+    wood = Image.new("RGBA", (256, 256), (206, 170, 108, 255))
+    ground = ImageDraw.Draw(wood)
+    for top, bottom in ((0, 52), (108, 148), (204, 256)):
+        ground.rectangle((0, top, 256, bottom), fill=(22, 40, 16, 255))
+        size = bottom - top + 14
+        small = crown.resize((size, size))  # pyright: ignore[reportUnknownMemberType] Pillow leaves it untyped
+        for at, x in enumerate(range(-14, 256, size - 18)):
+            mirrored = small.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if at % 2 else small
+            wood.alpha_composite(mirrored, (max(x, 0), max(top - 7, 0)))
+    return wood
+
+
+def _roll(folder: str, file: str) -> Picture:
+    return _icon(folder, file, 128)
+
+
+# The pictures of the icons of the map card: what a map rolled.
+ROLLS = {
+    **{name: _roll("icons", f"resource_{name}.png") for name in ("wood", "food", "gold", "stone")},
+    "relics": _roll("units", "026_*"),
+    "gold-pile": _roll("units", "014_*"),
+    "palisade": _roll("buildings", "030_*"),
+    "stone-wall": _roll("buildings", "031_*"),
+    "outpost": _roll("buildings", "038_*"),
+    "tower": _roll("buildings", "025_*"),
+    "castle": _roll("buildings", "007_*"),
+    "drop-off": _roll("buildings", "039_*"),
+    "military": _roll("buildings", "002_*"),
+    "town-center": _roll("buildings", "028_*"),
+    "shore-fish": _roll("units", "004_*"),
+    "monument": _roll("buildings", "037_*"),
+    "ruins": _roll("units", "247_*"),
+    "boar": _roll("units", "098_*"),
+    "bushes": _roll("buildings", "019_*"),
+    "cliffs": Picture(f"{TEXTURES}/menu/mapicons/rm_cliffbound.dds", 128),
+    "tunnels": Picture(f"{TEXTURES}/ingame/units/032_*", 128, _tunnels),
+}
 PICTURES: dict[str, Picture] = {
+    **{f"rolls/{name}": picture for name, picture in ROLLS.items()},
     **{f"feats/{name}": picture for name, picture in FEATS.items()},
     **{f"boons/{name}": _icon("units", f"{number:03d}_*", 104) for name, number in SUBJECT_UNITS.items()},
     **{f"boons/{name}": _icon("buildings", f"{number}_*", 104) for name, number in SUBJECT_BUILDINGS.items()},
@@ -251,6 +316,8 @@ PICTURES: dict[str, Picture] = {
     "maps/arabia": _map("arabia"),
     "maps/golden-pit": _map("golden-pit"),
     "maps/black-forest": _map("black-forest"),
+    # The maps with levels: one for each thing that can stand in the middle, the nearest of the game's own maps.
+    **{f"maps/{name}": Picture(f"{RESOURCES}/mapicons/{file}.png", 256) for name, file in FEATURE_MAPS.items()},
     "modes/regicide": Picture(f"{RESOURCES}/gamemode/button_image_regicide.png", 176),
     "modes/conquest": Picture(f"{RESOURCES}/Icons/victory.png", 176),
     "modes/sudden_death": Picture(f"{RESOURCES}/gamemode/button_image_sudden_death.png", 176),
@@ -263,6 +330,10 @@ PICTURES: dict[str, Picture] = {
     "signs/gold": Picture(f"{RESOURCES}/ingame/icons/tribute_gold.png", 112),
     "signs/wood": Picture(f"{RESOURCES}/ingame/icons/tribute_wood.png", 112),
     "signs/meat": Picture(f"{RESOURCES}/ingame/icons/tribute_food.png", 112),
+    # Of what lies across a map or in its middle: a goat, a signpost and a store of goods.
+    "signs/hills": _icon("units", "267_50730.DDS", 128),
+    "signs/passes": _icon("units", "189_50730.DDS", 128),
+    "signs/treasure": _icon("buildings", "053_feitoria.DDS", 128),
     "icons/crown": Picture(f"{RESOURCES}/campaign/campaign_selection/campaign_icons/crown_gold.png", 64),
     "items/boots": _icon("tech", "067_tracking.DDS", 128),
     "items/compass": _icon("tech", "004_cartography.DDS", 128),
@@ -323,6 +394,8 @@ def keep(installation: Path, folder: Path) -> list[str]:
         source = min(installation.glob(picture.source), default=installation / picture.source)
         with Image.open(source) as image:
             small = image.convert("RGBA")
+            if picture.made:
+                small = picture.made(small)
             small.thumbnail((picture.size, picture.size), Image.Resampling.LANCZOS)
             small.save(target, "WEBP", quality=80, method=6)
     return list(PICTURES)

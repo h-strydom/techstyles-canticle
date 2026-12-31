@@ -57,7 +57,7 @@ class Game:
         self.variables: dict[int, int] = {}
         self.points: dict[tuple[int, int], float] = {}
         self.resources: dict[tuple[int, str], float] = {}
-        self.added: dict[tuple[int, str, str], float] = {}
+        self.added: dict[tuple[int, int | str, str], float] = {}
         self.gone: set[int] = set()
         self._names: dict[str, object] = {}
         self.load()
@@ -96,8 +96,8 @@ class Game:
             after = before * value if effect == "cMulAttribute" else before + value
             self.points[player, target] = self.rounding(after)
             return
-        assert isinstance(target, str)
         if effect == "cModResource":
+            assert isinstance(target, str)
             self.resources[player, target] = self.resources.get((player, target), 0) + value
         else:
             self.added[player, target, what] = self.added.get((player, target, what), 0) + value

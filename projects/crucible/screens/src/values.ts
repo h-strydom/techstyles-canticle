@@ -14,6 +14,8 @@ const isKind = oneOf("uu", "ut", "bonus", "team");
 const isLevel = oneOf("normal", "improved", "perfect");
 export type Level = Checked<typeof isLevel>;
 
+const isMapRow = oneOf("resources", "map", "start");
+
 const isWins = record({
   count: count,
   of: count,
@@ -33,12 +35,11 @@ const isOwn = record({
   lock: text,
 });
 
-const isCorner = record({
-  title: text,
-  name: text,
-  more: text,
-  lines: list(text),
+const isMapSign = record({
   art: text,
+  words: text,
+  medal: count,
+  row: isMapRow,
 });
 
 const isGoal = record({
@@ -80,7 +81,7 @@ const isBoard = record({
   number: count,
   map: text,
   map_art: text,
-  corners: list(isCorner),
+  signs: list(isMapSign),
   goal: isGoal,
   side: text,
   globals: list(isModifier),
@@ -378,6 +379,7 @@ const isRaise = record({
 const isOwned = record({
   level: isLevel,
   lock: text,
+  cost: count,
 });
 
 const isPlace = record({
@@ -402,6 +404,7 @@ const isPlace = record({
   added: flag,
   double: text,
   double_lock: text,
+  cost: count,
 });
 export type Place = Checked<typeof isPlace>;
 
@@ -419,7 +422,7 @@ export const isYourCivs = record({
   civs: list(isYourCiv),
   changes: list(text),
   used: count,
-  limit: count,
+  room: count,
   crowns: count,
   shards: count,
   any_age: flag,
@@ -439,6 +442,7 @@ const isOption = record({
   own: flag,
   current: flag,
   lock: text,
+  cost: count,
 });
 export type Option = Checked<typeof isOption>;
 

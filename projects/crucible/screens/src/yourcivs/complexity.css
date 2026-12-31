@@ -1,0 +1,95 @@
+.yc-room {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--yc-text);
+  white-space: nowrap;
+}
+.yc-room-said {
+  font-variant-numeric: tabular-nums;
+}
+.yc-room-said b {
+  font-size: var(--yc-used);
+  color: var(--head);
+}
+.yc-bar {
+  display: block;
+  width: var(--yc-bar);
+  height: var(--yc-bar-height);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.yc-part {
+  fill: var(--head);
+}
+.yc-adds {
+  fill: url("#yc-adds");
+}
+.yc-adds.over {
+  fill: url("#yc-over");
+}
+#yc-adds .yc-stripe {
+  fill: var(--head);
+}
+#yc-adds .yc-ground {
+  fill: var(--light);
+}
+#yc-over .yc-stripe {
+  fill: var(--curse);
+}
+#yc-over .yc-ground {
+  fill: var(--curse-bg);
+}
+.yc-cost {
+  flex: none;
+  width: var(--yc-cost);
+  font-weight: bold;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.yc-cost.free {
+  font-weight: normal;
+  font-style: italic;
+  color: var(--muted);
+}
+.yc-cost.short {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  color: var(--curse);
+}
+.yc-piece .yc-cost {
+  width: var(--yc-cost-wide);
+}
+.yc-ages .yc-cost.short {
+  flex-direction: row;
+  gap: var(--space-2);
+  width: auto;
+}
+.yc-ages .yc-cost.short span + span::before {
+  content: "";
+}
+.yc-u .yc-cost {
+  width: auto;
+  text-align: center;
+}
+.yc-row .yc-txt {
+  min-width: 0;
+}
+.yc-ages .yc-version {
+  width: auto;
+  min-width: var(--yc-version);
+}
+.yc-version small {
+  margin-left: var(--space-3);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.yc-piece .yc-txt {
+  min-width: 0;
+}
+/* The frame of a changed place lies inside it, so its edges stay in line with the others. */
+.yc .yc-tile.swapped,
+.yc .yc-row.swapped {
+  outline-offset: calc(-1 * var(--line-strong) - var(--line));
+}

@@ -43,21 +43,6 @@ class Goal:
 
 
 @dataclass(frozen=True)
-class Corner:
-    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
-
-    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
-    for this corner.
-    """
-
-    title: str
-    name: str
-    more: str
-    lines: tuple[str, ...]
-    art: str
-
-
-@dataclass(frozen=True)
 class Share:
     """One kind that a fallen enemy can pay, and how often it does next to the others."""
 
@@ -77,6 +62,22 @@ class Reward:
     win: str
 
 
+MapRow = Literal["resources", "map", "start"]
+
+
+@dataclass(frozen=True)
+class MapSign:
+    """An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. `words` are said on hover.
+
+    The signs come in their order. Those of one `row` follow each other, and each row starts a new line.
+    """
+
+    art: str
+    words: str
+    medal: int
+    row: MapRow
+
+
 @dataclass(frozen=True)
 class Board:
     """The rolled battle."""
@@ -84,7 +85,7 @@ class Board:
     number: int
     map: str
     map_art: str
-    corners: tuple[Corner, ...]
+    signs: tuple[MapSign, ...]
     goal: Goal
     side: str
     globals: tuple[Modifier, ...]
@@ -284,6 +285,7 @@ class Owned:
 
     level: Level
     lock: str
+    cost: int  # of the room, what the place would take at this version
 
 
 @dataclass(frozen=True)
@@ -316,6 +318,7 @@ class Place:
     added: bool  # beside the own ones, as Second Guard and Team Bonus allow it
     double: str  # what the button for Twice Blessed says, or nothing where there is none
     double_lock: str
+    cost: int  # what it takes of the room now; a piece in its own civilization takes nothing
 
 
 @dataclass(frozen=True)
@@ -351,8 +354,8 @@ class YourCivs:
     art: str
     civs: tuple[YourCiv, ...]
     changes: tuple[str, ...]
-    used: int
-    limit: int
+    used: int  # complexity that the civilization's places take
+    room: int  # what it can take
     crowns: int
     shards: int
     any_age: bool
@@ -374,6 +377,7 @@ class Option:
     own: bool
     current: bool
     lock: str
+    cost: int  # of the room, what the place would take with it
 
 
 @dataclass(frozen=True)

@@ -17,19 +17,11 @@ const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
   lowers: false,
 });
 
-const corner = (title: string, art = ""): Board["corners"][number] => ({
-  title,
-  name: `${title} word`,
-  more: "",
-  lines: [`${title} word`],
-  art,
-});
-
 const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  corners: [corner("Goal", "nothing"), corner("Layout"), corner("Resources"), corner("Landmark")],
+  signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources" }],
   goal: { name: "Conquer", text: "Defeat every enemy" },
   side: "You have an ally",
   globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],
@@ -366,7 +358,7 @@ test("another of your civilisations is picked on the grid, and the table comes b
     { ...one, name: "Britons" },
     { ...one, name: "Goths" },
   ];
-  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, limit: 1, crowns: 0, shards: 0 };
+  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, room: 64, crowns: 0, shards: 0 };
   const yourCivs = async () => ({
     ...nothing,
     civ: "Britons",

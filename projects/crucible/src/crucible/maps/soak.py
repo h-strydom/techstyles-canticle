@@ -28,7 +28,7 @@ def mixed(seed: int, kind: str) -> Spec:
     else:
         first = rng.randint(1, players - 1)
         teams = tuple(int(n >= first) for n in range(players))
-    return Spec(seed, kind, teams, fitted(kind, rolled(LAND[kind].dials, rng), len(set(teams))))
+    return Spec(seed, kind, teams, fitted(kind, rolled(LAND[kind].dials, rng), teams))
 
 
 def _say(line: str) -> None:

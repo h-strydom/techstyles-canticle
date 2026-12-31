@@ -17,6 +17,7 @@ The owner asked for a monument and ruins on any map that change hands, each with
 - A site is about as far on foot for one side as for another, within 10 tiles.
 - The monument stands near the middle. Ruins stand one between each two neighbours of different sides, about as far from both; between two sides there are one or two. Behind a band with one passage there are no ruins. A map with no fair middle (a band, a closed map, a mountain or a wood in the middle) offers no monument to three or more sides.
 - The map's own numbers pick the monument's resource and the ruins, no ruin twice.
+- The owner decided on 2026-12-31 that range and hit points are each rolled for a group of units. A map has one ruin of each before it has a second for another group. Cavalry Archers are the game's class of them, the other groups are lists of units from `civs/data/groups.json`. The Siege Weapons with range leave out rams and those like them. Ships wait for maps with water.
 - A share of hit points is given as a number of points, a whole number of them, a twentieth of what each unit has when the ruin is taken, and that number is taken back.
 - Sending computer players to a site is written and switched off (`--lure`). The first match decides.
 

@@ -6,10 +6,11 @@ import type { Door } from "../door.ts";
 import { civArt, techArt } from "../melee/art.ts";
 import { Emblem } from "../parts/index.ts";
 import type { Place, YourCivs } from "../values.ts";
+import { Cost, Room } from "./complexity.tsx";
 import { CivPick } from "./civ-pick.tsx";
 import { LostArt } from "./lost-art.tsx";
 import { Picker } from "./picker.tsx";
-import { Pips, Purse, Swaps, Tag } from "./parts.tsx";
+import { Pips, Purse, Tag } from "./parts.tsx";
 import { type Civs, type Held, useCivs } from "./use-civs.ts";
 import "./your-civs.css";
 import "./civ-grid.css";
@@ -40,6 +41,9 @@ function SwapMark({ place }: { place: Place }): ReactNode {
   );
 }
 
+/* A place beside the own ones that nothing stands in yet has no cost to show. */
+const empty = (place: Place): boolean => place.added && !place.swapped;
+
 function classes(place: Place, ...more: string[]): string {
   return [...more, place.swapped ? "swapped" : "", place.fixed || place.shut ? "fixed" : ""].join(" ").trim();
 }
@@ -60,6 +64,7 @@ function Tile({ place, onOpen }: { place: Place; onOpen: () => void }): ReactNod
         {place.shut ? null : <SwapMark place={place} />}
       </Choice>
       <Pips tiers={place.tiers} level={place.level} />
+      {place.shut || empty(place) ? null : <Cost cost={place.cost} />}
       <From place={place} />
       {place.shut ? <span className="yc-shut">{SHUT}</span> : null}
     </div>
@@ -73,6 +78,7 @@ function Row({ place, onOpen }: { place: Place; onOpen: () => void }): ReactNode
       <span className="yc-txt">{place.text}</span>
       <From place={place} />
       <Pips tiers={place.tiers} level={place.level} />
+      {empty(place) ? <span /> : <Cost cost={place.cost} />}
       <span className="yc-mark">
         <SwapMark place={place} />
       </span>
@@ -122,7 +128,7 @@ function Overview({
     <div className="yc">
       <div className="yc-head">
         <CivBox yours={yours} onOpen={onCivs} />
-        <Swaps yours={yours} />
+        <Room yours={yours} />
         <Purse yours={yours} />
       </div>
       <h3 className="yc-sec">Uniques</h3>

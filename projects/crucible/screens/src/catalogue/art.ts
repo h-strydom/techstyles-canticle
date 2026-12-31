@@ -6,7 +6,7 @@ import jerkin from "../../../../../borrowed/game-art/items/jerkin.webp";
 import arabia from "../../../../../borrowed/game-art/maps/arabia.webp";
 import goldenPit from "../../../../../borrowed/game-art/maps/golden-pit.webp";
 import regicide from "../../../../../borrowed/game-art/modes/regicide.webp";
-import resources from "../../../../../borrowed/game-art/signs/resources.webp";
+import gold from "../../../../../borrowed/game-art/rolls/gold.webp";
 import celts from "../../../../../borrowed/game-art/civs/celts.webp";
 import franks from "../../../../../borrowed/game-art/civs/franks.webp";
 import goths from "../../../../../borrowed/game-art/civs/goths.webp";
@@ -20,7 +20,7 @@ export const ART = {
   arabia,
   goldenPit,
   regicide,
-  resources,
+  gold,
   celts,
   franks,
   goths,

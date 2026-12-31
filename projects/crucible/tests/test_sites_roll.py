@@ -35,13 +35,21 @@ def test_the_dial_puts_sites_on_the_map(teams: tuple[int, ...], asked: str, coun
     [("divide", {}), ("black-forest-2", {}), ("pit", {"centre": "mountain"}), ("pit", {"centre": "wood"})],
 )
 def test_a_map_without_a_fair_middle_offers_no_monument_to_three_sides(kind: str, dials: dict[str, str]) -> None:
-    assert fitted(kind, {**dials, "sites": "both"}, 3)["sites"] == "ruins"
-    assert fitted(kind, {**dials, "sites": "monument"}, 3)["sites"] == "none"
-    assert fitted(kind, {**dials, "sites": "both"}, 2)["sites"] == "both"
+    assert fitted(kind, {**dials, "sites": "both"}, (0, 1, 2))["sites"] == "ruins"
+    assert fitted(kind, {**dials, "sites": "monument"}, (0, 1, 2))["sites"] == "none"
+    assert fitted(kind, {**dials, "sites": "both"}, (0, 1))["sites"] == "both"
     with pytest.raises(ValueError, match="monument"):
         _ = make.make(make.Spec(1, kind, (0, 1, 2), {**dials, "sites": "monument"}))
 
 
 def test_an_open_middle_offers_it_to_all() -> None:
-    assert fitted("arabia-2", {"sites": "both"}, 8)["sites"] == "both"
-    assert fitted("pit", {"sites": "both"}, 8)["sites"] == "both"
+    assert fitted("arabia-2", {"sites": "both"}, tuple(range(8)))["sites"] == "both"
+    assert fitted("pit", {"sites": "both"}, tuple(range(8)))["sites"] == "both"
+
+
+def test_what_a_crowded_map_has_no_room_for_is_not_offered() -> None:
+    teams = (0, 0, 0, 0, 1, 1, 1, 1)
+    assert fitted("pit", {"centre": "everything", "sites": "both"}, teams)["sites"] == "monument"
+    for band in ("cliffs", "everything"):
+        assert fitted("divide", {"band": band, "start": "stone"}, tuple(range(8)))["start"] == "open"
+        assert fitted("divide", {"band": band, "start": "stone"}, teams)["start"] == "stone"

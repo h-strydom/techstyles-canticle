@@ -8,6 +8,7 @@ from crucible.civs.load import load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
+from crucible.complexity.stands import Stands
 from crucible.melee.glory import earned
 from crucible.melee.save import Save
 from crucible.mixing import beside, change, facts, limits, lost
@@ -29,6 +30,12 @@ ADDED_LABELS = {"unit": "Second unit", "team": "Second team bonus"}
 TAGS = {"cavalry_archer": "Cavalry archer", "naval": "Navy", "defensive": "Defence"}
 # The sign that the game gives a unique technology of each age.
 TECH_SIGNS = {"castle": "t33", "imperial": "t107"}
+
+
+def _stands(slot: Place, piece: Piece, version: str) -> Stands:
+    """Give a piece in a place as the room counts it: an added one has no own piece behind it."""
+    twice = slot.twice and piece.key == slot.piece.key
+    return Stands(piece, None if slot.added else slot.own, version, slot.age, twice)
 
 
 @final
@@ -129,7 +136,11 @@ class Civs:
             return ()
         mine, base = self._have(save), slot.own.key
         return tuple(
-            values.Owned(_level(each), change.version_lock(self._stock, mine, save.mixing, base, each))
+            values.Owned(
+                _level(each),
+                change.version_lock(self._stock, mine, save.mixing, base, each),
+                limits.takes(self._stock, mine, _stands(slot, slot.piece, each)),
+            )
             for each in found
         )
 
@@ -167,6 +178,7 @@ class Civs:
             added=slot.added,
             double=double,
             double_lock=double_lock,
+            cost=limits.takes(self._stock, self._have(save), _stands(slot, piece, slot.version)),
         )
 
     def _double(self, save: Save, slot: Place) -> tuple[str, str]:
@@ -203,6 +215,7 @@ class Civs:
             added=True,
             double="",
             double_lock="",
+            cost=0,
         )
 
     def _places(self, save: Save, civ: str) -> tuple[values.Place, ...]:
@@ -272,8 +285,8 @@ class Civs:
             art=art(civ),
             civs=tuple(self._card(save, mine, each) for each in self._by_civ),
             changes=self._changes(save, civ),
-            used=sum(each.own.key != each.piece.key for each in self._slots(save, civ)),
-            limit=mine.swaps,
+            used=limits.used(self._stock, mine, change.places(self._stock, save.mixing, civ)),
+            room=limits.room_of(self._stock, mine, civ),
             crowns=save.purse.get("crowns", 0),
             shards=change.shards(save),
             any_age=mine.any_age,
@@ -354,7 +367,7 @@ class Civs:
         """Give what can stand beside the own pieces of a kind: nothing, then every other civilization's."""
         civ = save.mixing.civ
         stands = beside.added(self._stock, save.mixing, kind)
-        empty = values.Option("", civ, "", "Nothing", "", "", "", own=True, current=stands is None, lock="")
+        empty = values.Option("", civ, "", "Nothing", "", "", "", own=True, current=stands is None, lock="", cost=0)
         found: list[values.Option] = [empty]
         for other, pieces in self._by_civ.items():
             for piece in pieces:
@@ -365,8 +378,20 @@ class Civs:
                 tag, tag_name = self._tag(piece)
                 picture = self._picture(piece) if kind == "unit" else ""
                 lock = "" if current else beside.lock(self._stock, mine, save.mixing, kind, piece.key)
+                version = stands.version if stands and current else "normal"
+                cost = limits.takes(self._stock, mine, Stands(piece, None, version))
                 option = values.Option(
-                    piece.key, other, name, text, tag, tag_name, picture, own=False, current=current, lock=lock
+                    piece.key,
+                    other,
+                    name,
+                    text,
+                    tag,
+                    tag_name,
+                    picture,
+                    own=False,
+                    current=current,
+                    lock=lock,
+                    cost=cost,
                 )
                 found.append(option)
         return values.Options(tuple(found))
@@ -389,6 +414,8 @@ class Civs:
             own=own,
             current=current,
             lock="" if current else lock,
+            # What comes into a place comes in Normal.
+            cost=limits.takes(self._stock, mine, _stands(slot, piece, version if current else "normal")),
         )
 
 

@@ -42,6 +42,7 @@ const UNIT: Place = {
   added: false,
   double: "",
   double_lock: "",
+  cost: 0,
 };
 
 const YOURS: YourCivs = {
@@ -52,7 +53,7 @@ const YOURS: YourCivs = {
   civs: [civ("Britons"), civ("Franks"), civ("Goths", false)],
   changes: [],
   used: 0,
-  limit: 1,
+  room: 64,
   crowns: 0,
   shards: 0,
   any_age: false,
@@ -71,6 +72,7 @@ const option = (name: string, of: string, more: Partial<Option> = {}): Option =>
   own: false,
   current: false,
   lock: "",
+  cost: 0,
   ...more,
 });
 
@@ -165,8 +167,8 @@ test("a swap that the core refuses is told, and the place stays open", async () 
 test("a version that you have is chosen for the place", async () => {
   const setVersion = vi.fn<Door["setVersion"]>(async () => YOURS);
   const owned: Place["owned"] = [
-    { level: "normal", lock: "" },
-    { level: "improved", lock: "" },
+    { level: "normal", lock: "", cost: 0 },
+    { level: "improved", lock: "", cost: 0 },
   ];
   await open({ setVersion, yourCivs: async () => ({ ...YOURS, places: [{ ...UNIT, owned }] }) });
   await press(document.querySelector<HTMLElement>(".yc-version:not(.on)") ?? button("no version"));
@@ -211,4 +213,24 @@ test("a Lost Art is picked from its tile and given back", async () => {
   await press(tileOfArt());
   await press(button("Give it back"));
   expect(lostArt).toHaveBeenLastCalledWith("");
+});
+
+test("the bar says what borrowed pieces take of the room, and your own say that they are free", async () => {
+  const borrowed: Place = { ...UNIT, civ: "Franks", name: "Throwing Axeman", cost: 30 };
+  await open({ yourCivs: async () => ({ ...YOURS, used: 30, places: [borrowed] }) });
+  await press(button("Back"));
+  expect(document.querySelector(".yc-room-said")?.textContent).toBe("30 of 64 complexity");
+  expect(document.querySelectorAll(".yc-bar .yc-part")).toHaveLength(1);
+  expect(document.querySelector(".yc-u .yc-cost")?.textContent).toBe("30");
+});
+
+test("a piece that does not fit says what it needs and what is left", async () => {
+  const lock = "Complexity: needs 37, 18 left";
+  const dear = option("Huskarl", "Goths", { lock, cost: 37 });
+  await open({ yourCivs: async () => ({ ...YOURS, used: 46 }), options: async () => [OPTIONS[0] ?? dear, dear] });
+  await press(tile("Goths"));
+  await press(document.querySelector<HTMLElement>(".yc-piece") ?? button("no piece"));
+  expect(lockIn().textContent).toBe("needs 37, 18 left");
+  expect(document.querySelector(".yc-piece .yc-cost")?.textContent).toBe("needs 3718 left");
+  expect(document.querySelector(".yc-adds.over")).not.toBeNull();
 });

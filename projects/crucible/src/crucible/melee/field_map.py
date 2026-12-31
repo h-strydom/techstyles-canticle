@@ -23,4 +23,4 @@ def spec(found: Rolled) -> Spec:
     dials = rolled_dials(ARCHETYPES[archetype].dials, rng)
     dials |= {name: value for name, value in found.dials if name in dials}
     teams = _teams(found)
-    return Spec(found.seed, archetype, teams, fitted(archetype, dials, len(set(teams))))
+    return Spec(found.seed, archetype, teams, fitted(archetype, dials, teams))

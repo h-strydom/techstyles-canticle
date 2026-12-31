@@ -81,11 +81,6 @@ def mines(canvas: Canvas, course: Course, openings: list[Opening], band: str, cl
     return found
 
 
-def bare(canvas: Canvas, course: Course, openings: list[Opening]) -> None:
-    """Lay a band of nothing but cliff."""
-    cliffs.build(canvas, {cell for angle in course.arms for cell in _arm(canvas, course, angle, openings)})
-
-
 def seal(canvas: Canvas, course: Course, clear: set[Tile]) -> None:
     """Close the few tiles at the edge of the map that no cliff piece fits on, with trees."""
     end = canvas.size // cliffs.PIECE * cliffs.PIECE
