@@ -1,0 +1,10 @@
+; While a wall is being broken (breach.per), the older orders of this pass are not given: they sent the wave at whatever
+; stood behind the wall.
+(defconst gl-breach-has 465)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+=>
+    (set-goal gl-order 0)
+)

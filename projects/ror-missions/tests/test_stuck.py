@@ -56,7 +56,13 @@ class _Round:
                 raise AssertionError(words)
 
     def does(self, words: list[str]) -> None:
-        orders = {"up-target-point", "up-modify-group-flag", "up-reset-group", "up-get-object-data"}
+        orders = {
+            "up-target-point",
+            "up-modify-group-flag",
+            "up-reset-group",
+            "up-get-object-data",
+            "set-strategic-number",
+        }
         if words[0] in {*orders, "disable-timer", "enable-timer", "disable-self"}:
             return
         if words[0] in {
@@ -82,11 +88,11 @@ class _Round:
             case ["up-get-point", _, name]:
                 self.points[name] = self.local[0].at
             case ["up-set-target-point", name]:
-                self.here = self.points[name]
+                self.here = self.points.get(name, (0, 0))
             case ["up-copy-point", name, other]:
-                self.points[name] = self.points[other]
+                self.points[name] = self.points.get(other, (0, 0))
             case ["up-get-point-distance", one, other, name]:
-                self.goals[name] = math.dist(self.points[one], self.points[other])
+                self.goals[name] = math.dist(self.points.get(one, (0, 0)), self.points.get(other, (0, 0)))
             case _:
                 raise AssertionError(words)
 

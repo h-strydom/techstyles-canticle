@@ -11,6 +11,7 @@ from ror_missions.conversion import civilization, new_object
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.opponents import script_of
 from ror_missions.originals import Object, Original, Player
+from ror_missions.our_scripts import script
 from ror_missions.settings import Attack, Settings
 from scenarios.library import Scenario, saved
 from scenarios.rome import Seat, Spot, for_rome, place
@@ -123,14 +124,16 @@ def made(variant: str) -> tuple[Original, Settings]:
 def built(variant: str) -> Scenario:
     original, his = made(variant)
     town, foe = original.players
-    script = script_of(original, "walled-town", foe.number, his)
+    # The report is of this test alone: no mission says anything.
+    said = script("general/breach-report")
+    text = f"{script_of(original, 'walled-town', foe.number, his)}\n{said}"
     ages = {"Tool Age": 1, "Bronze Age": 2}
     seats = [
         Seat("Town", civilization(town.civilization), human=True, age=ages[town.age], food=500, wood=500),
         Seat(
             "Attacker",
             civilization(foe.civilization),
-            script=script,
+            script=text,
             age=ages[foe.age],
             food=foe.food,
             wood=foe.wood,

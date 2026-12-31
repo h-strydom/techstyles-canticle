@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from test_opponents import has_no_mistake
 
 from ror_missions.opponents import script_of
 from ror_missions.settings import rome_id
@@ -45,3 +46,11 @@ def test_without_siege_weapons_he_breaks_the_wall_by_hand(variant: str) -> None:
     assert "gl-breach-has" in text
     assert f"(train {rome_id('Stone Thrower')})" not in text
     assert all(f"(train {rome_id(kind)})" in text for kind in ("Hoplite", "Bowman"))
+
+
+def test_the_test_map_alone_reports_its_breach_in_the_chat() -> None:
+    said = str(built("hoplites").player_manager.players[2].ai_script)
+    has_no_mistake(said)
+    assert "up-chat-data-to-all" in said
+    original, his = made("hoplites")
+    assert "up-chat-data-to-all" not in script_of(original, "walled-town", 2, his)

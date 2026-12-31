@@ -2,9 +2,9 @@
   "voices-of-babylon-1": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "c88ea8159f8b3e9d572d979d657fa58a69680b8a3e704bbf8aeee25fae173218",
+      "2": "e1cb2fb3bf954b7416422f22579299aa881f2b1f3885bf5f290d5ba272111ab6",
       "3": "f78153a946997a67d0c5be76a01f9f8b5a64d8c92a4359f2197fc2cbfe87d7c2"
     },
     "could_have_siege": [
@@ -32,9 +32,9 @@
   "voices-of-babylon-4": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "8ba49413af40975235e6a2bd42942d39e2a4f5c27e32f868c6568bdf0e75ccbc"
+      "2": "7f919830c1f9ef8bbdd7e6562aff41857bbfe523a87238425068198048409fd5"
     }
   },
   "voices-of-babylon-5": {
@@ -52,9 +52,9 @@
   "voices-of-babylon-7": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "1943de923e70bdf181d45c3b27f91192b56efdbee05148881178b24bd0d95a32",
+      "2": "0ab8eb8ddadf23dac790d4653475377cb4554de6c63bf12f7cb11f5f5a82caf9",
       "3": "38358adbaff53f6a0c4435b0c0d50fe75b81ea0e9159447a6456b88dbd1a158f"
     },
     "could_have_siege": [
@@ -64,10 +64,10 @@
   "voices-of-babylon-8": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
       "2": "cdfd9c48a28c7c0268ed2cff2736fa84f589cbab7df4b531ff03c9c8221d91da",
-      "3": "468aa1adf1a42a805ebbdc26e4550867a12405228faaae6f7ea13e87c9c60384"
+      "3": "972309462c7565be6614721d37724abb6df767ed4ed82777d7544c9223738879"
     }
   }
 }
