@@ -191,15 +191,15 @@ def test_a_save_of_each_branch_opens_in_the_joined_program(
         assert (save.run.extra_boons, save.run_battles[0].played_on) == (1, "extreme")
 
 
-def test_a_second_castle_unit_takes_its_part_of_the_room(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    others = Mixing(civ="Britons", main="Britons", unlocked=("Goths",))
-    game = Game(tmp_path, monkeypatch, 1, {"second_guard": 1, "unique_units": 1}, mixing=others)
+def test_a_second_team_bonus_takes_its_part_of_the_room(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    others = Mixing(civ="Britons", main="Britons", unlocked=("Goths", "Franks", "Celts", "Mongols", "Vikings"))
+    game = Game(tmp_path, monkeypatch, 1, {"team_bonus": 2}, mixing=others)
     assert game.table.your_civs()["used"] == 0
-    offered = {cast("str", each["key"]): each for each in _listed(game.table.options("added:unit"), "options")}
-    huskarl = offered["goths/huskarl"]
-    assert cast("int", huskarl["cost"]) > 0
+    offered = _listed(game.table.options("added:team"), "options")
+    fits = next(each for each in offered if each["key"] and not each["lock"])
+    assert cast("int", fits["cost"]) > 0
 
-    yours = game.table.swap("added:unit", "goths/huskarl")
+    yours = game.table.swap("added:team", cast("str", fits["key"]))
 
-    (added,) = [each for each in _listed(yours, "places") if each["key"] == "added:unit"]
-    assert yours["used"] == added["cost"] == huskarl["cost"]
+    (added,) = [each for each in _listed(yours, "places") if each["key"] == "added:team"]
+    assert yours["used"] == added["cost"] == fits["cost"]
