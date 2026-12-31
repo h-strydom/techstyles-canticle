@@ -87,7 +87,7 @@ Where a document says "General opponent", nothing in the mission asks for more t
 
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
-- An army before a closed wall or gate is meant to break through it. Where a wave with a wall in sight neither walks nor comes nearer for half a minute and nobody fights, who fights by hand attacks one piece together, who shoots takes a tower or who is behind, and through the wall the towers come first; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per), not seen in the game). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
+- An army before a closed wall or gate is meant to break through it. Where a wave has a wall within 5 tiles that is in its way and, for one order of 6 seconds (two without a tower there), nobody of it gets nearer to where it goes and nobody fights, who fights by hand attacks one piece together, a damaged one first, who shoots takes a tower or who is behind, and through the wall the towers come first. A piece is in the way only if it is nearer to the wave than the target is, so that a wave which hits a House or a tower stays on it. Soldiers near them are answered first, unless they are behind the wall; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per); the breach was seen to work with Hoplites and Bowmen ([tries 112 and 121](../tries.md))). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
 
 #### Giving up
@@ -261,6 +261,10 @@ Nobody wins by an alliance: our maps count only the goals of the mission. In [ou
 ### Locked alliances
 
 **Alliances are locked in every mission** (the owner, 2026-12-30: "otherwise you can unfriend red and cheat the map"): no stance can be changed by hand. Coup is the one exception, because there you may end your alliance with the Soga yourself. The goals of every mission are triggers of ours, so a won mission does not depend on the game's allied victory, and no mission but Coup asks you to send anything or changes a stance by a trigger. What the lock does in the game must be seen ([try 119](../tries.md)).
+
+### An ally's sight
+
+**You do not see what your ally sees before you research Writing** (the owner, 2026-12-30, of Capture: "No shared vision with red"). A start in the Iron Age comes with Writing ([F-0056](../../../research/findings/F-0056-a-start-in-the-iron-age-shares-an-allys-sight.md)). So where you start so late and have an ally, Writing is off in your options, and a trigger switches it on again where you can have a Government Center. A start in an earlier age needs nothing. No trigger touches resource 50 ([F-0057](../../../research/findings/F-0057-a-change-of-resource-50-shows-an-allys-sight.md)). [writing.py](../src/ror_missions/writing.py) does it for every mission.
 
 ### Landings
 

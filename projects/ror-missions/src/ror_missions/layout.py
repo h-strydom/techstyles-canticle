@@ -25,6 +25,7 @@ from ror_missions.originals import AGES, MESSAGES, Object, Original, Player, col
 from ror_missions.rocks import direction, looks
 from ror_missions.start import in_order, look_at
 from ror_missions.undergrowth import left_bare
+from ror_missions.writing import without_writing
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
@@ -129,7 +130,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
 
 def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
     """Give the mission as we want it in Return of Rome, with what the game and the owner's rules change."""
-    return comfort.on_top_of(changes.on_top_of(original, mission), mission)
+    return comfort.on_top_of(without_writing(changes.on_top_of(original, mission)), mission)
 
 
 def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mapping[int, str] | None = None) -> int:

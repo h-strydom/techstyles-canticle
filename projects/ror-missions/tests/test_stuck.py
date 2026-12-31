@@ -16,6 +16,7 @@ from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.ranges import RANGES
 
 IDLE, ATTACKS = -1, 600
+SLINGER = 923
 THROWER, RIDER = NUMBERS["siege-weapon-class"], NUMBERS["cavalry-class"]
 WALL = (20, 0)
 
@@ -56,7 +57,13 @@ class _Round:
                 raise AssertionError(words)
 
     def does(self, words: list[str]) -> None:
-        orders = {"up-target-point", "up-modify-group-flag", "up-reset-group", "up-get-object-data"}
+        orders = {
+            "up-target-point",
+            "up-modify-group-flag",
+            "up-reset-group",
+            "up-get-object-data",
+            "set-strategic-number",
+        }
         if words[0] in {*orders, "disable-timer", "enable-timer", "disable-self"}:
             return
         if words[0] in {
@@ -82,11 +89,11 @@ class _Round:
             case ["up-get-point", _, name]:
                 self.points[name] = self.local[0].at
             case ["up-set-target-point", name]:
-                self.here = self.points[name]
+                self.here = self.points.get(name, (0, 0))
             case ["up-copy-point", name, other]:
-                self.points[name] = self.points[other]
+                self.points[name] = self.points.get(other, (0, 0))
             case ["up-get-point-distance", one, other, name]:
-                self.goals[name] = math.dist(self.points[one], self.points[other])
+                self.goals[name] = math.dist(self.points.get(one, (0, 0)), self.points.get(other, (0, 0)))
             case _:
                 raise AssertionError(words)
 
@@ -108,7 +115,8 @@ class _Round:
             case ["up-remove-objects", "2", *_]:  # The one piece of a breach among those found around it.
                 pass
             case ["up-remove-objects", _, data, how, value]:
-                self._leave_out(data, how, float(value))
+                # The game knows this word itself, so the script keeps it. No man here is of that kind.
+                self._leave_out(data, how, float(SLINGER if value == "slinger-class" else value))
             case ["up-get-search-state", _]:
                 self.goals |= {"gl-found": len(self.local), "gl-found-others": len(self.walls)}
             case ["up-target-objects", *_]:

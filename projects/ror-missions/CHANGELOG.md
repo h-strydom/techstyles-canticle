@@ -20,11 +20,13 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+## 1125 - 2026-12-31
+
 ### Added
 
 - The player's Horse Archers and Composite Bowmen do 5 more damage to buildings.
 - Capture: three Villagers live in the big village of your ally.
-- A wave stopped at a closed wall or gate for half a minute, without fighting, attacks it.
+- A wave stopped at a closed wall or gate attacks it within seconds.
 - At a wall, melee units attack one piece together, and archers shoot towers and defenders.
 - A wave that breaks through a wall attacks towers first.
 - Opponents allowed Stone Throwers build them after seeing a wall, except in Voices of Babylon.
@@ -58,6 +60,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- Jinshin War: you see what your ally Asuka sees only after researching Writing.
 - Fujiwara Revolts: a destroyed kind of building stays counted when red rebuilds it, and six of six wins.
 - Capture: your ally Villagers is no longer defeated at the start.
 - Capture: your Temple trains no Priest and researches nothing.
