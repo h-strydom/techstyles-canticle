@@ -111,6 +111,8 @@ KNOWN_FILES = frozenset(
         *("checks/hooks/pre-commit", "checks/hooks/commit-msg", "checks/hooks/pre-push"),
         # A player double-clicks it on Windows. It only starts the command `canticle`; `private` and `secrets` read it.
         "canticle.cmd",
+        # The same for the command `crucible`.
+        "crucible.cmd",
         # `git take` runs it with git's own sh. It only starts the install command (decision 0020).
         "after-take.sh",
     }

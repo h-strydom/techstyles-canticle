@@ -350,6 +350,8 @@ The menu of an open save has History once a battle is finished. It lists the rec
 
 ## Make the one file for Windows
 
+GitHub makes it after each push, on Windows, and tries it: on the page of the run it is called Crucible. To start the program from this copy instead, double-click [crucible.cmd](../../crucible.cmd).
+
 A Windows program is made on Windows. You need [uv](https://docs.astral.sh/uv/) and this repository on a local disk ([F-0001](../../research/findings/F-0001-checks-fail-on-a-windows-network-drive.md)). In its top folder:
 
 ```
