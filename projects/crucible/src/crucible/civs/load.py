@@ -42,6 +42,10 @@ class Catalogue:
         """Find where the units that an effect names are trained, if they have no Elite form."""
         return next((self.trained[name] for name in units if name in self.trained), None)
 
+    # What a version did when a match used it as a trap, by "key:version", so that the match can still be judged.
+    retired: Mapping[str, tuple[Effect, ...]] = field(default_factory=dict[str, tuple[Effect, ...]])
+    then: bool = False  # Set where an earlier match is judged, for which a trap is given as it was then.
+
     def elite_of(self, units: tuple[str, ...]) -> Elite | None:
         """Find the Elite form of the units that an effect names, if the game has one."""
         return next((self.elites[name] for name in units if name in self.elites), None)
@@ -219,6 +223,12 @@ def _trained(folder: Path) -> dict[str, Trained]:
     }
 
 
+def _retired(folder: Path) -> dict[str, tuple[Effect, ...]]:
+    path = folder / "retired_traps.json"
+    found = cast("dict[str, list[dict[str, object]]]", _read(path)) if path.exists() else {}
+    return {name: tuple(effect(each) for each in effects) for name, effects in found.items()}
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -277,6 +287,7 @@ def load(folder: Path = DATA) -> Catalogue:
         lacks_game=lacks["version"],
         elites=elites,
         elites_game=elites_game,
+        retired=_retired(folder),
         trained=_trained(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),

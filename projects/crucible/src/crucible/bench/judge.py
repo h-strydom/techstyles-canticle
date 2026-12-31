@@ -1,10 +1,10 @@
 """Says of each version of a match whether it is proven, wrong, or could not be measured."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from crucible.bench.expected import COSTS, applied, grown, whole
-from crucible.bench.group import Chosen, Refused, choose, readable
+from crucible.bench.group import Chosen, Refused, choose
 from crucible.bench.measures import (
     AGE,
     ATTRIBUTE,
@@ -146,16 +146,25 @@ def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     return False
 
 
+def _as_played(catalogue: Catalogue, subject: Subject) -> Catalogue:
+    """Give the catalogue with a trap's version as the match used it, if the piece was changed since."""
+    piece = catalogue.pieces.get(subject.key)
+    before = catalogue.retired.get(f"{subject.key}:{subject.version}")
+    if not (subject.trap and piece and before and digest(before) == subject.effects):
+        return catalogue
+    then = replace(piece, versions={**piece.versions, subject.version: before})
+    return replace(catalogue, pieces={**catalogue.pieces, subject.key: then}, then=True)
+
+
 def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:
+    catalogue = _as_played(catalogue, subject)
     piece = catalogue.pieces.get(subject.key)
     if not piece or digest(effects_of(piece, subject.version)) != subject.effects:
         return Verdict(subject, NOT_MEASURABLE, "the piece changed after the match was made")
-    # A trap only has to come out wrong: what was expected of it counts, not whether a proof of it could be had today.
-    chosen = (readable if subject.trap else choose)(catalogue, subject.key, subject.version)
+    chosen = choose(catalogue, subject.key, subject.version)
     if isinstance(chosen, Refused):
         return Verdict(subject, NOT_MEASURABLE, chosen.why)
-    now = sent(catalogue, effects_of(piece, subject.version))
-    if not subject.trap and now != Sent(subject.delivered, subject.targets):
+    if sent(catalogue, effects_of(piece, subject.version)) != Sent(subject.delivered, subject.targets):
         return Verdict(subject, NOT_MEASURABLE, "what is given changed after the match was made")
     return _compared(catalogue, match, subject, chosen)
 

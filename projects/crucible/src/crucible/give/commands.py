@@ -143,7 +143,7 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
         raise UndeliverableError("the data names no research for its Elite form")
     how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
     moved: list[Command] = []
-    if effect.do == "train":
+    if effect.do == "train" and not catalogue.then:  # An earlier match was given the unit without a button.
         if not (where := catalogue.trained_of(effect.on)):
             raise UndeliverableError("the data names no building that trains it")
         moved = list(elite.placed(where, age_of(effect)))

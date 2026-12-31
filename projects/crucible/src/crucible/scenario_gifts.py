@@ -3,10 +3,12 @@
 from crucible.battle import Battle, Player, population_of
 from crucible.civs.load import Catalogue, load
 from crucible.field import YOU, Field
+from crucible.give.buttons import refuse_clashes
 from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
+from crucible.give.take import effects_of
 from crucible.give.versions import of_versions
 from crucible.places import closed_to, gift_spots
 from scenarios.library import Scenario
@@ -20,6 +22,12 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
     if battle.teams.count(player.team) > 1:
         found.append(Change(0, "cModResource", _REVEAL_ALLY, "cAttributeSet", 1))
     found += player.commands
+    pieces = battle.pieces if number == YOU else ()
+    # Everything that this player is let train, from his modifiers and his pieces together.
+    refuse_clashes(
+        catalogue,
+        [*player.effects, *(e for key, version in pieces for e in effects_of(catalogue.piece(key), version))],
+    )
     found += [command for effect in player.effects for command in commands(catalogue, effect)]
     if number == YOU:
         found += of_versions(catalogue, battle.pieces)

@@ -114,3 +114,12 @@ def test_a_match_whose_players_have_no_room_for_a_trap_gets_one_more_player() ->
 
     assert sorted(each.trap for _, held in match.players for each in held) == ["", "shifted", "withheld"]
     assert len({number for number, _ in match.players}) == 3
+
+
+def test_a_trap_that_was_given_otherwise_than_it_is_now_proves_nothing(tmp_path: Path) -> None:
+    catalogue = load()
+    found = _trapped(catalogue)
+    subjects = tuple(replace(s, delivered="0" * 16) if s.trap else s for s in found.subjects)
+
+    with pytest.raises(TrapError):
+        _ = _record(tmp_path, replace(found, subjects=subjects), _played(catalogue, found))
