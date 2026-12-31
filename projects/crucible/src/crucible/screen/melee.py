@@ -20,10 +20,10 @@ from crucible.melee.unlock import RefusedError, unlock
 from crucible.melee.yours import Yours, yours
 from crucible.mixing.have import have
 from crucible.mixing.stock import Stock
-from crucible.screen import result, store
+from crucible.screen import history, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Entry, Glory, Match, Own, Pretended, Screen, Shop
+from crucible.screen.values import Entry, Glory, History, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -99,6 +99,11 @@ class Melee:
         """Give the save as it is now."""
         return self._save
 
+    def history(self) -> History:
+        """Give the battles of the past, as the screen shows them."""
+        with self._lock:
+            return history.history(self._save, datetime.now().astimezone())
+
     def label(self, name: str, played: str) -> str:
         """Change what the save is called, and when it was last opened. Say if that could not be written."""
         with self._lock:
@@ -171,6 +176,7 @@ class Melee:
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
             menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
+            fought=len(self._save.battles),
         )
 
     def screen(self) -> Screen:

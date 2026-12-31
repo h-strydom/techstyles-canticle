@@ -4,10 +4,12 @@ import {
   type Choice,
   type Export,
   type Glory,
+  type History,
   type Home,
   isChoice,
   isExport,
   isGlory,
+  isHistory,
   isHome,
   isMatch,
   isOptions,
@@ -49,6 +51,7 @@ export interface Door {
   buyUpgrade: (id: string) => Promise<Glory>;
   opened: (...entries: string[]) => Promise<Screen>;
   screen: () => Promise<Screen>;
+  history: () => Promise<History>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
   difficulty: (at: number) => Promise<Screen>;
@@ -116,6 +119,7 @@ export function openDoor(): Door {
     buyUpgrade: (id) => ask("buy_upgrade", isGlory, id),
     opened: (...entries) => ask("opened", isScreen, ...entries),
     screen: () => ask("screen", isScreen),
+    history: () => ask("history", isHistory),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),
     difficulty: (at) => ask("difficulty", isScreen, at),

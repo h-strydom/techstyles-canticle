@@ -15,6 +15,7 @@ const CALLS = [
   "new_game",
   "screen",
   "opened",
+  "history",
   "roll",
   "back",
   "difficulty",
@@ -104,6 +105,8 @@ afterAll(() => core.stdin.end());
 
 test("roll, look, and see the kinds of reward without a figure", async () => {
   expect(document.querySelectorAll(".seat")).toHaveLength(8);
+  const menu = (): string => document.querySelector("nav.menu")?.textContent ?? "";
+  expect(menu()).not.toContain("History"); // nothing is finished yet
   expect(document.querySelectorAll(".corner-sign")).toHaveLength(4);
   expect(reward()).not.toBe("");
   expect(reward()).not.toMatch(/\d/);
@@ -192,4 +195,12 @@ test("your civilisation's places open on the grid of all civilisations, and a sh
   // What is changed there does not become the civilisation that goes into battle.
   await press(button("Grand Melee"));
   await until(() => document.querySelector(".melee")?.textContent.includes("Your Britons") === true);
+});
+
+test("History lists the finished battles, and the table is where it was left", async () => {
+  await press(button("History"));
+  await until(() => document.querySelectorAll(".past").length > 0);
+  expect(document.querySelectorAll(".past").length + document.querySelectorAll(".no-past").length).toBe(8);
+  await press(button("Grand Melee"));
+  expect(document.querySelector(".melee")).not.toBeNull();
 });

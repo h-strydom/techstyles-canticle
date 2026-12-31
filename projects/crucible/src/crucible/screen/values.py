@@ -136,6 +136,7 @@ class Screen:
     empty: str
     can_bring_back: bool
     menu: tuple[Entry, ...]
+    fought: int  # the finished battles that there are to look back on
 
 
 @dataclass(frozen=True)
@@ -390,3 +391,54 @@ class Glory:
     upgrades: tuple[Upgrade, ...]
     glory: int
     said: str
+
+
+@dataclass(frozen=True)
+class Mark:
+    """An enemy of a battle of the past. One who stood is grey."""
+
+    name: str
+    art: str
+    down: bool
+
+
+@dataclass(frozen=True)
+class Past:
+    """One row of History. `about` holds only what was recorded."""
+
+    art: str  # of the map, or nothing
+    name: str
+    won: bool
+    about: str
+    marks: tuple[Mark, ...]
+    glory: int
+    shards: int
+    items: str  # what else it paid, or nothing
+
+
+@dataclass(frozen=True)
+class Figure:
+    """One number of the statistics. Without a `value` the game did not give it, and none is shown."""
+
+    name: str
+    value: str
+    note: str
+    art: str = ""  # of a civilization
+
+
+@dataclass(frozen=True)
+class Group:
+    """A row of figures under one heading."""
+
+    title: str
+    figures: tuple[Figure, ...]
+
+
+@dataclass(frozen=True)
+class History:
+    """The battles of this save, the latest first, and what they add up to."""
+
+    won: str
+    kept: str  # how many battles kept their numbers, or nothing when all did
+    battles: tuple[Past, ...]
+    statistics: tuple[Group, ...]

@@ -73,7 +73,7 @@ A save of every version before is read, and what it holds that the program does 
 
 ## The menus
 
-An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. A page that is not built has no entry: the Crucible, Items, History, Feats and the Crown Shop.
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. History comes with the first finished battle. A page that is not built has no entry: the Crucible, Items, Feats and the Crown Shop.
 
 ## The Store
 
@@ -342,6 +342,10 @@ Every battle with a result stays in the save, in `battles`, the oldest first, an
 The report holds the numbers (`report_numbers.py` lists them, and the script gets its lines from that list) and, for up to 120 minutes, each player's population, military population and resources gathered. A battle that was taken as a loss keeps what was last told. One that was given up keeps nothing.
 
 **None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), who killed a King (only when each player lost his last), and worn items, of which there are none yet. The Crucible run has no screen, so its battles are not recorded.
+
+## History
+
+The menu of an open save has History once a battle is finished. It lists the records of `battles`, eight to a page and the latest first, and has a second tab with what they add up to (`screen/history.py`, `screen/statistics.py`). A number that no battle recorded is left out, and a save from before the records has no History until its next battle. Crucible runs have no tab: nothing records their battles yet.
 
 ## Make the one file for Windows
 

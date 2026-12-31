@@ -30,6 +30,7 @@ const SCREEN: Screen = {
   empty: "Nobody to fight.",
   can_bring_back: false,
   menu: [],
+  fought: 0,
 };
 
 const never = (): Promise<never> => new Promise<never>(() => undefined);
@@ -39,6 +40,7 @@ function fake(more: Partial<Door> = {}): Door {
   const match = async (): Promise<Match> => NO_MATCH;
   return {
     ...saveCalls(),
+    history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
     screen,
     roll: screen,
     back: screen,

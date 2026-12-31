@@ -133,4 +133,14 @@
   --tag-monk: #8a6a14;
   --tag-defensive: #6a6a6a;
   --tag-building: #8a6a2e;
+
+  /* The rows of History: the columns of all of them line up. Seven enemies fit beside each other. */
+  --past-map: 4.2em;
+  --past-end: 5em;
+  --past-mark: 2.1em;
+  --past-marks: 16.8em;
+  --past-pay: 3.8em;
+  --past-items: 5em;
+  /* A tile of the statistics keeps the line of its note, also without one, so that the figures line up. */
+  --figure-note: 1.4em;
 }

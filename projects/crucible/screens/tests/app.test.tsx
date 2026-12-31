@@ -62,6 +62,7 @@ const SCREEN: Screen = {
   empty: "",
   can_bring_back: false,
   menu: [],
+  fought: 0,
 };
 
 const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
@@ -88,6 +89,7 @@ function fake(more: Partial<Door> = {}): Door {
   const calls = { screen, roll: screen, back: screen, difficulty: screen };
   return {
     ...saveCalls(),
+    history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
     ...calls,
     play: none,
     match: none,
@@ -311,4 +313,22 @@ test("three curses fit a place, and only more than that are counted", async () =
   await open(fake({ screen: async () => ({ ...SCREEN, board: { ...BOARD, seats } }) }));
   expect(document.querySelectorAll(".modifier.kind-curse")).toHaveLength(3);
   expect(document.querySelector(".place-more")).toBeNull();
+});
+
+test("an open History page is read again when a result arrived, also on the same battle of the table", async () => {
+  let fought = 1;
+  const history = vi.fn<Door["history"]>(async () => ({ won: "", kept: "", battles: [], statistics: [] }));
+  const later = async (): Promise<Match> => (fought > 1 ? match("won") : out("playing"));
+  const menu = [{ id: "history", new: false }];
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, fought, menu });
+  await open(fake({ screen, history, play: async () => out("waiting"), match: later, seen }));
+  await press(button("Play this map"));
+  await press(button("Back to the table"));
+  await press(button("History"));
+  expect(history).toHaveBeenCalledTimes(1);
+  fought = 2;
+  await wait(1000);
+  await wait(1000);
+  await press(button("Next map"));
+  expect(history).toHaveBeenCalledTimes(2);
 });

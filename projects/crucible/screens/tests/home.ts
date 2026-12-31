@@ -81,6 +81,7 @@ type SaveCalls = Omit<
   | (
       | "opened"
       | "screen"
+      | "history"
       | "roll"
       | "back"
       | "difficulty"

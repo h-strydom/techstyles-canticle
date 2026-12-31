@@ -166,6 +166,9 @@ class Table:
     def play(self) -> dict[str, object]:
         return asdict(self._desk.play())
 
+    def history(self) -> dict[str, object]:
+        return asdict(self._desk.table().history())
+
     def match(self) -> dict[str, object]:
         return asdict(self._desk.table().match())
 

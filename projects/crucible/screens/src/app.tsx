@@ -6,6 +6,7 @@ import type { Door } from "./door.ts";
 import { HomeFrame } from "./home/home-frame.tsx";
 import type { Page } from "./home/menu.ts";
 import { SavesPage } from "./home/saves.tsx";
+import { HistoryPage } from "./history/history.tsx";
 import { useHome } from "./home/use-home.ts";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
@@ -17,7 +18,7 @@ import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
-type Place = "melee" | "civs" | "store";
+type Place = "melee" | "civs" | "store" | "history";
 
 /* The entry of the menu as the save has it: not there, or there with or without its mark. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
@@ -25,12 +26,13 @@ function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEnt
   return found === undefined ? [] : [{ ...entry, fresh: found.new }];
 }
 
-/* Entries of pages that are not built are not here: The Crucible, Items, History. The order never changes. */
+/* Entries of pages that are not built are not here: The Crucible, Items, Feats. The order never changes. */
 function menu(entries: readonly Entry[], place: Place, open: (place: Place) => void): MenuEntry[] {
   return [
     { label: "Grand Melee", current: place === "melee", onOpen: () => open("melee") },
     ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
     ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
+    ...extra(entries, "history", { label: "History", current: place === "history", onOpen: () => open("history") }),
   ];
 }
 
@@ -55,6 +57,7 @@ function Told({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
+/* The table of the Grand Melee. */
 function Grand({ melee }: { melee: Melee }): ReactNode {
   const { screen } = melee;
   if (screen === null) {
@@ -74,6 +77,15 @@ function Grand({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
+/* The page of the open save beside its menu. */
+function Shown({ place, door, melee }: { place: Place; door: Door; melee: Melee }): ReactNode {
+  if (place === "history") {
+    // A result that arrives adds a battle, and the page is read anew.
+    return <HistoryPage key={melee.screen?.fought} door={door} />;
+  }
+  return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} />;
+}
+
 /* The open save at the table. */
 function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode {
   const melee = useMelee(door);
@@ -84,8 +96,8 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
-    if (next === "civs") {
-      melee.opened("your_civs");
+    if (next !== "melee" && next !== "store") {
+      melee.opened(next === "civs" ? "your_civs" : next);
     }
     setPlace(next);
   };
@@ -100,7 +112,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >
-      {place === "melee" ? <Grand melee={melee} /> : <YourCivsScreen door={door} />}
+      <Shown place={place} door={door} melee={melee} />
       <MatchDialog melee={melee} />
       <Told melee={melee} />
     </Frame>

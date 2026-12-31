@@ -5,11 +5,12 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from test_fought import fought
 from test_glory import seen
 from test_saves import desk_of
 
 from crucible.melee import glory, save_file
-from crucible.melee.entries import CIVILISATIONS, GLORY, STORE, YOUR_CIVS, entries
+from crucible.melee.entries import CIVILISATIONS, GLORY, HISTORY, STORE, YOUR_CIVS, entries
 from crucible.melee.save import Save
 from crucible.mixing.model import Mixing
 
@@ -59,3 +60,8 @@ def test_the_mark_of_an_entry_is_gone_once_it_was_opened(tmp_path: Path) -> None
     again = desk_of(tmp_path)
     _ = again.open(again.home().saves[0].id)
     assert not again.table().screen().menu[0].new
+
+
+def test_history_comes_with_the_first_finished_battle() -> None:
+    assert HISTORY not in entries(Save())
+    assert HISTORY in entries(fought())

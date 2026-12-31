@@ -103,6 +103,7 @@ export const isScreen = record({
   empty: text,
   can_bring_back: flag,
   menu: list(isEntry),
+  fought: count,
 });
 export type Screen = Checked<typeof isScreen>;
 
@@ -222,6 +223,46 @@ export const isGlory = record({
   said: text,
 });
 export type Glory = Checked<typeof isGlory>;
+
+const isMark = record({
+  name: text,
+  art: text,
+  down: flag,
+});
+
+const isPast = record({
+  art: text,
+  name: text,
+  won: flag,
+  about: text,
+  marks: list(isMark),
+  glory: count,
+  shards: count,
+  items: text,
+});
+export type Past = Checked<typeof isPast>;
+
+const isFigure = record({
+  name: text,
+  value: text,
+  note: text,
+  art: text,
+});
+export type Figure = Checked<typeof isFigure>;
+
+const isGroup = record({
+  title: text,
+  figures: list(isFigure),
+});
+export type Group = Checked<typeof isGroup>;
+
+export const isHistory = record({
+  won: text,
+  kept: text,
+  battles: list(isPast),
+  statistics: list(isGroup),
+});
+export type History = Checked<typeof isHistory>;
 
 const isYourCiv = record({
   name: text,
