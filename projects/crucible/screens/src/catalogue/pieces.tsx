@@ -61,13 +61,7 @@ export const PIECES: Entry[] = [
     use: "A corner of a map has a fixed meaning. A roll with nothing for it keeps the dashed frame.",
     states: {
       goal: (
-        <CornerSign
-          title="Goal"
-          name="Kill the King"
-          lines={["Kill every enemy King"]}
-          art={ART.regicide}
-          at="top-left"
-        />
+        <CornerSign title="Goal" name="Regicide" lines={["Kill every enemy King"]} art={ART.regicide} at="top-left" />
       ),
       "more than one": (
         <CornerSign
