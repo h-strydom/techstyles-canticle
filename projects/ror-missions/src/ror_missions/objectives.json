@@ -151,7 +151,7 @@
   },
   "the-rise-of-rome-4": {
     "goals": [
-      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} of Hannibal (red), Hasdrubal (yellow) defeated, or a Wonder", "full": "Each counts only when it is defeated as a whole or gives up. Destroying a part of its force does not move the count. A Wonder of yours that stands wins too."}
+      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} of Hannibal, Hasdrubal defeated, or a Wonder that stands", "full": "Hannibal is red, Hasdrubal yellow. Each counts only when it is defeated as a whole or gives up. Destroying a part of its force does not move the count."}
     ]
   },
   "the-rise-of-rome-5": {

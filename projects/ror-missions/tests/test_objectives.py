@@ -344,3 +344,4 @@ def test_the_forces_of_the_metaurus_are_told_apart_as_whole_players() -> None:
     for name in ("Hannibal", "Hasdrubal"):
         assert name in goal.short_description
     assert "whole" in goal.description
+    assert "Wonder that stands" in goal.short_description  # One that is only begun does not win.
