@@ -18,7 +18,7 @@ from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignor
 
 from crucible.battle import POPULATION
 from crucible.civs.load import effect
-from crucible.civs.load import load as catalogue
+from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
 from crucible.give import caps
 from crucible.give.commands import commands

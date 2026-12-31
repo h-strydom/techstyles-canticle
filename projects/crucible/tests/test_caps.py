@@ -2,10 +2,12 @@
 
 from dataclasses import replace
 from math import prod
+from pathlib import Path
 
 import pytest
 
 from crucible.battle import POPULATION
+from crucible.civs import load as loading
 from crucible.civs.load import load
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES
@@ -87,3 +89,13 @@ def test_a_trader_who_works_faster_counts_toward_faster_trade() -> None:
     richer = Effect("times", stat="work_rate", on=("Trade Cog",), value=1.25)
     found = [each for each in capped(of(fast, fast, richer)) if isinstance(each, Change)]
     assert round(prod(each.value for each in found), 3) == round(1 + LIMITS.faster_trade / 100, 3)
+
+
+def test_the_civilizations_are_not_read_again_for_every_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = of(Effect("faster", stat="train_time", on=("House",), value=3.0))
+    _ = capped(found)
+    read: list[Path] = []
+    real = loading._read  # pyright: ignore[reportPrivateUsage] what every reading of them goes through
+    monkeypatch.setattr(loading, "_read", lambda path: read.append(path) or real(path))
+    _ = capped(found)
+    assert not read
