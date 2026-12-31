@@ -91,7 +91,7 @@ def test_the_relic_reaches_a_battle_of_a_run_beside_what_is_worn(monkeypatch: py
 def last_battle(save: Save, **more: object) -> Save:
     """Put the open run before its last battle, as it stands after wins that were not kept."""
     assert save.run
-    return replace(save, run=replace(save.run, stage=len(save.run.battles) - 1, **more))  # pyright: ignore[reportArgumentType] fields of Run
+    return replace(save, run=replace(save.run, stage=len(save.run.battles) - 1, **more))
 
 
 def test_a_run_won_lower_before_its_battles_were_kept_finishes_no_higher() -> None:
