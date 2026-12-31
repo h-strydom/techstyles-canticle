@@ -4,7 +4,9 @@ Source: CTAN, `fonts/tex-gyre`, <https://ctan.org/pkg/tex-gyre-pagella>
 Version: 2.501 of 2018-05-08
 Date: 2026-12-31
 
-The four OpenType files of the family, unchanged: a free letter in the manner of Palatino, by the GUST e-foundry. [`base.css`](../../tools/interface/src/base.css) loads it, so that every computer shows the same letters. Why: [decision 0044](../../standards/decisions/0044-the-letters-ship-with-the-screens.md).
+The four OpenType files of the family, each unchanged: a free letter in the manner of Palatino, by the GUST e-foundry. [`base.css`](../../tools/interface/src/base.css) loads it, so that every computer shows the same letters. Why: [decision 0044](../../standards/decisions/0044-the-letters-ship-with-the-screens.md).
+
+The rest of the work, its TeX files among it, is left out; the manifest lists all of it. The packed program of Crucible carries the two licence files.
 
 | File | What |
 |---|---|

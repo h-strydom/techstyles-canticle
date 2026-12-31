@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -244,3 +245,10 @@ def test_without_a_window_there_is_no_dialog_and_nothing_to_close(tmp_path: Path
 
 def test_the_dialogs_are_the_ones_of_pywebview() -> None:
     assert (window.OPEN_FILE, window.SAVE_FILE) == (webview.FileDialog.OPEN, webview.FileDialog.SAVE)
+
+
+def test_the_packed_program_carries_the_licence_of_its_letters() -> None:
+    folder = Path(__file__).parents[1]
+    carried = [each.split("=", 1)[1] for each in pack.command(folder) if each.startswith("--add-data=")]
+    sources = {Path(each.rsplit(os.pathsep, 1)[0]) for each in carried}
+    assert any(each.name == "LICENSE.txt" and each.is_file() for each in sources)

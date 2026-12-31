@@ -4,6 +4,7 @@
 """
 
 import hashlib
+import os
 import subprocess
 import sys
 import time
@@ -30,6 +31,11 @@ def _run(command: Sequence[str]) -> int:
 
 def command(folder: Path) -> list[str]:
     """Return the call of PyInstaller. It writes only into `dist` and `build` in this folder."""
+    letters = folder.parents[1] / "borrowed" / "tex-gyre-pagella"
+    # The screens hold the letters, so the program carries their licence (BOR-2).
+    licences = (
+        f"--add-data={letters / each}{os.pathsep}licences/tex-gyre-pagella" for each in ("LICENSE.txt", "lppl.txt")
+    )
     return [
         *(sys.executable, "-m", "PyInstaller", "--onefile", "--windowed", "--noconfirm", "--clean", "--noupx"),
         f"--name={NAME}",
@@ -37,6 +43,7 @@ def command(folder: Path) -> list[str]:
         f"--workpath={folder / 'build'}",
         f"--specpath={folder / 'build'}",
         *BROUGHT,
+        *licences,
         str(files("crucible") / "__main__.py"),
     ]
 
