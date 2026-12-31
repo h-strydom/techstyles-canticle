@@ -14,6 +14,7 @@ from crucible.melee import field_map
 from crucible.melee.model import Chosen, Kind, Rolled
 from crucible.melee.prices import load as prices
 from crucible.run import crown, progress
+from crucible.run.deal import MOST_OF_A_MAP
 from crucible.run.picks import boons, cards
 from crucible.run.titles import titles
 from crucible.run.wild import rule_boons
@@ -70,17 +71,18 @@ def _maps(battles: tuple[Rolled, ...]) -> list[str]:
     return [field_map.spec(each).archetype for each in battles]
 
 
-def test_a_map_comes_at_most_twice_in_a_run_and_not_twice_in_a_row() -> None:
+def test_a_deal_gives_a_map_at_most_three_times_and_not_twice_in_a_row() -> None:
     for name in ("walls_of_stone", "horde"):
         for seed in range(1, 200):
             run = progress.open_run(due(), only(name), seed).run
             assert run
             maps = _maps(run.battles)
-            assert max(map(maps.count, maps)) <= 2, (name, seed, maps)
+            assert max(map(maps.count, maps)) <= MOST_OF_A_MAP == 3, (name, seed, maps)  # as Home Ground asks
             assert not any(a == b for a, b in pairwise(maps)), (name, seed, maps)
 
 
-def test_a_swapped_map_keeps_to_the_same_rule() -> None:
+def test_a_swapped_map_is_any_other_map_that_fits() -> None:
+    most = 0
     for seed in range(1, 100):
         save = progress.open_run(due(), RULES, seed)
         assert save.run
@@ -88,16 +90,13 @@ def test_a_swapped_map_keeps_to_the_same_rule() -> None:
         for place in (0, 2, 4):
             assert save.run
             before = _maps(save.run.battles)
-            try:
-                save = crown.swap(save, RULES, place)
-            except crown.UpgradeError:  # the two other maps are both in the run twice
-                others = before[:place] + before[place + 1 :]
-                assert sorted(map(others.count, set(others))) == [2, 2], (seed, before)
-                continue
+            save = crown.swap(save, RULES, place)
             assert save.run
             maps = _maps(save.run.battles)
             assert maps[place] != before[place]
-            assert max(map(maps.count, maps)) <= 2, (seed, maps)
+            most = max(most, *map(maps.count, maps))
+
+    assert most >= MOST_OF_A_MAP  # what was bought is not limited as the deal is
 
 
 def test_what_holds_on_every_map_of_a_theme_is_shown_with_it(tmp_path: Path) -> None:
