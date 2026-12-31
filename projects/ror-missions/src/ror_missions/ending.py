@@ -31,6 +31,7 @@ from ror_missions.goals import (
 from ror_missions.handover import hand_over
 from ror_missions.joined import Screen
 from ror_missions.kept_off import keep_off
+from ror_missions.last_ships import take_last_ships
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
@@ -566,4 +567,5 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
     grant(scenario, original, mission)
     keep_off(scenario, mission)
     give_back(scenario, on_top_of(original, mission))
+    take_last_ships(scenario, original, mission)
     return reader
