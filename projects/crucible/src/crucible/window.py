@@ -141,6 +141,15 @@ class Table:
     def buy_upgrade(self, upgrade: str) -> dict[str, object]:
         return asdict(self._desk.table().buy(upgrade))
 
+    def crown_shop(self) -> dict[str, object]:
+        return asdict(self._desk.table().crowns())
+
+    def buy_crown(self, upgrade: str) -> dict[str, object]:
+        return asdict(self._desk.table().buy_crown(upgrade))
+
+    def refund(self) -> dict[str, object]:
+        return asdict(self._desk.table().refund())
+
     def _your(self) -> Civs:
         """Give Your Civs of the open save."""
         table = self._desk.table()
@@ -156,6 +165,9 @@ class Table:
 
     def run_difficulty(self, at: int) -> dict[str, object]:
         return asdict(self._desk.run().difficulty(at))
+
+    def run_crown(self, action: str, choice: str) -> dict[str, object]:
+        return asdict(self._desk.run().crown(action, choice))
 
     def run_pick(self, offer: int, place: int) -> dict[str, object]:
         return asdict(self._desk.run().pick(offer, place))
@@ -250,6 +262,12 @@ class Table:
 
     def swap(self, place: str, key: str) -> dict[str, object]:
         return asdict(self._your().swap(place, key))
+
+    def twice(self, place: str) -> dict[str, object]:
+        return asdict(self._your().twice(place))
+
+    def lost_art(self, name: str) -> dict[str, object]:
+        return asdict(self._your().lost_art(name))
 
     def set_age(self, place: str, age: str) -> dict[str, object]:
         return asdict(self._your().set_age(place, age))

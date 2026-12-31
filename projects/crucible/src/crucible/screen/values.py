@@ -313,6 +313,9 @@ class Place:
     age: str
     next: Raise | None
     owned: tuple[Owned, ...]
+    added: bool  # beside the own ones, as Second Guard and Team Bonus allow it
+    double: str  # what the button for Twice Blessed says, or nothing where there is none
+    double_lock: str
 
 
 @dataclass(frozen=True)
@@ -327,6 +330,15 @@ class YourCiv:
     units: str
     techs: str
     team: str
+
+
+@dataclass(frozen=True)
+class LostArt:
+    """The Lost Art of a civilization. `why` says why none can be picked, or nothing."""
+
+    why: str
+    picked: str
+    choices: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -345,7 +357,7 @@ class YourCivs:
     shards: int
     any_age: bool
     places: tuple[Place, ...]
-    lost_art: str
+    lost_art: LostArt
 
 
 @dataclass(frozen=True)
@@ -403,6 +415,37 @@ class Glory:
 
     upgrades: tuple[Upgrade, ...]
     glory: int
+    said: str
+
+
+@dataclass(frozen=True)
+class CrownUpgrade:
+    """An upgrade of the Crown Shop. `every` says what each level gives, `now` is empty before the first and
+    `after` at the highest. `refund` is the Glory that it would pay back now, or 0.
+    """
+
+    id: str
+    tab: str
+    name: str
+    art: str
+    level: int
+    max: int
+    now: str
+    after: str
+    price: int
+    action: str
+    lock: str
+    every: tuple[str, ...]
+    refund: int
+
+
+@dataclass(frozen=True)
+class CrownShop:
+    """The page Crown Shop. A tab is its name and, as its one line, its id."""
+
+    tabs: tuple[Topic, ...]
+    upgrades: tuple[CrownUpgrade, ...]
+    crowns: int
     said: str
 
 

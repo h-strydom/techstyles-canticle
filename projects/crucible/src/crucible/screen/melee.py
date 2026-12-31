@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import final
 
 from crucible.civs.origins import origins
-from crucible.melee import field_map, glory, items, progress, save_file
+from crucible.melee import crown, field_map, glory, items, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.entries import ALL, entries
 from crucible.melee.fought import Taken, Worn
@@ -26,7 +26,7 @@ from crucible.screen import history, items_page, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
 from crucible.screen.report_first import report_first
-from crucible.screen.values import Entry, Glory, History, ItemsPage, Match, Own, Pretended, Screen, Shop
+from crucible.screen.values import CrownShop, Entry, Glory, History, ItemsPage, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -94,7 +94,11 @@ class Melee:
     def _battle_mine(self) -> Yours:
         """Give what of yours goes into a battle now."""
         mine = glory.with_upgrades(self._mine(), self._save)
-        return replace(mine, effects=items.effects_of(items.load(), self._worn()))
+        mine = replace(mine, effects=items.effects_of(items.load(), self._worn()))
+        return crown.with_crowns(mine, self._save)
+
+    def _usable(self) -> crown.Usable:
+        return crown.Usable(self._stock, self._items)
 
     def _keep(self, save: Save) -> None:
         self._save = save
@@ -135,7 +139,7 @@ class Melee:
             return self._shelf()
 
     def _shelf(self) -> ItemsPage:
-        return items_page.page(items.load(), self._items, self._save)
+        return items_page.page(crown.listed(self._save), self._items, self._save)
 
     def wear(self, name: str) -> ItemsPage:
         """Put an item on, or take it off when it is on. Only what is owned and can be given goes on."""
@@ -143,7 +147,7 @@ class Melee:
             if name in self._save.worn:
                 self._keep(replace(self._save, worn=tuple(each for each in self._save.worn if each != name)))
             elif name in self._save.owned and any(each.id == name for each in self._items):
-                self._keep(replace(self._save, worn=items.wear(items.load(), self._save.worn, name)))
+                self._keep(replace(self._save, worn=items.wear(crown.listed(self._save), self._save.worn, name)))
             return self._shelf()
 
     def improve(self, name: str, seen: str) -> ItemsPage:
@@ -210,25 +214,54 @@ class Melee:
                 said = str(error)
             return store.glory_store(self._save, self._unwritten or said, sample=self._sample)
 
+    def crowns(self, said: str = "") -> CrownShop:
+        """Give the Crown Shop of this save."""
+        with self._lock:
+            return store.crown_shop(self._save, self._usable(), said, sample=self._sample)
+
+    def buy_crown(self, upgrade: str) -> CrownShop:
+        """Buy the next level of a Crown upgrade, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(crown.buy(self._save, upgrade, self._usable(), sample=self._sample))
+            except RefusedError as error:
+                said = str(error)
+            return self.crowns(self._unwritten or said)
+
+    def refund(self) -> CrownShop:
+        """Take back the Glory Store, as Second Thoughts allows it, or say why not."""
+        with self._lock:
+            said = ""
+            try:
+                self._keep(crown.refund(self._save))
+            except RefusedError as error:
+                said = str(error)
+            return self.crowns(self._unwritten or said)
+
     def _roll(self) -> None:
         potential = self._save.potential_max
         try:
             setup = Setup(self._ahead.take(potential), self._difficulty, potential)
-            self._keep(progress.roll_next(self._save, self._pool, self._prices, setup))
+            rolled = progress.roll_next(self._save, self._pool, self._prices, setup)
+            if rolled.current:
+                seen = frozenset(each.civ for each in self._pool.opponents)
+                rolled = replace(rolled, current=crown.with_kindred(rolled.current, rolled, seen))
+            self._keep(rolled)
             self._empty = ""
         except NothingToOfferError as error:
             self._empty = f"{error} So no battle can be rolled."
 
     def _worn(self) -> tuple[tuple[str, str], ...]:
         """Give the items that go into the next battle, each with its rarity."""
-        return tuple(items.in_battle(items.load(), self._items, self._save.owned, self._save.worn))
+        return tuple(items.in_battle(crown.listed(self._save), self._items, self._save.owned, self._save.worn))
 
     def _on(self) -> str:
         """Name the items that go into the next battle, or nothing."""
         return ", ".join(items.by_name(items.load())[name].name for name, _ in self._worn())
 
     def _civs(self) -> frozenset[str]:
-        return have(self._save.mixing, frozenset(origins()), all_civs=self._sample).civs
+        return have(self._save.mixing, frozenset(origins()), self._save.upgrades, all_civs=self._sample).civs
 
     def _own(self) -> Own:
         mine = self._mine()
@@ -263,7 +296,10 @@ class Melee:
             board=self._cards.board(found, self._save.dry, items=self._more()) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
-            menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
+            menu=tuple(
+                Entry(name, name not in self._save.opened)
+                for name in entries(self._save, self._usable(), sample=self._sample)
+            ),
             fought=len(self._save.battles),
         )
 
@@ -343,7 +379,8 @@ class Melee:
         king_draws = 0
         if not self._sample:
             try:
-                battle = battle_of(found, self._pool, started.mark, self._battle_mine())
+                ally = crown.ally_of(found, self._save, self._stock)
+                battle = battle_of(found, self._pool, started.mark, self._battle_mine(), ally)
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
             king_draws = battle.king_bonus.draws

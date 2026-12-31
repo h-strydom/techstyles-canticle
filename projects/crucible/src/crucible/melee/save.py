@@ -34,6 +34,7 @@ class Save(Record):
         default_factory=dict[str, int]
     )  # levels bought in the Glory Store, or of Crown upgrades
     mastered: tuple[str, ...] = ()  # those that are mastered besides
+    refunded: int = 0  # the level of Second Thoughts at which the Glory Store was last refunded
     opened: tuple[str, ...] = ()  # entries of the menus that the player has opened, which carry no mark any more
     mixing: Mixing = field(default_factory=Mixing)
     run: Run | None = None  # the Crucible run that is open

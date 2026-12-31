@@ -90,6 +90,8 @@ function doorWith(feats: boolean): Door {
     chooseCiv: never,
     options: never,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
     setVersion: never,
     improve: never,

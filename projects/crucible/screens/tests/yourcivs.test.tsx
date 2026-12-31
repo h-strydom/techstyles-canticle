@@ -39,6 +39,9 @@ const UNIT: Place = {
   owned: [],
   age: "",
   next: null,
+  added: false,
+  double: "",
+  double_lock: "",
 };
 
 const YOURS: YourCivs = {
@@ -54,7 +57,7 @@ const YOURS: YourCivs = {
   shards: 0,
   any_age: false,
   places: [UNIT],
-  lost_art: "why",
+  lost_art: { why: "why", picked: "", choices: [] },
 };
 
 const option = (name: string, of: string, more: Partial<Option> = {}): Option => ({
@@ -106,6 +109,8 @@ async function open(more: Partial<Door>): Promise<void> {
     chooseCiv: never,
     options: async () => OPTIONS,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
     setVersion: never,
     improve: never,

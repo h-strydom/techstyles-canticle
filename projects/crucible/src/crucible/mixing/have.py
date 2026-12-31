@@ -1,20 +1,20 @@
 """The one place that says what the player has for Your Civs.
 
-In the old Crucible of the owner all of this is bought: the screen itself and more swaps, finer pieces, either age
-and a Lost Art with Crowns, and each further civilization with shards, which the Store sells. The owner has decided
-that Your Civs is open from the start with one swap, of the unique unit only. The levels of the upgrades say what more
-is open (`complexity/allowed.py`), and each civilization has a room that its changes have to fit. The shops change
-this file only.
+More swaps, finer pieces, either age and a Lost Art are bought with Crowns, and each further civilization with shards,
+in the Store. Your Civs is open from the start with one swap, of the unique unit only. The levels of the upgrades say
+what more is open (`complexity/allowed.py`), and each civilization has a room that its changes have to fit.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+from crucible.complexity import levels as bought
 from crucible.complexity.allowed import EXCHANGE, swaps
 from crucible.complexity.levels import Levels
 from crucible.mixing.model import Mixing
 
 LEVELS = Levels()
-LOST_ARTS = False
+LOST_ARTS = "lost_arts"  # the name of the Crown upgrade, which is no level of `Levels`
 
 
 @dataclass(frozen=True)
@@ -66,12 +66,16 @@ def play_as(mixing: Mixing, civ: str) -> Mixing:
     return replace(mixing, civ=civ, main=civ, unlocked=tuple(each for each in others if each != civ))
 
 
-def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False) -> Have:
-    """Say what the player of this save has. `every` names all civilizations.
+def have(
+    mixing: Mixing, every: frozenset[str], upgrades: Mapping[str, int] | None = None, *, all_civs: bool = False
+) -> Have:
+    """Say what the player of this save has. `every` names all civilizations, `upgrades` what he bought.
 
     `all_civs` gives all civilizations, to try the screens with made-up data.
     """
+    upgrades = upgrades or {}
     return Have(
         civs=every if all_civs else owned(mixing) & every,
-        lost_arts=LOST_ARTS,
+        levels=bought.of(upgrades),
+        lost_arts=upgrades.get(LOST_ARTS, 0) > 0,
     )

@@ -86,6 +86,7 @@ class _Save(TypedDict):
     played: NotRequired[str]
     upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
     mastered: NotRequired[list[str]]
+    refunded: NotRequired[int]  # nor one from before the Crown Shop
     opened: NotRequired[list[str]]
     playing_as: NotRequired[StoredTaken | None]  # nor one from before the battles of the past were kept
     battles: NotRequired[list[StoredFought]]
@@ -133,6 +134,7 @@ def _save(raw: _Save) -> Save:
         played=str(raw.get("played", "")),
         upgrades={str(key): int(value) for key, value in raw.get("upgrades", {}).items()},
         mastered=tuple(str(each) for each in raw.get("mastered", ())),
+        refunded=int(raw.get("refunded", 0)),
         opened=tuple(str(each) for each in raw.get("opened", ())),
     )
 

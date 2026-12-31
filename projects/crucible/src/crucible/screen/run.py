@@ -27,7 +27,7 @@ from crucible.run.rules import Rules
 from crucible.run.themes import Theme
 from crucible.run.titles import ANY_ART, titles
 from crucible.run.wild import TRADE_IN
-from crucible.screen import result
+from crucible.screen import result, run_crown
 from crucible.screen.board import Cards, art
 from crucible.screen.melee import Melee
 from crucible.screen.report_first import report_first
@@ -245,6 +245,7 @@ class RunTable:
             action="Start the run" if not run.started else f"Play battle {NUMERALS[run.stage]}",
             prizes=len(save.prizes),
             brings_item=self._brings_item(save),
+            crown=run_crown.actions(run, self._rules, NUMERALS),
         )
 
     def _wins(self) -> int:
@@ -289,6 +290,10 @@ class RunTable:
             return progress.pick(save, save.run.stage, place, self._rules)
 
         return self._change(take)
+
+    def crown(self, action: str, choice: str) -> RunPage:
+        """Use a Crown upgrade of the run on one of what the page offered."""
+        return self._change(lambda save: run_crown.use(save, self._rules, action, choice))
 
     def claim(self, place: int) -> RunPage:
         """Take one of the items that wait at the end of a run. A run that is due after it is rolled at once."""

@@ -11,7 +11,7 @@ from crucible.mixing.stock import Stock
 
 
 def _stands(places: tuple[Place, ...]) -> list[Stands]:
-    return [Stands(each.piece, each.own, each.version, each.age) for each in places]
+    return [Stands(each.piece, None if each.added else each.own, each.version, each.age, each.twice) for each in places]
 
 
 def _used(stock: Stock, levels: Levels, places: tuple[Place, ...]) -> int:

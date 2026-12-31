@@ -8,9 +8,9 @@ from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
 from crucible.melee.save import Save
-from crucible.mixing import change, facts, limits
+from crucible.mixing import beside, change, facts, limits, lost
 from crucible.mixing.have import Have, have, main_civ
-from crucible.mixing.places import FIXED, Place, best
+from crucible.mixing.places import ADDABLE, Place, best
 from crucible.mixing.stock import Stock
 from crucible.mixing.versions import owned
 from crucible.scenario_objects import icon_of
@@ -21,6 +21,8 @@ from crucible.screen.melee import Melee
 KINDS: dict[str, values.Kind] = {"unit": "uu", "technology": "ut", "bonus": "bonus", "team": "team"}
 ORDER = ("uu", "ut", "bonus", "team")
 LABELS = {"uu": "Castle unit", "bonus": "Civ bonus", "team": "Team bonus"}
+ADDED = "added:"  # the key of the place beside the own ones, with its kind
+ADDED_LABELS = {"unit": "Second unit", "team": "Second team bonus"}
 TAGS = {"cavalry_archer": "Cavalry archer", "naval": "Navy", "defensive": "Defence"}
 # The sign that the game gives a unique technology of each age.
 TECH_SIGNS = {"castle": "t33", "imperial": "t107"}
@@ -57,7 +59,7 @@ class Civs:
         return {civ: tuple(sorted(found[civ], key=_order)) for civ in sorted(found)}
 
     def _have(self, save: Save) -> Have:
-        return have(save.mixing, frozenset(self._by_civ), all_civs=self._melee.sample)
+        return have(save.mixing, frozenset(self._by_civ), save.upgrades, all_civs=self._melee.sample)
 
     def _said(self, piece: Piece, version: str) -> tuple[str, str]:
         """Give the name of a piece, which a bonus has none of, and what it does."""
@@ -126,10 +128,11 @@ class Civs:
             () if piece.slot == "unit" else tuple(_level(each) for each in VERSIONS if each in piece.versions)
         )
         tag, tag_name = self._tag(piece)
+        double, double_lock = self._double(save, slot)
         return values.Place(
-            key=slot.own.key,
+            key=f"{ADDED}{slot.own.slot}" if slot.added else slot.own.key,
             kind=kind,
-            label=label,
+            label=ADDED_LABELS[slot.own.slot] if slot.added else label,
             name=name,
             text=text,
             tag=tag,
@@ -137,15 +140,74 @@ class Civs:
             civ=piece.civ,
             art=art(piece.civ),
             picture=self._picture(piece, slot.age),
-            swapped=piece.key != slot.own.key,
-            fixed=slot.own.slot in FIXED,
-            shut=slot.own.slot not in self._have(save).places,
+            swapped=slot.added or piece.key != slot.own.key,
+            fixed=slot.own.slot == "team" and not self._have(save).levels.team_bonus,
+            shut=not slot.added and slot.own.slot not in self._have(save).places,
             level=_level(slot.version),
             tiers=tiers if len(tiers) > 1 else (),
             age=slot.age,
             next=self._raise(save, slot),
             owned=self._owned(save, slot),
+            added=slot.added,
+            double=double,
+            double_lock=double_lock,
         )
+
+    def _double(self, save: Save, slot: Place) -> tuple[str, str]:
+        """Give the words of the button for Twice Blessed and why it cannot be pressed, for a bonus that has one."""
+        mine = self._have(save)
+        if slot.added or slot.own.slot != "bonus" or not mine.levels.twice_blessed:
+            return "", ""
+        counted = save.mixing.of(save.mixing.civ).twice == slot.own.key
+        words = "Counts twice: x2" if counted else "Count twice: x2"
+        return words, beside.twice_lock(self._stock, mine, save.mixing, slot.own.key)
+
+    def _empty(self, save: Save, kind: str) -> values.Place:
+        """Give the place beside the own ones that nothing stands in yet."""
+        civ = save.mixing.civ
+        return values.Place(
+            key=f"{ADDED}{kind}",
+            kind=KINDS[kind],
+            label=ADDED_LABELS[kind],
+            name="",
+            text="Pick one",
+            tag="",
+            tag_name="",
+            civ=civ,
+            art=art(civ),
+            picture="",
+            swapped=False,
+            fixed=False,
+            shut=False,
+            level="normal",
+            tiers=(),
+            age="",
+            next=None,
+            owned=(),
+            added=True,
+            double="",
+            double_lock="",
+        )
+
+    def _places(self, save: Save, civ: str) -> tuple[values.Place, ...]:
+        """Give the own places, then those beside them that are open or filled."""
+        found = [self._place(save, each) for each in self._slots(save, civ)]
+        mine = self._have(save)
+        for kind in ADDABLE:
+            if stands := beside.added(self._stock, save.mixing, kind):
+                found.append(self._place(save, stands))
+            elif beside.is_open(mine, kind):
+                found.append(self._empty(save, kind))
+        return tuple(found)
+
+    def _base(self, save: Save, place: str) -> str:
+        """Give the key that the core knows a place by."""
+        if not place.startswith(ADDED):
+            return place
+        stands = beside.added(self._stock, save.mixing, place.removeprefix(ADDED))
+        if stands is None:
+            raise ValueError("Nothing stands there.")
+        return stands.own.key
 
     def _slots(self, save: Save, civ: str) -> list[Place]:
         """Give the places of a civilization as the screen lays them out."""
@@ -156,14 +218,19 @@ class Civs:
     def _changes(self, save: Save, civ: str) -> tuple[str, ...]:
         """Say what your version of a civilization changes, a line each."""
         found: list[str] = []
-        for slot in self._slots(save, civ):
+        added = [each for each in change.places(self._stock, save.mixing, civ) if each.added]
+        for slot in (*self._slots(save, civ), *added):
             if not slot.changed:
                 continue
             name, text = self._said(slot.piece, slot.version)
-            notes = [f"from the {slot.piece.civ}"] if slot.piece.key != slot.own.key else []
+            notes = [f"from the {slot.piece.civ}"] if slot.piece.civ != civ else []
+            notes += ["added"] if slot.added else []
             notes += [slot.version.capitalize()] if slot.version != "normal" else []
             notes += [f"in the {slot.age.capitalize()} Age"] if slot.age != slot.piece.age else []
+            notes += ["x2"] if slot.twice else []
             found.append(f"{f'{name}: {text}' if name else text} ({', '.join(notes)})")
+        if art_of := save.mixing.of(civ).lost:
+            found.append(f"Lost Art: {art_of}")
         return tuple(found)
 
     def _card(self, save: Save, mine: Have, civ: str) -> values.YourCiv:
@@ -194,8 +261,12 @@ class Civs:
             crowns=save.purse.get("crowns", 0),
             shards=change.shards(save),
             any_age=mine.any_age,
-            places=tuple(self._place(save, each) for each in self._slots(save, civ)),
-            lost_art="" if mine.lost_arts else change.NOT_OPEN,
+            places=self._places(save, civ),
+            lost_art=values.LostArt(
+                "" if mine.lost_arts else change.NOT_OPEN,
+                save.mixing.of(civ).lost,
+                lost.arts(self._stock.catalogue, civ),
+            ),
         )
 
     def your_civs(self) -> values.YourCivs:
@@ -208,8 +279,22 @@ class Civs:
         return self._shown(*self._melee.change(lambda save: change.choose(save, self._have(save), civ)))
 
     def swap(self, place: str, key: str) -> values.YourCivs:
-        """Lock a piece into a place. With the place's own it goes back."""
-        made = self._melee.change(lambda save: change.swap(save, self._stock, self._have(save), place, key))
+        """Lock a piece into a place. With the place's own it goes back, and one beside them leaves with no key."""
+        if place.startswith(ADDED):
+            kind = place.removeprefix(ADDED)
+            made = self._melee.change(lambda save: beside.add(save, self._stock, self._have(save), kind, key))
+        else:
+            made = self._melee.change(lambda save: change.swap(save, self._stock, self._have(save), place, key))
+        return self._shown(*made)
+
+    def twice(self, place: str) -> values.YourCivs:
+        """Let the bonus of a place count twice, or once again."""
+        made = self._melee.change(lambda save: beside.twice(save, self._stock, self._have(save), place))
+        return self._shown(*made)
+
+    def lost_art(self, name: str) -> values.YourCivs:
+        """Take a Lost Art, or with no name give it back."""
+        made = self._melee.change(lambda save: beside.lost_art(save, self._stock, self._have(save), name))
         return self._shown(*made)
 
     def set_age(self, place: str, age: str) -> values.YourCivs:
@@ -219,18 +304,24 @@ class Civs:
 
     def set_version(self, place: str, version: str) -> values.YourCivs:
         """Let a version that you have stand in a place."""
-        made = self._melee.change(lambda save: change.set_version(save, self._stock, self._have(save), place, version))
+        made = self._melee.change(
+            lambda save: change.set_version(save, self._stock, self._have(save), self._base(save, place), version)
+        )
         return self._shown(*made)
 
     def improve(self, place: str) -> values.YourCivs:
         """Pay shards for the next version of the piece in a place."""
-        made = self._melee.change(lambda save: change.improve(save, self._stock, self._have(save), self._facts, place))
+        made = self._melee.change(
+            lambda save: change.improve(save, self._stock, self._have(save), self._facts, self._base(save, place))
+        )
         return self._shown(*made)
 
     def options(self, place: str) -> values.Options:
         """Give every piece of the kind of a place, the civilization's own first, then every other civilization's."""
         save, _ = self._melee.change(lambda save: save)
         mine = self._have(save)
+        if place.startswith(ADDED):
+            return self._beside(save, mine, place.removeprefix(ADDED))
         slot = next((each for each in self._slots(save, save.mixing.civ) if each.own.key == place), None)
         if slot is None:
             raise ValueError("No such place.")
@@ -242,6 +333,27 @@ class Civs:
             if piece.slot == slot.own.slot
         ]
         return values.Options(tuple(self._option(save, mine, slot, each) for each in (slot.own, *others)))
+
+    def _beside(self, save: Save, mine: Have, kind: str) -> values.Options:
+        """Give what can stand beside the own pieces of a kind: nothing, then every other civilization's."""
+        civ = save.mixing.civ
+        stands = beside.added(self._stock, save.mixing, kind)
+        empty = values.Option("", civ, "", "Nothing", "", "", "", own=True, current=stands is None, lock="")
+        found: list[values.Option] = [empty]
+        for other, pieces in self._by_civ.items():
+            for piece in pieces:
+                if other == civ or piece.slot != kind:
+                    continue
+                current = stands is not None and stands.piece.key == piece.key
+                name, text = self._said(piece, stands.version if stands and current else "normal")
+                tag, tag_name = self._tag(piece)
+                picture = self._picture(piece) if kind == "unit" else ""
+                lock = "" if current else beside.lock(self._stock, mine, save.mixing, kind, piece.key)
+                option = values.Option(
+                    piece.key, other, name, text, tag, tag_name, picture, own=False, current=current, lock=lock
+                )
+                found.append(option)
+        return values.Options(tuple(found))
 
     def _option(self, save: Save, mine: Have, slot: Place, piece: Piece) -> values.Option:
         own = piece.key == slot.own.key

@@ -16,6 +16,7 @@ export interface Run {
   dismiss: () => void;
   difficulty: (at: number) => void;
   pick: (place: number) => void;
+  crown: (action: string, choice: string) => void;
   claim: (place: number) => void;
   play: () => void;
   pretend: (outcome: Pretended) => void;
@@ -82,6 +83,7 @@ export function useRun(door: RunDoor): Run {
     difficulty: (at) => show(door.difficulty(at)),
     pick,
     claim: (place) => show(door.claim(place)),
+    crown: (action, choice) => show(door.crown(action, choice)),
     play: () => write(door.play),
     pretend: (outcome) => heard(door.pretend(outcome)),
     drop: () => heard(door.drop()),

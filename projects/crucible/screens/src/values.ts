@@ -228,6 +228,31 @@ export const isGlory = record({
 });
 export type Glory = Checked<typeof isGlory>;
 
+const isCrownUpgrade = record({
+  id: text,
+  tab: text,
+  name: text,
+  art: text,
+  level: count,
+  max: count,
+  now: text,
+  after: text,
+  price: count,
+  action: text,
+  lock: text,
+  every: list(text),
+  refund: count,
+});
+export type CrownUpgrade = Checked<typeof isCrownUpgrade>;
+
+export const isCrownShop = record({
+  tabs: list(isTopic),
+  upgrades: list(isCrownUpgrade),
+  crowns: count,
+  said: text,
+});
+export type CrownShop = Checked<typeof isCrownShop>;
+
 const isMark = record({
   name: text,
   art: text,
@@ -360,8 +385,17 @@ const isPlace = record({
   age: text,
   next: optional(isRaise),
   owned: list(isOwned),
+  added: flag,
+  double: text,
+  double_lock: text,
 });
 export type Place = Checked<typeof isPlace>;
+
+const isLostArt = record({
+  why: text,
+  picked: text,
+  choices: list(text),
+});
 
 export const isYourCivs = record({
   sample: flag,
@@ -376,7 +410,7 @@ export const isYourCivs = record({
   shards: count,
   any_age: flag,
   places: list(isPlace),
-  lost_art: text,
+  lost_art: isLostArt,
 });
 export type YourCivs = Checked<typeof isYourCivs>;
 
@@ -441,6 +475,18 @@ const isRunBoon = record({
 });
 export type RunBoon = Checked<typeof isRunBoon>;
 
+const isRunChoice = record({
+  id: text,
+  text: text,
+});
+
+const isRunCrown = record({
+  id: text,
+  name: text,
+  left: count,
+  choices: list(isRunChoice),
+});
+
 export const isRunPage = record({
   sample: flag,
   said: text,
@@ -462,5 +508,6 @@ export const isRunPage = record({
   action: text,
   prizes: count,
   brings_item: flag,
+  crown: list(isRunCrown),
 });
 export type RunPage = Checked<typeof isRunPage>;

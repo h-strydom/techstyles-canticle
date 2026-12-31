@@ -9,7 +9,7 @@ from dataclasses import replace
 
 from crucible.battle import new_mark
 from crucible.feats import pay as feats
-from crucible.melee import items
+from crucible.melee import crown, items
 from crucible.melee.glory import with_upgrades
 from crucible.melee.model import Enemy, Item, Rolled
 from crucible.melee.pay import Reward, lost, won
@@ -76,7 +76,7 @@ def _own_civilization(mixing: Mixing) -> Mixing:
 
 def _worn(save: Save, rules: Rules) -> tuple[tuple[str, str], ...]:
     """Give the items that are worn, each with its rarity."""
-    return items.in_battle(items.load(), rules.items, save.owned, save.worn)
+    return items.in_battle(crown.listed(save), rules.items, save.owned, save.worn)
 
 
 def make_sure(save: Save, rules: Rules) -> Save:
@@ -157,7 +157,8 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     worn = tuple((name, rarity) for name, rarity in worn if name in offered)
     mine = with_upgrades(yours(mixing, rules.stock), save)
     changes = replace(changes, left_out=(*changes.left_out, *gone))
-    return found, replace(mine, effects=items.effects_of(items.load(), worn)), changes
+    mine = crown.with_crowns(replace(mine, effects=items.effects_of(items.load(), worn)), save)
+    return found, mine, changes
 
 
 def withdraw(save: Save, rules: Rules) -> Save:

@@ -26,6 +26,9 @@ class _Mix(TypedDict):
     swaps: list[_Swap]
     moved: list[_Moved]
     versions: NotRequired[list[_Taken]]  # A save from before has none: all stands in Normal.
+    added: NotRequired[list[str]]  # nor one from before the Crown Shop these three
+    twice: NotRequired[str]
+    lost: NotRequired[str]
 
 
 class StoredMixing(TypedDict):
@@ -51,6 +54,9 @@ def _mix(raw: _Mix) -> Mix:
         tuple(Swap(str(s["base"]), str(s["piece"])) for s in raw["swaps"]),
         tuple(Moved(str(m["base"]), _one_of(m["age"], AGES)) for m in raw["moved"]),
         tuple(Taken(str(t["base"]), _one_of(t["version"], VERSIONS)) for t in raw.get("versions", [])),
+        tuple(str(key) for key in raw.get("added", [])),
+        str(raw.get("twice", "")),
+        str(raw.get("lost", "")),
     )
 
 

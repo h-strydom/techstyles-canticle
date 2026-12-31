@@ -61,8 +61,10 @@ def _one_way(catalogue: Catalogue, effects: tuple[Effect, ...]) -> tuple[Effect,
     return tuple(e for e in effects if e.do != "gold_into" or not gold & set(numbers_of(catalogue, e)))
 
 
-def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -> Battle:
+def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None, ally_as: Yours | None = None) -> Battle:
     """Return the battle that the game gets for this roll: the players in the order of the card, you first.
+
+    `ally_as` is your version of the civilization that the ally plays (Kindred Banners).
 
     Raises:
         CannotPlayError: a modifier cannot be given, or two cannot go together.
@@ -71,7 +73,8 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
     spec = field_map.spec(found)
     everyone = _effects(catalogue, pool, found.globals)
     teams = iter(spec.teams[1:])
-    ally = (Player(found.ally, next(teams), everyone),) if found.ally else ()
+    borrowed = ally_as.commands if ally_as else ()
+    ally = (Player(found.ally, next(teams), everyone, borrowed),) if found.ally else ()
     enemies = tuple(
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )

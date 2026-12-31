@@ -9,6 +9,7 @@ import type { RunPage, RunTheme } from "../values.ts";
 import { boonArt } from "./art.ts";
 import { Held } from "./boon.tsx";
 import { Column } from "./column.tsx";
+import { Crowns } from "./crowns.tsx";
 import { RunDialogs } from "./dialogs.tsx";
 import { type Run, useRun } from "./use-run.ts";
 import "../parts/reward.css";
@@ -114,6 +115,7 @@ function Go({ page, run }: { page: RunPage; run: Run }): ReactNode {
       )}
       {page.said === "" ? null : <p>{page.said}</p>}
       <p>{page.note}</p>
+      <Crowns page={page} run={run} />
       <Button
         look="big"
         label={page.action}

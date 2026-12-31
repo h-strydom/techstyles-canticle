@@ -1,29 +1,42 @@
-"""What stands in each slot of a civilization."""
+"""What stands in each slot of a civilization, and beside them."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from crucible.civs.model import VERSIONS, Piece
+from crucible.mixing.double import can_double
 from crucible.mixing.model import Mix, Mixing
 from crucible.mixing.stock import Stock
 
-FIXED = ("team",)  # a team bonus stays with its civilization
+ADDABLE = ("unit", "team")  # the kinds of which one more can stand beside the own one
 
 
 @dataclass(frozen=True)
 class Place:
-    """One slot. `held` says why nothing else can stand in it. `age` is that of a unique technology, or nothing."""
+    """One slot. `held` says why nothing else can stand in it. `age` is that of a unique technology, or nothing.
+
+    An `added` one stands beside the own ones, and its `own` is its piece. A `twice` one counts twice.
+    """
 
     own: Piece
     piece: Piece
     version: str = "normal"
     held: str = ""
     age: str = ""
+    added: bool = False
+    twice: bool = False
+
+    @property
+    def replaced(self) -> bool:
+        """Whether the own piece has to be taken away before this one is given."""
+        return not self.added and (
+            self.piece.key != self.own.key or self.version != "normal" or self.age != self.piece.age
+        )
 
     @property
     def changed(self) -> bool:
         """Whether the game has to be told anything: the own piece in Normal is what it does by itself."""
-        return self.piece.key != self.own.key or self.version != "normal" or self.age != self.piece.age
+        return self.added or self.twice or self.replaced
 
 
 def best(stock: Stock, mixing: Mixing, piece: Piece, wanted: str = VERSIONS[-1]) -> str:
@@ -34,8 +47,6 @@ def best(stock: Stock, mixing: Mixing, piece: Piece, wanted: str = VERSIONS[-1])
 
 
 def _held(stock: Stock, own: Piece) -> str:
-    if own.slot in FIXED:
-        return "a team bonus stays with its civilization"
     if own.key not in stock.removable:
         return "it cannot be taken away in the game yet"
     return ""
@@ -76,8 +87,22 @@ def standing(stock: Stock, mixing: Mixing, mix: Mix) -> tuple[Place, ...]:
             wanted = VERSIONS[0] if held[own.key] else chosen.get(own.key, VERSIONS[0])
             piece, version = own, best(stock, mixing, own, wanted) or VERSIONS[0]
         age = piece.age and (piece.age if held[own.key] else moved.get(own.key, piece.age))
-        found.append(Place(own, piece, version, held[own.key], age))
-    return tuple(found)
+        twice = mix.twice == own.key and own.slot == "bonus" and can_double(piece.versions[version])
+        found.append(Place(own, piece, version, held[own.key], age, twice=twice))
+    return (*found, *_added(stock, mixing, mix, {each.piece.key for each in found}))
+
+
+def _added(stock: Stock, mixing: Mixing, mix: Mix, taken: set[str]) -> list[Place]:
+    """Give the pieces that stand beside the own ones, one of each kind at most. The save is not trusted here."""
+    chosen = {each.base: each.version for each in mix.versions}
+    found: dict[str, Place] = {}
+    for key in reversed(mix.added):
+        piece = stock.catalogue.pieces.get(key)
+        if not piece or piece.civ == mix.civ or piece.slot not in ADDABLE or piece.slot in found or key in taken:
+            continue
+        if version := best(stock, mixing, piece, chosen.get(key, VERSIONS[0])):
+            found[piece.slot] = Place(piece, piece, version, added=True)
+    return [found[slot] for slot in ADDABLE if slot in found]
 
 
 def in_order(places: tuple[Place, ...], mix: Mix) -> tuple[Place, ...]:

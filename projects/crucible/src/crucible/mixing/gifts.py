@@ -2,20 +2,44 @@
 
 from dataclasses import replace
 
+from crucible.civs.model import Effect
 from crucible.give.commands import commands
-from crucible.give.model import Command
+from crucible.give.model import Change, Command
 from crucible.give.take import effects_of, removal
+from crucible.mixing import lost
+from crucible.mixing.double import second
 from crucible.mixing.model import Mix, Mixing
-from crucible.mixing.places import in_order, standing
+from crucible.mixing.places import Place, in_order, standing
 from crucible.mixing.stock import Stock
 
 
+def _given(place: Place) -> tuple[Effect, ...]:
+    """Give what the script gives of one place, a second time over where it counts twice."""
+    effects = effects_of(replace(place.piece, age=place.age), place.version)
+    once = effects if place.replaced or place.added else ()  # the own one in Normal is there already
+    return once + (tuple(second(each) for each in effects) if place.twice else ())
+
+
+def _commands(stock: Stock, place: Place) -> list[Command]:
+    found = [c for effect in _given(place) for c in commands(stock.catalogue, effect)]
+    if place.piece.slot != "team":
+        return found
+    # A team bonus is the allies' too, as the game does it with a civilization's own.
+    return [replace(c, shared=True) if isinstance(c, Change) else c for c in found]
+
+
+def _removal(stock: Stock, place: Place) -> list[Command]:
+    found = [c for effect in removal(place.own) for c in commands(stock.catalogue, effect)]
+    if place.own.slot != "team":
+        return found
+    return [replace(c, shared=True) if isinstance(c, Change) else c for c in found]
+
+
 def gifts(stock: Stock, mixing: Mixing, mix: Mix) -> list[Command]:
-    """Give first what takes the swapped own pieces away, then what stands in their place."""
+    """Give first what takes the swapped own pieces away, then what stands in their place, and the Lost Art."""
     places = in_order(standing(stock, mixing, mix), mix)
-    changed = [each for each in places if each.changed]
-    found = [c for place in changed for e in removal(place.own) for c in commands(stock.catalogue, e)]
-    for place in changed:
-        for effect in effects_of(replace(place.piece, age=place.age), place.version):
-            found += commands(stock.catalogue, effect)
-    return found
+    found = [c for place in places if place.replaced for c in _removal(stock, place)]
+    for place in places:
+        if place.changed:
+            found += _commands(stock, place)
+    return [*found, *lost.commands_of(stock.catalogue, mix)]
