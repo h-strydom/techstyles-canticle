@@ -105,7 +105,7 @@ Each save is a game of its own, in a file of its own under `saves/` in the playe
 
 The one `save.json` of before becomes the first of these files at the next start.
 
-A save of every version before is read, and what it holds that the program does not know is kept. While a run is open a save is written as version 5, which an older build leaves alone and calls newer ([decision 0065](../../standards/decisions/0065-crucible-a-save-with-an-open-run-is-version-5.md)).
+A save of every version before is read, and what it holds that the program does not know is kept. An item that 1214 paid as "An item", before there was a list, is owed (`melee/owed.py`): it stays as it is, History calls it an item to come, and once items are offered it is drawn once from its own seed, difficulty and Potential, as a sure item and never as Shards. While a run is open a save is written as version 5, which an older build leaves alone and calls newer ([decision 0065](../../standards/decisions/0065-crucible-a-save-with-an-open-run-is-version-5.md)).
 
 ## Logs
 

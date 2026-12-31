@@ -37,6 +37,14 @@ def down(battle: Fought) -> tuple[bool, ...]:
     return tuple(battle.won or (place < len(told) and told[place]) for place in range(len(battle.rolled.enemies)))
 
 
+def _owed(battle: Fought) -> list[str]:
+    """Say how many items the battle paid that are not drawn yet, when there are any."""
+    count = sum(each.item is not None and not each.item.id for each in battle.paid)
+    if not count:
+        return []
+    return ["An item to come" if count == 1 else f"{count} items to come"]
+
+
 def _past(battle: Fought, today: date) -> Past:
     goal = GOALS[battle.rolled.goal].name
     length = "" if battle.length is None else f"{round(battle.length / 60)} min"
@@ -55,7 +63,7 @@ def _past(battle: Fought, today: date) -> Past:
         ),
         glory=paid["glory"],
         shards=paid["shards"],
-        items=", ".join(found),
+        items=", ".join(found + _owed(battle)),
     )
 
 

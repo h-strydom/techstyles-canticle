@@ -16,6 +16,7 @@ from crucible.melee.entries import ALL, entries
 from crucible.melee.fought import Taken, Worn
 from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
+from crucible.melee.owed import draw_owed
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.roll import NothingToOfferError
@@ -59,6 +60,9 @@ class Melee:
         melee_log.opened(path, self._save, self._notice)
         self._unwritten = ""  # why the last write failed
         self._writable = loaded.save is not None
+        # Made-up data offers the whole list, which must not decide what a real save owns.
+        if not sample and (drawn := draw_owed(self._save, items)) != self._save:
+            self._keep(drawn)
         shown = self._save.current or self._save.previous
         self._difficulty = shown.difficulty if shown else FIRST_DIFFICULTY
         self._cards = Cards(pool, prices)
