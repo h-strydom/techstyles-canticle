@@ -55,16 +55,19 @@ def _losses(scenario: Scenario, winner: int) -> set[tuple[tuple[int, int, int], 
     }
 
 
-def _wanted(scenario: Scenario, original: Original, number: int) -> bool:
-    """Say whether you need his defeat, and whether it takes from you no way to lose while the match goes on.
+def _waits_for(scenario: Scenario, original: Original, number: int) -> set[int] | None:
+    """Give whose defeat must come before his ships go, or None when you do not need his.
 
-    A defeat that is declared as his victory alone may not end the match once he is out (try 109).
+    A defeat that is declared as his victory alone may not end the match once he is out (try 109). Then his ships go
+    only when all others whom you must defeat are out, so that his defeat wins at once.
     """
-    conquests = _conquests(scenario, you(original).number)
-    if not any(number in each for each in conquests):
-        return False
+    conquests = [each for each in _conquests(scenario, you(original).number) if number in each]
+    if not conquests:
+        return None
     others = [_losses(scenario, each.number) for each in original.players[1:] if each.number != number]
-    return {number} in conquests or all(any(loss in theirs for theirs in others) for loss in _losses(scenario, number))
+    if all(any(loss in theirs for theirs in others) for loss in _losses(scenario, number)):
+        return set()
+    return min(conquests, key=len) - {number}
 
 
 def _nothing_else(trigger: Trigger, number: int) -> None:
@@ -85,9 +88,11 @@ def take_last_ships(scenario: Scenario, original: Original, mission: str) -> Non
         number = player.number
         if stays(original, mission, number) is None or not has_trading_ships(original, mission, number):
             continue
-        if not _wanted(scenario, original, number):
+        if (first := _waits_for(scenario, original, number)) is None:
             continue
         trigger = new_trigger(scenario, f"player {number} has only trading ships left, and they go")
         _nothing_else(trigger, number)
+        for other in sorted(first):
+            _ = trigger.new_condition.player_defeated(source_player=other)
         for form in sorted(_trading()):
             _ = trigger.new_effect.remove_object(object_list_unit_id=form, source_player=number)
