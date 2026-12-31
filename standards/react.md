@@ -97,3 +97,11 @@ How far something is in levels is shown as separate blocks, one for each level, 
 - Source: the owner's wish, 2026-12-31
 - Mark: our own judgement
 - Check: reviewer
+
+### UI-13
+
+What a thing gives is written with its number first: "+1 range: ...", "+25% training speed: Barracks", "-25% build time: Military Buildings". Who or what gets it is named by a group whose name leaves no doubt what is in it ("Military Units, except Siege"), by the name that the data has for the group where it has one.
+
+- Source: the owner's wish, 2026-12-31
+- Mark: our own judgement
+- Check: reviewer
