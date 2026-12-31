@@ -31,6 +31,7 @@ from ror_missions.suite.turned import BY_HAND
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.walled import save as save_walled
+from ror_missions.walled_ways import save as save_ways
 from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
@@ -106,6 +107,8 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
     walled = commands.add_parser("walled", help="make the test of waves against a town behind a closed wall")
     _ = walled.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    ways = commands.add_parser("walled-ways", help="make the test of ways to strike a closed wall")
+    _ = ways.add_argument("folder", type=Path, help="where to save it, outside every repository")
     sight = commands.add_parser("sight-ways", help="make the test of ways to an ally who shows you nothing")
     _ = sight.add_argument("folder", type=Path, help="where to save it, outside every repository")
     goals = commands.add_parser("goals", help="make the test of the forms of objectives")
@@ -238,6 +241,11 @@ def _walled(options: _Options) -> int:
     return 0
 
 
+def _walled_ways(options: _Options) -> int:
+    print(save_ways(options.folder))
+    return 0
+
+
 def _sight_ways(options: _Options) -> int:
     for path in save_sight_ways(options.folder):
         print(path)
@@ -328,6 +336,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "wording": _wording,
     "goals": _goals,
     "walled": _walled,
+    "walled-ways": _walled_ways,
     "sight-ways": _sight_ways,
     "counts": _counts,
     "listen": _listen,

@@ -1,0 +1,139 @@
+; One way of having soldiers strike a wall, for the map of walled_ways.py. No mission runs this.
+; The chat says `ready` once, and every half minute how many of the men are aimed at the piece (object-data-target-id),
+; how many do something that reads as attacking (actionid-attack) and what the piece has left.
+(defconst gl-step 100)
+(defconst gl-own-x 101) ; 102
+(defconst gl-piece-x 103) ; 104
+(defconst gl-house-x 105)
+(defconst gl-house-y 106)
+(defconst gl-id 107)
+(defconst gl-hp 108)
+(defconst gl-aim 109)
+(defconst gl-hit 110)
+(defconst gl-told 111)
+(defconst gl-found 112) ; 112 to 115
+(defconst gl-found-others 114)
+
+(defrule
+    (true)
+=>
+    (set-goal gl-step 0)
+    (set-goal gl-told 0)
+    (set-goal gl-hp 0)
+    (set-goal gl-house-x house-x)
+    (set-goal gl-house-y house-y)
+    (set-strategic-number sn-focus-player-number 1)
+    (up-chat-data-to-all "ready=%d" c: 1)
+    (enable-timer 1 3)
+    (enable-timer 3 30)
+    (disable-self)
+)
+
+; settings
+
+(defrule
+    (timer-triggered 1)
+=>
+    (up-full-reset-search)
+    (up-find-local c: infantry-class c: 40)
+)
+
+(defrule
+    (timer-triggered 1)
+    (up-set-target-object search-local c: 0)
+=>
+    (up-get-point position-object gl-own-x)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: wall-class c: 20)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+; The nearest piece that he has seen, and the same one from then on.
+(defrule
+    (timer-triggered 1)
+    (goal gl-step 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-piece-x)
+    (up-get-object-data object-data-id gl-id)
+    (set-goal gl-step 2)
+)
+
+; As a wave marches: to a place behind the wall, until a piece is chosen.
+(defrule
+    (timer-triggered 1)
+    (up-compare-goal gl-step <= 1)
+=>
+    (up-target-point gl-house-x action-attack-move -1 -1)
+    (set-goal gl-step 1)
+)
+
+(defrule
+    (timer-triggered 1)
+    (goal gl-step 2)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-piece-x)
+    (up-filter-distance c: -1 c: 1)
+    (up-find-remote c: wall-class c: 20)
+    (up-remove-objects search-remote object-data-id g:!= gl-id)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 1)
+    (goal gl-step 2)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-object-data object-data-hitpoints gl-hp)
+)
+
+; order
+
+; The piece fell: the next one.
+(defrule
+    (timer-triggered 1)
+    (goal gl-step 2)
+    (up-compare-goal gl-found-others < 1)
+=>
+    (set-goal gl-step 1)
+    (set-goal gl-told 0)
+    (set-goal gl-hp 0)
+)
+
+(defrule
+    (timer-triggered 1)
+=>
+    (disable-timer 1)
+    (enable-timer 1 6)
+)
+
+(defrule
+    (timer-triggered 3)
+    (goal gl-step 2)
+=>
+    (up-full-reset-search)
+    (up-find-local c: infantry-class c: 40)
+    (up-remove-objects search-local object-data-target-id g:!= gl-id)
+    (up-get-search-state gl-found)
+    (up-modify-goal gl-aim g:= gl-found)
+    (up-full-reset-search)
+    (up-find-local c: infantry-class c: 40)
+    (up-remove-objects search-local object-data-action != actionid-attack)
+    (up-get-search-state gl-found)
+    (up-modify-goal gl-hit g:= gl-found)
+)
+
+(defrule
+    (timer-triggered 3)
+=>
+    (up-chat-data-to-all "aim=%d" g: gl-aim)
+    (up-chat-data-to-all "hit=%d" g: gl-hit)
+    (up-chat-data-to-all "hp=%d" g: gl-hp)
+    (disable-timer 3)
+    (enable-timer 3 30)
+)

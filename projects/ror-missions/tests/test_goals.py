@@ -58,7 +58,11 @@ def _alternatives(names: set[str]) -> bool:
         return True
     # Siege weapons for a wall come to nobody with calls either (siege.py).
     breach = {each for each in names if each.startswith(("gl-breach-", "gl-throwers", "gl-siege-top"))}
-    calls = {each for each in names if each.startswith(("gl-call-", "gl-post-", "gl-next-")) or each in CALL_GOALS}
+    calls = {
+        each
+        for each in names
+        if each.startswith(("gl-call-", "gl-post-", "gl-next-", "gl-over-")) or each in CALL_GOALS
+    }
     if len(names) == 2 and len(breach) == 1 and len(calls) == 1:  # A script with calls has no breach (waves.py).
         return True
     of_raids = set(raids.GOALS | raids.POINTS | raids.OF_A_PARTY)
