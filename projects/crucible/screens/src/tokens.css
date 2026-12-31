@@ -147,4 +147,13 @@
   /* Items: the picture of the picked one, and of a worn one. */
   --item-picture-large: 6em;
   --slot-worn: 2.3em;
+  /* The page of a run. */
+  --run-held: 9em;
+  --run-always: 14em;
+  --run-art: 5em;
+  --run-shield: 3.4em;
+  --run-sign: 2.4em;
+  --run-tile: 2.6em;
+  --run-map: 5.8em;
+  --run-pick: 5em;
 }

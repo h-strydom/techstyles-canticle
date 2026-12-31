@@ -104,7 +104,7 @@ def _kings_taken(battle: Rolled, taken: Taken, players: tuple[Tally, ...]) -> li
     return [place for place, each in enumerate(enemies) if each.numbers.get(KILLER) == YOU] * taken.king_draws
 
 
-def _which(
+def which(
     save: Save, rewards: list[Reward], offered: tuple[Item, ...], promised: int
 ) -> tuple[list[Reward], dict[str, str]]:
     """Say which item each draw of one brought. Give the rewards so, and what is owned after them.
@@ -151,7 +151,7 @@ def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...]
         rewards = lost(battle, prices, defeated=result.defeated, more=more)
     due = result.won and save.dry >= prices.item_certain_after
     # What a win is sure to pay comes behind what the fallen enemies pay.
-    rewards, owned = _which(save, rewards, offered, len(battle.enemies) if due else -1)
+    rewards, owned = which(save, rewards, offered, len(battle.enemies) if due else -1)
     record = Fought(
         rolled=battle,
         taken=taken,

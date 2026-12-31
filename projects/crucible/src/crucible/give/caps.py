@@ -17,7 +17,7 @@ from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignor
 from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, PLAYER_RESOURCES
-from crucible.give.model import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift, Lasting
 
 FILE = Path(__file__).parent / "data" / "caps.json"
 VILLAGERS = (83, 293)  # the game's numbers of the two Villagers that can be given
@@ -95,6 +95,8 @@ def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | 
     if isinstance(command, Gift):
         limited = command.unit in VILLAGERS and caps.villagers is not None
         return ("villagers", cast("int", caps.villagers)) if limited else None
+    if not isinstance(command, Change):
+        return None
     if command.effect == "cModResource" and command.what == "cAttributeAdd":
         if command.target == PLAYER_RESOURCES["population_cap"]:
             return ("population", caps.population - population)
@@ -141,7 +143,7 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
     found = list(commands)
     work = _work(found, caps)
     for at, command in sorted(enumerate(found), key=lambda each: each[1].age):
-        if total := _sum_of(command, caps, population):
+        if not isinstance(command, Lasting) and (total := _sum_of(command, caps, population)):
             name, most = total
             before = sums.get(name, 0)
             value = command.count if isinstance(command, Gift) else command.value
@@ -151,7 +153,12 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
                 found[at] = replace(command, count=int(max(0, allowed)))
             else:
                 found[at] = replace(command, value=allowed)
-        elif isinstance(command, Change) and (ends := _ends_of(command, caps, work, player=player)):
+        # What is made free stays free: the end is on discounts, and a factor of 0 is none.
+        elif (
+            isinstance(command, Change)
+            and command.value != 0
+            and (ends := _ends_of(command, caps, work, player=player))
+        ):
             key = (command.effect, command.target, command.what)
             before = factors.get(key, 1.0)
             factor = min(max(command.value, ends[0] / before), ends[1] / before)

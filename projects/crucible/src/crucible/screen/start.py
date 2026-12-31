@@ -7,6 +7,8 @@ from crucible.civs import load as civs
 from crucible.melee import items, pool, prices
 from crucible.mixing.stock import stock, unproven
 from crucible.results import results_folder as found_from
+from crucible.run import prices as run_prices
+from crucible.run.rules import Rules, missing
 from crucible.saves.shelf import Shelf
 from crucible.screen.board import Cards
 from crucible.screen.desk import Desk
@@ -35,8 +37,13 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None) -> Desk
     # Made-up data offers the whole list, so that the screens can be looked at.
     shelf = items.all_of(catalogue) if sample else items.offered(catalogue, results_folder())
 
+    rules = Rules(offered, priced, run_prices.load(), mixed, items=shelf)
+    runs = not offered.test and not missing(rules)  # without a theme that is whole nothing speaks of runs
+
     def table(path: Path) -> Melee:  # each with a wait of its own for the game
-        return Melee(Session(profile), offered, priced, path, sample=sample is not None, stock=mixed, items=shelf)
+        return Melee(
+            Session(profile), offered, priced, path, sample=sample is not None, stock=mixed, items=shelf, runs=runs
+        )
 
     rows = Rows(Cards(offered, priced), mixed)
-    return Desk(Shelf(folder, sample=sample is not None), table, rows, sample=sample is not None)
+    return Desk(Shelf(folder, sample=sample is not None), table, rows, sample=sample is not None, rules=rules)

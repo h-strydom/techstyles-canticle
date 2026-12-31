@@ -65,5 +65,5 @@ def test_the_pay_follows_the_difficulty_that_was_played(played: str, opens: int)
 def test_a_result_says_why_it_pays_less_than_the_card(played: str, said: bool) -> None:
     held = progress.start(Save(rolls=1, current=battle(difficulty="hard")))
     after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)
-    end = result.ended(held, after, rewards, PRICES, sample=False, played=played)
+    end = result.ended(held, after, rewards, None, sample=False, played=played)
     assert any("Easiest" in line and "Hard" in line for line in end.lines) is said

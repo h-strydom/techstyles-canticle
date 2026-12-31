@@ -78,6 +78,7 @@ class _Save(TypedDict):
     worn: NotRequired[list[str]]
     mixing: StoredMixing
     run: StoredRun | None
+    prizes: NotRequired[list[StoredItem]]  # nor one from before the themes
     name: NotRequired[str]  # a save from before there were several saves has none
     dry: NotRequired[int]  # nor one from before an item was certain
     played: NotRequired[str]
@@ -123,6 +124,7 @@ def _save(raw: _Save) -> Save:
         feats_paid={str(key): tuple(map(int, steps)) for key, steps in raw.get("feats_paid", {}).items()},
         runs_started=int(raw.get("runs_started", 0)),
         runs_finished=int(raw.get("runs_finished", 0)),
+        prizes=tuple(map(item, raw.get("prizes", []))),
         mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
         run=run(stored) if (stored := raw.get("run")) else None,
         name=str(raw.get("name", "")),

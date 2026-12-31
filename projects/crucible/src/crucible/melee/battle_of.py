@@ -5,12 +5,14 @@ from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Effect
 from crucible.field import NOBODY, YOU, Kind
 from crucible.give.able import why_not
+from crucible.give.commands import numbers_of
+from crucible.give.later import concrete
 from crucible.goals import KING
 from crucible.king import KingBonus
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Rolled, Side
 from crucible.melee.pool import Pool
-from crucible.melee.yours import Yours
+from crucible.melee.yours import Yours, castle_units
 
 
 class CannotPlayError(Exception):
@@ -42,6 +44,23 @@ def _woods(everyone: tuple[Effect, ...]) -> bool:
     return False
 
 
+# Of two that change one number, the factor comes first, then what is added, then what is set: "+3" stays +3. What is
+# added to the price or the time of a research comes before all, as a discount on it is to reach all of it.
+_ORDER = {"techs_add": -1, "techs_add_time": -1, "add": 1, "set": 2}
+
+
+def _one_way(catalogue: Catalogue, effects: tuple[Effect, ...]) -> tuple[Effect, ...]:
+    """Put effects in the order in which they are given, whatever the order in which their Boons were picked.
+
+    Two would move a cost back and forth for ever: where all is gold, nothing moves out of it.
+    """
+    effects = tuple(sorted(effects, key=lambda each: _ORDER.get(each.do, 0)))
+    gold = {n for each in effects if each.do == "gold_only" for n in numbers_of(catalogue, each)}
+    if not gold:
+        return effects
+    return tuple(e for e in effects if e.do != "gold_into" or not gold & set(numbers_of(catalogue, e)))
+
+
 def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -> Battle:
     """Return the battle that the game gets for this roll: the players in the order of the card, you first.
 
@@ -57,7 +76,9 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )
     mine = mine or Yours()
-    you = Player(mine.civ, 1, (*everyone, *_effects(catalogue, pool, found.boons), *mine.effects), mine.commands)
+    held = tuple(sorted(found.boons, key=lambda each: each.id))  # the same Boons give the same, however they came
+    boons = concrete(catalogue, _effects(catalogue, pool, held), mine.civ, castle_units(mine), found.seed)
+    you = Player(mine.civ, 1, _one_way(catalogue, (*everyone, *boons, *mine.effects)), mine.commands)
     hunted = found.side is Side.APART and found.goal == KING.id
     return Battle(
         seed=found.seed,

@@ -4,7 +4,7 @@ The names starting with "c" are constants of XS, from https://ugc.aoe2.rocks/gen
 functions from https://ugc.aoe2.rocks/general/xs/functions/functions/. None of it was yet seen in AoE2 DE.
 """
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import cast
 
 from crucible.civs.delivery import Way, of_effect
@@ -12,7 +12,8 @@ from crucible.civs.load import CLASS, Catalogue
 from crucible.civs.model import AGES, Effect
 from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
 from crucible.give import elite
-from crucible.give.model import Change, Command, Gift
+from crucible.give.later import elites
+from crucible.give.model import Change, Command, Gift, Lasting
 
 NUMBERS = ("times", "add", "faster", "set")
 COSTS = ("Food", "Wood", "Stone", "Gold")  # In the order of the game's resource numbers.
@@ -32,7 +33,10 @@ _HAS_A_VALUE = (
 _FROM_ONE = ("monk_heal",)
 RAISE = "cRaiseResource"  # ours: set the resource to the value where it is below it
 _CARRIED = "all buildings"  # An attack class that is added only to units that the data says have it (F-0011).
-ON_THE_MAP = ("no_woods",)  # the map gives these when it is drawn, so the script does nothing for them
+# What the script does nothing for: the map gives the first when it is drawn and the scenario the others.
+ELSEWHERE = ("no_woods", "start_age", "relics_at_home")
+_UNITS = ("train", "forbid", "keep_off", "gold_only", "gold_into", "elite")  # what names units and buildings
+_NO_VALUE = (*_UNITS, "forbid_research", "no_elite", "no_woods")
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}
 
 
@@ -91,12 +95,12 @@ def _refuse_unread(effect: Effect) -> None:
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
         raise UndeliverableError(f"it says {', '.join(extra)}, which nothing reads yet")
-    if effect.value is None and effect.do not in ("train", "forbid", "forbid_research", *ON_THE_MAP):
+    if effect.value is None and effect.do not in _NO_VALUE:
         raise UndeliverableError("it has no value")
 
 
 def _attribute(catalogue: Catalogue, effect: Effect) -> list[Command]:
-    delivery = of_effect(effect)
+    delivery = of_effect(replace(effect, do="add") if effect.do == "set" else effect)  # one command of the script
     if effect.stat not in ATTRIBUTES or (delivery.way >= Way.UNSURE):
         raise UndeliverableError(f"we know no command for {effect.stat}: {delivery.why}")
     if effect.stat == "work_rate" and effect.on == ("@monks",):
@@ -105,10 +109,7 @@ def _attribute(catalogue: Catalogue, effect: Effect) -> list[Command]:
     if effect.do == "faster":
         value = 1 / value
     if effect.stat in ("armor", "attack"):
-        if effect.do != "add" or not _takes(catalogue, effect):
-            raise UndeliverableError(f"{effect.do} {effect.stat} against {effect.damage_class} is not built")
-        packed = DAMAGE_CLASSES[effect.damage_class] * _DAMAGE_PER_CLASS + abs(value)
-        value = packed if value >= 0 else -packed
+        value = _packed(catalogue, effect, value)
     how = {"add": "cAddAttribute", "set": "cSetAttribute"}.get(effect.do, "cMulAttribute")
     return [
         Change(age_of(effect), how, number, str(ATTRIBUTES[effect.stat]), value)
@@ -126,6 +127,15 @@ def _takes(catalogue: Catalogue, effect: Effect) -> bool:
     return without is not None and not set(without) & set(numbers_of(catalogue, effect))
 
 
+def _packed(catalogue: Catalogue, effect: Effect, value: float) -> float:
+    """Pack a class and an amount into one value, as the game's data does. A factor is named in hundredths."""
+    factor = effect.stat == "attack" and effect.do == "times" and effect.damage_class in _ARMED
+    if not (factor or (effect.do == "add" and _takes(catalogue, effect))):
+        raise UndeliverableError(f"{effect.do} {effect.stat} against {effect.damage_class} is not built")
+    packed = DAMAGE_CLASSES[effect.damage_class] * _DAMAGE_PER_CLASS + abs(round(value * 100) if factor else value)
+    return packed if value >= 0 else -packed
+
+
 def _resource(effect: Effect) -> list[Command]:
     if effect.stat not in PLAYER_RESOURCES:
         raise UndeliverableError(f"we know no player resource for {effect.stat}")
@@ -134,22 +144,29 @@ def _resource(effect: Effect) -> list[Command]:
         raise UndeliverableError(f"{effect.stat} is nothing until something is added, so a factor does nothing")
     how, what = {
         "give": ("cModResource", "cAttributeAdd"),
+        "player_set": ("cModResource", "cAttributeSet"),
         "player_times": ("cMulResource", "0"),
     }[effect.do]
     change = Change(age_of(effect), how, number, what, effect.value or 0.0)
-    if effect.stat in _FROM_ONE:
+    if effect.stat in _FROM_ONE and effect.do != "player_set":
         return [Change(age_of(effect), RAISE, number, "cAttributeSet", 1.0), change]
+    if effect.stat == "market_fee" and effect.do == "player_set" and not effect.value:
+        return [change, Lasting(age_of(effect), number, "nothing")]  # so that no later research brings a fee back
     return [change]
 
 
 def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
+    if effect.do == "no_elite":
+        return [Change(0, "cDisableTech", elites()[name], "0", 0) for name in effect.on]
     if effect.do == "forbid_research":
         return [Change(0, "cDisableTech", n, "0", 0) for n in technologies_of(catalogue, effect)]
-    if effect.do in ("techs_time", "techs_set_time"):
-        whats = ["cAttrMulTime" if effect.do == "techs_time" else "cAttrSetTime"]
+    if effect.do in ("techs_time", "techs_set_time", "techs_add_time"):
+        times = {"techs_time": "cAttrMulTime", "techs_set_time": "cAttrSetTime", "techs_add_time": "cAttrAddTime"}
+        whats = [times[effect.do]]
     else:
+        how = "Add" if effect.do == "techs_add" else "Mul"
         costs = [each.title() for each in effect.resources] or list(COSTS)
-        whats = [f"cAttrMul{each}Cost" for each in costs]
+        whats = [f"cAttr{how}{each}Cost" for each in costs]
     return [
         Change(age_of(effect), "cModifyTech", number, what, effect.value or 0.0)
         for number in technologies_of(catalogue, effect)
@@ -158,14 +175,18 @@ def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
 
 
 def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
-    things = things_of(catalogue, effect.on)
-    if found := catalogue.elite_of(effect.on):
+    skipped = things_of(catalogue, effect.but)
+    things = {name: found for name, found in things_of(catalogue, effect.on).items() if name not in skipped}
+    if effect.do in ("keep_off", "gold_only", "gold_into"):
+        how = {"keep_off": "off", "gold_only": "gold", "gold_into": "no_gold"}[effect.do]
+        return [Lasting(age_of(effect), n, how) for each in things.values() for n in each]
+    if effect.do in ("train", "forbid") and (found := catalogue.elite_of(effect.on)):
         if effect.do == "train":
             return list(elite.given(found, way))
         return list(elite.taken(found, (n for each in things.values() for n in each)))
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):
         raise UndeliverableError("the data names no research for its Elite form")
-    how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
+    how = "cAttributeEnable" if effect.do in ("train", "elite") else "cAttributeDisable"
     return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
@@ -176,19 +197,27 @@ def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Comman
         UndeliverableError: nothing gives it yet.
     """
     _refuse_unread(effect)
-    if effect.do in ON_THE_MAP:
-        if effect != Effect(effect.do):
+    if effect.do in ELSEWHERE:
+        if effect.do == "no_woods" and effect != Effect(effect.do):
             raise UndeliverableError("the map changes for everybody, so it takes no target and no number")
         return []
     if effect.team:
         raise UndeliverableError("it is for the whole team, and the allies do not get it yet")
     if effect.do in NUMBERS:
         return _attribute(catalogue, effect)
-    if effect.do in ("give", "player_times"):
+    if effect.do in ("give", "player_times", "player_set"):
         return _resource(effect)
-    if effect.do in ("techs_cost", "techs_time", "techs_set_time", "forbid_research"):
+    if effect.do in (
+        "techs_cost",
+        "techs_time",
+        "techs_set_time",
+        "techs_add",
+        "techs_add_time",
+        "forbid_research",
+        "no_elite",
+    ):
         return _research(catalogue, effect)
-    if effect.do in ("train", "forbid"):
+    if effect.do in _UNITS:
         return _units(catalogue, effect, way)
     if effect.do == "start_units":
         things = things_of(catalogue, effect.on)

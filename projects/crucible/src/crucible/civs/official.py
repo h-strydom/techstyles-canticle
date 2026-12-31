@@ -73,6 +73,7 @@ PLAYER_RESOURCES = {
     "wood_yield": 189,
     "food_yield": 190,
     "livestock_yield": 216,
+    "market_fee": 78,  # cAttributeTradeVigRate
 }
 DAMAGE_CLASSES = {
     "pierce": 3,

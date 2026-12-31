@@ -11,6 +11,7 @@ from typing import cast
 
 import pytest
 from melee_battles import PRICES
+from run_rules import opened
 from test_screen import DUELS, FRANKS
 from test_session import game_writes, mark_in, player_folder
 
@@ -144,6 +145,24 @@ def test_a_battle_that_is_out_is_not_taken_along(tmp_path: Path) -> None:
     assert saved(tmp_path, name).playing
     read = transfer.read(desk.export(name).text)
     assert (read.playing, read.mark) == (None, 0)
+
+
+def test_a_run_of_a_theme_that_is_gone_is_left_out_of_an_import_and_said(tmp_path: Path) -> None:
+    desk = desk_of(tmp_path)
+    old = whole()
+    run = cast("dict[str, object]", json.loads(json.dumps(_stored_run())))
+    old["run"] = run | {"theme": "a theme that is gone"}
+    old["runs"] = 1
+    said = desk.import_text(packed(old)).said
+    assert said.startswith("Added ")
+    assert "run" in said
+    assert transfer.read(packed(old)).run is None
+    assert transfer.read(packed(old)).runs == 1
+
+
+def _stored_run() -> object:
+    text = transfer.export(opened()).removeprefix(transfer.TAG)
+    return cast("dict[str, object]", json.loads(zlib.decompress(base64.urlsafe_b64decode(text))))["run"]
 
 
 def packed(value: object) -> str:

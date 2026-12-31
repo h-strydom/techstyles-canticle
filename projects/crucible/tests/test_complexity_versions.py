@@ -15,8 +15,6 @@ from crucible.mixing.have import Have
 from crucible.mixing.model import Mix, Mixing, Swap
 from crucible.mixing.places import standing
 from crucible.mixing.stock import Stock
-from crucible.run.model import Card
-from crucible.run.picks import taken
 
 SHEPHERDS, FORAGERS = "britons/shepherds", "franks/foragers"
 MINE = Have(frozenset({"Britons", "Franks"}), Levels(civ_bonuses=1))
@@ -95,12 +93,6 @@ def test_an_improved_piece_stands_at_once_in_its_own_civilization(made_up: Stock
     after = change.improve(rich, full, MINE, FACTS, SHEPHERDS)
 
     assert version(full, after.mixing, "Britons", SHEPHERDS) == "improved"
-
-
-def test_a_card_of_a_run_puts_its_version_into_the_civilization(made_up: Stock) -> None:
-    after = taken(Mixing(), Card(piece=SHEPHERDS, version="improved", base=SHEPHERDS))
-
-    assert version(made_up, after, "Britons", SHEPHERDS) == "improved"
 
 
 TWO = Mixing(mixes=(Mix("Britons", (Swap(SHEPHERDS, FORAGERS), Swap("britons/archer_range", "franks/mounted_hp"))),))

@@ -5,7 +5,7 @@ seed, so asking again gives the same and is no new roll.
 """
 
 import random
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
 
 from crucible.goals import CONQUER
@@ -29,7 +29,9 @@ def _lacks(opponent: Opponent, wanted: Sequence[str]) -> int:
     return sum(each not in opponent.seen for each in wanted)
 
 
-def _stand_ins(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, tuple[tuple[str, str], ...]]:
+def _stand_ins(
+    found: Rolled, pool: Pool, seed: str, fitting: Collection[str]
+) -> tuple[Rolled, tuple[tuple[str, str], ...]]:
     offered = {each.civ: each for each in pool.opponents}
     taken = {each.civ for each in found.enemies} | {found.ally}
     stood: list[tuple[str, str]] = []
@@ -37,7 +39,7 @@ def _stand_ins(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, tuple[tupl
     def standing(civ: str, own: Sequence[Chosen]) -> str:
         if civ in offered:
             return civ
-        free = sorted(offered.keys() - taken)
+        free = sorted((offered.keys() & set(fitting)) - taken)  # one of the theme
         if not free:
             raise LapsedError(f"{civ} is not offered any more and no other civilization can stand in.")
         wanted = [found.goal, *(each.id for each in (*found.globals, *own))]
@@ -54,13 +56,13 @@ def _stand_ins(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, tuple[tupl
     return replace(found, enemies=enemies, ally=ally), tuple(stood)
 
 
-def adjusted(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, Changes]:
+def adjusted(found: Rolled, pool: Pool, seed: str, fitting: Collection[str]) -> tuple[Rolled, Changes]:
     """Give the battle with only what is offered today.
 
     Raises:
         LapsedError: a civilization lapsed and none is left to take its place.
     """
-    found, stood = _stand_ins(found, pool, seed)
+    found, stood = _stand_ins(found, pool, seed, fitting)
     known: dict[str, Modifier] = {each.id: each for each in pool.modifiers}
     seen = {each.civ: each.seen for each in pool.opponents}
     computers = [each.civ for each in found.enemies] + ([found.ally] if found.ally else [])

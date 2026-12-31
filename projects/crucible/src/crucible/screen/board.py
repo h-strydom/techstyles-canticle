@@ -2,16 +2,15 @@
 
 from typing import final
 
-from crucible.civs import words as civ_words
 from crucible.civs.load import BadDataError, load
-from crucible.civs.model import Piece
 from crucible.goals import GOALS
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.melee import field_map
-from crucible.melee.model import Chosen, Rolled, Side
+from crucible.melee.model import Chosen, Kind, Rolled, Side
 from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
+from crucible.screen import modifier_words
 from crucible.screen.corners import corners
 from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat, Share
 
@@ -40,28 +39,34 @@ def _much(points: int) -> Much:
     return "a little" if size else ""
 
 
+# Who a modifier that is not yours falls on, as its text says it.
+WHOSE = {Kind.CURSE: "Enemies", Kind.GLOBAL: "Everyone"}
+
+
 @final
 class Cards:
     """Says what a rolled battle holds. The text of a modifier is made from its effects, as that of a piece is."""
 
     def __init__(self, pool: Pool, prices: Prices) -> None:
         self._effects = {each.id: each.effects for each in pool.modifiers}
+        self._whose = {each.id: WHOSE[each.kind] for each in pool.modifiers if each.kind in WHOSE}
         self._prices = prices
-        self._words = civ_words.Words(load())
+        self._catalogue = load()
 
-    def _text(self, chosen: Chosen) -> str:
+    def text(self, chosen: Chosen) -> str:
+        """Say what a modifier does, at its level, and whom it falls on when that is not you alone."""
         effects = self._effects.get(chosen.id, ())
         if not effects:
             return UNSAID
-        piece = Piece("", chosen.id, "bonus", {"normal": effects})
         try:
-            text = self._words.card(piece, "normal")
-        except (BadDataError, KeyError):  # an effect that has no sentence yet
+            text = modifier_words.said(self._catalogue, effects, chosen.level)
+        except (BadDataError, KeyError):  # an effect that has no words yet
             return UNSAID
-        return f"{text}. Level {chosen.level}: {chosen.level} times over." if chosen.level > 1 else text
+        whose = self._whose.get(chosen.id)
+        return f"{text}: {whose}" if whose and any(each.do != "no_woods" for each in effects) else text
 
     def _modifiers(self, chosen: tuple[Chosen, ...], *, lowers: bool) -> tuple[Modifier, ...]:
-        return tuple(Modifier(each.name, self._text(each), _much(each.points), lowers) for each in chosen)
+        return tuple(Modifier(each.name, self.text(each), _much(each.points), lowers) for each in chosen)
 
     def _global(self, chosen: Chosen) -> Modifier:
         return self._modifiers((chosen,), lowers=chosen.points < 0)[0]

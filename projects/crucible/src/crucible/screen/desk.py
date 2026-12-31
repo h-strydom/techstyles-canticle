@@ -14,10 +14,12 @@ from typing import final
 
 from crucible.melee.save import Save
 from crucible.mixing.model import FIRST, Mixing
+from crucible.run.rules import Rules
 from crucible.saves import transfer
 from crucible.saves.shelf import Shelf
 from crucible.screen import choose, shown
 from crucible.screen.melee import Melee
+from crucible.screen.run import RunTable
 from crucible.screen.values import Export, Home, Match, SaveLine
 
 Open = Callable[[Path], Melee]
@@ -32,10 +34,13 @@ def _now() -> str:
 class Desk:
     """The home page, and the table of the save that is open."""
 
-    def __init__(self, shelf: Shelf, table: Open, rows: shown.Rows, *, sample: bool = False) -> None:
+    def __init__(
+        self, shelf: Shelf, table: Open, rows: shown.Rows, *, sample: bool = False, rules: Rules | None = None
+    ) -> None:
         """Take the saves. The one save of before becomes the first, and old deleted ones go."""
         self._shelf, self._table, self._rows, self._sample = shelf, table, rows, sample
         self._tables: dict[str, Melee] = {}
+        self._rules, self._runs = rules, dict[str, RunTable]()
         self._current = ""
         self._lock = threading.RLock()  # the window calls from a thread of its own for each call
         self._said = ""
@@ -58,6 +63,24 @@ class Desk:
         """
         with self._lock:
             return self._of(self._current)
+
+    def run(self) -> RunTable:
+        """Give the Crucible of the open save.
+
+        Raises:
+            KeyError: no save is open, or there are no rules of a run.
+        """
+        with self._lock:
+            if self._current not in self._runs:
+                if self._rules is None:
+                    raise KeyError("There are no rules of a run.")
+                self._runs[self._current] = RunTable(self.table(), self._rules, sample=self._sample)
+            return self._runs[self._current]
+
+    def play_run(self) -> Match:
+        """Take the battle of the run of the open save into the game, unless the battle of another save runs."""
+        with self._lock:
+            return self._alone(self.run().play)
 
     def _save(self, name: str) -> tuple[Save | None, str]:
         if name in self._tables:
@@ -141,6 +164,7 @@ class Desk:
             except OSError as error:
                 return self.home(f"The save could not be deleted: {error}")
             _ = self._tables.pop(name, None)
+            _ = self._runs.pop(name, None)
             if self._current == name:
                 self._current = ""
             return self.home()
@@ -180,7 +204,7 @@ class Desk:
         """Add the save of a text. No save is ever replaced."""
         with self._lock:
             try:
-                save = transfer.read(text)
+                save, left_out = transfer.taken(text)
                 name = shown.free_name(shown.clean_name(save.name) or self._rows.civ(save), self._names())
                 save = replace(save, name=name, played=shown.past(save.played))
                 self._rows.check(save)
@@ -191,7 +215,7 @@ class Desk:
                 return self.home(f"The save could not be written: {error}")
             except (ValueError, KeyError, IndexError, TypeError):
                 return self.home(transfer.DAMAGED)
-            return self.home(f"Added {name}.", added=True)
+            return self.home(f"Added {name}. {left_out}".rstrip(), added=True)
 
     def import_file(self, path: Path | None) -> Home:
         """Add the save of a file that the player chose."""
@@ -210,21 +234,28 @@ class Desk:
         A battle of another save that the game never started gives its place up: the game could not start it any more.
         """
         with self._lock:
-            table = self.table()
-            waiting: list[Melee] = []
-            for name in self._shelf.names():
-                save, _ = self._save(name)
-                if name == self._current or not (save and save.playing):
-                    continue
-                state = self._of(name).match().state
-                if state in ("playing", "void"):
-                    said = f'A battle of "{self._rows.name(save)}" is still out. Open that save, and finish it first.'
-                    return Match("refused", sample=self._sample, title="Not now", lines=(said,))
-                if state == "waiting":
-                    waiting.append(self._of(name))
-            before = table.kept().mark
-            found = table.play()
-            if table.kept().mark != before:
-                for each in waiting:
-                    _ = each.drop()
-            return found
+            return self._alone(self.table().play)
+
+    def _alone(self, play: Callable[[], Match]) -> Match:
+        """Play a battle of the open save, as the game has one place for one."""
+        table = self.table()
+        waiting: list[Melee] = []
+        for name in self._shelf.names():
+            save, _ = self._save(name)
+            if name == self._current or not (save and (save.playing or (save.run and save.run.mark))):
+                continue
+            state = self._of(name).match().state
+            if save.run and save.run.mark:
+                state = "playing"  # a run keeps its place until its own page gives it up
+            if state in ("playing", "void"):
+                said = f'A battle of "{self._rows.name(save)}" is still out. Open that save, and finish it first.'
+                return Match("refused", sample=self._sample, title="Not now", lines=(said,))
+            if state == "waiting":
+                waiting.append(self._of(name))
+        before = table.kept()
+        found = play()
+        after = table.kept()
+        if (after.mark, after.run and after.run.mark) != (before.mark, before.run and before.run.mark):
+            for each in waiting:
+                _ = each.drop()
+        return found

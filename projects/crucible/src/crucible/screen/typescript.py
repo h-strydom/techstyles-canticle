@@ -10,7 +10,7 @@ from pathlib import Path
 from types import NoneType, UnionType
 from typing import Literal, cast, get_args, get_origin, get_type_hints
 
-from crucible.screen import values
+from crucible.screen import run_values, values
 
 TARGET = Path(__file__).parents[3] / "screens" / "src" / "values.ts"
 ROOTS = (
@@ -19,6 +19,7 @@ ROOTS = (
     values.History,
     values.ItemsPage,
     *(values.YourCivs, values.Options),
+    run_values.RunPage,
 )
 NAMED: dict[str, object] = {
     "Much": values.Much,
@@ -28,12 +29,16 @@ NAMED: dict[str, object] = {
     "Level": values.Level,
 }
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
-CHECKS = ("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Options", "Glory", "History", "ItemsPage")
+CHECKS = (
+    *("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Options", "Glory", "History", "ItemsPage"),
+    "RunPage",
+)
 TYPES = (
     *("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export", "Choice", "CivCard", "Shop"),
     *("Offer", "YourCivs", "Place", "Option", "YourCiv", "Level"),
     *("Glory", "Upgrade", "Entry"),
     *("History", "Past", "Figure", "Group", "ItemsPage", "ItemCard"),
+    *("RunPage", "RunBattle", "RunBoon", "RunTheme"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

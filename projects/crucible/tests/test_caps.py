@@ -13,7 +13,7 @@ from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES
 from crucible.give import caps
 from crucible.give.commands import commands
-from crucible.give.model import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift, Lasting
 
 LIMITS = caps.load()
 
@@ -27,7 +27,7 @@ def capped(found: list[Command], *, player: bool = True) -> list[Command]:
 
 
 def total(found: list[Command]) -> float:
-    return sum(each.count if isinstance(each, Gift) else each.value for each in found)
+    return sum(each.count if isinstance(each, Gift) else each.value for each in found if not isinstance(each, Lasting))
 
 
 def together(found: list[Command]) -> float:

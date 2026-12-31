@@ -1,0 +1,78 @@
+/* A run at its start, and calls that answer it, for the tests. */
+import type { RunDoor } from "../src/door.ts";
+import type { Match, RunBattle, RunPage } from "../src/values.ts";
+
+function battle(numeral: string, boss = ""): RunBattle {
+  return {
+    numeral,
+    map: `Map ${numeral}`,
+    map_art: "arabia",
+    goal: "Conquest",
+    goal_text: "Defeat all",
+    signs: [{ name: "Resources: Standard", art: "resources" }],
+    enemies: [{ name: "Goths", art: "goths" }],
+    curses: [{ name: "War Drums", text: "Trains faster", everyone: false }],
+    boss,
+    won: false,
+  };
+}
+
+export const PAGE: RunPage = {
+  sample: false,
+  said: "",
+  theme: {
+    name: "The Horde",
+    art: "conquest",
+    says: "They come in numbers.",
+    always: [
+      { name: "Many", text: "More of them", everyone: false },
+      { name: "Few mines", text: "On every map", everyone: true },
+    ],
+    answers: ["Area damage"],
+  },
+  battles: [battle("I"), battle("II"), battle("III"), battle("IV"), battle("V", "The Warlord")],
+  stage: 0,
+  civ: "Britons",
+  civ_art: "britons",
+  difficulties: ["Easiest", "Hard"],
+  difficulty: 1,
+  fixed: false,
+  held: [],
+  slots: ["After I", "After II"],
+  offer: [],
+  offer_title: "",
+  offer_note: "",
+  note: "One lost battle ends the run. What you won stays.",
+  action: "Start the run",
+  prizes: 0,
+};
+
+export const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
+  state,
+  sample: false,
+  title: state,
+  lines: [],
+  fallen: [],
+  paid: [],
+  wins: null,
+  watch: false,
+  ...more,
+});
+
+export function runDoor(page: RunPage = PAGE, more: Partial<RunDoor> = {}): RunDoor {
+  const shown = async (): Promise<RunPage> => page;
+  const none = async (): Promise<Match> => match("none");
+  return {
+    page: shown,
+    difficulty: shown,
+    pick: shown,
+    claim: shown,
+    play: none,
+    match: none,
+    seen: none,
+    drop: none,
+    takeLoss: none,
+    pretend: none,
+    ...more,
+  };
+}

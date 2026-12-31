@@ -1,0 +1,182 @@
+{
+ "guess": "First guesses, none from a played run. Which civilizations fit is read from their pieces in civs/data/civs; how strong each curse and step is has not been played.",
+ "themes": [
+  {
+   "id": "horde",
+   "name": "The Horde",
+   "says": "Masses of cheap foot soldiers: one is weak, and there is always another.",
+   "holds": ["horde"],
+   "dials": {},
+   "civs": [
+    {"civ": "Goths", "piece": "cheap_infantry", "why": "their infantry is cheaper still"},
+    {"civ": "Vikings", "piece": "tough_infantry", "why": "their infantry takes more blows"},
+    {"civ": "Japanese", "piece": "infantry_rate", "why": "their infantry strikes faster"},
+    {"civ": "Celts", "piece": "infantry_speed", "why": "their infantry marches faster"},
+    {"civ": "Byzantines", "piece": "cheap_trash", "why": "their Spearmen and Skirmishers cost less"},
+    {"civ": "Aztecs", "piece": "military_train", "why": "their soldiers come faster"},
+    {"civ": "Malians", "piece": "barracks_armour", "why": "their Barracks units stand up to arrows"},
+    {"civ": "Bulgarians", "piece": "free_militia", "why": "their Militia line upgrades itself"},
+    {"civ": "Slavs", "piece": "free_barracks_extras", "why": "their Barracks upgrades come free"},
+    {"civ": "Armenians", "piece": "early_infantry", "why": "their infantry is upgraded an age early"},
+    {"civ": "Burmese", "piece": "infantry_attack", "why": "their infantry hits harder"},
+    {"civ": "Malay", "piece": "free_infantry_armour", "why": "their infantry armour comes free"}
+   ],
+   "curses": [
+    [],
+    [{"id": "war_drums", "level": 1}],
+    [{"id": "war_drums", "level": 2}, {"id": "fast_hands", "level": 1}],
+    [{"id": "war_drums", "level": 2}, {"id": "fast_hands", "level": 2}, {"id": "big_cities", "level": 1}],
+    [{"id": "war_drums", "level": 3}, {"id": "fast_hands", "level": 2}, {"id": "big_cities", "level": 1}]
+   ],
+   "boss": {"id": "horde_king", "name": "The Horde King", "goal": "king", "curses": [{"id": "war_drums", "level": 3}, {"id": "hardy_people", "level": 2}]},
+   "answers": [
+    {"kind": "units", "common": true, "text": "Your own infantry and archers with upgrades beat their weaker soldiers one for one"},
+    {"kind": "defence", "common": true, "text": "Walls, towers and Town Centers hold a wave that has little health"},
+    {"kind": "siege", "common": false, "text": "Mangonels and Scorpions hit many at once"},
+    {"kind": "raid", "common": false, "text": "Riders go round the mass and kill Villagers"}
+   ]
+  },
+  {
+   "id": "iron_riders",
+   "name": "Iron Riders",
+   "says": "Heavy cavalry, cheaper than it should be and hard to bring down.",
+   "holds": ["cheap_riders"],
+   "dials": {},
+   "civs": [
+    {"civ": "Franks", "piece": "mounted_hp", "why": "their riders have more health"},
+    {"civ": "Huns", "piece": "stable_work", "why": "their Stables work faster"},
+    {"civ": "Persians", "piece": "knights_vs_archers", "why": "their Knights cut down archers"},
+    {"civ": "Teutons", "piece": "armoured_soldiers", "why": "their soldiers are harder to hurt"},
+    {"civ": "Burgundians", "piece": "cheap_stable_techs", "why": "their Stable upgrades cost less"},
+    {"civ": "Berbers", "piece": "cheap_stable", "why": "their riders cost less"},
+    {"civ": "Magyars", "piece": "cheap_scouts", "why": "their scout cavalry costs less"},
+    {"civ": "Cumans", "piece": "mounted_speed", "why": "their riders are faster"},
+    {"civ": "Mongols", "piece": "tough_scouts", "why": "their Scout line is tougher"},
+    {"civ": "Saracens", "piece": "tough_camels", "why": "their Camels take more blows"},
+    {"civ": "Poles", "piece": "cheap_scout_upgrades", "why": "their scout cavalry upgrades cost less"},
+    {"civ": "Lithuanians", "piece": "fast_spears", "why": "their spearmen and skirmishers keep up with their riders"},
+    {"civ": "Sicilians", "piece": "hardy_soldiers", "why": "their soldiers shrug off bonus damage"}
+   ],
+   "curses": [
+    [],
+    [{"id": "war_horses", "level": 1}],
+    [{"id": "war_horses", "level": 1}, {"id": "iron_barding", "level": 1}],
+    [{"id": "cheap_riders", "level": 2}, {"id": "war_horses", "level": 2}, {"id": "iron_barding", "level": 1}],
+    [{"id": "cheap_riders", "level": 2}, {"id": "war_horses", "level": 2}, {"id": "iron_barding", "level": 2}]
+   ],
+   "boss": {"id": "iron_khan", "name": "The Iron Khan", "goal": "king", "curses": [{"id": "war_drums", "level": 2}, {"id": "fast_hands", "level": 2}]},
+   "answers": [
+    {"kind": "units", "common": true, "text": "Spearmen are cheap and every civilization has them"},
+    {"kind": "defence", "common": true, "text": "Walls and gates keep riders out, and Town Centers cover the Villagers"},
+    {"kind": "siege", "common": true, "text": "Once their riders are spent, Rams take a town that trained little else"},
+    {"kind": "cavalry", "common": false, "text": "Camels, where you have them"}
+   ]
+  },
+  {
+   "id": "rain_of_arrows",
+   "name": "Rain of Arrows",
+   "says": "Archers and Skirmishers in great numbers, shooting further and harder.",
+   "holds": ["cheap_bows"],
+   "dials": {},
+   "civs": [
+    {"civ": "Britons", "piece": "archer_range", "why": "their archers shoot further"},
+    {"civ": "Mongols", "piece": "quick_cavalry_archers", "why": "their mounted archers shoot faster"},
+    {"civ": "Saracens", "piece": "archers_vs_buildings", "why": "their archers hurt buildings"},
+    {"civ": "Ethiopians", "piece": "archer_rate", "why": "their archers shoot faster"},
+    {"civ": "Vietnamese", "piece": "tough_archers", "why": "their archers have more health"},
+    {"civ": "Maya", "piece": "cheap_archers", "why": "their archers cost less"},
+    {"civ": "Italians", "piece": "archer_armour", "why": "their archers wear more armour"},
+    {"civ": "Huns", "piece": "cheap_cavalry_archers", "why": "their mounted archers cost less"},
+    {"civ": "Chinese", "piece": "cheap_techs", "why": "their upgrades to archers cost less"},
+    {"civ": "Japanese", "piece": "cavalry_archer_vs_archers", "why": "their mounted archers win duels of bows"},
+    {"civ": "Koreans", "piece": "cheap_wood_soldiers", "why": "their archers cost less wood"}
+   ],
+   "curses": [
+    [],
+    [{"id": "sharp_arrows", "level": 1}],
+    [{"id": "sharp_arrows", "level": 1}, {"id": "long_bows", "level": 1}],
+    [{"id": "sharp_arrows", "level": 2}, {"id": "long_bows", "level": 1}, {"id": "war_drums", "level": 1}],
+    [{"id": "sharp_arrows", "level": 2}, {"id": "long_bows", "level": 1}, {"id": "war_drums", "level": 2}]
+   ],
+   "boss": {"id": "arrow_queen", "name": "The Arrow Queen", "goal": "king", "curses": [{"id": "war_drums", "level": 3}, {"id": "fast_hands", "level": 2}]},
+   "answers": [
+    {"kind": "units", "common": true, "text": "Skirmishers answer arrows for little wood and food"},
+    {"kind": "siege", "common": true, "text": "Rams take arrows without harm, and end their Archery Ranges"},
+    {"kind": "defence", "common": true, "text": "Towers and Town Centers outshoot archers who come close"},
+    {"kind": "cavalry", "common": false, "text": "Riders who reach the line end it"}
+   ]
+  },
+  {
+   "id": "walls_of_stone",
+   "name": "Walls of Stone",
+   "says": "Every town starts behind walls, and the enemy builds towers that are hard to break.",
+   "holds": ["strong_walls", "cheap_siege"],
+   "dials": {"start": ["palisade", "stone"]},
+   "civs": [
+    {"civ": "Teutons", "piece": "roomy_defences", "why": "their towers hold more"},
+    {"civ": "Byzantines", "piece": "building_hp", "why": "their buildings stand longer"},
+    {"civ": "Japanese", "piece": "yasama", "why": "their towers shoot more arrows"},
+    {"civ": "Chinese", "piece": "great_wall", "why": "their walls and towers are harder to break"},
+    {"civ": "Franks", "piece": "cheap_castles", "why": "their Castles cost less"},
+    {"civ": "Koreans", "piece": "free_armour_and_towers", "why": "their towers upgrade for free"},
+    {"civ": "Inca", "piece": "cheap_stone", "why": "their buildings cost less stone"},
+    {"civ": "Maya", "piece": "cheap_walls", "why": "their walls cost less"},
+    {"civ": "Bulgarians", "piece": "krepost", "why": "they build a second kind of castle"},
+    {"civ": "Sicilians", "piece": "quick_fortifications", "why": "their defences go up fast"},
+    {"civ": "Jurchens", "piece": "cheap_fortifications", "why": "their fortifications cost less"},
+    {"civ": "Celts", "piece": "stronghold", "why": "their Castles and towers shoot faster"},
+    {"civ": "Britons", "piece": "cheap_town_centers", "why": "their Town Centers cost less"}
+   ],
+   "curses": [
+    [],
+    [{"id": "stone_stores", "level": 1}],
+    [{"id": "stone_stores", "level": 1}, {"id": "cheap_towers", "level": 1}],
+    [{"id": "stone_stores", "level": 2}, {"id": "cheap_towers", "level": 1}, {"id": "watchful_towers", "level": 1}],
+    [{"id": "stone_stores", "level": 2}, {"id": "cheap_towers", "level": 1}, {"id": "watchful_towers", "level": 2}, {"id": "strong_walls", "level": 2}]
+   ],
+   "boss": {"id": "warden", "name": "The Warden", "goal": "raze", "curses": [{"id": "strong_walls", "level": 2}, {"id": "war_drums", "level": 2}]},
+   "answers": [
+    {"kind": "siege", "common": true, "text": "Rams and other siege cost less for everybody here"},
+    {"kind": "economy", "common": true, "text": "Behind your own walls you can boom and come with a larger army"},
+    {"kind": "raid", "common": true, "text": "Villagers who build outside the walls are yours to catch"},
+    {"kind": "units", "common": false, "text": "Trebuchets outreach every tower"}
+   ]
+  },
+  {
+   "id": "lean_years",
+   "name": "Lean Years",
+   "says": "Few mines and little food on every map: every unit counts.",
+   "holds": [],
+   "dials": {"mines": ["few"], "food": ["little"], "middle": ["wood"]},
+   "civs": [
+    {"civ": "Byzantines", "piece": "cheap_trash", "why": "their Spearmen and Skirmishers need little"},
+    {"civ": "Japanese", "piece": "cheap_drop_sites", "why": "their drop sites cost less"},
+    {"civ": "Mongols", "piece": "hunters", "why": "their hunters work faster"},
+    {"civ": "Britons", "piece": "shepherds", "why": "their shepherds work faster"},
+    {"civ": "Franks", "piece": "foragers", "why": "their foragers work faster"},
+    {"civ": "Chinese", "piece": "extra_villagers", "why": "they start with more Villagers"},
+    {"civ": "Turks", "piece": "gold_miners", "why": "their miners bring more gold"},
+    {"civ": "Celts", "piece": "lumberjacks", "why": "their lumberjacks work faster"},
+    {"civ": "Teutons", "piece": "cheap_farms", "why": "their farms cost less"},
+    {"civ": "Vikings", "piece": "free_wheelbarrow", "why": "their carts come free"},
+    {"civ": "Slavs", "piece": "busy_farmers", "why": "their farmers work faster"},
+    {"civ": "Poles", "piece": "folwark", "why": "their mill takes in farm food at once"},
+    {"civ": "Huns", "piece": "no_houses", "why": "they build no Houses"}
+   ],
+   "curses": [
+    [],
+    [{"id": "full_purses", "level": 1}],
+    [{"id": "full_purses", "level": 1}, {"id": "fast_hands", "level": 1}],
+    [{"id": "full_purses", "level": 2}, {"id": "fast_hands", "level": 2}, {"id": "war_drums", "level": 1}],
+    [{"id": "full_purses", "level": 3}, {"id": "fast_hands", "level": 2}, {"id": "war_drums", "level": 2}]
+   ],
+   "boss": {"id": "miser", "name": "The Miser", "goal": "raze", "curses": [{"id": "full_purses", "level": 3}, {"id": "war_drums", "level": 3}]},
+   "answers": [
+    {"kind": "units", "common": true, "text": "Spearmen and Skirmishers cost no gold"},
+    {"kind": "raid", "common": true, "text": "An early raid on their farms hurts more than anywhere"},
+    {"kind": "economy", "common": true, "text": "Farms, trade at the Market and relics outlast their purses"},
+    {"kind": "defence", "common": true, "text": "Hold until what they started with is spent"}
+   ]
+  }
+ ]
+}

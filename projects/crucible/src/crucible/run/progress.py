@@ -1,29 +1,32 @@
 """What the player does with a run, and what a result changes. Each takes a save and gives the new one.
 
 A run that is due stays due until it has ended. No result, no change: a fault of ours costs neither a battle nor a
-run. Lost battles end the run, as many as `data/run.json` says, and what was won before stays paid.
+run. A lost battle ends a run that has no life left, and what was won before stays paid.
 """
 
+import random
 from dataclasses import replace
 
 from crucible.battle import new_mark
 from crucible.feats import pay as feats
+from crucible.melee import items
 from crucible.melee.glory import with_upgrades
-from crucible.melee.model import Item, Rolled
+from crucible.melee.model import Enemy, Item, Rolled
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.prices import DIFFICULTIES
-from crucible.melee.progress import Result
+from crucible.melee.progress import Result, which
 from crucible.melee.purse import paid_into
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours, yours
 from crucible.mixing.have import main_civ
 from crucible.mixing.model import Mixing
-from crucible.run.deal import deal
+from crucible.run.deal import anew, deal, fault, keeping_maps
 from crucible.run.lapsed import Changes, LapsedError, adjusted
 from crucible.run.model import Run
-from crucible.run.picks import cards, taken, with_boons
+from crucible.run.picks import cards, picked, with_boons
 from crucible.run.rules import Rules
+from crucible.run.wild import GREEDY
 
 
 def _run(save: Save) -> Run:
@@ -41,12 +44,14 @@ def open_run(save: Save, rules: Rules, seed: int) -> Save:
     """
     if save.run is not None:
         return save
+    if save.prizes:
+        raise ValueError("Pick your item of the last run first.")
     if save.runs < 1:
         raise ValueError("No run is due. Wins in the Grand Melee open one.")
     if rules.pool.test:
         raise NothingToOfferError("Test data was not seen in the game.")
-    battles, boss = deal(rules, seed)
-    return replace(save, run=Run(seed=seed, boss=boss, battles=battles))
+    theme, battles = deal(rules, seed)
+    return replace(save, run=Run(seed=seed, theme=theme.id, battles=battles, upgrades=dict(save.upgrades)))
 
 
 def set_difficulty(save: Save, difficulty: str) -> Save:
@@ -59,7 +64,8 @@ def set_difficulty(save: Save, difficulty: str) -> Save:
     if run.started or difficulty not in DIFFICULTIES:
         raise ValueError(f"The difficulty of this run cannot be set to {difficulty}.")
     battles = tuple(replace(each, difficulty=difficulty) for each in run.battles)
-    return replace(save, run=replace(run, battles=battles))
+    all_in = 0 if difficulty == DIFFICULTIES[-1] else run.all_in  # nothing is one step above the highest
+    return replace(save, run=replace(run, battles=battles, all_in=all_in))
 
 
 def _own_civilization(mixing: Mixing) -> Mixing:
@@ -68,10 +74,42 @@ def _own_civilization(mixing: Mixing) -> Mixing:
     return replace(mixing, civ=civ, mixes=(mixing.of(civ),), beaten={}, unlocked=(), main="")
 
 
-def play(save: Save) -> Save:
+def _worn(save: Save, rules: Rules) -> tuple[tuple[str, str], ...]:
+    """Give the items that are worn, each with its rarity."""
+    return items.in_battle(items.load(), rules.items, save.owned, save.worn)
+
+
+def make_sure(save: Save, rules: Rules) -> Save:
+    """Roll the next battle anew inside its theme when it cannot be made, at no cost.
+
+    When none of the others can be made either, the run ends and stays due.
+    """
+    run = _run(save)
+    found, mine, _ = as_played(save, rules)
+    if not fault(rules, found, mine):
+        return save
+    theme = next(each for each in rules.themes if each.id == run.theme)
+    others = anew(rules, theme, run.battles[run.stage], run.stage, run.seed)
+    for battle in keeping_maps(run.battles, run.stage, others):
+        kept = replace(battle, enemies=tuple(_unstruck(each, run.struck) for each in battle.enemies))
+        battles = (*run.battles[: run.stage], kept, *run.battles[run.stage + 1 :])
+        redone = run.redone if run.stage in run.redone else (*run.redone, run.stage)
+        other = replace(save, run=replace(run, battles=battles, redone=redone))
+        found, mine, _ = as_played(other, rules)
+        if not fault(rules, found, mine):
+            return other
+    return replace(save, run=None)
+
+
+def _unstruck(enemy: Enemy, struck: tuple[str, ...]) -> Enemy:
+    return replace(enemy, curses=tuple(each for each in enemy.curses if each.id not in struck))
+
+
+def play(save: Save, rules: Rules) -> Save:
     """Take the next battle of the run into the game, or the same one once more. The first time starts the run.
 
-    Each load gets a mark of its own, so an earlier one that is still open counts for nothing.
+    Each load gets a mark of its own, so an earlier one that is still open counts for nothing. A battle that cannot be
+    made is rolled anew first, see `make_sure`.
 
     Raises:
         ValueError: there is no open run, a card waits to be picked, or a Grand Melee battle is out.
@@ -81,9 +119,15 @@ def play(save: Save) -> Save:
         raise ValueError("A battle of the Grand Melee is out. Finish or give up that one first.")
     if run.cards:
         raise ValueError("Pick a card first.")
+    save = make_sure(save, rules)
+    if save.run is None:
+        return save
+    run = save.run
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
+    worn = run.worn if run.started else _worn(save, rules)
     started = save.runs_started + (not run.started)
-    return replace(save, runs_started=started, run=replace(run, started=True, mixing=mixing, mark=new_mark()))
+    after = replace(run, started=True, mixing=mixing, worn=worn, mark=new_mark())
+    return replace(save, runs_started=started, run=after)
 
 
 def drop(save: Save) -> Save:
@@ -103,8 +147,14 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     run = _run(save)
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
     battle = with_boons(run.battles[run.stage], run)
-    found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}")
-    return found, with_upgrades(yours(mixing, rules.stock), save), changes
+    battle = replace(battle, difficulty=asked(run, battle.difficulty))
+    if run.all_in == run.stage + 1:
+        battle = replace(battle, difficulty=raised(battle.difficulty))
+    theme = next((each for each in rules.themes if each.id == run.theme), None)
+    found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}", theme.civs if theme else ())
+    worn = run.worn if run.started else _worn(save, rules)
+    mine = with_upgrades(yours(mixing, rules.stock), save)
+    return found, replace(mine, effects=items.effects_of(items.load(), worn)), changes
 
 
 def withdraw(save: Save, rules: Rules) -> Save:
@@ -121,14 +171,34 @@ def withdraw(save: Save, rules: Rules) -> Save:
     return save
 
 
-def pick(save: Save, stage: int, place: int) -> Save:
+def pick(save: Save, stage: int, place: int, rules: Rules) -> Save:
     """Take one of the cards that wait after `stage` wins. A pick for another stage changes nothing."""
     run = save.run
     if run is None or stage != run.stage or not 0 <= place < len(run.cards):
         return save
-    card = run.cards[place]
-    mixing = taken(run.mixing, card) if card.piece else run.mixing
-    return replace(save, run=replace(run, mixing=mixing, cards=(), picks=(*run.picks, card)))
+    return replace(save, run=picked(rules, run, place))
+
+
+def claim(save: Save, place: int, rules: Rules) -> Save:
+    """Take one of the items that wait at the end of a run. Without one that waits, nothing changes."""
+    if not 0 <= place < len(save.prizes):
+        return save
+    rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place])], rules.items, 0)
+    return feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=()))
+
+
+def raised(difficulty: str) -> str:
+    """Give the difficulty one step higher, or the highest."""
+    return DIFFICULTIES[min(DIFFICULTIES.index(difficulty) + 1, len(DIFFICULTIES) - 1)]
+
+
+def _greedy(run: Run) -> bool:
+    return any(each.id == GREEDY for each in run.picks)
+
+
+def asked(run: Run, difficulty: str) -> str:
+    """Give the difficulty of a battle with the price of Greedy, which holds for every battle that is left."""
+    return raised(difficulty) if _greedy(run) else difficulty
 
 
 def _share(rewards: list[Reward], percent: int) -> list[Reward]:
@@ -140,28 +210,52 @@ def _ended(save: Save) -> Save:
     return replace(save, run=None, runs=save.runs - 1)
 
 
+def _cleared(save: Save, run: Run, item: Item, rules: Rules, rewards: list[Reward]) -> tuple[Save, list[Reward]]:
+    """End a run that was won: Crowns, and an item or the pick of one."""
+    count = rules.run.allowed(run.upgrades, "items")
+    crowns = Reward("crowns", rules.run.crowns[item.difficulty])
+    if count == 1:
+        drawn, owned = which(save, [*rewards, Reward("item", 1, item=item)], rules.items, len(rewards))
+        rewards = [*drawn, crowns]
+        return _ended(replace(paid_into(save, rewards), owned=owned)), rewards
+    rewards.append(crowns)
+    rng = random.Random(f"{run.seed}:items")
+    prizes = (item, *(replace(item, seed=rng.randrange(1, 10**9)) for _ in range(count - 1)))
+    return replace(_ended(paid_into(save, rewards)), prizes=prizes), rewards
+
+
+def _paid(run: Run, result: Result, rules: Rules) -> tuple[Rolled, list[Reward]]:
+    """Give the battle that pays and its pay. All In doubles it, when it was played one step higher."""
+    battle = run.battles[run.stage]
+    battle = replace(battle, difficulty=asked(run, battle.difficulty))
+    played = result.difficulty if result.difficulty in DIFFICULTIES else ""
+    twice = run.all_in == run.stage + 1 and bool(played)
+    twice = twice and DIFFICULTIES.index(played) >= DIFFICULTIES.index(raised(battle.difficulty))
+    if played and not twice:  # it is chosen in the game, and the pay follows what was played
+        battle = replace(battle, difficulty=played)
+    full = won(battle, rules.prices) if result.won else lost(battle, rules.prices, defeated=result.defeated)
+    rewards = _share(full, rules.run.pay_percent)
+    if twice:
+        rewards = [each if each.item else replace(each, amount=2 * each.amount) for each in rewards]
+    return battle, rewards
+
+
 def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]]:
     """Count a result of the run's battle once, and pay it with the feats that it reaches."""
     run = save.run
     if run is None or not run.mark or result.mark != run.mark:
         return save, []
-    battle = run.battles[run.stage]
-    if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
-        battle = replace(battle, difficulty=result.difficulty)
+    battle, rewards = _paid(run, result, rules)
     if not result.won:
-        full = lost(battle, rules.prices, defeated=result.defeated)
-        rewards = _share(full, rules.run.pay_percent)
         paid = paid_into(save, rewards)
-        if run.lost + 1 >= rules.run.losses_to_end:
+        if run.lost >= rules.run.allowed(run.upgrades, "lives"):
             return feats.paid(_ended(paid)), rewards
         return feats.paid(replace(paid, run=replace(run, lost=run.lost + 1, mark=0))), rewards
-    rewards = _share(won(battle, rules.prices), rules.run.pay_percent)
     easiest = min(run.easiest or battle.difficulty, battle.difficulty, key=DIFFICULTIES.index)
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
-        rewards.append(Reward("item", 1, item=Item(run.seed, easiest, battle.potential)))
-        rewards.append(Reward("crowns", rules.run.crowns[easiest]))
-        ended = replace(_ended(paid_into(save, rewards)), runs_finished=save.runs_finished + 1)
-        return feats.paid(ended), rewards
-    after = replace(after, cards=cards(rules, after))
+        cleared, rewards = _cleared(save, after, Item(run.seed, easiest, battle.potential), rules, rewards)
+        return feats.paid(replace(cleared, runs_finished=save.runs_finished + 1)), rewards
+    dealt = cards(rules, after)
+    after = replace(after, cards=dealt, more=1 if _greedy(after) and dealt else 0)
     return feats.paid(paid_into(replace(save, run=after), rewards)), rewards

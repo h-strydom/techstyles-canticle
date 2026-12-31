@@ -157,22 +157,24 @@ With one Villager, a House (25 seconds), a Barracks (50) and a Castle (200) go u
 
 ## The Crucible
 
-The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).
+The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` and `screens/src/run/`; The Crucible is in the menu from the time that the first run opened. While no theme is whole, neither the menu entry nor the count of wins toward a run is shown; wins are counted all the same. A run uses the rolls, the worth, the pay, the modifiers, the pieces and the save of the rest. Why it is built this way: [decision 0039](../../standards/decisions/0039-crucible-run.md).
 
 | What | How |
 |---|---|
 | Due | Every 3 wins in the Grand Melee. It stays due until the run has ended, whatever happens to the program |
-| Open | Five battles are rolled from one seed and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started |
-| Battles | Each weighs at least a tenth more than the one before. From a duel to four players. The second and the fourth take a possibility, the last holds the boss |
-| Boss | The Horde King: kill every enemy King. His army costs much less and is weaker |
-| Rules | No Castles, stables, archery ranges, monasteries, siege workshops, walls, markets or trees. Each is for everyone, and names the other plan that it asks for. No walls is only dealt where nobody starts walled. No trees is only dealt on Arabia and on Golden Pit without wood in the middle, never with No Markets, and everybody starts with 1000 wood, a guess |
-| Pick | After each won battle but the last, 1 of 3 Boons and pieces, for this run only. One card is a Boon when there is one. A Boon that all later battles have is no card |
-| Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
+| Theme | One for the whole run, shown before anything is locked in: The Horde, Iron Riders, Rain of Arrows, Walls of Stone or Lean Years. It names the enemy civilizations, what holds in all five, what each battle adds, the boss and the answers. All of it is in [`run/data/themes.json`](src/crucible/run/data/themes.json); see [decision 0051](../../standards/decisions/0051-crucible-a-run-has-one-theme.md) |
+| Open | Five battles are built from one seed and the theme, and stay as they are, so all of them can be seen. The difficulty can be set until the first battle is started. From then on your civilisation and your items are fixed; Prepare on the page leads to them before that |
+| Battles | Each weighs at least a tenth more than the one before. From a duel to four players, all enemies on one side. Nothing of an earlier battle is gone or weaker in a later one. A map comes at most twice, and not twice in a row where another is possible |
+| Boss | Of the theme, in the last battle, with a goal and curses of his own |
+| Pick | After each won battle but the last, 1 of 3 boons, for this run only. A boon is common or wild; a wild one takes something for what it gives, is in about every second pick, never two: [decision 0058](../../standards/decisions/0058-crucible-wild-boons.md). All you get from boons, pieces and rules lowers a price by 80% at most |
+| Loss | One lost battle ends a run that has no life left. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
 | Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
 | One at a time | While a battle of the run is out, none of the Grand Melee can be started, and the other way round |
-| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played, and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
+| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played (drawn from the items that are offered, else Shards), and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
 
-The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
+The Crown upgrades of a run are in `run/crown.py`, what each level allows in `run/data/run.json`, and all are at level 0: lives, swapped maps, another theme, struck curses, more boons to pick from, a boon before the first battle, banned boons, several items at the end, and All In, which doubles the pay of one battle that is played one difficulty higher.
+
+The numbers are in `run/data/run.json` and are guesses. A theme is offered when its curses, its boss and enough of its civilizations were seen; `run.rules.missing` says what each still lacks.
 
 **Not built:** rules that the game cannot be given today (no gold or stone, only Monks, faster building), what only the Crucible pays, and lasting upgrades for the picks.
 
@@ -324,7 +326,7 @@ uv run python -m crucible.melee.seen make Franks Goths --out FOLDER     # these,
 uv run python -m crucible.melee.seen read FOLDER/canticle-melee-1.plan.json PROFILE/canticle-melee-1.xsdat --game 101.103.57257
 ```
 
-Copy a scenario into `resources/_common/scenario` of the player's folder, start it in Single Player on Hard, and watch nothing: the chat says "Seen: the modifiers are read" after some seconds, the minute every five minutes, and "Seen: done" after 26 minutes of the game. Then leave, and keep `profile/canticle-melee-1.xsdat`. `read` needs the plan that was written with the scenario. When a trap passed or the match was left early, it keeps the numbers as `proofs/melee-NUMBER-not-judged.json` and writes no proof. It writes the record to `proofs/` and the proofs into `melee/data/pool.json`. Commit both.
+Copy a scenario into `resources/_common/scenario` of the player's folder, start it in Single Player on Hard, and watch nothing: the chat says "Seen: the modifiers are read" after some seconds, the minute every five minutes, and "Seen: done" after 26 minutes of the game. Then leave, and keep `profile/canticle-melee-1.xsdat`. `make --boons` writes the matches that show the common boons, all but the three of the battle matches, and `make --wild` the one of the wild boons: nobody plays, and each is done after some seconds. `read` needs the plan that was written with the scenario. When a trap passed or the match was left early, it keeps the numbers as `proofs/melee-NUMBER-not-judged.json` and writes no proof. It writes the record to `proofs/` and the proofs into `melee/data/pool.json`. Commit both.
 
 ## Start it
 
@@ -384,7 +386,7 @@ Every battle with a result stays in the save, in `battles`, the oldest first, an
 
 The report holds the numbers (`report_numbers.py` lists them, and the script gets its lines from that list) and, for up to 120 minutes, each player's population, military population and resources gathered. A battle that was taken as a loss keeps what was last told. One that was given up keeps nothing.
 
-**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), and who killed a King (only when each player lost his last). The Crucible run has no screen, so its battles are not recorded.
+**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), and who killed a King (only when each player lost his last). A battle of a Crucible run is not recorded.
 
 ## Items
 

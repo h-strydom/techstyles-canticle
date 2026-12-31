@@ -1,0 +1,4 @@
+[
+ {"id": "greedy", "name": "Greedy", "gives": "2 boons after every win", "costs": "+1 difficulty: every battle that is left"},
+ {"id": "trade_in", "name": "Trade-In", "gives": "3 boons to pick, now", "costs": "1 boon of yours, drawn at random"}
+]

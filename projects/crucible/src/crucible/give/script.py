@@ -1,10 +1,10 @@
 """Writes the XS that gives players their pieces. A battle and the test bench put the same text in their scenario."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import cast
 
 from crucible.give.commands import RAISE
-from crucible.give.model import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift, Lasting
 
 GIFTS_IN_A_ROW = 20
 _PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
@@ -21,7 +21,72 @@ def _tile(at: Start, number: int) -> tuple[int, int]:
     return at[number % len(at)]
 
 
+# A unit without a cost reads -1. A cost below that is a discount that came after the price was moved.
+COST = [
+    "float crucibleCost(int p = 1, int unit = 0, int what = 0) {",
+    "    float v = 0.0;",
+    "    v = v + xsGetObjectAttribute(p, unit, what);",
+    "    if ((v > -1.001) && (v < -0.999)) {",
+    "        return (0.0);",
+    "    }",
+    "    return (v);",
+    "}",
+]
+GOLD = [
+    "void crucibleGold(int p = 1, int unit = 0) {",
+    "    float food = crucibleCost(p, unit, cFoodCost);",
+    "    float wood = crucibleCost(p, unit, cWoodCost);",
+    "    float stone = crucibleCost(p, unit, cStoneCost);",
+    "    float rest = food + wood + stone;",
+    "    if (rest != 0.0) {",
+    "        float gold = crucibleCost(p, unit, cGoldCost) + rest;",
+    "        xsEffectAmount(cSetAttribute, unit, cFoodCost, 0.0, p);",
+    "        xsEffectAmount(cSetAttribute, unit, cWoodCost, 0.0, p);",
+    "        xsEffectAmount(cSetAttribute, unit, cStoneCost, 0.0, p);",
+    "        xsEffectAmount(cSetAttribute, unit, cGoldCost, gold, p);",
+    "    }",
+    "}",
+]
+
+
+# The gold of a unit goes into the one that it costs most of beside it, and into food where it costs nothing else.
+NO_GOLD = [
+    "void crucibleNoGold(int p = 1, int unit = 0) {",
+    "    float gold = crucibleCost(p, unit, cGoldCost);",
+    "    if (gold != 0.0) {",
+    "        float most = crucibleCost(p, unit, cFoodCost);",
+    "        int into = cFoodCost;",
+    "        if (crucibleCost(p, unit, cWoodCost) > most) {",
+    "            most = crucibleCost(p, unit, cWoodCost);",
+    "            into = cWoodCost;",
+    "        }",
+    "        if (crucibleCost(p, unit, cStoneCost) > most) {",
+    "            into = cStoneCost;",
+    "        }",
+    "        float sum = crucibleCost(p, unit, into) + gold;",
+    "        xsEffectAmount(cSetAttribute, unit, cGoldCost, 0.0, p);",
+    "        xsEffectAmount(cSetAttribute, unit, into, sum, p);",
+    "    }",
+    "}",
+]
+
+
+def moves(how: Iterable[str]) -> list[str]:
+    """Give the functions that these ways of lasting commands call."""
+    used = set(how)
+    if not used & {"gold", "no_gold"}:
+        return []
+    return [*COST, *(GOLD if "gold" in used else []), *(NO_GOLD if "no_gold" in used else [])]
+
+
 def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
+    if isinstance(command, Lasting):
+        if command.how == "off":
+            return [f"xsEffectAmount(cEnableObject, {command.unit}, cAttributeDisable, 0.000000, {player});"]
+        if command.how == "nothing":
+            return [f"xsEffectAmount(cModResource, {command.unit}, cAttributeSet, 0.000000, {player});"]
+        move = "crucibleGold" if command.how == "gold" else "crucibleNoGold"
+        return [f"{move}({player}, {command.unit});"]
     if isinstance(command, Change):
         value = f"{command.value:.6f}"
         if command.effect == RAISE:
@@ -43,13 +108,23 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], 
     flags: list[str] = []
     functions: list[str] = []
     steps: list[str] = []
+    kept: list[str] = []
     for player, all_of_his in sorted(gifts.items()):
         given = 0
         for age in sorted({each.age for each in all_of_his}):
             flag = f"crucibleGiven{player}Age{age}"
             flags.append(f"bool {flag} = false;")
             body: list[str] = []
-            for each in (c for c in all_of_his if c.age == age):
+            lasting = [c for c in all_of_his if c.age == age and isinstance(c, Lasting)]
+            if lasting:
+                name = f"crucibleKeep{player}Age{age}"
+                parts = range(0, len(lasting), _PER_FUNCTION)
+                for part, first in enumerate(parts):
+                    lines = [t for c in lasting[first : first + _PER_FUNCTION] for t in line(c, player, (0, 0), 0)]
+                    functions += [f"void {name}Part{part}() {{", *(f"    {one}" for one in lines), "}"]
+                kept += [f"        if ({flag}) {{", *(f"            {name}Part{n}();" for n in range(len(parts)))]
+                kept.append("        }")
+            for each in (c for c in all_of_his if c.age == age and not isinstance(c, Lasting)):
                 body += line(each, player, starts[player], given)
                 given += each.count if isinstance(each, Gift) else 0
             condition = f"({flag} == false) && (xsPlayerAttribute({player}, cAttributeCurrentAge) >= {age}.0)"
@@ -61,5 +136,10 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], 
                 steps.append(f"        {name}();")
             steps.append("    }")
     rule = ["rule crucibleGive", "    active", "    highFrequency", "{"]
-    rule += [f"    if (xsGetGameTime() < {at_second}) {{", "        return;", "    }", *steps, "}"]
-    return "\n".join([*flags, "", *functions, *rule, ""])
+    rule += [f"    if (xsGetGameTime() < {at_second}) {{", "        return;", "    }", *steps]
+    if kept:
+        flags.append("int crucibleKeptAt = -1;")
+        rule += ["    if (xsGetGameTime() != crucibleKeptAt) {", "        crucibleKeptAt = xsGetGameTime();"]
+        rule += [*kept, "    }"]
+    how = (c.how for each in gifts.values() for c in each if isinstance(c, Lasting))
+    return "\n".join([*flags, "", *moves(how), *functions, *rule, "}", ""])

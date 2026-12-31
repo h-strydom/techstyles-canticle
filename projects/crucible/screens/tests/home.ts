@@ -1,5 +1,6 @@
 /* A home page with one save, and calls that answer it, for the tests of what comes after it. */
 import type { Door } from "../src/door.ts";
+import { runDoor } from "./run-door.ts";
 import type { Choice, Glory, Home, Offer, SaveLine, Shop, Upgrade } from "../src/values.ts";
 
 export const SAVE: SaveLine = {
@@ -104,6 +105,7 @@ export function saveCalls(): SaveCalls {
   const home = async (): Promise<Home> => HOME;
   const open = async (): Promise<Home> => ({ ...HOME, opened: true });
   return {
+    run: runDoor(),
     home,
     civs: async () => CHOICE,
     store: async () => SHOP,

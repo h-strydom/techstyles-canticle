@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 
 from crucible.civs.load import shipped
-from crucible.civs.model import Effect
+from crucible.civs.model import Effect, Piece
+from crucible.give.later import units_of
 from crucible.give.model import Command
 from crucible.melee.fought import Swapped
 from crucible.mixing.gifts import gifts
@@ -43,11 +44,21 @@ def yours(mixing: Mixing, stock: Stock | None) -> Yours:
     return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps)
 
 
+def _own_unit(civ: str) -> Piece | None:
+    return next((each for each in shipped().pieces.values() if each.civ == civ and each.slot == "unit"), None)
+
+
+def castle_units(mine: Yours) -> tuple[str, ...]:
+    """Give what stands in your unit slot where the mix fills it, both forms, or nothing where it is your own."""
+    own = _own_unit(mine.civ)
+    swap = next((each for each in mine.swaps if own and each.base == own.key), None)
+    return units_of(shipped().pieces[swap.piece], swap.version) if swap else ()
+
+
 def castle_unit(mine: Yours) -> str:
     """Name the unique unit that your Castle trains, the swapped one if it is, or nothing."""
-    pieces = shipped().pieces
-    own = next((each for each in pieces.values() if each.civ == mine.civ and each.slot == "unit"), None)
+    own = _own_unit(mine.civ)
     if own is None:
         return ""
-    key = next((each.piece for each in mine.swaps if each.base == own.key), own.key)
-    return pieces[key].versions["normal"][0].on[0]
+    swapped = castle_units(mine)
+    return swapped[0] if swapped else own.versions["normal"][0].on[0]

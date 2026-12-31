@@ -102,6 +102,7 @@ class Wins:
     words: str
     tip: str
     runs: int
+    crucible: bool  # whether the menu has The Crucible: from the time that the first run opened
 
 
 @dataclass(frozen=True)

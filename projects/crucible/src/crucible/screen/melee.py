@@ -45,10 +45,12 @@ class Melee:
         sample: bool = False,
         draw: Draw = draw_seed,
         stock: Stock | None = None,  # what of mixing was seen
-        items: tuple[Item, ...] = (),  # those that can be drawn and worn
+        items: tuple[Item, ...] = (),  # those that can be drawn and worn,
+        runs: bool = False,  # whether a run can be filled from what was seen
     ) -> None:
         self._session, self._pool, self._prices, self._path = session, pool, prices, path
         self._sample, self._stock, self._items = sample, stock, items
+        self._runs = runs  # without it nothing speaks of runs
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
         self._unwritten = ""  # why the last write failed
@@ -103,6 +105,16 @@ class Melee:
             self._unwritten = f"Your save could not be written: {error}"
         else:
             self._unwritten = ""
+
+    @property
+    def session(self) -> Session:
+        """The one wait for the game of this save."""
+        return self._session
+
+    def keep(self, save: Save) -> None:
+        """Hold and write the save as a Crucible run changed it."""
+        with self._lock:
+            self._keep(save)
 
     def kept(self) -> Save:
         """Give the save as it is now."""
@@ -241,7 +253,7 @@ class Melee:
             notice=self._unwritten or self._notice,
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
-            wins=result.wins(self._save, self._prices) if result.RUNS_SHOWN else None,
+            wins=result.wins(self._save, self._prices) if self._runs else None,
             own=self._own(),
             board=self._cards.board(found, self._save.dry, items=self._more()) if found else None,
             empty="" if found else self._empty,
@@ -403,7 +415,8 @@ class Melee:
         after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
         self._fought = before.playing
-        self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)
+        marks = result.wins(after, self._prices) if self._runs else None
+        self._end = result.ended(before, after, rewards, marks, sample=self._sample, played=said.difficulty)
         return self._end
 
     def pretend(self, outcome: Pretended) -> Match:

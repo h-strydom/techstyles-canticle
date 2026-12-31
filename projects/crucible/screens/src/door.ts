@@ -15,12 +15,14 @@ import {
   isItemsPage,
   isMatch,
   isOptions,
+  isRunPage,
   isScreen,
   isShop,
   isYourCivs,
   type Match,
   type Option,
   type Pretended,
+  type RunPage,
   type Screen,
   type Shop,
   type YourCivs,
@@ -35,6 +37,7 @@ declare global {
 }
 
 export interface Door {
+  run: RunDoor;
   home: () => Promise<Home>;
   civs: () => Promise<Choice>;
   newGame: (civ: string) => Promise<Home>;
@@ -78,6 +81,20 @@ export interface Door {
   improve: (place: string) => Promise<YourCivs>;
 }
 
+/* What the page of a Crucible run asks. */
+export interface RunDoor {
+  page: () => Promise<RunPage>;
+  difficulty: (at: number) => Promise<RunPage>;
+  pick: (stage: number, place: number) => Promise<RunPage>;
+  claim: (place: number) => Promise<RunPage>;
+  play: () => Promise<Match>;
+  match: () => Promise<Match>;
+  seen: () => Promise<Match>;
+  drop: () => Promise<Match>;
+  takeLoss: () => Promise<Match>;
+  pretend: (outcome: Pretended) => Promise<Match>;
+}
+
 /* pywebview puts its calls into the page a moment after it is loaded, and then says so. */
 function ready(): Promise<void> {
   return new Promise((done) => {
@@ -104,7 +121,20 @@ export function openDoor(): Door {
     last = reply.catch(() => undefined);
     return reply;
   }
+  const run: RunDoor = {
+    page: () => ask("run_page", isRunPage),
+    difficulty: (at) => ask("run_difficulty", isRunPage, at),
+    pick: (stage, place) => ask("run_pick", isRunPage, stage, place),
+    claim: (place) => ask("run_claim", isRunPage, place),
+    play: () => ask("run_play", isMatch),
+    match: () => ask("run_match", isMatch),
+    seen: () => ask("run_seen", isMatch),
+    drop: () => ask("run_drop", isMatch),
+    takeLoss: () => ask("run_take_loss", isMatch),
+    pretend: (outcome) => ask("run_pretend", isMatch, outcome),
+  };
   return {
+    run,
     home: () => ask("home", isHome),
     civs: () => ask("civs", isChoice),
     newGame: (civ) => ask("new_game", isHome, civ),

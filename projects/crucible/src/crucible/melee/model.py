@@ -84,3 +84,4 @@ class Rolled(Record):
     globals: tuple[Chosen, ...] = ()
     boons: tuple[Chosen, ...] = ()
     goal: str = CONQUER.id
+    dials: tuple[tuple[str, str], ...] = ()  # of its map, where not left to the seed

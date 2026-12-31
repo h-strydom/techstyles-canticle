@@ -30,7 +30,7 @@ def told(
     result = progress.Result(before.mark, won, (False,) * len(rolled.enemies), players=players)
     after, rewards = progress.settle(before, result, PRICES)
     after = replace(after, feats_paid=reached or {})
-    return ended(before, after, rewards, PRICES, sample=False)
+    return ended(before, after, rewards, None, sample=False)
 
 
 def test_the_result_says_who_took_whose_king() -> None:

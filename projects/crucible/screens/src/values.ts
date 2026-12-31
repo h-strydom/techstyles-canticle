@@ -20,6 +20,7 @@ const isWins = record({
   words: text,
   tip: text,
   runs: count,
+  crucible: flag,
 });
 
 const isOwn = record({
@@ -377,3 +378,68 @@ export type Option = Checked<typeof isOption>;
 export const isOptions = record({
   options: list(isOption),
 });
+
+const isRunModifier = record({
+  name: text,
+  text: text,
+  everyone: flag,
+});
+
+const isRunTheme = record({
+  name: text,
+  art: text,
+  says: text,
+  always: list(isRunModifier),
+  answers: list(text),
+});
+export type RunTheme = Checked<typeof isRunTheme>;
+
+const isRunSign = record({
+  name: text,
+  art: text,
+});
+
+const isRunBattle = record({
+  numeral: text,
+  map: text,
+  map_art: text,
+  goal: text,
+  goal_text: text,
+  signs: list(isRunSign),
+  enemies: list(isRunSign),
+  curses: list(isRunModifier),
+  boss: text,
+  won: flag,
+});
+export type RunBattle = Checked<typeof isRunBattle>;
+
+const isRunBoon = record({
+  name: text,
+  gives: text,
+  costs: text,
+  wild: flag,
+  art: text,
+});
+export type RunBoon = Checked<typeof isRunBoon>;
+
+export const isRunPage = record({
+  sample: flag,
+  said: text,
+  theme: optional(isRunTheme),
+  battles: list(isRunBattle),
+  stage: count,
+  civ: text,
+  civ_art: text,
+  difficulties: list(text),
+  difficulty: count,
+  fixed: flag,
+  held: list(isRunBoon),
+  slots: list(text),
+  offer: list(isRunBoon),
+  offer_title: text,
+  offer_note: text,
+  note: text,
+  action: text,
+  prizes: count,
+});
+export type RunPage = Checked<typeof isRunPage>;

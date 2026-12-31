@@ -34,6 +34,12 @@ class Modifier:
     effects: tuple[Effect, ...] = ()
     proof: Proof | None = None
     plan: str = ""  # of a rule that takes a possibility, for the Crucible only: the other plan that it asks for
+    weakens: tuple[str, ...] = ()  # of a Curse: the kinds of answer to a theme that it blunts
+    wild: bool = False  # of a Boon: it turns a run round, is only in its picks, and seldom
+    gives: str = ""  # of a wild Boon, whose name is only its title: what you get
+    costs: str = ""  # and what it takes from you
+    needs: tuple[str, ...] = ()  # offered only to who can train one of these, "@name" being a list
+    spoils: tuple[str, ...] = ()  # Boons that it takes the sense from, for an achievement; all are offered together
 
 
 @dataclass(frozen=True)
@@ -74,6 +80,12 @@ class _Modifier(TypedDict):
     effects: NotRequired[list[dict[str, object]]]
     proof: NotRequired[dict[str, str]]
     plan: NotRequired[str]
+    weakens: NotRequired[list[str]]
+    rarity: NotRequired[str]  # of a Boon: "common" or "wild"
+    gives: NotRequired[str]
+    costs: NotRequired[str]
+    needs: NotRequired[list[str]]
+    spoils: NotRequired[list[str]]
 
 
 class _Opponent(TypedDict):
@@ -121,8 +133,19 @@ def _modifier(raw: _Modifier) -> Modifier:
         effects=tuple(effect(each) for each in raw.get("effects", [])),
         proof=_proof(raw.get("proof", {})),
         plan=raw.get("plan", ""),
+        weakens=tuple(raw.get("weakens", [])),
+        wild=raw.get("rarity", "common") == "wild",
+        gives=raw.get("gives", ""),
+        costs=raw.get("costs", ""),
+        needs=tuple(raw.get("needs", [])),
+        spoils=tuple(raw.get("spoils", [])),
     )
-    takes = any(each.do in _TAKES for each in found.effects) and found.kind is not Kind.CURSE
+    if raw.get("rarity", "common") not in ("common", "wild") or (found.wild and found.kind is not Kind.BOON):
+        raise BadDataError(f"{found.id}: a Boon is common or wild, and nothing else has a rarity.")
+    if found.wild and not (found.gives and found.costs):
+        raise BadDataError(f"{found.id}: a wild Boon says what you get and what it takes.")
+    # What a wild one takes is its price.
+    takes = not found.wild and found.kind is not Kind.CURSE and any(each.do in _TAKES for each in found.effects)
     if (takes and not found.plan) or (found.plan and (found.kind is not Kind.GLOBAL or not takes)):
         raise BadDataError(f"{found.id}: what takes a possibility is a Global, and names the plan that it asks for.")
     if found.kind is not Kind.GLOBAL and found.points <= 0:

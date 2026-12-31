@@ -151,6 +151,36 @@ class Table:
     def opened(self, *names: str) -> dict[str, object]:
         return asdict(self._desk.table().opened(*names))
 
+    def run_page(self) -> dict[str, object]:
+        return asdict(self._desk.run().page())
+
+    def run_difficulty(self, at: int) -> dict[str, object]:
+        return asdict(self._desk.run().difficulty(at))
+
+    def run_pick(self, stage: int, place: int) -> dict[str, object]:
+        return asdict(self._desk.run().pick(stage, place))
+
+    def run_claim(self, place: int) -> dict[str, object]:
+        return asdict(self._desk.run().claim(place))
+
+    def run_play(self) -> dict[str, object]:
+        return asdict(self._desk.play_run())
+
+    def run_match(self) -> dict[str, object]:
+        return asdict(self._desk.run().match())
+
+    def run_seen(self) -> dict[str, object]:
+        return asdict(self._desk.run().seen())
+
+    def run_drop(self) -> dict[str, object]:
+        return asdict(self._desk.run().drop())
+
+    def run_take_loss(self) -> dict[str, object]:
+        return asdict(self._desk.run().take_loss())
+
+    def run_pretend(self, outcome: Pretended) -> dict[str, object]:
+        return asdict(self._desk.run().pretend(outcome))
+
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
 

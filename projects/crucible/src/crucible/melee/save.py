@@ -30,11 +30,14 @@ class Save(Record):
     items: tuple[Item, ...] = ()  # every item that was drawn, as it came
     owned: Mapping[str, str] = field(default_factory=dict[str, str])  # the rarity of each item that is owned
     worn: tuple[str, ...] = ()  # in the order in which they were put on
-    upgrades: Mapping[str, int] = field(default_factory=dict[str, int])  # levels bought in the Glory Store
+    upgrades: Mapping[str, int] = field(
+        default_factory=dict[str, int]
+    )  # levels bought in the Glory Store, or of Crown upgrades
     mastered: tuple[str, ...] = ()  # those that are mastered besides
     opened: tuple[str, ...] = ()  # entries of the menus that the player has opened, which carry no mark any more
     mixing: Mixing = field(default_factory=Mixing)
     run: Run | None = None  # the Crucible run that is open
+    prizes: tuple[Item, ...] = ()  # of which one is picked after a run
     name: str = ""  # what the player calls this save; without one it goes by its civilization
     played: str = ""  # when it was last opened, in UTC as ISO 8601, or never
     battles: tuple[Fought, ...] = ()  # all that have a result, the oldest first; never cut

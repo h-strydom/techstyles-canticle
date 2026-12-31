@@ -14,6 +14,10 @@ from scenarios.library import Scenario
 _RENAMED = {"Inca": "INCAS", "Maya": "MAYANS"}
 
 
+# By the age that an effect names, 0 being the Dark Age. Of two the later one holds.
+_AGES = (StartingAge.DARK_AGE, StartingAge.FEUDAL_AGE, StartingAge.CASTLE_AGE, StartingAge.IMPERIAL_AGE)
+
+
 def library_civ(civ: str) -> Civilization:
     """Return a civilization of the library by its name on the card."""
     return Civilization[_RENAMED.get(civ, civ.upper())]
@@ -30,7 +34,7 @@ def set_up(scenario: Scenario, battle: Battle, field: Field) -> None:
         player.architecture_set = library_civ(each.civ)
         player.human = number == YOU
         player.lock_civ = True
-        player.starting_age = StartingAge.DARK_AGE
+        player.starting_age = _AGES[max((int(e.value or 0) for e in each.effects if e.do == "start_age"), default=0)]
         player.population_cap = population_of(number)
         player.food, player.wood = stock["food"], stock["wood"]
         player.gold, player.stone = stock["gold"], stock["stone"]

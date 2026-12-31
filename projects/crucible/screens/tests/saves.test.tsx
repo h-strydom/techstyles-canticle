@@ -25,7 +25,7 @@ const SCREEN: Screen = {
   notice: "",
   difficulties: ["Easiest"],
   difficulty: 0,
-  wins: { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0 },
+  wins: { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0, crucible: false },
   own: { name: "Britons", art: "britons", unit: "", items: "", pieces: "", change: false, lock: "" },
   board: null,
   empty: "Nobody to fight.",

@@ -36,10 +36,16 @@ def _resources(effect: Effect) -> str:
     return join(list(effect.resources))
 
 
-_SEVERAL = {"Serjeant": "Serjeants", "Forage Bush": "Forage Bushes"}
+_SEVERAL = {
+    "Archer": "Archers",
+    "Forage Bush": "Forage Bushes",
+    "Serjeant": "Serjeants",
+    "Skirmisher": "Skirmishers",
+    "Spearman": "Spearmen",
+}
 
 
-def _of(effect: Effect, words: Words) -> str:
+def at_start(effect: Effect, words: Words) -> str:
     """Name one of them where only one comes."""
     one = value_of(effect) == 1
     said = words.names(effect.on, one=one)
@@ -109,7 +115,7 @@ def _lasts(words: Words, effect: Effect, who: str) -> Part:
 
 
 def _comes_free(words: Words, effect: Effect, _who: str) -> Part:
-    change, what = f"+{number(value_of(effect))}", f"free {_of(effect, words)}"
+    change, what = f"+{number(value_of(effect))}", f"free {at_start(effect, words)}"
     if effect.technologies:
         return Part(change, f"{what} per research", _technologies(words, effect))
     if effect.stat == "new":
@@ -146,11 +152,13 @@ SPECIAL: dict[str, Sentence] = {
     "dropoff_mul": lambda _w, e, who: Part(f"+{pct(value_of(e))}", f"{_resources(e) or 'resources'} per drop-off", who),
     "rage": _rage,
     "extra_town_centers": _extra_town_centers,
-    "free_units": lambda w, e, _who: Part(f"+{number(value_of(e))}", f"free {_of(e, w)} per Castle", "each player"),
+    "free_units": lambda w, e, _who: Part(
+        f"+{number(value_of(e))}", f"free {at_start(e, w)} per Castle", "each player"
+    ),
     "train": lambda _w, _e, who: Part("", "can be trained", who),
     "techs_cost": _cost,
     "techs_time": _time,
-    "start_units": lambda w, e, _who: Part(f"+{number(value_of(e))}", f"starting {_of(e, w)}"),
+    "start_units": lambda w, e, _who: Part(f"+{number(value_of(e))}", f"starting {at_start(e, w)}"),
     "start_relics": lambda _w, e, _who: Part(f"+{number(value_of(e))}", f"starting {plural(value_of(e), 'Relic')}"),
     "start_techs": lambda w, e, _who: Part("", "researched at the start", _technologies(w, e)),
     "upgrades_earlier": lambda w, e, _who: Part("", "research 1 age earlier", _technologies(w, e)),

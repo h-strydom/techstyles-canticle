@@ -57,7 +57,7 @@ const SCREEN: Screen = {
   notice: "",
   difficulties: ["Easiest", "Hard"],
   difficulty: 0,
-  wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2 },
+  wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2, crucible: false },
   own: {
     name: "Britons",
     art: "britons",
@@ -385,4 +385,13 @@ test("back at the table, what was changed on another page is read", async () => 
   const before = screen.mock.calls.length;
   await press(button("Grand Melee"));
   expect(screen.mock.calls.length).toBeGreaterThan(before);
+});
+
+test("The Crucible is in the menu once a run has opened", async () => {
+  expect(await open(fake())).not.toContain("The Crucible");
+  const wins = { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0, crucible: true };
+  await open(fake({ screen: async () => ({ ...SCREEN, wins }) }));
+  await press(button("The Crucible"));
+  await wait(10);
+  expect(document.body.textContent).toContain("Start the run");
 });

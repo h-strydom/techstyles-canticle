@@ -68,7 +68,7 @@ def test_a_save_of_an_older_version_keeps_all_it_had(version: int, tmp_path: Pat
 @pytest.mark.parametrize("version", VERSIONS)
 def test_it_is_imported_from_an_export_of_its_version(version: int) -> None:
     content = old(version)
-    assert transfer._checked(content) == save_file.parse(content)  # pyright: ignore[reportPrivateUsage] the text is made by the old version
+    assert transfer._checked(content)[0] == save_file.parse(content)  # pyright: ignore[reportPrivateUsage] the text is made by the old version
 
 
 @pytest.mark.parametrize("version", VERSIONS)

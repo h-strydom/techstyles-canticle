@@ -1,77 +1,107 @@
 """Everything a run is made from, and what is still missing for one."""
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
 
-from crucible.goals import GOALS
-from crucible.melee.model import Kind
+from crucible.goals import CONQUER, GOALS
+from crucible.melee.items import Item
+from crucible.melee.model import Kind, Rolled
 from crucible.melee.pool import Modifier, Opponent, Pool
 from crucible.melee.prices import Prices
+from crucible.melee.yours import Yours
 from crucible.mixing.stock import Stock
-from crucible.run.prices import Boss, RunPrices
+from crucible.run.made import build as build_battle
+from crucible.run.prices import RunPrices
+from crucible.run.themes import Curse, Theme
+from crucible.run.themes import load as load_themes
 
 
 @dataclass(frozen=True)
 class Rules:
-    """The pool and the numbers of the Grand Melee, those of a run, and the pieces that can be given."""
+    """The pool and the numbers of the Grand Melee, those of a run, the themes, and the pieces that can be given."""
 
     pool: Pool
     prices: Prices
     run: RunPrices
     stock: Stock | None = None  # without one no piece was seen
+    themes: tuple[Theme, ...] = field(default_factory=load_themes)
+    build: Callable[[Rolled, Pool, Yours], None] = build_battle  # it raises what `made.FAILURES` names
+    items: tuple[Item, ...] = ()  # the items that can be offered
 
 
-def possibilities(pool: Pool) -> list[Modifier]:
-    """Give the rules that take a possibility: the Globals that name the plan they ask for."""
-    return [each for each in pool.modifiers if each.plan]
+def known(pool: Pool) -> dict[str, Modifier]:
+    """Give the offered modifiers by their names in the data."""
+    return {each.id: each for each in pool.modifiers}
 
 
-def fits_boss(found: Opponent, boss: Boss, pool: Pool) -> bool:
-    """Say whether this enemy was seen with everything that makes the boss, and all of it is offered."""
-    offered = any(each.id == boss.curse for each in pool.modifiers) and any(each.id == boss.goal for each in pool.goals)
-    return offered and boss.goal in found.seen and boss.curse in found.seen
+def seen_with(enemy: Opponent, curse: Curse) -> bool:
+    """Say whether this enemy was seen with a curse or a Global, at this level or above."""
+    proof = enemy.seen.get(curse.id)
+    return curse.id in enemy.seen and (proof is None or proof.level >= curse.level)
 
 
-def _short(have: int, need: int, what: str) -> Sequence[str]:
-    return [f"{need - have} of {need} {what} missing."] if have < need else []
+def needed(theme: Theme, place: int) -> tuple[Curse, ...]:
+    """Give what every enemy of one battle of a theme has: what holds, and what that battle adds."""
+    added = theme.curses[place]
+    own = {each.id for each in added}
+    return (*(Curse(each) for each in theme.holds if each not in own), *added)
 
 
-def _seen_by(pool: Pool, key: str) -> int:
-    return sum(key in each.seen for each in pool.opponents)
+def enemies(rules: Rules, theme: Theme, place: int) -> list[Opponent]:
+    """Give the enemies of a theme that were seen with all that a battle gives them."""
+    wanted = needed(theme, place)
+    return [each for each in rules.pool.opponents if each.civ in theme.civs and all(seen_with(each, c) for c in wanted)]
 
 
-def _ruled_short(rules: Rules) -> Sequence[str]:
-    """Each battle with a rule needs one of its own that all its computer players share."""
-    computers = sorted((min(rung.players) - 1 for rung in rules.run.rungs if rung.rule), reverse=True)
-    counts = [_seen_by(rules.pool, each.id) for each in possibilities(rules.pool)]
-    short = [place - sum(count >= needed for count in counts) for place, needed in enumerate(computers, start=1)]
-    if max(short, default=0) <= 0:
-        return []
-    lack = f"{max(short)} of {len(computers)} rules that take a possibility are missing"
-    return [f"{lack}: a rule counts when {computers[-1]} or more enemies were seen with it, as a battle shares it."]
+def can_lead(theme: Theme, enemy: Opponent) -> bool:
+    """Say whether this enemy was seen with the boss's goal and curses."""
+    return theme.boss.goal in enemy.seen and all(seen_with(enemy, each) for each in theme.boss.curses)
 
 
-def _boss_short(rules: Rules) -> Sequence[str]:
-    """The boss fights with at least one more, and all of them must have been seen with his goal."""
-    pool, run = rules.pool, rules.run
-    computers = max(2, min(min(rung.players) for rung in run.rungs if rung.boss) - 1)
-    for boss in run.bosses:
-        if any(fits_boss(each, boss, pool) for each in pool.opponents) and _seen_by(pool, boss.goal) >= computers:
-            return []
-    named = " or ".join(f"{GOALS[boss.goal].name} and {boss.curse}" for boss in run.bosses)
-    return [f"The boss is missing: it takes an enemy seen with {named}, and {computers} seen with the goal."]
+def _modifiers_short(rules: Rules, theme: Theme) -> list[str]:
+    offered = known(rules.pool)
+    wanted = [*(Curse(each) for each in theme.holds), *theme.boss.curses]
+    wanted += [curse for battle in theme.curses for curse in battle]
+    short = dict.fromkeys(
+        each.id
+        for each in wanted
+        if each.id not in offered or (offered[each.id].levels and offered[each.id].levels < each.level)
+    )
+    return [f"Not seen in the game, or not at the level that it takes: {', '.join(short)}."] if short else []
+
+
+def _enemies_short(rules: Rules, theme: Theme) -> list[str]:
+    found: list[str] = []
+    for place, rung in enumerate(rules.run.rungs):
+        need, have = min(rung.players) - 1, len(enemies(rules, theme, place))
+        if have < need:
+            found.append(f"Battle {place + 1}: {need - have} of {need} enemy civilizations are missing.")
+    last = [each for each in enemies(rules, theme, len(rules.run.rungs) - 1) if theme.boss.goal in each.seen]
+    goal = theme.boss.goal
+    offered = any(each.id == goal for each in rules.pool.goals) or goal == CONQUER.id
+    enough = min(rules.run.rungs[-1].players) - 1
+    if not offered or len(last) < enough or not any(can_lead(theme, each) for each in last):
+        found.append(f"The boss is missing: no enemy of the theme was seen with {GOALS[goal].name} and his curses.")
+    return found
+
+
+def lacking(rules: Rules, theme: Theme) -> tuple[str, ...]:
+    """Say what one theme still lacks, or nothing."""
+    return (*_modifiers_short(rules, theme), *_enemies_short(rules, theme))
+
+
+def _cards_short(rules: Rules) -> Sequence[str]:
+    boons = sum(each.kind is Kind.BOON and not each.wild for each in rules.pool.modifiers)
+    enough = rules.run.allowed({}, "boons_offered") + len(rules.run.rungs) - 2  # each pick uses up one
+    return [f"{enough - boons} of {enough} Boons to pick from are missing."] if boons < enough else []
 
 
 def missing(rules: Rules) -> tuple[str, ...]:
-    """Say what a run still lacks, or nothing. Only what a match has shown counts (rules 6 and 9 of the plan)."""
-    pool, run = rules.pool, rules.run
-    civs = max(max(rung.players) for rung in run.rungs) - 1
-    cards = sum(each.kind is Kind.BOON for each in pool.modifiers) + (len(rules.stock.offered) if rules.stock else 0)
-    # A pick after each battle but the last uses up at most one, and a battle's own Boons are never cards.
-    enough = run.cards + len(run.rungs) - 2 + max(int(count) for count in rules.prices.boons)
-    return (
-        *_short(len(pool.opponents), civs, "enemy civilizations are"),
-        *_boss_short(rules),
-        *_ruled_short(rules),
-        *_short(cards, enough, "Boons or pieces to pick from are"),
-    )
+    """Say what a run still lacks, or nothing. Only what a match has shown counts (rules 6 and 9 of the plan).
+
+    A run can be opened as soon as one theme is whole.
+    """
+    themes: list[str] = []
+    if all(lacking(rules, each) for each in rules.themes):
+        themes = [f"{each.name}: {' '.join(lacking(rules, each))}" for each in rules.themes]
+    return (*themes, *_cards_short(rules))

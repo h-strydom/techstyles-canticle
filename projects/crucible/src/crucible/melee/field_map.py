@@ -19,4 +19,6 @@ def spec(found: Rolled) -> Spec:
     """Say which map this battle is played on."""
     rng = random.Random(f"{found.seed}:map")
     archetype = rng.choice(list(ARCHETYPES))
-    return Spec(found.seed, archetype, _teams(found), rolled_dials(ARCHETYPES[archetype].dials, rng))
+    dials = rolled_dials(ARCHETYPES[archetype].dials, rng)
+    dials |= {name: value for name, value in found.dials if name in dials}
+    return Spec(found.seed, archetype, _teams(found), dials)

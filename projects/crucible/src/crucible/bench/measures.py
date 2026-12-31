@@ -10,6 +10,7 @@ from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
 from crucible.give import commands
+from crucible.give.later import elites
 
 FROM_ONE = "times, from 1 where less stands"
 RESOURCE, TECH_COST, TECH_TIME, ATTRIBUTE = "resource", "tech_cost", "tech_time", "attribute"
@@ -59,15 +60,29 @@ def _attribute(catalogue: Catalogue, effect: Effect) -> list[Measure]:
 def _research(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     value, age = effect.value or 0.0, commands.age_of(effect)
     technologies = commands.technologies_of(catalogue, effect)
-    if effect.do in ("techs_time", "techs_set_time"):
-        op = "times" if effect.do == "techs_time" else "is"
+    op = "add" if effect.do in ("techs_add", "techs_add_time") else "times"
+    if effect.do in ("techs_time", "techs_set_time", "techs_add_time"):
+        op = "is" if effect.do == "techs_set_time" else op
         return [Measure(Key(TECH_TIME, n), op, value, age) for n in technologies]
     costs = [each.title() for each in effect.resources] or list(commands.COSTS)
     return [
-        Measure(Key(TECH_COST, n, commands.COSTS.index(each)), "times", value, age)
-        for n in technologies
-        for each in costs
+        Measure(Key(TECH_COST, n, commands.COSTS.index(each)), op, value, age) for n in technologies for each in costs
     ]
+
+
+# What a unit costs, by the number of the attribute: all of it goes to gold, or its gold goes to the largest of them.
+ALL_TO_GOLD, TAKES_GOLD = "all_costs", "takes_gold"
+
+
+def _moved(catalogue: Catalogue, effect: Effect) -> list[Measure]:
+    numbers, age = commands.numbers_of(catalogue, effect), commands.age_of(effect)
+    gold, others = ATTRIBUTES["gold_cost"], [ATTRIBUTES[f"{each}_cost"] for each in ("food", "wood", "stone")]
+    ops = (ALL_TO_GOLD, "is") if effect.do == "gold_only" else ("is", TAKES_GOLD)
+    found: list[Measure] = []
+    for number in numbers:
+        found.append(Measure(Key(ATTRIBUTE, number, gold), ops[0], 0.0, age))
+        found += [Measure(Key(ATTRIBUTE, number, each), ops[1], 0.0, age) for each in others]
+    return found
 
 
 def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
@@ -82,19 +97,35 @@ def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     value, age = effect.value or 0.0, commands.age_of(effect)
     if effect.do in commands.NUMBERS:
         return _attribute(catalogue, effect)
-    if effect.do in ("give", "player_times"):
-        op = "add" if effect.do == "give" else "times"
-        if effect.stat == "monk_heal":
+    if effect.do in ("give", "player_times", "player_set"):
+        op = {"give": "add", "player_times": "times", "player_set": "is"}[effect.do]
+        if effect.stat == "monk_heal" and effect.do != "player_set":
             op = FROM_ONE
         return [Measure(Key(RESOURCE, PLAYER_RESOURCES[effect.stat]), op, value, age)]
-    if effect.do in ("techs_cost", "techs_time", "techs_set_time"):
+    if effect.do in ("techs_cost", "techs_time", "techs_set_time", "techs_add", "techs_add_time"):
         return _research(catalogue, effect)
-    if effect.do == "forbid_research":
-        return [Measure(Key(TECH_OFF, n), "is", 1.0, age) for n in commands.technologies_of(catalogue, effect)]
+    return _others(catalogue, effect)
+
+
+def _others(catalogue: Catalogue, effect: Effect) -> list[Measure]:
+    """Give what a match reads for what changes no number by itself."""
+    value, age = effect.value or 0.0, commands.age_of(effect)
+    if effect.do in ("forbid_research", "no_elite"):
+        named = [elites()[name] for name in effect.on]
+        off = named if effect.do == "no_elite" else commands.technologies_of(catalogue, effect)
+        return [Measure(Key(TECH_OFF, n), "is", 1.0, age) for n in off]
+    if effect.do == "start_age":
+        return [Measure(Key(AGE), "is", value, age)]
+    if effect.do == "relics_at_home":
+        return []  # they stand in the scenario, and nothing that the script reads is theirs
+    if effect.do in ("gold_only", "gold_into"):
+        return _moved(catalogue, effect)
     things = commands.things_of(catalogue, effect.on)
-    if effect.do in ("train", "forbid"):
-        there = 1.0 if effect.do == "train" else 0.0
-        return [Measure(Key(AVAILABLE, n), "is", there, age) for each in things.values() for n in each]
+    if effect.do in ("train", "forbid", "keep_off", "elite"):
+        there = 1.0 if effect.do in ("train", "elite") else 0.0
+        skipped = commands.things_of(catalogue, effect.but)
+        kept = {name: each for name, each in things.items() if name not in skipped}
+        return [Measure(Key(AVAILABLE, n), "is", there, age) for each in kept.values() for n in each]
     return [Measure(Key(COUNT, min(things.values())[0]), "add", value, age)]
 
 

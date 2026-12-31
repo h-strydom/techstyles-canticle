@@ -11,15 +11,17 @@ rules of play.
 
 import json
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
-from crucible.bench.measures import Key, Measure, measures
+from crucible.bench.measures import AGE, Key, Measure, measures
 from crucible.bench.plan import Line
 from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect
 from crucible.civs.offer import digest
+from crucible.give.commands import things_of
+from crucible.give.later import concrete, own_units
 from crucible.melee.model import Kind
 from crucible.melee.pool import Modifier, Pool
 
@@ -47,6 +49,8 @@ MINUTE = 100  # the stage of minute n is MINUTE + n
 # After the Kings fell, after the first of two Town Centers fell, and after all did.
 KINGS_GONE, FIRST_GONE, ALL_GONE = 200, 201, 202
 TRAP = "war_drums"  # expected for you and not given
+# The Boons of the battle matches. All others are shown by matches of their own, where nobody plays.
+BATTLE_BOONS = ("deep_pockets", "head_start", "quick_masons")
 
 FIRST = (
     ("Britons", "Franks", "Goths", "Mongols", "Teutons", "Vikings", "Byzantines"),
@@ -78,6 +82,7 @@ class Plan:
     civs: tuple[str, ...]
     given: tuple[Given, ...]
     lines: tuple[Line, ...]
+    kind: str = "battle"  # or "boons": only numbers are read, of players who do nothing
 
     def play_line(self, player: int, what: str) -> int:
         """Give the number of the line that holds how a player is doing."""
@@ -89,12 +94,19 @@ class Plan:
 
 
 def shown(pool: Pool) -> tuple[Modifier, ...]:
-    """Give the modifiers that a match shows: all but those that take a possibility, which no Grand Melee rolls."""
-    return tuple(each for each in pool.modifiers if not each.plan)
+    """Give the modifiers that a battle match shows: none that takes a possibility, and of the Boons the first three."""
+    return tuple(
+        each for each in pool.modifiers if not each.plan and (each.kind is not Kind.BOON or each.id in BATTLE_BOONS)
+    )
 
 
 def _level(modifier: Modifier) -> int:
     return modifier.levels or 1
+
+
+def effects_for(catalogue: Catalogue, found: "Plan", player: int, effects: tuple[Effect, ...]) -> tuple[Effect, ...]:
+    """Give effects with the units of this player's civilization written in."""
+    return concrete(catalogue, effects, found.civs[player - 1], (), found.mark)
 
 
 def measured(catalogue: Catalogue, effects: Sequence[Effect], level: int) -> list[Measure]:
@@ -150,19 +162,161 @@ def plan(catalogue: Catalogue, pool: Pool, computers: Sequence[str], name: str, 
     return Plan(name, mark, (computers[0], *computers), tuple(given), tuple(lines))
 
 
+@dataclass
+class _Seat:
+    """One player of a match of Boons: what he gets, and the numbers that are read for him."""
+
+    given: list[Given]
+    keys: dict[Key, None]
+
+
+def _seated(catalogue: Catalogue, boons: Sequence[Modifier]) -> list[_Seat]:
+    """Give each Boon to the first player who has none that changes one of its numbers."""
+    seats: list[_Seat] = []
+    for each in sorted(boons, key=lambda m: (-len(_keys(catalogue, m, full=True)), m.id)):
+        keys = dict.fromkeys(_keys(catalogue, each, full=True))
+        seat = next((s for s in seats if s.keys.keys().isdisjoint(keys)), None)
+        if seat is None:
+            seat = _Seat([], {})
+            seats.append(seat)
+        seat.given.append(Given(0, each.id, 1, digest(each.effects), full=True))
+        seat.keys |= keys
+    return seats
+
+
+def _boon_match(catalogue: Catalogue, seats: list[_Seat], trap: Modifier, name: str, mark: int) -> Plan:
+    seats = [*seats, *(_Seat([], {}) for _ in range(COMPUTERS + 1 - len(seats)))]
+    keys = _keys(catalogue, trap, full=True)
+    place = next(n for n, s in enumerate(seats) if s.keys.keys().isdisjoint(keys))
+    given = [replace(each, player=number) for number, seat in enumerate(seats, start=1) for each in seat.given]
+    given.append(Given(place + 1, trap.id, 1, digest(trap.effects), full=True, withheld=True))
+    seats[place].keys |= dict.fromkeys(keys)
+    lines = tuple(Line(number, key) for number, seat in enumerate(seats, start=1) for key in seat.keys)
+    civs = (FIRST[0][0], *FIRST[1])
+    return Plan(name, mark, civs, tuple(given), lines, "boons")
+
+
+def boon_plans(catalogue: Catalogue, pool: Pool, mark: int, names: Sequence[str] = ()) -> list[Plan]:
+    """Give the matches that show Boons: all but those of the battle matches, or the named ones.
+
+    Each has a mark of its own, counted up from `mark`. The trap is one of the Boons, expected for a player and not
+    given to him.
+
+    Raises:
+        ValueError: there is no such Boon.
+    """
+    every = {each.id: each for each in pool.modifiers if each.kind is Kind.BOON}
+    if unknown := [each for each in names if each not in every]:
+        raise ValueError(f"There is no Boon {unknown[0]}.")
+    wanted = list(names) or [each for each in every if each not in BATTLE_BOONS and not every[each].wild]
+    seats = _seated(catalogue, [every[each] for each in wanted])
+    groups = [seats[first : first + COMPUTERS + 1] for first in range(0, len(seats), COMPUTERS + 1)]
+    trap = next(each for each in pool.modifiers if each.id == TRAP)
+    return [
+        _boon_match(catalogue, group, trap, f"canticle-melee-boons-{number}", mark + number - 1)
+        for number, group in enumerate(groups, start=1)
+    ]
+
+
+# Who is given which wild Boons. Those of one player do not undo one another, so that each still shows.
+WILD_SEATS = (
+    ("mercenaries", "one_heart", "gold_fever", "living_fortress"),
+    ("giants", "stampede", "merchant_prince"),
+    ("paper_army", "open_gates"),
+    ("frozen_in_time", "elephant_master", "camel_master"),
+    ("boots_only", "fire_lancer_master", "eagle_master"),
+    ("snipers_nest", "lancer_master", "varangian_master"),
+    ("siege_party", "pilgrims_road", "old_guard", "born_ready"),
+    ("castle_start", "strangers_oath", "peoples_guard"),
+)
+_UNITS_READ = 3  # of those that one effect reaches
+# What a player in the Castle Age may put up or train with no research first. Only on these, and on his own Castle unit,
+# does "switched off" read something else than before. Archery Range and Stable also ask for a Barracks.
+_THERE = ("Town Center", "Watch Tower", "Stone Wall", "Castle", "Archery Range", "Stable", "Blacksmith", "Knight")
+_THERE_TOO = ("Archer",)
+_STARTS_LATER = frozenset(("start_age", "old_guard", "stranger", "keep_off"))
+
+
+def starts_later(pool: Pool, found: "Plan", player: int) -> bool:
+    """Say whether a match starts this player in the Castle Age, for what a Boon of his does."""
+    wanted = {each.id for each in found.given if each.player == player and not each.withheld}
+    does = {e.do for each in pool.modifiers if each.id in wanted and each.wild for e in each.effects}
+    return bool(does & _STARTS_LATER)
+
+
+def _off(catalogue: Catalogue, civ: str, effect: Effect) -> list[Key]:
+    """Give what to read of what is switched off: things that are there before.
+
+    Raises:
+        ValueError: none of them is, so the match could not show it.
+    """
+    named = things_of(catalogue, effect.on)
+    read = [each for each in (*_THERE, *_THERE_TOO) if each in named]
+    read = read or [each for each in own_units(catalogue, civ) if each in named and not each.startswith("Elite ")]
+    if not read:
+        raise ValueError(f"A match cannot show that {civ} loses {', '.join(effect.on)}: nothing of it is there before.")
+    numbers = {number for name in read for number in named[name]}
+    return [each.key for each in measures(catalogue, effect) if each.key.number in numbers]
+
+
+def _sampled(catalogue: Catalogue, civ: str, effects: tuple[Effect, ...]) -> list[Key]:
+    """Give for each effect all the numbers of a few of the units that it reaches."""
+    found: dict[Key, None] = {}
+    for effect in effects:
+        if effect.do == "keep_off":
+            found |= dict.fromkeys(_off(catalogue, civ, effect))
+            continue
+        keys = [each.key for each in measures(catalogue, effect)]
+        numbers = list(dict.fromkeys(key.number for key in keys))
+        some = sorted(numbers, key=lambda n: n not in _SAMPLE)[:_UNITS_READ]
+        found |= dict.fromkeys(key for key in keys if key.number in some)
+    return list(found)
+
+
+def wild_plan(catalogue: Catalogue, pool: Pool, name: str, mark: int) -> Plan:
+    """Give the one match that shows the wild Boons, with a trap. Its players do nothing."""
+    every = {each.id: each for each in pool.modifiers}
+    civs = (FIRST[0][0], *FIRST[1])
+    empty = Plan(name, mark, civs, (), (), "boons")
+    given: list[Given] = []
+    lines: dict[Line, None] = {}
+    for player, seat in enumerate(WILD_SEATS, start=1):
+        for each in (every[ident] for ident in seat):
+            given.append(Given(player, each.id, 1, digest(each.effects), full=True))
+            effects = effects_for(catalogue, empty, player, each.effects)
+            lines |= {Line(player, key): None for key in _sampled(catalogue, civs[player - 1], effects)}
+    later = replace(empty, given=tuple(given))
+    normal = next(p for p in range(1, len(WILD_SEATS) + 1) if not starts_later(pool, later, p))
+    lines[Line(normal, Key(AGE))] = None  # what the age reads where nothing has set it
+    trap = every[TRAP]
+    keys = _keys(catalogue, trap, full=False)
+    player = next(p for p in range(1, len(civs) + 1) if not any(Line(p, key) in lines for key in keys))
+    given.append(Given(player, trap.id, 1, digest(trap.effects), full=False, withheld=True))
+    lines |= {Line(player, key): None for key in keys}
+    return replace(empty, given=tuple(given), lines=tuple(lines))
+
+
 class _Stored(TypedDict):
     name: str
     mark: int
     civs: list[str]
     given: list[dict[str, object]]
     lines: list[list[object]]
+    kind: NotRequired[str]  # a record from before the matches of Boons has none
 
 
 def as_stored(found: Plan) -> dict[str, object]:
     """Give a plan as a file holds it."""
     lines = [[each.player, *asdict(each.key).values()] for each in found.lines]
     given = [asdict(each) for each in found.given]
-    return {"name": found.name, "mark": found.mark, "civs": list(found.civs), "given": given, "lines": lines}
+    plain: dict[str, object] = {
+        "name": found.name,
+        "mark": found.mark,
+        "civs": list(found.civs),
+        "given": given,
+        "lines": lines,
+    }
+    return plain | ({"kind": found.kind} if found.kind != "battle" else {})
 
 
 def from_stored(raw: object) -> Plan:
@@ -173,7 +327,7 @@ def from_stored(raw: object) -> Plan:
         for player, *key in kept["lines"]
     )
     given = tuple(Given(**each) for each in kept["given"])  # pyright: ignore[reportArgumentType] written by `as_stored`
-    return Plan(kept["name"], kept["mark"], tuple(kept["civs"]), given, lines)
+    return Plan(kept["name"], kept["mark"], tuple(kept["civs"]), given, lines, kept.get("kind", "battle"))
 
 
 def load_plan(path: Path) -> Plan:

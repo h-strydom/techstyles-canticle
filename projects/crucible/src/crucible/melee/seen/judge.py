@@ -1,15 +1,16 @@
 """Says by the rules of play, and by the numbers, what one match showed."""
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from crucible.bench.expected import COSTS, applied, whole
 from crucible.bench.judge import NOT_MEASURABLE, PROVEN, WRONG, tolerance
-from crucible.bench.measures import ATTRIBUTE, RESOURCE, Key, Measure
+from crucible.bench.measures import AGE, ALL_TO_GOLD, ATTRIBUTE, RESOURCE, TAKES_GOLD, Key, Measure
 from crucible.bench.result import Values
 from crucible.civs.load import Catalogue
+from crucible.civs.model import Effect
 from crucible.civs.offer import digest
-from crucible.melee.pool import Modifier, Pool
+from crucible.melee.pool import Pool
 from crucible.melee.seen.plan import (
     AFTER,
     ALIVE_AT,
@@ -32,7 +33,9 @@ from crucible.melee.seen.plan import (
     YOU,
     Given,
     Plan,
+    effects_for,
     measured,
+    starts_later,
 )
 
 _SPARED = (4, 7, 8)  # whom neither end touches
@@ -106,6 +109,33 @@ class _Player:
     at: Mapping[Key, int]
     given: Mapping[Key, list[Measure]]  # All that is expected to change each number, in its order.
     lacking: frozenset[Key]  # Attacks and armours of classes that their unit does not have.
+    off: frozenset[Key] = frozenset()  # what is expected to be switched off
+    age: float | None = None  # what the age reads where nothing has set it, if the match reads that
+
+    def before(self, key: Key) -> float:
+        """Give what a number would be without any modifier.
+
+        A match sets the age of who starts later in the scenario, so his own reading before already has it.
+        """
+        return self.age if key.kind == AGE and self.age is not None else self.values[self.at[key], BEFORE]
+
+    def expected(self, key: Key, given: list[Measure]) -> float:
+        """Give what a reading has to be. A cost that moves depends on the other costs of its unit."""
+        before = self.before(key)
+        moves = [each.op for each in given if each.op in (ALL_TO_GOLD, TAKES_GOLD)]
+        if not moves:
+            return _expected(key, before, given, self.lacking)
+        costs = {
+            attribute: max(0.0, self.values[self.at[other], BEFORE])
+            if (other := replace(key, attribute=attribute)) in self.at
+            else 0.0
+            for attribute in COSTS
+        }
+        food, wood, gold, stone = COSTS
+        if moves[0] == ALL_TO_GOLD:
+            return sum(costs.values())
+        into = max((food, wood, stone), key=lambda each: costs[each])
+        return before + costs[gold] if key.attribute == into else before
 
     def compare(self, key: Key) -> tuple[str, str]:
         number = self.at[key]
@@ -115,7 +145,9 @@ class _Player:
         if before is None or not got:
             return NOT_MEASURABLE, f"{key.kind} {key.number}: no reading"
         of_this = self.given.get(key, [])
-        expected = _expected(key, before, of_this, self.lacking)
+        if key in self.off and before == 0:  # it would read the same with the Boon doing nothing
+            return NOT_MEASURABLE, f"{key.kind} {key.number} was not there before: a fault of the match"
+        expected = self.expected(key, of_this)
         if any(_near(key, expected, each, of_this) for each in got):
             return PROVEN, ""
         said = f"{key.kind} {key.number}/{key.attribute}: expected {expected:g}, measured {got[-1]:g}"
@@ -123,24 +155,23 @@ class _Player:
 
     def shows(self, key: Key, effect: set[Measure]) -> bool:
         """Say whether this reading would be another one without the effect."""
-        before = self.values[self.at[key], BEFORE]
         of_this = self.given.get(key, [])
         without = [each for each in of_this if each not in effect]
         if key in self.lacking:
             return False
-        return not _near(
-            key, _expected(key, before, of_this, self.lacking), _expected(key, before, without, self.lacking), of_this
-        )
+        return not _near(key, self.expected(key, of_this), self.expected(key, without), of_this)
 
 
-def _modifier(catalogue: Catalogue, modifier: Modifier, given: Given, player: _Player) -> Verdict:
-    mine = {each.key for each in measured(catalogue, modifier.effects, given.level)}
+def _modifier(catalogue: Catalogue, effects: tuple[Effect, ...], given: Given, player: _Player) -> Verdict:
+    mine = {each.key for each in measured(catalogue, effects, given.level)}
     keys = [key for key in player.at if key in mine]
     found = [player.compare(key) for key in keys]
     for what in (WRONG, NOT_MEASURABLE):
         if said := [why for each, why in found if each == what]:
             return Verdict(what, "; ".join(said[:3]))
-    for effect in modifier.effects:
+    for effect in effects:
+        if effect.do == "relics_at_home":
+            continue  # they stand in the scenario, so no number of the script shows them
         changes = set(measured(catalogue, (effect,), given.level))
         changed = {each.key for each in changes}
         if not any(player.shows(key, changes) for key in keys if key in changed):
@@ -153,24 +184,41 @@ def _numbers(catalogue: Catalogue, pool: Pool, plan: Plan, values: Values) -> di
     known = {
         g: modifiers[g.id] for g in plan.given if g.id in modifiers and digest(modifiers[g.id].effects) == g.effects
     }
+    written = {g: effects_for(catalogue, plan, g.player, modifier.effects) for g, modifier in known.items()}
     players: dict[int, _Player] = {}
+    age = next(
+        (
+            values.get((number, BEFORE))
+            for number, line in enumerate(plan.lines)
+            if line.key.kind == AGE and not starts_later(pool, plan, line.player)
+        ),
+        None,
+    )
     for player in {each.player for each in plan.given}:
         at = {line.key: number for number, line in enumerate(plan.lines) if line.player == player}
         # The trap is in what is expected, though it is not given.
         all_of_his: dict[Key, list[Measure]] = {}
-        for each, modifier in known.items():
+        for each, effects in written.items():
             if each.player == player:
-                for measure in measured(catalogue, modifier.effects, each.level):
+                for measure in measured(catalogue, effects, each.level):
                     all_of_his.setdefault(measure.key, []).append(measure)
         lacking = frozenset(
             key
             for key in all_of_his
             if key.kind == ATTRIBUTE and key.number in catalogue.lacks.get(f"{key.attribute}:{key.damage_class}", [])
         )
-        players[player] = _Player(values, at, all_of_his, lacking)
+        off = frozenset(
+            measure.key
+            for each, effects in written.items()
+            if each.player == player
+            for effect in effects
+            if effect.do == "keep_off"
+            for measure in measured(catalogue, (effect,), each.level)
+        )
+        players[player] = _Player(values, at, all_of_his, lacking, off, age)
     return {
-        each: _modifier(catalogue, known[each], each, players[each.player])
-        if each in known
+        each: _modifier(catalogue, written[each], each, players[each.player])
+        if each in written
         else Verdict(NOT_MEASURABLE, "the modifier changed after the match was made")
         for each in plan.given
     }
@@ -237,7 +285,9 @@ def _goal(plan: Plan, values: Values, judged: Callable[[_End], Verdict]) -> Verd
 
 
 def judge(catalogue: Catalogue, pool: Pool, plan: Plan, values: Values) -> Report:
-    """Judge one report."""
+    """Judge one report. A match of Boons has no play and no goals."""
+    if plan.kind == "boons":
+        return Report({}, _numbers(catalogue, pool, plan, values), {}, hard=True)
     play = {player: _play(plan, values, player) for player in range(1, len(plan.civs) + 1)}
     goals = {"king": _goal(plan, values, _king), "raze": _goal(plan, values, _raze)}
     hard = values.get((plan.difficulty_line(), BEFORE)) == HARD
@@ -253,6 +303,6 @@ def uncaught(report: Report) -> list[str]:
     ]
     if not report.hard:
         found.append("the game does not say that the match was played on Hard")
-    if report.play[YOU].what != WRONG:
+    if YOU in report.play and report.play[YOU].what != WRONG:
         found.append(f"you did nothing, and the rules of play say {report.play[YOU].what}")
     return found

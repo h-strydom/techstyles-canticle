@@ -21,7 +21,7 @@ function paid({ kind, amount, name }: Match["paid"][number]): Paid {
 const ON_TOP = ["For the win", "And once more"];
 
 /* Each fallen enemy with what he paid, then what came on top for the win. */
-function rows({ fallen, paid: won }: Match): Payout[] {
+export function rows({ fallen, paid: won }: Match): Payout[] {
   return [
     ...fallen.map((each) => ({
       who: `${each.civ} fell`,

@@ -1,74 +1,66 @@
-"""The pick of one of three after a win: Boons and pieces that the game can be given, for this run only."""
+"""The pick of one boon after a win, for this run only. A wild one is in some picks, never more than one."""
 
 import random
 from dataclasses import replace
 
+from crucible.civs.load import load
 from crucible.melee.curses import chosen
-from crucible.melee.model import Kind, Rolled
-from crucible.mixing.fits import refused
-from crucible.mixing.model import Mix, Mixing, Swap
-from crucible.mixing.places import standing
-from crucible.mixing.versions import taking
-from crucible.run.model import Card, Run
-from crucible.run.pieces import Deal
-from crucible.run.pieces import deal as deal_pieces
+from crucible.melee.model import Chosen, Kind, Rolled
+from crucible.melee.pool import Modifier
+from crucible.melee.prices import DIFFICULTIES
+from crucible.melee.yours import Yours, yours
+from crucible.run.model import Run
 from crucible.run.rules import Rules
+from crucible.run.wild import GREEDY, RULE_BOONS, TRADE_IN, offerable, rule_boons
+
+_FOR_A_TRADE = 3  # picks for the one boon that Trade-In takes
 
 
-def _base(rules: Rules, mixing: Mixing, deal: Deal, rng: random.Random) -> str:
-    """Name the slot that a piece goes into, or nothing if none takes it."""
-    assert rules.stock  # only a stock deals pieces
-    mix = mixing.of(mixing.civ)
-    places = standing(rules.stock, mixing, mix)
-    if here := next((each.own.key for each in places if each.piece.key == deal.piece), ""):
-        return here
-    taken = {swap.base for swap in mix.swaps}
-    piece = rules.stock.catalogue.piece(deal.piece)
-    fit = [
-        each.own.key
-        for each in places
-        if each.own.key not in taken and not refused(rules.stock, places, each, piece, deal.version)
-    ]
-    return rng.choice(fit) if fit else ""
+def boons(rules: Rules) -> list[Modifier]:
+    """Give all boons that a run can have."""
+    return [*(each for each in rules.pool.modifiers if each.kind is Kind.BOON), *rule_boons()]
 
 
-def _pieces(rules: Rules, run: Run, rng: random.Random) -> list[Card]:
-    if rules.stock is None:
-        return []
-    found: list[Card] = []
-    # Seeded with the run's own seed, so that a run deals the same cards again.
-    for deal in deal_pieces(rules.stock, run.mixing, f"{run.seed}:{run.stage}"):
-        if base := _base(rules, run.mixing, deal, rng):
-            found.append(Card(piece=deal.piece, version=deal.version, base=base))
-    return found
+def offerable_now(rules: Rules, run: Run, mine: Yours) -> list[Modifier]:
+    """Give the boons that a pick of this run can hold now: none that it has, lost or banned."""
+    every = boons(rules)
+    hand = [each for each in every if each.id in {picked.id for picked in run.picks}]
+    had = {each.id for each in run.picks} | set(run.banned) | set(run.gone)
+    catalogue = load()
+    top = run.battles[min(run.stage, len(run.battles) - 1)].difficulty == DIFFICULTIES[-1]
+    if run.stage >= len(run.battles) - 1:  # after the last pick there is no further one for Greedy to give
+        had |= {GREEDY}
+    return [each for each in every if each.id not in had and offerable(catalogue, each, hand, mine, at_the_highest=top)]
 
 
-def cards(rules: Rules, run: Run) -> tuple[Card, ...]:
-    """Deal the cards after a win. One is a Boon when there is one, as a Boon never takes a piece of yours away."""
-    rng = random.Random(f"{run.seed}:cards:{run.stage}")
-    had = {card.boon.id for card in run.picks if card.boon}
-    later = run.battles[run.stage :]
-    have = {m.id: sum(any(b.id == m.id for b in each.boons) for each in later) for m in rules.pool.modifiers}
-    free = [m for m in rules.pool.modifiers if m.kind is Kind.BOON and m.id not in had and have[m.id] < len(later)]
-    rng.shuffle(free)
-    boons = [Card(boon=chosen(m)) for m in sorted(free, key=lambda m: have[m.id])]
-    pieces = _pieces(rules, run, rng)
-    rng.shuffle(pieces)
-    return tuple((boons[:1] + pieces + boons[1:])[: rules.run.cards])
+def cards(rules: Rules, run: Run) -> tuple[Chosen, ...]:
+    """Deal the boons to pick from. A wild one is in some picks, never more than one."""
+    further = f":{len(run.picks)}:{len(run.gone)}" if run.cards or run.more else ""
+    rng = random.Random(f"{run.seed}:cards:{run.stage}{further}")
+    free = offerable_now(rules, run, yours(run.mixing, rules.stock))
+    shown = rules.run.allowed(run.upgrades, "boons_offered")
+    wild = [each for each in free if each.wild]
+    common = [each for each in free if not each.wild]
+    one = [rng.choice(wild)] if wild and rng.randrange(100) < rules.run.wild_percent else []
+    found = one + rng.sample(common, min(shown - len(one), len(common)))
+    rng.shuffle(found)
+    return tuple(chosen(each) for each in found)
 
 
-def taken(mixing: Mixing, card: Card) -> Mixing:
-    """Put the piece of a card into your civilization of this run."""
-    mix: Mix = mixing.of(mixing.civ)
-    swaps = tuple(each for each in mix.swaps if each.base != card.base)
-    if card.piece != card.base:
-        swaps = (*swaps, Swap(card.base, card.piece))
-    mixes = mixing.keeping(taking(replace(mix, swaps=swaps), card.base, card.version))
-    return replace(mixing, mixes=mixes, raised={**mixing.raised, card.piece: card.version})
+def picked(rules: Rules, run: Run, place: int) -> Run:
+    """Take one of the boons that wait, and deal the next ones where more picks follow."""
+    taken = run.cards[place]
+    picks, gone, more = (*run.picks, taken), run.gone, run.more
+    if taken.id == TRADE_IN:
+        lost = random.Random(f"{run.seed}:trade:{run.stage}").choice(run.picks)
+        picks = tuple(each for each in picks if each.id != lost.id)
+        gone, more = (*gone, lost.id), more + _FOR_A_TRADE
+    after = replace(run, cards=(), picks=picks, gone=gone, more=more)
+    if not more:
+        return after
+    return replace(after, cards=cards(rules, after), more=more - 1)
 
 
 def with_boons(battle: Rolled, run: Run) -> Rolled:
-    """Add the Boons that were picked to those of the card, none twice."""
-    had = {each.id for each in battle.boons}
-    more = tuple(card.boon for card in run.picks if card.boon and card.boon.id not in had)
-    return replace(battle, boons=(*battle.boons, *more))
+    """Add the boons that were picked to the battle, without those that only change the run."""
+    return replace(battle, boons=(*battle.boons, *(each for each in run.picks if each.id not in RULE_BOONS)))
