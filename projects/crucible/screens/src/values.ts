@@ -438,6 +438,7 @@ export const isRunPage = record({
   offer: list(isRunBoon),
   offer_title: text,
   offer_note: text,
+  offer_number: count,
   note: text,
   action: text,
   prizes: count,

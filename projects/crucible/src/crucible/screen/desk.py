@@ -64,6 +64,13 @@ class Desk:
         with self._lock:
             return self._of(self._current)
 
+    def _run_of(self, name: str) -> RunTable:
+        if name not in self._runs:
+            if self._rules is None:
+                raise KeyError("There are no rules of a run.")
+            self._runs[name] = RunTable(self._of(name), self._rules, sample=self._sample)
+        return self._runs[name]
+
     def run(self) -> RunTable:
         """Give the Crucible of the open save.
 
@@ -71,16 +78,12 @@ class Desk:
             KeyError: no save is open, or there are no rules of a run.
         """
         with self._lock:
-            if self._current not in self._runs:
-                if self._rules is None:
-                    raise KeyError("There are no rules of a run.")
-                self._runs[self._current] = RunTable(self.table(), self._rules, sample=self._sample)
-            return self._runs[self._current]
+            return self._run_of(self._current)
 
     def play_run(self) -> Match:
         """Take the battle of the run of the open save into the game, unless the battle of another save runs."""
         with self._lock:
-            return self._alone(self.run().play)
+            return self._alone(self.run().play, crucible=True)
 
     def _save(self, name: str) -> tuple[Save | None, str]:
         if name in self._tables:
@@ -234,28 +237,60 @@ class Desk:
         A battle of another save that the game never started gives its place up: the game could not start it any more.
         """
         with self._lock:
-            return self._alone(self.table().play)
+            return self._alone(self.table().play, crucible=False)
 
-    def _alone(self, play: Callable[[], Match]) -> Match:
-        """Play a battle of the open save, as the game has one place for one."""
+    def _alone(self, play: Callable[[], Match], *, crucible: bool) -> Match:
+        """Play a battle of the open save, as the game has one place for one.
+
+        Each battle that is out is asked about first, so that a result is paid before anything takes its place. One
+        that the game reports keeps it, and one that it never reported gives it up to the new one.
+        """
         table = self.table()
-        waiting: list[Melee] = []
+        waiting: list[Callable[[], Match]] = []  # what gives up the places of other saves
         for name in self._shelf.names():
             save, _ = self._save(name)
             if name == self._current or not (save and (save.playing or (save.run and save.run.mark))):
                 continue
-            state = self._of(name).match().state
-            if save.run and save.run.mark:
-                state = "playing"  # a run keeps its place until its own page gives it up
+            out = self._of(name) if save.playing else self._run_of(name)
+            state = out.match().state
             if state in ("playing", "void"):
                 said = f'A battle of "{self._rows.name(save)}" is still out. Open that save, and finish it first.'
                 return Match("refused", sample=self._sample, title="Not now", lines=(said,))
             if state == "waiting":
-                waiting.append(self._of(name))
+                waiting.append(out.drop)
         before = table.kept()
+        take_back = self._give_up_beside(crucible=crucible)
         found = play()
         after = table.kept()
-        if (after.mark, after.run and after.run.mark) != (before.mark, before.run and before.run.mark):
-            for each in waiting:
-                _ = each.drop()
+        old = before.run.mark if crucible and before.run else before.mark
+        new = (after.run.mark if after.run else 0) if crucible else after.mark
+        if new not in (0, old):  # a battle was written
+            for drop in waiting:
+                _ = drop()
+        elif take_back:  # nothing was, so the battle that waited still does
+            take_back()
         return found
+
+    def _give_up_beside(self, *, crucible: bool) -> Callable[[], None] | None:
+        """Give up the other kind of battle of the open save, if the game never reported it.
+
+        Give what takes it back again, or nothing if nothing was given up.
+        """
+        table = self.table()
+        before = table.kept()
+        if not (before.playing if crucible else before.run and before.run.mark):
+            return None
+        out = table if crucible else self.run()
+        if out.match().state != "waiting":
+            return None
+        playing, mark = before.playing, before.run.mark if before.run else 0
+
+        def put(*, out_again: bool) -> None:
+            save = table.kept()
+            if crucible:
+                table.keep(replace(save, playing=playing if out_again else None))
+            elif save.run:
+                table.keep(replace(save, run=replace(save.run, mark=mark if out_again else 0)))
+
+        put(out_again=False)
+        return lambda: put(out_again=True)

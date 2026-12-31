@@ -80,6 +80,7 @@ class RunPage:
     offer: tuple[RunBoon, ...]
     offer_title: str
     offer_note: str
+    offer_number: int  # a pick names it, so that one for an earlier offer is refused
     note: str
     action: str
     prizes: int  # items of which one is to be picked

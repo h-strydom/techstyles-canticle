@@ -2,10 +2,11 @@
 import type { ReactNode } from "react";
 import { Button, Dialog, PickCard } from "interface";
 import { rows } from "../melee/match.tsx";
+import { isPaid } from "../melee/use-battle.ts";
 import { Payouts } from "../parts/index.ts";
 import type { Match, Pretended, RunPage } from "../values.ts";
 import { Offer } from "./boon.tsx";
-import { isPaid, type Run } from "./use-run.ts";
+import type { Run } from "./use-run.ts";
 import "./offer.css";
 
 const PRETENDED: readonly [Pretended, string][] = [
@@ -21,10 +22,10 @@ function Actions({ match, run }: { match: Match; run: Run }): ReactNode {
   return (
     <>
       <Button label="Back to the run" look="quiet" onPress={run.close} />
-      {match.state === "playing" ? <Button label="Give up on this battle" look="quiet" onPress={run.drop} /> : null}
+      {match.state === "void" ? null : <Button label="Give up on this battle" look="quiet" onPress={run.drop} />}
       {match.state === "void" ? (
         <>
-          <Button label="Load it again" look="quiet" onPress={run.play} />
+          <Button label="Load it again" look="quiet" onPress={run.again} />
           <Button label="Take it as a loss" look="quiet" onPress={run.takeLoss} />
         </>
       ) : null}
@@ -60,7 +61,12 @@ function Boons({ page, run }: { page: RunPage; run: Run }): ReactNode {
     <Dialog wide={true} mustAnswer={true} title={page.offer_title} actions={<p>{page.offer_note}</p>}>
       <div className="offer">
         {page.offer.map((boon, place) => (
-          <Offer key={`${boon.name}${boon.gives}`} boon={boon} onPick={() => run.pick(place)} />
+          <Offer
+            key={`${boon.name}${boon.gives}`}
+            boon={boon}
+            onPick={() => run.pick(place)}
+            locked={run.picking ? "Picking" : undefined}
+          />
         ))}
       </div>
     </Dialog>

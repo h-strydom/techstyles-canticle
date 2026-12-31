@@ -16,18 +16,20 @@ from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.progress import Result
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.melee.yours import yours
+from crucible.melee.yours import Yours, yours
 from crucible.run import progress
 from crucible.run.deal import DIFFICULTY
 from crucible.run.lapsed import LapsedError
 from crucible.run.model import Run
-from crucible.run.picks import boons
+from crucible.run.picks import boons, offer_of
 from crucible.run.rules import Rules
 from crucible.run.themes import Theme
 from crucible.run.titles import ANY_ART, titles
+from crucible.run.wild import TRADE_IN
 from crucible.screen import result
 from crucible.screen.board import Cards, art
 from crucible.screen.melee import Melee
+from crucible.screen.report_first import report_first
 from crucible.screen.run_values import RunBattle, RunBoon, RunModifier, RunPage, RunSign, RunTheme
 from crucible.screen.values import Match, Pretended
 from crucible.session import View
@@ -68,6 +70,17 @@ def _on_every_map(theme: Theme) -> list[RunModifier]:
     return found
 
 
+def _levels(found: Rolled) -> list[dict[str, Chosen]]:
+    """Give for each enemy what lies on him: his curses, and what holds for everyone on the map."""
+    return [{chosen.id: chosen for chosen in (*found.globals, *each.curses)} for each in found.enemies]
+
+
+def _in_all(theme: Theme, run: Run) -> dict[str, int]:
+    """Give the level that every enemy of every battle of the run has of each rule of its theme."""
+    enemies = [each for battle in run.battles for each in _levels(battle)]
+    return {key: min(each[key].level if key in each else 0 for each in enemies) for key in theme.holds}
+
+
 @final
 class RunTable:
     """One player before his run. It shares the save and the wait for the game with his Grand Melee."""
@@ -79,6 +92,8 @@ class RunTable:
         self._boons = {each.id: each for each in boons(rules)}
         self._end: Match | None = None
         self._pretended: View | None = None  # a made-up end without a winner
+        self._left: View | None = None  # what was said at an end without a winner
+        self._written: tuple[Rolled, Yours] | None = None  # what the battle that is out was written with
         self._said = ""
         self._lock = threading.RLock()
 
@@ -98,24 +113,46 @@ class RunTable:
             return RunBoon(name, boon.name if boon else chosen.name, "", wild=False, art=art_of)
         return RunBoon(name, self._gives(boon, civ), boon.costs, wild=True, art=art_of)
 
-    def _theme(self, theme: Theme) -> RunTheme:
+    def _theme(self, theme: Theme, levels: dict[str, int]) -> RunTheme:
         offered = {each.id: each for each in self._rules.pool.modifiers}
-        held = [offered[key] for key in theme.holds if key in offered]
+        held = [offered[key] for key in theme.holds if key in offered and levels[key]]
         always = tuple(
-            RunModifier(each.name, self._cards.text(Chosen(each.id, each.name, 1, 0)), everyone=each.kind in _FOR_ALL)
+            RunModifier(
+                each.name,
+                self._cards.text(Chosen(each.id, each.name, levels[each.id], 0)),
+                everyone=each.kind in _FOR_ALL,
+            )
             for each in held
         )
         answers = tuple(each.text for each in theme.answers)
         return RunTheme(theme.name, _ART.get(theme.id, ""), theme.says, (*always, *_on_every_map(theme)), answers)
 
+    def _curses(self, theme: Theme, run: Run, place: int) -> tuple[RunModifier, ...]:
+        """Give what a battle has beyond what all five have, each level of it with whom it falls on."""
+        enemies = _levels(run.battles[place])
+        in_all = _in_all(theme, run)
+        boss = 0 if place == len(run.battles) - 1 else None  # the first enemy of the last battle
+        found: list[RunModifier] = []
+        for key in dict.fromkeys(key for each in enemies for key in each):
+            on: dict[int, list[int]] = {}  # the enemies by their level
+            for number, each in enumerate(enemies):
+                if key in each:
+                    on.setdefault(each[key].level, []).append(number)
+            for level, numbers in sorted(on.items()):
+                if level <= in_all.get(key, 0):
+                    continue
+                chosen = enemies[numbers[0]][key]
+                name, text = chosen.name, self._cards.text(chosen)
+                if len(numbers) < len(enemies):
+                    only_boss = numbers == [boss]
+                    name = f"Boss: {name}" if only_boss else name
+                    whom = theme.boss.name if only_boss else "the other enemies"
+                    text = f"{text.removesuffix(': Enemies')}: {whom}"
+                found.append(RunModifier(name, text, everyone=False))
+        return tuple(found)
+
     def _battle(self, run: Run, theme: Theme, place: int, found: Rolled) -> RunBattle:
         board = self._cards.board(found)
-        held = {each.name for each in self._theme(theme).always}
-        curses = {
-            each.name: RunModifier(each.name, each.text, everyone=False)
-            for each in (*board.globals, *(curse for seat in board.seats for curse in seat.curses))
-            if each.name not in held
-        }
         return RunBattle(
             numeral=NUMERALS[place],
             map=board.map,
@@ -126,7 +163,7 @@ class RunTable:
                 RunSign(f"{corner.title}: {corner.name}", corner.art) for corner in board.corners if corner.art
             ),
             enemies=tuple(RunSign(seat.civ, seat.art) for seat in board.seats if not seat.ally),
-            curses=tuple(curses.values()),
+            curses=self._curses(theme, run, place),
             boss=theme.boss.name if place == len(run.battles) - 1 else "",
             won=place < run.stage,
         )
@@ -139,7 +176,25 @@ class RunTable:
         civ = self._civ(save)
         names = tuple(each.title() for each in DIFFICULTIES)
         return RunPage(
-            self._sample, why, None, (), 0, civ, art(civ), names, 0, True, (), (), (), "", "", "", "", len(save.prizes)
+            self._sample,
+            why,
+            None,
+            (),
+            0,
+            civ,
+            art(civ),
+            names,
+            0,
+            True,
+            (),
+            (),
+            (),
+            "",
+            "",
+            0,
+            "",
+            "",
+            len(save.prizes),
         )
 
     def _shown(self) -> RunPage:
@@ -152,8 +207,10 @@ class RunTable:
         battles = tuple(self._battle(run, theme, place, each) for place, each in enumerate(run.battles))
         left = len(run.battles) - 1 - run.stage + run.more
         offer = tuple(self._boon(each, civ) for each in run.cards)
-        title = f"Battle {NUMERALS[run.stage - 1]} is won: pick a boon" if run.cards else ""
-        lost = f"Trade-In took {titles()[run.gone[-1]].title}. " if run.gone else ""
+        before = f"Battle {NUMERALS[run.stage - 1]} is won" if run.stage else f"Before battle {NUMERALS[0]}"
+        title = f"{before}: pick a boon" if run.cards else ""
+        traded = run.gone and run.picks and run.picks[-1].id == TRADE_IN  # on the pick that follows it only
+        lost = f"Trade-In took {titles()[run.gone[-1]].title}. " if traded else ""
         more = f" {run.more} more to pick after this." if run.more else ""
         lives = self._rules.run.allowed(run.upgrades, "lives") - run.lost
         told = (
@@ -164,19 +221,20 @@ class RunTable:
         return RunPage(
             sample=self._sample,
             said=" ".join(filter(None, (self._said, _anew(run)))),
-            theme=self._theme(theme),
+            theme=self._theme(theme, _in_all(theme, run)),
             battles=battles,
             stage=run.stage,
             civ=civ,
             civ_art=art(civ),
             difficulties=tuple(each.title() for each in DIFFICULTIES),
-            difficulty=DIFFICULTIES.index(run.battles[run.stage].difficulty),
+            difficulty=DIFFICULTIES.index(progress.next_difficulty(run)),
             fixed=run.started,
             held=tuple(self._boon(each, civ) for each in run.picks),
             slots=tuple(f"After {NUMERALS[place]}" for place in range(run.stage, len(run.battles) - 1))[: max(left, 0)],
             offer=offer,
             offer_title=title,
             offer_note=f"{lost}It stays with you until the run ends.{more}" if offer else "",
+            offer_number=offer_of(run),
             note=told if run.stage == 0 else f"{run.stage} of {len(run.battles)} won",
             action="Start the run" if not run.started else f"Play battle {NUMERALS[run.stage]}",
             prizes=len(save.prizes),
@@ -211,41 +269,81 @@ class RunTable:
     def difficulty(self, at: int) -> RunPage:
         """Set the difficulty of the whole run, by its place from the easiest, until it is started."""
         name = DIFFICULTIES[at] if 0 <= at < len(DIFFICULTIES) else DIFFICULTY
-        return self._change(lambda save: progress.set_difficulty(save, name))
+        return self._change(
+            lambda save: progress.set_difficulty(save, progress.chosen_difficulty(save.run, name) if save.run else name)
+        )
 
-    def pick(self, stage: int, place: int) -> RunPage:
-        """Take one of the boons that wait."""
-        return self._change(lambda save: progress.pick(save, stage, place, self._rules))
+    def pick(self, offer: int, place: int) -> RunPage:
+        """Take one of the boons that wait. A pick for another offer changes nothing."""
+
+        def take(save: Save) -> Save:
+            if save.run is None or offer != offer_of(save.run):
+                return save
+            return progress.pick(save, save.run.stage, place, self._rules)
+
+        return self._change(take)
 
     def claim(self, place: int) -> RunPage:
-        """Take one of the items that wait at the end of a run."""
-        return self._change(lambda save: progress.claim(save, place, self._rules))
+        """Take one of the items that wait at the end of a run. A run that is due after it is rolled at once."""
+        with self._lock:
+            _ = self._change(lambda save: progress.claim(save, place, self._rules))
+            return self.page()
 
     def play(self) -> Match:
-        """Take the next battle of the run into the game, or the same one once more."""
+        """Take the next battle of the run into the game.
+
+        A result that the player has not seen comes first. A battle that runs is not replaced, and neither is one that
+        ended without a winner until the player has said what becomes of it. The one that waits is left as it is.
+        """
         with self._lock:
-            if self._end:
-                return self._end
-            before = self._table.kept().run
-            run_before = before.redone if before else ()
-            try:
-                started = progress.play(self._table.kept(), self._rules)
-                if started.run is None:
-                    self._table.keep(started)
-                    return self._refused("This run cannot be played any more. It stays due.")
-                found, mine, _ = progress.as_played(started, self._rules)
-                if not self._sample:
-                    battle = battle_of(found, self._rules.pool, started.run.mark, mine)
-                    if failed := self._table.session.play(battle=battle).error:
-                        return self._refused(failed)
-            except (ValueError, CannotPlayError, LapsedError) as error:
-                return self._refused(str(error))
-            self._pretended = None
-            self._table.keep(started)
-            waiting = result.waiting(found.difficulty, sample=self._sample)
-            if started.run.redone == run_before:
-                return waiting
-            return replace(waiting, lines=(_anew(started.run), *waiting.lines))
+            now = self.match()
+            if self._end or now.state in ("playing", "void"):
+                return now
+            # Pressed again while the game loads it: a new mark would leave the match that loads without pay.
+            if now.state == "waiting" and self._is_written():
+                return replace(now, watch=True)
+            return self._load()
+
+    def again(self) -> Match:
+        """Write the battle that ended without a winner anew."""
+        with self._lock:
+            now = self.match()
+            if self._end or self._left is None:
+                return now
+            return self._load()
+
+    def _is_written(self) -> bool:
+        save = self._table.kept()
+        if not (save.run and save.run.mark):
+            return False
+        try:
+            found, mine, _ = progress.as_played(save, self._rules)
+        except LapsedError:
+            return False
+        return self._written in (None, (found, mine))
+
+    def _load(self) -> Match:
+        before = self._table.kept().run
+        run_before = before.redone if before else ()
+        try:
+            started = progress.play(self._table.kept(), self._rules)
+            if started.run is None:
+                self._table.keep(started)
+                return self._refused("This run cannot be played any more. It stays due.")
+            found, mine, _ = progress.as_played(started, self._rules)
+            if not self._sample:
+                battle = battle_of(found, self._rules.pool, started.run.mark, mine)
+                if failed := self._table.session.play(battle=battle).error:
+                    return self._refused(failed)
+        except (ValueError, CannotPlayError, LapsedError) as error:
+            return self._refused(str(error))
+        self._pretended = None
+        self._written = found, mine
+        self._table.keep(started)
+        waiting = result.waiting(found.difficulty, sample=self._sample)
+        if started.run.redone == run_before:
+            return waiting
+        return replace(waiting, lines=(_anew(started.run), *waiting.lines))
 
     def _refused(self, why: str) -> Match:
         return Match("refused", self._sample, "Not now", (why,))
@@ -254,18 +352,22 @@ class RunTable:
         """Say how the battle that is out stands. A result is paid the first time that it is seen."""
         with self._lock:
             run = self._table.kept().run
+            self._left = None
             if self._end:
                 return self._end
             if run is None or not run.mark:
                 return Match("none", self._sample)
-            difficulty = run.battles[run.stage].difficulty
+            difficulty = progress.next_difficulty(run)
             if self._sample:
-                return result.void(sample=True) if self._pretended else result.waiting(difficulty, sample=True)
-            self._table.session.watch(run.mark)  # after a new start of the app
-            view = self._table.session.view()
-            if view.outcome in ("won", "lost"):
-                return self._settle(won=view.outcome == "won", said=view)
-            return result.unfinished(view, difficulty)
+                self._left = self._pretended
+                return result.void(sample=True) if self._left else result.waiting(difficulty, sample=True)
+            said, self._left = report_first(
+                self._table.session,
+                run.mark,
+                difficulty,
+                lambda view: self._settle(won=view.outcome == "won", said=view),
+            )
+            return said
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._table.kept()
@@ -297,18 +399,19 @@ class RunTable:
     def take_loss(self) -> Match:
         """Count the battle that ended without a winner as lost."""
         with self._lock:
-            run = self._table.kept().run
-            if self._end or run is None or not run.mark:
-                return self.match()
-            view = self._pretended if self._sample else self._table.session.view()
-            return self._settle(won=False, said=view or View("lost"))
+            now = self.match()
+            if self._end or self._left is None:
+                return now
+            return self._settle(won=False, said=self._left)
 
     def drop(self) -> Match:
-        """Give up waiting for the battle that is out."""
+        """Give up waiting for the battle that is out, when the game will never say how it ended."""
         with self._lock:
-            if not self._end:
-                self._table.keep(progress.drop(self._table.kept()))
-                self._table.session.forget()
+            now = self.match()  # the match may have ended since the last question
+            if self._end or self._left:
+                return now
+            self._table.keep(progress.drop(self._table.kept()))
+            self._table.session.forget()
             return self.match()
 
     def pretend(self, outcome: Pretended) -> Match:

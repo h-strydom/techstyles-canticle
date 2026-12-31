@@ -147,9 +147,7 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     run = _run(save)
     mixing = run.mixing if run.started else _own_civilization(save.mixing)
     battle = with_boons(run.battles[run.stage], run)
-    battle = replace(battle, difficulty=asked(run, battle.difficulty))
-    if run.all_in == run.stage + 1:
-        battle = replace(battle, difficulty=raised(battle.difficulty))
+    battle = replace(battle, difficulty=next_difficulty(run))
     theme = next((each for each in rules.themes if each.id == run.theme), None)
     found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}", theme.civs if theme else ())
     worn = run.worn if run.started else _worn(save, rules)
@@ -199,6 +197,17 @@ def _greedy(run: Run) -> bool:
 def asked(run: Run, difficulty: str) -> str:
     """Give the difficulty of a battle with the price of Greedy, which holds for every battle that is left."""
     return raised(difficulty) if _greedy(run) else difficulty
+
+
+def next_difficulty(run: Run) -> str:
+    """Give the difficulty that the next battle is to be played on, with all that raises it."""
+    found = asked(run, run.battles[run.stage].difficulty)
+    return raised(found) if run.all_in == run.stage + 1 else found
+
+
+def chosen_difficulty(run: Run, shown: str) -> str:
+    """Give the difficulty to set on the run, so that the next battle shows `shown`: Greedy raises what is set."""
+    return DIFFICULTIES[max(DIFFICULTIES.index(shown) - 1, 0)] if _greedy(run) else shown
 
 
 def _share(rewards: list[Reward], percent: int) -> list[Reward]:

@@ -47,6 +47,11 @@ def cards(rules: Rules, run: Run) -> tuple[Chosen, ...]:
     return tuple(chosen(each) for each in found)
 
 
+def offer_of(run: Run) -> int:
+    """Give the number of the offer that waits. Each pick raises it, so no two offers of a run share one."""
+    return len(run.picks) + len(run.gone) + len(run.banned)
+
+
 def picked(rules: Rules, run: Run, place: int) -> Run:
     """Take one of the boons that wait, and deal the next ones where more picks follow."""
     taken = run.cards[place]

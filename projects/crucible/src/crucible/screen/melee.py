@@ -25,6 +25,7 @@ from crucible.mixing.stock import Stock
 from crucible.screen import history, items_page, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
+from crucible.screen.report_first import report_first
 from crucible.screen.values import Entry, Glory, History, ItemsPage, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
@@ -392,13 +393,13 @@ class Melee:
         if self._sample:
             self._left = self._pretended_left
             return result.void(sample=True) if self._left else result.waiting(out.difficulty, sample=True)
-        self._session.watch(self._save.mark)  # after a new start of the app
-        view = self._session.view()
-        if view.outcome in ("won", "lost"):
-            return self._settle(won=view.outcome == "won", said=view)
-        if view.outcome in ("no winner", "ally plays on"):
-            self._left = view
-        return result.unfinished(view, out.difficulty)
+        said, self._left = report_first(
+            self._session,
+            self._save.mark,
+            out.difficulty,
+            lambda view: self._settle(won=view.outcome == "won", said=view),
+        )
+        return said
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save

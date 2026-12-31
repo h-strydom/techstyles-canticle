@@ -85,12 +85,13 @@ export interface Door {
 export interface RunDoor {
   page: () => Promise<RunPage>;
   difficulty: (at: number) => Promise<RunPage>;
-  pick: (stage: number, place: number) => Promise<RunPage>;
+  pick: (offer: number, place: number) => Promise<RunPage>;
   claim: (place: number) => Promise<RunPage>;
   play: () => Promise<Match>;
   match: () => Promise<Match>;
   seen: () => Promise<Match>;
   drop: () => Promise<Match>;
+  again: () => Promise<Match>;
   takeLoss: () => Promise<Match>;
   pretend: (outcome: Pretended) => Promise<Match>;
 }
@@ -124,12 +125,13 @@ export function openDoor(): Door {
   const run: RunDoor = {
     page: () => ask("run_page", isRunPage),
     difficulty: (at) => ask("run_difficulty", isRunPage, at),
-    pick: (stage, place) => ask("run_pick", isRunPage, stage, place),
+    pick: (offer, place) => ask("run_pick", isRunPage, offer, place),
     claim: (place) => ask("run_claim", isRunPage, place),
     play: () => ask("run_play", isMatch),
     match: () => ask("run_match", isMatch),
     seen: () => ask("run_seen", isMatch),
     drop: () => ask("run_drop", isMatch),
+    again: () => ask("run_again", isMatch),
     takeLoss: () => ask("run_take_loss", isMatch),
     pretend: (outcome) => ask("run_pretend", isMatch, outcome),
   };

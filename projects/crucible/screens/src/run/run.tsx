@@ -112,7 +112,11 @@ function Go({ page, run }: { page: RunPage; run: Run }): ReactNode {
       )}
       {page.said === "" ? null : <p>{page.said}</p>}
       <p>{page.note}</p>
-      <Button look="big" label={page.action} onPress={run.play} />
+      <Button
+        look="big"
+        label={page.action}
+        {...(run.writing ? { unavailable: "Being written" } : { onPress: run.play })}
+      />
     </div>
   );
 }

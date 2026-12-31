@@ -44,7 +44,7 @@ test("a wild boon looks different and says what it takes, and a pick names the s
   expect(wild.className).toContain("dark");
   expect(wild.querySelector(".boon-costs")?.textContent).toBe("Half as many");
   await press(wild);
-  expect(pick).toHaveBeenCalledWith(1, 1);
+  expect(pick).toHaveBeenCalledWith(0, 1);
   await until(() => dialog() === null);
 });
 
@@ -91,4 +91,52 @@ test("before the run starts it leads to what can be made ready, and after that n
   await press(button("Prepare"));
   expect(prepare).toHaveBeenCalledTimes(1);
   expect(await open(runDoor({ ...PAGE, fixed: true }))).not.toContain("Prepare");
+});
+
+const wait = (time: number): Promise<unknown> => act(() => vi.advanceTimersByTimeAsync(time));
+const under = (state: "waiting" | "void"): ReturnType<typeof match> => match(state, { title: state, watch: true });
+
+test("a battle that is out is asked about although its dialog is closed, and although one call fails", async () => {
+  vi.useFakeTimers();
+  try {
+    const asked = vi
+      .fn<RunDoor["match"]>(async () => under("waiting"))
+      .mockResolvedValueOnce(under("waiting"))
+      .mockRejectedValueOnce(new Error("The game holds the file."))
+      .mockResolvedValueOnce(under("waiting"))
+      .mockResolvedValue(match("won", { title: "The run is won" }));
+    await act(async () => void show(<RunScreen door={runDoor(PAGE, { match: asked })} prepare={() => undefined} />));
+    await wait(10);
+    await press(button("Back to the run"));
+    expect(dialog()).toBeNull();
+    for (let turn = 0; turn < 4; turn += 1) {
+      await wait(1100);
+    }
+    expect(dialog()?.textContent).toContain("The run is won");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a battle without a result is loaded again by a call of its own", async () => {
+  const again = vi.fn<RunDoor["again"]>(async () => under("waiting"));
+  await open(runDoor(PAGE, { match: async () => under("void"), again }));
+  await press(button("Load it again"));
+  expect(again).toHaveBeenCalledTimes(1);
+});
+
+test("a battle that waits for the game can be given up", async () => {
+  const drop = vi.fn<RunDoor["drop"]>(async () => match("none"));
+  await open(runDoor(PAGE, { match: async () => under("waiting"), drop }));
+  await press(button("Give up on this battle"));
+  expect(drop).toHaveBeenCalledTimes(1);
+});
+
+test("a pick names its offer, and no second one is sent while it is under way", async () => {
+  const pick = vi.fn<RunDoor["pick"]>(() => new Promise<RunPage>(() => undefined));
+  await open(runDoor({ ...WILD, offer_number: 4 }, { pick }));
+  await press(button("Giants"));
+  await press(button("Long Eye"));
+  expect(pick).toHaveBeenCalledTimes(1);
+  expect(pick).toHaveBeenCalledWith(4, 1);
 });

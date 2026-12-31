@@ -4,9 +4,16 @@ import { Hint, PickCard } from "interface";
 import type { RunBoon } from "../values.ts";
 import { boonArt } from "./art.ts";
 
-export function Offer({ boon, onPick }: { boon: RunBoon; onPick: () => void }): ReactNode {
+interface OfferProps {
+  boon: RunBoon;
+  onPick: () => void;
+  /** Why it cannot be picked just now, or nothing. */
+  locked?: string | undefined;
+}
+
+export function Offer({ boon, onPick, locked }: OfferProps): ReactNode {
   return (
-    <PickCard tone={boon.wild ? "dark" : "plain"} onPick={onPick}>
+    <PickCard tone={boon.wild ? "dark" : "plain"} {...(locked === undefined ? { onPick } : { unavailable: locked })}>
       <img className="boon-art" src={boonArt(boon.art)} alt="" />
       <h3>{boon.name}</h3>
       <p className="boon-gives">{boon.gives}</p>

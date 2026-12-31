@@ -169,7 +169,7 @@ The rules are in `src/crucible/run/`, and the page of a run in `screen/run.py` a
 | Pick | After each won battle but the last, 1 of 3 boons, for this run only. A boon is common or wild; a wild one takes something for what it gives, is in about every second pick, never two: [decision 0058](../../standards/decisions/0058-crucible-wild-boons.md). All you get from boons, pieces and rules lowers a price by 80% at most |
 | Loss | One lost battle ends a run that has no life left. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
 | Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
-| One at a time | While a battle of the run is out, none of the Grand Melee can be started, and the other way round |
+| One at a time | While the game reports a battle of the run, or it ended without a winner, none of the Grand Melee can be started, and the other way round. A battle that the game never reported gives its place up to the new one, and can be given up at no cost |
 | Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played (drawn from the items that are offered, else Shards), and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
 
 The Crown upgrades of a run are in `run/crown.py`, what each level allows in `run/data/run.json`, and all are at level 0: lives, swapped maps, another theme, struck curses, more boons to pick from, a boon before the first battle, banned boons, several items at the end, and All In, which doubles the pay of one battle that is played one difficulty higher.

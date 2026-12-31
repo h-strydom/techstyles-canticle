@@ -57,7 +57,7 @@ function unanswered(state: State, message: string): State {
   return { ...state, shown, failed };
 }
 
-export function useBattle(door: Door, sample: boolean): Battle {
+export function useBattle(door: Pick<Door, "match">, sample: boolean): Battle {
   const [state, setState] = useState(NONE);
   const answer = useCallback((match: Match) => {
     setState(match.state === "none" ? NONE : { shown: match, out: match.watch ? match : null, failed: 0 });

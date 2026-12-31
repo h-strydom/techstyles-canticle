@@ -63,7 +63,7 @@ def test_a_won_battle_is_told_and_then_a_boon_is_picked(tmp_path: Path) -> None:
     assert len(page.offer) == 3
     assert page.offer_title == "Battle I is won: pick a boon"
     assert page.battles[0].won
-    after = run.pick(1, 0)
+    after = run.pick(page.offer_number, 0)
     assert not after.offer
     assert len(after.held) == 1
     assert after.action == "Play battle II"
