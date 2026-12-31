@@ -20,7 +20,16 @@ from test_opponents import has_no_mistake
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
-from ror_missions.gives_up import GONE_GOAL, HELD, LAST, SIGNAL, around_the_last_attack, stays, told_as
+from ror_missions.gives_up import (
+    GONE_GOAL,
+    HELD,
+    LAST,
+    SIGNAL,
+    around_the_last_attack,
+    has_trading_ships,
+    stays,
+    told_as,
+)
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
@@ -774,3 +783,9 @@ def test_a_last_attack_does_not_wait_for_trading_ships(dock: dict[str, int]) -> 
         assert played.gone_at - 700 <= AT_ONCE
     else:
         assert played.group == 0  # No ship was picked to go on.
+
+
+def test_every_opponent_can_be_asked_for_trading_ships() -> None:
+    """Some things of an original have no number in Return of Rome, and the question stumbled over them."""
+    with_ships = [each for each in OPPONENTS if has_trading_ships(MISSIONS[each[0]], *each)]
+    assert TRAINS_BOATS in with_ships

@@ -11,7 +11,7 @@ wins no mission that a defeat does not win.
 import re
 
 from ror_missions.changes import reinforcements, tribute
-from ror_missions.conversion import new_object, switched
+from ror_missions.conversion import switched
 from ror_missions.goals import ENEMY, you
 from ror_missions.joined import MIDDLE, SHOWN
 from ror_missions.limits import later_forms
@@ -63,6 +63,7 @@ NEAR = 10  # Tiles from the first man of the last attack within which a foe or a
 # number holds the Fishing Ship too (F-0048). Whoever could build a Dock has a villager, who keeps him anyway.
 TRADERS = ("Fishing Boat", "Trade Boat")
 NOT_SOLDIERS = frozenset({"Light Transport", *TRADERS})
+LATER_TRADERS = ("Fishing Ship", "Merchant Ship")  # What they become by an upgrade.
 
 
 def _must_take(original: Original, number: int) -> bool:
@@ -153,7 +154,8 @@ def has_trading_ships(original: Original, mission: str, number: int) -> bool:
     """Say whether an opponent has fishing or trade ships at the start, or trains them."""
     if set(all_settings().get(mission, {}).get(str(number), {}).get("trains", {})) & set(TRADERS):
         return True
-    return any(new_object(each.kind) in _traders() for each in original.players[number - 1].objects)
+    names = {*TRADERS, *LATER_TRADERS}
+    return any(object_name(each.kind) in names for each in original.players[number - 1].objects)
 
 
 def _with_a_dock(rules: Rules, facts: list[str], action: str) -> None:
