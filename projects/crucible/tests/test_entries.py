@@ -40,7 +40,7 @@ def test_an_older_save_shows_what_it_earned_already(tmp_path: Path) -> None:
     save_file.write(Save(won=3, purse={"glory": 90, "shards:Franks": 4}), tmp_path / "save.json")
     old = cast("dict[str, object]", json.loads((tmp_path / "save.json").read_text(encoding="utf-8")))
     del old["opened"], old["upgrades"], old["mastered"]
-    old["version"] = save_file.FORMER
+    old["version"] = 1
     old["mixing"] = {"civ": "Goths"}
     _ = (tmp_path / "save.json").write_text(json.dumps(old), encoding="utf-8")
     desk = desk_of(tmp_path)

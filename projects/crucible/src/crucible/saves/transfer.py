@@ -8,8 +8,7 @@ import base64
 import binascii
 import json
 import zlib
-from dataclasses import asdict, replace
-from enum import Enum
+from dataclasses import replace
 from typing import cast
 
 from crucible.melee import save_file
@@ -41,25 +40,28 @@ CUT = "That save is cut short. Copy the whole text again, or choose its file."
 NEWER = "That save is from a newer version of Crucible. Update the program, then import it."
 NOT_A_SAVE = "That is not a save of Crucible."
 TOO_LARGE = "That is too large to be a save."
+TOO_LARGE_TO_EXPORT = "This save is too large to be imported again, so it was not exported."
 
 
 class RefusedError(ValueError):
     """The text cannot be taken. The message says why."""
 
 
-def _plain(value: object) -> str:
-    if isinstance(value, Enum):
-        return str(cast("object", value.value))
-    raise TypeError(f"{value!r} cannot be written.")
-
-
 def _written(save: Save) -> str:
-    return json.dumps({"version": save_file.VERSION, **asdict(save)}, default=_plain, separators=(",", ":"))
+    return json.dumps(save_file.stored(save), separators=(",", ":"))
 
 
 def export(save: Save) -> str:
-    """Give the save as a text."""
-    return TAG + base64.urlsafe_b64encode(zlib.compress(_written(save).encode(), 9)).decode("ascii")
+    """Give the save as a text.
+
+    Raises:
+        RefusedError: no import would take it, so it is not given.
+    """
+    content = _written(save).encode()
+    text = TAG + base64.urlsafe_b64encode(zlib.compress(content, 9)).decode("ascii")
+    if len(text) > MAX_TEXT or len(content) > MAX_UNPACKED:
+        raise RefusedError(TOO_LARGE_TO_EXPORT)
+    return text
 
 
 def _body(text: str) -> str:
@@ -127,9 +129,11 @@ def _refusal(raw: object) -> str:
     if not isinstance(raw, dict):
         return NOT_A_SAVE
     version = cast("dict[str, object]", raw).get("version")
-    if type(version) is int and version > save_file.VERSION:
+    if type(version) is not int:
+        return NOT_A_SAVE
+    if version > save_file.VERSION:
         return NEWER
-    if version != save_file.VERSION:
+    if version not in save_file.READABLE:
         return NOT_A_SAVE
     return "" if _sane(cast("object", raw)) else DAMAGED
 
@@ -178,7 +182,8 @@ def _checked(content: bytes) -> Save:
         raw = cast("object", json.loads(content))
         refused = _refusal(raw)
         save = None if refused else save_file.parse(content)
-        if save and not _same(raw, cast("object", json.loads(_written(save)))):
+        given = save_file.in_todays_form(cast("dict[str, object]", raw)) if save else {}
+        if save and not _same(given, cast("object", json.loads(_written(save)))):
             refused = DAMAGED
     except save_file.DAMAGE as error:
         raise RefusedError(DAMAGED) from error

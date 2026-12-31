@@ -151,7 +151,10 @@ class Desk:
             save = self._save(name)[0] if name in self._shelf.names() else None
             if save is None:
                 return Export("", "This save cannot be read, so it cannot be exported.")
-            return Export(transfer.export(save), "")
+            try:
+                return Export(transfer.export(save), "")
+            except transfer.RefusedError as error:
+                return Export("", str(error))
 
     def file_name(self, name: str) -> str:
         """Give the name that the file of an export is offered under, without a sign that a computer refuses."""

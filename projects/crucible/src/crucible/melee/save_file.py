@@ -1,13 +1,14 @@
 """The save as one JSON file. It is written beside the old one and then put in its place, so it is never half.
 
-Until others have the game, a new version may not read an old save. Then it says so, keeps the old file under
-another name, and starts anew.
+A save of every version before is read, as the player's saves have to live through the program's changes. What a
+save holds and this build does not know is kept and written back. A save of a later version is not read: it is
+kept under another name, and the player starts anew.
 """
 
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from enum import Enum
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
@@ -16,12 +17,16 @@ from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, 
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
+from crucible.melee.unknown import put_back, set_aside
 from crucible.mixing.model import FIRST
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
-VERSION = 2
-FORMER = 1  # its civilizations were kept another way, and no screen could change them
+# 1 was the first form, 2 that of the Glory Store, with civilizations kept another way, and 3 that of the feats,
+# with civilizations as in 1. 4 joins them.
+VERSION = 4
+READABLE = (1, 2, 3, VERSION)
+_FIRST_FORM = (1, 3)  # their civilizations are converted, and no screen could change them
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,20 @@ def _plain(value: object) -> str:
     raise TypeError(f"{value!r} cannot be written.")
 
 
+def _known(save: Save) -> dict[str, object]:
+    """Give the save as this build writes it, without its version and without what it does not know."""
+    raw = asdict(save)
+    del raw["unknown"]
+    return cast("dict[str, object]", json.loads(json.dumps(raw, default=_plain)))
+
+
+def stored(save: Save) -> dict[str, object]:
+    """Give all that the file of a save holds."""
+    known = _known(save)
+    whole = put_back(known, save.unknown) if save.unknown else known
+    return {"version": VERSION, **cast("dict[str, object]", whole)}
+
+
 def write(save: Save, path: Path) -> None:
     """Write the whole save.
 
@@ -49,7 +68,7 @@ def write(save: Save, path: Path) -> None:
     fresh = Path(name)
     try:
         with os.fdopen(number, "w", encoding="utf-8") as file:
-            json.dump({"version": VERSION, **asdict(save)}, file, default=_plain, separators=(",", ":"))
+            json.dump(stored(save), file, separators=(",", ":"))
             file.flush()
             os.fsync(file.fileno())
         _ = fresh.replace(path)
@@ -130,20 +149,28 @@ def parse(content: bytes) -> Save:
     raw = cast("object", json.loads(content))
     if not isinstance(raw, dict):
         raise TypeError("No save.")
-    found = cast("dict[str, object]", raw)
-    if found.get("version") == FORMER:
-        found = _brought_on(found)
-    elif found.get("version") != VERSION:
+    found = in_todays_form(cast("dict[str, object]", raw))
+    save = _save(cast("_Save", cast("object", found)))
+    return replace(save, unknown=set_aside(found, _known(save)))
+
+
+def in_todays_form(raw: dict[str, object]) -> dict[str, object]:
+    """Give what a file holds without its version, as a save of today would hold it.
+
+    Raises:
+        OtherVersionError: it is of a version that is not read.
+    """
+    found = dict(raw)
+    version = found.pop("version", None)
+    if type(version) is not int or version not in READABLE:
         raise OtherVersionError("Another version.")
-    return _save(cast("_Save", cast("object", found)))
-
-
-def _brought_on(raw: dict[str, object]) -> dict[str, object]:
-    """Give a save of the former version in the form of today. The civilization that it played is its main one."""
-    before = cast("dict[str, object]", raw.get("mixing", {}))
+    if version not in _FIRST_FORM:
+        return found
+    # The civilization that was played is the main one, and no screen could open a run then.
+    before = cast("dict[str, object]", found.get("mixing", {}))
     kept = {"civ": before.get("civ", FIRST), "mixes": [], "raised": {}, "beaten": {}}
     kept["unlocked"] = before.get("unlocked", [])
-    return {**raw, "mixing": kept, "run": None}  # no screen could open a run then
+    return {**found, "mixing": kept, "run": None}
 
 
 def _set_aside(path: Path, why: str) -> Loaded:

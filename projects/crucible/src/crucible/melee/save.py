@@ -35,3 +35,5 @@ class Save:
     name: str = ""  # what the player calls this save; without one it goes by its civilization
     played: str = ""  # when it was last opened, in UTC as ISO 8601, or never
     battles: tuple[Fought, ...] = ()  # all that have a result, the oldest first; never cut
+    # What the file held that this build does not know. It is written back as it was.
+    unknown: Mapping[str, object] = field(default_factory=dict[str, object])

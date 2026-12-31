@@ -177,7 +177,6 @@ BOON: dict[str, object] = {"id": "b", "name": "B", "level": 1, "points": 10}
         (GOOD[:30] + "!" + GOOD[31:], transfer.DAMAGED),
         (GOOD + "AAAAAAAA", transfer.DAMAGED),
         (transfer.TAG + base64.urlsafe_b64encode(b"not packed at all").decode(), transfer.DAMAGED),
-        (packed({**whole(), "extra": 1}), transfer.DAMAGED),
         (packed({**whole(), "won": "7"}), transfer.DAMAGED),
         (packed({**whole(), "won": 1.5}), transfer.DAMAGED),
         (packed({**whole(), "won": 10**30}), transfer.DAMAGED),
@@ -347,7 +346,7 @@ def test_a_save_of_the_former_version_gets_in_with_its_civilization(tmp_path: Pa
     save_file.write(Save(won=4, purse={"glory": 90}), tmp_path / "save.json")
     old = cast("dict[str, object]", json.loads((tmp_path / "save.json").read_text(encoding="utf-8")))
     del old["name"], old["played"]
-    old["version"] = save_file.FORMER
+    old["version"] = 1
     old["mixing"] = {"civ": "Franks", "seed": 3, "mixes": [], "current": 0, "owned": {}, "offer": []}
     _ = (tmp_path / "save.json").write_text(json.dumps(old), encoding="utf-8")
     [row] = desk_of(tmp_path).home().saves

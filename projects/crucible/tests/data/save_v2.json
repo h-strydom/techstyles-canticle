@@ -1,0 +1,117 @@
+{
+ "version": 2,
+ "rolls": 3,
+ "current": {
+  "number": 3,
+  "seed": 3,
+  "difficulty": "moderate",
+  "potential": 0,
+  "side": "apart",
+  "enemies": [
+   {
+    "civ": "Chinese",
+    "curses": [
+     {
+      "id": "hardy_people",
+      "name": "Hardy people",
+      "level": 1,
+      "points": 10
+     }
+    ]
+   },
+   {
+    "civ": "Vikings",
+    "curses": [
+     {
+      "id": "deep_veins",
+      "name": "Deep veins",
+      "level": 1,
+      "points": 10
+     },
+     {
+      "id": "hardy_people",
+      "name": "Hardy people",
+      "level": 1,
+      "points": 10
+     }
+    ]
+   }
+  ],
+  "ally": "",
+  "globals": [
+   {
+    "id": "great_cities",
+    "name": "Great cities",
+    "level": 1,
+    "points": 20
+   }
+  ],
+  "boons": [
+   {
+    "id": "deep_larder",
+    "name": "Deep larder",
+    "level": 1,
+    "points": 10
+   },
+   {
+    "id": "wood_stacks",
+    "name": "Wood stacks",
+    "level": 1,
+    "points": 10
+   }
+  ],
+  "goal": "raze"
+ },
+ "previous": null,
+ "playing": null,
+ "mark": 219651785,
+ "potential_max": 1,
+ "won": 2,
+ "lost": 0,
+ "wins": 2,
+ "runs": 0,
+ "purse": {
+  "glory": 395,
+  "shards:Franks": 6,
+  "region:Western European": 9,
+  "shards:Mongols": 6,
+  "shards:Goths": 6,
+  "shards:Chinese": 5,
+  "region:East Asian": 1,
+  "shards:Byzantines": 4,
+  "region:Mediterranean": 1,
+  "shards:Britons": 4,
+  "shards:Turks": 5,
+  "crowns": 3
+ },
+ "items": [
+  {
+   "seed": 7,
+   "difficulty": "hard",
+   "potential": 1
+  }
+ ],
+ "upgrades": {
+  "granary": 2,
+  "barracks_drill": 1
+ },
+ "mastered": [
+  "granary"
+ ],
+ "opened": [
+  "store"
+ ],
+ "mixing": {
+  "civ": "Goths",
+  "mixes": [],
+  "raised": {},
+  "beaten": {},
+  "unlocked": [
+   "Franks"
+  ],
+  "main": "Goths"
+ },
+ "run": null,
+ "name": "Saturday",
+ "played": ""
+}
