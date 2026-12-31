@@ -70,7 +70,7 @@ def _can(effect: Effect) -> bool:
 ALL = tuple(
     effect
     for name in DATA
-    for effect in _found(json.loads((SOURCE / name).read_text(encoding="utf-8")))
+    for effect in _found(cast("object", json.loads((SOURCE / name).read_text(encoding="utf-8"))))
     if _lowers(effect) and _can(effect)
 )
 DOUBLED = sorted(

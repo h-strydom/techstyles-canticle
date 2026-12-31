@@ -12,6 +12,7 @@ from crucible.maps.archetypes import ARCHETYPES
 from crucible.melee import items
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Kind, Rolled
+from crucible.melee.pay import Reward
 from crucible.melee.pool import Modifier
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.progress import Result
@@ -254,22 +255,33 @@ class RunTable:
     def page(self) -> RunPage:
         """Give the page, and roll the run that is due if none is open."""
         with self._lock:
-            save = self._table.kept()
             self._said = ""
-            if save.run is None and save.runs > 0 and not save.prizes:
-                try:
-                    opened = progress.open_run(save, self._rules, secrets.randbelow(10**9 - 1) + 1)
-                    self._table.keep(opened)
-                except NothingToOfferError:
-                    self._said = SHORT_OF_PROOF
-            else:
-                self._table.keep(progress.withdraw(save, self._rules))
+            seed = secrets.randbelow(10**9 - 1) + 1
+
+            def due(save: Save) -> Save:
+                if save.run is None and save.runs > 0 and not save.prizes:
+                    return progress.open_run(save, self._rules, seed)
+                return progress.withdraw(save, self._rules)
+
+            try:
+                self._write(due)
+            except NothingToOfferError:
+                self._said = SHORT_OF_PROOF
             return self._shown()
+
+    def _write(self, make: Callable[[Save], Save]) -> None:
+        """Change the save. A roll takes seconds, so it is made first, without the lock of the table.
+
+        What the player bought meanwhile is not undone: where the save is another by then, it is made again of that.
+        """
+        before = self._table.kept()
+        made = make(before)
+        _ = self._table.change(lambda now: made if now == before else make(now))
 
     def _change(self, change: Callable[[Save], Save]) -> RunPage:
         with self._lock:
             try:
-                self._table.keep(change(self._table.kept()))
+                self._write(change)
             except ValueError as error:
                 self._said = str(error)
             return self._shown()
@@ -335,12 +347,12 @@ class RunTable:
         return self._written in (None, (found, mine))
 
     def _load(self) -> Match:
-        before = self._table.kept().run
-        run_before = before.redone if before else ()
+        before = self._table.kept()
+        run_before = before.run.redone if before.run else ()
         try:
-            started = progress.play(self._table.kept(), self._rules)
+            started = progress.play(before, self._rules)
             if started.run is None:
-                self._table.keep(started)
+                self._put(started)
                 return self._refused("This run cannot be played any more. It stays due.")
             found, mine, _ = progress.as_played(started, self._rules)
             if not self._sample:
@@ -351,11 +363,15 @@ class RunTable:
             return self._refused(str(error))
         self._pretended = None
         self._written = found, mine
-        self._table.keep(started)
+        self._put(started)
         waiting = result.waiting(found.difficulty, sample=self._sample)
         if started.run.redone == run_before:
             return waiting
         return replace(waiting, lines=(_anew(started.run), *waiting.lines))
+
+    def _put(self, started: Save) -> None:
+        """Keep what taking a battle of the run changes, and nothing else of the save that it started from."""
+        _ = self._table.change(lambda now: replace(now, run=started.run, runs_started=started.runs_started))
 
     def _refused(self, why: str) -> Match:
         return Match("refused", self._sample, "Not now", (why,))
@@ -382,12 +398,18 @@ class RunTable:
             return said
 
     def _settle(self, *, won: bool, said: View) -> Match:
-        before = self._table.kept()
-        run = before.run
+        run = self._table.kept().run
         assert run  # only a battle that is out has a result
         found = Result(run.mark, won, said.defeated, said.difficulty)
-        after, rewards = progress.settle(before, found, self._rules)
-        self._table.keep(after)
+        counted: list[tuple[Save, Save, list[Reward]]] = []
+
+        def count(save: Save) -> Save:
+            after, rewards = progress.settle(save, found, self._rules)
+            counted.append((save, after, rewards))
+            return after
+
+        self._write(count)
+        before, after, rewards = counted[-1]
         fallen, on_top = result.split(run.battles[run.stage].enemies, rewards)
         if after.run is None:
             title = "The run is won" if won else "The run is lost"
@@ -423,7 +445,7 @@ class RunTable:
             now = self.match()  # the match may have ended since the last question
             if self._end or self._left:
                 return now
-            self._table.keep(progress.drop(self._table.kept()))
+            _ = self._table.change(progress.drop)
             self._table.session.forget()
             return self.match()
 

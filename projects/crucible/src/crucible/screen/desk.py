@@ -291,11 +291,12 @@ class Desk:
         playing, mark = before.playing, before.run.mark if before.run else 0
 
         def put(*, out_again: bool) -> None:
-            save = table.kept()
-            if crucible:
-                table.keep(replace(save, playing=playing if out_again else None))
-            elif save.run:
-                table.keep(replace(save, run=replace(save.run, mark=mark if out_again else 0)))
+            def written(save: Save) -> Save:
+                if crucible:
+                    return replace(save, playing=playing if out_again else None)
+                return replace(save, run=replace(save.run, mark=mark if out_again else 0)) if save.run else save
+
+            _ = table.change(written)
 
         put(out_again=False)
         return lambda: put(out_again=True)
