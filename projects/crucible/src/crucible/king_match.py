@@ -1,10 +1,10 @@
 """`python -m crucible.king_match write|read`: one short match that shows whether the killer of a King is told right.
 
-A free for all of six. The bonus is on, though no match has shown it yet: this is that match. Four Kings fall, each in
-another way: the Franks' by your Champions when you order them; the Goths' after half a minute by the Champions of the
-Mongols, a computer player; the Mongols' after a minute by the arrows of your new Town Center; the Celts' after a
-minute and a half while your Champions and those of the Turks hit it at once. The chat also says who aimed at each
-last (`king_aim.py`), the second way to know a killer.
+A free for all of eight. The bonus is on, though no match has shown it paid: this is that match. The enemy Kings cannot
+hide, as their Town Centers are taken away and they cannot walk. Four fall, each in another way: the Franks' by your
+Champions when you order them; the Goths' after half a minute by the arrows of the Persians; the Mongols' after a
+minute by a Keep of the Chinese; the Celts' after a minute and a half while your Champions and those of the Turks, your
+ally, hit it at once. The chat also says who aimed at each last (`king_aim.py`), as a check on the report.
 """
 
 import argparse
@@ -14,6 +14,10 @@ from pathlib import Path
 from typing import cast
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.trigger_lists import (  # pyright: ignore[reportMissingTypeStubs] it has none
+    ObjectAttribute,
+    Operation,
+)
 from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible import game_folder, king_aim, report, scenario_file
@@ -28,21 +32,26 @@ from scenarios.library import Scenario, Trigger, new_trigger
 from scenarios.rome import Spot, place
 
 NAME = "canticle-crucible-king"
-MARK = 4410
+MARK = 4411
 PLAYERS = (
     Player("Britons", 1),
     Player("Franks", 2),
     Player("Goths", 3),
     Player("Mongols", 4),
     Player("Celts", 5),
-    Player("Turks", 6),
+    Player("Turks", 1),  # your ally: two that hit one King at once do not fight each other
+    Player("Persians", 6),
+    Player("Chinese", 7),
 )
-_FRANKS, _GOTHS, _MONGOLS, _CELTS, _TURKS = 2, 3, 4, 5, 6
-_YOURS, _THEIRS, _BOTH = 15, 10, 8  # Champions
+_FRANKS, _GOTHS, _MONGOLS, _CELTS, _TURKS, _PERSIANS, _CHINESE = range(2, 9)
+_FALL = (_FRANKS, _GOTHS, _MONGOLS, _CELTS)
+# Where each of these Kings stands, from the middle of the map in parts of its size: far from each other.
+_PLACES = ((-0.18, -0.18), (0.18, -0.18), (0.18, 0.18), (-0.18, 0.18))
+_YOURS, _ARCHERS, _BOTH = 15, 8, 8
 _AWAY = 8  # tiles from the King to yours, far enough that they wait for your order
-_THEY_COME, _TOWER_COMES, _TWO_COME = 30, 60, 90  # seconds
-_VILLAGERS = 10  # in the new Town Center, which shoots only with somebody inside
-_RANGE = 3  # tiles from the moved King to the new Town Center, at least
+_SHOT = 4  # tiles from a King to those who shoot him
+_ARROWS_COME, _KEEP_COMES, _TWO_COME = 30, 60, 90  # seconds
+_READ_NOW = 200  # seconds, when the last trickle that the report must show has come
 
 
 def _beside(used: set[tuple[int, int]], size: int, target: Thing, count: int, away: int) -> list[Thing]:
@@ -55,13 +64,10 @@ def _beside(used: set[tuple[int, int]], size: int, target: Thing, count: int, aw
     return found
 
 
-def _come(trigger: Trigger, player: int, spots: Sequence[Thing]) -> None:
+def _come(trigger: Trigger, player: int, unit: int, spots: Sequence[Thing]) -> None:
     for spot in spots:
         _ = trigger.new_effect.create_object(
-            object_list_unit_id=UnitInfo.CHAMPION.ID,
-            source_player=player,
-            location_x=int(spot.x),
-            location_y=int(spot.y),
+            object_list_unit_id=unit, source_player=player, location_x=int(spot.x), location_y=int(spot.y)
         )
 
 
@@ -71,46 +77,55 @@ def _after(scenario: Scenario, second: int, name: str) -> Trigger:
     return trigger
 
 
+def _say(scenario: Scenario, second: int, words: str) -> None:
+    _ = _after(scenario, second, words).new_effect.send_chat(source_player=YOU, message=words)
+
+
+def _alone(scenario: Scenario, field: Field, used: set[tuple[int, int]]) -> dict[int, Thing]:
+    """Stand each King that shall fall where nothing hides him: no Town Center is left, and he cannot walk."""
+    held = new_trigger(scenario, "Crucible: the Kings cannot walk")
+    found: dict[int, Thing] = {}
+    for player, (right, down) in zip(_FALL, _PLACES, strict=True):
+        for unit in list(scenario.unit_manager.get_player_units(player)):
+            if unit.unit_const == BuildingInfo.TOWN_CENTER.ID:
+                scenario.unit_manager.remove_unit(unit=unit)
+        _ = held.new_effect.modify_attribute(
+            quantity=0,
+            object_list_unit_id=KING_UNIT,
+            source_player=player,
+            operation=Operation.SET,
+            object_attributes=ObjectAttribute.MOVEMENT_SPEED,
+        )
+        wanted = Thing(Kind.KING, field.size * (0.5 + right), field.size * (0.5 + down))
+        spot = closest_free(used, field.size, wanted, Kind.KING, 0)
+        used |= set(spot.tiles())
+        king = next(u for u in scenario.unit_manager.get_player_units(player) if u.unit_const == KING_UNIT)
+        king.x, king.y = spot.x, spot.y
+        found[player] = spot
+    return found
+
+
 def _fighters(scenario: Scenario, field: Field) -> None:
-    kings = {each.player: each for each in field.things if each.kind is Kind.KING}
     used = closed_to(field, field.start(YOU))
+    kings = _alone(scenario, field, used)
     for spot in _beside(used, field.size, kings[_FRANKS], _YOURS, _AWAY):
         height = field.heights[int(spot.y) * field.size + int(spot.x)] if field.heights else 0
         _ = place(scenario, YOU, UnitInfo.CHAMPION.ID, Spot(spot.x, spot.y, height))
-    goths = _after(scenario, _THEY_COME, "the Mongols reach the King of the Goths")
-    _come(goths, _MONGOLS, _beside(used, field.size, kings[_GOTHS], _THEIRS, 1))
 
-    # The King of the Mongols waits in the middle of the map, away from his own town, for the arrows.
-    middle = Thing(Kind.KING, field.size / 2, field.size / 2)
-    alone = closest_free(used, field.size, middle, Kind.KING, 0)
-    used |= set(alone.tiles())
-    king = next(u for u in scenario.unit_manager.get_player_units(_MONGOLS) if u.unit_const == KING_UNIT)
-    king.x, king.y = alone.x, alone.y
-    tower = closest_free(used, field.size, alone, Kind.TOWN_CENTER, _RANGE)
-    used |= set(tower.tiles())
-    built = _after(scenario, _TOWER_COMES, "your Town Center by the King of the Mongols")
-    _ = built.new_effect.create_object(
-        object_list_unit_id=BuildingInfo.TOWN_CENTER.ID,
-        source_player=YOU,
-        location_x=int(tower.x),
-        location_y=int(tower.y),
-    )
-    manned = _after(scenario, _TOWER_COMES + 1, "Villagers in your new Town Center")
-    xs, ys = [x for x, _ in tower.tiles()], [y for _, y in tower.tiles()]
-    for _ in range(_VILLAGERS):
-        _ = manned.new_effect.create_garrisoned_object(
-            object_list_unit_id=UnitInfo.VILLAGER_MALE.ID,
-            source_player=YOU,
-            area_x1=min(xs),
-            area_y1=min(ys),
-            area_x2=max(xs),
-            area_y2=max(ys),
-        )
+    arrows = _after(scenario, _ARROWS_COME, "the Persians shoot the King of the Goths")
+    archers = _beside(used, field.size, kings[_GOTHS], _ARCHERS, _SHOT)
+    _come(arrows, _PERSIANS, UnitInfo.ARBALESTER.ID, archers)
 
-    celts = _after(scenario, _TWO_COME, "you and the Turks reach the King of the Celts at once")
-    _come(celts, YOU, _beside(used, field.size, kings[_CELTS], _BOTH, 1))
-    _come(celts, _TURKS, _beside(used, field.size, kings[_CELTS], _BOTH, 1))
-    kinds = (UnitInfo.CHAMPION.ID, BuildingInfo.TOWN_CENTER.ID)
+    keep = _after(scenario, _KEEP_COMES, "a Keep of the Chinese by the King of the Mongols")
+    _come(keep, _CHINESE, BuildingInfo.KEEP.ID, _beside(used, field.size, kings[_MONGOLS], 1, _SHOT))
+
+    both = _after(scenario, _TWO_COME, "you and the Turks reach the King of the Celts at once")
+    for player in (YOU, _TURKS):
+        _come(both, player, UnitInfo.CHAMPION.ID, _beside(used, field.size, kings[_CELTS], _BOTH, 1))
+
+    _say(scenario, 2, "Send your Champions onto the King of the Franks, the one they stand by.")
+    _say(scenario, _READ_NOW, "Read the report now, before you leave the game: king_match read")
+    kinds = (UnitInfo.CHAMPION.ID, UnitInfo.ARBALESTER.ID, BuildingInfo.KEEP.ID)
     scenario.xs_manager.add_script(xs_string=king_aim.script(len(PLAYERS), kinds))
 
 

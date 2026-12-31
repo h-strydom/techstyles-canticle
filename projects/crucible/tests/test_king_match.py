@@ -9,23 +9,28 @@ from xs_checker import judged
 from crucible import king_match, report
 from scenarios.library import opened
 
-CHAMPION, CREATE_OBJECT, CREATE_GARRISONED = 567, 11, 49
+CHAMPION, KING, TOWN_CENTER, CREATE_OBJECT, SEND_CHAT, MODIFY = 567, 434, 109, 11, 3, 51
 
 
-def test_the_match_has_your_fighters_and_later_those_of_a_computer(tmp_path: Path) -> None:
+def test_four_kings_cannot_hide_and_four_ways_reach_them(tmp_path: Path) -> None:
     profile = player_folder(tmp_path)
     assert king_match.main(["write", "--profile", str(tmp_path)]) == 0
     scenario = opened(profile.scenario(king_match.NAME))
-    assert [u for u in scenario.unit_manager.get_player_units(1) if u.unit_const == CHAMPION]
-    later = [e for t in scenario.trigger_manager.triggers for e in t.effects if e.effect_type == CREATE_OBJECT]
-    assert {e.source_player for e in later} == {1, 4, 6}
-    assert [e for t in scenario.trigger_manager.triggers for e in t.effects if e.effect_type == CREATE_GARRISONED]
+    units = scenario.unit_manager.get_player_units
+    assert [u for u in units(1) if u.unit_const == CHAMPION]
+    assert not [u for player in (2, 3, 4, 5) for u in units(player) if u.unit_const == TOWN_CENTER]
+    effects = [e for t in scenario.trigger_manager.triggers for e in t.effects]
+    held = {e.source_player for e in effects if e.effect_type == MODIFY and e.object_list_unit_id == KING}
+    assert held == {2, 3, 4, 5}
+    assert {e.source_player for e in effects if e.effect_type == CREATE_OBJECT} == {1, 6, 7, 8}
+    # With the line of the script for each of the four Kings, the tester reads no more than eight.
+    assert len([e for e in effects if e.effect_type == SEND_CHAT]) + 4 <= 8
 
 
 def test_the_report_says_who_killed_whom(tmp_path: Path) -> None:
     profile = player_folder(tmp_path)
     assert "No report" in king_match.read(profile)[0]
-    players = tuple((team, 1, 0, -1) for team in (1, 2, 3, 4, 5, 6))
+    players = tuple((team, 1, 0, -1) for team in (1, 2, 3, 4, 1, 6))
     numbers = [{}, {"king_killed_by": 1}, {"king_killed_by": 4}, {"king_killed_by": 1}, {"king_killed_by": 0}, {}]
     content = written(king_match.MARK, 90, 0, players, numbers=numbers, version=report.VERSION)
     _ = profile.report(king_match.NAME).write_bytes(content)

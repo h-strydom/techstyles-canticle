@@ -132,9 +132,14 @@ def _kings(before: Save, after: Save) -> tuple[str, ...]:
     ally = (f"The {rolled.ally}",) if rolled.ally else ()
     names = ("You", *ally, *(f"The {each.civ}" for each in rolled.enemies))
     said: list[str] = []
+    bonus = before.playing_as is not None and before.playing_as.king_draws > 0
     for owner, tally in zip(names, fought.players, strict=False):
-        if killer := tally.numbers.get(KILLER):
-            said.append(f"{names[killer - YOU]} took the King of {owner.replace('The ', 'the ', 1)}.")
+        killer = tally.numbers.get(KILLER)
+        of = f"the King of {owner.replace('The ', 'the ', 1)}"
+        if killer:
+            said.append(f"{names[killer - YOU]} took {of}.")
+        elif killer == 0 and bonus:
+            said.append(f"Nobody is named for {of}, so nobody got its bonus.")
     return tuple(said)
 
 

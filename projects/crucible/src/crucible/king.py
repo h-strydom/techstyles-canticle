@@ -1,8 +1,9 @@
 """Kill the King: what the script needs to say who killed each King, and what that brings the killer.
 
-The game does not say who killed a unit. It does count for each player how many of each other one he killed, so the
-killer is the one whose count against the owner rose in the tick in which the King was gone. Where several rose, or
-none, as for a King that was converted or deleted, nobody is named and nobody gets a bonus.
+The game does not say who killed a unit, and counts no kill in the tick in which a King is gone, as a match showed.
+It does say what a unit or building goes for, so the killer is the one player who went for the King in the last two
+game seconds. Where several did, or none, as for wolves, a building that fell with the King inside, or a King that was
+converted or deleted, nobody is named and nobody gets a bonus.
 """
 
 from dataclasses import dataclass
@@ -12,6 +13,7 @@ from crucible.variables import KINGS
 KING = 434  # the number of this unit in the game
 VARIABLE = KINGS.start  # the trigger variable of player 1's King, which holds who killed it
 MOST_POPULATION = 500  # no player's limit goes beyond this, whatever gives him room
+NOBODY = 9  # in a King's trigger variable when nobody is named; `report.xs` writes it
 
 
 @dataclass(frozen=True)

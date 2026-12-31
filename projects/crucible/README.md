@@ -50,23 +50,23 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 ### The King of a free for all
 
-Who killed each King is told by the report ([decision 0062](../../standards/decisions/0062-crucible-who-killed-a-king.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus before a match has shown it. That match is made and read with:
+Who killed each King is told by the report: the one player whose unit or building went for him in the last two game seconds ([decision 0075](../../standards/decisions/0075-crucible-the-killer-of-a-king-is-who-aimed-at-him.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, before a match has shown it paid: until then `king_bonus` has no `proof`, and the program leaves it out. The match that shows it is made and read with:
 
 ```
 uv run python -m crucible.king_match write
 uv run python -m crucible.king_match read
 ```
 
-It is a free for all of six in which four Kings fall in four ways, and the report says whom it names for each:
+It is a free for all of eight. The enemy Kings cannot hide: their Town Centers are taken away and they cannot walk. Four fall, each in another way, and the report says whom it names, what stock he took, what the trickle gave him and what his limit of population is:
 
 | King | How he falls | Who has to be named |
 |---|---|---|
 | Franks | you order the Champions that wait near him | you |
-| Goths | Champions of the Mongols arrive after half a minute | the Mongols |
-| Mongols | your new Town Center shoots him after a minute. Send Villagers in if it does not shoot | you |
-| Celts | your Champions and those of the Turks arrive at once after a minute and a half | nobody, or whoever the chat says aimed last |
+| Goths | Arbalesters of the Persians arrive after half a minute | the Persians |
+| Mongols | a Keep of the Chinese stands by him after a minute | the Chinese |
+| Celts | your Champions and those of the Turks, your ally, arrive at once after a minute and a half | nobody |
 
-The chat also says which players' fighters aimed at each King last (`king_aim.py`), a second way to know the killer. On it depends the bonus: with the right names by the counts, its proof goes into `melee/data/pool.json` and battles get it. If the counts name nobody where a single player killed, the script of the battle has to use the last aim instead, and the bonus waits for that.
+The chat also says which players' fighters aimed at each King last (`king_aim.py`), as a check on the report. With the right names and the pay in the report, the proof goes into `melee/data/pool.json` and battles get the bonus.
 
 ### Proofs in the packed file
 

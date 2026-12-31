@@ -76,6 +76,7 @@ class Match:
         self._arrays: list[list[int]] = []
         self._out: set[int] = set()  # the players whose "defeated" variable is set
         self._gone: set[int] = set()  # the players who are no longer in the game
+        self.targets: dict[int, int] = {}  # what each unit goes for, by their numbers
         self._space: dict[str, object] = {
             "cPlayers": len(teams),
             "cAttributeValueCurrentUnits": "units",
@@ -108,7 +109,12 @@ class Match:
             "xsSetTriggerVariable": self.variables.__setitem__,
             "xsGetGameTime": lambda: self._now,
         }
-        self._space |= {"cModResource": "cModResource"}
+        self._space |= {
+            "cModResource": "cModResource",
+            "xsGetPlayerUnitIds": self._unit_ids,
+            "xsGetUnitTargetUnitId": self._target,
+            "xsArrayGetSize": self._size,
+        }
         self.counts: dict[tuple[int, str | int], float] = {}  # what the game counts: by player and attribute or object
         for name in (
             *("crucibleTeam", "crucibleHold", "crucibleNote", "crucibleNow", "crucibleMost"),
@@ -118,6 +124,7 @@ class Match:
                 "crucibleBase",
                 "crucibleLimit",
                 "crucibleKillsOf",
+                "crucibleKingAims",
                 "crucibleKingReward",
                 "crucibleKingWatch",
             ),
@@ -151,6 +158,32 @@ class Match:
 
     def _in_game(self, player: int) -> bool:
         return player not in self._gone
+
+    def _unit_ids(self, player: int, kind: int, array: int) -> int:
+        """Give a player's units: his King as the number 1000 and his own, and one fighter of his as 100 and his."""
+        fighter = [100 + player]
+        found = fighter if kind < 0 else [1000 + player] if self.counts.get((player, kind), 0) else []
+        if array < 0:
+            return self._create_of(found)
+        self._arrays[array][:] = found
+        return array
+
+    def _target(self, unit: int) -> int:
+        return self.targets.get(unit, -1)
+
+    def _size(self, array: int) -> int:
+        return len(self._arrays[array])
+
+    def _create_of(self, found: list[int]) -> int:
+        self._arrays.append(list(found))
+        return len(self._arrays) - 1
+
+    def aim(self, by: int, of: int | None) -> None:
+        """Let the fighter of a player go for the King of another, or for nothing."""
+        if of is None:
+            _ = self.targets.pop(100 + by, None)
+        else:
+            self.targets[100 + by] = 1000 + of
 
     def _get(self, array: int, n: int) -> int:
         return self._arrays[array][n]
