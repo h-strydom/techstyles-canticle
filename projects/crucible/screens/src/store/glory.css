@@ -22,7 +22,8 @@
   padding: var(--space-3) 0;
   border-top: var(--line) solid var(--edge);
 }
-.upgrade-picture {
+/* As on its tile: the picture fills the square, also one that is not square itself. */
+.choose-picked img.upgrade-picture {
   object-fit: cover;
   border: var(--line-strong) solid var(--edge);
 }
