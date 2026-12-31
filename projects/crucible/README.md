@@ -92,7 +92,7 @@ Each save is a game of its own, in a file of its own under `saves/` in the playe
 
 The one `save.json` of before becomes the first of these files at the next start.
 
-A save of every version before is read, and what it holds that the program does not know is kept ([decision 0060](../../standards/decisions/0060-crucible-a-save-lives-through-later-versions.md)).
+A save of every version before is read, and what it holds that the program does not know is kept. While a run is open a save is written as version 5, which an older build leaves alone and calls newer ([decision 0065](../../standards/decisions/0065-crucible-a-save-with-an-open-run-is-version-5.md)).
 
 ## The menus
 

@@ -11,6 +11,7 @@ import pytest
 
 from crucible.battle import Battle, Player
 from crucible.civs.model import Effect
+from crucible.civs.official import PLAYER_RESOURCES
 from crucible.scenario_file import write
 from crucible.sites.data import BY_ID
 from crucible.sites.script import script
@@ -79,3 +80,16 @@ def test_the_villager_ruin_stays_within_the_cap_on_discounts(tmp_path: Path) -> 
     assert 0.21 * _villager_cost(text, 1) == pytest.approx(0.2)  # you
     assert _villager_cost(text, 2) == pytest.approx(1)  # a computer that is at its end of 90 percent
     assert _villager_cost(text, 3) == pytest.approx(0.9)
+
+
+def test_the_monument_gives_room_and_never_raises_the_limit_of_the_population(tmp_path: Path) -> None:
+    more = Effect("give", stat="population_cap", value=380)  # the 100 that you start with make it 480 of 500
+    battle = Battle(seed=3, mark=1, players=(Player("Britons", 1, (more,)), Player("Goths", 2)), kind="arabia-2")
+
+    write(battle, tmp_path / "battle.aoe2scenario", sites=[BY_ID["monument-gold"]])
+
+    scenario = opened(tmp_path / "battle.aoe2scenario")
+    text = "\n".join(each.message for each in scenario.trigger_manager.triggers[0].effects)
+    limit = re.findall(rf"cModResource, {PLAYER_RESOURCES['population_cap']}, cAttributeAdd, ([-\d.]+),", text)
+    assert [float(each) for each in limit] == [380]  # the game holds the room of Houses to this, and the site adds none
+    assert "cModResource, cAttributePopulationCap, cAttributeAdd, 50" in text
