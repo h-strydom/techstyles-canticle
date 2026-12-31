@@ -1,5 +1,6 @@
 """Writes one objective for each goal of a mission, with its watchers and counters."""
 
+import math
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -18,6 +19,7 @@ from ror_missions.goals import you
 from ror_missions.ground import without_spots_of_road
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import _tell, short_name, wanted  # pyright: ignore[reportPrivateUsage] the texts alone
+from ror_missions.names import object_name
 from ror_missions.objectives import goal_lines, points, short, table
 from ror_missions.original_files import kept_texts
 from ror_missions.reach import Ground, changed_ways, pieces
@@ -321,3 +323,24 @@ def test_no_trigger_says_own_fewer_with_the_flag_not(name: str) -> None:
         if condition.condition_type == ConditionId.OWN_FEWER_OBJECTS and condition.inverted == 1
     ]
     assert said == []
+
+
+def test_the_dock_of_ave_caesar_that_does_not_count_is_told() -> None:
+    """The original names eight of the nine enemy Docks. "All enemy Docks" hid which one is free (#4431)."""
+    original = load(next(each for each in all_missions(KEPT) if short_name(each) == "ave-caesar-1"))
+    targets = {condition.target for condition in you(original).conditions}
+    (caesar,) = you(original).objects
+    docks = [thing for thing in original.players[3].objects if object_name(thing.kind) == "Dock"]
+    nearest = min(docks, key=lambda dock: math.dist((dock.x, dock.y), (caesar.x, caesar.y)))
+    assert [dock.id for dock in docks if dock.id not in targets] == [nearest.id]
+    goal = _objectives("ave-caesar-1")[0]
+    assert "Cilician" in goal.short_description
+    assert "nearest" in goal.description
+
+
+def test_the_forces_of_the_metaurus_are_told_apart_as_whole_players() -> None:
+    """A part of a force that falls moves no count, and the text named neither force (#4431)."""
+    goal = _objectives("the-rise-of-rome-4")[0]
+    for name in ("Hannibal", "Hasdrubal"):
+        assert name in goal.short_description
+    assert "whole" in goal.description

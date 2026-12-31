@@ -25,6 +25,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 - The extra damage of Horse Archers and Composite Bowmen to buildings is only in The Canyon of Death.
 - A beaten enemy without a Dock is not kept in the game by fishing or trade ships.
 - Fujiwara Revolts: each kind of building to destroy has its own objective and counter.
+- Caesar's Revenge: the objective says that one of the Cilician Docks does not count.
+- The Battle of the Metaurus: the objective names both enemies, who count only when defeated.
 
 ## 1130 - 2026-12-31
 

@@ -151,7 +151,7 @@
   },
   "the-rise-of-rome-4": {
     "goals": [
-      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} Carthaginian forces destroyed, or a Wonder that stands"}
+      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} of Hannibal (red), Hasdrubal (yellow) defeated, or a Wonder", "full": "Each counts only when it is defeated as a whole or gives up. Destroying a part of its force does not move the count. A Wonder of yours that stands wins too."}
     ]
   },
   "the-rise-of-rome-5": {
@@ -163,7 +163,7 @@
   "the-rise-of-rome-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "ave-caesar-1": {
     "goals": [
-      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"], "says": "{} enemy Docks destroyed"},
+      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"], "says": "{} enemy Docks destroyed (one Cilician Dock does not count)", "full": "Eight of the nine enemy Docks count. Of the three Cilician Docks, the one nearest to where Caesar starts does not."},
       {"line": 1, "keep": true}
     ]
   },

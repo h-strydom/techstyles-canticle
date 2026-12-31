@@ -81,6 +81,7 @@ Read from the original with the SHA-256 `82ff9df83e7f26633fbdb6e5889784e05a7ef23
 ### Differences from the original
 
 - **Three camps of nobody with a building** come to you, each as a whole, when something of yours comes within 4 tiles of anything in it. A trigger does it ([Gaia](../README.md#gaia)).
+- **The objective names the two Carthaginians** (ticket 4431) and says that each counts only when defeated as a whole. "Carthaginian forces destroyed" did not move when a part fell. Not seen in the game.
 
 ## 4. Intended behaviour
 
