@@ -80,12 +80,12 @@ def test_every_buff_of_a_battle_is_in_the_scenario_that_is_written(
     assert buffed != plain
 
 
-def test_the_relic_reaches_a_battle_of_a_run_beside_what_is_worn(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_what_no_command_does_reaches_a_battle_of_a_run(monkeypatch: pytest.MonkeyPatch) -> None:
     shown = tuple(replace(each, seen="a match") for each in achievements())
     monkeypatch.setattr(held, "achievements", lambda: shown)
     save = replace(opened(), achieved=("against_the_world",))
     _, mine, _ = progress.as_played(progress.play(save, RULES), RULES)
-    assert "relic_in_monastery" in {each.do for each in mine.effects}
+    assert "relic_monk" in {each.do for each in mine.effects}
 
 
 def last_battle(save: Save, **more: object) -> Save:

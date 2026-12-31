@@ -4,7 +4,7 @@ import random
 import re
 from itertools import chain
 
-from crucible import king, scenario_relic
+from crucible import king, variables
 from crucible.sites import script
 from crucible.sites.pick import picked
 
@@ -24,7 +24,7 @@ def test_no_two_features_share_a_variable() -> None:
     features = {
         "defeats": set(range(PLAYERS)),
         "kings": set(range(king.VARIABLE, king.VARIABLE + PLAYERS)),
-        "relic": {scenario_relic.GIVEN},
+        "relic": {variables.RELIC},
     }
     fixed = set(chain.from_iterable(features.values()))
     assert len(fixed) == sum(map(len, features.values()))

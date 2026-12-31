@@ -3,5 +3,5 @@
 PLAYERS = 8
 DEFEATS = range(PLAYERS)  # 1 for a player who is defeated
 KINGS = range(DEFEATS.stop, DEFEATS.stop + PLAYERS)  # who killed each player's King
-RELIC = 255  # 1 once the Relic of an achievement is given
+RELIC = 255  # the Monk with a Relic of an achievement: 1 a Monastery stands, 2 he has come
 SITES = range(KINGS.stop, RELIC)  # who holds each site, and what the script remembers of them (`sites/script.py`)

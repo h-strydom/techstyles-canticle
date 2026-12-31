@@ -5,7 +5,7 @@ from pathlib import Path
 
 from AoE2ScenarioParser.datasets.trigger_lists import Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from crucible import report, scenario_biomes, scenario_gifts, scenario_goals, scenario_players, scenario_relic
+from crucible import relic_monk, report, scenario_biomes, scenario_gifts, scenario_goals, scenario_players
 from crucible.battle import COMPUTER_POPULATION, POPULATION, Battle
 from crucible.civs import load as catalogue
 from crucible.field import YOU, Field, Ground, Kind
@@ -100,7 +100,7 @@ def write(
         scenario.xs_manager.add_script(xs_string=report.script(battle.mark, battle.teams, kings, limits))
     scenario_gifts.add(scenario, battle, field)
     scenario_goals.add(scenario, battle, kings_of, towns)
-    scenario_relic.add(scenario, battle)
+    relic_monk.add(scenario, battle)
     defeat_triggers(scenario, len(battle.players))
     civs = [each.civ for each in battle.players]
     triggers.add(scenario, field, civs, cuts=_cuts(battle, field))

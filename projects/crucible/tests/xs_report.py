@@ -11,7 +11,7 @@ from typing import cast
 from crucible import report
 from crucible.king import KingBonus
 
-_DECLARED = re.compile(r"^(?:int|float|bool) (\w+) = (.+);$")
+_DECLARED = re.compile(r"^(?:int|float|bool|vector) (\w+) = (.+);$")
 
 
 def _line(line: str) -> str:
@@ -39,7 +39,8 @@ def _opening(line: str) -> str:
     raise AssertionError(f"Not understood: {line}")
 
 
-def _function(text: str, name: str, names: set[str]) -> str:
+def function_of(text: str, name: str, names: set[str]) -> str:
+    """Give one function of a script as Python. `names` are those of the script that it changes."""
     found = re.search(rf"(?ms)^(?:void|int|float) {name}\((.*?)\) \{{\n(.*?)^\}}", text)
     assert found, name
     arguments = ", ".join(re.findall(r"(?:int|float|bool) (\w+)", found[1]))
@@ -123,9 +124,9 @@ class Match:
             ),
             *("crucibleKingFell", "crucibleKings", "crucibleKingStart", "crucibleKingTrickle", "crucibleRazedOf"),
             *("crucibleStock", "crucibleGathered", "crucibleKeep", "crucibleShares", "crucibleCleared"),
-            "crucibleRelics",
+            *("crucibleRelics", "crucibleRelicsFree", "crucibleRelicsCarried"),
         ):
-            exec(_function(text, name, names), self._space)
+            exec(function_of(text, name, names), self._space)
 
     def _counter(self, player: int, name: str) -> float:
         if name == "units":
@@ -171,6 +172,10 @@ class Match:
         cast("Callable[[], None]", self._space["crucibleNote"])()
         cast("Callable[[], None]", self._space["crucibleTally"])()
         cast("Callable[[], None]", self._space["crucibleMinute"])()
+
+    def relics_free(self) -> int:
+        """Ask the script how many Relics lie on the map."""
+        return cast("Callable[[], int]", self._space["crucibleRelicsFree"])()
 
     def tick(self, now: int | None = None) -> None:
         """Let the game take one step, at this second, as far as the rule for the Kings goes."""
