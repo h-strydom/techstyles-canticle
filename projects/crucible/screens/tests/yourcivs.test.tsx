@@ -234,3 +234,16 @@ test("a piece that does not fit says what it needs and what is left", async () =
   expect(document.querySelector(".yc-piece .yc-cost")?.textContent).toBe("needs 3718 left");
   expect(document.querySelector(".yc-adds.over")).not.toBeNull();
 });
+
+test("a place beside your own says its cost only when something stands there", async () => {
+  const beside: Place = { ...UNIT, added: true, key: "added:unit", swapped: false, name: "", text: "Pick one" };
+  await open({ yourCivs: async () => ({ ...YOURS, places: [beside] }) });
+  await press(button("Back"));
+  expect(document.querySelector(".yc-u .yc-cost")).toBeNull();
+
+  act(() => root.unmount());
+  const filled: Place = { ...beside, swapped: true, civ: "Goths", name: "Huskarl", cost: 20 };
+  await open({ yourCivs: async () => ({ ...YOURS, used: 20, places: [filled] }) });
+  await press(button("Back"));
+  expect(document.querySelector(".yc-u .yc-cost")?.textContent).toBe("20");
+});
