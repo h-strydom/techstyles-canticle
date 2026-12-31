@@ -10,7 +10,7 @@ from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.words import Words
 from crucible.melee.save import Save
 from crucible.mixing import change, facts
-from crucible.mixing.have import Have, have
+from crucible.mixing.have import Have, have, main_civ
 from crucible.mixing.places import FIXED, Place, best
 from crucible.mixing.stock import Stock
 from crucible.screen import values
@@ -24,7 +24,6 @@ TAGS = {"cavalry_archer": "Cavalry archer", "naval": "Navy", "defensive": "Defen
 TEAM = "You and your allies: "
 # The sign that the game gives a unique technology of each age.
 TECH_SIGNS = {"castle": "t33", "imperial": "t107"}
-NO_LOST_ART = "Needs Lost Arts, from the Crown Shop, which is not built yet"
 
 
 @final
@@ -185,15 +184,16 @@ class Civs:
             shards=change.shards(save),
             any_age=mine.any_age,
             places=tuple(self._place(save, each) for each in self._slots(save, civ)),
-            lost_art="" if mine.lost_arts else NO_LOST_ART,
+            lost_art="" if mine.lost_arts else change.NOT_OPEN,
         )
 
     def your_civs(self) -> values.YourCivs:
-        """Give what Your Civs shows."""
-        return self._shown(*self._melee.change(lambda save: save))
+        """Give what Your Civs shows. It opens on the civilization that goes into battle."""
+        opened = self._melee.change(lambda save: change.choose(save, self._have(save), main_civ(save.mixing)))
+        return self._shown(*opened)
 
     def choose(self, civ: str) -> values.YourCivs:
-        """Take another civilization to change and to play."""
+        """Take another civilization to change. The one that goes into battle stays."""
         return self._shown(*self._melee.change(lambda save: change.choose(save, self._have(save), civ)))
 
     def swap(self, place: str, key: str) -> values.YourCivs:

@@ -37,12 +37,22 @@ function marks(civ: YourCiv): "" | "changed" {
   return civ.owned && civ.changed ? "changed" : "";
 }
 
+/* What the grid is opened for: its heading, and what the button of the picked civilisation does. */
+export interface Asked {
+  heading: string;
+  action: string;
+}
+
+const CHANGE: Asked = { heading: "Choose a civ to change", action: "Change" };
+
 export function CivPick({
   yours,
+  asked = CHANGE,
   onPick,
   onBack,
 }: {
   yours: YourCivs;
+  asked?: Asked;
   onPick: (civ: string) => void;
   onBack: () => void;
 }): ReactNode {
@@ -54,7 +64,7 @@ export function CivPick({
   return (
     <div className="yc">
       <div className="yc-head">
-        <h2>Choose a civ to change</h2>
+        <h2>{asked.heading}</h2>
         <p>Any civ you own.</p>
         <Choice look="yc-lockin yc-back yc-end" onPick={onBack}>
           Back
@@ -65,7 +75,7 @@ export function CivPick({
         <PickInfo civ={civ}>
           {civ.owned ? (
             <Choice look="yc-lockin" onPick={() => onPick(civ.name)}>
-              Change the {civ.name}
+              {asked.action} the {civ.name}
             </Choice>
           ) : (
             <p>Not yours yet: unlock it with Shards, in the Store, under Civilisations.</p>

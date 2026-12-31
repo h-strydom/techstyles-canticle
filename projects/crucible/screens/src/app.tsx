@@ -7,6 +7,7 @@ import { HomeFrame } from "./home/home-frame.tsx";
 import type { Page } from "./home/menu.ts";
 import { SavesPage } from "./home/saves.tsx";
 import { HistoryPage } from "./history/history.tsx";
+import { PlayPick } from "./yourcivs/play-pick.tsx";
 import { useHome } from "./home/use-home.ts";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
@@ -18,7 +19,7 @@ import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
-type Place = "melee" | "civs" | "store" | "history";
+type Place = "melee" | "play" | "civs" | "store" | "history";
 
 /* The entry of the menu as the save has it: not there, or there with or without its mark. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
@@ -29,7 +30,7 @@ function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEnt
 /* Entries of pages that are not built are not here: The Crucible, Items, Feats. The order never changes. */
 function menu(entries: readonly Entry[], place: Place, open: (place: Place) => void): MenuEntry[] {
   return [
-    { label: "Grand Melee", current: place === "melee", onOpen: () => open("melee") },
+    { label: "Grand Melee", current: place === "melee" || place === "play", onOpen: () => open("melee") },
     ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
     ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
     ...extra(entries, "history", { label: "History", current: place === "history", onOpen: () => open("history") }),
@@ -57,8 +58,15 @@ function Told({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
+function busyWords({ slow, writing }: Melee): string {
+  if (!slow) {
+    return "";
+  }
+  return writing ? "Writing the battle" : "Rolling the next map";
+}
+
 /* The table of the Grand Melee. */
-function Grand({ melee }: { melee: Melee }): ReactNode {
+function Grand({ melee, onChange }: { melee: Melee; onChange: () => void }): ReactNode {
   const { screen } = melee;
   if (screen === null) {
     return <output className="waiting-first">{melee.slow ? "Rolling the first map" : ""}</output>;
@@ -66,24 +74,34 @@ function Grand({ melee }: { melee: Melee }): ReactNode {
   return (
     <>
       <Heading title="Grand Melee" about="Every enemy that falls pays.">
-        <output className="melee-busy">{melee.slow ? "Rolling the next map" : ""}</output>
+        <output className="melee-busy">{busyWords(melee)}</output>
       </Heading>
       <div className="melee">
         <Places screen={screen} />
         <MapCard screen={screen} />
-        <Side screen={screen} melee={melee} />
+        <Side screen={screen} melee={melee} onChange={onChange} />
       </div>
     </>
   );
 }
 
 /* The page of the open save beside its menu. */
-function Shown({ place, door, melee }: { place: Place; door: Door; melee: Melee }): ReactNode {
+interface ShownProps {
+  place: Place;
+  door: Door;
+  melee: Melee;
+  open: (place: Place) => void;
+}
+
+function Shown({ place, door, melee, open }: ShownProps): ReactNode {
   if (place === "history") {
     // A result that arrives adds a battle, and the page is read anew.
     return <HistoryPage key={melee.screen?.fought} door={door} />;
   }
-  return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} />;
+  if (place === "play") {
+    return <PlayPick door={door} back={() => open("melee")} />;
+  }
+  return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} onChange={() => open("play")} />;
 }
 
 /* The open save at the table. */
@@ -96,7 +114,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
-    if (next !== "melee" && next !== "store") {
+    if (next === "civs" || next === "history") {
       melee.opened(next === "civs" ? "your_civs" : next);
     }
     setPlace(next);
@@ -112,7 +130,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >
-      <Shown place={place} door={door} melee={melee} />
+      <Shown place={place} door={door} melee={melee} open={open} />
       <MatchDialog melee={melee} />
       <Told melee={melee} />
     </Frame>

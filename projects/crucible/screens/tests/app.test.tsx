@@ -57,7 +57,7 @@ const SCREEN: Screen = {
   difficulties: ["Easiest", "Hard"],
   difficulty: 0,
   wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2 },
-  own: { name: "Britons", art: "britons", items: "No items.", pieces: "Unchanged." },
+  own: { name: "Britons", art: "britons", unit: "Longbowman", pieces: "Unchanged.", change: false, lock: "" },
   board: BOARD,
   empty: "",
   can_bring_back: false,
@@ -101,6 +101,7 @@ function fake(more: Partial<Door> = {}): Door {
     opened: screen,
     takeLoss: none,
     yourCivs: never,
+    playAs: never,
     chooseCiv: never,
     options: never,
     swap: never,
@@ -331,4 +332,35 @@ test("an open History page is read again when a result arrived, also on the same
   await wait(1000);
   await press(button("Next map"));
   expect(history).toHaveBeenCalledTimes(2);
+});
+
+test("play cannot be pressed again while the battle is written, and the words say so", async () => {
+  const play = vi.fn<Door["play"]>(never);
+  await open(fake({ play }));
+  await press(button("Play this map"));
+  await press(button("Play this map"));
+  await wait(1000);
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(button("Play this map").getAttribute("aria-disabled")).toBe("true");
+  expect(document.querySelector(".melee-busy")?.textContent).toContain("Writing");
+});
+
+test("another of your civilisations is picked on the grid, and the table comes back with it", async () => {
+  const one = { art: "", owned: true, changed: false, bonuses: [], units: "", techs: "", team: "" };
+  const civs = [
+    { ...one, name: "Britons" },
+    { ...one, name: "Goths" },
+  ];
+  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, limit: 1, crowns: 0, shards: 0 };
+  const yourCivs = async () => ({ ...nothing, civ: "Britons", civs, any_age: false, places: [], lost_art: "" });
+  const mine = { ...SCREEN.own, change: true };
+  const playAs = vi.fn<Door["playAs"]>(async () => ({ ...SCREEN, own: { ...mine, name: "Goths" } }));
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, own: mine });
+  await open(fake({ screen, yourCivs, playAs }));
+  await press(button("Change your civilisation"));
+  const goths = document.querySelector<HTMLElement>('.tile span[title="Goths"]')?.closest("button");
+  await press(goths ?? button("Goths"));
+  await press(button("Play the Goths"));
+  expect(playAs).toHaveBeenCalledWith("Goths");
+  expect(document.querySelector(".melee")).not.toBeNull();
 });

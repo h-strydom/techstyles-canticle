@@ -44,7 +44,11 @@ def numbers(found: Plan = MATCH) -> Values:
     values: Values = {}
     for number, line in enumerate(found.lines):
         before = _before(line.key)
-        after = applied(line.key, before, expected.get((line.player, line.key), []), 0)
+        lacks = CATALOGUE.lacks.get(f"{line.key.attribute}:{line.key.damage_class}", [])
+        if line.key.kind == "attribute" and line.key.number in lacks:
+            after = before
+        else:
+            after = applied(line.key, before, expected.get((line.player, line.key), []), 0)
         values |= {(number, BEFORE): before, (number, AT_ONCE): after, (number, AFTER): after}
     return values
 

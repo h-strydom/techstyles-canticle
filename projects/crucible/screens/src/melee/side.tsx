@@ -32,29 +32,49 @@ function Pay({ board }: { board: Board }): ReactNode {
   );
 }
 
-function Own({ screen }: { screen: Screen }): ReactNode {
+function Own({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
+  const { name, unit, pieces, change, lock } = screen.own;
   return (
     <Card label="Your civilisation">
-      <h3 className="one-line">Your {screen.own.name}</h3>
-      <p>{screen.own.items}</p>
-      <p>{screen.own.pieces}</p>
+      <h3 className="one-line">Your {name}</h3>
+      {unit === "" ? null : <p className="one-line">Unique unit: {unit}</p>}
+      <p>{pieces}</p>
+      {change ? (
+        <div className="card-end">
+          <Button
+            label="Change your civilisation"
+            look="quiet"
+            {...(lock === "" ? { onPress: onChange } : { unavailable: lock })}
+          />
+        </div>
+      ) : null}
     </Card>
   );
 }
 
+function Wins({ wins }: { wins: Screen["wins"] }): ReactNode {
+  if (wins === null) {
+    return null;
+  }
+  const { count, of, words, tip } = wins;
+  return (
+    <Hint tip={{ title: "Next Crucible run", lines: [tip] }} label={words} className="wins">
+      <Marks count={count} of={of} what="wins" />
+      <span className="one-line">{words}</span>
+    </Hint>
+  );
+}
+
 function Actions({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode {
-  const { count, of, words, tip } = screen.wins;
   const none = screen.board === null ? screen.empty : undefined;
+  const written = melee.writing ? "Being written" : none;
   return (
     <div className="melee-actions">
-      <Hint tip={{ title: "Next Crucible run", lines: [tip] }} label={words} className="wins">
-        <Marks count={count} of={of} what="wins" />
-        <span className="one-line">{words}</span>
-      </Hint>
+      <Wins wins={screen.wins} />
       <Button
         label="Play this map"
         look="big"
-        {...(none === undefined ? { onPress: melee.play } : { unavailable: none })}
+        {...(written === undefined ? { onPress: melee.play } : { unavailable: written })}
       />
       <div className="rolls">
         <Button
@@ -72,7 +92,7 @@ function Actions({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode
   );
 }
 
-export function Side({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode {
+export function Side({ screen, melee, onChange }: { screen: Screen; melee: Melee; onChange: () => void }): ReactNode {
   const { board } = screen;
   return (
     <>
@@ -87,7 +107,7 @@ export function Side({ screen, melee }: { screen: Screen; melee: Melee }): React
         </>
       )}
       <div className="side-own">
-        <Own screen={screen} />
+        <Own screen={screen} onChange={onChange} />
       </div>
       <Actions screen={screen} melee={melee} />
     </>

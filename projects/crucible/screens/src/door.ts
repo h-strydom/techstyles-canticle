@@ -65,6 +65,7 @@ export interface Door {
   takeLoss: () => Promise<Match>;
   yourCivs: () => Promise<YourCivs>;
   chooseCiv: (civ: string) => Promise<YourCivs>;
+  playAs: (civ: string) => Promise<Screen>;
   options: (place: string) => Promise<readonly Option[]>;
   swap: (place: string, key: string) => Promise<YourCivs>;
   setAge: (place: string, age: string) => Promise<YourCivs>;
@@ -133,6 +134,7 @@ export function openDoor(): Door {
     takeLoss: () => ask("take_loss", isMatch),
     yourCivs: () => ask("your_civs", isYourCivs),
     chooseCiv: (civ) => ask("choose_civ", isYourCivs, civ),
+    playAs: (civ) => ask("play_as", isScreen, civ),
     options: async (place) => (await ask("options", isOptions, place)).options,
     swap: (place, key) => ask("swap", isYourCivs, place, key),
     setAge: (place, age) => ask("set_age", isYourCivs, place, age),
