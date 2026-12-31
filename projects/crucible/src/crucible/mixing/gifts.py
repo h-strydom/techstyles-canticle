@@ -35,6 +35,12 @@ def _removal(stock: Stock, place: Place) -> list[Command]:
     return [replace(c, shared=True) if isinstance(c, Change) else c for c in found]
 
 
+def team_taken(stock: Stock, mixing: Mixing, mix: Mix) -> list[Command]:
+    """Give what `gifts` takes from the allies too: the own team bonus, where another stands in its place."""
+    places = in_order(standing(stock, mixing, mix), mix)
+    return [c for place in places if place.replaced and place.own.slot == "team" for c in _removal(stock, place)]
+
+
 def gifts(stock: Stock, mixing: Mixing, mix: Mix) -> list[Command]:
     """Give first what takes the swapped own pieces away, then what stands in their place, and the Lost Art."""
     places = in_order(standing(stock, mixing, mix), mix)

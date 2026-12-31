@@ -21,7 +21,7 @@ from crucible.mixing import beside, change
 from crucible.mixing import have as has
 from crucible.mixing.model import Mixing
 from crucible.mixing.places import standing
-from crucible.mixing.stock import Stock
+from crucible.mixing.stock import Stock, unproven
 from crucible.run import progress
 from crucible.screen import run_crown
 from crucible.screen.run import NUMERALS
@@ -281,3 +281,28 @@ def test_a_new_theme_where_there_is_no_other_is_said_and_uses_nothing_up() -> No
 
     with pytest.raises(ValueError, match="theme"):
         _ = run_crown.use(save, lone, "retheme", "")
+
+
+def test_an_ally_of_your_own_civilization_keeps_the_team_bonus_that_you_swapped(made_up: Stock) -> None:
+    # A removal from allies is a record of its own, which the made-up proofs do not have.
+    could = unproven(made_up.catalogue).removable
+    made_up = replace(made_up, removable=made_up.removable | could)
+    teams = {piece.civ: key for key in sorted(could) if (piece := made_up.catalogue.pieces[key]).slot == "team"}
+    civ, own = next(iter(sorted(teams.items())))
+    save = replace(rich(team_bonus=1, grand_design=3), mixing=Mixing(civ=civ, main=civ))
+    swapped = next(
+        change.swap(save, made_up, mine(save), own, key)
+        for key, _ in sorted(made_up.offered)
+        if made_up.catalogue.pieces[key].slot == "team" and made_up.catalogue.pieces[key].civ != civ
+        if not change.lock(made_up, mine(save), save.mixing, own, key)
+    )
+    you = yours(swapped.mixing, made_up)
+    others = battle_of(replace(battle(), ally="Nobody Else"), POOL, 1, you).players[0].commands
+
+    found = battle_of(replace(battle(), ally=civ), POOL, 1, you).players[0].commands
+
+    taken = [a for a, b in zip(others, found, strict=True) if a != b]
+    assert taken
+    assert all(isinstance(each, Change) and each.shared for each in taken)
+    # What stands in its place is the allies' too, whoever they are.
+    assert any(isinstance(each, Change) and each.shared for each in found)
