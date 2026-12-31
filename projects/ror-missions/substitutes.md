@@ -10,20 +10,21 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 | Invisible Demon | 1 | No such object. In Glory of Greece 6 |
 | Flare | 3 | Their owner does not take part in the mission. In Ave Caesar 3 |
 | Small plants: most shrubs and part of the grass clumps and desert patches | 183,028 | An exception to tile for tile. See [small plants](#small-plants). The count is of 2026-12-30 |
+| Small plants and trees on a cliff as one sees it | 8,186 more | An exception to tile for tile. See [small plants](#small-plants). The count is of 2026-12-31 |
 | Terrain crack 1 to 5 | 404 | An exception to tile for tile. The owner saw them on our map of Farming: "The cracks seem odd, we can remove them from our maps" (2026-12-26). In 41 missions, and no goal names one |
 
-| Campaign | Exceptions | Small plants left out, not counted before |
+| Campaign | Exceptions | Small plants and trees left out, not counted before |
 |---|---|---|
-| Ascent of Egypt | 968 | 17,434 |
-| Glory of Greece | 892 | 23,277 |
-| Voices of Babylon | 3,608 | 28,012 |
-| Yamato, Empire of the Rising Sun | 774 | 17,477 |
-| Reign of the Hittites | 2,085 | 8,479 |
-| The Rise of Rome | 1,502 | 25,021 |
-| Ave Caesar | 3,033 | 12,092 |
-| Imperium Romanum | 3,872 | 20,905 |
-| Enemies of Rome | 738 | 20,363 |
-| The First Punic War | 562 | 9,968 |
+| Ascent of Egypt | 968 | 17,656 |
+| Glory of Greece | 892 | 24,671 |
+| Voices of Babylon | 3,608 | 28,208 |
+| Yamato, Empire of the Rising Sun | 774 | 19,538 |
+| Reign of the Hittites | 2,085 | 8,924 |
+| The Rise of Rome | 1,502 | 26,390 |
+| Ave Caesar | 3,033 | 12,994 |
+| Imperium Romanum | 3,872 | 21,069 |
+| Enemies of Rome | 738 | 21,405 |
+| The First Punic War | 562 | 10,359 |
 
 ## Players
 
@@ -110,7 +111,9 @@ The original strews small shrubs over its maps. One for one, they became plants 
 - A shrub keeps 0.9 tiles from the next one (`SPACING`, the one number to change), a jungle plant more by its size. Grass clumps and desert patches lie flat and keep apart among themselves. On the tile of a tree they stand closer, because nobody walks there.
 - No plant stands within 2 tiles of what a player owns, or within 1 tile of an animal, a mine, a bush, ruins, a path or whatever else of nobody is no scenery.
 
-Only plants of nobody go. Trees, berries, rocks and dead plants stay, and every other object keeps its number. Every build leaves out the same ones. 186,567 of 369,595 plants stay.
+For this rule only plants of nobody go: trees, berries, rocks and dead plants stay. Every other object keeps its number. Every build leaves out the same ones.
+
+**Nothing small stands on a cliff** (the owner, 2026-12-31: "not place any foliage on the sides or tippy tops of cliffs"). The picture of a cliff reaches over more tiles than those that block. [cliffs.json](src/ror_missions/cliffs.json) holds, for each of the 24 pictures, the tiles of which it covers a quarter or more, measured on the game's own sprites. [cliffs.py](src/ror_missions/cliffs.py) leaves out the plants, cactus and dead plants on such a tile, and counts the height of the ground. A tree there goes only where no villager could ever stand beside it: only water and cliffs count as in the way for good. Rocks stay. Nothing of this was seen in the game.
 
 The strength is our choice from pictures put together from the game's sprites, without heights. Nothing of it was seen in the game. Trees can still hide a unit that stands behind them.
 

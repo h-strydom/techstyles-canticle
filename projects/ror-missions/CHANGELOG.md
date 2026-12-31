@@ -20,6 +20,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Changed
+
+- All missions: no small plants stand on the faces and top edges of cliffs.
+
 ### Fixed
 
 - A new wave forgets that the last one stood still or found nobody.

@@ -22,6 +22,7 @@ from ror_missions.layout import convert, laid_out, short_name, wanted
 from ror_missions.originals import Original, read
 from ror_missions.reach import footprint
 from ror_missions.rocks import looks
+from ror_missions.undergrowth import left_bare
 from ror_missions.written import Written, read_written
 from scenarios.library import opened, saved
 
@@ -335,9 +336,9 @@ def test_what_blocks_the_way_stands_on_the_grid_in_its_own_square(name: str) -> 
     original = load(mission)
     scenario, numbers = laid_out(original)
     placed = {unit.reference_id: unit for each in scenario.unit_manager.units for unit in each}
-    moved = 0
+    moved, gone = 0, {original.neutral[place].id for place in left_bare(original)}  # Trees on a cliff.
     for thing in [*original.neutral, *(each for player in original.players for each in player.objects)]:
-        if left_out(thing.kind) or (size := footprint(new_object(thing.kind))) is None:
+        if thing.id in gone or left_out(thing.kind) or (size := footprint(new_object(thing.kind))) is None:
             continue
         unit = placed[numbers[thing.id]]
         for at, half in ((unit.x, size[0]), (unit.y, size[1])):

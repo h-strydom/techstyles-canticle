@@ -9,6 +9,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterator
 
+from ror_missions.cliffs import on_cliffs
 from ror_missions.conversion import left_out, new_object
 from ror_missions.originals import Object, Original
 from ror_missions.reach import footprint
@@ -22,6 +23,7 @@ CLEAR_OF_OTHERS = 1.0  # And around what of nobody is no scenery: animals, mines
 # By the size of the picture: a jungle plant covers 2.5 times what a shrub does, a patch of grass 3 tiles across.
 SHRUBS = {1351: 1.6, 1362: 1.0, 1359: 1.0}  # Jungle plant, green shrub and dry grass.
 PATCHES = {301: 2.5, 1033: 2.5}  # Grass clump and desert patch. They lie flat, and keep apart among themselves.
+FOLIAGE = frozenset({*SHRUBS, *PATCHES, 709, 1365})  # With cactus and dead plant: none of it stands on a cliff.
 TREES = frozenset({349, 350, 351, 411, 1248, 1250, 1347, 1348, 1349, 2731})
 # Cliffs, rocks, rubble, driftwood, cactus, skeleton, stump, waterfall, dead plant and hawk.
 SCENERY = frozenset({*range(264, 273), 396, 863, 2740, 709, 710, 809, 2598, 1365, 96})
@@ -83,20 +85,21 @@ def _spread(plants: list[tuple[int, Object, float]], spacing: float) -> Iterator
 
 
 def left_bare(original: Original, spacing: float | None = None) -> frozenset[int]:
-    """Give the places in `original.neutral` of the plants that stay out."""
+    """Give the places in `original.neutral` of what stays out: for the view of units, and on cliffs."""
     spacing = SPACING if spacing is None else spacing
+    on_a_cliff = on_cliffs(original, FOLIAGE, TREES)
     if not spacing:
-        return frozenset()
+        return on_a_cliff
     cleared = _cleared(original)
     wooded = {
         _tile(thing.x, thing.y)
         for thing in original.neutral
         if not left_out(thing.kind) and new_object(thing.kind) in TREES
     }
-    out: set[int] = set()
+    out: set[int] = set(on_a_cliff)
     groups: tuple[list[tuple[int, Object, float]], ...] = ([], [])
     for place, thing in enumerate(original.neutral):
-        if left_out(thing.kind):
+        if place in on_a_cliff or left_out(thing.kind):
             continue
         kind = new_object(thing.kind)
         for group, sizes in zip(groups, (SHRUBS, PATCHES), strict=True):
