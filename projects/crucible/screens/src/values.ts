@@ -268,6 +268,25 @@ export const isHistory = record({
 });
 export type History = Checked<typeof isHistory>;
 
+const isFeatCard = record({
+  name: text,
+  art: text,
+  text: text,
+  have: count,
+  need: count,
+  reached: count,
+  levels: count,
+  sign: isRewardKind,
+  pays: count,
+});
+export type FeatCard = Checked<typeof isFeatCard>;
+
+export const isFeatsPage = record({
+  feats: list(isFeatCard),
+  civs: list(isFeatCard),
+});
+export type FeatsPage = Checked<typeof isFeatsPage>;
+
 const isItemTab = record({
   id: text,
   name: text,

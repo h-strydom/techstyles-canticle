@@ -11,7 +11,7 @@
   {"id": "conqueror", "name": "Conqueror", "counts": "fallen", "text": "Bring down {} enemies", "one": "Bring down an enemy", "art": "conquest", "steps": [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]},
   {"id": "streak", "name": "Streak", "counts": "streak", "text": "Win {} battles in a row", "art": "swords", "steps": [5, 10, 15, 20, 30, 40, 50, 75, 100]},
   {"id": "woodcutter", "name": "Woodcutter", "counts": "wood", "text": "Gather {} wood", "art": "wood", "steps": [100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},
-  {"id": "farmer", "name": "Farmer", "counts": "food", "text": "Gather {} food", "art": "food", "steps": [50000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},
+  {"id": "farmer", "name": "Farmer", "counts": "food", "text": "Gather {} food", "art": "meat", "steps": [50000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},
   {"id": "gold_digger", "name": "Gold digger", "counts": "gold", "text": "Gather {} gold", "art": "gold", "steps": [50000, 100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000]},
   {"id": "quarryman", "name": "Quarryman", "counts": "stone", "text": "Gather {} stone", "art": "stone", "steps": [25000, 50000, 100000, 250000, 500000, 1000000, 2500000]},
   {"id": "founder", "name": "Founder", "counts": "villagers", "text": "Train {} Villagers", "art": "villager", "steps": [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]},

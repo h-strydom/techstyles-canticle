@@ -492,3 +492,26 @@ class ItemsPage:
     tabs: tuple[ItemTab, ...]
     cards: tuple[ItemCard, ...]
     slots: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class FeatCard:
+    """One feat. `have` of `need` toward the next step, `reached` of `levels` steps done. `pays` is 0 after the last."""
+
+    name: str
+    art: str
+    text: str
+    have: int
+    need: int
+    reached: int
+    levels: int
+    sign: RewardKind
+    pays: int
+
+
+@dataclass(frozen=True)
+class FeatsPage:
+    """The feats of the open save, and those of the civilisations."""
+
+    feats: tuple[FeatCard, ...]
+    civs: tuple[FeatCard, ...]

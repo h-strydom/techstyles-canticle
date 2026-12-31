@@ -54,7 +54,9 @@ class Book:
 
     def civ(self, civ: str) -> Feat:
         """Give the feat of one civilization."""
-        return Feat(f"civ:{civ}", civ, "", "Win {} battles with them", "", self.civ_steps, "shards", civ, "Win once")
+        return Feat(
+            f"civ:{civ}", civ, "", "Win {} battles with them", "", self.civ_steps, "shards", civ, "Win with them once"
+        )
 
     def every(self, civs: Iterable[str]) -> tuple[Feat, ...]:
         """Give all feats that can be counted, with those of these civilizations."""

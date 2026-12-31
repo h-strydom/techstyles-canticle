@@ -3,6 +3,7 @@ import { Button, Dialog, Frame, Heading, type MenuEntry } from "interface";
 import { ArtNotice } from "./art-notice.tsx";
 import { Choose } from "./choose/choose.tsx";
 import type { Door } from "./door.ts";
+import { Feats } from "./feats/feats.tsx";
 import { HomeFrame } from "./home/home-frame.tsx";
 import type { Page } from "./home/menu.ts";
 import { SavesPage } from "./home/saves.tsx";
@@ -21,7 +22,7 @@ import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
-type Place = "melee" | "play" | "crucible" | "civs" | "store" | "history" | "items";
+type Place = "melee" | "play" | "crucible" | "civs" | "store" | "history" | "items" | "feats";
 
 /* The entry of the menu as the save has it: not there, or there with or without its mark. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
@@ -38,7 +39,7 @@ function crucible(wins: Screen["wins"] | undefined, place: Place, open: (place: 
   return [{ label: "The Crucible", current: place === "crucible", onOpen: () => open("crucible"), ...count }];
 }
 
-/* Entries of pages that are not built are not here: Feats. The order never changes. */
+/* Entries of pages that are not built are not here. The order never changes. */
 function menu(screen: Screen | null, place: Place, open: (place: Place) => void): MenuEntry[] {
   const entries = screen?.menu ?? [];
   return [
@@ -47,6 +48,7 @@ function menu(screen: Screen | null, place: Place, open: (place: Place) => void)
     ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
     ...extra(entries, "items", { label: "Items", current: place === "items", onOpen: () => open("items") }),
     ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
+    ...extra(entries, "feats", { label: "Feats", current: place === "feats", onOpen: () => open("feats") }),
     ...extra(entries, "history", { label: "History", current: place === "history", onOpen: () => open("history") }),
   ];
 }
@@ -99,6 +101,9 @@ function Grand({ melee, onChange }: { melee: Melee; onChange: () => void }): Rea
   );
 }
 
+/* The pages that show what the save has kept. */
+const KEPT = { history: HistoryPage, feats: Feats, items: Items };
+
 /* The page of the open save beside its menu. */
 interface ShownProps {
   place: Place;
@@ -108,12 +113,10 @@ interface ShownProps {
 }
 
 function Shown({ place, door, melee, open }: ShownProps): ReactNode {
-  if (place === "history") {
+  if (place === "history" || place === "feats" || place === "items") {
     // A result that arrives adds a battle, and the page is read anew.
-    return <HistoryPage key={melee.screen?.fought} door={door} />;
-  }
-  if (place === "items") {
-    return <Items key={melee.screen?.fought} door={door} />;
+    const Kept = KEPT[place];
+    return <Kept key={melee.screen?.fought} door={door} />;
   }
   if (place === "play") {
     return <PlayPick door={door} back={() => open("melee")} />;
@@ -136,7 +139,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
-    if (next === "civs" || next === "history" || next === "items") {
+    if (next === "civs" || next === "history" || next === "items" || next === "feats") {
       melee.opened(next === "civs" ? "your_civs" : next);
     }
     setPlace(next);

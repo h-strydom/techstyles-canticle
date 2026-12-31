@@ -222,7 +222,28 @@ SUBJECT_TECHNOLOGIES = {
     "imperial_age": "032",
     "unique": "033",
 }
+# The pictures of the feats of Crucible, by the name that its list of feats gives them.
+FEATS = {
+    "war_trophies": _icon("tech", "110_bloodlines.DDS", 104),
+    "squires": _icon("tech", "080_squires.DDS", 104),
+    "arson": _icon("tech", "118_arson.DDS", 104),
+    "swords": Picture(f"{RESOURCES}/campaign/campaign_icon_3swords.png", 104),
+    "stone": Picture(f"{RESOURCES}/ingame/icons/tribute_stone.png", 112),
+    "villager": _icon("buildings", "028_town_center.DDS", 104),
+    "conscription": _icon("tech", "091_conscription.DDS", 104),
+    "university": _icon("buildings", "033_university.DDS", 104),
+    "relic": _icon("units", "026_50730.DDS", 104),
+    "cartography": _icon("tech", "004_cartography.DDS", 104),
+    "veteran": _icon("tech", "064_plate_mail_armor.DDS", 104),
+    "difficulty": Picture(f"{RESOURCES}/Icons/difficulty.png", 112),
+    "modifiers": _icon("icons", "menu_settings_normal.png", 104),
+    "scout_ahead": _icon("tech", "069_town_watch.DDS", 104),
+    "glory_hound": _icon("tech", "007_coinage.DDS", 104),
+    "plunder": _icon("tech", "189_raider.dds", 104),
+    "town_center": _icon("buildings", "055_krepost.DDS", 104),
+}
 PICTURES: dict[str, Picture] = {
+    **{f"feats/{name}": picture for name, picture in FEATS.items()},
     **{f"boons/{name}": _icon("units", f"{number:03d}_*", 104) for name, number in SUBJECT_UNITS.items()},
     **{f"boons/{name}": _icon("buildings", f"{number}_*", 104) for name, number in SUBJECT_BUILDINGS.items()},
     **{f"boons/{name}": _icon("tech", f"{number}_*", 104) for name, number in SUBJECT_TECHNOLOGIES.items()},

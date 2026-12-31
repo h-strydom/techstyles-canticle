@@ -1,0 +1,145 @@
+// @vitest-environment happy-dom
+/* The Feats page: its entry of the menu, and what it shows of what the core gives. */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { App } from "../src/app.tsx";
+import type { Door } from "../src/door.ts";
+import type { FeatCard, FeatsPage, Match, Screen } from "../src/values.ts";
+import { button, press, until } from "./drive.ts";
+import { saveCalls } from "./home.ts";
+
+const card = (name: string, more: Partial<FeatCard> = {}): FeatCard => ({
+  name,
+  art: "",
+  text: `${name} text`,
+  have: 3,
+  need: 10,
+  reached: 1,
+  levels: 4,
+  sign: "glory",
+  pays: 7,
+  ...more,
+});
+
+const PAGE: FeatsPage = {
+  feats: [card("Victor", { reached: 2 }), card("Streak", { reached: 4, pays: 0 })],
+  civs: Array.from({ length: 30 }, (_, at) => card(`Civ ${at}`, { sign: "shard", reached: 0 })),
+};
+
+const screen = (feats: boolean): Screen => ({
+  sample: false,
+  notice: "",
+  difficulties: ["Easiest"],
+  difficulty: 0,
+  wins: { count: 0, of: 3, words: "3 more wins", tip: "tip", runs: 0, crucible: false },
+  own: {
+    name: "Britons",
+    art: "britons",
+    unit: "Longbowman",
+    items: "",
+    pieces: "Unchanged.",
+    change: false,
+    lock: "",
+  },
+  board: null,
+  empty: "Nothing to roll",
+  can_bring_back: false,
+  menu: feats ? [{ id: "feats", new: false }] : [],
+  fought: feats ? 1 : 0,
+});
+
+const NONE: Match = {
+  state: "none",
+  sample: false,
+  title: "",
+  lines: [],
+  fallen: [],
+  paid: [],
+  wins: null,
+  watch: false,
+};
+
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
+function doorWith(feats: boolean): Door {
+  const match = async (): Promise<Match> => NONE;
+  const shown = async (): Promise<Screen> => screen(feats);
+  return {
+    ...saveCalls(),
+    feats: async () => PAGE,
+    screen: shown,
+    roll: shown,
+    back: shown,
+    difficulty: shown,
+    opened: shown,
+    play: match,
+    match,
+    pretend: match,
+    seen: match,
+    replay: match,
+    drop: match,
+    again: match,
+    takeLoss: match,
+    history: never,
+    items: never,
+    wear: never,
+    improveItem: never,
+    yourCivs: never,
+    playAs: never,
+    chooseCiv: never,
+    options: never,
+    swap: never,
+    setAge: never,
+    setVersion: never,
+    improve: never,
+  };
+}
+
+let root: Root;
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  root = createRoot(document.body);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+});
+
+async function table(feats: boolean): Promise<void> {
+  await act(async () => root.render(<App door={doorWith(feats)} />));
+  await press(button("Continue"));
+  await until(() => document.body.textContent.includes("Nothing to roll") || document.querySelector(".melee") !== null);
+}
+
+const entry = (): boolean =>
+  [...document.querySelectorAll(".menu-entry")].some((each) => each.textContent.startsWith("Feats"));
+const cards = (): string[] => [...document.querySelectorAll(".feat b")].map((each) => each.textContent);
+const tabs = (): string[] => [...document.querySelectorAll('[role="tab"]')].map((each) => each.textContent);
+
+test("there is no entry before the first battle", async () => {
+  await table(false);
+  expect(entry()).toBe(false);
+});
+
+test("a card shows its levels as blocks, and no pay after the last", async () => {
+  await table(true);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  const [victor, streak] = [...document.querySelectorAll(".feat")];
+  expect(victor?.querySelectorAll(".block")).toHaveLength(4);
+  expect(victor?.querySelectorAll(".block.filled")).toHaveLength(2);
+  expect(victor?.querySelector(".feat-pay")?.textContent).toBe("7");
+  expect(streak?.querySelector(".reward-glory")).toBeNull();
+  expect(document.querySelector(".feat-total")?.textContent).toContain("6");
+});
+
+test("there are two tabs, and the civilisations go over pages", async () => {
+  await table(true);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  expect(tabs()).toHaveLength(2);
+  await press([...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')][1] ?? button("none"));
+  expect(cards()).toHaveLength(24);
+  await press(button("Next page"));
+  expect(cards()).toHaveLength(6);
+});

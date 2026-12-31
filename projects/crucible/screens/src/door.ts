@@ -5,12 +5,14 @@ import {
   type Export,
   type Glory,
   type History,
+  type FeatsPage,
   type Home,
   type ItemsPage,
   isChoice,
   isExport,
   isGlory,
   isHistory,
+  isFeatsPage,
   isHome,
   isItemsPage,
   isMatch,
@@ -60,6 +62,7 @@ export interface Door {
   items: () => Promise<ItemsPage>;
   wear: (id: string) => Promise<ItemsPage>;
   improveItem: (id: string, seen: string) => Promise<ItemsPage>;
+  feats: () => Promise<FeatsPage>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
   difficulty: (at: number) => Promise<Screen>;
@@ -162,6 +165,7 @@ export function openDoor(): Door {
     items: () => ask("items", isItemsPage),
     wear: (id) => ask("wear", isItemsPage, id),
     improveItem: (id, seen) => ask("improve_item", isItemsPage, id, seen),
+    feats: () => ask("feats", isFeatsPage),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),
     difficulty: (at) => ask("difficulty", isScreen, at),

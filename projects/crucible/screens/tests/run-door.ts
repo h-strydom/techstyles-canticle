@@ -45,6 +45,7 @@ export const PAGE: RunPage = {
   offer_number: 0,
   note: "One lost battle ends the run. What you won stays.",
   action: "Start the run",
+  brings_item: true,
   prizes: 0,
 };
 

@@ -17,6 +17,7 @@ ROOTS = (
     *(values.Screen, values.Match, values.Home, values.Export, values.Choice, values.Shop),
     values.Glory,
     values.History,
+    values.FeatsPage,
     values.ItemsPage,
     *(values.YourCivs, values.Options),
     run_values.RunPage,
@@ -31,7 +32,7 @@ NAMED: dict[str, object] = {
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
 CHECKS = (
     *("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Options", "Glory", "History", "ItemsPage"),
-    "RunPage",
+    *("RunPage", "FeatsPage"),
 )
 TYPES = (
     *("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export", "Choice", "CivCard", "Shop"),
@@ -39,6 +40,7 @@ TYPES = (
     *("Glory", "Upgrade", "Entry"),
     *("History", "Past", "Figure", "Group", "ItemsPage", "ItemCard"),
     *("RunPage", "RunBattle", "RunBoon", "RunTheme"),
+    *("FeatCard", "FeatsPage"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

@@ -63,13 +63,14 @@ The packed program has no result files. `crucible-pack` checks every proof again
 
 ## Feats and achievements
 
-The rules are in `src/crucible/feats/`, without a screen. Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
+The rules are in `src/crucible/feats/`, the page in `screens/src/feats/` (`screen/feats.py` says what it shows). Why they are built this way: [decision 0053](../../standards/decisions/0053-crucible-each-step-of-a-feat-pays-once.md).
 
 | What | How |
 |---|---|
 | Feat | Steps of one number of all kept battles, and one feat for each civilisation: its wins. A step pays Glory, or for a civilisation its Shards |
 | Paid | With the result that reaches it, once. The save keeps the steps that were paid, so one put into the list later pays too. `pay.earned` names what one result paid, for the dialog at its end, and `pay.standing` how each feat stands |
 | The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and pays it with the next result |
+| Page | In the menu once a battle has a result: the feats, and one tab by civilisation, for those that can be played or were won with. A feat of runs comes with the first run, one of items with the first item. Achievements have no tab until one pays. Its pictures are in `borrowed/game-art/feats/`, `modes/` and `signs/` |
 | Achievement | A condition on the battles, in four tiers, in `data/achievements.json`. It pays nothing yet |
 
 The battles of a Crucible run are not kept, so only the runs themselves count. The numbers that the game is asked for were not yet seen in a match.
@@ -95,7 +96,7 @@ A save of every version before is read, and what it holds that the program does 
 
 ## The menus
 
-An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. History comes with the first finished battle. A page that is not built has no entry: the Crucible, Items, Feats and the Crown Shop.
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store once a page of it has something, Civilisations with the first Shards and the Glory Store with the first Glory while it sells anything. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. Feats and History come with the first finished battle, the Crucible with the first run that opens, and Items with the first item. A page that is not built has no entry: the Crown Shop.
 
 ## The Store
 

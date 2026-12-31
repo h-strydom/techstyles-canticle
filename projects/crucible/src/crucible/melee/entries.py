@@ -10,8 +10,8 @@ from crucible.melee.save import Save
 from crucible.mixing.have import owned
 
 YOUR_CIVS, STORE, CIVILISATIONS, GLORY, HISTORY = "your_civs", "store", "civilisations", "glory", "history"
-ITEMS = "items"
-ALL = (YOUR_CIVS, ITEMS, STORE, CIVILISATIONS, GLORY, HISTORY)
+ITEMS, FEATS = "items", "feats"
+ALL = (YOUR_CIVS, ITEMS, STORE, CIVILISATIONS, GLORY, FEATS, HISTORY)
 
 
 def entries(save: Save, *, sample: bool = False) -> tuple[str, ...]:
@@ -24,6 +24,7 @@ def entries(save: Save, *, sample: bool = False) -> tuple[str, ...]:
         STORE: shards or (glory and bool(offered(save, sample=sample))),
         CIVILISATIONS: shards,
         GLORY: glory and bool(offered(save, sample=sample)),
+        FEATS: bool(save.battles),
         HISTORY: bool(save.battles),
     }
     return tuple(name for name in ALL if there[name])

@@ -187,6 +187,9 @@ class Table:
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
 
+    def feats(self) -> dict[str, object]:
+        return asdict(self._desk.feats())
+
     def roll(self) -> dict[str, object]:
         return asdict(self._desk.table().roll())
 

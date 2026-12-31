@@ -17,10 +17,10 @@ from crucible.mixing.model import FIRST, Mixing
 from crucible.run.rules import Rules
 from crucible.saves import transfer
 from crucible.saves.shelf import Shelf
-from crucible.screen import choose, shown
+from crucible.screen import choose, feats, shown
 from crucible.screen.melee import Melee
 from crucible.screen.run import RunTable
-from crucible.screen.values import Export, Home, Match, SaveLine
+from crucible.screen.values import Export, FeatsPage, Home, Match, SaveLine
 
 Open = Callable[[Path], Melee]
 Check = Callable[[Save], None]  # raises one of `save_file.DAMAGE` for a save that no screen could show
@@ -84,6 +84,11 @@ class Desk:
         """Take the battle of the run of the open save into the game, unless the battle of another save runs."""
         with self._lock:
             return self._alone(self.run().play, crucible=True)
+
+    def feats(self) -> FeatsPage:
+        """Give the Feats page of the open save."""
+        with self._lock:
+            return feats.page(self.table().kept())
 
     def _save(self, name: str) -> tuple[Save | None, str]:
         if name in self._tables:
