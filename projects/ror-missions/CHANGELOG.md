@@ -20,6 +20,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Changed
+
+- Claiming Territory: on Hard the Danaans reach the Tool Age, with Axemen and Bowmen.
+
 ## 1130 - 2026-12-31
 
 ### Added

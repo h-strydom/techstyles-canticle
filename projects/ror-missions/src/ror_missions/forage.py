@@ -55,7 +55,7 @@ def forage(player: Player, settings: Settings, size: int) -> str:
         ["up-modify-goal gl-forage-next g:= gl-time", f"up-modify-goal gl-forage-next c:+ {PATIENCE}"],
     )
     rules.rule(["true"], ["up-modify-goal gl-forage-last g:= gl-goal-x"])
-    price = AGE_PRICE if town.get("ages") else PRICE
+    price = AGE_PRICE if town.get("ages") or settings.get("on_hard", {}).get("ages") else PRICE
     due = [
         HARD,
         "up-compare-goal gl-time g:>= gl-forage-next",
