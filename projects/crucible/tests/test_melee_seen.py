@@ -1,5 +1,7 @@
 """A test match proves only what its report shows, and it has to be able to say no."""
 
+from dataclasses import replace
+
 import pytest
 from seen_reports import CATALOGUE, MATCH, POOL, good
 
@@ -143,3 +145,13 @@ def test_every_computer_player_gets_every_curse_at_its_last_level() -> None:
     assert [(g.player, g.level) for g in drums] == [(player, 3) for player in range(2, 9)]
     assert sum(g.full for g in drums) == 1
     assert not any(isinstance(g, Given) and g.id.startswith("no_") for g in MATCH.given)
+
+
+def test_nothing_is_expected_of_a_class_that_a_unit_lacks() -> None:
+    number, line = next((n, each) for n, each in enumerate(MATCH.lines) if each.key.damage_class)
+    lacks = {f"{line.key.attribute}:{line.key.damage_class}": [line.key.number]}
+    values = good()
+    values |= {(number, stage): values[number, BEFORE] for stage in (1, 2)}  # the game adds nothing to it
+    report = judge(replace(CATALOGUE, lacks=lacks), POOL, MATCH, values)
+    of_player = {g.id: v.what for g, v in report.numbers.items() if g.player == line.player}
+    assert WRONG not in of_player.values()

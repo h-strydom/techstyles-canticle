@@ -82,8 +82,9 @@ def _play(plan: Plan, values: Values, player: int) -> Verdict:
     return Verdict(WRONG, "; ".join(failed)) if failed else Verdict(PROVEN)
 
 
-def _expected(key: Key, before: float, given: list[Measure]) -> float:
-    if key.kind == ATTRIBUTE and key.attribute in COSTS and before < 0:  # no price is below nought
+def _expected(key: Key, before: float, given: list[Measure], lacking: frozenset[Key]) -> float:
+    # What a unit does not have, the game does not add to: no price is below nought, and some units lack a class.
+    if key in lacking or (key.kind == ATTRIBUTE and key.attribute in COSTS and before < 0):
         return before
     return applied(key, before, given, 0)
 
@@ -104,6 +105,7 @@ class _Player:
     values: Values
     at: Mapping[Key, int]
     given: Mapping[Key, list[Measure]]  # All that is expected to change each number, in its order.
+    lacking: frozenset[Key]  # Attacks and armours of classes that their unit does not have.
 
     def compare(self, key: Key) -> tuple[str, str]:
         number = self.at[key]
@@ -113,7 +115,7 @@ class _Player:
         if before is None or not got:
             return NOT_MEASURABLE, f"{key.kind} {key.number}: no reading"
         of_this = self.given.get(key, [])
-        expected = _expected(key, before, of_this)
+        expected = _expected(key, before, of_this, self.lacking)
         if any(_near(key, expected, each, of_this) for each in got):
             return PROVEN, ""
         said = f"{key.kind} {key.number}/{key.attribute}: expected {expected:g}, measured {got[-1]:g}"
@@ -124,7 +126,11 @@ class _Player:
         before = self.values[self.at[key], BEFORE]
         of_this = self.given.get(key, [])
         without = [each for each in of_this if each not in effect]
-        return not _near(key, _expected(key, before, of_this), _expected(key, before, without), of_this)
+        if key in self.lacking:
+            return False
+        return not _near(
+            key, _expected(key, before, of_this, self.lacking), _expected(key, before, without, self.lacking), of_this
+        )
 
 
 def _modifier(catalogue: Catalogue, modifier: Modifier, given: Given, player: _Player) -> Verdict:
@@ -156,7 +162,12 @@ def _numbers(catalogue: Catalogue, pool: Pool, plan: Plan, values: Values) -> di
             if each.player == player:
                 for measure in measured(catalogue, modifier.effects, each.level):
                     all_of_his.setdefault(measure.key, []).append(measure)
-        players[player] = _Player(values, at, all_of_his)
+        lacking = frozenset(
+            key
+            for key in all_of_his
+            if key.kind == ATTRIBUTE and key.number in catalogue.lacks.get(f"{key.attribute}:{key.damage_class}", [])
+        )
+        players[player] = _Player(values, at, all_of_his, lacking)
     return {
         each: _modifier(catalogue, known[each], each, players[each.player])
         if each in known

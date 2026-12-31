@@ -60,6 +60,7 @@ def test_a_good_report_fills_the_pool_so_that_a_battle_can_be_rolled(tmp_path: P
     assert all({"king", "raze", "full_stores", *curses} <= set(each.seen) for each in found.opponents)
     assert unbacked(CATALOGUE, pools.load(places.pool), tmp_path) == []
     assert roll(found, prices(), Setup(seed=1, difficulty="hard")).enemies
+    assert len(places.pool.read_text(encoding="utf-8").splitlines()) < 100  # the check refuses a file past 500
 
 
 def test_a_proof_that_the_record_does_not_bear_out_is_named(tmp_path: Path) -> None:

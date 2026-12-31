@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -129,7 +130,19 @@ def _write_pool(path: Path, results: str, found: list[Shown], wrong: set[str]) -
             _ = entry.setdefault("seen", {})
         else:
             _entry(pool["enemies"], "civ", each.civ).setdefault("seen", {})[each.key] = proof
-    _ = path.write_text(json.dumps(pool, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    _ = path.write_text(as_text(cast("Mapping[str, object]", cast("object", pool))), encoding="utf-8")
+
+
+def as_text(pool: Mapping[str, object]) -> str:
+    """Write a pool with one entry on a line, so that the file stays short however many matches filled it."""
+    parts: list[str] = []
+    for key, value in pool.items():
+        if isinstance(value, list) and value:
+            entries = ",\n".join(f"  {json.dumps(each, ensure_ascii=False)}" for each in cast("list[object]", value))
+            parts.append(f" {json.dumps(key)}: [\n{entries}\n ]")
+        else:
+            parts.append(f" {json.dumps(key)}: {json.dumps(value)}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
 def record(catalogue: Catalogue, pool: Pool, plan: Plan, file: Path, places: Places) -> tuple[Report, list[Shown]]:
