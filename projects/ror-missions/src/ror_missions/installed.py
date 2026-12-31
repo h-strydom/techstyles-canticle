@@ -16,6 +16,7 @@ from userfolder.marker import MARKER
 
 OURS = "Canticle"
 SOUND = "canticle_"  # The name of every sound of ours begins like this.
+REWRITTEN = "info.json"  # The game writes it anew when it lists its mods, so a difference there is nobody's work.
 FORMER_NAMES: dict[str, tuple[str, ...]] = {}  # Folders that we gave a campaign before. A rename of ours adds here.
 STAYS = """The mod folder '{title}' stays as it is, and nothing was changed. {why}
 Rename the folder, or move your files out of it, then try again: {folder}"""
@@ -32,7 +33,7 @@ class Old:
     """A mod of ours that is in the game."""
 
     folder: Path
-    changed: bool  # A file differs from what we made, so it is kept and not deleted.
+    changed: bool  # Somebody changed a file, so it is kept and not deleted.
 
 
 def names_of(title: str) -> list[str]:
@@ -107,14 +108,14 @@ def _looked_at(mod: Path, built: Path | None) -> Old | None:
     if marker is not None:
         listed = cast("dict[str, object]", marker["files"])
         _nothing_added(mod, there, set(listed))
-        return Old(mod, any(fingerprint(path) != listed[name] for name, path in there.items()))
+        return Old(mod, any(fingerprint(path) != listed[name] for name, path in there.items() if name != REWRITTEN))
     if built is None:
         return None
     made = _files(built)
     _nothing_added(mod, there, set(made))
     if not any(name.rpartition("/")[2].startswith(SOUND) for name in there):
         raise _stays(mod, NO_SOUND)
-    return Old(mod, any(fingerprint(path) != fingerprint(made[name]) for name, path in there.items()))
+    return Old(mod, any(fingerprint(there[name]) != fingerprint(made[name]) for name in there.keys() - {REWRITTEN}))
 
 
 def inspect(mod: Path, built: Path | None) -> Old | None:

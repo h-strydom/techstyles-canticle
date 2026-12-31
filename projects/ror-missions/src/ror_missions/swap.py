@@ -12,7 +12,7 @@ from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
-from ror_missions.installed import InstallError, Old
+from ror_missions.installed import InstallError, Old, inspect
 
 WAITING, KEPT_ASIDE, BUILD = "canticle-old", "canticle-kept", "canticle-build-"
 NOTE = "canticle-work.txt"
@@ -84,7 +84,7 @@ def _retire(mods: Path, holding: Path, old: Old, say: Say) -> None:
         if old.changed:
             kept = _new_place(mods / KEPT_ASIDE, holding.name)
             move(holding, kept)
-            say(f"'{holding.name}' differed from what we make, so the old one was not deleted: {kept}")
+            say(f"You had changed files in '{holding.name}', so your copy is kept here: {kept}")
         else:
             with work_folder(mods) as trash:
                 move(holding, trash / "old")
@@ -118,6 +118,21 @@ def exchange(mods: Path, olds: Sequence[Old], new: tuple[Path, Path] | None, say
     _tidy(mods / WAITING)
 
 
+def _clear_kept(mods: Path, say: Say) -> None:
+    """Clear away the copies that nobody changed. Earlier versions kept one at nearly every install."""
+    cleared = 0
+    for kept in sorted((mods / KEPT_ASIDE).glob("*/*")):
+        with suppress(InstallError, OSError):  # A file was added to it, or Windows holds it: it stays.
+            old = inspect(kept, None)
+            if old and not old.changed:
+                with work_folder(mods) as trash:
+                    move(kept, trash / "old")
+                cleared += 1
+    _tidy(mods / KEPT_ASIDE)
+    if cleared:
+        say(f"Cleared away {cleared} old copies that you had not changed.")
+
+
 def recover(mods: Path, say: Say, *, dry_run: bool) -> None:
     """Deal with what a stopped run left: put an old mod back into an empty place, and clear away our builds."""
     for holding in sorted((mods / WAITING).glob("*/*")):
@@ -136,3 +151,4 @@ def recover(mods: Path, say: Say, *, dry_run: bool) -> None:
     for work in mods.glob(f"{BUILD}*"):
         if (work / NOTE).is_file():
             shutil.rmtree(work, ignore_errors=True)
+    _clear_kept(mods, say)
