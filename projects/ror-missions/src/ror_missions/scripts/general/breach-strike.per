@@ -5,10 +5,12 @@
 ; (`sn-wall-targeting-mode`, set by number: 262). Where for two minutes nobody gets nearer and nothing that was ordered
 ; at loses anything, the wave goes home.
 ; `up-target-objects 1` sends at what `up-set-target-object` chose last, whatever a later search found.
-; A tower that shoots at them is a reason to begin.
+; A tower that shoots at them is a reason to begin at once. Not where the goal is 2 tiles away: there a man waits for his
+; turn at a tower in the line of the wall, beside a gap, and walks in a moment later.
 (defrule
     (timer-triggered 2)
     (up-group-size c: wave > 0)
+    (up-compare-goal gl-breach-gain > 2)
     (goal gl-breach-tower 1)
     (goal gl-breach-blocked 1)
 =>
