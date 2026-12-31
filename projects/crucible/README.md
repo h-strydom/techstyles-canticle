@@ -57,6 +57,17 @@ uv run python -m crucible.king_match write
 uv run python -m crucible.king_match read
 ```
 
+It is a free for all of six in which four Kings fall in four ways, and the report says whom it names for each:
+
+| King | How he falls | Who has to be named |
+|---|---|---|
+| Franks | you order the Champions that wait near him | you |
+| Goths | Champions of the Mongols arrive after half a minute | the Mongols |
+| Mongols | your new Town Center shoots him after a minute. Send Villagers in if it does not shoot | you |
+| Celts | your Champions and those of the Turks arrive at once after a minute and a half | nobody, or whoever the chat says aimed last |
+
+The chat also says which players' fighters aimed at each King last (`king_aim.py`), a second way to know the killer. On it depends the bonus: with the right names by the counts, its proof goes into `melee/data/pool.json` and battles get it. If the counts name nobody where a single player killed, the script of the battle has to use the last aim instead, and the bonus waits for that.
+
 ### Proofs in the packed file
 
 The packed program has no result files. `crucible-pack` checks every proof against them, of the pool and of the pieces, and writes each result file and match that they name into one list that the program carries. Where the repository opens the result file, the program looks the proof up there; effects, targets and the version of the game are checked as always. Packing fails, and names each, when a proof does not hold.
