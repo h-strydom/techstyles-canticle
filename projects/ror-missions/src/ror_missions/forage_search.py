@@ -3,7 +3,6 @@
 from ror_missions.settings import rome_id
 
 HARD = "difficulty <= 1"
-EASIER = "difficulty >= 2"
 REACH = 40  # Tiles from home within which food that he has seen is near enough.
 # The goals of a landing's numbers come first (two_shores.py): foraging and a landing are alternatives. The others are
 # the last ones that no part names and that neither town writes, so a new one has to take the place of one of these.

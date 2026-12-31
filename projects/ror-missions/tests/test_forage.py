@@ -3,6 +3,7 @@
 The rules of its script run here on a model of its town (forage_model.py).
 """
 
+import copy
 import math
 from functools import cache
 from itertools import pairwise
@@ -14,10 +15,12 @@ from mission_reading import MISSIONS
 from ror_missions.kept import load
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
+from ror_missions.originals import Original
 from ror_missions.settings import all_settings, rome_id
 
 FORAGERS = [("glory-of-greece-1", 3), ("glory-of-greece-1", 4)]
 HARD, MODERATE, EASY = 1, 2, 3
+HARD_ONLY = "difficulty <= 1"
 SALMON, TUNA, WHALE = (str(rome_id(name)) for name in ("Salmon", "Tuna", "Whale"))
 
 
@@ -113,14 +116,32 @@ def test_a_town_whose_food_comes_in_stays_at_home(mission: str, number: int) -> 
 
 
 @pytest.mark.parametrize("level", [MODERATE, EASY])
-def test_below_hard_a_town_goes_only_when_it_starves(level: int) -> None:
-    fed = _seen(_town(*FORAGERS[0], (BUSH, 8, 0), level=level, food=60))  # Enough for a villager.
-    fed.run(900)
-    assert not fed.gathered
-    starved = _seen(_town(*FORAGERS[0], (BUSH, 8, 0), level=level, food=15))
-    starved.run(900)
-    assert starved.gathered
-    assert starved.gathered[0][0] >= 300
+def test_below_hard_a_town_never_goes(level: int) -> None:
+    """The owner: "Yes, on Hard only", also for a town that starves."""
+    town = _seen(_town(*FORAGERS[0], (BUSH, 8, 0), level=level, food=0))
+    town.run(1800)
+    assert not town.gathered
+    assert not town.walked
+    assert [name for name, _ in town.buildings] == ["center"]  # No Granary and no Storage Pit.
+
+
+def _below_hard(mission: str, number: int, original: Original) -> list[str]:
+    """Give the rules of a script that can run on Easy and Moderate."""
+    rules = script_for(original, mission, number).split("(defrule")[1:]
+    return [rule.split("\n)")[0] for rule in rules if f"({HARD_ONLY})" not in rule.split("\n=>")[0]]
+
+
+@pytest.mark.parametrize("number", sorted(all_settings()["glory-of-greece-1"]))
+def test_easy_and_moderate_play_claiming_territory_as_without_what_hard_adds(
+    number: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mission, original = "glory-of-greece-1", load(MISSIONS["glory-of-greece-1"])
+    with_it = _below_hard(mission, int(number), original)
+    plain = copy.deepcopy(all_settings()[mission][number])
+    _ = plain.pop("on_hard", None)
+    _ = plain.get("town", {}).pop("forages", None)
+    monkeypatch.setitem(all_settings()[mission], number, plain)
+    assert with_it == _below_hard(mission, int(number), original)
 
 
 @pytest.mark.parametrize(("mission", "number"), FORAGERS)
