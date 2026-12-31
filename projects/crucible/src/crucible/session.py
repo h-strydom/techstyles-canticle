@@ -26,9 +26,8 @@ class View:
     error: str = ""
     said: str = ""  # at an end: what the game said, to find out which part of it can be trusted
     folder: str = ""
-    broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed
     difficulty: str = ""  # as the game played it
-    defeated: tuple[bool, ...] = ()  # for each enemy
+    defeated: tuple[bool, ...] = ()  # for each enemy, whether he fell while you stood
 
 
 @final
@@ -94,7 +93,6 @@ class Session:
             second=found.second,
             said=found.said,
             folder=self._folder,
-            broken=found.broken,
             difficulty=found.difficulty,
             defeated=found.defeated,
         )

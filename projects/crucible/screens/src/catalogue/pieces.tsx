@@ -1,20 +1,22 @@
 import {
   BoonSlot,
-  Dials,
+  CornerSign,
   Emblem,
+  EmptyPlace,
   ItemSlot,
-  MapTile,
-  PieceSlot,
+  MapPicture,
+  Modifier,
   Picture,
+  PieceSlot,
+  PlaceCard,
   Rarity,
-  Shield,
   ShardBar,
+  Shield,
 } from "../parts/index.ts";
 import { ART } from "./art.ts";
 import type { Entry } from "interface/catalogue";
 
 const nothing = (): void => undefined;
-const GOAL = { name: "Kill the King", text: "Kill every enemy King", art: ART.regicide };
 const AXEMAN = { title: "Throwing Axeman", lines: ["Castle unit of the Franks", "Click to swap"] };
 
 export const PIECES: Entry[] = [
@@ -46,21 +48,62 @@ export const PIECES: Entry[] = [
     },
   },
   {
-    part: MapTile,
-    use: "The goal sits in the top corner.",
+    part: MapPicture,
+    use: "The picture of a map, or its drawn diamond.",
     states: {
-      plain: <MapTile name="Arabia" art={ART.arabia} />,
-      "without its picture": <MapTile name="Black Forest" />,
-      "with its goal": <MapTile name="Golden Pit" art={ART.goldenPit} goal={GOAL} dials={["Gold in the middle"]} />,
+      picture: <MapPicture name="Arabia" art={ART.arabia} />,
+      "without its picture": <MapPicture name="Black Forest" />,
     },
   },
   {
-    part: Dials,
-    use: "A few words name the dials of this roll. The room of two rows is kept.",
+    part: CornerSign,
+    wide: true,
+    use: "A corner of a map has a fixed meaning. A roll with nothing for it keeps the dashed frame.",
     states: {
-      one: <Dials dials={["Open start"]} />,
-      four: <Dials dials={["Gold in the middle", "Arena walls", "Little food", "Ponds"]} />,
+      goal: (
+        <CornerSign
+          title="Goal"
+          name="Kill the King"
+          lines={["Kill every enemy King"]}
+          art={ART.regicide}
+          at="top-left"
+        />
+      ),
+      "more than one": (
+        <CornerSign
+          title="Resources"
+          name="Few mines"
+          more="and 2 more"
+          lines={["Few mines", "Rich hunting", "Many boar"]}
+          art={ART.resources}
+          at="bottom-right"
+        />
+      ),
+      nothing: <CornerSign title="Landmark" name="No landmark" lines={["No landmark"]} at="bottom-left" />,
     },
+  },
+  {
+    part: PlaceCard,
+    wide: true,
+    use: "The place of one player. All places of a table are one size.",
+    states: {
+      you: (
+        <PlaceCard name="Franks" note="You" art={ART.franks} mine={true}>
+          <Modifier kind="boon" name="Head start" text="You start with three more Villagers" />
+        </PlaceCard>
+      ),
+      enemy: (
+        <PlaceCard name="Goths" note="Enemy" art={ART.goths}>
+          <Modifier kind="curse" name="Horde" text="Its army costs 40% less" on="Goths" />
+        </PlaceCard>
+      ),
+      "a long name, no picture": <PlaceCard name="A civilisation with a very long name" note="Your ally" />,
+    },
+  },
+  {
+    part: EmptyPlace,
+    use: "A place that nobody has.",
+    states: { empty: <EmptyPlace /> },
   },
   {
     part: Rarity,

@@ -22,6 +22,7 @@ const CALLS = [
   "match",
   "pretend",
   "seen",
+  "replay",
   "drop",
   "again",
   "take_loss",
@@ -57,8 +58,13 @@ function ask(call: string, given: unknown[]): Promise<unknown> {
 
 /* The table and the side, without the line that says after half a second that a roll is on its way. */
 const board = (): string =>
-  [...document.querySelectorAll(".round, .melee-side")].map((each) => each.textContent).join("");
-const reward = (): string => document.querySelector('[aria-label="Reward"] .rewards')?.textContent ?? "";
+  [...document.querySelectorAll(".seat, .melee-map, .side-goal, .side-pay")].map((each) => each.textContent).join("");
+/* What stands on the pay card, without its tooltips: a count of wins may stand in one, never a rate or an amount. */
+function reward(): string {
+  const card = document.querySelector('[aria-label="Reward"]');
+  const tips = [...(card?.querySelectorAll('[role="tooltip"]') ?? [])];
+  return tips.reduce((text, tip) => text.replace(tip.textContent, ""), card?.textContent ?? "");
+}
 
 async function changes(label: string): Promise<void> {
   const before = board();
@@ -77,7 +83,7 @@ async function play(outcome: string, title: string): Promise<string> {
 /* The next battle arrives after its dialog is gone. */
 async function next(): Promise<void> {
   const before = board();
-  await press(button("Roll the next map"));
+  await press(button("Next map"));
   await until(() => dialog() === null && board() !== before);
 }
 
@@ -96,29 +102,48 @@ beforeAll(async () => {
 
 afterAll(() => core.stdin.end());
 
-test("roll, look, and see only an estimate", async () => {
-  expect(document.querySelectorAll(".seat").length).toBeGreaterThan(0);
+test("roll, look, and see the kinds of reward without a figure", async () => {
+  expect(document.querySelectorAll(".seat")).toHaveLength(8);
+  expect(document.querySelectorAll(".corner-sign")).toHaveLength(4);
   expect(reward()).not.toBe("");
   expect(reward()).not.toMatch(/\d/);
-  const first = document.querySelector('[aria-label="The battle"] h2')?.textContent;
+  const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
+  const first = map();
   await changes("Roll again");
   await changes("Last map");
-  expect(document.querySelector('[aria-label="The battle"] h2')?.textContent).toBe(first);
+  expect(map()).toBe(first);
   await changes("Higher");
 });
 
 test("play, win with exact amounts, and roll again", async () => {
   button("Play this map").focus();
   const said = await play("You won", "Victory");
-  expect(said).toMatch(/\d+Glory/);
+  expect(said).toContain("For the win");
+  expect(document.querySelectorAll(".payouts li").length).toBeGreaterThan(2);
   await next();
   expect(button("Play this map").getAttribute("aria-disabled")).toBe("false");
 });
 
-test("a loss after a fight pays some Glory, and giving up pays nothing", async () => {
-  expect(await play("You lost after a fight", "Defeat")).toMatch(/\d+Glory/);
+test("a lost battle pays for the fallen enemy, and giving up pays nothing", async () => {
+  await play("You lost, one enemy had fallen", "Defeat");
+  expect(document.querySelectorAll(".payouts li")).toHaveLength(1);
   await next();
-  expect(await play("You gave up at once", "Defeat")).not.toMatch(/\d/);
+  expect(await play("You gave up at once", "Defeat")).not.toBe("");
+  expect(document.querySelector(".payouts")).toBeNull(); // nobody fell, so a sentence stands in its place
+  expect(button("Try it again")).toBeDefined();
+  await next();
+});
+
+test("a result starts on the next map, and can be played again as it was", async () => {
+  const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
+  const fought = map();
+  await play("You won", "Victory");
+  expect(document.activeElement).toBe(button("Next map"));
+  await press(button("Play it again"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Waiting for the game");
+  expect(map()).toBe(fought);
+  await press(button("You won"));
+  await until(() => dialog()?.querySelector("h2")?.textContent === "Victory");
   await next();
 });
 

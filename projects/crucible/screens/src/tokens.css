@@ -25,16 +25,14 @@
   --glory: #c28c0a;
   --shard: linear-gradient(#5aa8d8, #1f5f8a);
   --item: #7c37b8;
-  --estimate: #c18a10;
+  --odds-shard: #2f7ab0;
 
   /* Maps */
   --tag: #efdfb4;
   --edge-soft: #b8a070;
-  --tile: 10em;
   --map-ground: #b9c58a;
   /* In the units of the drawing, which is 100 wide. */
   --map-letters: 9px;
-  --dials: 3.3em;
 
   /* Signs, shields and shapes */
   --chip: 1.65em;
@@ -46,7 +44,6 @@
   --shield-letters: 6px;
   --shadow-art: drop-shadow(0 2px 3px rgb(0 0 0 / 50%));
   --round-shield: 0.2em 0.2em 0.9em 0.9em;
-  --point: 0.55em;
 
   /* Fixed sizes */
   --picture: 2.8em;
@@ -61,26 +58,22 @@
   /* The buttons of the saves: one width, and twice that with the gap between, in the letters of a button. */
   --action-width: 5.2em;
   --action-pair: 10.9em;
-  --estimate-width: 6.5em;
-  --estimate-height: 1.6em;
-  --estimate-width-large: 10em;
-  --estimate-height-large: 2.6em;
   --slot-boon: 1.9em;
 
-  /* The table of the Grand Melee. The map is as wide as the free corners allow. */
+  /* The Grand Melee: places left and right of the map, and the right column, on four rows. */
+  --seat: 14em;
   --side: 24em;
   --choose-side: 25em;
   --choose-picture: 6em;
-  --map-big: 27em;
-  --seat: 11.5em;
-  --seat-middle: 5.3em;
-  --under-seat: 5.1em;
-  --you-name: 6em;
-  --you-boons: 12.5em;
-  --under-you: 5.3em;
-  --moves-name: 6.8em;
-  --moves-row: 2.5em;
-  --busy-top: 2.6em;
+  --corner: 5em;
+  --corner-words: 8.5em;
+  --corner-lines: 2.4em;
+  --strip-height: 2.4em;
+  --odds-height: 0.7em;
+  /* A line of what was paid. */
+  --spoil-art: 2.6em;
+  --spoil-what: 11em;
+  --spoil-height: 3.2em;
 
   /* Your Civs, after the old Crucible of the owner. Its sizes are those of a window of 1080, in em. */
   --yc-rule: #c9b07a;

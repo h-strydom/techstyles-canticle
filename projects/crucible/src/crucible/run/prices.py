@@ -1,6 +1,7 @@
 """The shape of a run and what it pays, from `data/run.json`. All of it is a guess so far."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
@@ -38,6 +39,7 @@ class RunPrices:
     pay_percent: int  # of what the Grand Melee pays for the same battle
     cards: int  # after a win
     losses_to_end: int
+    crowns: Mapping[str, int]  # of a cleared run, by the easiest difficulty that was played
     bosses: tuple[Boss, ...]
 
 
@@ -62,6 +64,7 @@ class _File(TypedDict):
     pay_percent: int
     cards: int
     losses_to_end: int
+    crowns: dict[str, int]
     bosses: list[_Boss]
 
 
@@ -73,4 +76,6 @@ def load(path: Path = FILE) -> RunPrices:
         for each in raw["rungs"]
     )
     bosses = tuple(Boss(**each) for each in raw["bosses"])
-    return RunPrices(rungs, raw["rise"], raw["tries"], raw["pay_percent"], raw["cards"], raw["losses_to_end"], bosses)
+    return RunPrices(
+        rungs, raw["rise"], raw["tries"], raw["pay_percent"], raw["cards"], raw["losses_to_end"], raw["crowns"], bosses
+    )

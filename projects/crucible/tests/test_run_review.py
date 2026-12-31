@@ -116,8 +116,9 @@ def test_c_the_item_takes_the_easiest_difficulty_that_was_played() -> None:
         save, paid = progress.settle(save, melee.Result(save.run.mark, won=True, difficulty=difficulty), RULES)
         if save.run:
             save = progress.pick(save, save.run.stage, 0)
-    assert paid[-1].item
-    assert paid[-1].item.difficulty == "easiest"
+    last, crowns = paid[-2:]
+    assert last.item
+    assert (last.item.difficulty, crowns.kind, crowns.amount) == ("easiest", "crowns", RULES.run.crowns["easiest"])
 
 
 def test_d_a_boon_that_every_later_battle_has_is_no_card() -> None:

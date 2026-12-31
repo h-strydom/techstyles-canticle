@@ -4,8 +4,8 @@ from collections.abc import Sequence
 
 from crucible import report
 
-# Of one player: team, in the game, defeated, and how much of him player 1 destroyed.
-Player = tuple[int, int, int, float]
+# Of one player: team, in the game, defeated, and the second at which he fell, or -1.
+Player = tuple[int, int, int, int]
 
 
 def written(  # noqa: PLR0913 each value of the file, named
@@ -20,6 +20,6 @@ def written(  # noqa: PLR0913 each value of the file, named
     left: float = 0.0,  # what player 1 still had
 ) -> bytes:
     """Give the bytes of a report file."""
-    all_of_them = [*players, *([(0, 0, 0, 0.0)] * (report.MOST - len(players)))]
+    all_of_them = [*players, *([(0, 0, 0, -1)] * (report.MOST - len(players)))]
     head = (magic, version, mark, second, len(players), difficulty, winner)
     return report.FORM.pack(*head, *(value for each in all_of_them for value in each), left)

@@ -78,6 +78,7 @@ class _Save(TypedDict):
     mixing: StoredMixing
     run: StoredRun | None
     name: NotRequired[str]  # a save from before there were several saves has none
+    dry: NotRequired[int]  # nor one from before an item was certain
     played: NotRequired[str]
     upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
     mastered: NotRequired[list[str]]
@@ -98,6 +99,7 @@ def _save(raw: _Save) -> Save:
         potential_max=int(raw["potential_max"]),
         won=int(raw["won"]),
         lost=int(raw["lost"]),
+        dry=int(raw.get("dry", 0)),
         wins=int(raw["wins"]),
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},

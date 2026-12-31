@@ -17,7 +17,8 @@ export function Dialog({ title, wide = false, children, actions, onClose, mustAn
   // Closing before the element leaves the page gives the focus back to where it was.
   const open = useCallback((node: HTMLDialogElement) => {
     node.showModal();
-    node.querySelector<HTMLElement>('button:not([aria-disabled="true"])')?.focus();
+    const enabled = 'button:not([aria-disabled="true"])';
+    (node.querySelector<HTMLElement>(`${enabled}[data-first]`) ?? node.querySelector<HTMLElement>(enabled))?.focus();
     return () => node.close();
   }, []);
   return (

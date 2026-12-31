@@ -1,217 +1,138 @@
-/* Grand Melee: the round table, and the battle on the right. */
+/* Grand Melee: four places left and right of the map, and at the right the goal, the pay, you and the buttons.
+   One grid holds all of it, so that every row and every column shares its edges. */
 @import "../tokens.css";
 
 .melee {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) var(--side);
-  grid-template-rows: minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: var(--seat) minmax(0, 1fr) var(--seat) var(--side);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
   min-height: 0;
 }
-.melee-table {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.melee > * {
   min-width: 0;
   min-height: 0;
 }
-.melee-head {
+.seat-0,
+.seat-2,
+.seat-4,
+.seat-6 {
+  grid-column: 1;
+}
+.seat-1,
+.seat-3,
+.seat-5,
+.seat-7 {
+  grid-column: 3;
+}
+.seat-0,
+.seat-1,
+.side-goal {
+  grid-row: 1;
+}
+.seat-2,
+.seat-3,
+.side-pay {
+  grid-row: 2;
+}
+.seat-4,
+.seat-5,
+.side-own {
+  grid-row: 3;
+}
+.seat-6,
+.seat-7,
+.melee-actions {
+  grid-row: 4;
+}
+.side-goal,
+.side-pay,
+.side-own,
+.melee-actions {
+  grid-column: 4;
+}
+.side-goal .card,
+.side-pay .card,
+.side-own .card {
+  height: 100%;
+  overflow: hidden;
+}
+.card-end {
+  margin-top: auto;
+}
+.melee-map {
   display: flex;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
 }
-.melee-head h2 {
-  white-space: nowrap;
-}
-.melee-head .for-everyone {
-  flex: 1;
-}
-.melee-busy {
-  position: absolute;
-  top: var(--busy-top);
-  left: 0;
-  font-style: italic;
-  color: var(--muted);
-}
-.round {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-.round-map {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(var(--map-big), 50%);
-  transform: translate(-50%, -50%);
-}
-.round-map .map-tile {
+.map-round {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-content: space-between;
   width: 100%;
+  min-height: 0;
+  margin: auto 0;
+  aspect-ratio: 1 / 1.24;
 }
-.round-empty {
-  position: absolute;
-  top: 40%;
-  right: 15%;
-  left: 15%;
+.map-round > .map-picture {
+  grid-area: 1 / 1 / -1 / -1;
+  min-height: 0;
+  margin: auto;
+}
+.map-round .corner-sign {
+  z-index: 1;
+}
+.map-round .top-right,
+.map-round .bottom-right {
+  justify-self: end;
+}
+.map-round .top-left {
+  grid-area: 1 / 1;
+}
+.map-round .top-right {
+  grid-area: 1 / 2;
+}
+.map-round .bottom-left {
+  grid-area: 3 / 1;
+}
+.map-round .bottom-right {
+  grid-area: 3 / 2;
+}
+.map-everyone {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: center;
+}
+.map-empty {
+  margin: auto;
   text-align: center;
   font-size: var(--text-large);
 }
-.seat {
-  position: absolute;
+.quiet-words {
+  font-style: italic;
+  color: var(--muted);
+}
+.melee-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: var(--seat);
-  text-align: center;
-  line-height: 1.15;
-}
-.seat-name {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.seat-curses,
-.seat-none {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: 100%;
-  height: var(--under-seat);
-  padding: var(--space-1) var(--space-2);
-}
-.seat-curses {
-  border-top: var(--line-strong) solid var(--curse);
-}
-.seat-none {
-  border-top: var(--line-strong) dotted var(--edge-soft);
-}
-.seat-none.ally {
-  color: var(--global);
-  font-variant: small-caps;
-}
-.seat-curses .kind-name,
-.seat-more {
-  font-size: var(--text-small);
-}
-.seat-more {
-  cursor: help;
-  color: var(--curse);
-}
-/* Eight places round the map: 0 is you, then clockwise. The corners of a diamond are free. */
-.seat-1,
-.seat-2,
-.seat-3 {
-  left: 0;
-}
-.seat-5,
-.seat-6,
-.seat-7 {
-  right: 0;
-}
-.seat-4 {
-  top: 0;
-  left: calc(50% - var(--seat) / 2);
-}
-.seat-3,
-.seat-5 {
-  top: 3%;
-}
-.seat-2,
-.seat-6 {
-  top: calc(50% - var(--seat-middle));
-}
-.seat-1,
-.seat-7 {
-  bottom: 0;
-}
-.you {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: flex;
-  align-items: flex-end;
+  justify-content: flex-end;
   gap: var(--space-3);
-  transform: translateX(-50%);
-}
-.you-name {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: var(--you-name);
-  line-height: 1.15;
-}
-.you-boons {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  width: var(--you-boons);
-  height: var(--under-you);
-  padding: var(--space-1) var(--space-3);
-  background: var(--light);
-  border: var(--line-strong) solid var(--boon);
-  border-radius: var(--round-shield);
-}
-.melee-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  min-height: 0;
-}
-.melee-side h2,
-.melee-side p {
-  flex: none;
-}
-.melee-side > .card {
-  flex: none;
-}
-.melee-side .dials,
-.melee-side .rewards {
-  justify-content: flex-start;
 }
 .one-line {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.goal-name {
-  font-variant: small-caps;
-}
-.side-words,
-.loss-words {
-  font-size: var(--text-small);
-  color: var(--muted);
-}
-.moves {
-  display: grid;
-  grid-template-columns: var(--moves-name) minmax(0, 1fr);
-  grid-auto-rows: var(--moves-row);
-  column-gap: var(--space-2);
-  margin: 0;
-  font-size: var(--text-small);
-}
-.moves dt {
-  font-weight: bold;
-  font-variant: small-caps;
-}
-.moves dd {
-  margin: 0;
-  overflow: hidden;
-}
-.own {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-.own .card {
-  flex: 1;
 }
 .wins {
   display: flex;
@@ -220,16 +141,20 @@
   min-width: 0;
   cursor: help;
 }
-.play,
 .rolls {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
-.rolls {
-  grid-template-columns: auto 1fr;
+.melee-busy {
+  font-style: italic;
+  color: var(--muted);
 }
-.rolls .button {
-  width: 100%;
+.next-run {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
 }
 .pretend {
   display: flex;

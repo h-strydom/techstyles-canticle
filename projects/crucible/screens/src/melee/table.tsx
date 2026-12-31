@@ -1,147 +1,141 @@
-/* The round table: the map in the middle, and everyone around it. */
+/* The places around the table, and the map between them. */
 import type { ReactNode } from "react";
 import { Hint } from "interface";
-import { ForEveryone, type GlobalModifier, KindName, MapTile, Modifier, NoModifier, Shield } from "../parts/index.ts";
+import { CornerSign, EmptyPlace, MapPicture, Modifier, PlaceCard, Strip } from "../parts/index.ts";
 import type { Modifier as Card, Screen, Seat } from "../values.ts";
-import { civArt, goalArt, mapArt } from "./art.ts";
+import { civArt, mapArt, signArt } from "./art.ts";
 
-/* Where the others sit, by their number. Place 0 is yours, then clockwise; the ally sits next to you. */
-const PLACES: readonly (readonly number[])[] = [
-  [],
-  [4],
-  [3, 5],
-  [2, 4, 6],
-  [2, 3, 5, 6],
-  [1, 3, 4, 5, 7],
-  [1, 2, 3, 5, 6, 7],
-  [1, 2, 3, 4, 5, 6, 7],
-];
-/* A seat has room for two modifiers. Of more, one is shown and the others are counted. */
-const ROOM = 2;
+/* The places row by row, left then right. Yours is the lowest on the left, and your ally sits above you. */
+const PLACES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+const YOURS = 6;
+const ALLY = 4;
+/* In this order the enemies take the places, from the top. */
+const ENEMIES = [0, 1, 2, 3, ALLY, 5, 7] as const;
+/* A place has room for three modifiers. Of more, two are shown and the others are counted. */
+const ROOM = 3;
+const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
 
-function forEveryone({ name, text, much, lowers }: Card): GlobalModifier {
-  const known = { kind: "global", name, text } as const;
-  if (much === "") {
-    return known;
-  }
-  return lowers ? { ...known, lowers: much } : { ...known, raises: much };
+function Chip({ card, on }: { card: Card; on: string }): ReactNode {
+  const { name, text, much } = card;
+  return <Modifier kind="curse" name={name} text={text} on={on} {...(much === "" ? {} : { raises: much })} />;
 }
 
-function Curse({ curse, on }: { curse: Card; on: string }): ReactNode {
-  const raises = curse.much === "" ? {} : { raises: curse.much };
-  return <Modifier kind="curse" name={curse.name} text={curse.text} on={on} {...raises} />;
+function Boon({ card }: { card: Card }): ReactNode {
+  const { name, text, much } = card;
+  return <Modifier kind="boon" name={name} text={text} {...(much === "" ? {} : { lowers: much })} />;
+}
+
+function Global({ card }: { card: Card }): ReactNode {
+  const { name, text, much, lowers } = card;
+  const moves = much === "" ? {} : lowers ? { lowers: much } : { raises: much };
+  return <Modifier kind="global" name={name} text={text} {...moves} />;
 }
 
 function Curses({ seat }: { seat: Seat }): ReactNode {
   const all = seat.curses;
+  if (all.length === 0) {
+    return <p className="quiet-words">No curse</p>;
+  }
   const shown = all.length > ROOM ? all.slice(0, ROOM - 1) : all;
   const rest = all.slice(shown.length);
   const more = `${rest.length} more curses`;
   return (
-    <div className="seat-curses">
-      <KindName kind="curse" />
+    <>
       {shown.map((curse) => (
-        <Curse key={curse.name} curse={curse} on={seat.civ} />
+        <Chip key={curse.name} card={curse} on={seat.civ} />
       ))}
       {rest.length === 0 ? null : (
         <Hint
           tip={{ title: more, lines: rest.map((curse) => `${curse.name}: ${curse.text}`) }}
           label={more}
-          className="seat-more"
+          className="place-more"
         >
           {`and ${more}`}
         </Hint>
       )}
-    </div>
+    </>
   );
 }
 
-function Under({ seat }: { seat: Seat }): ReactNode {
-  if (seat.ally) {
-    return (
-      <div className="seat-none ally">
-        <b>Your ally</b>
-      </div>
-    );
-  }
-  return seat.curses.length > 0 ? (
-    <Curses seat={seat} />
-  ) : (
-    <div className="seat-none">
-      <NoModifier text="No curse" />
-    </div>
-  );
-}
-
-function Place({ seat, at }: { seat: Seat; at: number }): ReactNode {
+function Enemy({ seat }: { seat: Seat }): ReactNode {
   return (
-    <div className={`seat seat-${at}`}>
-      <Shield civilisation={seat.civ} art={civArt(seat.art)} size="large" />
-      <b className="seat-name">{seat.civ}</b>
-      <Under seat={seat} />
-    </div>
+    <PlaceCard name={seat.civ} note={seat.ally ? "Your ally" : "Enemy"} art={civArt(seat.art)}>
+      {seat.ally ? null : <Curses seat={seat} />}
+    </PlaceCard>
   );
 }
 
 function You({ screen }: { screen: Screen }): ReactNode {
   const boons = screen.board?.boons ?? [];
   return (
-    <div className="you">
-      <div className="you-name">
-        <Shield civilisation={screen.own.name} art={civArt(screen.own.art)} size="large" />
-        <b>You</b>
-        <span>{screen.own.name}</span>
-      </div>
-      <div className="you-boons">
-        <KindName kind="boon" />
-        {boons.length === 0 ? <NoModifier text="No boon this time" /> : null}
-        {boons.map(({ name, text, much }) => (
-          <Modifier key={name} kind="boon" name={name} text={text} {...(much === "" ? {} : { lowers: much })} />
-        ))}
-      </div>
-    </div>
+    <PlaceCard name={screen.own.name} note="You" art={civArt(screen.own.art)} mine={true}>
+      {boons.length === 0 ? <p className="quiet-words">No boon</p> : null}
+      {boons.map((boon) => (
+        <Boon key={boon.name} card={boon} />
+      ))}
+    </PlaceCard>
   );
 }
 
-function Round({ screen }: { screen: Screen }): ReactNode {
+/* Who sits where. The ally is named first by the core, and keeps the place next to you. */
+function seated(seats: readonly Seat[]): Map<number, Seat> {
+  const ally = seats.find((seat) => seat.ally);
+  const places = ENEMIES.filter((place) => ally === undefined || place !== ALLY);
+  const taken = new Map(seats.filter((seat) => !seat.ally).map((seat, index) => [places[index] ?? 0, seat]));
+  return ally === undefined ? taken : taken.set(ALLY, ally);
+}
+
+export function Places({ screen }: { screen: Screen }): ReactNode {
+  const taken = seated(screen.board?.seats ?? []);
+  return PLACES.map((place) => {
+    const seat = taken.get(place);
+    return (
+      <div key={place} className={`seat seat-${place}`}>
+        {place === YOURS ? <You screen={screen} /> : null}
+        {place !== YOURS && seat !== undefined ? <Enemy seat={seat} /> : null}
+        {place !== YOURS && seat === undefined ? <EmptyPlace /> : null}
+      </div>
+    );
+  });
+}
+
+export function MapCard({ screen }: { screen: Screen }): ReactNode {
   const { board } = screen;
   if (board === null) {
     return (
-      <div className="round">
-        <p className="round-empty">{screen.empty}</p>
-      </div>
+      <section className="melee-map" aria-label="The map">
+        <p className="map-empty">{screen.empty}</p>
+      </section>
     );
   }
-  const places = PLACES[board.seats.length] ?? [];
-  const art = mapArt(board.map_art);
-  const sign = goalArt(board.goal.art);
   return (
-    <div className="round">
-      <div className="round-map">
-        <MapTile
-          name={board.map}
-          art={art}
-          dials={board.dials}
-          {...(sign === undefined ? {} : { goal: { ...board.goal, art: sign } })}
-        />
+    <section className="melee-map" aria-label="The map">
+      <h2 title={board.map}>{board.map}</h2>
+      <div className="map-round">
+        <MapPicture name={board.map} art={mapArt(board.map_art)} />
+        {board.corners.map((corner, index) => (
+          <CornerSign
+            key={corner.title}
+            title={corner.title}
+            name={corner.name}
+            more={corner.more}
+            lines={corner.lines}
+            art={signArt(corner.art)}
+            at={CORNERS[index] ?? "top-left"}
+          />
+        ))}
       </div>
-      {board.seats.map((seat, index) => (
-        <Place key={seat.civ} seat={seat} at={places[index] ?? 0} />
-      ))}
-      <You screen={screen} />
-    </div>
-  );
-}
-
-export function Table({ screen, slow }: { screen: Screen; slow: boolean }): ReactNode {
-  return (
-    <div className="melee-table">
-      <div className="melee-head">
-        <h2>Grand Melee</h2>
-        <ForEveryone modifiers={screen.board?.globals.map(forEveryone) ?? []} />
+      <div className="map-everyone">
+        <h3>For everyone</h3>
+        <Strip label="For everyone">
+          {board.globals.map((card) => (
+            <li key={card.name}>
+              <Global card={card} />
+            </li>
+          ))}
+          {board.globals.length === 0 ? <li className="quiet-words">Nothing this time</li> : null}
+        </Strip>
       </div>
-      <Round screen={screen} />
-      <output className="melee-busy">{slow ? "Rolling the next map" : ""}</output>
-    </div>
+    </section>
   );
 }

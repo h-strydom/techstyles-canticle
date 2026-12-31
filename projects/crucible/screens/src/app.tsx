@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useState } from "react";
-import { Button, Dialog, Frame, type MenuEntry } from "interface";
+import { Button, Dialog, Frame, Heading, type MenuEntry } from "interface";
 import { ArtNotice } from "./art-notice.tsx";
 import { Choose } from "./choose/choose.tsx";
 import type { Door } from "./door.ts";
@@ -9,7 +9,7 @@ import { SavesPage } from "./home/saves.tsx";
 import { useHome } from "./home/use-home.ts";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
-import { Table } from "./melee/table.tsx";
+import { MapCard, Places } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
 import { Store } from "./store/store.tsx";
 import type { Entry } from "./values.ts";
@@ -61,10 +61,16 @@ function Grand({ melee }: { melee: Melee }): ReactNode {
     return <output className="waiting-first">{melee.slow ? "Rolling the first map" : ""}</output>;
   }
   return (
-    <div className="melee">
-      <Table screen={screen} slow={melee.slow} />
-      <Side screen={screen} melee={melee} />
-    </div>
+    <>
+      <Heading title="Grand Melee" about="Every enemy that falls pays.">
+        <output className="melee-busy">{melee.slow ? "Rolling the next map" : ""}</output>
+      </Heading>
+      <div className="melee">
+        <Places screen={screen} />
+        <MapCard screen={screen} />
+        <Side screen={screen} melee={melee} />
+      </div>
+    </>
   );
 }
 

@@ -27,13 +27,13 @@ def mark_in(profile: game_folder.Profile) -> int:
     return int(cast("list[str]", re.findall(r"const int cMark = (\d+);", effects[0].message))[0])
 
 
-def game_writes(profile: game_folder.Profile, mark: int, *match: int, broken: float = 0.0) -> None:
+def game_writes(profile: game_folder.Profile, mark: int, *match: int) -> None:
     """Write as the script does in a duel. `match` is: you in the game, the enemy in the game, the winner, the second,
     you defeated, the enemy defeated.
     """
     you, enemy, winner, second, *defeated = match
     you_out, enemy_out = defeated
-    players = ((1, you, you_out, 0.0), (2, enemy, enemy_out, broken))
+    players = ((1, you, you_out, -1), (2, enemy, enemy_out, -1))
     _ = profile.report(SCENARIO).write_bytes(written(mark, second, winner, players))
 
 

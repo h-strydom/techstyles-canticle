@@ -1,5 +1,5 @@
 {
-  "guess": "First guesses, none from a played match. A run has five battles that rise, the second and the fourth take a possibility, and the last holds the boss. From the played save of the owner's old Crucible, two battles of one against four were lost, so no battle has more than four players. A won battle of a run pays half of what it would pay in the Grand Melee, which stays the main source of resources.",
+  "guess": "First guesses, none from a played match. A run has five battles that rise, the second and the fourth take a possibility, and the last holds the boss. From the played save of the owner's old Crucible, two battles of one against four were lost, so no battle has more than four players. A won battle of a run pays half of what it would pay in the Grand Melee, which stays the main source of resources. Only a cleared run pays Crowns, as many as the old Crucible did for the difficulty.",
   "rungs": [
     {"players": [2], "potential": 0},
     {"players": [3], "potential": 0, "rule": true},
@@ -12,6 +12,7 @@
   "pay_percent": 50,
   "cards": 3,
   "losses_to_end": 1,
+  "crowns": {"easiest": 1, "standard": 1, "moderate": 2, "hard": 3, "hardest": 4, "extreme": 5},
   "bosses": [
     {"id": "horde_king", "name": "The Horde King", "goal": "king", "curse": "horde"}
   ]

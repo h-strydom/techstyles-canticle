@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 
 from crucible.battle import new_mark
-from crucible.melee.model import Setup
+from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
@@ -17,9 +17,8 @@ class Result:
 
     mark: int
     won: bool
-    broken: tuple[float, ...] = ()  # for each enemy, how much of him you destroyed: 0 nothing, 1 he fell
+    defeated: tuple[bool, ...] = ()  # for each enemy, whether he fell while you stood
     difficulty: str = ""  # as the game was played, or nothing when it did not say
-    defeated: tuple[bool, ...] = ()  # for each enemy, whether he is, by whoever
 
 
 def roll_next(save: Save, pool: Pool, prices: Prices, setup: Setup) -> Save:
@@ -42,6 +41,16 @@ def bring_back(save: Save) -> Save:
     if save.previous is None:
         return save
     return replace(save, current=save.previous, previous=save.current)
+
+
+def put_back(save: Save, battle: Rolled) -> Save:
+    """Put a battle that was played on the table again, to be played once more: the same map and the same enemies.
+
+    It counts as a new battle, so it is paid with draws of its own. With the old ones, a battle that brought an item
+    would bring it again each time.
+    """
+    again = replace(battle, number=save.rolls + 1)
+    return replace(save, rolls=save.rolls + 1, current=again, previous=save.current)
 
 
 def set_difficulty(save: Save, difficulty: str) -> Save:
@@ -95,9 +104,8 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         return save, []
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
-    rewards = (
-        won(battle, prices) if result.won else lost(battle, prices, broken=result.broken, defeated=result.defeated)
-    )
+    rewards = won(battle, prices, dry=save.dry) if result.won else lost(battle, prices, defeated=result.defeated)
+    found_item = any(each.item for each in rewards)
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max
@@ -107,6 +115,7 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         current=None if save.current and save.current.number == battle.number else save.current,
         previous=None if save.previous and save.previous.number == battle.number else save.previous,
         potential_max=save.potential_max + opens,
+        dry=0 if found_item else save.dry + result.won,
         won=save.won + result.won,
         lost=save.lost + (not result.won),
         wins=wins % prices.wins_for_a_run,

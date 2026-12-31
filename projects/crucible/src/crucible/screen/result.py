@@ -1,11 +1,13 @@
 """The words about a battle that is out, and about its end."""
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 from crucible.melee.pay import Reward
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.save import Save
-from crucible.screen.values import Match, Paid, RewardKind, Wins
+from crucible.screen.board import art
+from crucible.screen.values import Fallen, Match, Paid, RewardKind, Wins
 from crucible.session import View
 
 KINDS: dict[str, RewardKind] = {
@@ -50,7 +52,7 @@ def unfinished(view: View, difficulty: str) -> Match:
 
 
 _CHOICE = ("Load it again to play it as it was. A win then still counts.",)
-_LOSS = "Or take it as a loss, which pays for how far you broke the enemy."
+_LOSS = "Or take it as a loss. Each enemy who had fallen still pays."
 
 
 def void(*, sample: bool) -> Match:
@@ -78,19 +80,38 @@ def _easier(before: Save, played: str) -> tuple[str, ...]:
     return (f"Played on {played.title()}, not {card.title()} as rolled, so it pays less.",)
 
 
+def _named(each: Reward) -> str:
+    """Give the words behind the amount."""
+    if each.kind == "item":
+        return "An item"
+    if each.kind == "glory":
+        return "Glory"
+    # "9 Teuton Shards": the name of each civilization that ends in s is the plural of its adjective.
+    of = f"{each.civ.removesuffix('s')} " if each.civ else ""
+    many = "Crowns" if each.kind == "crowns" else "Shards"
+    return of + (many[:-1] if each.amount == 1 else many)
+
+
+def _paid(each: Reward) -> Paid:
+    return Paid(KINDS[each.kind], each.amount, _named(each))
+
+
 def ended(  # noqa: PLR0913 what a result is told from, each named
     before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool, played: str = ""
 ) -> Match:
     """Say how a battle ended and exactly what was paid. `played` is the difficulty that the game named."""
-    paid = tuple(
-        Paid(KINDS[each.kind], each.amount, f"{each.civ} region" if each.kind == "region" else each.civ)
-        for each in rewards
-    )
+    enemies = before.playing.enemies if before.playing else ()
+    fell = [(enemies[each.by].civ, each) for each in rewards if each.by is not None]
+    fallen = tuple(Fallen(civ, art(civ), _paid(each)) for civ, each in fell)
+    paid = tuple(_paid(each) for each in rewards if each.by is None)
     if after.won > before.won:
-        opened = after.runs > before.runs
-        marks = wins(after, prices, count=prices.wins_for_a_run if opened else None)
-        lines = (f"A Crucible run is open. {after.runs} waiting." if opened else marks.words,)
-        return Match("won", sample, "Victory", (*lines, *_easier(before, played)), paid, marks)
-    why = "Some Glory for how far you broke the enemy." if paid else "No Glory: too little of the enemy was broken."
-    lines = (why, "Your wins stay as they are.", *(_easier(before, played) if paid else ()))
-    return Match("lost", sample, "Defeat", lines, paid)
+        marks = wins(after, prices)
+        if after.runs > before.runs:
+            said = f"A Crucible run is open. {after.runs} waiting."
+            marks = replace(wins(after, prices, count=prices.wins_for_a_run), words=said)
+        return Match("won", sample, "Victory", _easier(before, played), fallen, paid, marks)
+    if fallen:
+        lines = ("What you brought down is yours all the same.", *_easier(before, played))
+    else:
+        lines = ("No enemy fell, so nothing is paid.",)
+    return Match("lost", sample, "Defeat", lines, fallen, wins=wins(after, prices))

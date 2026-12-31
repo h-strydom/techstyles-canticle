@@ -32,7 +32,7 @@ def test_what_there_is_not_is_refused(tmp_path: Path, asked: str) -> None:
 
 def test_a_report_can_be_read(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     file = tmp_path / "x.xsdat"
-    _ = file.write_bytes(written(12, 60, 1, ((1, 0, 0, 0.0), (2, 0, 1, 0.5))))
+    _ = file.write_bytes(written(12, 60, 1, ((1, 0, 0, -1), (2, 0, 1, -1))))
     assert look.main(["--read", str(file), "--mark", "12"]) == 0
     assert "won" in capsys.readouterr().out.lower()
 

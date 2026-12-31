@@ -29,10 +29,17 @@ const isOwn = record({
   pieces: text,
 });
 
+const isCorner = record({
+  title: text,
+  name: text,
+  more: text,
+  lines: list(text),
+  art: text,
+});
+
 const isGoal = record({
   name: text,
   text: text,
-  art: text,
 });
 
 const isModifier = record({
@@ -51,20 +58,25 @@ const isSeat = record({
 });
 export type Seat = Checked<typeof isSeat>;
 
+const isShare = record({
+  kind: isRewardKind,
+  name: text,
+  weight: count,
+  tip: text,
+});
+
 const isReward = record({
-  share: count,
-  raised: text,
-  lowered: text,
-  about: list(text),
-  kinds: list(isRewardKind),
-  loss: text,
+  title: text,
+  shares: list(isShare),
+  odds: text,
+  win: text,
 });
 
 const isBoard = record({
   number: count,
   map: text,
   map_art: text,
-  dials: list(text),
+  corners: list(isCorner),
   goal: isGoal,
   side: text,
   globals: list(isModifier),
@@ -97,7 +109,13 @@ export type Screen = Checked<typeof isScreen>;
 const isPaid = record({
   kind: isRewardKind,
   amount: count,
-  of: text,
+  name: text,
+});
+
+const isFallen = record({
+  civ: text,
+  art: text,
+  paid: isPaid,
 });
 
 export const isMatch = record({
@@ -105,6 +123,7 @@ export const isMatch = record({
   sample: flag,
   title: text,
   lines: list(text),
+  fallen: list(isFallen),
   paid: list(isPaid),
   wins: optional(isWins),
   watch: flag,

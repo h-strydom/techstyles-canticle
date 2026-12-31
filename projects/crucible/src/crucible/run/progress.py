@@ -138,15 +138,8 @@ def pick(save: Save, stage: int, place: int) -> Save:
 
 
 def _share(rewards: list[Reward], percent: int) -> list[Reward]:
-    """Give the part of the Grand Melee's pay that a run pays. An item is whole or not at all."""
-    found: list[Reward] = []
-    for each in rewards:
-        amount = each.amount if each.item else each.amount * percent // 100
-        if each.kind == "glory":
-            amount = max(1, amount)
-        if amount:
-            found.append(replace(each, amount=amount))
-    return found
+    """Give the part of the Grand Melee's pay that a run pays. An item is whole, and nothing drops to nothing."""
+    return [each if each.item else replace(each, amount=max(1, each.amount * percent // 100)) for each in rewards]
 
 
 def _ended(save: Save) -> Save:
@@ -162,7 +155,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
     if not result.won:
-        full = lost(battle, rules.prices, broken=result.broken, defeated=result.defeated)
+        full = lost(battle, rules.prices, defeated=result.defeated)
         rewards = _share(full, rules.run.pay_percent)
         paid = paid_into(save, rewards)
         if run.lost + 1 >= rules.run.losses_to_end:
@@ -173,6 +166,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
         rewards.append(Reward("item", 1, item=Item(run.seed, easiest, battle.potential)))
+        rewards.append(Reward("crowns", rules.run.crowns[easiest]))
         return _ended(paid_into(save, rewards)), rewards
     after = replace(after, cards=cards(rules, after))
     return paid_into(replace(save, run=after), rewards), rewards

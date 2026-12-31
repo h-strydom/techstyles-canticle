@@ -169,6 +169,10 @@ class Table:
     def match(self) -> dict[str, object]:
         return asdict(self._desk.table().match())
 
+    def replay(self) -> dict[str, object]:
+        self._desk.table().put_back()
+        return asdict(self._desk.play())
+
     def seen(self) -> dict[str, object]:
         return asdict(self._desk.table().seen())
 

@@ -20,6 +20,7 @@ class Save:
     potential_max: int = 0  # the highest Potential that is open
     won: int = 0
     lost: int = 0
+    dry: int = 0  # wins in a row that brought no item
     wins: int = 0  # toward the next Crucible run
     runs: int = 0  # Crucible runs that wait
     purse: Mapping[str, int] = field(default_factory=dict[str, int])

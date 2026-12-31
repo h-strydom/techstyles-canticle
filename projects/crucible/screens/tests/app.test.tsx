@@ -16,21 +16,39 @@ const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
   lowers: false,
 });
 
+const corner = (title: string, art = ""): Board["corners"][number] => ({
+  title,
+  name: `${title} word`,
+  more: "",
+  lines: [`${title} word`],
+  art,
+});
+
 const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  dials: ["Ponds"],
-  goal: { name: "Conquer", text: "Defeat every enemy", art: "nothing" },
+  corners: [corner("Goal", "nothing"), corner("Layout"), corner("Resources"), corner("Landmark")],
+  goal: { name: "Conquer", text: "Defeat every enemy" },
   side: "You have an ally",
   globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],
   boons: [curse("Head start", "")],
   seats: [
     { civ: "Britons", art: "britons", ally: true, curses: [] },
-    { civ: "Franks", art: "franks", ally: false, curses: [curse("One"), curse("Two", ""), curse("Three")] },
+    {
+      civ: "Franks",
+      art: "franks",
+      ally: false,
+      curses: [curse("One"), curse("Two", ""), curse("Three"), curse("Four")],
+    },
     { civ: "Goths", art: "goths", ally: false, curses: [] },
   ],
-  reward: { share: 0.5, raised: "up", lowered: "down", about: [], kinds: ["glory"], loss: "A little." },
+  reward: {
+    title: "Each pays",
+    shares: [{ kind: "glory", name: "Glory", weight: 1, tip: "" }],
+    odds: "Glory",
+    win: "Two more",
+  },
 };
 
 const SCREEN: Screen = {
@@ -51,6 +69,7 @@ const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
   sample: false,
   title: state,
   lines: [],
+  fallen: [],
   paid: [],
   wins: null,
   watch: false,
@@ -74,6 +93,7 @@ function fake(more: Partial<Door> = {}): Door {
     match: none,
     pretend: none,
     seen: none,
+    replay: none,
     drop: none,
     again: none,
     opened: screen,
@@ -112,10 +132,10 @@ afterEach(() => {
 
 test("a full table names each of a seat's curses, shown or counted", async () => {
   const page = await open(fake());
-  for (const name of ["One", "Two", "Three", "Head start", "Dear", "Cheap", "Your ally", "No curse"]) {
+  for (const name of ["One", "Two", "Three", "Four", "Head start", "Dear", "Cheap", "Your ally", "No curse"]) {
     expect(page).toContain(name);
   }
-  expect(document.querySelectorAll(".seat-curses .modifier")).toHaveLength(1);
+  expect(document.querySelectorAll(".modifier.kind-curse")).toHaveLength(2);
 });
 
 test("an answer is only told to be on its way after half a second", async () => {
@@ -157,7 +177,7 @@ test("a call that fails is told, and so is what the core has to say", async () =
 });
 
 test("a result that arrives after the dialog was closed is not missed", async () => {
-  const answers = [out("playing"), match("won", { paid: [{ kind: "item", amount: 1, of: "" }] })];
+  const answers = [out("playing"), match("won", { paid: [{ kind: "item", amount: 1, name: "An item" }] })];
   const later = vi.fn<Door["match"]>(async () => answers.shift() ?? match("none"));
   await open(fake({ play: async () => out("waiting"), match: later }));
   await press(button("Play this map"));
@@ -166,7 +186,7 @@ test("a result that arrives after the dialog was closed is not missed", async ()
   await wait(1000);
   await wait(1000);
   expect(dialog()?.textContent).toContain("item");
-  await press(button("Roll the next map"));
+  await press(button("Next map"));
   expect(dialog()).toBeNull();
 });
 
@@ -284,4 +304,11 @@ test("an entry that the save has is marked until it is opened", async () => {
   await press(button("Store"));
   expect(entries()).toEqual(["Glory Store", "Back"]);
   expect(opened).toHaveBeenCalledWith("store", "glory");
+});
+
+test("three curses fit a place, and only more than that are counted", async () => {
+  const seats = [{ civ: "Franks", art: "franks", ally: false, curses: [curse("One"), curse("Two"), curse("Three")] }];
+  await open(fake({ screen: async () => ({ ...SCREEN, board: { ...BOARD, seats } }) }));
+  expect(document.querySelectorAll(".modifier.kind-curse")).toHaveLength(3);
+  expect(document.querySelector(".place-more")).toBeNull();
 });

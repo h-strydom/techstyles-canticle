@@ -1,0 +1,53 @@
+@import "../tokens.css";
+
+.corner-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: var(--corner-words);
+  cursor: help;
+}
+.corner-sign.bottom-left,
+.corner-sign.bottom-right {
+  flex-direction: column-reverse;
+}
+.corner-sign.top-right,
+.corner-sign.bottom-right {
+  align-items: flex-end;
+  text-align: right;
+}
+.corner-picture {
+  flex: none;
+  width: var(--corner);
+  height: var(--corner);
+  padding: var(--space-1);
+  object-fit: cover;
+  background: var(--frame-bg);
+  border: var(--line-strong) solid var(--edge);
+}
+.corner-sign.quiet .corner-picture {
+  background: transparent;
+  border: var(--line-strong) dashed var(--edge-soft);
+}
+/* Two lines of room, filled from the side of the picture, so that every picture stands where it stands. */
+.corner-words {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--corner-lines);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bottom-left .corner-words,
+.bottom-right .corner-words {
+  justify-content: flex-end;
+}
+.corner-words > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.corner-sign.quiet .corner-words {
+  font-style: italic;
+  color: var(--muted);
+}

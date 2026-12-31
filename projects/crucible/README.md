@@ -10,7 +10,7 @@ A game mode for Age of Empires II: Definitive Edition: an app makes a battle, th
 
 The screens, in React, are in [screens/](screens/README.md). How they reach the core: [decision 0031](../../standards/decisions/0031-crucible-screens-and-their-door.md).
 
-Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts and what a loss pays: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md).
+Why it is built this way: [decision 0024](../../standards/decisions/0024-crucible-window-packing-and-results.md). When a battle counts: [decision 0037](../../standards/decisions/0037-crucible-never-lost-by-leaving.md), with [0038](../../standards/decisions/0038-crucible-a-destroyed-duel-is-lost.md). What it pays: [decision 0048](../../standards/decisions/0048-crucible-each-fallen-enemy-pays.md).
 
 ## The rules of the Grand Melee
 
@@ -21,9 +21,10 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides. The player may say how many play |
 | Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
-| Before the battle | One of five steps from Modest to Rich, and what raises and lowers it. No figure |
-| Win | Glory, shards of the civilizations you beat, Crowns, a chance of an item. All grow with the worth. No time goes into it |
-| Loss | Glory for how far you broke each enemy by your own doing. Nothing while that adds up to under a tenth of one enemy, so giving up at once pays nothing. The pay rises faster than what was broken. A lost duel pays at most a fifth of its win, and while fewer than half fell (defeated, and at least half broken by you) any loss stays under half of a plain duel won on Moderate |
+| Before the battle | What a fallen enemy can pay, and how often each comes as a bar. No figure, and no size of the pay |
+| Fallen enemy | Pays one draw: Glory, shards of his civilization or an item, at 50, 40 and 10 in weight, and 2 more for an item with each step of Potential. The amount is his share of the worth of the battle. No time goes into it |
+| Win | Every enemy fell, and two draws come on top, one of them surely shards or an item, at 85 and 15 in weight. They are as large as if the strongest enemy had been alone. After 3 wins in a row without an item, the next brings one. Crowns come from finished runs only |
+| Loss | What the enemies paid who fell while you still stood, whoever brought them down. Nothing where none fell, so giving up at once pays nothing |
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
@@ -130,7 +131,7 @@ The rules are in `src/crucible/run/`, without a screen. A run uses the rolls, th
 | Loss | One lost battle ends the run. It pays as a lost battle does, and what was won stays. Without a result nothing changes |
 | Lapsed | A modifier that lost its proof is left out of a stored run, and a lapsed civilization gets a stand-in. The shown pay stays |
 | One at a time | While a battle of the run is out, none of the Grand Melee can be started, and the other way round |
-| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played |
+| Pay | Half of what the Grand Melee pays for the battle as it was shown, so picks never lower it. A cleared run adds an item of the lowest difficulty that was played, and Crowns by that difficulty: 1, 1, 2, 3, 4, 5 |
 
 The numbers are in `run/data/run.json` and are guesses. Nothing is offered yet: the shipped pool has no enemy that was seen, and `run.rules.missing` says what a run still lacks.
 
@@ -281,7 +282,7 @@ It writes `FOLDER/canticle-crucible.aoe2scenario` without the app and without pa
 
 ## What counts
 
-The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and how much of him you destroyed. The winner that the game names never wins a battle for you: it may be who leads by score.
+The script in the scenario writes `profile/canticle-crucible.xsdat` in each game second: the number of the battle, the difficulty, the winner as the game names it, and for each player his team, whether he is in the game, whether the game's condition "player defeated" holds, and the second at which he fell or left. The winner that the game names never wins a battle for you: it may be who leads by score.
 
 **A battle is never lost by closing or restarting the game.** "Defeated" alone does not tell that from being destroyed, as a quit among players who fight on reads as defeated. So the report also says what you still had, units and buildings by their worth, when it was last seen while you were in the game.
 
@@ -298,13 +299,9 @@ The script in the scenario writes `profile/canticle-crucible.xsdat` in each game
 
 Outside a duel, a real defeat that leaves a house or a wall standing, or whose last thing fell after the last look, is not counted by itself either: the mistake offers the choice and never takes the battle away. It also means that such a battle can be loaded again.
 
-**How far an enemy is broken** is the worth of his units and buildings that you destroyed, against all he had. It counts only by your own doing, also for an enemy who fell: what your ally or another enemy destroyed is not yours. "All he had" is the most that he ever had, as things also vanish without being lost.
+**Who fell.** The report holds for each player the second at which he was first seen defeated, by the game or by a goal of the battle. An enemy pays when that second is not later than yours. Enemies who beat each other after you fell pay nothing, also when the report is read long after. A report of an older scenario holds no seconds, and every defeated enemy in it counts.
 
-**Who fell for you.** A loss may pay half of a plain duel or more only when half of the enemies fell. An enemy counts so when he is defeated and you broke at least half of him yourself. The report does not say who beat him, so this takes the cautious side: whom an ally or another enemy beat, or who resigned untouched, does not count, and neither does one whom you beat by his King or his Town Center while most of him still stood.
-
-An enemy who is out is measured no further: **what is cleared away after he lost his King or his Town Center counts for nobody, so he stands at what you destroyed yourself until then, also when you brought it about.** The clearing therefore starts about 3 seconds after he is out, as seen in the game. The number is also measured only while the match runs, so what falls in the last second is missing: after a full win a destroyed enemy stands at less than 1. No screen, save or pay uses it after a win, only a loss does.
-
-In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had was not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
+In the game a duel was loaded, won, lost by being destroyed, resigned and quit; a computer player gave up; a battle of eight was quit; and a battle with an ally was won, resigned and quit ([F-0053](../../research/findings/F-0053-resigning-a-duel-and-quitting-defeat-nobody.md)). A win is read right. A computer player who gives up is held as defeated. **What you still had and the seconds at which players fell were not yet seen in the game**, and neither was a defeat with an ally who plays on. Outside a duel, no loss is counted without the player's word until a report says that nothing was left.
 
 The first win or loss of a battle stays, also after "Restart" in the game. The screens keep the battle that is out in the save, with the mark of its load: after a new start its result is read and paid, or it is waited for. A battle that runs is not replaced by another; if the game will never say how it ended, the player gives it up. The first window behind `--trial` keeps nothing.
 

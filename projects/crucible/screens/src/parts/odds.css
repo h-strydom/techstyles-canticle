@@ -1,0 +1,20 @@
+@import "../tokens.css";
+
+.odds {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: var(--odds-height);
+}
+.odds-glory {
+  fill: var(--glory);
+}
+.odds-shard {
+  fill: var(--odds-shard);
+}
+.odds-crown {
+  fill: var(--gold);
+}
+.odds-item {
+  fill: var(--item);
+}

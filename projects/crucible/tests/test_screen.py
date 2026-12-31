@@ -9,7 +9,9 @@ import pytest
 from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
 
+from crucible.goals import GOALS
 from crucible.maps import make as maps
+from crucible.maps.archetypes import ARABIA, GOLDEN_PIT
 from crucible.melee import field_map, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Setup, Side
@@ -19,6 +21,7 @@ from crucible.saves.shelf import Shelf
 from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
 from crucible.screen.board import Cards
+from crucible.screen.corners import PICTURES, corners
 from crucible.screen.melee import Melee
 from crucible.screen.values import Match, Pretended
 from crucible.session import SCENARIO, Session
@@ -65,8 +68,10 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     assert melee.drop() == end  # a result cannot be given up
     assert melee.seen().state == "none"
     purse = saved(tmp_path).purse
-    assert bool(end.paid) is won  # nothing of the enemy was broken
-    assert purse.get("glory", 0) == sum(each.amount for each in end.paid if each.kind == "glory")
+    assert bool(end.fallen) is won  # the enemy did not fall in the loss
+    assert bool(end.paid) is won
+    everything = [*(each.paid for each in end.fallen), *end.paid]
+    assert purse.get("glory", 0) == sum(each.amount for each in everything if each.kind == "glory")
     assert (saved(tmp_path).won, saved(tmp_path).lost) == (int(won), int(not won))
     after = melee.screen()
     assert after.board
@@ -183,7 +188,7 @@ def test_made_up_results_of_sample_data(tmp_path: Path, outcome: Pretended, stat
     assert melee.play().state == "waiting"
     assert melee.match().state == "waiting"
     end = melee.pretend(outcome)
-    assert (end.state, bool(end.paid)) == (state, paid)
+    assert (end.state, bool(end.fallen)) == (state, paid)
     assert not Shelf(tmp_path).names()  # nothing made up reaches the real saves
 
 
@@ -196,15 +201,40 @@ def test_the_shipped_pool_never_takes_a_made_up_result(tmp_path: Path) -> None:
 def test_each_modifier_on_the_table_says_what_it_does() -> None:
     cards = Cards(LIVE, PRICES)
     said: set[str] = set()
-    shares: list[float] = []
     for seed in range(60):
         board = cards.board(roll(LIVE, PRICES, Setup(seed, "hard", potential=2)))
-        shares.append(board.reward.share)
+        assert [corner.title for corner in board.corners] == ["Goal", "Layout", "Resources", "Landmark"]
+        assert {share.kind for share in board.reward.shares} == {"glory", "shard", "item"}
         cursed = [each for seat in board.seats for each in seat.curses]
         said |= {each.text for each in (*board.globals, *board.boons, *cursed)}
     assert all(said)
     assert len(said) > 8
-    assert all(0 < share <= 1 for share in shares)
+
+
+def test_the_item_tile_says_how_near_the_certain_item_is() -> None:
+    cards = Cards(LIVE, PRICES)
+    found = roll(LIVE, PRICES, Setup(1, "hard"))
+    said = [{share.kind: share.tip for share in cards.board(found, dry).reward.shares} for dry in (0, 2, 3)]
+    assert len({tips["item"] for tips in said}) == len(said)
+    assert not any(tips["glory"] or tips["shard"] for tips in said)
+
+
+def test_a_corner_shows_what_the_roll_has_and_stays_quiet_otherwise() -> None:
+    found = corners(GOALS["king"], GOLDEN_PIT.dials, {"start": "stone", "mines": "rich", "food": "hunting"})
+    goal, layout, resources, landmark = found
+    assert (goal.name, goal.art) == ("Kill the King", "regicide")
+    assert layout.art
+    assert (len(resources.lines), bool(resources.more)) == (2, True)
+    assert landmark.art  # the middle of Golden Pit is always something
+    quiet = corners(GOALS["conquer"], ARABIA.dials, {})[1:]
+    assert [(corner.art, corner.more) for corner in quiet] == [("", "")] * 3
+    assert all(corner.name for corner in quiet)
+
+
+def test_every_picture_that_a_corner_names_is_in_the_repository() -> None:
+    art = Path(__file__).parents[3] / "borrowed" / "game-art"
+    named = {*PICTURES.values(), *(goal.art for goal in GOALS.values())}
+    assert not [name for name in named if not [*art.glob(f"signs/{name}.webp"), *art.glob(f"modes/{name}.webp")]]
 
 
 def test_the_map_has_a_place_for_each_player() -> None:
@@ -305,13 +335,35 @@ def test_the_packed_file_starts_from_a_temporary_folder_near_the_root(
     assert desk.table().screen()
 
 
-def test_a_loss_after_a_fight_pays_by_how_far_the_enemy_was_broken(tmp_path: Path) -> None:
+def test_a_lost_battle_pays_what_the_fallen_enemy_pays_and_names_him(tmp_path: Path) -> None:
     profile, melee, mark = running(tmp_path)
-    game_writes(profile, mark, 0, 0, 2, 600, 1, 0, broken=0.9)
+    game_writes(profile, mark, 0, 0, 2, 600, 1, 1)
     end = melee.match()
     assert end.state == "lost"
-    assert end.paid
-    assert saved(tmp_path).purse["glory"] > 0
+    assert [(each.civ, each.art) for each in end.fallen] == [("Franks", "franks")]
+    assert not end.paid  # nothing comes on top of a loss
+    held = saved(tmp_path)
+    assert sum(held.purse.values()) + len(held.items) > 0
+
+
+def test_a_battle_can_be_played_once_more_and_is_drawn_for_anew(tmp_path: Path) -> None:
+    profile, melee, mark = running(tmp_path)
+    fought = saved(tmp_path).playing
+    assert fought
+    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
+    end = melee.match()
+    assert [(each.civ, each.art) for each in end.fallen] == [("Franks", "franks")]
+    assert len(end.paid) == 2
+
+    melee.put_back()
+
+    again = saved(tmp_path).current
+    assert again
+    assert (again.seed, again.enemies, again.difficulty) == (fought.seed, fought.enemies, fought.difficulty)
+    assert again.number != fought.number
+    assert melee.play().state == "waiting"
+    melee.put_back()  # without a result there is nothing to put back
+    assert saved(tmp_path).current == again
 
 
 def test_a_battle_given_up_is_not_waited_for_again(tmp_path: Path) -> None:

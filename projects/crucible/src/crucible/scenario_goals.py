@@ -15,8 +15,7 @@ from crucible.field import YOU
 from crucible.goals import GOALS, KING, RAZE
 from scenarios.library import Scenario, new_line, new_trigger
 
-# Seconds. The report script measures once in a second, and has to see him out before anything is cleared: the game
-# adds what is cleared to your count of destroyed value.
+# Seconds until what a fallen player left is cleared. The game adds what is cleared to your count of destroyed value.
 CLEARED_AFTER = 3
 
 

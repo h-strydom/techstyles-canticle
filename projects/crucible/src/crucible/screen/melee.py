@@ -25,8 +25,6 @@ from crucible.screen.values import Entry, Glory, Match, Own, Pretended, Screen, 
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
-# How far each enemy is broken in a made-up loss after a fight.
-PRETENDED_FIGHT = 0.6
 
 
 @final
@@ -56,6 +54,7 @@ class Melee:
         self._ahead = Ahead(pool, prices, draw)
         self._empty = ""
         self._end: Match | None = None  # a result that the player has not seen yet
+        self._fought: Rolled | None = None  # the battle of that result, to be played again if wanted
         self._left: View | None = None  # what the game said at an end without a winner
         self._pretended_left: View | None = None  # the same, made up
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
@@ -166,7 +165,7 @@ class Melee:
             difficulty=DIFFICULTIES.index(self._difficulty),
             wins=result.wins(self._save, self._prices),
             own=self._own(),
-            board=self._cards.board(found) if found else None,
+            board=self._cards.board(found, self._save.dry) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
             menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
@@ -265,6 +264,14 @@ class Melee:
             self._end = None
             return self._match()
 
+    def put_back(self) -> None:
+        """Let go of a result, and put its battle on the table to be played again."""
+        with self._lock:
+            if self._end and self._fought:
+                self._keep(progress.put_back(self._save, self._fought))
+                self._difficulty = self._fought.difficulty
+                self._end = self._fought = None
+
     def drop(self) -> Match:
         """Give up waiting for the battle that is out, when the game will never say how it ended."""
         with self._lock:
@@ -295,9 +302,10 @@ class Melee:
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save
-        found = progress.Result(before.mark, won, said.broken, said.difficulty, said.defeated)
+        found = progress.Result(before.mark, won, said.defeated, said.difficulty)
         after, rewards = progress.settle(before, found, self._prices)
         self._keep(after)
+        self._fought = before.playing
         self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)
         return self._end
 
@@ -307,9 +315,10 @@ class Melee:
             out = self._save.playing
             if not self._sample or out is None:
                 return self._match()
-            fought = (PRETENDED_FIGHT,) * len(out.enemies)
+            # In a made-up loss after a fight the first enemy had fallen.
+            fell = tuple(place == 0 for place in range(len(out.enemies)))
             if outcome == "no result":
-                self._pretended_left = View("no winner", broken=fought)
+                self._pretended_left = View("no winner", defeated=fell)
                 return self._match()
-            fought = fought if outcome == "lost" else ()
-            return self._settle(won=outcome == "won", said=View(outcome, broken=fought))
+            fell = fell if outcome == "lost" else ()
+            return self._settle(won=outcome == "won", said=View(outcome, defeated=fell))

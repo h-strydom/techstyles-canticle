@@ -12,7 +12,6 @@ left is often from before the last thing fell. In every other end that concerns 
 loaded it again, or take it as a loss.
 """
 
-import math
 import re
 import struct
 from collections.abc import Sequence
@@ -21,11 +20,13 @@ from enum import Enum
 from importlib.resources import files
 from typing import cast
 
-MAGIC, VERSION = 7341, 5  # The old Crucible wrote version 1.
+MAGIC, VERSION = 7341, 6  # The old Crucible wrote version 1.
 MOST = 8  # players, all of whom the file always holds
-FORM = struct.Struct("<7i" + "3if" * MOST + "f")
-# Version 4 is the same without the last number. It is still read, so that a win in an older scenario stays a win.
-_WITHOUT_LEFT = struct.Struct("<7i" + "3if" * MOST)
+FORM = struct.Struct("<7i" + "4i" * MOST + "f")
+# Versions 4 and 5 held how much of a player was broken where 6 holds when he fell, and 4 no last number. They are
+# still read, so that a win in an older scenario stays a win.
+_FORMS = {VERSION: FORM, 5: struct.Struct("<7i" + "3if" * MOST + "f"), 4: struct.Struct("<7i" + "3if" * MOST)}
+_WITH_LEFT = 5  # the first version that says what you still had
 _UNKNOWN = -1.0  # what you still had, when the report does not say
 # What the game's script calls each difficulty.
 DIFFICULTY = {4: "easiest", 3: "standard", 2: "moderate", 1: "hard", 0: "hardest", -1: "extreme"}
@@ -47,14 +48,13 @@ class Outcome(Enum):
 class Report:
     """The outcome, the last game second that was seen (-1 for none), and at an end what the game said.
 
-    `broken` holds for each enemy, in the order of the players, how much of him you destroyed yourself, fallen or not,
-    and `defeated` whether he is, whoever did it.
+    `defeated` holds for each enemy, in the order of the players, whether he fell while you still stood, whoever
+    brought him down. Who fell after you does not count.
     """
 
     outcome: Outcome
     second: int = 0
     said: str = ""
-    broken: tuple[float, ...] = ()
     difficulty: str = ""  # as the match was played, or nothing when the game does not say
     defeated: tuple[bool, ...] = ()
 
@@ -89,19 +89,21 @@ class _Player:
     team: int
     in_game: bool
     defeated: bool
-    broken: float
+    fell: int  # the second at which he was first seen defeated or out, or -1 where the report does not say
 
 
-def _part(value: float) -> float:
-    return min(1.0, max(0.0, value)) if math.isfinite(value) else 0.0
-
-
-def _players(numbers: Sequence[int | float], count: int) -> list[_Player]:
+def _players(numbers: Sequence[int | float], count: int, version: int) -> list[_Player]:
     found: list[_Player] = []
     for place in range(count):
-        team, in_game, defeated, broken = numbers[_HEAD + _EACH * place : _HEAD + _EACH * (place + 1)]
-        found.append(_Player(int(team), bool(in_game), bool(defeated), _part(broken)))
+        team, in_game, defeated, last = numbers[_HEAD + _EACH * place : _HEAD + _EACH * (place + 1)]
+        fell = int(last) if version == VERSION else -1
+        found.append(_Player(int(team), bool(in_game), bool(defeated), fell))
     return found
+
+
+def _fell_in_time(you: _Player, enemy: _Player) -> bool:
+    """Say whether an enemy fell while you still stood: before you were defeated, or left the match."""
+    return enemy.defeated and (you.fell < 0 or 0 <= enemy.fell <= you.fell)
 
 
 def _when_out(ours: Sequence[_Player], theirs: Sequence[_Player], winner_is_ours: bool, left: float) -> Outcome:
@@ -134,23 +136,23 @@ def _outcome(second: int, winner: int, players: Sequence[_Player], left: float) 
 
 def read(content: bytes, mark: int) -> Report:
     """Read a report file. One that is half written, foreign or of another battle says nothing."""
-    form = {FORM.size: (FORM, VERSION), _WITHOUT_LEFT.size: (_WITHOUT_LEFT, VERSION - 1)}.get(len(content))
-    if form is None:
+    form = _FORMS.get(int.from_bytes(content[4:8], "little"))
+    if form is None or len(content) != form.size:
         return Report(Outcome.NOT_SEEN)
-    numbers = cast("tuple[int | float, ...]", form[0].unpack(content))
+    numbers = cast("tuple[int | float, ...]", form.unpack(content))
     magic, version, its_mark, second, count, difficulty, winner = (int(each) for each in numbers[:_HEAD])
-    if (magic, version, its_mark) != (MAGIC, form[1], mark) or not 1 < count <= MOST:
+    if (magic, its_mark) != (MAGIC, mark) or not 1 < count <= MOST:
         return Report(Outcome.NOT_SEEN)
-    players = _players(numbers, count)
-    left = float(numbers[-1]) if form[1] == VERSION else _UNKNOWN
+    players = _players(numbers, count, version)
+    left = float(numbers[-1]) if version >= _WITH_LEFT else _UNKNOWN
     if len({each.team for each in players}) < 2:  # noqa: PLR2004 there is nobody to fight
         return Report(Outcome.NOT_SEEN)
     outcome = _outcome(second, winner, players, left)
     said = ""
     if outcome is not Outcome.PLAYING:
-        out = [n for n, each in enumerate(players, start=1) if each.defeated]
-        said = f"winner {winner}, defeated {', '.join(map(str, out)) or 'nobody'}, second {second}"
+        out = [f"{n}" if each.fell < 0 else f"{n} at {each.fell}" for n, each in enumerate(players, 1) if each.defeated]
+        said = f"winner {winner}, defeated {', '.join(out) or 'nobody'}, second {second}"
         said += "" if left < 0 else f", you had {left:.0f} left"
-    enemies = [each for each in players if each.team != players[0].team]
-    broken, defeated = tuple(each.broken for each in enemies), tuple(each.defeated for each in enemies)
-    return Report(outcome, second, said, broken, DIFFICULTY.get(difficulty, ""), defeated)
+    you = players[0]
+    defeated = tuple(_fell_in_time(you, each) for each in players if each.team != you.team)
+    return Report(outcome, second, said, DIFFICULTY.get(difficulty, ""), defeated)

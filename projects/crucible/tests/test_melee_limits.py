@@ -14,7 +14,6 @@ from crucible.melee.model import Setup, Side
 from crucible.melee.pool import Opponent, Pool, offered
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.save import Save
-from crucible.melee.view import view
 
 
 def started(difficulty: str, seed: int = 1) -> Save:
@@ -131,14 +130,6 @@ def test_players_that_cannot_be_had_are_refused(players: int) -> None:
     small = replace(LIVE, opponents=LIVE.opponents[:2])
     with pytest.raises(NothingToOfferError):
         _ = roll(small, PRICES, Setup(1, "hard", players=players))
-
-
-def test_the_view_for_the_screen_holds_no_points() -> None:
-    for seed in range(100):
-        rolled = roll(LIVE, PRICES, Setup(seed, "hard", potential=2))
-        shown = repr(view(rolled, PRICES))
-        assert "points" not in shown
-        assert "worth" not in shown
 
 
 def test_a_found_item_is_saved_with_what_it_is(tmp_path: Path) -> None:

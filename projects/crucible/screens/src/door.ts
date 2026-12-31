@@ -56,6 +56,7 @@ export interface Door {
   match: () => Promise<Match>;
   pretend: (outcome: Pretended) => Promise<Match>;
   seen: () => Promise<Match>;
+  replay: () => Promise<Match>;
   drop: () => Promise<Match>;
   again: () => Promise<Match>;
   takeLoss: () => Promise<Match>;
@@ -122,6 +123,7 @@ export function openDoor(): Door {
     match: () => ask("match", isMatch),
     pretend: (outcome) => ask("pretend", isMatch, outcome),
     seen: () => ask("seen", isMatch),
+    replay: () => ask("replay", isMatch),
     drop: () => ask("drop", isMatch),
     again: () => ask("again", isMatch),
     takeLoss: () => ask("take_loss", isMatch),

@@ -8,7 +8,16 @@ import type { Home, Match, Screen } from "../src/values.ts";
 import { button, dialog, press, show } from "./drive.ts";
 import { CHOICE, HOME, SAVE, saveCalls } from "./home.ts";
 
-const NO_MATCH: Match = { state: "none", sample: false, title: "", lines: [], paid: [], wins: null, watch: false };
+const NO_MATCH: Match = {
+  state: "none",
+  sample: false,
+  title: "",
+  lines: [],
+  fallen: [],
+  paid: [],
+  wins: null,
+  watch: false,
+};
 
 const SCREEN: Screen = {
   sample: false,
@@ -38,6 +47,7 @@ function fake(more: Partial<Door> = {}): Door {
     match,
     pretend: match,
     seen: match,
+    replay: match,
     drop: match,
     again: match,
     opened: screen,

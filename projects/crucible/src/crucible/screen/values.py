@@ -40,19 +40,41 @@ class Goal:
 
     name: str
     text: str
+
+
+@dataclass(frozen=True)
+class Corner:
+    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
+
+    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
+    for this corner.
+    """
+
+    title: str
+    name: str
+    more: str
+    lines: tuple[str, ...]
     art: str
 
 
 @dataclass(frozen=True)
-class Reward:
-    """The estimate before a battle. `share` fills the bars, from 0 to 1."""
+class Share:
+    """One kind that a fallen enemy can pay, and how often it does next to the others."""
 
-    share: float
-    raised: str
-    lowered: str
-    about: tuple[str, ...]
-    kinds: tuple[RewardKind, ...]
-    loss: str
+    kind: RewardKind
+    name: str
+    weight: int
+    tip: str  # what else there is to know about it, or nothing
+
+
+@dataclass(frozen=True)
+class Reward:
+    """What a battle can pay, without any amount. `odds` says the bar in words."""
+
+    title: str
+    shares: tuple[Share, ...]
+    odds: str
+    win: str
 
 
 @dataclass(frozen=True)
@@ -62,7 +84,7 @@ class Board:
     number: int
     map: str
     map_art: str
-    dials: tuple[str, ...]
+    corners: tuple[Corner, ...]
     goal: Goal
     side: str
     globals: tuple[Modifier, ...]
@@ -118,11 +140,20 @@ class Screen:
 
 @dataclass(frozen=True)
 class Paid:
-    """So much of one thing, after a battle. `of` names the civilization of shards."""
+    """So much of one thing, after a battle. `name` is what stands behind the amount; an item has a name only."""
 
     kind: RewardKind
     amount: int
-    of: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Fallen:
+    """An enemy who fell, and what he paid."""
+
+    civ: str
+    art: str
+    paid: Paid
 
 
 @dataclass(frozen=True)
@@ -198,7 +229,8 @@ class Match:
     sample: bool
     title: str = ""
     lines: tuple[str, ...] = ()
-    paid: tuple[Paid, ...] = ()
+    fallen: tuple[Fallen, ...] = ()
+    paid: tuple[Paid, ...] = ()  # on top, for the win
     wins: Wins | None = None
     watch: bool = False
 

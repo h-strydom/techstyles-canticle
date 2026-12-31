@@ -10,7 +10,8 @@ const MAPS: Pictures = import.meta.glob("../../../../../borrowed/game-art/maps/*
   eager: true,
   import: "default",
 });
-const MODES: Pictures = import.meta.glob("../../../../../borrowed/game-art/modes/*.webp", {
+/* The sign of a goal, and what a roll has in the other corners of its map. */
+const SIGNS: Pictures = import.meta.glob("../../../../../borrowed/game-art/{modes,signs}/*.webp", {
   eager: true,
   import: "default",
 });
@@ -30,6 +31,7 @@ function named(pictures: Pictures, name: string): string | undefined {
 
 export const civArt = (name: string): string | undefined => named(CIVS, name);
 export const mapArt = (name: string): string | undefined => named(MAPS, name);
-export const goalArt = (name: string): string | undefined => named(MODES, name);
+export const goalArt = (name: string): string | undefined => named(SIGNS, name);
 export const techArt = (name: string): string | undefined => named(TECH, name);
 export const iconArt = (name: string): string | undefined => named(ICONS, name);
+export const signArt = (name: string): string | undefined => named(SIGNS, name);
