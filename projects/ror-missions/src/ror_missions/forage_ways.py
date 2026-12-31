@@ -149,7 +149,7 @@ def script_of_way(number: int) -> str:
     seat = number + 2
     text = script_of(original, MISSION, seat, _settings())  # The search is in it (appended.py).
     rules = text.split("(defrule")[1:]
-    send = next(rule for rule in rules if SEND in rule and "gl-forage-next" in rule).partition("\n)")[0]
+    send = next(rule for rule in rules if SEND in rule and "gl-forage-due" in rule).partition("\n)")[0]
     said = _replaced(send, SEND, '(up-chat-data-to-all "seen=%d" g: gl-found-others)')
     said = _replaced(said, "    (up-compare-goal gl-found-others > 0)\n", "")
     changed = send
