@@ -129,6 +129,13 @@ PICTURES: dict[str, Picture] = {
     # The sign of a unique technology of the Castle Age and of the Imperial Age.
     "tech/t33": _icon("tech", "033_*", 64),
     "tech/t107": _icon("tech", "107_*", 64),
+    # The upgrades of the Glory Store.
+    **{f"store/{name}": _icon("icons", f"tribute_{name}.png", 104) for name in ("food", "wood", "gold", "stone")},
+    "store/villager": _icon("buildings", "028_*", 104),
+    "store/house": _icon("buildings", "034_*", 104),
+    "store/bustle": _icon("units", "083_*", 104),
+    "store/drill": _icon("tech", "091_*", 104),
+    "store/seasoned": _icon("tech", "006_*", 104),
     "menu/background": Picture(f"{RESOURCES}/mainmenu/mainmenu_bg.jpg", 1600),
 }
 

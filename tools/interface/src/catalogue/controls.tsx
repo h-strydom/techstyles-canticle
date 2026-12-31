@@ -11,15 +11,19 @@ import {
   Meter,
   NameField,
   PasteBox,
+  Pager,
   PickCard,
   Row,
   Rows,
+  Shelves,
   Slot,
   Steady,
   Stepper,
+  Tabs,
   Tile,
   Tiles,
   Tip,
+  Ware,
 } from "../index.ts";
 import type { Entry } from "./entry.ts";
 
@@ -104,6 +108,36 @@ function TilesSample(): ReactNode {
       ))}
     </Tiles>
   );
+}
+
+const PICTURE = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+
+const ware = (name: string, picked: boolean, dim = false): ReactNode => (
+  <Ware
+    key={name}
+    art={PICTURE}
+    name={name}
+    corner={<b>60</b>}
+    line="One line about what it gives"
+    foot="Level 2"
+    picked={picked}
+    dim={dim}
+    onPick={nothing}
+  />
+);
+
+function PagerSample(): ReactNode {
+  const [page, setPage] = useState(0);
+  return <Pager page={page} pages={3} onPage={setPage} />;
+}
+
+function TabsSample(): ReactNode {
+  const [open, setOpen] = useState("first");
+  const tabs = [
+    { id: "first", name: "The first" },
+    { id: "second", name: "The second" },
+  ];
+  return <Tabs label="Sample tabs" tabs={tabs} open={open} onOpen={setOpen} />;
 }
 
 const LONG = "A place with a name that is far too long for the menu";
@@ -260,6 +294,46 @@ const CONTROLS: Entry[] = [
         <Rows label="A marked row">
           <RowSample marked name="Marked" />
         </Rows>
+      ),
+    },
+  },
+  {
+    part: Tabs,
+    wide: true,
+    use: "Two or more lists in one place. The arrow keys go from one to the next.",
+    states: { "two lists": <TabsSample /> },
+  },
+  {
+    part: Pager,
+    wide: true,
+    use: "Turns the pages of a list. It keeps its place when there is one page only.",
+    states: { "three pages": <PagerSample />, "one page": <Pager page={0} pages={1} onPage={nothing} /> },
+  },
+  {
+    part: Ware,
+    use: "A thing on the shelves of a store or a list, with its picture and a few facts.",
+    states: {
+      plain: ware("A name", false),
+      picked: ware("Picked", true),
+      "out of reach": ware("Too dear", false, true),
+    },
+  },
+  {
+    part: Shelves,
+    wide: true,
+    use: "Eighteen places for wares, with tabs, pages and the picked one at the side.",
+    states: {
+      "one ware": (
+        <Shelves
+          tabs={<TabsSample />}
+          wares={[ware("A name", true)]}
+          page={0}
+          onPage={nothing}
+          name="A name"
+          head={<h2>A name</h2>}
+        >
+          <p>What it does.</p>
+        </Shelves>
       ),
     },
   },
