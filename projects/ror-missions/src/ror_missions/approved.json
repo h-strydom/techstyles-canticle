@@ -52,10 +52,10 @@
   "voices-of-babylon-7": {
     "date": "2026-12-30",
     "version": 1024,
-    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31). Re-recorded for the reset of a new wave's counts (#4367) and for a second piece beside a damaged one (#4418), 2026-12-31.",
+    "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31). Re-recorded for the reset of a new wave's counts (#4367) and for a second piece beside a damaged one (#4418), 2026-12-31. Re-recorded for the Dock condition of fishing ships (#4429, 2026-12-31): the owner asked that they keep nobody in the game without a Dock. ",
     "scripts": {
-      "2": "940f128c33aab3e5700ddd708f88deb72605b943778e359ac20e0b23f54727c5",
-      "3": "38358adbaff53f6a0c4435b0c0d50fe75b81ea0e9159447a6456b88dbd1a158f"
+      "2": "8f22fd7d9bf52d2b3b070c7c7c74bae2d974293c91f907c23ec195bb3e4d275e",
+      "3": "4e7c719dd98f3b36cfdc5effb9574ba868372a56e5c974985035346db44d6244"
     },
     "could_have_siege": [
       "2"
