@@ -6,7 +6,7 @@ from AoE2ScenarioParser.datasets.players import ColorId, PlayerId  # pyright: ig
 from AoE2ScenarioParser.datasets.trigger_lists import DiplomacyState  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.objects.data_objects.player.player import AiType  # pyright: ignore[reportMissingTypeStubs] it has none
 
-from crucible.battle import POPULATION, Battle
+from crucible.battle import Battle, population_of
 from crucible.field import YOU, Field
 from scenarios.library import Scenario
 
@@ -31,7 +31,7 @@ def set_up(scenario: Scenario, battle: Battle, field: Field) -> None:
         player.human = number == YOU
         player.lock_civ = True
         player.starting_age = StartingAge.DARK_AGE
-        player.population_cap = POPULATION
+        player.population_cap = population_of(number)
         player.food, player.wood = stock["food"], stock["wood"]
         player.gold, player.stone = stock["gold"], stock["stone"]
         player.color = ColorId(number - 1)

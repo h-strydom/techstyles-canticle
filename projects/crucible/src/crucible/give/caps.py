@@ -78,6 +78,18 @@ def _numbers_of(names: list[str]) -> frozenset[int]:
     return frozenset(number for name in names for number in catalogue().things[name])
 
 
+def _work(commands: Sequence[Command], caps: Caps) -> dict[int, float]:
+    """Give how much faster each builder and trader works, all their factors together and no more than the end."""
+    most = dict.fromkeys(_numbers_of(["Builder"]), 1 / (1 - caps.build_time_saved / 100))
+    most |= dict.fromkeys(_traders(), 1 + caps.faster_trade / 100)
+    found: dict[int, float] = {}
+    works = str(ATTRIBUTES["work_rate"])
+    for each in (command for command in commands if isinstance(command, Change)):
+        if each.effect == "cMulAttribute" and each.what == works and each.target in most:
+            found[each.target] = min(found.get(each.target, 1.0) * each.value, most[each.target])
+    return found
+
+
 def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | None:
     """Name the sum that a command adds to and its end, if it has one."""
     if isinstance(command, Gift):
@@ -92,7 +104,21 @@ def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | 
     return None
 
 
-def _ends_of(command: Change, caps: Caps, *, player: bool) -> tuple[float, float] | None:
+def _speed_ends(command: Change, caps: Caps, work: dict[int, float]) -> tuple[float, float] | None:
+    """Give the ends of what makes a building go up or a trader go faster. Who works faster has used a part."""
+    if command.what == str(ATTRIBUTES["work_rate"]):
+        if command.target in _numbers_of(["Builder"]):
+            return (0.0, 1 / (1 - caps.build_time_saved / 100))
+        return (0.0, 1 + caps.faster_trade / 100) if command.target in _traders() else None
+    if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
+        builder = max((work.get(number, 1.0) for number in _numbers_of(["Builder"])), default=1.0)
+        return ((1 - caps.build_time_saved / 100) * builder, float("inf"))
+    if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():
+        return (0.0, (1 + caps.faster_trade / 100) / work.get(command.target, 1.0))
+    return None
+
+
+def _ends_of(command: Change, caps: Caps, work: dict[int, float], *, player: bool) -> tuple[float, float] | None:
     """Give the lowest and the highest that all factors on the same number may come to, if it has an end."""
     cheaper = (1 - (caps.discount_player if player else caps.discount_computer) / 100, float("inf"))
     if command.effect == "cModifyTech":
@@ -101,11 +127,7 @@ def _ends_of(command: Change, caps: Caps, *, player: bool) -> tuple[float, float
         return None
     if command.what in _PRICES:
         return None if command.target in _numbers_of(caps.free) else cheaper
-    if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
-        return (1 - caps.build_time_saved / 100, float("inf"))
-    if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():
-        return (0.0, 1 + caps.faster_trade / 100)
-    return None
+    return _speed_ends(command, caps, work)
 
 
 def capped(commands: Sequence[Command], *, player: bool, population: int) -> list[Command]:
@@ -117,6 +139,7 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
     sums: dict[str, float] = {}
     factors: dict[tuple[str, int, str], float] = {}
     found = list(commands)
+    work = _work(found, caps)
     for at, command in sorted(enumerate(found), key=lambda each: each[1].age):
         if total := _sum_of(command, caps, population):
             name, most = total
@@ -128,7 +151,7 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
                 found[at] = replace(command, count=int(max(0, allowed)))
             else:
                 found[at] = replace(command, value=allowed)
-        elif isinstance(command, Change) and (ends := _ends_of(command, caps, player=player)):
+        elif isinstance(command, Change) and (ends := _ends_of(command, caps, work, player=player)):
             key = (command.effect, command.target, command.what)
             before = factors.get(key, 1.0)
             factor = min(max(command.value, ends[0] / before), ends[1] / before)

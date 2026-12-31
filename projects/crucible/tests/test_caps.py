@@ -8,6 +8,7 @@ import pytest
 from crucible.battle import POPULATION
 from crucible.civs.load import load
 from crucible.civs.model import Effect
+from crucible.civs.official import ATTRIBUTES
 from crucible.give import caps
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
@@ -71,3 +72,18 @@ def test_what_is_under_every_cap_is_left_as_it_was() -> None:
         Effect("faster", stat="train_time", on=("House",), value=1.5),
     )
     assert capped(plain) == plain
+
+
+def test_a_builder_who_works_faster_counts_toward_the_time_of_a_building() -> None:
+    fast = Effect("faster", stat="train_time", on=("House",), value=3.0)
+    builder = Effect("times", stat="work_rate", on=("Builder",), value=1.6)
+    found = capped(of(fast, fast, builder))
+    speed = together([each for each in found if each.what != str(ATTRIBUTES["work_rate"])])  # pyright: ignore[reportAttributeAccessIssue] only changes are there
+    assert round(speed * 1 / 1.6, 3) >= round(1 - LIMITS.build_time_saved / 100, 3)
+
+
+def test_a_trader_who_works_faster_counts_toward_faster_trade() -> None:
+    fast = Effect("times", stat="speed", on=("Trade Cog",), value=1.4)
+    richer = Effect("times", stat="work_rate", on=("Trade Cog",), value=1.25)
+    found = [each for each in capped(of(fast, fast, richer)) if isinstance(each, Change)]
+    assert round(prod(each.value for each in found), 3) == round(1 + LIMITS.faster_trade / 100, 3)

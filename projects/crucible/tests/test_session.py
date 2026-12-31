@@ -123,10 +123,10 @@ def test_without_a_folder_of_a_player_the_message_says_what_to_do(tmp_path: Path
         _ = game_folder.find(home=tmp_path)
 
 
-def test_a_battle_without_room_for_its_units_says_so(tmp_path: Path) -> None:
+def test_a_battle_with_more_units_than_room_is_written_all_the_same(tmp_path: Path) -> None:
     profile = player_folder(tmp_path)
     many = Effect("start_units", on=("Villager (Male)",), value=20_000)
     battle = Battle(seed=1, mark=5, players=(Player("Britons", 1, (many,)), Player("Franks", 2)))
     view = Session(profile.folder).play(battle=battle)
-    assert "room" in view.error
-    assert not profile.scenario(SCENARIO).exists()
+    assert not view.error
+    assert profile.scenario(SCENARIO).exists()

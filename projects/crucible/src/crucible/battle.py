@@ -1,6 +1,8 @@
 """One battle as the game gets it: who plays, with what, on which map, and what wins it."""
 
+import math
 import secrets
+from contextlib import suppress
 from dataclasses import dataclass, replace
 
 from crucible.civs.model import Effect
@@ -8,24 +10,41 @@ from crucible.field import ENEMY, NOBODY, YOU, Field, Kind, Thing
 from crucible.give.model import Command
 from crucible.goals import CONQUER, KING
 from crucible.maps.make import Spec, make
-from crucible.places import closed_to, closest_free, taken
+from crucible.places import NoRoomError, closed_to, closest_free, taken
 
 RESOURCES = {"food": 200, "wood": 200, "gold": 100, "stone": 200}
 # Without trees this is all the wood there is until the Market: a Mill, a second building, the Feudal Age, the Market
 # and something left. A guess that a match has to show.
 WOOD_WITHOUT_TREES = 1000
-POPULATION = 100  # the owner's: without upgrades; all that raises it ends at the cap (give/data/caps.json)
+# The limit of a battle, before all that raises it; the owner's. The computer players have the one of the original.
+POPULATION = 100
+COMPUTER_POPULATION = 200
 SOLDIERS_OF_A_SHORT_BATTLE = 10
 ENEMY_AWAY = 8  # tiles from your Town Center to the enemy in a short battle
 SOLDIERS_AWAY = 3  # tiles from your Town Center to your soldiers in a short battle
 KING_AWAY = 5  # tiles from a Town Center to its King
 BUILDINGS_AWAY = 6  # tiles from your Town Center to what stands near it from the start
 WILD_AWAY = 12  # tiles from your Town Center to an animal of nobody
+# What a building that is given at the start stands at, the first of these that there is.
+AT_WORK = {
+    Kind.LUMBER_CAMP: (Kind.TREE,),
+    Kind.MILL: (Kind.BERRIES, Kind.DEER, Kind.BOAR, Kind.SHEEP),
+    Kind.MINING_CAMP: (Kind.GOLD,),
+}
+REACHED = 30.0  # tiles from your Town Center within which such a thing is looked for
+BESIDE = 4.0  # tiles between the middle of the building and what it is for
+WOODLINE = 5  # trees within `WOOD_AROUND` of one, so that a camp does not stand at a lone tree
+WOOD_AROUND = 2.0
 
 
 def new_mark() -> int:
     """Draw the number that tells the report of one load into the game from that of any other."""
     return secrets.randbelow(10**9 - 1) + 1
+
+
+def population_of(number: int) -> int:
+    """Give the population limit that a player starts with."""
+    return POPULATION if number == YOU else COMPUTER_POPULATION
 
 
 @dataclass(frozen=True)
@@ -101,13 +120,49 @@ def _shortened(field: Field) -> Field:
 
 
 def _with_stands(field: Field, stands: tuple[tuple[Kind, int], ...]) -> Field:
-    """Put more on the map, on free tiles near your Town Center."""
+    """Put more on the map, on free tiles near your Town Center, a camp or a Mill at what is gathered there.
+
+    What finds no place at its distance stands nearer, and what finds none at all is left out: a battle never fails
+    for it.
+    """
     start = field.start(YOU)
     for kind, player in stands:
+        closed = closed_to(field, start)
+        found = _at_work(field, closed, start, kind) if kind in AT_WORK else None
         away = WILD_AWAY if player == NOBODY else BUILDINGS_AWAY
-        found = closest_free(closed_to(field, start), field.size, start, kind, away)
-        field = replace(field, things=(*field.things, replace(found, player=player)))
+        for least in (away, 0.0):
+            if found is None:
+                with suppress(NoRoomError):
+                    found = closest_free(closed, field.size, start, kind, least)
+        if found is not None:
+            field = replace(field, things=(*field.things, replace(found, player=player)))
     return field
+
+
+def _at_work(field: Field, closed: set[tuple[int, int]], start: Thing, kind: Kind) -> Thing | None:
+    """Place a building right at the closest of what it is for, if a way leads there from the Town Center."""
+    everything = {(each.x, each.y) for each in field.things if each.kind is Kind.TREE}
+    for wanted in AT_WORK[kind]:
+        here = sorted(
+            (each for each in field.things if each.kind is wanted and _near(each, start, REACHED)),
+            key=lambda each: math.dist((each.x, each.y), (start.x, start.y)),
+        )
+        for each in here:
+            lone = (
+                wanted is Kind.TREE
+                and sum(math.dist(at, (each.x, each.y)) <= WOOD_AROUND for at in everything) < WOODLINE
+            )
+            if lone:
+                continue
+            with suppress(NoRoomError):
+                found = closest_free(closed, field.size, each, kind, 0.0)
+                if _near(found, each, BESIDE):
+                    return found
+    return None
+
+
+def _near(one: Thing, other: Thing, within: float) -> bool:
+    return math.dist((one.x, one.y), (other.x, other.y)) <= within
 
 
 def _with_kings(field: Field, players: tuple[int, ...]) -> Field:

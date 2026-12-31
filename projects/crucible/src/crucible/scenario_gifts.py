@@ -1,15 +1,14 @@
 """What the script gives the players at the start: modifiers, pieces, and the sight of their allies."""
 
-from crucible.battle import POPULATION, Battle, Player
+from crucible.battle import Battle, Player, population_of
 from crucible.civs.load import Catalogue, load
 from crucible.field import YOU, Field
 from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
-from crucible.give.script import GIFTS_IN_A_ROW
 from crucible.give.versions import of_versions
-from crucible.places import closed_to, gift_start
+from crucible.places import closed_to, gift_spots
 from scenarios.library import Scenario
 
 # The player resource by which the game shows a player what his allies see.
@@ -24,7 +23,19 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
     found += [command for effect in player.effects for command in commands(catalogue, effect)]
     if number == YOU:
         found += of_versions(catalogue, battle.pieces)
-    return capped(found, player=number == YOU, population=POPULATION)
+    return capped(found, player=number == YOU, population=population_of(number))
+
+
+def given(battle: Battle, field: Field) -> tuple[dict[int, list[Command]], dict[int, list[tuple[int, int]]]]:
+    """Give what the script does for each player, and the tiles on which what he is given stands."""
+    catalogue = load()
+    gifts = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
+    spots: dict[int, list[tuple[int, int]]] = {}
+    for number, commands_of in gifts.items():
+        start = next(thing for thing in field.things if thing.player == number)
+        count = sum(each.count for each in commands_of if isinstance(each, Gift))
+        spots[number] = gift_spots(closed_to(field, start), field.size, start, count)
+    return gifts, spots
 
 
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:
@@ -35,14 +46,4 @@ def add(scenario: Scenario, battle: Battle, field: Field) -> None:
         or len(set(battle.teams)) < len(battle.teams)
     ):
         return
-    catalogue = load()
-    gifts = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
-    starts: dict[int, tuple[int, int]] = {}
-    for number, given in gifts.items():
-        start = next(thing for thing in field.things if thing.player == number)
-        count = sum(each.count for each in given if isinstance(each, Gift))
-        if count:
-            starts[number] = gift_start(closed_to(field, start), field.size, start, count, GIFTS_IN_A_ROW)
-        else:
-            starts[number] = (int(start.x), int(start.y))
-    add_commands(scenario, gifts, starts)
+    add_commands(scenario, *given(battle, field))
